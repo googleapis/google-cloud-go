@@ -492,9 +492,8 @@ type CertificateIssuanceConfig struct {
 	KeyAlgorithm CertificateIssuanceConfig_KeyAlgorithm `protobuf:"varint,9,opt,name=key_algorithm,json=keyAlgorithm,proto3,enum=google.cloud.certificatemanager.v1.CertificateIssuanceConfig_KeyAlgorithm" json:"key_algorithm,omitempty"`
 	// Optional. Input only. Immutable. Tag keys/values directly bound to this
 	// resource. For example:
-	//
-	//	"123/environment": "production",
-	//	"123/costCenter": "marketing"
+	//   "123/environment": "production",
+	//   "123/costCenter": "marketing"
 	Tags          map[string]string `protobuf:"bytes,10,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

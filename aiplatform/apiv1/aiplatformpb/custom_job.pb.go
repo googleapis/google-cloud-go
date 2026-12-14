@@ -361,17 +361,17 @@ type CustomJobSpec struct {
 	// The following Vertex AI environment variables will be passed to
 	// containers or python modules when this field is set:
 	//
-	//	For CustomJob:
+	//   For CustomJob:
 	//
-	//	* AIP_MODEL_DIR = `<base_output_directory>/model/`
-	//	* AIP_CHECKPOINT_DIR = `<base_output_directory>/checkpoints/`
-	//	* AIP_TENSORBOARD_LOG_DIR = `<base_output_directory>/logs/`
+	//   * AIP_MODEL_DIR = `<base_output_directory>/model/`
+	//   * AIP_CHECKPOINT_DIR = `<base_output_directory>/checkpoints/`
+	//   * AIP_TENSORBOARD_LOG_DIR = `<base_output_directory>/logs/`
 	//
-	//	For CustomJob backing a Trial of HyperparameterTuningJob:
+	//   For CustomJob backing a Trial of HyperparameterTuningJob:
 	//
-	//	* AIP_MODEL_DIR = `<base_output_directory>/<trial_id>/model/`
-	//	* AIP_CHECKPOINT_DIR = `<base_output_directory>/<trial_id>/checkpoints/`
-	//	* AIP_TENSORBOARD_LOG_DIR = `<base_output_directory>/<trial_id>/logs/`
+	//   * AIP_MODEL_DIR = `<base_output_directory>/<trial_id>/model/`
+	//   * AIP_CHECKPOINT_DIR = `<base_output_directory>/<trial_id>/checkpoints/`
+	//   * AIP_TENSORBOARD_LOG_DIR = `<base_output_directory>/<trial_id>/logs/`
 	BaseOutputDirectory *GcsDestination `protobuf:"bytes,6,opt,name=base_output_directory,json=baseOutputDirectory,proto3" json:"base_output_directory,omitempty"`
 	// The ID of the location to store protected artifacts. e.g. us-central1.
 	// Populate only when the location is different than CustomJob location.
@@ -420,11 +420,9 @@ type CustomJobSpec struct {
 	//
 	// In order to retrieve a specific version of the model, also provide
 	// the version ID or version alias.
-	//
-	//	Example: `projects/{project}/locations/{location}/models/{model}@2`
-	//	           or
-	//	         `projects/{project}/locations/{location}/models/{model}@golden`
-	//
+	//   Example: `projects/{project}/locations/{location}/models/{model}@2`
+	//              or
+	//            `projects/{project}/locations/{location}/models/{model}@golden`
 	// If no version ID or alias is specified, the "default" version will be
 	// returned. The "default" version alias is created for the first version of
 	// the model, and can be moved to other versions later on. There will be
@@ -960,88 +958,88 @@ var File_google_cloud_aiplatform_v1_custom_job_proto protoreflect.FileDescriptor
 
 const file_google_cloud_aiplatform_v1_custom_job_proto_rawDesc = "" +
 	"\n" +
-	"+google/cloud/aiplatform/v1/custom_job.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a0google/cloud/aiplatform/v1/encryption_spec.proto\x1a(google/cloud/aiplatform/v1/env_var.proto\x1a#google/cloud/aiplatform/v1/io.proto\x1a*google/cloud/aiplatform/v1/job_state.proto\x1a2google/cloud/aiplatform/v1/machine_resources.proto\x1a3google/cloud/aiplatform/v1/service_networking.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x17google/rpc/status.proto\"\xca\b\n" +
-	"\tCustomJob\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\x03R\x04name\x12&\n" +
-	"\fdisplay_name\x18\x02 \x01(\tB\x03\xe0A\x02R\vdisplayName\x12I\n" +
-	"\bjob_spec\x18\x04 \x01(\v2).google.cloud.aiplatform.v1.CustomJobSpecB\x03\xe0A\x02R\ajobSpec\x12?\n" +
-	"\x05state\x18\x05 \x01(\x0e2$.google.cloud.aiplatform.v1.JobStateB\x03\xe0A\x03R\x05state\x12@\n" +
-	"\vcreate_time\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"createTime\x12>\n" +
+	"+google/cloud/aiplatform/v1/custom_job.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a0google/cloud/aiplatform/v1/encryption_spec.proto\x1a(google/cloud/aiplatform/v1/env_var.proto\x1a#google/cloud/aiplatform/v1/io.proto\x1a*google/cloud/aiplatform/v1/job_state.proto\x1a2google/cloud/aiplatform/v1/machine_resources.proto\x1a3google/cloud/aiplatform/v1/service_networking.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x17google/rpc/status.proto\"\xd6\b\n" +
+	"\tCustomJob\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\x04name\x12'\n" +
+	"\fdisplay_name\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\vdisplayName\x12J\n" +
+	"\bjob_spec\x18\x04 \x01(\v2).google.cloud.aiplatform.v1.CustomJobSpecB\x04\xe2A\x01\x02R\ajobSpec\x12@\n" +
+	"\x05state\x18\x05 \x01(\x0e2$.google.cloud.aiplatform.v1.JobStateB\x04\xe2A\x01\x03R\x05state\x12A\n" +
+	"\vcreate_time\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x12?\n" +
 	"\n" +
-	"start_time\x18\a \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\tstartTime\x12:\n" +
-	"\bend_time\x18\b \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\aendTime\x12@\n" +
-	"\vupdate_time\x18\t \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"updateTime\x12-\n" +
+	"start_time\x18\a \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\tstartTime\x12;\n" +
+	"\bend_time\x18\b \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\aendTime\x12A\n" +
+	"\vupdate_time\x18\t \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"updateTime\x12.\n" +
 	"\x05error\x18\n" +
-	" \x01(\v2\x12.google.rpc.StatusB\x03\xe0A\x03R\x05error\x12I\n" +
+	" \x01(\v2\x12.google.rpc.StatusB\x04\xe2A\x01\x03R\x05error\x12I\n" +
 	"\x06labels\x18\v \x03(\v21.google.cloud.aiplatform.v1.CustomJob.LabelsEntryR\x06labels\x12S\n" +
-	"\x0fencryption_spec\x18\f \x01(\v2*.google.cloud.aiplatform.v1.EncryptionSpecR\x0eencryptionSpec\x12e\n" +
-	"\x0fweb_access_uris\x18\x10 \x03(\v28.google.cloud.aiplatform.v1.CustomJob.WebAccessUrisEntryB\x03\xe0A\x03R\rwebAccessUris\x12(\n" +
-	"\rsatisfies_pzs\x18\x12 \x01(\bB\x03\xe0A\x03R\fsatisfiesPzs\x12(\n" +
-	"\rsatisfies_pzi\x18\x13 \x01(\bB\x03\xe0A\x03R\fsatisfiesPzi\x1a9\n" +
+	"\x0fencryption_spec\x18\f \x01(\v2*.google.cloud.aiplatform.v1.EncryptionSpecR\x0eencryptionSpec\x12f\n" +
+	"\x0fweb_access_uris\x18\x10 \x03(\v28.google.cloud.aiplatform.v1.CustomJob.WebAccessUrisEntryB\x04\xe2A\x01\x03R\rwebAccessUris\x12)\n" +
+	"\rsatisfies_pzs\x18\x12 \x01(\bB\x04\xe2A\x01\x03R\fsatisfiesPzs\x12)\n" +
+	"\rsatisfies_pzi\x18\x13 \x01(\bB\x04\xe2A\x01\x03R\fsatisfiesPzi\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1a@\n" +
 	"\x12WebAccessUrisEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:i\xeaAf\n" +
-	"#aiplatform.googleapis.com/CustomJob\x12?projects/{project}/locations/{location}/customJobs/{custom_job}\"\xe7\b\n" +
-	"\rCustomJobSpec\x12j\n" +
-	"\x16persistent_resource_id\x18\x0e \x01(\tB4\xe0A\x01\xfaA.\n" +
-	",aiplatform.googleapis.com/PersistentResourceR\x14persistentResourceId\x12[\n" +
-	"\x11worker_pool_specs\x18\x01 \x03(\v2*.google.cloud.aiplatform.v1.WorkerPoolSpecB\x03\xe0A\x02R\x0fworkerPoolSpecs\x12F\n" +
+	"#aiplatform.googleapis.com/CustomJob\x12?projects/{project}/locations/{location}/customJobs/{custom_job}\"\xf2\b\n" +
+	"\rCustomJobSpec\x12k\n" +
+	"\x16persistent_resource_id\x18\x0e \x01(\tB5\xe2A\x01\x01\xfaA.\n" +
+	",aiplatform.googleapis.com/PersistentResourceR\x14persistentResourceId\x12\\\n" +
+	"\x11worker_pool_specs\x18\x01 \x03(\v2*.google.cloud.aiplatform.v1.WorkerPoolSpecB\x04\xe2A\x01\x02R\x0fworkerPoolSpecs\x12F\n" +
 	"\n" +
 	"scheduling\x18\x03 \x01(\v2&.google.cloud.aiplatform.v1.SchedulingR\n" +
 	"scheduling\x12'\n" +
-	"\x0fservice_account\x18\x04 \x01(\tR\x0eserviceAccount\x12@\n" +
-	"\anetwork\x18\x05 \x01(\tB&\xe0A\x01\xfaA \n" +
-	"\x1ecompute.googleapis.com/NetworkR\anetwork\x121\n" +
-	"\x12reserved_ip_ranges\x18\r \x03(\tB\x03\xe0A\x01R\x10reservedIpRanges\x12e\n" +
-	"\x14psc_interface_config\x18\x15 \x01(\v2..google.cloud.aiplatform.v1.PscInterfaceConfigB\x03\xe0A\x01R\x12pscInterfaceConfig\x12^\n" +
+	"\x0fservice_account\x18\x04 \x01(\tR\x0eserviceAccount\x12A\n" +
+	"\anetwork\x18\x05 \x01(\tB'\xe2A\x01\x01\xfaA \n" +
+	"\x1ecompute.googleapis.com/NetworkR\anetwork\x122\n" +
+	"\x12reserved_ip_ranges\x18\r \x03(\tB\x04\xe2A\x01\x01R\x10reservedIpRanges\x12f\n" +
+	"\x14psc_interface_config\x18\x15 \x01(\v2..google.cloud.aiplatform.v1.PscInterfaceConfigB\x04\xe2A\x01\x01R\x12pscInterfaceConfig\x12^\n" +
 	"\x15base_output_directory\x18\x06 \x01(\v2*.google.cloud.aiplatform.v1.GcsDestinationR\x13baseOutputDirectory\x12C\n" +
-	"\x1eprotected_artifact_location_id\x18\x13 \x01(\tR\x1bprotectedArtifactLocationId\x12O\n" +
-	"\vtensorboard\x18\a \x01(\tB-\xe0A\x01\xfaA'\n" +
-	"%aiplatform.googleapis.com/TensorboardR\vtensorboard\x12/\n" +
+	"\x1eprotected_artifact_location_id\x18\x13 \x01(\tR\x1bprotectedArtifactLocationId\x12P\n" +
+	"\vtensorboard\x18\a \x01(\tB.\xe2A\x01\x01\xfaA'\n" +
+	"%aiplatform.googleapis.com/TensorboardR\vtensorboard\x120\n" +
 	"\x11enable_web_access\x18\n" +
-	" \x01(\bB\x03\xe0A\x01R\x0fenableWebAccess\x12;\n" +
-	"\x17enable_dashboard_access\x18\x10 \x01(\bB\x03\xe0A\x01R\x15enableDashboardAccess\x12I\n" +
+	" \x01(\bB\x04\xe2A\x01\x01R\x0fenableWebAccess\x12<\n" +
+	"\x17enable_dashboard_access\x18\x10 \x01(\bB\x04\xe2A\x01\x01R\x15enableDashboardAccess\x12J\n" +
 	"\n" +
-	"experiment\x18\x11 \x01(\tB)\xe0A\x01\xfaA#\n" +
+	"experiment\x18\x11 \x01(\tB*\xe2A\x01\x01\xfaA#\n" +
 	"!aiplatform.googleapis.com/ContextR\n" +
-	"experiment\x12P\n" +
-	"\x0eexperiment_run\x18\x12 \x01(\tB)\xe0A\x01\xfaA#\n" +
-	"!aiplatform.googleapis.com/ContextR\rexperimentRun\x12?\n" +
-	"\x06models\x18\x14 \x03(\tB'\xe0A\x01\xfaA!\n" +
-	"\x1faiplatform.googleapis.com/ModelR\x06models\"\xab\x04\n" +
+	"experiment\x12Q\n" +
+	"\x0eexperiment_run\x18\x12 \x01(\tB*\xe2A\x01\x01\xfaA#\n" +
+	"!aiplatform.googleapis.com/ContextR\rexperimentRun\x12@\n" +
+	"\x06models\x18\x14 \x03(\tB(\xe2A\x01\x01\xfaA!\n" +
+	"\x1faiplatform.googleapis.com/ModelR\x06models\"\xad\x04\n" +
 	"\x0eWorkerPoolSpec\x12R\n" +
 	"\x0econtainer_spec\x18\x06 \x01(\v2).google.cloud.aiplatform.v1.ContainerSpecH\x00R\rcontainerSpec\x12_\n" +
-	"\x13python_package_spec\x18\a \x01(\v2-.google.cloud.aiplatform.v1.PythonPackageSpecH\x00R\x11pythonPackageSpec\x12R\n" +
-	"\fmachine_spec\x18\x01 \x01(\v2'.google.cloud.aiplatform.v1.MachineSpecB\x06\xe0A\x01\xe0A\x05R\vmachineSpec\x12(\n" +
-	"\rreplica_count\x18\x02 \x01(\x03B\x03\xe0A\x01R\freplicaCount\x12H\n" +
+	"\x13python_package_spec\x18\a \x01(\v2-.google.cloud.aiplatform.v1.PythonPackageSpecH\x00R\x11pythonPackageSpec\x12Q\n" +
+	"\fmachine_spec\x18\x01 \x01(\v2'.google.cloud.aiplatform.v1.MachineSpecB\x05\xe2A\x02\x01\x05R\vmachineSpec\x12)\n" +
+	"\rreplica_count\x18\x02 \x01(\x03B\x04\xe2A\x01\x01R\freplicaCount\x12I\n" +
 	"\n" +
-	"nfs_mounts\x18\x04 \x03(\v2$.google.cloud.aiplatform.v1.NfsMountB\x03\xe0A\x01R\tnfsMounts\x12Q\n" +
-	"\rlustre_mounts\x18\t \x03(\v2'.google.cloud.aiplatform.v1.LustreMountB\x03\xe0A\x01R\flustreMounts\x12A\n" +
+	"nfs_mounts\x18\x04 \x03(\v2$.google.cloud.aiplatform.v1.NfsMountB\x04\xe2A\x01\x01R\tnfsMounts\x12R\n" +
+	"\rlustre_mounts\x18\t \x03(\v2'.google.cloud.aiplatform.v1.LustreMountB\x04\xe2A\x01\x01R\flustreMounts\x12A\n" +
 	"\tdisk_spec\x18\x05 \x01(\v2$.google.cloud.aiplatform.v1.DiskSpecR\bdiskSpecB\x06\n" +
-	"\x04task\"\x95\x01\n" +
-	"\rContainerSpec\x12 \n" +
-	"\timage_uri\x18\x01 \x01(\tB\x03\xe0A\x02R\bimageUri\x12\x18\n" +
+	"\x04task\"\x96\x01\n" +
+	"\rContainerSpec\x12!\n" +
+	"\timage_uri\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\bimageUri\x12\x18\n" +
 	"\acommand\x18\x02 \x03(\tR\acommand\x12\x12\n" +
 	"\x04args\x18\x03 \x03(\tR\x04args\x124\n" +
-	"\x03env\x18\x04 \x03(\v2\".google.cloud.aiplatform.v1.EnvVarR\x03env\"\xe2\x01\n" +
-	"\x11PythonPackageSpec\x121\n" +
-	"\x12executor_image_uri\x18\x01 \x01(\tB\x03\xe0A\x02R\x10executorImageUri\x12&\n" +
-	"\fpackage_uris\x18\x02 \x03(\tB\x03\xe0A\x02R\vpackageUris\x12(\n" +
-	"\rpython_module\x18\x03 \x01(\tB\x03\xe0A\x02R\fpythonModule\x12\x12\n" +
+	"\x03env\x18\x04 \x03(\v2\".google.cloud.aiplatform.v1.EnvVarR\x03env\"\xe5\x01\n" +
+	"\x11PythonPackageSpec\x122\n" +
+	"\x12executor_image_uri\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x10executorImageUri\x12'\n" +
+	"\fpackage_uris\x18\x02 \x03(\tB\x04\xe2A\x01\x02R\vpackageUris\x12)\n" +
+	"\rpython_module\x18\x03 \x01(\tB\x04\xe2A\x01\x02R\fpythonModule\x12\x12\n" +
 	"\x04args\x18\x04 \x03(\tR\x04args\x124\n" +
-	"\x03env\x18\x05 \x03(\v2\".google.cloud.aiplatform.v1.EnvVarR\x03env\"\xc2\x03\n" +
+	"\x03env\x18\x05 \x03(\v2\".google.cloud.aiplatform.v1.EnvVarR\x03env\"\xc5\x03\n" +
 	"\n" +
 	"Scheduling\x123\n" +
 	"\atimeout\x18\x01 \x01(\v2\x19.google.protobuf.DurationR\atimeout\x12@\n" +
-	"\x1drestart_job_on_worker_restart\x18\x03 \x01(\bR\x19restartJobOnWorkerRestart\x12P\n" +
-	"\bstrategy\x18\x04 \x01(\x0e2/.google.cloud.aiplatform.v1.Scheduling.StrategyB\x03\xe0A\x01R\bstrategy\x12,\n" +
-	"\x0fdisable_retries\x18\x05 \x01(\bB\x03\xe0A\x01R\x0edisableRetries\x12J\n" +
-	"\x11max_wait_duration\x18\x06 \x01(\v2\x19.google.protobuf.DurationB\x03\xe0A\x01R\x0fmaxWaitDuration\"q\n" +
+	"\x1drestart_job_on_worker_restart\x18\x03 \x01(\bR\x19restartJobOnWorkerRestart\x12Q\n" +
+	"\bstrategy\x18\x04 \x01(\x0e2/.google.cloud.aiplatform.v1.Scheduling.StrategyB\x04\xe2A\x01\x01R\bstrategy\x12-\n" +
+	"\x0fdisable_retries\x18\x05 \x01(\bB\x04\xe2A\x01\x01R\x0edisableRetries\x12K\n" +
+	"\x11max_wait_duration\x18\x06 \x01(\v2\x19.google.protobuf.DurationB\x04\xe2A\x01\x01R\x0fmaxWaitDuration\"q\n" +
 	"\bStrategy\x12\x18\n" +
 	"\x14STRATEGY_UNSPECIFIED\x10\x00\x12\x11\n" +
 	"\tON_DEMAND\x10\x01\x1a\x02\b\x01\x12\x10\n" +

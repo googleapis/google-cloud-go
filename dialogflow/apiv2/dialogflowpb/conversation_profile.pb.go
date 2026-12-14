@@ -2191,7 +2191,6 @@ type HumanAgentAssistantConfig_ConversationModelConfig struct {
 	// - Article Suggestion baseline model:
 	//   - 0.9
 	//   - 1.0 (default)
-	//
 	// - Summarization baseline model:
 	//   - 1.0
 	BaselineModelVersion string `protobuf:"bytes,8,opt,name=baseline_model_version,json=baselineModelVersion,proto3" json:"baseline_model_version,omitempty"`

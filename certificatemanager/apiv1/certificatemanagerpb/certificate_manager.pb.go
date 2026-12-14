@@ -2198,9 +2198,8 @@ type Certificate struct {
 	UsedBy []*Certificate_UsedBy `protobuf:"bytes,15,rep,name=used_by,json=usedBy,proto3" json:"used_by,omitempty"`
 	// Optional. Input only. Immutable. Tag keys/values directly bound to this
 	// resource. For example:
-	//
-	//	"123/environment": "production",
-	//	"123/costCenter": "marketing"
+	//   "123/environment": "production",
+	//   "123/costCenter": "marketing"
 	Tags          map[string]string `protobuf:"bytes,17,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -2394,9 +2393,8 @@ type CertificateMap struct {
 	GclbTargets []*CertificateMap_GclbTarget `protobuf:"bytes,4,rep,name=gclb_targets,json=gclbTargets,proto3" json:"gclb_targets,omitempty"`
 	// Optional. Input only. Immutable. Tag keys/values directly bound to this
 	// resource. For example:
-	//
-	//	"123/environment": "production",
-	//	"123/costCenter": "marketing"
+	//   "123/environment": "production",
+	//   "123/costCenter": "marketing"
 	Tags          map[string]string `protobuf:"bytes,7,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -2669,9 +2667,8 @@ type DnsAuthorization struct {
 	Type DnsAuthorization_Type `protobuf:"varint,11,opt,name=type,proto3,enum=google.cloud.certificatemanager.v1.DnsAuthorization_Type" json:"type,omitempty"`
 	// Optional. Input only. Immutable. Tag keys/values directly bound to this
 	// resource. For example:
-	//
-	//	"123/environment": "production",
-	//	"123/costCenter": "marketing"
+	//   "123/environment": "production",
+	//   "123/costCenter": "marketing"
 	Tags          map[string]string `protobuf:"bytes,12,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -4054,13 +4051,13 @@ var file_google_cloud_certificatemanager_v1_certificate_manager_proto_goTypes = 
 	nil,                                                                                // 43: google.cloud.certificatemanager.v1.Certificate.TagsEntry
 	(*Certificate_ManagedCertificate_ProvisioningIssue)(nil),                           // 44: google.cloud.certificatemanager.v1.Certificate.ManagedCertificate.ProvisioningIssue
 	(*Certificate_ManagedCertificate_AuthorizationAttemptInfo)(nil),                    // 45: google.cloud.certificatemanager.v1.Certificate.ManagedCertificate.AuthorizationAttemptInfo
-	(*Certificate_ManagedCertificate_AuthorizationAttemptInfo_Troubleshooting)(nil),    // 46: google.cloud.certificatemanager.v1.Certificate.ManagedCertificate.AuthorizationAttemptInfo.Troubleshooting
+	(*Certificate_ManagedCertificate_AuthorizationAttemptInfo_Troubleshooting)(nil),       // 46: google.cloud.certificatemanager.v1.Certificate.ManagedCertificate.AuthorizationAttemptInfo.Troubleshooting
 	(*Certificate_ManagedCertificate_AuthorizationAttemptInfo_Troubleshooting_CNAME)(nil), // 47: google.cloud.certificatemanager.v1.Certificate.ManagedCertificate.AuthorizationAttemptInfo.Troubleshooting.CNAME
 	(*Certificate_ManagedCertificate_AuthorizationAttemptInfo_Troubleshooting_IPs)(nil),   // 48: google.cloud.certificatemanager.v1.Certificate.ManagedCertificate.AuthorizationAttemptInfo.Troubleshooting.IPs
-	(*CertificateMap_GclbTarget)(nil), // 49: google.cloud.certificatemanager.v1.CertificateMap.GclbTarget
-	nil,                               // 50: google.cloud.certificatemanager.v1.CertificateMap.LabelsEntry
-	nil,                               // 51: google.cloud.certificatemanager.v1.CertificateMap.TagsEntry
-	(*CertificateMap_GclbTarget_IpConfig)(nil), // 52: google.cloud.certificatemanager.v1.CertificateMap.GclbTarget.IpConfig
+	(*CertificateMap_GclbTarget)(nil),                                                     // 49: google.cloud.certificatemanager.v1.CertificateMap.GclbTarget
+	nil,                                                                                   // 50: google.cloud.certificatemanager.v1.CertificateMap.LabelsEntry
+	nil,                                                                                   // 51: google.cloud.certificatemanager.v1.CertificateMap.TagsEntry
+	(*CertificateMap_GclbTarget_IpConfig)(nil),                                            // 52: google.cloud.certificatemanager.v1.CertificateMap.GclbTarget.IpConfig
 	nil, // 53: google.cloud.certificatemanager.v1.CertificateMapEntry.LabelsEntry
 	(*DnsAuthorization_DnsResourceRecord)(nil), // 54: google.cloud.certificatemanager.v1.DnsAuthorization.DnsResourceRecord
 	nil,                           // 55: google.cloud.certificatemanager.v1.DnsAuthorization.LabelsEntry

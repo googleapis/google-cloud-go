@@ -419,21 +419,21 @@ type Database struct {
 	DbName string `protobuf:"bytes,2,opt,name=db_name,json=dbName,proto3" json:"db_name,omitempty"`
 	// Optional. The DB_UNIQUE_NAME of the Oracle Database being backed up.
 	DbUniqueName string `protobuf:"bytes,3,opt,name=db_unique_name,json=dbUniqueName,proto3" json:"db_unique_name,omitempty"`
-	// Optional. The password for the default ADMIN user.
+	// Optional. Input only. The password for the default ADMIN user.
 	// Note: Only one of `admin_password_secret_version` or `admin_password` can
 	// be populated.
 	AdminPassword string `protobuf:"bytes,4,opt,name=admin_password,json=adminPassword,proto3" json:"admin_password,omitempty"`
-	// Optional. The resource name of a secret version in Secret Manager which
-	// contains the database admin user's password. Format:
+	// Optional. Input only. The resource name of a secret version in Secret
+	// Manager which contains the database admin user's password. Format:
 	// projects/{project}/secrets/{secret}/versions/{version}. Note: Only one of
 	// `admin_password_secret_version` or `admin_password` can be populated.
 	AdminPasswordSecretVersion string `protobuf:"bytes,17,opt,name=admin_password_secret_version,json=adminPasswordSecretVersion,proto3" json:"admin_password_secret_version,omitempty"`
-	// Optional. The TDE wallet password for the database.
+	// Optional. Input only. The TDE wallet password for the database.
 	// Note: Only one of `tde_wallet_password_secret_version` or
 	// `tde_wallet_password` can be populated.
 	TdeWalletPassword string `protobuf:"bytes,5,opt,name=tde_wallet_password,json=tdeWalletPassword,proto3" json:"tde_wallet_password,omitempty"`
-	// Optional. The resource name of a secret version in Secret Manager which
-	// contains the TDE wallet password for the database. Format:
+	// Optional. Input only. The resource name of a secret version in Secret
+	// Manager which contains the TDE wallet password for the database. Format:
 	// projects/{project}/secrets/{secret}/versions/{version}. Note: Only one of
 	// `tde_wallet_password_secret_version` or `tde_wallet_password` can be
 	// populated.
@@ -1038,17 +1038,16 @@ var File_google_cloud_oracledatabase_v1_database_proto protoreflect.FileDescript
 
 const file_google_cloud_oracledatabase_v1_database_proto_rawDesc = "" +
 	"\n" +
-	"-google/cloud/oracledatabase/v1/database.proto\x12\x1egoogle.cloud.oracledatabase.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a7google/cloud/oracledatabase/v1/pluggable_database.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1bgoogle/type/dayofweek.proto\"\xfc\n" +
-	"\n" +
+	"-google/cloud/oracledatabase/v1/database.proto\x12\x1egoogle.cloud.oracledatabase.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a7google/cloud/oracledatabase/v1/pluggable_database.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1bgoogle/type/dayofweek.proto\"\x81\v\n" +
 	"\bDatabase\x12\x18\n" +
 	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12\x1d\n" +
 	"\adb_name\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\x06dbName\x12*\n" +
-	"\x0edb_unique_name\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\fdbUniqueName\x12+\n" +
-	"\x0eadmin_password\x18\x04 \x01(\tB\x04\xe2A\x01\x01R\radminPassword\x12v\n" +
-	"\x1dadmin_password_secret_version\x18\x11 \x01(\tB3\xe2A\x01\x01\xfaA,\n" +
-	"*secretmanager.googleapis.com/SecretVersionR\x1aadminPasswordSecretVersion\x124\n" +
-	"\x13tde_wallet_password\x18\x05 \x01(\tB\x04\xe2A\x01\x01R\x11tdeWalletPassword\x12\x7f\n" +
-	"\"tde_wallet_password_secret_version\x18\x12 \x01(\tB3\xe2A\x01\x01\xfaA,\n" +
+	"\x0edb_unique_name\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\fdbUniqueName\x12,\n" +
+	"\x0eadmin_password\x18\x04 \x01(\tB\x05\xe2A\x02\x01\x04R\radminPassword\x12w\n" +
+	"\x1dadmin_password_secret_version\x18\x11 \x01(\tB4\xe2A\x02\x01\x04\xfaA,\n" +
+	"*secretmanager.googleapis.com/SecretVersionR\x1aadminPasswordSecretVersion\x125\n" +
+	"\x13tde_wallet_password\x18\x05 \x01(\tB\x05\xe2A\x02\x01\x04R\x11tdeWalletPassword\x12\x80\x01\n" +
+	"\"tde_wallet_password_secret_version\x18\x12 \x01(\tB4\xe2A\x02\x01\x04\xfaA,\n" +
 	"*secretmanager.googleapis.com/SecretVersionR\x1etdeWalletPasswordSecretVersion\x12)\n" +
 	"\rcharacter_set\x18\x06 \x01(\tB\x04\xe2A\x01\x01R\fcharacterSet\x12+\n" +
 	"\x0encharacter_set\x18\a \x01(\tB\x04\xe2A\x01\x01R\rncharacterSet\x12\x1d\n" +

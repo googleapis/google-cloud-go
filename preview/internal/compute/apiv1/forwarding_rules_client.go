@@ -328,6 +328,7 @@ func NewForwardingRulesRESTClient(ctx context.Context, opts ...option.ClientOpti
 	o := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opC, err := NewRegionOperationsRESTClient(ctx, o...)
 	if err != nil {

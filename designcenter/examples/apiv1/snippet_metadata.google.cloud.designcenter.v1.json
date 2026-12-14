@@ -8,7 +8,7 @@
     ],
     "language": "GO",
     "name": "cloud.google.com/go/designcenter/apiv1",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "snippets": [
     {
@@ -1343,6 +1343,52 @@
           "fullName": "google.cloud.designcenter.v1.Client",
           "shortName": "Client"
         },
+        "fullName": "google.cloud.designcenter.v1.Client.FetchCatalogTemplateRevisionAssessmentReport",
+        "method": {
+          "fullName": "google.cloud.designcenter.v1.DesignCenter.FetchCatalogTemplateRevisionAssessmentReport",
+          "service": {
+            "fullName": "google.cloud.designcenter.v1.DesignCenter",
+            "shortName": "DesignCenter"
+          },
+          "shortName": "FetchCatalogTemplateRevisionAssessmentReport"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "designcenterpb.FetchCatalogTemplateRevisionAssessmentReportRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "*designcenterpb.FetchCatalogTemplateRevisionAssessmentReportResponse",
+        "shortName": "FetchCatalogTemplateRevisionAssessmentReport"
+      },
+      "description": "FetchCatalogTemplateRevisionAssessmentReport fetches the assessment report of a catalog template revision if present.",
+      "file": "Client/FetchCatalogTemplateRevisionAssessmentReport/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "designcenter_v1_generated_DesignCenter_FetchCatalogTemplateRevisionAssessmentReport_sync",
+      "segments": [
+        {
+          "end": 55,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "designcenter FetchCatalogTemplateRevisionAssessmentReport Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.designcenter.v1.Client",
+          "shortName": "Client"
+        },
         "fullName": "google.cloud.designcenter.v1.Client.FetchFrameworks",
         "method": {
           "fullName": "google.cloud.designcenter.v1.DesignCenter.FetchFrameworks",
@@ -1382,6 +1428,52 @@
         }
       ],
       "title": "designcenter FetchFrameworks Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.designcenter.v1.Client",
+          "shortName": "Client"
+        },
+        "fullName": "google.cloud.designcenter.v1.Client.FetchSharedTemplateRevisionAssessmentReport",
+        "method": {
+          "fullName": "google.cloud.designcenter.v1.DesignCenter.FetchSharedTemplateRevisionAssessmentReport",
+          "service": {
+            "fullName": "google.cloud.designcenter.v1.DesignCenter",
+            "shortName": "DesignCenter"
+          },
+          "shortName": "FetchSharedTemplateRevisionAssessmentReport"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "designcenterpb.FetchSharedTemplateRevisionAssessmentReportRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "*designcenterpb.FetchSharedTemplateRevisionAssessmentReportResponse",
+        "shortName": "FetchSharedTemplateRevisionAssessmentReport"
+      },
+      "description": "FetchSharedTemplateRevisionAssessmentReport fetches the assessment report of a shared template revision if present.",
+      "file": "Client/FetchSharedTemplateRevisionAssessmentReport/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "designcenter_v1_generated_DesignCenter_FetchSharedTemplateRevisionAssessmentReport_sync",
+      "segments": [
+        {
+          "end": 55,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "designcenter FetchSharedTemplateRevisionAssessmentReport Sample"
     },
     {
       "clientMethod": {

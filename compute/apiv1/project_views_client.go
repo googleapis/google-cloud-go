@@ -71,7 +71,7 @@ type internalProjectViewsClient interface {
 //
 // The ProjectViews API.
 //
-// This client uses ProjectViews version 2026-09-01.
+// This client uses ProjectViews version 2026-11-01.
 type ProjectViewsClient struct {
 	// The internal transport-dependent client.
 	internalClient internalProjectViewsClient
@@ -226,7 +226,7 @@ func (c *projectViewsRESTClient) setGoogleClientInfo(keyval ...string) {
 	kv = append(kv, "gapic", getVersionClient(), "gax", gax.Version, "rest", "UNKNOWN", "pb", protoVersion)
 	c.xGoogHeaders = []string{
 		"x-goog-api-client", gax.XGoogHeader(kv...),
-		"x-goog-api-version", "2026-09-01",
+		"x-goog-api-version", "2026-11-01",
 	}
 }
 

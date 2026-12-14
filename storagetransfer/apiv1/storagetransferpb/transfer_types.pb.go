@@ -1462,9 +1462,7 @@ type ObjectConditions struct {
 	// elapsed time between the
 	// [start_time][google.storagetransfer.v1.TransferOperation.start_time] of the
 	// `TransferOperation`and the "last modification time" of the object
-	//
-	//	is less than the value of max_time_elapsed_since_last_modification`.
-	//
+	//  is less than the value of max_time_elapsed_since_last_modification`.
 	// Objects that do not have a "last modification time" are also transferred.
 	MaxTimeElapsedSinceLastModification *durationpb.Duration `protobuf:"bytes,2,opt,name=max_time_elapsed_since_last_modification,json=maxTimeElapsedSinceLastModification,proto3" json:"max_time_elapsed_since_last_modification,omitempty"`
 	// If you specify `include_prefixes`, Storage Transfer Service uses the items
@@ -1477,18 +1475,18 @@ type ObjectConditions struct {
 	//
 	// The following are requirements of `include_prefixes`:
 	//
-	//   - Each include-prefix can contain any sequence of Unicode characters, to
+	//   * Each include-prefix can contain any sequence of Unicode characters, to
 	//     a max length of 1024 bytes when UTF8-encoded, and must not contain
 	//     Carriage Return or Line Feed characters.  Wildcard matching and regular
 	//     expression matching are not supported.
 	//
-	//   - Each include-prefix must omit the leading slash. For example, to
+	//   * Each include-prefix must omit the leading slash. For example, to
 	//     include the object `s3://my-aws-bucket/logs/y=2015/requests.gz`,
 	//     specify the include-prefix as `logs/y=2015/requests.gz`.
 	//
-	//   - None of the include-prefix values can be empty, if specified.
+	//   * None of the include-prefix values can be empty, if specified.
 	//
-	//   - Each include-prefix must include a distinct portion of the object
+	//   * Each include-prefix must include a distinct portion of the object
 	//     namespace. No include-prefix may be a prefix of another
 	//     include-prefix.
 	//
@@ -1504,25 +1502,25 @@ type ObjectConditions struct {
 	//
 	// The following are requirements of `exclude_prefixes`:
 	//
-	//   - Each exclude-prefix can contain any sequence of Unicode characters, to
+	//   * Each exclude-prefix can contain any sequence of Unicode characters, to
 	//     a max length of 1024 bytes when UTF8-encoded, and must not contain
 	//     Carriage Return or Line Feed characters.  Wildcard matching and regular
 	//     expression matching are not supported.
 	//
-	//   - Each exclude-prefix must omit the leading slash. For example, to
+	//   * Each exclude-prefix must omit the leading slash. For example, to
 	//     exclude the object `s3://my-aws-bucket/logs/y=2015/requests.gz`,
 	//     specify the exclude-prefix as `logs/y=2015/requests.gz`.
 	//
-	//   - None of the exclude-prefix values can be empty, if specified.
+	//   * None of the exclude-prefix values can be empty, if specified.
 	//
-	//   - Each exclude-prefix must exclude a distinct portion of the object
+	//   * Each exclude-prefix must exclude a distinct portion of the object
 	//     namespace. No exclude-prefix may be a prefix of another
 	//     exclude-prefix.
 	//
-	//   - If
-	//     [include_prefixes][google.storagetransfer.v1.ObjectConditions.include_prefixes]
-	//     is specified, then each exclude-prefix must start with the value of a
-	//     path explicitly included by `include_prefixes`.
+	//   * If
+	//   [include_prefixes][google.storagetransfer.v1.ObjectConditions.include_prefixes]
+	//   is specified, then each exclude-prefix must start with the value of a
+	//   path explicitly included by `include_prefixes`.
 	//
 	// The max size of `exclude_prefixes` is 1000.
 	//
@@ -1645,10 +1643,10 @@ type GcsData struct {
 	//
 	// If set to true:
 	//
-	//   - Managed folders in the source bucket are transferred to the
-	//     destination bucket.
-	//   - Managed folders in the destination bucket are overwritten. Other
-	//     OVERWRITE options are not supported.
+	// - Managed folders in the source bucket are transferred to the
+	//   destination bucket.
+	// - Managed folders in the destination bucket are overwritten. Other
+	//   OVERWRITE options are not supported.
 	//
 	// See
 	// [Transfer Cloud Storage managed
@@ -1756,10 +1754,10 @@ type AwsS3Data struct {
 	//
 	// AWS credentials must be stored in Secret Manager in JSON format:
 	//
-	//	{
-	//	 "access_key_id": "ACCESS_KEY_ID",
-	//	 "secret_access_key": "SECRET_ACCESS_KEY"
-	//	}
+	// {
+	//  "access_key_id": "ACCESS_KEY_ID",
+	//  "secret_access_key": "SECRET_ACCESS_KEY"
+	// }
 	//
 	// [GoogleServiceAccount][google.storagetransfer.v1.GoogleServiceAccount] must
 	// be granted `roles/secretmanager.secretAccessor` for the resource.
@@ -1911,9 +1909,9 @@ type AzureBlobStorageData struct {
 	//
 	// The Azure SAS token must be stored in Secret Manager in JSON format:
 	//
-	//	{
-	//	 "sas_token" : "SAS_TOKEN"
-	//	}
+	// {
+	//  "sas_token" : "SAS_TOKEN"
+	// }
 	//
 	// [GoogleServiceAccount][google.storagetransfer.v1.GoogleServiceAccount] must
 	// be granted `roles/secretmanager.secretAccessor` for the resource.
@@ -3215,9 +3213,8 @@ type Schedule struct {
 	// *   If `schedule_end_date` and
 	// [schedule_start_date][google.storagetransfer.v1.Schedule.schedule_start_date]
 	// are the same and in
-	//
-	//	the future relative to UTC, the transfer is executed only one time.
-	//   - If `schedule_end_date` is later than `schedule_start_date`  and
+	//     the future relative to UTC, the transfer is executed only one time.
+	// *   If `schedule_end_date` is later than `schedule_start_date`  and
 	//     `schedule_end_date` is in the future relative to UTC, the job runs each
 	//     day at
 	//     [start_time_of_day][google.storagetransfer.v1.Schedule.start_time_of_day]
@@ -3228,15 +3225,15 @@ type Schedule struct {
 	//
 	// If `start_time_of_day` is not specified:
 	//
-	//   - One-time transfers run immediately.
-	//   - Recurring transfers run immediately, and each day at midnight UTC,
+	// *   One-time transfers run immediately.
+	// *   Recurring transfers run immediately, and each day at midnight UTC,
 	//     through
 	//     [schedule_end_date][google.storagetransfer.v1.Schedule.schedule_end_date].
 	//
 	// If `start_time_of_day` is specified:
 	//
-	//   - One-time transfers run at the specified time.
-	//   - Recurring transfers run at the specified time each day, through
+	// *   One-time transfers run at the specified time.
+	// *   Recurring transfers run at the specified time each day, through
 	//     `schedule_end_date`.
 	StartTimeOfDay *timeofday.TimeOfDay `protobuf:"bytes,3,opt,name=start_time_of_day,json=startTimeOfDay,proto3" json:"start_time_of_day,omitempty"`
 	// The time in UTC that no further transfer operations are scheduled. Combined
@@ -3250,10 +3247,10 @@ type Schedule struct {
 	// [start_time_of_day][google.storagetransfer.v1.Schedule.start_time_of_day],
 	// and is subject to the following:
 	//
-	//   - If `end_time_of_day` is not set and `schedule_end_date` is set, then
+	// *   If `end_time_of_day` is not set and `schedule_end_date` is set, then
 	//     a default value of `23:59:59` is used for `end_time_of_day`.
 	//
-	//   - If `end_time_of_day` is set and `schedule_end_date` is not set, then
+	// *   If `end_time_of_day` is set and `schedule_end_date` is not set, then
 	//     [INVALID_ARGUMENT][google.rpc.Code.INVALID_ARGUMENT] is returned.
 	EndTimeOfDay *timeofday.TimeOfDay `protobuf:"bytes,4,opt,name=end_time_of_day,json=endTimeOfDay,proto3" json:"end_time_of_day,omitempty"`
 	// Interval between the start of each scheduled TransferOperation. If

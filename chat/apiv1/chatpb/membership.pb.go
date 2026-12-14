@@ -106,8 +106,7 @@ const (
 	// Default value. For [users][google.chat.v1.Membership.member]: they
 	// aren't a member of the space, but can be invited. For
 	// [Google Groups][google.chat.v1.Membership.group_member]: they're always
-	//
-	//	assigned this role (other enum values might be used in the future).
+	//  assigned this role (other enum values might be used in the future).
 	Membership_MEMBERSHIP_ROLE_UNSPECIFIED Membership_MembershipRole = 0
 	// A member of the space. In the Chat UI, this role is called Member.
 	//
@@ -154,12 +153,12 @@ const (
 	//
 	// By default, managers permissions include but aren't limited to:
 	//
-	//   - Make another member a manager.
-	//   - Delete messages in the space.
-	//   - Manage space permissions.
-	//   - Receive notifications for requests to join the space if the manager
-	//     has the "manage members" permission in the space settings.
-	//   - Make a space discoverable.
+	// - Make another member a manager.
+	// - Delete messages in the space.
+	// - Manage space permissions.
+	// - Receive notifications for requests to join the space if the manager
+	//   has the "manage members" permission in the space settings.
+	// - Make a space discoverable.
 	//
 	// Only supported in
 	// [SpaceType.SPACE][google.chat.v1.Space.SpaceType] (named spaces).

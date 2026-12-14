@@ -1,5 +1,12 @@
 # Changes
 
+## [1.31.0](https://github.com/googleapis/google-cloud-go/compare/networkconnectivity/v1.30.1...networkconnectivity/v1.31.0) (2026-12-03)
+
+
+### Features
+
+* Update API sources and regenerate ([#21069](https://github.com/googleapis/google-cloud-go/issues/21069)) ([fa8f493](https://github.com/googleapis/google-cloud-go/commit/fa8f4939cab028493cc37c49b24c49044a6439eb))
+
 ## [1.30.1](https://github.com/googleapis/google-cloud-go/compare/networkconnectivity/v1.30.0...networkconnectivity/v1.30.1) (2026-10-28)
 
 

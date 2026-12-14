@@ -111,33 +111,30 @@ type ListTagsRequest struct {
 	// An expression for filtering the results of the request. Filter rules are
 	// case insensitive. The fields eligible for filtering are:
 	//
-	//   - `name`
+	//   * `name`
+	//   * `version`
 	//
-	//   - `version`
+	//  Examples of using a filter:
 	//
-	//     Examples of using a filter:
+	//  To filter the results of your request to tags with the name `my-tag` in
+	//  package `my-package` in repository `my-repo` in project "`y-project` in
+	//  the us-central region, append the following filter expression to your
+	//  request:
 	//
-	//     To filter the results of your request to tags with the name `my-tag` in
-	//     package `my-package` in repository `my-repo` in project "`y-project` in
-	//     the us-central region, append the following filter expression to your
-	//     request:
+	//   * `name="projects/my-project/locations/us-central1/repositories/my-repo/packages/my-package/tags/my-tag"`
 	//
-	//   - `name="projects/my-project/locations/us-central1/repositories/my-repo/packages/my-package/tags/my-tag"`
+	//  You can also use wildcards to match any number of characters before or
+	//  after the value:
 	//
-	//     You can also use wildcards to match any number of characters before or
-	//     after the value:
+	//   * `name="projects/my-project/locations/us-central1/repositories/my-repo/packages/my-package/tags/my*"`
+	//   * `name="projects/my-project/locations/us-central1/repositories/my-repo/packages/my-package/tags/*tag"`
+	//   * `name="projects/my-project/locations/us-central1/repositories/my-repo/packages/my-package/tags/*tag*"`
 	//
-	//   - `name="projects/my-project/locations/us-central1/repositories/my-repo/packages/my-package/tags/my*"`
+	//  To filter the results of your request to tags applied to the version
+	//  `1.0` in package `my-package`, append the following filter expression to
+	//  your request:
 	//
-	//   - `name="projects/my-project/locations/us-central1/repositories/my-repo/packages/my-package/tags/*tag"`
-	//
-	//   - `name="projects/my-project/locations/us-central1/repositories/my-repo/packages/my-package/tags/*tag*"`
-	//
-	//     To filter the results of your request to tags applied to the version
-	//     `1.0` in package `my-package`, append the following filter expression to
-	//     your request:
-	//
-	//   - `version="projects/my-project/locations/us-central1/repositories/my-repo/packages/my-package/versions/1.0"`
+	//   * `version="projects/my-project/locations/us-central1/repositories/my-repo/packages/my-package/versions/1.0"`
 	Filter string `protobuf:"bytes,4,opt,name=filter,proto3" json:"filter,omitempty"`
 	// The maximum number of tags to return. Maximum page size is 1,000.
 	PageSize int32 `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`

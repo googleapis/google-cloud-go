@@ -32,6 +32,7 @@ import (
 	longrunningpb "cloud.google.com/go/longrunning/autogen/longrunningpb"
 	gax "github.com/googleapis/gax-go/v2"
 	"github.com/googleapis/gax-go/v2/callctx"
+	trace "go.opentelemetry.io/otel/trace"
 	"google.golang.org/api/iterator"
 	"google.golang.org/api/option"
 	"google.golang.org/api/option/internaloption"
@@ -227,7 +228,7 @@ type FeatureRegistryClient struct {
 
 // Wrapper methods routed to the internal client.
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *FeatureRegistryClient) Close() error {
 	return c.internalClient.Close()
@@ -577,10 +578,97 @@ func NewFeatureRegistryClient(ctx context.Context, opts ...option.ClientOption) 
 		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 		client.CallOptions.WaitOperation = append(client.CallOptions.WaitOperation, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "aiplatform",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/aiplatform/apiv1beta1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "aiplatform.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateFeatureGroup = append(client.CallOptions.CreateFeatureGroup, gax.WithClientTracing(tracing))
+		client.CallOptions.GetFeatureGroup = append(client.CallOptions.GetFeatureGroup, gax.WithClientTracing(tracing))
+		client.CallOptions.ListFeatureGroups = append(client.CallOptions.ListFeatureGroups, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateFeatureGroup = append(client.CallOptions.UpdateFeatureGroup, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteFeatureGroup = append(client.CallOptions.DeleteFeatureGroup, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateFeature = append(client.CallOptions.CreateFeature, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchCreateFeatures = append(client.CallOptions.BatchCreateFeatures, gax.WithClientTracing(tracing))
+		client.CallOptions.GetFeature = append(client.CallOptions.GetFeature, gax.WithClientTracing(tracing))
+		client.CallOptions.ListFeatures = append(client.CallOptions.ListFeatures, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateFeature = append(client.CallOptions.UpdateFeature, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteFeature = append(client.CallOptions.DeleteFeature, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateFeatureMonitor = append(client.CallOptions.CreateFeatureMonitor, gax.WithClientTracing(tracing))
+		client.CallOptions.GetFeatureMonitor = append(client.CallOptions.GetFeatureMonitor, gax.WithClientTracing(tracing))
+		client.CallOptions.ListFeatureMonitors = append(client.CallOptions.ListFeatureMonitors, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateFeatureMonitor = append(client.CallOptions.UpdateFeatureMonitor, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteFeatureMonitor = append(client.CallOptions.DeleteFeatureMonitor, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateFeatureMonitorJob = append(client.CallOptions.CreateFeatureMonitorJob, gax.WithClientTracing(tracing))
+		client.CallOptions.GetFeatureMonitorJob = append(client.CallOptions.GetFeatureMonitorJob, gax.WithClientTracing(tracing))
+		client.CallOptions.ListFeatureMonitorJobs = append(client.CallOptions.ListFeatureMonitorJobs, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.WaitOperation = append(client.CallOptions.WaitOperation, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "aiplatform",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/aiplatform/apiv1beta1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "aiplatform.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateFeatureGroup = append(client.CallOptions.CreateFeatureGroup, gax.WithClientLogging(logging))
+		client.CallOptions.GetFeatureGroup = append(client.CallOptions.GetFeatureGroup, gax.WithClientLogging(logging))
+		client.CallOptions.ListFeatureGroups = append(client.CallOptions.ListFeatureGroups, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateFeatureGroup = append(client.CallOptions.UpdateFeatureGroup, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteFeatureGroup = append(client.CallOptions.DeleteFeatureGroup, gax.WithClientLogging(logging))
+		client.CallOptions.CreateFeature = append(client.CallOptions.CreateFeature, gax.WithClientLogging(logging))
+		client.CallOptions.BatchCreateFeatures = append(client.CallOptions.BatchCreateFeatures, gax.WithClientLogging(logging))
+		client.CallOptions.GetFeature = append(client.CallOptions.GetFeature, gax.WithClientLogging(logging))
+		client.CallOptions.ListFeatures = append(client.CallOptions.ListFeatures, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateFeature = append(client.CallOptions.UpdateFeature, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteFeature = append(client.CallOptions.DeleteFeature, gax.WithClientLogging(logging))
+		client.CallOptions.CreateFeatureMonitor = append(client.CallOptions.CreateFeatureMonitor, gax.WithClientLogging(logging))
+		client.CallOptions.GetFeatureMonitor = append(client.CallOptions.GetFeatureMonitor, gax.WithClientLogging(logging))
+		client.CallOptions.ListFeatureMonitors = append(client.CallOptions.ListFeatureMonitors, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateFeatureMonitor = append(client.CallOptions.UpdateFeatureMonitor, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteFeatureMonitor = append(client.CallOptions.DeleteFeatureMonitor, gax.WithClientLogging(logging))
+		client.CallOptions.CreateFeatureMonitorJob = append(client.CallOptions.CreateFeatureMonitorJob, gax.WithClientLogging(logging))
+		client.CallOptions.GetFeatureMonitorJob = append(client.CallOptions.GetFeatureMonitorJob, gax.WithClientLogging(logging))
+		client.CallOptions.ListFeatureMonitorJobs = append(client.CallOptions.ListFeatureMonitorJobs, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
+		client.CallOptions.WaitOperation = append(client.CallOptions.WaitOperation, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -613,7 +701,7 @@ func (c *featureRegistryGRPCClient) setGoogleClientInfo(keyval ...string) {
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *featureRegistryGRPCClient) Close() error {
 	return c.connPool.Close()
@@ -713,10 +801,94 @@ func NewFeatureRegistryRESTClient(ctx context.Context, opts ...option.ClientOpti
 		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
 		callOpts.WaitOperation = append(callOpts.WaitOperation, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "aiplatform",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/aiplatform/apiv1beta1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "aiplatform.googleapis.com",
+			}),
+		)
+
+		callOpts.CreateFeatureGroup = append(callOpts.CreateFeatureGroup, gax.WithClientTracing(tracing))
+		callOpts.GetFeatureGroup = append(callOpts.GetFeatureGroup, gax.WithClientTracing(tracing))
+		callOpts.ListFeatureGroups = append(callOpts.ListFeatureGroups, gax.WithClientTracing(tracing))
+		callOpts.UpdateFeatureGroup = append(callOpts.UpdateFeatureGroup, gax.WithClientTracing(tracing))
+		callOpts.DeleteFeatureGroup = append(callOpts.DeleteFeatureGroup, gax.WithClientTracing(tracing))
+		callOpts.CreateFeature = append(callOpts.CreateFeature, gax.WithClientTracing(tracing))
+		callOpts.BatchCreateFeatures = append(callOpts.BatchCreateFeatures, gax.WithClientTracing(tracing))
+		callOpts.GetFeature = append(callOpts.GetFeature, gax.WithClientTracing(tracing))
+		callOpts.ListFeatures = append(callOpts.ListFeatures, gax.WithClientTracing(tracing))
+		callOpts.UpdateFeature = append(callOpts.UpdateFeature, gax.WithClientTracing(tracing))
+		callOpts.DeleteFeature = append(callOpts.DeleteFeature, gax.WithClientTracing(tracing))
+		callOpts.CreateFeatureMonitor = append(callOpts.CreateFeatureMonitor, gax.WithClientTracing(tracing))
+		callOpts.GetFeatureMonitor = append(callOpts.GetFeatureMonitor, gax.WithClientTracing(tracing))
+		callOpts.ListFeatureMonitors = append(callOpts.ListFeatureMonitors, gax.WithClientTracing(tracing))
+		callOpts.UpdateFeatureMonitor = append(callOpts.UpdateFeatureMonitor, gax.WithClientTracing(tracing))
+		callOpts.DeleteFeatureMonitor = append(callOpts.DeleteFeatureMonitor, gax.WithClientTracing(tracing))
+		callOpts.CreateFeatureMonitorJob = append(callOpts.CreateFeatureMonitorJob, gax.WithClientTracing(tracing))
+		callOpts.GetFeatureMonitorJob = append(callOpts.GetFeatureMonitorJob, gax.WithClientTracing(tracing))
+		callOpts.ListFeatureMonitorJobs = append(callOpts.ListFeatureMonitorJobs, gax.WithClientTracing(tracing))
+		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientTracing(tracing))
+		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientTracing(tracing))
+		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientTracing(tracing))
+		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientTracing(tracing))
+		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientTracing(tracing))
+		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientTracing(tracing))
+		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientTracing(tracing))
+		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
+		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
+		callOpts.WaitOperation = append(callOpts.WaitOperation, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "aiplatform",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/aiplatform/apiv1beta1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "aiplatform.googleapis.com",
+			}),
+		)
+
+		callOpts.CreateFeatureGroup = append(callOpts.CreateFeatureGroup, gax.WithClientLogging(logging))
+		callOpts.GetFeatureGroup = append(callOpts.GetFeatureGroup, gax.WithClientLogging(logging))
+		callOpts.ListFeatureGroups = append(callOpts.ListFeatureGroups, gax.WithClientLogging(logging))
+		callOpts.UpdateFeatureGroup = append(callOpts.UpdateFeatureGroup, gax.WithClientLogging(logging))
+		callOpts.DeleteFeatureGroup = append(callOpts.DeleteFeatureGroup, gax.WithClientLogging(logging))
+		callOpts.CreateFeature = append(callOpts.CreateFeature, gax.WithClientLogging(logging))
+		callOpts.BatchCreateFeatures = append(callOpts.BatchCreateFeatures, gax.WithClientLogging(logging))
+		callOpts.GetFeature = append(callOpts.GetFeature, gax.WithClientLogging(logging))
+		callOpts.ListFeatures = append(callOpts.ListFeatures, gax.WithClientLogging(logging))
+		callOpts.UpdateFeature = append(callOpts.UpdateFeature, gax.WithClientLogging(logging))
+		callOpts.DeleteFeature = append(callOpts.DeleteFeature, gax.WithClientLogging(logging))
+		callOpts.CreateFeatureMonitor = append(callOpts.CreateFeatureMonitor, gax.WithClientLogging(logging))
+		callOpts.GetFeatureMonitor = append(callOpts.GetFeatureMonitor, gax.WithClientLogging(logging))
+		callOpts.ListFeatureMonitors = append(callOpts.ListFeatureMonitors, gax.WithClientLogging(logging))
+		callOpts.UpdateFeatureMonitor = append(callOpts.UpdateFeatureMonitor, gax.WithClientLogging(logging))
+		callOpts.DeleteFeatureMonitor = append(callOpts.DeleteFeatureMonitor, gax.WithClientLogging(logging))
+		callOpts.CreateFeatureMonitorJob = append(callOpts.CreateFeatureMonitorJob, gax.WithClientLogging(logging))
+		callOpts.GetFeatureMonitorJob = append(callOpts.GetFeatureMonitorJob, gax.WithClientLogging(logging))
+		callOpts.ListFeatureMonitorJobs = append(callOpts.ListFeatureMonitorJobs, gax.WithClientLogging(logging))
+		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientLogging(logging))
+		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientLogging(logging))
+		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientLogging(logging))
+		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientLogging(logging))
+		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientLogging(logging))
+		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientLogging(logging))
+		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientLogging(logging))
+		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
+		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
+		callOpts.WaitOperation = append(callOpts.WaitOperation, gax.WithClientLogging(logging))
+	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -750,7 +922,7 @@ func (c *featureRegistryRESTClient) setGoogleClientInfo(keyval ...string) {
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *featureRegistryRESTClient) Close() error {
 	// Replace httpClient with nil to force cleanup.
@@ -769,9 +941,6 @@ func (c *featureRegistryGRPCClient) CreateFeatureGroup(ctx context.Context, req 
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.FeatureRegistryService/CreateFeatureGroup")
 	}
@@ -785,8 +954,12 @@ func (c *featureRegistryGRPCClient) CreateFeatureGroup(ctx context.Context, req 
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*aiplatform.CreateFeatureGroupOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateFeatureGroupOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -795,9 +968,6 @@ func (c *featureRegistryGRPCClient) GetFeatureGroup(ctx context.Context, req *ai
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.FeatureRegistryService/GetFeatureGroup")
 	}
@@ -819,15 +989,12 @@ func (c *featureRegistryGRPCClient) ListFeatureGroups(ctx context.Context, req *
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.FeatureRegistryService/ListFeatureGroups")
 	}
 	opts = append((*c.CallOptions).ListFeatureGroups[0:len((*c.CallOptions).ListFeatureGroups):len((*c.CallOptions).ListFeatureGroups)], opts...)
 	it := &FeatureGroupIterator{}
-	req = proto.Clone(req).(*aiplatformpb.ListFeatureGroupsRequest)
+	req = proto.CloneOf(req)
 	it.InternalFetch = func(pageSize int, pageToken string) ([]*aiplatformpb.FeatureGroup, string, error) {
 		resp := &aiplatformpb.ListFeatureGroupsResponse{}
 		if pageToken != "" {
@@ -884,8 +1051,12 @@ func (c *featureRegistryGRPCClient) UpdateFeatureGroup(ctx context.Context, req 
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*aiplatform.UpdateFeatureGroupOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateFeatureGroupOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -894,9 +1065,6 @@ func (c *featureRegistryGRPCClient) DeleteFeatureGroup(ctx context.Context, req 
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.FeatureRegistryService/DeleteFeatureGroup")
 	}
@@ -910,8 +1078,12 @@ func (c *featureRegistryGRPCClient) DeleteFeatureGroup(ctx context.Context, req 
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*aiplatform.DeleteFeatureGroupOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteFeatureGroupOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -920,9 +1092,6 @@ func (c *featureRegistryGRPCClient) CreateFeature(ctx context.Context, req *aipl
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.FeatureRegistryService/CreateFeature")
 	}
@@ -936,8 +1105,12 @@ func (c *featureRegistryGRPCClient) CreateFeature(ctx context.Context, req *aipl
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*aiplatform.CreateFeatureOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateFeatureOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -946,9 +1119,6 @@ func (c *featureRegistryGRPCClient) BatchCreateFeatures(ctx context.Context, req
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.FeatureRegistryService/BatchCreateFeatures")
 	}
@@ -962,8 +1132,12 @@ func (c *featureRegistryGRPCClient) BatchCreateFeatures(ctx context.Context, req
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*aiplatform.BatchCreateFeaturesOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &BatchCreateFeaturesOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -972,9 +1146,6 @@ func (c *featureRegistryGRPCClient) GetFeature(ctx context.Context, req *aiplatf
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.FeatureRegistryService/GetFeature")
 	}
@@ -996,15 +1167,12 @@ func (c *featureRegistryGRPCClient) ListFeatures(ctx context.Context, req *aipla
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.FeatureRegistryService/ListFeatures")
 	}
 	opts = append((*c.CallOptions).ListFeatures[0:len((*c.CallOptions).ListFeatures):len((*c.CallOptions).ListFeatures)], opts...)
 	it := &FeatureIterator{}
-	req = proto.Clone(req).(*aiplatformpb.ListFeaturesRequest)
+	req = proto.CloneOf(req)
 	it.InternalFetch = func(pageSize int, pageToken string) ([]*aiplatformpb.Feature, string, error) {
 		resp := &aiplatformpb.ListFeaturesResponse{}
 		if pageToken != "" {
@@ -1061,8 +1229,12 @@ func (c *featureRegistryGRPCClient) UpdateFeature(ctx context.Context, req *aipl
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*aiplatform.UpdateFeatureOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateFeatureOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1071,9 +1243,6 @@ func (c *featureRegistryGRPCClient) DeleteFeature(ctx context.Context, req *aipl
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.FeatureRegistryService/DeleteFeature")
 	}
@@ -1087,8 +1256,12 @@ func (c *featureRegistryGRPCClient) DeleteFeature(ctx context.Context, req *aipl
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*aiplatform.DeleteFeatureOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteFeatureOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1097,9 +1270,6 @@ func (c *featureRegistryGRPCClient) CreateFeatureMonitor(ctx context.Context, re
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.FeatureRegistryService/CreateFeatureMonitor")
 	}
@@ -1113,8 +1283,12 @@ func (c *featureRegistryGRPCClient) CreateFeatureMonitor(ctx context.Context, re
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*aiplatform.CreateFeatureMonitorOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateFeatureMonitorOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1123,9 +1297,6 @@ func (c *featureRegistryGRPCClient) GetFeatureMonitor(ctx context.Context, req *
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.FeatureRegistryService/GetFeatureMonitor")
 	}
@@ -1147,15 +1318,12 @@ func (c *featureRegistryGRPCClient) ListFeatureMonitors(ctx context.Context, req
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.FeatureRegistryService/ListFeatureMonitors")
 	}
 	opts = append((*c.CallOptions).ListFeatureMonitors[0:len((*c.CallOptions).ListFeatureMonitors):len((*c.CallOptions).ListFeatureMonitors)], opts...)
 	it := &FeatureMonitorIterator{}
-	req = proto.Clone(req).(*aiplatformpb.ListFeatureMonitorsRequest)
+	req = proto.CloneOf(req)
 	it.InternalFetch = func(pageSize int, pageToken string) ([]*aiplatformpb.FeatureMonitor, string, error) {
 		resp := &aiplatformpb.ListFeatureMonitorsResponse{}
 		if pageToken != "" {
@@ -1212,8 +1380,12 @@ func (c *featureRegistryGRPCClient) UpdateFeatureMonitor(ctx context.Context, re
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*aiplatform.UpdateFeatureMonitorOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateFeatureMonitorOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1222,9 +1394,6 @@ func (c *featureRegistryGRPCClient) DeleteFeatureMonitor(ctx context.Context, re
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.FeatureRegistryService/DeleteFeatureMonitor")
 	}
@@ -1238,8 +1407,12 @@ func (c *featureRegistryGRPCClient) DeleteFeatureMonitor(ctx context.Context, re
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*aiplatform.DeleteFeatureMonitorOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteFeatureMonitorOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1248,9 +1421,6 @@ func (c *featureRegistryGRPCClient) CreateFeatureMonitorJob(ctx context.Context,
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.FeatureRegistryService/CreateFeatureMonitorJob")
 	}
@@ -1272,9 +1442,6 @@ func (c *featureRegistryGRPCClient) GetFeatureMonitorJob(ctx context.Context, re
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.FeatureRegistryService/GetFeatureMonitorJob")
 	}
@@ -1296,15 +1463,12 @@ func (c *featureRegistryGRPCClient) ListFeatureMonitorJobs(ctx context.Context, 
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.FeatureRegistryService/ListFeatureMonitorJobs")
 	}
 	opts = append((*c.CallOptions).ListFeatureMonitorJobs[0:len((*c.CallOptions).ListFeatureMonitorJobs):len((*c.CallOptions).ListFeatureMonitorJobs)], opts...)
 	it := &FeatureMonitorJobIterator{}
-	req = proto.Clone(req).(*aiplatformpb.ListFeatureMonitorJobsRequest)
+	req = proto.CloneOf(req)
 	it.InternalFetch = func(pageSize int, pageToken string) ([]*aiplatformpb.FeatureMonitorJob, string, error) {
 		resp := &aiplatformpb.ListFeatureMonitorJobsResponse{}
 		if pageToken != "" {
@@ -1374,7 +1538,7 @@ func (c *featureRegistryGRPCClient) ListLocations(ctx context.Context, req *loca
 	}
 	opts = append((*c.CallOptions).ListLocations[0:len((*c.CallOptions).ListLocations):len((*c.CallOptions).ListLocations)], opts...)
 	it := &LocationIterator{}
-	req = proto.Clone(req).(*locationpb.ListLocationsRequest)
+	req = proto.CloneOf(req)
 	it.InternalFetch = func(pageSize int, pageToken string) ([]*locationpb.Location, string, error) {
 		resp := &locationpb.ListLocationsResponse{}
 		if pageToken != "" {
@@ -1418,9 +1582,6 @@ func (c *featureRegistryGRPCClient) GetIamPolicy(ctx context.Context, req *iampb
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/GetIamPolicy")
 	}
@@ -1442,9 +1603,6 @@ func (c *featureRegistryGRPCClient) SetIamPolicy(ctx context.Context, req *iampb
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/SetIamPolicy")
 	}
@@ -1466,9 +1624,6 @@ func (c *featureRegistryGRPCClient) TestIamPermissions(ctx context.Context, req 
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/TestIamPermissions")
 	}
@@ -1550,7 +1705,7 @@ func (c *featureRegistryGRPCClient) ListOperations(ctx context.Context, req *lon
 	}
 	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
-	req = proto.Clone(req).(*longrunningpb.ListOperationsRequest)
+	req = proto.CloneOf(req)
 	it.InternalFetch = func(pageSize int, pageToken string) ([]*longrunningpb.Operation, string, error) {
 		resp := &longrunningpb.ListOperationsResponse{}
 		if pageToken != "" {
@@ -1623,6 +1778,11 @@ func (c *featureRegistryRESTClient) CreateFeatureGroup(ctx context.Context, req 
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v/featureGroups", req.GetParent())
 
 	params := url.Values{}
@@ -1637,9 +1797,6 @@ func (c *featureRegistryRESTClient) CreateFeatureGroup(ctx context.Context, req 
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.FeatureRegistryService/CreateFeatureGroup")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*}/featureGroups")
@@ -1672,8 +1829,12 @@ func (c *featureRegistryRESTClient) CreateFeatureGroup(ctx context.Context, req 
 	}
 
 	override := fmt.Sprintf("/ui/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*aiplatform.CreateFeatureGroupOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateFeatureGroupOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -1682,6 +1843,11 @@ func (c *featureRegistryRESTClient) CreateFeatureGroup(ctx context.Context, req 
 func (c *featureRegistryRESTClient) GetFeatureGroup(ctx context.Context, req *aiplatformpb.GetFeatureGroupRequest, opts ...gax.CallOption) (*aiplatformpb.FeatureGroup, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v", req.GetName())
@@ -1697,9 +1863,6 @@ func (c *featureRegistryRESTClient) GetFeatureGroup(ctx context.Context, req *ai
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.FeatureRegistryService/GetFeatureGroup")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/featureGroups/*}")
@@ -1738,7 +1901,7 @@ func (c *featureRegistryRESTClient) GetFeatureGroup(ctx context.Context, req *ai
 // ListFeatureGroups lists FeatureGroups in a given project and location.
 func (c *featureRegistryRESTClient) ListFeatureGroups(ctx context.Context, req *aiplatformpb.ListFeatureGroupsRequest, opts ...gax.CallOption) *FeatureGroupIterator {
 	it := &FeatureGroupIterator{}
-	req = proto.Clone(req).(*aiplatformpb.ListFeatureGroupsRequest)
+	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	it.InternalFetch = func(pageSize int, pageToken string) ([]*aiplatformpb.FeatureGroup, string, error) {
 		resp := &aiplatformpb.ListFeatureGroupsResponse{}
@@ -1752,6 +1915,11 @@ func (c *featureRegistryRESTClient) ListFeatureGroups(ctx context.Context, req *
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1beta1/%v/featureGroups", req.GetParent())
@@ -1832,6 +2000,11 @@ func (c *featureRegistryRESTClient) UpdateFeatureGroup(ctx context.Context, req 
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetFeatureGroup().GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v", req.GetFeatureGroup().GetName())
 
 	params := url.Values{}
@@ -1884,8 +2057,12 @@ func (c *featureRegistryRESTClient) UpdateFeatureGroup(ctx context.Context, req 
 	}
 
 	override := fmt.Sprintf("/ui/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*aiplatform.UpdateFeatureGroupOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateFeatureGroupOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -1894,6 +2071,11 @@ func (c *featureRegistryRESTClient) UpdateFeatureGroup(ctx context.Context, req 
 func (c *featureRegistryRESTClient) DeleteFeatureGroup(ctx context.Context, req *aiplatformpb.DeleteFeatureGroupRequest, opts ...gax.CallOption) (*DeleteFeatureGroupOperation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v", req.GetName())
@@ -1912,9 +2094,6 @@ func (c *featureRegistryRESTClient) DeleteFeatureGroup(ctx context.Context, req 
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.FeatureRegistryService/DeleteFeatureGroup")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/featureGroups/*}")
@@ -1947,8 +2126,12 @@ func (c *featureRegistryRESTClient) DeleteFeatureGroup(ctx context.Context, req 
 	}
 
 	override := fmt.Sprintf("/ui/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*aiplatform.DeleteFeatureGroupOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteFeatureGroupOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -1966,6 +2149,11 @@ func (c *featureRegistryRESTClient) CreateFeature(ctx context.Context, req *aipl
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v/features", req.GetParent())
 
 	params := url.Values{}
@@ -1980,9 +2168,6 @@ func (c *featureRegistryRESTClient) CreateFeature(ctx context.Context, req *aipl
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.FeatureRegistryService/CreateFeature")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*/featureGroups/*}/features")
@@ -2015,8 +2200,12 @@ func (c *featureRegistryRESTClient) CreateFeature(ctx context.Context, req *aipl
 	}
 
 	override := fmt.Sprintf("/ui/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*aiplatform.CreateFeatureOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateFeatureOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -2033,6 +2222,11 @@ func (c *featureRegistryRESTClient) BatchCreateFeatures(ctx context.Context, req
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v/features:batchCreate", req.GetParent())
 
 	params := url.Values{}
@@ -2046,9 +2240,6 @@ func (c *featureRegistryRESTClient) BatchCreateFeatures(ctx context.Context, req
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.FeatureRegistryService/BatchCreateFeatures")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*/featureGroups/*}/features:batchCreate")
@@ -2081,8 +2272,12 @@ func (c *featureRegistryRESTClient) BatchCreateFeatures(ctx context.Context, req
 	}
 
 	override := fmt.Sprintf("/ui/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*aiplatform.BatchCreateFeaturesOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &BatchCreateFeaturesOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -2091,6 +2286,11 @@ func (c *featureRegistryRESTClient) BatchCreateFeatures(ctx context.Context, req
 func (c *featureRegistryRESTClient) GetFeature(ctx context.Context, req *aiplatformpb.GetFeatureRequest, opts ...gax.CallOption) (*aiplatformpb.Feature, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v", req.GetName())
@@ -2123,9 +2323,6 @@ func (c *featureRegistryRESTClient) GetFeature(ctx context.Context, req *aiplatf
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.FeatureRegistryService/GetFeature")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/featureGroups/*/features/*}")
@@ -2164,7 +2361,7 @@ func (c *featureRegistryRESTClient) GetFeature(ctx context.Context, req *aiplatf
 // ListFeatures lists Features in a given FeatureGroup.
 func (c *featureRegistryRESTClient) ListFeatures(ctx context.Context, req *aiplatformpb.ListFeaturesRequest, opts ...gax.CallOption) *FeatureIterator {
 	it := &FeatureIterator{}
-	req = proto.Clone(req).(*aiplatformpb.ListFeaturesRequest)
+	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	it.InternalFetch = func(pageSize int, pageToken string) ([]*aiplatformpb.Feature, string, error) {
 		resp := &aiplatformpb.ListFeaturesResponse{}
@@ -2178,6 +2375,11 @@ func (c *featureRegistryRESTClient) ListFeatures(ctx context.Context, req *aipla
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1beta1/%v/features", req.GetParent())
@@ -2268,6 +2470,11 @@ func (c *featureRegistryRESTClient) UpdateFeature(ctx context.Context, req *aipl
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetFeature().GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v", req.GetFeature().GetName())
 
 	params := url.Values{}
@@ -2320,8 +2527,12 @@ func (c *featureRegistryRESTClient) UpdateFeature(ctx context.Context, req *aipl
 	}
 
 	override := fmt.Sprintf("/ui/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*aiplatform.UpdateFeatureOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateFeatureOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -2330,6 +2541,11 @@ func (c *featureRegistryRESTClient) UpdateFeature(ctx context.Context, req *aipl
 func (c *featureRegistryRESTClient) DeleteFeature(ctx context.Context, req *aiplatformpb.DeleteFeatureRequest, opts ...gax.CallOption) (*DeleteFeatureOperation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v", req.GetName())
@@ -2345,9 +2561,6 @@ func (c *featureRegistryRESTClient) DeleteFeature(ctx context.Context, req *aipl
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.FeatureRegistryService/DeleteFeature")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/featureGroups/*/features/*}")
@@ -2380,8 +2593,12 @@ func (c *featureRegistryRESTClient) DeleteFeature(ctx context.Context, req *aipl
 	}
 
 	override := fmt.Sprintf("/ui/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*aiplatform.DeleteFeatureOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteFeatureOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -2399,6 +2616,11 @@ func (c *featureRegistryRESTClient) CreateFeatureMonitor(ctx context.Context, re
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v/featureMonitors", req.GetParent())
 
 	params := url.Values{}
@@ -2413,9 +2635,6 @@ func (c *featureRegistryRESTClient) CreateFeatureMonitor(ctx context.Context, re
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.FeatureRegistryService/CreateFeatureMonitor")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*/featureGroups/*}/featureMonitors")
@@ -2448,8 +2667,12 @@ func (c *featureRegistryRESTClient) CreateFeatureMonitor(ctx context.Context, re
 	}
 
 	override := fmt.Sprintf("/ui/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*aiplatform.CreateFeatureMonitorOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateFeatureMonitorOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -2458,6 +2681,11 @@ func (c *featureRegistryRESTClient) CreateFeatureMonitor(ctx context.Context, re
 func (c *featureRegistryRESTClient) GetFeatureMonitor(ctx context.Context, req *aiplatformpb.GetFeatureMonitorRequest, opts ...gax.CallOption) (*aiplatformpb.FeatureMonitor, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v", req.GetName())
@@ -2473,9 +2701,6 @@ func (c *featureRegistryRESTClient) GetFeatureMonitor(ctx context.Context, req *
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.FeatureRegistryService/GetFeatureMonitor")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/featureGroups/*/featureMonitors/*}")
@@ -2514,7 +2739,7 @@ func (c *featureRegistryRESTClient) GetFeatureMonitor(ctx context.Context, req *
 // ListFeatureMonitors lists FeatureGroups in a given project and location.
 func (c *featureRegistryRESTClient) ListFeatureMonitors(ctx context.Context, req *aiplatformpb.ListFeatureMonitorsRequest, opts ...gax.CallOption) *FeatureMonitorIterator {
 	it := &FeatureMonitorIterator{}
-	req = proto.Clone(req).(*aiplatformpb.ListFeatureMonitorsRequest)
+	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	it.InternalFetch = func(pageSize int, pageToken string) ([]*aiplatformpb.FeatureMonitor, string, error) {
 		resp := &aiplatformpb.ListFeatureMonitorsResponse{}
@@ -2528,6 +2753,11 @@ func (c *featureRegistryRESTClient) ListFeatureMonitors(ctx context.Context, req
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1beta1/%v/featureMonitors", req.GetParent())
@@ -2608,6 +2838,11 @@ func (c *featureRegistryRESTClient) UpdateFeatureMonitor(ctx context.Context, re
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetFeatureMonitor().GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v", req.GetFeatureMonitor().GetName())
 
 	params := url.Values{}
@@ -2660,8 +2895,12 @@ func (c *featureRegistryRESTClient) UpdateFeatureMonitor(ctx context.Context, re
 	}
 
 	override := fmt.Sprintf("/ui/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*aiplatform.UpdateFeatureMonitorOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateFeatureMonitorOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -2670,6 +2909,11 @@ func (c *featureRegistryRESTClient) UpdateFeatureMonitor(ctx context.Context, re
 func (c *featureRegistryRESTClient) DeleteFeatureMonitor(ctx context.Context, req *aiplatformpb.DeleteFeatureMonitorRequest, opts ...gax.CallOption) (*DeleteFeatureMonitorOperation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v", req.GetName())
@@ -2685,9 +2929,6 @@ func (c *featureRegistryRESTClient) DeleteFeatureMonitor(ctx context.Context, re
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.FeatureRegistryService/DeleteFeatureMonitor")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/featureGroups/*/featureMonitors/*}")
@@ -2720,8 +2961,12 @@ func (c *featureRegistryRESTClient) DeleteFeatureMonitor(ctx context.Context, re
 	}
 
 	override := fmt.Sprintf("/ui/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*aiplatform.DeleteFeatureMonitorOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteFeatureMonitorOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -2737,6 +2982,11 @@ func (c *featureRegistryRESTClient) CreateFeatureMonitorJob(ctx context.Context,
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v/featureMonitorJobs", req.GetParent())
@@ -2755,9 +3005,6 @@ func (c *featureRegistryRESTClient) CreateFeatureMonitorJob(ctx context.Context,
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.FeatureRegistryService/CreateFeatureMonitorJob")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*/featureGroups/*/featureMonitors/*}/featureMonitorJobs")
@@ -2799,6 +3046,11 @@ func (c *featureRegistryRESTClient) GetFeatureMonitorJob(ctx context.Context, re
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v", req.GetName())
 
 	params := url.Values{}
@@ -2812,9 +3064,6 @@ func (c *featureRegistryRESTClient) GetFeatureMonitorJob(ctx context.Context, re
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.FeatureRegistryService/GetFeatureMonitorJob")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/featureGroups/*/featureMonitors/*/featureMonitorJobs/*}")
@@ -2853,7 +3102,7 @@ func (c *featureRegistryRESTClient) GetFeatureMonitorJob(ctx context.Context, re
 // ListFeatureMonitorJobs list feature monitor jobs.
 func (c *featureRegistryRESTClient) ListFeatureMonitorJobs(ctx context.Context, req *aiplatformpb.ListFeatureMonitorJobsRequest, opts ...gax.CallOption) *FeatureMonitorJobIterator {
 	it := &FeatureMonitorJobIterator{}
-	req = proto.Clone(req).(*aiplatformpb.ListFeatureMonitorJobsRequest)
+	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	it.InternalFetch = func(pageSize int, pageToken string) ([]*aiplatformpb.FeatureMonitorJob, string, error) {
 		resp := &aiplatformpb.ListFeatureMonitorJobsResponse{}
@@ -2867,6 +3116,11 @@ func (c *featureRegistryRESTClient) ListFeatureMonitorJobs(ctx context.Context, 
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1beta1/%v/featureMonitorJobs", req.GetParent())
@@ -2940,6 +3194,11 @@ func (c *featureRegistryRESTClient) GetLocation(ctx context.Context, req *locati
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/ui/%v", req.GetName())
 
 	params := url.Values{}
@@ -2991,7 +3250,7 @@ func (c *featureRegistryRESTClient) GetLocation(ctx context.Context, req *locati
 // ListLocations lists information about the supported locations for this service.
 func (c *featureRegistryRESTClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
 	it := &LocationIterator{}
-	req = proto.Clone(req).(*locationpb.ListLocationsRequest)
+	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	it.InternalFetch = func(pageSize int, pageToken string) ([]*locationpb.Location, string, error) {
 		resp := &locationpb.ListLocationsResponse{}
@@ -3005,6 +3264,11 @@ func (c *featureRegistryRESTClient) ListLocations(ctx context.Context, req *loca
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetName(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/ui/%v/locations", req.GetName())
@@ -3082,6 +3346,11 @@ func (c *featureRegistryRESTClient) GetIamPolicy(ctx context.Context, req *iampb
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetResource(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v:getIamPolicy", req.GetResource())
 
 	params := url.Values{}
@@ -3095,9 +3364,6 @@ func (c *featureRegistryRESTClient) GetIamPolicy(ctx context.Context, req *iampb
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/GetIamPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{resource=projects/*/locations/*/featurestores/*}:getIamPolicy")
@@ -3149,6 +3415,11 @@ func (c *featureRegistryRESTClient) SetIamPolicy(ctx context.Context, req *iampb
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetResource(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v:setIamPolicy", req.GetResource())
 
 	params := url.Values{}
@@ -3162,9 +3433,6 @@ func (c *featureRegistryRESTClient) SetIamPolicy(ctx context.Context, req *iampb
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/SetIamPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{resource=projects/*/locations/*/featurestores/*}:setIamPolicy")
@@ -3218,6 +3486,11 @@ func (c *featureRegistryRESTClient) TestIamPermissions(ctx context.Context, req 
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetResource(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v:testIamPermissions", req.GetResource())
 
 	params := url.Values{}
@@ -3231,9 +3504,6 @@ func (c *featureRegistryRESTClient) TestIamPermissions(ctx context.Context, req 
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/TestIamPermissions")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{resource=projects/*/locations/*/featurestores/*}:testIamPermissions")
@@ -3275,6 +3545,11 @@ func (c *featureRegistryRESTClient) CancelOperation(ctx context.Context, req *lo
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/ui/%v:cancel", req.GetName())
 
 	params := url.Values{}
@@ -3314,6 +3589,11 @@ func (c *featureRegistryRESTClient) DeleteOperation(ctx context.Context, req *lo
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/ui/%v", req.GetName())
 
 	params := url.Values{}
@@ -3351,6 +3631,11 @@ func (c *featureRegistryRESTClient) DeleteOperation(ctx context.Context, req *lo
 func (c *featureRegistryRESTClient) GetOperation(ctx context.Context, req *longrunningpb.GetOperationRequest, opts ...gax.CallOption) (*longrunningpb.Operation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/ui/%v", req.GetName())
@@ -3404,7 +3689,7 @@ func (c *featureRegistryRESTClient) GetOperation(ctx context.Context, req *longr
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *featureRegistryRESTClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
 	it := &OperationIterator{}
-	req = proto.Clone(req).(*longrunningpb.ListOperationsRequest)
+	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	it.InternalFetch = func(pageSize int, pageToken string) ([]*longrunningpb.Operation, string, error) {
 		resp := &longrunningpb.ListOperationsResponse{}
@@ -3418,6 +3703,11 @@ func (c *featureRegistryRESTClient) ListOperations(ctx context.Context, req *lon
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetName(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/ui/%v/operations", req.GetName())
@@ -3491,6 +3781,11 @@ func (c *featureRegistryRESTClient) WaitOperation(ctx context.Context, req *long
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/ui/%v:wait", req.GetName())
 
 	params := url.Values{}
@@ -3550,7 +3845,7 @@ func (c *featureRegistryRESTClient) WaitOperation(ctx context.Context, req *long
 // The name must be that of a previously created BatchCreateFeaturesOperation, possibly from a different process.
 func (c *featureRegistryGRPCClient) BatchCreateFeaturesOperation(name string) *BatchCreateFeaturesOperation {
 	return &BatchCreateFeaturesOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*aiplatform.BatchCreateFeaturesOperation"),
 	}
 }
 
@@ -3559,7 +3854,7 @@ func (c *featureRegistryGRPCClient) BatchCreateFeaturesOperation(name string) *B
 func (c *featureRegistryRESTClient) BatchCreateFeaturesOperation(name string) *BatchCreateFeaturesOperation {
 	override := fmt.Sprintf("/ui/%s", name)
 	return &BatchCreateFeaturesOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*aiplatform.BatchCreateFeaturesOperation"),
 		pollPath: override,
 	}
 }
@@ -3568,7 +3863,7 @@ func (c *featureRegistryRESTClient) BatchCreateFeaturesOperation(name string) *B
 // The name must be that of a previously created CreateFeatureOperation, possibly from a different process.
 func (c *featureRegistryGRPCClient) CreateFeatureOperation(name string) *CreateFeatureOperation {
 	return &CreateFeatureOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*aiplatform.CreateFeatureOperation"),
 	}
 }
 
@@ -3577,7 +3872,7 @@ func (c *featureRegistryGRPCClient) CreateFeatureOperation(name string) *CreateF
 func (c *featureRegistryRESTClient) CreateFeatureOperation(name string) *CreateFeatureOperation {
 	override := fmt.Sprintf("/ui/%s", name)
 	return &CreateFeatureOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*aiplatform.CreateFeatureOperation"),
 		pollPath: override,
 	}
 }
@@ -3586,7 +3881,7 @@ func (c *featureRegistryRESTClient) CreateFeatureOperation(name string) *CreateF
 // The name must be that of a previously created CreateFeatureGroupOperation, possibly from a different process.
 func (c *featureRegistryGRPCClient) CreateFeatureGroupOperation(name string) *CreateFeatureGroupOperation {
 	return &CreateFeatureGroupOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*aiplatform.CreateFeatureGroupOperation"),
 	}
 }
 
@@ -3595,7 +3890,7 @@ func (c *featureRegistryGRPCClient) CreateFeatureGroupOperation(name string) *Cr
 func (c *featureRegistryRESTClient) CreateFeatureGroupOperation(name string) *CreateFeatureGroupOperation {
 	override := fmt.Sprintf("/ui/%s", name)
 	return &CreateFeatureGroupOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*aiplatform.CreateFeatureGroupOperation"),
 		pollPath: override,
 	}
 }
@@ -3604,7 +3899,7 @@ func (c *featureRegistryRESTClient) CreateFeatureGroupOperation(name string) *Cr
 // The name must be that of a previously created CreateFeatureMonitorOperation, possibly from a different process.
 func (c *featureRegistryGRPCClient) CreateFeatureMonitorOperation(name string) *CreateFeatureMonitorOperation {
 	return &CreateFeatureMonitorOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*aiplatform.CreateFeatureMonitorOperation"),
 	}
 }
 
@@ -3613,7 +3908,7 @@ func (c *featureRegistryGRPCClient) CreateFeatureMonitorOperation(name string) *
 func (c *featureRegistryRESTClient) CreateFeatureMonitorOperation(name string) *CreateFeatureMonitorOperation {
 	override := fmt.Sprintf("/ui/%s", name)
 	return &CreateFeatureMonitorOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*aiplatform.CreateFeatureMonitorOperation"),
 		pollPath: override,
 	}
 }
@@ -3622,7 +3917,7 @@ func (c *featureRegistryRESTClient) CreateFeatureMonitorOperation(name string) *
 // The name must be that of a previously created DeleteFeatureOperation, possibly from a different process.
 func (c *featureRegistryGRPCClient) DeleteFeatureOperation(name string) *DeleteFeatureOperation {
 	return &DeleteFeatureOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*aiplatform.DeleteFeatureOperation"),
 	}
 }
 
@@ -3631,7 +3926,7 @@ func (c *featureRegistryGRPCClient) DeleteFeatureOperation(name string) *DeleteF
 func (c *featureRegistryRESTClient) DeleteFeatureOperation(name string) *DeleteFeatureOperation {
 	override := fmt.Sprintf("/ui/%s", name)
 	return &DeleteFeatureOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*aiplatform.DeleteFeatureOperation"),
 		pollPath: override,
 	}
 }
@@ -3640,7 +3935,7 @@ func (c *featureRegistryRESTClient) DeleteFeatureOperation(name string) *DeleteF
 // The name must be that of a previously created DeleteFeatureGroupOperation, possibly from a different process.
 func (c *featureRegistryGRPCClient) DeleteFeatureGroupOperation(name string) *DeleteFeatureGroupOperation {
 	return &DeleteFeatureGroupOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*aiplatform.DeleteFeatureGroupOperation"),
 	}
 }
 
@@ -3649,7 +3944,7 @@ func (c *featureRegistryGRPCClient) DeleteFeatureGroupOperation(name string) *De
 func (c *featureRegistryRESTClient) DeleteFeatureGroupOperation(name string) *DeleteFeatureGroupOperation {
 	override := fmt.Sprintf("/ui/%s", name)
 	return &DeleteFeatureGroupOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*aiplatform.DeleteFeatureGroupOperation"),
 		pollPath: override,
 	}
 }
@@ -3658,7 +3953,7 @@ func (c *featureRegistryRESTClient) DeleteFeatureGroupOperation(name string) *De
 // The name must be that of a previously created DeleteFeatureMonitorOperation, possibly from a different process.
 func (c *featureRegistryGRPCClient) DeleteFeatureMonitorOperation(name string) *DeleteFeatureMonitorOperation {
 	return &DeleteFeatureMonitorOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*aiplatform.DeleteFeatureMonitorOperation"),
 	}
 }
 
@@ -3667,7 +3962,7 @@ func (c *featureRegistryGRPCClient) DeleteFeatureMonitorOperation(name string) *
 func (c *featureRegistryRESTClient) DeleteFeatureMonitorOperation(name string) *DeleteFeatureMonitorOperation {
 	override := fmt.Sprintf("/ui/%s", name)
 	return &DeleteFeatureMonitorOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*aiplatform.DeleteFeatureMonitorOperation"),
 		pollPath: override,
 	}
 }
@@ -3676,7 +3971,7 @@ func (c *featureRegistryRESTClient) DeleteFeatureMonitorOperation(name string) *
 // The name must be that of a previously created UpdateFeatureOperation, possibly from a different process.
 func (c *featureRegistryGRPCClient) UpdateFeatureOperation(name string) *UpdateFeatureOperation {
 	return &UpdateFeatureOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*aiplatform.UpdateFeatureOperation"),
 	}
 }
 
@@ -3685,7 +3980,7 @@ func (c *featureRegistryGRPCClient) UpdateFeatureOperation(name string) *UpdateF
 func (c *featureRegistryRESTClient) UpdateFeatureOperation(name string) *UpdateFeatureOperation {
 	override := fmt.Sprintf("/ui/%s", name)
 	return &UpdateFeatureOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*aiplatform.UpdateFeatureOperation"),
 		pollPath: override,
 	}
 }
@@ -3694,7 +3989,7 @@ func (c *featureRegistryRESTClient) UpdateFeatureOperation(name string) *UpdateF
 // The name must be that of a previously created UpdateFeatureGroupOperation, possibly from a different process.
 func (c *featureRegistryGRPCClient) UpdateFeatureGroupOperation(name string) *UpdateFeatureGroupOperation {
 	return &UpdateFeatureGroupOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*aiplatform.UpdateFeatureGroupOperation"),
 	}
 }
 
@@ -3703,7 +3998,7 @@ func (c *featureRegistryGRPCClient) UpdateFeatureGroupOperation(name string) *Up
 func (c *featureRegistryRESTClient) UpdateFeatureGroupOperation(name string) *UpdateFeatureGroupOperation {
 	override := fmt.Sprintf("/ui/%s", name)
 	return &UpdateFeatureGroupOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*aiplatform.UpdateFeatureGroupOperation"),
 		pollPath: override,
 	}
 }
@@ -3712,7 +4007,7 @@ func (c *featureRegistryRESTClient) UpdateFeatureGroupOperation(name string) *Up
 // The name must be that of a previously created UpdateFeatureMonitorOperation, possibly from a different process.
 func (c *featureRegistryGRPCClient) UpdateFeatureMonitorOperation(name string) *UpdateFeatureMonitorOperation {
 	return &UpdateFeatureMonitorOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*aiplatform.UpdateFeatureMonitorOperation"),
 	}
 }
 
@@ -3721,7 +4016,7 @@ func (c *featureRegistryGRPCClient) UpdateFeatureMonitorOperation(name string) *
 func (c *featureRegistryRESTClient) UpdateFeatureMonitorOperation(name string) *UpdateFeatureMonitorOperation {
 	override := fmt.Sprintf("/ui/%s", name)
 	return &UpdateFeatureMonitorOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*aiplatform.UpdateFeatureMonitorOperation"),
 		pollPath: override,
 	}
 }

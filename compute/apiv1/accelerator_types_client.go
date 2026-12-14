@@ -105,7 +105,7 @@ type internalAcceleratorTypesClient interface {
 //
 // The AcceleratorTypes API.
 //
-// This client uses AcceleratorTypes version 2026-09-01.
+// This client uses AcceleratorTypes version 2026-11-01.
 type AcceleratorTypesClient struct {
 	// The internal transport-dependent client.
 	internalClient internalAcceleratorTypesClient
@@ -275,7 +275,7 @@ func (c *acceleratorTypesRESTClient) setGoogleClientInfo(keyval ...string) {
 	kv = append(kv, "gapic", getVersionClient(), "gax", gax.Version, "rest", "UNKNOWN", "pb", protoVersion)
 	c.xGoogHeaders = []string{
 		"x-goog-api-client", gax.XGoogHeader(kv...),
-		"x-goog-api-version", "2026-09-01",
+		"x-goog-api-version", "2026-11-01",
 	}
 }
 

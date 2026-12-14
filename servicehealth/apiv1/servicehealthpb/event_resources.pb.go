@@ -331,12 +331,11 @@ const (
 	Event_MERGED Event_DetailedState = 4
 	// The incident was automatically closed because of the following reasons:
 	//
-	//   - The impact of the incident could not be confirmed.
+	//  * The impact of the incident could not be confirmed.
+	//  * The incident was intermittent or resolved itself.
 	//
-	//   - The incident was intermittent or resolved itself.
-	//
-	//     The incident does not have a resolution because no action or
-	//     investigation happened. If it is intermittent, the incident may reopen.
+	//  The incident does not have a resolution because no action or
+	//  investigation happened. If it is intermittent, the incident may reopen.
 	Event_AUTO_CLOSED Event_DetailedState = 9
 	// Upon investigation, Google engineers concluded that the incident is not
 	// affecting a Google Cloud product. This state can change if the incident
@@ -647,12 +646,11 @@ const (
 	OrganizationEvent_MERGED OrganizationEvent_DetailedState = 4
 	// The incident was automatically closed because of the following reasons:
 	//
-	//   - The impact of the incident could not be confirmed.
+	//  * The impact of the incident could not be confirmed.
+	//  * The incident was intermittent or resolved itself.
 	//
-	//   - The incident was intermittent or resolved itself.
-	//
-	//     The incident does not have a resolution because no action or
-	//     investigation happened. If it is intermittent, the incident may reopen.
+	//  The incident does not have a resolution because no action or
+	//  investigation happened. If it is intermittent, the incident may reopen.
 	OrganizationEvent_AUTO_CLOSED OrganizationEvent_DetailedState = 9
 	// Upon investigation, Google engineers concluded that the incident is not
 	// affecting a Google Cloud product. This state can change if the incident
@@ -1927,8 +1925,7 @@ type ListOrganizationImpactsRequest struct {
 	// Optional. The maximum number of events that should be returned. Acceptable
 	// values are `1` to `100`, inclusive. The default value is `10`.
 	//
-	//	If more results are available, the service returns a
-	//
+	//  If more results are available, the service returns a
 	// `next_page_token` that can be used to get the next page of results in
 	// subsequent list requests. The service may return fewer
 	// [impacts](/service-health/docs/reference/rest/v1beta/organizations.locations.organizationImpacts#OrganizationImpact)

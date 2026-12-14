@@ -581,7 +581,6 @@ type Blob struct {
 	// Examples:
 	//   - image/png
 	//   - image/jpeg
-	//
 	// If an unsupported MIME type is provided, an error will be returned. For a
 	// complete list of supported types, see [Supported file
 	// formats](https://ai.google.dev/gemini-api/docs/prompting_with_media#supported_file_formats).
@@ -1385,10 +1384,9 @@ type Schema struct {
 	Type Type `protobuf:"varint,1,opt,name=type,proto3,enum=google.ai.generativelanguage.v1alpha.Type" json:"type,omitempty"`
 	// Optional. The format of the data. This is used only for primitive
 	// datatypes. Supported formats:
-	//
-	//	for NUMBER type: float, double
-	//	for INTEGER type: int32, int64
-	//	for STRING type: enum
+	//  for NUMBER type: float, double
+	//  for INTEGER type: int32, int64
+	//  for STRING type: enum
 	Format string `protobuf:"bytes,2,opt,name=format,proto3" json:"format,omitempty"`
 	// Optional. A brief description of the parameter. This could contain examples
 	// of use. Parameter description may be formatted as Markdown.

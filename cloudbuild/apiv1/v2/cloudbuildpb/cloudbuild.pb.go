@@ -18,8 +18,6 @@
 // 	protoc        v6.33.2
 // source: google/devtools/cloudbuild/v1/cloudbuild.proto
 
-// LINT: LEGACY_NAMES
-
 package cloudbuildpb
 
 import (
@@ -30,6 +28,7 @@ import (
 	longrunningpb "cloud.google.com/go/longrunning/autogen/longrunningpb"
 	_ "google.golang.org/genproto/googleapis/api/annotations"
 	httpbody "google.golang.org/genproto/googleapis/api/httpbody"
+	status "google.golang.org/genproto/googleapis/rpc/status"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	durationpb "google.golang.org/protobuf/types/known/durationpb"
@@ -44,6 +43,132 @@ const (
 	// Verify that runtime/protoimpl is sufficiently up-to-date.
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
+
+// EventType represents the type of event to which
+// a BuildTrigger responds.
+type EventType int32
+
+const (
+	// EVENT_TYPE_UNSPECIFIED event_types are ignored.
+	EventType_EVENT_TYPE_UNSPECIFIED EventType = 0
+	// REPO corresponds to the supported VCS
+	// integrations.
+	EventType_REPO EventType = 1
+	// WEBHOOK corresponds to webhook triggers.
+	EventType_WEBHOOK EventType = 2
+	// PUBSUB corresponds to pubsub triggers.
+	EventType_PUBSUB EventType = 3
+	// MANUAL corresponds to manual-only invoked
+	// triggers.
+	EventType_MANUAL EventType = 4
+)
+
+// Enum value maps for EventType.
+var (
+	EventType_name = map[int32]string{
+		0: "EVENT_TYPE_UNSPECIFIED",
+		1: "REPO",
+		2: "WEBHOOK",
+		3: "PUBSUB",
+		4: "MANUAL",
+	}
+	EventType_value = map[string]int32{
+		"EVENT_TYPE_UNSPECIFIED": 0,
+		"REPO":                   1,
+		"WEBHOOK":                2,
+		"PUBSUB":                 3,
+		"MANUAL":                 4,
+	}
+)
+
+func (x EventType) Enum() *EventType {
+	p := new(EventType)
+	*p = x
+	return p
+}
+
+func (x EventType) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (EventType) Descriptor() protoreflect.EnumDescriptor {
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[0].Descriptor()
+}
+
+func (EventType) Type() protoreflect.EnumType {
+	return &file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[0]
+}
+
+func (x EventType) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use EventType.Descriptor instead.
+func (EventType) EnumDescriptor() ([]byte, []int) {
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{0}
+}
+
+// A collection of VM machine types. Each series includes all machine
+// generations and processor variants for that machine type. For example,
+// `MACHINE_SERIES_N` includes N4 (Intel), N4D (AMD), N4A (Axion), and older
+// generations like N2 and N2D.
+//
+// This enum is not frozen; new values may be added in the future.
+type MachineSeries int32
+
+const (
+	// Should not be used.
+	MachineSeries_MACHINE_SERIES_UNSPECIFIED MachineSeries = 0
+	// Cost-optimized machines such as E2.
+	MachineSeries_MACHINE_SERIES_E MachineSeries = 1
+	// General-purpose machines such as N4.
+	MachineSeries_MACHINE_SERIES_N MachineSeries = 2
+	// Performance-optimized machines such as C4.
+	MachineSeries_MACHINE_SERIES_C MachineSeries = 3
+)
+
+// Enum value maps for MachineSeries.
+var (
+	MachineSeries_name = map[int32]string{
+		0: "MACHINE_SERIES_UNSPECIFIED",
+		1: "MACHINE_SERIES_E",
+		2: "MACHINE_SERIES_N",
+		3: "MACHINE_SERIES_C",
+	}
+	MachineSeries_value = map[string]int32{
+		"MACHINE_SERIES_UNSPECIFIED": 0,
+		"MACHINE_SERIES_E":           1,
+		"MACHINE_SERIES_N":           2,
+		"MACHINE_SERIES_C":           3,
+	}
+)
+
+func (x MachineSeries) Enum() *MachineSeries {
+	p := new(MachineSeries)
+	*p = x
+	return p
+}
+
+func (x MachineSeries) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (MachineSeries) Descriptor() protoreflect.EnumDescriptor {
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[1].Descriptor()
+}
+
+func (MachineSeries) Type() protoreflect.EnumType {
+	return &file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[1]
+}
+
+func (x MachineSeries) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use MachineSeries.Descriptor instead.
+func (MachineSeries) EnumDescriptor() ([]byte, []int) {
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{1}
+}
 
 // Specifies the tool to fetch the source file for the build.
 type StorageSource_SourceFetcher int32
@@ -82,11 +207,11 @@ func (x StorageSource_SourceFetcher) String() string {
 }
 
 func (StorageSource_SourceFetcher) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[0].Descriptor()
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[2].Descriptor()
 }
 
 func (StorageSource_SourceFetcher) Type() protoreflect.EnumType {
-	return &file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[0]
+	return &file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[2]
 }
 
 func (x StorageSource_SourceFetcher) Number() protoreflect.EnumNumber {
@@ -96,6 +221,63 @@ func (x StorageSource_SourceFetcher) Number() protoreflect.EnumNumber {
 // Deprecated: Use StorageSource_SourceFetcher.Descriptor instead.
 func (StorageSource_SourceFetcher) EnumDescriptor() ([]byte, []int) {
 	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{4, 0}
+}
+
+// Possible values for the OCI media type of the artifact.
+// See https://specs.opencontainers.org/image-spec/media-types/ for more
+// details.
+type BuiltImage_OCIMediaType int32
+
+const (
+	// Default value.
+	BuiltImage_OCI_MEDIA_TYPE_UNSPECIFIED BuiltImage_OCIMediaType = 0
+	// The artifact is an image manifest, which represents a single image with
+	// all its layers.
+	BuiltImage_IMAGE_MANIFEST BuiltImage_OCIMediaType = 1
+	// The artifact is an image index, which can contain a list of image
+	// manifests.
+	BuiltImage_IMAGE_INDEX BuiltImage_OCIMediaType = 2
+)
+
+// Enum value maps for BuiltImage_OCIMediaType.
+var (
+	BuiltImage_OCIMediaType_name = map[int32]string{
+		0: "OCI_MEDIA_TYPE_UNSPECIFIED",
+		1: "IMAGE_MANIFEST",
+		2: "IMAGE_INDEX",
+	}
+	BuiltImage_OCIMediaType_value = map[string]int32{
+		"OCI_MEDIA_TYPE_UNSPECIFIED": 0,
+		"IMAGE_MANIFEST":             1,
+		"IMAGE_INDEX":                2,
+	}
+)
+
+func (x BuiltImage_OCIMediaType) Enum() *BuiltImage_OCIMediaType {
+	p := new(BuiltImage_OCIMediaType)
+	*p = x
+	return p
+}
+
+func (x BuiltImage_OCIMediaType) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (BuiltImage_OCIMediaType) Descriptor() protoreflect.EnumDescriptor {
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[3].Descriptor()
+}
+
+func (BuiltImage_OCIMediaType) Type() protoreflect.EnumType {
+	return &file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[3]
+}
+
+func (x BuiltImage_OCIMediaType) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use BuiltImage_OCIMediaType.Descriptor instead.
+func (BuiltImage_OCIMediaType) EnumDescriptor() ([]byte, []int) {
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{11, 0}
 }
 
 // Possible status of a build or build step.
@@ -164,11 +346,11 @@ func (x Build_Status) String() string {
 }
 
 func (Build_Status) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[1].Descriptor()
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[4].Descriptor()
 }
 
 func (Build_Status) Type() protoreflect.EnumType {
-	return &file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[1]
+	return &file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[4]
 }
 
 func (x Build_Status) Number() protoreflect.EnumNumber {
@@ -177,7 +359,7 @@ func (x Build_Status) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use Build_Status.Descriptor instead.
 func (Build_Status) EnumDescriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{19, 0}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{24, 0}
 }
 
 // The relative importance of this warning.
@@ -221,11 +403,11 @@ func (x Build_Warning_Priority) String() string {
 }
 
 func (Build_Warning_Priority) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[2].Descriptor()
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[5].Descriptor()
 }
 
 func (Build_Warning_Priority) Type() protoreflect.EnumType {
-	return &file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[2]
+	return &file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[5]
 }
 
 func (x Build_Warning_Priority) Number() protoreflect.EnumNumber {
@@ -234,7 +416,7 @@ func (x Build_Warning_Priority) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use Build_Warning_Priority.Descriptor instead.
 func (Build_Warning_Priority) EnumDescriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{19, 0, 0}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{24, 0, 0}
 }
 
 // The name of a fatal problem encountered during the execution of the
@@ -291,11 +473,11 @@ func (x Build_FailureInfo_FailureType) String() string {
 }
 
 func (Build_FailureInfo_FailureType) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[3].Descriptor()
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[6].Descriptor()
 }
 
 func (Build_FailureInfo_FailureType) Type() protoreflect.EnumType {
-	return &file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[3]
+	return &file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[6]
 }
 
 func (x Build_FailureInfo_FailureType) Number() protoreflect.EnumNumber {
@@ -304,7 +486,7 @@ func (x Build_FailureInfo_FailureType) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use Build_FailureInfo_FailureType.Descriptor instead.
 func (Build_FailureInfo_FailureType) EnumDescriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{19, 1, 0}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{24, 1, 0}
 }
 
 // Specifies the hash algorithm, if any.
@@ -321,6 +503,8 @@ const (
 	Hash_GO_MODULE_H1 Hash_HashType = 3
 	// Use a sha512 hash.
 	Hash_SHA512 Hash_HashType = 4
+	// Use a dirsum_sha256 hash.
+	Hash_DIRSUM_SHA256 Hash_HashType = 5
 )
 
 // Enum value maps for Hash_HashType.
@@ -331,13 +515,15 @@ var (
 		2: "MD5",
 		3: "GO_MODULE_H1",
 		4: "SHA512",
+		5: "DIRSUM_SHA256",
 	}
 	Hash_HashType_value = map[string]int32{
-		"NONE":         0,
-		"SHA256":       1,
-		"MD5":          2,
-		"GO_MODULE_H1": 3,
-		"SHA512":       4,
+		"NONE":          0,
+		"SHA256":        1,
+		"MD5":           2,
+		"GO_MODULE_H1":  3,
+		"SHA512":        4,
+		"DIRSUM_SHA256": 5,
 	}
 )
 
@@ -352,11 +538,11 @@ func (x Hash_HashType) String() string {
 }
 
 func (Hash_HashType) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[4].Descriptor()
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[7].Descriptor()
 }
 
 func (Hash_HashType) Type() protoreflect.EnumType {
-	return &file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[4]
+	return &file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[7]
 }
 
 func (x Hash_HashType) Number() protoreflect.EnumNumber {
@@ -365,7 +551,7 @@ func (x Hash_HashType) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use Hash_HashType.Descriptor instead.
 func (Hash_HashType) EnumDescriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{27, 0}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{32, 0}
 }
 
 // Specifies the current state of a build's approval.
@@ -413,11 +599,11 @@ func (x BuildApproval_State) String() string {
 }
 
 func (BuildApproval_State) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[5].Descriptor()
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[8].Descriptor()
 }
 
 func (BuildApproval_State) Type() protoreflect.EnumType {
-	return &file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[5]
+	return &file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[8]
 }
 
 func (x BuildApproval_State) Number() protoreflect.EnumNumber {
@@ -426,7 +612,7 @@ func (x BuildApproval_State) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use BuildApproval_State.Descriptor instead.
 func (BuildApproval_State) EnumDescriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{38, 0}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{43, 0}
 }
 
 // Specifies whether or not this manual approval result is to approve
@@ -467,11 +653,11 @@ func (x ApprovalResult_Decision) String() string {
 }
 
 func (ApprovalResult_Decision) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[6].Descriptor()
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[9].Descriptor()
 }
 
 func (ApprovalResult_Decision) Type() protoreflect.EnumType {
-	return &file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[6]
+	return &file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[9]
 }
 
 func (x ApprovalResult_Decision) Number() protoreflect.EnumNumber {
@@ -480,7 +666,7 @@ func (x ApprovalResult_Decision) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use ApprovalResult_Decision.Descriptor instead.
 func (ApprovalResult_Decision) EnumDescriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{40, 0}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{45, 0}
 }
 
 // The type of the repo, since it may not be explicit from the `repo` field
@@ -500,6 +686,8 @@ const (
 	GitFileSource_BITBUCKET_SERVER GitFileSource_RepoType = 3
 	// A GitLab-hosted repo.
 	GitFileSource_GITLAB GitFileSource_RepoType = 4
+	// A Bitbucket Cloud-hosted repo.
+	GitFileSource_BITBUCKET_CLOUD GitFileSource_RepoType = 5
 )
 
 // Enum value maps for GitFileSource_RepoType.
@@ -510,6 +698,7 @@ var (
 		2: "GITHUB",
 		3: "BITBUCKET_SERVER",
 		4: "GITLAB",
+		5: "BITBUCKET_CLOUD",
 	}
 	GitFileSource_RepoType_value = map[string]int32{
 		"UNKNOWN":                   0,
@@ -517,6 +706,7 @@ var (
 		"GITHUB":                    2,
 		"BITBUCKET_SERVER":          3,
 		"GITLAB":                    4,
+		"BITBUCKET_CLOUD":           5,
 	}
 )
 
@@ -531,11 +721,11 @@ func (x GitFileSource_RepoType) String() string {
 }
 
 func (GitFileSource_RepoType) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[7].Descriptor()
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[10].Descriptor()
 }
 
 func (GitFileSource_RepoType) Type() protoreflect.EnumType {
-	return &file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[7]
+	return &file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[10]
 }
 
 func (x GitFileSource_RepoType) Number() protoreflect.EnumNumber {
@@ -544,7 +734,56 @@ func (x GitFileSource_RepoType) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use GitFileSource_RepoType.Descriptor instead.
 func (GitFileSource_RepoType) EnumDescriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{42, 0}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{47, 0}
+}
+
+// The options of enabling showing build logs on GitHub.
+type BuildTrigger_IncludeBuildLogs int32
+
+const (
+	// Build logs will not be shown on GitHub.
+	BuildTrigger_INCLUDE_BUILD_LOGS_UNSPECIFIED BuildTrigger_IncludeBuildLogs = 0
+	// Build logs will be shown on GitHub.
+	BuildTrigger_INCLUDE_BUILD_LOGS_WITH_STATUS BuildTrigger_IncludeBuildLogs = 1
+)
+
+// Enum value maps for BuildTrigger_IncludeBuildLogs.
+var (
+	BuildTrigger_IncludeBuildLogs_name = map[int32]string{
+		0: "INCLUDE_BUILD_LOGS_UNSPECIFIED",
+		1: "INCLUDE_BUILD_LOGS_WITH_STATUS",
+	}
+	BuildTrigger_IncludeBuildLogs_value = map[string]int32{
+		"INCLUDE_BUILD_LOGS_UNSPECIFIED": 0,
+		"INCLUDE_BUILD_LOGS_WITH_STATUS": 1,
+	}
+)
+
+func (x BuildTrigger_IncludeBuildLogs) Enum() *BuildTrigger_IncludeBuildLogs {
+	p := new(BuildTrigger_IncludeBuildLogs)
+	*p = x
+	return p
+}
+
+func (x BuildTrigger_IncludeBuildLogs) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (BuildTrigger_IncludeBuildLogs) Descriptor() protoreflect.EnumDescriptor {
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[11].Descriptor()
+}
+
+func (BuildTrigger_IncludeBuildLogs) Type() protoreflect.EnumType {
+	return &file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[11]
+}
+
+func (x BuildTrigger_IncludeBuildLogs) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use BuildTrigger_IncludeBuildLogs.Descriptor instead.
+func (BuildTrigger_IncludeBuildLogs) EnumDescriptor() ([]byte, []int) {
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{48, 0}
 }
 
 // All possible SCM repo types from Repo API.
@@ -559,6 +798,10 @@ const (
 	RepositoryEventConfig_GITHUB_ENTERPRISE RepositoryEventConfig_RepositoryType = 2
 	// The SCM repo is GITLAB Enterprise.
 	RepositoryEventConfig_GITLAB_ENTERPRISE RepositoryEventConfig_RepositoryType = 3
+	// The SCM repo is BITBUCKET Data Center.
+	RepositoryEventConfig_BITBUCKET_DATA_CENTER RepositoryEventConfig_RepositoryType = 4
+	// The SCM repo is BITBUCKET Cloud.
+	RepositoryEventConfig_BITBUCKET_CLOUD RepositoryEventConfig_RepositoryType = 5
 )
 
 // Enum value maps for RepositoryEventConfig_RepositoryType.
@@ -568,12 +811,16 @@ var (
 		1: "GITHUB",
 		2: "GITHUB_ENTERPRISE",
 		3: "GITLAB_ENTERPRISE",
+		4: "BITBUCKET_DATA_CENTER",
+		5: "BITBUCKET_CLOUD",
 	}
 	RepositoryEventConfig_RepositoryType_value = map[string]int32{
 		"REPOSITORY_TYPE_UNSPECIFIED": 0,
 		"GITHUB":                      1,
 		"GITHUB_ENTERPRISE":           2,
 		"GITLAB_ENTERPRISE":           3,
+		"BITBUCKET_DATA_CENTER":       4,
+		"BITBUCKET_CLOUD":             5,
 	}
 )
 
@@ -588,11 +835,11 @@ func (x RepositoryEventConfig_RepositoryType) String() string {
 }
 
 func (RepositoryEventConfig_RepositoryType) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[8].Descriptor()
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[12].Descriptor()
 }
 
 func (RepositoryEventConfig_RepositoryType) Type() protoreflect.EnumType {
-	return &file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[8]
+	return &file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[12]
 }
 
 func (x RepositoryEventConfig_RepositoryType) Number() protoreflect.EnumNumber {
@@ -601,7 +848,76 @@ func (x RepositoryEventConfig_RepositoryType) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use RepositoryEventConfig_RepositoryType.Descriptor instead.
 func (RepositoryEventConfig_RepositoryType) EnumDescriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{44, 0}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{49, 0}
+}
+
+// All possible SCM repo types from DeveloperConnect
+type DeveloperConnectEventConfig_GitRepositoryLinkType int32
+
+const (
+	// If unspecified, GitRepositoryLinkType defaults to GITHUB.
+	DeveloperConnectEventConfig_GIT_REPOSITORY_LINK_TYPE_UNSPECIFIED DeveloperConnectEventConfig_GitRepositoryLinkType = 0
+	// The SCM repo is GITHUB.
+	DeveloperConnectEventConfig_GITHUB DeveloperConnectEventConfig_GitRepositoryLinkType = 1
+	// The SCM repo is GITHUB_ENTERPRISE.
+	DeveloperConnectEventConfig_GITHUB_ENTERPRISE DeveloperConnectEventConfig_GitRepositoryLinkType = 2
+	// The SCM repo is GITLAB.
+	DeveloperConnectEventConfig_GITLAB DeveloperConnectEventConfig_GitRepositoryLinkType = 3
+	// The SCM repo is GITLAB_ENTERPRISE.
+	DeveloperConnectEventConfig_GITLAB_ENTERPRISE DeveloperConnectEventConfig_GitRepositoryLinkType = 4
+	// The SCM repo is BITBUCKET_DATA_CENTER.
+	DeveloperConnectEventConfig_BITBUCKET_DATA_CENTER DeveloperConnectEventConfig_GitRepositoryLinkType = 5
+	// The SCM repo is BITBUCKET_CLOUD.
+	DeveloperConnectEventConfig_BITBUCKET_CLOUD DeveloperConnectEventConfig_GitRepositoryLinkType = 6
+)
+
+// Enum value maps for DeveloperConnectEventConfig_GitRepositoryLinkType.
+var (
+	DeveloperConnectEventConfig_GitRepositoryLinkType_name = map[int32]string{
+		0: "GIT_REPOSITORY_LINK_TYPE_UNSPECIFIED",
+		1: "GITHUB",
+		2: "GITHUB_ENTERPRISE",
+		3: "GITLAB",
+		4: "GITLAB_ENTERPRISE",
+		5: "BITBUCKET_DATA_CENTER",
+		6: "BITBUCKET_CLOUD",
+	}
+	DeveloperConnectEventConfig_GitRepositoryLinkType_value = map[string]int32{
+		"GIT_REPOSITORY_LINK_TYPE_UNSPECIFIED": 0,
+		"GITHUB":                               1,
+		"GITHUB_ENTERPRISE":                    2,
+		"GITLAB":                               3,
+		"GITLAB_ENTERPRISE":                    4,
+		"BITBUCKET_DATA_CENTER":                5,
+		"BITBUCKET_CLOUD":                      6,
+	}
+)
+
+func (x DeveloperConnectEventConfig_GitRepositoryLinkType) Enum() *DeveloperConnectEventConfig_GitRepositoryLinkType {
+	p := new(DeveloperConnectEventConfig_GitRepositoryLinkType)
+	*p = x
+	return p
+}
+
+func (x DeveloperConnectEventConfig_GitRepositoryLinkType) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (DeveloperConnectEventConfig_GitRepositoryLinkType) Descriptor() protoreflect.EnumDescriptor {
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[13].Descriptor()
+}
+
+func (DeveloperConnectEventConfig_GitRepositoryLinkType) Type() protoreflect.EnumType {
+	return &file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[13]
+}
+
+func (x DeveloperConnectEventConfig_GitRepositoryLinkType) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use DeveloperConnectEventConfig_GitRepositoryLinkType.Descriptor instead.
+func (DeveloperConnectEventConfig_GitRepositoryLinkType) EnumDescriptor() ([]byte, []int) {
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{50, 0}
 }
 
 // Enumerates potential issues with the underlying Pub/Sub subscription
@@ -650,11 +966,11 @@ func (x PubsubConfig_State) String() string {
 }
 
 func (PubsubConfig_State) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[9].Descriptor()
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[14].Descriptor()
 }
 
 func (PubsubConfig_State) Type() protoreflect.EnumType {
-	return &file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[9]
+	return &file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[14]
 }
 
 func (x PubsubConfig_State) Number() protoreflect.EnumNumber {
@@ -663,7 +979,7 @@ func (x PubsubConfig_State) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use PubsubConfig_State.Descriptor instead.
 func (PubsubConfig_State) EnumDescriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{46, 0}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{52, 0}
 }
 
 // Enumerates potential issues with the Secret Manager secret provided by the
@@ -704,11 +1020,11 @@ func (x WebhookConfig_State) String() string {
 }
 
 func (WebhookConfig_State) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[10].Descriptor()
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[15].Descriptor()
 }
 
 func (WebhookConfig_State) Type() protoreflect.EnumType {
-	return &file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[10]
+	return &file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[15]
 }
 
 func (x WebhookConfig_State) Number() protoreflect.EnumNumber {
@@ -717,7 +1033,7 @@ func (x WebhookConfig_State) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use WebhookConfig_State.Descriptor instead.
 func (WebhookConfig_State) EnumDescriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{47, 0}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{53, 0}
 }
 
 // Controls whether or not a `/gcbrun` comment is required from a user with
@@ -778,11 +1094,11 @@ func (x PullRequestFilter_CommentControl) String() string {
 }
 
 func (PullRequestFilter_CommentControl) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[11].Descriptor()
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[16].Descriptor()
 }
 
 func (PullRequestFilter_CommentControl) Type() protoreflect.EnumType {
-	return &file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[11]
+	return &file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[16]
 }
 
 func (x PullRequestFilter_CommentControl) Number() protoreflect.EnumNumber {
@@ -791,7 +1107,7 @@ func (x PullRequestFilter_CommentControl) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use PullRequestFilter_CommentControl.Descriptor instead.
 func (PullRequestFilter_CommentControl) EnumDescriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{48, 0}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{55, 0}
 }
 
 // Specifies the manner in which the build should be verified, if at all.
@@ -841,11 +1157,11 @@ func (x BuildOptions_VerifyOption) String() string {
 }
 
 func (BuildOptions_VerifyOption) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[12].Descriptor()
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[17].Descriptor()
 }
 
 func (BuildOptions_VerifyOption) Type() protoreflect.EnumType {
-	return &file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[12]
+	return &file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[17]
 }
 
 func (x BuildOptions_VerifyOption) Number() protoreflect.EnumNumber {
@@ -854,7 +1170,7 @@ func (x BuildOptions_VerifyOption) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use BuildOptions_VerifyOption.Descriptor instead.
 func (BuildOptions_VerifyOption) EnumDescriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{56, 0}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{63, 0}
 }
 
 // Supported Compute Engine machine types.
@@ -916,11 +1232,11 @@ func (x BuildOptions_MachineType) String() string {
 }
 
 func (BuildOptions_MachineType) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[13].Descriptor()
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[18].Descriptor()
 }
 
 func (BuildOptions_MachineType) Type() protoreflect.EnumType {
-	return &file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[13]
+	return &file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[18]
 }
 
 func (x BuildOptions_MachineType) Number() protoreflect.EnumNumber {
@@ -929,7 +1245,7 @@ func (x BuildOptions_MachineType) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use BuildOptions_MachineType.Descriptor instead.
 func (BuildOptions_MachineType) EnumDescriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{56, 1}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{63, 1}
 }
 
 // Specifies the behavior when there is an error in the substitution checks.
@@ -966,11 +1282,11 @@ func (x BuildOptions_SubstitutionOption) String() string {
 }
 
 func (BuildOptions_SubstitutionOption) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[14].Descriptor()
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[19].Descriptor()
 }
 
 func (BuildOptions_SubstitutionOption) Type() protoreflect.EnumType {
-	return &file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[14]
+	return &file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[19]
 }
 
 func (x BuildOptions_SubstitutionOption) Number() protoreflect.EnumNumber {
@@ -979,7 +1295,7 @@ func (x BuildOptions_SubstitutionOption) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use BuildOptions_SubstitutionOption.Descriptor instead.
 func (BuildOptions_SubstitutionOption) EnumDescriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{56, 2}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{63, 2}
 }
 
 // Specifies the behavior when writing build logs to Cloud Storage.
@@ -1020,11 +1336,11 @@ func (x BuildOptions_LogStreamingOption) String() string {
 }
 
 func (BuildOptions_LogStreamingOption) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[15].Descriptor()
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[20].Descriptor()
 }
 
 func (BuildOptions_LogStreamingOption) Type() protoreflect.EnumType {
-	return &file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[15]
+	return &file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[20]
 }
 
 func (x BuildOptions_LogStreamingOption) Number() protoreflect.EnumNumber {
@@ -1033,7 +1349,7 @@ func (x BuildOptions_LogStreamingOption) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use BuildOptions_LogStreamingOption.Descriptor instead.
 func (BuildOptions_LogStreamingOption) EnumDescriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{56, 3}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{63, 3}
 }
 
 // Specifies the logging mode.
@@ -1090,11 +1406,11 @@ func (x BuildOptions_LoggingMode) String() string {
 }
 
 func (BuildOptions_LoggingMode) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[16].Descriptor()
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[21].Descriptor()
 }
 
 func (BuildOptions_LoggingMode) Type() protoreflect.EnumType {
-	return &file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[16]
+	return &file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[21]
 }
 
 func (x BuildOptions_LoggingMode) Number() protoreflect.EnumNumber {
@@ -1103,7 +1419,7 @@ func (x BuildOptions_LoggingMode) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use BuildOptions_LoggingMode.Descriptor instead.
 func (BuildOptions_LoggingMode) EnumDescriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{56, 4}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{63, 4}
 }
 
 // Default Cloud Storage log bucket behavior options.
@@ -1148,11 +1464,11 @@ func (x BuildOptions_DefaultLogsBucketBehavior) String() string {
 }
 
 func (BuildOptions_DefaultLogsBucketBehavior) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[17].Descriptor()
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[22].Descriptor()
 }
 
 func (BuildOptions_DefaultLogsBucketBehavior) Type() protoreflect.EnumType {
-	return &file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[17]
+	return &file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[22]
 }
 
 func (x BuildOptions_DefaultLogsBucketBehavior) Number() protoreflect.EnumNumber {
@@ -1161,7 +1477,7 @@ func (x BuildOptions_DefaultLogsBucketBehavior) Number() protoreflect.EnumNumber
 
 // Deprecated: Use BuildOptions_DefaultLogsBucketBehavior.Descriptor instead.
 func (BuildOptions_DefaultLogsBucketBehavior) EnumDescriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{56, 5}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{63, 5}
 }
 
 // State of the `WorkerPool`.
@@ -1213,11 +1529,11 @@ func (x WorkerPool_State) String() string {
 }
 
 func (WorkerPool_State) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[18].Descriptor()
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[23].Descriptor()
 }
 
 func (WorkerPool_State) Type() protoreflect.EnumType {
-	return &file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[18]
+	return &file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[23]
 }
 
 func (x WorkerPool_State) Number() protoreflect.EnumNumber {
@@ -1226,7 +1542,7 @@ func (x WorkerPool_State) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use WorkerPool_State.Descriptor instead.
 func (WorkerPool_State) EnumDescriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{61, 0}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{94, 0}
 }
 
 // Defines the egress option for the pool.
@@ -1268,11 +1584,11 @@ func (x PrivatePoolV1Config_NetworkConfig_EgressOption) String() string {
 }
 
 func (PrivatePoolV1Config_NetworkConfig_EgressOption) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[19].Descriptor()
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[24].Descriptor()
 }
 
 func (PrivatePoolV1Config_NetworkConfig_EgressOption) Type() protoreflect.EnumType {
-	return &file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[19]
+	return &file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes[24]
 }
 
 func (x PrivatePoolV1Config_NetworkConfig_EgressOption) Number() protoreflect.EnumNumber {
@@ -1281,7 +1597,7 @@ func (x PrivatePoolV1Config_NetworkConfig_EgressOption) Number() protoreflect.En
 
 // Deprecated: Use PrivatePoolV1Config_NetworkConfig_EgressOption.Descriptor instead.
 func (PrivatePoolV1Config_NetworkConfig_EgressOption) EnumDescriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{62, 1, 0}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{95, 1, 0}
 }
 
 // Returns the default service account that will be used for `Builds`.
@@ -1336,7 +1652,7 @@ func (x *GetDefaultServiceAccountRequest) GetName() string {
 type DefaultServiceAccount struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Identifier. Format:
-	// `projects/{project}/locations/{location}/defaultServiceAccount`
+	// `projects/{project}/locations/{location}/defaultServiceAccount`.
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Output only. The email address of the service account identity that will be
 	// used for a build by default.
@@ -2009,6 +2325,7 @@ type Source struct {
 	//	*Source_GitSource
 	//	*Source_StorageSourceManifest
 	//	*Source_ConnectedRepository
+	//	*Source_DeveloperConnectConfig
 	Source        isSource_Source `protobuf_oneof:"source"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -2096,6 +2413,15 @@ func (x *Source) GetConnectedRepository() *ConnectedRepository {
 	return nil
 }
 
+func (x *Source) GetDeveloperConnectConfig() *DeveloperConnectConfig {
+	if x != nil {
+		if x, ok := x.Source.(*Source_DeveloperConnectConfig); ok {
+			return x.DeveloperConnectConfig
+		}
+	}
+	return nil
+}
+
 type isSource_Source interface {
 	isSource_Source()
 }
@@ -2129,6 +2455,11 @@ type Source_ConnectedRepository struct {
 	ConnectedRepository *ConnectedRepository `protobuf:"bytes,9,opt,name=connected_repository,json=connectedRepository,proto3,oneof"`
 }
 
+type Source_DeveloperConnectConfig struct {
+	// If provided, get the source from this Developer Connect config.
+	DeveloperConnectConfig *DeveloperConnectConfig `protobuf:"bytes,10,opt,name=developer_connect_config,json=developerConnectConfig,proto3,oneof"`
+}
+
 func (*Source_StorageSource) isSource_Source() {}
 
 func (*Source_RepoSource) isSource_Source() {}
@@ -2138,6 +2469,75 @@ func (*Source_GitSource) isSource_Source() {}
 func (*Source_StorageSourceManifest) isSource_Source() {}
 
 func (*Source_ConnectedRepository) isSource_Source() {}
+
+func (*Source_DeveloperConnectConfig) isSource_Source() {}
+
+// This config defines the location of a source through Developer Connect.
+type DeveloperConnectConfig struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The Developer Connect Git repository link, formatted as
+	// `projects/*/locations/*/connections/*/gitRepositoryLink/*`.
+	GitRepositoryLink string `protobuf:"bytes,1,opt,name=git_repository_link,json=gitRepositoryLink,proto3" json:"git_repository_link,omitempty"`
+	// Required. Directory, relative to the source root, in which to run the
+	// build.
+	Dir string `protobuf:"bytes,2,opt,name=dir,proto3" json:"dir,omitempty"`
+	// Required. The revision to fetch from the Git repository such as a branch, a
+	// tag, a commit SHA, or any Git ref.
+	Revision      string `protobuf:"bytes,3,opt,name=revision,proto3" json:"revision,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeveloperConnectConfig) Reset() {
+	*x = DeveloperConnectConfig{}
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeveloperConnectConfig) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeveloperConnectConfig) ProtoMessage() {}
+
+func (x *DeveloperConnectConfig) ProtoReflect() protoreflect.Message {
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeveloperConnectConfig.ProtoReflect.Descriptor instead.
+func (*DeveloperConnectConfig) Descriptor() ([]byte, []int) {
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *DeveloperConnectConfig) GetGitRepositoryLink() string {
+	if x != nil {
+		return x.GitRepositoryLink
+	}
+	return ""
+}
+
+func (x *DeveloperConnectConfig) GetDir() string {
+	if x != nil {
+		return x.Dir
+	}
+	return ""
+}
+
+func (x *DeveloperConnectConfig) GetRevision() string {
+	if x != nil {
+		return x.Revision
+	}
+	return ""
+}
 
 // An image built by the pipeline.
 type BuiltImage struct {
@@ -2151,13 +2551,16 @@ type BuiltImage struct {
 	PushTiming *TimeSpan `protobuf:"bytes,4,opt,name=push_timing,json=pushTiming,proto3" json:"push_timing,omitempty"`
 	// Output only. Path to the artifact in Artifact Registry.
 	ArtifactRegistryPackage string `protobuf:"bytes,5,opt,name=artifact_registry_package,json=artifactRegistryPackage,proto3" json:"artifact_registry_package,omitempty"`
-	unknownFields           protoimpl.UnknownFields
-	sizeCache               protoimpl.SizeCache
+	// Output only. The OCI media type of the artifact. Non-OCI images, such as
+	// Docker images, will have an unspecified value.
+	OciMediaType  BuiltImage_OCIMediaType `protobuf:"varint,6,opt,name=oci_media_type,json=ociMediaType,proto3,enum=google.devtools.cloudbuild.v1.BuiltImage_OCIMediaType" json:"oci_media_type,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *BuiltImage) Reset() {
 	*x = BuiltImage{}
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[10]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2169,7 +2572,7 @@ func (x *BuiltImage) String() string {
 func (*BuiltImage) ProtoMessage() {}
 
 func (x *BuiltImage) ProtoReflect() protoreflect.Message {
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[10]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2182,7 +2585,7 @@ func (x *BuiltImage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BuiltImage.ProtoReflect.Descriptor instead.
 func (*BuiltImage) Descriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{10}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *BuiltImage) GetName() string {
@@ -2213,6 +2616,13 @@ func (x *BuiltImage) GetArtifactRegistryPackage() string {
 	return ""
 }
 
+func (x *BuiltImage) GetOciMediaType() BuiltImage_OCIMediaType {
+	if x != nil {
+		return x.OciMediaType
+	}
+	return BuiltImage_OCI_MEDIA_TYPE_UNSPECIFIED
+}
+
 // Artifact uploaded using the PythonPackage directive.
 type UploadedPythonPackage struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -2230,7 +2640,7 @@ type UploadedPythonPackage struct {
 
 func (x *UploadedPythonPackage) Reset() {
 	*x = UploadedPythonPackage{}
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[11]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2242,7 +2652,7 @@ func (x *UploadedPythonPackage) String() string {
 func (*UploadedPythonPackage) ProtoMessage() {}
 
 func (x *UploadedPythonPackage) ProtoReflect() protoreflect.Message {
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[11]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2255,7 +2665,7 @@ func (x *UploadedPythonPackage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UploadedPythonPackage.ProtoReflect.Descriptor instead.
 func (*UploadedPythonPackage) Descriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{11}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *UploadedPythonPackage) GetUri() string {
@@ -2303,7 +2713,7 @@ type UploadedMavenArtifact struct {
 
 func (x *UploadedMavenArtifact) Reset() {
 	*x = UploadedMavenArtifact{}
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[12]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2315,7 +2725,7 @@ func (x *UploadedMavenArtifact) String() string {
 func (*UploadedMavenArtifact) ProtoMessage() {}
 
 func (x *UploadedMavenArtifact) ProtoReflect() protoreflect.Message {
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[12]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2328,7 +2738,7 @@ func (x *UploadedMavenArtifact) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UploadedMavenArtifact.ProtoReflect.Descriptor instead.
 func (*UploadedMavenArtifact) Descriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{12}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *UploadedMavenArtifact) GetUri() string {
@@ -2377,7 +2787,7 @@ type UploadedGoModule struct {
 
 func (x *UploadedGoModule) Reset() {
 	*x = UploadedGoModule{}
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[13]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2389,7 +2799,7 @@ func (x *UploadedGoModule) String() string {
 func (*UploadedGoModule) ProtoMessage() {}
 
 func (x *UploadedGoModule) ProtoReflect() protoreflect.Message {
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[13]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2402,7 +2812,7 @@ func (x *UploadedGoModule) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UploadedGoModule.ProtoReflect.Descriptor instead.
 func (*UploadedGoModule) Descriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{13}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *UploadedGoModule) GetUri() string {
@@ -2451,7 +2861,7 @@ type UploadedNpmPackage struct {
 
 func (x *UploadedNpmPackage) Reset() {
 	*x = UploadedNpmPackage{}
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[14]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2463,7 +2873,7 @@ func (x *UploadedNpmPackage) String() string {
 func (*UploadedNpmPackage) ProtoMessage() {}
 
 func (x *UploadedNpmPackage) ProtoReflect() protoreflect.Message {
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[14]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2476,7 +2886,7 @@ func (x *UploadedNpmPackage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UploadedNpmPackage.ProtoReflect.Descriptor instead.
 func (*UploadedNpmPackage) Descriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{14}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *UploadedNpmPackage) GetUri() string {
@@ -2501,6 +2911,90 @@ func (x *UploadedNpmPackage) GetPushTiming() *TimeSpan {
 }
 
 func (x *UploadedNpmPackage) GetArtifactRegistryPackage() string {
+	if x != nil {
+		return x.ArtifactRegistryPackage
+	}
+	return ""
+}
+
+// A generic artifact uploaded to Artifact Registry using the GenericArtifact
+// directive.
+type UploadedGenericArtifact struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Output only. URI of the uploaded artifact. Ex:
+	// projects/p1/locations/us/repositories/r1/packages/p1/versions/v1
+	Uri string `protobuf:"bytes,1,opt,name=uri,proto3" json:"uri,omitempty"`
+	// Output only. The hash of the whole artifact.
+	ArtifactFingerprint *FileHashes `protobuf:"bytes,2,opt,name=artifact_fingerprint,json=artifactFingerprint,proto3" json:"artifact_fingerprint,omitempty"`
+	// Output only. The file hashes that make up the generic artifact.
+	FileHashes map[string]*FileHashes `protobuf:"bytes,3,rep,name=file_hashes,json=fileHashes,proto3" json:"file_hashes,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	// Output only. Stores timing information for pushing the specified artifact.
+	PushTiming *TimeSpan `protobuf:"bytes,4,opt,name=push_timing,json=pushTiming,proto3" json:"push_timing,omitempty"`
+	// Output only. Path to the artifact in Artifact Registry.
+	ArtifactRegistryPackage string `protobuf:"bytes,5,opt,name=artifact_registry_package,json=artifactRegistryPackage,proto3" json:"artifact_registry_package,omitempty"`
+	unknownFields           protoimpl.UnknownFields
+	sizeCache               protoimpl.SizeCache
+}
+
+func (x *UploadedGenericArtifact) Reset() {
+	*x = UploadedGenericArtifact{}
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UploadedGenericArtifact) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UploadedGenericArtifact) ProtoMessage() {}
+
+func (x *UploadedGenericArtifact) ProtoReflect() protoreflect.Message {
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UploadedGenericArtifact.ProtoReflect.Descriptor instead.
+func (*UploadedGenericArtifact) Descriptor() ([]byte, []int) {
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *UploadedGenericArtifact) GetUri() string {
+	if x != nil {
+		return x.Uri
+	}
+	return ""
+}
+
+func (x *UploadedGenericArtifact) GetArtifactFingerprint() *FileHashes {
+	if x != nil {
+		return x.ArtifactFingerprint
+	}
+	return nil
+}
+
+func (x *UploadedGenericArtifact) GetFileHashes() map[string]*FileHashes {
+	if x != nil {
+		return x.FileHashes
+	}
+	return nil
+}
+
+func (x *UploadedGenericArtifact) GetPushTiming() *TimeSpan {
+	if x != nil {
+		return x.PushTiming
+	}
+	return nil
+}
+
+func (x *UploadedGenericArtifact) GetArtifactRegistryPackage() string {
 	if x != nil {
 		return x.ArtifactRegistryPackage
 	}
@@ -2609,13 +3103,15 @@ type BuildStep struct {
 	// for this build step. This option will override the global option
 	// in BuildOption.
 	AutomapSubstitutions *bool `protobuf:"varint,20,opt,name=automap_substitutions,json=automapSubstitutions,proto3,oneof" json:"automap_substitutions,omitempty"`
-	unknownFields        protoimpl.UnknownFields
-	sizeCache            protoimpl.SizeCache
+	// Declaration of results for this build step.
+	Results       []*StepResult `protobuf:"bytes,21,rep,name=results,proto3" json:"results,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *BuildStep) Reset() {
 	*x = BuildStep{}
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[15]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2627,7 +3123,7 @@ func (x *BuildStep) String() string {
 func (*BuildStep) ProtoMessage() {}
 
 func (x *BuildStep) ProtoReflect() protoreflect.Message {
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[15]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2640,7 +3136,7 @@ func (x *BuildStep) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BuildStep.ProtoReflect.Descriptor instead.
 func (*BuildStep) Descriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{15}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *BuildStep) GetName() string {
@@ -2769,6 +3265,77 @@ func (x *BuildStep) GetAutomapSubstitutions() bool {
 	return false
 }
 
+func (x *BuildStep) GetResults() []*StepResult {
+	if x != nil {
+		return x.Results
+	}
+	return nil
+}
+
+// StepResult is the declaration of a result for a build step.
+type StepResult struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The name of the result.
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// Optional. The content of the attestation to be generated.
+	AttestationContent string `protobuf:"bytes,2,opt,name=attestation_content,json=attestationContent,proto3" json:"attestation_content,omitempty"`
+	// Optional. The type of attestation to be generated.
+	AttestationType string `protobuf:"bytes,3,opt,name=attestation_type,json=attestationType,proto3" json:"attestation_type,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *StepResult) Reset() {
+	*x = StepResult{}
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *StepResult) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*StepResult) ProtoMessage() {}
+
+func (x *StepResult) ProtoReflect() protoreflect.Message {
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use StepResult.ProtoReflect.Descriptor instead.
+func (*StepResult) Descriptor() ([]byte, []int) {
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{18}
+}
+
+func (x *StepResult) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *StepResult) GetAttestationContent() string {
+	if x != nil {
+		return x.AttestationContent
+	}
+	return ""
+}
+
+func (x *StepResult) GetAttestationType() string {
+	if x != nil {
+		return x.AttestationType
+	}
+	return ""
+}
+
 // Volume describes a Docker container volume which is mounted into build steps
 // in order to persist files across build step execution.
 type Volume struct {
@@ -2789,7 +3356,7 @@ type Volume struct {
 
 func (x *Volume) Reset() {
 	*x = Volume{}
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[16]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2801,7 +3368,7 @@ func (x *Volume) String() string {
 func (*Volume) ProtoMessage() {}
 
 func (x *Volume) ProtoReflect() protoreflect.Message {
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[16]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2814,7 +3381,7 @@ func (x *Volume) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Volume.ProtoReflect.Descriptor instead.
 func (*Volume) Descriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{16}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *Volume) GetName() string {
@@ -2853,6 +3420,9 @@ type Results struct {
 	// first 50KB of data is stored. Note that the `$BUILDER_OUTPUT` variable is
 	// read-only and can't be substituted.
 	BuildStepOutputs [][]byte `protobuf:"bytes,6,rep,name=build_step_outputs,json=buildStepOutputs,proto3" json:"build_step_outputs,omitempty"`
+	// Results for build steps.
+	// step_id -> <key, value>
+	BuildStepResults map[string]*BuildStepResults `protobuf:"bytes,15,rep,name=build_step_results,json=buildStepResults,proto3" json:"build_step_results,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// Time to push all non-container artifacts to Cloud Storage.
 	ArtifactTiming *TimeSpan `protobuf:"bytes,7,opt,name=artifact_timing,json=artifactTiming,proto3" json:"artifact_timing,omitempty"`
 	// Python artifacts uploaded to Artifact Registry at the end of the build.
@@ -2863,14 +3433,19 @@ type Results struct {
 	// the build.
 	GoModules []*UploadedGoModule `protobuf:"bytes,10,rep,name=go_modules,json=goModules,proto3" json:"go_modules,omitempty"`
 	// Npm packages uploaded to Artifact Registry at the end of the build.
-	NpmPackages   []*UploadedNpmPackage `protobuf:"bytes,12,rep,name=npm_packages,json=npmPackages,proto3" json:"npm_packages,omitempty"`
+	NpmPackages []*UploadedNpmPackage `protobuf:"bytes,12,rep,name=npm_packages,json=npmPackages,proto3" json:"npm_packages,omitempty"`
+	// Output only. Generic artifacts uploaded to Artifact Registry at the end of
+	// the build.
+	GenericArtifacts []*UploadedGenericArtifact `protobuf:"bytes,17,rep,name=generic_artifacts,json=genericArtifacts,proto3" json:"generic_artifacts,omitempty"`
+	// Output only. Aggregated metrics for the build.
+	ResourceUsage *BuildResourceUsage `protobuf:"bytes,18,opt,name=resource_usage,json=resourceUsage,proto3" json:"resource_usage,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *Results) Reset() {
 	*x = Results{}
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[17]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2882,7 +3457,7 @@ func (x *Results) String() string {
 func (*Results) ProtoMessage() {}
 
 func (x *Results) ProtoReflect() protoreflect.Message {
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[17]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2895,7 +3470,7 @@ func (x *Results) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Results.ProtoReflect.Descriptor instead.
 func (*Results) Descriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{17}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *Results) GetImages() []*BuiltImage {
@@ -2929,6 +3504,13 @@ func (x *Results) GetNumArtifacts() int64 {
 func (x *Results) GetBuildStepOutputs() [][]byte {
 	if x != nil {
 		return x.BuildStepOutputs
+	}
+	return nil
+}
+
+func (x *Results) GetBuildStepResults() map[string]*BuildStepResults {
+	if x != nil {
+		return x.BuildStepResults
 	}
 	return nil
 }
@@ -2968,6 +3550,154 @@ func (x *Results) GetNpmPackages() []*UploadedNpmPackage {
 	return nil
 }
 
+func (x *Results) GetGenericArtifacts() []*UploadedGenericArtifact {
+	if x != nil {
+		return x.GenericArtifacts
+	}
+	return nil
+}
+
+func (x *Results) GetResourceUsage() *BuildResourceUsage {
+	if x != nil {
+		return x.ResourceUsage
+	}
+	return nil
+}
+
+// Aggregated/summary metrics over the entire build lifecycle.
+type BuildResourceUsage struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Output only. Total CPU execution time consumed across all cores during
+	// build execution.
+	TotalCpuDuration *durationpb.Duration `protobuf:"bytes,1,opt,name=total_cpu_duration,json=totalCpuDuration,proto3" json:"total_cpu_duration,omitempty"`
+	// Output only. The average CPU utilization ratio across all vCPUs over the
+	// duration of the build, expressed as a fraction in the range [0.0, 1.0].
+	AverageCpuUtilization float32 `protobuf:"fixed32,2,opt,name=average_cpu_utilization,json=averageCpuUtilization,proto3" json:"average_cpu_utilization,omitempty"`
+	// Output only. The highest CPU utilization ratio across all vCPUs observed
+	// over the duration of the build, expressed as a fraction in the range
+	// [0.0, 1.0].
+	PeakCpuUtilization float32 `protobuf:"fixed32,3,opt,name=peak_cpu_utilization,json=peakCpuUtilization,proto3" json:"peak_cpu_utilization,omitempty"`
+	// Output only. The average memory utilization ratio over the duration of the
+	// build, expressed as a fraction in the range [0.0, 1.0].
+	AverageMemoryUtilization float32 `protobuf:"fixed32,4,opt,name=average_memory_utilization,json=averageMemoryUtilization,proto3" json:"average_memory_utilization,omitempty"`
+	// Output only. The highest memory utilization ratio observed over the
+	// duration of the build, expressed as a fraction in the range [0.0, 1.0].
+	PeakMemoryUtilization float32 `protobuf:"fixed32,5,opt,name=peak_memory_utilization,json=peakMemoryUtilization,proto3" json:"peak_memory_utilization,omitempty"`
+	unknownFields         protoimpl.UnknownFields
+	sizeCache             protoimpl.SizeCache
+}
+
+func (x *BuildResourceUsage) Reset() {
+	*x = BuildResourceUsage{}
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[21]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BuildResourceUsage) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BuildResourceUsage) ProtoMessage() {}
+
+func (x *BuildResourceUsage) ProtoReflect() protoreflect.Message {
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[21]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BuildResourceUsage.ProtoReflect.Descriptor instead.
+func (*BuildResourceUsage) Descriptor() ([]byte, []int) {
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{21}
+}
+
+func (x *BuildResourceUsage) GetTotalCpuDuration() *durationpb.Duration {
+	if x != nil {
+		return x.TotalCpuDuration
+	}
+	return nil
+}
+
+func (x *BuildResourceUsage) GetAverageCpuUtilization() float32 {
+	if x != nil {
+		return x.AverageCpuUtilization
+	}
+	return 0
+}
+
+func (x *BuildResourceUsage) GetPeakCpuUtilization() float32 {
+	if x != nil {
+		return x.PeakCpuUtilization
+	}
+	return 0
+}
+
+func (x *BuildResourceUsage) GetAverageMemoryUtilization() float32 {
+	if x != nil {
+		return x.AverageMemoryUtilization
+	}
+	return 0
+}
+
+func (x *BuildResourceUsage) GetPeakMemoryUtilization() float32 {
+	if x != nil {
+		return x.PeakMemoryUtilization
+	}
+	return 0
+}
+
+// Results for a build step.
+type BuildStepResults struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Results for a build step.
+	Results       map[string]string `protobuf:"bytes,1,rep,name=results,proto3" json:"results,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BuildStepResults) Reset() {
+	*x = BuildStepResults{}
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[22]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BuildStepResults) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BuildStepResults) ProtoMessage() {}
+
+func (x *BuildStepResults) ProtoReflect() protoreflect.Message {
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[22]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BuildStepResults.ProtoReflect.Descriptor instead.
+func (*BuildStepResults) Descriptor() ([]byte, []int) {
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{22}
+}
+
+func (x *BuildStepResults) GetResults() map[string]string {
+	if x != nil {
+		return x.Results
+	}
+	return nil
+}
+
 // An artifact that was uploaded during a build. This
 // is a single record in the artifact manifest JSON file.
 type ArtifactResult struct {
@@ -2984,7 +3714,7 @@ type ArtifactResult struct {
 
 func (x *ArtifactResult) Reset() {
 	*x = ArtifactResult{}
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[18]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2996,7 +3726,7 @@ func (x *ArtifactResult) String() string {
 func (*ArtifactResult) ProtoMessage() {}
 
 func (x *ArtifactResult) ProtoReflect() protoreflect.Message {
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[18]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3009,7 +3739,7 @@ func (x *ArtifactResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ArtifactResult.ProtoReflect.Descriptor instead.
 func (*ArtifactResult) Descriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{18}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *ArtifactResult) GetLocation() string {
@@ -3144,6 +3874,7 @@ type Build struct {
 	// IAM service account whose credentials will be used at build runtime.
 	// Must be of the format `projects/{PROJECT_ID}/serviceAccounts/{ACCOUNT}`.
 	// ACCOUNT can be email address or uniqueId of the service account.
+	//
 	ServiceAccount string `protobuf:"bytes,42,opt,name=service_account,json=serviceAccount,proto3" json:"service_account,omitempty"`
 	// Secrets and secret environment variables.
 	AvailableSecrets *Secrets `protobuf:"bytes,47,opt,name=available_secrets,json=availableSecrets,proto3" json:"available_secrets,omitempty"`
@@ -3163,7 +3894,7 @@ type Build struct {
 
 func (x *Build) Reset() {
 	*x = Build{}
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[19]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3175,7 +3906,7 @@ func (x *Build) String() string {
 func (*Build) ProtoMessage() {}
 
 func (x *Build) ProtoReflect() protoreflect.Message {
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[19]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3188,7 +3919,7 @@ func (x *Build) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Build.ProtoReflect.Descriptor instead.
 func (*Build) Descriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{19}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *Build) GetName() string {
@@ -3418,6 +4149,7 @@ type Dependency struct {
 	//
 	//	*Dependency_Empty
 	//	*Dependency_GitSource
+	//	*Dependency_GenericArtifact
 	Dep           isDependency_Dep `protobuf_oneof:"dep"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -3425,7 +4157,7 @@ type Dependency struct {
 
 func (x *Dependency) Reset() {
 	*x = Dependency{}
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[20]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3437,7 +4169,7 @@ func (x *Dependency) String() string {
 func (*Dependency) ProtoMessage() {}
 
 func (x *Dependency) ProtoReflect() protoreflect.Message {
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[20]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3450,7 +4182,7 @@ func (x *Dependency) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Dependency.ProtoReflect.Descriptor instead.
 func (*Dependency) Descriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{20}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *Dependency) GetDep() isDependency_Dep {
@@ -3478,6 +4210,15 @@ func (x *Dependency) GetGitSource() *Dependency_GitSourceDependency {
 	return nil
 }
 
+func (x *Dependency) GetGenericArtifact() *Dependency_GenericArtifactDependency {
+	if x != nil {
+		if x, ok := x.Dep.(*Dependency_GenericArtifact); ok {
+			return x.GenericArtifact
+		}
+	}
+	return nil
+}
+
 type isDependency_Dep interface {
 	isDependency_Dep()
 }
@@ -3493,9 +4234,16 @@ type Dependency_GitSource struct {
 	GitSource *Dependency_GitSourceDependency `protobuf:"bytes,2,opt,name=git_source,json=gitSource,proto3,oneof"`
 }
 
+type Dependency_GenericArtifact struct {
+	// Represents a generic artifact as a build dependency.
+	GenericArtifact *Dependency_GenericArtifactDependency `protobuf:"bytes,3,opt,name=generic_artifact,json=genericArtifact,proto3,oneof"`
+}
+
 func (*Dependency_Empty) isDependency_Dep() {}
 
 func (*Dependency_GitSource) isDependency_Dep() {}
+
+func (*Dependency_GenericArtifact) isDependency_Dep() {}
 
 // GitConfig is a configuration for git operations.
 type GitConfig struct {
@@ -3508,7 +4256,7 @@ type GitConfig struct {
 
 func (x *GitConfig) Reset() {
 	*x = GitConfig{}
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[21]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3520,7 +4268,7 @@ func (x *GitConfig) String() string {
 func (*GitConfig) ProtoMessage() {}
 
 func (x *GitConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[21]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3533,7 +4281,7 @@ func (x *GitConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GitConfig.ProtoReflect.Descriptor instead.
 func (*GitConfig) Descriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{21}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *GitConfig) GetHttp() *GitConfig_HttpConfig {
@@ -3598,14 +4346,28 @@ type Artifacts struct {
 	// account's credentials.
 	//
 	// If any packages fail to be pushed, the build is marked FAILURE.
-	NpmPackages   []*Artifacts_NpmPackage `protobuf:"bytes,6,rep,name=npm_packages,json=npmPackages,proto3" json:"npm_packages,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	NpmPackages []*Artifacts_NpmPackage `protobuf:"bytes,6,rep,name=npm_packages,json=npmPackages,proto3" json:"npm_packages,omitempty"`
+	// Optional. A list of OCI images to be uploaded to Artifact Registry upon
+	// successful completion of all build steps.
+	//
+	// OCI images in the specified paths will be uploaded
+	// to the specified Artifact Registry repository using the builder service
+	// account's credentials.
+	//
+	// If any images fail to be pushed, the build is marked FAILURE.
+	Oci []*Artifacts_Oci `protobuf:"bytes,8,rep,name=oci,proto3" json:"oci,omitempty"`
+	// Optional. A list of generic artifacts to be uploaded to Artifact Registry
+	// upon successful completion of all build steps.
+	//
+	// If any artifacts fail to be pushed, the build is marked FAILURE.
+	GenericArtifacts []*Artifacts_GenericArtifact `protobuf:"bytes,9,rep,name=generic_artifacts,json=genericArtifacts,proto3" json:"generic_artifacts,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *Artifacts) Reset() {
 	*x = Artifacts{}
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[22]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3617,7 +4379,7 @@ func (x *Artifacts) String() string {
 func (*Artifacts) ProtoMessage() {}
 
 func (x *Artifacts) ProtoReflect() protoreflect.Message {
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[22]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3630,7 +4392,7 @@ func (x *Artifacts) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Artifacts.ProtoReflect.Descriptor instead.
 func (*Artifacts) Descriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{22}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *Artifacts) GetImages() []string {
@@ -3675,6 +4437,20 @@ func (x *Artifacts) GetNpmPackages() []*Artifacts_NpmPackage {
 	return nil
 }
 
+func (x *Artifacts) GetOci() []*Artifacts_Oci {
+	if x != nil {
+		return x.Oci
+	}
+	return nil
+}
+
+func (x *Artifacts) GetGenericArtifacts() []*Artifacts_GenericArtifact {
+	if x != nil {
+		return x.GenericArtifacts
+	}
+	return nil
+}
+
 // Start and end times for a build execution phase.
 type TimeSpan struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -3688,7 +4464,7 @@ type TimeSpan struct {
 
 func (x *TimeSpan) Reset() {
 	*x = TimeSpan{}
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[23]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3700,7 +4476,7 @@ func (x *TimeSpan) String() string {
 func (*TimeSpan) ProtoMessage() {}
 
 func (x *TimeSpan) ProtoReflect() protoreflect.Message {
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[23]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3713,7 +4489,7 @@ func (x *TimeSpan) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TimeSpan.ProtoReflect.Descriptor instead.
 func (*TimeSpan) Descriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{23}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *TimeSpan) GetStartTime() *timestamppb.Timestamp {
@@ -3741,7 +4517,7 @@ type BuildOperationMetadata struct {
 
 func (x *BuildOperationMetadata) Reset() {
 	*x = BuildOperationMetadata{}
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[24]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3753,7 +4529,7 @@ func (x *BuildOperationMetadata) String() string {
 func (*BuildOperationMetadata) ProtoMessage() {}
 
 func (x *BuildOperationMetadata) ProtoReflect() protoreflect.Message {
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[24]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3766,7 +4542,7 @@ func (x *BuildOperationMetadata) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BuildOperationMetadata.ProtoReflect.Descriptor instead.
 func (*BuildOperationMetadata) Descriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{24}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *BuildOperationMetadata) GetBuild() *Build {
@@ -3813,7 +4589,7 @@ type SourceProvenance struct {
 
 func (x *SourceProvenance) Reset() {
 	*x = SourceProvenance{}
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[25]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3825,7 +4601,7 @@ func (x *SourceProvenance) String() string {
 func (*SourceProvenance) ProtoMessage() {}
 
 func (x *SourceProvenance) ProtoReflect() protoreflect.Message {
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[25]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3838,7 +4614,7 @@ func (x *SourceProvenance) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SourceProvenance.ProtoReflect.Descriptor instead.
 func (*SourceProvenance) Descriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{25}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *SourceProvenance) GetResolvedStorageSource() *StorageSource {
@@ -3895,7 +4671,7 @@ type FileHashes struct {
 
 func (x *FileHashes) Reset() {
 	*x = FileHashes{}
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[26]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3907,7 +4683,7 @@ func (x *FileHashes) String() string {
 func (*FileHashes) ProtoMessage() {}
 
 func (x *FileHashes) ProtoReflect() protoreflect.Message {
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[26]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3920,7 +4696,7 @@ func (x *FileHashes) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FileHashes.ProtoReflect.Descriptor instead.
 func (*FileHashes) Descriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{26}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *FileHashes) GetFileHash() []*Hash {
@@ -3943,7 +4719,7 @@ type Hash struct {
 
 func (x *Hash) Reset() {
 	*x = Hash{}
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[27]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3955,7 +4731,7 @@ func (x *Hash) String() string {
 func (*Hash) ProtoMessage() {}
 
 func (x *Hash) ProtoReflect() protoreflect.Message {
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[27]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3968,7 +4744,7 @@ func (x *Hash) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Hash.ProtoReflect.Descriptor instead.
 func (*Hash) Descriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{27}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *Hash) GetType() Hash_HashType {
@@ -3999,7 +4775,7 @@ type Secrets struct {
 
 func (x *Secrets) Reset() {
 	*x = Secrets{}
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[28]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4011,7 +4787,7 @@ func (x *Secrets) String() string {
 func (*Secrets) ProtoMessage() {}
 
 func (x *Secrets) ProtoReflect() protoreflect.Message {
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[28]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4024,7 +4800,7 @@ func (x *Secrets) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Secrets.ProtoReflect.Descriptor instead.
 func (*Secrets) Descriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{28}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *Secrets) GetSecretManager() []*SecretManagerSecret {
@@ -4061,7 +4837,7 @@ type InlineSecret struct {
 
 func (x *InlineSecret) Reset() {
 	*x = InlineSecret{}
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[29]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4073,7 +4849,7 @@ func (x *InlineSecret) String() string {
 func (*InlineSecret) ProtoMessage() {}
 
 func (x *InlineSecret) ProtoReflect() protoreflect.Message {
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[29]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4086,7 +4862,7 @@ func (x *InlineSecret) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use InlineSecret.ProtoReflect.Descriptor instead.
 func (*InlineSecret) Descriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{29}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *InlineSecret) GetKmsKeyName() string {
@@ -4119,7 +4895,7 @@ type SecretManagerSecret struct {
 
 func (x *SecretManagerSecret) Reset() {
 	*x = SecretManagerSecret{}
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[30]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4131,7 +4907,7 @@ func (x *SecretManagerSecret) String() string {
 func (*SecretManagerSecret) ProtoMessage() {}
 
 func (x *SecretManagerSecret) ProtoReflect() protoreflect.Message {
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[30]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4144,7 +4920,7 @@ func (x *SecretManagerSecret) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SecretManagerSecret.ProtoReflect.Descriptor instead.
 func (*SecretManagerSecret) Descriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{30}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *SecretManagerSecret) GetVersionName() string {
@@ -4183,7 +4959,7 @@ type Secret struct {
 
 func (x *Secret) Reset() {
 	*x = Secret{}
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[31]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4195,7 +4971,7 @@ func (x *Secret) String() string {
 func (*Secret) ProtoMessage() {}
 
 func (x *Secret) ProtoReflect() protoreflect.Message {
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[31]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4208,7 +4984,7 @@ func (x *Secret) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Secret.ProtoReflect.Descriptor instead.
 func (*Secret) Descriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{31}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *Secret) GetKmsKeyName() string {
@@ -4241,7 +5017,7 @@ type CreateBuildRequest struct {
 
 func (x *CreateBuildRequest) Reset() {
 	*x = CreateBuildRequest{}
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[32]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4253,7 +5029,7 @@ func (x *CreateBuildRequest) String() string {
 func (*CreateBuildRequest) ProtoMessage() {}
 
 func (x *CreateBuildRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[32]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4266,7 +5042,7 @@ func (x *CreateBuildRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateBuildRequest.ProtoReflect.Descriptor instead.
 func (*CreateBuildRequest) Descriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{32}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *CreateBuildRequest) GetParent() string {
@@ -4306,7 +5082,7 @@ type GetBuildRequest struct {
 
 func (x *GetBuildRequest) Reset() {
 	*x = GetBuildRequest{}
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[33]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4318,7 +5094,7 @@ func (x *GetBuildRequest) String() string {
 func (*GetBuildRequest) ProtoMessage() {}
 
 func (x *GetBuildRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[33]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4331,7 +5107,7 @@ func (x *GetBuildRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetBuildRequest.ProtoReflect.Descriptor instead.
 func (*GetBuildRequest) Descriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{33}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *GetBuildRequest) GetName() string {
@@ -4383,7 +5159,7 @@ type ListBuildsRequest struct {
 
 func (x *ListBuildsRequest) Reset() {
 	*x = ListBuildsRequest{}
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[34]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4395,7 +5171,7 @@ func (x *ListBuildsRequest) String() string {
 func (*ListBuildsRequest) ProtoMessage() {}
 
 func (x *ListBuildsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[34]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4408,7 +5184,7 @@ func (x *ListBuildsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListBuildsRequest.ProtoReflect.Descriptor instead.
 func (*ListBuildsRequest) Descriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{34}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *ListBuildsRequest) GetParent() string {
@@ -4460,7 +5236,7 @@ type ListBuildsResponse struct {
 
 func (x *ListBuildsResponse) Reset() {
 	*x = ListBuildsResponse{}
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[35]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4472,7 +5248,7 @@ func (x *ListBuildsResponse) String() string {
 func (*ListBuildsResponse) ProtoMessage() {}
 
 func (x *ListBuildsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[35]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4485,7 +5261,7 @@ func (x *ListBuildsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListBuildsResponse.ProtoReflect.Descriptor instead.
 func (*ListBuildsResponse) Descriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{35}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *ListBuildsResponse) GetBuilds() []*Build {
@@ -4518,7 +5294,7 @@ type CancelBuildRequest struct {
 
 func (x *CancelBuildRequest) Reset() {
 	*x = CancelBuildRequest{}
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[36]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4530,7 +5306,7 @@ func (x *CancelBuildRequest) String() string {
 func (*CancelBuildRequest) ProtoMessage() {}
 
 func (x *CancelBuildRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[36]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4543,7 +5319,7 @@ func (x *CancelBuildRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CancelBuildRequest.ProtoReflect.Descriptor instead.
 func (*CancelBuildRequest) Descriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{36}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *CancelBuildRequest) GetName() string {
@@ -4581,7 +5357,7 @@ type ApproveBuildRequest struct {
 
 func (x *ApproveBuildRequest) Reset() {
 	*x = ApproveBuildRequest{}
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[37]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4593,7 +5369,7 @@ func (x *ApproveBuildRequest) String() string {
 func (*ApproveBuildRequest) ProtoMessage() {}
 
 func (x *ApproveBuildRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[37]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4606,7 +5382,7 @@ func (x *ApproveBuildRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ApproveBuildRequest.ProtoReflect.Descriptor instead.
 func (*ApproveBuildRequest) Descriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{37}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{42}
 }
 
 func (x *ApproveBuildRequest) GetName() string {
@@ -4639,7 +5415,7 @@ type BuildApproval struct {
 
 func (x *BuildApproval) Reset() {
 	*x = BuildApproval{}
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[38]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4651,7 +5427,7 @@ func (x *BuildApproval) String() string {
 func (*BuildApproval) ProtoMessage() {}
 
 func (x *BuildApproval) ProtoReflect() protoreflect.Message {
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[38]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4664,7 +5440,7 @@ func (x *BuildApproval) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BuildApproval.ProtoReflect.Descriptor instead.
 func (*BuildApproval) Descriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{38}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{43}
 }
 
 func (x *BuildApproval) GetState() BuildApproval_State {
@@ -4701,7 +5477,7 @@ type ApprovalConfig struct {
 
 func (x *ApprovalConfig) Reset() {
 	*x = ApprovalConfig{}
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[39]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4713,7 +5489,7 @@ func (x *ApprovalConfig) String() string {
 func (*ApprovalConfig) ProtoMessage() {}
 
 func (x *ApprovalConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[39]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4726,7 +5502,7 @@ func (x *ApprovalConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ApprovalConfig.ProtoReflect.Descriptor instead.
 func (*ApprovalConfig) Descriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{39}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{44}
 }
 
 func (x *ApprovalConfig) GetApprovalRequired() bool {
@@ -4760,7 +5536,7 @@ type ApprovalResult struct {
 
 func (x *ApprovalResult) Reset() {
 	*x = ApprovalResult{}
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[40]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4772,7 +5548,7 @@ func (x *ApprovalResult) String() string {
 func (*ApprovalResult) ProtoMessage() {}
 
 func (x *ApprovalResult) ProtoReflect() protoreflect.Message {
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[40]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4785,7 +5561,7 @@ func (x *ApprovalResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ApprovalResult.ProtoReflect.Descriptor instead.
 func (*ApprovalResult) Descriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{40}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{45}
 }
 
 func (x *ApprovalResult) GetApproverAccount() string {
@@ -4845,6 +5621,7 @@ type GitRepoSource struct {
 	// Types that are valid to be assigned to EnterpriseConfig:
 	//
 	//	*GitRepoSource_GithubEnterpriseConfig
+	//	*GitRepoSource_BitbucketServerConfig
 	EnterpriseConfig isGitRepoSource_EnterpriseConfig `protobuf_oneof:"enterprise_config"`
 	unknownFields    protoimpl.UnknownFields
 	sizeCache        protoimpl.SizeCache
@@ -4852,7 +5629,7 @@ type GitRepoSource struct {
 
 func (x *GitRepoSource) Reset() {
 	*x = GitRepoSource{}
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[41]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4864,7 +5641,7 @@ func (x *GitRepoSource) String() string {
 func (*GitRepoSource) ProtoMessage() {}
 
 func (x *GitRepoSource) ProtoReflect() protoreflect.Message {
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[41]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4877,7 +5654,7 @@ func (x *GitRepoSource) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GitRepoSource.ProtoReflect.Descriptor instead.
 func (*GitRepoSource) Descriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{41}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{46}
 }
 
 func (x *GitRepoSource) GetUri() string {
@@ -4933,6 +5710,15 @@ func (x *GitRepoSource) GetGithubEnterpriseConfig() string {
 	return ""
 }
 
+func (x *GitRepoSource) GetBitbucketServerConfig() string {
+	if x != nil {
+		if x, ok := x.EnterpriseConfig.(*GitRepoSource_BitbucketServerConfig); ok {
+			return x.BitbucketServerConfig
+		}
+	}
+	return ""
+}
+
 type isGitRepoSource_Source interface {
 	isGitRepoSource_Source()
 }
@@ -4958,7 +5744,16 @@ type GitRepoSource_GithubEnterpriseConfig struct {
 	GithubEnterpriseConfig string `protobuf:"bytes,4,opt,name=github_enterprise_config,json=githubEnterpriseConfig,proto3,oneof"`
 }
 
+type GitRepoSource_BitbucketServerConfig struct {
+	// The full resource name of the bitbucket server config.
+	// Format:
+	// `projects/{project}/locations/{location}/bitbucketServerConfigs/{id}`.
+	BitbucketServerConfig string `protobuf:"bytes,5,opt,name=bitbucket_server_config,json=bitbucketServerConfig,proto3,oneof"`
+}
+
 func (*GitRepoSource_GithubEnterpriseConfig) isGitRepoSource_EnterpriseConfig() {}
+
+func (*GitRepoSource_BitbucketServerConfig) isGitRepoSource_EnterpriseConfig() {}
 
 // GitFileSource describes a file within a (possibly remote) code repository.
 type GitFileSource struct {
@@ -4991,6 +5786,7 @@ type GitFileSource struct {
 	// Types that are valid to be assigned to EnterpriseConfig:
 	//
 	//	*GitFileSource_GithubEnterpriseConfig
+	//	*GitFileSource_BitbucketServerConfig
 	EnterpriseConfig isGitFileSource_EnterpriseConfig `protobuf_oneof:"enterprise_config"`
 	unknownFields    protoimpl.UnknownFields
 	sizeCache        protoimpl.SizeCache
@@ -4998,7 +5794,7 @@ type GitFileSource struct {
 
 func (x *GitFileSource) Reset() {
 	*x = GitFileSource{}
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[42]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5010,7 +5806,7 @@ func (x *GitFileSource) String() string {
 func (*GitFileSource) ProtoMessage() {}
 
 func (x *GitFileSource) ProtoReflect() protoreflect.Message {
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[42]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5023,7 +5819,7 @@ func (x *GitFileSource) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GitFileSource.ProtoReflect.Descriptor instead.
 func (*GitFileSource) Descriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{42}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{47}
 }
 
 func (x *GitFileSource) GetPath() string {
@@ -5086,6 +5882,15 @@ func (x *GitFileSource) GetGithubEnterpriseConfig() string {
 	return ""
 }
 
+func (x *GitFileSource) GetBitbucketServerConfig() string {
+	if x != nil {
+		if x, ok := x.EnterpriseConfig.(*GitFileSource_BitbucketServerConfig); ok {
+			return x.BitbucketServerConfig
+		}
+	}
+	return ""
+}
+
 type isGitFileSource_Source interface {
 	isGitFileSource_Source()
 }
@@ -5112,7 +5917,16 @@ type GitFileSource_GithubEnterpriseConfig struct {
 	GithubEnterpriseConfig string `protobuf:"bytes,5,opt,name=github_enterprise_config,json=githubEnterpriseConfig,proto3,oneof"`
 }
 
+type GitFileSource_BitbucketServerConfig struct {
+	// The full resource name of the bitbucket server config.
+	// Format:
+	// `projects/{project}/locations/{location}/bitbucketServerConfigs/{id}`.
+	BitbucketServerConfig string `protobuf:"bytes,6,opt,name=bitbucket_server_config,json=bitbucketServerConfig,proto3,oneof"`
+}
+
 func (*GitFileSource_GithubEnterpriseConfig) isGitFileSource_EnterpriseConfig() {}
+
+func (*GitFileSource_BitbucketServerConfig) isGitFileSource_EnterpriseConfig() {}
 
 // Configuration for an automated build in response to source repository
 // changes.
@@ -5154,6 +5968,9 @@ type BuildTrigger struct {
 	// WebhookConfig describes the configuration of a trigger that
 	// creates a build whenever a webhook is sent to a trigger's webhook URL.
 	WebhookConfig *WebhookConfig `protobuf:"bytes,31,opt,name=webhook_config,json=webhookConfig,proto3" json:"webhook_config,omitempty"`
+	// BitbucketServerTriggerConfig describes the configuration of a trigger that
+	// creates a build whenever a Bitbucket Server event is received.
+	BitbucketServerTriggerConfig *BitbucketServerTriggerConfig `protobuf:"bytes,32,opt,name=bitbucket_server_trigger_config,json=bitbucketServerTriggerConfig,proto3" json:"bitbucket_server_trigger_config,omitempty"`
 	// Template describing the Build request to make when the trigger is matched.
 	// At least one of the template fields must be provided.
 	//
@@ -5190,8 +6007,6 @@ type BuildTrigger struct {
 	// least one of those files matches a included_files glob. If not,
 	// then we do not trigger a build.
 	IncludedFiles []string `protobuf:"bytes,16,rep,name=included_files,json=includedFiles,proto3" json:"included_files,omitempty"`
-	// Optional. A Common Expression Language string.
-	Filter string `protobuf:"bytes,30,opt,name=filter,proto3" json:"filter,omitempty"`
 	// The repo and ref of the repository from which to build. This field
 	// is used only for those triggers that do not respond to SCM events.
 	// Triggers that respond to such events build source at whatever commit
@@ -5202,23 +6017,37 @@ type BuildTrigger struct {
 	// Configuration for manual approval to start a build invocation of this
 	// BuildTrigger.
 	ApprovalConfig *ApprovalConfig `protobuf:"bytes,28,opt,name=approval_config,json=approvalConfig,proto3" json:"approval_config,omitempty"`
+	// A Common Expression Language string.
+	Filter string `protobuf:"bytes,30,opt,name=filter,proto3" json:"filter,omitempty"`
 	// The service account used for all user-controlled operations including
 	// UpdateBuildTrigger, RunBuildTrigger, CreateBuild, and CancelBuild.
 	// If no service account is set and the legacy Cloud Build service account
-	// (`[PROJECT_NUM]@cloudbuild.gserviceaccount.com`) is the default for the
+	// ([PROJECT_NUM]@cloudbuild.gserviceaccount.com) is the default for the
 	// project then it will be used instead.
 	// Format: `projects/{PROJECT_ID}/serviceAccounts/{ACCOUNT_ID_OR_EMAIL}`
 	ServiceAccount string `protobuf:"bytes,33,opt,name=service_account,json=serviceAccount,proto3" json:"service_account,omitempty"`
+	// EventType allows the user to explicitly set the type of event
+	// to which this BuildTrigger should respond. This field will be validated
+	// against the rest of the configuration if it is set.
+	EventType EventType `protobuf:"varint,37,opt,name=event_type,json=eventType,proto3,enum=google.devtools.cloudbuild.v1.EventType" json:"event_type,omitempty"`
+	// If set to INCLUDE_BUILD_LOGS_WITH_STATUS, log url will be shown on GitHub
+	// page when build status is final. Setting this field to
+	// INCLUDE_BUILD_LOGS_WITH_STATUS for non GitHub triggers results in
+	// INVALID_ARGUMENT error.
+	IncludeBuildLogs BuildTrigger_IncludeBuildLogs `protobuf:"varint,38,opt,name=include_build_logs,json=includeBuildLogs,proto3,enum=google.devtools.cloudbuild.v1.BuildTrigger_IncludeBuildLogs" json:"include_build_logs,omitempty"`
 	// The configuration of a trigger that creates a build whenever an event from
 	// Repo API is received.
 	RepositoryEventConfig *RepositoryEventConfig `protobuf:"bytes,39,opt,name=repository_event_config,json=repositoryEventConfig,proto3" json:"repository_event_config,omitempty"`
-	unknownFields         protoimpl.UnknownFields
-	sizeCache             protoimpl.SizeCache
+	// Optional. The configuration of a trigger that creates a build whenever an
+	// event from the DeveloperConnect API is received.
+	DeveloperConnectEventConfig *DeveloperConnectEventConfig `protobuf:"bytes,40,opt,name=developer_connect_event_config,json=developerConnectEventConfig,proto3" json:"developer_connect_event_config,omitempty"`
+	unknownFields               protoimpl.UnknownFields
+	sizeCache                   protoimpl.SizeCache
 }
 
 func (x *BuildTrigger) Reset() {
 	*x = BuildTrigger{}
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[43]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5230,7 +6059,7 @@ func (x *BuildTrigger) String() string {
 func (*BuildTrigger) ProtoMessage() {}
 
 func (x *BuildTrigger) ProtoReflect() protoreflect.Message {
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[43]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5243,7 +6072,7 @@ func (x *BuildTrigger) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BuildTrigger.ProtoReflect.Descriptor instead.
 func (*BuildTrigger) Descriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{43}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{48}
 }
 
 func (x *BuildTrigger) GetResourceName() string {
@@ -5305,6 +6134,13 @@ func (x *BuildTrigger) GetPubsubConfig() *PubsubConfig {
 func (x *BuildTrigger) GetWebhookConfig() *WebhookConfig {
 	if x != nil {
 		return x.WebhookConfig
+	}
+	return nil
+}
+
+func (x *BuildTrigger) GetBitbucketServerTriggerConfig() *BitbucketServerTriggerConfig {
+	if x != nil {
+		return x.BitbucketServerTriggerConfig
 	}
 	return nil
 }
@@ -5387,13 +6223,6 @@ func (x *BuildTrigger) GetIncludedFiles() []string {
 	return nil
 }
 
-func (x *BuildTrigger) GetFilter() string {
-	if x != nil {
-		return x.Filter
-	}
-	return ""
-}
-
 func (x *BuildTrigger) GetSourceToBuild() *GitRepoSource {
 	if x != nil {
 		return x.SourceToBuild
@@ -5408,6 +6237,13 @@ func (x *BuildTrigger) GetApprovalConfig() *ApprovalConfig {
 	return nil
 }
 
+func (x *BuildTrigger) GetFilter() string {
+	if x != nil {
+		return x.Filter
+	}
+	return ""
+}
+
 func (x *BuildTrigger) GetServiceAccount() string {
 	if x != nil {
 		return x.ServiceAccount
@@ -5415,9 +6251,30 @@ func (x *BuildTrigger) GetServiceAccount() string {
 	return ""
 }
 
+func (x *BuildTrigger) GetEventType() EventType {
+	if x != nil {
+		return x.EventType
+	}
+	return EventType_EVENT_TYPE_UNSPECIFIED
+}
+
+func (x *BuildTrigger) GetIncludeBuildLogs() BuildTrigger_IncludeBuildLogs {
+	if x != nil {
+		return x.IncludeBuildLogs
+	}
+	return BuildTrigger_INCLUDE_BUILD_LOGS_UNSPECIFIED
+}
+
 func (x *BuildTrigger) GetRepositoryEventConfig() *RepositoryEventConfig {
 	if x != nil {
 		return x.RepositoryEventConfig
+	}
+	return nil
+}
+
+func (x *BuildTrigger) GetDeveloperConnectEventConfig() *DeveloperConnectEventConfig {
+	if x != nil {
+		return x.DeveloperConnectEventConfig
 	}
 	return nil
 }
@@ -5484,7 +6341,7 @@ type RepositoryEventConfig struct {
 
 func (x *RepositoryEventConfig) Reset() {
 	*x = RepositoryEventConfig{}
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[44]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5496,7 +6353,7 @@ func (x *RepositoryEventConfig) String() string {
 func (*RepositoryEventConfig) ProtoMessage() {}
 
 func (x *RepositoryEventConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[44]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5509,7 +6366,7 @@ func (x *RepositoryEventConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RepositoryEventConfig.ProtoReflect.Descriptor instead.
 func (*RepositoryEventConfig) Descriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{44}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{49}
 }
 
 func (x *RepositoryEventConfig) GetRepository() string {
@@ -5569,6 +6426,113 @@ func (*RepositoryEventConfig_PullRequest) isRepositoryEventConfig_Filter() {}
 
 func (*RepositoryEventConfig_Push) isRepositoryEventConfig_Filter() {}
 
+// The configuration of a trigger that creates a build whenever an event from
+// the DeveloperConnect API is received.
+type DeveloperConnectEventConfig struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The Developer Connect Git repository link, formatted as
+	// `projects/*/locations/*/connections/*/gitRepositoryLink/*`.
+	GitRepositoryLink string `protobuf:"bytes,1,opt,name=git_repository_link,json=gitRepositoryLink,proto3" json:"git_repository_link,omitempty"`
+	// Output only. The type of DeveloperConnect GitRepositoryLink.
+	GitRepositoryLinkType DeveloperConnectEventConfig_GitRepositoryLinkType `protobuf:"varint,2,opt,name=git_repository_link_type,json=gitRepositoryLinkType,proto3,enum=google.devtools.cloudbuild.v1.DeveloperConnectEventConfig_GitRepositoryLinkType" json:"git_repository_link_type,omitempty"`
+	// The types of filter to trigger a build.
+	//
+	// Types that are valid to be assigned to Filter:
+	//
+	//	*DeveloperConnectEventConfig_PullRequest
+	//	*DeveloperConnectEventConfig_Push
+	Filter        isDeveloperConnectEventConfig_Filter `protobuf_oneof:"filter"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeveloperConnectEventConfig) Reset() {
+	*x = DeveloperConnectEventConfig{}
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[50]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeveloperConnectEventConfig) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeveloperConnectEventConfig) ProtoMessage() {}
+
+func (x *DeveloperConnectEventConfig) ProtoReflect() protoreflect.Message {
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[50]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeveloperConnectEventConfig.ProtoReflect.Descriptor instead.
+func (*DeveloperConnectEventConfig) Descriptor() ([]byte, []int) {
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{50}
+}
+
+func (x *DeveloperConnectEventConfig) GetGitRepositoryLink() string {
+	if x != nil {
+		return x.GitRepositoryLink
+	}
+	return ""
+}
+
+func (x *DeveloperConnectEventConfig) GetGitRepositoryLinkType() DeveloperConnectEventConfig_GitRepositoryLinkType {
+	if x != nil {
+		return x.GitRepositoryLinkType
+	}
+	return DeveloperConnectEventConfig_GIT_REPOSITORY_LINK_TYPE_UNSPECIFIED
+}
+
+func (x *DeveloperConnectEventConfig) GetFilter() isDeveloperConnectEventConfig_Filter {
+	if x != nil {
+		return x.Filter
+	}
+	return nil
+}
+
+func (x *DeveloperConnectEventConfig) GetPullRequest() *PullRequestFilter {
+	if x != nil {
+		if x, ok := x.Filter.(*DeveloperConnectEventConfig_PullRequest); ok {
+			return x.PullRequest
+		}
+	}
+	return nil
+}
+
+func (x *DeveloperConnectEventConfig) GetPush() *PushFilter {
+	if x != nil {
+		if x, ok := x.Filter.(*DeveloperConnectEventConfig_Push); ok {
+			return x.Push
+		}
+	}
+	return nil
+}
+
+type isDeveloperConnectEventConfig_Filter interface {
+	isDeveloperConnectEventConfig_Filter()
+}
+
+type DeveloperConnectEventConfig_PullRequest struct {
+	// Filter to match changes in pull requests.
+	PullRequest *PullRequestFilter `protobuf:"bytes,3,opt,name=pull_request,json=pullRequest,proto3,oneof"`
+}
+
+type DeveloperConnectEventConfig_Push struct {
+	// Filter to match changes in refs like branches and tags.
+	Push *PushFilter `protobuf:"bytes,4,opt,name=push,proto3,oneof"`
+}
+
+func (*DeveloperConnectEventConfig_PullRequest) isDeveloperConnectEventConfig_Filter() {}
+
+func (*DeveloperConnectEventConfig_Push) isDeveloperConnectEventConfig_Filter() {}
+
 // GitHubEventsConfig describes the configuration of a trigger that creates a
 // build whenever a GitHub event is received.
 type GitHubEventsConfig struct {
@@ -5591,14 +6555,19 @@ type GitHubEventsConfig struct {
 	//
 	//	*GitHubEventsConfig_PullRequest
 	//	*GitHubEventsConfig_Push
-	Event         isGitHubEventsConfig_Event `protobuf_oneof:"event"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Event isGitHubEventsConfig_Event `protobuf_oneof:"event"`
+	// The resource name of the github enterprise config that should be
+	// applied to this installation.
+	// For example:
+	// "projects/{$project_id}/locations/{$location_id}/githubEnterpriseConfigs/{$config_id}"
+	EnterpriseConfigResourceName string `protobuf:"bytes,10,opt,name=enterprise_config_resource_name,json=enterpriseConfigResourceName,proto3" json:"enterprise_config_resource_name,omitempty"`
+	unknownFields                protoimpl.UnknownFields
+	sizeCache                    protoimpl.SizeCache
 }
 
 func (x *GitHubEventsConfig) Reset() {
 	*x = GitHubEventsConfig{}
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[45]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[51]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5610,7 +6579,7 @@ func (x *GitHubEventsConfig) String() string {
 func (*GitHubEventsConfig) ProtoMessage() {}
 
 func (x *GitHubEventsConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[45]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[51]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5623,7 +6592,7 @@ func (x *GitHubEventsConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GitHubEventsConfig.ProtoReflect.Descriptor instead.
 func (*GitHubEventsConfig) Descriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{45}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{51}
 }
 
 // Deprecated: Marked as deprecated in google/devtools/cloudbuild/v1/cloudbuild.proto.
@@ -5673,6 +6642,13 @@ func (x *GitHubEventsConfig) GetPush() *PushFilter {
 	return nil
 }
 
+func (x *GitHubEventsConfig) GetEnterpriseConfigResourceName() string {
+	if x != nil {
+		return x.EnterpriseConfigResourceName
+	}
+	return ""
+}
+
 type isGitHubEventsConfig_Event interface {
 	isGitHubEventsConfig_Event()
 }
@@ -5712,7 +6688,7 @@ type PubsubConfig struct {
 
 func (x *PubsubConfig) Reset() {
 	*x = PubsubConfig{}
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[46]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[52]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5724,7 +6700,7 @@ func (x *PubsubConfig) String() string {
 func (*PubsubConfig) ProtoMessage() {}
 
 func (x *PubsubConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[46]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[52]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5737,7 +6713,7 @@ func (x *PubsubConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PubsubConfig.ProtoReflect.Descriptor instead.
 func (*PubsubConfig) Descriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{46}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{52}
 }
 
 func (x *PubsubConfig) GetSubscription() string {
@@ -5787,7 +6763,7 @@ type WebhookConfig struct {
 
 func (x *WebhookConfig) Reset() {
 	*x = WebhookConfig{}
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[47]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[53]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5799,7 +6775,7 @@ func (x *WebhookConfig) String() string {
 func (*WebhookConfig) ProtoMessage() {}
 
 func (x *WebhookConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[47]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[53]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5812,7 +6788,7 @@ func (x *WebhookConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WebhookConfig.ProtoReflect.Descriptor instead.
 func (*WebhookConfig) Descriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{47}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{53}
 }
 
 func (x *WebhookConfig) GetAuthMethod() isWebhookConfig_AuthMethod {
@@ -5849,6 +6825,138 @@ type WebhookConfig_Secret struct {
 
 func (*WebhookConfig_Secret) isWebhookConfig_AuthMethod() {}
 
+// BitbucketServerTriggerConfig describes the configuration of a trigger that
+// creates a build whenever a Bitbucket Server event is received.
+type BitbucketServerTriggerConfig struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. Slug of the repository.
+	// A repository slug is a URL-friendly version of a repository name,
+	// automatically generated by Bitbucket for use in the URL. For example, if
+	// the repository name is 'test repo', in the URL it would become 'test-repo'
+	// as in https://mybitbucket.server/projects/TEST/repos/test-repo.
+	RepoSlug string `protobuf:"bytes,1,opt,name=repo_slug,json=repoSlug,proto3" json:"repo_slug,omitempty"`
+	// Required. Key of the project that the repo is in. For example: The key for
+	// https://mybitbucket.server/projects/TEST/repos/test-repo is "TEST".
+	ProjectKey string `protobuf:"bytes,2,opt,name=project_key,json=projectKey,proto3" json:"project_key,omitempty"`
+	// Filter describing the types of events to trigger a build.
+	// Currently supported event types: push, pull_request.
+	//
+	// Types that are valid to be assigned to Event:
+	//
+	//	*BitbucketServerTriggerConfig_PullRequest
+	//	*BitbucketServerTriggerConfig_Push
+	Event isBitbucketServerTriggerConfig_Event `protobuf_oneof:"event"`
+	// Required. The Bitbucket server config resource that this trigger config
+	// maps to.
+	BitbucketServerConfigResource string `protobuf:"bytes,5,opt,name=bitbucket_server_config_resource,json=bitbucketServerConfigResource,proto3" json:"bitbucket_server_config_resource,omitempty"`
+	// Output only. The BitbucketServerConfig specified in the
+	// bitbucket_server_config_resource field.
+	BitbucketServerConfig *BitbucketServerConfig `protobuf:"bytes,6,opt,name=bitbucket_server_config,json=bitbucketServerConfig,proto3" json:"bitbucket_server_config,omitempty"`
+	unknownFields         protoimpl.UnknownFields
+	sizeCache             protoimpl.SizeCache
+}
+
+func (x *BitbucketServerTriggerConfig) Reset() {
+	*x = BitbucketServerTriggerConfig{}
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[54]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BitbucketServerTriggerConfig) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BitbucketServerTriggerConfig) ProtoMessage() {}
+
+func (x *BitbucketServerTriggerConfig) ProtoReflect() protoreflect.Message {
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[54]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BitbucketServerTriggerConfig.ProtoReflect.Descriptor instead.
+func (*BitbucketServerTriggerConfig) Descriptor() ([]byte, []int) {
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{54}
+}
+
+func (x *BitbucketServerTriggerConfig) GetRepoSlug() string {
+	if x != nil {
+		return x.RepoSlug
+	}
+	return ""
+}
+
+func (x *BitbucketServerTriggerConfig) GetProjectKey() string {
+	if x != nil {
+		return x.ProjectKey
+	}
+	return ""
+}
+
+func (x *BitbucketServerTriggerConfig) GetEvent() isBitbucketServerTriggerConfig_Event {
+	if x != nil {
+		return x.Event
+	}
+	return nil
+}
+
+func (x *BitbucketServerTriggerConfig) GetPullRequest() *PullRequestFilter {
+	if x != nil {
+		if x, ok := x.Event.(*BitbucketServerTriggerConfig_PullRequest); ok {
+			return x.PullRequest
+		}
+	}
+	return nil
+}
+
+func (x *BitbucketServerTriggerConfig) GetPush() *PushFilter {
+	if x != nil {
+		if x, ok := x.Event.(*BitbucketServerTriggerConfig_Push); ok {
+			return x.Push
+		}
+	}
+	return nil
+}
+
+func (x *BitbucketServerTriggerConfig) GetBitbucketServerConfigResource() string {
+	if x != nil {
+		return x.BitbucketServerConfigResource
+	}
+	return ""
+}
+
+func (x *BitbucketServerTriggerConfig) GetBitbucketServerConfig() *BitbucketServerConfig {
+	if x != nil {
+		return x.BitbucketServerConfig
+	}
+	return nil
+}
+
+type isBitbucketServerTriggerConfig_Event interface {
+	isBitbucketServerTriggerConfig_Event()
+}
+
+type BitbucketServerTriggerConfig_PullRequest struct {
+	// Filter to match changes in pull requests.
+	PullRequest *PullRequestFilter `protobuf:"bytes,3,opt,name=pull_request,json=pullRequest,proto3,oneof"`
+}
+
+type BitbucketServerTriggerConfig_Push struct {
+	// Filter to match changes in refs like branches, tags.
+	Push *PushFilter `protobuf:"bytes,4,opt,name=push,proto3,oneof"`
+}
+
+func (*BitbucketServerTriggerConfig_PullRequest) isBitbucketServerTriggerConfig_Event() {}
+
+func (*BitbucketServerTriggerConfig_Push) isBitbucketServerTriggerConfig_Event() {}
+
 // PullRequestFilter contains filter properties for matching GitHub Pull
 // Requests.
 type PullRequestFilter struct {
@@ -5877,7 +6985,7 @@ type PullRequestFilter struct {
 
 func (x *PullRequestFilter) Reset() {
 	*x = PullRequestFilter{}
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[48]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[55]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5889,7 +6997,7 @@ func (x *PullRequestFilter) String() string {
 func (*PullRequestFilter) ProtoMessage() {}
 
 func (x *PullRequestFilter) ProtoReflect() protoreflect.Message {
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[48]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[55]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5902,7 +7010,7 @@ func (x *PullRequestFilter) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PullRequestFilter.ProtoReflect.Descriptor instead.
 func (*PullRequestFilter) Descriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{48}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{55}
 }
 
 func (x *PullRequestFilter) GetGitRef() isPullRequestFilter_GitRef {
@@ -5969,7 +7077,7 @@ type PushFilter struct {
 
 func (x *PushFilter) Reset() {
 	*x = PushFilter{}
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[49]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[56]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5981,7 +7089,7 @@ func (x *PushFilter) String() string {
 func (*PushFilter) ProtoMessage() {}
 
 func (x *PushFilter) ProtoReflect() protoreflect.Message {
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[49]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[56]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5994,7 +7102,7 @@ func (x *PushFilter) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PushFilter.ProtoReflect.Descriptor instead.
 func (*PushFilter) Descriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{49}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{56}
 }
 
 func (x *PushFilter) GetGitRef() isPushFilter_GitRef {
@@ -6069,7 +7177,7 @@ type CreateBuildTriggerRequest struct {
 
 func (x *CreateBuildTriggerRequest) Reset() {
 	*x = CreateBuildTriggerRequest{}
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[50]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[57]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6081,7 +7189,7 @@ func (x *CreateBuildTriggerRequest) String() string {
 func (*CreateBuildTriggerRequest) ProtoMessage() {}
 
 func (x *CreateBuildTriggerRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[50]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[57]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6094,7 +7202,7 @@ func (x *CreateBuildTriggerRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateBuildTriggerRequest.ProtoReflect.Descriptor instead.
 func (*CreateBuildTriggerRequest) Descriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{50}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{57}
 }
 
 func (x *CreateBuildTriggerRequest) GetParent() string {
@@ -6134,7 +7242,7 @@ type GetBuildTriggerRequest struct {
 
 func (x *GetBuildTriggerRequest) Reset() {
 	*x = GetBuildTriggerRequest{}
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[51]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[58]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6146,7 +7254,7 @@ func (x *GetBuildTriggerRequest) String() string {
 func (*GetBuildTriggerRequest) ProtoMessage() {}
 
 func (x *GetBuildTriggerRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[51]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[58]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6159,7 +7267,7 @@ func (x *GetBuildTriggerRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetBuildTriggerRequest.ProtoReflect.Descriptor instead.
 func (*GetBuildTriggerRequest) Descriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{51}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{58}
 }
 
 func (x *GetBuildTriggerRequest) GetName() string {
@@ -6201,7 +7309,7 @@ type ListBuildTriggersRequest struct {
 
 func (x *ListBuildTriggersRequest) Reset() {
 	*x = ListBuildTriggersRequest{}
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[52]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[59]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6213,7 +7321,7 @@ func (x *ListBuildTriggersRequest) String() string {
 func (*ListBuildTriggersRequest) ProtoMessage() {}
 
 func (x *ListBuildTriggersRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[52]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[59]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6226,7 +7334,7 @@ func (x *ListBuildTriggersRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListBuildTriggersRequest.ProtoReflect.Descriptor instead.
 func (*ListBuildTriggersRequest) Descriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{52}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{59}
 }
 
 func (x *ListBuildTriggersRequest) GetParent() string {
@@ -6270,7 +7378,7 @@ type ListBuildTriggersResponse struct {
 
 func (x *ListBuildTriggersResponse) Reset() {
 	*x = ListBuildTriggersResponse{}
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[53]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[60]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6282,7 +7390,7 @@ func (x *ListBuildTriggersResponse) String() string {
 func (*ListBuildTriggersResponse) ProtoMessage() {}
 
 func (x *ListBuildTriggersResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[53]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[60]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6295,7 +7403,7 @@ func (x *ListBuildTriggersResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListBuildTriggersResponse.ProtoReflect.Descriptor instead.
 func (*ListBuildTriggersResponse) Descriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{53}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{60}
 }
 
 func (x *ListBuildTriggersResponse) GetTriggers() []*BuildTrigger {
@@ -6328,7 +7436,7 @@ type DeleteBuildTriggerRequest struct {
 
 func (x *DeleteBuildTriggerRequest) Reset() {
 	*x = DeleteBuildTriggerRequest{}
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[54]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[61]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6340,7 +7448,7 @@ func (x *DeleteBuildTriggerRequest) String() string {
 func (*DeleteBuildTriggerRequest) ProtoMessage() {}
 
 func (x *DeleteBuildTriggerRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[54]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[61]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6353,7 +7461,7 @@ func (x *DeleteBuildTriggerRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteBuildTriggerRequest.ProtoReflect.Descriptor instead.
 func (*DeleteBuildTriggerRequest) Descriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{54}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{61}
 }
 
 func (x *DeleteBuildTriggerRequest) GetName() string {
@@ -6396,7 +7504,7 @@ type UpdateBuildTriggerRequest struct {
 
 func (x *UpdateBuildTriggerRequest) Reset() {
 	*x = UpdateBuildTriggerRequest{}
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[55]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[62]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6408,7 +7516,7 @@ func (x *UpdateBuildTriggerRequest) String() string {
 func (*UpdateBuildTriggerRequest) ProtoMessage() {}
 
 func (x *UpdateBuildTriggerRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[55]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[62]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6421,7 +7529,7 @@ func (x *UpdateBuildTriggerRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateBuildTriggerRequest.ProtoReflect.Descriptor instead.
 func (*UpdateBuildTriggerRequest) Descriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{55}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{62}
 }
 
 func (x *UpdateBuildTriggerRequest) GetProjectId() string {
@@ -6527,18 +7635,27 @@ type BuildOptions struct {
 	//
 	// If true, JSON-formatted logs are parsed as structured logs.
 	EnableStructuredLogging bool `protobuf:"varint,23,opt,name=enable_structured_logging,json=enableStructuredLogging,proto3" json:"enable_structured_logging,omitempty"`
+	// Optional. Option to specify the Pub/Sub topic to receive build status
+	// updates.
+	PubsubTopic string `protobuf:"bytes,24,opt,name=pubsub_topic,json=pubsubTopic,proto3" json:"pubsub_topic,omitempty"`
 	// Optional. Option to specify which release or release channel
 	// (rapid|regular|stable) to use to run this build.
 	WorkerRelease string `protobuf:"bytes,25,opt,name=worker_release,json=workerRelease,proto3" json:"worker_release,omitempty"`
 	// Output only. Worker release resolved from the release channel.
 	ResolvedWorkerRelease string `protobuf:"bytes,26,opt,name=resolved_worker_release,json=resolvedWorkerRelease,proto3" json:"resolved_worker_release,omitempty"`
-	unknownFields         protoimpl.UnknownFields
-	sizeCache             protoimpl.SizeCache
+	// Optional. Deprecated: Use
+	// [PrivatePoolV1Config.WorkerConfig.ranked_machine_series][google.devtools.cloudbuild.v1.PrivatePoolV1Config.WorkerConfig.ranked_machine_series]
+	// instead. This field has no effect.
+	//
+	// Deprecated: Marked as deprecated in google/devtools/cloudbuild/v1/cloudbuild.proto.
+	RankedMachineSeries []MachineSeries `protobuf:"varint,30,rep,packed,name=ranked_machine_series,json=rankedMachineSeries,proto3,enum=google.devtools.cloudbuild.v1.MachineSeries" json:"ranked_machine_series,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
 }
 
 func (x *BuildOptions) Reset() {
 	*x = BuildOptions{}
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[56]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[63]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6550,7 +7667,7 @@ func (x *BuildOptions) String() string {
 func (*BuildOptions) ProtoMessage() {}
 
 func (x *BuildOptions) ProtoReflect() protoreflect.Message {
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[56]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[63]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6563,7 +7680,7 @@ func (x *BuildOptions) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BuildOptions.ProtoReflect.Descriptor instead.
 func (*BuildOptions) Descriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{56}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{63}
 }
 
 func (x *BuildOptions) GetSourceProvenanceHash() []Hash_HashType {
@@ -6679,6 +7796,13 @@ func (x *BuildOptions) GetEnableStructuredLogging() bool {
 	return false
 }
 
+func (x *BuildOptions) GetPubsubTopic() string {
+	if x != nil {
+		return x.PubsubTopic
+	}
+	return ""
+}
+
 func (x *BuildOptions) GetWorkerRelease() string {
 	if x != nil {
 		return x.WorkerRelease
@@ -6689,6 +7813,135 @@ func (x *BuildOptions) GetWorkerRelease() string {
 func (x *BuildOptions) GetResolvedWorkerRelease() string {
 	if x != nil {
 		return x.ResolvedWorkerRelease
+	}
+	return ""
+}
+
+// Deprecated: Marked as deprecated in google/devtools/cloudbuild/v1/cloudbuild.proto.
+func (x *BuildOptions) GetRankedMachineSeries() []MachineSeries {
+	if x != nil {
+		return x.RankedMachineSeries
+	}
+	return nil
+}
+
+// RPC request object accepted by the ReceiveWebhook RPC method.
+type WebhookRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// HTTP request body.
+	Body *httpbody.HttpBody `protobuf:"bytes,2,opt,name=body,proto3" json:"body,omitempty"`
+	// For GitHub Enterprise webhooks, this key is used to associate the webhook
+	// request with the GitHubEnterpriseConfig to use for validation.
+	WebhookKey    string `protobuf:"bytes,3,opt,name=webhook_key,json=webhookKey,proto3" json:"webhook_key,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *WebhookRequest) Reset() {
+	*x = WebhookRequest{}
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[64]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *WebhookRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*WebhookRequest) ProtoMessage() {}
+
+func (x *WebhookRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[64]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use WebhookRequest.ProtoReflect.Descriptor instead.
+func (*WebhookRequest) Descriptor() ([]byte, []int) {
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{64}
+}
+
+func (x *WebhookRequest) GetBody() *httpbody.HttpBody {
+	if x != nil {
+		return x.Body
+	}
+	return nil
+}
+
+func (x *WebhookRequest) GetWebhookKey() string {
+	if x != nil {
+		return x.WebhookKey
+	}
+	return ""
+}
+
+// RPC request object accepted by the ReceiveRegionalWebhook RPC method.
+type RegionalWebhookRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The location where the webhook should be sent.
+	Location string `protobuf:"bytes,1,opt,name=location,proto3" json:"location,omitempty"`
+	// HTTP request body.
+	Body *httpbody.HttpBody `protobuf:"bytes,2,opt,name=body,proto3" json:"body,omitempty"`
+	// For GitHub Enterprise webhooks, this key is used to associate the webhook
+	// request with the GitHubEnterpriseConfig to use for validation.
+	WebhookKey    string `protobuf:"bytes,3,opt,name=webhook_key,json=webhookKey,proto3" json:"webhook_key,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RegionalWebhookRequest) Reset() {
+	*x = RegionalWebhookRequest{}
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[65]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RegionalWebhookRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RegionalWebhookRequest) ProtoMessage() {}
+
+func (x *RegionalWebhookRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[65]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RegionalWebhookRequest.ProtoReflect.Descriptor instead.
+func (*RegionalWebhookRequest) Descriptor() ([]byte, []int) {
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{65}
+}
+
+func (x *RegionalWebhookRequest) GetLocation() string {
+	if x != nil {
+		return x.Location
+	}
+	return ""
+}
+
+func (x *RegionalWebhookRequest) GetBody() *httpbody.HttpBody {
+	if x != nil {
+		return x.Body
+	}
+	return nil
+}
+
+func (x *RegionalWebhookRequest) GetWebhookKey() string {
+	if x != nil {
+		return x.WebhookKey
 	}
 	return ""
 }
@@ -6714,7 +7967,7 @@ type ReceiveTriggerWebhookRequest struct {
 
 func (x *ReceiveTriggerWebhookRequest) Reset() {
 	*x = ReceiveTriggerWebhookRequest{}
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[57]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[66]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6726,7 +7979,7 @@ func (x *ReceiveTriggerWebhookRequest) String() string {
 func (*ReceiveTriggerWebhookRequest) ProtoMessage() {}
 
 func (x *ReceiveTriggerWebhookRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[57]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[66]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6739,7 +7992,7 @@ func (x *ReceiveTriggerWebhookRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReceiveTriggerWebhookRequest.ProtoReflect.Descriptor instead.
 func (*ReceiveTriggerWebhookRequest) Descriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{57}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{66}
 }
 
 func (x *ReceiveTriggerWebhookRequest) GetName() string {
@@ -6787,7 +8040,7 @@ type ReceiveTriggerWebhookResponse struct {
 
 func (x *ReceiveTriggerWebhookResponse) Reset() {
 	*x = ReceiveTriggerWebhookResponse{}
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[58]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[67]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6799,7 +8052,7 @@ func (x *ReceiveTriggerWebhookResponse) String() string {
 func (*ReceiveTriggerWebhookResponse) ProtoMessage() {}
 
 func (x *ReceiveTriggerWebhookResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[58]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[67]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6812,14 +8065,1218 @@ func (x *ReceiveTriggerWebhookResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReceiveTriggerWebhookResponse.ProtoReflect.Descriptor instead.
 func (*ReceiveTriggerWebhookResponse) Descriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{58}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{67}
+}
+
+// BitbucketServerConfig represents the configuration for a Bitbucket Server.
+type BitbucketServerConfig struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Identifier. The resource name for the config.
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// Required. Immutable. The URI of the Bitbucket Server host.
+	// Once this field has been set, it cannot be changed.
+	// If you need to change it, please create another BitbucketServerConfig.
+	HostUri string `protobuf:"bytes,2,opt,name=host_uri,json=hostUri,proto3" json:"host_uri,omitempty"`
+	// Required. Secret Manager secrets needed by the config.
+	Secrets *BitbucketServerSecrets `protobuf:"bytes,3,opt,name=secrets,proto3" json:"secrets,omitempty"`
+	// Time when the config was created.
+	CreateTime *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
+	// Username of the account Cloud Build will use on Bitbucket Server.
+	Username string `protobuf:"bytes,5,opt,name=username,proto3" json:"username,omitempty"`
+	// Output only. UUID included in webhook requests. The UUID is used to look up
+	// the corresponding config.
+	WebhookKey string `protobuf:"bytes,6,opt,name=webhook_key,json=webhookKey,proto3" json:"webhook_key,omitempty"`
+	// Required. Immutable. API Key that will be attached to webhook.
+	// Once this field has been set, it cannot be changed.
+	// If you need to change it, please create another BitbucketServerConfig.
+	ApiKey string `protobuf:"bytes,7,opt,name=api_key,json=apiKey,proto3" json:"api_key,omitempty"`
+	// Output only. Connected Bitbucket Server repositories for this config.
+	ConnectedRepositories []*BitbucketServerRepositoryId `protobuf:"bytes,8,rep,name=connected_repositories,json=connectedRepositories,proto3" json:"connected_repositories,omitempty"`
+	// Optional. The network to be used when reaching out to the Bitbucket Server
+	// instance. The VPC network must be enabled for private service connection.
+	// This should be set if the Bitbucket Server instance is hosted on-premises
+	// and not reachable by public internet.
+	// If this field is left empty, no network peering will occur and calls to
+	// the Bitbucket Server instance will be made over the public internet.
+	// Must be in the format
+	// `projects/{project}/global/networks/{network}`, where {project}
+	// is a project number or id and {network} is the name of a
+	// VPC network in the project.
+	PeeredNetwork string `protobuf:"bytes,9,opt,name=peered_network,json=peeredNetwork,proto3" json:"peered_network,omitempty"`
+	// Optional. SSL certificate to use for requests to Bitbucket Server.
+	// The format should be PEM format but the extension can be one of .pem, .cer,
+	// or .crt.
+	SslCa string `protobuf:"bytes,12,opt,name=ssl_ca,json=sslCa,proto3" json:"ssl_ca,omitempty"`
+	// Immutable. IP range within the peered network. This is specified in CIDR
+	// notation with a slash and the subnet prefix size. You can optionally
+	// specify an IP address before the subnet prefix value. e.g. `192.168.0.0/29`
+	// would specify an IP range starting at 192.168.0.0 with a 29 bit prefix
+	// size. `/16` would specify a prefix size of 16 bits, with an automatically
+	// determined IP within the peered VPC. If unspecified, a value of `/24` will
+	// be used. The field only has an effect if peered_network is set.
+	PeeredNetworkIpRange string `protobuf:"bytes,13,opt,name=peered_network_ip_range,json=peeredNetworkIpRange,proto3" json:"peered_network_ip_range,omitempty"`
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
+}
+
+func (x *BitbucketServerConfig) Reset() {
+	*x = BitbucketServerConfig{}
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[68]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BitbucketServerConfig) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BitbucketServerConfig) ProtoMessage() {}
+
+func (x *BitbucketServerConfig) ProtoReflect() protoreflect.Message {
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[68]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BitbucketServerConfig.ProtoReflect.Descriptor instead.
+func (*BitbucketServerConfig) Descriptor() ([]byte, []int) {
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{68}
+}
+
+func (x *BitbucketServerConfig) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *BitbucketServerConfig) GetHostUri() string {
+	if x != nil {
+		return x.HostUri
+	}
+	return ""
+}
+
+func (x *BitbucketServerConfig) GetSecrets() *BitbucketServerSecrets {
+	if x != nil {
+		return x.Secrets
+	}
+	return nil
+}
+
+func (x *BitbucketServerConfig) GetCreateTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreateTime
+	}
+	return nil
+}
+
+func (x *BitbucketServerConfig) GetUsername() string {
+	if x != nil {
+		return x.Username
+	}
+	return ""
+}
+
+func (x *BitbucketServerConfig) GetWebhookKey() string {
+	if x != nil {
+		return x.WebhookKey
+	}
+	return ""
+}
+
+func (x *BitbucketServerConfig) GetApiKey() string {
+	if x != nil {
+		return x.ApiKey
+	}
+	return ""
+}
+
+func (x *BitbucketServerConfig) GetConnectedRepositories() []*BitbucketServerRepositoryId {
+	if x != nil {
+		return x.ConnectedRepositories
+	}
+	return nil
+}
+
+func (x *BitbucketServerConfig) GetPeeredNetwork() string {
+	if x != nil {
+		return x.PeeredNetwork
+	}
+	return ""
+}
+
+func (x *BitbucketServerConfig) GetSslCa() string {
+	if x != nil {
+		return x.SslCa
+	}
+	return ""
+}
+
+func (x *BitbucketServerConfig) GetPeeredNetworkIpRange() string {
+	if x != nil {
+		return x.PeeredNetworkIpRange
+	}
+	return ""
+}
+
+// BitbucketServerSecrets represents the secrets in Secret Manager for a
+// Bitbucket Server.
+type BitbucketServerSecrets struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The resource name for the admin access token's secret version.
+	AdminAccessTokenVersionName string `protobuf:"bytes,1,opt,name=admin_access_token_version_name,json=adminAccessTokenVersionName,proto3" json:"admin_access_token_version_name,omitempty"`
+	// Required. The resource name for the read access token's secret version.
+	ReadAccessTokenVersionName string `protobuf:"bytes,2,opt,name=read_access_token_version_name,json=readAccessTokenVersionName,proto3" json:"read_access_token_version_name,omitempty"`
+	// Required. Immutable. The resource name for the webhook secret's secret
+	// version. Once this field has been set, it cannot be changed. If you need to
+	// change it, please create another BitbucketServerConfig.
+	WebhookSecretVersionName string `protobuf:"bytes,3,opt,name=webhook_secret_version_name,json=webhookSecretVersionName,proto3" json:"webhook_secret_version_name,omitempty"`
+	unknownFields            protoimpl.UnknownFields
+	sizeCache                protoimpl.SizeCache
+}
+
+func (x *BitbucketServerSecrets) Reset() {
+	*x = BitbucketServerSecrets{}
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[69]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BitbucketServerSecrets) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BitbucketServerSecrets) ProtoMessage() {}
+
+func (x *BitbucketServerSecrets) ProtoReflect() protoreflect.Message {
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[69]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BitbucketServerSecrets.ProtoReflect.Descriptor instead.
+func (*BitbucketServerSecrets) Descriptor() ([]byte, []int) {
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{69}
+}
+
+func (x *BitbucketServerSecrets) GetAdminAccessTokenVersionName() string {
+	if x != nil {
+		return x.AdminAccessTokenVersionName
+	}
+	return ""
+}
+
+func (x *BitbucketServerSecrets) GetReadAccessTokenVersionName() string {
+	if x != nil {
+		return x.ReadAccessTokenVersionName
+	}
+	return ""
+}
+
+func (x *BitbucketServerSecrets) GetWebhookSecretVersionName() string {
+	if x != nil {
+		return x.WebhookSecretVersionName
+	}
+	return ""
+}
+
+// RPC request object accepted by the CreateBitbucketServerConfig RPC method.
+type CreateBitbucketServerConfigRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. Name of the parent resource.
+	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
+	// Required. The Bitbucket Server configuration. Name should not be set.
+	BitbucketServerConfig *BitbucketServerConfig `protobuf:"bytes,2,opt,name=bitbucket_server_config,json=bitbucketServerConfig,proto3" json:"bitbucket_server_config,omitempty"`
+	// Optional. The ID to use for the BitbucketServerConfig, which will become
+	// the final component of the BitbucketServerConfig's resource name.
+	//
+	// bitbucket_server_config_id must meet the following requirements:
+	// + They must contain only alphanumeric characters and dashes.
+	// + They can be 1-64 characters long.
+	// + They must begin and end with an alphanumeric character.
+	BitbucketServerConfigId string `protobuf:"bytes,3,opt,name=bitbucket_server_config_id,json=bitbucketServerConfigId,proto3" json:"bitbucket_server_config_id,omitempty"`
+	unknownFields           protoimpl.UnknownFields
+	sizeCache               protoimpl.SizeCache
+}
+
+func (x *CreateBitbucketServerConfigRequest) Reset() {
+	*x = CreateBitbucketServerConfigRequest{}
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[70]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateBitbucketServerConfigRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateBitbucketServerConfigRequest) ProtoMessage() {}
+
+func (x *CreateBitbucketServerConfigRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[70]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateBitbucketServerConfigRequest.ProtoReflect.Descriptor instead.
+func (*CreateBitbucketServerConfigRequest) Descriptor() ([]byte, []int) {
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{70}
+}
+
+func (x *CreateBitbucketServerConfigRequest) GetParent() string {
+	if x != nil {
+		return x.Parent
+	}
+	return ""
+}
+
+func (x *CreateBitbucketServerConfigRequest) GetBitbucketServerConfig() *BitbucketServerConfig {
+	if x != nil {
+		return x.BitbucketServerConfig
+	}
+	return nil
+}
+
+func (x *CreateBitbucketServerConfigRequest) GetBitbucketServerConfigId() string {
+	if x != nil {
+		return x.BitbucketServerConfigId
+	}
+	return ""
+}
+
+// RPC request object accepted by the UpdateBitbucketServerConfig RPC method.
+type UpdateBitbucketServerConfigRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The config to update. Name is used to identify the config to
+	// update.
+	BitbucketServerConfig *BitbucketServerConfig `protobuf:"bytes,1,opt,name=bitbucket_server_config,json=bitbucketServerConfig,proto3" json:"bitbucket_server_config,omitempty"`
+	// Update mask for the resource. If this is set, the server will only update
+	// the fields specified in the field mask. Otherwise, a full update of the
+	// mutable resource fields will be performed.
+	UpdateMask    *fieldmaskpb.FieldMask `protobuf:"bytes,2,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateBitbucketServerConfigRequest) Reset() {
+	*x = UpdateBitbucketServerConfigRequest{}
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[71]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateBitbucketServerConfigRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateBitbucketServerConfigRequest) ProtoMessage() {}
+
+func (x *UpdateBitbucketServerConfigRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[71]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateBitbucketServerConfigRequest.ProtoReflect.Descriptor instead.
+func (*UpdateBitbucketServerConfigRequest) Descriptor() ([]byte, []int) {
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{71}
+}
+
+func (x *UpdateBitbucketServerConfigRequest) GetBitbucketServerConfig() *BitbucketServerConfig {
+	if x != nil {
+		return x.BitbucketServerConfig
+	}
+	return nil
+}
+
+func (x *UpdateBitbucketServerConfigRequest) GetUpdateMask() *fieldmaskpb.FieldMask {
+	if x != nil {
+		return x.UpdateMask
+	}
+	return nil
+}
+
+// RPC request object accepted by the GetBitbucketServerConfig RPC method.
+type GetBitbucketServerConfigRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The config resource name.
+	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetBitbucketServerConfigRequest) Reset() {
+	*x = GetBitbucketServerConfigRequest{}
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[72]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetBitbucketServerConfigRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetBitbucketServerConfigRequest) ProtoMessage() {}
+
+func (x *GetBitbucketServerConfigRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[72]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetBitbucketServerConfigRequest.ProtoReflect.Descriptor instead.
+func (*GetBitbucketServerConfigRequest) Descriptor() ([]byte, []int) {
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{72}
+}
+
+func (x *GetBitbucketServerConfigRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+// RPC request object accepted by ListBitbucketServerConfigs RPC method.
+type ListBitbucketServerConfigsRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. Name of the parent resource.
+	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
+	// The maximum number of configs to return. The service may return fewer than
+	// this value.
+	// If unspecified, at most 50 configs will be returned.
+	// The maximum value is 1000; values above 1000 will be coerced to 1000.
+	PageSize int32 `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	// A page token, received from a previous `ListBitbucketServerConfigsRequest`
+	// call. Provide this to retrieve the subsequent page.
+	//
+	// When paginating, all other parameters provided to
+	// `ListBitbucketServerConfigsRequest` must match the call that provided the
+	// page token.
+	PageToken     string `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListBitbucketServerConfigsRequest) Reset() {
+	*x = ListBitbucketServerConfigsRequest{}
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[73]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListBitbucketServerConfigsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListBitbucketServerConfigsRequest) ProtoMessage() {}
+
+func (x *ListBitbucketServerConfigsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[73]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListBitbucketServerConfigsRequest.ProtoReflect.Descriptor instead.
+func (*ListBitbucketServerConfigsRequest) Descriptor() ([]byte, []int) {
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{73}
+}
+
+func (x *ListBitbucketServerConfigsRequest) GetParent() string {
+	if x != nil {
+		return x.Parent
+	}
+	return ""
+}
+
+func (x *ListBitbucketServerConfigsRequest) GetPageSize() int32 {
+	if x != nil {
+		return x.PageSize
+	}
+	return 0
+}
+
+func (x *ListBitbucketServerConfigsRequest) GetPageToken() string {
+	if x != nil {
+		return x.PageToken
+	}
+	return ""
+}
+
+// RPC response object returned by ListBitbucketServerConfigs RPC method.
+type ListBitbucketServerConfigsResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// A list of BitbucketServerConfigs
+	BitbucketServerConfigs []*BitbucketServerConfig `protobuf:"bytes,1,rep,name=bitbucket_server_configs,json=bitbucketServerConfigs,proto3" json:"bitbucket_server_configs,omitempty"`
+	// A token that can be sent as `page_token` to retrieve the next page.
+	// If this field is omitted, there are no subsequent pages.
+	NextPageToken string `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListBitbucketServerConfigsResponse) Reset() {
+	*x = ListBitbucketServerConfigsResponse{}
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[74]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListBitbucketServerConfigsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListBitbucketServerConfigsResponse) ProtoMessage() {}
+
+func (x *ListBitbucketServerConfigsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[74]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListBitbucketServerConfigsResponse.ProtoReflect.Descriptor instead.
+func (*ListBitbucketServerConfigsResponse) Descriptor() ([]byte, []int) {
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{74}
+}
+
+func (x *ListBitbucketServerConfigsResponse) GetBitbucketServerConfigs() []*BitbucketServerConfig {
+	if x != nil {
+		return x.BitbucketServerConfigs
+	}
+	return nil
+}
+
+func (x *ListBitbucketServerConfigsResponse) GetNextPageToken() string {
+	if x != nil {
+		return x.NextPageToken
+	}
+	return ""
+}
+
+// RPC request object accepted by RemoveBitbucketServerConnectedRepository RPC
+// method.
+type RemoveBitbucketServerConnectedRepositoryRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The name of the `BitbucketServerConfig` to remove a connected
+	// repository. Format:
+	// `projects/{project}/locations/{location}/bitbucketServerConfigs/{config}`
+	Config string `protobuf:"bytes,1,opt,name=config,proto3" json:"config,omitempty"`
+	// The connected repository to remove.
+	ConnectedRepository *BitbucketServerRepositoryId `protobuf:"bytes,2,opt,name=connected_repository,json=connectedRepository,proto3" json:"connected_repository,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
+}
+
+func (x *RemoveBitbucketServerConnectedRepositoryRequest) Reset() {
+	*x = RemoveBitbucketServerConnectedRepositoryRequest{}
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[75]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RemoveBitbucketServerConnectedRepositoryRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RemoveBitbucketServerConnectedRepositoryRequest) ProtoMessage() {}
+
+func (x *RemoveBitbucketServerConnectedRepositoryRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[75]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RemoveBitbucketServerConnectedRepositoryRequest.ProtoReflect.Descriptor instead.
+func (*RemoveBitbucketServerConnectedRepositoryRequest) Descriptor() ([]byte, []int) {
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{75}
+}
+
+func (x *RemoveBitbucketServerConnectedRepositoryRequest) GetConfig() string {
+	if x != nil {
+		return x.Config
+	}
+	return ""
+}
+
+func (x *RemoveBitbucketServerConnectedRepositoryRequest) GetConnectedRepository() *BitbucketServerRepositoryId {
+	if x != nil {
+		return x.ConnectedRepository
+	}
+	return nil
+}
+
+// RPC request object accepted by DeleteGitHubEnterpriseConfig RPC method.
+type DeleteBitbucketServerConfigRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The config resource name.
+	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteBitbucketServerConfigRequest) Reset() {
+	*x = DeleteBitbucketServerConfigRequest{}
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[76]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteBitbucketServerConfigRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteBitbucketServerConfigRequest) ProtoMessage() {}
+
+func (x *DeleteBitbucketServerConfigRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[76]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteBitbucketServerConfigRequest.ProtoReflect.Descriptor instead.
+func (*DeleteBitbucketServerConfigRequest) Descriptor() ([]byte, []int) {
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{76}
+}
+
+func (x *DeleteBitbucketServerConfigRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+// RPC request object accepted by
+// BatchCreateBitbucketServerConnectedRepositories RPC method.
+type BatchCreateBitbucketServerConnectedRepositoriesRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The name of the `BitbucketServerConfig` that added connected repository.
+	// Format:
+	// `projects/{project}/locations/{location}/bitbucketServerConfigs/{config}`
+	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
+	// Required. Requests to connect Bitbucket Server repositories.
+	Requests      []*CreateBitbucketServerConnectedRepositoryRequest `protobuf:"bytes,2,rep,name=requests,proto3" json:"requests,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BatchCreateBitbucketServerConnectedRepositoriesRequest) Reset() {
+	*x = BatchCreateBitbucketServerConnectedRepositoriesRequest{}
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[77]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BatchCreateBitbucketServerConnectedRepositoriesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BatchCreateBitbucketServerConnectedRepositoriesRequest) ProtoMessage() {}
+
+func (x *BatchCreateBitbucketServerConnectedRepositoriesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[77]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BatchCreateBitbucketServerConnectedRepositoriesRequest.ProtoReflect.Descriptor instead.
+func (*BatchCreateBitbucketServerConnectedRepositoriesRequest) Descriptor() ([]byte, []int) {
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{77}
+}
+
+func (x *BatchCreateBitbucketServerConnectedRepositoriesRequest) GetParent() string {
+	if x != nil {
+		return x.Parent
+	}
+	return ""
+}
+
+func (x *BatchCreateBitbucketServerConnectedRepositoriesRequest) GetRequests() []*CreateBitbucketServerConnectedRepositoryRequest {
+	if x != nil {
+		return x.Requests
+	}
+	return nil
+}
+
+// Request to connect a repository from a connected Bitbucket Server host.
+type CreateBitbucketServerConnectedRepositoryRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The name of the `BitbucketServerConfig` that added connected
+	// repository. Format:
+	// `projects/{project}/locations/{location}/bitbucketServerConfigs/{config}`
+	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
+	// Required. The Bitbucket Server repository to connect.
+	BitbucketServerConnectedRepository *BitbucketServerConnectedRepository `protobuf:"bytes,2,opt,name=bitbucket_server_connected_repository,json=bitbucketServerConnectedRepository,proto3" json:"bitbucket_server_connected_repository,omitempty"`
+	unknownFields                      protoimpl.UnknownFields
+	sizeCache                          protoimpl.SizeCache
+}
+
+func (x *CreateBitbucketServerConnectedRepositoryRequest) Reset() {
+	*x = CreateBitbucketServerConnectedRepositoryRequest{}
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[78]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateBitbucketServerConnectedRepositoryRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateBitbucketServerConnectedRepositoryRequest) ProtoMessage() {}
+
+func (x *CreateBitbucketServerConnectedRepositoryRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[78]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateBitbucketServerConnectedRepositoryRequest.ProtoReflect.Descriptor instead.
+func (*CreateBitbucketServerConnectedRepositoryRequest) Descriptor() ([]byte, []int) {
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{78}
+}
+
+func (x *CreateBitbucketServerConnectedRepositoryRequest) GetParent() string {
+	if x != nil {
+		return x.Parent
+	}
+	return ""
+}
+
+func (x *CreateBitbucketServerConnectedRepositoryRequest) GetBitbucketServerConnectedRepository() *BitbucketServerConnectedRepository {
+	if x != nil {
+		return x.BitbucketServerConnectedRepository
+	}
+	return nil
+}
+
+// Response of BatchCreateBitbucketServerConnectedRepositories RPC method
+// including all successfully connected Bitbucket Server repositories.
+type BatchCreateBitbucketServerConnectedRepositoriesResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The connected Bitbucket Server repositories.
+	BitbucketServerConnectedRepositories []*BitbucketServerConnectedRepository `protobuf:"bytes,1,rep,name=bitbucket_server_connected_repositories,json=bitbucketServerConnectedRepositories,proto3" json:"bitbucket_server_connected_repositories,omitempty"`
+	unknownFields                        protoimpl.UnknownFields
+	sizeCache                            protoimpl.SizeCache
+}
+
+func (x *BatchCreateBitbucketServerConnectedRepositoriesResponse) Reset() {
+	*x = BatchCreateBitbucketServerConnectedRepositoriesResponse{}
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[79]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BatchCreateBitbucketServerConnectedRepositoriesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BatchCreateBitbucketServerConnectedRepositoriesResponse) ProtoMessage() {}
+
+func (x *BatchCreateBitbucketServerConnectedRepositoriesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[79]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BatchCreateBitbucketServerConnectedRepositoriesResponse.ProtoReflect.Descriptor instead.
+func (*BatchCreateBitbucketServerConnectedRepositoriesResponse) Descriptor() ([]byte, []int) {
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{79}
+}
+
+func (x *BatchCreateBitbucketServerConnectedRepositoriesResponse) GetBitbucketServerConnectedRepositories() []*BitbucketServerConnectedRepository {
+	if x != nil {
+		return x.BitbucketServerConnectedRepositories
+	}
+	return nil
+}
+
+// / BitbucketServerConnectedRepository represents a connected Bitbucket Server
+// / repository.
+type BitbucketServerConnectedRepository struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The name of the `BitbucketServerConfig` that added connected repository.
+	// Format:
+	// `projects/{project}/locations/{location}/bitbucketServerConfigs/{config}`
+	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
+	// The Bitbucket Server repositories to connect.
+	Repo *BitbucketServerRepositoryId `protobuf:"bytes,2,opt,name=repo,proto3" json:"repo,omitempty"`
+	// Output only. The status of the repo connection request.
+	Status        *status.Status `protobuf:"bytes,3,opt,name=status,proto3" json:"status,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BitbucketServerConnectedRepository) Reset() {
+	*x = BitbucketServerConnectedRepository{}
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[80]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BitbucketServerConnectedRepository) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BitbucketServerConnectedRepository) ProtoMessage() {}
+
+func (x *BitbucketServerConnectedRepository) ProtoReflect() protoreflect.Message {
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[80]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BitbucketServerConnectedRepository.ProtoReflect.Descriptor instead.
+func (*BitbucketServerConnectedRepository) Descriptor() ([]byte, []int) {
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{80}
+}
+
+func (x *BitbucketServerConnectedRepository) GetParent() string {
+	if x != nil {
+		return x.Parent
+	}
+	return ""
+}
+
+func (x *BitbucketServerConnectedRepository) GetRepo() *BitbucketServerRepositoryId {
+	if x != nil {
+		return x.Repo
+	}
+	return nil
+}
+
+func (x *BitbucketServerConnectedRepository) GetStatus() *status.Status {
+	if x != nil {
+		return x.Status
+	}
+	return nil
+}
+
+// Metadata for `BatchCreateBitbucketServerConnectedRepositories` operation.
+type BatchCreateBitbucketServerConnectedRepositoriesResponseMetadata struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The name of the `BitbucketServerConfig` that added connected repositories.
+	// Format:
+	// `projects/{project}/locations/{location}/bitbucketServerConfigs/{config}`
+	Config string `protobuf:"bytes,1,opt,name=config,proto3" json:"config,omitempty"`
+	// Time the operation was created.
+	CreateTime *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
+	// Time the operation was completed.
+	CompleteTime  *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=complete_time,json=completeTime,proto3" json:"complete_time,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BatchCreateBitbucketServerConnectedRepositoriesResponseMetadata) Reset() {
+	*x = BatchCreateBitbucketServerConnectedRepositoriesResponseMetadata{}
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[81]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BatchCreateBitbucketServerConnectedRepositoriesResponseMetadata) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BatchCreateBitbucketServerConnectedRepositoriesResponseMetadata) ProtoMessage() {}
+
+func (x *BatchCreateBitbucketServerConnectedRepositoriesResponseMetadata) ProtoReflect() protoreflect.Message {
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[81]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BatchCreateBitbucketServerConnectedRepositoriesResponseMetadata.ProtoReflect.Descriptor instead.
+func (*BatchCreateBitbucketServerConnectedRepositoriesResponseMetadata) Descriptor() ([]byte, []int) {
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{81}
+}
+
+func (x *BatchCreateBitbucketServerConnectedRepositoriesResponseMetadata) GetConfig() string {
+	if x != nil {
+		return x.Config
+	}
+	return ""
+}
+
+func (x *BatchCreateBitbucketServerConnectedRepositoriesResponseMetadata) GetCreateTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreateTime
+	}
+	return nil
+}
+
+func (x *BatchCreateBitbucketServerConnectedRepositoriesResponseMetadata) GetCompleteTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CompleteTime
+	}
+	return nil
+}
+
+// BitbucketServerRepositoryId identifies a specific repository hosted on a
+// Bitbucket Server.
+type BitbucketServerRepositoryId struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. Identifier for the project storing the repository.
+	ProjectKey string `protobuf:"bytes,1,opt,name=project_key,json=projectKey,proto3" json:"project_key,omitempty"`
+	// Required. Identifier for the repository.
+	RepoSlug string `protobuf:"bytes,2,opt,name=repo_slug,json=repoSlug,proto3" json:"repo_slug,omitempty"`
+	// Output only. The ID of the webhook that was created for receiving events
+	// from this repo. We only create and manage a single webhook for each repo.
+	WebhookId     int32 `protobuf:"varint,3,opt,name=webhook_id,json=webhookId,proto3" json:"webhook_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BitbucketServerRepositoryId) Reset() {
+	*x = BitbucketServerRepositoryId{}
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[82]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BitbucketServerRepositoryId) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BitbucketServerRepositoryId) ProtoMessage() {}
+
+func (x *BitbucketServerRepositoryId) ProtoReflect() protoreflect.Message {
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[82]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BitbucketServerRepositoryId.ProtoReflect.Descriptor instead.
+func (*BitbucketServerRepositoryId) Descriptor() ([]byte, []int) {
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{82}
+}
+
+func (x *BitbucketServerRepositoryId) GetProjectKey() string {
+	if x != nil {
+		return x.ProjectKey
+	}
+	return ""
+}
+
+func (x *BitbucketServerRepositoryId) GetRepoSlug() string {
+	if x != nil {
+		return x.RepoSlug
+	}
+	return ""
+}
+
+func (x *BitbucketServerRepositoryId) GetWebhookId() int32 {
+	if x != nil {
+		return x.WebhookId
+	}
+	return 0
+}
+
+// BitbucketServerRepository represents a repository hosted on a Bitbucket
+// Server.
+type BitbucketServerRepository struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The resource name of the repository.
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// Display name of the repository.
+	DisplayName string `protobuf:"bytes,2,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
+	// Description of the repository.
+	Description string `protobuf:"bytes,3,opt,name=description,proto3" json:"description,omitempty"`
+	// Link to the browse repo page on the Bitbucket Server instance.
+	BrowseUri string `protobuf:"bytes,4,opt,name=browse_uri,json=browseUri,proto3" json:"browse_uri,omitempty"`
+	// Identifier for a repository hosted on a Bitbucket Server.
+	RepoId        *BitbucketServerRepositoryId `protobuf:"bytes,7,opt,name=repo_id,json=repoId,proto3" json:"repo_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BitbucketServerRepository) Reset() {
+	*x = BitbucketServerRepository{}
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[83]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BitbucketServerRepository) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BitbucketServerRepository) ProtoMessage() {}
+
+func (x *BitbucketServerRepository) ProtoReflect() protoreflect.Message {
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[83]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BitbucketServerRepository.ProtoReflect.Descriptor instead.
+func (*BitbucketServerRepository) Descriptor() ([]byte, []int) {
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{83}
+}
+
+func (x *BitbucketServerRepository) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *BitbucketServerRepository) GetDisplayName() string {
+	if x != nil {
+		return x.DisplayName
+	}
+	return ""
+}
+
+func (x *BitbucketServerRepository) GetDescription() string {
+	if x != nil {
+		return x.Description
+	}
+	return ""
+}
+
+func (x *BitbucketServerRepository) GetBrowseUri() string {
+	if x != nil {
+		return x.BrowseUri
+	}
+	return ""
+}
+
+func (x *BitbucketServerRepository) GetRepoId() *BitbucketServerRepositoryId {
+	if x != nil {
+		return x.RepoId
+	}
+	return nil
+}
+
+// RPC request object accepted by ListBitbucketServerRepositories RPC method.
+type ListBitbucketServerRepositoriesRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. Name of the parent resource.
+	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
+	// The maximum number of configs to return. The service may return fewer than
+	// this value.
+	// The maximum value is 1000; values above 1000 will be coerced to 1000.
+	PageSize int32 `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	// A page token, received from a previous
+	// `ListBitbucketServerRepositoriesRequest` call. Provide this to retrieve
+	// the subsequent page.
+	//
+	// When paginating, all other parameters provided to
+	// `ListBitbucketServerConfigsRequest` must match the call that provided the
+	// page token.
+	PageToken     string `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListBitbucketServerRepositoriesRequest) Reset() {
+	*x = ListBitbucketServerRepositoriesRequest{}
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[84]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListBitbucketServerRepositoriesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListBitbucketServerRepositoriesRequest) ProtoMessage() {}
+
+func (x *ListBitbucketServerRepositoriesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[84]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListBitbucketServerRepositoriesRequest.ProtoReflect.Descriptor instead.
+func (*ListBitbucketServerRepositoriesRequest) Descriptor() ([]byte, []int) {
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{84}
+}
+
+func (x *ListBitbucketServerRepositoriesRequest) GetParent() string {
+	if x != nil {
+		return x.Parent
+	}
+	return ""
+}
+
+func (x *ListBitbucketServerRepositoriesRequest) GetPageSize() int32 {
+	if x != nil {
+		return x.PageSize
+	}
+	return 0
+}
+
+func (x *ListBitbucketServerRepositoriesRequest) GetPageToken() string {
+	if x != nil {
+		return x.PageToken
+	}
+	return ""
+}
+
+// RPC response object returned by the ListBitbucketServerRepositories RPC
+// method.
+type ListBitbucketServerRepositoriesResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// List of Bitbucket Server repositories.
+	BitbucketServerRepositories []*BitbucketServerRepository `protobuf:"bytes,1,rep,name=bitbucket_server_repositories,json=bitbucketServerRepositories,proto3" json:"bitbucket_server_repositories,omitempty"`
+	// A token that can be sent as `page_token` to retrieve the next page.
+	// If this field is omitted, there are no subsequent pages.
+	NextPageToken string `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListBitbucketServerRepositoriesResponse) Reset() {
+	*x = ListBitbucketServerRepositoriesResponse{}
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[85]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListBitbucketServerRepositoriesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListBitbucketServerRepositoriesResponse) ProtoMessage() {}
+
+func (x *ListBitbucketServerRepositoriesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[85]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListBitbucketServerRepositoriesResponse.ProtoReflect.Descriptor instead.
+func (*ListBitbucketServerRepositoriesResponse) Descriptor() ([]byte, []int) {
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{85}
+}
+
+func (x *ListBitbucketServerRepositoriesResponse) GetBitbucketServerRepositories() []*BitbucketServerRepository {
+	if x != nil {
+		return x.BitbucketServerRepositories
+	}
+	return nil
+}
+
+func (x *ListBitbucketServerRepositoriesResponse) GetNextPageToken() string {
+	if x != nil {
+		return x.NextPageToken
+	}
+	return ""
 }
 
 // GitHubEnterpriseConfig represents a configuration for a GitHub Enterprise
 // server.
 type GitHubEnterpriseConfig struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The full resource name for the GitHubEnterpriseConfig
+	// Identifier. The full resource name for the GitHubEnterpriseConfig
 	// For example:
 	// "projects/{$project_id}/locations/{$location_id}/githubEnterpriseConfigs/{$config_id}"
 	Name string `protobuf:"bytes,7,opt,name=name,proto3" json:"name,omitempty"`
@@ -6856,7 +9313,7 @@ type GitHubEnterpriseConfig struct {
 
 func (x *GitHubEnterpriseConfig) Reset() {
 	*x = GitHubEnterpriseConfig{}
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[59]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[86]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6868,7 +9325,7 @@ func (x *GitHubEnterpriseConfig) String() string {
 func (*GitHubEnterpriseConfig) ProtoMessage() {}
 
 func (x *GitHubEnterpriseConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[59]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[86]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6881,7 +9338,7 @@ func (x *GitHubEnterpriseConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GitHubEnterpriseConfig.ProtoReflect.Descriptor instead.
 func (*GitHubEnterpriseConfig) Descriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{59}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{86}
 }
 
 func (x *GitHubEnterpriseConfig) GetName() string {
@@ -6952,6 +9409,22 @@ func (x *GitHubEnterpriseConfig) GetSslCa() string {
 // Format is: projects/<project number>/secrets/<secret name>.
 type GitHubEnterpriseSecrets struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
+	// The resource name for the private key secret.
+	//
+	// Deprecated: Marked as deprecated in google/devtools/cloudbuild/v1/cloudbuild.proto.
+	PrivateKeyName string `protobuf:"bytes,1,opt,name=private_key_name,json=privateKeyName,proto3" json:"private_key_name,omitempty"`
+	// The resource name for the webhook secret in Secret Manager.
+	//
+	// Deprecated: Marked as deprecated in google/devtools/cloudbuild/v1/cloudbuild.proto.
+	WebhookSecretName string `protobuf:"bytes,2,opt,name=webhook_secret_name,json=webhookSecretName,proto3" json:"webhook_secret_name,omitempty"`
+	// The resource name for the OAuth secret in Secret Manager.
+	//
+	// Deprecated: Marked as deprecated in google/devtools/cloudbuild/v1/cloudbuild.proto.
+	OauthSecretName string `protobuf:"bytes,3,opt,name=oauth_secret_name,json=oauthSecretName,proto3" json:"oauth_secret_name,omitempty"`
+	// The resource name for the OAuth client ID secret in Secret Manager.
+	//
+	// Deprecated: Marked as deprecated in google/devtools/cloudbuild/v1/cloudbuild.proto.
+	OauthClientIdName string `protobuf:"bytes,4,opt,name=oauth_client_id_name,json=oauthClientIdName,proto3" json:"oauth_client_id_name,omitempty"`
 	// The resource name for the private key secret version.
 	PrivateKeyVersionName string `protobuf:"bytes,5,opt,name=private_key_version_name,json=privateKeyVersionName,proto3" json:"private_key_version_name,omitempty"`
 	// The resource name for the webhook secret secret version in Secret Manager.
@@ -6966,7 +9439,7 @@ type GitHubEnterpriseSecrets struct {
 
 func (x *GitHubEnterpriseSecrets) Reset() {
 	*x = GitHubEnterpriseSecrets{}
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[60]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[87]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6978,7 +9451,7 @@ func (x *GitHubEnterpriseSecrets) String() string {
 func (*GitHubEnterpriseSecrets) ProtoMessage() {}
 
 func (x *GitHubEnterpriseSecrets) ProtoReflect() protoreflect.Message {
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[60]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[87]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6991,7 +9464,39 @@ func (x *GitHubEnterpriseSecrets) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GitHubEnterpriseSecrets.ProtoReflect.Descriptor instead.
 func (*GitHubEnterpriseSecrets) Descriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{60}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{87}
+}
+
+// Deprecated: Marked as deprecated in google/devtools/cloudbuild/v1/cloudbuild.proto.
+func (x *GitHubEnterpriseSecrets) GetPrivateKeyName() string {
+	if x != nil {
+		return x.PrivateKeyName
+	}
+	return ""
+}
+
+// Deprecated: Marked as deprecated in google/devtools/cloudbuild/v1/cloudbuild.proto.
+func (x *GitHubEnterpriseSecrets) GetWebhookSecretName() string {
+	if x != nil {
+		return x.WebhookSecretName
+	}
+	return ""
+}
+
+// Deprecated: Marked as deprecated in google/devtools/cloudbuild/v1/cloudbuild.proto.
+func (x *GitHubEnterpriseSecrets) GetOauthSecretName() string {
+	if x != nil {
+		return x.OauthSecretName
+	}
+	return ""
+}
+
+// Deprecated: Marked as deprecated in google/devtools/cloudbuild/v1/cloudbuild.proto.
+func (x *GitHubEnterpriseSecrets) GetOauthClientIdName() string {
+	if x != nil {
+		return x.OauthClientIdName
+	}
+	return ""
 }
 
 func (x *GitHubEnterpriseSecrets) GetPrivateKeyVersionName() string {
@@ -7018,6 +9523,399 @@ func (x *GitHubEnterpriseSecrets) GetOauthSecretVersionName() string {
 func (x *GitHubEnterpriseSecrets) GetOauthClientIdVersionName() string {
 	if x != nil {
 		return x.OauthClientIdVersionName
+	}
+	return ""
+}
+
+// RPC request object accepted by CreateGitHubEnterpriseConfig RPC method.
+type CreateGitHubEnterpriseConfigRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// ID of the project.
+	//
+	// Deprecated: Marked as deprecated in google/devtools/cloudbuild/v1/cloudbuild.proto.
+	ProjectId string `protobuf:"bytes,1,opt,name=project_id,json=projectId,proto3" json:"project_id,omitempty"`
+	// Name of the parent project.
+	// For example: projects/{$project_number} or projects/{$project_id}
+	Parent string `protobuf:"bytes,3,opt,name=parent,proto3" json:"parent,omitempty"`
+	// Required. The GitHubEnterprise configuration. Name should not be set.
+	Config *GitHubEnterpriseConfig `protobuf:"bytes,2,opt,name=config,proto3" json:"config,omitempty"`
+	// Optional. The ID to use for the GithubEnterpriseConfig, which will become
+	// the final component of the GithubEnterpriseConfig's resource name.
+	//
+	// ghe_config_id must meet the following requirements:
+	// + They must contain only alphanumeric characters and dashes.
+	// + They can be 1-64 characters long.
+	// + They must begin and end with an alphanumeric character
+	GheConfigId   string `protobuf:"bytes,4,opt,name=ghe_config_id,json=gheConfigId,proto3" json:"ghe_config_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateGitHubEnterpriseConfigRequest) Reset() {
+	*x = CreateGitHubEnterpriseConfigRequest{}
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[88]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateGitHubEnterpriseConfigRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateGitHubEnterpriseConfigRequest) ProtoMessage() {}
+
+func (x *CreateGitHubEnterpriseConfigRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[88]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateGitHubEnterpriseConfigRequest.ProtoReflect.Descriptor instead.
+func (*CreateGitHubEnterpriseConfigRequest) Descriptor() ([]byte, []int) {
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{88}
+}
+
+// Deprecated: Marked as deprecated in google/devtools/cloudbuild/v1/cloudbuild.proto.
+func (x *CreateGitHubEnterpriseConfigRequest) GetProjectId() string {
+	if x != nil {
+		return x.ProjectId
+	}
+	return ""
+}
+
+func (x *CreateGitHubEnterpriseConfigRequest) GetParent() string {
+	if x != nil {
+		return x.Parent
+	}
+	return ""
+}
+
+func (x *CreateGitHubEnterpriseConfigRequest) GetConfig() *GitHubEnterpriseConfig {
+	if x != nil {
+		return x.Config
+	}
+	return nil
+}
+
+func (x *CreateGitHubEnterpriseConfigRequest) GetGheConfigId() string {
+	if x != nil {
+		return x.GheConfigId
+	}
+	return ""
+}
+
+// RPC request object accepted by UpdateGitHubEnterpriseConfigRequest RPC
+// method.
+type UpdateGitHubEnterpriseConfigRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The `GitHubEnterpriseConfig` to update.
+	// The `name` field is used to identify the `GitHubEnterpriseConfig`
+	// to be updated.
+	// Format: "projects/project-1/githubEnterpriseConfigs/id"
+	GithubEnterpriseConfig *GitHubEnterpriseConfig `protobuf:"bytes,1,opt,name=github_enterprise_config,json=githubEnterpriseConfig,proto3" json:"github_enterprise_config,omitempty"`
+	// Update mask for the resource. If this is set,
+	// the server will only update the fields specified in the field mask.
+	// Otherwise, a full update of the mutable resource fields will be performed.
+	UpdateMask    *fieldmaskpb.FieldMask `protobuf:"bytes,2,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateGitHubEnterpriseConfigRequest) Reset() {
+	*x = UpdateGitHubEnterpriseConfigRequest{}
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[89]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateGitHubEnterpriseConfigRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateGitHubEnterpriseConfigRequest) ProtoMessage() {}
+
+func (x *UpdateGitHubEnterpriseConfigRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[89]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateGitHubEnterpriseConfigRequest.ProtoReflect.Descriptor instead.
+func (*UpdateGitHubEnterpriseConfigRequest) Descriptor() ([]byte, []int) {
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{89}
+}
+
+func (x *UpdateGitHubEnterpriseConfigRequest) GetGithubEnterpriseConfig() *GitHubEnterpriseConfig {
+	if x != nil {
+		return x.GithubEnterpriseConfig
+	}
+	return nil
+}
+
+func (x *UpdateGitHubEnterpriseConfigRequest) GetUpdateMask() *fieldmaskpb.FieldMask {
+	if x != nil {
+		return x.UpdateMask
+	}
+	return nil
+}
+
+// RPC request object accepted by GetGitHubEnterpriseConfig RPC method.
+type GetGitHubEnterpriseConfigRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// ID of the project
+	//
+	// Deprecated: Marked as deprecated in google/devtools/cloudbuild/v1/cloudbuild.proto.
+	ProjectId string `protobuf:"bytes,1,opt,name=project_id,json=projectId,proto3" json:"project_id,omitempty"`
+	// Unique identifier of the `GitHubEnterpriseConfig`
+	//
+	// Deprecated: Marked as deprecated in google/devtools/cloudbuild/v1/cloudbuild.proto.
+	ConfigId string `protobuf:"bytes,2,opt,name=config_id,json=configId,proto3" json:"config_id,omitempty"`
+	// This field should contain the name of the enterprise config resource.
+	// For example:
+	// "projects/{$project_id}/locations/{$location_id}/githubEnterpriseConfigs/{$config_id}"
+	Name          string `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetGitHubEnterpriseConfigRequest) Reset() {
+	*x = GetGitHubEnterpriseConfigRequest{}
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[90]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetGitHubEnterpriseConfigRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetGitHubEnterpriseConfigRequest) ProtoMessage() {}
+
+func (x *GetGitHubEnterpriseConfigRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[90]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetGitHubEnterpriseConfigRequest.ProtoReflect.Descriptor instead.
+func (*GetGitHubEnterpriseConfigRequest) Descriptor() ([]byte, []int) {
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{90}
+}
+
+// Deprecated: Marked as deprecated in google/devtools/cloudbuild/v1/cloudbuild.proto.
+func (x *GetGitHubEnterpriseConfigRequest) GetProjectId() string {
+	if x != nil {
+		return x.ProjectId
+	}
+	return ""
+}
+
+// Deprecated: Marked as deprecated in google/devtools/cloudbuild/v1/cloudbuild.proto.
+func (x *GetGitHubEnterpriseConfigRequest) GetConfigId() string {
+	if x != nil {
+		return x.ConfigId
+	}
+	return ""
+}
+
+func (x *GetGitHubEnterpriseConfigRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+// RPC request object accepted by ListGithubEnterpriseConfigs RPC method.
+type ListGithubEnterpriseConfigsRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// ID of the project
+	//
+	// Deprecated: Marked as deprecated in google/devtools/cloudbuild/v1/cloudbuild.proto.
+	ProjectId string `protobuf:"bytes,1,opt,name=project_id,json=projectId,proto3" json:"project_id,omitempty"`
+	// Name of the parent project.
+	// For example: projects/{$project_number} or projects/{$project_id}
+	Parent        string `protobuf:"bytes,3,opt,name=parent,proto3" json:"parent,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListGithubEnterpriseConfigsRequest) Reset() {
+	*x = ListGithubEnterpriseConfigsRequest{}
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[91]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListGithubEnterpriseConfigsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListGithubEnterpriseConfigsRequest) ProtoMessage() {}
+
+func (x *ListGithubEnterpriseConfigsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[91]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListGithubEnterpriseConfigsRequest.ProtoReflect.Descriptor instead.
+func (*ListGithubEnterpriseConfigsRequest) Descriptor() ([]byte, []int) {
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{91}
+}
+
+// Deprecated: Marked as deprecated in google/devtools/cloudbuild/v1/cloudbuild.proto.
+func (x *ListGithubEnterpriseConfigsRequest) GetProjectId() string {
+	if x != nil {
+		return x.ProjectId
+	}
+	return ""
+}
+
+func (x *ListGithubEnterpriseConfigsRequest) GetParent() string {
+	if x != nil {
+		return x.Parent
+	}
+	return ""
+}
+
+// RPC response object returned by ListGithubEnterpriseConfigs RPC method.
+type ListGithubEnterpriseConfigsResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// A list of GitHubEnterpriseConfigs
+	Configs       []*GitHubEnterpriseConfig `protobuf:"bytes,1,rep,name=configs,proto3" json:"configs,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListGithubEnterpriseConfigsResponse) Reset() {
+	*x = ListGithubEnterpriseConfigsResponse{}
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[92]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListGithubEnterpriseConfigsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListGithubEnterpriseConfigsResponse) ProtoMessage() {}
+
+func (x *ListGithubEnterpriseConfigsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[92]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListGithubEnterpriseConfigsResponse.ProtoReflect.Descriptor instead.
+func (*ListGithubEnterpriseConfigsResponse) Descriptor() ([]byte, []int) {
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{92}
+}
+
+func (x *ListGithubEnterpriseConfigsResponse) GetConfigs() []*GitHubEnterpriseConfig {
+	if x != nil {
+		return x.Configs
+	}
+	return nil
+}
+
+// RPC request object accepted by DeleteGitHubEnterpriseConfig RPC method.
+type DeleteGitHubEnterpriseConfigRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// ID of the project
+	//
+	// Deprecated: Marked as deprecated in google/devtools/cloudbuild/v1/cloudbuild.proto.
+	ProjectId string `protobuf:"bytes,1,opt,name=project_id,json=projectId,proto3" json:"project_id,omitempty"`
+	// Unique identifier of the `GitHubEnterpriseConfig`
+	//
+	// Deprecated: Marked as deprecated in google/devtools/cloudbuild/v1/cloudbuild.proto.
+	ConfigId string `protobuf:"bytes,2,opt,name=config_id,json=configId,proto3" json:"config_id,omitempty"`
+	// This field should contain the name of the enterprise config resource.
+	// For example:
+	// "projects/{$project_id}/locations/{$location_id}/githubEnterpriseConfigs/{$config_id}"
+	Name          string `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteGitHubEnterpriseConfigRequest) Reset() {
+	*x = DeleteGitHubEnterpriseConfigRequest{}
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[93]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteGitHubEnterpriseConfigRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteGitHubEnterpriseConfigRequest) ProtoMessage() {}
+
+func (x *DeleteGitHubEnterpriseConfigRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[93]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteGitHubEnterpriseConfigRequest.ProtoReflect.Descriptor instead.
+func (*DeleteGitHubEnterpriseConfigRequest) Descriptor() ([]byte, []int) {
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{93}
+}
+
+// Deprecated: Marked as deprecated in google/devtools/cloudbuild/v1/cloudbuild.proto.
+func (x *DeleteGitHubEnterpriseConfigRequest) GetProjectId() string {
+	if x != nil {
+		return x.ProjectId
+	}
+	return ""
+}
+
+// Deprecated: Marked as deprecated in google/devtools/cloudbuild/v1/cloudbuild.proto.
+func (x *DeleteGitHubEnterpriseConfigRequest) GetConfigId() string {
+	if x != nil {
+		return x.ConfigId
+	}
+	return ""
+}
+
+func (x *DeleteGitHubEnterpriseConfigRequest) GetName() string {
+	if x != nil {
+		return x.Name
 	}
 	return ""
 }
@@ -7078,7 +9976,7 @@ type WorkerPool struct {
 
 func (x *WorkerPool) Reset() {
 	*x = WorkerPool{}
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[61]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[94]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7090,7 +9988,7 @@ func (x *WorkerPool) String() string {
 func (*WorkerPool) ProtoMessage() {}
 
 func (x *WorkerPool) ProtoReflect() protoreflect.Message {
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[61]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[94]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7103,7 +10001,7 @@ func (x *WorkerPool) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkerPool.ProtoReflect.Descriptor instead.
 func (*WorkerPool) Descriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{61}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{94}
 }
 
 func (x *WorkerPool) GetName() string {
@@ -7214,7 +10112,7 @@ type PrivatePoolV1Config struct {
 
 func (x *PrivatePoolV1Config) Reset() {
 	*x = PrivatePoolV1Config{}
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[62]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[95]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7226,7 +10124,7 @@ func (x *PrivatePoolV1Config) String() string {
 func (*PrivatePoolV1Config) ProtoMessage() {}
 
 func (x *PrivatePoolV1Config) ProtoReflect() protoreflect.Message {
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[62]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[95]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7239,7 +10137,7 @@ func (x *PrivatePoolV1Config) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PrivatePoolV1Config.ProtoReflect.Descriptor instead.
 func (*PrivatePoolV1Config) Descriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{62}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{95}
 }
 
 func (x *PrivatePoolV1Config) GetWorkerConfig() *PrivatePoolV1Config_WorkerConfig {
@@ -7287,7 +10185,7 @@ type CreateWorkerPoolRequest struct {
 
 func (x *CreateWorkerPoolRequest) Reset() {
 	*x = CreateWorkerPoolRequest{}
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[63]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[96]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7299,7 +10197,7 @@ func (x *CreateWorkerPoolRequest) String() string {
 func (*CreateWorkerPoolRequest) ProtoMessage() {}
 
 func (x *CreateWorkerPoolRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[63]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[96]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7312,7 +10210,7 @@ func (x *CreateWorkerPoolRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateWorkerPoolRequest.ProtoReflect.Descriptor instead.
 func (*CreateWorkerPoolRequest) Descriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{63}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{96}
 }
 
 func (x *CreateWorkerPoolRequest) GetParent() string {
@@ -7355,7 +10253,7 @@ type GetWorkerPoolRequest struct {
 
 func (x *GetWorkerPoolRequest) Reset() {
 	*x = GetWorkerPoolRequest{}
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[64]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[97]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7367,7 +10265,7 @@ func (x *GetWorkerPoolRequest) String() string {
 func (*GetWorkerPoolRequest) ProtoMessage() {}
 
 func (x *GetWorkerPoolRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[64]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[97]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7380,7 +10278,7 @@ func (x *GetWorkerPoolRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetWorkerPoolRequest.ProtoReflect.Descriptor instead.
 func (*GetWorkerPoolRequest) Descriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{64}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{97}
 }
 
 func (x *GetWorkerPoolRequest) GetName() string {
@@ -7412,7 +10310,7 @@ type DeleteWorkerPoolRequest struct {
 
 func (x *DeleteWorkerPoolRequest) Reset() {
 	*x = DeleteWorkerPoolRequest{}
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[65]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[98]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7424,7 +10322,7 @@ func (x *DeleteWorkerPoolRequest) String() string {
 func (*DeleteWorkerPoolRequest) ProtoMessage() {}
 
 func (x *DeleteWorkerPoolRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[65]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[98]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7437,7 +10335,7 @@ func (x *DeleteWorkerPoolRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteWorkerPoolRequest.ProtoReflect.Descriptor instead.
 func (*DeleteWorkerPoolRequest) Descriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{65}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{98}
 }
 
 func (x *DeleteWorkerPoolRequest) GetName() string {
@@ -7487,7 +10385,7 @@ type UpdateWorkerPoolRequest struct {
 
 func (x *UpdateWorkerPoolRequest) Reset() {
 	*x = UpdateWorkerPoolRequest{}
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[66]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[99]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7499,7 +10397,7 @@ func (x *UpdateWorkerPoolRequest) String() string {
 func (*UpdateWorkerPoolRequest) ProtoMessage() {}
 
 func (x *UpdateWorkerPoolRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[66]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[99]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7512,7 +10410,7 @@ func (x *UpdateWorkerPoolRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateWorkerPoolRequest.ProtoReflect.Descriptor instead.
 func (*UpdateWorkerPoolRequest) Descriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{66}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{99}
 }
 
 func (x *UpdateWorkerPoolRequest) GetWorkerPool() *WorkerPool {
@@ -7554,7 +10452,7 @@ type ListWorkerPoolsRequest struct {
 
 func (x *ListWorkerPoolsRequest) Reset() {
 	*x = ListWorkerPoolsRequest{}
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[67]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[100]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7566,7 +10464,7 @@ func (x *ListWorkerPoolsRequest) String() string {
 func (*ListWorkerPoolsRequest) ProtoMessage() {}
 
 func (x *ListWorkerPoolsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[67]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[100]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7579,7 +10477,7 @@ func (x *ListWorkerPoolsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListWorkerPoolsRequest.ProtoReflect.Descriptor instead.
 func (*ListWorkerPoolsRequest) Descriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{67}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{100}
 }
 
 func (x *ListWorkerPoolsRequest) GetParent() string {
@@ -7618,7 +10516,7 @@ type ListWorkerPoolsResponse struct {
 
 func (x *ListWorkerPoolsResponse) Reset() {
 	*x = ListWorkerPoolsResponse{}
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[68]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[101]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7630,7 +10528,7 @@ func (x *ListWorkerPoolsResponse) String() string {
 func (*ListWorkerPoolsResponse) ProtoMessage() {}
 
 func (x *ListWorkerPoolsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[68]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[101]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7643,7 +10541,7 @@ func (x *ListWorkerPoolsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListWorkerPoolsResponse.ProtoReflect.Descriptor instead.
 func (*ListWorkerPoolsResponse) Descriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{68}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{101}
 }
 
 func (x *ListWorkerPoolsResponse) GetWorkerPools() []*WorkerPool {
@@ -7677,7 +10575,7 @@ type CreateWorkerPoolOperationMetadata struct {
 
 func (x *CreateWorkerPoolOperationMetadata) Reset() {
 	*x = CreateWorkerPoolOperationMetadata{}
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[69]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[102]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7689,7 +10587,7 @@ func (x *CreateWorkerPoolOperationMetadata) String() string {
 func (*CreateWorkerPoolOperationMetadata) ProtoMessage() {}
 
 func (x *CreateWorkerPoolOperationMetadata) ProtoReflect() protoreflect.Message {
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[69]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[102]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7702,7 +10600,7 @@ func (x *CreateWorkerPoolOperationMetadata) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use CreateWorkerPoolOperationMetadata.ProtoReflect.Descriptor instead.
 func (*CreateWorkerPoolOperationMetadata) Descriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{69}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{102}
 }
 
 func (x *CreateWorkerPoolOperationMetadata) GetWorkerPool() string {
@@ -7743,7 +10641,7 @@ type UpdateWorkerPoolOperationMetadata struct {
 
 func (x *UpdateWorkerPoolOperationMetadata) Reset() {
 	*x = UpdateWorkerPoolOperationMetadata{}
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[70]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[103]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7755,7 +10653,7 @@ func (x *UpdateWorkerPoolOperationMetadata) String() string {
 func (*UpdateWorkerPoolOperationMetadata) ProtoMessage() {}
 
 func (x *UpdateWorkerPoolOperationMetadata) ProtoReflect() protoreflect.Message {
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[70]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[103]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7768,7 +10666,7 @@ func (x *UpdateWorkerPoolOperationMetadata) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use UpdateWorkerPoolOperationMetadata.ProtoReflect.Descriptor instead.
 func (*UpdateWorkerPoolOperationMetadata) Descriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{70}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{103}
 }
 
 func (x *UpdateWorkerPoolOperationMetadata) GetWorkerPool() string {
@@ -7809,7 +10707,7 @@ type DeleteWorkerPoolOperationMetadata struct {
 
 func (x *DeleteWorkerPoolOperationMetadata) Reset() {
 	*x = DeleteWorkerPoolOperationMetadata{}
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[71]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[104]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7821,7 +10719,7 @@ func (x *DeleteWorkerPoolOperationMetadata) String() string {
 func (*DeleteWorkerPoolOperationMetadata) ProtoMessage() {}
 
 func (x *DeleteWorkerPoolOperationMetadata) ProtoReflect() protoreflect.Message {
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[71]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[104]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7834,7 +10732,7 @@ func (x *DeleteWorkerPoolOperationMetadata) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use DeleteWorkerPoolOperationMetadata.ProtoReflect.Descriptor instead.
 func (*DeleteWorkerPoolOperationMetadata) Descriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{71}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{104}
 }
 
 func (x *DeleteWorkerPoolOperationMetadata) GetWorkerPool() string {
@@ -7858,6 +10756,468 @@ func (x *DeleteWorkerPoolOperationMetadata) GetCompleteTime() *timestamppb.Times
 	return nil
 }
 
+// Metadata for `CreateGithubEnterpriseConfig` operation.
+type CreateGitHubEnterpriseConfigOperationMetadata struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The resource name of the GitHubEnterprise to be created.
+	// Format:
+	// `projects/{project}/locations/{location}/githubEnterpriseConfigs/{id}`.
+	GithubEnterpriseConfig string `protobuf:"bytes,1,opt,name=github_enterprise_config,json=githubEnterpriseConfig,proto3" json:"github_enterprise_config,omitempty"`
+	// Time the operation was created.
+	CreateTime *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
+	// Time the operation was completed.
+	CompleteTime  *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=complete_time,json=completeTime,proto3" json:"complete_time,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateGitHubEnterpriseConfigOperationMetadata) Reset() {
+	*x = CreateGitHubEnterpriseConfigOperationMetadata{}
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[105]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateGitHubEnterpriseConfigOperationMetadata) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateGitHubEnterpriseConfigOperationMetadata) ProtoMessage() {}
+
+func (x *CreateGitHubEnterpriseConfigOperationMetadata) ProtoReflect() protoreflect.Message {
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[105]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateGitHubEnterpriseConfigOperationMetadata.ProtoReflect.Descriptor instead.
+func (*CreateGitHubEnterpriseConfigOperationMetadata) Descriptor() ([]byte, []int) {
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{105}
+}
+
+func (x *CreateGitHubEnterpriseConfigOperationMetadata) GetGithubEnterpriseConfig() string {
+	if x != nil {
+		return x.GithubEnterpriseConfig
+	}
+	return ""
+}
+
+func (x *CreateGitHubEnterpriseConfigOperationMetadata) GetCreateTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreateTime
+	}
+	return nil
+}
+
+func (x *CreateGitHubEnterpriseConfigOperationMetadata) GetCompleteTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CompleteTime
+	}
+	return nil
+}
+
+// Metadata for `UpdateGitHubEnterpriseConfig` operation.
+type UpdateGitHubEnterpriseConfigOperationMetadata struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The resource name of the GitHubEnterprise to be updated.
+	// Format:
+	// `projects/{project}/locations/{location}/githubEnterpriseConfigs/{id}`.
+	GithubEnterpriseConfig string `protobuf:"bytes,1,opt,name=github_enterprise_config,json=githubEnterpriseConfig,proto3" json:"github_enterprise_config,omitempty"`
+	// Time the operation was created.
+	CreateTime *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
+	// Time the operation was completed.
+	CompleteTime  *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=complete_time,json=completeTime,proto3" json:"complete_time,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateGitHubEnterpriseConfigOperationMetadata) Reset() {
+	*x = UpdateGitHubEnterpriseConfigOperationMetadata{}
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[106]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateGitHubEnterpriseConfigOperationMetadata) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateGitHubEnterpriseConfigOperationMetadata) ProtoMessage() {}
+
+func (x *UpdateGitHubEnterpriseConfigOperationMetadata) ProtoReflect() protoreflect.Message {
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[106]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateGitHubEnterpriseConfigOperationMetadata.ProtoReflect.Descriptor instead.
+func (*UpdateGitHubEnterpriseConfigOperationMetadata) Descriptor() ([]byte, []int) {
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{106}
+}
+
+func (x *UpdateGitHubEnterpriseConfigOperationMetadata) GetGithubEnterpriseConfig() string {
+	if x != nil {
+		return x.GithubEnterpriseConfig
+	}
+	return ""
+}
+
+func (x *UpdateGitHubEnterpriseConfigOperationMetadata) GetCreateTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreateTime
+	}
+	return nil
+}
+
+func (x *UpdateGitHubEnterpriseConfigOperationMetadata) GetCompleteTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CompleteTime
+	}
+	return nil
+}
+
+// Metadata for `DeleteGitHubEnterpriseConfig` operation.
+type DeleteGitHubEnterpriseConfigOperationMetadata struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The resource name of the GitHubEnterprise to be deleted.
+	// Format:
+	// `projects/{project}/locations/{location}/githubEnterpriseConfigs/{id}`.
+	GithubEnterpriseConfig string `protobuf:"bytes,1,opt,name=github_enterprise_config,json=githubEnterpriseConfig,proto3" json:"github_enterprise_config,omitempty"`
+	// Time the operation was created.
+	CreateTime *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
+	// Time the operation was completed.
+	CompleteTime  *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=complete_time,json=completeTime,proto3" json:"complete_time,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteGitHubEnterpriseConfigOperationMetadata) Reset() {
+	*x = DeleteGitHubEnterpriseConfigOperationMetadata{}
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[107]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteGitHubEnterpriseConfigOperationMetadata) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteGitHubEnterpriseConfigOperationMetadata) ProtoMessage() {}
+
+func (x *DeleteGitHubEnterpriseConfigOperationMetadata) ProtoReflect() protoreflect.Message {
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[107]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteGitHubEnterpriseConfigOperationMetadata.ProtoReflect.Descriptor instead.
+func (*DeleteGitHubEnterpriseConfigOperationMetadata) Descriptor() ([]byte, []int) {
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{107}
+}
+
+func (x *DeleteGitHubEnterpriseConfigOperationMetadata) GetGithubEnterpriseConfig() string {
+	if x != nil {
+		return x.GithubEnterpriseConfig
+	}
+	return ""
+}
+
+func (x *DeleteGitHubEnterpriseConfigOperationMetadata) GetCreateTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreateTime
+	}
+	return nil
+}
+
+func (x *DeleteGitHubEnterpriseConfigOperationMetadata) GetCompleteTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CompleteTime
+	}
+	return nil
+}
+
+// Metadata for `ProcessAppManifestCallback` operation.
+type ProcessAppManifestCallbackOperationMetadata struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The resource name of the GitHubEnterprise to be created.
+	// Format:
+	// `projects/{project}/locations/{location}/githubEnterpriseConfigs/{id}`.
+	GithubEnterpriseConfig string `protobuf:"bytes,1,opt,name=github_enterprise_config,json=githubEnterpriseConfig,proto3" json:"github_enterprise_config,omitempty"`
+	// Time the operation was created.
+	CreateTime *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
+	// Time the operation was completed.
+	CompleteTime  *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=complete_time,json=completeTime,proto3" json:"complete_time,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ProcessAppManifestCallbackOperationMetadata) Reset() {
+	*x = ProcessAppManifestCallbackOperationMetadata{}
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[108]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ProcessAppManifestCallbackOperationMetadata) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ProcessAppManifestCallbackOperationMetadata) ProtoMessage() {}
+
+func (x *ProcessAppManifestCallbackOperationMetadata) ProtoReflect() protoreflect.Message {
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[108]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ProcessAppManifestCallbackOperationMetadata.ProtoReflect.Descriptor instead.
+func (*ProcessAppManifestCallbackOperationMetadata) Descriptor() ([]byte, []int) {
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{108}
+}
+
+func (x *ProcessAppManifestCallbackOperationMetadata) GetGithubEnterpriseConfig() string {
+	if x != nil {
+		return x.GithubEnterpriseConfig
+	}
+	return ""
+}
+
+func (x *ProcessAppManifestCallbackOperationMetadata) GetCreateTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreateTime
+	}
+	return nil
+}
+
+func (x *ProcessAppManifestCallbackOperationMetadata) GetCompleteTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CompleteTime
+	}
+	return nil
+}
+
+// Metadata for `CreateBitbucketServerConfig` operation.
+type CreateBitbucketServerConfigOperationMetadata struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The resource name of the BitbucketServerConfig to be created.
+	// Format:
+	// `projects/{project}/locations/{location}/bitbucketServerConfigs/{id}`.
+	BitbucketServerConfig string `protobuf:"bytes,1,opt,name=bitbucket_server_config,json=bitbucketServerConfig,proto3" json:"bitbucket_server_config,omitempty"`
+	// Time the operation was created.
+	CreateTime *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
+	// Time the operation was completed.
+	CompleteTime  *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=complete_time,json=completeTime,proto3" json:"complete_time,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateBitbucketServerConfigOperationMetadata) Reset() {
+	*x = CreateBitbucketServerConfigOperationMetadata{}
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[109]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateBitbucketServerConfigOperationMetadata) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateBitbucketServerConfigOperationMetadata) ProtoMessage() {}
+
+func (x *CreateBitbucketServerConfigOperationMetadata) ProtoReflect() protoreflect.Message {
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[109]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateBitbucketServerConfigOperationMetadata.ProtoReflect.Descriptor instead.
+func (*CreateBitbucketServerConfigOperationMetadata) Descriptor() ([]byte, []int) {
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{109}
+}
+
+func (x *CreateBitbucketServerConfigOperationMetadata) GetBitbucketServerConfig() string {
+	if x != nil {
+		return x.BitbucketServerConfig
+	}
+	return ""
+}
+
+func (x *CreateBitbucketServerConfigOperationMetadata) GetCreateTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreateTime
+	}
+	return nil
+}
+
+func (x *CreateBitbucketServerConfigOperationMetadata) GetCompleteTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CompleteTime
+	}
+	return nil
+}
+
+// Metadata for `UpdateBitbucketServerConfig` operation.
+type UpdateBitbucketServerConfigOperationMetadata struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The resource name of the BitbucketServerConfig to be updated.
+	// Format:
+	// `projects/{project}/locations/{location}/bitbucketServerConfigs/{id}`.
+	BitbucketServerConfig string `protobuf:"bytes,1,opt,name=bitbucket_server_config,json=bitbucketServerConfig,proto3" json:"bitbucket_server_config,omitempty"`
+	// Time the operation was created.
+	CreateTime *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
+	// Time the operation was completed.
+	CompleteTime  *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=complete_time,json=completeTime,proto3" json:"complete_time,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateBitbucketServerConfigOperationMetadata) Reset() {
+	*x = UpdateBitbucketServerConfigOperationMetadata{}
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[110]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateBitbucketServerConfigOperationMetadata) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateBitbucketServerConfigOperationMetadata) ProtoMessage() {}
+
+func (x *UpdateBitbucketServerConfigOperationMetadata) ProtoReflect() protoreflect.Message {
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[110]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateBitbucketServerConfigOperationMetadata.ProtoReflect.Descriptor instead.
+func (*UpdateBitbucketServerConfigOperationMetadata) Descriptor() ([]byte, []int) {
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{110}
+}
+
+func (x *UpdateBitbucketServerConfigOperationMetadata) GetBitbucketServerConfig() string {
+	if x != nil {
+		return x.BitbucketServerConfig
+	}
+	return ""
+}
+
+func (x *UpdateBitbucketServerConfigOperationMetadata) GetCreateTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreateTime
+	}
+	return nil
+}
+
+func (x *UpdateBitbucketServerConfigOperationMetadata) GetCompleteTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CompleteTime
+	}
+	return nil
+}
+
+// Metadata for `DeleteBitbucketServerConfig` operation.
+type DeleteBitbucketServerConfigOperationMetadata struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The resource name of the BitbucketServerConfig to be deleted.
+	// Format:
+	// `projects/{project}/locations/{location}/bitbucketServerConfigs/{id}`.
+	BitbucketServerConfig string `protobuf:"bytes,1,opt,name=bitbucket_server_config,json=bitbucketServerConfig,proto3" json:"bitbucket_server_config,omitempty"`
+	// Time the operation was created.
+	CreateTime *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
+	// Time the operation was completed.
+	CompleteTime  *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=complete_time,json=completeTime,proto3" json:"complete_time,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteBitbucketServerConfigOperationMetadata) Reset() {
+	*x = DeleteBitbucketServerConfigOperationMetadata{}
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[111]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteBitbucketServerConfigOperationMetadata) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteBitbucketServerConfigOperationMetadata) ProtoMessage() {}
+
+func (x *DeleteBitbucketServerConfigOperationMetadata) ProtoReflect() protoreflect.Message {
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[111]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteBitbucketServerConfigOperationMetadata.ProtoReflect.Descriptor instead.
+func (*DeleteBitbucketServerConfigOperationMetadata) Descriptor() ([]byte, []int) {
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{111}
+}
+
+func (x *DeleteBitbucketServerConfigOperationMetadata) GetBitbucketServerConfig() string {
+	if x != nil {
+		return x.BitbucketServerConfig
+	}
+	return ""
+}
+
+func (x *DeleteBitbucketServerConfigOperationMetadata) GetCreateTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreateTime
+	}
+	return nil
+}
+
+func (x *DeleteBitbucketServerConfigOperationMetadata) GetCompleteTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CompleteTime
+	}
+	return nil
+}
+
 // A non-fatal problem encountered during the execution of the build.
 type Build_Warning struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -7871,7 +11231,7 @@ type Build_Warning struct {
 
 func (x *Build_Warning) Reset() {
 	*x = Build_Warning{}
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[73]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[116]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7883,7 +11243,7 @@ func (x *Build_Warning) String() string {
 func (*Build_Warning) ProtoMessage() {}
 
 func (x *Build_Warning) ProtoReflect() protoreflect.Message {
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[73]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[116]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7896,7 +11256,7 @@ func (x *Build_Warning) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Build_Warning.ProtoReflect.Descriptor instead.
 func (*Build_Warning) Descriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{19, 0}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{24, 0}
 }
 
 func (x *Build_Warning) GetText() string {
@@ -7926,7 +11286,7 @@ type Build_FailureInfo struct {
 
 func (x *Build_FailureInfo) Reset() {
 	*x = Build_FailureInfo{}
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[74]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[117]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7938,7 +11298,7 @@ func (x *Build_FailureInfo) String() string {
 func (*Build_FailureInfo) ProtoMessage() {}
 
 func (x *Build_FailureInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[74]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[117]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7951,7 +11311,7 @@ func (x *Build_FailureInfo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Build_FailureInfo.ProtoReflect.Descriptor instead.
 func (*Build_FailureInfo) Descriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{19, 1}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{24, 1}
 }
 
 func (x *Build_FailureInfo) GetType() Build_FailureInfo_FailureType {
@@ -7964,6 +11324,63 @@ func (x *Build_FailureInfo) GetType() Build_FailureInfo_FailureType {
 func (x *Build_FailureInfo) GetDetail() string {
 	if x != nil {
 		return x.Detail
+	}
+	return ""
+}
+
+// Represents a generic artifact as a build dependency.
+type Dependency_GenericArtifactDependency struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The location to download the artifact files from. Ex:
+	// projects/p1/locations/us/repositories/r1/packages/p1/versions/v1
+	Resource string `protobuf:"bytes,1,opt,name=resource,proto3" json:"resource,omitempty"`
+	// Optional. Where the artifact files should be placed on the worker.
+	// Required when specified in `Build.dependencies`.
+	DestPath      string `protobuf:"bytes,2,opt,name=dest_path,json=destPath,proto3" json:"dest_path,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Dependency_GenericArtifactDependency) Reset() {
+	*x = Dependency_GenericArtifactDependency{}
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[120]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Dependency_GenericArtifactDependency) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Dependency_GenericArtifactDependency) ProtoMessage() {}
+
+func (x *Dependency_GenericArtifactDependency) ProtoReflect() protoreflect.Message {
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[120]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Dependency_GenericArtifactDependency.ProtoReflect.Descriptor instead.
+func (*Dependency_GenericArtifactDependency) Descriptor() ([]byte, []int) {
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{25, 0}
+}
+
+func (x *Dependency_GenericArtifactDependency) GetResource() string {
+	if x != nil {
+		return x.Resource
+	}
+	return ""
+}
+
+func (x *Dependency_GenericArtifactDependency) GetDestPath() string {
+	if x != nil {
+		return x.DestPath
 	}
 	return ""
 }
@@ -7993,7 +11410,7 @@ type Dependency_GitSourceDependency struct {
 
 func (x *Dependency_GitSourceDependency) Reset() {
 	*x = Dependency_GitSourceDependency{}
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[77]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[121]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8005,7 +11422,7 @@ func (x *Dependency_GitSourceDependency) String() string {
 func (*Dependency_GitSourceDependency) ProtoMessage() {}
 
 func (x *Dependency_GitSourceDependency) ProtoReflect() protoreflect.Message {
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[77]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[121]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8018,7 +11435,7 @@ func (x *Dependency_GitSourceDependency) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Dependency_GitSourceDependency.ProtoReflect.Descriptor instead.
 func (*Dependency_GitSourceDependency) Descriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{20, 0}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{25, 1}
 }
 
 func (x *Dependency_GitSourceDependency) GetRepository() *Dependency_GitSourceRepository {
@@ -8079,7 +11496,7 @@ type Dependency_GitSourceRepository struct {
 
 func (x *Dependency_GitSourceRepository) Reset() {
 	*x = Dependency_GitSourceRepository{}
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[78]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[122]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8091,7 +11508,7 @@ func (x *Dependency_GitSourceRepository) String() string {
 func (*Dependency_GitSourceRepository) ProtoMessage() {}
 
 func (x *Dependency_GitSourceRepository) ProtoReflect() protoreflect.Message {
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[78]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[122]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8104,7 +11521,7 @@ func (x *Dependency_GitSourceRepository) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Dependency_GitSourceRepository.ProtoReflect.Descriptor instead.
 func (*Dependency_GitSourceRepository) Descriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{20, 1}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{25, 2}
 }
 
 func (x *Dependency_GitSourceRepository) GetRepotype() isDependency_GitSourceRepository_Repotype {
@@ -8166,7 +11583,7 @@ type GitConfig_HttpConfig struct {
 
 func (x *GitConfig_HttpConfig) Reset() {
 	*x = GitConfig_HttpConfig{}
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[79]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[123]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8178,7 +11595,7 @@ func (x *GitConfig_HttpConfig) String() string {
 func (*GitConfig_HttpConfig) ProtoMessage() {}
 
 func (x *GitConfig_HttpConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[79]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[123]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8191,7 +11608,7 @@ func (x *GitConfig_HttpConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GitConfig_HttpConfig.ProtoReflect.Descriptor instead.
 func (*GitConfig_HttpConfig) Descriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{21, 0}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{26, 0}
 }
 
 func (x *GitConfig_HttpConfig) GetProxySecretVersionName() string {
@@ -8222,7 +11639,7 @@ type Artifacts_ArtifactObjects struct {
 
 func (x *Artifacts_ArtifactObjects) Reset() {
 	*x = Artifacts_ArtifactObjects{}
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[80]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[124]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8234,7 +11651,7 @@ func (x *Artifacts_ArtifactObjects) String() string {
 func (*Artifacts_ArtifactObjects) ProtoMessage() {}
 
 func (x *Artifacts_ArtifactObjects) ProtoReflect() protoreflect.Message {
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[80]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[124]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8247,7 +11664,7 @@ func (x *Artifacts_ArtifactObjects) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Artifacts_ArtifactObjects.ProtoReflect.Descriptor instead.
 func (*Artifacts_ArtifactObjects) Descriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{22, 0}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{27, 0}
 }
 
 func (x *Artifacts_ArtifactObjects) GetLocation() string {
@@ -8296,14 +11713,19 @@ type Artifacts_MavenArtifact struct {
 	GroupId string `protobuf:"bytes,4,opt,name=group_id,json=groupId,proto3" json:"group_id,omitempty"`
 	// Maven `version` value used when uploading the artifact to Artifact
 	// Registry.
-	Version       string `protobuf:"bytes,5,opt,name=version,proto3" json:"version,omitempty"`
+	Version string `protobuf:"bytes,5,opt,name=version,proto3" json:"version,omitempty"`
+	// Optional. Path to a folder containing the files to upload to Artifact
+	// Registry. This can be either an absolute path, e.g.
+	// `/workspace/my-app/target/`, or a relative path from /workspace, e.g.
+	// `my-app/target/`. This field is mutually exclusive with the `path` field.
+	DeployFolder  string `protobuf:"bytes,7,opt,name=deploy_folder,json=deployFolder,proto3" json:"deploy_folder,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *Artifacts_MavenArtifact) Reset() {
 	*x = Artifacts_MavenArtifact{}
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[81]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[125]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8315,7 +11737,7 @@ func (x *Artifacts_MavenArtifact) String() string {
 func (*Artifacts_MavenArtifact) ProtoMessage() {}
 
 func (x *Artifacts_MavenArtifact) ProtoReflect() protoreflect.Message {
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[81]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[125]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8328,7 +11750,7 @@ func (x *Artifacts_MavenArtifact) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Artifacts_MavenArtifact.ProtoReflect.Descriptor instead.
 func (*Artifacts_MavenArtifact) Descriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{22, 1}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{27, 1}
 }
 
 func (x *Artifacts_MavenArtifact) GetRepository() string {
@@ -8362,6 +11784,13 @@ func (x *Artifacts_MavenArtifact) GetGroupId() string {
 func (x *Artifacts_MavenArtifact) GetVersion() string {
 	if x != nil {
 		return x.Version
+	}
+	return ""
+}
+
+func (x *Artifacts_MavenArtifact) GetDeployFolder() string {
+	if x != nil {
+		return x.DeployFolder
 	}
 	return ""
 }
@@ -8400,7 +11829,7 @@ type Artifacts_GoModule struct {
 
 func (x *Artifacts_GoModule) Reset() {
 	*x = Artifacts_GoModule{}
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[82]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[126]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8412,7 +11841,7 @@ func (x *Artifacts_GoModule) String() string {
 func (*Artifacts_GoModule) ProtoMessage() {}
 
 func (x *Artifacts_GoModule) ProtoReflect() protoreflect.Message {
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[82]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[126]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8425,7 +11854,7 @@ func (x *Artifacts_GoModule) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Artifacts_GoModule.ProtoReflect.Descriptor instead.
 func (*Artifacts_GoModule) Descriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{22, 2}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{27, 2}
 }
 
 func (x *Artifacts_GoModule) GetRepositoryName() string {
@@ -8491,7 +11920,7 @@ type Artifacts_PythonPackage struct {
 
 func (x *Artifacts_PythonPackage) Reset() {
 	*x = Artifacts_PythonPackage{}
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[83]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[127]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8503,7 +11932,7 @@ func (x *Artifacts_PythonPackage) String() string {
 func (*Artifacts_PythonPackage) ProtoMessage() {}
 
 func (x *Artifacts_PythonPackage) ProtoReflect() protoreflect.Message {
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[83]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[127]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8516,7 +11945,7 @@ func (x *Artifacts_PythonPackage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Artifacts_PythonPackage.ProtoReflect.Descriptor instead.
 func (*Artifacts_PythonPackage) Descriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{22, 3}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{27, 3}
 }
 
 func (x *Artifacts_PythonPackage) GetRepository() string {
@@ -8554,7 +11983,7 @@ type Artifacts_NpmPackage struct {
 
 func (x *Artifacts_NpmPackage) Reset() {
 	*x = Artifacts_NpmPackage{}
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[84]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[128]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8566,7 +11995,7 @@ func (x *Artifacts_NpmPackage) String() string {
 func (*Artifacts_NpmPackage) ProtoMessage() {}
 
 func (x *Artifacts_NpmPackage) ProtoReflect() protoreflect.Message {
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[84]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[128]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8579,7 +12008,7 @@ func (x *Artifacts_NpmPackage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Artifacts_NpmPackage.ProtoReflect.Descriptor instead.
 func (*Artifacts_NpmPackage) Descriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{22, 4}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{27, 4}
 }
 
 func (x *Artifacts_NpmPackage) GetRepository() string {
@@ -8592,6 +12021,132 @@ func (x *Artifacts_NpmPackage) GetRepository() string {
 func (x *Artifacts_NpmPackage) GetPackagePath() string {
 	if x != nil {
 		return x.PackagePath
+	}
+	return ""
+}
+
+// OCI image to upload to Artifact Registry upon successful completion of all
+// build steps.
+type Artifacts_Oci struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. Path on the local file system where to find the container to
+	// upload. e.g. /workspace/my-image.tar
+	File string `protobuf:"bytes,1,opt,name=file,proto3" json:"file,omitempty"`
+	// Required. Registry path to upload the container to.
+	// e.g. us-east1-docker.pkg.dev/my-project/my-repo/my-image
+	RegistryPath string `protobuf:"bytes,2,opt,name=registry_path,json=registryPath,proto3" json:"registry_path,omitempty"`
+	// Optional. Tags to apply to the uploaded image.
+	// e.g. latest, 1.0.0
+	Tags          []string `protobuf:"bytes,3,rep,name=tags,proto3" json:"tags,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Artifacts_Oci) Reset() {
+	*x = Artifacts_Oci{}
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[129]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Artifacts_Oci) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Artifacts_Oci) ProtoMessage() {}
+
+func (x *Artifacts_Oci) ProtoReflect() protoreflect.Message {
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[129]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Artifacts_Oci.ProtoReflect.Descriptor instead.
+func (*Artifacts_Oci) Descriptor() ([]byte, []int) {
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{27, 5}
+}
+
+func (x *Artifacts_Oci) GetFile() string {
+	if x != nil {
+		return x.File
+	}
+	return ""
+}
+
+func (x *Artifacts_Oci) GetRegistryPath() string {
+	if x != nil {
+		return x.RegistryPath
+	}
+	return ""
+}
+
+func (x *Artifacts_Oci) GetTags() []string {
+	if x != nil {
+		return x.Tags
+	}
+	return nil
+}
+
+// Generic artifact to upload to Artifact Registry upon successful completion
+// of all build steps.
+type Artifacts_GenericArtifact struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. Registry path to upload the generic artifact to, in the form
+	// projects/$PROJECT/locations/$LOCATION/repositories/$REPO/packages/$PACKAGE/versions/$VERSION
+	RegistryPath string `protobuf:"bytes,1,opt,name=registry_path,json=registryPath,proto3" json:"registry_path,omitempty"`
+	// Required. Path to the generic artifact in the build's workspace to be
+	// uploaded to Artifact Registry.
+	Folder        string `protobuf:"bytes,2,opt,name=folder,proto3" json:"folder,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Artifacts_GenericArtifact) Reset() {
+	*x = Artifacts_GenericArtifact{}
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[130]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Artifacts_GenericArtifact) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Artifacts_GenericArtifact) ProtoMessage() {}
+
+func (x *Artifacts_GenericArtifact) ProtoReflect() protoreflect.Message {
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[130]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Artifacts_GenericArtifact.ProtoReflect.Descriptor instead.
+func (*Artifacts_GenericArtifact) Descriptor() ([]byte, []int) {
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{27, 6}
+}
+
+func (x *Artifacts_GenericArtifact) GetRegistryPath() string {
+	if x != nil {
+		return x.RegistryPath
+	}
+	return ""
+}
+
+func (x *Artifacts_GenericArtifact) GetFolder() string {
+	if x != nil {
+		return x.Folder
 	}
 	return ""
 }
@@ -8623,7 +12178,7 @@ type BuildOptions_PoolOption struct {
 
 func (x *BuildOptions_PoolOption) Reset() {
 	*x = BuildOptions_PoolOption{}
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[89]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[135]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8635,7 +12190,7 @@ func (x *BuildOptions_PoolOption) String() string {
 func (*BuildOptions_PoolOption) ProtoMessage() {}
 
 func (x *BuildOptions_PoolOption) ProtoReflect() protoreflect.Message {
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[89]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[135]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8648,7 +12203,7 @@ func (x *BuildOptions_PoolOption) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BuildOptions_PoolOption.ProtoReflect.Descriptor instead.
 func (*BuildOptions_PoolOption) Descriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{56, 0}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{63, 0}
 }
 
 func (x *BuildOptions_PoolOption) GetName() string {
@@ -8681,6 +12236,13 @@ type PrivatePoolV1Config_WorkerConfig struct {
 	// file](https://cloud.google.com/build/docs/private-pools/worker-pool-config-file-schema).
 	// If left blank, Cloud Build will use a sensible default.
 	MachineType string `protobuf:"bytes,1,opt,name=machine_type,json=machineType,proto3" json:"machine_type,omitempty"`
+	// Optional. Ranked list (earlier items have higher priority) of Machine
+	// Series to consider when provisioning worker VMs. The pool's requirements
+	// will be matched to a [pre-sized machine
+	// type](/compute/docs/general-purpose-machines)
+	// which is available in the pool's region. If left blank, Cloud Build will
+	// use a sensible default.
+	RankedMachineSeries []MachineSeries `protobuf:"varint,6,rep,packed,name=ranked_machine_series,json=rankedMachineSeries,proto3,enum=google.devtools.cloudbuild.v1.MachineSeries" json:"ranked_machine_series,omitempty"`
 	// Size of the disk attached to the worker, in GB.
 	// See [Worker pool config
 	// file](https://cloud.google.com/build/docs/private-pools/worker-pool-config-file-schema).
@@ -8699,7 +12261,7 @@ type PrivatePoolV1Config_WorkerConfig struct {
 
 func (x *PrivatePoolV1Config_WorkerConfig) Reset() {
 	*x = PrivatePoolV1Config_WorkerConfig{}
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[91]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[137]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8711,7 +12273,7 @@ func (x *PrivatePoolV1Config_WorkerConfig) String() string {
 func (*PrivatePoolV1Config_WorkerConfig) ProtoMessage() {}
 
 func (x *PrivatePoolV1Config_WorkerConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[91]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[137]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8724,7 +12286,7 @@ func (x *PrivatePoolV1Config_WorkerConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PrivatePoolV1Config_WorkerConfig.ProtoReflect.Descriptor instead.
 func (*PrivatePoolV1Config_WorkerConfig) Descriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{62, 0}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{95, 0}
 }
 
 func (x *PrivatePoolV1Config_WorkerConfig) GetMachineType() string {
@@ -8732,6 +12294,13 @@ func (x *PrivatePoolV1Config_WorkerConfig) GetMachineType() string {
 		return x.MachineType
 	}
 	return ""
+}
+
+func (x *PrivatePoolV1Config_WorkerConfig) GetRankedMachineSeries() []MachineSeries {
+	if x != nil {
+		return x.RankedMachineSeries
+	}
+	return nil
 }
 
 func (x *PrivatePoolV1Config_WorkerConfig) GetDiskSizeGb() int64 {
@@ -8784,7 +12353,7 @@ type PrivatePoolV1Config_NetworkConfig struct {
 
 func (x *PrivatePoolV1Config_NetworkConfig) Reset() {
 	*x = PrivatePoolV1Config_NetworkConfig{}
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[92]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[138]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8796,7 +12365,7 @@ func (x *PrivatePoolV1Config_NetworkConfig) String() string {
 func (*PrivatePoolV1Config_NetworkConfig) ProtoMessage() {}
 
 func (x *PrivatePoolV1Config_NetworkConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[92]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[138]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8809,7 +12378,7 @@ func (x *PrivatePoolV1Config_NetworkConfig) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use PrivatePoolV1Config_NetworkConfig.ProtoReflect.Descriptor instead.
 func (*PrivatePoolV1Config_NetworkConfig) Descriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{62, 1}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{95, 1}
 }
 
 func (x *PrivatePoolV1Config_NetworkConfig) GetPeeredNetwork() string {
@@ -8869,7 +12438,7 @@ type PrivatePoolV1Config_PrivateServiceConnect struct {
 
 func (x *PrivatePoolV1Config_PrivateServiceConnect) Reset() {
 	*x = PrivatePoolV1Config_PrivateServiceConnect{}
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[93]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[139]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8881,7 +12450,7 @@ func (x *PrivatePoolV1Config_PrivateServiceConnect) String() string {
 func (*PrivatePoolV1Config_PrivateServiceConnect) ProtoMessage() {}
 
 func (x *PrivatePoolV1Config_PrivateServiceConnect) ProtoReflect() protoreflect.Message {
-	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[93]
+	mi := &file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[139]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8894,7 +12463,7 @@ func (x *PrivatePoolV1Config_PrivateServiceConnect) ProtoReflect() protoreflect.
 
 // Deprecated: Use PrivatePoolV1Config_PrivateServiceConnect.ProtoReflect.Descriptor instead.
 func (*PrivatePoolV1Config_PrivateServiceConnect) Descriptor() ([]byte, []int) {
-	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{62, 2}
+	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP(), []int{95, 2}
 }
 
 func (x *PrivatePoolV1Config_PrivateServiceConnect) GetNetworkAttachment() string {
@@ -8922,15 +12491,15 @@ var File_google_devtools_cloudbuild_v1_cloudbuild_proto protoreflect.FileDescrip
 
 const file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDesc = "" +
 	"\n" +
-	".google/devtools/cloudbuild/v1/cloudbuild.proto\x12\x1dgoogle.devtools.cloudbuild.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/httpbody.proto\x1a\x19google/api/resource.proto\x1a\x18google/api/routing.proto\x1a#google/longrunning/operations.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"o\n" +
+	".google/devtools/cloudbuild/v1/cloudbuild.proto\x12\x1dgoogle.devtools.cloudbuild.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/httpbody.proto\x1a\x19google/api/resource.proto\x1a\x18google/api/routing.proto\x1a#google/longrunning/operations.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x17google/rpc/status.proto\"o\n" +
 	"\x1fGetDefaultServiceAccountRequest\x12L\n" +
 	"\x04name\x18\x01 \x01(\tB8\xe2A\x01\x02\xfaA1\n" +
-	"/cloudbuild.googleapis.com/DefaultServiceAccountR\x04name\"\x9f\x02\n" +
+	"/cloudbuild.googleapis.com/DefaultServiceAccountR\x04name\"\xb7\x02\n" +
 	"\x15DefaultServiceAccount\x12\x18\n" +
 	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12^\n" +
 	"\x15service_account_email\x18\x02 \x01(\tB*\xe2A\x01\x03\xfaA#\n" +
-	"!iam.googleapis.com/ServiceAccountR\x13serviceAccountEmail:\x8b\x01\xeaA\x87\x01\n" +
-	"/cloudbuild.googleapis.com/DefaultServiceAccount\x12=projects/{project}/locations/{location}/defaultServiceAccount2\x15defaultServiceAccount\"\x88\x01\n" +
+	"!iam.googleapis.com/ServiceAccountR\x13serviceAccountEmail:\xa3\x01\xeaA\x9f\x01\n" +
+	"/cloudbuild.googleapis.com/DefaultServiceAccount\x12=projects/{project}/locations/{location}/defaultServiceAccount*\x16defaultServiceAccounts2\x15defaultServiceAccount\"\x88\x01\n" +
 	"\x11RetryBuildRequest\x128\n" +
 	"\x04name\x18\x03 \x01(\tB$\xfaA!\n" +
 	"\x1fcloudbuild.googleapis.com/BuildR\x04name\x12#\n" +
@@ -8991,7 +12560,7 @@ const file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDesc = "" +
 	"$cloudbuild.googleapis.com/RepositoryR\n" +
 	"repository\x12\x16\n" +
 	"\x03dir\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\x03dir\x12 \n" +
-	"\brevision\x18\x03 \x01(\tB\x04\xe2A\x01\x02R\brevision\"\xe1\x03\n" +
+	"\brevision\x18\x03 \x01(\tB\x04\xe2A\x01\x02R\brevision\"\xd4\x04\n" +
 	"\x06Source\x12U\n" +
 	"\x0estorage_source\x18\x02 \x01(\v2,.google.devtools.cloudbuild.v1.StorageSourceH\x00R\rstorageSource\x12L\n" +
 	"\vrepo_source\x18\x03 \x01(\v2).google.devtools.cloudbuild.v1.RepoSourceH\x00R\n" +
@@ -8999,15 +12568,27 @@ const file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDesc = "" +
 	"\n" +
 	"git_source\x18\x05 \x01(\v2(.google.devtools.cloudbuild.v1.GitSourceH\x00R\tgitSource\x12n\n" +
 	"\x17storage_source_manifest\x18\b \x01(\v24.google.devtools.cloudbuild.v1.StorageSourceManifestH\x00R\x15storageSourceManifest\x12m\n" +
-	"\x14connected_repository\x18\t \x01(\v22.google.devtools.cloudbuild.v1.ConnectedRepositoryB\x04\xe2A\x01\x01H\x00R\x13connectedRepositoryB\b\n" +
-	"\x06source\"\xca\x01\n" +
+	"\x14connected_repository\x18\t \x01(\v22.google.devtools.cloudbuild.v1.ConnectedRepositoryB\x04\xe2A\x01\x01H\x00R\x13connectedRepository\x12q\n" +
+	"\x18developer_connect_config\x18\n" +
+	" \x01(\v25.google.devtools.cloudbuild.v1.DeveloperConnectConfigH\x00R\x16developerConnectConfigB\b\n" +
+	"\x06source\"\xbe\x01\n" +
+	"\x16DeveloperConnectConfig\x12j\n" +
+	"\x13git_repository_link\x18\x01 \x01(\tB:\xe2A\x01\x02\xfaA3\n" +
+	"1developerconnect.googleapis.com/GitRepositoryLinkR\x11gitRepositoryLink\x12\x16\n" +
+	"\x03dir\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\x03dir\x12 \n" +
+	"\brevision\x18\x03 \x01(\tB\x04\xe2A\x01\x02R\brevision\"\x83\x03\n" +
 	"\n" +
 	"BuiltImage\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x16\n" +
 	"\x06digest\x18\x03 \x01(\tR\x06digest\x12N\n" +
 	"\vpush_timing\x18\x04 \x01(\v2'.google.devtools.cloudbuild.v1.TimeSpanB\x04\xe2A\x01\x03R\n" +
 	"pushTiming\x12@\n" +
-	"\x19artifact_registry_package\x18\x05 \x01(\tB\x04\xe2A\x01\x03R\x17artifactRegistryPackage\"\x87\x02\n" +
+	"\x19artifact_registry_package\x18\x05 \x01(\tB\x04\xe2A\x01\x03R\x17artifactRegistryPackage\x12b\n" +
+	"\x0eoci_media_type\x18\x06 \x01(\x0e26.google.devtools.cloudbuild.v1.BuiltImage.OCIMediaTypeB\x04\xe2A\x01\x03R\fociMediaType\"S\n" +
+	"\fOCIMediaType\x12\x1e\n" +
+	"\x1aOCI_MEDIA_TYPE_UNSPECIFIED\x10\x00\x12\x12\n" +
+	"\x0eIMAGE_MANIFEST\x10\x01\x12\x0f\n" +
+	"\vIMAGE_INDEX\x10\x02\"\x87\x02\n" +
 	"\x15UploadedPythonPackage\x12\x10\n" +
 	"\x03uri\x18\x01 \x01(\tR\x03uri\x12J\n" +
 	"\vfile_hashes\x18\x02 \x01(\v2).google.devtools.cloudbuild.v1.FileHashesR\n" +
@@ -9035,7 +12616,18 @@ const file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDesc = "" +
 	"fileHashes\x12N\n" +
 	"\vpush_timing\x18\x03 \x01(\v2'.google.devtools.cloudbuild.v1.TimeSpanB\x04\xe2A\x01\x03R\n" +
 	"pushTiming\x12@\n" +
-	"\x19artifact_registry_package\x18\a \x01(\tB\x04\xe2A\x01\x03R\x17artifactRegistryPackage\"\xf7\x05\n" +
+	"\x19artifact_registry_package\x18\a \x01(\tB\x04\xe2A\x01\x03R\x17artifactRegistryPackage\"\x80\x04\n" +
+	"\x17UploadedGenericArtifact\x12\x16\n" +
+	"\x03uri\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\x03uri\x12b\n" +
+	"\x14artifact_fingerprint\x18\x02 \x01(\v2).google.devtools.cloudbuild.v1.FileHashesB\x04\xe2A\x01\x03R\x13artifactFingerprint\x12m\n" +
+	"\vfile_hashes\x18\x03 \x03(\v2F.google.devtools.cloudbuild.v1.UploadedGenericArtifact.FileHashesEntryB\x04\xe2A\x01\x03R\n" +
+	"fileHashes\x12N\n" +
+	"\vpush_timing\x18\x04 \x01(\v2'.google.devtools.cloudbuild.v1.TimeSpanB\x04\xe2A\x01\x03R\n" +
+	"pushTiming\x12@\n" +
+	"\x19artifact_registry_package\x18\x05 \x01(\tB\x04\xe2A\x01\x03R\x17artifactRegistryPackage\x1ah\n" +
+	"\x0fFileHashesEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12?\n" +
+	"\x05value\x18\x02 \x01(\v2).google.devtools.cloudbuild.v1.FileHashesR\x05value:\x028\x01\"\xbc\x06\n" +
 	"\tBuildStep\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x10\n" +
 	"\x03env\x18\x02 \x03(\tR\x03env\x12\x12\n" +
@@ -9059,24 +12651,47 @@ const file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDesc = "" +
 	"\texit_code\x18\x10 \x01(\x05B\x04\xe2A\x01\x03R\bexitCode\x12(\n" +
 	"\x10allow_exit_codes\x18\x12 \x03(\x05R\x0eallowExitCodes\x12\x16\n" +
 	"\x06script\x18\x13 \x01(\tR\x06script\x128\n" +
-	"\x15automap_substitutions\x18\x14 \x01(\bH\x00R\x14automapSubstitutions\x88\x01\x01B\x18\n" +
-	"\x16_automap_substitutions\"0\n" +
+	"\x15automap_substitutions\x18\x14 \x01(\bH\x00R\x14automapSubstitutions\x88\x01\x01\x12C\n" +
+	"\aresults\x18\x15 \x03(\v2).google.devtools.cloudbuild.v1.StepResultR\aresultsB\x18\n" +
+	"\x16_automap_substitutions\"\x8e\x01\n" +
+	"\n" +
+	"StepResult\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x04name\x125\n" +
+	"\x13attestation_content\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\x12attestationContent\x12/\n" +
+	"\x10attestation_type\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\x0fattestationType\"0\n" +
 	"\x06Volume\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x12\n" +
-	"\x04path\x18\x02 \x01(\tR\x04path\"\xb4\x05\n" +
+	"\x04path\x18\x02 \x01(\tR\x04path\"\xe1\b\n" +
 	"\aResults\x12A\n" +
 	"\x06images\x18\x02 \x03(\v2).google.devtools.cloudbuild.v1.BuiltImageR\x06images\x12*\n" +
 	"\x11build_step_images\x18\x03 \x03(\tR\x0fbuildStepImages\x12+\n" +
 	"\x11artifact_manifest\x18\x04 \x01(\tR\x10artifactManifest\x12#\n" +
 	"\rnum_artifacts\x18\x05 \x01(\x03R\fnumArtifacts\x12,\n" +
-	"\x12build_step_outputs\x18\x06 \x03(\fR\x10buildStepOutputs\x12P\n" +
+	"\x12build_step_outputs\x18\x06 \x03(\fR\x10buildStepOutputs\x12j\n" +
+	"\x12build_step_results\x18\x0f \x03(\v2<.google.devtools.cloudbuild.v1.Results.BuildStepResultsEntryR\x10buildStepResults\x12P\n" +
 	"\x0fartifact_timing\x18\a \x01(\v2'.google.devtools.cloudbuild.v1.TimeSpanR\x0eartifactTiming\x12]\n" +
 	"\x0fpython_packages\x18\b \x03(\v24.google.devtools.cloudbuild.v1.UploadedPythonPackageR\x0epythonPackages\x12]\n" +
 	"\x0fmaven_artifacts\x18\t \x03(\v24.google.devtools.cloudbuild.v1.UploadedMavenArtifactR\x0emavenArtifacts\x12T\n" +
 	"\n" +
 	"go_modules\x18\n" +
 	" \x03(\v2/.google.devtools.cloudbuild.v1.UploadedGoModuleB\x04\xe2A\x01\x01R\tgoModules\x12T\n" +
-	"\fnpm_packages\x18\f \x03(\v21.google.devtools.cloudbuild.v1.UploadedNpmPackageR\vnpmPackages\"t\n" +
+	"\fnpm_packages\x18\f \x03(\v21.google.devtools.cloudbuild.v1.UploadedNpmPackageR\vnpmPackages\x12i\n" +
+	"\x11generic_artifacts\x18\x11 \x03(\v26.google.devtools.cloudbuild.v1.UploadedGenericArtifactB\x04\xe2A\x01\x03R\x10genericArtifacts\x12^\n" +
+	"\x0eresource_usage\x18\x12 \x01(\v21.google.devtools.cloudbuild.v1.BuildResourceUsageB\x04\xe2A\x01\x03R\rresourceUsage\x1at\n" +
+	"\x15BuildStepResultsEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12E\n" +
+	"\x05value\x18\x02 \x01(\v2/.google.devtools.cloudbuild.v1.BuildStepResultsR\x05value:\x028\x01\"\xdb\x02\n" +
+	"\x12BuildResourceUsage\x12M\n" +
+	"\x12total_cpu_duration\x18\x01 \x01(\v2\x19.google.protobuf.DurationB\x04\xe2A\x01\x03R\x10totalCpuDuration\x12<\n" +
+	"\x17average_cpu_utilization\x18\x02 \x01(\x02B\x04\xe2A\x01\x03R\x15averageCpuUtilization\x126\n" +
+	"\x14peak_cpu_utilization\x18\x03 \x01(\x02B\x04\xe2A\x01\x03R\x12peakCpuUtilization\x12B\n" +
+	"\x1aaverage_memory_utilization\x18\x04 \x01(\x02B\x04\xe2A\x01\x03R\x18averageMemoryUtilization\x12<\n" +
+	"\x17peak_memory_utilization\x18\x05 \x01(\x02B\x04\xe2A\x01\x03R\x15peakMemoryUtilization\"\xa6\x01\n" +
+	"\x10BuildStepResults\x12V\n" +
+	"\aresults\x18\x01 \x03(\v2<.google.devtools.cloudbuild.v1.BuildStepResults.ResultsEntryR\aresults\x1a:\n" +
+	"\fResultsEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"t\n" +
 	"\x0eArtifactResult\x12\x1a\n" +
 	"\blocation\x18\x01 \x01(\tR\blocation\x12F\n" +
 	"\tfile_hash\x18\x02 \x03(\v2).google.devtools.cloudbuild.v1.FileHashesR\bfileHash\"\xd5\x16\n" +
@@ -9158,12 +12773,16 @@ const file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDesc = "" +
 	"\aTIMEOUT\x10\x06\x12\r\n" +
 	"\tCANCELLED\x10\a\x12\v\n" +
 	"\aEXPIRED\x10\t:\x8f\x01\xeaA\x8b\x01\n" +
-	"\x1fcloudbuild.googleapis.com/Build\x12!projects/{project}/builds/{build}\x126projects/{project}/locations/{location}/builds/{build}*\x06builds2\x05build\"\xe2\x04\n" +
+	"\x1fcloudbuild.googleapis.com/Build\x12!projects/{project}/builds/{build}\x126projects/{project}/locations/{location}/builds/{build}*\x06builds2\x05build\"\xb6\x06\n" +
 	"\n" +
 	"Dependency\x12\x16\n" +
 	"\x05empty\x18\x01 \x01(\bH\x00R\x05empty\x12^\n" +
 	"\n" +
-	"git_source\x18\x02 \x01(\v2=.google.devtools.cloudbuild.v1.Dependency.GitSourceDependencyH\x00R\tgitSource\x1a\xb5\x02\n" +
+	"git_source\x18\x02 \x01(\v2=.google.devtools.cloudbuild.v1.Dependency.GitSourceDependencyH\x00R\tgitSource\x12p\n" +
+	"\x10generic_artifact\x18\x03 \x01(\v2C.google.devtools.cloudbuild.v1.Dependency.GenericArtifactDependencyH\x00R\x0fgenericArtifact\x1a`\n" +
+	"\x19GenericArtifactDependency\x12 \n" +
+	"\bresource\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\bresource\x12!\n" +
+	"\tdest_path\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\bdestPath\x1a\xb5\x02\n" +
 	"\x13GitSourceDependency\x12c\n" +
 	"\n" +
 	"repository\x18\x01 \x01(\v2=.google.devtools.cloudbuild.v1.Dependency.GitSourceRepositoryB\x04\xe2A\x01\x02R\n" +
@@ -9186,7 +12805,7 @@ const file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDesc = "" +
 	"\n" +
 	"HttpConfig\x12j\n" +
 	"\x19proxy_secret_version_name\x18\x01 \x01(\tB/\xfaA,\n" +
-	"*secretmanager.googleapis.com/SecretVersionR\x16proxySecretVersionName\"\xde\t\n" +
+	"*secretmanager.googleapis.com/SecretVersionR\x16proxySecretVersionName\"\xfe\f\n" +
 	"\tArtifacts\x12\x16\n" +
 	"\x06images\x18\x01 \x03(\tR\x06images\x12R\n" +
 	"\aobjects\x18\x02 \x01(\v28.google.devtools.cloudbuild.v1.Artifacts.ArtifactObjectsR\aobjects\x12_\n" +
@@ -9194,11 +12813,13 @@ const file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDesc = "" +
 	"\n" +
 	"go_modules\x18\x04 \x03(\v21.google.devtools.cloudbuild.v1.Artifacts.GoModuleB\x04\xe2A\x01\x01R\tgoModules\x12_\n" +
 	"\x0fpython_packages\x18\x05 \x03(\v26.google.devtools.cloudbuild.v1.Artifacts.PythonPackageR\x0epythonPackages\x12V\n" +
-	"\fnpm_packages\x18\x06 \x03(\v23.google.devtools.cloudbuild.v1.Artifacts.NpmPackageR\vnpmPackages\x1a\x8a\x01\n" +
+	"\fnpm_packages\x18\x06 \x03(\v23.google.devtools.cloudbuild.v1.Artifacts.NpmPackageR\vnpmPackages\x12D\n" +
+	"\x03oci\x18\b \x03(\v2,.google.devtools.cloudbuild.v1.Artifacts.OciB\x04\xe2A\x01\x01R\x03oci\x12k\n" +
+	"\x11generic_artifacts\x18\t \x03(\v28.google.devtools.cloudbuild.v1.Artifacts.GenericArtifactB\x04\xe2A\x01\x01R\x10genericArtifacts\x1a\x8a\x01\n" +
 	"\x0fArtifactObjects\x12\x1a\n" +
 	"\blocation\x18\x01 \x01(\tR\blocation\x12\x14\n" +
 	"\x05paths\x18\x02 \x03(\tR\x05paths\x12E\n" +
-	"\x06timing\x18\x03 \x01(\v2'.google.devtools.cloudbuild.v1.TimeSpanB\x04\xe2A\x01\x03R\x06timing\x1a\x9f\x01\n" +
+	"\x06timing\x18\x03 \x01(\v2'.google.devtools.cloudbuild.v1.TimeSpanB\x04\xe2A\x01\x03R\x06timing\x1a\xca\x01\n" +
 	"\rMavenArtifact\x12\x1e\n" +
 	"\n" +
 	"repository\x18\x01 \x01(\tR\n" +
@@ -9207,7 +12828,8 @@ const file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDesc = "" +
 	"\vartifact_id\x18\x03 \x01(\tR\n" +
 	"artifactId\x12\x19\n" +
 	"\bgroup_id\x18\x04 \x01(\tR\agroupId\x12\x18\n" +
-	"\aversion\x18\x05 \x01(\tR\aversion\x1a\xa5\x02\n" +
+	"\aversion\x18\x05 \x01(\tR\aversion\x12)\n" +
+	"\rdeploy_folder\x18\a \x01(\tB\x04\xe2A\x01\x01R\fdeployFolder\x1a\xa5\x02\n" +
 	"\bGoModule\x12-\n" +
 	"\x0frepository_name\x18\x01 \x01(\tB\x04\xe2A\x01\x01R\x0erepositoryName\x125\n" +
 	"\x13repository_location\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\x12repositoryLocation\x128\n" +
@@ -9227,7 +12849,14 @@ const file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDesc = "" +
 	"\n" +
 	"repository\x18\x01 \x01(\tR\n" +
 	"repository\x12'\n" +
-	"\fpackage_path\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\vpackagePath\"|\n" +
+	"\fpackage_path\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\vpackagePath\x1ad\n" +
+	"\x03Oci\x12\x18\n" +
+	"\x04file\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x04file\x12)\n" +
+	"\rregistry_path\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\fregistryPath\x12\x18\n" +
+	"\x04tags\x18\x03 \x03(\tB\x04\xe2A\x01\x01R\x04tags\x1aZ\n" +
+	"\x0fGenericArtifact\x12)\n" +
+	"\rregistry_path\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\fregistryPath\x12\x1c\n" +
+	"\x06folder\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\x06folder\"|\n" +
 	"\bTimeSpan\x129\n" +
 	"\n" +
 	"start_time\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampR\tstartTime\x125\n" +
@@ -9248,10 +12877,10 @@ const file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDesc = "" +
 	"\x05value\x18\x02 \x01(\v2).google.devtools.cloudbuild.v1.FileHashesR\x05value:\x028\x01\"N\n" +
 	"\n" +
 	"FileHashes\x12@\n" +
-	"\tfile_hash\x18\x01 \x03(\v2#.google.devtools.cloudbuild.v1.HashR\bfileHash\"\xa7\x01\n" +
+	"\tfile_hash\x18\x01 \x03(\v2#.google.devtools.cloudbuild.v1.HashR\bfileHash\"\xba\x01\n" +
 	"\x04Hash\x12@\n" +
 	"\x04type\x18\x01 \x01(\x0e2,.google.devtools.cloudbuild.v1.Hash.HashTypeR\x04type\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\fR\x05value\"G\n" +
+	"\x05value\x18\x02 \x01(\fR\x05value\"Z\n" +
 	"\bHashType\x12\b\n" +
 	"\x04NONE\x10\x00\x12\n" +
 	"\n" +
@@ -9259,7 +12888,8 @@ const file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDesc = "" +
 	"\x03MD5\x10\x02\x12\x10\n" +
 	"\fGO_MODULE_H1\x10\x03\x12\n" +
 	"\n" +
-	"\x06SHA512\x10\x04\"\xa9\x01\n" +
+	"\x06SHA512\x10\x04\x12\x11\n" +
+	"\rDIRSUM_SHA256\x10\x05\"\xa9\x01\n" +
 	"\aSecrets\x12Y\n" +
 	"\x0esecret_manager\x18\x01 \x03(\v22.google.devtools.cloudbuild.v1.SecretManagerSecretR\rsecretManager\x12C\n" +
 	"\x06inline\x18\x02 \x03(\v2+.google.devtools.cloudbuild.v1.InlineSecretR\x06inline\"\xe5\x01\n" +
@@ -9335,7 +12965,7 @@ const file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDesc = "" +
 	"\bDecision\x12\x18\n" +
 	"\x14DECISION_UNSPECIFIED\x10\x00\x12\f\n" +
 	"\bAPPROVED\x10\x01\x12\f\n" +
-	"\bREJECTED\x10\x02\"\xe6\x02\n" +
+	"\bREJECTED\x10\x02\"\xd6\x03\n" +
 	"\rGitRepoSource\x12\x10\n" +
 	"\x03uri\x18\x01 \x01(\tR\x03uri\x12K\n" +
 	"\n" +
@@ -9345,9 +12975,11 @@ const file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDesc = "" +
 	"\x03ref\x18\x02 \x01(\tR\x03ref\x12R\n" +
 	"\trepo_type\x18\x03 \x01(\x0e25.google.devtools.cloudbuild.v1.GitFileSource.RepoTypeR\brepoType\x12q\n" +
 	"\x18github_enterprise_config\x18\x04 \x01(\tB5\xfaA2\n" +
-	"0cloudbuild.googleapis.com/GithubEnterpriseConfigH\x01R\x16githubEnterpriseConfigB\b\n" +
+	"0cloudbuild.googleapis.com/GithubEnterpriseConfigH\x01R\x16githubEnterpriseConfig\x12n\n" +
+	"\x17bitbucket_server_config\x18\x05 \x01(\tB4\xfaA1\n" +
+	"/cloudbuild.googleapis.com/BitbucketServerConfigH\x01R\x15bitbucketServerConfigB\b\n" +
 	"\x06sourceB\x13\n" +
-	"\x11enterprise_config\"\xea\x03\n" +
+	"\x11enterprise_config\"\xef\x04\n" +
 	"\rGitFileSource\x12\x12\n" +
 	"\x04path\x18\x01 \x01(\tR\x04path\x12\x10\n" +
 	"\x03uri\x18\x02 \x01(\tR\x03uri\x12K\n" +
@@ -9358,7 +12990,9 @@ const file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDesc = "" +
 	"\trepo_type\x18\x03 \x01(\x0e25.google.devtools.cloudbuild.v1.GitFileSource.RepoTypeR\brepoType\x12\x1a\n" +
 	"\brevision\x18\x04 \x01(\tR\brevision\x12q\n" +
 	"\x18github_enterprise_config\x18\x05 \x01(\tB5\xfaA2\n" +
-	"0cloudbuild.googleapis.com/GithubEnterpriseConfigH\x01R\x16githubEnterpriseConfig\"d\n" +
+	"0cloudbuild.googleapis.com/GithubEnterpriseConfigH\x01R\x16githubEnterpriseConfig\x12n\n" +
+	"\x17bitbucket_server_config\x18\x06 \x01(\tB4\xfaA1\n" +
+	"/cloudbuild.googleapis.com/BitbucketServerConfigH\x01R\x15bitbucketServerConfig\"y\n" +
 	"\bRepoType\x12\v\n" +
 	"\aUNKNOWN\x10\x00\x12\x1d\n" +
 	"\x19CLOUD_SOURCE_REPOSITORIES\x10\x01\x12\n" +
@@ -9366,9 +13000,10 @@ const file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDesc = "" +
 	"\x06GITHUB\x10\x02\x12\x14\n" +
 	"\x10BITBUCKET_SERVER\x10\x03\x12\n" +
 	"\n" +
-	"\x06GITLAB\x10\x04B\b\n" +
+	"\x06GITLAB\x10\x04\x12\x13\n" +
+	"\x0fBITBUCKET_CLOUD\x10\x05B\b\n" +
 	"\x06sourceB\x13\n" +
-	"\x11enterprise_config\"\xc6\f\n" +
+	"\x11enterprise_config\"\xde\x10\n" +
 	"\fBuildTrigger\x12#\n" +
 	"\rresource_name\x18\" \x01(\tR\fresourceName\x12\x14\n" +
 	"\x02id\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\x02id\x12 \n" +
@@ -9379,7 +13014,8 @@ const file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDesc = "" +
 	"\x10trigger_template\x18\a \x01(\v2).google.devtools.cloudbuild.v1.RepoSourceR\x0ftriggerTemplate\x12I\n" +
 	"\x06github\x18\r \x01(\v21.google.devtools.cloudbuild.v1.GitHubEventsConfigR\x06github\x12P\n" +
 	"\rpubsub_config\x18\x1d \x01(\v2+.google.devtools.cloudbuild.v1.PubsubConfigR\fpubsubConfig\x12S\n" +
-	"\x0ewebhook_config\x18\x1f \x01(\v2,.google.devtools.cloudbuild.v1.WebhookConfigR\rwebhookConfig\x12 \n" +
+	"\x0ewebhook_config\x18\x1f \x01(\v2,.google.devtools.cloudbuild.v1.WebhookConfigR\rwebhookConfig\x12\x82\x01\n" +
+	"\x1fbitbucket_server_trigger_config\x18  \x01(\v2;.google.devtools.cloudbuild.v1.BitbucketServerTriggerConfigR\x1cbitbucketServerTriggerConfig\x12 \n" +
 	"\n" +
 	"autodetect\x18\x12 \x01(\bH\x00R\n" +
 	"autodetect\x12<\n" +
@@ -9391,18 +13027,25 @@ const file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDesc = "" +
 	"\bdisabled\x18\t \x01(\bR\bdisabled\x12d\n" +
 	"\rsubstitutions\x18\v \x03(\v2>.google.devtools.cloudbuild.v1.BuildTrigger.SubstitutionsEntryR\rsubstitutions\x12#\n" +
 	"\rignored_files\x18\x0f \x03(\tR\fignoredFiles\x12%\n" +
-	"\x0eincluded_files\x18\x10 \x03(\tR\rincludedFiles\x12\x1c\n" +
-	"\x06filter\x18\x1e \x01(\tB\x04\xe2A\x01\x01R\x06filter\x12T\n" +
+	"\x0eincluded_files\x18\x10 \x03(\tR\rincludedFiles\x12T\n" +
 	"\x0fsource_to_build\x18\x1a \x01(\v2,.google.devtools.cloudbuild.v1.GitRepoSourceR\rsourceToBuild\x12V\n" +
-	"\x0fapproval_config\x18\x1c \x01(\v2-.google.devtools.cloudbuild.v1.ApprovalConfigR\x0eapprovalConfig\x12O\n" +
+	"\x0fapproval_config\x18\x1c \x01(\v2-.google.devtools.cloudbuild.v1.ApprovalConfigR\x0eapprovalConfig\x12\x16\n" +
+	"\x06filter\x18\x1e \x01(\tR\x06filter\x12O\n" +
 	"\x0fservice_account\x18! \x01(\tB&\xfaA#\n" +
-	"!iam.googleapis.com/ServiceAccountR\x0eserviceAccount\x12l\n" +
-	"\x17repository_event_config\x18' \x01(\v24.google.devtools.cloudbuild.v1.RepositoryEventConfigR\x15repositoryEventConfig\x1a@\n" +
+	"!iam.googleapis.com/ServiceAccountR\x0eserviceAccount\x12G\n" +
+	"\n" +
+	"event_type\x18% \x01(\x0e2(.google.devtools.cloudbuild.v1.EventTypeR\teventType\x12j\n" +
+	"\x12include_build_logs\x18& \x01(\x0e2<.google.devtools.cloudbuild.v1.BuildTrigger.IncludeBuildLogsR\x10includeBuildLogs\x12l\n" +
+	"\x17repository_event_config\x18' \x01(\v24.google.devtools.cloudbuild.v1.RepositoryEventConfigR\x15repositoryEventConfig\x12\x85\x01\n" +
+	"\x1edeveloper_connect_event_config\x18( \x01(\v2:.google.devtools.cloudbuild.v1.DeveloperConnectEventConfigB\x04\xe2A\x01\x01R\x1bdeveloperConnectEventConfig\x1a@\n" +
 	"\x12SubstitutionsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:\xa2\x01\xeaA\x9e\x01\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"Z\n" +
+	"\x10IncludeBuildLogs\x12\"\n" +
+	"\x1eINCLUDE_BUILD_LOGS_UNSPECIFIED\x10\x00\x12\"\n" +
+	"\x1eINCLUDE_BUILD_LOGS_WITH_STATUS\x10\x01:\xa2\x01\xeaA\x9e\x01\n" +
 	"&cloudbuild.googleapis.com/BuildTrigger\x12%projects/{project}/triggers/{trigger}\x12:projects/{project}/locations/{location}/triggers/{trigger}*\btriggers2\atriggerB\x10\n" +
-	"\x0ebuild_template\"\xe5\x03\n" +
+	"\x0ebuild_template\"\x96\x04\n" +
 	"\x15RepositoryEventConfig\x12I\n" +
 	"\n" +
 	"repository\x18\x01 \x01(\tB)\xfaA&\n" +
@@ -9410,20 +13053,41 @@ const file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDesc = "" +
 	"repository\x12r\n" +
 	"\x0frepository_type\x18\x02 \x01(\x0e2C.google.devtools.cloudbuild.v1.RepositoryEventConfig.RepositoryTypeB\x04\xe2A\x01\x03R\x0erepositoryType\x12U\n" +
 	"\fpull_request\x18\x03 \x01(\v20.google.devtools.cloudbuild.v1.PullRequestFilterH\x00R\vpullRequest\x12?\n" +
-	"\x04push\x18\x04 \x01(\v2).google.devtools.cloudbuild.v1.PushFilterH\x00R\x04push\"k\n" +
+	"\x04push\x18\x04 \x01(\v2).google.devtools.cloudbuild.v1.PushFilterH\x00R\x04push\"\x9b\x01\n" +
 	"\x0eRepositoryType\x12\x1f\n" +
 	"\x1bREPOSITORY_TYPE_UNSPECIFIED\x10\x00\x12\n" +
 	"\n" +
 	"\x06GITHUB\x10\x01\x12\x15\n" +
 	"\x11GITHUB_ENTERPRISE\x10\x02\x12\x15\n" +
-	"\x11GITLAB_ENTERPRISE\x10\x03B\b\n" +
-	"\x06filter\"\x8c\x02\n" +
+	"\x11GITLAB_ENTERPRISE\x10\x03\x12\x19\n" +
+	"\x15BITBUCKET_DATA_CENTER\x10\x04\x12\x13\n" +
+	"\x0fBITBUCKET_CLOUD\x10\x05B\b\n" +
+	"\x06filter\"\xf7\x04\n" +
+	"\x1bDeveloperConnectEventConfig\x12j\n" +
+	"\x13git_repository_link\x18\x01 \x01(\tB:\xe2A\x01\x02\xfaA3\n" +
+	"1developerconnect.googleapis.com/GitRepositoryLinkR\x11gitRepositoryLink\x12\x8f\x01\n" +
+	"\x18git_repository_link_type\x18\x02 \x01(\x0e2P.google.devtools.cloudbuild.v1.DeveloperConnectEventConfig.GitRepositoryLinkTypeB\x04\xe2A\x01\x03R\x15gitRepositoryLinkType\x12U\n" +
+	"\fpull_request\x18\x03 \x01(\v20.google.devtools.cloudbuild.v1.PullRequestFilterH\x00R\vpullRequest\x12?\n" +
+	"\x04push\x18\x04 \x01(\v2).google.devtools.cloudbuild.v1.PushFilterH\x00R\x04push\"\xb7\x01\n" +
+	"\x15GitRepositoryLinkType\x12(\n" +
+	"$GIT_REPOSITORY_LINK_TYPE_UNSPECIFIED\x10\x00\x12\n" +
+	"\n" +
+	"\x06GITHUB\x10\x01\x12\x15\n" +
+	"\x11GITHUB_ENTERPRISE\x10\x02\x12\n" +
+	"\n" +
+	"\x06GITLAB\x10\x03\x12\x15\n" +
+	"\x11GITLAB_ENTERPRISE\x10\x04\x12\x19\n" +
+	"\x15BITBUCKET_DATA_CENTER\x10\x05\x12\x13\n" +
+	"\x0fBITBUCKET_CLOUD\x10\x06B\b\n" +
+	"\x06filter\"\xd3\x02\n" +
 	"\x12GitHubEventsConfig\x12+\n" +
 	"\x0finstallation_id\x18\x01 \x01(\x03B\x02\x18\x01R\x0einstallationId\x12\x14\n" +
 	"\x05owner\x18\x06 \x01(\tR\x05owner\x12\x12\n" +
 	"\x04name\x18\a \x01(\tR\x04name\x12U\n" +
 	"\fpull_request\x18\x04 \x01(\v20.google.devtools.cloudbuild.v1.PullRequestFilterH\x00R\vpullRequest\x12?\n" +
-	"\x04push\x18\x05 \x01(\v2).google.devtools.cloudbuild.v1.PushFilterH\x00R\x04pushB\a\n" +
+	"\x04push\x18\x05 \x01(\v2).google.devtools.cloudbuild.v1.PushFilterH\x00R\x04push\x12E\n" +
+	"\x1fenterprise_config_resource_name\x18\n" +
+	" \x01(\tR\x1centerpriseConfigResourceNameB\a\n" +
 	"\x05event\"\xb5\x03\n" +
 	"\fPubsubConfig\x12O\n" +
 	"\fsubscription\x18\x01 \x01(\tB+\xe2A\x01\x03\xfaA$\n" +
@@ -9447,7 +13111,17 @@ const file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDesc = "" +
 	"\x11STATE_UNSPECIFIED\x10\x00\x12\x06\n" +
 	"\x02OK\x10\x01\x12\x12\n" +
 	"\x0eSECRET_DELETED\x10\x02B\r\n" +
-	"\vauth_method\"\xb9\x02\n" +
+	"\vauth_method\"\x81\x04\n" +
+	"\x1cBitbucketServerTriggerConfig\x12!\n" +
+	"\trepo_slug\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\brepoSlug\x12%\n" +
+	"\vproject_key\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\n" +
+	"projectKey\x12U\n" +
+	"\fpull_request\x18\x03 \x01(\v20.google.devtools.cloudbuild.v1.PullRequestFilterH\x00R\vpullRequest\x12?\n" +
+	"\x04push\x18\x04 \x01(\v2).google.devtools.cloudbuild.v1.PushFilterH\x00R\x04push\x12\x81\x01\n" +
+	" bitbucket_server_config_resource\x18\x05 \x01(\tB8\xe2A\x01\x02\xfaA1\n" +
+	"/cloudbuild.googleapis.com/BitbucketServerConfigR\x1dbitbucketServerConfigResource\x12r\n" +
+	"\x17bitbucket_server_config\x18\x06 \x01(\v24.google.devtools.cloudbuild.v1.BitbucketServerConfigB\x04\xe2A\x01\x03R\x15bitbucketServerConfigB\a\n" +
+	"\x05event\"\xb9\x02\n" +
 	"\x11PullRequestFilter\x12\x18\n" +
 	"\x06branch\x18\x02 \x01(\tH\x00R\x06branch\x12h\n" +
 	"\x0fcomment_control\x18\x05 \x01(\x0e2?.google.devtools.cloudbuild.v1.PullRequestFilter.CommentControlR\x0ecommentControl\x12!\n" +
@@ -9499,7 +13173,7 @@ const file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDesc = "" +
 	"trigger_id\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\ttriggerId\x12K\n" +
 	"\atrigger\x18\x03 \x01(\v2+.google.devtools.cloudbuild.v1.BuildTriggerB\x04\xe2A\x01\x02R\atrigger\x12;\n" +
 	"\vupdate_mask\x18\x05 \x01(\v2\x1a.google.protobuf.FieldMaskR\n" +
-	"updateMask\"\xb7\x10\n" +
+	"updateMask\"\xea\x11\n" +
 	"\fBuildOptions\x12b\n" +
 	"\x16source_provenance_hash\x18\x01 \x03(\x0e2,.google.devtools.cloudbuild.v1.Hash.HashTypeR\x14sourceProvenanceHash\x12p\n" +
 	"\x17requested_verify_option\x18\x02 \x01(\x0e28.google.devtools.cloudbuild.v1.BuildOptions.VerifyOptionR\x15requestedVerifyOption\x12Z\n" +
@@ -9519,9 +13193,12 @@ const file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDesc = "" +
 	"secret_env\x18\r \x03(\tR\tsecretEnv\x12?\n" +
 	"\avolumes\x18\x0e \x03(\v2%.google.devtools.cloudbuild.v1.VolumeR\avolumes\x12\x8c\x01\n" +
 	"\x1cdefault_logs_bucket_behavior\x18\x15 \x01(\x0e2E.google.devtools.cloudbuild.v1.BuildOptions.DefaultLogsBucketBehaviorB\x04\xe2A\x01\x01R\x19defaultLogsBucketBehavior\x12@\n" +
-	"\x19enable_structured_logging\x18\x17 \x01(\bB\x04\xe2A\x01\x01R\x17enableStructuredLogging\x12+\n" +
+	"\x19enable_structured_logging\x18\x17 \x01(\bB\x04\xe2A\x01\x01R\x17enableStructuredLogging\x12G\n" +
+	"\fpubsub_topic\x18\x18 \x01(\tB$\xe2A\x01\x01\xfaA\x1d\n" +
+	"\x1bpubsub.googleapis.com/TopicR\vpubsubTopic\x12+\n" +
 	"\x0eworker_release\x18\x19 \x01(\tB\x04\xe2A\x01\x01R\rworkerRelease\x12<\n" +
-	"\x17resolved_worker_release\x18\x1a \x01(\tB\x04\xe2A\x01\x03R\x15resolvedWorkerRelease\x1a\xb6\x01\n" +
+	"\x17resolved_worker_release\x18\x1a \x01(\tB\x04\xe2A\x01\x03R\x15resolvedWorkerRelease\x12h\n" +
+	"\x15ranked_machine_series\x18\x1e \x03(\x0e2,.google.devtools.cloudbuild.v1.MachineSeriesB\x06\xe2A\x01\x01\x18\x01R\x13rankedMachineSeries\x1a\xb6\x01\n" +
 	"\n" +
 	"PoolOption\x12=\n" +
 	"\x04name\x18\x01 \x01(\tB)\xfaA&\n" +
@@ -9560,7 +13237,16 @@ const file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDesc = "" +
 	"\x19DefaultLogsBucketBehavior\x12,\n" +
 	"(DEFAULT_LOGS_BUCKET_BEHAVIOR_UNSPECIFIED\x10\x00\x12\x1e\n" +
 	"\x1aREGIONAL_USER_OWNED_BUCKET\x10\x01\x12\x15\n" +
-	"\rLEGACY_BUCKET\x10\x02\x1a\x02\b\x01\"\xad\x01\n" +
+	"\rLEGACY_BUCKET\x10\x02\x1a\x02\b\x01\"[\n" +
+	"\x0eWebhookRequest\x12(\n" +
+	"\x04body\x18\x02 \x01(\v2\x14.google.api.HttpBodyR\x04body\x12\x1f\n" +
+	"\vwebhook_key\x18\x03 \x01(\tR\n" +
+	"webhookKey\"\x85\x01\n" +
+	"\x16RegionalWebhookRequest\x12 \n" +
+	"\blocation\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\blocation\x12(\n" +
+	"\x04body\x18\x02 \x01(\v2\x14.google.api.HttpBodyR\x04body\x12\x1f\n" +
+	"\vwebhook_key\x18\x03 \x01(\tR\n" +
+	"webhookKey\"\xad\x01\n" +
 	"\x1cReceiveTriggerWebhookRequest\x12\x12\n" +
 	"\x04name\x18\x05 \x01(\tR\x04name\x12(\n" +
 	"\x04body\x18\x01 \x01(\v2\x14.google.api.HttpBodyR\x04body\x12\x1d\n" +
@@ -9568,9 +13254,104 @@ const file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDesc = "" +
 	"project_id\x18\x02 \x01(\tR\tprojectId\x12\x18\n" +
 	"\atrigger\x18\x03 \x01(\tR\atrigger\x12\x16\n" +
 	"\x06secret\x18\x04 \x01(\tR\x06secret\"\x1f\n" +
-	"\x1dReceiveTriggerWebhookResponse\"\xee\x04\n" +
-	"\x16GitHubEnterpriseConfig\x12\x12\n" +
-	"\x04name\x18\a \x01(\tR\x04name\x12\x19\n" +
+	"\x1dReceiveTriggerWebhookResponse\"\xec\x05\n" +
+	"\x15BitbucketServerConfig\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12 \n" +
+	"\bhost_uri\x18\x02 \x01(\tB\x05\xe2A\x02\x02\x05R\ahostUri\x12U\n" +
+	"\asecrets\x18\x03 \x01(\v25.google.devtools.cloudbuild.v1.BitbucketServerSecretsB\x04\xe2A\x01\x02R\asecrets\x12;\n" +
+	"\vcreate_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
+	"createTime\x12\x1a\n" +
+	"\busername\x18\x05 \x01(\tR\busername\x12%\n" +
+	"\vwebhook_key\x18\x06 \x01(\tB\x04\xe2A\x01\x03R\n" +
+	"webhookKey\x12\x1e\n" +
+	"\aapi_key\x18\a \x01(\tB\x05\xe2A\x02\x02\x05R\x06apiKey\x12w\n" +
+	"\x16connected_repositories\x18\b \x03(\v2:.google.devtools.cloudbuild.v1.BitbucketServerRepositoryIdB\x04\xe2A\x01\x03R\x15connectedRepositories\x12N\n" +
+	"\x0epeered_network\x18\t \x01(\tB'\xe2A\x01\x01\xfaA \n" +
+	"\x1ecompute.googleapis.com/NetworkR\rpeeredNetwork\x12\x1b\n" +
+	"\x06ssl_ca\x18\f \x01(\tB\x04\xe2A\x01\x01R\x05sslCa\x12;\n" +
+	"\x17peered_network_ip_range\x18\r \x01(\tB\x04\xe2A\x01\x05R\x14peeredNetworkIpRange:}\xeaAz\n" +
+	"/cloudbuild.googleapis.com/BitbucketServerConfig\x12Gprojects/{project}/locations/{location}/bitbucketServerConfigs/{config}\"\x81\x03\n" +
+	"\x16BitbucketServerSecrets\x12y\n" +
+	"\x1fadmin_access_token_version_name\x18\x01 \x01(\tB3\xe2A\x01\x02\xfaA,\n" +
+	"*secretmanager.googleapis.com/SecretVersionR\x1badminAccessTokenVersionName\x12w\n" +
+	"\x1eread_access_token_version_name\x18\x02 \x01(\tB3\xe2A\x01\x02\xfaA,\n" +
+	"*secretmanager.googleapis.com/SecretVersionR\x1areadAccessTokenVersionName\x12s\n" +
+	"\x1bwebhook_secret_version_name\x18\x03 \x01(\tB4\xe2A\x02\x02\x05\xfaA,\n" +
+	"*secretmanager.googleapis.com/SecretVersionR\x18webhookSecretVersionName\"\x9f\x02\n" +
+	"\"CreateBitbucketServerConfigRequest\x12B\n" +
+	"\x06parent\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
+	"!locations.googleapis.com/LocationR\x06parent\x12r\n" +
+	"\x17bitbucket_server_config\x18\x02 \x01(\v24.google.devtools.cloudbuild.v1.BitbucketServerConfigB\x04\xe2A\x01\x02R\x15bitbucketServerConfig\x12A\n" +
+	"\x1abitbucket_server_config_id\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\x17bitbucketServerConfigId\"\xd5\x01\n" +
+	"\"UpdateBitbucketServerConfigRequest\x12r\n" +
+	"\x17bitbucket_server_config\x18\x01 \x01(\v24.google.devtools.cloudbuild.v1.BitbucketServerConfigB\x04\xe2A\x01\x02R\x15bitbucketServerConfig\x12;\n" +
+	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskR\n" +
+	"updateMask\"o\n" +
+	"\x1fGetBitbucketServerConfigRequest\x12L\n" +
+	"\x04name\x18\x01 \x01(\tB8\xe2A\x01\x02\xfaA1\n" +
+	"/cloudbuild.googleapis.com/BitbucketServerConfigR\x04name\"\xa3\x01\n" +
+	"!ListBitbucketServerConfigsRequest\x12B\n" +
+	"\x06parent\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
+	"!locations.googleapis.com/LocationR\x06parent\x12\x1b\n" +
+	"\tpage_size\x18\x02 \x01(\x05R\bpageSize\x12\x1d\n" +
+	"\n" +
+	"page_token\x18\x03 \x01(\tR\tpageToken\"\xbc\x01\n" +
+	"\"ListBitbucketServerConfigsResponse\x12n\n" +
+	"\x18bitbucket_server_configs\x18\x01 \x03(\v24.google.devtools.cloudbuild.v1.BitbucketServerConfigR\x16bitbucketServerConfigs\x12&\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xf2\x01\n" +
+	"/RemoveBitbucketServerConnectedRepositoryRequest\x12P\n" +
+	"\x06config\x18\x01 \x01(\tB8\xe2A\x01\x02\xfaA1\n" +
+	"/cloudbuild.googleapis.com/BitbucketServerConfigR\x06config\x12m\n" +
+	"\x14connected_repository\x18\x02 \x01(\v2:.google.devtools.cloudbuild.v1.BitbucketServerRepositoryIdR\x13connectedRepository\"r\n" +
+	"\"DeleteBitbucketServerConfigRequest\x12L\n" +
+	"\x04name\x18\x01 \x01(\tB8\xe2A\x01\x02\xfaA1\n" +
+	"/cloudbuild.googleapis.com/BitbucketServerConfigR\x04name\"\xf8\x01\n" +
+	"6BatchCreateBitbucketServerConnectedRepositoriesRequest\x12L\n" +
+	"\x06parent\x18\x01 \x01(\tB4\xfaA1\n" +
+	"/cloudbuild.googleapis.com/BitbucketServerConfigR\x06parent\x12p\n" +
+	"\brequests\x18\x02 \x03(\v2N.google.devtools.cloudbuild.v1.CreateBitbucketServerConnectedRepositoryRequestB\x04\xe2A\x01\x02R\brequests\"\xa0\x02\n" +
+	"/CreateBitbucketServerConnectedRepositoryRequest\x12P\n" +
+	"\x06parent\x18\x01 \x01(\tB8\xe2A\x01\x02\xfaA1\n" +
+	"/cloudbuild.googleapis.com/BitbucketServerConfigR\x06parent\x12\x9a\x01\n" +
+	"%bitbucket_server_connected_repository\x18\x02 \x01(\v2A.google.devtools.cloudbuild.v1.BitbucketServerConnectedRepositoryB\x04\xe2A\x01\x02R\"bitbucketServerConnectedRepository\"\xd4\x01\n" +
+	"7BatchCreateBitbucketServerConnectedRepositoriesResponse\x12\x98\x01\n" +
+	"'bitbucket_server_connected_repositories\x18\x01 \x03(\v2A.google.devtools.cloudbuild.v1.BitbucketServerConnectedRepositoryR$bitbucketServerConnectedRepositories\"\xf4\x01\n" +
+	"\"BitbucketServerConnectedRepository\x12L\n" +
+	"\x06parent\x18\x01 \x01(\tB4\xfaA1\n" +
+	"/cloudbuild.googleapis.com/BitbucketServerConfigR\x06parent\x12N\n" +
+	"\x04repo\x18\x02 \x01(\v2:.google.devtools.cloudbuild.v1.BitbucketServerRepositoryIdR\x04repo\x120\n" +
+	"\x06status\x18\x03 \x01(\v2\x12.google.rpc.StatusB\x04\xe2A\x01\x03R\x06status\"\x8d\x02\n" +
+	"?BatchCreateBitbucketServerConnectedRepositoriesResponseMetadata\x12L\n" +
+	"\x06config\x18\x01 \x01(\tB4\xfaA1\n" +
+	"/cloudbuild.googleapis.com/BitbucketServerConfigR\x06config\x12;\n" +
+	"\vcreate_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
+	"createTime\x12?\n" +
+	"\rcomplete_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\fcompleteTime\"\x8c\x01\n" +
+	"\x1bBitbucketServerRepositoryId\x12%\n" +
+	"\vproject_key\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\n" +
+	"projectKey\x12!\n" +
+	"\trepo_slug\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\brepoSlug\x12#\n" +
+	"\n" +
+	"webhook_id\x18\x03 \x01(\x05B\x04\xe2A\x01\x03R\twebhookId\"\xfa\x02\n" +
+	"\x19BitbucketServerRepository\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12!\n" +
+	"\fdisplay_name\x18\x02 \x01(\tR\vdisplayName\x12 \n" +
+	"\vdescription\x18\x03 \x01(\tR\vdescription\x12\x1d\n" +
+	"\n" +
+	"browse_uri\x18\x04 \x01(\tR\tbrowseUri\x12S\n" +
+	"\arepo_id\x18\a \x01(\v2:.google.devtools.cloudbuild.v1.BitbucketServerRepositoryIdR\x06repoId:\x8f\x01\xeaA\x8b\x01\n" +
+	"3cloudbuild.googleapis.com/BitbucketServerRepository\x12Tprojects/{project}/locations/{location}/bitbucketServerConfigs/{config}/repos/{repo}\"\xb6\x01\n" +
+	"&ListBitbucketServerRepositoriesRequest\x12P\n" +
+	"\x06parent\x18\x01 \x01(\tB8\xe2A\x01\x02\xfaA1\n" +
+	"/cloudbuild.googleapis.com/BitbucketServerConfigR\x06parent\x12\x1b\n" +
+	"\tpage_size\x18\x02 \x01(\x05R\bpageSize\x12\x1d\n" +
+	"\n" +
+	"page_token\x18\x03 \x01(\tR\tpageToken\"\xcf\x01\n" +
+	"'ListBitbucketServerRepositoriesResponse\x12|\n" +
+	"\x1dbitbucket_server_repositories\x18\x01 \x03(\v28.google.devtools.cloudbuild.v1.BitbucketServerRepositoryR\x1bbitbucketServerRepositories\x12&\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xf4\x04\n" +
+	"\x16GitHubEnterpriseConfig\x12\x18\n" +
+	"\x04name\x18\a \x01(\tB\x04\xe2A\x01\bR\x04name\x12\x19\n" +
 	"\bhost_url\x18\x03 \x01(\tR\ahostUrl\x12\x1b\n" +
 	"\x06app_id\x18\x04 \x01(\x03B\x04\xe2A\x01\x02R\x05appId\x12A\n" +
 	"\vcreate_time\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
@@ -9583,8 +13364,16 @@ const file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDesc = "" +
 	" \x01(\v26.google.devtools.cloudbuild.v1.GitHubEnterpriseSecretsB\x04\xe2A\x01\x01R\asecrets\x12'\n" +
 	"\fdisplay_name\x18\v \x01(\tB\x04\xe2A\x01\x01R\vdisplayName\x12\x1b\n" +
 	"\x06ssl_ca\x18\f \x01(\tB\x04\xe2A\x01\x01R\x05sslCa:\xb5\x01\xeaA\xb1\x01\n" +
-	"0cloudbuild.googleapis.com/GithubEnterpriseConfig\x123projects/{project}/githubEnterpriseConfigs/{config}\x12Hprojects/{project}/locations/{location}/githubEnterpriseConfigs/{config}\"\xd0\x03\n" +
-	"\x17GitHubEnterpriseSecrets\x12h\n" +
+	"0cloudbuild.googleapis.com/GithubEnterpriseConfig\x123projects/{project}/githubEnterpriseConfigs/{config}\x12Hprojects/{project}/locations/{location}/githubEnterpriseConfigs/{config}\"\xb7\x06\n" +
+	"\x17GitHubEnterpriseSecrets\x12T\n" +
+	"\x10private_key_name\x18\x01 \x01(\tB*\xfaA%\n" +
+	"#secretmanager.googleapis.com/Secret\x18\x01R\x0eprivateKeyName\x12Z\n" +
+	"\x13webhook_secret_name\x18\x02 \x01(\tB*\xfaA%\n" +
+	"#secretmanager.googleapis.com/Secret\x18\x01R\x11webhookSecretName\x12V\n" +
+	"\x11oauth_secret_name\x18\x03 \x01(\tB*\xfaA%\n" +
+	"#secretmanager.googleapis.com/Secret\x18\x01R\x0foauthSecretName\x12[\n" +
+	"\x14oauth_client_id_name\x18\x04 \x01(\tB*\xfaA%\n" +
+	"#secretmanager.googleapis.com/Secret\x18\x01R\x11oauthClientIdName\x12h\n" +
 	"\x18private_key_version_name\x18\x05 \x01(\tB/\xfaA,\n" +
 	"*secretmanager.googleapis.com/SecretVersionR\x15privateKeyVersionName\x12n\n" +
 	"\x1bwebhook_secret_version_name\x18\x06 \x01(\tB/\xfaA,\n" +
@@ -9592,7 +13381,33 @@ const file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDesc = "" +
 	"\x19oauth_secret_version_name\x18\a \x01(\tB/\xfaA,\n" +
 	"*secretmanager.googleapis.com/SecretVersionR\x16oauthSecretVersionName\x12o\n" +
 	"\x1coauth_client_id_version_name\x18\b \x01(\tB/\xfaA,\n" +
-	"*secretmanager.googleapis.com/SecretVersionR\x18oauthClientIdVersionName\"\x94\a\n" +
+	"*secretmanager.googleapis.com/SecretVersionR\x18oauthClientIdVersionName\"\xdf\x01\n" +
+	"#CreateGitHubEnterpriseConfigRequest\x12!\n" +
+	"\n" +
+	"project_id\x18\x01 \x01(\tB\x02\x18\x01R\tprojectId\x12\x16\n" +
+	"\x06parent\x18\x03 \x01(\tR\x06parent\x12S\n" +
+	"\x06config\x18\x02 \x01(\v25.google.devtools.cloudbuild.v1.GitHubEnterpriseConfigB\x04\xe2A\x01\x02R\x06config\x12(\n" +
+	"\rghe_config_id\x18\x04 \x01(\tB\x04\xe2A\x01\x01R\vgheConfigId\"\xd9\x01\n" +
+	"#UpdateGitHubEnterpriseConfigRequest\x12u\n" +
+	"\x18github_enterprise_config\x18\x01 \x01(\v25.google.devtools.cloudbuild.v1.GitHubEnterpriseConfigB\x04\xe2A\x01\x02R\x16githubEnterpriseConfig\x12;\n" +
+	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskR\n" +
+	"updateMask\"z\n" +
+	" GetGitHubEnterpriseConfigRequest\x12!\n" +
+	"\n" +
+	"project_id\x18\x01 \x01(\tB\x02\x18\x01R\tprojectId\x12\x1f\n" +
+	"\tconfig_id\x18\x02 \x01(\tB\x02\x18\x01R\bconfigId\x12\x12\n" +
+	"\x04name\x18\x03 \x01(\tR\x04name\"_\n" +
+	"\"ListGithubEnterpriseConfigsRequest\x12!\n" +
+	"\n" +
+	"project_id\x18\x01 \x01(\tB\x02\x18\x01R\tprojectId\x12\x16\n" +
+	"\x06parent\x18\x03 \x01(\tR\x06parent\"v\n" +
+	"#ListGithubEnterpriseConfigsResponse\x12O\n" +
+	"\aconfigs\x18\x01 \x03(\v25.google.devtools.cloudbuild.v1.GitHubEnterpriseConfigR\aconfigs\"}\n" +
+	"#DeleteGitHubEnterpriseConfigRequest\x12!\n" +
+	"\n" +
+	"project_id\x18\x01 \x01(\tB\x02\x18\x01R\tprojectId\x12\x1f\n" +
+	"\tconfig_id\x18\x02 \x01(\tB\x02\x18\x01R\bconfigId\x12\x12\n" +
+	"\x04name\x18\x03 \x01(\tR\x04name\"\x94\a\n" +
 	"\n" +
 	"WorkerPool\x12\x18\n" +
 	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\x04name\x12!\n" +
@@ -9620,13 +13435,15 @@ const file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDesc = "" +
 	"\bUPDATING\x10\x05:\x89\x01\xeaA\x85\x01\n" +
 	"$cloudbuild.googleapis.com/WorkerPool\x12Aprojects/{project}/locations/{location}/workerPools/{worker_pool}*\vworkerPools2\n" +
 	"workerPoolR\x01\x01B\b\n" +
-	"\x06config\"\xc9\t\n" +
+	"\x06config\"\xb1\n" +
+	"\n" +
 	"\x13PrivatePoolV1Config\x12d\n" +
 	"\rworker_config\x18\x01 \x01(\v2?.google.devtools.cloudbuild.v1.PrivatePoolV1Config.WorkerConfigR\fworkerConfig\x12g\n" +
 	"\x0enetwork_config\x18\x02 \x01(\v2@.google.devtools.cloudbuild.v1.PrivatePoolV1Config.NetworkConfigR\rnetworkConfig\x12\x88\x01\n" +
-	"\x17private_service_connect\x18\x05 \x01(\v2H.google.devtools.cloudbuild.v1.PrivatePoolV1Config.PrivateServiceConnectB\x06\xe2A\x01\x05\x18\x01R\x15privateServiceConnect\x1a\xf4\x01\n" +
+	"\x17private_service_connect\x18\x05 \x01(\v2H.google.devtools.cloudbuild.v1.PrivatePoolV1Config.PrivateServiceConnectB\x06\xe2A\x01\x05\x18\x01R\x15privateServiceConnect\x1a\xdc\x02\n" +
 	"\fWorkerConfig\x12'\n" +
-	"\fmachine_type\x18\x01 \x01(\tB\x04\xe2A\x01\x01R\vmachineType\x12 \n" +
+	"\fmachine_type\x18\x01 \x01(\tB\x04\xe2A\x01\x01R\vmachineType\x12f\n" +
+	"\x15ranked_machine_series\x18\x06 \x03(\x0e2,.google.devtools.cloudbuild.v1.MachineSeriesB\x04\xe2A\x01\x01R\x13rankedMachineSeries\x12 \n" +
 	"\fdisk_size_gb\x18\x02 \x01(\x03R\n" +
 	"diskSizeGb\x12K\n" +
 	"\x1cenable_nested_virtualization\x18\x03 \x01(\bB\x04\xe2A\x01\x01H\x00R\x1aenableNestedVirtualization\x88\x01\x01\x12+\n" +
@@ -9697,7 +13514,62 @@ const file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDesc = "" +
 	"workerPool\x12;\n" +
 	"\vcreate_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
 	"createTime\x12?\n" +
-	"\rcomplete_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\fcompleteTime2\xf9-\n" +
+	"\rcomplete_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\fcompleteTime\"\x9e\x02\n" +
+	"-CreateGitHubEnterpriseConfigOperationMetadata\x12o\n" +
+	"\x18github_enterprise_config\x18\x01 \x01(\tB5\xfaA2\n" +
+	"0cloudbuild.googleapis.com/GithubEnterpriseConfigR\x16githubEnterpriseConfig\x12;\n" +
+	"\vcreate_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
+	"createTime\x12?\n" +
+	"\rcomplete_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\fcompleteTime\"\x9e\x02\n" +
+	"-UpdateGitHubEnterpriseConfigOperationMetadata\x12o\n" +
+	"\x18github_enterprise_config\x18\x01 \x01(\tB5\xfaA2\n" +
+	"0cloudbuild.googleapis.com/GithubEnterpriseConfigR\x16githubEnterpriseConfig\x12;\n" +
+	"\vcreate_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
+	"createTime\x12?\n" +
+	"\rcomplete_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\fcompleteTime\"\x9e\x02\n" +
+	"-DeleteGitHubEnterpriseConfigOperationMetadata\x12o\n" +
+	"\x18github_enterprise_config\x18\x01 \x01(\tB5\xfaA2\n" +
+	"0cloudbuild.googleapis.com/GithubEnterpriseConfigR\x16githubEnterpriseConfig\x12;\n" +
+	"\vcreate_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
+	"createTime\x12?\n" +
+	"\rcomplete_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\fcompleteTime\"\x9c\x02\n" +
+	"+ProcessAppManifestCallbackOperationMetadata\x12o\n" +
+	"\x18github_enterprise_config\x18\x01 \x01(\tB5\xfaA2\n" +
+	"0cloudbuild.googleapis.com/GithubEnterpriseConfigR\x16githubEnterpriseConfig\x12;\n" +
+	"\vcreate_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
+	"createTime\x12?\n" +
+	"\rcomplete_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\fcompleteTime\"\x9a\x02\n" +
+	",CreateBitbucketServerConfigOperationMetadata\x12l\n" +
+	"\x17bitbucket_server_config\x18\x01 \x01(\tB4\xfaA1\n" +
+	"/cloudbuild.googleapis.com/BitbucketServerConfigR\x15bitbucketServerConfig\x12;\n" +
+	"\vcreate_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
+	"createTime\x12?\n" +
+	"\rcomplete_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\fcompleteTime\"\x9a\x02\n" +
+	",UpdateBitbucketServerConfigOperationMetadata\x12l\n" +
+	"\x17bitbucket_server_config\x18\x01 \x01(\tB4\xfaA1\n" +
+	"/cloudbuild.googleapis.com/BitbucketServerConfigR\x15bitbucketServerConfig\x12;\n" +
+	"\vcreate_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
+	"createTime\x12?\n" +
+	"\rcomplete_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\fcompleteTime\"\x9a\x02\n" +
+	",DeleteBitbucketServerConfigOperationMetadata\x12l\n" +
+	"\x17bitbucket_server_config\x18\x01 \x01(\tB4\xfaA1\n" +
+	"/cloudbuild.googleapis.com/BitbucketServerConfigR\x15bitbucketServerConfig\x12;\n" +
+	"\vcreate_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
+	"createTime\x12?\n" +
+	"\rcomplete_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\fcompleteTime*V\n" +
+	"\tEventType\x12\x1a\n" +
+	"\x16EVENT_TYPE_UNSPECIFIED\x10\x00\x12\b\n" +
+	"\x04REPO\x10\x01\x12\v\n" +
+	"\aWEBHOOK\x10\x02\x12\n" +
+	"\n" +
+	"\x06PUBSUB\x10\x03\x12\n" +
+	"\n" +
+	"\x06MANUAL\x10\x04*q\n" +
+	"\rMachineSeries\x12\x1e\n" +
+	"\x1aMACHINE_SERIES_UNSPECIFIED\x10\x00\x12\x14\n" +
+	"\x10MACHINE_SERIES_E\x10\x01\x12\x14\n" +
+	"\x10MACHINE_SERIES_N\x10\x02\x12\x14\n" +
+	"\x10MACHINE_SERIES_C\x10\x032\x8aY\n" +
 	"\n" +
 	"CloudBuild\x12\xb7\x02\n" +
 	"\vCreateBuild\x121.google.devtools.cloudbuild.v1.CreateBuildRequest\x1a\x1d.google.longrunning.Operation\"\xd5\x01\xcaA\x1f\n" +
@@ -9730,8 +13602,44 @@ const file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDesc = "" +
 	"\x15trigger.resource_name\x12,projects/*/locations/{location=*}/triggers/*\x12\xe1\x02\n" +
 	"\x0fRunBuildTrigger\x125.google.devtools.cloudbuild.v1.RunBuildTriggerRequest\x1a\x1d.google.longrunning.Operation\"\xf7\x01\xcaA\x1f\n" +
 	"\x05Build\x12\x16BuildOperationMetadata\xdaA\x1cproject_id,trigger_id,source\x82\xd3\xe4\x93\x02t:\x06sourceZ5:\x01*\"0/v1/{name=projects/*/locations/*/triggers/*}:run\"3/v1/projects/{project_id}/triggers/{trigger_id}:run\x8a\xd3\xe4\x93\x026\x124\n" +
-	"\x04name\x12,projects/*/locations/{location=*}/triggers/*\x12\x95\x02\n" +
-	"\x15ReceiveTriggerWebhook\x12;.google.devtools.cloudbuild.v1.ReceiveTriggerWebhookRequest\x1a<.google.devtools.cloudbuild.v1.ReceiveTriggerWebhookResponse\"\x80\x01\x82\xd3\xe4\x93\x02z:\x04bodyZ<:\x04body\"4/v1/{name=projects/*/locations/*/triggers/*}:webhook\"4/v1/projects/{project_id}/triggers/{trigger}:webhook\x12\xb9\x02\n" +
+	"\x04name\x12,projects/*/locations/{location=*}/triggers/*\x12\x92\x01\n" +
+	"\x1aReceiveGitHubDotComWebhook\x12-.google.devtools.cloudbuild.v1.WebhookRequest\x1a\x16.google.protobuf.Empty\"-\x82\xd3\xe4\x93\x02':\x04body\"\x1f/v1/githubDotComWebhook:receive\x12\xa1\x01\n" +
+	"\x16ReceiveRegionalWebhook\x125.google.devtools.cloudbuild.v1.RegionalWebhookRequest\x1a\x16.google.protobuf.Empty\"8\x82\xd3\xe4\x93\x022:\x04body\"*/v1/{location=locations/*}/regionalWebhook\x12r\n" +
+	"\x0eReceiveWebhook\x12-.google.devtools.cloudbuild.v1.WebhookRequest\x1a\x16.google.protobuf.Empty\"\x19\x82\xd3\xe4\x93\x02\x13:\x04body\"\v/v1/webhook\x12\x95\x02\n" +
+	"\x15ReceiveTriggerWebhook\x12;.google.devtools.cloudbuild.v1.ReceiveTriggerWebhookRequest\x1a<.google.devtools.cloudbuild.v1.ReceiveTriggerWebhookResponse\"\x80\x01\x82\xd3\xe4\x93\x02z:\x04bodyZ<:\x04body\"4/v1/{name=projects/*/locations/*/triggers/*}:webhook\"4/v1/projects/{project_id}/triggers/{trigger}:webhook\x12\x94\x03\n" +
+	"\x1bCreateBitbucketServerConfig\x12A.google.devtools.cloudbuild.v1.CreateBitbucketServerConfigRequest\x1a\x1d.google.longrunning.Operation\"\x92\x02\xcaAE\n" +
+	"\x15BitbucketServerConfig\x12,CreateBitbucketServerConfigOperationMetadata\xdaA9parent,bitbucket_server_config,bitbucket_server_config_id\x82\xd3\xe4\x93\x02U:\x17bitbucket_server_config\":/v1/{parent=projects/*/locations/*}/bitbucketServerConfigs\x8a\xd3\xe4\x93\x02-\x12+\n" +
+	"\x06parent\x12!projects/*/locations/{location=*}\x12\xc5\x03\n" +
+	"\x1bUpdateBitbucketServerConfig\x12A.google.devtools.cloudbuild.v1.UpdateBitbucketServerConfigRequest\x1a\x1d.google.longrunning.Operation\"\xc3\x02\xcaAE\n" +
+	"\x15BitbucketServerConfig\x12,UpdateBitbucketServerConfigOperationMetadata\xdaA#bitbucket_server_config,update_mask\x82\xd3\xe4\x93\x02m:\x17bitbucket_server_config2R/v1/{bitbucket_server_config.name=projects/*/locations/*/bitbucketServerConfigs/*}\x8a\xd3\xe4\x93\x02\\\x12Z\n" +
+	"\x1cbitbucket_server_config.name\x12:projects/*/locations/{location=*}/bitbucketServerConfigs/*\x12\xa6\x02\n" +
+	"\x18GetBitbucketServerConfig\x12>.google.devtools.cloudbuild.v1.GetBitbucketServerConfigRequest\x1a4.google.devtools.cloudbuild.v1.BitbucketServerConfig\"\x93\x01\xdaA\x04name\x82\xd3\xe4\x93\x02<\x12:/v1/{name=projects/*/locations/*/bitbucketServerConfigs/*}\x8a\xd3\xe4\x93\x02D\x12B\n" +
+	"\x04name\x12:projects/*/locations/{location=*}/bitbucketServerConfigs/*\x12\xa1\x02\n" +
+	"\x1aListBitbucketServerConfigs\x12@.google.devtools.cloudbuild.v1.ListBitbucketServerConfigsRequest\x1aA.google.devtools.cloudbuild.v1.ListBitbucketServerConfigsResponse\"~\xdaA\x06parent\x82\xd3\xe4\x93\x02<\x12:/v1/{parent=projects/*/locations/*}/bitbucketServerConfigs\x8a\xd3\xe4\x93\x02-\x12+\n" +
+	"\x06parent\x12!projects/*/locations/{location=*}\x12\xdd\x02\n" +
+	"\x1bDeleteBitbucketServerConfig\x12A.google.devtools.cloudbuild.v1.DeleteBitbucketServerConfigRequest\x1a\x1d.google.longrunning.Operation\"\xdb\x01\xcaAE\n" +
+	"\x15google.protobuf.Empty\x12,DeleteBitbucketServerConfigOperationMetadata\xdaA\x04name\x82\xd3\xe4\x93\x02<*:/v1/{name=projects/*/locations/*/bitbucketServerConfigs/*}\x8a\xd3\xe4\x93\x02D\x12B\n" +
+	"\x04name\x12:projects/*/locations/{location=*}/bitbucketServerConfigs/*\x12\xd2\x02\n" +
+	"\x1fListBitbucketServerRepositories\x12E.google.devtools.cloudbuild.v1.ListBitbucketServerRepositoriesRequest\x1aF.google.devtools.cloudbuild.v1.ListBitbucketServerRepositoriesResponse\"\x9f\x01\xdaA\x06parent\x82\xd3\xe4\x93\x02D\x12B/v1/{parent=projects/*/locations/*/bitbucketServerConfigs/*}/repos\x8a\xd3\xe4\x93\x02F\x12D\n" +
+	"\x06parent\x12:projects/*/locations/{location=*}/bitbucketServerConfigs/*\x12\xd1\x02\n" +
+	"(RemoveBitbucketServerConnectedRepository\x12N.google.devtools.cloudbuild.v1.RemoveBitbucketServerConnectedRepositoryRequest\x1a\x16.google.protobuf.Empty\"\xbc\x01\x82\xd3\xe4\x93\x02j:\x01*\"e/v1/{config=projects/*/locations/*/bitbucketServerConfigs/*}:removeBitbucketServerConnectedRepository\x8a\xd3\xe4\x93\x02F\x12D\n" +
+	"\x06config\x12:projects/*/locations/{location=*}/bitbucketServerConfigs/*\x12\xe5\x03\n" +
+	"/BatchCreateBitbucketServerConnectedRepositories\x12U.google.devtools.cloudbuild.v1.BatchCreateBitbucketServerConnectedRepositoriesRequest\x1a\x1d.google.longrunning.Operation\"\xbb\x02\xcaAz\n" +
+	"7BatchCreateBitbucketServerConnectedRepositoriesResponse\x12?BatchCreateBitbucketServerConnectedRepositoriesResponseMetadata\xdaA\x06parent\x82\xd3\xe4\x93\x02c:\x01*\"^/v1/{parent=projects/*/locations/*/bitbucketServerConfigs/*}/connectedRepositories:batchCreate\x8a\xd3\xe4\x93\x02F\x12D\n" +
+	"\x06parent\x12:projects/*/locations/{location=*}/bitbucketServerConfigs/*\x12\xb6\x03\n" +
+	"\x1cCreateGitHubEnterpriseConfig\x12B.google.devtools.cloudbuild.v1.CreateGitHubEnterpriseConfigRequest\x1a\x1d.google.longrunning.Operation\"\xb2\x02\xcaAG\n" +
+	"\x16GitHubEnterpriseConfig\x12-CreateGitHubEnterpriseConfigOperationMetadata\xdaA\rparent,config\xdaA\x1bparent,config,ghe_config_id\x82\xd3\xe4\x93\x02\x80\x01:\x06configZE:\x06config\";/v1/{parent=projects/*/locations/*}/githubEnterpriseConfigs\"//v1/{parent=projects/*}/githubEnterpriseConfigs\x8a\xd3\xe4\x93\x02-\x12+\n" +
+	"\x06parent\x12!projects/*/locations/{location=*}\x12\xb6\x04\n" +
+	"\x1cUpdateGitHubEnterpriseConfig\x12B.google.devtools.cloudbuild.v1.UpdateGitHubEnterpriseConfigRequest\x1a\x1d.google.longrunning.Operation\"\xb2\x03\xcaAG\n" +
+	"\x16GitHubEnterpriseConfig\x12-UpdateGitHubEnterpriseConfigOperationMetadata\xdaA$github_enterprise_config,update_mask\x82\xd3\xe4\x93\x02\xd6\x01:\x18github_enterprise_configZp:\x18github_enterprise_config2T/v1/{github_enterprise_config.name=projects/*/locations/*/githubEnterpriseConfigs/*}2H/v1/{github_enterprise_config.name=projects/*/githubEnterpriseConfigs/*}\x8a\xd3\xe4\x93\x02^\x12\\\n" +
+	"\x1dgithub_enterprise_config.name\x12;projects/*/locations/{location=*}/githubEnterpriseConfigs/*\x12\xde\x02\n" +
+	"\x19GetGitHubEnterpriseConfig\x12?.google.devtools.cloudbuild.v1.GetGitHubEnterpriseConfigRequest\x1a5.google.devtools.cloudbuild.v1.GitHubEnterpriseConfig\"\xc8\x01\xdaA\x04name\x82\xd3\xe4\x93\x02pZ=\x12;/v1/{name=projects/*/locations/*/githubEnterpriseConfigs/*}\x12//v1/{name=projects/*/githubEnterpriseConfigs/*}\x8a\xd3\xe4\x93\x02E\x12C\n" +
+	"\x04name\x12;projects/*/locations/{location=*}/githubEnterpriseConfigs/*\x12\xd9\x02\n" +
+	"\x1bListGitHubEnterpriseConfigs\x12A.google.devtools.cloudbuild.v1.ListGithubEnterpriseConfigsRequest\x1aB.google.devtools.cloudbuild.v1.ListGithubEnterpriseConfigsResponse\"\xb2\x01\xdaA\x06parent\x82\xd3\xe4\x93\x02pZ=\x12;/v1/{parent=projects/*/locations/*}/githubEnterpriseConfigs\x12//v1/{parent=projects/*}/githubEnterpriseConfigs\x8a\xd3\xe4\x93\x02-\x12+\n" +
+	"\x06parent\x12!projects/*/locations/{location=*}\x12\x95\x03\n" +
+	"\x1cDeleteGitHubEnterpriseConfig\x12B.google.devtools.cloudbuild.v1.DeleteGitHubEnterpriseConfigRequest\x1a\x1d.google.longrunning.Operation\"\x91\x02\xcaAF\n" +
+	"\x15google.protobuf.Empty\x12-DeleteGitHubEnterpriseConfigOperationMetadata\xdaA\x04name\x82\xd3\xe4\x93\x02pZ=*;/v1/{name=projects/*/locations/*/githubEnterpriseConfigs/*}*//v1/{name=projects/*/githubEnterpriseConfigs/*}\x8a\xd3\xe4\x93\x02E\x12C\n" +
+	"\x04name\x12;projects/*/locations/{location=*}/githubEnterpriseConfigs/*\x12\xb9\x02\n" +
 	"\x10CreateWorkerPool\x126.google.devtools.cloudbuild.v1.CreateWorkerPoolRequest\x1a\x1d.google.longrunning.Operation\"\xcd\x01\xcaA/\n" +
 	"\n" +
 	"WorkerPool\x12!CreateWorkerPoolOperationMetadata\xdaA!parent,worker_pool,worker_pool_id\x82\xd3\xe4\x93\x02>:\vworker_pool\"//v1/{parent=projects/*/locations/*}/workerPools\x8a\xd3\xe4\x93\x02-\x12+\n" +
@@ -9748,9 +13656,11 @@ const file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDesc = "" +
 	"\x0fListWorkerPools\x125.google.devtools.cloudbuild.v1.ListWorkerPoolsRequest\x1a6.google.devtools.cloudbuild.v1.ListWorkerPoolsResponse\"s\xdaA\x06parent\x82\xd3\xe4\x93\x021\x12//v1/{parent=projects/*/locations/*}/workerPools\x8a\xd3\xe4\x93\x02-\x12+\n" +
 	"\x06parent\x12!projects/*/locations/{location=*}\x12\xa0\x02\n" +
 	"\x18GetDefaultServiceAccount\x12>.google.devtools.cloudbuild.v1.GetDefaultServiceAccountRequest\x1a4.google.devtools.cloudbuild.v1.DefaultServiceAccount\"\x8d\x01\xdaA\x04name\x82\xd3\xe4\x93\x029\x127/v1/{name=projects/*/locations/*/defaultServiceAccount}\x8a\xd3\xe4\x93\x02A\x12?\n" +
-	"\x04name\x127projects/*/locations/{location=*}/defaultServiceAccount\x1aM\xcaA\x19cloudbuild.googleapis.com\xd2A.https://www.googleapis.com/auth/cloud-platformB\xae\n" +
-	"\xeaAN\n" +
-	"\x1ecompute.googleapis.com/Network\x12,projects/{project}/global/networks/{network}\xeaAY\n" +
+	"\x04name\x127projects/*/locations/{location=*}/defaultServiceAccount\x1aM\xcaA\x19cloudbuild.googleapis.com\xd2A.https://www.googleapis.com/auth/cloud-platformB\xd6\r\xeaAN\n" +
+	"\x1ecompute.googleapis.com/Network\x12,projects/{project}/global/networks/{network}\xeaAV\n" +
+	"\x1ecloudbuild.googleapis.com/Repo\x124projects/{project}/locations/{location}/repos/{repo}\xeaAj\n" +
+	" cloudbuild.googleapis.com/Branch\x12Fprojects/{project}/locations/{location}/repos/{repo}/branches/{branch}\xeaA`\n" +
+	"\x1dcloudbuild.googleapis.com/Tag\x12?projects/{project}/locations/{location}/repos/{repo}/tags/{tag}\xeaAY\n" +
 	"!iam.googleapis.com/ServiceAccount\x124projects/{project}/serviceAccounts/{service_account}\xeaAJ\n" +
 	"#secretmanager.googleapis.com/Secret\x12#projects/{project}/secrets/{secret}\xeaAd\n" +
 	"*secretmanager.googleapis.com/SecretVersion\x126projects/{project}/secrets/{secret}/versions/{version}\xeaAf\n" +
@@ -9759,7 +13669,8 @@ const file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDesc = "" +
 	"\"pubsub.googleapis.com/Subscription\x12/projects/{project}/subscriptions/{subscription}\xeaA@\n" +
 	"\x1bpubsub.googleapis.com/Topic\x12!projects/{project}/topics/{topic}\xeaAv\n" +
 	"(compute.googleapis.com/NetworkAttachment\x12Jprojects/{project}/regions/{region}/networkAttachments/{networkattachment}\xeaA\x9e\x01\n" +
-	"1developerconnect.googleapis.com/GitRepositoryLink\x12iprojects/{project}/locations/{location}/connections/{connection}/gitRepositoryLinks/{git_repository_link}\xeaA\x82\x01\n" +
+	"1developerconnect.googleapis.com/GitRepositoryLink\x12iprojects/{project}/locations/{location}/connections/{connection}/gitRepositoryLinks/{git_repository_link}\xeaA|\n" +
+	"'servicedirectory.googleapis.com/Service\x12Qprojects/{project}/locations/{location}/namespaces/{namespace}/services/{service}\xeaA\x82\x01\n" +
 	"$cloudbuild.googleapis.com/Repository\x12Zprojects/{project}/locations/{location}/connections/{connection}/repositories/{repository}\n" +
 	"\x18com.google.cloudbuild.v1P\x01ZAcloud.google.com/go/cloudbuild/apiv1/v2/cloudbuildpb;cloudbuildpb\xa2\x02\x03GCB\xaa\x02\x1aGoogle.Cloud.CloudBuild.V1\xca\x02\x15Google\\Cloud\\Build\\V1\xea\x02\x18Google::Cloud::Build::V1b\x06proto3"
 
@@ -9775,317 +13686,466 @@ func file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescGZIP() []byte {
 	return file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDescData
 }
 
-var file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes = make([]protoimpl.EnumInfo, 20)
-var file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes = make([]protoimpl.MessageInfo, 94)
+var file_google_devtools_cloudbuild_v1_cloudbuild_proto_enumTypes = make([]protoimpl.EnumInfo, 25)
+var file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes = make([]protoimpl.MessageInfo, 140)
 var file_google_devtools_cloudbuild_v1_cloudbuild_proto_goTypes = []any{
-	(StorageSource_SourceFetcher)(0),                    // 0: google.devtools.cloudbuild.v1.StorageSource.SourceFetcher
-	(Build_Status)(0),                                   // 1: google.devtools.cloudbuild.v1.Build.Status
-	(Build_Warning_Priority)(0),                         // 2: google.devtools.cloudbuild.v1.Build.Warning.Priority
-	(Build_FailureInfo_FailureType)(0),                  // 3: google.devtools.cloudbuild.v1.Build.FailureInfo.FailureType
-	(Hash_HashType)(0),                                  // 4: google.devtools.cloudbuild.v1.Hash.HashType
-	(BuildApproval_State)(0),                            // 5: google.devtools.cloudbuild.v1.BuildApproval.State
-	(ApprovalResult_Decision)(0),                        // 6: google.devtools.cloudbuild.v1.ApprovalResult.Decision
-	(GitFileSource_RepoType)(0),                         // 7: google.devtools.cloudbuild.v1.GitFileSource.RepoType
-	(RepositoryEventConfig_RepositoryType)(0),           // 8: google.devtools.cloudbuild.v1.RepositoryEventConfig.RepositoryType
-	(PubsubConfig_State)(0),                             // 9: google.devtools.cloudbuild.v1.PubsubConfig.State
-	(WebhookConfig_State)(0),                            // 10: google.devtools.cloudbuild.v1.WebhookConfig.State
-	(PullRequestFilter_CommentControl)(0),               // 11: google.devtools.cloudbuild.v1.PullRequestFilter.CommentControl
-	(BuildOptions_VerifyOption)(0),                      // 12: google.devtools.cloudbuild.v1.BuildOptions.VerifyOption
-	(BuildOptions_MachineType)(0),                       // 13: google.devtools.cloudbuild.v1.BuildOptions.MachineType
-	(BuildOptions_SubstitutionOption)(0),                // 14: google.devtools.cloudbuild.v1.BuildOptions.SubstitutionOption
-	(BuildOptions_LogStreamingOption)(0),                // 15: google.devtools.cloudbuild.v1.BuildOptions.LogStreamingOption
-	(BuildOptions_LoggingMode)(0),                       // 16: google.devtools.cloudbuild.v1.BuildOptions.LoggingMode
-	(BuildOptions_DefaultLogsBucketBehavior)(0),         // 17: google.devtools.cloudbuild.v1.BuildOptions.DefaultLogsBucketBehavior
-	(WorkerPool_State)(0),                               // 18: google.devtools.cloudbuild.v1.WorkerPool.State
-	(PrivatePoolV1Config_NetworkConfig_EgressOption)(0), // 19: google.devtools.cloudbuild.v1.PrivatePoolV1Config.NetworkConfig.EgressOption
-	(*GetDefaultServiceAccountRequest)(nil),             // 20: google.devtools.cloudbuild.v1.GetDefaultServiceAccountRequest
-	(*DefaultServiceAccount)(nil),                       // 21: google.devtools.cloudbuild.v1.DefaultServiceAccount
-	(*RetryBuildRequest)(nil),                           // 22: google.devtools.cloudbuild.v1.RetryBuildRequest
-	(*RunBuildTriggerRequest)(nil),                      // 23: google.devtools.cloudbuild.v1.RunBuildTriggerRequest
-	(*StorageSource)(nil),                               // 24: google.devtools.cloudbuild.v1.StorageSource
-	(*GitSource)(nil),                                   // 25: google.devtools.cloudbuild.v1.GitSource
-	(*RepoSource)(nil),                                  // 26: google.devtools.cloudbuild.v1.RepoSource
-	(*StorageSourceManifest)(nil),                       // 27: google.devtools.cloudbuild.v1.StorageSourceManifest
-	(*ConnectedRepository)(nil),                         // 28: google.devtools.cloudbuild.v1.ConnectedRepository
-	(*Source)(nil),                                      // 29: google.devtools.cloudbuild.v1.Source
-	(*BuiltImage)(nil),                                  // 30: google.devtools.cloudbuild.v1.BuiltImage
-	(*UploadedPythonPackage)(nil),                       // 31: google.devtools.cloudbuild.v1.UploadedPythonPackage
-	(*UploadedMavenArtifact)(nil),                       // 32: google.devtools.cloudbuild.v1.UploadedMavenArtifact
-	(*UploadedGoModule)(nil),                            // 33: google.devtools.cloudbuild.v1.UploadedGoModule
-	(*UploadedNpmPackage)(nil),                          // 34: google.devtools.cloudbuild.v1.UploadedNpmPackage
-	(*BuildStep)(nil),                                   // 35: google.devtools.cloudbuild.v1.BuildStep
-	(*Volume)(nil),                                      // 36: google.devtools.cloudbuild.v1.Volume
-	(*Results)(nil),                                     // 37: google.devtools.cloudbuild.v1.Results
-	(*ArtifactResult)(nil),                              // 38: google.devtools.cloudbuild.v1.ArtifactResult
-	(*Build)(nil),                                       // 39: google.devtools.cloudbuild.v1.Build
-	(*Dependency)(nil),                                  // 40: google.devtools.cloudbuild.v1.Dependency
-	(*GitConfig)(nil),                                   // 41: google.devtools.cloudbuild.v1.GitConfig
-	(*Artifacts)(nil),                                   // 42: google.devtools.cloudbuild.v1.Artifacts
-	(*TimeSpan)(nil),                                    // 43: google.devtools.cloudbuild.v1.TimeSpan
-	(*BuildOperationMetadata)(nil),                      // 44: google.devtools.cloudbuild.v1.BuildOperationMetadata
-	(*SourceProvenance)(nil),                            // 45: google.devtools.cloudbuild.v1.SourceProvenance
-	(*FileHashes)(nil),                                  // 46: google.devtools.cloudbuild.v1.FileHashes
-	(*Hash)(nil),                                        // 47: google.devtools.cloudbuild.v1.Hash
-	(*Secrets)(nil),                                     // 48: google.devtools.cloudbuild.v1.Secrets
-	(*InlineSecret)(nil),                                // 49: google.devtools.cloudbuild.v1.InlineSecret
-	(*SecretManagerSecret)(nil),                         // 50: google.devtools.cloudbuild.v1.SecretManagerSecret
-	(*Secret)(nil),                                      // 51: google.devtools.cloudbuild.v1.Secret
-	(*CreateBuildRequest)(nil),                          // 52: google.devtools.cloudbuild.v1.CreateBuildRequest
-	(*GetBuildRequest)(nil),                             // 53: google.devtools.cloudbuild.v1.GetBuildRequest
-	(*ListBuildsRequest)(nil),                           // 54: google.devtools.cloudbuild.v1.ListBuildsRequest
-	(*ListBuildsResponse)(nil),                          // 55: google.devtools.cloudbuild.v1.ListBuildsResponse
-	(*CancelBuildRequest)(nil),                          // 56: google.devtools.cloudbuild.v1.CancelBuildRequest
-	(*ApproveBuildRequest)(nil),                         // 57: google.devtools.cloudbuild.v1.ApproveBuildRequest
-	(*BuildApproval)(nil),                               // 58: google.devtools.cloudbuild.v1.BuildApproval
-	(*ApprovalConfig)(nil),                              // 59: google.devtools.cloudbuild.v1.ApprovalConfig
-	(*ApprovalResult)(nil),                              // 60: google.devtools.cloudbuild.v1.ApprovalResult
-	(*GitRepoSource)(nil),                               // 61: google.devtools.cloudbuild.v1.GitRepoSource
-	(*GitFileSource)(nil),                               // 62: google.devtools.cloudbuild.v1.GitFileSource
-	(*BuildTrigger)(nil),                                // 63: google.devtools.cloudbuild.v1.BuildTrigger
-	(*RepositoryEventConfig)(nil),                       // 64: google.devtools.cloudbuild.v1.RepositoryEventConfig
-	(*GitHubEventsConfig)(nil),                          // 65: google.devtools.cloudbuild.v1.GitHubEventsConfig
-	(*PubsubConfig)(nil),                                // 66: google.devtools.cloudbuild.v1.PubsubConfig
-	(*WebhookConfig)(nil),                               // 67: google.devtools.cloudbuild.v1.WebhookConfig
-	(*PullRequestFilter)(nil),                           // 68: google.devtools.cloudbuild.v1.PullRequestFilter
-	(*PushFilter)(nil),                                  // 69: google.devtools.cloudbuild.v1.PushFilter
-	(*CreateBuildTriggerRequest)(nil),                   // 70: google.devtools.cloudbuild.v1.CreateBuildTriggerRequest
-	(*GetBuildTriggerRequest)(nil),                      // 71: google.devtools.cloudbuild.v1.GetBuildTriggerRequest
-	(*ListBuildTriggersRequest)(nil),                    // 72: google.devtools.cloudbuild.v1.ListBuildTriggersRequest
-	(*ListBuildTriggersResponse)(nil),                   // 73: google.devtools.cloudbuild.v1.ListBuildTriggersResponse
-	(*DeleteBuildTriggerRequest)(nil),                   // 74: google.devtools.cloudbuild.v1.DeleteBuildTriggerRequest
-	(*UpdateBuildTriggerRequest)(nil),                   // 75: google.devtools.cloudbuild.v1.UpdateBuildTriggerRequest
-	(*BuildOptions)(nil),                                // 76: google.devtools.cloudbuild.v1.BuildOptions
-	(*ReceiveTriggerWebhookRequest)(nil),                // 77: google.devtools.cloudbuild.v1.ReceiveTriggerWebhookRequest
-	(*ReceiveTriggerWebhookResponse)(nil),               // 78: google.devtools.cloudbuild.v1.ReceiveTriggerWebhookResponse
-	(*GitHubEnterpriseConfig)(nil),                      // 79: google.devtools.cloudbuild.v1.GitHubEnterpriseConfig
-	(*GitHubEnterpriseSecrets)(nil),                     // 80: google.devtools.cloudbuild.v1.GitHubEnterpriseSecrets
-	(*WorkerPool)(nil),                                  // 81: google.devtools.cloudbuild.v1.WorkerPool
-	(*PrivatePoolV1Config)(nil),                         // 82: google.devtools.cloudbuild.v1.PrivatePoolV1Config
-	(*CreateWorkerPoolRequest)(nil),                     // 83: google.devtools.cloudbuild.v1.CreateWorkerPoolRequest
-	(*GetWorkerPoolRequest)(nil),                        // 84: google.devtools.cloudbuild.v1.GetWorkerPoolRequest
-	(*DeleteWorkerPoolRequest)(nil),                     // 85: google.devtools.cloudbuild.v1.DeleteWorkerPoolRequest
-	(*UpdateWorkerPoolRequest)(nil),                     // 86: google.devtools.cloudbuild.v1.UpdateWorkerPoolRequest
-	(*ListWorkerPoolsRequest)(nil),                      // 87: google.devtools.cloudbuild.v1.ListWorkerPoolsRequest
-	(*ListWorkerPoolsResponse)(nil),                     // 88: google.devtools.cloudbuild.v1.ListWorkerPoolsResponse
-	(*CreateWorkerPoolOperationMetadata)(nil),           // 89: google.devtools.cloudbuild.v1.CreateWorkerPoolOperationMetadata
-	(*UpdateWorkerPoolOperationMetadata)(nil),           // 90: google.devtools.cloudbuild.v1.UpdateWorkerPoolOperationMetadata
-	(*DeleteWorkerPoolOperationMetadata)(nil),           // 91: google.devtools.cloudbuild.v1.DeleteWorkerPoolOperationMetadata
-	nil,                                      // 92: google.devtools.cloudbuild.v1.RepoSource.SubstitutionsEntry
-	(*Build_Warning)(nil),                    // 93: google.devtools.cloudbuild.v1.Build.Warning
-	(*Build_FailureInfo)(nil),                // 94: google.devtools.cloudbuild.v1.Build.FailureInfo
-	nil,                                      // 95: google.devtools.cloudbuild.v1.Build.SubstitutionsEntry
-	nil,                                      // 96: google.devtools.cloudbuild.v1.Build.TimingEntry
-	(*Dependency_GitSourceDependency)(nil),   // 97: google.devtools.cloudbuild.v1.Dependency.GitSourceDependency
-	(*Dependency_GitSourceRepository)(nil),   // 98: google.devtools.cloudbuild.v1.Dependency.GitSourceRepository
-	(*GitConfig_HttpConfig)(nil),             // 99: google.devtools.cloudbuild.v1.GitConfig.HttpConfig
-	(*Artifacts_ArtifactObjects)(nil),        // 100: google.devtools.cloudbuild.v1.Artifacts.ArtifactObjects
-	(*Artifacts_MavenArtifact)(nil),          // 101: google.devtools.cloudbuild.v1.Artifacts.MavenArtifact
-	(*Artifacts_GoModule)(nil),               // 102: google.devtools.cloudbuild.v1.Artifacts.GoModule
-	(*Artifacts_PythonPackage)(nil),          // 103: google.devtools.cloudbuild.v1.Artifacts.PythonPackage
-	(*Artifacts_NpmPackage)(nil),             // 104: google.devtools.cloudbuild.v1.Artifacts.NpmPackage
-	nil,                                      // 105: google.devtools.cloudbuild.v1.SourceProvenance.FileHashesEntry
-	nil,                                      // 106: google.devtools.cloudbuild.v1.InlineSecret.EnvMapEntry
-	nil,                                      // 107: google.devtools.cloudbuild.v1.Secret.SecretEnvEntry
-	nil,                                      // 108: google.devtools.cloudbuild.v1.BuildTrigger.SubstitutionsEntry
-	(*BuildOptions_PoolOption)(nil),          // 109: google.devtools.cloudbuild.v1.BuildOptions.PoolOption
-	nil,                                      // 110: google.devtools.cloudbuild.v1.WorkerPool.AnnotationsEntry
-	(*PrivatePoolV1Config_WorkerConfig)(nil), // 111: google.devtools.cloudbuild.v1.PrivatePoolV1Config.WorkerConfig
-	(*PrivatePoolV1Config_NetworkConfig)(nil),         // 112: google.devtools.cloudbuild.v1.PrivatePoolV1Config.NetworkConfig
-	(*PrivatePoolV1Config_PrivateServiceConnect)(nil), // 113: google.devtools.cloudbuild.v1.PrivatePoolV1Config.PrivateServiceConnect
-	(*durationpb.Duration)(nil),                       // 114: google.protobuf.Duration
-	(*timestamppb.Timestamp)(nil),                     // 115: google.protobuf.Timestamp
-	(*fieldmaskpb.FieldMask)(nil),                     // 116: google.protobuf.FieldMask
-	(*httpbody.HttpBody)(nil),                         // 117: google.api.HttpBody
-	(*longrunningpb.Operation)(nil),                   // 118: google.longrunning.Operation
-	(*emptypb.Empty)(nil),                             // 119: google.protobuf.Empty
+	(EventType)(0),                                                  // 0: google.devtools.cloudbuild.v1.EventType
+	(MachineSeries)(0),                                              // 1: google.devtools.cloudbuild.v1.MachineSeries
+	(StorageSource_SourceFetcher)(0),                                // 2: google.devtools.cloudbuild.v1.StorageSource.SourceFetcher
+	(BuiltImage_OCIMediaType)(0),                                    // 3: google.devtools.cloudbuild.v1.BuiltImage.OCIMediaType
+	(Build_Status)(0),                                               // 4: google.devtools.cloudbuild.v1.Build.Status
+	(Build_Warning_Priority)(0),                                     // 5: google.devtools.cloudbuild.v1.Build.Warning.Priority
+	(Build_FailureInfo_FailureType)(0),                              // 6: google.devtools.cloudbuild.v1.Build.FailureInfo.FailureType
+	(Hash_HashType)(0),                                              // 7: google.devtools.cloudbuild.v1.Hash.HashType
+	(BuildApproval_State)(0),                                        // 8: google.devtools.cloudbuild.v1.BuildApproval.State
+	(ApprovalResult_Decision)(0),                                    // 9: google.devtools.cloudbuild.v1.ApprovalResult.Decision
+	(GitFileSource_RepoType)(0),                                     // 10: google.devtools.cloudbuild.v1.GitFileSource.RepoType
+	(BuildTrigger_IncludeBuildLogs)(0),                              // 11: google.devtools.cloudbuild.v1.BuildTrigger.IncludeBuildLogs
+	(RepositoryEventConfig_RepositoryType)(0),                       // 12: google.devtools.cloudbuild.v1.RepositoryEventConfig.RepositoryType
+	(DeveloperConnectEventConfig_GitRepositoryLinkType)(0),          // 13: google.devtools.cloudbuild.v1.DeveloperConnectEventConfig.GitRepositoryLinkType
+	(PubsubConfig_State)(0),                                         // 14: google.devtools.cloudbuild.v1.PubsubConfig.State
+	(WebhookConfig_State)(0),                                        // 15: google.devtools.cloudbuild.v1.WebhookConfig.State
+	(PullRequestFilter_CommentControl)(0),                           // 16: google.devtools.cloudbuild.v1.PullRequestFilter.CommentControl
+	(BuildOptions_VerifyOption)(0),                                  // 17: google.devtools.cloudbuild.v1.BuildOptions.VerifyOption
+	(BuildOptions_MachineType)(0),                                   // 18: google.devtools.cloudbuild.v1.BuildOptions.MachineType
+	(BuildOptions_SubstitutionOption)(0),                            // 19: google.devtools.cloudbuild.v1.BuildOptions.SubstitutionOption
+	(BuildOptions_LogStreamingOption)(0),                            // 20: google.devtools.cloudbuild.v1.BuildOptions.LogStreamingOption
+	(BuildOptions_LoggingMode)(0),                                   // 21: google.devtools.cloudbuild.v1.BuildOptions.LoggingMode
+	(BuildOptions_DefaultLogsBucketBehavior)(0),                     // 22: google.devtools.cloudbuild.v1.BuildOptions.DefaultLogsBucketBehavior
+	(WorkerPool_State)(0),                                           // 23: google.devtools.cloudbuild.v1.WorkerPool.State
+	(PrivatePoolV1Config_NetworkConfig_EgressOption)(0),             // 24: google.devtools.cloudbuild.v1.PrivatePoolV1Config.NetworkConfig.EgressOption
+	(*GetDefaultServiceAccountRequest)(nil),                         // 25: google.devtools.cloudbuild.v1.GetDefaultServiceAccountRequest
+	(*DefaultServiceAccount)(nil),                                   // 26: google.devtools.cloudbuild.v1.DefaultServiceAccount
+	(*RetryBuildRequest)(nil),                                       // 27: google.devtools.cloudbuild.v1.RetryBuildRequest
+	(*RunBuildTriggerRequest)(nil),                                  // 28: google.devtools.cloudbuild.v1.RunBuildTriggerRequest
+	(*StorageSource)(nil),                                           // 29: google.devtools.cloudbuild.v1.StorageSource
+	(*GitSource)(nil),                                               // 30: google.devtools.cloudbuild.v1.GitSource
+	(*RepoSource)(nil),                                              // 31: google.devtools.cloudbuild.v1.RepoSource
+	(*StorageSourceManifest)(nil),                                   // 32: google.devtools.cloudbuild.v1.StorageSourceManifest
+	(*ConnectedRepository)(nil),                                     // 33: google.devtools.cloudbuild.v1.ConnectedRepository
+	(*Source)(nil),                                                  // 34: google.devtools.cloudbuild.v1.Source
+	(*DeveloperConnectConfig)(nil),                                  // 35: google.devtools.cloudbuild.v1.DeveloperConnectConfig
+	(*BuiltImage)(nil),                                              // 36: google.devtools.cloudbuild.v1.BuiltImage
+	(*UploadedPythonPackage)(nil),                                   // 37: google.devtools.cloudbuild.v1.UploadedPythonPackage
+	(*UploadedMavenArtifact)(nil),                                   // 38: google.devtools.cloudbuild.v1.UploadedMavenArtifact
+	(*UploadedGoModule)(nil),                                        // 39: google.devtools.cloudbuild.v1.UploadedGoModule
+	(*UploadedNpmPackage)(nil),                                      // 40: google.devtools.cloudbuild.v1.UploadedNpmPackage
+	(*UploadedGenericArtifact)(nil),                                 // 41: google.devtools.cloudbuild.v1.UploadedGenericArtifact
+	(*BuildStep)(nil),                                               // 42: google.devtools.cloudbuild.v1.BuildStep
+	(*StepResult)(nil),                                              // 43: google.devtools.cloudbuild.v1.StepResult
+	(*Volume)(nil),                                                  // 44: google.devtools.cloudbuild.v1.Volume
+	(*Results)(nil),                                                 // 45: google.devtools.cloudbuild.v1.Results
+	(*BuildResourceUsage)(nil),                                      // 46: google.devtools.cloudbuild.v1.BuildResourceUsage
+	(*BuildStepResults)(nil),                                        // 47: google.devtools.cloudbuild.v1.BuildStepResults
+	(*ArtifactResult)(nil),                                          // 48: google.devtools.cloudbuild.v1.ArtifactResult
+	(*Build)(nil),                                                   // 49: google.devtools.cloudbuild.v1.Build
+	(*Dependency)(nil),                                              // 50: google.devtools.cloudbuild.v1.Dependency
+	(*GitConfig)(nil),                                               // 51: google.devtools.cloudbuild.v1.GitConfig
+	(*Artifacts)(nil),                                               // 52: google.devtools.cloudbuild.v1.Artifacts
+	(*TimeSpan)(nil),                                                // 53: google.devtools.cloudbuild.v1.TimeSpan
+	(*BuildOperationMetadata)(nil),                                  // 54: google.devtools.cloudbuild.v1.BuildOperationMetadata
+	(*SourceProvenance)(nil),                                        // 55: google.devtools.cloudbuild.v1.SourceProvenance
+	(*FileHashes)(nil),                                              // 56: google.devtools.cloudbuild.v1.FileHashes
+	(*Hash)(nil),                                                    // 57: google.devtools.cloudbuild.v1.Hash
+	(*Secrets)(nil),                                                 // 58: google.devtools.cloudbuild.v1.Secrets
+	(*InlineSecret)(nil),                                            // 59: google.devtools.cloudbuild.v1.InlineSecret
+	(*SecretManagerSecret)(nil),                                     // 60: google.devtools.cloudbuild.v1.SecretManagerSecret
+	(*Secret)(nil),                                                  // 61: google.devtools.cloudbuild.v1.Secret
+	(*CreateBuildRequest)(nil),                                      // 62: google.devtools.cloudbuild.v1.CreateBuildRequest
+	(*GetBuildRequest)(nil),                                         // 63: google.devtools.cloudbuild.v1.GetBuildRequest
+	(*ListBuildsRequest)(nil),                                       // 64: google.devtools.cloudbuild.v1.ListBuildsRequest
+	(*ListBuildsResponse)(nil),                                      // 65: google.devtools.cloudbuild.v1.ListBuildsResponse
+	(*CancelBuildRequest)(nil),                                      // 66: google.devtools.cloudbuild.v1.CancelBuildRequest
+	(*ApproveBuildRequest)(nil),                                     // 67: google.devtools.cloudbuild.v1.ApproveBuildRequest
+	(*BuildApproval)(nil),                                           // 68: google.devtools.cloudbuild.v1.BuildApproval
+	(*ApprovalConfig)(nil),                                          // 69: google.devtools.cloudbuild.v1.ApprovalConfig
+	(*ApprovalResult)(nil),                                          // 70: google.devtools.cloudbuild.v1.ApprovalResult
+	(*GitRepoSource)(nil),                                           // 71: google.devtools.cloudbuild.v1.GitRepoSource
+	(*GitFileSource)(nil),                                           // 72: google.devtools.cloudbuild.v1.GitFileSource
+	(*BuildTrigger)(nil),                                            // 73: google.devtools.cloudbuild.v1.BuildTrigger
+	(*RepositoryEventConfig)(nil),                                   // 74: google.devtools.cloudbuild.v1.RepositoryEventConfig
+	(*DeveloperConnectEventConfig)(nil),                             // 75: google.devtools.cloudbuild.v1.DeveloperConnectEventConfig
+	(*GitHubEventsConfig)(nil),                                      // 76: google.devtools.cloudbuild.v1.GitHubEventsConfig
+	(*PubsubConfig)(nil),                                            // 77: google.devtools.cloudbuild.v1.PubsubConfig
+	(*WebhookConfig)(nil),                                           // 78: google.devtools.cloudbuild.v1.WebhookConfig
+	(*BitbucketServerTriggerConfig)(nil),                            // 79: google.devtools.cloudbuild.v1.BitbucketServerTriggerConfig
+	(*PullRequestFilter)(nil),                                       // 80: google.devtools.cloudbuild.v1.PullRequestFilter
+	(*PushFilter)(nil),                                              // 81: google.devtools.cloudbuild.v1.PushFilter
+	(*CreateBuildTriggerRequest)(nil),                               // 82: google.devtools.cloudbuild.v1.CreateBuildTriggerRequest
+	(*GetBuildTriggerRequest)(nil),                                  // 83: google.devtools.cloudbuild.v1.GetBuildTriggerRequest
+	(*ListBuildTriggersRequest)(nil),                                // 84: google.devtools.cloudbuild.v1.ListBuildTriggersRequest
+	(*ListBuildTriggersResponse)(nil),                               // 85: google.devtools.cloudbuild.v1.ListBuildTriggersResponse
+	(*DeleteBuildTriggerRequest)(nil),                               // 86: google.devtools.cloudbuild.v1.DeleteBuildTriggerRequest
+	(*UpdateBuildTriggerRequest)(nil),                               // 87: google.devtools.cloudbuild.v1.UpdateBuildTriggerRequest
+	(*BuildOptions)(nil),                                            // 88: google.devtools.cloudbuild.v1.BuildOptions
+	(*WebhookRequest)(nil),                                          // 89: google.devtools.cloudbuild.v1.WebhookRequest
+	(*RegionalWebhookRequest)(nil),                                  // 90: google.devtools.cloudbuild.v1.RegionalWebhookRequest
+	(*ReceiveTriggerWebhookRequest)(nil),                            // 91: google.devtools.cloudbuild.v1.ReceiveTriggerWebhookRequest
+	(*ReceiveTriggerWebhookResponse)(nil),                           // 92: google.devtools.cloudbuild.v1.ReceiveTriggerWebhookResponse
+	(*BitbucketServerConfig)(nil),                                   // 93: google.devtools.cloudbuild.v1.BitbucketServerConfig
+	(*BitbucketServerSecrets)(nil),                                  // 94: google.devtools.cloudbuild.v1.BitbucketServerSecrets
+	(*CreateBitbucketServerConfigRequest)(nil),                      // 95: google.devtools.cloudbuild.v1.CreateBitbucketServerConfigRequest
+	(*UpdateBitbucketServerConfigRequest)(nil),                      // 96: google.devtools.cloudbuild.v1.UpdateBitbucketServerConfigRequest
+	(*GetBitbucketServerConfigRequest)(nil),                         // 97: google.devtools.cloudbuild.v1.GetBitbucketServerConfigRequest
+	(*ListBitbucketServerConfigsRequest)(nil),                       // 98: google.devtools.cloudbuild.v1.ListBitbucketServerConfigsRequest
+	(*ListBitbucketServerConfigsResponse)(nil),                      // 99: google.devtools.cloudbuild.v1.ListBitbucketServerConfigsResponse
+	(*RemoveBitbucketServerConnectedRepositoryRequest)(nil),         // 100: google.devtools.cloudbuild.v1.RemoveBitbucketServerConnectedRepositoryRequest
+	(*DeleteBitbucketServerConfigRequest)(nil),                      // 101: google.devtools.cloudbuild.v1.DeleteBitbucketServerConfigRequest
+	(*BatchCreateBitbucketServerConnectedRepositoriesRequest)(nil),  // 102: google.devtools.cloudbuild.v1.BatchCreateBitbucketServerConnectedRepositoriesRequest
+	(*CreateBitbucketServerConnectedRepositoryRequest)(nil),         // 103: google.devtools.cloudbuild.v1.CreateBitbucketServerConnectedRepositoryRequest
+	(*BatchCreateBitbucketServerConnectedRepositoriesResponse)(nil), // 104: google.devtools.cloudbuild.v1.BatchCreateBitbucketServerConnectedRepositoriesResponse
+	(*BitbucketServerConnectedRepository)(nil),                      // 105: google.devtools.cloudbuild.v1.BitbucketServerConnectedRepository
+	(*BatchCreateBitbucketServerConnectedRepositoriesResponseMetadata)(nil), // 106: google.devtools.cloudbuild.v1.BatchCreateBitbucketServerConnectedRepositoriesResponseMetadata
+	(*BitbucketServerRepositoryId)(nil),                                     // 107: google.devtools.cloudbuild.v1.BitbucketServerRepositoryId
+	(*BitbucketServerRepository)(nil),                                       // 108: google.devtools.cloudbuild.v1.BitbucketServerRepository
+	(*ListBitbucketServerRepositoriesRequest)(nil),                          // 109: google.devtools.cloudbuild.v1.ListBitbucketServerRepositoriesRequest
+	(*ListBitbucketServerRepositoriesResponse)(nil),                         // 110: google.devtools.cloudbuild.v1.ListBitbucketServerRepositoriesResponse
+	(*GitHubEnterpriseConfig)(nil),                                          // 111: google.devtools.cloudbuild.v1.GitHubEnterpriseConfig
+	(*GitHubEnterpriseSecrets)(nil),                                         // 112: google.devtools.cloudbuild.v1.GitHubEnterpriseSecrets
+	(*CreateGitHubEnterpriseConfigRequest)(nil),                             // 113: google.devtools.cloudbuild.v1.CreateGitHubEnterpriseConfigRequest
+	(*UpdateGitHubEnterpriseConfigRequest)(nil),                             // 114: google.devtools.cloudbuild.v1.UpdateGitHubEnterpriseConfigRequest
+	(*GetGitHubEnterpriseConfigRequest)(nil),                                // 115: google.devtools.cloudbuild.v1.GetGitHubEnterpriseConfigRequest
+	(*ListGithubEnterpriseConfigsRequest)(nil),                              // 116: google.devtools.cloudbuild.v1.ListGithubEnterpriseConfigsRequest
+	(*ListGithubEnterpriseConfigsResponse)(nil),                             // 117: google.devtools.cloudbuild.v1.ListGithubEnterpriseConfigsResponse
+	(*DeleteGitHubEnterpriseConfigRequest)(nil),                             // 118: google.devtools.cloudbuild.v1.DeleteGitHubEnterpriseConfigRequest
+	(*WorkerPool)(nil),                                                      // 119: google.devtools.cloudbuild.v1.WorkerPool
+	(*PrivatePoolV1Config)(nil),                                             // 120: google.devtools.cloudbuild.v1.PrivatePoolV1Config
+	(*CreateWorkerPoolRequest)(nil),                                         // 121: google.devtools.cloudbuild.v1.CreateWorkerPoolRequest
+	(*GetWorkerPoolRequest)(nil),                                            // 122: google.devtools.cloudbuild.v1.GetWorkerPoolRequest
+	(*DeleteWorkerPoolRequest)(nil),                                         // 123: google.devtools.cloudbuild.v1.DeleteWorkerPoolRequest
+	(*UpdateWorkerPoolRequest)(nil),                                         // 124: google.devtools.cloudbuild.v1.UpdateWorkerPoolRequest
+	(*ListWorkerPoolsRequest)(nil),                                          // 125: google.devtools.cloudbuild.v1.ListWorkerPoolsRequest
+	(*ListWorkerPoolsResponse)(nil),                                         // 126: google.devtools.cloudbuild.v1.ListWorkerPoolsResponse
+	(*CreateWorkerPoolOperationMetadata)(nil),                               // 127: google.devtools.cloudbuild.v1.CreateWorkerPoolOperationMetadata
+	(*UpdateWorkerPoolOperationMetadata)(nil),                               // 128: google.devtools.cloudbuild.v1.UpdateWorkerPoolOperationMetadata
+	(*DeleteWorkerPoolOperationMetadata)(nil),                               // 129: google.devtools.cloudbuild.v1.DeleteWorkerPoolOperationMetadata
+	(*CreateGitHubEnterpriseConfigOperationMetadata)(nil),                   // 130: google.devtools.cloudbuild.v1.CreateGitHubEnterpriseConfigOperationMetadata
+	(*UpdateGitHubEnterpriseConfigOperationMetadata)(nil),                   // 131: google.devtools.cloudbuild.v1.UpdateGitHubEnterpriseConfigOperationMetadata
+	(*DeleteGitHubEnterpriseConfigOperationMetadata)(nil),                   // 132: google.devtools.cloudbuild.v1.DeleteGitHubEnterpriseConfigOperationMetadata
+	(*ProcessAppManifestCallbackOperationMetadata)(nil),                     // 133: google.devtools.cloudbuild.v1.ProcessAppManifestCallbackOperationMetadata
+	(*CreateBitbucketServerConfigOperationMetadata)(nil),                    // 134: google.devtools.cloudbuild.v1.CreateBitbucketServerConfigOperationMetadata
+	(*UpdateBitbucketServerConfigOperationMetadata)(nil),                    // 135: google.devtools.cloudbuild.v1.UpdateBitbucketServerConfigOperationMetadata
+	(*DeleteBitbucketServerConfigOperationMetadata)(nil),                    // 136: google.devtools.cloudbuild.v1.DeleteBitbucketServerConfigOperationMetadata
+	nil,                       // 137: google.devtools.cloudbuild.v1.RepoSource.SubstitutionsEntry
+	nil,                       // 138: google.devtools.cloudbuild.v1.UploadedGenericArtifact.FileHashesEntry
+	nil,                       // 139: google.devtools.cloudbuild.v1.Results.BuildStepResultsEntry
+	nil,                       // 140: google.devtools.cloudbuild.v1.BuildStepResults.ResultsEntry
+	(*Build_Warning)(nil),     // 141: google.devtools.cloudbuild.v1.Build.Warning
+	(*Build_FailureInfo)(nil), // 142: google.devtools.cloudbuild.v1.Build.FailureInfo
+	nil,                       // 143: google.devtools.cloudbuild.v1.Build.SubstitutionsEntry
+	nil,                       // 144: google.devtools.cloudbuild.v1.Build.TimingEntry
+	(*Dependency_GenericArtifactDependency)(nil), // 145: google.devtools.cloudbuild.v1.Dependency.GenericArtifactDependency
+	(*Dependency_GitSourceDependency)(nil),       // 146: google.devtools.cloudbuild.v1.Dependency.GitSourceDependency
+	(*Dependency_GitSourceRepository)(nil),       // 147: google.devtools.cloudbuild.v1.Dependency.GitSourceRepository
+	(*GitConfig_HttpConfig)(nil),                 // 148: google.devtools.cloudbuild.v1.GitConfig.HttpConfig
+	(*Artifacts_ArtifactObjects)(nil),            // 149: google.devtools.cloudbuild.v1.Artifacts.ArtifactObjects
+	(*Artifacts_MavenArtifact)(nil),              // 150: google.devtools.cloudbuild.v1.Artifacts.MavenArtifact
+	(*Artifacts_GoModule)(nil),                   // 151: google.devtools.cloudbuild.v1.Artifacts.GoModule
+	(*Artifacts_PythonPackage)(nil),              // 152: google.devtools.cloudbuild.v1.Artifacts.PythonPackage
+	(*Artifacts_NpmPackage)(nil),                 // 153: google.devtools.cloudbuild.v1.Artifacts.NpmPackage
+	(*Artifacts_Oci)(nil),                        // 154: google.devtools.cloudbuild.v1.Artifacts.Oci
+	(*Artifacts_GenericArtifact)(nil),            // 155: google.devtools.cloudbuild.v1.Artifacts.GenericArtifact
+	nil,                                          // 156: google.devtools.cloudbuild.v1.SourceProvenance.FileHashesEntry
+	nil,                                          // 157: google.devtools.cloudbuild.v1.InlineSecret.EnvMapEntry
+	nil,                                          // 158: google.devtools.cloudbuild.v1.Secret.SecretEnvEntry
+	nil,                                          // 159: google.devtools.cloudbuild.v1.BuildTrigger.SubstitutionsEntry
+	(*BuildOptions_PoolOption)(nil),              // 160: google.devtools.cloudbuild.v1.BuildOptions.PoolOption
+	nil,                                          // 161: google.devtools.cloudbuild.v1.WorkerPool.AnnotationsEntry
+	(*PrivatePoolV1Config_WorkerConfig)(nil),     // 162: google.devtools.cloudbuild.v1.PrivatePoolV1Config.WorkerConfig
+	(*PrivatePoolV1Config_NetworkConfig)(nil),         // 163: google.devtools.cloudbuild.v1.PrivatePoolV1Config.NetworkConfig
+	(*PrivatePoolV1Config_PrivateServiceConnect)(nil), // 164: google.devtools.cloudbuild.v1.PrivatePoolV1Config.PrivateServiceConnect
+	(*durationpb.Duration)(nil),                       // 165: google.protobuf.Duration
+	(*timestamppb.Timestamp)(nil),                     // 166: google.protobuf.Timestamp
+	(*fieldmaskpb.FieldMask)(nil),                     // 167: google.protobuf.FieldMask
+	(*httpbody.HttpBody)(nil),                         // 168: google.api.HttpBody
+	(*status.Status)(nil),                             // 169: google.rpc.Status
+	(*longrunningpb.Operation)(nil),                   // 170: google.longrunning.Operation
+	(*emptypb.Empty)(nil),                             // 171: google.protobuf.Empty
 }
 var file_google_devtools_cloudbuild_v1_cloudbuild_proto_depIdxs = []int32{
-	26,  // 0: google.devtools.cloudbuild.v1.RunBuildTriggerRequest.source:type_name -> google.devtools.cloudbuild.v1.RepoSource
-	0,   // 1: google.devtools.cloudbuild.v1.StorageSource.source_fetcher:type_name -> google.devtools.cloudbuild.v1.StorageSource.SourceFetcher
-	92,  // 2: google.devtools.cloudbuild.v1.RepoSource.substitutions:type_name -> google.devtools.cloudbuild.v1.RepoSource.SubstitutionsEntry
-	24,  // 3: google.devtools.cloudbuild.v1.Source.storage_source:type_name -> google.devtools.cloudbuild.v1.StorageSource
-	26,  // 4: google.devtools.cloudbuild.v1.Source.repo_source:type_name -> google.devtools.cloudbuild.v1.RepoSource
-	25,  // 5: google.devtools.cloudbuild.v1.Source.git_source:type_name -> google.devtools.cloudbuild.v1.GitSource
-	27,  // 6: google.devtools.cloudbuild.v1.Source.storage_source_manifest:type_name -> google.devtools.cloudbuild.v1.StorageSourceManifest
-	28,  // 7: google.devtools.cloudbuild.v1.Source.connected_repository:type_name -> google.devtools.cloudbuild.v1.ConnectedRepository
-	43,  // 8: google.devtools.cloudbuild.v1.BuiltImage.push_timing:type_name -> google.devtools.cloudbuild.v1.TimeSpan
-	46,  // 9: google.devtools.cloudbuild.v1.UploadedPythonPackage.file_hashes:type_name -> google.devtools.cloudbuild.v1.FileHashes
-	43,  // 10: google.devtools.cloudbuild.v1.UploadedPythonPackage.push_timing:type_name -> google.devtools.cloudbuild.v1.TimeSpan
-	46,  // 11: google.devtools.cloudbuild.v1.UploadedMavenArtifact.file_hashes:type_name -> google.devtools.cloudbuild.v1.FileHashes
-	43,  // 12: google.devtools.cloudbuild.v1.UploadedMavenArtifact.push_timing:type_name -> google.devtools.cloudbuild.v1.TimeSpan
-	46,  // 13: google.devtools.cloudbuild.v1.UploadedGoModule.file_hashes:type_name -> google.devtools.cloudbuild.v1.FileHashes
-	43,  // 14: google.devtools.cloudbuild.v1.UploadedGoModule.push_timing:type_name -> google.devtools.cloudbuild.v1.TimeSpan
-	46,  // 15: google.devtools.cloudbuild.v1.UploadedNpmPackage.file_hashes:type_name -> google.devtools.cloudbuild.v1.FileHashes
-	43,  // 16: google.devtools.cloudbuild.v1.UploadedNpmPackage.push_timing:type_name -> google.devtools.cloudbuild.v1.TimeSpan
-	36,  // 17: google.devtools.cloudbuild.v1.BuildStep.volumes:type_name -> google.devtools.cloudbuild.v1.Volume
-	43,  // 18: google.devtools.cloudbuild.v1.BuildStep.timing:type_name -> google.devtools.cloudbuild.v1.TimeSpan
-	43,  // 19: google.devtools.cloudbuild.v1.BuildStep.pull_timing:type_name -> google.devtools.cloudbuild.v1.TimeSpan
-	114, // 20: google.devtools.cloudbuild.v1.BuildStep.timeout:type_name -> google.protobuf.Duration
-	1,   // 21: google.devtools.cloudbuild.v1.BuildStep.status:type_name -> google.devtools.cloudbuild.v1.Build.Status
-	30,  // 22: google.devtools.cloudbuild.v1.Results.images:type_name -> google.devtools.cloudbuild.v1.BuiltImage
-	43,  // 23: google.devtools.cloudbuild.v1.Results.artifact_timing:type_name -> google.devtools.cloudbuild.v1.TimeSpan
-	31,  // 24: google.devtools.cloudbuild.v1.Results.python_packages:type_name -> google.devtools.cloudbuild.v1.UploadedPythonPackage
-	32,  // 25: google.devtools.cloudbuild.v1.Results.maven_artifacts:type_name -> google.devtools.cloudbuild.v1.UploadedMavenArtifact
-	33,  // 26: google.devtools.cloudbuild.v1.Results.go_modules:type_name -> google.devtools.cloudbuild.v1.UploadedGoModule
-	34,  // 27: google.devtools.cloudbuild.v1.Results.npm_packages:type_name -> google.devtools.cloudbuild.v1.UploadedNpmPackage
-	46,  // 28: google.devtools.cloudbuild.v1.ArtifactResult.file_hash:type_name -> google.devtools.cloudbuild.v1.FileHashes
-	1,   // 29: google.devtools.cloudbuild.v1.Build.status:type_name -> google.devtools.cloudbuild.v1.Build.Status
-	29,  // 30: google.devtools.cloudbuild.v1.Build.source:type_name -> google.devtools.cloudbuild.v1.Source
-	35,  // 31: google.devtools.cloudbuild.v1.Build.steps:type_name -> google.devtools.cloudbuild.v1.BuildStep
-	37,  // 32: google.devtools.cloudbuild.v1.Build.results:type_name -> google.devtools.cloudbuild.v1.Results
-	115, // 33: google.devtools.cloudbuild.v1.Build.create_time:type_name -> google.protobuf.Timestamp
-	115, // 34: google.devtools.cloudbuild.v1.Build.start_time:type_name -> google.protobuf.Timestamp
-	115, // 35: google.devtools.cloudbuild.v1.Build.finish_time:type_name -> google.protobuf.Timestamp
-	114, // 36: google.devtools.cloudbuild.v1.Build.timeout:type_name -> google.protobuf.Duration
-	114, // 37: google.devtools.cloudbuild.v1.Build.queue_ttl:type_name -> google.protobuf.Duration
-	42,  // 38: google.devtools.cloudbuild.v1.Build.artifacts:type_name -> google.devtools.cloudbuild.v1.Artifacts
-	45,  // 39: google.devtools.cloudbuild.v1.Build.source_provenance:type_name -> google.devtools.cloudbuild.v1.SourceProvenance
-	76,  // 40: google.devtools.cloudbuild.v1.Build.options:type_name -> google.devtools.cloudbuild.v1.BuildOptions
-	95,  // 41: google.devtools.cloudbuild.v1.Build.substitutions:type_name -> google.devtools.cloudbuild.v1.Build.SubstitutionsEntry
-	51,  // 42: google.devtools.cloudbuild.v1.Build.secrets:type_name -> google.devtools.cloudbuild.v1.Secret
-	96,  // 43: google.devtools.cloudbuild.v1.Build.timing:type_name -> google.devtools.cloudbuild.v1.Build.TimingEntry
-	58,  // 44: google.devtools.cloudbuild.v1.Build.approval:type_name -> google.devtools.cloudbuild.v1.BuildApproval
-	48,  // 45: google.devtools.cloudbuild.v1.Build.available_secrets:type_name -> google.devtools.cloudbuild.v1.Secrets
-	93,  // 46: google.devtools.cloudbuild.v1.Build.warnings:type_name -> google.devtools.cloudbuild.v1.Build.Warning
-	41,  // 47: google.devtools.cloudbuild.v1.Build.git_config:type_name -> google.devtools.cloudbuild.v1.GitConfig
-	94,  // 48: google.devtools.cloudbuild.v1.Build.failure_info:type_name -> google.devtools.cloudbuild.v1.Build.FailureInfo
-	40,  // 49: google.devtools.cloudbuild.v1.Build.dependencies:type_name -> google.devtools.cloudbuild.v1.Dependency
-	97,  // 50: google.devtools.cloudbuild.v1.Dependency.git_source:type_name -> google.devtools.cloudbuild.v1.Dependency.GitSourceDependency
-	99,  // 51: google.devtools.cloudbuild.v1.GitConfig.http:type_name -> google.devtools.cloudbuild.v1.GitConfig.HttpConfig
-	100, // 52: google.devtools.cloudbuild.v1.Artifacts.objects:type_name -> google.devtools.cloudbuild.v1.Artifacts.ArtifactObjects
-	101, // 53: google.devtools.cloudbuild.v1.Artifacts.maven_artifacts:type_name -> google.devtools.cloudbuild.v1.Artifacts.MavenArtifact
-	102, // 54: google.devtools.cloudbuild.v1.Artifacts.go_modules:type_name -> google.devtools.cloudbuild.v1.Artifacts.GoModule
-	103, // 55: google.devtools.cloudbuild.v1.Artifacts.python_packages:type_name -> google.devtools.cloudbuild.v1.Artifacts.PythonPackage
-	104, // 56: google.devtools.cloudbuild.v1.Artifacts.npm_packages:type_name -> google.devtools.cloudbuild.v1.Artifacts.NpmPackage
-	115, // 57: google.devtools.cloudbuild.v1.TimeSpan.start_time:type_name -> google.protobuf.Timestamp
-	115, // 58: google.devtools.cloudbuild.v1.TimeSpan.end_time:type_name -> google.protobuf.Timestamp
-	39,  // 59: google.devtools.cloudbuild.v1.BuildOperationMetadata.build:type_name -> google.devtools.cloudbuild.v1.Build
-	24,  // 60: google.devtools.cloudbuild.v1.SourceProvenance.resolved_storage_source:type_name -> google.devtools.cloudbuild.v1.StorageSource
-	26,  // 61: google.devtools.cloudbuild.v1.SourceProvenance.resolved_repo_source:type_name -> google.devtools.cloudbuild.v1.RepoSource
-	27,  // 62: google.devtools.cloudbuild.v1.SourceProvenance.resolved_storage_source_manifest:type_name -> google.devtools.cloudbuild.v1.StorageSourceManifest
-	28,  // 63: google.devtools.cloudbuild.v1.SourceProvenance.resolved_connected_repository:type_name -> google.devtools.cloudbuild.v1.ConnectedRepository
-	25,  // 64: google.devtools.cloudbuild.v1.SourceProvenance.resolved_git_source:type_name -> google.devtools.cloudbuild.v1.GitSource
-	105, // 65: google.devtools.cloudbuild.v1.SourceProvenance.file_hashes:type_name -> google.devtools.cloudbuild.v1.SourceProvenance.FileHashesEntry
-	47,  // 66: google.devtools.cloudbuild.v1.FileHashes.file_hash:type_name -> google.devtools.cloudbuild.v1.Hash
-	4,   // 67: google.devtools.cloudbuild.v1.Hash.type:type_name -> google.devtools.cloudbuild.v1.Hash.HashType
-	50,  // 68: google.devtools.cloudbuild.v1.Secrets.secret_manager:type_name -> google.devtools.cloudbuild.v1.SecretManagerSecret
-	49,  // 69: google.devtools.cloudbuild.v1.Secrets.inline:type_name -> google.devtools.cloudbuild.v1.InlineSecret
-	106, // 70: google.devtools.cloudbuild.v1.InlineSecret.env_map:type_name -> google.devtools.cloudbuild.v1.InlineSecret.EnvMapEntry
-	107, // 71: google.devtools.cloudbuild.v1.Secret.secret_env:type_name -> google.devtools.cloudbuild.v1.Secret.SecretEnvEntry
-	39,  // 72: google.devtools.cloudbuild.v1.CreateBuildRequest.build:type_name -> google.devtools.cloudbuild.v1.Build
-	39,  // 73: google.devtools.cloudbuild.v1.ListBuildsResponse.builds:type_name -> google.devtools.cloudbuild.v1.Build
-	60,  // 74: google.devtools.cloudbuild.v1.ApproveBuildRequest.approval_result:type_name -> google.devtools.cloudbuild.v1.ApprovalResult
-	5,   // 75: google.devtools.cloudbuild.v1.BuildApproval.state:type_name -> google.devtools.cloudbuild.v1.BuildApproval.State
-	59,  // 76: google.devtools.cloudbuild.v1.BuildApproval.config:type_name -> google.devtools.cloudbuild.v1.ApprovalConfig
-	60,  // 77: google.devtools.cloudbuild.v1.BuildApproval.result:type_name -> google.devtools.cloudbuild.v1.ApprovalResult
-	115, // 78: google.devtools.cloudbuild.v1.ApprovalResult.approval_time:type_name -> google.protobuf.Timestamp
-	6,   // 79: google.devtools.cloudbuild.v1.ApprovalResult.decision:type_name -> google.devtools.cloudbuild.v1.ApprovalResult.Decision
-	7,   // 80: google.devtools.cloudbuild.v1.GitRepoSource.repo_type:type_name -> google.devtools.cloudbuild.v1.GitFileSource.RepoType
-	7,   // 81: google.devtools.cloudbuild.v1.GitFileSource.repo_type:type_name -> google.devtools.cloudbuild.v1.GitFileSource.RepoType
-	26,  // 82: google.devtools.cloudbuild.v1.BuildTrigger.trigger_template:type_name -> google.devtools.cloudbuild.v1.RepoSource
-	65,  // 83: google.devtools.cloudbuild.v1.BuildTrigger.github:type_name -> google.devtools.cloudbuild.v1.GitHubEventsConfig
-	66,  // 84: google.devtools.cloudbuild.v1.BuildTrigger.pubsub_config:type_name -> google.devtools.cloudbuild.v1.PubsubConfig
-	67,  // 85: google.devtools.cloudbuild.v1.BuildTrigger.webhook_config:type_name -> google.devtools.cloudbuild.v1.WebhookConfig
-	39,  // 86: google.devtools.cloudbuild.v1.BuildTrigger.build:type_name -> google.devtools.cloudbuild.v1.Build
-	62,  // 87: google.devtools.cloudbuild.v1.BuildTrigger.git_file_source:type_name -> google.devtools.cloudbuild.v1.GitFileSource
-	115, // 88: google.devtools.cloudbuild.v1.BuildTrigger.create_time:type_name -> google.protobuf.Timestamp
-	108, // 89: google.devtools.cloudbuild.v1.BuildTrigger.substitutions:type_name -> google.devtools.cloudbuild.v1.BuildTrigger.SubstitutionsEntry
-	61,  // 90: google.devtools.cloudbuild.v1.BuildTrigger.source_to_build:type_name -> google.devtools.cloudbuild.v1.GitRepoSource
-	59,  // 91: google.devtools.cloudbuild.v1.BuildTrigger.approval_config:type_name -> google.devtools.cloudbuild.v1.ApprovalConfig
-	64,  // 92: google.devtools.cloudbuild.v1.BuildTrigger.repository_event_config:type_name -> google.devtools.cloudbuild.v1.RepositoryEventConfig
-	8,   // 93: google.devtools.cloudbuild.v1.RepositoryEventConfig.repository_type:type_name -> google.devtools.cloudbuild.v1.RepositoryEventConfig.RepositoryType
-	68,  // 94: google.devtools.cloudbuild.v1.RepositoryEventConfig.pull_request:type_name -> google.devtools.cloudbuild.v1.PullRequestFilter
-	69,  // 95: google.devtools.cloudbuild.v1.RepositoryEventConfig.push:type_name -> google.devtools.cloudbuild.v1.PushFilter
-	68,  // 96: google.devtools.cloudbuild.v1.GitHubEventsConfig.pull_request:type_name -> google.devtools.cloudbuild.v1.PullRequestFilter
-	69,  // 97: google.devtools.cloudbuild.v1.GitHubEventsConfig.push:type_name -> google.devtools.cloudbuild.v1.PushFilter
-	9,   // 98: google.devtools.cloudbuild.v1.PubsubConfig.state:type_name -> google.devtools.cloudbuild.v1.PubsubConfig.State
-	10,  // 99: google.devtools.cloudbuild.v1.WebhookConfig.state:type_name -> google.devtools.cloudbuild.v1.WebhookConfig.State
-	11,  // 100: google.devtools.cloudbuild.v1.PullRequestFilter.comment_control:type_name -> google.devtools.cloudbuild.v1.PullRequestFilter.CommentControl
-	63,  // 101: google.devtools.cloudbuild.v1.CreateBuildTriggerRequest.trigger:type_name -> google.devtools.cloudbuild.v1.BuildTrigger
-	63,  // 102: google.devtools.cloudbuild.v1.ListBuildTriggersResponse.triggers:type_name -> google.devtools.cloudbuild.v1.BuildTrigger
-	63,  // 103: google.devtools.cloudbuild.v1.UpdateBuildTriggerRequest.trigger:type_name -> google.devtools.cloudbuild.v1.BuildTrigger
-	116, // 104: google.devtools.cloudbuild.v1.UpdateBuildTriggerRequest.update_mask:type_name -> google.protobuf.FieldMask
-	4,   // 105: google.devtools.cloudbuild.v1.BuildOptions.source_provenance_hash:type_name -> google.devtools.cloudbuild.v1.Hash.HashType
-	12,  // 106: google.devtools.cloudbuild.v1.BuildOptions.requested_verify_option:type_name -> google.devtools.cloudbuild.v1.BuildOptions.VerifyOption
-	13,  // 107: google.devtools.cloudbuild.v1.BuildOptions.machine_type:type_name -> google.devtools.cloudbuild.v1.BuildOptions.MachineType
-	14,  // 108: google.devtools.cloudbuild.v1.BuildOptions.substitution_option:type_name -> google.devtools.cloudbuild.v1.BuildOptions.SubstitutionOption
-	15,  // 109: google.devtools.cloudbuild.v1.BuildOptions.log_streaming_option:type_name -> google.devtools.cloudbuild.v1.BuildOptions.LogStreamingOption
-	109, // 110: google.devtools.cloudbuild.v1.BuildOptions.pool:type_name -> google.devtools.cloudbuild.v1.BuildOptions.PoolOption
-	16,  // 111: google.devtools.cloudbuild.v1.BuildOptions.logging:type_name -> google.devtools.cloudbuild.v1.BuildOptions.LoggingMode
-	36,  // 112: google.devtools.cloudbuild.v1.BuildOptions.volumes:type_name -> google.devtools.cloudbuild.v1.Volume
-	17,  // 113: google.devtools.cloudbuild.v1.BuildOptions.default_logs_bucket_behavior:type_name -> google.devtools.cloudbuild.v1.BuildOptions.DefaultLogsBucketBehavior
-	117, // 114: google.devtools.cloudbuild.v1.ReceiveTriggerWebhookRequest.body:type_name -> google.api.HttpBody
-	115, // 115: google.devtools.cloudbuild.v1.GitHubEnterpriseConfig.create_time:type_name -> google.protobuf.Timestamp
-	80,  // 116: google.devtools.cloudbuild.v1.GitHubEnterpriseConfig.secrets:type_name -> google.devtools.cloudbuild.v1.GitHubEnterpriseSecrets
-	110, // 117: google.devtools.cloudbuild.v1.WorkerPool.annotations:type_name -> google.devtools.cloudbuild.v1.WorkerPool.AnnotationsEntry
-	115, // 118: google.devtools.cloudbuild.v1.WorkerPool.create_time:type_name -> google.protobuf.Timestamp
-	115, // 119: google.devtools.cloudbuild.v1.WorkerPool.update_time:type_name -> google.protobuf.Timestamp
-	115, // 120: google.devtools.cloudbuild.v1.WorkerPool.delete_time:type_name -> google.protobuf.Timestamp
-	18,  // 121: google.devtools.cloudbuild.v1.WorkerPool.state:type_name -> google.devtools.cloudbuild.v1.WorkerPool.State
-	82,  // 122: google.devtools.cloudbuild.v1.WorkerPool.private_pool_v1_config:type_name -> google.devtools.cloudbuild.v1.PrivatePoolV1Config
-	111, // 123: google.devtools.cloudbuild.v1.PrivatePoolV1Config.worker_config:type_name -> google.devtools.cloudbuild.v1.PrivatePoolV1Config.WorkerConfig
-	112, // 124: google.devtools.cloudbuild.v1.PrivatePoolV1Config.network_config:type_name -> google.devtools.cloudbuild.v1.PrivatePoolV1Config.NetworkConfig
-	113, // 125: google.devtools.cloudbuild.v1.PrivatePoolV1Config.private_service_connect:type_name -> google.devtools.cloudbuild.v1.PrivatePoolV1Config.PrivateServiceConnect
-	81,  // 126: google.devtools.cloudbuild.v1.CreateWorkerPoolRequest.worker_pool:type_name -> google.devtools.cloudbuild.v1.WorkerPool
-	81,  // 127: google.devtools.cloudbuild.v1.UpdateWorkerPoolRequest.worker_pool:type_name -> google.devtools.cloudbuild.v1.WorkerPool
-	116, // 128: google.devtools.cloudbuild.v1.UpdateWorkerPoolRequest.update_mask:type_name -> google.protobuf.FieldMask
-	81,  // 129: google.devtools.cloudbuild.v1.ListWorkerPoolsResponse.worker_pools:type_name -> google.devtools.cloudbuild.v1.WorkerPool
-	115, // 130: google.devtools.cloudbuild.v1.CreateWorkerPoolOperationMetadata.create_time:type_name -> google.protobuf.Timestamp
-	115, // 131: google.devtools.cloudbuild.v1.CreateWorkerPoolOperationMetadata.complete_time:type_name -> google.protobuf.Timestamp
-	115, // 132: google.devtools.cloudbuild.v1.UpdateWorkerPoolOperationMetadata.create_time:type_name -> google.protobuf.Timestamp
-	115, // 133: google.devtools.cloudbuild.v1.UpdateWorkerPoolOperationMetadata.complete_time:type_name -> google.protobuf.Timestamp
-	115, // 134: google.devtools.cloudbuild.v1.DeleteWorkerPoolOperationMetadata.create_time:type_name -> google.protobuf.Timestamp
-	115, // 135: google.devtools.cloudbuild.v1.DeleteWorkerPoolOperationMetadata.complete_time:type_name -> google.protobuf.Timestamp
-	2,   // 136: google.devtools.cloudbuild.v1.Build.Warning.priority:type_name -> google.devtools.cloudbuild.v1.Build.Warning.Priority
-	3,   // 137: google.devtools.cloudbuild.v1.Build.FailureInfo.type:type_name -> google.devtools.cloudbuild.v1.Build.FailureInfo.FailureType
-	43,  // 138: google.devtools.cloudbuild.v1.Build.TimingEntry.value:type_name -> google.devtools.cloudbuild.v1.TimeSpan
-	98,  // 139: google.devtools.cloudbuild.v1.Dependency.GitSourceDependency.repository:type_name -> google.devtools.cloudbuild.v1.Dependency.GitSourceRepository
-	43,  // 140: google.devtools.cloudbuild.v1.Artifacts.ArtifactObjects.timing:type_name -> google.devtools.cloudbuild.v1.TimeSpan
-	46,  // 141: google.devtools.cloudbuild.v1.SourceProvenance.FileHashesEntry.value:type_name -> google.devtools.cloudbuild.v1.FileHashes
-	19,  // 142: google.devtools.cloudbuild.v1.PrivatePoolV1Config.NetworkConfig.egress_option:type_name -> google.devtools.cloudbuild.v1.PrivatePoolV1Config.NetworkConfig.EgressOption
-	52,  // 143: google.devtools.cloudbuild.v1.CloudBuild.CreateBuild:input_type -> google.devtools.cloudbuild.v1.CreateBuildRequest
-	53,  // 144: google.devtools.cloudbuild.v1.CloudBuild.GetBuild:input_type -> google.devtools.cloudbuild.v1.GetBuildRequest
-	54,  // 145: google.devtools.cloudbuild.v1.CloudBuild.ListBuilds:input_type -> google.devtools.cloudbuild.v1.ListBuildsRequest
-	56,  // 146: google.devtools.cloudbuild.v1.CloudBuild.CancelBuild:input_type -> google.devtools.cloudbuild.v1.CancelBuildRequest
-	22,  // 147: google.devtools.cloudbuild.v1.CloudBuild.RetryBuild:input_type -> google.devtools.cloudbuild.v1.RetryBuildRequest
-	57,  // 148: google.devtools.cloudbuild.v1.CloudBuild.ApproveBuild:input_type -> google.devtools.cloudbuild.v1.ApproveBuildRequest
-	70,  // 149: google.devtools.cloudbuild.v1.CloudBuild.CreateBuildTrigger:input_type -> google.devtools.cloudbuild.v1.CreateBuildTriggerRequest
-	71,  // 150: google.devtools.cloudbuild.v1.CloudBuild.GetBuildTrigger:input_type -> google.devtools.cloudbuild.v1.GetBuildTriggerRequest
-	72,  // 151: google.devtools.cloudbuild.v1.CloudBuild.ListBuildTriggers:input_type -> google.devtools.cloudbuild.v1.ListBuildTriggersRequest
-	74,  // 152: google.devtools.cloudbuild.v1.CloudBuild.DeleteBuildTrigger:input_type -> google.devtools.cloudbuild.v1.DeleteBuildTriggerRequest
-	75,  // 153: google.devtools.cloudbuild.v1.CloudBuild.UpdateBuildTrigger:input_type -> google.devtools.cloudbuild.v1.UpdateBuildTriggerRequest
-	23,  // 154: google.devtools.cloudbuild.v1.CloudBuild.RunBuildTrigger:input_type -> google.devtools.cloudbuild.v1.RunBuildTriggerRequest
-	77,  // 155: google.devtools.cloudbuild.v1.CloudBuild.ReceiveTriggerWebhook:input_type -> google.devtools.cloudbuild.v1.ReceiveTriggerWebhookRequest
-	83,  // 156: google.devtools.cloudbuild.v1.CloudBuild.CreateWorkerPool:input_type -> google.devtools.cloudbuild.v1.CreateWorkerPoolRequest
-	84,  // 157: google.devtools.cloudbuild.v1.CloudBuild.GetWorkerPool:input_type -> google.devtools.cloudbuild.v1.GetWorkerPoolRequest
-	85,  // 158: google.devtools.cloudbuild.v1.CloudBuild.DeleteWorkerPool:input_type -> google.devtools.cloudbuild.v1.DeleteWorkerPoolRequest
-	86,  // 159: google.devtools.cloudbuild.v1.CloudBuild.UpdateWorkerPool:input_type -> google.devtools.cloudbuild.v1.UpdateWorkerPoolRequest
-	87,  // 160: google.devtools.cloudbuild.v1.CloudBuild.ListWorkerPools:input_type -> google.devtools.cloudbuild.v1.ListWorkerPoolsRequest
-	20,  // 161: google.devtools.cloudbuild.v1.CloudBuild.GetDefaultServiceAccount:input_type -> google.devtools.cloudbuild.v1.GetDefaultServiceAccountRequest
-	118, // 162: google.devtools.cloudbuild.v1.CloudBuild.CreateBuild:output_type -> google.longrunning.Operation
-	39,  // 163: google.devtools.cloudbuild.v1.CloudBuild.GetBuild:output_type -> google.devtools.cloudbuild.v1.Build
-	55,  // 164: google.devtools.cloudbuild.v1.CloudBuild.ListBuilds:output_type -> google.devtools.cloudbuild.v1.ListBuildsResponse
-	39,  // 165: google.devtools.cloudbuild.v1.CloudBuild.CancelBuild:output_type -> google.devtools.cloudbuild.v1.Build
-	118, // 166: google.devtools.cloudbuild.v1.CloudBuild.RetryBuild:output_type -> google.longrunning.Operation
-	118, // 167: google.devtools.cloudbuild.v1.CloudBuild.ApproveBuild:output_type -> google.longrunning.Operation
-	63,  // 168: google.devtools.cloudbuild.v1.CloudBuild.CreateBuildTrigger:output_type -> google.devtools.cloudbuild.v1.BuildTrigger
-	63,  // 169: google.devtools.cloudbuild.v1.CloudBuild.GetBuildTrigger:output_type -> google.devtools.cloudbuild.v1.BuildTrigger
-	73,  // 170: google.devtools.cloudbuild.v1.CloudBuild.ListBuildTriggers:output_type -> google.devtools.cloudbuild.v1.ListBuildTriggersResponse
-	119, // 171: google.devtools.cloudbuild.v1.CloudBuild.DeleteBuildTrigger:output_type -> google.protobuf.Empty
-	63,  // 172: google.devtools.cloudbuild.v1.CloudBuild.UpdateBuildTrigger:output_type -> google.devtools.cloudbuild.v1.BuildTrigger
-	118, // 173: google.devtools.cloudbuild.v1.CloudBuild.RunBuildTrigger:output_type -> google.longrunning.Operation
-	78,  // 174: google.devtools.cloudbuild.v1.CloudBuild.ReceiveTriggerWebhook:output_type -> google.devtools.cloudbuild.v1.ReceiveTriggerWebhookResponse
-	118, // 175: google.devtools.cloudbuild.v1.CloudBuild.CreateWorkerPool:output_type -> google.longrunning.Operation
-	81,  // 176: google.devtools.cloudbuild.v1.CloudBuild.GetWorkerPool:output_type -> google.devtools.cloudbuild.v1.WorkerPool
-	118, // 177: google.devtools.cloudbuild.v1.CloudBuild.DeleteWorkerPool:output_type -> google.longrunning.Operation
-	118, // 178: google.devtools.cloudbuild.v1.CloudBuild.UpdateWorkerPool:output_type -> google.longrunning.Operation
-	88,  // 179: google.devtools.cloudbuild.v1.CloudBuild.ListWorkerPools:output_type -> google.devtools.cloudbuild.v1.ListWorkerPoolsResponse
-	21,  // 180: google.devtools.cloudbuild.v1.CloudBuild.GetDefaultServiceAccount:output_type -> google.devtools.cloudbuild.v1.DefaultServiceAccount
-	162, // [162:181] is the sub-list for method output_type
-	143, // [143:162] is the sub-list for method input_type
-	143, // [143:143] is the sub-list for extension type_name
-	143, // [143:143] is the sub-list for extension extendee
-	0,   // [0:143] is the sub-list for field type_name
+	31,  // 0: google.devtools.cloudbuild.v1.RunBuildTriggerRequest.source:type_name -> google.devtools.cloudbuild.v1.RepoSource
+	2,   // 1: google.devtools.cloudbuild.v1.StorageSource.source_fetcher:type_name -> google.devtools.cloudbuild.v1.StorageSource.SourceFetcher
+	137, // 2: google.devtools.cloudbuild.v1.RepoSource.substitutions:type_name -> google.devtools.cloudbuild.v1.RepoSource.SubstitutionsEntry
+	29,  // 3: google.devtools.cloudbuild.v1.Source.storage_source:type_name -> google.devtools.cloudbuild.v1.StorageSource
+	31,  // 4: google.devtools.cloudbuild.v1.Source.repo_source:type_name -> google.devtools.cloudbuild.v1.RepoSource
+	30,  // 5: google.devtools.cloudbuild.v1.Source.git_source:type_name -> google.devtools.cloudbuild.v1.GitSource
+	32,  // 6: google.devtools.cloudbuild.v1.Source.storage_source_manifest:type_name -> google.devtools.cloudbuild.v1.StorageSourceManifest
+	33,  // 7: google.devtools.cloudbuild.v1.Source.connected_repository:type_name -> google.devtools.cloudbuild.v1.ConnectedRepository
+	35,  // 8: google.devtools.cloudbuild.v1.Source.developer_connect_config:type_name -> google.devtools.cloudbuild.v1.DeveloperConnectConfig
+	53,  // 9: google.devtools.cloudbuild.v1.BuiltImage.push_timing:type_name -> google.devtools.cloudbuild.v1.TimeSpan
+	3,   // 10: google.devtools.cloudbuild.v1.BuiltImage.oci_media_type:type_name -> google.devtools.cloudbuild.v1.BuiltImage.OCIMediaType
+	56,  // 11: google.devtools.cloudbuild.v1.UploadedPythonPackage.file_hashes:type_name -> google.devtools.cloudbuild.v1.FileHashes
+	53,  // 12: google.devtools.cloudbuild.v1.UploadedPythonPackage.push_timing:type_name -> google.devtools.cloudbuild.v1.TimeSpan
+	56,  // 13: google.devtools.cloudbuild.v1.UploadedMavenArtifact.file_hashes:type_name -> google.devtools.cloudbuild.v1.FileHashes
+	53,  // 14: google.devtools.cloudbuild.v1.UploadedMavenArtifact.push_timing:type_name -> google.devtools.cloudbuild.v1.TimeSpan
+	56,  // 15: google.devtools.cloudbuild.v1.UploadedGoModule.file_hashes:type_name -> google.devtools.cloudbuild.v1.FileHashes
+	53,  // 16: google.devtools.cloudbuild.v1.UploadedGoModule.push_timing:type_name -> google.devtools.cloudbuild.v1.TimeSpan
+	56,  // 17: google.devtools.cloudbuild.v1.UploadedNpmPackage.file_hashes:type_name -> google.devtools.cloudbuild.v1.FileHashes
+	53,  // 18: google.devtools.cloudbuild.v1.UploadedNpmPackage.push_timing:type_name -> google.devtools.cloudbuild.v1.TimeSpan
+	56,  // 19: google.devtools.cloudbuild.v1.UploadedGenericArtifact.artifact_fingerprint:type_name -> google.devtools.cloudbuild.v1.FileHashes
+	138, // 20: google.devtools.cloudbuild.v1.UploadedGenericArtifact.file_hashes:type_name -> google.devtools.cloudbuild.v1.UploadedGenericArtifact.FileHashesEntry
+	53,  // 21: google.devtools.cloudbuild.v1.UploadedGenericArtifact.push_timing:type_name -> google.devtools.cloudbuild.v1.TimeSpan
+	44,  // 22: google.devtools.cloudbuild.v1.BuildStep.volumes:type_name -> google.devtools.cloudbuild.v1.Volume
+	53,  // 23: google.devtools.cloudbuild.v1.BuildStep.timing:type_name -> google.devtools.cloudbuild.v1.TimeSpan
+	53,  // 24: google.devtools.cloudbuild.v1.BuildStep.pull_timing:type_name -> google.devtools.cloudbuild.v1.TimeSpan
+	165, // 25: google.devtools.cloudbuild.v1.BuildStep.timeout:type_name -> google.protobuf.Duration
+	4,   // 26: google.devtools.cloudbuild.v1.BuildStep.status:type_name -> google.devtools.cloudbuild.v1.Build.Status
+	43,  // 27: google.devtools.cloudbuild.v1.BuildStep.results:type_name -> google.devtools.cloudbuild.v1.StepResult
+	36,  // 28: google.devtools.cloudbuild.v1.Results.images:type_name -> google.devtools.cloudbuild.v1.BuiltImage
+	139, // 29: google.devtools.cloudbuild.v1.Results.build_step_results:type_name -> google.devtools.cloudbuild.v1.Results.BuildStepResultsEntry
+	53,  // 30: google.devtools.cloudbuild.v1.Results.artifact_timing:type_name -> google.devtools.cloudbuild.v1.TimeSpan
+	37,  // 31: google.devtools.cloudbuild.v1.Results.python_packages:type_name -> google.devtools.cloudbuild.v1.UploadedPythonPackage
+	38,  // 32: google.devtools.cloudbuild.v1.Results.maven_artifacts:type_name -> google.devtools.cloudbuild.v1.UploadedMavenArtifact
+	39,  // 33: google.devtools.cloudbuild.v1.Results.go_modules:type_name -> google.devtools.cloudbuild.v1.UploadedGoModule
+	40,  // 34: google.devtools.cloudbuild.v1.Results.npm_packages:type_name -> google.devtools.cloudbuild.v1.UploadedNpmPackage
+	41,  // 35: google.devtools.cloudbuild.v1.Results.generic_artifacts:type_name -> google.devtools.cloudbuild.v1.UploadedGenericArtifact
+	46,  // 36: google.devtools.cloudbuild.v1.Results.resource_usage:type_name -> google.devtools.cloudbuild.v1.BuildResourceUsage
+	165, // 37: google.devtools.cloudbuild.v1.BuildResourceUsage.total_cpu_duration:type_name -> google.protobuf.Duration
+	140, // 38: google.devtools.cloudbuild.v1.BuildStepResults.results:type_name -> google.devtools.cloudbuild.v1.BuildStepResults.ResultsEntry
+	56,  // 39: google.devtools.cloudbuild.v1.ArtifactResult.file_hash:type_name -> google.devtools.cloudbuild.v1.FileHashes
+	4,   // 40: google.devtools.cloudbuild.v1.Build.status:type_name -> google.devtools.cloudbuild.v1.Build.Status
+	34,  // 41: google.devtools.cloudbuild.v1.Build.source:type_name -> google.devtools.cloudbuild.v1.Source
+	42,  // 42: google.devtools.cloudbuild.v1.Build.steps:type_name -> google.devtools.cloudbuild.v1.BuildStep
+	45,  // 43: google.devtools.cloudbuild.v1.Build.results:type_name -> google.devtools.cloudbuild.v1.Results
+	166, // 44: google.devtools.cloudbuild.v1.Build.create_time:type_name -> google.protobuf.Timestamp
+	166, // 45: google.devtools.cloudbuild.v1.Build.start_time:type_name -> google.protobuf.Timestamp
+	166, // 46: google.devtools.cloudbuild.v1.Build.finish_time:type_name -> google.protobuf.Timestamp
+	165, // 47: google.devtools.cloudbuild.v1.Build.timeout:type_name -> google.protobuf.Duration
+	165, // 48: google.devtools.cloudbuild.v1.Build.queue_ttl:type_name -> google.protobuf.Duration
+	52,  // 49: google.devtools.cloudbuild.v1.Build.artifacts:type_name -> google.devtools.cloudbuild.v1.Artifacts
+	55,  // 50: google.devtools.cloudbuild.v1.Build.source_provenance:type_name -> google.devtools.cloudbuild.v1.SourceProvenance
+	88,  // 51: google.devtools.cloudbuild.v1.Build.options:type_name -> google.devtools.cloudbuild.v1.BuildOptions
+	143, // 52: google.devtools.cloudbuild.v1.Build.substitutions:type_name -> google.devtools.cloudbuild.v1.Build.SubstitutionsEntry
+	61,  // 53: google.devtools.cloudbuild.v1.Build.secrets:type_name -> google.devtools.cloudbuild.v1.Secret
+	144, // 54: google.devtools.cloudbuild.v1.Build.timing:type_name -> google.devtools.cloudbuild.v1.Build.TimingEntry
+	68,  // 55: google.devtools.cloudbuild.v1.Build.approval:type_name -> google.devtools.cloudbuild.v1.BuildApproval
+	58,  // 56: google.devtools.cloudbuild.v1.Build.available_secrets:type_name -> google.devtools.cloudbuild.v1.Secrets
+	141, // 57: google.devtools.cloudbuild.v1.Build.warnings:type_name -> google.devtools.cloudbuild.v1.Build.Warning
+	51,  // 58: google.devtools.cloudbuild.v1.Build.git_config:type_name -> google.devtools.cloudbuild.v1.GitConfig
+	142, // 59: google.devtools.cloudbuild.v1.Build.failure_info:type_name -> google.devtools.cloudbuild.v1.Build.FailureInfo
+	50,  // 60: google.devtools.cloudbuild.v1.Build.dependencies:type_name -> google.devtools.cloudbuild.v1.Dependency
+	146, // 61: google.devtools.cloudbuild.v1.Dependency.git_source:type_name -> google.devtools.cloudbuild.v1.Dependency.GitSourceDependency
+	145, // 62: google.devtools.cloudbuild.v1.Dependency.generic_artifact:type_name -> google.devtools.cloudbuild.v1.Dependency.GenericArtifactDependency
+	148, // 63: google.devtools.cloudbuild.v1.GitConfig.http:type_name -> google.devtools.cloudbuild.v1.GitConfig.HttpConfig
+	149, // 64: google.devtools.cloudbuild.v1.Artifacts.objects:type_name -> google.devtools.cloudbuild.v1.Artifacts.ArtifactObjects
+	150, // 65: google.devtools.cloudbuild.v1.Artifacts.maven_artifacts:type_name -> google.devtools.cloudbuild.v1.Artifacts.MavenArtifact
+	151, // 66: google.devtools.cloudbuild.v1.Artifacts.go_modules:type_name -> google.devtools.cloudbuild.v1.Artifacts.GoModule
+	152, // 67: google.devtools.cloudbuild.v1.Artifacts.python_packages:type_name -> google.devtools.cloudbuild.v1.Artifacts.PythonPackage
+	153, // 68: google.devtools.cloudbuild.v1.Artifacts.npm_packages:type_name -> google.devtools.cloudbuild.v1.Artifacts.NpmPackage
+	154, // 69: google.devtools.cloudbuild.v1.Artifacts.oci:type_name -> google.devtools.cloudbuild.v1.Artifacts.Oci
+	155, // 70: google.devtools.cloudbuild.v1.Artifacts.generic_artifacts:type_name -> google.devtools.cloudbuild.v1.Artifacts.GenericArtifact
+	166, // 71: google.devtools.cloudbuild.v1.TimeSpan.start_time:type_name -> google.protobuf.Timestamp
+	166, // 72: google.devtools.cloudbuild.v1.TimeSpan.end_time:type_name -> google.protobuf.Timestamp
+	49,  // 73: google.devtools.cloudbuild.v1.BuildOperationMetadata.build:type_name -> google.devtools.cloudbuild.v1.Build
+	29,  // 74: google.devtools.cloudbuild.v1.SourceProvenance.resolved_storage_source:type_name -> google.devtools.cloudbuild.v1.StorageSource
+	31,  // 75: google.devtools.cloudbuild.v1.SourceProvenance.resolved_repo_source:type_name -> google.devtools.cloudbuild.v1.RepoSource
+	32,  // 76: google.devtools.cloudbuild.v1.SourceProvenance.resolved_storage_source_manifest:type_name -> google.devtools.cloudbuild.v1.StorageSourceManifest
+	33,  // 77: google.devtools.cloudbuild.v1.SourceProvenance.resolved_connected_repository:type_name -> google.devtools.cloudbuild.v1.ConnectedRepository
+	30,  // 78: google.devtools.cloudbuild.v1.SourceProvenance.resolved_git_source:type_name -> google.devtools.cloudbuild.v1.GitSource
+	156, // 79: google.devtools.cloudbuild.v1.SourceProvenance.file_hashes:type_name -> google.devtools.cloudbuild.v1.SourceProvenance.FileHashesEntry
+	57,  // 80: google.devtools.cloudbuild.v1.FileHashes.file_hash:type_name -> google.devtools.cloudbuild.v1.Hash
+	7,   // 81: google.devtools.cloudbuild.v1.Hash.type:type_name -> google.devtools.cloudbuild.v1.Hash.HashType
+	60,  // 82: google.devtools.cloudbuild.v1.Secrets.secret_manager:type_name -> google.devtools.cloudbuild.v1.SecretManagerSecret
+	59,  // 83: google.devtools.cloudbuild.v1.Secrets.inline:type_name -> google.devtools.cloudbuild.v1.InlineSecret
+	157, // 84: google.devtools.cloudbuild.v1.InlineSecret.env_map:type_name -> google.devtools.cloudbuild.v1.InlineSecret.EnvMapEntry
+	158, // 85: google.devtools.cloudbuild.v1.Secret.secret_env:type_name -> google.devtools.cloudbuild.v1.Secret.SecretEnvEntry
+	49,  // 86: google.devtools.cloudbuild.v1.CreateBuildRequest.build:type_name -> google.devtools.cloudbuild.v1.Build
+	49,  // 87: google.devtools.cloudbuild.v1.ListBuildsResponse.builds:type_name -> google.devtools.cloudbuild.v1.Build
+	70,  // 88: google.devtools.cloudbuild.v1.ApproveBuildRequest.approval_result:type_name -> google.devtools.cloudbuild.v1.ApprovalResult
+	8,   // 89: google.devtools.cloudbuild.v1.BuildApproval.state:type_name -> google.devtools.cloudbuild.v1.BuildApproval.State
+	69,  // 90: google.devtools.cloudbuild.v1.BuildApproval.config:type_name -> google.devtools.cloudbuild.v1.ApprovalConfig
+	70,  // 91: google.devtools.cloudbuild.v1.BuildApproval.result:type_name -> google.devtools.cloudbuild.v1.ApprovalResult
+	166, // 92: google.devtools.cloudbuild.v1.ApprovalResult.approval_time:type_name -> google.protobuf.Timestamp
+	9,   // 93: google.devtools.cloudbuild.v1.ApprovalResult.decision:type_name -> google.devtools.cloudbuild.v1.ApprovalResult.Decision
+	10,  // 94: google.devtools.cloudbuild.v1.GitRepoSource.repo_type:type_name -> google.devtools.cloudbuild.v1.GitFileSource.RepoType
+	10,  // 95: google.devtools.cloudbuild.v1.GitFileSource.repo_type:type_name -> google.devtools.cloudbuild.v1.GitFileSource.RepoType
+	31,  // 96: google.devtools.cloudbuild.v1.BuildTrigger.trigger_template:type_name -> google.devtools.cloudbuild.v1.RepoSource
+	76,  // 97: google.devtools.cloudbuild.v1.BuildTrigger.github:type_name -> google.devtools.cloudbuild.v1.GitHubEventsConfig
+	77,  // 98: google.devtools.cloudbuild.v1.BuildTrigger.pubsub_config:type_name -> google.devtools.cloudbuild.v1.PubsubConfig
+	78,  // 99: google.devtools.cloudbuild.v1.BuildTrigger.webhook_config:type_name -> google.devtools.cloudbuild.v1.WebhookConfig
+	79,  // 100: google.devtools.cloudbuild.v1.BuildTrigger.bitbucket_server_trigger_config:type_name -> google.devtools.cloudbuild.v1.BitbucketServerTriggerConfig
+	49,  // 101: google.devtools.cloudbuild.v1.BuildTrigger.build:type_name -> google.devtools.cloudbuild.v1.Build
+	72,  // 102: google.devtools.cloudbuild.v1.BuildTrigger.git_file_source:type_name -> google.devtools.cloudbuild.v1.GitFileSource
+	166, // 103: google.devtools.cloudbuild.v1.BuildTrigger.create_time:type_name -> google.protobuf.Timestamp
+	159, // 104: google.devtools.cloudbuild.v1.BuildTrigger.substitutions:type_name -> google.devtools.cloudbuild.v1.BuildTrigger.SubstitutionsEntry
+	71,  // 105: google.devtools.cloudbuild.v1.BuildTrigger.source_to_build:type_name -> google.devtools.cloudbuild.v1.GitRepoSource
+	69,  // 106: google.devtools.cloudbuild.v1.BuildTrigger.approval_config:type_name -> google.devtools.cloudbuild.v1.ApprovalConfig
+	0,   // 107: google.devtools.cloudbuild.v1.BuildTrigger.event_type:type_name -> google.devtools.cloudbuild.v1.EventType
+	11,  // 108: google.devtools.cloudbuild.v1.BuildTrigger.include_build_logs:type_name -> google.devtools.cloudbuild.v1.BuildTrigger.IncludeBuildLogs
+	74,  // 109: google.devtools.cloudbuild.v1.BuildTrigger.repository_event_config:type_name -> google.devtools.cloudbuild.v1.RepositoryEventConfig
+	75,  // 110: google.devtools.cloudbuild.v1.BuildTrigger.developer_connect_event_config:type_name -> google.devtools.cloudbuild.v1.DeveloperConnectEventConfig
+	12,  // 111: google.devtools.cloudbuild.v1.RepositoryEventConfig.repository_type:type_name -> google.devtools.cloudbuild.v1.RepositoryEventConfig.RepositoryType
+	80,  // 112: google.devtools.cloudbuild.v1.RepositoryEventConfig.pull_request:type_name -> google.devtools.cloudbuild.v1.PullRequestFilter
+	81,  // 113: google.devtools.cloudbuild.v1.RepositoryEventConfig.push:type_name -> google.devtools.cloudbuild.v1.PushFilter
+	13,  // 114: google.devtools.cloudbuild.v1.DeveloperConnectEventConfig.git_repository_link_type:type_name -> google.devtools.cloudbuild.v1.DeveloperConnectEventConfig.GitRepositoryLinkType
+	80,  // 115: google.devtools.cloudbuild.v1.DeveloperConnectEventConfig.pull_request:type_name -> google.devtools.cloudbuild.v1.PullRequestFilter
+	81,  // 116: google.devtools.cloudbuild.v1.DeveloperConnectEventConfig.push:type_name -> google.devtools.cloudbuild.v1.PushFilter
+	80,  // 117: google.devtools.cloudbuild.v1.GitHubEventsConfig.pull_request:type_name -> google.devtools.cloudbuild.v1.PullRequestFilter
+	81,  // 118: google.devtools.cloudbuild.v1.GitHubEventsConfig.push:type_name -> google.devtools.cloudbuild.v1.PushFilter
+	14,  // 119: google.devtools.cloudbuild.v1.PubsubConfig.state:type_name -> google.devtools.cloudbuild.v1.PubsubConfig.State
+	15,  // 120: google.devtools.cloudbuild.v1.WebhookConfig.state:type_name -> google.devtools.cloudbuild.v1.WebhookConfig.State
+	80,  // 121: google.devtools.cloudbuild.v1.BitbucketServerTriggerConfig.pull_request:type_name -> google.devtools.cloudbuild.v1.PullRequestFilter
+	81,  // 122: google.devtools.cloudbuild.v1.BitbucketServerTriggerConfig.push:type_name -> google.devtools.cloudbuild.v1.PushFilter
+	93,  // 123: google.devtools.cloudbuild.v1.BitbucketServerTriggerConfig.bitbucket_server_config:type_name -> google.devtools.cloudbuild.v1.BitbucketServerConfig
+	16,  // 124: google.devtools.cloudbuild.v1.PullRequestFilter.comment_control:type_name -> google.devtools.cloudbuild.v1.PullRequestFilter.CommentControl
+	73,  // 125: google.devtools.cloudbuild.v1.CreateBuildTriggerRequest.trigger:type_name -> google.devtools.cloudbuild.v1.BuildTrigger
+	73,  // 126: google.devtools.cloudbuild.v1.ListBuildTriggersResponse.triggers:type_name -> google.devtools.cloudbuild.v1.BuildTrigger
+	73,  // 127: google.devtools.cloudbuild.v1.UpdateBuildTriggerRequest.trigger:type_name -> google.devtools.cloudbuild.v1.BuildTrigger
+	167, // 128: google.devtools.cloudbuild.v1.UpdateBuildTriggerRequest.update_mask:type_name -> google.protobuf.FieldMask
+	7,   // 129: google.devtools.cloudbuild.v1.BuildOptions.source_provenance_hash:type_name -> google.devtools.cloudbuild.v1.Hash.HashType
+	17,  // 130: google.devtools.cloudbuild.v1.BuildOptions.requested_verify_option:type_name -> google.devtools.cloudbuild.v1.BuildOptions.VerifyOption
+	18,  // 131: google.devtools.cloudbuild.v1.BuildOptions.machine_type:type_name -> google.devtools.cloudbuild.v1.BuildOptions.MachineType
+	19,  // 132: google.devtools.cloudbuild.v1.BuildOptions.substitution_option:type_name -> google.devtools.cloudbuild.v1.BuildOptions.SubstitutionOption
+	20,  // 133: google.devtools.cloudbuild.v1.BuildOptions.log_streaming_option:type_name -> google.devtools.cloudbuild.v1.BuildOptions.LogStreamingOption
+	160, // 134: google.devtools.cloudbuild.v1.BuildOptions.pool:type_name -> google.devtools.cloudbuild.v1.BuildOptions.PoolOption
+	21,  // 135: google.devtools.cloudbuild.v1.BuildOptions.logging:type_name -> google.devtools.cloudbuild.v1.BuildOptions.LoggingMode
+	44,  // 136: google.devtools.cloudbuild.v1.BuildOptions.volumes:type_name -> google.devtools.cloudbuild.v1.Volume
+	22,  // 137: google.devtools.cloudbuild.v1.BuildOptions.default_logs_bucket_behavior:type_name -> google.devtools.cloudbuild.v1.BuildOptions.DefaultLogsBucketBehavior
+	1,   // 138: google.devtools.cloudbuild.v1.BuildOptions.ranked_machine_series:type_name -> google.devtools.cloudbuild.v1.MachineSeries
+	168, // 139: google.devtools.cloudbuild.v1.WebhookRequest.body:type_name -> google.api.HttpBody
+	168, // 140: google.devtools.cloudbuild.v1.RegionalWebhookRequest.body:type_name -> google.api.HttpBody
+	168, // 141: google.devtools.cloudbuild.v1.ReceiveTriggerWebhookRequest.body:type_name -> google.api.HttpBody
+	94,  // 142: google.devtools.cloudbuild.v1.BitbucketServerConfig.secrets:type_name -> google.devtools.cloudbuild.v1.BitbucketServerSecrets
+	166, // 143: google.devtools.cloudbuild.v1.BitbucketServerConfig.create_time:type_name -> google.protobuf.Timestamp
+	107, // 144: google.devtools.cloudbuild.v1.BitbucketServerConfig.connected_repositories:type_name -> google.devtools.cloudbuild.v1.BitbucketServerRepositoryId
+	93,  // 145: google.devtools.cloudbuild.v1.CreateBitbucketServerConfigRequest.bitbucket_server_config:type_name -> google.devtools.cloudbuild.v1.BitbucketServerConfig
+	93,  // 146: google.devtools.cloudbuild.v1.UpdateBitbucketServerConfigRequest.bitbucket_server_config:type_name -> google.devtools.cloudbuild.v1.BitbucketServerConfig
+	167, // 147: google.devtools.cloudbuild.v1.UpdateBitbucketServerConfigRequest.update_mask:type_name -> google.protobuf.FieldMask
+	93,  // 148: google.devtools.cloudbuild.v1.ListBitbucketServerConfigsResponse.bitbucket_server_configs:type_name -> google.devtools.cloudbuild.v1.BitbucketServerConfig
+	107, // 149: google.devtools.cloudbuild.v1.RemoveBitbucketServerConnectedRepositoryRequest.connected_repository:type_name -> google.devtools.cloudbuild.v1.BitbucketServerRepositoryId
+	103, // 150: google.devtools.cloudbuild.v1.BatchCreateBitbucketServerConnectedRepositoriesRequest.requests:type_name -> google.devtools.cloudbuild.v1.CreateBitbucketServerConnectedRepositoryRequest
+	105, // 151: google.devtools.cloudbuild.v1.CreateBitbucketServerConnectedRepositoryRequest.bitbucket_server_connected_repository:type_name -> google.devtools.cloudbuild.v1.BitbucketServerConnectedRepository
+	105, // 152: google.devtools.cloudbuild.v1.BatchCreateBitbucketServerConnectedRepositoriesResponse.bitbucket_server_connected_repositories:type_name -> google.devtools.cloudbuild.v1.BitbucketServerConnectedRepository
+	107, // 153: google.devtools.cloudbuild.v1.BitbucketServerConnectedRepository.repo:type_name -> google.devtools.cloudbuild.v1.BitbucketServerRepositoryId
+	169, // 154: google.devtools.cloudbuild.v1.BitbucketServerConnectedRepository.status:type_name -> google.rpc.Status
+	166, // 155: google.devtools.cloudbuild.v1.BatchCreateBitbucketServerConnectedRepositoriesResponseMetadata.create_time:type_name -> google.protobuf.Timestamp
+	166, // 156: google.devtools.cloudbuild.v1.BatchCreateBitbucketServerConnectedRepositoriesResponseMetadata.complete_time:type_name -> google.protobuf.Timestamp
+	107, // 157: google.devtools.cloudbuild.v1.BitbucketServerRepository.repo_id:type_name -> google.devtools.cloudbuild.v1.BitbucketServerRepositoryId
+	108, // 158: google.devtools.cloudbuild.v1.ListBitbucketServerRepositoriesResponse.bitbucket_server_repositories:type_name -> google.devtools.cloudbuild.v1.BitbucketServerRepository
+	166, // 159: google.devtools.cloudbuild.v1.GitHubEnterpriseConfig.create_time:type_name -> google.protobuf.Timestamp
+	112, // 160: google.devtools.cloudbuild.v1.GitHubEnterpriseConfig.secrets:type_name -> google.devtools.cloudbuild.v1.GitHubEnterpriseSecrets
+	111, // 161: google.devtools.cloudbuild.v1.CreateGitHubEnterpriseConfigRequest.config:type_name -> google.devtools.cloudbuild.v1.GitHubEnterpriseConfig
+	111, // 162: google.devtools.cloudbuild.v1.UpdateGitHubEnterpriseConfigRequest.github_enterprise_config:type_name -> google.devtools.cloudbuild.v1.GitHubEnterpriseConfig
+	167, // 163: google.devtools.cloudbuild.v1.UpdateGitHubEnterpriseConfigRequest.update_mask:type_name -> google.protobuf.FieldMask
+	111, // 164: google.devtools.cloudbuild.v1.ListGithubEnterpriseConfigsResponse.configs:type_name -> google.devtools.cloudbuild.v1.GitHubEnterpriseConfig
+	161, // 165: google.devtools.cloudbuild.v1.WorkerPool.annotations:type_name -> google.devtools.cloudbuild.v1.WorkerPool.AnnotationsEntry
+	166, // 166: google.devtools.cloudbuild.v1.WorkerPool.create_time:type_name -> google.protobuf.Timestamp
+	166, // 167: google.devtools.cloudbuild.v1.WorkerPool.update_time:type_name -> google.protobuf.Timestamp
+	166, // 168: google.devtools.cloudbuild.v1.WorkerPool.delete_time:type_name -> google.protobuf.Timestamp
+	23,  // 169: google.devtools.cloudbuild.v1.WorkerPool.state:type_name -> google.devtools.cloudbuild.v1.WorkerPool.State
+	120, // 170: google.devtools.cloudbuild.v1.WorkerPool.private_pool_v1_config:type_name -> google.devtools.cloudbuild.v1.PrivatePoolV1Config
+	162, // 171: google.devtools.cloudbuild.v1.PrivatePoolV1Config.worker_config:type_name -> google.devtools.cloudbuild.v1.PrivatePoolV1Config.WorkerConfig
+	163, // 172: google.devtools.cloudbuild.v1.PrivatePoolV1Config.network_config:type_name -> google.devtools.cloudbuild.v1.PrivatePoolV1Config.NetworkConfig
+	164, // 173: google.devtools.cloudbuild.v1.PrivatePoolV1Config.private_service_connect:type_name -> google.devtools.cloudbuild.v1.PrivatePoolV1Config.PrivateServiceConnect
+	119, // 174: google.devtools.cloudbuild.v1.CreateWorkerPoolRequest.worker_pool:type_name -> google.devtools.cloudbuild.v1.WorkerPool
+	119, // 175: google.devtools.cloudbuild.v1.UpdateWorkerPoolRequest.worker_pool:type_name -> google.devtools.cloudbuild.v1.WorkerPool
+	167, // 176: google.devtools.cloudbuild.v1.UpdateWorkerPoolRequest.update_mask:type_name -> google.protobuf.FieldMask
+	119, // 177: google.devtools.cloudbuild.v1.ListWorkerPoolsResponse.worker_pools:type_name -> google.devtools.cloudbuild.v1.WorkerPool
+	166, // 178: google.devtools.cloudbuild.v1.CreateWorkerPoolOperationMetadata.create_time:type_name -> google.protobuf.Timestamp
+	166, // 179: google.devtools.cloudbuild.v1.CreateWorkerPoolOperationMetadata.complete_time:type_name -> google.protobuf.Timestamp
+	166, // 180: google.devtools.cloudbuild.v1.UpdateWorkerPoolOperationMetadata.create_time:type_name -> google.protobuf.Timestamp
+	166, // 181: google.devtools.cloudbuild.v1.UpdateWorkerPoolOperationMetadata.complete_time:type_name -> google.protobuf.Timestamp
+	166, // 182: google.devtools.cloudbuild.v1.DeleteWorkerPoolOperationMetadata.create_time:type_name -> google.protobuf.Timestamp
+	166, // 183: google.devtools.cloudbuild.v1.DeleteWorkerPoolOperationMetadata.complete_time:type_name -> google.protobuf.Timestamp
+	166, // 184: google.devtools.cloudbuild.v1.CreateGitHubEnterpriseConfigOperationMetadata.create_time:type_name -> google.protobuf.Timestamp
+	166, // 185: google.devtools.cloudbuild.v1.CreateGitHubEnterpriseConfigOperationMetadata.complete_time:type_name -> google.protobuf.Timestamp
+	166, // 186: google.devtools.cloudbuild.v1.UpdateGitHubEnterpriseConfigOperationMetadata.create_time:type_name -> google.protobuf.Timestamp
+	166, // 187: google.devtools.cloudbuild.v1.UpdateGitHubEnterpriseConfigOperationMetadata.complete_time:type_name -> google.protobuf.Timestamp
+	166, // 188: google.devtools.cloudbuild.v1.DeleteGitHubEnterpriseConfigOperationMetadata.create_time:type_name -> google.protobuf.Timestamp
+	166, // 189: google.devtools.cloudbuild.v1.DeleteGitHubEnterpriseConfigOperationMetadata.complete_time:type_name -> google.protobuf.Timestamp
+	166, // 190: google.devtools.cloudbuild.v1.ProcessAppManifestCallbackOperationMetadata.create_time:type_name -> google.protobuf.Timestamp
+	166, // 191: google.devtools.cloudbuild.v1.ProcessAppManifestCallbackOperationMetadata.complete_time:type_name -> google.protobuf.Timestamp
+	166, // 192: google.devtools.cloudbuild.v1.CreateBitbucketServerConfigOperationMetadata.create_time:type_name -> google.protobuf.Timestamp
+	166, // 193: google.devtools.cloudbuild.v1.CreateBitbucketServerConfigOperationMetadata.complete_time:type_name -> google.protobuf.Timestamp
+	166, // 194: google.devtools.cloudbuild.v1.UpdateBitbucketServerConfigOperationMetadata.create_time:type_name -> google.protobuf.Timestamp
+	166, // 195: google.devtools.cloudbuild.v1.UpdateBitbucketServerConfigOperationMetadata.complete_time:type_name -> google.protobuf.Timestamp
+	166, // 196: google.devtools.cloudbuild.v1.DeleteBitbucketServerConfigOperationMetadata.create_time:type_name -> google.protobuf.Timestamp
+	166, // 197: google.devtools.cloudbuild.v1.DeleteBitbucketServerConfigOperationMetadata.complete_time:type_name -> google.protobuf.Timestamp
+	56,  // 198: google.devtools.cloudbuild.v1.UploadedGenericArtifact.FileHashesEntry.value:type_name -> google.devtools.cloudbuild.v1.FileHashes
+	47,  // 199: google.devtools.cloudbuild.v1.Results.BuildStepResultsEntry.value:type_name -> google.devtools.cloudbuild.v1.BuildStepResults
+	5,   // 200: google.devtools.cloudbuild.v1.Build.Warning.priority:type_name -> google.devtools.cloudbuild.v1.Build.Warning.Priority
+	6,   // 201: google.devtools.cloudbuild.v1.Build.FailureInfo.type:type_name -> google.devtools.cloudbuild.v1.Build.FailureInfo.FailureType
+	53,  // 202: google.devtools.cloudbuild.v1.Build.TimingEntry.value:type_name -> google.devtools.cloudbuild.v1.TimeSpan
+	147, // 203: google.devtools.cloudbuild.v1.Dependency.GitSourceDependency.repository:type_name -> google.devtools.cloudbuild.v1.Dependency.GitSourceRepository
+	53,  // 204: google.devtools.cloudbuild.v1.Artifacts.ArtifactObjects.timing:type_name -> google.devtools.cloudbuild.v1.TimeSpan
+	56,  // 205: google.devtools.cloudbuild.v1.SourceProvenance.FileHashesEntry.value:type_name -> google.devtools.cloudbuild.v1.FileHashes
+	1,   // 206: google.devtools.cloudbuild.v1.PrivatePoolV1Config.WorkerConfig.ranked_machine_series:type_name -> google.devtools.cloudbuild.v1.MachineSeries
+	24,  // 207: google.devtools.cloudbuild.v1.PrivatePoolV1Config.NetworkConfig.egress_option:type_name -> google.devtools.cloudbuild.v1.PrivatePoolV1Config.NetworkConfig.EgressOption
+	62,  // 208: google.devtools.cloudbuild.v1.CloudBuild.CreateBuild:input_type -> google.devtools.cloudbuild.v1.CreateBuildRequest
+	63,  // 209: google.devtools.cloudbuild.v1.CloudBuild.GetBuild:input_type -> google.devtools.cloudbuild.v1.GetBuildRequest
+	64,  // 210: google.devtools.cloudbuild.v1.CloudBuild.ListBuilds:input_type -> google.devtools.cloudbuild.v1.ListBuildsRequest
+	66,  // 211: google.devtools.cloudbuild.v1.CloudBuild.CancelBuild:input_type -> google.devtools.cloudbuild.v1.CancelBuildRequest
+	27,  // 212: google.devtools.cloudbuild.v1.CloudBuild.RetryBuild:input_type -> google.devtools.cloudbuild.v1.RetryBuildRequest
+	67,  // 213: google.devtools.cloudbuild.v1.CloudBuild.ApproveBuild:input_type -> google.devtools.cloudbuild.v1.ApproveBuildRequest
+	82,  // 214: google.devtools.cloudbuild.v1.CloudBuild.CreateBuildTrigger:input_type -> google.devtools.cloudbuild.v1.CreateBuildTriggerRequest
+	83,  // 215: google.devtools.cloudbuild.v1.CloudBuild.GetBuildTrigger:input_type -> google.devtools.cloudbuild.v1.GetBuildTriggerRequest
+	84,  // 216: google.devtools.cloudbuild.v1.CloudBuild.ListBuildTriggers:input_type -> google.devtools.cloudbuild.v1.ListBuildTriggersRequest
+	86,  // 217: google.devtools.cloudbuild.v1.CloudBuild.DeleteBuildTrigger:input_type -> google.devtools.cloudbuild.v1.DeleteBuildTriggerRequest
+	87,  // 218: google.devtools.cloudbuild.v1.CloudBuild.UpdateBuildTrigger:input_type -> google.devtools.cloudbuild.v1.UpdateBuildTriggerRequest
+	28,  // 219: google.devtools.cloudbuild.v1.CloudBuild.RunBuildTrigger:input_type -> google.devtools.cloudbuild.v1.RunBuildTriggerRequest
+	89,  // 220: google.devtools.cloudbuild.v1.CloudBuild.ReceiveGitHubDotComWebhook:input_type -> google.devtools.cloudbuild.v1.WebhookRequest
+	90,  // 221: google.devtools.cloudbuild.v1.CloudBuild.ReceiveRegionalWebhook:input_type -> google.devtools.cloudbuild.v1.RegionalWebhookRequest
+	89,  // 222: google.devtools.cloudbuild.v1.CloudBuild.ReceiveWebhook:input_type -> google.devtools.cloudbuild.v1.WebhookRequest
+	91,  // 223: google.devtools.cloudbuild.v1.CloudBuild.ReceiveTriggerWebhook:input_type -> google.devtools.cloudbuild.v1.ReceiveTriggerWebhookRequest
+	95,  // 224: google.devtools.cloudbuild.v1.CloudBuild.CreateBitbucketServerConfig:input_type -> google.devtools.cloudbuild.v1.CreateBitbucketServerConfigRequest
+	96,  // 225: google.devtools.cloudbuild.v1.CloudBuild.UpdateBitbucketServerConfig:input_type -> google.devtools.cloudbuild.v1.UpdateBitbucketServerConfigRequest
+	97,  // 226: google.devtools.cloudbuild.v1.CloudBuild.GetBitbucketServerConfig:input_type -> google.devtools.cloudbuild.v1.GetBitbucketServerConfigRequest
+	98,  // 227: google.devtools.cloudbuild.v1.CloudBuild.ListBitbucketServerConfigs:input_type -> google.devtools.cloudbuild.v1.ListBitbucketServerConfigsRequest
+	101, // 228: google.devtools.cloudbuild.v1.CloudBuild.DeleteBitbucketServerConfig:input_type -> google.devtools.cloudbuild.v1.DeleteBitbucketServerConfigRequest
+	109, // 229: google.devtools.cloudbuild.v1.CloudBuild.ListBitbucketServerRepositories:input_type -> google.devtools.cloudbuild.v1.ListBitbucketServerRepositoriesRequest
+	100, // 230: google.devtools.cloudbuild.v1.CloudBuild.RemoveBitbucketServerConnectedRepository:input_type -> google.devtools.cloudbuild.v1.RemoveBitbucketServerConnectedRepositoryRequest
+	102, // 231: google.devtools.cloudbuild.v1.CloudBuild.BatchCreateBitbucketServerConnectedRepositories:input_type -> google.devtools.cloudbuild.v1.BatchCreateBitbucketServerConnectedRepositoriesRequest
+	113, // 232: google.devtools.cloudbuild.v1.CloudBuild.CreateGitHubEnterpriseConfig:input_type -> google.devtools.cloudbuild.v1.CreateGitHubEnterpriseConfigRequest
+	114, // 233: google.devtools.cloudbuild.v1.CloudBuild.UpdateGitHubEnterpriseConfig:input_type -> google.devtools.cloudbuild.v1.UpdateGitHubEnterpriseConfigRequest
+	115, // 234: google.devtools.cloudbuild.v1.CloudBuild.GetGitHubEnterpriseConfig:input_type -> google.devtools.cloudbuild.v1.GetGitHubEnterpriseConfigRequest
+	116, // 235: google.devtools.cloudbuild.v1.CloudBuild.ListGitHubEnterpriseConfigs:input_type -> google.devtools.cloudbuild.v1.ListGithubEnterpriseConfigsRequest
+	118, // 236: google.devtools.cloudbuild.v1.CloudBuild.DeleteGitHubEnterpriseConfig:input_type -> google.devtools.cloudbuild.v1.DeleteGitHubEnterpriseConfigRequest
+	121, // 237: google.devtools.cloudbuild.v1.CloudBuild.CreateWorkerPool:input_type -> google.devtools.cloudbuild.v1.CreateWorkerPoolRequest
+	122, // 238: google.devtools.cloudbuild.v1.CloudBuild.GetWorkerPool:input_type -> google.devtools.cloudbuild.v1.GetWorkerPoolRequest
+	123, // 239: google.devtools.cloudbuild.v1.CloudBuild.DeleteWorkerPool:input_type -> google.devtools.cloudbuild.v1.DeleteWorkerPoolRequest
+	124, // 240: google.devtools.cloudbuild.v1.CloudBuild.UpdateWorkerPool:input_type -> google.devtools.cloudbuild.v1.UpdateWorkerPoolRequest
+	125, // 241: google.devtools.cloudbuild.v1.CloudBuild.ListWorkerPools:input_type -> google.devtools.cloudbuild.v1.ListWorkerPoolsRequest
+	25,  // 242: google.devtools.cloudbuild.v1.CloudBuild.GetDefaultServiceAccount:input_type -> google.devtools.cloudbuild.v1.GetDefaultServiceAccountRequest
+	170, // 243: google.devtools.cloudbuild.v1.CloudBuild.CreateBuild:output_type -> google.longrunning.Operation
+	49,  // 244: google.devtools.cloudbuild.v1.CloudBuild.GetBuild:output_type -> google.devtools.cloudbuild.v1.Build
+	65,  // 245: google.devtools.cloudbuild.v1.CloudBuild.ListBuilds:output_type -> google.devtools.cloudbuild.v1.ListBuildsResponse
+	49,  // 246: google.devtools.cloudbuild.v1.CloudBuild.CancelBuild:output_type -> google.devtools.cloudbuild.v1.Build
+	170, // 247: google.devtools.cloudbuild.v1.CloudBuild.RetryBuild:output_type -> google.longrunning.Operation
+	170, // 248: google.devtools.cloudbuild.v1.CloudBuild.ApproveBuild:output_type -> google.longrunning.Operation
+	73,  // 249: google.devtools.cloudbuild.v1.CloudBuild.CreateBuildTrigger:output_type -> google.devtools.cloudbuild.v1.BuildTrigger
+	73,  // 250: google.devtools.cloudbuild.v1.CloudBuild.GetBuildTrigger:output_type -> google.devtools.cloudbuild.v1.BuildTrigger
+	85,  // 251: google.devtools.cloudbuild.v1.CloudBuild.ListBuildTriggers:output_type -> google.devtools.cloudbuild.v1.ListBuildTriggersResponse
+	171, // 252: google.devtools.cloudbuild.v1.CloudBuild.DeleteBuildTrigger:output_type -> google.protobuf.Empty
+	73,  // 253: google.devtools.cloudbuild.v1.CloudBuild.UpdateBuildTrigger:output_type -> google.devtools.cloudbuild.v1.BuildTrigger
+	170, // 254: google.devtools.cloudbuild.v1.CloudBuild.RunBuildTrigger:output_type -> google.longrunning.Operation
+	171, // 255: google.devtools.cloudbuild.v1.CloudBuild.ReceiveGitHubDotComWebhook:output_type -> google.protobuf.Empty
+	171, // 256: google.devtools.cloudbuild.v1.CloudBuild.ReceiveRegionalWebhook:output_type -> google.protobuf.Empty
+	171, // 257: google.devtools.cloudbuild.v1.CloudBuild.ReceiveWebhook:output_type -> google.protobuf.Empty
+	92,  // 258: google.devtools.cloudbuild.v1.CloudBuild.ReceiveTriggerWebhook:output_type -> google.devtools.cloudbuild.v1.ReceiveTriggerWebhookResponse
+	170, // 259: google.devtools.cloudbuild.v1.CloudBuild.CreateBitbucketServerConfig:output_type -> google.longrunning.Operation
+	170, // 260: google.devtools.cloudbuild.v1.CloudBuild.UpdateBitbucketServerConfig:output_type -> google.longrunning.Operation
+	93,  // 261: google.devtools.cloudbuild.v1.CloudBuild.GetBitbucketServerConfig:output_type -> google.devtools.cloudbuild.v1.BitbucketServerConfig
+	99,  // 262: google.devtools.cloudbuild.v1.CloudBuild.ListBitbucketServerConfigs:output_type -> google.devtools.cloudbuild.v1.ListBitbucketServerConfigsResponse
+	170, // 263: google.devtools.cloudbuild.v1.CloudBuild.DeleteBitbucketServerConfig:output_type -> google.longrunning.Operation
+	110, // 264: google.devtools.cloudbuild.v1.CloudBuild.ListBitbucketServerRepositories:output_type -> google.devtools.cloudbuild.v1.ListBitbucketServerRepositoriesResponse
+	171, // 265: google.devtools.cloudbuild.v1.CloudBuild.RemoveBitbucketServerConnectedRepository:output_type -> google.protobuf.Empty
+	170, // 266: google.devtools.cloudbuild.v1.CloudBuild.BatchCreateBitbucketServerConnectedRepositories:output_type -> google.longrunning.Operation
+	170, // 267: google.devtools.cloudbuild.v1.CloudBuild.CreateGitHubEnterpriseConfig:output_type -> google.longrunning.Operation
+	170, // 268: google.devtools.cloudbuild.v1.CloudBuild.UpdateGitHubEnterpriseConfig:output_type -> google.longrunning.Operation
+	111, // 269: google.devtools.cloudbuild.v1.CloudBuild.GetGitHubEnterpriseConfig:output_type -> google.devtools.cloudbuild.v1.GitHubEnterpriseConfig
+	117, // 270: google.devtools.cloudbuild.v1.CloudBuild.ListGitHubEnterpriseConfigs:output_type -> google.devtools.cloudbuild.v1.ListGithubEnterpriseConfigsResponse
+	170, // 271: google.devtools.cloudbuild.v1.CloudBuild.DeleteGitHubEnterpriseConfig:output_type -> google.longrunning.Operation
+	170, // 272: google.devtools.cloudbuild.v1.CloudBuild.CreateWorkerPool:output_type -> google.longrunning.Operation
+	119, // 273: google.devtools.cloudbuild.v1.CloudBuild.GetWorkerPool:output_type -> google.devtools.cloudbuild.v1.WorkerPool
+	170, // 274: google.devtools.cloudbuild.v1.CloudBuild.DeleteWorkerPool:output_type -> google.longrunning.Operation
+	170, // 275: google.devtools.cloudbuild.v1.CloudBuild.UpdateWorkerPool:output_type -> google.longrunning.Operation
+	126, // 276: google.devtools.cloudbuild.v1.CloudBuild.ListWorkerPools:output_type -> google.devtools.cloudbuild.v1.ListWorkerPoolsResponse
+	26,  // 277: google.devtools.cloudbuild.v1.CloudBuild.GetDefaultServiceAccount:output_type -> google.devtools.cloudbuild.v1.DefaultServiceAccount
+	243, // [243:278] is the sub-list for method output_type
+	208, // [208:243] is the sub-list for method input_type
+	208, // [208:208] is the sub-list for extension type_name
+	208, // [208:208] is the sub-list for extension extendee
+	0,   // [0:208] is the sub-list for field type_name
 }
 
 func init() { file_google_devtools_cloudbuild_v1_cloudbuild_proto_init() }
@@ -10104,59 +14164,71 @@ func file_google_devtools_cloudbuild_v1_cloudbuild_proto_init() {
 		(*Source_GitSource)(nil),
 		(*Source_StorageSourceManifest)(nil),
 		(*Source_ConnectedRepository)(nil),
+		(*Source_DeveloperConnectConfig)(nil),
 	}
-	file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[15].OneofWrappers = []any{}
-	file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[20].OneofWrappers = []any{
+	file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[17].OneofWrappers = []any{}
+	file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[25].OneofWrappers = []any{
 		(*Dependency_Empty)(nil),
 		(*Dependency_GitSource)(nil),
+		(*Dependency_GenericArtifact)(nil),
 	}
-	file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[41].OneofWrappers = []any{
+	file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[46].OneofWrappers = []any{
 		(*GitRepoSource_Repository)(nil),
 		(*GitRepoSource_GithubEnterpriseConfig)(nil),
+		(*GitRepoSource_BitbucketServerConfig)(nil),
 	}
-	file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[42].OneofWrappers = []any{
+	file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[47].OneofWrappers = []any{
 		(*GitFileSource_Repository)(nil),
 		(*GitFileSource_GithubEnterpriseConfig)(nil),
+		(*GitFileSource_BitbucketServerConfig)(nil),
 	}
-	file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[43].OneofWrappers = []any{
+	file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[48].OneofWrappers = []any{
 		(*BuildTrigger_Autodetect)(nil),
 		(*BuildTrigger_Build)(nil),
 		(*BuildTrigger_Filename)(nil),
 		(*BuildTrigger_GitFileSource)(nil),
 	}
-	file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[44].OneofWrappers = []any{
+	file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[49].OneofWrappers = []any{
 		(*RepositoryEventConfig_PullRequest)(nil),
 		(*RepositoryEventConfig_Push)(nil),
 	}
-	file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[45].OneofWrappers = []any{
+	file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[50].OneofWrappers = []any{
+		(*DeveloperConnectEventConfig_PullRequest)(nil),
+		(*DeveloperConnectEventConfig_Push)(nil),
+	}
+	file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[51].OneofWrappers = []any{
 		(*GitHubEventsConfig_PullRequest)(nil),
 		(*GitHubEventsConfig_Push)(nil),
 	}
-	file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[47].OneofWrappers = []any{
+	file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[53].OneofWrappers = []any{
 		(*WebhookConfig_Secret)(nil),
 	}
-	file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[48].OneofWrappers = []any{
+	file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[54].OneofWrappers = []any{
+		(*BitbucketServerTriggerConfig_PullRequest)(nil),
+		(*BitbucketServerTriggerConfig_Push)(nil),
+	}
+	file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[55].OneofWrappers = []any{
 		(*PullRequestFilter_Branch)(nil),
 	}
-	file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[49].OneofWrappers = []any{
+	file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[56].OneofWrappers = []any{
 		(*PushFilter_Branch)(nil),
 		(*PushFilter_Tag)(nil),
 	}
-	file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[61].OneofWrappers = []any{
+	file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[94].OneofWrappers = []any{
 		(*WorkerPool_PrivatePoolV1Config)(nil),
 	}
-	file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[78].OneofWrappers = []any{
+	file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[122].OneofWrappers = []any{
 		(*Dependency_GitSourceRepository_Url)(nil),
 		(*Dependency_GitSourceRepository_DeveloperConnect)(nil),
 	}
-	file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[91].OneofWrappers = []any{}
+	file_google_devtools_cloudbuild_v1_cloudbuild_proto_msgTypes[137].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDesc), len(file_google_devtools_cloudbuild_v1_cloudbuild_proto_rawDesc)),
-			NumEnums:      20,
-			NumMessages:   94,
+			NumEnums:      25,
+			NumMessages:   140,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

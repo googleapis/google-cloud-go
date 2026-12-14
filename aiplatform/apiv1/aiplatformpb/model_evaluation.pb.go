@@ -87,6 +87,7 @@ type ModelEvaluation struct {
 	// Aggregated explanation metrics for the Model's prediction output over the
 	// data this ModelEvaluation uses. This field is populated only if the Model
 	// is evaluated with explanations, and only for AutoML tabular Models.
+	//
 	ModelExplanation *ModelExplanation `protobuf:"bytes,8,opt,name=model_explanation,json=modelExplanation,proto3" json:"model_explanation,omitempty"`
 	// Describes the values of
 	// [ExplanationSpec][google.cloud.aiplatform.v1.ExplanationSpec] that are used
@@ -214,8 +215,8 @@ type ModelEvaluation_ModelEvaluationExplanationSpec struct {
 	//
 	// For AutoML Image Classification models, possible values are:
 	//
-	//   - `image-integrated-gradients`
-	//   - `image-xrai`
+	//   * `image-integrated-gradients`
+	//   * `image-xrai`
 	ExplanationType string `protobuf:"bytes,1,opt,name=explanation_type,json=explanationType,proto3" json:"explanation_type,omitempty"`
 	// Explanation spec details.
 	ExplanationSpec *ExplanationSpec `protobuf:"bytes,2,opt,name=explanation_spec,json=explanationSpec,proto3" json:"explanation_spec,omitempty"`
@@ -271,14 +272,14 @@ var File_google_cloud_aiplatform_v1_model_evaluation_proto protoreflect.FileDesc
 
 const file_google_cloud_aiplatform_v1_model_evaluation_proto_rawDesc = "" +
 	"\n" +
-	"1google/cloud/aiplatform/v1/model_evaluation.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a,google/cloud/aiplatform/v1/explanation.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xae\a\n" +
-	"\x0fModelEvaluation\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\x03R\x04name\x12!\n" +
+	"1google/cloud/aiplatform/v1/model_evaluation.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a,google/cloud/aiplatform/v1/explanation.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xb0\a\n" +
+	"\x0fModelEvaluation\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\x04name\x12!\n" +
 	"\fdisplay_name\x18\n" +
 	" \x01(\tR\vdisplayName\x12,\n" +
 	"\x12metrics_schema_uri\x18\x02 \x01(\tR\x10metricsSchemaUri\x120\n" +
-	"\ametrics\x18\x03 \x01(\v2\x16.google.protobuf.ValueR\ametrics\x12@\n" +
-	"\vcreate_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
+	"\ametrics\x18\x03 \x01(\v2\x16.google.protobuf.ValueR\ametrics\x12A\n" +
+	"\vcreate_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
 	"createTime\x12)\n" +
 	"\x10slice_dimensions\x18\x05 \x03(\tR\x0fsliceDimensions\x12/\n" +
 	"\x14data_item_schema_uri\x18\x06 \x01(\tR\x11dataItemSchemaUri\x122\n" +

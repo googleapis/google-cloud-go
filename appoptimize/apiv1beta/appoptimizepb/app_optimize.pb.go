@@ -127,25 +127,25 @@ type Report struct {
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Required. A list of dimensions to include in the report. Supported values:
 	//
-	//   - `project`
-	//   - `application`
-	//   - `service_or_workload`
-	//   - `resource`
-	//   - `resource_type`
-	//   - `location`
-	//   - `product_display_name`
-	//   - `sku`
-	//   - `month`
-	//   - `day`
-	//   - `hour`
+	//   * `project`
+	//   * `application`
+	//   * `service_or_workload`
+	//   * `resource`
+	//   * `resource_type`
+	//   * `location`
+	//   * `product_display_name`
+	//   * `sku`
+	//   * `month`
+	//   * `day`
+	//   * `hour`
 	//
 	// To aggregate results by time, specify at least one time dimension
 	// (`month`, `day`, or `hour`). All time dimensions use Pacific Time,
 	// respect Daylight Saving Time (DST), and follow these ISO 8601 formats:
 	//
-	//   - `month`: `YYYY-MM` (e.g., `2024-01`)
-	//   - `day`: `YYYY-MM-DD` (e.g., `2024-01-10`)
-	//   - `hour`: `YYYY-MM-DDTHH` (e.g., `2024-01-10T00`)
+	//   * `month`: `YYYY-MM` (e.g., `2024-01`)
+	//   * `day`: `YYYY-MM-DD` (e.g., `2024-01-10`)
+	//   * `hour`: `YYYY-MM-DDTHH` (e.g., `2024-01-10T00`)
 	//
 	// If the time range filter does not align with the selected time dimension,
 	// the range is expanded to encompass the full period of the finest-grained
@@ -157,15 +157,15 @@ type Report struct {
 	Dimensions []string `protobuf:"bytes,2,rep,name=dimensions,proto3" json:"dimensions,omitempty"`
 	// Required. A list of metrics to include in the report. Supported values:
 	//
-	//   - `cost`
-	//   - `cpu_mean_utilization`
-	//   - `cpu_usage_core_seconds`
-	//   - `cpu_allocation_core_seconds`
-	//   - `cpu_p95_utilization`
-	//   - `memory_mean_utilization`
-	//   - `memory_usage_byte_seconds`
-	//   - `memory_allocation_byte_seconds`
-	//   - `memory_p95_utilization`
+	//   * `cost`
+	//   * `cpu_mean_utilization`
+	//   * `cpu_usage_core_seconds`
+	//   * `cpu_allocation_core_seconds`
+	//   * `cpu_p95_utilization`
+	//   * `memory_mean_utilization`
+	//   * `memory_usage_byte_seconds`
+	//   * `memory_allocation_byte_seconds`
+	//   * `memory_p95_utilization`
 	Metrics []string `protobuf:"bytes,7,rep,name=metrics,proto3" json:"metrics,omitempty"`
 	// Optional. The resource containers for which to fetch data. Default is the
 	// project specified in the report's parent.
@@ -176,32 +176,32 @@ type Report struct {
 	// Predicates may refer to any dimension. Filtering must conform to these
 	// constraints:
 	//
-	//   - All string field predicates must use exact string matches.
-	//   - Multiple predicates referring to the same string field must be joined
+	//   * All string field predicates must use exact string matches.
+	//   * Multiple predicates referring to the same string field must be joined
 	//     using the logical OR operator ('||').
-	//   - All other predicates must be joined using the logical AND operator
+	//   * All other predicates must be joined using the logical AND operator
 	//     (`&&`).
-	//   - A predicate on a time dimension (e.g., `day`) specifying the start time
+	//   * A predicate on a time dimension (e.g., `day`) specifying the start time
 	//     must use a greater-than-or-equal-to comparison (`>=`).
-	//   - A predicate on a time dimension specifying the end time must use a
+	//   * A predicate on a time dimension specifying the end time must use a
 	//     less-than comparison (`<`).
 	//
 	// Examples:
 	//
-	//  1. Filter by a specific resource type:
-	//     `"resource_type == 'compute.googleapis.com/Instance'"`
+	//   1. Filter by a specific resource type:
+	//      `"resource_type == 'compute.googleapis.com/Instance'"`
 	//
-	//  2. Filter data points that fall within a specific absolute time interval:
-	//     `"hour >= timestamp('2024-01-01T00:00:00Z') &&
-	//     hour < timestamp('2024-02-01T00:00:00Z')"`
+	//   2. Filter data points that fall within a specific absolute time interval:
+	//      `"hour >= timestamp('2024-01-01T00:00:00Z') &&
+	//      hour < timestamp('2024-02-01T00:00:00Z')"`
 	//
-	//  3. Filter data points that fall within the past 72 hours:
-	//     `"hour >= now - duration('72h')"`
+	//   3. Filter data points that fall within the past 72 hours:
+	//      `"hour >= now - duration('72h')"`
 	//
-	//  4. Combine string predicate with time interval predicate:
-	//     `"(location == 'us-east1' || location == 'us-west1') &&
-	//     hour >= timestamp('2023-12-01T00:00:00Z') &&
-	//     hour < timestamp('2024-02-01T00:00:00Z')"`
+	//   4. Combine string predicate with time interval predicate:
+	//      `"(location == 'us-east1' || location == 'us-west1') &&
+	//       hour >= timestamp('2023-12-01T00:00:00Z') &&
+	//       hour < timestamp('2024-02-01T00:00:00Z')"`
 	//
 	// If the filter omits time dimensions (`month`, `day`, `hour`), the report
 	// defaults to a 7-day range ending at the previous Pacific Time midnight,
@@ -778,20 +778,20 @@ type Column struct {
 	//
 	// This field:
 	//
-	//   - Contains only letters (a-z, A-Z), numbers (0-9), or underscores (_);
-	//   - Start with a letter or underscore; and
-	//   - Has a maximum length is 128 characters.
+	//   * Contains only letters (a-z, A-Z), numbers (0-9), or underscores (_);
+	//   * Start with a letter or underscore; and
+	//   * Has a maximum length is 128 characters.
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// The data type of the column.
 	//
 	// Supported values include:
 	//
-	//   - `STRING`
-	//   - `INT64`
-	//   - `FLOAT64`
-	//   - `BOOLEAN`
-	//   - `TIMESTAMP`
-	//   - `RECORD`
+	//   * `STRING`
+	//   * `INT64`
+	//   * `FLOAT64`
+	//   * `BOOLEAN`
+	//   * `TIMESTAMP`
+	//   * `RECORD`
 	//
 	// `RECORD` indicates that the field contains a nested schema, described in
 	// the `columns` property of this `Column`.
@@ -801,9 +801,9 @@ type Column struct {
 	//
 	// Possible values:
 	//
-	//   - `NULLABLE`: The column allows NULL values.
-	//   - `REQUIRED`: The column does not allow NULL values.
-	//   - `REPEATED`: The column contains an array of values.
+	//   * `NULLABLE`: The column allows NULL values.
+	//   * `REQUIRED`: The column does not allow NULL values.
+	//   * `REPEATED`: The column contains an array of values.
 	Mode string `protobuf:"bytes,3,opt,name=mode,proto3" json:"mode,omitempty"`
 	// If the `type` of this column is `RECORD`, this sub-field describes the
 	// nested structure.

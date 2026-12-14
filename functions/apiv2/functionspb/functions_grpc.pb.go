@@ -73,11 +73,11 @@ type FunctionServiceClient interface {
 	// When uploading source code to the generated signed URL, please follow
 	// these restrictions:
 	//
-	//   - Source file type should be a zip file.
-	//   - No credentials should be attached - the signed URLs provide access to the
-	//     target bucket using internal service identity; if credentials were
-	//     attached, the identity from the credentials would be used, but that
-	//     identity does not have permissions to upload files to the URL.
+	// * Source file type should be a zip file.
+	// * No credentials should be attached - the signed URLs provide access to the
+	//   target bucket using internal service identity; if credentials were
+	//   attached, the identity from the credentials would be used, but that
+	//   identity does not have permissions to upload files to the URL.
 	//
 	// When making a HTTP PUT request, specify this header:
 	//
@@ -205,11 +205,11 @@ type FunctionServiceServer interface {
 	// When uploading source code to the generated signed URL, please follow
 	// these restrictions:
 	//
-	//   - Source file type should be a zip file.
-	//   - No credentials should be attached - the signed URLs provide access to the
-	//     target bucket using internal service identity; if credentials were
-	//     attached, the identity from the credentials would be used, but that
-	//     identity does not have permissions to upload files to the URL.
+	// * Source file type should be a zip file.
+	// * No credentials should be attached - the signed URLs provide access to the
+	//   target bucket using internal service identity; if credentials were
+	//   attached, the identity from the credentials would be used, but that
+	//   identity does not have permissions to upload files to the URL.
 	//
 	// When making a HTTP PUT request, specify this header:
 	//

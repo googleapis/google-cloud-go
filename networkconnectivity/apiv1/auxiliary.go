@@ -213,6 +213,67 @@ func (op *CreateDestinationOperation) Name() string {
 	return op.lro.Name()
 }
 
+// CreateGatewayAdvertisedRouteOperation manages a long-running operation from CreateGatewayAdvertisedRoute.
+type CreateGatewayAdvertisedRouteOperation struct {
+	lro *longrunning.Operation
+}
+
+// Wait blocks until the long-running operation is completed, returning the response and any errors encountered.
+//
+// See documentation of Poll for error-handling information.
+func (op *CreateGatewayAdvertisedRouteOperation) Wait(ctx context.Context, opts ...gax.CallOption) (*networkconnectivitypb.GatewayAdvertisedRoute, error) {
+	var resp networkconnectivitypb.GatewayAdvertisedRoute
+	if err := op.lro.WaitWithInterval(ctx, &resp, time.Minute, opts...); err != nil {
+		return nil, err
+	}
+	return &resp, nil
+}
+
+// Poll fetches the latest state of the long-running operation.
+//
+// Poll also fetches the latest metadata, which can be retrieved by Metadata.
+//
+// If Poll fails, the error is returned and op is unmodified. If Poll succeeds and
+// the operation has completed with failure, the error is returned and op.Done will return true.
+// If Poll succeeds and the operation has completed successfully,
+// op.Done will return true, and the response of the operation is returned.
+// If Poll succeeds and the operation has not completed, the returned response and error are both nil.
+func (op *CreateGatewayAdvertisedRouteOperation) Poll(ctx context.Context, opts ...gax.CallOption) (*networkconnectivitypb.GatewayAdvertisedRoute, error) {
+	var resp networkconnectivitypb.GatewayAdvertisedRoute
+	if err := op.lro.Poll(ctx, &resp, opts...); err != nil {
+		return nil, err
+	}
+	if !op.Done() {
+		return nil, nil
+	}
+	return &resp, nil
+}
+
+// Metadata returns metadata associated with the long-running operation.
+// Metadata itself does not contact the server, but Poll does.
+// To get the latest metadata, call this method after a successful call to Poll.
+// If the metadata is not available, the returned metadata and error are both nil.
+func (op *CreateGatewayAdvertisedRouteOperation) Metadata() (*networkconnectivitypb.OperationMetadata, error) {
+	var meta networkconnectivitypb.OperationMetadata
+	if err := op.lro.Metadata(&meta); err == longrunning.ErrNoMetadata {
+		return nil, nil
+	} else if err != nil {
+		return nil, err
+	}
+	return &meta, nil
+}
+
+// Done reports whether the long-running operation has completed.
+func (op *CreateGatewayAdvertisedRouteOperation) Done() bool {
+	return op.lro.Done()
+}
+
+// Name returns the name of the long-running operation.
+// The name is assigned by the server and is unique within the service from which the operation is created.
+func (op *CreateGatewayAdvertisedRouteOperation) Name() string {
+	return op.lro.Name()
+}
+
 // CreateHubOperation manages a long-running operation from CreateHub.
 type CreateHubOperation struct {
 	lro *longrunning.Operation
@@ -748,6 +809,56 @@ func (op *DeleteDestinationOperation) Done() bool {
 // Name returns the name of the long-running operation.
 // The name is assigned by the server and is unique within the service from which the operation is created.
 func (op *DeleteDestinationOperation) Name() string {
+	return op.lro.Name()
+}
+
+// DeleteGatewayAdvertisedRouteOperation manages a long-running operation from DeleteGatewayAdvertisedRoute.
+type DeleteGatewayAdvertisedRouteOperation struct {
+	lro *longrunning.Operation
+}
+
+// Wait blocks until the long-running operation is completed, returning the response and any errors encountered.
+//
+// See documentation of Poll for error-handling information.
+func (op *DeleteGatewayAdvertisedRouteOperation) Wait(ctx context.Context, opts ...gax.CallOption) error {
+	return op.lro.WaitWithInterval(ctx, nil, time.Minute, opts...)
+}
+
+// Poll fetches the latest state of the long-running operation.
+//
+// Poll also fetches the latest metadata, which can be retrieved by Metadata.
+//
+// If Poll fails, the error is returned and op is unmodified. If Poll succeeds and
+// the operation has completed with failure, the error is returned and op.Done will return true.
+// If Poll succeeds and the operation has completed successfully,
+// op.Done will return true, and the response of the operation is returned.
+// If Poll succeeds and the operation has not completed, the returned response and error are both nil.
+func (op *DeleteGatewayAdvertisedRouteOperation) Poll(ctx context.Context, opts ...gax.CallOption) error {
+	return op.lro.Poll(ctx, nil, opts...)
+}
+
+// Metadata returns metadata associated with the long-running operation.
+// Metadata itself does not contact the server, but Poll does.
+// To get the latest metadata, call this method after a successful call to Poll.
+// If the metadata is not available, the returned metadata and error are both nil.
+func (op *DeleteGatewayAdvertisedRouteOperation) Metadata() (*networkconnectivitypb.OperationMetadata, error) {
+	var meta networkconnectivitypb.OperationMetadata
+	if err := op.lro.Metadata(&meta); err == longrunning.ErrNoMetadata {
+		return nil, nil
+	} else if err != nil {
+		return nil, err
+	}
+	return &meta, nil
+}
+
+// Done reports whether the long-running operation has completed.
+func (op *DeleteGatewayAdvertisedRouteOperation) Done() bool {
+	return op.lro.Done()
+}
+
+// Name returns the name of the long-running operation.
+// The name is assigned by the server and is unique within the service from which the operation is created.
+func (op *DeleteGatewayAdvertisedRouteOperation) Name() string {
 	return op.lro.Name()
 }
 
@@ -1384,6 +1495,67 @@ func (op *UpdateDestinationOperation) Name() string {
 	return op.lro.Name()
 }
 
+// UpdateGatewayAdvertisedRouteOperation manages a long-running operation from UpdateGatewayAdvertisedRoute.
+type UpdateGatewayAdvertisedRouteOperation struct {
+	lro *longrunning.Operation
+}
+
+// Wait blocks until the long-running operation is completed, returning the response and any errors encountered.
+//
+// See documentation of Poll for error-handling information.
+func (op *UpdateGatewayAdvertisedRouteOperation) Wait(ctx context.Context, opts ...gax.CallOption) (*networkconnectivitypb.GatewayAdvertisedRoute, error) {
+	var resp networkconnectivitypb.GatewayAdvertisedRoute
+	if err := op.lro.WaitWithInterval(ctx, &resp, time.Minute, opts...); err != nil {
+		return nil, err
+	}
+	return &resp, nil
+}
+
+// Poll fetches the latest state of the long-running operation.
+//
+// Poll also fetches the latest metadata, which can be retrieved by Metadata.
+//
+// If Poll fails, the error is returned and op is unmodified. If Poll succeeds and
+// the operation has completed with failure, the error is returned and op.Done will return true.
+// If Poll succeeds and the operation has completed successfully,
+// op.Done will return true, and the response of the operation is returned.
+// If Poll succeeds and the operation has not completed, the returned response and error are both nil.
+func (op *UpdateGatewayAdvertisedRouteOperation) Poll(ctx context.Context, opts ...gax.CallOption) (*networkconnectivitypb.GatewayAdvertisedRoute, error) {
+	var resp networkconnectivitypb.GatewayAdvertisedRoute
+	if err := op.lro.Poll(ctx, &resp, opts...); err != nil {
+		return nil, err
+	}
+	if !op.Done() {
+		return nil, nil
+	}
+	return &resp, nil
+}
+
+// Metadata returns metadata associated with the long-running operation.
+// Metadata itself does not contact the server, but Poll does.
+// To get the latest metadata, call this method after a successful call to Poll.
+// If the metadata is not available, the returned metadata and error are both nil.
+func (op *UpdateGatewayAdvertisedRouteOperation) Metadata() (*networkconnectivitypb.OperationMetadata, error) {
+	var meta networkconnectivitypb.OperationMetadata
+	if err := op.lro.Metadata(&meta); err == longrunning.ErrNoMetadata {
+		return nil, nil
+	} else if err != nil {
+		return nil, err
+	}
+	return &meta, nil
+}
+
+// Done reports whether the long-running operation has completed.
+func (op *UpdateGatewayAdvertisedRouteOperation) Done() bool {
+	return op.lro.Done()
+}
+
+// Name returns the name of the long-running operation.
+// The name is assigned by the server and is unique within the service from which the operation is created.
+func (op *UpdateGatewayAdvertisedRouteOperation) Name() string {
+	return op.lro.Name()
+}
+
 // UpdateGroupOperation manages a long-running operation from UpdateGroup.
 type UpdateGroupOperation struct {
 	lro *longrunning.Operation
@@ -1920,6 +2092,59 @@ func (it *DestinationIterator) bufLen() int {
 }
 
 func (it *DestinationIterator) takeBuf() interface{} {
+	b := it.items
+	it.items = nil
+	return b
+}
+
+// All returns an iterator. If an error is returned by the iterator, the
+// iterator will stop after that iteration.
+func (it *GatewayAdvertisedRouteIterator) All() iter.Seq2[*networkconnectivitypb.GatewayAdvertisedRoute, error] {
+	return gaxiter.RangeAdapter(it.Next)
+}
+
+// GatewayAdvertisedRouteIterator manages a stream of *networkconnectivitypb.GatewayAdvertisedRoute.
+type GatewayAdvertisedRouteIterator struct {
+	items    []*networkconnectivitypb.GatewayAdvertisedRoute
+	pageInfo *iterator.PageInfo
+	nextFunc func() error
+
+	// Response is the raw response for the current page.
+	// It must be cast to the RPC response type.
+	// Calling Next() or InternalFetch() updates this value.
+	Response interface{}
+
+	// InternalFetch is for use by the Google Cloud Libraries only.
+	// It is not part of the stable interface of this package.
+	//
+	// InternalFetch returns results from a single call to the underlying RPC.
+	// The number of results is no greater than pageSize.
+	// If there are no more results, nextPageToken is empty and err is nil.
+	InternalFetch func(pageSize int, pageToken string) (results []*networkconnectivitypb.GatewayAdvertisedRoute, nextPageToken string, err error)
+}
+
+// PageInfo supports pagination. See the [google.golang.org/api/iterator] package for details.
+func (it *GatewayAdvertisedRouteIterator) PageInfo() *iterator.PageInfo {
+	return it.pageInfo
+}
+
+// Next returns the next result. Its second return value is iterator.Done if there are no more
+// results. Once Next returns Done, all subsequent calls will return Done.
+func (it *GatewayAdvertisedRouteIterator) Next() (*networkconnectivitypb.GatewayAdvertisedRoute, error) {
+	var item *networkconnectivitypb.GatewayAdvertisedRoute
+	if err := it.nextFunc(); err != nil {
+		return item, err
+	}
+	item = it.items[0]
+	it.items = it.items[1:]
+	return item, nil
+}
+
+func (it *GatewayAdvertisedRouteIterator) bufLen() int {
+	return len(it.items)
+}
+
+func (it *GatewayAdvertisedRouteIterator) takeBuf() interface{} {
 	b := it.items
 	it.items = nil
 	return b

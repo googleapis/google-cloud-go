@@ -199,14 +199,14 @@ var File_google_cloud_aiplatform_v1beta1_metadata_schema_proto protoreflect.File
 
 const file_google_cloud_aiplatform_v1beta1_metadata_schema_proto_rawDesc = "" +
 	"\n" +
-	"5google/cloud/aiplatform/v1beta1/metadata_schema.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xc7\x04\n" +
-	"\x0eMetadataSchema\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\x03R\x04name\x12%\n" +
-	"\x0eschema_version\x18\x02 \x01(\tR\rschemaVersion\x12\x1b\n" +
-	"\x06schema\x18\x03 \x01(\tB\x03\xe0A\x02R\x06schema\x12c\n" +
+	"5google/cloud/aiplatform/v1beta1/metadata_schema.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xca\x04\n" +
+	"\x0eMetadataSchema\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\x04name\x12%\n" +
+	"\x0eschema_version\x18\x02 \x01(\tR\rschemaVersion\x12\x1c\n" +
+	"\x06schema\x18\x03 \x01(\tB\x04\xe2A\x01\x02R\x06schema\x12c\n" +
 	"\vschema_type\x18\x04 \x01(\x0e2B.google.cloud.aiplatform.v1beta1.MetadataSchema.MetadataSchemaTypeR\n" +
-	"schemaType\x12@\n" +
-	"\vcreate_time\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
+	"schemaType\x12A\n" +
+	"\vcreate_time\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
 	"createTime\x12 \n" +
 	"\vdescription\x18\x06 \x01(\tR\vdescription\"s\n" +
 	"\x12MetadataSchemaType\x12$\n" +

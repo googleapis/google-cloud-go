@@ -61,9 +61,9 @@ type Endpoint struct {
 	//
 	// Valid values:
 	//
-	//   - `agentregistry.googleapis.com/system/RuntimeReference`:
-	//     {"uri": "//..."} - the URI of the underlying resource hosting the
-	//     Endpoint, for example, the GKE Deployment.
+	//  * `agentregistry.googleapis.com/system/RuntimeReference`:
+	//    {"uri": "//..."} - the URI of the underlying resource hosting the
+	//    Endpoint, for example, the GKE Deployment.
 	Attributes    map[string]*structpb.Struct `protobuf:"bytes,7,rep,name=attributes,proto3" json:"attributes,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -159,7 +159,7 @@ var File_google_cloud_agentregistry_v1_endpoint_proto protoreflect.FileDescripto
 
 const file_google_cloud_agentregistry_v1_endpoint_proto_rawDesc = "" +
 	"\n" +
-	",google/cloud/agentregistry/v1/endpoint.proto\x12\x1dgoogle.cloud.agentregistry.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a.google/cloud/agentregistry/v1/properties.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xa8\x05\n" +
+	",google/cloud/agentregistry/v1/endpoint.proto\x12\x1dgoogle.cloud.agentregistry.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a.google/cloud/agentregistry/v1/properties.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x88\x06\n" +
 	"\bEndpoint\x12\x18\n" +
 	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12%\n" +
 	"\vendpoint_id\x18\b \x01(\tB\x04\xe2A\x01\x03R\n" +
@@ -178,8 +178,8 @@ const file_google_cloud_agentregistry_v1_endpoint_proto_rawDesc = "" +
 	"attributes\x1aV\n" +
 	"\x0fAttributesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12-\n" +
-	"\x05value\x18\x02 \x01(\v2\x17.google.protobuf.StructR\x05value:\x028\x01:}\xeaAz\n" +
-	"%agentregistry.googleapis.com/Endpoint\x12<projects/{project}/locations/{location}/endpoints/{endpoint}*\tendpoints2\bendpointB\xe0\x01\n" +
+	"\x05value\x18\x02 \x01(\v2\x17.google.protobuf.StructR\x05value:\x028\x01:\xdc\x01\xeaA\xd8\x01\n" +
+	"%agentregistry.googleapis.com/Endpoint\x12<projects/{project}/locations/{location}/endpoints/{endpoint}\x12\\projects/{project}/locations/{location}/aiApplications/{ai_application}/endpoints/{endpoint}*\tendpoints2\bendpointB\xe0\x01\n" +
 	"!com.google.cloud.agentregistry.v1B\rEndpointProtoP\x01ZGcloud.google.com/go/agentregistry/apiv1/agentregistrypb;agentregistrypb\xaa\x02\x1dGoogle.Cloud.AgentRegistry.V1\xca\x02\x1dGoogle\\Cloud\\AgentRegistry\\V1\xea\x02 Google::Cloud::AgentRegistry::V1b\x06proto3"
 
 var (

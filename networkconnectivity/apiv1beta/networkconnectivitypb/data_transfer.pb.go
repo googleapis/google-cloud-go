@@ -254,24 +254,23 @@ type MulticloudDataTransferConfig struct {
 	// depending on the actions taken.
 	//
 	// Sample output:
-	//
-	//	"services": {
-	//	  "big-query": {
-	//	    "states": [
-	//	      {
-	//	        "effectiveTime": "2024-12-12T08:00:00Z"
-	//	        "state": "ADDING",
-	//	      },
-	//	    ]
-	//	  },
-	//	  "cloud-storage": {
-	//	    "states": [
-	//	      {
-	//	        "state": "ACTIVE",
-	//	      }
-	//	    ]
-	//	  }
-	//	}
+	// "services": {
+	//   "big-query": {
+	//     "states": [
+	//       {
+	//         "effectiveTime": "2024-12-12T08:00:00Z"
+	//         "state": "ADDING",
+	//       },
+	//     ]
+	//   },
+	//   "cloud-storage": {
+	//     "states": [
+	//       {
+	//         "state": "ACTIVE",
+	//       }
+	//     ]
+	//   }
+	// }
 	Services map[string]*StateTimeline `protobuf:"bytes,9,rep,name=services,proto3" json:"services,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// Output only. The Google-generated unique ID for the
 	// `MulticloudDataTransferConfig` resource. This value is unique across all
@@ -867,21 +866,20 @@ type Destination struct {
 	// `DELETING` or `SUSPENDING`, depending on the action specified.
 	//
 	// Example:
-	//
-	//	"state_timeline": {
-	//	  "states": [
-	//	    {
-	//	      // The time when the `Destination` resource will be activated.
-	//	      "effectiveTime": "2024-12-01T08:00:00Z",
-	//	      "state": "ADDING"
-	//	    },
-	//	    {
-	//	      // The time when the `Destination` resource will be suspended.
-	//	      "effectiveTime": "2024-12-01T20:00:00Z",
-	//	      "state": "SUSPENDING"
-	//	    }
-	//	  ]
-	//	}
+	// "state_timeline": {
+	//   "states": [
+	//     {
+	//       // The time when the `Destination` resource will be activated.
+	//       "effectiveTime": "2024-12-01T08:00:00Z",
+	//       "state": "ADDING"
+	//     },
+	//     {
+	//       // The time when the `Destination` resource will be suspended.
+	//       "effectiveTime": "2024-12-01T20:00:00Z",
+	//       "state": "SUSPENDING"
+	//     }
+	//   ]
+	// }
 	StateTimeline *StateTimeline `protobuf:"bytes,9,opt,name=state_timeline,json=stateTimeline,proto3" json:"state_timeline,omitempty"`
 	// Output only. The Google-generated unique ID for the `Destination` resource.
 	// This value is unique across all `Destination` resources.

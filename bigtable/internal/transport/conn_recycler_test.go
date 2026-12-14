@@ -34,6 +34,7 @@ func TestConnectionRecycler_CheckRecycle(t *testing.T) {
 
 	t.Run("RecycleOldConnection", func(t *testing.T) {
 		config := btopt.ConnectionRecycleConfig{
+			Enabled:   true,
 			MaxAge:    10 * time.Minute,
 			MaxJitter: 0,
 		}
@@ -66,6 +67,7 @@ func TestConnectionRecycler_CheckRecycle(t *testing.T) {
 
 	t.Run("DoesNotReplaceIfConnWithinMaxAge", func(t *testing.T) {
 		config := btopt.ConnectionRecycleConfig{
+			Enabled:   true,
 			MaxAge:    10 * time.Minute,
 			MaxJitter: 0,
 		}
@@ -94,6 +96,7 @@ func TestConnectionRecycler_CheckRecycle(t *testing.T) {
 
 	t.Run("RespectsMaxRecyclePerBatch", func(t *testing.T) {
 		config := btopt.ConnectionRecycleConfig{
+			Enabled:   true,
 			MaxAge:    10 * time.Minute,
 			MaxJitter: 0,
 		}
@@ -129,4 +132,17 @@ func TestConnectionRecycler_CheckRecycle(t *testing.T) {
 			t.Errorf("Expected exactly %d recycled connections (batch limit), but got %d", maxRecyclePerBatch, changedCount)
 		}
 	})
+}
+
+func TestConnectionRecycler_DisabledByDefault(t *testing.T) {
+	cfg := btopt.DefaultConnectionRecycleConfig()
+	if cfg.Enabled {
+		t.Fatal("DefaultConnectionRecycleConfig().Enabled = true, want false")
+	}
+	recycler := NewConnectionRecycler(cfg, nil)
+	recycler.Start(context.Background())
+	if recycler.ticker != nil {
+		t.Error("recycler.ticker != nil when disabled; expected Start to be a no-op")
+	}
+	recycler.Stop()
 }

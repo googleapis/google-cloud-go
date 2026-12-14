@@ -443,15 +443,15 @@ const (
 	DataSchemaDetails_DATA_TYPE_UNSPECIFIED DataSchemaDetails_DataType = 0
 	// Integer type.
 	// Allowed search strategies:
-	//   - DataSchema.SearchStrategy.NO_SEARCH,
-	//   - DataSchema.SearchStrategy.EXACT_SEARCH.
-	//     Supports query by IntRangeArray.
+	// - DataSchema.SearchStrategy.NO_SEARCH,
+	// - DataSchema.SearchStrategy.EXACT_SEARCH.
+	//   Supports query by IntRangeArray.
 	DataSchemaDetails_INTEGER DataSchemaDetails_DataType = 1
 	// Float type.
 	// Allowed search strategies:
-	//   - DataSchema.SearchStrategy.NO_SEARCH,
-	//   - DataSchema.SearchStrategy.EXACT_SEARCH.
-	//     Supports query by FloatRangeArray.
+	// - DataSchema.SearchStrategy.NO_SEARCH,
+	// - DataSchema.SearchStrategy.EXACT_SEARCH.
+	//   Supports query by FloatRangeArray.
 	DataSchemaDetails_FLOAT DataSchemaDetails_DataType = 2
 	// String type.
 	// Allowed search strategies:
@@ -471,34 +471,34 @@ const (
 	// %Y-%m
 	// %Y
 	// Allowed search strategies:
-	//   - DataSchema.SearchStrategy.NO_SEARCH,
-	//   - DataSchema.SearchStrategy.EXACT_SEARCH.
-	//     Supports query by DateTimeRangeArray.
+	// - DataSchema.SearchStrategy.NO_SEARCH,
+	// - DataSchema.SearchStrategy.EXACT_SEARCH.
+	//   Supports query by DateTimeRangeArray.
 	DataSchemaDetails_DATETIME DataSchemaDetails_DataType = 5
 	// Geo coordinate type.
 	// Allowed search strategies:
-	//   - DataSchema.SearchStrategy.NO_SEARCH,
-	//   - DataSchema.SearchStrategy.EXACT_SEARCH.
-	//     Supports query by GeoLocationArray.
+	// - DataSchema.SearchStrategy.NO_SEARCH,
+	// - DataSchema.SearchStrategy.EXACT_SEARCH.
+	//   Supports query by GeoLocationArray.
 	DataSchemaDetails_GEO_COORDINATE DataSchemaDetails_DataType = 7
 	// Type to pass any proto as available in annotations.proto. Only use
 	// internally.
 	// Available proto types and its corresponding search behavior:
-	//   - ImageObjectDetectionPredictionResult, allows SMART_SEARCH on
-	//     display_names and NO_SEARCH.
-	//   - ClassificationPredictionResult, allows SMART_SEARCH on display_names
-	//     and NO_SEARCH.
-	//   - ImageSegmentationPredictionResult, allows NO_SEARCH.
-	//   - VideoActionRecognitionPredictionResult, allows SMART_SEARCH on
-	//     display_name and NO_SEARCH.
-	//   - VideoObjectTrackingPredictionResult, allows SMART_SEARCH on
-	//     display_name and NO_SEARCH.
-	//   - VideoClassificationPredictionResult, allows SMART_SEARCH on
-	//     display_name and NO_SEARCH.
-	//   - OccupancyCountingPredictionResult, allows EXACT_SEARCH on
-	//     stats.full_frame_count.count and NO_SEARCH.
-	//   - ObjectDetectionPredictionResult, allows SMART_SEARCH on
-	//     identified_boxes.entity.label_string and NO_SEARCH.
+	// - ImageObjectDetectionPredictionResult, allows SMART_SEARCH on
+	//   display_names and NO_SEARCH.
+	// - ClassificationPredictionResult, allows SMART_SEARCH on display_names
+	//   and NO_SEARCH.
+	// - ImageSegmentationPredictionResult, allows NO_SEARCH.
+	// - VideoActionRecognitionPredictionResult, allows SMART_SEARCH on
+	//   display_name and NO_SEARCH.
+	// - VideoObjectTrackingPredictionResult, allows SMART_SEARCH on
+	//   display_name and NO_SEARCH.
+	// - VideoClassificationPredictionResult, allows SMART_SEARCH on
+	//   display_name and NO_SEARCH.
+	// - OccupancyCountingPredictionResult, allows EXACT_SEARCH on
+	//   stats.full_frame_count.count and NO_SEARCH.
+	// - ObjectDetectionPredictionResult, allows SMART_SEARCH on
+	//   identified_boxes.entity.label_string and NO_SEARCH.
 	DataSchemaDetails_PROTO_ANY DataSchemaDetails_DataType = 8
 	// Boolean type.
 	// Allowed search strategies:
@@ -506,20 +506,19 @@ const (
 	// - DataSchema.SearchStrategy.EXACT_SEARCH.
 	DataSchemaDetails_BOOLEAN DataSchemaDetails_DataType = 9
 	// List type.
-	//   - Each element in the list must be of the exact same data schema;
-	//     otherwise, they are invalid arguments.
-	//   - List level cannot set search strategy. Leaf node level can do.
-	//   - Elements cannot be another list (no list of list).
-	//   - Elements can be CUSTOMIZED_STRUCT, and max number of layers is 10.
+	//  - Each element in the list must be of the exact same data schema;
+	//    otherwise, they are invalid arguments.
+	//  - List level cannot set search strategy. Leaf node level can do.
+	//  - Elements cannot be another list (no list of list).
+	//  - Elements can be CUSTOMIZED_STRUCT, and max number of layers is 10.
 	DataSchemaDetails_LIST DataSchemaDetails_DataType = 10
 	// Struct type.
 	// - SearchStrategy:
-	//   - Data Schema that's CUSTOMIZED_STRUCT cannot set search strategy.
-	//   - Leaf-node elements allow setting search strategy based on element's
+	//   * Data Schema that's CUSTOMIZED_STRUCT cannot set search strategy.
+	//   * Leaf-node elements allow setting search strategy based on element's
 	//     SearchStrategy restriction.
-	//
 	// - Nested layer restrictions:
-	//   - Data Schema that's CUSTOMIZED_STRUCT allows its fields to be of
+	//   * Data Schema that's CUSTOMIZED_STRUCT allows its fields to be of
 	//     CUSTOMIZED_STRUCT as well, but the overall layers restriction is 10.
 	DataSchemaDetails_CUSTOMIZED_STRUCT DataSchemaDetails_DataType = 6
 )
@@ -2891,14 +2890,12 @@ type UpdateCollectionRequest struct {
 	// `projects/{project_number}/locations/{location}/corpora/{corpus}/collections/{collection}`
 	Collection *Collection `protobuf:"bytes,1,opt,name=collection,proto3" json:"collection,omitempty"`
 	// The list of fields to be updated.
-	//   - Unset `update_mask` or set `update_mask` to be a single "*" only will
-	//     update all updatable fields with the value provided in `collection`.
-	//   - To update `display_name` value to empty string, set it in the
-	//
+	// - Unset `update_mask` or set `update_mask` to be a single "*" only will
+	//   update all updatable fields with the value provided in `collection`.
+	// - To update `display_name` value to empty string, set it in the
 	// `collection`
-	//
-	//	to empty string, and set `update_mask` with "display_name". Same applies
-	//	to other updatable string fields in the `collection`.
+	//   to empty string, and set `update_mask` with "display_name". Same applies
+	//   to other updatable string fields in the `collection`.
 	UpdateMask    *fieldmaskpb.FieldMask `protobuf:"bytes,2,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -4236,8 +4233,7 @@ type Corpus struct {
 	// Optional. The default TTL value for all assets under the corpus without a
 	// asset level user-defined TTL. For STREAM_VIDEO type corpora, this is
 	// required and the maximum allowed
-	//
-	//	default_ttl is 10 years.
+	//   default_ttl is 10 years.
 	DefaultTtl *durationpb.Duration `protobuf:"bytes,5,opt,name=default_ttl,json=defaultTtl,proto3" json:"default_ttl,omitempty"`
 	// Optional. Type of the asset inside corpus.
 	Type Corpus_Type `protobuf:"varint,7,opt,name=type,proto3,enum=google.cloud.visionai.v1.Corpus_Type" json:"type,omitempty"`
@@ -6810,17 +6806,17 @@ type IndexEndpoint struct {
 	// Optional. The labels applied to a resource must meet the following
 	// requirements:
 	//
-	//   - Each resource can have multiple labels, up to a maximum of 64.
-	//   - Each label must be a key-value pair.
-	//   - Keys have a minimum length of 1 character and a maximum length of 63
-	//     characters and cannot be empty. Values can be empty and have a maximum
-	//     length of 63 characters.
-	//   - Keys and values can contain only lowercase letters, numeric characters,
-	//     underscores, and dashes. All characters must use UTF-8 encoding, and
-	//     international characters are allowed.
-	//   - The key portion of a label must be unique. However, you can use the same
-	//     key with multiple resources.
-	//   - Keys must start with a lowercase letter or international character.
+	// * Each resource can have multiple labels, up to a maximum of 64.
+	// * Each label must be a key-value pair.
+	// * Keys have a minimum length of 1 character and a maximum length of 63
+	//   characters and cannot be empty. Values can be empty and have a maximum
+	//   length of 63 characters.
+	// * Keys and values can contain only lowercase letters, numeric characters,
+	//   underscores, and dashes. All characters must use UTF-8 encoding, and
+	//   international characters are allowed.
+	// * The key portion of a label must be unique. However, you can use the same
+	//   key with multiple resources.
+	// * Keys must start with a lowercase letter or international character.
 	//
 	// See [Google Cloud
 	// Document](https://cloud.google.com/resource-manager/docs/creating-managing-labels#requirements)
@@ -7124,14 +7120,11 @@ type ListIndexEndpointsRequest struct {
 	// `deployed_image_index.corpus`, which will return all endpoints with
 	// `deployed_image_index.image_index` inside of the given corpus.
 	// A basic filter on image index would look like:
-	//
-	//	deployed_image_index.image_index =
-	//	  "projects/123/locations/us-central1/corpora/my_corpus/imageIndexes/my_image_index"
-	//
+	//   deployed_image_index.image_index =
+	//     "projects/123/locations/us-central1/corpora/my_corpus/imageIndexes/my_image_index"
 	// A basic filter on corpus would look like:
-	//
-	//	deployed_image_index.corpus =
-	//	  "projects/123/locations/us-central1/corpora/my_corpus"
+	//   deployed_image_index.corpus =
+	//     "projects/123/locations/us-central1/corpora/my_corpus"
 	Filter        string `protobuf:"bytes,4,opt,name=filter,proto3" json:"filter,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -8368,24 +8361,22 @@ type SearchCriteriaProperty struct {
 	// Each mapped_field corresponds to a UGA key. To understand how this property
 	// works, take the following example. In the SearchConfig table, the
 	// user adds this entry:
-	//
-	//	search_config {
-	//	  name: "person"
-	//	  search_criteria_property {
-	//	    mapped_fields: "player"
-	//	    mapped_fields: "coach"
-	//	  }
-	//	}
+	//   search_config {
+	//     name: "person"
+	//     search_criteria_property {
+	//       mapped_fields: "player"
+	//       mapped_fields: "coach"
+	//     }
+	//   }
 	//
 	// Now, when a user issues a query like:
-	//
-	//	criteria {
-	//	  field: "person"
-	//	  text_array {
-	//	    txt_values: "Tom Brady"
-	//	    txt_values: "Bill Belichick"
-	//	  }
-	//	}
+	//   criteria {
+	//     field: "person"
+	//     text_array {
+	//       txt_values: "Tom Brady"
+	//       txt_values: "Bill Belichick"
+	//     }
+	//   }
 	//
 	// MWH search will return search documents where (player=Tom Brady ||
 	// coach=Tom Brady || player=Bill Belichick || coach=Bill Belichick).
@@ -8648,8 +8639,8 @@ type FacetGroup struct {
 	// If true, return query matched annotations for this facet group's selection.
 	// This option is only applicable for facets based on partition level
 	// annotations. It supports the following facet values:
-	//   - INTEGER
-	//   - STRING (DataSchema.SearchStrategy.EXACT_SEARCH only)
+	//  - INTEGER
+	//  - STRING (DataSchema.SearchStrategy.EXACT_SEARCH only)
 	FetchMatchedAnnotations bool `protobuf:"varint,5,opt,name=fetch_matched_annotations,json=fetchMatchedAnnotations,proto3" json:"fetch_matched_annotations,omitempty"`
 	unknownFields           protoimpl.UnknownFields
 	sizeCache               protoimpl.SizeCache
@@ -10364,10 +10355,10 @@ type Criteria struct {
 	// This option is only applicable for inclusion criteria, i.e., not exclusion
 	// criteria, with partition level annotations.  It supports the following data
 	// types:
-	//   - INTEGER
-	//   - FLOAT
-	//   - STRING (DataSchema.SearchStrategy.EXACT_SEARCH only)
-	//   - BOOLEAN
+	//  - INTEGER
+	//  - FLOAT
+	//  - STRING (DataSchema.SearchStrategy.EXACT_SEARCH only)
+	//  - BOOLEAN
 	FetchMatchedAnnotations bool `protobuf:"varint,8,opt,name=fetch_matched_annotations,json=fetchMatchedAnnotations,proto3" json:"fetch_matched_annotations,omitempty"`
 	unknownFields           protoimpl.UnknownFields
 	sizeCache               protoimpl.SizeCache
@@ -10977,36 +10968,35 @@ type DataSchemaDetails_SearchStrategy_ConfidenceScoreIndexConfig struct {
 	// above. If the data schema contains LIST, use '_ENTRIES' to concatenate.
 	// Example data schema contains a list:
 	// "key": "list-name-score",
-	//
-	//	"schemaDetails": {
-	//	  "type": "LIST",
-	//	  "granularity": "GRANULARITY_PARTITION_LEVEL",
-	//	  "listConfig": {
-	//	    "valueSchema": {
-	//	      "type": "CUSTOMIZED_STRUCT",
-	//	      "granularity": "GRANULARITY_PARTITION_LEVEL",
-	//	      "customizedStructConfig": {
-	//	        "fieldSchemas": {
-	//	          "name": {
-	//	            "type": "STRING",
-	//	            "granularity": "GRANULARITY_PARTITION_LEVEL",
-	//	            "searchStrategy": {
-	//	              "searchStrategyType": "SMART_SEARCH"
-	//	              "confidence_score_index_config": {
-	//	                "field_path": "list-name-score._ENTRIES.score",
-	//	                "threshold": "0.9",
-	//	              }
-	//	            }
-	//	          },
-	//	          "score": {
-	//	            "type": "FLOAT",
-	//	            "granularity": "GRANULARITY_PARTITION_LEVEL",
-	//	          }
-	//	        }
-	//	      }
-	//	    }
-	//	  }
-	//	}
+	// "schemaDetails": {
+	//   "type": "LIST",
+	//   "granularity": "GRANULARITY_PARTITION_LEVEL",
+	//   "listConfig": {
+	//     "valueSchema": {
+	//       "type": "CUSTOMIZED_STRUCT",
+	//       "granularity": "GRANULARITY_PARTITION_LEVEL",
+	//       "customizedStructConfig": {
+	//         "fieldSchemas": {
+	//           "name": {
+	//             "type": "STRING",
+	//             "granularity": "GRANULARITY_PARTITION_LEVEL",
+	//             "searchStrategy": {
+	//               "searchStrategyType": "SMART_SEARCH"
+	//               "confidence_score_index_config": {
+	//                 "field_path": "list-name-score._ENTRIES.score",
+	//                 "threshold": "0.9",
+	//               }
+	//             }
+	//           },
+	//           "score": {
+	//             "type": "FLOAT",
+	//             "granularity": "GRANULARITY_PARTITION_LEVEL",
+	//           }
+	//         }
+	//       }
+	//     }
+	//   }
+	// }
 	FieldPath string `protobuf:"bytes,1,opt,name=field_path,json=fieldPath,proto3" json:"field_path,omitempty"`
 	// Required. The threshold.
 	Threshold     float32 `protobuf:"fixed32,2,opt,name=threshold,proto3" json:"threshold,omitempty"`

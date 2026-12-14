@@ -3814,6 +3814,7 @@ type ImportItem struct {
 	// In an aspect-only metadata job (when entry sync mode is `NONE`), set this
 	// value to `aspects`.
 	//
+	//
 	// Dataplex Universal Catalog also determines which entries and aspects to
 	// modify by comparing the values and timestamps that you provide in the
 	// metadata import file with the values and timestamps that exist in your

@@ -676,6 +676,135 @@ func TestManagerPoll_StopPollingFlagsCurrentConfig(t *testing.T) {
 	}
 }
 
+func TestManagerPoll_PerPollTimeoutExpiresLeaseToDefault(t *testing.T) {
+	client := &mockBigtableClient{
+		getConfigFunc: func(ctx context.Context, req *bigtablepb.GetClientConfigurationRequest) (*bigtablepb.ClientConfiguration, error) {
+			<-ctx.Done()
+			return nil, status.FromContextError(ctx.Err()).Err()
+		},
+	}
+	manager := NewClientConfigurationManager(client, "instance", "profile", nil, nil)
+	manager.ctx, manager.cancel = context.WithCancel(context.Background())
+	defer manager.cancel()
+
+	// Seed an expired non-default config with 0 retries so a timed-out pollCtx
+	// terminates immediately without manager.ctx being cancelled.
+	manager.currentConfig = &bigtablepb.ClientConfiguration{
+		Polling: &bigtablepb.ClientConfiguration_PollingConfiguration_{
+			PollingConfiguration: &bigtablepb.ClientConfiguration_PollingConfiguration{
+				MaxRpcRetryCount: 0,
+			},
+		},
+		SessionConfiguration: &bigtablepb.SessionClientConfiguration{
+			SessionDiversionConfiguration: &bigtablepb.SessionDiversionConfiguration{
+				DiversionStrategy: &bigtablepb.SessionDiversionConfiguration_GlobalDiversion{
+					GlobalDiversion: &bigtablepb.SessionScopeDiversionConfiguration{
+						SessionLoad: 0.75,
+					},
+				},
+			},
+		},
+	}
+	manager.validUntil = time.Now().Add(-time.Second)
+
+	pollCtx, cancel := context.WithTimeout(manager.ctx, 10*time.Millisecond)
+	defer cancel()
+	manager.poll(pollCtx)
+
+	if !proto.Equal(manager.getConfig(), manager.defaultConfig) {
+		t.Fatalf("expected expired config to fall back to defaultConfig on per-poll timeout, got %v", manager.getConfig())
+	}
+	if snap := manager.Snapshot(); snap.LastErr == nil {
+		t.Fatal("expected LastErr to be recorded on per-poll timeout")
+	}
+}
+
+func TestManagerPoll_ParentCtxCancelSkipsFallback(t *testing.T) {
+	client := &mockBigtableClient{
+		getConfigFunc: func(ctx context.Context, req *bigtablepb.GetClientConfigurationRequest) (*bigtablepb.ClientConfiguration, error) {
+			<-ctx.Done()
+			return nil, status.FromContextError(ctx.Err()).Err()
+		},
+	}
+	manager := NewClientConfigurationManager(client, "instance", "profile", nil, nil)
+	manager.ctx, manager.cancel = context.WithCancel(context.Background())
+
+	seeded := &bigtablepb.ClientConfiguration{
+		Polling: &bigtablepb.ClientConfiguration_PollingConfiguration_{
+			PollingConfiguration: &bigtablepb.ClientConfiguration_PollingConfiguration{
+				MaxRpcRetryCount: 0,
+			},
+		},
+		SessionConfiguration: &bigtablepb.SessionClientConfiguration{SessionLoad: 0.75},
+	}
+	manager.currentConfig = seeded
+	manager.validUntil = time.Now().Add(-time.Second)
+
+	manager.cancel()
+	pollCtx, cancel := context.WithTimeout(manager.ctx, time.Second)
+	defer cancel()
+	manager.poll(pollCtx)
+
+	if !proto.Equal(manager.getConfig(), seeded) {
+		t.Fatalf("expected parent ctx cancellation to skip fallback, got %v", manager.getConfig())
+	}
+	if snap := manager.Snapshot(); snap.LastErr != nil {
+		t.Fatalf("expected LastErr to remain nil on parent ctx cancellation, got %v", snap.LastErr)
+	}
+}
+
+func TestManagerPoll_StopPollingSetsMaxValidityAndRetainsConfig(t *testing.T) {
+	stopCfg := &bigtablepb.ClientConfiguration{
+		Polling: &bigtablepb.ClientConfiguration_StopPolling{StopPolling: true},
+		SessionConfiguration: &bigtablepb.SessionClientConfiguration{
+			SessionDiversionConfiguration: &bigtablepb.SessionDiversionConfiguration{
+				DiversionStrategy: &bigtablepb.SessionDiversionConfiguration_GlobalDiversion{
+					GlobalDiversion: &bigtablepb.SessionScopeDiversionConfiguration{
+						SessionLoad: 0.75,
+					},
+				},
+			},
+		},
+	}
+	if got := validityDuration(stopCfg); got != maxValidityDuration {
+		t.Fatalf("validityDuration(StopPolling) = %v, want %v", got, maxValidityDuration)
+	}
+
+	client := &mockBigtableClient{
+		getConfigFunc: func(ctx context.Context, req *bigtablepb.GetClientConfigurationRequest) (*bigtablepb.ClientConfiguration, error) {
+			return stopCfg, nil
+		},
+	}
+	manager := NewClientConfigurationManager(client, "instance", "profile", nil, nil)
+	// Start from a short finite lease so we verify StopPolling extends validUntil
+	// to maxValidityDuration instead of inheriting or expiring the prior lease.
+	manager.validUntil = time.Now().Add(10 * time.Millisecond)
+
+	before := time.Now()
+	manager.Start(context.Background())
+	defer manager.Close()
+
+	// pollingLoop runs one eager poll, observes StopPolling, and exits.
+	done := make(chan struct{})
+	go func() {
+		manager.pollsWG.Wait()
+		close(done)
+	}()
+	select {
+	case <-done:
+	case <-time.After(time.Second):
+		t.Fatal("pollingLoop did not exit after StopPolling response")
+	}
+
+	if !proto.Equal(manager.getConfig(), stopCfg) {
+		t.Fatalf("expected StopPolling config to remain active, got %v", manager.getConfig())
+	}
+	snap := manager.Snapshot()
+	if minValidUntil := before.Add(maxValidityDuration - time.Minute); snap.ValidUntil.Before(minValidUntil) {
+		t.Errorf("StopPolling ValidUntil = %v, want >= %v", snap.ValidUntil, minValidUntil)
+	}
+}
+
 func TestAddSessionDiversionListener(t *testing.T) {
 	configs := []*bigtablepb.ClientConfiguration{
 		{

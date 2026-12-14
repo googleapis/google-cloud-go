@@ -347,32 +347,30 @@ type ListTransferJobsRequest struct {
 	// Required. A list of query parameters specified as JSON text in the form of:
 	//
 	// ```
-	//
-	//	{
-	//	  "projectId":"my_project_id",
-	//	  "jobNames":["jobid1","jobid2",...],
-	//	  "jobStatuses":["status1","status2",...],
-	//	  "dataBackend":"QUERY_REPLICATION_CONFIGS",
-	//	  "sourceBucket":"source-bucket-name",
-	//	  "sinkBucket":"sink-bucket-name",
-	//	}
-	//
+	// {
+	//   "projectId":"my_project_id",
+	//   "jobNames":["jobid1","jobid2",...],
+	//   "jobStatuses":["status1","status2",...],
+	//   "dataBackend":"QUERY_REPLICATION_CONFIGS",
+	//   "sourceBucket":"source-bucket-name",
+	//   "sinkBucket":"sink-bucket-name",
+	// }
 	// ```
 	//
 	// The JSON formatting in the example is for display only; provide the
 	// query parameters without spaces or line breaks.
 	//
-	//   - `projectId` is required.
-	//   - Since `jobNames` and `jobStatuses` support multiple values, their values
-	//     must be specified with array notation. `jobNames` and `jobStatuses` are
-	//     optional. Valid values are case-insensitive:
-	//   - [ENABLED][google.storagetransfer.v1.TransferJob.Status.ENABLED]
-	//   - [DISABLED][google.storagetransfer.v1.TransferJob.Status.DISABLED]
-	//   - [DELETED][google.storagetransfer.v1.TransferJob.Status.DELETED]
-	//   - Specify `"dataBackend":"QUERY_REPLICATION_CONFIGS"` to return a list of
-	//     cross-bucket replication jobs.
-	//   - Limit the results to jobs from a particular bucket with `sourceBucket`
-	//     and/or to a particular bucket with `sinkBucket`.
+	// * `projectId` is required.
+	// * Since `jobNames` and `jobStatuses` support multiple values, their values
+	//   must be specified with array notation. `jobNames` and `jobStatuses` are
+	//   optional. Valid values are case-insensitive:
+	//     * [ENABLED][google.storagetransfer.v1.TransferJob.Status.ENABLED]
+	//     * [DISABLED][google.storagetransfer.v1.TransferJob.Status.DISABLED]
+	//     * [DELETED][google.storagetransfer.v1.TransferJob.Status.DELETED]
+	// * Specify `"dataBackend":"QUERY_REPLICATION_CONFIGS"` to return a list of
+	//   cross-bucket replication jobs.
+	// * Limit the results to jobs from a particular bucket with `sourceBucket`
+	//   and/or to a particular bucket with `sinkBucket`.
 	Filter string `protobuf:"bytes,1,opt,name=filter,proto3" json:"filter,omitempty"`
 	// The list page size. The max allowed value is 256.
 	PageSize int32 `protobuf:"varint,4,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
@@ -651,9 +649,9 @@ type CreateAgentPoolRequest struct {
 	// *   Length of 128 characters or less.
 	// *   Not start with the string `goog`.
 	// *   Start with a lowercase ASCII character, followed by:
-	//   - Zero or more: lowercase Latin alphabet characters, numerals,
-	//     hyphens (`-`), periods (`.`), underscores (`_`), or tildes (`~`).
-	//   - One or more numerals or lowercase ASCII characters.
+	//     *   Zero or more: lowercase Latin alphabet characters, numerals,
+	//         hyphens (`-`), periods (`.`), underscores (`_`), or tildes (`~`).
+	//     *   One or more numerals or lowercase ASCII characters.
 	//
 	// As expressed by the regular expression:
 	// `^(?!goog)[a-z]([a-z0-9-._~]*[a-z0-9])?$`.

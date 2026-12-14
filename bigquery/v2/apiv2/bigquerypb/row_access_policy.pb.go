@@ -590,10 +590,9 @@ type RowAccessPolicy struct {
 	// supported.
 	//
 	// Examples: region="EU"
-	//
-	//	date_field = CAST('2019-9-27' as DATE)
-	//	nullable_field is not NULL
-	//	numeric_field BETWEEN 1.0 AND 5.0
+	//           date_field = CAST('2019-9-27' as DATE)
+	//           nullable_field is not NULL
+	//           numeric_field BETWEEN 1.0 AND 5.0
 	FilterPredicate string `protobuf:"bytes,3,opt,name=filter_predicate,json=filterPredicate,proto3" json:"filter_predicate,omitempty"`
 	// Output only. The time when this row access policy was created, in
 	// milliseconds since the epoch.

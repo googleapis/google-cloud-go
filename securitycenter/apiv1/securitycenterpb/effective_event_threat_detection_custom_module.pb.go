@@ -106,9 +106,9 @@ type EffectiveEventThreatDetectionCustomModule struct {
 	//
 	// Its format is:
 	//
-	//   - `organizations/{organization}/eventThreatDetectionSettings/effectiveCustomModules/{module}`.
-	//   - `folders/{folder}/eventThreatDetectionSettings/effectiveCustomModules/{module}`.
-	//   - `projects/{project}/eventThreatDetectionSettings/effectiveCustomModules/{module}`.
+	//   * `organizations/{organization}/eventThreatDetectionSettings/effectiveCustomModules/{module}`.
+	//   * `folders/{folder}/eventThreatDetectionSettings/effectiveCustomModules/{module}`.
+	//   * `projects/{project}/eventThreatDetectionSettings/effectiveCustomModules/{module}`.
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Output only. Config for the effective module.
 	Config *structpb.Struct `protobuf:"bytes,2,opt,name=config,proto3" json:"config,omitempty"`

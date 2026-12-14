@@ -599,7 +599,7 @@ func (c *termsOfServiceRESTClient) RetrieveLatestTermsOfService(ctx context.Cont
 
 	params := url.Values{}
 	params.Add("$alt", "json;enum-encoding=int")
-	params.Add("kind", fmt.Sprintf("%v", req.GetKind()))
+	params.Add("kind", fmt.Sprintf("%v", int32(req.GetKind())))
 	params.Add("regionCode", fmt.Sprintf("%v", req.GetRegionCode()))
 
 	baseUrl.RawQuery = params.Encode()

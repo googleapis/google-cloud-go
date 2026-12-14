@@ -110,9 +110,8 @@ const (
 	SystemProvider_GITLAB SystemProvider = 2
 	// Google provider.
 	// Recommended scopes:
-	//
-	//	"https://www.googleapis.com/auth/drive.readonly",
-	//	"https://www.googleapis.com/auth/documents.readonly"
+	//   "https://www.googleapis.com/auth/drive.readonly",
+	//   "https://www.googleapis.com/auth/documents.readonly"
 	SystemProvider_GOOGLE SystemProvider = 3
 	// Sentry provider.
 	// Scopes can be found at

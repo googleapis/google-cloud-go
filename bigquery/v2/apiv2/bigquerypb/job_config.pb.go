@@ -858,20 +858,15 @@ type JobConfigurationLoad struct {
 	// [Required] The fully-qualified URIs that point to your data in Google
 	// Cloud.
 	// For Google Cloud Storage URIs:
-	//
-	//	Each URI can contain one '*' wildcard character and it must come after
-	//	the 'bucket' name. Size limits related to load jobs apply to external
-	//	data sources.
-	//
+	//   Each URI can contain one '*' wildcard character and it must come after
+	//   the 'bucket' name. Size limits related to load jobs apply to external
+	//   data sources.
 	// For Google Cloud Bigtable URIs:
-	//
-	//	Exactly one URI can be specified and it has be a fully specified and
-	//	valid HTTPS URL for a Google Cloud Bigtable table.
-	//
+	//   Exactly one URI can be specified and it has be a fully specified and
+	//   valid HTTPS URL for a Google Cloud Bigtable table.
 	// For Google Cloud Datastore backups:
-	//
-	//	Exactly one URI can be specified. Also, the '*' wildcard character is not
-	//	allowed.
+	//  Exactly one URI can be specified. Also, the '*' wildcard character is not
+	//  allowed.
 	SourceUris []string `protobuf:"bytes,1,rep,name=source_uris,json=sourceUris,proto3" json:"source_uris,omitempty"`
 	// Optional. Specifies how source URIs are interpreted for constructing the
 	// file set to load. By default, source URIs are expanded against the
@@ -940,14 +935,14 @@ type JobConfigurationLoad struct {
 	// if you have header rows in the file that should be skipped. When autodetect
 	// is on, the behavior is the following:
 	//
-	//   - skipLeadingRows unspecified - Autodetect tries to detect headers in the
-	//     first row. If they are not detected, the row is read as data. Otherwise
-	//     data is read starting from the second row.
-	//   - skipLeadingRows is 0 - Instructs autodetect that there are no headers and
-	//     data should be read starting from the first row.
-	//   - skipLeadingRows = N > 0 - Autodetect skips N-1 rows and tries to detect
-	//     headers in row N. If headers are not detected, row N is just skipped.
-	//     Otherwise row N is used to extract column names for the detected schema.
+	// * skipLeadingRows unspecified - Autodetect tries to detect headers in the
+	//   first row. If they are not detected, the row is read as data. Otherwise
+	//   data is read starting from the second row.
+	// * skipLeadingRows is 0 - Instructs autodetect that there are no headers and
+	//   data should be read starting from the first row.
+	// * skipLeadingRows = N > 0 - Autodetect skips N-1 rows and tries to detect
+	//   headers in row N. If headers are not detected, row N is just skipped.
+	//   Otherwise row N is used to extract column names for the detected schema.
 	SkipLeadingRows *wrapperspb.Int32Value `protobuf:"bytes,9,opt,name=skip_leading_rows,json=skipLeadingRows,proto3" json:"skip_leading_rows,omitempty"`
 	// Optional. The character encoding of the data.
 	// The supported values are UTF-8, ISO-8859-1, UTF-16BE, UTF-16LE, UTF-32BE,
@@ -1011,11 +1006,10 @@ type JobConfigurationLoad struct {
 	// result. The default value is false.
 	// The sourceFormat property determines what BigQuery treats as an extra
 	// value:
-	//
-	//	CSV: Trailing columns
-	//	JSON: Named values that don't match any column names in the table schema
-	//	Avro, Parquet, ORC: Fields in the file schema that don't exist in the
-	//	table schema.
+	//   CSV: Trailing columns
+	//   JSON: Named values that don't match any column names in the table schema
+	//   Avro, Parquet, ORC: Fields in the file schema that don't exist in the
+	//   table schema.
 	IgnoreUnknownValues *wrapperspb.BoolValue `protobuf:"bytes,18,opt,name=ignore_unknown_values,json=ignoreUnknownValues,proto3" json:"ignore_unknown_values,omitempty"`
 	// If sourceFormat is set to "DATASTORE_BACKUP", indicates which entity
 	// properties to load into BigQuery from a Cloud Datastore backup. Property
@@ -1128,13 +1122,13 @@ type JobConfigurationLoad struct {
 	//
 	// Copying files only is supported when all the following are true:
 	//
-	//   - `source_uris` are located in the same Cloud Storage location as the
-	//     destination table's `storage_uri` location.
-	//   - `source_format` is `PARQUET`.
-	//   - `destination_table` is an existing BigLake managed table. The table's
-	//     schema does not have flexible column names. The table's columns do not
-	//     have type parameters other than precision and scale.
-	//   - No options other than the above are specified.
+	// * `source_uris` are located in the same Cloud Storage location as the
+	//   destination table's `storage_uri` location.
+	// * `source_format` is `PARQUET`.
+	// * `destination_table` is an existing BigLake managed table. The table's
+	//   schema does not have flexible column names. The table's columns do not
+	//   have type parameters other than precision and scale.
+	// * No options other than the above are specified.
 	CopyFilesOnly *wrapperspb.BoolValue `protobuf:"bytes,51,opt,name=copy_files_only,json=copyFilesOnly,proto3" json:"copy_files_only,omitempty"`
 	// Optional. Default time zone that will apply when parsing timestamp values
 	// that have no specific time zone.
@@ -1175,10 +1169,8 @@ type JobConfigurationLoad struct {
 	// columns
 	// [6, 12]: timestamp(6) for all auto detected TIMESTAMP columns that have
 	// less than 6 digits of subseconds.
-	//
-	//	timestamp(12) for all auto detected TIMESTAMP columns that have
-	//	more than 6 digits of subseconds.
-	//
+	//          timestamp(12) for all auto detected TIMESTAMP columns that have
+	//          more than 6 digits of subseconds.
 	// [12]: timestamp(12) for all auto detected TIMESTAMP columns.
 	//
 	// The order of the elements in this array is ignored.

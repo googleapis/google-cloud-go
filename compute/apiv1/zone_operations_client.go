@@ -98,7 +98,7 @@ type internalZoneOperationsClient interface {
 //
 // The ZoneOperations API.
 //
-// This client uses ZoneOperations version 2026-09-01.
+// This client uses ZoneOperations version 2026-11-01.
 type ZoneOperationsClient struct {
 	// The internal transport-dependent client.
 	internalClient internalZoneOperationsClient
@@ -277,7 +277,7 @@ func (c *zoneOperationsRESTClient) setGoogleClientInfo(keyval ...string) {
 	kv = append(kv, "gapic", getVersionClient(), "gax", gax.Version, "rest", "UNKNOWN", "pb", protoVersion)
 	c.xGoogHeaders = []string{
 		"x-goog-api-client", gax.XGoogHeader(kv...),
-		"x-goog-api-version", "2026-09-01",
+		"x-goog-api-version", "2026-11-01",
 	}
 }
 

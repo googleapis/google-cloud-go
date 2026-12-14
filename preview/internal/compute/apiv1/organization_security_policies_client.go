@@ -520,6 +520,7 @@ func NewOrganizationSecurityPoliciesRESTClient(ctx context.Context, opts ...opti
 	o := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opC, err := NewGlobalOrganizationOperationsRESTClient(ctx, o...)
 	if err != nil {

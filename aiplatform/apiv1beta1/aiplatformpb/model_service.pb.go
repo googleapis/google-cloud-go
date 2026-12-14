@@ -303,11 +303,9 @@ type GetModelRequest struct {
 	//
 	// In order to retrieve a specific version of the model, also provide
 	// the version ID or version alias.
-	//
-	//	Example: `projects/{project}/locations/{location}/models/{model}@2`
-	//	           or
-	//	         `projects/{project}/locations/{location}/models/{model}@golden`
-	//
+	//   Example: `projects/{project}/locations/{location}/models/{model}@2`
+	//              or
+	//            `projects/{project}/locations/{location}/models/{model}@golden`
 	// If no version ID or alias is specified, the "default" version will be
 	// returned. The "default" version alias is created for the first version of
 	// the model, and can be moved to other versions later on. There will be
@@ -364,22 +362,22 @@ type ListModelsRequest struct {
 	// An expression for filtering the results of the request. For field names
 	// both snake_case and camelCase are supported.
 	//
-	//   - `model` supports = and !=. `model` represents the Model ID,
+	//   * `model` supports = and !=. `model` represents the Model ID,
 	//     i.e. the last segment of the Model's [resource
 	//     name][google.cloud.aiplatform.v1beta1.Model.name].
-	//   - `display_name` supports = and !=
-	//   - `labels` supports general map functions that is:
-	//   - `labels.key=value` - key:value equality
-	//   - `labels.key:* or labels:key - key existence
-	//   - A key including a space must be quoted. `labels."a key"`.
-	//   - `base_model_name` only supports =
+	//   * `display_name` supports = and !=
+	//   * `labels` supports general map functions that is:
+	//     * `labels.key=value` - key:value equality
+	//     * `labels.key:* or labels:key - key existence
+	//     * A key including a space must be quoted. `labels."a key"`.
+	//   * `base_model_name` only supports =
 	//
 	// Some examples:
 	//
-	//   - `model=1234`
-	//   - `displayName="myDisplayName"`
-	//   - `labels.myKey="myValue"`
-	//   - `baseModelName="text-bison"`
+	//   * `model=1234`
+	//   * `displayName="myDisplayName"`
+	//   * `labels.myKey="myValue"`
+	//   * `baseModelName="text-bison"`
 	Filter string `protobuf:"bytes,2,opt,name=filter,proto3" json:"filter,omitempty"`
 	// The standard list page size.
 	PageSize int32 `protobuf:"varint,3,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
@@ -538,14 +536,14 @@ type ListModelVersionsRequest struct {
 	// An expression for filtering the results of the request. For field names
 	// both snake_case and camelCase are supported.
 	//
-	//   - `labels` supports general map functions that is:
-	//   - `labels.key=value` - key:value equality
-	//   - `labels.key:* or labels:key - key existence
-	//   - A key including a space must be quoted. `labels."a key"`.
+	//   * `labels` supports general map functions that is:
+	//     * `labels.key=value` - key:value equality
+	//     * `labels.key:* or labels:key - key existence
+	//     * A key including a space must be quoted. `labels."a key"`.
 	//
 	// Some examples:
 	//
-	//   - `labels.myKey="myValue"`
+	//   * `labels.myKey="myValue"`
 	Filter string `protobuf:"bytes,4,opt,name=filter,proto3" json:"filter,omitempty"`
 	// Mask specifying which fields to read.
 	ReadMask *fieldmaskpb.FieldMask `protobuf:"bytes,5,opt,name=read_mask,json=readMask,proto3" json:"read_mask,omitempty"`
@@ -553,8 +551,8 @@ type ListModelVersionsRequest struct {
 	// Use "desc" after a field name for descending.
 	// Supported fields:
 	//
-	//   - `create_time`
-	//   - `update_time`
+	//   * `create_time`
+	//   * `update_time`
 	//
 	// Example: `update_time asc, create_time desc`.
 	OrderBy       string `protobuf:"bytes,6,opt,name=order_by,json=orderBy,proto3" json:"order_by,omitempty"`
@@ -2209,7 +2207,7 @@ type ListModelEvaluationSlicesRequest struct {
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// The standard list filter.
 	//
-	//   - `slice.dimension` - for =.
+	//   * `slice.dimension` - for =.
 	Filter string `protobuf:"bytes,2,opt,name=filter,proto3" json:"filter,omitempty"`
 	// The standard list page size.
 	PageSize int32 `protobuf:"varint,3,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
@@ -2759,25 +2757,25 @@ var File_google_cloud_aiplatform_v1beta1_model_service_proto protoreflect.FileDe
 
 const file_google_cloud_aiplatform_v1beta1_model_service_proto_rawDesc = "" +
 	"\n" +
-	"3google/cloud/aiplatform/v1beta1/model_service.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a5google/cloud/aiplatform/v1beta1/encryption_spec.proto\x1a:google/cloud/aiplatform/v1beta1/evaluated_annotation.proto\x1a1google/cloud/aiplatform/v1beta1/explanation.proto\x1a(google/cloud/aiplatform/v1beta1/io.proto\x1a7google/cloud/aiplatform/v1beta1/machine_resources.proto\x1a+google/cloud/aiplatform/v1beta1/model.proto\x1a6google/cloud/aiplatform/v1beta1/model_evaluation.proto\x1a<google/cloud/aiplatform/v1beta1/model_evaluation_slice.proto\x1a/google/cloud/aiplatform/v1beta1/operation.proto\x1a#google/longrunning/operations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\"\x90\x02\n" +
-	"\x12UploadModelRequest\x12A\n" +
-	"\x06parent\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
-	"!locations.googleapis.com/LocationR\x06parent\x12&\n" +
-	"\fparent_model\x18\x04 \x01(\tB\x03\xe0A\x01R\vparentModel\x12\x1e\n" +
-	"\bmodel_id\x18\x05 \x01(\tB\x03\xe0A\x01R\amodelId\x12A\n" +
-	"\x05model\x18\x02 \x01(\v2&.google.cloud.aiplatform.v1beta1.ModelB\x03\xe0A\x02R\x05model\x12,\n" +
-	"\x0fservice_account\x18\x06 \x01(\tB\x03\xe0A\x01R\x0eserviceAccount\"\x84\x01\n" +
+	"3google/cloud/aiplatform/v1beta1/model_service.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a5google/cloud/aiplatform/v1beta1/encryption_spec.proto\x1a:google/cloud/aiplatform/v1beta1/evaluated_annotation.proto\x1a1google/cloud/aiplatform/v1beta1/explanation.proto\x1a(google/cloud/aiplatform/v1beta1/io.proto\x1a7google/cloud/aiplatform/v1beta1/machine_resources.proto\x1a+google/cloud/aiplatform/v1beta1/model.proto\x1a6google/cloud/aiplatform/v1beta1/model_evaluation.proto\x1a<google/cloud/aiplatform/v1beta1/model_evaluation_slice.proto\x1a/google/cloud/aiplatform/v1beta1/operation.proto\x1a#google/longrunning/operations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\"\x95\x02\n" +
+	"\x12UploadModelRequest\x12B\n" +
+	"\x06parent\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
+	"!locations.googleapis.com/LocationR\x06parent\x12'\n" +
+	"\fparent_model\x18\x04 \x01(\tB\x04\xe2A\x01\x01R\vparentModel\x12\x1f\n" +
+	"\bmodel_id\x18\x05 \x01(\tB\x04\xe2A\x01\x01R\amodelId\x12B\n" +
+	"\x05model\x18\x02 \x01(\v2&.google.cloud.aiplatform.v1beta1.ModelB\x04\xe2A\x01\x02R\x05model\x12-\n" +
+	"\x0fservice_account\x18\x06 \x01(\tB\x04\xe2A\x01\x01R\x0eserviceAccount\"\x84\x01\n" +
 	"\x1cUploadModelOperationMetadata\x12d\n" +
-	"\x10generic_metadata\x18\x01 \x01(\v29.google.cloud.aiplatform.v1beta1.GenericOperationMetadataR\x0fgenericMetadata\"\x80\x01\n" +
+	"\x10generic_metadata\x18\x01 \x01(\v29.google.cloud.aiplatform.v1beta1.GenericOperationMetadataR\x0fgenericMetadata\"\x81\x01\n" +
 	"\x13UploadModelResponse\x12:\n" +
 	"\x05model\x18\x01 \x01(\tB$\xfaA!\n" +
-	"\x1faiplatform.googleapis.com/ModelR\x05model\x12-\n" +
-	"\x10model_version_id\x18\x02 \x01(\tB\x03\xe0A\x03R\x0emodelVersionId\"N\n" +
-	"\x0fGetModelRequest\x12;\n" +
-	"\x04name\x18\x01 \x01(\tB'\xe0A\x02\xfaA!\n" +
-	"\x1faiplatform.googleapis.com/ModelR\x04name\"\xe3\x01\n" +
-	"\x11ListModelsRequest\x12A\n" +
-	"\x06parent\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
+	"\x1faiplatform.googleapis.com/ModelR\x05model\x12.\n" +
+	"\x10model_version_id\x18\x02 \x01(\tB\x04\xe2A\x01\x03R\x0emodelVersionId\"O\n" +
+	"\x0fGetModelRequest\x12<\n" +
+	"\x04name\x18\x01 \x01(\tB(\xe2A\x01\x02\xfaA!\n" +
+	"\x1faiplatform.googleapis.com/ModelR\x04name\"\xe4\x01\n" +
+	"\x11ListModelsRequest\x12B\n" +
+	"\x06parent\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
 	"!locations.googleapis.com/LocationR\x06parent\x12\x16\n" +
 	"\x06filter\x18\x02 \x01(\tR\x06filter\x12\x1b\n" +
 	"\tpage_size\x18\x03 \x01(\x05R\bpageSize\x12\x1d\n" +
@@ -2786,9 +2784,9 @@ const file_google_cloud_aiplatform_v1beta1_model_service_proto_rawDesc = "" +
 	"\tread_mask\x18\x05 \x01(\v2\x1a.google.protobuf.FieldMaskR\breadMask\"|\n" +
 	"\x12ListModelsResponse\x12>\n" +
 	"\x06models\x18\x01 \x03(\v2&.google.cloud.aiplatform.v1beta1.ModelR\x06models\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xff\x01\n" +
-	"\x18ListModelVersionsRequest\x12;\n" +
-	"\x04name\x18\x01 \x01(\tB'\xe0A\x02\xfaA!\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x80\x02\n" +
+	"\x18ListModelVersionsRequest\x12<\n" +
+	"\x04name\x18\x01 \x01(\tB(\xe2A\x01\x02\xfaA!\n" +
 	"\x1faiplatform.googleapis.com/ModelR\x04name\x12\x1b\n" +
 	"\tpage_size\x18\x02 \x01(\x05R\bpageSize\x12\x1d\n" +
 	"\n" +
@@ -2798,96 +2796,96 @@ const file_google_cloud_aiplatform_v1beta1_model_service_proto_rawDesc = "" +
 	"\border_by\x18\x06 \x01(\tR\aorderBy\"\x83\x01\n" +
 	"\x19ListModelVersionsResponse\x12>\n" +
 	"\x06models\x18\x01 \x03(\v2&.google.cloud.aiplatform.v1beta1.ModelR\x06models\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xa7\x01\n" +
-	"\"ListModelVersionCheckpointsRequest\x12;\n" +
-	"\x04name\x18\x01 \x01(\tB'\xe0A\x02\xfaA!\n" +
-	"\x1faiplatform.googleapis.com/ModelR\x04name\x12 \n" +
-	"\tpage_size\x18\x02 \x01(\x05B\x03\xe0A\x01R\bpageSize\x12\"\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xaa\x01\n" +
+	"\"ListModelVersionCheckpointsRequest\x12<\n" +
+	"\x04name\x18\x01 \x01(\tB(\xe2A\x01\x02\xfaA!\n" +
+	"\x1faiplatform.googleapis.com/ModelR\x04name\x12!\n" +
+	"\tpage_size\x18\x02 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
 	"\n" +
-	"page_token\x18\x03 \x01(\tB\x03\xe0A\x01R\tpageToken\"g\n" +
+	"page_token\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\"g\n" +
 	"\x16ModelVersionCheckpoint\x12#\n" +
 	"\rcheckpoint_id\x18\x01 \x01(\tR\fcheckpointId\x12\x14\n" +
 	"\x05epoch\x18\x02 \x01(\x03R\x05epoch\x12\x12\n" +
 	"\x04step\x18\x03 \x01(\x03R\x04step\"\xa8\x01\n" +
 	"#ListModelVersionCheckpointsResponse\x12Y\n" +
 	"\vcheckpoints\x18\x01 \x03(\v27.google.cloud.aiplatform.v1beta1.ModelVersionCheckpointR\vcheckpoints\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x99\x01\n" +
-	"\x12UpdateModelRequest\x12A\n" +
-	"\x05model\x18\x01 \x01(\v2&.google.cloud.aiplatform.v1beta1.ModelB\x03\xe0A\x02R\x05model\x12@\n" +
-	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x02R\n" +
-	"updateMask\"\xa7\x01\n" +
-	"\x1fUpdateExplanationDatasetRequest\x12=\n" +
-	"\x05model\x18\x01 \x01(\tB'\xe0A\x02\xfaA!\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x9b\x01\n" +
+	"\x12UpdateModelRequest\x12B\n" +
+	"\x05model\x18\x01 \x01(\v2&.google.cloud.aiplatform.v1beta1.ModelB\x04\xe2A\x01\x02R\x05model\x12A\n" +
+	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x02R\n" +
+	"updateMask\"\xa8\x01\n" +
+	"\x1fUpdateExplanationDatasetRequest\x12>\n" +
+	"\x05model\x18\x01 \x01(\tB(\xe2A\x01\x02\xfaA!\n" +
 	"\x1faiplatform.googleapis.com/ModelR\x05model\x12E\n" +
 	"\bexamples\x18\x02 \x01(\v2).google.cloud.aiplatform.v1beta1.ExamplesR\bexamples\"\x91\x01\n" +
 	")UpdateExplanationDatasetOperationMetadata\x12d\n" +
-	"\x10generic_metadata\x18\x01 \x01(\v29.google.cloud.aiplatform.v1beta1.GenericOperationMetadataR\x0fgenericMetadata\"Q\n" +
-	"\x12DeleteModelRequest\x12;\n" +
-	"\x04name\x18\x01 \x01(\tB'\xe0A\x02\xfaA!\n" +
-	"\x1faiplatform.googleapis.com/ModelR\x04name\"X\n" +
-	"\x19DeleteModelVersionRequest\x12;\n" +
-	"\x04name\x18\x01 \x01(\tB'\xe0A\x02\xfaA!\n" +
-	"\x1faiplatform.googleapis.com/ModelR\x04name\"\x87\x01\n" +
-	"\x1aMergeVersionAliasesRequest\x12;\n" +
-	"\x04name\x18\x01 \x01(\tB'\xe0A\x02\xfaA!\n" +
-	"\x1faiplatform.googleapis.com/ModelR\x04name\x12,\n" +
-	"\x0fversion_aliases\x18\x02 \x03(\tB\x03\xe0A\x02R\x0eversionAliases\"\xc8\x03\n" +
-	"\x12ExportModelRequest\x12;\n" +
-	"\x04name\x18\x01 \x01(\tB'\xe0A\x02\xfaA!\n" +
-	"\x1faiplatform.googleapis.com/ModelR\x04name\x12j\n" +
-	"\routput_config\x18\x02 \x01(\v2@.google.cloud.aiplatform.v1beta1.ExportModelRequest.OutputConfigB\x03\xe0A\x02R\foutputConfig\x1a\x88\x02\n" +
+	"\x10generic_metadata\x18\x01 \x01(\v29.google.cloud.aiplatform.v1beta1.GenericOperationMetadataR\x0fgenericMetadata\"R\n" +
+	"\x12DeleteModelRequest\x12<\n" +
+	"\x04name\x18\x01 \x01(\tB(\xe2A\x01\x02\xfaA!\n" +
+	"\x1faiplatform.googleapis.com/ModelR\x04name\"Y\n" +
+	"\x19DeleteModelVersionRequest\x12<\n" +
+	"\x04name\x18\x01 \x01(\tB(\xe2A\x01\x02\xfaA!\n" +
+	"\x1faiplatform.googleapis.com/ModelR\x04name\"\x89\x01\n" +
+	"\x1aMergeVersionAliasesRequest\x12<\n" +
+	"\x04name\x18\x01 \x01(\tB(\xe2A\x01\x02\xfaA!\n" +
+	"\x1faiplatform.googleapis.com/ModelR\x04name\x12-\n" +
+	"\x0fversion_aliases\x18\x02 \x03(\tB\x04\xe2A\x01\x02R\x0eversionAliases\"\xca\x03\n" +
+	"\x12ExportModelRequest\x12<\n" +
+	"\x04name\x18\x01 \x01(\tB(\xe2A\x01\x02\xfaA!\n" +
+	"\x1faiplatform.googleapis.com/ModelR\x04name\x12k\n" +
+	"\routput_config\x18\x02 \x01(\v2@.google.cloud.aiplatform.v1beta1.ExportModelRequest.OutputConfigB\x04\xe2A\x01\x02R\foutputConfig\x1a\x88\x02\n" +
 	"\fOutputConfig\x12(\n" +
 	"\x10export_format_id\x18\x01 \x01(\tR\x0eexportFormatId\x12b\n" +
 	"\x14artifact_destination\x18\x03 \x01(\v2/.google.cloud.aiplatform.v1beta1.GcsDestinationR\x13artifactDestination\x12j\n" +
-	"\x11image_destination\x18\x04 \x01(\v2=.google.cloud.aiplatform.v1beta1.ContainerRegistryDestinationR\x10imageDestination\"\xe6\x02\n" +
+	"\x11image_destination\x18\x04 \x01(\v2=.google.cloud.aiplatform.v1beta1.ContainerRegistryDestinationR\x10imageDestination\"\xe9\x02\n" +
 	"\x1cExportModelOperationMetadata\x12d\n" +
-	"\x10generic_metadata\x18\x01 \x01(\v29.google.cloud.aiplatform.v1beta1.GenericOperationMetadataR\x0fgenericMetadata\x12n\n" +
-	"\voutput_info\x18\x02 \x01(\v2H.google.cloud.aiplatform.v1beta1.ExportModelOperationMetadata.OutputInfoB\x03\xe0A\x03R\n" +
-	"outputInfo\x1ap\n" +
+	"\x10generic_metadata\x18\x01 \x01(\v29.google.cloud.aiplatform.v1beta1.GenericOperationMetadataR\x0fgenericMetadata\x12o\n" +
+	"\voutput_info\x18\x02 \x01(\v2H.google.cloud.aiplatform.v1beta1.ExportModelOperationMetadata.OutputInfoB\x04\xe2A\x01\x03R\n" +
+	"outputInfo\x1ar\n" +
 	"\n" +
-	"OutputInfo\x123\n" +
-	"\x13artifact_output_uri\x18\x02 \x01(\tB\x03\xe0A\x03R\x11artifactOutputUri\x12-\n" +
-	"\x10image_output_uri\x18\x03 \x01(\tB\x03\xe0A\x03R\x0eimageOutputUri\"\"\n" +
+	"OutputInfo\x124\n" +
+	"\x13artifact_output_uri\x18\x02 \x01(\tB\x04\xe2A\x01\x03R\x11artifactOutputUri\x12.\n" +
+	"\x10image_output_uri\x18\x03 \x01(\tB\x04\xe2A\x01\x03R\x0eimageOutputUri\"\"\n" +
 	" UpdateExplanationDatasetResponse\"\x15\n" +
-	"\x13ExportModelResponse\"\xbb\x03\n" +
-	"\x10CopyModelRequest\x12 \n" +
-	"\bmodel_id\x18\x04 \x01(\tB\x03\xe0A\x01H\x00R\amodelId\x12L\n" +
-	"\fparent_model\x18\x05 \x01(\tB'\xe0A\x01\xfaA!\n" +
-	"\x1faiplatform.googleapis.com/ModelH\x00R\vparentModel\x12A\n" +
-	"\x06parent\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
-	"!locations.googleapis.com/LocationR\x06parent\x12J\n" +
-	"\fsource_model\x18\x02 \x01(\tB'\xe0A\x02\xfaA!\n" +
+	"\x13ExportModelResponse\"\xc0\x03\n" +
+	"\x10CopyModelRequest\x12!\n" +
+	"\bmodel_id\x18\x04 \x01(\tB\x04\xe2A\x01\x01H\x00R\amodelId\x12M\n" +
+	"\fparent_model\x18\x05 \x01(\tB(\xe2A\x01\x01\xfaA!\n" +
+	"\x1faiplatform.googleapis.com/ModelH\x00R\vparentModel\x12B\n" +
+	"\x06parent\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
+	"!locations.googleapis.com/LocationR\x06parent\x12K\n" +
+	"\fsource_model\x18\x02 \x01(\tB(\xe2A\x01\x02\xfaA!\n" +
 	"\x1faiplatform.googleapis.com/ModelR\vsourceModel\x12X\n" +
-	"\x0fencryption_spec\x18\x03 \x01(\v2/.google.cloud.aiplatform.v1beta1.EncryptionSpecR\x0eencryptionSpec\x129\n" +
-	"\x16custom_service_account\x18\a \x01(\tB\x03\xe0A\x01R\x14customServiceAccountB\x13\n" +
+	"\x0fencryption_spec\x18\x03 \x01(\v2/.google.cloud.aiplatform.v1beta1.EncryptionSpecR\x0eencryptionSpec\x12:\n" +
+	"\x16custom_service_account\x18\a \x01(\tB\x04\xe2A\x01\x01R\x14customServiceAccountB\x13\n" +
 	"\x11destination_model\"\x82\x01\n" +
 	"\x1aCopyModelOperationMetadata\x12d\n" +
-	"\x10generic_metadata\x18\x01 \x01(\v29.google.cloud.aiplatform.v1beta1.GenericOperationMetadataR\x0fgenericMetadata\"~\n" +
+	"\x10generic_metadata\x18\x01 \x01(\v29.google.cloud.aiplatform.v1beta1.GenericOperationMetadataR\x0fgenericMetadata\"\x7f\n" +
 	"\x11CopyModelResponse\x12:\n" +
 	"\x05model\x18\x01 \x01(\tB$\xfaA!\n" +
-	"\x1faiplatform.googleapis.com/ModelR\x05model\x12-\n" +
-	"\x10model_version_id\x18\x02 \x01(\tB\x03\xe0A\x03R\x0emodelVersionId\"\xc1\x01\n" +
-	"\x1cImportModelEvaluationRequest\x12?\n" +
-	"\x06parent\x18\x01 \x01(\tB'\xe0A\x02\xfaA!\n" +
-	"\x1faiplatform.googleapis.com/ModelR\x06parent\x12`\n" +
-	"\x10model_evaluation\x18\x02 \x01(\v20.google.cloud.aiplatform.v1beta1.ModelEvaluationB\x03\xe0A\x02R\x0fmodelEvaluation\"\xe8\x01\n" +
-	"'BatchImportModelEvaluationSlicesRequest\x12I\n" +
-	"\x06parent\x18\x01 \x01(\tB1\xe0A\x02\xfaA+\n" +
-	")aiplatform.googleapis.com/ModelEvaluationR\x06parent\x12r\n" +
-	"\x17model_evaluation_slices\x18\x02 \x03(\v25.google.cloud.aiplatform.v1beta1.ModelEvaluationSliceB\x03\xe0A\x02R\x15modelEvaluationSlices\"x\n" +
-	"(BatchImportModelEvaluationSlicesResponse\x12L\n" +
-	" imported_model_evaluation_slices\x18\x01 \x03(\tB\x03\xe0A\x03R\x1dimportedModelEvaluationSlices\"\xe8\x01\n" +
-	"&BatchImportEvaluatedAnnotationsRequest\x12N\n" +
-	"\x06parent\x18\x01 \x01(\tB6\xe0A\x02\xfaA0\n" +
-	".aiplatform.googleapis.com/ModelEvaluationSliceR\x06parent\x12n\n" +
-	"\x15evaluated_annotations\x18\x02 \x03(\v24.google.cloud.aiplatform.v1beta1.EvaluatedAnnotationB\x03\xe0A\x02R\x14evaluatedAnnotations\"\x7f\n" +
-	"'BatchImportEvaluatedAnnotationsResponse\x12T\n" +
-	"$imported_evaluated_annotations_count\x18\x01 \x01(\x05B\x03\xe0A\x03R!importedEvaluatedAnnotationsCount\"b\n" +
-	"\x19GetModelEvaluationRequest\x12E\n" +
-	"\x04name\x18\x01 \x01(\tB1\xe0A\x02\xfaA+\n" +
-	")aiplatform.googleapis.com/ModelEvaluationR\x04name\"\xeb\x01\n" +
-	"\x1bListModelEvaluationsRequest\x12?\n" +
-	"\x06parent\x18\x01 \x01(\tB'\xe0A\x02\xfaA!\n" +
+	"\x1faiplatform.googleapis.com/ModelR\x05model\x12.\n" +
+	"\x10model_version_id\x18\x02 \x01(\tB\x04\xe2A\x01\x03R\x0emodelVersionId\"\xc3\x01\n" +
+	"\x1cImportModelEvaluationRequest\x12@\n" +
+	"\x06parent\x18\x01 \x01(\tB(\xe2A\x01\x02\xfaA!\n" +
+	"\x1faiplatform.googleapis.com/ModelR\x06parent\x12a\n" +
+	"\x10model_evaluation\x18\x02 \x01(\v20.google.cloud.aiplatform.v1beta1.ModelEvaluationB\x04\xe2A\x01\x02R\x0fmodelEvaluation\"\xea\x01\n" +
+	"'BatchImportModelEvaluationSlicesRequest\x12J\n" +
+	"\x06parent\x18\x01 \x01(\tB2\xe2A\x01\x02\xfaA+\n" +
+	")aiplatform.googleapis.com/ModelEvaluationR\x06parent\x12s\n" +
+	"\x17model_evaluation_slices\x18\x02 \x03(\v25.google.cloud.aiplatform.v1beta1.ModelEvaluationSliceB\x04\xe2A\x01\x02R\x15modelEvaluationSlices\"y\n" +
+	"(BatchImportModelEvaluationSlicesResponse\x12M\n" +
+	" imported_model_evaluation_slices\x18\x01 \x03(\tB\x04\xe2A\x01\x03R\x1dimportedModelEvaluationSlices\"\xea\x01\n" +
+	"&BatchImportEvaluatedAnnotationsRequest\x12O\n" +
+	"\x06parent\x18\x01 \x01(\tB7\xe2A\x01\x02\xfaA0\n" +
+	".aiplatform.googleapis.com/ModelEvaluationSliceR\x06parent\x12o\n" +
+	"\x15evaluated_annotations\x18\x02 \x03(\v24.google.cloud.aiplatform.v1beta1.EvaluatedAnnotationB\x04\xe2A\x01\x02R\x14evaluatedAnnotations\"\x80\x01\n" +
+	"'BatchImportEvaluatedAnnotationsResponse\x12U\n" +
+	"$imported_evaluated_annotations_count\x18\x01 \x01(\x05B\x04\xe2A\x01\x03R!importedEvaluatedAnnotationsCount\"c\n" +
+	"\x19GetModelEvaluationRequest\x12F\n" +
+	"\x04name\x18\x01 \x01(\tB2\xe2A\x01\x02\xfaA+\n" +
+	")aiplatform.googleapis.com/ModelEvaluationR\x04name\"\xec\x01\n" +
+	"\x1bListModelEvaluationsRequest\x12@\n" +
+	"\x06parent\x18\x01 \x01(\tB(\xe2A\x01\x02\xfaA!\n" +
 	"\x1faiplatform.googleapis.com/ModelR\x06parent\x12\x16\n" +
 	"\x06filter\x18\x02 \x01(\tR\x06filter\x12\x1b\n" +
 	"\tpage_size\x18\x03 \x01(\x05R\bpageSize\x12\x1d\n" +
@@ -2896,12 +2894,12 @@ const file_google_cloud_aiplatform_v1beta1_model_service_proto_rawDesc = "" +
 	"\tread_mask\x18\x05 \x01(\v2\x1a.google.protobuf.FieldMaskR\breadMask\"\xa5\x01\n" +
 	"\x1cListModelEvaluationsResponse\x12]\n" +
 	"\x11model_evaluations\x18\x01 \x03(\v20.google.cloud.aiplatform.v1beta1.ModelEvaluationR\x10modelEvaluations\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"l\n" +
-	"\x1eGetModelEvaluationSliceRequest\x12J\n" +
-	"\x04name\x18\x01 \x01(\tB6\xe0A\x02\xfaA0\n" +
-	".aiplatform.googleapis.com/ModelEvaluationSliceR\x04name\"\xfa\x01\n" +
-	" ListModelEvaluationSlicesRequest\x12I\n" +
-	"\x06parent\x18\x01 \x01(\tB1\xe0A\x02\xfaA+\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"m\n" +
+	"\x1eGetModelEvaluationSliceRequest\x12K\n" +
+	"\x04name\x18\x01 \x01(\tB7\xe2A\x01\x02\xfaA0\n" +
+	".aiplatform.googleapis.com/ModelEvaluationSliceR\x04name\"\xfb\x01\n" +
+	" ListModelEvaluationSlicesRequest\x12J\n" +
+	"\x06parent\x18\x01 \x01(\tB2\xe2A\x01\x02\xfaA+\n" +
 	")aiplatform.googleapis.com/ModelEvaluationR\x06parent\x12\x16\n" +
 	"\x06filter\x18\x02 \x01(\tR\x06filter\x12\x1b\n" +
 	"\tpage_size\x18\x03 \x01(\x05R\bpageSize\x12\x1d\n" +
@@ -2910,25 +2908,25 @@ const file_google_cloud_aiplatform_v1beta1_model_service_proto_rawDesc = "" +
 	"\tread_mask\x18\x05 \x01(\v2\x1a.google.protobuf.FieldMaskR\breadMask\"\xba\x01\n" +
 	"!ListModelEvaluationSlicesResponse\x12m\n" +
 	"\x17model_evaluation_slices\x18\x01 \x03(\v25.google.cloud.aiplatform.v1beta1.ModelEvaluationSliceR\x15modelEvaluationSlices\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xe9\x01\n" +
-	"\x14RecommendSpecRequest\x12A\n" +
-	"\x06parent\x18\x02 \x01(\tB)\xe0A\x02\xfaA#\n" +
-	"!locations.googleapis.com/LocationR\x06parent\x12\x1c\n" +
-	"\agcs_uri\x18\x01 \x01(\tB\x03\xe0A\x02R\x06gcsUri\x12A\n" +
-	"\x1acheck_machine_availability\x18\x03 \x01(\bB\x03\xe0A\x01R\x18checkMachineAvailability\x12-\n" +
-	"\x10check_user_quota\x18\x04 \x01(\bB\x03\xe0A\x01R\x0echeckUserQuota\"\xfd\x06\n" +
-	"\x15RecommendSpecResponse\x12\"\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xed\x01\n" +
+	"\x14RecommendSpecRequest\x12B\n" +
+	"\x06parent\x18\x02 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
+	"!locations.googleapis.com/LocationR\x06parent\x12\x1d\n" +
+	"\agcs_uri\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x06gcsUri\x12B\n" +
+	"\x1acheck_machine_availability\x18\x03 \x01(\bB\x04\xe2A\x01\x01R\x18checkMachineAvailability\x12.\n" +
+	"\x10check_user_quota\x18\x04 \x01(\bB\x04\xe2A\x01\x01R\x0echeckUserQuota\"\x85\a\n" +
+	"\x15RecommendSpecResponse\x12#\n" +
 	"\n" +
-	"base_model\x18\x01 \x01(\tB\x03\xe0A\x03R\tbaseModel\x12t\n" +
-	"\x0frecommendations\x18\x03 \x03(\v2E.google.cloud.aiplatform.v1beta1.RecommendSpecResponse.RecommendationB\x03\xe0A\x03R\x0frecommendations\x12n\n" +
-	"\x05specs\x18\x02 \x03(\v2S.google.cloud.aiplatform.v1beta1.RecommendSpecResponse.MachineAndModelContainerSpecB\x03\xe0A\x03R\x05specs\x1a\xd5\x01\n" +
-	"\x1cMachineAndModelContainerSpec\x12T\n" +
-	"\fmachine_spec\x18\x01 \x01(\v2,.google.cloud.aiplatform.v1beta1.MachineSpecB\x03\xe0A\x03R\vmachineSpec\x12_\n" +
-	"\x0econtainer_spec\x18\x02 \x01(\v23.google.cloud.aiplatform.v1beta1.ModelContainerSpecB\x03\xe0A\x03R\rcontainerSpec\x1a\x81\x03\n" +
+	"base_model\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\tbaseModel\x12u\n" +
+	"\x0frecommendations\x18\x03 \x03(\v2E.google.cloud.aiplatform.v1beta1.RecommendSpecResponse.RecommendationB\x04\xe2A\x01\x03R\x0frecommendations\x12o\n" +
+	"\x05specs\x18\x02 \x03(\v2S.google.cloud.aiplatform.v1beta1.RecommendSpecResponse.MachineAndModelContainerSpecB\x04\xe2A\x01\x03R\x05specs\x1a\xd7\x01\n" +
+	"\x1cMachineAndModelContainerSpec\x12U\n" +
+	"\fmachine_spec\x18\x01 \x01(\v2,.google.cloud.aiplatform.v1beta1.MachineSpecB\x04\xe2A\x01\x03R\vmachineSpec\x12`\n" +
+	"\x0econtainer_spec\x18\x02 \x01(\v23.google.cloud.aiplatform.v1beta1.ModelContainerSpecB\x04\xe2A\x01\x03R\rcontainerSpec\x1a\x84\x03\n" +
 	"\x0eRecommendation\x12\x16\n" +
-	"\x06region\x18\x01 \x01(\tR\x06region\x12l\n" +
-	"\x04spec\x18\x02 \x01(\v2S.google.cloud.aiplatform.v1beta1.RecommendSpecResponse.MachineAndModelContainerSpecB\x03\xe0A\x03R\x04spec\x12\x7f\n" +
-	"\x10user_quota_state\x18\x03 \x01(\x0e2P.google.cloud.aiplatform.v1beta1.RecommendSpecResponse.Recommendation.QuotaStateB\x03\xe0A\x03R\x0euserQuotaState\"h\n" +
+	"\x06region\x18\x01 \x01(\tR\x06region\x12m\n" +
+	"\x04spec\x18\x02 \x01(\v2S.google.cloud.aiplatform.v1beta1.RecommendSpecResponse.MachineAndModelContainerSpecB\x04\xe2A\x01\x03R\x04spec\x12\x80\x01\n" +
+	"\x10user_quota_state\x18\x03 \x01(\x0e2P.google.cloud.aiplatform.v1beta1.RecommendSpecResponse.Recommendation.QuotaStateB\x04\xe2A\x01\x03R\x0euserQuotaState\"h\n" +
 	"\n" +
 	"QuotaState\x12\x1b\n" +
 	"\x17QUOTA_STATE_UNSPECIFIED\x10\x00\x12\x1e\n" +

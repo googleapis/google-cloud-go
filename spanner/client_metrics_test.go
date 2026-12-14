@@ -20,9 +20,9 @@ import (
 	"context"
 	"errors"
 	"testing"
-	"time"
 
 	sppb "cloud.google.com/go/spanner/apiv1/spannerpb"
+	"cloud.google.com/go/spanner/internal/transport"
 	"go.opentelemetry.io/otel/attribute"
 	otelmetric "go.opentelemetry.io/otel/metric"
 	"go.opentelemetry.io/otel/metric/noop"
@@ -348,7 +348,7 @@ func recordSuccessfulTestOperation(factory *builtinMetricsTracerFactory) {
 	mt.method = "/google.spanner.v1.Spanner/Read"
 	mt.currOp.incrementAttemptCount()
 	mt.currOp.setStatus("OK")
-	mt.currOp.currAttempt = &attemptTracer{status: "OK", serverTimingMetrics: map[string]time.Duration{}}
+	mt.currOp.currAttempt = &attemptTracer{status: "OK"}
 	recordOperationCompletion(&mt)
 }
 
@@ -647,7 +647,7 @@ func TestMetricsInterceptorWithoutTracer(t *testing.T) {
 				for _, opt := range opts {
 					if h, ok := opt.(grpc.HeaderCallOption); ok {
 						gotHeaderOption = true
-						*h.HeaderAddr = metadata.Pairs(serverTimingHeaderKey, serverTiming)
+						*h.HeaderAddr = metadata.Pairs(transport.ServerTimingHeaderKey, serverTiming)
 					}
 				}
 				return nil

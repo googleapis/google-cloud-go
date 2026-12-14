@@ -128,14 +128,18 @@ func (o *ObjectHandle) NewReader(ctx context.Context, opts ...ReaderOption) (*Re
 // release.
 func (o *ObjectHandle) NewRangeReader(ctx context.Context, offset, length int64, opts ...ReaderOption) (r *Reader, err error) {
 	// This span covers the life of the reader. It is closed via the context
-	// in Reader.Close.
+	// in Reader.Close, or here if the reader cannot be created.
 	readMode := "range"
 	if offset == 0 && length < 0 {
 		readMode = "full"
 	}
 	ctx, _ = startSpanWithObject(ctx, o.c, o.bucket, o.object, "Object.Reader",
 		trace.WithAttributes(attribute.String("gcp.storage.read.mode", readMode)))
-	defer func() { endSpan(ctx, err) }()
+	defer func() {
+		if err != nil {
+			endSpan(ctx, err)
+		}
+	}()
 
 	if err := o.validate(); err != nil {
 		return nil, err
@@ -168,8 +172,7 @@ func (o *ObjectHandle) NewRangeReader(ctx context.Context, offset, length int64,
 
 	r, err = o.c.tc.NewRangeReader(ctx, params, storageOpts...)
 
-	// Pass the context so that the span can be closed in Reader.Close, or close the
-	// span now if there is an error.
+	// Pass the context so that the span can be closed in Reader.Close.
 	if err == nil {
 		r.ctx = ctx
 	}

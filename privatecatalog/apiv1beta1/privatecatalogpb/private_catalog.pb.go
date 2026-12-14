@@ -615,45 +615,43 @@ type Product struct {
 	// "$schema": http://json-schema.org/draft-04/schema#
 	// type: object
 	// properties:
-	//
-	//	name:
-	//	  type: string
-	//	  minLength: 1
-	//	  maxLength: 64
-	//	description:
-	//	  type: string
-	//	  minLength: 1
-	//	  maxLength: 2048
-	//	tagline:
-	//	  type: string
-	//	  minLength: 1
-	//	  maxLength: 100
-	//	support_info:
-	//	  type: string
-	//	  minLength: 1
-	//	  maxLength: 2048
-	//	creator:
-	//	  type: string
-	//	  minLength: 1
-	//	  maxLength: 100
-	//	documentations:
-	//	  type: array
-	//	  items:
-	//	    type: object
-	//	    properties:
-	//	      url:
-	//	        type: string
-	//	        pattern:
-	//	        "^(https?)://[-a-zA-Z0-9+&@#/%?=~_|!:,.;]*[-a-zA-Z0-9+&@#/%=~_|]"
-	//	      title:
-	//	        type: string
-	//	        minLength: 1
-	//	        maxLength: 64
-	//	      description:
-	//	        type: string
-	//	        minLength: 1
-	//	        maxLength: 2048
-	//
+	//   name:
+	//     type: string
+	//     minLength: 1
+	//     maxLength: 64
+	//   description:
+	//     type: string
+	//     minLength: 1
+	//     maxLength: 2048
+	//   tagline:
+	//     type: string
+	//     minLength: 1
+	//     maxLength: 100
+	//   support_info:
+	//     type: string
+	//     minLength: 1
+	//     maxLength: 2048
+	//   creator:
+	//     type: string
+	//     minLength: 1
+	//     maxLength: 100
+	//   documentations:
+	//     type: array
+	//     items:
+	//       type: object
+	//       properties:
+	//         url:
+	//           type: string
+	//           pattern:
+	//           "^(https?)://[-a-zA-Z0-9+&@#/%?=~_|!:,.;]*[-a-zA-Z0-9+&@#/%=~_|]"
+	//         title:
+	//           type: string
+	//           minLength: 1
+	//           maxLength: 64
+	//         description:
+	//           type: string
+	//           minLength: 1
+	//           maxLength: 2048
 	// required:
 	// - name
 	// - description
@@ -668,49 +666,47 @@ type Product struct {
 	// "$schema": http://json-schema.org/draft-04/schema#
 	// type: object
 	// properties:
-	//
-	//	name:
-	//	  type: string
-	//	  minLength: 1
-	//	  maxLength: 64
-	//	description:
-	//	  type: string
-	//	  minLength: 1
-	//	  maxLength: 2048
-	//	tagline:
-	//	  type: string
-	//	  minLength: 1
-	//	  maxLength: 100
-	//	support_info:
-	//	  type: string
-	//	  minLength: 1
-	//	  maxLength: 2048
-	//	creator:
-	//	  type: string
-	//	  minLength: 1
-	//	  maxLength: 100
-	//	documentations:
-	//	  type: array
-	//	  items:
-	//	    type: object
-	//	    properties:
-	//	      url:
-	//	        type: string
-	//	        pattern:
-	//	        "^(https?)://[-a-zA-Z0-9+&@#/%?=~_|!:,.;]*[-a-zA-Z0-9+&@#/%=~_|]"
-	//	      title:
-	//	        type: string
-	//	        minLength: 1
-	//	        maxLength: 64
-	//	      description:
-	//	        type: string
-	//	        minLength: 1
-	//	        maxLength: 2048
-	//	signup_url:
-	//	  type: string
-	//	  pattern:
-	//	  "^(https?)://[-a-zA-Z0-9+&@#/%?=~_|!:,.;]*[-a-zA-Z0-9+&@#/%=~_|]"
-	//
+	//   name:
+	//     type: string
+	//     minLength: 1
+	//     maxLength: 64
+	//   description:
+	//     type: string
+	//     minLength: 1
+	//     maxLength: 2048
+	//   tagline:
+	//     type: string
+	//     minLength: 1
+	//     maxLength: 100
+	//   support_info:
+	//     type: string
+	//     minLength: 1
+	//     maxLength: 2048
+	//   creator:
+	//     type: string
+	//     minLength: 1
+	//     maxLength: 100
+	//   documentations:
+	//     type: array
+	//     items:
+	//       type: object
+	//       properties:
+	//         url:
+	//           type: string
+	//           pattern:
+	//           "^(https?)://[-a-zA-Z0-9+&@#/%?=~_|!:,.;]*[-a-zA-Z0-9+&@#/%=~_|]"
+	//         title:
+	//           type: string
+	//           minLength: 1
+	//           maxLength: 64
+	//         description:
+	//           type: string
+	//           minLength: 1
+	//           maxLength: 2048
+	//   signup_url:
+	//     type: string
+	//     pattern:
+	//     "^(https?)://[-a-zA-Z0-9+&@#/%?=~_|!:,.;]*[-a-zA-Z0-9+&@#/%=~_|]"
 	// required:
 	// - name
 	// - description
@@ -726,45 +722,43 @@ type Product struct {
 	// "$schema": http://json-schema.org/draft-04/schema#
 	// type: object
 	// properties:
-	//
-	//	name:
-	//	  type: string
-	//	  minLength: 1
-	//	  maxLength: 64
-	//	description:
-	//	  type: string
-	//	  minLength: 1
-	//	  maxLength: 2048
-	//	tagline:
-	//	  type: string
-	//	  minLength: 1
-	//	  maxLength: 100
-	//	support_info:
-	//	  type: string
-	//	  minLength: 1
-	//	  maxLength: 2048
-	//	creator:
-	//	  type: string
-	//	  minLength: 1
-	//	  maxLength: 100
-	//	documentations:
-	//	  type: array
-	//	  items:
-	//	    type: object
-	//	    properties:
-	//	      url:
-	//	        type: string
-	//	        pattern:
-	//	        "^(https?)://[-a-zA-Z0-9+&@#/%?=~_|!:,.;]*[-a-zA-Z0-9+&@#/%=~_|]"
-	//	      title:
-	//	        type: string
-	//	        minLength: 1
-	//	        maxLength: 64
-	//	      description:
-	//	        type: string
-	//	        minLength: 1
-	//	        maxLength: 2048
-	//
+	//   name:
+	//     type: string
+	//     minLength: 1
+	//     maxLength: 64
+	//   description:
+	//     type: string
+	//     minLength: 1
+	//     maxLength: 2048
+	//   tagline:
+	//     type: string
+	//     minLength: 1
+	//     maxLength: 100
+	//   support_info:
+	//     type: string
+	//     minLength: 1
+	//     maxLength: 2048
+	//   creator:
+	//     type: string
+	//     minLength: 1
+	//     maxLength: 100
+	//   documentations:
+	//     type: array
+	//     items:
+	//       type: object
+	//       properties:
+	//         url:
+	//           type: string
+	//           pattern:
+	//           "^(https?)://[-a-zA-Z0-9+&@#/%?=~_|!:,.;]*[-a-zA-Z0-9+&@#/%=~_|]"
+	//         title:
+	//           type: string
+	//           minLength: 1
+	//           maxLength: 64
+	//         description:
+	//           type: string
+	//           minLength: 1
+	//           maxLength: 2048
 	// required:
 	// - name
 	// - description

@@ -403,11 +403,10 @@ type isThresholdConfig_Threshold interface {
 type ThresholdConfig_Value struct {
 	// Specify a threshold value that can trigger the alert.
 	// If this threshold config is for feature distribution distance:
-	//  1. For categorical feature, the distribution distance is calculated by
-	//     L-inifinity norm.
-	//  2. For numerical feature, the distribution distance is calculated by
-	//     Jensen–Shannon divergence.
-	//
+	//   1. For categorical feature, the distribution distance is calculated by
+	//      L-inifinity norm.
+	//   2. For numerical feature, the distribution distance is calculated by
+	//      Jensen–Shannon divergence.
 	// Each feature must have a non-zero threshold if they need to be monitored.
 	// Otherwise no alert will be triggered for that feature.
 	Value float64 `protobuf:"fixed64,1,opt,name=value,proto3,oneof"`
@@ -1113,10 +1112,10 @@ var file_google_cloud_aiplatform_v1beta1_model_monitoring_proto_goTypes = []any{
 	(*ModelMonitoringObjectiveConfig_ExplanationConfig_ExplanationBaseline)(nil), // 14: google.cloud.aiplatform.v1beta1.ModelMonitoringObjectiveConfig.ExplanationConfig.ExplanationBaseline
 	(*ModelMonitoringAlertConfig_EmailAlertConfig)(nil),                          // 15: google.cloud.aiplatform.v1beta1.ModelMonitoringAlertConfig.EmailAlertConfig
 	(*SamplingStrategy_RandomSampleConfig)(nil),                                  // 16: google.cloud.aiplatform.v1beta1.SamplingStrategy.RandomSampleConfig
-	(*GcsDestination)(nil),      // 17: google.cloud.aiplatform.v1beta1.GcsDestination
-	(*GcsSource)(nil),           // 18: google.cloud.aiplatform.v1beta1.GcsSource
-	(*BigQuerySource)(nil),      // 19: google.cloud.aiplatform.v1beta1.BigQuerySource
-	(*BigQueryDestination)(nil), // 20: google.cloud.aiplatform.v1beta1.BigQueryDestination
+	(*GcsDestination)(nil),                                                       // 17: google.cloud.aiplatform.v1beta1.GcsDestination
+	(*GcsSource)(nil),                                                            // 18: google.cloud.aiplatform.v1beta1.GcsSource
+	(*BigQuerySource)(nil),                                                       // 19: google.cloud.aiplatform.v1beta1.BigQuerySource
+	(*BigQueryDestination)(nil),                                                  // 20: google.cloud.aiplatform.v1beta1.BigQueryDestination
 }
 var file_google_cloud_aiplatform_v1beta1_model_monitoring_proto_depIdxs = []int32{
 	2,  // 0: google.cloud.aiplatform.v1beta1.ModelMonitoringConfig.objective_configs:type_name -> google.cloud.aiplatform.v1beta1.ModelMonitoringObjectiveConfig

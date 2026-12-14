@@ -104,7 +104,7 @@ type internalZoneVmExtensionPoliciesClient interface {
 //
 // The ZoneVmExtensionPolicies API.
 //
-// This client uses ZoneVmExtensionPolicies version 2026-09-01.
+// This client uses ZoneVmExtensionPolicies version 2026-11-01.
 type ZoneVmExtensionPoliciesClient struct {
 	// The internal transport-dependent client.
 	internalClient internalZoneVmExtensionPoliciesClient
@@ -267,6 +267,7 @@ func NewZoneVmExtensionPoliciesRESTClient(ctx context.Context, opts ...option.Cl
 	o := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opC, err := NewZoneOperationsRESTClient(ctx, o...)
 	if err != nil {
@@ -297,7 +298,7 @@ func (c *zoneVmExtensionPoliciesRESTClient) setGoogleClientInfo(keyval ...string
 	kv = append(kv, "gapic", getVersionClient(), "gax", gax.Version, "rest", "UNKNOWN", "pb", protoVersion)
 	c.xGoogHeaders = []string{
 		"x-goog-api-client", gax.XGoogHeader(kv...),
-		"x-goog-api-version", "2026-09-01",
+		"x-goog-api-version", "2026-11-01",
 	}
 }
 

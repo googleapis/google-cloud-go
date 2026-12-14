@@ -28,6 +28,7 @@ import (
 	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	durationpb "google.golang.org/protobuf/types/known/durationpb"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
 )
 
@@ -555,6 +556,8 @@ type WorkloadCapture struct {
 	RetentionDays *int32 `protobuf:"varint,7,opt,name=retention_days,json=retentionDays,proto3,oneof" json:"retention_days,omitempty"`
 	// Output only. The base backup ID associated with the workload capture.
 	BackupId *string `protobuf:"bytes,8,opt,name=backup_id,json=backupId,proto3,oneof" json:"backup_id,omitempty"`
+	// Output only. The maximum duration for this workload capture.
+	MaxCaptureDuration *durationpb.Duration `protobuf:"bytes,12,opt,name=max_capture_duration,json=maxCaptureDuration,proto3" json:"max_capture_duration,omitempty"`
 	// Output only. The capture mode of the workload capture.
 	CaptureMode   WorkloadCapture_WorkloadCaptureMode `protobuf:"varint,13,opt,name=capture_mode,json=captureMode,proto3,enum=google.cloud.sql.v1beta4.WorkloadCapture_WorkloadCaptureMode" json:"capture_mode,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -647,6 +650,13 @@ func (x *WorkloadCapture) GetBackupId() string {
 	return ""
 }
 
+func (x *WorkloadCapture) GetMaxCaptureDuration() *durationpb.Duration {
+	if x != nil {
+		return x.MaxCaptureDuration
+	}
+	return nil
+}
+
 func (x *WorkloadCapture) GetCaptureMode() WorkloadCapture_WorkloadCaptureMode {
 	if x != nil {
 		return x.CaptureMode
@@ -658,7 +668,7 @@ var File_google_cloud_sql_v1beta4_cloud_sql_workload_captures_proto protoreflect
 
 const file_google_cloud_sql_v1beta4_cloud_sql_workload_captures_proto_rawDesc = "" +
 	"\n" +
-	":google/cloud/sql/v1beta4/cloud_sql_workload_captures.proto\x12\x18google.cloud.sql.v1beta4\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a2google/cloud/sql/v1beta4/cloud_sql_resources.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xe3\x01\n" +
+	":google/cloud/sql/v1beta4/cloud_sql_workload_captures.proto\x12\x18google.cloud.sql.v1beta4\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a2google/cloud/sql/v1beta4/cloud_sql_resources.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xe3\x01\n" +
 	"\x1cWorkloadCapturesStartRequest\x12\x1e\n" +
 	"\aproject\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\aproject\x12 \n" +
 	"\binstance\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\binstance\x12\x80\x01\n" +
@@ -682,7 +692,7 @@ const file_google_cloud_sql_v1beta4_cloud_sql_workload_captures_proto_rawDesc = 
 	"\binstance\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\binstance\"\x8a\x01\n" +
 	"\x1cWorkloadCapturesListResponse\x12V\n" +
 	"\x11workload_captures\x18\x01 \x03(\v2).google.cloud.sql.v1beta4.WorkloadCaptureR\x10workloadCaptures\x12\x12\n" +
-	"\x04kind\x18\x02 \x01(\tR\x04kind\"\x8c\a\n" +
+	"\x04kind\x18\x02 \x01(\tR\x04kind\"\xdf\a\n" +
 	"\x0fWorkloadCapture\x12%\n" +
 	"\vworkload_id\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\n" +
 	"workloadId\x12R\n" +
@@ -695,7 +705,8 @@ const file_google_cloud_sql_v1beta4_cloud_sql_workload_captures_proto_rawDesc = 
 	"\x0freplay_instance\x18\x06 \x01(\tB)\xe2A\x01\x03\xfaA\"\n" +
 	" cloudsql.googleapis.com/InstanceH\x00R\x0ereplayInstance\x88\x01\x01\x120\n" +
 	"\x0eretention_days\x18\a \x01(\x05B\x04\xe2A\x01\x03H\x01R\rretentionDays\x88\x01\x01\x12&\n" +
-	"\tbackup_id\x18\b \x01(\tB\x04\xe2A\x01\x03H\x02R\bbackupId\x88\x01\x01\x12f\n" +
+	"\tbackup_id\x18\b \x01(\tB\x04\xe2A\x01\x03H\x02R\bbackupId\x88\x01\x01\x12Q\n" +
+	"\x14max_capture_duration\x18\f \x01(\v2\x19.google.protobuf.DurationB\x04\xe2A\x01\x03R\x12maxCaptureDuration\x12f\n" +
 	"\fcapture_mode\x18\r \x01(\x0e2=.google.cloud.sql.v1beta4.WorkloadCapture.WorkloadCaptureModeB\x04\xe2A\x01\x03R\vcaptureMode\"V\n" +
 	"\x05State\x12\x15\n" +
 	"\x11STATE_UNSPECIFIED\x10\x00\x12\v\n" +
@@ -751,7 +762,8 @@ var file_google_cloud_sql_v1beta4_cloud_sql_workload_captures_proto_goTypes = []
 	(*StartWorkloadReplayContext)(nil),         // 11: google.cloud.sql.v1beta4.StartWorkloadReplayContext
 	(*StopWorkloadReplayContext)(nil),          // 12: google.cloud.sql.v1beta4.StopWorkloadReplayContext
 	(*timestamppb.Timestamp)(nil),              // 13: google.protobuf.Timestamp
-	(*Operation)(nil),                          // 14: google.cloud.sql.v1beta4.Operation
+	(*durationpb.Duration)(nil),                // 14: google.protobuf.Duration
+	(*Operation)(nil),                          // 15: google.cloud.sql.v1beta4.Operation
 }
 var file_google_cloud_sql_v1beta4_cloud_sql_workload_captures_proto_depIdxs = []int32{
 	9,  // 0: google.cloud.sql.v1beta4.WorkloadCapturesStartRequest.start_workload_capture_context:type_name -> google.cloud.sql.v1beta4.StartWorkloadCaptureContext
@@ -762,22 +774,23 @@ var file_google_cloud_sql_v1beta4_cloud_sql_workload_captures_proto_depIdxs = []
 	0,  // 5: google.cloud.sql.v1beta4.WorkloadCapture.workload_capture_state:type_name -> google.cloud.sql.v1beta4.WorkloadCapture.State
 	13, // 6: google.cloud.sql.v1beta4.WorkloadCapture.start_time:type_name -> google.protobuf.Timestamp
 	13, // 7: google.cloud.sql.v1beta4.WorkloadCapture.end_time:type_name -> google.protobuf.Timestamp
-	1,  // 8: google.cloud.sql.v1beta4.WorkloadCapture.capture_mode:type_name -> google.cloud.sql.v1beta4.WorkloadCapture.WorkloadCaptureMode
-	2,  // 9: google.cloud.sql.v1beta4.SqlWorkloadCapturesService.Start:input_type -> google.cloud.sql.v1beta4.WorkloadCapturesStartRequest
-	3,  // 10: google.cloud.sql.v1beta4.SqlWorkloadCapturesService.Stop:input_type -> google.cloud.sql.v1beta4.WorkloadCapturesStopRequest
-	4,  // 11: google.cloud.sql.v1beta4.SqlWorkloadCapturesService.StartReplay:input_type -> google.cloud.sql.v1beta4.WorkloadCapturesStartReplayRequest
-	5,  // 12: google.cloud.sql.v1beta4.SqlWorkloadCapturesService.StopReplay:input_type -> google.cloud.sql.v1beta4.WorkloadCapturesStopReplayRequest
-	6,  // 13: google.cloud.sql.v1beta4.SqlWorkloadCapturesService.List:input_type -> google.cloud.sql.v1beta4.SqlWorkloadCapturesListRequest
-	14, // 14: google.cloud.sql.v1beta4.SqlWorkloadCapturesService.Start:output_type -> google.cloud.sql.v1beta4.Operation
-	14, // 15: google.cloud.sql.v1beta4.SqlWorkloadCapturesService.Stop:output_type -> google.cloud.sql.v1beta4.Operation
-	14, // 16: google.cloud.sql.v1beta4.SqlWorkloadCapturesService.StartReplay:output_type -> google.cloud.sql.v1beta4.Operation
-	14, // 17: google.cloud.sql.v1beta4.SqlWorkloadCapturesService.StopReplay:output_type -> google.cloud.sql.v1beta4.Operation
-	7,  // 18: google.cloud.sql.v1beta4.SqlWorkloadCapturesService.List:output_type -> google.cloud.sql.v1beta4.WorkloadCapturesListResponse
-	14, // [14:19] is the sub-list for method output_type
-	9,  // [9:14] is the sub-list for method input_type
-	9,  // [9:9] is the sub-list for extension type_name
-	9,  // [9:9] is the sub-list for extension extendee
-	0,  // [0:9] is the sub-list for field type_name
+	14, // 8: google.cloud.sql.v1beta4.WorkloadCapture.max_capture_duration:type_name -> google.protobuf.Duration
+	1,  // 9: google.cloud.sql.v1beta4.WorkloadCapture.capture_mode:type_name -> google.cloud.sql.v1beta4.WorkloadCapture.WorkloadCaptureMode
+	2,  // 10: google.cloud.sql.v1beta4.SqlWorkloadCapturesService.Start:input_type -> google.cloud.sql.v1beta4.WorkloadCapturesStartRequest
+	3,  // 11: google.cloud.sql.v1beta4.SqlWorkloadCapturesService.Stop:input_type -> google.cloud.sql.v1beta4.WorkloadCapturesStopRequest
+	4,  // 12: google.cloud.sql.v1beta4.SqlWorkloadCapturesService.StartReplay:input_type -> google.cloud.sql.v1beta4.WorkloadCapturesStartReplayRequest
+	5,  // 13: google.cloud.sql.v1beta4.SqlWorkloadCapturesService.StopReplay:input_type -> google.cloud.sql.v1beta4.WorkloadCapturesStopReplayRequest
+	6,  // 14: google.cloud.sql.v1beta4.SqlWorkloadCapturesService.List:input_type -> google.cloud.sql.v1beta4.SqlWorkloadCapturesListRequest
+	15, // 15: google.cloud.sql.v1beta4.SqlWorkloadCapturesService.Start:output_type -> google.cloud.sql.v1beta4.Operation
+	15, // 16: google.cloud.sql.v1beta4.SqlWorkloadCapturesService.Stop:output_type -> google.cloud.sql.v1beta4.Operation
+	15, // 17: google.cloud.sql.v1beta4.SqlWorkloadCapturesService.StartReplay:output_type -> google.cloud.sql.v1beta4.Operation
+	15, // 18: google.cloud.sql.v1beta4.SqlWorkloadCapturesService.StopReplay:output_type -> google.cloud.sql.v1beta4.Operation
+	7,  // 19: google.cloud.sql.v1beta4.SqlWorkloadCapturesService.List:output_type -> google.cloud.sql.v1beta4.WorkloadCapturesListResponse
+	15, // [15:20] is the sub-list for method output_type
+	10, // [10:15] is the sub-list for method input_type
+	10, // [10:10] is the sub-list for extension type_name
+	10, // [10:10] is the sub-list for extension extendee
+	0,  // [0:10] is the sub-list for field type_name
 }
 
 func init() { file_google_cloud_sql_v1beta4_cloud_sql_workload_captures_proto_init() }

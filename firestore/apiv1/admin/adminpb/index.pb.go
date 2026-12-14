@@ -243,14 +243,12 @@ const (
 	// Take for example the following document:
 	//
 	// ```
-	//
-	//	{
-	//	  "__name__": "...",
-	//	  "a": 1,
-	//	  "b": 2,
-	//	  "c": 3
-	//	}
-	//
+	// {
+	//   "__name__": "...",
+	//   "a": 1,
+	//   "b": 2,
+	//   "c": 3
+	// }
 	// ```
 	//
 	// an index on `(a ASC, b ASC, c ASC, __name__ ASC)` will generate an index
@@ -270,14 +268,12 @@ const (
 	// Take for example the following document:
 	//
 	// ```
-	//
-	//	{
-	//	  "__name__": "...",
-	//	  "a": 1,
-	//	  "b": 2,
-	//	  "c": 3
-	//	}
-	//
+	// {
+	//   "__name__": "...",
+	//   "a": 1,
+	//   "b": 2,
+	//   "c": 3
+	// }
 	// ```
 	//
 	// an index on `(a ASC, d ASC)` will generate an index entry for this

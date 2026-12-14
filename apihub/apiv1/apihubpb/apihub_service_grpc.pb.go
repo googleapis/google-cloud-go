@@ -1,4 +1,4 @@
-// Copyright 2025 Google LLC
+// Copyright 2026 Google LLC
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -23,6 +23,7 @@ package apihubpb
 import (
 	context "context"
 
+	longrunningpb "cloud.google.com/go/longrunning/autogen/longrunningpb"
 	grpc "google.golang.org/grpc"
 	codes "google.golang.org/grpc/codes"
 	status "google.golang.org/grpc/status"
@@ -35,44 +36,47 @@ import (
 const _ = grpc.SupportPackageIsVersion7
 
 const (
-	ApiHub_CreateApi_FullMethodName          = "/google.cloud.apihub.v1.ApiHub/CreateApi"
-	ApiHub_GetApi_FullMethodName             = "/google.cloud.apihub.v1.ApiHub/GetApi"
-	ApiHub_ListApis_FullMethodName           = "/google.cloud.apihub.v1.ApiHub/ListApis"
-	ApiHub_UpdateApi_FullMethodName          = "/google.cloud.apihub.v1.ApiHub/UpdateApi"
-	ApiHub_DeleteApi_FullMethodName          = "/google.cloud.apihub.v1.ApiHub/DeleteApi"
-	ApiHub_CreateVersion_FullMethodName      = "/google.cloud.apihub.v1.ApiHub/CreateVersion"
-	ApiHub_GetVersion_FullMethodName         = "/google.cloud.apihub.v1.ApiHub/GetVersion"
-	ApiHub_ListVersions_FullMethodName       = "/google.cloud.apihub.v1.ApiHub/ListVersions"
-	ApiHub_UpdateVersion_FullMethodName      = "/google.cloud.apihub.v1.ApiHub/UpdateVersion"
-	ApiHub_DeleteVersion_FullMethodName      = "/google.cloud.apihub.v1.ApiHub/DeleteVersion"
-	ApiHub_CreateSpec_FullMethodName         = "/google.cloud.apihub.v1.ApiHub/CreateSpec"
-	ApiHub_GetSpec_FullMethodName            = "/google.cloud.apihub.v1.ApiHub/GetSpec"
-	ApiHub_GetSpecContents_FullMethodName    = "/google.cloud.apihub.v1.ApiHub/GetSpecContents"
-	ApiHub_ListSpecs_FullMethodName          = "/google.cloud.apihub.v1.ApiHub/ListSpecs"
-	ApiHub_UpdateSpec_FullMethodName         = "/google.cloud.apihub.v1.ApiHub/UpdateSpec"
-	ApiHub_DeleteSpec_FullMethodName         = "/google.cloud.apihub.v1.ApiHub/DeleteSpec"
-	ApiHub_CreateApiOperation_FullMethodName = "/google.cloud.apihub.v1.ApiHub/CreateApiOperation"
-	ApiHub_GetApiOperation_FullMethodName    = "/google.cloud.apihub.v1.ApiHub/GetApiOperation"
-	ApiHub_ListApiOperations_FullMethodName  = "/google.cloud.apihub.v1.ApiHub/ListApiOperations"
-	ApiHub_UpdateApiOperation_FullMethodName = "/google.cloud.apihub.v1.ApiHub/UpdateApiOperation"
-	ApiHub_DeleteApiOperation_FullMethodName = "/google.cloud.apihub.v1.ApiHub/DeleteApiOperation"
-	ApiHub_GetDefinition_FullMethodName      = "/google.cloud.apihub.v1.ApiHub/GetDefinition"
-	ApiHub_CreateDeployment_FullMethodName   = "/google.cloud.apihub.v1.ApiHub/CreateDeployment"
-	ApiHub_GetDeployment_FullMethodName      = "/google.cloud.apihub.v1.ApiHub/GetDeployment"
-	ApiHub_ListDeployments_FullMethodName    = "/google.cloud.apihub.v1.ApiHub/ListDeployments"
-	ApiHub_UpdateDeployment_FullMethodName   = "/google.cloud.apihub.v1.ApiHub/UpdateDeployment"
-	ApiHub_DeleteDeployment_FullMethodName   = "/google.cloud.apihub.v1.ApiHub/DeleteDeployment"
-	ApiHub_CreateAttribute_FullMethodName    = "/google.cloud.apihub.v1.ApiHub/CreateAttribute"
-	ApiHub_GetAttribute_FullMethodName       = "/google.cloud.apihub.v1.ApiHub/GetAttribute"
-	ApiHub_UpdateAttribute_FullMethodName    = "/google.cloud.apihub.v1.ApiHub/UpdateAttribute"
-	ApiHub_DeleteAttribute_FullMethodName    = "/google.cloud.apihub.v1.ApiHub/DeleteAttribute"
-	ApiHub_ListAttributes_FullMethodName     = "/google.cloud.apihub.v1.ApiHub/ListAttributes"
-	ApiHub_SearchResources_FullMethodName    = "/google.cloud.apihub.v1.ApiHub/SearchResources"
-	ApiHub_CreateExternalApi_FullMethodName  = "/google.cloud.apihub.v1.ApiHub/CreateExternalApi"
-	ApiHub_GetExternalApi_FullMethodName     = "/google.cloud.apihub.v1.ApiHub/GetExternalApi"
-	ApiHub_UpdateExternalApi_FullMethodName  = "/google.cloud.apihub.v1.ApiHub/UpdateExternalApi"
-	ApiHub_DeleteExternalApi_FullMethodName  = "/google.cloud.apihub.v1.ApiHub/DeleteExternalApi"
-	ApiHub_ListExternalApis_FullMethodName   = "/google.cloud.apihub.v1.ApiHub/ListExternalApis"
+	ApiHub_CreateApi_FullMethodName                  = "/google.cloud.apihub.v1.ApiHub/CreateApi"
+	ApiHub_GetApi_FullMethodName                     = "/google.cloud.apihub.v1.ApiHub/GetApi"
+	ApiHub_ListApis_FullMethodName                   = "/google.cloud.apihub.v1.ApiHub/ListApis"
+	ApiHub_UpdateApi_FullMethodName                  = "/google.cloud.apihub.v1.ApiHub/UpdateApi"
+	ApiHub_DeleteApi_FullMethodName                  = "/google.cloud.apihub.v1.ApiHub/DeleteApi"
+	ApiHub_CreateVersion_FullMethodName              = "/google.cloud.apihub.v1.ApiHub/CreateVersion"
+	ApiHub_GetVersion_FullMethodName                 = "/google.cloud.apihub.v1.ApiHub/GetVersion"
+	ApiHub_ListVersions_FullMethodName               = "/google.cloud.apihub.v1.ApiHub/ListVersions"
+	ApiHub_UpdateVersion_FullMethodName              = "/google.cloud.apihub.v1.ApiHub/UpdateVersion"
+	ApiHub_DeleteVersion_FullMethodName              = "/google.cloud.apihub.v1.ApiHub/DeleteVersion"
+	ApiHub_CreateSpec_FullMethodName                 = "/google.cloud.apihub.v1.ApiHub/CreateSpec"
+	ApiHub_GetSpec_FullMethodName                    = "/google.cloud.apihub.v1.ApiHub/GetSpec"
+	ApiHub_GetSpecContents_FullMethodName            = "/google.cloud.apihub.v1.ApiHub/GetSpecContents"
+	ApiHub_FetchAdditionalSpecContent_FullMethodName = "/google.cloud.apihub.v1.ApiHub/FetchAdditionalSpecContent"
+	ApiHub_ListSpecs_FullMethodName                  = "/google.cloud.apihub.v1.ApiHub/ListSpecs"
+	ApiHub_UpdateSpec_FullMethodName                 = "/google.cloud.apihub.v1.ApiHub/UpdateSpec"
+	ApiHub_DeleteSpec_FullMethodName                 = "/google.cloud.apihub.v1.ApiHub/DeleteSpec"
+	ApiHub_CreateApiOperation_FullMethodName         = "/google.cloud.apihub.v1.ApiHub/CreateApiOperation"
+	ApiHub_GetApiOperation_FullMethodName            = "/google.cloud.apihub.v1.ApiHub/GetApiOperation"
+	ApiHub_ListApiOperations_FullMethodName          = "/google.cloud.apihub.v1.ApiHub/ListApiOperations"
+	ApiHub_UpdateApiOperation_FullMethodName         = "/google.cloud.apihub.v1.ApiHub/UpdateApiOperation"
+	ApiHub_DeleteApiOperation_FullMethodName         = "/google.cloud.apihub.v1.ApiHub/DeleteApiOperation"
+	ApiHub_GetDefinition_FullMethodName              = "/google.cloud.apihub.v1.ApiHub/GetDefinition"
+	ApiHub_CreateDeployment_FullMethodName           = "/google.cloud.apihub.v1.ApiHub/CreateDeployment"
+	ApiHub_GetDeployment_FullMethodName              = "/google.cloud.apihub.v1.ApiHub/GetDeployment"
+	ApiHub_ListDeployments_FullMethodName            = "/google.cloud.apihub.v1.ApiHub/ListDeployments"
+	ApiHub_UpdateDeployment_FullMethodName           = "/google.cloud.apihub.v1.ApiHub/UpdateDeployment"
+	ApiHub_DeleteDeployment_FullMethodName           = "/google.cloud.apihub.v1.ApiHub/DeleteDeployment"
+	ApiHub_CreateAttribute_FullMethodName            = "/google.cloud.apihub.v1.ApiHub/CreateAttribute"
+	ApiHub_GetAttribute_FullMethodName               = "/google.cloud.apihub.v1.ApiHub/GetAttribute"
+	ApiHub_UpdateAttribute_FullMethodName            = "/google.cloud.apihub.v1.ApiHub/UpdateAttribute"
+	ApiHub_DeleteAttribute_FullMethodName            = "/google.cloud.apihub.v1.ApiHub/DeleteAttribute"
+	ApiHub_ListAttributes_FullMethodName             = "/google.cloud.apihub.v1.ApiHub/ListAttributes"
+	ApiHub_SearchResources_FullMethodName            = "/google.cloud.apihub.v1.ApiHub/SearchResources"
+	ApiHub_CreateExternalApi_FullMethodName          = "/google.cloud.apihub.v1.ApiHub/CreateExternalApi"
+	ApiHub_GetExternalApi_FullMethodName             = "/google.cloud.apihub.v1.ApiHub/GetExternalApi"
+	ApiHub_UpdateExternalApi_FullMethodName          = "/google.cloud.apihub.v1.ApiHub/UpdateExternalApi"
+	ApiHub_DeleteExternalApi_FullMethodName          = "/google.cloud.apihub.v1.ApiHub/DeleteExternalApi"
+	ApiHub_ListExternalApis_FullMethodName           = "/google.cloud.apihub.v1.ApiHub/ListExternalApis"
+	ApiHub_RetrieveApiViews_FullMethodName           = "/google.cloud.apihub.v1.ApiHub/RetrieveApiViews"
+	ApiHub_ConfigureAndDeployServer_FullMethodName   = "/google.cloud.apihub.v1.ApiHub/ConfigureAndDeployServer"
 )
 
 // ApiHubClient is the client API for ApiHub service.
@@ -99,6 +103,7 @@ type ApiHubClient interface {
 	// * [maturity_level][google.cloud.apihub.v1.Api.maturity_level]
 	// * [api_style][google.cloud.apihub.v1.Api.api_style]
 	// * [attributes][google.cloud.apihub.v1.Api.attributes]
+	// * [fingerprint][google.cloud.apihub.v1.Api.fingerprint]
 	//
 	// The
 	// [update_mask][google.cloud.apihub.v1.UpdateApiRequest.update_mask]
@@ -166,6 +171,8 @@ type ApiHubClient interface {
 	GetSpec(ctx context.Context, in *GetSpecRequest, opts ...grpc.CallOption) (*Spec, error)
 	// Get spec contents.
 	GetSpecContents(ctx context.Context, in *GetSpecContentsRequest, opts ...grpc.CallOption) (*SpecContents, error)
+	// Fetch additional spec content.
+	FetchAdditionalSpecContent(ctx context.Context, in *FetchAdditionalSpecContentRequest, opts ...grpc.CallOption) (*FetchAdditionalSpecContentResponse, error)
 	// List specs corresponding to a particular API resource.
 	ListSpecs(ctx context.Context, in *ListSpecsRequest, opts ...grpc.CallOption) (*ListSpecsResponse, error)
 	// Update spec. The following fields in the
@@ -193,7 +200,7 @@ type ApiHubClient interface {
 	UpdateSpec(ctx context.Context, in *UpdateSpecRequest, opts ...grpc.CallOption) (*Spec, error)
 	// Delete a spec.
 	// Deleting a spec will also delete the associated operations from the
-	// version.
+	// version and remove any links between the spec and deployments.
 	DeleteSpec(ctx context.Context, in *DeleteSpecRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	// Create an apiOperation in an API version.
 	// An apiOperation can be created only if the version has no apiOperations
@@ -213,6 +220,18 @@ type ApiHubClient interface {
 	// * [details.http_operation.method][ApiOperation.details.http_operation.method]
 	// * [details.deprecated][ApiOperation.details.deprecated]
 	// * [attributes][google.cloud.apihub.v1.ApiOperation.attributes]
+	// * [details.mcp_tool.title][ApiOperation.details.mcp_tool.title]
+	// * [details.mcp_tool.description][ApiOperation.details.mcp_tool.description]
+	// * [details.mcp_tool.input_schema][ApiOperation.details.mcp_tool.input_schema]
+	// * [details.mcp_tool.output_schema][ApiOperation.details.mcp_tool.output_schema]
+	// * [details.input_schema][ApiOperation.details.input_schema]
+	// * [details.output_schema][ApiOperation.details.output_schema]
+	// * [details.mcp_tool.annotations.title][ApiOperation.details.mcp_tool.annotations.title]
+	// * [details.mcp_tool.annotations.read_only_hint][ApiOperation.details.mcp_tool.annotations.read_only_hint]
+	// * [details.mcp_tool.annotations.destructive_hint][ApiOperation.details.mcp_tool.annotations.destructive_hint]
+	// * [details.mcp_tool.annotations.idempotent_hint][ApiOperation.details.mcp_tool.annotations.idempotent_hint]
+	// * [details.mcp_tool.annotations.open_world_hint][ApiOperation.details.mcp_tool.annotations.open_world_hint]
+	// * [details.mcp_tool.annotations.additional_hints][ApiOperation.details.mcp_tool.annotations.additional_hints]
 	//
 	// The
 	// [update_mask][google.cloud.apihub.v1.UpdateApiOperationRequest.update_mask]
@@ -226,6 +245,8 @@ type ApiHubClient interface {
 	// Delete an operation in an API version and we can delete only the
 	// operations created via create API. If the operation was created by parsing
 	// the spec, then it can be deleted by editing or deleting the spec.
+	// Deleting an operation will also remove any links between the operation and
+	// deployments.
 	DeleteApiOperation(ctx context.Context, in *DeleteApiOperationRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	// Get details about a definition in an API version.
 	GetDefinition(ctx context.Context, in *GetDefinitionRequest, opts ...grpc.CallOption) (*Definition, error)
@@ -259,7 +280,9 @@ type ApiHubClient interface {
 	// [update_mask][google.cloud.apihub.v1.UpdateDeploymentRequest.update_mask]
 	// should be used to specify the fields being updated.
 	UpdateDeployment(ctx context.Context, in *UpdateDeploymentRequest, opts ...grpc.CallOption) (*Deployment, error)
-	// Delete a deployment resource in the API hub.
+	// Deletes a deployment resource in the API hub. A deployment can only be
+	// deleted after its links to any versions, specs, and API operations have
+	// been removed.
 	DeleteDeployment(ctx context.Context, in *DeleteDeploymentRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	// Create a user defined attribute.
 	//
@@ -326,6 +349,14 @@ type ApiHubClient interface {
 	DeleteExternalApi(ctx context.Context, in *DeleteExternalApiRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	// List External API resources in the API hub.
 	ListExternalApis(ctx context.Context, in *ListExternalApisRequest, opts ...grpc.CallOption) (*ListExternalApisResponse, error)
+	// Retrieve API views.
+	RetrieveApiViews(ctx context.Context, in *RetrieveApiViewsRequest, opts ...grpc.CallOption) (*RetrieveApiViewsResponse, error)
+	// Configures and deploys a given server config for given target. Currently
+	// this API supports only deploying MCP server in Apigee X. For mcp server
+	// deployment in apigee X, if there is already a mcp proxy deployed, then this
+	// method will try to overwrite it by creating new revision i.e. all existing
+	// tools will be removed and new set of tools will be deployed.
+	ConfigureAndDeployServer(ctx context.Context, in *ConfigureAndDeployServerRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
 }
 
 type apiHubClient struct {
@@ -447,6 +478,15 @@ func (c *apiHubClient) GetSpec(ctx context.Context, in *GetSpecRequest, opts ...
 func (c *apiHubClient) GetSpecContents(ctx context.Context, in *GetSpecContentsRequest, opts ...grpc.CallOption) (*SpecContents, error) {
 	out := new(SpecContents)
 	err := c.cc.Invoke(ctx, ApiHub_GetSpecContents_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *apiHubClient) FetchAdditionalSpecContent(ctx context.Context, in *FetchAdditionalSpecContentRequest, opts ...grpc.CallOption) (*FetchAdditionalSpecContentResponse, error) {
+	out := new(FetchAdditionalSpecContentResponse)
+	err := c.cc.Invoke(ctx, ApiHub_FetchAdditionalSpecContent_FullMethodName, in, out, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -678,6 +718,24 @@ func (c *apiHubClient) ListExternalApis(ctx context.Context, in *ListExternalApi
 	return out, nil
 }
 
+func (c *apiHubClient) RetrieveApiViews(ctx context.Context, in *RetrieveApiViewsRequest, opts ...grpc.CallOption) (*RetrieveApiViewsResponse, error) {
+	out := new(RetrieveApiViewsResponse)
+	err := c.cc.Invoke(ctx, ApiHub_RetrieveApiViews_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *apiHubClient) ConfigureAndDeployServer(ctx context.Context, in *ConfigureAndDeployServerRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error) {
+	out := new(longrunningpb.Operation)
+	err := c.cc.Invoke(ctx, ApiHub_ConfigureAndDeployServer_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // ApiHubServer is the server API for ApiHub service.
 // All implementations should embed UnimplementedApiHubServer
 // for forward compatibility
@@ -702,6 +760,7 @@ type ApiHubServer interface {
 	// * [maturity_level][google.cloud.apihub.v1.Api.maturity_level]
 	// * [api_style][google.cloud.apihub.v1.Api.api_style]
 	// * [attributes][google.cloud.apihub.v1.Api.attributes]
+	// * [fingerprint][google.cloud.apihub.v1.Api.fingerprint]
 	//
 	// The
 	// [update_mask][google.cloud.apihub.v1.UpdateApiRequest.update_mask]
@@ -769,6 +828,8 @@ type ApiHubServer interface {
 	GetSpec(context.Context, *GetSpecRequest) (*Spec, error)
 	// Get spec contents.
 	GetSpecContents(context.Context, *GetSpecContentsRequest) (*SpecContents, error)
+	// Fetch additional spec content.
+	FetchAdditionalSpecContent(context.Context, *FetchAdditionalSpecContentRequest) (*FetchAdditionalSpecContentResponse, error)
 	// List specs corresponding to a particular API resource.
 	ListSpecs(context.Context, *ListSpecsRequest) (*ListSpecsResponse, error)
 	// Update spec. The following fields in the
@@ -796,7 +857,7 @@ type ApiHubServer interface {
 	UpdateSpec(context.Context, *UpdateSpecRequest) (*Spec, error)
 	// Delete a spec.
 	// Deleting a spec will also delete the associated operations from the
-	// version.
+	// version and remove any links between the spec and deployments.
 	DeleteSpec(context.Context, *DeleteSpecRequest) (*emptypb.Empty, error)
 	// Create an apiOperation in an API version.
 	// An apiOperation can be created only if the version has no apiOperations
@@ -816,6 +877,18 @@ type ApiHubServer interface {
 	// * [details.http_operation.method][ApiOperation.details.http_operation.method]
 	// * [details.deprecated][ApiOperation.details.deprecated]
 	// * [attributes][google.cloud.apihub.v1.ApiOperation.attributes]
+	// * [details.mcp_tool.title][ApiOperation.details.mcp_tool.title]
+	// * [details.mcp_tool.description][ApiOperation.details.mcp_tool.description]
+	// * [details.mcp_tool.input_schema][ApiOperation.details.mcp_tool.input_schema]
+	// * [details.mcp_tool.output_schema][ApiOperation.details.mcp_tool.output_schema]
+	// * [details.input_schema][ApiOperation.details.input_schema]
+	// * [details.output_schema][ApiOperation.details.output_schema]
+	// * [details.mcp_tool.annotations.title][ApiOperation.details.mcp_tool.annotations.title]
+	// * [details.mcp_tool.annotations.read_only_hint][ApiOperation.details.mcp_tool.annotations.read_only_hint]
+	// * [details.mcp_tool.annotations.destructive_hint][ApiOperation.details.mcp_tool.annotations.destructive_hint]
+	// * [details.mcp_tool.annotations.idempotent_hint][ApiOperation.details.mcp_tool.annotations.idempotent_hint]
+	// * [details.mcp_tool.annotations.open_world_hint][ApiOperation.details.mcp_tool.annotations.open_world_hint]
+	// * [details.mcp_tool.annotations.additional_hints][ApiOperation.details.mcp_tool.annotations.additional_hints]
 	//
 	// The
 	// [update_mask][google.cloud.apihub.v1.UpdateApiOperationRequest.update_mask]
@@ -829,6 +902,8 @@ type ApiHubServer interface {
 	// Delete an operation in an API version and we can delete only the
 	// operations created via create API. If the operation was created by parsing
 	// the spec, then it can be deleted by editing or deleting the spec.
+	// Deleting an operation will also remove any links between the operation and
+	// deployments.
 	DeleteApiOperation(context.Context, *DeleteApiOperationRequest) (*emptypb.Empty, error)
 	// Get details about a definition in an API version.
 	GetDefinition(context.Context, *GetDefinitionRequest) (*Definition, error)
@@ -862,7 +937,9 @@ type ApiHubServer interface {
 	// [update_mask][google.cloud.apihub.v1.UpdateDeploymentRequest.update_mask]
 	// should be used to specify the fields being updated.
 	UpdateDeployment(context.Context, *UpdateDeploymentRequest) (*Deployment, error)
-	// Delete a deployment resource in the API hub.
+	// Deletes a deployment resource in the API hub. A deployment can only be
+	// deleted after its links to any versions, specs, and API operations have
+	// been removed.
 	DeleteDeployment(context.Context, *DeleteDeploymentRequest) (*emptypb.Empty, error)
 	// Create a user defined attribute.
 	//
@@ -929,6 +1006,14 @@ type ApiHubServer interface {
 	DeleteExternalApi(context.Context, *DeleteExternalApiRequest) (*emptypb.Empty, error)
 	// List External API resources in the API hub.
 	ListExternalApis(context.Context, *ListExternalApisRequest) (*ListExternalApisResponse, error)
+	// Retrieve API views.
+	RetrieveApiViews(context.Context, *RetrieveApiViewsRequest) (*RetrieveApiViewsResponse, error)
+	// Configures and deploys a given server config for given target. Currently
+	// this API supports only deploying MCP server in Apigee X. For mcp server
+	// deployment in apigee X, if there is already a mcp proxy deployed, then this
+	// method will try to overwrite it by creating new revision i.e. all existing
+	// tools will be removed and new set of tools will be deployed.
+	ConfigureAndDeployServer(context.Context, *ConfigureAndDeployServerRequest) (*longrunningpb.Operation, error)
 }
 
 // UnimplementedApiHubServer should be embedded to have forward compatible implementations.
@@ -973,6 +1058,9 @@ func (UnimplementedApiHubServer) GetSpec(context.Context, *GetSpecRequest) (*Spe
 }
 func (UnimplementedApiHubServer) GetSpecContents(context.Context, *GetSpecContentsRequest) (*SpecContents, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetSpecContents not implemented")
+}
+func (UnimplementedApiHubServer) FetchAdditionalSpecContent(context.Context, *FetchAdditionalSpecContentRequest) (*FetchAdditionalSpecContentResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method FetchAdditionalSpecContent not implemented")
 }
 func (UnimplementedApiHubServer) ListSpecs(context.Context, *ListSpecsRequest) (*ListSpecsResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method ListSpecs not implemented")
@@ -1048,6 +1136,12 @@ func (UnimplementedApiHubServer) DeleteExternalApi(context.Context, *DeleteExter
 }
 func (UnimplementedApiHubServer) ListExternalApis(context.Context, *ListExternalApisRequest) (*ListExternalApisResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method ListExternalApis not implemented")
+}
+func (UnimplementedApiHubServer) RetrieveApiViews(context.Context, *RetrieveApiViewsRequest) (*RetrieveApiViewsResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method RetrieveApiViews not implemented")
+}
+func (UnimplementedApiHubServer) ConfigureAndDeployServer(context.Context, *ConfigureAndDeployServerRequest) (*longrunningpb.Operation, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ConfigureAndDeployServer not implemented")
 }
 
 // UnsafeApiHubServer may be embedded to opt out of forward compatibility for this service.
@@ -1291,6 +1385,24 @@ func _ApiHub_GetSpecContents_Handler(srv interface{}, ctx context.Context, dec f
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(ApiHubServer).GetSpecContents(ctx, req.(*GetSpecContentsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ApiHub_FetchAdditionalSpecContent_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(FetchAdditionalSpecContentRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ApiHubServer).FetchAdditionalSpecContent(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ApiHub_FetchAdditionalSpecContent_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ApiHubServer).FetchAdditionalSpecContent(ctx, req.(*FetchAdditionalSpecContentRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -1745,6 +1857,42 @@ func _ApiHub_ListExternalApis_Handler(srv interface{}, ctx context.Context, dec 
 	return interceptor(ctx, in, info, handler)
 }
 
+func _ApiHub_RetrieveApiViews_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RetrieveApiViewsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ApiHubServer).RetrieveApiViews(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ApiHub_RetrieveApiViews_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ApiHubServer).RetrieveApiViews(ctx, req.(*RetrieveApiViewsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ApiHub_ConfigureAndDeployServer_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ConfigureAndDeployServerRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ApiHubServer).ConfigureAndDeployServer(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ApiHub_ConfigureAndDeployServer_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ApiHubServer).ConfigureAndDeployServer(ctx, req.(*ConfigureAndDeployServerRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // ApiHub_ServiceDesc is the grpc.ServiceDesc for ApiHub service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -1803,6 +1951,10 @@ var ApiHub_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetSpecContents",
 			Handler:    _ApiHub_GetSpecContents_Handler,
+		},
+		{
+			MethodName: "FetchAdditionalSpecContent",
+			Handler:    _ApiHub_FetchAdditionalSpecContent_Handler,
 		},
 		{
 			MethodName: "ListSpecs",
@@ -1903,6 +2055,14 @@ var ApiHub_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ListExternalApis",
 			Handler:    _ApiHub_ListExternalApis_Handler,
+		},
+		{
+			MethodName: "RetrieveApiViews",
+			Handler:    _ApiHub_RetrieveApiViews_Handler,
+		},
+		{
+			MethodName: "ConfigureAndDeployServer",
+			Handler:    _ApiHub_ConfigureAndDeployServer_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

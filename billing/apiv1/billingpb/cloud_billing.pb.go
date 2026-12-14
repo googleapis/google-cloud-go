@@ -444,7 +444,7 @@ type CreateBillingAccountRequest struct {
 	// Optional. The parent to create a billing account from.
 	// Format:
 	//   - `billingAccounts/{billing_account_id}`, for example,
-	//     `billingAccounts/012345-567890-ABCDEF`
+	//      `billingAccounts/012345-567890-ABCDEF`
 	Parent        string `protobuf:"bytes,2,opt,name=parent,proto3" json:"parent,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

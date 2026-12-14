@@ -1493,31 +1493,31 @@ var File_google_cloud_aiplatform_v1beta1_vertex_rag_service_proto protoreflect.F
 
 const file_google_cloud_aiplatform_v1beta1_vertex_rag_service_proto_rawDesc = "" +
 	"\n" +
-	"8google/cloud/aiplatform/v1beta1/vertex_rag_service.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a-google/cloud/aiplatform/v1beta1/content.proto\x1a/google/cloud/aiplatform/v1beta1/operation.proto\x1a*google/cloud/aiplatform/v1beta1/tool.proto\x1a5google/cloud/aiplatform/v1beta1/vertex_rag_data.proto\x1a#google/longrunning/operations.proto\"\xd4\x02\n" +
-	"\bRagQuery\x12\x19\n" +
-	"\x04text\x18\x01 \x01(\tB\x03\xe0A\x01H\x00R\x04text\x12/\n" +
-	"\x10similarity_top_k\x18\x02 \x01(\x05B\x05\xe0A\x01\x18\x01R\x0esimilarityTopK\x12R\n" +
-	"\aranking\x18\x04 \x01(\v21.google.cloud.aiplatform.v1beta1.RagQuery.RankingB\x05\xe0A\x01\x18\x01R\aranking\x12j\n" +
-	"\x14rag_retrieval_config\x18\x06 \x01(\v23.google.cloud.aiplatform.v1beta1.RagRetrievalConfigB\x03\xe0A\x01R\x12ragRetrievalConfig\x1a3\n" +
-	"\aRanking\x12\x1e\n" +
-	"\x05alpha\x18\x01 \x01(\x02B\x03\xe0A\x01H\x00R\x05alpha\x88\x01\x01B\b\n" +
+	"8google/cloud/aiplatform/v1beta1/vertex_rag_service.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a-google/cloud/aiplatform/v1beta1/content.proto\x1a/google/cloud/aiplatform/v1beta1/operation.proto\x1a*google/cloud/aiplatform/v1beta1/tool.proto\x1a5google/cloud/aiplatform/v1beta1/vertex_rag_data.proto\x1a#google/longrunning/operations.proto\"\xd9\x02\n" +
+	"\bRagQuery\x12\x1a\n" +
+	"\x04text\x18\x01 \x01(\tB\x04\xe2A\x01\x01H\x00R\x04text\x120\n" +
+	"\x10similarity_top_k\x18\x02 \x01(\x05B\x06\xe2A\x01\x01\x18\x01R\x0esimilarityTopK\x12S\n" +
+	"\aranking\x18\x04 \x01(\v21.google.cloud.aiplatform.v1beta1.RagQuery.RankingB\x06\xe2A\x01\x01\x18\x01R\aranking\x12k\n" +
+	"\x14rag_retrieval_config\x18\x06 \x01(\v23.google.cloud.aiplatform.v1beta1.RagRetrievalConfigB\x04\xe2A\x01\x01R\x12ragRetrievalConfig\x1a4\n" +
+	"\aRanking\x12\x1f\n" +
+	"\x05alpha\x18\x01 \x01(\x02B\x04\xe2A\x01\x01H\x00R\x05alpha\x88\x01\x01B\b\n" +
 	"\x06_alphaB\a\n" +
-	"\x05query\"\xc9\x05\n" +
+	"\x05query\"\xd0\x05\n" +
 	"\x17RetrieveContextsRequest\x12s\n" +
-	"\x10vertex_rag_store\x18\x02 \x01(\v2G.google.cloud.aiplatform.v1beta1.RetrieveContextsRequest.VertexRagStoreH\x00R\x0evertexRagStore\x12A\n" +
-	"\x06parent\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
-	"!locations.googleapis.com/LocationR\x06parent\x12D\n" +
-	"\x05query\x18\x03 \x01(\v2).google.cloud.aiplatform.v1beta1.RagQueryB\x03\xe0A\x02R\x05query\x1a\xa0\x03\n" +
-	"\x0eVertexRagStore\x12&\n" +
-	"\vrag_corpora\x18\x01 \x03(\tB\x05\xe0A\x01\x18\x01R\n" +
-	"ragCorpora\x12}\n" +
-	"\rrag_resources\x18\x03 \x03(\v2S.google.cloud.aiplatform.v1beta1.RetrieveContextsRequest.VertexRagStore.RagResourceB\x03\xe0A\x01R\fragResources\x12F\n" +
-	"\x19vector_distance_threshold\x18\x02 \x01(\x01B\x05\xe0A\x01\x18\x01H\x00R\x17vectorDistanceThreshold\x88\x01\x01\x1a\x80\x01\n" +
-	"\vRagResource\x12J\n" +
+	"\x10vertex_rag_store\x18\x02 \x01(\v2G.google.cloud.aiplatform.v1beta1.RetrieveContextsRequest.VertexRagStoreH\x00R\x0evertexRagStore\x12B\n" +
+	"\x06parent\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
+	"!locations.googleapis.com/LocationR\x06parent\x12E\n" +
+	"\x05query\x18\x03 \x01(\v2).google.cloud.aiplatform.v1beta1.RagQueryB\x04\xe2A\x01\x02R\x05query\x1a\xa5\x03\n" +
+	"\x0eVertexRagStore\x12'\n" +
+	"\vrag_corpora\x18\x01 \x03(\tB\x06\xe2A\x01\x01\x18\x01R\n" +
+	"ragCorpora\x12~\n" +
+	"\rrag_resources\x18\x03 \x03(\v2S.google.cloud.aiplatform.v1beta1.RetrieveContextsRequest.VertexRagStore.RagResourceB\x04\xe2A\x01\x01R\fragResources\x12G\n" +
+	"\x19vector_distance_threshold\x18\x02 \x01(\x01B\x06\xe2A\x01\x01\x18\x01H\x00R\x17vectorDistanceThreshold\x88\x01\x01\x1a\x82\x01\n" +
+	"\vRagResource\x12K\n" +
 	"\n" +
-	"rag_corpus\x18\x01 \x01(\tB+\xe0A\x01\xfaA%\n" +
-	"#aiplatform.googleapis.com/RagCorpusR\tragCorpus\x12%\n" +
-	"\frag_file_ids\x18\x02 \x03(\tB\x03\xe0A\x01R\n" +
+	"rag_corpus\x18\x01 \x01(\tB,\xe2A\x01\x01\xfaA%\n" +
+	"#aiplatform.googleapis.com/RagCorpusR\tragCorpus\x12&\n" +
+	"\frag_file_ids\x18\x02 \x03(\tB\x04\xe2A\x01\x01R\n" +
 	"ragFileIdsB\x1c\n" +
 	"\x1a_vector_distance_thresholdB\r\n" +
 	"\vdata_source\"\x81\x03\n" +
@@ -1534,31 +1534,31 @@ const file_google_cloud_aiplatform_v1beta1_vertex_rag_service_proto_rawDesc = ""
 	"\x05chunk\x18\a \x01(\v2).google.cloud.aiplatform.v1beta1.RagChunkR\x05chunkB\b\n" +
 	"\x06_score\"d\n" +
 	"\x18RetrieveContextsResponse\x12H\n" +
-	"\bcontexts\x18\x01 \x01(\v2,.google.cloud.aiplatform.v1beta1.RagContextsR\bcontexts\"\xbb\x03\n" +
-	"\x14AugmentPromptRequest\x12`\n" +
-	"\x10vertex_rag_store\x18\x04 \x01(\v2/.google.cloud.aiplatform.v1beta1.VertexRagStoreB\x03\xe0A\x01H\x00R\x0evertexRagStore\x12A\n" +
-	"\x06parent\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
-	"!locations.googleapis.com/LocationR\x06parent\x12I\n" +
-	"\bcontents\x18\x02 \x03(\v2(.google.cloud.aiplatform.v1beta1.ContentB\x03\xe0A\x01R\bcontents\x12V\n" +
-	"\x05model\x18\x03 \x01(\v2;.google.cloud.aiplatform.v1beta1.AugmentPromptRequest.ModelB\x03\xe0A\x01R\x05model\x1aL\n" +
-	"\x05Model\x12\x19\n" +
-	"\x05model\x18\x01 \x01(\tB\x03\xe0A\x01R\x05model\x12(\n" +
-	"\rmodel_version\x18\x02 \x01(\tB\x03\xe0A\x01R\fmodelVersionB\r\n" +
+	"\bcontexts\x18\x01 \x01(\v2,.google.cloud.aiplatform.v1beta1.RagContextsR\bcontexts\"\xc1\x03\n" +
+	"\x14AugmentPromptRequest\x12a\n" +
+	"\x10vertex_rag_store\x18\x04 \x01(\v2/.google.cloud.aiplatform.v1beta1.VertexRagStoreB\x04\xe2A\x01\x01H\x00R\x0evertexRagStore\x12B\n" +
+	"\x06parent\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
+	"!locations.googleapis.com/LocationR\x06parent\x12J\n" +
+	"\bcontents\x18\x02 \x03(\v2(.google.cloud.aiplatform.v1beta1.ContentB\x04\xe2A\x01\x01R\bcontents\x12W\n" +
+	"\x05model\x18\x03 \x01(\v2;.google.cloud.aiplatform.v1beta1.AugmentPromptRequest.ModelB\x04\xe2A\x01\x01R\x05model\x1aN\n" +
+	"\x05Model\x12\x1a\n" +
+	"\x05model\x18\x01 \x01(\tB\x04\xe2A\x01\x01R\x05model\x12)\n" +
+	"\rmodel_version\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\fmodelVersionB\r\n" +
 	"\vdata_source\"\xa9\x01\n" +
 	"\x15AugmentPromptResponse\x12S\n" +
 	"\x10augmented_prompt\x18\x01 \x03(\v2(.google.cloud.aiplatform.v1beta1.ContentR\x0faugmentedPrompt\x12;\n" +
-	"\x05facts\x18\x02 \x03(\v2%.google.cloud.aiplatform.v1beta1.FactR\x05facts\"\xa8\x03\n" +
-	"\x19CorroborateContentRequest\x12A\n" +
-	"\x06parent\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
-	"!locations.googleapis.com/LocationR\x06parent\x12L\n" +
-	"\acontent\x18\x02 \x01(\v2(.google.cloud.aiplatform.v1beta1.ContentB\x03\xe0A\x01H\x00R\acontent\x88\x01\x01\x12@\n" +
-	"\x05facts\x18\x03 \x03(\v2%.google.cloud.aiplatform.v1beta1.FactB\x03\xe0A\x01R\x05facts\x12j\n" +
+	"\x05facts\x18\x02 \x03(\v2%.google.cloud.aiplatform.v1beta1.FactR\x05facts\"\xad\x03\n" +
+	"\x19CorroborateContentRequest\x12B\n" +
+	"\x06parent\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
+	"!locations.googleapis.com/LocationR\x06parent\x12M\n" +
+	"\acontent\x18\x02 \x01(\v2(.google.cloud.aiplatform.v1beta1.ContentB\x04\xe2A\x01\x01H\x00R\acontent\x88\x01\x01\x12A\n" +
+	"\x05facts\x18\x03 \x03(\v2%.google.cloud.aiplatform.v1beta1.FactB\x04\xe2A\x01\x01R\x05facts\x12k\n" +
 	"\n" +
-	"parameters\x18\x04 \x01(\v2E.google.cloud.aiplatform.v1beta1.CorroborateContentRequest.ParametersB\x03\xe0A\x01R\n" +
-	"parameters\x1a@\n" +
+	"parameters\x18\x04 \x01(\v2E.google.cloud.aiplatform.v1beta1.CorroborateContentRequest.ParametersB\x04\xe2A\x01\x01R\n" +
+	"parameters\x1aA\n" +
 	"\n" +
-	"Parameters\x122\n" +
-	"\x12citation_threshold\x18\x01 \x01(\x01B\x03\xe0A\x01R\x11citationThresholdB\n" +
+	"Parameters\x123\n" +
+	"\x12citation_threshold\x18\x01 \x01(\x01B\x04\xe2A\x01\x01R\x11citationThresholdB\n" +
 	"\n" +
 	"\b_content\"\xaa\x01\n" +
 	"\x1aCorroborateContentResponse\x124\n" +
@@ -1590,20 +1590,20 @@ const file_google_cloud_aiplatform_v1beta1_vertex_rag_service_proto_rawDesc = ""
 	"\f_start_indexB\f\n" +
 	"\n" +
 	"_end_indexB\b\n" +
-	"\x06_score\"\xdf\x01\n" +
-	"\x12AskContextsRequest\x12A\n" +
-	"\x06parent\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
-	"!locations.googleapis.com/LocationR\x06parent\x12D\n" +
-	"\x05query\x18\x02 \x01(\v2).google.cloud.aiplatform.v1beta1.RagQueryB\x03\xe0A\x02R\x05query\x12@\n" +
-	"\x05tools\x18\x03 \x03(\v2%.google.cloud.aiplatform.v1beta1.ToolB\x03\xe0A\x01R\x05tools\"{\n" +
+	"\x06_score\"\xe2\x01\n" +
+	"\x12AskContextsRequest\x12B\n" +
+	"\x06parent\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
+	"!locations.googleapis.com/LocationR\x06parent\x12E\n" +
+	"\x05query\x18\x02 \x01(\v2).google.cloud.aiplatform.v1beta1.RagQueryB\x04\xe2A\x01\x02R\x05query\x12A\n" +
+	"\x05tools\x18\x03 \x03(\v2%.google.cloud.aiplatform.v1beta1.ToolB\x04\xe2A\x01\x01R\x05tools\"{\n" +
 	"\x13AskContextsResponse\x12\x1a\n" +
 	"\bresponse\x18\x01 \x01(\tR\bresponse\x12H\n" +
-	"\bcontexts\x18\x02 \x01(\v2,.google.cloud.aiplatform.v1beta1.RagContextsR\bcontexts\"\xe9\x01\n" +
-	"\x1cAsyncRetrieveContextsRequest\x12A\n" +
-	"\x06parent\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
-	"!locations.googleapis.com/LocationR\x06parent\x12D\n" +
-	"\x05query\x18\x02 \x01(\v2).google.cloud.aiplatform.v1beta1.RagQueryB\x03\xe0A\x02R\x05query\x12@\n" +
-	"\x05tools\x18\x03 \x03(\v2%.google.cloud.aiplatform.v1beta1.ToolB\x03\xe0A\x01R\x05tools\"i\n" +
+	"\bcontexts\x18\x02 \x01(\v2,.google.cloud.aiplatform.v1beta1.RagContextsR\bcontexts\"\xec\x01\n" +
+	"\x1cAsyncRetrieveContextsRequest\x12B\n" +
+	"\x06parent\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
+	"!locations.googleapis.com/LocationR\x06parent\x12E\n" +
+	"\x05query\x18\x02 \x01(\v2).google.cloud.aiplatform.v1beta1.RagQueryB\x04\xe2A\x01\x02R\x05query\x12A\n" +
+	"\x05tools\x18\x03 \x03(\v2%.google.cloud.aiplatform.v1beta1.ToolB\x04\xe2A\x01\x01R\x05tools\"i\n" +
 	"\x1dAsyncRetrieveContextsResponse\x12H\n" +
 	"\bcontexts\x18\x01 \x01(\v2,.google.cloud.aiplatform.v1beta1.RagContextsR\bcontexts\"\x8e\x01\n" +
 	"&AsyncRetrieveContextsOperationMetadata\x12d\n" +

@@ -823,7 +823,7 @@ type UpsertDatapointsRequest struct {
 	//
 	// Updatable fields:
 	//
-	//   - Use `all_restricts` to update both restricts and numeric_restricts.
+	//   * Use `all_restricts` to update both restricts and numeric_restricts.
 	UpdateMask    *fieldmaskpb.FieldMask `protobuf:"bytes,3,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1592,19 +1592,19 @@ var File_google_cloud_aiplatform_v1beta1_index_service_proto protoreflect.FileDe
 
 const file_google_cloud_aiplatform_v1beta1_index_service_proto_rawDesc = "" +
 	"\n" +
-	"3google/cloud/aiplatform/v1beta1/index_service.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a+google/cloud/aiplatform/v1beta1/index.proto\x1a/google/cloud/aiplatform/v1beta1/operation.proto\x1a#google/longrunning/operations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\"\x9a\x01\n" +
-	"\x12CreateIndexRequest\x12A\n" +
-	"\x06parent\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
-	"!locations.googleapis.com/LocationR\x06parent\x12A\n" +
-	"\x05index\x18\x02 \x01(\v2&.google.cloud.aiplatform.v1beta1.IndexB\x03\xe0A\x02R\x05index\"\xaa\x02\n" +
+	"3google/cloud/aiplatform/v1beta1/index_service.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a+google/cloud/aiplatform/v1beta1/index.proto\x1a/google/cloud/aiplatform/v1beta1/operation.proto\x1a#google/longrunning/operations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\"\x9c\x01\n" +
+	"\x12CreateIndexRequest\x12B\n" +
+	"\x06parent\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
+	"!locations.googleapis.com/LocationR\x06parent\x12B\n" +
+	"\x05index\x18\x02 \x01(\v2&.google.cloud.aiplatform.v1beta1.IndexB\x04\xe2A\x01\x02R\x05index\"\xaa\x02\n" +
 	"\x1cCreateIndexOperationMetadata\x12d\n" +
 	"\x10generic_metadata\x18\x01 \x01(\v29.google.cloud.aiplatform.v1beta1.GenericOperationMetadataR\x0fgenericMetadata\x12\xa3\x01\n" +
-	"*nearest_neighbor_search_operation_metadata\x18\x02 \x01(\v2G.google.cloud.aiplatform.v1beta1.NearestNeighborSearchOperationMetadataR&nearestNeighborSearchOperationMetadata\"N\n" +
-	"\x0fGetIndexRequest\x12;\n" +
-	"\x04name\x18\x01 \x01(\tB'\xe0A\x02\xfaA!\n" +
-	"\x1faiplatform.googleapis.com/IndexR\x04name\"\xe4\x01\n" +
-	"\x12ListIndexesRequest\x12A\n" +
-	"\x06parent\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
+	"*nearest_neighbor_search_operation_metadata\x18\x02 \x01(\v2G.google.cloud.aiplatform.v1beta1.NearestNeighborSearchOperationMetadataR&nearestNeighborSearchOperationMetadata\"O\n" +
+	"\x0fGetIndexRequest\x12<\n" +
+	"\x04name\x18\x01 \x01(\tB(\xe2A\x01\x02\xfaA!\n" +
+	"\x1faiplatform.googleapis.com/IndexR\x04name\"\xe5\x01\n" +
+	"\x12ListIndexesRequest\x12B\n" +
+	"\x06parent\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
 	"!locations.googleapis.com/LocationR\x06parent\x12\x16\n" +
 	"\x06filter\x18\x02 \x01(\tR\x06filter\x12\x1b\n" +
 	"\tpage_size\x18\x03 \x01(\x05R\bpageSize\x12\x1d\n" +
@@ -1613,65 +1613,65 @@ const file_google_cloud_aiplatform_v1beta1_index_service_proto_rawDesc = "" +
 	"\tread_mask\x18\x05 \x01(\v2\x1a.google.protobuf.FieldMaskR\breadMask\"\x7f\n" +
 	"\x13ListIndexesResponse\x12@\n" +
 	"\aindexes\x18\x01 \x03(\v2&.google.cloud.aiplatform.v1beta1.IndexR\aindexes\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x94\x01\n" +
-	"\x12UpdateIndexRequest\x12A\n" +
-	"\x05index\x18\x01 \x01(\v2&.google.cloud.aiplatform.v1beta1.IndexB\x03\xe0A\x02R\x05index\x12;\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x95\x01\n" +
+	"\x12UpdateIndexRequest\x12B\n" +
+	"\x05index\x18\x01 \x01(\v2&.google.cloud.aiplatform.v1beta1.IndexB\x04\xe2A\x01\x02R\x05index\x12;\n" +
 	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskR\n" +
 	"updateMask\"\xaa\x02\n" +
 	"\x1cUpdateIndexOperationMetadata\x12d\n" +
 	"\x10generic_metadata\x18\x01 \x01(\v29.google.cloud.aiplatform.v1beta1.GenericOperationMetadataR\x0fgenericMetadata\x12\xa3\x01\n" +
-	"*nearest_neighbor_search_operation_metadata\x18\x02 \x01(\v2G.google.cloud.aiplatform.v1beta1.NearestNeighborSearchOperationMetadataR&nearestNeighborSearchOperationMetadata\"\xf5\v\n" +
-	"\x12ImportIndexRequest\x12;\n" +
-	"\x04name\x18\x01 \x01(\tB'\xe0A\x02\xfaA!\n" +
-	"\x1faiplatform.googleapis.com/IndexR\x04name\x127\n" +
-	"\x15is_complete_overwrite\x18\x02 \x01(\bB\x03\xe0A\x01R\x13isCompleteOverwrite\x12`\n" +
-	"\x06config\x18\x03 \x01(\v2C.google.cloud.aiplatform.v1beta1.ImportIndexRequest.ConnectorConfigB\x03\xe0A\x02R\x06config\x1a\x86\n" +
+	"*nearest_neighbor_search_operation_metadata\x18\x02 \x01(\v2G.google.cloud.aiplatform.v1beta1.NearestNeighborSearchOperationMetadataR&nearestNeighborSearchOperationMetadata\"\x85\f\n" +
+	"\x12ImportIndexRequest\x12<\n" +
+	"\x04name\x18\x01 \x01(\tB(\xe2A\x01\x02\xfaA!\n" +
+	"\x1faiplatform.googleapis.com/IndexR\x04name\x128\n" +
+	"\x15is_complete_overwrite\x18\x02 \x01(\bB\x04\xe2A\x01\x01R\x13isCompleteOverwrite\x12a\n" +
+	"\x06config\x18\x03 \x01(\v2C.google.cloud.aiplatform.v1beta1.ImportIndexRequest.ConnectorConfigB\x04\xe2A\x01\x02R\x06config\x1a\x93\n" +
 	"\n" +
 	"\x0fConnectorConfig\x12\x91\x01\n" +
-	"\x17big_query_source_config\x18\x01 \x01(\v2X.google.cloud.aiplatform.v1beta1.ImportIndexRequest.ConnectorConfig.BigQuerySourceConfigH\x00R\x14bigQuerySourceConfig\x1a\xfe\x06\n" +
-	"\x15DatapointFieldMapping\x12 \n" +
-	"\tid_column\x18\x01 \x01(\tB\x03\xe0A\x02R\bidColumn\x12.\n" +
-	"\x10embedding_column\x18\x02 \x01(\tB\x03\xe0A\x02R\x0fembeddingColumn\x12\x85\x01\n" +
-	"\trestricts\x18\x03 \x03(\v2b.google.cloud.aiplatform.v1beta1.ImportIndexRequest.ConnectorConfig.DatapointFieldMapping.RestrictB\x03\xe0A\x01R\trestricts\x12\x9b\x01\n" +
-	"\x11numeric_restricts\x18\x04 \x03(\v2i.google.cloud.aiplatform.v1beta1.ImportIndexRequest.ConnectorConfig.DatapointFieldMapping.NumericRestrictB\x03\xe0A\x01R\x10numericRestricts\x12.\n" +
-	"\x10metadata_columns\x18\x05 \x03(\tB\x03\xe0A\x01R\x0fmetadataColumns\x1a{\n" +
-	"\bRestrict\x12!\n" +
-	"\tnamespace\x18\x01 \x01(\tB\x03\xe0A\x02R\tnamespace\x12&\n" +
-	"\fallow_column\x18\x02 \x03(\tB\x03\xe0A\x01R\vallowColumn\x12$\n" +
-	"\vdeny_column\x18\x03 \x03(\tB\x03\xe0A\x01R\n" +
-	"denyColumn\x1a\xbf\x02\n" +
-	"\x0fNumericRestrict\x12!\n" +
-	"\tnamespace\x18\x01 \x01(\tB\x03\xe0A\x02R\tnamespace\x12&\n" +
-	"\fvalue_column\x18\x02 \x01(\tB\x03\xe0A\x01R\vvalueColumn\x12\x97\x01\n" +
+	"\x17big_query_source_config\x18\x01 \x01(\v2X.google.cloud.aiplatform.v1beta1.ImportIndexRequest.ConnectorConfig.BigQuerySourceConfigH\x00R\x14bigQuerySourceConfig\x1a\x89\a\n" +
+	"\x15DatapointFieldMapping\x12!\n" +
+	"\tid_column\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\bidColumn\x12/\n" +
+	"\x10embedding_column\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\x0fembeddingColumn\x12\x86\x01\n" +
+	"\trestricts\x18\x03 \x03(\v2b.google.cloud.aiplatform.v1beta1.ImportIndexRequest.ConnectorConfig.DatapointFieldMapping.RestrictB\x04\xe2A\x01\x01R\trestricts\x12\x9c\x01\n" +
+	"\x11numeric_restricts\x18\x04 \x03(\v2i.google.cloud.aiplatform.v1beta1.ImportIndexRequest.ConnectorConfig.DatapointFieldMapping.NumericRestrictB\x04\xe2A\x01\x01R\x10numericRestricts\x12/\n" +
+	"\x10metadata_columns\x18\x05 \x03(\tB\x04\xe2A\x01\x01R\x0fmetadataColumns\x1a~\n" +
+	"\bRestrict\x12\"\n" +
+	"\tnamespace\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\tnamespace\x12'\n" +
+	"\fallow_column\x18\x02 \x03(\tB\x04\xe2A\x01\x01R\vallowColumn\x12%\n" +
+	"\vdeny_column\x18\x03 \x03(\tB\x04\xe2A\x01\x01R\n" +
+	"denyColumn\x1a\xc2\x02\n" +
+	"\x0fNumericRestrict\x12\"\n" +
+	"\tnamespace\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\tnamespace\x12'\n" +
+	"\fvalue_column\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\vvalueColumn\x12\x98\x01\n" +
 	"\n" +
-	"value_type\x18\x03 \x01(\x0e2s.google.cloud.aiplatform.v1beta1.ImportIndexRequest.ConnectorConfig.DatapointFieldMapping.NumericRestrict.ValueTypeB\x03\xe0A\x02R\tvalueType\"G\n" +
+	"value_type\x18\x03 \x01(\x0e2s.google.cloud.aiplatform.v1beta1.ImportIndexRequest.ConnectorConfig.DatapointFieldMapping.NumericRestrict.ValueTypeB\x04\xe2A\x01\x02R\tvalueType\"G\n" +
 	"\tValueType\x12\x1a\n" +
 	"\x16VALUE_TYPE_UNSPECIFIED\x10\x00\x12\a\n" +
 	"\x03INT\x10\x01\x12\t\n" +
 	"\x05FLOAT\x10\x02\x12\n" +
 	"\n" +
-	"\x06DOUBLE\x10\x03\x1a\xd3\x01\n" +
-	"\x14BigQuerySourceConfig\x12\"\n" +
+	"\x06DOUBLE\x10\x03\x1a\xd5\x01\n" +
+	"\x14BigQuerySourceConfig\x12#\n" +
 	"\n" +
-	"table_path\x18\x01 \x01(\tB\x03\xe0A\x02R\ttablePath\x12\x96\x01\n" +
-	"\x17datapoint_field_mapping\x18\x02 \x01(\v2Y.google.cloud.aiplatform.v1beta1.ImportIndexRequest.ConnectorConfig.DatapointFieldMappingB\x03\xe0A\x02R\x15datapointFieldMappingB\b\n" +
+	"table_path\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\ttablePath\x12\x97\x01\n" +
+	"\x17datapoint_field_mapping\x18\x02 \x01(\v2Y.google.cloud.aiplatform.v1beta1.ImportIndexRequest.ConnectorConfig.DatapointFieldMappingB\x04\xe2A\x01\x02R\x15datapointFieldMappingB\b\n" +
 	"\x06source\"\x84\x01\n" +
 	"\x1cImportIndexOperationMetadata\x12d\n" +
-	"\x10generic_metadata\x18\x01 \x01(\v29.google.cloud.aiplatform.v1beta1.GenericOperationMetadataR\x0fgenericMetadata\"Q\n" +
-	"\x12DeleteIndexRequest\x12;\n" +
-	"\x04name\x18\x01 \x01(\tB'\xe0A\x02\xfaA!\n" +
-	"\x1faiplatform.googleapis.com/IndexR\x04name\"\xeb\x01\n" +
-	"\x17UpsertDatapointsRequest\x12=\n" +
-	"\x05index\x18\x01 \x01(\tB'\xe0A\x02\xfaA!\n" +
+	"\x10generic_metadata\x18\x01 \x01(\v29.google.cloud.aiplatform.v1beta1.GenericOperationMetadataR\x0fgenericMetadata\"R\n" +
+	"\x12DeleteIndexRequest\x12<\n" +
+	"\x04name\x18\x01 \x01(\tB(\xe2A\x01\x02\xfaA!\n" +
+	"\x1faiplatform.googleapis.com/IndexR\x04name\"\xed\x01\n" +
+	"\x17UpsertDatapointsRequest\x12>\n" +
+	"\x05index\x18\x01 \x01(\tB(\xe2A\x01\x02\xfaA!\n" +
 	"\x1faiplatform.googleapis.com/IndexR\x05index\x12O\n" +
 	"\n" +
 	"datapoints\x18\x02 \x03(\v2/.google.cloud.aiplatform.v1beta1.IndexDatapointR\n" +
-	"datapoints\x12@\n" +
-	"\vupdate_mask\x18\x03 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x01R\n" +
+	"datapoints\x12A\n" +
+	"\vupdate_mask\x18\x03 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x01R\n" +
 	"updateMask\"\x1a\n" +
-	"\x18UpsertDatapointsResponse\"}\n" +
-	"\x17RemoveDatapointsRequest\x12=\n" +
-	"\x05index\x18\x01 \x01(\tB'\xe0A\x02\xfaA!\n" +
+	"\x18UpsertDatapointsResponse\"~\n" +
+	"\x17RemoveDatapointsRequest\x12>\n" +
+	"\x05index\x18\x01 \x01(\tB(\xe2A\x01\x02\xfaA!\n" +
 	"\x1faiplatform.googleapis.com/IndexR\x05index\x12#\n" +
 	"\rdatapoint_ids\x18\x02 \x03(\tR\fdatapointIds\"\x1a\n" +
 	"\x18RemoveDatapointsResponse\"\xbd\v\n" +

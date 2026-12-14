@@ -50,6 +50,7 @@ type ProvisioningCallOptions struct {
 	CreateApiHubInstance []gax.CallOption
 	DeleteApiHubInstance []gax.CallOption
 	GetApiHubInstance    []gax.CallOption
+	UpdateApiHubInstance []gax.CallOption
 	LookupApiHubInstance []gax.CallOption
 	GetLocation          []gax.CallOption
 	ListLocations        []gax.CallOption
@@ -75,6 +76,9 @@ func defaultProvisioningRESTCallOptions() *ProvisioningCallOptions {
 				},
 					http.StatusServiceUnavailable)
 			}),
+		},
+		UpdateApiHubInstance: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
 		},
 		LookupApiHubInstance: []gax.CallOption{
 			gax.WithTimeout(60000 * time.Millisecond),
@@ -106,6 +110,8 @@ type internalProvisioningClient interface {
 	DeleteApiHubInstance(context.Context, *apihubpb.DeleteApiHubInstanceRequest, ...gax.CallOption) (*DeleteApiHubInstanceOperation, error)
 	DeleteApiHubInstanceOperation(name string) *DeleteApiHubInstanceOperation
 	GetApiHubInstance(context.Context, *apihubpb.GetApiHubInstanceRequest, ...gax.CallOption) (*apihubpb.ApiHubInstance, error)
+	UpdateApiHubInstance(context.Context, *apihubpb.UpdateApiHubInstanceRequest, ...gax.CallOption) (*UpdateApiHubInstanceOperation, error)
+	UpdateApiHubInstanceOperation(name string) *UpdateApiHubInstanceOperation
 	LookupApiHubInstance(context.Context, *apihubpb.LookupApiHubInstanceRequest, ...gax.CallOption) (*apihubpb.LookupApiHubInstanceResponse, error)
 	GetLocation(context.Context, *locationpb.GetLocationRequest, ...gax.CallOption) (*locationpb.Location, error)
 	ListLocations(context.Context, *locationpb.ListLocationsRequest, ...gax.CallOption) *LocationIterator
@@ -167,6 +173,8 @@ func (c *ProvisioningClient) CreateApiHubInstanceOperation(name string) *CreateA
 }
 
 // DeleteApiHubInstance deletes the API hub instance.
+// Deleting the API hub instance will also result in the removal of all
+// associated runtime project attachments and the host project registration.
 func (c *ProvisioningClient) DeleteApiHubInstance(ctx context.Context, req *apihubpb.DeleteApiHubInstanceRequest, opts ...gax.CallOption) (*DeleteApiHubInstanceOperation, error) {
 	return c.internalClient.DeleteApiHubInstance(ctx, req, opts...)
 }
@@ -182,8 +190,31 @@ func (c *ProvisioningClient) GetApiHubInstance(ctx context.Context, req *apihubp
 	return c.internalClient.GetApiHubInstance(ctx, req, opts...)
 }
 
-// LookupApiHubInstance looks up an Api Hub instance in a given GCP project. There will always be
-// only one Api Hub instance for a GCP project across all locations.
+// UpdateApiHubInstance update an Api Hub instance. The following fields in the
+// ApiHubInstance can be updated:
+//
+//	disable_search
+//
+//	vertex_location
+//
+//	agent_registry_sync_config
+//
+// The
+// update_mask
+// should be used to specify the fields being updated.
+func (c *ProvisioningClient) UpdateApiHubInstance(ctx context.Context, req *apihubpb.UpdateApiHubInstanceRequest, opts ...gax.CallOption) (*UpdateApiHubInstanceOperation, error) {
+	return c.internalClient.UpdateApiHubInstance(ctx, req, opts...)
+}
+
+// UpdateApiHubInstanceOperation returns a new UpdateApiHubInstanceOperation from a given name.
+// The name must be that of a previously created UpdateApiHubInstanceOperation, possibly from a different process.
+func (c *ProvisioningClient) UpdateApiHubInstanceOperation(name string) *UpdateApiHubInstanceOperation {
+	return c.internalClient.UpdateApiHubInstanceOperation(name)
+}
+
+// LookupApiHubInstance looks up an Api Hub instance in a given Google Cloud project. There will
+// always be only one Api Hub instance for a Google Cloud project across all
+// locations.
 func (c *ProvisioningClient) LookupApiHubInstance(ctx context.Context, req *apihubpb.LookupApiHubInstanceRequest, opts ...gax.CallOption) (*apihubpb.LookupApiHubInstanceResponse, error) {
 	return c.internalClient.LookupApiHubInstance(ctx, req, opts...)
 }
@@ -194,6 +225,21 @@ func (c *ProvisioningClient) GetLocation(ctx context.Context, req *locationpb.Ge
 }
 
 // ListLocations lists information about the supported locations for this service.
+//
+// This method lists locations based on the resource scope provided in
+// the [ListLocationsRequest.name (at http://ListLocationsRequest.name)][google.cloud.location.ListLocationsRequest.name (at http://google.cloud.location.ListLocationsRequest.name)] field: *
+// Global locations: If name is empty, the method lists the
+// public locations available to all projects. * Project-specific
+// locations: If name follows the format
+// projects/{project}, the method lists locations visible to that
+// specific project. This includes public, private, or other
+// project-specific locations enabled for the project.
+//
+// For gRPC and client library implementations, the resource name is
+// passed as the name field. For direct service calls, the resource
+// name is
+// incorporated into the request path based on the specific service
+// implementation and version.
 func (c *ProvisioningClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
 	return c.internalClient.ListLocations(ctx, req, opts...)
 }
@@ -284,6 +330,7 @@ func NewProvisioningRESTClient(ctx context.Context, opts ...option.ClientOption)
 		callOpts.CreateApiHubInstance = append(callOpts.CreateApiHubInstance, gax.WithClientMetrics(metrics))
 		callOpts.DeleteApiHubInstance = append(callOpts.DeleteApiHubInstance, gax.WithClientMetrics(metrics))
 		callOpts.GetApiHubInstance = append(callOpts.GetApiHubInstance, gax.WithClientMetrics(metrics))
+		callOpts.UpdateApiHubInstance = append(callOpts.UpdateApiHubInstance, gax.WithClientMetrics(metrics))
 		callOpts.LookupApiHubInstance = append(callOpts.LookupApiHubInstance, gax.WithClientMetrics(metrics))
 		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientMetrics(metrics))
 		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientMetrics(metrics))
@@ -306,6 +353,7 @@ func NewProvisioningRESTClient(ctx context.Context, opts ...option.ClientOption)
 		callOpts.CreateApiHubInstance = append(callOpts.CreateApiHubInstance, gax.WithClientTracing(tracing))
 		callOpts.DeleteApiHubInstance = append(callOpts.DeleteApiHubInstance, gax.WithClientTracing(tracing))
 		callOpts.GetApiHubInstance = append(callOpts.GetApiHubInstance, gax.WithClientTracing(tracing))
+		callOpts.UpdateApiHubInstance = append(callOpts.UpdateApiHubInstance, gax.WithClientTracing(tracing))
 		callOpts.LookupApiHubInstance = append(callOpts.LookupApiHubInstance, gax.WithClientTracing(tracing))
 		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientTracing(tracing))
 		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientTracing(tracing))
@@ -329,6 +377,7 @@ func NewProvisioningRESTClient(ctx context.Context, opts ...option.ClientOption)
 		callOpts.CreateApiHubInstance = append(callOpts.CreateApiHubInstance, gax.WithClientLogging(logging))
 		callOpts.DeleteApiHubInstance = append(callOpts.DeleteApiHubInstance, gax.WithClientLogging(logging))
 		callOpts.GetApiHubInstance = append(callOpts.GetApiHubInstance, gax.WithClientLogging(logging))
+		callOpts.UpdateApiHubInstance = append(callOpts.UpdateApiHubInstance, gax.WithClientLogging(logging))
 		callOpts.LookupApiHubInstance = append(callOpts.LookupApiHubInstance, gax.WithClientLogging(logging))
 		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientLogging(logging))
 		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientLogging(logging))
@@ -341,6 +390,7 @@ func NewProvisioningRESTClient(ctx context.Context, opts ...option.ClientOption)
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -466,6 +516,8 @@ func (c *provisioningRESTClient) CreateApiHubInstance(ctx context.Context, req *
 }
 
 // DeleteApiHubInstance deletes the API hub instance.
+// Deleting the API hub instance will also result in the removal of all
+// associated runtime project attachments and the host project registration.
 func (c *provisioningRESTClient) DeleteApiHubInstance(ctx context.Context, req *apihubpb.DeleteApiHubInstanceRequest, opts ...gax.CallOption) (*DeleteApiHubInstanceOperation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
@@ -590,8 +642,100 @@ func (c *provisioningRESTClient) GetApiHubInstance(ctx context.Context, req *api
 	return resp, nil
 }
 
-// LookupApiHubInstance looks up an Api Hub instance in a given GCP project. There will always be
-// only one Api Hub instance for a GCP project across all locations.
+// UpdateApiHubInstance update an Api Hub instance. The following fields in the
+// ApiHubInstance can be updated:
+//
+//	disable_search
+//
+//	vertex_location
+//
+//	agent_registry_sync_config
+//
+// The
+// update_mask
+// should be used to specify the fields being updated.
+func (c *provisioningRESTClient) UpdateApiHubInstance(ctx context.Context, req *apihubpb.UpdateApiHubInstanceRequest, opts ...gax.CallOption) (*UpdateApiHubInstanceOperation, error) {
+	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
+	body := req.GetApiHubInstance()
+	jsonReq, err := m.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetApiHubInstance().GetName(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetApiHubInstance().GetName())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+	if req.GetUpdateMask() != nil {
+		field, err := protojson.Marshal(req.GetUpdateMask())
+		if err != nil {
+			return nil, err
+		}
+		params.Add("updateMask", string(field[1:len(field)-1]))
+	}
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "api_hub_instance.name", url.QueryEscape(req.GetApiHubInstance().GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.apihub.v1.Provisioning/UpdateApiHubInstance")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{api_hub_instance.name=projects/*/locations/*/apiHubInstances/*}")
+	}
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &longrunningpb.Operation{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("PATCH", baseUrl.String(), bytes.NewReader(jsonReq))
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, jsonReq, "UpdateApiHubInstance")
+		if err != nil {
+			return err
+		}
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+
+	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*apihub.UpdateApiHubInstanceOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
+	return &UpdateApiHubInstanceOperation{
+		lro:      lro,
+		pollPath: override,
+	}, nil
+}
+
+// LookupApiHubInstance looks up an Api Hub instance in a given Google Cloud project. There will
+// always be only one Api Hub instance for a Google Cloud project across all
+// locations.
 func (c *provisioningRESTClient) LookupApiHubInstance(ctx context.Context, req *apihubpb.LookupApiHubInstanceRequest, opts ...gax.CallOption) (*apihubpb.LookupApiHubInstanceResponse, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
@@ -710,6 +854,21 @@ func (c *provisioningRESTClient) GetLocation(ctx context.Context, req *locationp
 }
 
 // ListLocations lists information about the supported locations for this service.
+//
+// This method lists locations based on the resource scope provided in
+// the [ListLocationsRequest.name (at http://ListLocationsRequest.name)][google.cloud.location.ListLocationsRequest.name (at http://google.cloud.location.ListLocationsRequest.name)] field: *
+// Global locations: If name is empty, the method lists the
+// public locations available to all projects. * Project-specific
+// locations: If name follows the format
+// projects/{project}, the method lists locations visible to that
+// specific project. This includes public, private, or other
+// project-specific locations enabled for the project.
+//
+// For gRPC and client library implementations, the resource name is
+// passed as the name field. For direct service calls, the resource
+// name is
+// incorporated into the request path based on the specific service
+// implementation and version.
 func (c *provisioningRESTClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
 	it := &LocationIterator{}
 	req = proto.CloneOf(req)
@@ -1053,6 +1212,16 @@ func (c *provisioningRESTClient) DeleteApiHubInstanceOperation(name string) *Del
 	override := fmt.Sprintf("/v1/%s", name)
 	return &DeleteApiHubInstanceOperation{
 		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*apihub.DeleteApiHubInstanceOperation"),
+		pollPath: override,
+	}
+}
+
+// UpdateApiHubInstanceOperation returns a new UpdateApiHubInstanceOperation from a given name.
+// The name must be that of a previously created UpdateApiHubInstanceOperation, possibly from a different process.
+func (c *provisioningRESTClient) UpdateApiHubInstanceOperation(name string) *UpdateApiHubInstanceOperation {
+	override := fmt.Sprintf("/v1/%s", name)
+	return &UpdateApiHubInstanceOperation{
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*apihub.UpdateApiHubInstanceOperation"),
 		pollPath: override,
 	}
 }

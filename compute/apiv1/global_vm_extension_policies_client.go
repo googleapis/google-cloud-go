@@ -119,7 +119,7 @@ type internalGlobalVmExtensionPoliciesClient interface {
 //
 // The GlobalVmExtensionPolicies API.
 //
-// This client uses GlobalVmExtensionPolicies version 2026-09-01.
+// This client uses GlobalVmExtensionPolicies version 2026-11-01.
 type GlobalVmExtensionPoliciesClient struct {
 	// The internal transport-dependent client.
 	internalClient internalGlobalVmExtensionPoliciesClient
@@ -299,6 +299,7 @@ func NewGlobalVmExtensionPoliciesRESTClient(ctx context.Context, opts ...option.
 	o := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opC, err := NewGlobalOperationsRESTClient(ctx, o...)
 	if err != nil {
@@ -329,7 +330,7 @@ func (c *globalVmExtensionPoliciesRESTClient) setGoogleClientInfo(keyval ...stri
 	kv = append(kv, "gapic", getVersionClient(), "gax", gax.Version, "rest", "UNKNOWN", "pb", protoVersion)
 	c.xGoogHeaders = []string{
 		"x-goog-api-client", gax.XGoogHeader(kv...),
-		"x-goog-api-version", "2026-09-01",
+		"x-goog-api-version", "2026-11-01",
 	}
 }
 

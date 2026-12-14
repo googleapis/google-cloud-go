@@ -434,7 +434,7 @@ type spannerOmniTestConfig struct {
 
 func omniConnectionConfig() ClientConfig {
 	usePlainText := omniConfig.usePlainText
-	if !usePlainText && omniConfig.caCertificateFile == "" && omniConfig.clientCertificateFile == "" && omniConfig.clientKeyFile == "" {
+	if !usePlainText && omniConfig.caCertificateFile == "" && omniConfig.clientCertificateFile == "" && omniConfig.clientKeyFile == "" && omniConfig.username == "" && omniConfig.password == "" {
 		usePlainText = true
 	}
 	return ClientConfig{
@@ -445,6 +445,65 @@ func omniConnectionConfig() ClientConfig {
 		ClientKeyFile:         omniConfig.clientKeyFile,
 		Username:              omniConfig.username,
 		Password:              []byte(omniConfig.password),
+	}
+}
+
+func TestOmniConnectionConfig(t *testing.T) {
+	orig := omniConfig
+	t.Cleanup(func() {
+		omniConfig = orig
+	})
+
+	tests := []struct {
+		name             string
+		input            spannerOmniTestConfig
+		wantUsePlainText bool
+		wantUsername     string
+		wantPassword     string
+	}{
+		{
+			name:             "unauthenticated without certs defaults to plaintext",
+			input:            spannerOmniTestConfig{endpoint: "localhost:1234"},
+			wantUsePlainText: true,
+		},
+		{
+			name: "credentials without certs keeps TLS enabled",
+			input: spannerOmniTestConfig{
+				endpoint: "omni.example.com:443",
+				username: "admin",
+				password: "secret",
+			},
+			wantUsePlainText: false,
+			wantUsername:     "admin",
+			wantPassword:     "secret",
+		},
+		{
+			name: "explicit plaintext flag is preserved",
+			input: spannerOmniTestConfig{
+				endpoint:     "localhost:1234",
+				usePlainText: true,
+			},
+			wantUsePlainText: true,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			omniConfig = tt.input
+			cfg := omniConnectionConfig()
+			if w, g := OMNI, cfg.Type; w != g {
+				t.Errorf("cfg.Type mismatch:\n Want: %v\n  Got: %v", w, g)
+			}
+			if w, g := tt.wantUsePlainText, cfg.UsePlainText; w != g {
+				t.Errorf("cfg.UsePlainText mismatch:\n Want: %v\n  Got: %v", w, g)
+			}
+			if w, g := tt.wantUsername, cfg.Username; w != g {
+				t.Errorf("cfg.Username mismatch:\n Want: %v\n  Got: %v", w, g)
+			}
+			if w, g := tt.wantPassword, string(cfg.Password); w != g {
+				t.Errorf("cfg.Password mismatch:\n Want: %v\n  Got: %v", w, g)
+			}
+		})
 	}
 }
 

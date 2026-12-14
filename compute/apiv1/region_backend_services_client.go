@@ -157,7 +157,7 @@ type internalRegionBackendServicesClient interface {
 //
 // The RegionBackendServices API.
 //
-// This client uses RegionBackendServices version 2026-09-01.
+// This client uses RegionBackendServices version 2026-11-01.
 type RegionBackendServicesClient struct {
 	// The internal transport-dependent client.
 	internalClient internalRegionBackendServicesClient
@@ -394,6 +394,7 @@ func NewRegionBackendServicesRESTClient(ctx context.Context, opts ...option.Clie
 	o := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opC, err := NewRegionOperationsRESTClient(ctx, o...)
 	if err != nil {
@@ -424,7 +425,7 @@ func (c *regionBackendServicesRESTClient) setGoogleClientInfo(keyval ...string) 
 	kv = append(kv, "gapic", getVersionClient(), "gax", gax.Version, "rest", "UNKNOWN", "pb", protoVersion)
 	c.xGoogHeaders = []string{
 		"x-goog-api-client", gax.XGoogHeader(kv...),
-		"x-goog-api-version", "2026-09-01",
+		"x-goog-api-version", "2026-11-01",
 	}
 }
 

@@ -158,6 +158,18 @@ func TestRetryableErrors(t *testing.T) {
 			wantRetry:          true,
 		},
 		{
+			description: "jobInternalError job",
+			in: &googleapi.Error{
+				Code:    http.StatusOK, // ensure we're testing the reason
+				Message: "foo",
+				Errors: []googleapi.ErrorItem{
+					{Reason: "jobInternalError", Message: "foo"},
+				},
+			},
+			useJobRetryReasons: true,
+			wantRetry:          true,
+		},
+		{
 			description: "structured internal error default",
 			in: &googleapi.Error{
 				Code:    http.StatusOK, // ensure we're testing the reason

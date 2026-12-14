@@ -29,6 +29,7 @@ import (
 	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	fieldmaskpb "google.golang.org/protobuf/types/known/fieldmaskpb"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
 )
 
@@ -886,6 +887,2869 @@ func (*SparkConnectConfig) Descriptor() ([]byte, []int) {
 	return file_google_cloud_dataproc_v1_sessions_proto_rawDescGZIP(), []int{8}
 }
 
+// A request to get the summary of Spark Applications
+type SearchSessionSparkApplicationsRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The fully qualified name of the session to retrieve
+	// in the format
+	// "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID"
+	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
+	// Optional. Maximum number of applications to return in each response.
+	// The service may return fewer than this.
+	// The default page size is 10; the maximum page size is 100.
+	PageSize int32 `protobuf:"varint,7,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	// Optional. A page token received from a previous
+	// `SearchSessionSparkApplications` call. Provide this token to retrieve the
+	// subsequent page.
+	PageToken     string `protobuf:"bytes,8,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SearchSessionSparkApplicationsRequest) Reset() {
+	*x = SearchSessionSparkApplicationsRequest{}
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SearchSessionSparkApplicationsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SearchSessionSparkApplicationsRequest) ProtoMessage() {}
+
+func (x *SearchSessionSparkApplicationsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SearchSessionSparkApplicationsRequest.ProtoReflect.Descriptor instead.
+func (*SearchSessionSparkApplicationsRequest) Descriptor() ([]byte, []int) {
+	return file_google_cloud_dataproc_v1_sessions_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *SearchSessionSparkApplicationsRequest) GetParent() string {
+	if x != nil {
+		return x.Parent
+	}
+	return ""
+}
+
+func (x *SearchSessionSparkApplicationsRequest) GetPageSize() int32 {
+	if x != nil {
+		return x.PageSize
+	}
+	return 0
+}
+
+func (x *SearchSessionSparkApplicationsRequest) GetPageToken() string {
+	if x != nil {
+		return x.PageToken
+	}
+	return ""
+}
+
+// A list of summary of Spark Applications
+type SearchSessionSparkApplicationsResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Output only. High level information corresponding to an application.
+	SparkApplications []*SparkApplication `protobuf:"bytes,1,rep,name=spark_applications,json=sparkApplications,proto3" json:"spark_applications,omitempty"`
+	// This token is included in the response if there are more
+	// results to fetch. To fetch additional results, provide this value as the
+	// page_token in a subsequent SearchSessionSparkApplicationsRequest.
+	NextPageToken string `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SearchSessionSparkApplicationsResponse) Reset() {
+	*x = SearchSessionSparkApplicationsResponse{}
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SearchSessionSparkApplicationsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SearchSessionSparkApplicationsResponse) ProtoMessage() {}
+
+func (x *SearchSessionSparkApplicationsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SearchSessionSparkApplicationsResponse.ProtoReflect.Descriptor instead.
+func (*SearchSessionSparkApplicationsResponse) Descriptor() ([]byte, []int) {
+	return file_google_cloud_dataproc_v1_sessions_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *SearchSessionSparkApplicationsResponse) GetSparkApplications() []*SparkApplication {
+	if x != nil {
+		return x.SparkApplications
+	}
+	return nil
+}
+
+func (x *SearchSessionSparkApplicationsResponse) GetNextPageToken() string {
+	if x != nil {
+		return x.NextPageToken
+	}
+	return ""
+}
+
+// A request to get the summary of a Spark Application
+type AccessSessionSparkApplicationRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The fully qualified name of the spark application to retrieve
+	// in the format
+	// "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID/sparkApplications/APPLICATION_ID"
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// Required. Parent (Session) resource reference.
+	Parent        string `protobuf:"bytes,2,opt,name=parent,proto3" json:"parent,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AccessSessionSparkApplicationRequest) Reset() {
+	*x = AccessSessionSparkApplicationRequest{}
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AccessSessionSparkApplicationRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AccessSessionSparkApplicationRequest) ProtoMessage() {}
+
+func (x *AccessSessionSparkApplicationRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AccessSessionSparkApplicationRequest.ProtoReflect.Descriptor instead.
+func (*AccessSessionSparkApplicationRequest) Descriptor() ([]byte, []int) {
+	return file_google_cloud_dataproc_v1_sessions_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *AccessSessionSparkApplicationRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *AccessSessionSparkApplicationRequest) GetParent() string {
+	if x != nil {
+		return x.Parent
+	}
+	return ""
+}
+
+// A summary of Spark Application
+type AccessSessionSparkApplicationResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Output only. High level information corresponding to an application.
+	Application   *ApplicationInfo `protobuf:"bytes,1,opt,name=application,proto3" json:"application,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AccessSessionSparkApplicationResponse) Reset() {
+	*x = AccessSessionSparkApplicationResponse{}
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AccessSessionSparkApplicationResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AccessSessionSparkApplicationResponse) ProtoMessage() {}
+
+func (x *AccessSessionSparkApplicationResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AccessSessionSparkApplicationResponse.ProtoReflect.Descriptor instead.
+func (*AccessSessionSparkApplicationResponse) Descriptor() ([]byte, []int) {
+	return file_google_cloud_dataproc_v1_sessions_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *AccessSessionSparkApplicationResponse) GetApplication() *ApplicationInfo {
+	if x != nil {
+		return x.Application
+	}
+	return nil
+}
+
+// A request to get the Jobs of a Spark Application
+type SearchSessionSparkApplicationJobsRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The fully qualified name of the spark application to retrieve
+	// in the format
+	// "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID/sparkApplications/APPLICATION_ID"
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// Required. Parent (Session) resource reference.
+	Parent string `protobuf:"bytes,2,opt,name=parent,proto3" json:"parent,omitempty"`
+	// Optional. List only jobs in the specific state.
+	JobStatus *JobExecutionStatus `protobuf:"varint,3,opt,name=job_status,json=jobStatus,proto3,enum=google.cloud.dataproc.v1.JobExecutionStatus,oneof" json:"job_status,omitempty"`
+	// Optional. Maximum number of jobs to return in each response.
+	// The service may return fewer than this.
+	// The default page size is 10; the maximum page size is 100.
+	PageSize int32 `protobuf:"varint,4,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	// Optional. A page token received from a previous
+	// SearchSessionSparkApplicationJobs call. Provide this token to retrieve the
+	// subsequent page.
+	PageToken string `protobuf:"bytes,5,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	// Optional. List of Job IDs to filter by if provided.
+	JobIds        []int64 `protobuf:"varint,6,rep,packed,name=job_ids,json=jobIds,proto3" json:"job_ids,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SearchSessionSparkApplicationJobsRequest) Reset() {
+	*x = SearchSessionSparkApplicationJobsRequest{}
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SearchSessionSparkApplicationJobsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SearchSessionSparkApplicationJobsRequest) ProtoMessage() {}
+
+func (x *SearchSessionSparkApplicationJobsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SearchSessionSparkApplicationJobsRequest.ProtoReflect.Descriptor instead.
+func (*SearchSessionSparkApplicationJobsRequest) Descriptor() ([]byte, []int) {
+	return file_google_cloud_dataproc_v1_sessions_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *SearchSessionSparkApplicationJobsRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *SearchSessionSparkApplicationJobsRequest) GetParent() string {
+	if x != nil {
+		return x.Parent
+	}
+	return ""
+}
+
+func (x *SearchSessionSparkApplicationJobsRequest) GetJobStatus() JobExecutionStatus {
+	if x != nil && x.JobStatus != nil {
+		return *x.JobStatus
+	}
+	return JobExecutionStatus_JOB_EXECUTION_STATUS_UNSPECIFIED
+}
+
+func (x *SearchSessionSparkApplicationJobsRequest) GetPageSize() int32 {
+	if x != nil {
+		return x.PageSize
+	}
+	return 0
+}
+
+func (x *SearchSessionSparkApplicationJobsRequest) GetPageToken() string {
+	if x != nil {
+		return x.PageToken
+	}
+	return ""
+}
+
+func (x *SearchSessionSparkApplicationJobsRequest) GetJobIds() []int64 {
+	if x != nil {
+		return x.JobIds
+	}
+	return nil
+}
+
+// A list of Jobs associated with a Spark Application.
+type SearchSessionSparkApplicationJobsResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Output only. Data corresponding to a spark job.
+	SparkApplicationJobs []*JobData `protobuf:"bytes,1,rep,name=spark_application_jobs,json=sparkApplicationJobs,proto3" json:"spark_application_jobs,omitempty"`
+	// This token is included in the response if there are more
+	// results to fetch. To fetch additional results, provide this value as the
+	// page_token in a subsequent SearchSessionSparkApplicationJobsRequest.
+	NextPageToken string `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SearchSessionSparkApplicationJobsResponse) Reset() {
+	*x = SearchSessionSparkApplicationJobsResponse{}
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SearchSessionSparkApplicationJobsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SearchSessionSparkApplicationJobsResponse) ProtoMessage() {}
+
+func (x *SearchSessionSparkApplicationJobsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SearchSessionSparkApplicationJobsResponse.ProtoReflect.Descriptor instead.
+func (*SearchSessionSparkApplicationJobsResponse) Descriptor() ([]byte, []int) {
+	return file_google_cloud_dataproc_v1_sessions_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *SearchSessionSparkApplicationJobsResponse) GetSparkApplicationJobs() []*JobData {
+	if x != nil {
+		return x.SparkApplicationJobs
+	}
+	return nil
+}
+
+func (x *SearchSessionSparkApplicationJobsResponse) GetNextPageToken() string {
+	if x != nil {
+		return x.NextPageToken
+	}
+	return ""
+}
+
+// A request to get details of a particular job associated with a Spark
+// Application
+type AccessSessionSparkApplicationJobRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The fully qualified name of the spark application to retrieve
+	// in the format
+	// "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID/sparkApplications/APPLICATION_ID"
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// Required. Parent (Session) resource reference.
+	Parent string `protobuf:"bytes,2,opt,name=parent,proto3" json:"parent,omitempty"`
+	// Required. Job ID to fetch data for.
+	JobId         int64 `protobuf:"varint,3,opt,name=job_id,json=jobId,proto3" json:"job_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AccessSessionSparkApplicationJobRequest) Reset() {
+	*x = AccessSessionSparkApplicationJobRequest{}
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AccessSessionSparkApplicationJobRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AccessSessionSparkApplicationJobRequest) ProtoMessage() {}
+
+func (x *AccessSessionSparkApplicationJobRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AccessSessionSparkApplicationJobRequest.ProtoReflect.Descriptor instead.
+func (*AccessSessionSparkApplicationJobRequest) Descriptor() ([]byte, []int) {
+	return file_google_cloud_dataproc_v1_sessions_proto_rawDescGZIP(), []int{15}
+}
+
+func (x *AccessSessionSparkApplicationJobRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *AccessSessionSparkApplicationJobRequest) GetParent() string {
+	if x != nil {
+		return x.Parent
+	}
+	return ""
+}
+
+func (x *AccessSessionSparkApplicationJobRequest) GetJobId() int64 {
+	if x != nil {
+		return x.JobId
+	}
+	return 0
+}
+
+// Details of a particular job associated with Spark Application
+type AccessSessionSparkApplicationJobResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Output only. Data corresponding to a spark job.
+	JobData       *JobData `protobuf:"bytes,1,opt,name=job_data,json=jobData,proto3" json:"job_data,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AccessSessionSparkApplicationJobResponse) Reset() {
+	*x = AccessSessionSparkApplicationJobResponse{}
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AccessSessionSparkApplicationJobResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AccessSessionSparkApplicationJobResponse) ProtoMessage() {}
+
+func (x *AccessSessionSparkApplicationJobResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AccessSessionSparkApplicationJobResponse.ProtoReflect.Descriptor instead.
+func (*AccessSessionSparkApplicationJobResponse) Descriptor() ([]byte, []int) {
+	return file_google_cloud_dataproc_v1_sessions_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *AccessSessionSparkApplicationJobResponse) GetJobData() *JobData {
+	if x != nil {
+		return x.JobData
+	}
+	return nil
+}
+
+// A request to get the Stages of a Spark Application
+type SearchSessionSparkApplicationStagesRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The fully qualified name of the spark application to retrieve
+	// in the format
+	// "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID/sparkApplications/APPLICATION_ID"
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// Required. Parent (Session) resource reference.
+	Parent string `protobuf:"bytes,2,opt,name=parent,proto3" json:"parent,omitempty"`
+	// Optional. List only stages in the given state.
+	StageStatus StageStatus `protobuf:"varint,3,opt,name=stage_status,json=stageStatus,proto3,enum=google.cloud.dataproc.v1.StageStatus" json:"stage_status,omitempty"`
+	// Optional. Maximum number of stages (paging based on stage_id) to return in
+	// each response. The service may return fewer than this. The default page
+	// size is 10; the maximum page size is 100.
+	PageSize int32 `protobuf:"varint,4,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	// Optional. A page token received from a previous
+	// `SearchSessionSparkApplicationStages` call. Provide this token to retrieve
+	// the subsequent page.
+	PageToken string `protobuf:"bytes,5,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	// Optional. The list of summary metrics fields to include. Empty list will
+	// default to skip all summary metrics fields. Example, if the response should
+	// include TaskQuantileMetrics, the request should have
+	// `task_quantile_metrics` in summary_metrics_mask field
+	SummaryMetricsMask *fieldmaskpb.FieldMask `protobuf:"bytes,6,opt,name=summary_metrics_mask,json=summaryMetricsMask,proto3" json:"summary_metrics_mask,omitempty"`
+	// Optional. List of Stage IDs to filter by if provided.
+	StageIds      []int64 `protobuf:"varint,7,rep,packed,name=stage_ids,json=stageIds,proto3" json:"stage_ids,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SearchSessionSparkApplicationStagesRequest) Reset() {
+	*x = SearchSessionSparkApplicationStagesRequest{}
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SearchSessionSparkApplicationStagesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SearchSessionSparkApplicationStagesRequest) ProtoMessage() {}
+
+func (x *SearchSessionSparkApplicationStagesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SearchSessionSparkApplicationStagesRequest.ProtoReflect.Descriptor instead.
+func (*SearchSessionSparkApplicationStagesRequest) Descriptor() ([]byte, []int) {
+	return file_google_cloud_dataproc_v1_sessions_proto_rawDescGZIP(), []int{17}
+}
+
+func (x *SearchSessionSparkApplicationStagesRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *SearchSessionSparkApplicationStagesRequest) GetParent() string {
+	if x != nil {
+		return x.Parent
+	}
+	return ""
+}
+
+func (x *SearchSessionSparkApplicationStagesRequest) GetStageStatus() StageStatus {
+	if x != nil {
+		return x.StageStatus
+	}
+	return StageStatus_STAGE_STATUS_UNSPECIFIED
+}
+
+func (x *SearchSessionSparkApplicationStagesRequest) GetPageSize() int32 {
+	if x != nil {
+		return x.PageSize
+	}
+	return 0
+}
+
+func (x *SearchSessionSparkApplicationStagesRequest) GetPageToken() string {
+	if x != nil {
+		return x.PageToken
+	}
+	return ""
+}
+
+func (x *SearchSessionSparkApplicationStagesRequest) GetSummaryMetricsMask() *fieldmaskpb.FieldMask {
+	if x != nil {
+		return x.SummaryMetricsMask
+	}
+	return nil
+}
+
+func (x *SearchSessionSparkApplicationStagesRequest) GetStageIds() []int64 {
+	if x != nil {
+		return x.StageIds
+	}
+	return nil
+}
+
+// A list of stages associated with a Spark Application.
+type SearchSessionSparkApplicationStagesResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Output only. Data corresponding to a stage.
+	SparkApplicationStages []*StageData `protobuf:"bytes,1,rep,name=spark_application_stages,json=sparkApplicationStages,proto3" json:"spark_application_stages,omitempty"`
+	// This token is included in the response if there are more
+	// results to fetch. To fetch additional results, provide this value as the
+	// `page_token` in a subsequent `SearchSessionSparkApplicationStagesRequest`.
+	NextPageToken string `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SearchSessionSparkApplicationStagesResponse) Reset() {
+	*x = SearchSessionSparkApplicationStagesResponse{}
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SearchSessionSparkApplicationStagesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SearchSessionSparkApplicationStagesResponse) ProtoMessage() {}
+
+func (x *SearchSessionSparkApplicationStagesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SearchSessionSparkApplicationStagesResponse.ProtoReflect.Descriptor instead.
+func (*SearchSessionSparkApplicationStagesResponse) Descriptor() ([]byte, []int) {
+	return file_google_cloud_dataproc_v1_sessions_proto_rawDescGZIP(), []int{18}
+}
+
+func (x *SearchSessionSparkApplicationStagesResponse) GetSparkApplicationStages() []*StageData {
+	if x != nil {
+		return x.SparkApplicationStages
+	}
+	return nil
+}
+
+func (x *SearchSessionSparkApplicationStagesResponse) GetNextPageToken() string {
+	if x != nil {
+		return x.NextPageToken
+	}
+	return ""
+}
+
+// A request to get a list of Stage Attempts for a stage of a Spark Application
+type SearchSessionSparkApplicationStageAttemptsRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The fully qualified name of the spark application to retrieve
+	// in the format
+	// "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID/sparkApplications/APPLICATION_ID"
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// Required. Parent (Session) resource reference.
+	Parent string `protobuf:"bytes,2,opt,name=parent,proto3" json:"parent,omitempty"`
+	// Required. Stage ID for which attempts are to be fetched
+	StageId int64 `protobuf:"varint,3,opt,name=stage_id,json=stageId,proto3" json:"stage_id,omitempty"`
+	// Optional. Maximum number of stage attempts (paging based on
+	// stage_attempt_id) to return in each response. The service may return fewer
+	// than this. The default page size is 10; the maximum page size is 100.
+	PageSize int32 `protobuf:"varint,4,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	// Optional. A page token received from a previous
+	// `SearchSessionSparkApplicationStageAttempts` call. Provide this token to
+	// retrieve the subsequent page.
+	PageToken string `protobuf:"bytes,5,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	// Optional. The list of summary metrics fields to include. Empty list will
+	// default to skip all summary metrics fields. Example, if the response should
+	// include TaskQuantileMetrics, the request should have
+	// `task_quantile_metrics` in summary_metrics_mask field
+	SummaryMetricsMask *fieldmaskpb.FieldMask `protobuf:"bytes,6,opt,name=summary_metrics_mask,json=summaryMetricsMask,proto3" json:"summary_metrics_mask,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
+}
+
+func (x *SearchSessionSparkApplicationStageAttemptsRequest) Reset() {
+	*x = SearchSessionSparkApplicationStageAttemptsRequest{}
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SearchSessionSparkApplicationStageAttemptsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SearchSessionSparkApplicationStageAttemptsRequest) ProtoMessage() {}
+
+func (x *SearchSessionSparkApplicationStageAttemptsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SearchSessionSparkApplicationStageAttemptsRequest.ProtoReflect.Descriptor instead.
+func (*SearchSessionSparkApplicationStageAttemptsRequest) Descriptor() ([]byte, []int) {
+	return file_google_cloud_dataproc_v1_sessions_proto_rawDescGZIP(), []int{19}
+}
+
+func (x *SearchSessionSparkApplicationStageAttemptsRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *SearchSessionSparkApplicationStageAttemptsRequest) GetParent() string {
+	if x != nil {
+		return x.Parent
+	}
+	return ""
+}
+
+func (x *SearchSessionSparkApplicationStageAttemptsRequest) GetStageId() int64 {
+	if x != nil {
+		return x.StageId
+	}
+	return 0
+}
+
+func (x *SearchSessionSparkApplicationStageAttemptsRequest) GetPageSize() int32 {
+	if x != nil {
+		return x.PageSize
+	}
+	return 0
+}
+
+func (x *SearchSessionSparkApplicationStageAttemptsRequest) GetPageToken() string {
+	if x != nil {
+		return x.PageToken
+	}
+	return ""
+}
+
+func (x *SearchSessionSparkApplicationStageAttemptsRequest) GetSummaryMetricsMask() *fieldmaskpb.FieldMask {
+	if x != nil {
+		return x.SummaryMetricsMask
+	}
+	return nil
+}
+
+// A list of Stage Attempts for a Stage of a Spark Application.
+type SearchSessionSparkApplicationStageAttemptsResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Output only. Data corresponding to a stage attempts
+	SparkApplicationStageAttempts []*StageData `protobuf:"bytes,1,rep,name=spark_application_stage_attempts,json=sparkApplicationStageAttempts,proto3" json:"spark_application_stage_attempts,omitempty"`
+	// This token is included in the response if there are more
+	// results to fetch. To fetch additional results, provide this value as the
+	// `page_token` in a subsequent
+	// `SearchSessionSparkApplicationStageAttemptsRequest`.
+	NextPageToken string `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SearchSessionSparkApplicationStageAttemptsResponse) Reset() {
+	*x = SearchSessionSparkApplicationStageAttemptsResponse{}
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SearchSessionSparkApplicationStageAttemptsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SearchSessionSparkApplicationStageAttemptsResponse) ProtoMessage() {}
+
+func (x *SearchSessionSparkApplicationStageAttemptsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SearchSessionSparkApplicationStageAttemptsResponse.ProtoReflect.Descriptor instead.
+func (*SearchSessionSparkApplicationStageAttemptsResponse) Descriptor() ([]byte, []int) {
+	return file_google_cloud_dataproc_v1_sessions_proto_rawDescGZIP(), []int{20}
+}
+
+func (x *SearchSessionSparkApplicationStageAttemptsResponse) GetSparkApplicationStageAttempts() []*StageData {
+	if x != nil {
+		return x.SparkApplicationStageAttempts
+	}
+	return nil
+}
+
+func (x *SearchSessionSparkApplicationStageAttemptsResponse) GetNextPageToken() string {
+	if x != nil {
+		return x.NextPageToken
+	}
+	return ""
+}
+
+// A request to get a Stage Attempt for a stage of a Spark Application
+type AccessSessionSparkApplicationStageAttemptRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The fully qualified name of the spark application to retrieve
+	// in the format
+	// "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID/sparkApplications/APPLICATION_ID"
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// Required. Parent (Session) resource reference.
+	Parent string `protobuf:"bytes,2,opt,name=parent,proto3" json:"parent,omitempty"`
+	// Required. Stage ID
+	StageId int64 `protobuf:"varint,3,opt,name=stage_id,json=stageId,proto3" json:"stage_id,omitempty"`
+	// Required. Stage Attempt ID
+	StageAttemptId int32 `protobuf:"varint,4,opt,name=stage_attempt_id,json=stageAttemptId,proto3" json:"stage_attempt_id,omitempty"`
+	// Optional. The list of summary metrics fields to include. Empty list will
+	// default to skip all summary metrics fields. Example, if the response should
+	// include TaskQuantileMetrics, the request should have
+	// `task_quantile_metrics` in summary_metrics_mask field
+	SummaryMetricsMask *fieldmaskpb.FieldMask `protobuf:"bytes,6,opt,name=summary_metrics_mask,json=summaryMetricsMask,proto3" json:"summary_metrics_mask,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
+}
+
+func (x *AccessSessionSparkApplicationStageAttemptRequest) Reset() {
+	*x = AccessSessionSparkApplicationStageAttemptRequest{}
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[21]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AccessSessionSparkApplicationStageAttemptRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AccessSessionSparkApplicationStageAttemptRequest) ProtoMessage() {}
+
+func (x *AccessSessionSparkApplicationStageAttemptRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[21]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AccessSessionSparkApplicationStageAttemptRequest.ProtoReflect.Descriptor instead.
+func (*AccessSessionSparkApplicationStageAttemptRequest) Descriptor() ([]byte, []int) {
+	return file_google_cloud_dataproc_v1_sessions_proto_rawDescGZIP(), []int{21}
+}
+
+func (x *AccessSessionSparkApplicationStageAttemptRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *AccessSessionSparkApplicationStageAttemptRequest) GetParent() string {
+	if x != nil {
+		return x.Parent
+	}
+	return ""
+}
+
+func (x *AccessSessionSparkApplicationStageAttemptRequest) GetStageId() int64 {
+	if x != nil {
+		return x.StageId
+	}
+	return 0
+}
+
+func (x *AccessSessionSparkApplicationStageAttemptRequest) GetStageAttemptId() int32 {
+	if x != nil {
+		return x.StageAttemptId
+	}
+	return 0
+}
+
+func (x *AccessSessionSparkApplicationStageAttemptRequest) GetSummaryMetricsMask() *fieldmaskpb.FieldMask {
+	if x != nil {
+		return x.SummaryMetricsMask
+	}
+	return nil
+}
+
+// Stage Attempt for a Stage of a Spark Application
+type AccessSessionSparkApplicationStageAttemptResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Output only. Data corresponding to a stage.
+	StageData     *StageData `protobuf:"bytes,1,opt,name=stage_data,json=stageData,proto3" json:"stage_data,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AccessSessionSparkApplicationStageAttemptResponse) Reset() {
+	*x = AccessSessionSparkApplicationStageAttemptResponse{}
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[22]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AccessSessionSparkApplicationStageAttemptResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AccessSessionSparkApplicationStageAttemptResponse) ProtoMessage() {}
+
+func (x *AccessSessionSparkApplicationStageAttemptResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[22]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AccessSessionSparkApplicationStageAttemptResponse.ProtoReflect.Descriptor instead.
+func (*AccessSessionSparkApplicationStageAttemptResponse) Descriptor() ([]byte, []int) {
+	return file_google_cloud_dataproc_v1_sessions_proto_rawDescGZIP(), []int{22}
+}
+
+func (x *AccessSessionSparkApplicationStageAttemptResponse) GetStageData() *StageData {
+	if x != nil {
+		return x.StageData
+	}
+	return nil
+}
+
+// Request to get tasks for a stage of a Spark Application
+type SearchSessionSparkApplicationStageAttemptTasksRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The fully qualified name of the spark application to retrieve
+	// in the format
+	// "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID/sparkApplications/APPLICATION_ID"
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// Required. Parent (Session) resource reference.
+	Parent string `protobuf:"bytes,2,opt,name=parent,proto3" json:"parent,omitempty"`
+	// Required. Stage ID
+	StageId int64 `protobuf:"varint,3,opt,name=stage_id,json=stageId,proto3" json:"stage_id,omitempty"`
+	// Required. Stage Attempt ID
+	StageAttemptId int32 `protobuf:"varint,4,opt,name=stage_attempt_id,json=stageAttemptId,proto3" json:"stage_attempt_id,omitempty"`
+	// Optional. Maximum number of tasks to return in each response.
+	// The service may return fewer than this.
+	// The default page size is 10; the maximum page size is 1000.
+	PageSize int32 `protobuf:"varint,7,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	// Optional. A page token received from a previous
+	// `SearchSessionSparkApplicationStageAttemptTasks` call. Provide this token
+	// to retrieve the subsequent page.
+	PageToken     string `protobuf:"bytes,8,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SearchSessionSparkApplicationStageAttemptTasksRequest) Reset() {
+	*x = SearchSessionSparkApplicationStageAttemptTasksRequest{}
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[23]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SearchSessionSparkApplicationStageAttemptTasksRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SearchSessionSparkApplicationStageAttemptTasksRequest) ProtoMessage() {}
+
+func (x *SearchSessionSparkApplicationStageAttemptTasksRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[23]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SearchSessionSparkApplicationStageAttemptTasksRequest.ProtoReflect.Descriptor instead.
+func (*SearchSessionSparkApplicationStageAttemptTasksRequest) Descriptor() ([]byte, []int) {
+	return file_google_cloud_dataproc_v1_sessions_proto_rawDescGZIP(), []int{23}
+}
+
+func (x *SearchSessionSparkApplicationStageAttemptTasksRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *SearchSessionSparkApplicationStageAttemptTasksRequest) GetParent() string {
+	if x != nil {
+		return x.Parent
+	}
+	return ""
+}
+
+func (x *SearchSessionSparkApplicationStageAttemptTasksRequest) GetStageId() int64 {
+	if x != nil {
+		return x.StageId
+	}
+	return 0
+}
+
+func (x *SearchSessionSparkApplicationStageAttemptTasksRequest) GetStageAttemptId() int32 {
+	if x != nil {
+		return x.StageAttemptId
+	}
+	return 0
+}
+
+func (x *SearchSessionSparkApplicationStageAttemptTasksRequest) GetPageSize() int32 {
+	if x != nil {
+		return x.PageSize
+	}
+	return 0
+}
+
+func (x *SearchSessionSparkApplicationStageAttemptTasksRequest) GetPageToken() string {
+	if x != nil {
+		return x.PageToken
+	}
+	return ""
+}
+
+// List of tasks for a stage of a Spark Application
+type SearchSessionSparkApplicationStageAttemptTasksResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Output only. Data corresponding to tasks created by spark.
+	SparkApplicationStageAttemptTasks []*TaskData `protobuf:"bytes,1,rep,name=spark_application_stage_attempt_tasks,json=sparkApplicationStageAttemptTasks,proto3" json:"spark_application_stage_attempt_tasks,omitempty"`
+	// This token is included in the response if there are more
+	// results to fetch. To fetch additional results, provide this value as the
+	// `page_token` in a subsequent
+	// `SearchSessionSparkApplicationStageAttemptTasksRequest`.
+	NextPageToken string `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SearchSessionSparkApplicationStageAttemptTasksResponse) Reset() {
+	*x = SearchSessionSparkApplicationStageAttemptTasksResponse{}
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[24]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SearchSessionSparkApplicationStageAttemptTasksResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SearchSessionSparkApplicationStageAttemptTasksResponse) ProtoMessage() {}
+
+func (x *SearchSessionSparkApplicationStageAttemptTasksResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[24]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SearchSessionSparkApplicationStageAttemptTasksResponse.ProtoReflect.Descriptor instead.
+func (*SearchSessionSparkApplicationStageAttemptTasksResponse) Descriptor() ([]byte, []int) {
+	return file_google_cloud_dataproc_v1_sessions_proto_rawDescGZIP(), []int{24}
+}
+
+func (x *SearchSessionSparkApplicationStageAttemptTasksResponse) GetSparkApplicationStageAttemptTasks() []*TaskData {
+	if x != nil {
+		return x.SparkApplicationStageAttemptTasks
+	}
+	return nil
+}
+
+func (x *SearchSessionSparkApplicationStageAttemptTasksResponse) GetNextPageToken() string {
+	if x != nil {
+		return x.NextPageToken
+	}
+	return ""
+}
+
+// Request to get executors for a Spark Application
+type SearchSessionSparkApplicationExecutorsRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The fully qualified name of the spark application to retrieve
+	// in the format
+	// "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID/sparkApplications/APPLICATION_ID"
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// Required. Parent (Session) resource reference.
+	Parent string `protobuf:"bytes,2,opt,name=parent,proto3" json:"parent,omitempty"`
+	// Optional. Filter to select whether active/ dead or all executors should be
+	// selected.
+	ExecutorStatus ExecutorStatus `protobuf:"varint,3,opt,name=executor_status,json=executorStatus,proto3,enum=google.cloud.dataproc.v1.ExecutorStatus" json:"executor_status,omitempty"`
+	// Optional. Maximum number of executors to return in each response.
+	// The service may return fewer than this.
+	// The default page size is 10; the maximum page size is 100.
+	PageSize int32 `protobuf:"varint,4,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	// Optional. A page token received from a previous
+	// `SearchSessionSparkApplicationExecutors` call. Provide this token to
+	// retrieve the subsequent page.
+	PageToken     string `protobuf:"bytes,5,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SearchSessionSparkApplicationExecutorsRequest) Reset() {
+	*x = SearchSessionSparkApplicationExecutorsRequest{}
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[25]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SearchSessionSparkApplicationExecutorsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SearchSessionSparkApplicationExecutorsRequest) ProtoMessage() {}
+
+func (x *SearchSessionSparkApplicationExecutorsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[25]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SearchSessionSparkApplicationExecutorsRequest.ProtoReflect.Descriptor instead.
+func (*SearchSessionSparkApplicationExecutorsRequest) Descriptor() ([]byte, []int) {
+	return file_google_cloud_dataproc_v1_sessions_proto_rawDescGZIP(), []int{25}
+}
+
+func (x *SearchSessionSparkApplicationExecutorsRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *SearchSessionSparkApplicationExecutorsRequest) GetParent() string {
+	if x != nil {
+		return x.Parent
+	}
+	return ""
+}
+
+func (x *SearchSessionSparkApplicationExecutorsRequest) GetExecutorStatus() ExecutorStatus {
+	if x != nil {
+		return x.ExecutorStatus
+	}
+	return ExecutorStatus_EXECUTOR_STATUS_UNSPECIFIED
+}
+
+func (x *SearchSessionSparkApplicationExecutorsRequest) GetPageSize() int32 {
+	if x != nil {
+		return x.PageSize
+	}
+	return 0
+}
+
+func (x *SearchSessionSparkApplicationExecutorsRequest) GetPageToken() string {
+	if x != nil {
+		return x.PageToken
+	}
+	return ""
+}
+
+// List of Executors associated with a Spark Application.
+type SearchSessionSparkApplicationExecutorsResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Details about executors used by the application.
+	SparkApplicationExecutors []*ExecutorSummary `protobuf:"bytes,1,rep,name=spark_application_executors,json=sparkApplicationExecutors,proto3" json:"spark_application_executors,omitempty"`
+	// This token is included in the response if there are more
+	// results to fetch. To fetch additional results, provide this value as the
+	// `page_token` in a subsequent
+	// `SearchSessionSparkApplicationExecutorsRequest`.
+	NextPageToken string `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SearchSessionSparkApplicationExecutorsResponse) Reset() {
+	*x = SearchSessionSparkApplicationExecutorsResponse{}
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[26]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SearchSessionSparkApplicationExecutorsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SearchSessionSparkApplicationExecutorsResponse) ProtoMessage() {}
+
+func (x *SearchSessionSparkApplicationExecutorsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[26]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SearchSessionSparkApplicationExecutorsResponse.ProtoReflect.Descriptor instead.
+func (*SearchSessionSparkApplicationExecutorsResponse) Descriptor() ([]byte, []int) {
+	return file_google_cloud_dataproc_v1_sessions_proto_rawDescGZIP(), []int{26}
+}
+
+func (x *SearchSessionSparkApplicationExecutorsResponse) GetSparkApplicationExecutors() []*ExecutorSummary {
+	if x != nil {
+		return x.SparkApplicationExecutors
+	}
+	return nil
+}
+
+func (x *SearchSessionSparkApplicationExecutorsResponse) GetNextPageToken() string {
+	if x != nil {
+		return x.NextPageToken
+	}
+	return ""
+}
+
+// Request to get executor summary with respect to a spark stage attempt.
+type SearchSessionSparkApplicationExecutorStageSummaryRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The fully qualified name of the spark application to retrieve
+	// in the format
+	// "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID/sparkApplications/APPLICATION_ID"
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// Required. Parent (Session) resource reference.
+	Parent string `protobuf:"bytes,2,opt,name=parent,proto3" json:"parent,omitempty"`
+	// Required. Stage ID
+	StageId int64 `protobuf:"varint,3,opt,name=stage_id,json=stageId,proto3" json:"stage_id,omitempty"`
+	// Required. Stage Attempt ID
+	StageAttemptId int32 `protobuf:"varint,4,opt,name=stage_attempt_id,json=stageAttemptId,proto3" json:"stage_attempt_id,omitempty"`
+	// Optional. Maximum number of executors to return in each response.
+	// The service may return fewer than this.
+	// The default page size is 10; the maximum page size is 100.
+	PageSize int32 `protobuf:"varint,5,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	// Optional. A page token received from a previous
+	// `SearchSessionSparkApplicationExecutorStageSummary` call. Provide this
+	// token to retrieve the subsequent page.
+	PageToken     string `protobuf:"bytes,6,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SearchSessionSparkApplicationExecutorStageSummaryRequest) Reset() {
+	*x = SearchSessionSparkApplicationExecutorStageSummaryRequest{}
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[27]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SearchSessionSparkApplicationExecutorStageSummaryRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SearchSessionSparkApplicationExecutorStageSummaryRequest) ProtoMessage() {}
+
+func (x *SearchSessionSparkApplicationExecutorStageSummaryRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[27]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SearchSessionSparkApplicationExecutorStageSummaryRequest.ProtoReflect.Descriptor instead.
+func (*SearchSessionSparkApplicationExecutorStageSummaryRequest) Descriptor() ([]byte, []int) {
+	return file_google_cloud_dataproc_v1_sessions_proto_rawDescGZIP(), []int{27}
+}
+
+func (x *SearchSessionSparkApplicationExecutorStageSummaryRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *SearchSessionSparkApplicationExecutorStageSummaryRequest) GetParent() string {
+	if x != nil {
+		return x.Parent
+	}
+	return ""
+}
+
+func (x *SearchSessionSparkApplicationExecutorStageSummaryRequest) GetStageId() int64 {
+	if x != nil {
+		return x.StageId
+	}
+	return 0
+}
+
+func (x *SearchSessionSparkApplicationExecutorStageSummaryRequest) GetStageAttemptId() int32 {
+	if x != nil {
+		return x.StageAttemptId
+	}
+	return 0
+}
+
+func (x *SearchSessionSparkApplicationExecutorStageSummaryRequest) GetPageSize() int32 {
+	if x != nil {
+		return x.PageSize
+	}
+	return 0
+}
+
+func (x *SearchSessionSparkApplicationExecutorStageSummaryRequest) GetPageToken() string {
+	if x != nil {
+		return x.PageToken
+	}
+	return ""
+}
+
+// List of Executors associated with a Spark Application Stage.
+type SearchSessionSparkApplicationExecutorStageSummaryResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Details about executors used by the application stage.
+	SparkApplicationStageExecutors []*ExecutorStageSummary `protobuf:"bytes,1,rep,name=spark_application_stage_executors,json=sparkApplicationStageExecutors,proto3" json:"spark_application_stage_executors,omitempty"`
+	// This token is included in the response if there are more
+	// results to fetch. To fetch additional results, provide this value as the
+	// `page_token` in a subsequent
+	// `SearchSessionSparkApplicationExecutorStageSummaryRequest`.
+	NextPageToken string `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SearchSessionSparkApplicationExecutorStageSummaryResponse) Reset() {
+	*x = SearchSessionSparkApplicationExecutorStageSummaryResponse{}
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[28]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SearchSessionSparkApplicationExecutorStageSummaryResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SearchSessionSparkApplicationExecutorStageSummaryResponse) ProtoMessage() {}
+
+func (x *SearchSessionSparkApplicationExecutorStageSummaryResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[28]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SearchSessionSparkApplicationExecutorStageSummaryResponse.ProtoReflect.Descriptor instead.
+func (*SearchSessionSparkApplicationExecutorStageSummaryResponse) Descriptor() ([]byte, []int) {
+	return file_google_cloud_dataproc_v1_sessions_proto_rawDescGZIP(), []int{28}
+}
+
+func (x *SearchSessionSparkApplicationExecutorStageSummaryResponse) GetSparkApplicationStageExecutors() []*ExecutorStageSummary {
+	if x != nil {
+		return x.SparkApplicationStageExecutors
+	}
+	return nil
+}
+
+func (x *SearchSessionSparkApplicationExecutorStageSummaryResponse) GetNextPageToken() string {
+	if x != nil {
+		return x.NextPageToken
+	}
+	return ""
+}
+
+// Request to get all queries for a Spark Application.
+type SearchSessionSparkApplicationSqlQueriesRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The fully qualified name of the spark application to retrieve
+	// in the format
+	// "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID/sparkApplications/APPLICATION_ID"
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// Required. Parent (Session) resource reference.
+	Parent string `protobuf:"bytes,2,opt,name=parent,proto3" json:"parent,omitempty"`
+	// Optional. Lists/ hides details of Spark plan nodes. True is set to list and
+	// false to hide.
+	Details bool `protobuf:"varint,3,opt,name=details,proto3" json:"details,omitempty"`
+	// Optional. Enables/ disables physical plan description on demand
+	PlanDescription bool `protobuf:"varint,4,opt,name=plan_description,json=planDescription,proto3" json:"plan_description,omitempty"`
+	// Optional. Maximum number of queries to return in each response.
+	// The service may return fewer than this.
+	// The default page size is 10; the maximum page size is 100.
+	PageSize int32 `protobuf:"varint,5,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	// Optional. A page token received from a previous
+	// `SearchSessionSparkApplicationSqlQueries` call. Provide this token to
+	// retrieve the subsequent page.
+	PageToken string `protobuf:"bytes,6,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	// Optional. List of Spark Connect operation IDs to filter by if provided.
+	OperationIds  []string `protobuf:"bytes,7,rep,name=operation_ids,json=operationIds,proto3" json:"operation_ids,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SearchSessionSparkApplicationSqlQueriesRequest) Reset() {
+	*x = SearchSessionSparkApplicationSqlQueriesRequest{}
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[29]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SearchSessionSparkApplicationSqlQueriesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SearchSessionSparkApplicationSqlQueriesRequest) ProtoMessage() {}
+
+func (x *SearchSessionSparkApplicationSqlQueriesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[29]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SearchSessionSparkApplicationSqlQueriesRequest.ProtoReflect.Descriptor instead.
+func (*SearchSessionSparkApplicationSqlQueriesRequest) Descriptor() ([]byte, []int) {
+	return file_google_cloud_dataproc_v1_sessions_proto_rawDescGZIP(), []int{29}
+}
+
+func (x *SearchSessionSparkApplicationSqlQueriesRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *SearchSessionSparkApplicationSqlQueriesRequest) GetParent() string {
+	if x != nil {
+		return x.Parent
+	}
+	return ""
+}
+
+func (x *SearchSessionSparkApplicationSqlQueriesRequest) GetDetails() bool {
+	if x != nil {
+		return x.Details
+	}
+	return false
+}
+
+func (x *SearchSessionSparkApplicationSqlQueriesRequest) GetPlanDescription() bool {
+	if x != nil {
+		return x.PlanDescription
+	}
+	return false
+}
+
+func (x *SearchSessionSparkApplicationSqlQueriesRequest) GetPageSize() int32 {
+	if x != nil {
+		return x.PageSize
+	}
+	return 0
+}
+
+func (x *SearchSessionSparkApplicationSqlQueriesRequest) GetPageToken() string {
+	if x != nil {
+		return x.PageToken
+	}
+	return ""
+}
+
+func (x *SearchSessionSparkApplicationSqlQueriesRequest) GetOperationIds() []string {
+	if x != nil {
+		return x.OperationIds
+	}
+	return nil
+}
+
+// List of all queries for a Spark Application.
+type SearchSessionSparkApplicationSqlQueriesResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Output only. SQL Execution Data
+	SparkApplicationSqlQueries []*SqlExecutionUiData `protobuf:"bytes,1,rep,name=spark_application_sql_queries,json=sparkApplicationSqlQueries,proto3" json:"spark_application_sql_queries,omitempty"`
+	// This token is included in the response if there are more
+	//  results to fetch. To fetch additional results, provide this value as the
+	//  `page_token` in a subsequent
+	//  `SearchSessionSparkApplicationSqlQueriesRequest`.
+	NextPageToken string `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SearchSessionSparkApplicationSqlQueriesResponse) Reset() {
+	*x = SearchSessionSparkApplicationSqlQueriesResponse{}
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[30]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SearchSessionSparkApplicationSqlQueriesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SearchSessionSparkApplicationSqlQueriesResponse) ProtoMessage() {}
+
+func (x *SearchSessionSparkApplicationSqlQueriesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[30]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SearchSessionSparkApplicationSqlQueriesResponse.ProtoReflect.Descriptor instead.
+func (*SearchSessionSparkApplicationSqlQueriesResponse) Descriptor() ([]byte, []int) {
+	return file_google_cloud_dataproc_v1_sessions_proto_rawDescGZIP(), []int{30}
+}
+
+func (x *SearchSessionSparkApplicationSqlQueriesResponse) GetSparkApplicationSqlQueries() []*SqlExecutionUiData {
+	if x != nil {
+		return x.SparkApplicationSqlQueries
+	}
+	return nil
+}
+
+func (x *SearchSessionSparkApplicationSqlQueriesResponse) GetNextPageToken() string {
+	if x != nil {
+		return x.NextPageToken
+	}
+	return ""
+}
+
+// Request to get a specific query for a Spark Application.
+type AccessSessionSparkApplicationSqlQueryRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The fully qualified name of the spark application to retrieve
+	// in the format
+	// "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID/sparkApplications/APPLICATION_ID"
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// Required. Parent (Session) resource reference.
+	Parent string `protobuf:"bytes,2,opt,name=parent,proto3" json:"parent,omitempty"`
+	// Required. Execution ID
+	ExecutionId int64 `protobuf:"varint,3,opt,name=execution_id,json=executionId,proto3" json:"execution_id,omitempty"`
+	// Optional. Lists/ hides details of Spark plan nodes. True is set to list and
+	// false to hide.
+	Details bool `protobuf:"varint,4,opt,name=details,proto3" json:"details,omitempty"`
+	// Optional. Enables/ disables physical plan description on demand
+	PlanDescription bool `protobuf:"varint,5,opt,name=plan_description,json=planDescription,proto3" json:"plan_description,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *AccessSessionSparkApplicationSqlQueryRequest) Reset() {
+	*x = AccessSessionSparkApplicationSqlQueryRequest{}
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[31]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AccessSessionSparkApplicationSqlQueryRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AccessSessionSparkApplicationSqlQueryRequest) ProtoMessage() {}
+
+func (x *AccessSessionSparkApplicationSqlQueryRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[31]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AccessSessionSparkApplicationSqlQueryRequest.ProtoReflect.Descriptor instead.
+func (*AccessSessionSparkApplicationSqlQueryRequest) Descriptor() ([]byte, []int) {
+	return file_google_cloud_dataproc_v1_sessions_proto_rawDescGZIP(), []int{31}
+}
+
+func (x *AccessSessionSparkApplicationSqlQueryRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *AccessSessionSparkApplicationSqlQueryRequest) GetParent() string {
+	if x != nil {
+		return x.Parent
+	}
+	return ""
+}
+
+func (x *AccessSessionSparkApplicationSqlQueryRequest) GetExecutionId() int64 {
+	if x != nil {
+		return x.ExecutionId
+	}
+	return 0
+}
+
+func (x *AccessSessionSparkApplicationSqlQueryRequest) GetDetails() bool {
+	if x != nil {
+		return x.Details
+	}
+	return false
+}
+
+func (x *AccessSessionSparkApplicationSqlQueryRequest) GetPlanDescription() bool {
+	if x != nil {
+		return x.PlanDescription
+	}
+	return false
+}
+
+// Details of a query for a Spark Application
+type AccessSessionSparkApplicationSqlQueryResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// SQL Execution Data
+	ExecutionData *SqlExecutionUiData `protobuf:"bytes,1,opt,name=execution_data,json=executionData,proto3" json:"execution_data,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AccessSessionSparkApplicationSqlQueryResponse) Reset() {
+	*x = AccessSessionSparkApplicationSqlQueryResponse{}
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[32]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AccessSessionSparkApplicationSqlQueryResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AccessSessionSparkApplicationSqlQueryResponse) ProtoMessage() {}
+
+func (x *AccessSessionSparkApplicationSqlQueryResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[32]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AccessSessionSparkApplicationSqlQueryResponse.ProtoReflect.Descriptor instead.
+func (*AccessSessionSparkApplicationSqlQueryResponse) Descriptor() ([]byte, []int) {
+	return file_google_cloud_dataproc_v1_sessions_proto_rawDescGZIP(), []int{32}
+}
+
+func (x *AccessSessionSparkApplicationSqlQueryResponse) GetExecutionData() *SqlExecutionUiData {
+	if x != nil {
+		return x.ExecutionData
+	}
+	return nil
+}
+
+// Request SparkPlanGraph for an execution
+type AccessSessionSparkApplicationSqlSparkPlanGraphRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The fully qualified name of the spark application to retrieve
+	// in the format
+	// "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID/sparkApplications/APPLICATION_ID"
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// Required. Parent (Session) resource reference.
+	Parent string `protobuf:"bytes,2,opt,name=parent,proto3" json:"parent,omitempty"`
+	// Required. Execution ID
+	ExecutionId   int64 `protobuf:"varint,3,opt,name=execution_id,json=executionId,proto3" json:"execution_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AccessSessionSparkApplicationSqlSparkPlanGraphRequest) Reset() {
+	*x = AccessSessionSparkApplicationSqlSparkPlanGraphRequest{}
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[33]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AccessSessionSparkApplicationSqlSparkPlanGraphRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AccessSessionSparkApplicationSqlSparkPlanGraphRequest) ProtoMessage() {}
+
+func (x *AccessSessionSparkApplicationSqlSparkPlanGraphRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[33]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AccessSessionSparkApplicationSqlSparkPlanGraphRequest.ProtoReflect.Descriptor instead.
+func (*AccessSessionSparkApplicationSqlSparkPlanGraphRequest) Descriptor() ([]byte, []int) {
+	return file_google_cloud_dataproc_v1_sessions_proto_rawDescGZIP(), []int{33}
+}
+
+func (x *AccessSessionSparkApplicationSqlSparkPlanGraphRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *AccessSessionSparkApplicationSqlSparkPlanGraphRequest) GetParent() string {
+	if x != nil {
+		return x.Parent
+	}
+	return ""
+}
+
+func (x *AccessSessionSparkApplicationSqlSparkPlanGraphRequest) GetExecutionId() int64 {
+	if x != nil {
+		return x.ExecutionId
+	}
+	return 0
+}
+
+// SparkPlanGraph for a Spark Application execution limited to maximum 10000
+// clusters.
+type AccessSessionSparkApplicationSqlSparkPlanGraphResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// SparkPlanGraph for a Spark Application execution.
+	SparkPlanGraph *SparkPlanGraph `protobuf:"bytes,1,opt,name=spark_plan_graph,json=sparkPlanGraph,proto3" json:"spark_plan_graph,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *AccessSessionSparkApplicationSqlSparkPlanGraphResponse) Reset() {
+	*x = AccessSessionSparkApplicationSqlSparkPlanGraphResponse{}
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[34]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AccessSessionSparkApplicationSqlSparkPlanGraphResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AccessSessionSparkApplicationSqlSparkPlanGraphResponse) ProtoMessage() {}
+
+func (x *AccessSessionSparkApplicationSqlSparkPlanGraphResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[34]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AccessSessionSparkApplicationSqlSparkPlanGraphResponse.ProtoReflect.Descriptor instead.
+func (*AccessSessionSparkApplicationSqlSparkPlanGraphResponse) Descriptor() ([]byte, []int) {
+	return file_google_cloud_dataproc_v1_sessions_proto_rawDescGZIP(), []int{34}
+}
+
+func (x *AccessSessionSparkApplicationSqlSparkPlanGraphResponse) GetSparkPlanGraph() *SparkPlanGraph {
+	if x != nil {
+		return x.SparkPlanGraph
+	}
+	return nil
+}
+
+// Request to get RDD operation graph for a Spark Application Stage
+type AccessSessionSparkApplicationStageRddOperationGraphRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The fully qualified name of the spark application to retrieve
+	// in the format
+	// "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID/sparkApplications/APPLICATION_ID"
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// Required. Parent (Session) resource reference.
+	Parent string `protobuf:"bytes,2,opt,name=parent,proto3" json:"parent,omitempty"`
+	// Required. Stage ID
+	StageId       int64 `protobuf:"varint,3,opt,name=stage_id,json=stageId,proto3" json:"stage_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AccessSessionSparkApplicationStageRddOperationGraphRequest) Reset() {
+	*x = AccessSessionSparkApplicationStageRddOperationGraphRequest{}
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[35]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AccessSessionSparkApplicationStageRddOperationGraphRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AccessSessionSparkApplicationStageRddOperationGraphRequest) ProtoMessage() {}
+
+func (x *AccessSessionSparkApplicationStageRddOperationGraphRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[35]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AccessSessionSparkApplicationStageRddOperationGraphRequest.ProtoReflect.Descriptor instead.
+func (*AccessSessionSparkApplicationStageRddOperationGraphRequest) Descriptor() ([]byte, []int) {
+	return file_google_cloud_dataproc_v1_sessions_proto_rawDescGZIP(), []int{35}
+}
+
+func (x *AccessSessionSparkApplicationStageRddOperationGraphRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *AccessSessionSparkApplicationStageRddOperationGraphRequest) GetParent() string {
+	if x != nil {
+		return x.Parent
+	}
+	return ""
+}
+
+func (x *AccessSessionSparkApplicationStageRddOperationGraphRequest) GetStageId() int64 {
+	if x != nil {
+		return x.StageId
+	}
+	return 0
+}
+
+// RDD operation graph for a Spark Application Stage limited to maximum 10000
+// clusters.
+type AccessSessionSparkApplicationStageRddOperationGraphResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// RDD operation graph for a Spark Application Stage.
+	RddOperationGraph *RddOperationGraph `protobuf:"bytes,1,opt,name=rdd_operation_graph,json=rddOperationGraph,proto3" json:"rdd_operation_graph,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *AccessSessionSparkApplicationStageRddOperationGraphResponse) Reset() {
+	*x = AccessSessionSparkApplicationStageRddOperationGraphResponse{}
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[36]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AccessSessionSparkApplicationStageRddOperationGraphResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AccessSessionSparkApplicationStageRddOperationGraphResponse) ProtoMessage() {}
+
+func (x *AccessSessionSparkApplicationStageRddOperationGraphResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[36]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AccessSessionSparkApplicationStageRddOperationGraphResponse.ProtoReflect.Descriptor instead.
+func (*AccessSessionSparkApplicationStageRddOperationGraphResponse) Descriptor() ([]byte, []int) {
+	return file_google_cloud_dataproc_v1_sessions_proto_rawDescGZIP(), []int{36}
+}
+
+func (x *AccessSessionSparkApplicationStageRddOperationGraphResponse) GetRddOperationGraph() *RddOperationGraph {
+	if x != nil {
+		return x.RddOperationGraph
+	}
+	return nil
+}
+
+// Request to get environment details of a Spark Application.
+type AccessSessionSparkApplicationEnvironmentInfoRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The fully qualified name of the spark application to retrieve
+	// in the format
+	// "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID/sparkApplications/APPLICATION_ID"
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// Required. Parent (Session) resource reference.
+	Parent        string `protobuf:"bytes,2,opt,name=parent,proto3" json:"parent,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AccessSessionSparkApplicationEnvironmentInfoRequest) Reset() {
+	*x = AccessSessionSparkApplicationEnvironmentInfoRequest{}
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[37]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AccessSessionSparkApplicationEnvironmentInfoRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AccessSessionSparkApplicationEnvironmentInfoRequest) ProtoMessage() {}
+
+func (x *AccessSessionSparkApplicationEnvironmentInfoRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[37]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AccessSessionSparkApplicationEnvironmentInfoRequest.ProtoReflect.Descriptor instead.
+func (*AccessSessionSparkApplicationEnvironmentInfoRequest) Descriptor() ([]byte, []int) {
+	return file_google_cloud_dataproc_v1_sessions_proto_rawDescGZIP(), []int{37}
+}
+
+func (x *AccessSessionSparkApplicationEnvironmentInfoRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *AccessSessionSparkApplicationEnvironmentInfoRequest) GetParent() string {
+	if x != nil {
+		return x.Parent
+	}
+	return ""
+}
+
+// Environment details of a Spark Application.
+type AccessSessionSparkApplicationEnvironmentInfoResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Details about the Environment that the application is running in.
+	ApplicationEnvironmentInfo *ApplicationEnvironmentInfo `protobuf:"bytes,1,opt,name=application_environment_info,json=applicationEnvironmentInfo,proto3" json:"application_environment_info,omitempty"`
+	unknownFields              protoimpl.UnknownFields
+	sizeCache                  protoimpl.SizeCache
+}
+
+func (x *AccessSessionSparkApplicationEnvironmentInfoResponse) Reset() {
+	*x = AccessSessionSparkApplicationEnvironmentInfoResponse{}
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[38]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AccessSessionSparkApplicationEnvironmentInfoResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AccessSessionSparkApplicationEnvironmentInfoResponse) ProtoMessage() {}
+
+func (x *AccessSessionSparkApplicationEnvironmentInfoResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[38]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AccessSessionSparkApplicationEnvironmentInfoResponse.ProtoReflect.Descriptor instead.
+func (*AccessSessionSparkApplicationEnvironmentInfoResponse) Descriptor() ([]byte, []int) {
+	return file_google_cloud_dataproc_v1_sessions_proto_rawDescGZIP(), []int{38}
+}
+
+func (x *AccessSessionSparkApplicationEnvironmentInfoResponse) GetApplicationEnvironmentInfo() *ApplicationEnvironmentInfo {
+	if x != nil {
+		return x.ApplicationEnvironmentInfo
+	}
+	return nil
+}
+
+// Request to get summary of a Spark Application Jobs.
+type SummarizeSessionSparkApplicationJobsRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The fully qualified name of the spark application to retrieve
+	// in the format
+	// "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID/sparkApplications/APPLICATION_ID"
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// Required. Parent (Session) resource reference.
+	Parent string `protobuf:"bytes,2,opt,name=parent,proto3" json:"parent,omitempty"`
+	// Optional. List of Job IDs to filter by if provided.
+	JobIds        []int64 `protobuf:"varint,3,rep,packed,name=job_ids,json=jobIds,proto3" json:"job_ids,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SummarizeSessionSparkApplicationJobsRequest) Reset() {
+	*x = SummarizeSessionSparkApplicationJobsRequest{}
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[39]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SummarizeSessionSparkApplicationJobsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SummarizeSessionSparkApplicationJobsRequest) ProtoMessage() {}
+
+func (x *SummarizeSessionSparkApplicationJobsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[39]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SummarizeSessionSparkApplicationJobsRequest.ProtoReflect.Descriptor instead.
+func (*SummarizeSessionSparkApplicationJobsRequest) Descriptor() ([]byte, []int) {
+	return file_google_cloud_dataproc_v1_sessions_proto_rawDescGZIP(), []int{39}
+}
+
+func (x *SummarizeSessionSparkApplicationJobsRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *SummarizeSessionSparkApplicationJobsRequest) GetParent() string {
+	if x != nil {
+		return x.Parent
+	}
+	return ""
+}
+
+func (x *SummarizeSessionSparkApplicationJobsRequest) GetJobIds() []int64 {
+	if x != nil {
+		return x.JobIds
+	}
+	return nil
+}
+
+// Summary of a Spark Application jobs.
+type SummarizeSessionSparkApplicationJobsResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Summary of a Spark Application Jobs
+	JobsSummary   *JobsSummary `protobuf:"bytes,1,opt,name=jobs_summary,json=jobsSummary,proto3" json:"jobs_summary,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SummarizeSessionSparkApplicationJobsResponse) Reset() {
+	*x = SummarizeSessionSparkApplicationJobsResponse{}
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[40]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SummarizeSessionSparkApplicationJobsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SummarizeSessionSparkApplicationJobsResponse) ProtoMessage() {}
+
+func (x *SummarizeSessionSparkApplicationJobsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[40]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SummarizeSessionSparkApplicationJobsResponse.ProtoReflect.Descriptor instead.
+func (*SummarizeSessionSparkApplicationJobsResponse) Descriptor() ([]byte, []int) {
+	return file_google_cloud_dataproc_v1_sessions_proto_rawDescGZIP(), []int{40}
+}
+
+func (x *SummarizeSessionSparkApplicationJobsResponse) GetJobsSummary() *JobsSummary {
+	if x != nil {
+		return x.JobsSummary
+	}
+	return nil
+}
+
+// Request to get summary of a Spark Application Stages.
+type SummarizeSessionSparkApplicationStagesRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The fully qualified name of the spark application to retrieve
+	// in the format
+	// "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID/sparkApplications/APPLICATION_ID"
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// Required. Parent (Session) resource reference.
+	Parent string `protobuf:"bytes,2,opt,name=parent,proto3" json:"parent,omitempty"`
+	// Optional. List of Stage IDs to filter by if provided.
+	StageIds      []int64 `protobuf:"varint,3,rep,packed,name=stage_ids,json=stageIds,proto3" json:"stage_ids,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SummarizeSessionSparkApplicationStagesRequest) Reset() {
+	*x = SummarizeSessionSparkApplicationStagesRequest{}
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[41]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SummarizeSessionSparkApplicationStagesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SummarizeSessionSparkApplicationStagesRequest) ProtoMessage() {}
+
+func (x *SummarizeSessionSparkApplicationStagesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[41]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SummarizeSessionSparkApplicationStagesRequest.ProtoReflect.Descriptor instead.
+func (*SummarizeSessionSparkApplicationStagesRequest) Descriptor() ([]byte, []int) {
+	return file_google_cloud_dataproc_v1_sessions_proto_rawDescGZIP(), []int{41}
+}
+
+func (x *SummarizeSessionSparkApplicationStagesRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *SummarizeSessionSparkApplicationStagesRequest) GetParent() string {
+	if x != nil {
+		return x.Parent
+	}
+	return ""
+}
+
+func (x *SummarizeSessionSparkApplicationStagesRequest) GetStageIds() []int64 {
+	if x != nil {
+		return x.StageIds
+	}
+	return nil
+}
+
+// Summary of a Spark Application stages.
+type SummarizeSessionSparkApplicationStagesResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Summary of a Spark Application Stages
+	StagesSummary *StagesSummary `protobuf:"bytes,1,opt,name=stages_summary,json=stagesSummary,proto3" json:"stages_summary,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SummarizeSessionSparkApplicationStagesResponse) Reset() {
+	*x = SummarizeSessionSparkApplicationStagesResponse{}
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[42]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SummarizeSessionSparkApplicationStagesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SummarizeSessionSparkApplicationStagesResponse) ProtoMessage() {}
+
+func (x *SummarizeSessionSparkApplicationStagesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[42]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SummarizeSessionSparkApplicationStagesResponse.ProtoReflect.Descriptor instead.
+func (*SummarizeSessionSparkApplicationStagesResponse) Descriptor() ([]byte, []int) {
+	return file_google_cloud_dataproc_v1_sessions_proto_rawDescGZIP(), []int{42}
+}
+
+func (x *SummarizeSessionSparkApplicationStagesResponse) GetStagesSummary() *StagesSummary {
+	if x != nil {
+		return x.StagesSummary
+	}
+	return nil
+}
+
+// Request to get summary of tasks for a Spark Application Stage Attempt.
+type SummarizeSessionSparkApplicationStageAttemptTasksRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The fully qualified name of the spark application to retrieve
+	// in the format
+	// "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID/sparkApplications/APPLICATION_ID"
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// Required. Parent (Session) resource reference.
+	Parent string `protobuf:"bytes,2,opt,name=parent,proto3" json:"parent,omitempty"`
+	// Required. Stage ID
+	StageId int64 `protobuf:"varint,3,opt,name=stage_id,json=stageId,proto3" json:"stage_id,omitempty"`
+	// Required. Stage Attempt ID
+	StageAttemptId int32 `protobuf:"varint,4,opt,name=stage_attempt_id,json=stageAttemptId,proto3" json:"stage_attempt_id,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *SummarizeSessionSparkApplicationStageAttemptTasksRequest) Reset() {
+	*x = SummarizeSessionSparkApplicationStageAttemptTasksRequest{}
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[43]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SummarizeSessionSparkApplicationStageAttemptTasksRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SummarizeSessionSparkApplicationStageAttemptTasksRequest) ProtoMessage() {}
+
+func (x *SummarizeSessionSparkApplicationStageAttemptTasksRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[43]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SummarizeSessionSparkApplicationStageAttemptTasksRequest.ProtoReflect.Descriptor instead.
+func (*SummarizeSessionSparkApplicationStageAttemptTasksRequest) Descriptor() ([]byte, []int) {
+	return file_google_cloud_dataproc_v1_sessions_proto_rawDescGZIP(), []int{43}
+}
+
+func (x *SummarizeSessionSparkApplicationStageAttemptTasksRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *SummarizeSessionSparkApplicationStageAttemptTasksRequest) GetParent() string {
+	if x != nil {
+		return x.Parent
+	}
+	return ""
+}
+
+func (x *SummarizeSessionSparkApplicationStageAttemptTasksRequest) GetStageId() int64 {
+	if x != nil {
+		return x.StageId
+	}
+	return 0
+}
+
+func (x *SummarizeSessionSparkApplicationStageAttemptTasksRequest) GetStageAttemptId() int32 {
+	if x != nil {
+		return x.StageAttemptId
+	}
+	return 0
+}
+
+// Summary of tasks for a Spark Application stage attempt.
+type SummarizeSessionSparkApplicationStageAttemptTasksResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Summary of tasks for a Spark Application Stage Attempt
+	StageAttemptTasksSummary *StageAttemptTasksSummary `protobuf:"bytes,1,opt,name=stage_attempt_tasks_summary,json=stageAttemptTasksSummary,proto3" json:"stage_attempt_tasks_summary,omitempty"`
+	unknownFields            protoimpl.UnknownFields
+	sizeCache                protoimpl.SizeCache
+}
+
+func (x *SummarizeSessionSparkApplicationStageAttemptTasksResponse) Reset() {
+	*x = SummarizeSessionSparkApplicationStageAttemptTasksResponse{}
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[44]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SummarizeSessionSparkApplicationStageAttemptTasksResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SummarizeSessionSparkApplicationStageAttemptTasksResponse) ProtoMessage() {}
+
+func (x *SummarizeSessionSparkApplicationStageAttemptTasksResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[44]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SummarizeSessionSparkApplicationStageAttemptTasksResponse.ProtoReflect.Descriptor instead.
+func (*SummarizeSessionSparkApplicationStageAttemptTasksResponse) Descriptor() ([]byte, []int) {
+	return file_google_cloud_dataproc_v1_sessions_proto_rawDescGZIP(), []int{44}
+}
+
+func (x *SummarizeSessionSparkApplicationStageAttemptTasksResponse) GetStageAttemptTasksSummary() *StageAttemptTasksSummary {
+	if x != nil {
+		return x.StageAttemptTasksSummary
+	}
+	return nil
+}
+
+// Request to get consolidated summary of executors for a Spark Application.
+type SummarizeSessionSparkApplicationExecutorsRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The fully qualified name of the spark application to retrieve
+	// in the format
+	// "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID/sparkApplications/APPLICATION_ID"
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// Required. Parent (Session) resource reference.
+	Parent        string `protobuf:"bytes,2,opt,name=parent,proto3" json:"parent,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SummarizeSessionSparkApplicationExecutorsRequest) Reset() {
+	*x = SummarizeSessionSparkApplicationExecutorsRequest{}
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[45]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SummarizeSessionSparkApplicationExecutorsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SummarizeSessionSparkApplicationExecutorsRequest) ProtoMessage() {}
+
+func (x *SummarizeSessionSparkApplicationExecutorsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[45]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SummarizeSessionSparkApplicationExecutorsRequest.ProtoReflect.Descriptor instead.
+func (*SummarizeSessionSparkApplicationExecutorsRequest) Descriptor() ([]byte, []int) {
+	return file_google_cloud_dataproc_v1_sessions_proto_rawDescGZIP(), []int{45}
+}
+
+func (x *SummarizeSessionSparkApplicationExecutorsRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *SummarizeSessionSparkApplicationExecutorsRequest) GetParent() string {
+	if x != nil {
+		return x.Parent
+	}
+	return ""
+}
+
+// Consolidated summary of executors for a Spark Application.
+type SummarizeSessionSparkApplicationExecutorsResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Spark Application Id
+	ApplicationId string `protobuf:"bytes,1,opt,name=application_id,json=applicationId,proto3" json:"application_id,omitempty"`
+	// Consolidated summary for active executors.
+	ActiveExecutorSummary *ConsolidatedExecutorSummary `protobuf:"bytes,2,opt,name=active_executor_summary,json=activeExecutorSummary,proto3" json:"active_executor_summary,omitempty"`
+	// Consolidated summary for dead executors.
+	DeadExecutorSummary *ConsolidatedExecutorSummary `protobuf:"bytes,3,opt,name=dead_executor_summary,json=deadExecutorSummary,proto3" json:"dead_executor_summary,omitempty"`
+	// Overall consolidated summary for all executors.
+	TotalExecutorSummary *ConsolidatedExecutorSummary `protobuf:"bytes,4,opt,name=total_executor_summary,json=totalExecutorSummary,proto3" json:"total_executor_summary,omitempty"`
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
+}
+
+func (x *SummarizeSessionSparkApplicationExecutorsResponse) Reset() {
+	*x = SummarizeSessionSparkApplicationExecutorsResponse{}
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[46]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SummarizeSessionSparkApplicationExecutorsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SummarizeSessionSparkApplicationExecutorsResponse) ProtoMessage() {}
+
+func (x *SummarizeSessionSparkApplicationExecutorsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[46]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SummarizeSessionSparkApplicationExecutorsResponse.ProtoReflect.Descriptor instead.
+func (*SummarizeSessionSparkApplicationExecutorsResponse) Descriptor() ([]byte, []int) {
+	return file_google_cloud_dataproc_v1_sessions_proto_rawDescGZIP(), []int{46}
+}
+
+func (x *SummarizeSessionSparkApplicationExecutorsResponse) GetApplicationId() string {
+	if x != nil {
+		return x.ApplicationId
+	}
+	return ""
+}
+
+func (x *SummarizeSessionSparkApplicationExecutorsResponse) GetActiveExecutorSummary() *ConsolidatedExecutorSummary {
+	if x != nil {
+		return x.ActiveExecutorSummary
+	}
+	return nil
+}
+
+func (x *SummarizeSessionSparkApplicationExecutorsResponse) GetDeadExecutorSummary() *ConsolidatedExecutorSummary {
+	if x != nil {
+		return x.DeadExecutorSummary
+	}
+	return nil
+}
+
+func (x *SummarizeSessionSparkApplicationExecutorsResponse) GetTotalExecutorSummary() *ConsolidatedExecutorSummary {
+	if x != nil {
+		return x.TotalExecutorSummary
+	}
+	return nil
+}
+
+// Request to get all Native queries for a Spark Application.
+type SearchSessionSparkApplicationNativeSqlQueriesRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The fully qualified name of the spark application to retrieve
+	// in the format
+	// "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID/sparkApplications/APPLICATION_ID"
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// Required. Parent (Session) resource reference.
+	Parent string `protobuf:"bytes,2,opt,name=parent,proto3" json:"parent,omitempty"`
+	// Optional. Maximum number of queries to return in each response.
+	// The service may return fewer than this.
+	// The default page size is 10; the maximum page size is 100.
+	PageSize int32 `protobuf:"varint,3,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	// Optional. A page token received from a previous
+	// `SearchSessionSparkApplicationNativeSqlQueries` call. Provide this token to
+	// retrieve the subsequent page.
+	PageToken     string `protobuf:"bytes,4,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SearchSessionSparkApplicationNativeSqlQueriesRequest) Reset() {
+	*x = SearchSessionSparkApplicationNativeSqlQueriesRequest{}
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[47]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SearchSessionSparkApplicationNativeSqlQueriesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SearchSessionSparkApplicationNativeSqlQueriesRequest) ProtoMessage() {}
+
+func (x *SearchSessionSparkApplicationNativeSqlQueriesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[47]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SearchSessionSparkApplicationNativeSqlQueriesRequest.ProtoReflect.Descriptor instead.
+func (*SearchSessionSparkApplicationNativeSqlQueriesRequest) Descriptor() ([]byte, []int) {
+	return file_google_cloud_dataproc_v1_sessions_proto_rawDescGZIP(), []int{47}
+}
+
+func (x *SearchSessionSparkApplicationNativeSqlQueriesRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *SearchSessionSparkApplicationNativeSqlQueriesRequest) GetParent() string {
+	if x != nil {
+		return x.Parent
+	}
+	return ""
+}
+
+func (x *SearchSessionSparkApplicationNativeSqlQueriesRequest) GetPageSize() int32 {
+	if x != nil {
+		return x.PageSize
+	}
+	return 0
+}
+
+func (x *SearchSessionSparkApplicationNativeSqlQueriesRequest) GetPageToken() string {
+	if x != nil {
+		return x.PageToken
+	}
+	return ""
+}
+
+// List of all Native queries for a Spark Application.
+type SearchSessionSparkApplicationNativeSqlQueriesResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Output only. Native SQL Execution Data
+	SparkApplicationNativeSqlQueries []*NativeSqlExecutionUiData `protobuf:"bytes,1,rep,name=spark_application_native_sql_queries,json=sparkApplicationNativeSqlQueries,proto3" json:"spark_application_native_sql_queries,omitempty"`
+	// This token is included in the response if there are more
+	//  results to fetch. To fetch additional results, provide this value as the
+	//  `page_token` in a subsequent
+	//  `SearchSessionSparkApplicationNativeSqlQueriesRequest`.
+	NextPageToken string `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SearchSessionSparkApplicationNativeSqlQueriesResponse) Reset() {
+	*x = SearchSessionSparkApplicationNativeSqlQueriesResponse{}
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[48]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SearchSessionSparkApplicationNativeSqlQueriesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SearchSessionSparkApplicationNativeSqlQueriesResponse) ProtoMessage() {}
+
+func (x *SearchSessionSparkApplicationNativeSqlQueriesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[48]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SearchSessionSparkApplicationNativeSqlQueriesResponse.ProtoReflect.Descriptor instead.
+func (*SearchSessionSparkApplicationNativeSqlQueriesResponse) Descriptor() ([]byte, []int) {
+	return file_google_cloud_dataproc_v1_sessions_proto_rawDescGZIP(), []int{48}
+}
+
+func (x *SearchSessionSparkApplicationNativeSqlQueriesResponse) GetSparkApplicationNativeSqlQueries() []*NativeSqlExecutionUiData {
+	if x != nil {
+		return x.SparkApplicationNativeSqlQueries
+	}
+	return nil
+}
+
+func (x *SearchSessionSparkApplicationNativeSqlQueriesResponse) GetNextPageToken() string {
+	if x != nil {
+		return x.NextPageToken
+	}
+	return ""
+}
+
+// Request to get a specific native query for a Spark Application.
+type AccessSessionSparkApplicationNativeSqlQueryRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The fully qualified name of the spark application to retrieve
+	// in the format
+	// "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID/sparkApplications/APPLICATION_ID"
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// Required. Parent (Session) resource reference.
+	Parent string `protobuf:"bytes,2,opt,name=parent,proto3" json:"parent,omitempty"`
+	// Required. Execution ID
+	ExecutionId   int64 `protobuf:"varint,3,opt,name=execution_id,json=executionId,proto3" json:"execution_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AccessSessionSparkApplicationNativeSqlQueryRequest) Reset() {
+	*x = AccessSessionSparkApplicationNativeSqlQueryRequest{}
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[49]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AccessSessionSparkApplicationNativeSqlQueryRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AccessSessionSparkApplicationNativeSqlQueryRequest) ProtoMessage() {}
+
+func (x *AccessSessionSparkApplicationNativeSqlQueryRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[49]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AccessSessionSparkApplicationNativeSqlQueryRequest.ProtoReflect.Descriptor instead.
+func (*AccessSessionSparkApplicationNativeSqlQueryRequest) Descriptor() ([]byte, []int) {
+	return file_google_cloud_dataproc_v1_sessions_proto_rawDescGZIP(), []int{49}
+}
+
+func (x *AccessSessionSparkApplicationNativeSqlQueryRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *AccessSessionSparkApplicationNativeSqlQueryRequest) GetParent() string {
+	if x != nil {
+		return x.Parent
+	}
+	return ""
+}
+
+func (x *AccessSessionSparkApplicationNativeSqlQueryRequest) GetExecutionId() int64 {
+	if x != nil {
+		return x.ExecutionId
+	}
+	return 0
+}
+
+// Details of a native query for a Spark Application
+type AccessSessionSparkApplicationNativeSqlQueryResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Native SQL Execution Data
+	ExecutionData *NativeSqlExecutionUiData `protobuf:"bytes,1,opt,name=execution_data,json=executionData,proto3" json:"execution_data,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AccessSessionSparkApplicationNativeSqlQueryResponse) Reset() {
+	*x = AccessSessionSparkApplicationNativeSqlQueryResponse{}
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[50]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AccessSessionSparkApplicationNativeSqlQueryResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AccessSessionSparkApplicationNativeSqlQueryResponse) ProtoMessage() {}
+
+func (x *AccessSessionSparkApplicationNativeSqlQueryResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[50]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AccessSessionSparkApplicationNativeSqlQueryResponse.ProtoReflect.Descriptor instead.
+func (*AccessSessionSparkApplicationNativeSqlQueryResponse) Descriptor() ([]byte, []int) {
+	return file_google_cloud_dataproc_v1_sessions_proto_rawDescGZIP(), []int{50}
+}
+
+func (x *AccessSessionSparkApplicationNativeSqlQueryResponse) GetExecutionData() *NativeSqlExecutionUiData {
+	if x != nil {
+		return x.ExecutionData
+	}
+	return nil
+}
+
+// Request to get a specific native build information for a Spark Application.
+type AccessSessionSparkApplicationNativeBuildInfoRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The fully qualified name of the spark application to retrieve
+	// in the format
+	// "projects/PROJECT_ID/locations/DATAPROC_REGION/sessions/SESSION_ID/sparkApplications/APPLICATION_ID"
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// Required. Parent (Session) resource reference.
+	Parent        string `protobuf:"bytes,2,opt,name=parent,proto3" json:"parent,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AccessSessionSparkApplicationNativeBuildInfoRequest) Reset() {
+	*x = AccessSessionSparkApplicationNativeBuildInfoRequest{}
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[51]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AccessSessionSparkApplicationNativeBuildInfoRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AccessSessionSparkApplicationNativeBuildInfoRequest) ProtoMessage() {}
+
+func (x *AccessSessionSparkApplicationNativeBuildInfoRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[51]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AccessSessionSparkApplicationNativeBuildInfoRequest.ProtoReflect.Descriptor instead.
+func (*AccessSessionSparkApplicationNativeBuildInfoRequest) Descriptor() ([]byte, []int) {
+	return file_google_cloud_dataproc_v1_sessions_proto_rawDescGZIP(), []int{51}
+}
+
+func (x *AccessSessionSparkApplicationNativeBuildInfoRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *AccessSessionSparkApplicationNativeBuildInfoRequest) GetParent() string {
+	if x != nil {
+		return x.Parent
+	}
+	return ""
+}
+
+// Details of a native build info for a Spark Application
+type AccessSessionSparkApplicationNativeBuildInfoResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Native Build Info Data
+	ExecutionData *NativeBuildInfoUiData `protobuf:"bytes,1,opt,name=execution_data,json=executionData,proto3" json:"execution_data,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AccessSessionSparkApplicationNativeBuildInfoResponse) Reset() {
+	*x = AccessSessionSparkApplicationNativeBuildInfoResponse{}
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[52]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AccessSessionSparkApplicationNativeBuildInfoResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AccessSessionSparkApplicationNativeBuildInfoResponse) ProtoMessage() {}
+
+func (x *AccessSessionSparkApplicationNativeBuildInfoResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[52]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AccessSessionSparkApplicationNativeBuildInfoResponse.ProtoReflect.Descriptor instead.
+func (*AccessSessionSparkApplicationNativeBuildInfoResponse) Descriptor() ([]byte, []int) {
+	return file_google_cloud_dataproc_v1_sessions_proto_rawDescGZIP(), []int{52}
+}
+
+func (x *AccessSessionSparkApplicationNativeBuildInfoResponse) GetExecutionData() *NativeBuildInfoUiData {
+	if x != nil {
+		return x.ExecutionData
+	}
+	return nil
+}
+
 // Historical state information.
 type Session_SessionStateHistory struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -903,7 +3767,7 @@ type Session_SessionStateHistory struct {
 
 func (x *Session_SessionStateHistory) Reset() {
 	*x = Session_SessionStateHistory{}
-	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[9]
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[53]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -915,7 +3779,7 @@ func (x *Session_SessionStateHistory) String() string {
 func (*Session_SessionStateHistory) ProtoMessage() {}
 
 func (x *Session_SessionStateHistory) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[9]
+	mi := &file_google_cloud_dataproc_v1_sessions_proto_msgTypes[53]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -956,7 +3820,7 @@ var File_google_cloud_dataproc_v1_sessions_proto protoreflect.FileDescriptor
 
 const file_google_cloud_dataproc_v1_sessions_proto_rawDesc = "" +
 	"\n" +
-	"'google/cloud/dataproc/v1/sessions.proto\x12\x18google.cloud.dataproc.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a%google/cloud/dataproc/v1/shared.proto\x1a#google/longrunning/operations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xe5\x01\n" +
+	"'google/cloud/dataproc/v1/sessions.proto\x12\x18google.cloud.dataproc.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a%google/cloud/dataproc/v1/shared.proto\x1a+google/cloud/dataproc/v1/spark_common.proto\x1a#google/longrunning/operations.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xe5\x01\n" +
 	"\x14CreateSessionRequest\x12@\n" +
 	"\x06parent\x18\x01 \x01(\tB(\xe2A\x01\x02\xfaA!\x12\x1fdataproc.googleapis.com/SessionR\x06parent\x12A\n" +
 	"\asession\x18\x02 \x01(\v2!.google.cloud.dataproc.v1.SessionB\x04\xe2A\x01\x02R\asession\x12#\n" +
@@ -1034,7 +3898,230 @@ const file_google_cloud_dataproc_v1_sessions_proto_rawDesc = "" +
 	"\n" +
 	"\x06PYTHON\x10\x01\x12\t\n" +
 	"\x05SCALA\x10\x02\"\x14\n" +
-	"\x12SparkConnectConfig2\xd3\t\n" +
+	"\x12SparkConnectConfig\"\xb1\x01\n" +
+	"%SearchSessionSparkApplicationsRequest\x12@\n" +
+	"\x06parent\x18\x01 \x01(\tB(\xe2A\x01\x02\xfaA!\n" +
+	"\x1fdataproc.googleapis.com/SessionR\x06parent\x12!\n" +
+	"\tpage_size\x18\a \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
+	"\n" +
+	"page_token\x18\b \x01(\tB\x04\xe2A\x01\x01R\tpageToken\"\xb1\x01\n" +
+	"&SearchSessionSparkApplicationsResponse\x12_\n" +
+	"\x12spark_applications\x18\x01 \x03(\v2*.google.cloud.dataproc.v1.SparkApplicationB\x04\xe2A\x01\x03R\x11sparkApplications\x12&\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xaf\x01\n" +
+	"$AccessSessionSparkApplicationRequest\x12E\n" +
+	"\x04name\x18\x01 \x01(\tB1\xe2A\x01\x02\xfaA*\n" +
+	"(dataproc.googleapis.com/SparkApplicationR\x04name\x12@\n" +
+	"\x06parent\x18\x02 \x01(\tB(\xe2A\x01\x02\xfaA!\n" +
+	"\x1fdataproc.googleapis.com/SessionR\x06parent\"z\n" +
+	"%AccessSessionSparkApplicationResponse\x12Q\n" +
+	"\vapplication\x18\x01 \x01(\v2).google.cloud.dataproc.v1.ApplicationInfoB\x04\xe2A\x01\x03R\vapplication\"\x81\x03\n" +
+	"(SearchSessionSparkApplicationJobsRequest\x12E\n" +
+	"\x04name\x18\x01 \x01(\tB1\xe2A\x01\x02\xfaA*\n" +
+	"(dataproc.googleapis.com/SparkApplicationR\x04name\x12@\n" +
+	"\x06parent\x18\x02 \x01(\tB(\xe2A\x01\x02\xfaA!\n" +
+	"\x1fdataproc.googleapis.com/SessionR\x06parent\x12V\n" +
+	"\n" +
+	"job_status\x18\x03 \x01(\x0e2,.google.cloud.dataproc.v1.JobExecutionStatusB\x04\xe2A\x01\x01H\x00R\tjobStatus\x88\x01\x01\x12!\n" +
+	"\tpage_size\x18\x04 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
+	"\n" +
+	"page_token\x18\x05 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\x12\x1d\n" +
+	"\ajob_ids\x18\x06 \x03(\x03B\x04\xe2A\x01\x01R\x06jobIdsB\r\n" +
+	"\v_job_status\"\xb2\x01\n" +
+	")SearchSessionSparkApplicationJobsResponse\x12]\n" +
+	"\x16spark_application_jobs\x18\x01 \x03(\v2!.google.cloud.dataproc.v1.JobDataB\x04\xe2A\x01\x03R\x14sparkApplicationJobs\x12&\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xcf\x01\n" +
+	"'AccessSessionSparkApplicationJobRequest\x12E\n" +
+	"\x04name\x18\x01 \x01(\tB1\xe2A\x01\x02\xfaA*\n" +
+	"(dataproc.googleapis.com/SparkApplicationR\x04name\x12@\n" +
+	"\x06parent\x18\x02 \x01(\tB(\xe2A\x01\x02\xfaA!\n" +
+	"\x1fdataproc.googleapis.com/SessionR\x06parent\x12\x1b\n" +
+	"\x06job_id\x18\x03 \x01(\x03B\x04\xe2A\x01\x02R\x05jobId\"n\n" +
+	"(AccessSessionSparkApplicationJobResponse\x12B\n" +
+	"\bjob_data\x18\x01 \x01(\v2!.google.cloud.dataproc.v1.JobDataB\x04\xe2A\x01\x03R\ajobData\"\xc4\x03\n" +
+	"*SearchSessionSparkApplicationStagesRequest\x12E\n" +
+	"\x04name\x18\x01 \x01(\tB1\xe2A\x01\x02\xfaA*\n" +
+	"(dataproc.googleapis.com/SparkApplicationR\x04name\x12@\n" +
+	"\x06parent\x18\x02 \x01(\tB(\xe2A\x01\x02\xfaA!\n" +
+	"\x1fdataproc.googleapis.com/SessionR\x06parent\x12N\n" +
+	"\fstage_status\x18\x03 \x01(\x0e2%.google.cloud.dataproc.v1.StageStatusB\x04\xe2A\x01\x01R\vstageStatus\x12!\n" +
+	"\tpage_size\x18\x04 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
+	"\n" +
+	"page_token\x18\x05 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\x12R\n" +
+	"\x14summary_metrics_mask\x18\x06 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x01R\x12summaryMetricsMask\x12!\n" +
+	"\tstage_ids\x18\a \x03(\x03B\x04\xe2A\x01\x01R\bstageIds\"\xba\x01\n" +
+	"+SearchSessionSparkApplicationStagesResponse\x12c\n" +
+	"\x18spark_application_stages\x18\x01 \x03(\v2#.google.cloud.dataproc.v1.StageDataB\x04\xe2A\x01\x03R\x16sparkApplicationStages\x12&\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xf9\x02\n" +
+	"1SearchSessionSparkApplicationStageAttemptsRequest\x12E\n" +
+	"\x04name\x18\x01 \x01(\tB1\xe2A\x01\x02\xfaA*\n" +
+	"(dataproc.googleapis.com/SparkApplicationR\x04name\x12@\n" +
+	"\x06parent\x18\x02 \x01(\tB(\xe2A\x01\x02\xfaA!\n" +
+	"\x1fdataproc.googleapis.com/SessionR\x06parent\x12\x1f\n" +
+	"\bstage_id\x18\x03 \x01(\x03B\x04\xe2A\x01\x02R\astageId\x12!\n" +
+	"\tpage_size\x18\x04 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
+	"\n" +
+	"page_token\x18\x05 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\x12R\n" +
+	"\x14summary_metrics_mask\x18\x06 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x01R\x12summaryMetricsMask\"\xd0\x01\n" +
+	"2SearchSessionSparkApplicationStageAttemptsResponse\x12r\n" +
+	" spark_application_stage_attempts\x18\x01 \x03(\v2#.google.cloud.dataproc.v1.StageDataB\x04\xe2A\x01\x03R\x1dsparkApplicationStageAttempts\x12&\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xe0\x02\n" +
+	"0AccessSessionSparkApplicationStageAttemptRequest\x12E\n" +
+	"\x04name\x18\x01 \x01(\tB1\xe2A\x01\x02\xfaA*\n" +
+	"(dataproc.googleapis.com/SparkApplicationR\x04name\x12@\n" +
+	"\x06parent\x18\x02 \x01(\tB(\xe2A\x01\x02\xfaA!\n" +
+	"\x1fdataproc.googleapis.com/SessionR\x06parent\x12\x1f\n" +
+	"\bstage_id\x18\x03 \x01(\x03B\x04\xe2A\x01\x02R\astageId\x12.\n" +
+	"\x10stage_attempt_id\x18\x04 \x01(\x05B\x04\xe2A\x01\x02R\x0estageAttemptId\x12R\n" +
+	"\x14summary_metrics_mask\x18\x06 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x01R\x12summaryMetricsMask\"}\n" +
+	"1AccessSessionSparkApplicationStageAttemptResponse\x12H\n" +
+	"\n" +
+	"stage_data\x18\x01 \x01(\v2#.google.cloud.dataproc.v1.StageDataB\x04\xe2A\x01\x03R\tstageData\"\xd9\x02\n" +
+	"5SearchSessionSparkApplicationStageAttemptTasksRequest\x12E\n" +
+	"\x04name\x18\x01 \x01(\tB1\xe2A\x01\x02\xfaA*\n" +
+	"(dataproc.googleapis.com/SparkApplicationR\x04name\x12@\n" +
+	"\x06parent\x18\x02 \x01(\tB(\xe2A\x01\x02\xfaA!\n" +
+	"\x1fdataproc.googleapis.com/SessionR\x06parent\x12\x1f\n" +
+	"\bstage_id\x18\x03 \x01(\x03B\x04\xe2A\x01\x02R\astageId\x12.\n" +
+	"\x10stage_attempt_id\x18\x04 \x01(\x05B\x04\xe2A\x01\x02R\x0estageAttemptId\x12!\n" +
+	"\tpage_size\x18\a \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
+	"\n" +
+	"page_token\x18\b \x01(\tB\x04\xe2A\x01\x01R\tpageToken\"\xdc\x01\n" +
+	"6SearchSessionSparkApplicationStageAttemptTasksResponse\x12z\n" +
+	"%spark_application_stage_attempt_tasks\x18\x01 \x03(\v2\".google.cloud.dataproc.v1.TaskDataB\x04\xe2A\x01\x03R!sparkApplicationStageAttemptTasks\x12&\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xd9\x02\n" +
+	"-SearchSessionSparkApplicationExecutorsRequest\x12E\n" +
+	"\x04name\x18\x01 \x01(\tB1\xe2A\x01\x02\xfaA*\n" +
+	"(dataproc.googleapis.com/SparkApplicationR\x04name\x12@\n" +
+	"\x06parent\x18\x02 \x01(\tB(\xe2A\x01\x02\xfaA!\n" +
+	"\x1fdataproc.googleapis.com/SessionR\x06parent\x12W\n" +
+	"\x0fexecutor_status\x18\x03 \x01(\x0e2(.google.cloud.dataproc.v1.ExecutorStatusB\x04\xe2A\x01\x01R\x0eexecutorStatus\x12!\n" +
+	"\tpage_size\x18\x04 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
+	"\n" +
+	"page_token\x18\x05 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\"\xc3\x01\n" +
+	".SearchSessionSparkApplicationExecutorsResponse\x12i\n" +
+	"\x1bspark_application_executors\x18\x01 \x03(\v2).google.cloud.dataproc.v1.ExecutorSummaryR\x19sparkApplicationExecutors\x12&\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xdc\x02\n" +
+	"8SearchSessionSparkApplicationExecutorStageSummaryRequest\x12E\n" +
+	"\x04name\x18\x01 \x01(\tB1\xe2A\x01\x02\xfaA*\n" +
+	"(dataproc.googleapis.com/SparkApplicationR\x04name\x12@\n" +
+	"\x06parent\x18\x02 \x01(\tB(\xe2A\x01\x02\xfaA!\n" +
+	"\x1fdataproc.googleapis.com/SessionR\x06parent\x12\x1f\n" +
+	"\bstage_id\x18\x03 \x01(\x03B\x04\xe2A\x01\x02R\astageId\x12.\n" +
+	"\x10stage_attempt_id\x18\x04 \x01(\x05B\x04\xe2A\x01\x02R\x0estageAttemptId\x12!\n" +
+	"\tpage_size\x18\x05 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
+	"\n" +
+	"page_token\x18\x06 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\"\xde\x01\n" +
+	"9SearchSessionSparkApplicationExecutorStageSummaryResponse\x12y\n" +
+	"!spark_application_stage_executors\x18\x01 \x03(\v2..google.cloud.dataproc.v1.ExecutorStageSummaryR\x1esparkApplicationStageExecutors\x12&\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xfd\x02\n" +
+	".SearchSessionSparkApplicationSqlQueriesRequest\x12E\n" +
+	"\x04name\x18\x01 \x01(\tB1\xe2A\x01\x02\xfaA*\n" +
+	"(dataproc.googleapis.com/SparkApplicationR\x04name\x12@\n" +
+	"\x06parent\x18\x02 \x01(\tB(\xe2A\x01\x02\xfaA!\n" +
+	"\x1fdataproc.googleapis.com/SessionR\x06parent\x12\x1e\n" +
+	"\adetails\x18\x03 \x01(\bB\x04\xe2A\x01\x01R\adetails\x12/\n" +
+	"\x10plan_description\x18\x04 \x01(\bB\x04\xe2A\x01\x01R\x0fplanDescription\x12!\n" +
+	"\tpage_size\x18\x05 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
+	"\n" +
+	"page_token\x18\x06 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\x12)\n" +
+	"\roperation_ids\x18\a \x03(\tB\x04\xe2A\x01\x01R\foperationIds\"\xd0\x01\n" +
+	"/SearchSessionSparkApplicationSqlQueriesResponse\x12u\n" +
+	"\x1dspark_application_sql_queries\x18\x01 \x03(\v2,.google.cloud.dataproc.v1.SqlExecutionUiDataB\x04\xe2A\x01\x03R\x1asparkApplicationSqlQueries\x12&\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xb1\x02\n" +
+	",AccessSessionSparkApplicationSqlQueryRequest\x12E\n" +
+	"\x04name\x18\x01 \x01(\tB1\xe2A\x01\x02\xfaA*\n" +
+	"(dataproc.googleapis.com/SparkApplicationR\x04name\x12@\n" +
+	"\x06parent\x18\x02 \x01(\tB(\xe2A\x01\x02\xfaA!\n" +
+	"\x1fdataproc.googleapis.com/SessionR\x06parent\x12'\n" +
+	"\fexecution_id\x18\x03 \x01(\x03B\x04\xe2A\x01\x02R\vexecutionId\x12\x1e\n" +
+	"\adetails\x18\x04 \x01(\bB\x04\xe2A\x01\x01R\adetails\x12/\n" +
+	"\x10plan_description\x18\x05 \x01(\bB\x04\xe2A\x01\x01R\x0fplanDescription\"\x84\x01\n" +
+	"-AccessSessionSparkApplicationSqlQueryResponse\x12S\n" +
+	"\x0eexecution_data\x18\x01 \x01(\v2,.google.cloud.dataproc.v1.SqlExecutionUiDataR\rexecutionData\"\xe9\x01\n" +
+	"5AccessSessionSparkApplicationSqlSparkPlanGraphRequest\x12E\n" +
+	"\x04name\x18\x01 \x01(\tB1\xe2A\x01\x02\xfaA*\n" +
+	"(dataproc.googleapis.com/SparkApplicationR\x04name\x12@\n" +
+	"\x06parent\x18\x02 \x01(\tB(\xe2A\x01\x02\xfaA!\n" +
+	"\x1fdataproc.googleapis.com/SessionR\x06parent\x12'\n" +
+	"\fexecution_id\x18\x03 \x01(\x03B\x04\xe2A\x01\x02R\vexecutionId\"\x8c\x01\n" +
+	"6AccessSessionSparkApplicationSqlSparkPlanGraphResponse\x12R\n" +
+	"\x10spark_plan_graph\x18\x01 \x01(\v2(.google.cloud.dataproc.v1.SparkPlanGraphR\x0esparkPlanGraph\"\xe6\x01\n" +
+	":AccessSessionSparkApplicationStageRddOperationGraphRequest\x12E\n" +
+	"\x04name\x18\x01 \x01(\tB1\xe2A\x01\x02\xfaA*\n" +
+	"(dataproc.googleapis.com/SparkApplicationR\x04name\x12@\n" +
+	"\x06parent\x18\x02 \x01(\tB(\xe2A\x01\x02\xfaA!\n" +
+	"\x1fdataproc.googleapis.com/SessionR\x06parent\x12\x1f\n" +
+	"\bstage_id\x18\x03 \x01(\x03B\x04\xe2A\x01\x02R\astageId\"\x9a\x01\n" +
+	";AccessSessionSparkApplicationStageRddOperationGraphResponse\x12[\n" +
+	"\x13rdd_operation_graph\x18\x01 \x01(\v2+.google.cloud.dataproc.v1.RddOperationGraphR\x11rddOperationGraph\"\xbe\x01\n" +
+	"3AccessSessionSparkApplicationEnvironmentInfoRequest\x12E\n" +
+	"\x04name\x18\x01 \x01(\tB1\xe2A\x01\x02\xfaA*\n" +
+	"(dataproc.googleapis.com/SparkApplicationR\x04name\x12@\n" +
+	"\x06parent\x18\x02 \x01(\tB(\xe2A\x01\x02\xfaA!\n" +
+	"\x1fdataproc.googleapis.com/SessionR\x06parent\"\xae\x01\n" +
+	"4AccessSessionSparkApplicationEnvironmentInfoResponse\x12v\n" +
+	"\x1capplication_environment_info\x18\x01 \x01(\v24.google.cloud.dataproc.v1.ApplicationEnvironmentInfoR\x1aapplicationEnvironmentInfo\"\xd5\x01\n" +
+	"+SummarizeSessionSparkApplicationJobsRequest\x12E\n" +
+	"\x04name\x18\x01 \x01(\tB1\xe2A\x01\x02\xfaA*\n" +
+	"(dataproc.googleapis.com/SparkApplicationR\x04name\x12@\n" +
+	"\x06parent\x18\x02 \x01(\tB(\xe2A\x01\x02\xfaA!\n" +
+	"\x1fdataproc.googleapis.com/SessionR\x06parent\x12\x1d\n" +
+	"\ajob_ids\x18\x03 \x03(\x03B\x04\xe2A\x01\x01R\x06jobIds\"x\n" +
+	",SummarizeSessionSparkApplicationJobsResponse\x12H\n" +
+	"\fjobs_summary\x18\x01 \x01(\v2%.google.cloud.dataproc.v1.JobsSummaryR\vjobsSummary\"\xdb\x01\n" +
+	"-SummarizeSessionSparkApplicationStagesRequest\x12E\n" +
+	"\x04name\x18\x01 \x01(\tB1\xe2A\x01\x02\xfaA*\n" +
+	"(dataproc.googleapis.com/SparkApplicationR\x04name\x12@\n" +
+	"\x06parent\x18\x02 \x01(\tB(\xe2A\x01\x02\xfaA!\n" +
+	"\x1fdataproc.googleapis.com/SessionR\x06parent\x12!\n" +
+	"\tstage_ids\x18\x03 \x03(\x03B\x04\xe2A\x01\x01R\bstageIds\"\x80\x01\n" +
+	".SummarizeSessionSparkApplicationStagesResponse\x12N\n" +
+	"\x0estages_summary\x18\x01 \x01(\v2'.google.cloud.dataproc.v1.StagesSummaryR\rstagesSummary\"\x94\x02\n" +
+	"8SummarizeSessionSparkApplicationStageAttemptTasksRequest\x12E\n" +
+	"\x04name\x18\x01 \x01(\tB1\xe2A\x01\x02\xfaA*\n" +
+	"(dataproc.googleapis.com/SparkApplicationR\x04name\x12@\n" +
+	"\x06parent\x18\x02 \x01(\tB(\xe2A\x01\x02\xfaA!\n" +
+	"\x1fdataproc.googleapis.com/SessionR\x06parent\x12\x1f\n" +
+	"\bstage_id\x18\x03 \x01(\x03B\x04\xe2A\x01\x02R\astageId\x12.\n" +
+	"\x10stage_attempt_id\x18\x04 \x01(\x05B\x04\xe2A\x01\x02R\x0estageAttemptId\"\xae\x01\n" +
+	"9SummarizeSessionSparkApplicationStageAttemptTasksResponse\x12q\n" +
+	"\x1bstage_attempt_tasks_summary\x18\x01 \x01(\v22.google.cloud.dataproc.v1.StageAttemptTasksSummaryR\x18stageAttemptTasksSummary\"\xbb\x01\n" +
+	"0SummarizeSessionSparkApplicationExecutorsRequest\x12E\n" +
+	"\x04name\x18\x01 \x01(\tB1\xe2A\x01\x02\xfaA*\n" +
+	"(dataproc.googleapis.com/SparkApplicationR\x04name\x12@\n" +
+	"\x06parent\x18\x02 \x01(\tB(\xe2A\x01\x02\xfaA!\n" +
+	"\x1fdataproc.googleapis.com/SessionR\x06parent\"\xa1\x03\n" +
+	"1SummarizeSessionSparkApplicationExecutorsResponse\x12%\n" +
+	"\x0eapplication_id\x18\x01 \x01(\tR\rapplicationId\x12m\n" +
+	"\x17active_executor_summary\x18\x02 \x01(\v25.google.cloud.dataproc.v1.ConsolidatedExecutorSummaryR\x15activeExecutorSummary\x12i\n" +
+	"\x15dead_executor_summary\x18\x03 \x01(\v25.google.cloud.dataproc.v1.ConsolidatedExecutorSummaryR\x13deadExecutorSummary\x12k\n" +
+	"\x16total_executor_summary\x18\x04 \x01(\v25.google.cloud.dataproc.v1.ConsolidatedExecutorSummaryR\x14totalExecutorSummary\"\x87\x02\n" +
+	"4SearchSessionSparkApplicationNativeSqlQueriesRequest\x12E\n" +
+	"\x04name\x18\x01 \x01(\tB1\xe2A\x01\x02\xfaA*\n" +
+	"(dataproc.googleapis.com/SparkApplicationR\x04name\x12@\n" +
+	"\x06parent\x18\x02 \x01(\tB(\xe2A\x01\x02\xfaA!\n" +
+	"\x1fdataproc.googleapis.com/SessionR\x06parent\x12!\n" +
+	"\tpage_size\x18\x03 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
+	"\n" +
+	"page_token\x18\x04 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\"\xea\x01\n" +
+	"5SearchSessionSparkApplicationNativeSqlQueriesResponse\x12\x88\x01\n" +
+	"$spark_application_native_sql_queries\x18\x01 \x03(\v22.google.cloud.dataproc.v1.NativeSqlExecutionUiDataB\x04\xe2A\x01\x03R sparkApplicationNativeSqlQueries\x12&\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xe6\x01\n" +
+	"2AccessSessionSparkApplicationNativeSqlQueryRequest\x12E\n" +
+	"\x04name\x18\x01 \x01(\tB1\xe2A\x01\x02\xfaA*\n" +
+	"(dataproc.googleapis.com/SparkApplicationR\x04name\x12@\n" +
+	"\x06parent\x18\x02 \x01(\tB(\xe2A\x01\x02\xfaA!\n" +
+	"\x1fdataproc.googleapis.com/SessionR\x06parent\x12'\n" +
+	"\fexecution_id\x18\x03 \x01(\x03B\x04\xe2A\x01\x02R\vexecutionId\"\x90\x01\n" +
+	"3AccessSessionSparkApplicationNativeSqlQueryResponse\x12Y\n" +
+	"\x0eexecution_data\x18\x01 \x01(\v22.google.cloud.dataproc.v1.NativeSqlExecutionUiDataR\rexecutionData\"\xbe\x01\n" +
+	"3AccessSessionSparkApplicationNativeBuildInfoRequest\x12E\n" +
+	"\x04name\x18\x01 \x01(\tB1\xe2A\x01\x02\xfaA*\n" +
+	"(dataproc.googleapis.com/SparkApplicationR\x04name\x12@\n" +
+	"\x06parent\x18\x02 \x01(\tB(\xe2A\x01\x02\xfaA!\n" +
+	"\x1fdataproc.googleapis.com/SessionR\x06parent\"\x8e\x01\n" +
+	"4AccessSessionSparkApplicationNativeBuildInfoResponse\x12V\n" +
+	"\x0eexecution_data\x18\x01 \x01(\v2/.google.cloud.dataproc.v1.NativeBuildInfoUiDataR\rexecutionData2\xfa>\n" +
 	"\x11SessionController\x12\xf9\x01\n" +
 	"\rCreateSession\x12..google.cloud.dataproc.v1.CreateSessionRequest\x1a\x1d.google.longrunning.Operation\"\x98\x01\xcaA<\n" +
 	"\aSession\x121google.cloud.dataproc.v1.SessionOperationMetadata\xdaA\x19parent,session,session_id\x82\xd3\xe4\x93\x027:\asession\",/v1/{parent=projects/*/locations/*}/sessions\x12\x99\x01\n" +
@@ -1044,7 +4131,29 @@ const file_google_cloud_dataproc_v1_sessions_proto_rawDesc = "" +
 	"\x10TerminateSession\x121.google.cloud.dataproc.v1.TerminateSessionRequest\x1a\x1d.google.longrunning.Operation\"\x87\x01\xcaA<\n" +
 	"\aSession\x121google.cloud.dataproc.v1.SessionOperationMetadata\xdaA\x04name\x82\xd3\xe4\x93\x02;:\x01*\"6/v1/{name=projects/*/locations/*/sessions/*}:terminate\x12\xda\x01\n" +
 	"\rDeleteSession\x12..google.cloud.dataproc.v1.DeleteSessionRequest\x1a\x1d.google.longrunning.Operation\"z\xcaA<\n" +
-	"\aSession\x121google.cloud.dataproc.v1.SessionOperationMetadata\xdaA\x04name\x82\xd3\xe4\x93\x02.*,/v1/{name=projects/*/locations/*/sessions/*}\x1a\xa8\x01\xcaA\x17dataproc.googleapis.com\xd2A\x8a\x01https://www.googleapis.com/auth/cloud-platform,https://www.googleapis.com/auth/dataproc,https://www.googleapis.com/auth/dataproc.read-onlyBl\n" +
+	"\aSession\x121google.cloud.dataproc.v1.SessionOperationMetadata\xdaA\x04name\x82\xd3\xe4\x93\x02.*,/v1/{name=projects/*/locations/*/sessions/*}\x12\xfd\x01\n" +
+	"\x1eSearchSessionSparkApplications\x12?.google.cloud.dataproc.v1.SearchSessionSparkApplicationsRequest\x1a@.google.cloud.dataproc.v1.SearchSessionSparkApplicationsResponse\"X\xdaA\x06parent\x82\xd3\xe4\x93\x02I\x12G/v1/{parent=projects/*/locations/*/sessions/*}/sparkApplications:search\x12\xff\x01\n" +
+	"\x1dAccessSessionSparkApplication\x12>.google.cloud.dataproc.v1.AccessSessionSparkApplicationRequest\x1a?.google.cloud.dataproc.v1.AccessSessionSparkApplicationResponse\"]\xdaA\vname,parent\x82\xd3\xe4\x93\x02I\x12G/v1/{name=projects/*/locations/*/sessions/*/sparkApplications/*}:access\x12\x8f\x02\n" +
+	"!SearchSessionSparkApplicationJobs\x12B.google.cloud.dataproc.v1.SearchSessionSparkApplicationJobsRequest\x1aC.google.cloud.dataproc.v1.SearchSessionSparkApplicationJobsResponse\"a\xdaA\vname,parent\x82\xd3\xe4\x93\x02M\x12K/v1/{name=projects/*/locations/*/sessions/*/sparkApplications/*}:searchJobs\x12\x92\x02\n" +
+	" AccessSessionSparkApplicationJob\x12A.google.cloud.dataproc.v1.AccessSessionSparkApplicationJobRequest\x1aB.google.cloud.dataproc.v1.AccessSessionSparkApplicationJobResponse\"g\xdaA\x12name,parent,job_id\x82\xd3\xe4\x93\x02L\x12J/v1/{name=projects/*/locations/*/sessions/*/sparkApplications/*}:accessJob\x12\x97\x02\n" +
+	"#SearchSessionSparkApplicationStages\x12D.google.cloud.dataproc.v1.SearchSessionSparkApplicationStagesRequest\x1aE.google.cloud.dataproc.v1.SearchSessionSparkApplicationStagesResponse\"c\xdaA\vname,parent\x82\xd3\xe4\x93\x02O\x12M/v1/{name=projects/*/locations/*/sessions/*/sparkApplications/*}:searchStages\x12\xbc\x02\n" +
+	"*SearchSessionSparkApplicationStageAttempts\x12K.google.cloud.dataproc.v1.SearchSessionSparkApplicationStageAttemptsRequest\x1aL.google.cloud.dataproc.v1.SearchSessionSparkApplicationStageAttemptsResponse\"s\xdaA\x14name,parent,stage_id\x82\xd3\xe4\x93\x02V\x12T/v1/{name=projects/*/locations/*/sessions/*/sparkApplications/*}:searchStageAttempts\x12\xca\x02\n" +
+	")AccessSessionSparkApplicationStageAttempt\x12J.google.cloud.dataproc.v1.AccessSessionSparkApplicationStageAttemptRequest\x1aK.google.cloud.dataproc.v1.AccessSessionSparkApplicationStageAttemptResponse\"\x83\x01\xdaA%name,parent,stage_id,stage_attempt_id\x82\xd3\xe4\x93\x02U\x12S/v1/{name=projects/*/locations/*/sessions/*/sparkApplications/*}:accessStageAttempt\x12\xde\x02\n" +
+	".SearchSessionSparkApplicationStageAttemptTasks\x12O.google.cloud.dataproc.v1.SearchSessionSparkApplicationStageAttemptTasksRequest\x1aP.google.cloud.dataproc.v1.SearchSessionSparkApplicationStageAttemptTasksResponse\"\x88\x01\xdaA%name,parent,stage_id,stage_attempt_id\x82\xd3\xe4\x93\x02Z\x12X/v1/{name=projects/*/locations/*/sessions/*/sparkApplications/*}:searchStageAttemptTasks\x12\xa3\x02\n" +
+	"&SearchSessionSparkApplicationExecutors\x12G.google.cloud.dataproc.v1.SearchSessionSparkApplicationExecutorsRequest\x1aH.google.cloud.dataproc.v1.SearchSessionSparkApplicationExecutorsResponse\"f\xdaA\vname,parent\x82\xd3\xe4\x93\x02R\x12P/v1/{name=projects/*/locations/*/sessions/*/sparkApplications/*}:searchExecutors\x12\xea\x02\n" +
+	"1SearchSessionSparkApplicationExecutorStageSummary\x12R.google.cloud.dataproc.v1.SearchSessionSparkApplicationExecutorStageSummaryRequest\x1aS.google.cloud.dataproc.v1.SearchSessionSparkApplicationExecutorStageSummaryResponse\"\x8b\x01\xdaA%name,parent,stage_id,stage_attempt_id\x82\xd3\xe4\x93\x02]\x12[/v1/{name=projects/*/locations/*/sessions/*/sparkApplications/*}:searchExecutorStageSummary\x12\xa7\x02\n" +
+	"'SearchSessionSparkApplicationSqlQueries\x12H.google.cloud.dataproc.v1.SearchSessionSparkApplicationSqlQueriesRequest\x1aI.google.cloud.dataproc.v1.SearchSessionSparkApplicationSqlQueriesResponse\"g\xdaA\vname,parent\x82\xd3\xe4\x93\x02S\x12Q/v1/{name=projects/*/locations/*/sessions/*/sparkApplications/*}:searchSqlQueries\x12\xac\x02\n" +
+	"%AccessSessionSparkApplicationSqlQuery\x12F.google.cloud.dataproc.v1.AccessSessionSparkApplicationSqlQueryRequest\x1aG.google.cloud.dataproc.v1.AccessSessionSparkApplicationSqlQueryResponse\"r\xdaA\x18name,parent,execution_id\x82\xd3\xe4\x93\x02Q\x12O/v1/{name=projects/*/locations/*/sessions/*/sparkApplications/*}:accessSqlQuery\x12\xc6\x02\n" +
+	".AccessSessionSparkApplicationSqlSparkPlanGraph\x12O.google.cloud.dataproc.v1.AccessSessionSparkApplicationSqlSparkPlanGraphRequest\x1aP.google.cloud.dataproc.v1.AccessSessionSparkApplicationSqlSparkPlanGraphResponse\"q\xdaA\x18name,parent,execution_id\x82\xd3\xe4\x93\x02P\x12N/v1/{name=projects/*/locations/*/sessions/*/sparkApplications/*}:accessSqlPlan\x12\xd7\x02\n" +
+	"3AccessSessionSparkApplicationStageRddOperationGraph\x12T.google.cloud.dataproc.v1.AccessSessionSparkApplicationStageRddOperationGraphRequest\x1aU.google.cloud.dataproc.v1.AccessSessionSparkApplicationStageRddOperationGraphResponse\"s\xdaA\x14name,parent,stage_id\x82\xd3\xe4\x93\x02V\x12T/v1/{name=projects/*/locations/*/sessions/*/sparkApplications/*}:accessStageRddGraph\x12\xbb\x02\n" +
+	",AccessSessionSparkApplicationEnvironmentInfo\x12M.google.cloud.dataproc.v1.AccessSessionSparkApplicationEnvironmentInfoRequest\x1aN.google.cloud.dataproc.v1.AccessSessionSparkApplicationEnvironmentInfoResponse\"l\xdaA\vname,parent\x82\xd3\xe4\x93\x02X\x12V/v1/{name=projects/*/locations/*/sessions/*/sparkApplications/*}:accessEnvironmentInfo\x12\x9b\x02\n" +
+	"$SummarizeSessionSparkApplicationJobs\x12E.google.cloud.dataproc.v1.SummarizeSessionSparkApplicationJobsRequest\x1aF.google.cloud.dataproc.v1.SummarizeSessionSparkApplicationJobsResponse\"d\xdaA\vname,parent\x82\xd3\xe4\x93\x02P\x12N/v1/{name=projects/*/locations/*/sessions/*/sparkApplications/*}:summarizeJobs\x12\xa3\x02\n" +
+	"&SummarizeSessionSparkApplicationStages\x12G.google.cloud.dataproc.v1.SummarizeSessionSparkApplicationStagesRequest\x1aH.google.cloud.dataproc.v1.SummarizeSessionSparkApplicationStagesResponse\"f\xdaA\vname,parent\x82\xd3\xe4\x93\x02R\x12P/v1/{name=projects/*/locations/*/sessions/*/sparkApplications/*}:summarizeStages\x12\xea\x02\n" +
+	"1SummarizeSessionSparkApplicationStageAttemptTasks\x12R.google.cloud.dataproc.v1.SummarizeSessionSparkApplicationStageAttemptTasksRequest\x1aS.google.cloud.dataproc.v1.SummarizeSessionSparkApplicationStageAttemptTasksResponse\"\x8b\x01\xdaA%name,parent,stage_id,stage_attempt_id\x82\xd3\xe4\x93\x02]\x12[/v1/{name=projects/*/locations/*/sessions/*/sparkApplications/*}:summarizeStageAttemptTasks\x12\xaf\x02\n" +
+	")SummarizeSessionSparkApplicationExecutors\x12J.google.cloud.dataproc.v1.SummarizeSessionSparkApplicationExecutorsRequest\x1aK.google.cloud.dataproc.v1.SummarizeSessionSparkApplicationExecutorsResponse\"i\xdaA\vname,parent\x82\xd3\xe4\x93\x02U\x12S/v1/{name=projects/*/locations/*/sessions/*/sparkApplications/*}:summarizeExecutors\x12\xbf\x02\n" +
+	"-SearchSessionSparkApplicationNativeSqlQueries\x12N.google.cloud.dataproc.v1.SearchSessionSparkApplicationNativeSqlQueriesRequest\x1aO.google.cloud.dataproc.v1.SearchSessionSparkApplicationNativeSqlQueriesResponse\"m\xdaA\vname,parent\x82\xd3\xe4\x93\x02Y\x12W/v1/{name=projects/*/locations/*/sessions/*/sparkApplications/*}:searchNativeSqlQueries\x12\xc4\x02\n" +
+	"+AccessSessionSparkApplicationNativeSqlQuery\x12L.google.cloud.dataproc.v1.AccessSessionSparkApplicationNativeSqlQueryRequest\x1aM.google.cloud.dataproc.v1.AccessSessionSparkApplicationNativeSqlQueryResponse\"x\xdaA\x18name,parent,execution_id\x82\xd3\xe4\x93\x02W\x12U/v1/{name=projects/*/locations/*/sessions/*/sparkApplications/*}:accessNativeSqlQuery\x12\xbb\x02\n" +
+	",AccessSessionSparkApplicationNativeBuildInfo\x12M.google.cloud.dataproc.v1.AccessSessionSparkApplicationNativeBuildInfoRequest\x1aN.google.cloud.dataproc.v1.AccessSessionSparkApplicationNativeBuildInfoResponse\"l\xdaA\vname,parent\x82\xd3\xe4\x93\x02X\x12V/v1/{name=projects/*/locations/*/sessions/*/sparkApplications/*}:accessNativeBuildInfo\x1a\xa8\x01\xcaA\x17dataproc.googleapis.com\xd2A\x8a\x01https://www.googleapis.com/auth/cloud-platform,https://www.googleapis.com/auth/dataproc,https://www.googleapis.com/auth/dataproc.read-onlyBl\n" +
 	"\x1ccom.google.cloud.dataproc.v1B\rSessionsProtoP\x01Z;cloud.google.com/go/dataproc/v2/apiv1/dataprocpb;dataprocpbb\x06proto3"
 
 var (
@@ -1060,58 +4169,197 @@ func file_google_cloud_dataproc_v1_sessions_proto_rawDescGZIP() []byte {
 }
 
 var file_google_cloud_dataproc_v1_sessions_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_google_cloud_dataproc_v1_sessions_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
+var file_google_cloud_dataproc_v1_sessions_proto_msgTypes = make([]protoimpl.MessageInfo, 55)
 var file_google_cloud_dataproc_v1_sessions_proto_goTypes = []any{
-	(Session_State)(0),                  // 0: google.cloud.dataproc.v1.Session.State
-	(JupyterConfig_Kernel)(0),           // 1: google.cloud.dataproc.v1.JupyterConfig.Kernel
-	(*CreateSessionRequest)(nil),        // 2: google.cloud.dataproc.v1.CreateSessionRequest
-	(*GetSessionRequest)(nil),           // 3: google.cloud.dataproc.v1.GetSessionRequest
-	(*ListSessionsRequest)(nil),         // 4: google.cloud.dataproc.v1.ListSessionsRequest
-	(*ListSessionsResponse)(nil),        // 5: google.cloud.dataproc.v1.ListSessionsResponse
-	(*TerminateSessionRequest)(nil),     // 6: google.cloud.dataproc.v1.TerminateSessionRequest
-	(*DeleteSessionRequest)(nil),        // 7: google.cloud.dataproc.v1.DeleteSessionRequest
-	(*Session)(nil),                     // 8: google.cloud.dataproc.v1.Session
-	(*JupyterConfig)(nil),               // 9: google.cloud.dataproc.v1.JupyterConfig
-	(*SparkConnectConfig)(nil),          // 10: google.cloud.dataproc.v1.SparkConnectConfig
-	(*Session_SessionStateHistory)(nil), // 11: google.cloud.dataproc.v1.Session.SessionStateHistory
-	nil,                                 // 12: google.cloud.dataproc.v1.Session.LabelsEntry
-	(*timestamppb.Timestamp)(nil),       // 13: google.protobuf.Timestamp
-	(*RuntimeInfo)(nil),                 // 14: google.cloud.dataproc.v1.RuntimeInfo
-	(*RuntimeConfig)(nil),               // 15: google.cloud.dataproc.v1.RuntimeConfig
-	(*EnvironmentConfig)(nil),           // 16: google.cloud.dataproc.v1.EnvironmentConfig
-	(*longrunningpb.Operation)(nil),     // 17: google.longrunning.Operation
+	(Session_State)(0),                                                  // 0: google.cloud.dataproc.v1.Session.State
+	(JupyterConfig_Kernel)(0),                                           // 1: google.cloud.dataproc.v1.JupyterConfig.Kernel
+	(*CreateSessionRequest)(nil),                                        // 2: google.cloud.dataproc.v1.CreateSessionRequest
+	(*GetSessionRequest)(nil),                                           // 3: google.cloud.dataproc.v1.GetSessionRequest
+	(*ListSessionsRequest)(nil),                                         // 4: google.cloud.dataproc.v1.ListSessionsRequest
+	(*ListSessionsResponse)(nil),                                        // 5: google.cloud.dataproc.v1.ListSessionsResponse
+	(*TerminateSessionRequest)(nil),                                     // 6: google.cloud.dataproc.v1.TerminateSessionRequest
+	(*DeleteSessionRequest)(nil),                                        // 7: google.cloud.dataproc.v1.DeleteSessionRequest
+	(*Session)(nil),                                                     // 8: google.cloud.dataproc.v1.Session
+	(*JupyterConfig)(nil),                                               // 9: google.cloud.dataproc.v1.JupyterConfig
+	(*SparkConnectConfig)(nil),                                          // 10: google.cloud.dataproc.v1.SparkConnectConfig
+	(*SearchSessionSparkApplicationsRequest)(nil),                       // 11: google.cloud.dataproc.v1.SearchSessionSparkApplicationsRequest
+	(*SearchSessionSparkApplicationsResponse)(nil),                      // 12: google.cloud.dataproc.v1.SearchSessionSparkApplicationsResponse
+	(*AccessSessionSparkApplicationRequest)(nil),                        // 13: google.cloud.dataproc.v1.AccessSessionSparkApplicationRequest
+	(*AccessSessionSparkApplicationResponse)(nil),                       // 14: google.cloud.dataproc.v1.AccessSessionSparkApplicationResponse
+	(*SearchSessionSparkApplicationJobsRequest)(nil),                    // 15: google.cloud.dataproc.v1.SearchSessionSparkApplicationJobsRequest
+	(*SearchSessionSparkApplicationJobsResponse)(nil),                   // 16: google.cloud.dataproc.v1.SearchSessionSparkApplicationJobsResponse
+	(*AccessSessionSparkApplicationJobRequest)(nil),                     // 17: google.cloud.dataproc.v1.AccessSessionSparkApplicationJobRequest
+	(*AccessSessionSparkApplicationJobResponse)(nil),                    // 18: google.cloud.dataproc.v1.AccessSessionSparkApplicationJobResponse
+	(*SearchSessionSparkApplicationStagesRequest)(nil),                  // 19: google.cloud.dataproc.v1.SearchSessionSparkApplicationStagesRequest
+	(*SearchSessionSparkApplicationStagesResponse)(nil),                 // 20: google.cloud.dataproc.v1.SearchSessionSparkApplicationStagesResponse
+	(*SearchSessionSparkApplicationStageAttemptsRequest)(nil),           // 21: google.cloud.dataproc.v1.SearchSessionSparkApplicationStageAttemptsRequest
+	(*SearchSessionSparkApplicationStageAttemptsResponse)(nil),          // 22: google.cloud.dataproc.v1.SearchSessionSparkApplicationStageAttemptsResponse
+	(*AccessSessionSparkApplicationStageAttemptRequest)(nil),            // 23: google.cloud.dataproc.v1.AccessSessionSparkApplicationStageAttemptRequest
+	(*AccessSessionSparkApplicationStageAttemptResponse)(nil),           // 24: google.cloud.dataproc.v1.AccessSessionSparkApplicationStageAttemptResponse
+	(*SearchSessionSparkApplicationStageAttemptTasksRequest)(nil),       // 25: google.cloud.dataproc.v1.SearchSessionSparkApplicationStageAttemptTasksRequest
+	(*SearchSessionSparkApplicationStageAttemptTasksResponse)(nil),      // 26: google.cloud.dataproc.v1.SearchSessionSparkApplicationStageAttemptTasksResponse
+	(*SearchSessionSparkApplicationExecutorsRequest)(nil),               // 27: google.cloud.dataproc.v1.SearchSessionSparkApplicationExecutorsRequest
+	(*SearchSessionSparkApplicationExecutorsResponse)(nil),              // 28: google.cloud.dataproc.v1.SearchSessionSparkApplicationExecutorsResponse
+	(*SearchSessionSparkApplicationExecutorStageSummaryRequest)(nil),    // 29: google.cloud.dataproc.v1.SearchSessionSparkApplicationExecutorStageSummaryRequest
+	(*SearchSessionSparkApplicationExecutorStageSummaryResponse)(nil),   // 30: google.cloud.dataproc.v1.SearchSessionSparkApplicationExecutorStageSummaryResponse
+	(*SearchSessionSparkApplicationSqlQueriesRequest)(nil),              // 31: google.cloud.dataproc.v1.SearchSessionSparkApplicationSqlQueriesRequest
+	(*SearchSessionSparkApplicationSqlQueriesResponse)(nil),             // 32: google.cloud.dataproc.v1.SearchSessionSparkApplicationSqlQueriesResponse
+	(*AccessSessionSparkApplicationSqlQueryRequest)(nil),                // 33: google.cloud.dataproc.v1.AccessSessionSparkApplicationSqlQueryRequest
+	(*AccessSessionSparkApplicationSqlQueryResponse)(nil),               // 34: google.cloud.dataproc.v1.AccessSessionSparkApplicationSqlQueryResponse
+	(*AccessSessionSparkApplicationSqlSparkPlanGraphRequest)(nil),       // 35: google.cloud.dataproc.v1.AccessSessionSparkApplicationSqlSparkPlanGraphRequest
+	(*AccessSessionSparkApplicationSqlSparkPlanGraphResponse)(nil),      // 36: google.cloud.dataproc.v1.AccessSessionSparkApplicationSqlSparkPlanGraphResponse
+	(*AccessSessionSparkApplicationStageRddOperationGraphRequest)(nil),  // 37: google.cloud.dataproc.v1.AccessSessionSparkApplicationStageRddOperationGraphRequest
+	(*AccessSessionSparkApplicationStageRddOperationGraphResponse)(nil), // 38: google.cloud.dataproc.v1.AccessSessionSparkApplicationStageRddOperationGraphResponse
+	(*AccessSessionSparkApplicationEnvironmentInfoRequest)(nil),         // 39: google.cloud.dataproc.v1.AccessSessionSparkApplicationEnvironmentInfoRequest
+	(*AccessSessionSparkApplicationEnvironmentInfoResponse)(nil),        // 40: google.cloud.dataproc.v1.AccessSessionSparkApplicationEnvironmentInfoResponse
+	(*SummarizeSessionSparkApplicationJobsRequest)(nil),                 // 41: google.cloud.dataproc.v1.SummarizeSessionSparkApplicationJobsRequest
+	(*SummarizeSessionSparkApplicationJobsResponse)(nil),                // 42: google.cloud.dataproc.v1.SummarizeSessionSparkApplicationJobsResponse
+	(*SummarizeSessionSparkApplicationStagesRequest)(nil),               // 43: google.cloud.dataproc.v1.SummarizeSessionSparkApplicationStagesRequest
+	(*SummarizeSessionSparkApplicationStagesResponse)(nil),              // 44: google.cloud.dataproc.v1.SummarizeSessionSparkApplicationStagesResponse
+	(*SummarizeSessionSparkApplicationStageAttemptTasksRequest)(nil),    // 45: google.cloud.dataproc.v1.SummarizeSessionSparkApplicationStageAttemptTasksRequest
+	(*SummarizeSessionSparkApplicationStageAttemptTasksResponse)(nil),   // 46: google.cloud.dataproc.v1.SummarizeSessionSparkApplicationStageAttemptTasksResponse
+	(*SummarizeSessionSparkApplicationExecutorsRequest)(nil),            // 47: google.cloud.dataproc.v1.SummarizeSessionSparkApplicationExecutorsRequest
+	(*SummarizeSessionSparkApplicationExecutorsResponse)(nil),           // 48: google.cloud.dataproc.v1.SummarizeSessionSparkApplicationExecutorsResponse
+	(*SearchSessionSparkApplicationNativeSqlQueriesRequest)(nil),        // 49: google.cloud.dataproc.v1.SearchSessionSparkApplicationNativeSqlQueriesRequest
+	(*SearchSessionSparkApplicationNativeSqlQueriesResponse)(nil),       // 50: google.cloud.dataproc.v1.SearchSessionSparkApplicationNativeSqlQueriesResponse
+	(*AccessSessionSparkApplicationNativeSqlQueryRequest)(nil),          // 51: google.cloud.dataproc.v1.AccessSessionSparkApplicationNativeSqlQueryRequest
+	(*AccessSessionSparkApplicationNativeSqlQueryResponse)(nil),         // 52: google.cloud.dataproc.v1.AccessSessionSparkApplicationNativeSqlQueryResponse
+	(*AccessSessionSparkApplicationNativeBuildInfoRequest)(nil),         // 53: google.cloud.dataproc.v1.AccessSessionSparkApplicationNativeBuildInfoRequest
+	(*AccessSessionSparkApplicationNativeBuildInfoResponse)(nil),        // 54: google.cloud.dataproc.v1.AccessSessionSparkApplicationNativeBuildInfoResponse
+	(*Session_SessionStateHistory)(nil),                                 // 55: google.cloud.dataproc.v1.Session.SessionStateHistory
+	nil,                                                                 // 56: google.cloud.dataproc.v1.Session.LabelsEntry
+	(*timestamppb.Timestamp)(nil),                                       // 57: google.protobuf.Timestamp
+	(*RuntimeInfo)(nil),                                                 // 58: google.cloud.dataproc.v1.RuntimeInfo
+	(*RuntimeConfig)(nil),                                               // 59: google.cloud.dataproc.v1.RuntimeConfig
+	(*EnvironmentConfig)(nil),                                           // 60: google.cloud.dataproc.v1.EnvironmentConfig
+	(*SparkApplication)(nil),                                            // 61: google.cloud.dataproc.v1.SparkApplication
+	(*ApplicationInfo)(nil),                                             // 62: google.cloud.dataproc.v1.ApplicationInfo
+	(JobExecutionStatus)(0),                                             // 63: google.cloud.dataproc.v1.JobExecutionStatus
+	(*JobData)(nil),                                                     // 64: google.cloud.dataproc.v1.JobData
+	(StageStatus)(0),                                                    // 65: google.cloud.dataproc.v1.StageStatus
+	(*fieldmaskpb.FieldMask)(nil),                                       // 66: google.protobuf.FieldMask
+	(*StageData)(nil),                                                   // 67: google.cloud.dataproc.v1.StageData
+	(*TaskData)(nil),                                                    // 68: google.cloud.dataproc.v1.TaskData
+	(ExecutorStatus)(0),                                                 // 69: google.cloud.dataproc.v1.ExecutorStatus
+	(*ExecutorSummary)(nil),                                             // 70: google.cloud.dataproc.v1.ExecutorSummary
+	(*ExecutorStageSummary)(nil),                                        // 71: google.cloud.dataproc.v1.ExecutorStageSummary
+	(*SqlExecutionUiData)(nil),                                          // 72: google.cloud.dataproc.v1.SqlExecutionUiData
+	(*SparkPlanGraph)(nil),                                              // 73: google.cloud.dataproc.v1.SparkPlanGraph
+	(*RddOperationGraph)(nil),                                           // 74: google.cloud.dataproc.v1.RddOperationGraph
+	(*ApplicationEnvironmentInfo)(nil),                                  // 75: google.cloud.dataproc.v1.ApplicationEnvironmentInfo
+	(*JobsSummary)(nil),                                                 // 76: google.cloud.dataproc.v1.JobsSummary
+	(*StagesSummary)(nil),                                               // 77: google.cloud.dataproc.v1.StagesSummary
+	(*StageAttemptTasksSummary)(nil),                                    // 78: google.cloud.dataproc.v1.StageAttemptTasksSummary
+	(*ConsolidatedExecutorSummary)(nil),                                 // 79: google.cloud.dataproc.v1.ConsolidatedExecutorSummary
+	(*NativeSqlExecutionUiData)(nil),                                    // 80: google.cloud.dataproc.v1.NativeSqlExecutionUiData
+	(*NativeBuildInfoUiData)(nil),                                       // 81: google.cloud.dataproc.v1.NativeBuildInfoUiData
+	(*longrunningpb.Operation)(nil),                                     // 82: google.longrunning.Operation
 }
 var file_google_cloud_dataproc_v1_sessions_proto_depIdxs = []int32{
 	8,  // 0: google.cloud.dataproc.v1.CreateSessionRequest.session:type_name -> google.cloud.dataproc.v1.Session
 	8,  // 1: google.cloud.dataproc.v1.ListSessionsResponse.sessions:type_name -> google.cloud.dataproc.v1.Session
-	13, // 2: google.cloud.dataproc.v1.Session.create_time:type_name -> google.protobuf.Timestamp
+	57, // 2: google.cloud.dataproc.v1.Session.create_time:type_name -> google.protobuf.Timestamp
 	9,  // 3: google.cloud.dataproc.v1.Session.jupyter_session:type_name -> google.cloud.dataproc.v1.JupyterConfig
 	10, // 4: google.cloud.dataproc.v1.Session.spark_connect_session:type_name -> google.cloud.dataproc.v1.SparkConnectConfig
-	14, // 5: google.cloud.dataproc.v1.Session.runtime_info:type_name -> google.cloud.dataproc.v1.RuntimeInfo
+	58, // 5: google.cloud.dataproc.v1.Session.runtime_info:type_name -> google.cloud.dataproc.v1.RuntimeInfo
 	0,  // 6: google.cloud.dataproc.v1.Session.state:type_name -> google.cloud.dataproc.v1.Session.State
-	13, // 7: google.cloud.dataproc.v1.Session.state_time:type_name -> google.protobuf.Timestamp
-	12, // 8: google.cloud.dataproc.v1.Session.labels:type_name -> google.cloud.dataproc.v1.Session.LabelsEntry
-	15, // 9: google.cloud.dataproc.v1.Session.runtime_config:type_name -> google.cloud.dataproc.v1.RuntimeConfig
-	16, // 10: google.cloud.dataproc.v1.Session.environment_config:type_name -> google.cloud.dataproc.v1.EnvironmentConfig
-	11, // 11: google.cloud.dataproc.v1.Session.state_history:type_name -> google.cloud.dataproc.v1.Session.SessionStateHistory
+	57, // 7: google.cloud.dataproc.v1.Session.state_time:type_name -> google.protobuf.Timestamp
+	56, // 8: google.cloud.dataproc.v1.Session.labels:type_name -> google.cloud.dataproc.v1.Session.LabelsEntry
+	59, // 9: google.cloud.dataproc.v1.Session.runtime_config:type_name -> google.cloud.dataproc.v1.RuntimeConfig
+	60, // 10: google.cloud.dataproc.v1.Session.environment_config:type_name -> google.cloud.dataproc.v1.EnvironmentConfig
+	55, // 11: google.cloud.dataproc.v1.Session.state_history:type_name -> google.cloud.dataproc.v1.Session.SessionStateHistory
 	1,  // 12: google.cloud.dataproc.v1.JupyterConfig.kernel:type_name -> google.cloud.dataproc.v1.JupyterConfig.Kernel
-	0,  // 13: google.cloud.dataproc.v1.Session.SessionStateHistory.state:type_name -> google.cloud.dataproc.v1.Session.State
-	13, // 14: google.cloud.dataproc.v1.Session.SessionStateHistory.state_start_time:type_name -> google.protobuf.Timestamp
-	2,  // 15: google.cloud.dataproc.v1.SessionController.CreateSession:input_type -> google.cloud.dataproc.v1.CreateSessionRequest
-	3,  // 16: google.cloud.dataproc.v1.SessionController.GetSession:input_type -> google.cloud.dataproc.v1.GetSessionRequest
-	4,  // 17: google.cloud.dataproc.v1.SessionController.ListSessions:input_type -> google.cloud.dataproc.v1.ListSessionsRequest
-	6,  // 18: google.cloud.dataproc.v1.SessionController.TerminateSession:input_type -> google.cloud.dataproc.v1.TerminateSessionRequest
-	7,  // 19: google.cloud.dataproc.v1.SessionController.DeleteSession:input_type -> google.cloud.dataproc.v1.DeleteSessionRequest
-	17, // 20: google.cloud.dataproc.v1.SessionController.CreateSession:output_type -> google.longrunning.Operation
-	8,  // 21: google.cloud.dataproc.v1.SessionController.GetSession:output_type -> google.cloud.dataproc.v1.Session
-	5,  // 22: google.cloud.dataproc.v1.SessionController.ListSessions:output_type -> google.cloud.dataproc.v1.ListSessionsResponse
-	17, // 23: google.cloud.dataproc.v1.SessionController.TerminateSession:output_type -> google.longrunning.Operation
-	17, // 24: google.cloud.dataproc.v1.SessionController.DeleteSession:output_type -> google.longrunning.Operation
-	20, // [20:25] is the sub-list for method output_type
-	15, // [15:20] is the sub-list for method input_type
-	15, // [15:15] is the sub-list for extension type_name
-	15, // [15:15] is the sub-list for extension extendee
-	0,  // [0:15] is the sub-list for field type_name
+	61, // 13: google.cloud.dataproc.v1.SearchSessionSparkApplicationsResponse.spark_applications:type_name -> google.cloud.dataproc.v1.SparkApplication
+	62, // 14: google.cloud.dataproc.v1.AccessSessionSparkApplicationResponse.application:type_name -> google.cloud.dataproc.v1.ApplicationInfo
+	63, // 15: google.cloud.dataproc.v1.SearchSessionSparkApplicationJobsRequest.job_status:type_name -> google.cloud.dataproc.v1.JobExecutionStatus
+	64, // 16: google.cloud.dataproc.v1.SearchSessionSparkApplicationJobsResponse.spark_application_jobs:type_name -> google.cloud.dataproc.v1.JobData
+	64, // 17: google.cloud.dataproc.v1.AccessSessionSparkApplicationJobResponse.job_data:type_name -> google.cloud.dataproc.v1.JobData
+	65, // 18: google.cloud.dataproc.v1.SearchSessionSparkApplicationStagesRequest.stage_status:type_name -> google.cloud.dataproc.v1.StageStatus
+	66, // 19: google.cloud.dataproc.v1.SearchSessionSparkApplicationStagesRequest.summary_metrics_mask:type_name -> google.protobuf.FieldMask
+	67, // 20: google.cloud.dataproc.v1.SearchSessionSparkApplicationStagesResponse.spark_application_stages:type_name -> google.cloud.dataproc.v1.StageData
+	66, // 21: google.cloud.dataproc.v1.SearchSessionSparkApplicationStageAttemptsRequest.summary_metrics_mask:type_name -> google.protobuf.FieldMask
+	67, // 22: google.cloud.dataproc.v1.SearchSessionSparkApplicationStageAttemptsResponse.spark_application_stage_attempts:type_name -> google.cloud.dataproc.v1.StageData
+	66, // 23: google.cloud.dataproc.v1.AccessSessionSparkApplicationStageAttemptRequest.summary_metrics_mask:type_name -> google.protobuf.FieldMask
+	67, // 24: google.cloud.dataproc.v1.AccessSessionSparkApplicationStageAttemptResponse.stage_data:type_name -> google.cloud.dataproc.v1.StageData
+	68, // 25: google.cloud.dataproc.v1.SearchSessionSparkApplicationStageAttemptTasksResponse.spark_application_stage_attempt_tasks:type_name -> google.cloud.dataproc.v1.TaskData
+	69, // 26: google.cloud.dataproc.v1.SearchSessionSparkApplicationExecutorsRequest.executor_status:type_name -> google.cloud.dataproc.v1.ExecutorStatus
+	70, // 27: google.cloud.dataproc.v1.SearchSessionSparkApplicationExecutorsResponse.spark_application_executors:type_name -> google.cloud.dataproc.v1.ExecutorSummary
+	71, // 28: google.cloud.dataproc.v1.SearchSessionSparkApplicationExecutorStageSummaryResponse.spark_application_stage_executors:type_name -> google.cloud.dataproc.v1.ExecutorStageSummary
+	72, // 29: google.cloud.dataproc.v1.SearchSessionSparkApplicationSqlQueriesResponse.spark_application_sql_queries:type_name -> google.cloud.dataproc.v1.SqlExecutionUiData
+	72, // 30: google.cloud.dataproc.v1.AccessSessionSparkApplicationSqlQueryResponse.execution_data:type_name -> google.cloud.dataproc.v1.SqlExecutionUiData
+	73, // 31: google.cloud.dataproc.v1.AccessSessionSparkApplicationSqlSparkPlanGraphResponse.spark_plan_graph:type_name -> google.cloud.dataproc.v1.SparkPlanGraph
+	74, // 32: google.cloud.dataproc.v1.AccessSessionSparkApplicationStageRddOperationGraphResponse.rdd_operation_graph:type_name -> google.cloud.dataproc.v1.RddOperationGraph
+	75, // 33: google.cloud.dataproc.v1.AccessSessionSparkApplicationEnvironmentInfoResponse.application_environment_info:type_name -> google.cloud.dataproc.v1.ApplicationEnvironmentInfo
+	76, // 34: google.cloud.dataproc.v1.SummarizeSessionSparkApplicationJobsResponse.jobs_summary:type_name -> google.cloud.dataproc.v1.JobsSummary
+	77, // 35: google.cloud.dataproc.v1.SummarizeSessionSparkApplicationStagesResponse.stages_summary:type_name -> google.cloud.dataproc.v1.StagesSummary
+	78, // 36: google.cloud.dataproc.v1.SummarizeSessionSparkApplicationStageAttemptTasksResponse.stage_attempt_tasks_summary:type_name -> google.cloud.dataproc.v1.StageAttemptTasksSummary
+	79, // 37: google.cloud.dataproc.v1.SummarizeSessionSparkApplicationExecutorsResponse.active_executor_summary:type_name -> google.cloud.dataproc.v1.ConsolidatedExecutorSummary
+	79, // 38: google.cloud.dataproc.v1.SummarizeSessionSparkApplicationExecutorsResponse.dead_executor_summary:type_name -> google.cloud.dataproc.v1.ConsolidatedExecutorSummary
+	79, // 39: google.cloud.dataproc.v1.SummarizeSessionSparkApplicationExecutorsResponse.total_executor_summary:type_name -> google.cloud.dataproc.v1.ConsolidatedExecutorSummary
+	80, // 40: google.cloud.dataproc.v1.SearchSessionSparkApplicationNativeSqlQueriesResponse.spark_application_native_sql_queries:type_name -> google.cloud.dataproc.v1.NativeSqlExecutionUiData
+	80, // 41: google.cloud.dataproc.v1.AccessSessionSparkApplicationNativeSqlQueryResponse.execution_data:type_name -> google.cloud.dataproc.v1.NativeSqlExecutionUiData
+	81, // 42: google.cloud.dataproc.v1.AccessSessionSparkApplicationNativeBuildInfoResponse.execution_data:type_name -> google.cloud.dataproc.v1.NativeBuildInfoUiData
+	0,  // 43: google.cloud.dataproc.v1.Session.SessionStateHistory.state:type_name -> google.cloud.dataproc.v1.Session.State
+	57, // 44: google.cloud.dataproc.v1.Session.SessionStateHistory.state_start_time:type_name -> google.protobuf.Timestamp
+	2,  // 45: google.cloud.dataproc.v1.SessionController.CreateSession:input_type -> google.cloud.dataproc.v1.CreateSessionRequest
+	3,  // 46: google.cloud.dataproc.v1.SessionController.GetSession:input_type -> google.cloud.dataproc.v1.GetSessionRequest
+	4,  // 47: google.cloud.dataproc.v1.SessionController.ListSessions:input_type -> google.cloud.dataproc.v1.ListSessionsRequest
+	6,  // 48: google.cloud.dataproc.v1.SessionController.TerminateSession:input_type -> google.cloud.dataproc.v1.TerminateSessionRequest
+	7,  // 49: google.cloud.dataproc.v1.SessionController.DeleteSession:input_type -> google.cloud.dataproc.v1.DeleteSessionRequest
+	11, // 50: google.cloud.dataproc.v1.SessionController.SearchSessionSparkApplications:input_type -> google.cloud.dataproc.v1.SearchSessionSparkApplicationsRequest
+	13, // 51: google.cloud.dataproc.v1.SessionController.AccessSessionSparkApplication:input_type -> google.cloud.dataproc.v1.AccessSessionSparkApplicationRequest
+	15, // 52: google.cloud.dataproc.v1.SessionController.SearchSessionSparkApplicationJobs:input_type -> google.cloud.dataproc.v1.SearchSessionSparkApplicationJobsRequest
+	17, // 53: google.cloud.dataproc.v1.SessionController.AccessSessionSparkApplicationJob:input_type -> google.cloud.dataproc.v1.AccessSessionSparkApplicationJobRequest
+	19, // 54: google.cloud.dataproc.v1.SessionController.SearchSessionSparkApplicationStages:input_type -> google.cloud.dataproc.v1.SearchSessionSparkApplicationStagesRequest
+	21, // 55: google.cloud.dataproc.v1.SessionController.SearchSessionSparkApplicationStageAttempts:input_type -> google.cloud.dataproc.v1.SearchSessionSparkApplicationStageAttemptsRequest
+	23, // 56: google.cloud.dataproc.v1.SessionController.AccessSessionSparkApplicationStageAttempt:input_type -> google.cloud.dataproc.v1.AccessSessionSparkApplicationStageAttemptRequest
+	25, // 57: google.cloud.dataproc.v1.SessionController.SearchSessionSparkApplicationStageAttemptTasks:input_type -> google.cloud.dataproc.v1.SearchSessionSparkApplicationStageAttemptTasksRequest
+	27, // 58: google.cloud.dataproc.v1.SessionController.SearchSessionSparkApplicationExecutors:input_type -> google.cloud.dataproc.v1.SearchSessionSparkApplicationExecutorsRequest
+	29, // 59: google.cloud.dataproc.v1.SessionController.SearchSessionSparkApplicationExecutorStageSummary:input_type -> google.cloud.dataproc.v1.SearchSessionSparkApplicationExecutorStageSummaryRequest
+	31, // 60: google.cloud.dataproc.v1.SessionController.SearchSessionSparkApplicationSqlQueries:input_type -> google.cloud.dataproc.v1.SearchSessionSparkApplicationSqlQueriesRequest
+	33, // 61: google.cloud.dataproc.v1.SessionController.AccessSessionSparkApplicationSqlQuery:input_type -> google.cloud.dataproc.v1.AccessSessionSparkApplicationSqlQueryRequest
+	35, // 62: google.cloud.dataproc.v1.SessionController.AccessSessionSparkApplicationSqlSparkPlanGraph:input_type -> google.cloud.dataproc.v1.AccessSessionSparkApplicationSqlSparkPlanGraphRequest
+	37, // 63: google.cloud.dataproc.v1.SessionController.AccessSessionSparkApplicationStageRddOperationGraph:input_type -> google.cloud.dataproc.v1.AccessSessionSparkApplicationStageRddOperationGraphRequest
+	39, // 64: google.cloud.dataproc.v1.SessionController.AccessSessionSparkApplicationEnvironmentInfo:input_type -> google.cloud.dataproc.v1.AccessSessionSparkApplicationEnvironmentInfoRequest
+	41, // 65: google.cloud.dataproc.v1.SessionController.SummarizeSessionSparkApplicationJobs:input_type -> google.cloud.dataproc.v1.SummarizeSessionSparkApplicationJobsRequest
+	43, // 66: google.cloud.dataproc.v1.SessionController.SummarizeSessionSparkApplicationStages:input_type -> google.cloud.dataproc.v1.SummarizeSessionSparkApplicationStagesRequest
+	45, // 67: google.cloud.dataproc.v1.SessionController.SummarizeSessionSparkApplicationStageAttemptTasks:input_type -> google.cloud.dataproc.v1.SummarizeSessionSparkApplicationStageAttemptTasksRequest
+	47, // 68: google.cloud.dataproc.v1.SessionController.SummarizeSessionSparkApplicationExecutors:input_type -> google.cloud.dataproc.v1.SummarizeSessionSparkApplicationExecutorsRequest
+	49, // 69: google.cloud.dataproc.v1.SessionController.SearchSessionSparkApplicationNativeSqlQueries:input_type -> google.cloud.dataproc.v1.SearchSessionSparkApplicationNativeSqlQueriesRequest
+	51, // 70: google.cloud.dataproc.v1.SessionController.AccessSessionSparkApplicationNativeSqlQuery:input_type -> google.cloud.dataproc.v1.AccessSessionSparkApplicationNativeSqlQueryRequest
+	53, // 71: google.cloud.dataproc.v1.SessionController.AccessSessionSparkApplicationNativeBuildInfo:input_type -> google.cloud.dataproc.v1.AccessSessionSparkApplicationNativeBuildInfoRequest
+	82, // 72: google.cloud.dataproc.v1.SessionController.CreateSession:output_type -> google.longrunning.Operation
+	8,  // 73: google.cloud.dataproc.v1.SessionController.GetSession:output_type -> google.cloud.dataproc.v1.Session
+	5,  // 74: google.cloud.dataproc.v1.SessionController.ListSessions:output_type -> google.cloud.dataproc.v1.ListSessionsResponse
+	82, // 75: google.cloud.dataproc.v1.SessionController.TerminateSession:output_type -> google.longrunning.Operation
+	82, // 76: google.cloud.dataproc.v1.SessionController.DeleteSession:output_type -> google.longrunning.Operation
+	12, // 77: google.cloud.dataproc.v1.SessionController.SearchSessionSparkApplications:output_type -> google.cloud.dataproc.v1.SearchSessionSparkApplicationsResponse
+	14, // 78: google.cloud.dataproc.v1.SessionController.AccessSessionSparkApplication:output_type -> google.cloud.dataproc.v1.AccessSessionSparkApplicationResponse
+	16, // 79: google.cloud.dataproc.v1.SessionController.SearchSessionSparkApplicationJobs:output_type -> google.cloud.dataproc.v1.SearchSessionSparkApplicationJobsResponse
+	18, // 80: google.cloud.dataproc.v1.SessionController.AccessSessionSparkApplicationJob:output_type -> google.cloud.dataproc.v1.AccessSessionSparkApplicationJobResponse
+	20, // 81: google.cloud.dataproc.v1.SessionController.SearchSessionSparkApplicationStages:output_type -> google.cloud.dataproc.v1.SearchSessionSparkApplicationStagesResponse
+	22, // 82: google.cloud.dataproc.v1.SessionController.SearchSessionSparkApplicationStageAttempts:output_type -> google.cloud.dataproc.v1.SearchSessionSparkApplicationStageAttemptsResponse
+	24, // 83: google.cloud.dataproc.v1.SessionController.AccessSessionSparkApplicationStageAttempt:output_type -> google.cloud.dataproc.v1.AccessSessionSparkApplicationStageAttemptResponse
+	26, // 84: google.cloud.dataproc.v1.SessionController.SearchSessionSparkApplicationStageAttemptTasks:output_type -> google.cloud.dataproc.v1.SearchSessionSparkApplicationStageAttemptTasksResponse
+	28, // 85: google.cloud.dataproc.v1.SessionController.SearchSessionSparkApplicationExecutors:output_type -> google.cloud.dataproc.v1.SearchSessionSparkApplicationExecutorsResponse
+	30, // 86: google.cloud.dataproc.v1.SessionController.SearchSessionSparkApplicationExecutorStageSummary:output_type -> google.cloud.dataproc.v1.SearchSessionSparkApplicationExecutorStageSummaryResponse
+	32, // 87: google.cloud.dataproc.v1.SessionController.SearchSessionSparkApplicationSqlQueries:output_type -> google.cloud.dataproc.v1.SearchSessionSparkApplicationSqlQueriesResponse
+	34, // 88: google.cloud.dataproc.v1.SessionController.AccessSessionSparkApplicationSqlQuery:output_type -> google.cloud.dataproc.v1.AccessSessionSparkApplicationSqlQueryResponse
+	36, // 89: google.cloud.dataproc.v1.SessionController.AccessSessionSparkApplicationSqlSparkPlanGraph:output_type -> google.cloud.dataproc.v1.AccessSessionSparkApplicationSqlSparkPlanGraphResponse
+	38, // 90: google.cloud.dataproc.v1.SessionController.AccessSessionSparkApplicationStageRddOperationGraph:output_type -> google.cloud.dataproc.v1.AccessSessionSparkApplicationStageRddOperationGraphResponse
+	40, // 91: google.cloud.dataproc.v1.SessionController.AccessSessionSparkApplicationEnvironmentInfo:output_type -> google.cloud.dataproc.v1.AccessSessionSparkApplicationEnvironmentInfoResponse
+	42, // 92: google.cloud.dataproc.v1.SessionController.SummarizeSessionSparkApplicationJobs:output_type -> google.cloud.dataproc.v1.SummarizeSessionSparkApplicationJobsResponse
+	44, // 93: google.cloud.dataproc.v1.SessionController.SummarizeSessionSparkApplicationStages:output_type -> google.cloud.dataproc.v1.SummarizeSessionSparkApplicationStagesResponse
+	46, // 94: google.cloud.dataproc.v1.SessionController.SummarizeSessionSparkApplicationStageAttemptTasks:output_type -> google.cloud.dataproc.v1.SummarizeSessionSparkApplicationStageAttemptTasksResponse
+	48, // 95: google.cloud.dataproc.v1.SessionController.SummarizeSessionSparkApplicationExecutors:output_type -> google.cloud.dataproc.v1.SummarizeSessionSparkApplicationExecutorsResponse
+	50, // 96: google.cloud.dataproc.v1.SessionController.SearchSessionSparkApplicationNativeSqlQueries:output_type -> google.cloud.dataproc.v1.SearchSessionSparkApplicationNativeSqlQueriesResponse
+	52, // 97: google.cloud.dataproc.v1.SessionController.AccessSessionSparkApplicationNativeSqlQuery:output_type -> google.cloud.dataproc.v1.AccessSessionSparkApplicationNativeSqlQueryResponse
+	54, // 98: google.cloud.dataproc.v1.SessionController.AccessSessionSparkApplicationNativeBuildInfo:output_type -> google.cloud.dataproc.v1.AccessSessionSparkApplicationNativeBuildInfoResponse
+	72, // [72:99] is the sub-list for method output_type
+	45, // [45:72] is the sub-list for method input_type
+	45, // [45:45] is the sub-list for extension type_name
+	45, // [45:45] is the sub-list for extension extendee
+	0,  // [0:45] is the sub-list for field type_name
 }
 
 func init() { file_google_cloud_dataproc_v1_sessions_proto_init() }
@@ -1120,17 +4368,19 @@ func file_google_cloud_dataproc_v1_sessions_proto_init() {
 		return
 	}
 	file_google_cloud_dataproc_v1_shared_proto_init()
+	file_google_cloud_dataproc_v1_spark_common_proto_init()
 	file_google_cloud_dataproc_v1_sessions_proto_msgTypes[6].OneofWrappers = []any{
 		(*Session_JupyterSession)(nil),
 		(*Session_SparkConnectSession)(nil),
 	}
+	file_google_cloud_dataproc_v1_sessions_proto_msgTypes[13].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_google_cloud_dataproc_v1_sessions_proto_rawDesc), len(file_google_cloud_dataproc_v1_sessions_proto_rawDesc)),
 			NumEnums:      2,
-			NumMessages:   11,
+			NumMessages:   55,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

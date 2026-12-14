@@ -170,6 +170,32 @@ func ExampleCloudProductRegistryReadClient_ListLogicalProductVariants() {
 	}
 }
 
+func ExampleCloudProductRegistryReadClient_ListLogicalProductVariants_all() {
+	ctx := context.Background()
+	// This snippet has been automatically generated and should be regarded as a code template only.
+	// It will require modifications to work:
+	// - It may require correct/in-range values for request initialization.
+	// - It may require specifying regional endpoints when creating the service client as shown in:
+	//   https://pkg.go.dev/cloud.google.com/go#hdr-Client_Options
+	c, err := productregistry.NewCloudProductRegistryReadClient(ctx)
+	if err != nil {
+		// TODO: Handle error.
+	}
+	defer c.Close()
+
+	req := &productregistrypb.ListLogicalProductVariantsRequest{
+		// TODO: Fill request struct fields.
+		// See https://pkg.go.dev/cloud.google.com/go/productregistry/apiv1/productregistrypb#ListLogicalProductVariantsRequest.
+	}
+	for resp, err := range c.ListLogicalProductVariants(ctx, req).All() {
+		if err != nil {
+			// TODO: Handle error and break/return/continue. Iteration will stop after any error.
+		}
+		// TODO: Use resp.
+		_ = resp
+	}
+}
+
 func ExampleCloudProductRegistryReadClient_ListLogicalProducts() {
 	ctx := context.Background()
 	// This snippet has been automatically generated and should be regarded as a code template only.
@@ -207,6 +233,32 @@ func ExampleCloudProductRegistryReadClient_ListLogicalProducts() {
 	}
 }
 
+func ExampleCloudProductRegistryReadClient_ListLogicalProducts_all() {
+	ctx := context.Background()
+	// This snippet has been automatically generated and should be regarded as a code template only.
+	// It will require modifications to work:
+	// - It may require correct/in-range values for request initialization.
+	// - It may require specifying regional endpoints when creating the service client as shown in:
+	//   https://pkg.go.dev/cloud.google.com/go#hdr-Client_Options
+	c, err := productregistry.NewCloudProductRegistryReadClient(ctx)
+	if err != nil {
+		// TODO: Handle error.
+	}
+	defer c.Close()
+
+	req := &productregistrypb.ListLogicalProductsRequest{
+		// TODO: Fill request struct fields.
+		// See https://pkg.go.dev/cloud.google.com/go/productregistry/apiv1/productregistrypb#ListLogicalProductsRequest.
+	}
+	for resp, err := range c.ListLogicalProducts(ctx, req).All() {
+		if err != nil {
+			// TODO: Handle error and break/return/continue. Iteration will stop after any error.
+		}
+		// TODO: Use resp.
+		_ = resp
+	}
+}
+
 func ExampleCloudProductRegistryReadClient_ListProductSuites() {
 	ctx := context.Background()
 	// This snippet has been automatically generated and should be regarded as a code template only.
@@ -241,6 +293,32 @@ func ExampleCloudProductRegistryReadClient_ListProductSuites() {
 		// Otherwise, remove this line. Only populated after
 		// first call to Next(). Not safe for concurrent access.
 		_ = it.Response.(*productregistrypb.ListProductSuitesResponse)
+	}
+}
+
+func ExampleCloudProductRegistryReadClient_ListProductSuites_all() {
+	ctx := context.Background()
+	// This snippet has been automatically generated and should be regarded as a code template only.
+	// It will require modifications to work:
+	// - It may require correct/in-range values for request initialization.
+	// - It may require specifying regional endpoints when creating the service client as shown in:
+	//   https://pkg.go.dev/cloud.google.com/go#hdr-Client_Options
+	c, err := productregistry.NewCloudProductRegistryReadClient(ctx)
+	if err != nil {
+		// TODO: Handle error.
+	}
+	defer c.Close()
+
+	req := &productregistrypb.ListProductSuitesRequest{
+		// TODO: Fill request struct fields.
+		// See https://pkg.go.dev/cloud.google.com/go/productregistry/apiv1/productregistrypb#ListProductSuitesRequest.
+	}
+	for resp, err := range c.ListProductSuites(ctx, req).All() {
+		if err != nil {
+			// TODO: Handle error and break/return/continue. Iteration will stop after any error.
+		}
+		// TODO: Use resp.
+		_ = resp
 	}
 }
 

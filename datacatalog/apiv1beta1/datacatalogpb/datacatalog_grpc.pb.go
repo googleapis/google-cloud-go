@@ -243,7 +243,6 @@ type DataCatalogClient interface {
 	//   - Tag templates.
 	//   - Entries.
 	//   - Entry groups.
-	//
 	// Note, this method cannot be used to manage policies for BigQuery, Pub/Sub
 	// and any external Google Cloud Platform resources synced to Data Catalog.
 	//
@@ -262,7 +261,6 @@ type DataCatalogClient interface {
 	//   - Tag templates.
 	//   - Entries.
 	//   - Entry groups.
-	//
 	// Note, this method cannot be used to manage policies for BigQuery, Pub/Sub
 	// and any external Google Cloud Platform resources synced to Data Catalog.
 	//
@@ -281,7 +279,6 @@ type DataCatalogClient interface {
 	//   - Tag templates.
 	//   - Entries.
 	//   - Entry groups.
-	//
 	// Note, this method cannot be used to manage policies for BigQuery, Pub/Sub
 	// and any external Google Cloud Platform resources synced to Data Catalog.
 	//
@@ -756,7 +753,6 @@ type DataCatalogServer interface {
 	//   - Tag templates.
 	//   - Entries.
 	//   - Entry groups.
-	//
 	// Note, this method cannot be used to manage policies for BigQuery, Pub/Sub
 	// and any external Google Cloud Platform resources synced to Data Catalog.
 	//
@@ -775,7 +771,6 @@ type DataCatalogServer interface {
 	//   - Tag templates.
 	//   - Entries.
 	//   - Entry groups.
-	//
 	// Note, this method cannot be used to manage policies for BigQuery, Pub/Sub
 	// and any external Google Cloud Platform resources synced to Data Catalog.
 	//
@@ -794,7 +789,6 @@ type DataCatalogServer interface {
 	//   - Tag templates.
 	//   - Entries.
 	//   - Entry groups.
-	//
 	// Note, this method cannot be used to manage policies for BigQuery, Pub/Sub
 	// and any external Google Cloud Platform resources synced to Data Catalog.
 	//

@@ -983,6 +983,9 @@ func TestMutateRowsWithAggregates_MergeToCell(t *testing.T) {
 
 	m := NewMutation()
 	m.MergeBytesToCell("f", "q", 0, binary.BigEndian.AppendUint64([]byte{}, 1000))
+	if _, ok := m.ops[0].GetMergeToCell().GetInput().GetKind().(*btpb.Value_BytesValue); !ok {
+		t.Fatalf("MergeBytesToCell input kind = %T, want *btpb.Value_BytesValue", m.ops[0].GetMergeToCell().GetInput().GetKind())
+	}
 	err = table.Apply(ctx, "row1", m)
 	if err != nil {
 		t.Fatalf("Apply failed: %v", err)

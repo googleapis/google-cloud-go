@@ -506,18 +506,18 @@ var File_google_cloud_aiplatform_v1_specialist_pool_service_proto protoreflect.F
 
 const file_google_cloud_aiplatform_v1_specialist_pool_service_proto_rawDesc = "" +
 	"\n" +
-	"8google/cloud/aiplatform/v1/specialist_pool_service.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a*google/cloud/aiplatform/v1/operation.proto\x1a0google/cloud/aiplatform/v1/specialist_pool.proto\x1a#google/longrunning/operations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\"\xba\x01\n" +
-	"\x1bCreateSpecialistPoolRequest\x12A\n" +
-	"\x06parent\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
-	"!locations.googleapis.com/LocationR\x06parent\x12X\n" +
-	"\x0fspecialist_pool\x18\x02 \x01(\v2*.google.cloud.aiplatform.v1.SpecialistPoolB\x03\xe0A\x02R\x0especialistPool\"\x88\x01\n" +
+	"8google/cloud/aiplatform/v1/specialist_pool_service.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a*google/cloud/aiplatform/v1/operation.proto\x1a0google/cloud/aiplatform/v1/specialist_pool.proto\x1a#google/longrunning/operations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\"\xbc\x01\n" +
+	"\x1bCreateSpecialistPoolRequest\x12B\n" +
+	"\x06parent\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
+	"!locations.googleapis.com/LocationR\x06parent\x12Y\n" +
+	"\x0fspecialist_pool\x18\x02 \x01(\v2*.google.cloud.aiplatform.v1.SpecialistPoolB\x04\xe2A\x01\x02R\x0especialistPool\"\x88\x01\n" +
 	"%CreateSpecialistPoolOperationMetadata\x12_\n" +
-	"\x10generic_metadata\x18\x01 \x01(\v24.google.cloud.aiplatform.v1.GenericOperationMetadataR\x0fgenericMetadata\"`\n" +
-	"\x18GetSpecialistPoolRequest\x12D\n" +
-	"\x04name\x18\x01 \x01(\tB0\xe0A\x02\xfaA*\n" +
-	"(aiplatform.googleapis.com/SpecialistPoolR\x04name\"\xd4\x01\n" +
-	"\x1aListSpecialistPoolsRequest\x12A\n" +
-	"\x06parent\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
+	"\x10generic_metadata\x18\x01 \x01(\v24.google.cloud.aiplatform.v1.GenericOperationMetadataR\x0fgenericMetadata\"a\n" +
+	"\x18GetSpecialistPoolRequest\x12E\n" +
+	"\x04name\x18\x01 \x01(\tB1\xe2A\x01\x02\xfaA*\n" +
+	"(aiplatform.googleapis.com/SpecialistPoolR\x04name\"\xd5\x01\n" +
+	"\x1aListSpecialistPoolsRequest\x12B\n" +
+	"\x06parent\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
 	"!locations.googleapis.com/LocationR\x06parent\x12\x1b\n" +
 	"\tpage_size\x18\x02 \x01(\x05R\bpageSize\x12\x1d\n" +
 	"\n" +
@@ -525,17 +525,17 @@ const file_google_cloud_aiplatform_v1_specialist_pool_service_proto_rawDesc = ""
 	"\tread_mask\x18\x04 \x01(\v2\x1a.google.protobuf.FieldMaskR\breadMask\"\x9c\x01\n" +
 	"\x1bListSpecialistPoolsResponse\x12U\n" +
 	"\x10specialist_pools\x18\x01 \x03(\v2*.google.cloud.aiplatform.v1.SpecialistPoolR\x0fspecialistPools\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"y\n" +
-	"\x1bDeleteSpecialistPoolRequest\x12D\n" +
-	"\x04name\x18\x01 \x01(\tB0\xe0A\x02\xfaA*\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"z\n" +
+	"\x1bDeleteSpecialistPoolRequest\x12E\n" +
+	"\x04name\x18\x01 \x01(\tB1\xe2A\x01\x02\xfaA*\n" +
 	"(aiplatform.googleapis.com/SpecialistPoolR\x04name\x12\x14\n" +
-	"\x05force\x18\x02 \x01(\bR\x05force\"\xb9\x01\n" +
-	"\x1bUpdateSpecialistPoolRequest\x12X\n" +
-	"\x0fspecialist_pool\x18\x01 \x01(\v2*.google.cloud.aiplatform.v1.SpecialistPoolB\x03\xe0A\x02R\x0especialistPool\x12@\n" +
-	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x02R\n" +
-	"updateMask\"\xe3\x01\n" +
-	"%UpdateSpecialistPoolOperationMetadata\x12Y\n" +
-	"\x0fspecialist_pool\x18\x01 \x01(\tB0\xe0A\x03\xfaA*\n" +
+	"\x05force\x18\x02 \x01(\bR\x05force\"\xbb\x01\n" +
+	"\x1bUpdateSpecialistPoolRequest\x12Y\n" +
+	"\x0fspecialist_pool\x18\x01 \x01(\v2*.google.cloud.aiplatform.v1.SpecialistPoolB\x04\xe2A\x01\x02R\x0especialistPool\x12A\n" +
+	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x02R\n" +
+	"updateMask\"\xe4\x01\n" +
+	"%UpdateSpecialistPoolOperationMetadata\x12Z\n" +
+	"\x0fspecialist_pool\x18\x01 \x01(\tB1\xe2A\x01\x03\xfaA*\n" +
 	"(aiplatform.googleapis.com/SpecialistPoolR\x0especialistPool\x12_\n" +
 	"\x10generic_metadata\x18\x02 \x01(\v24.google.cloud.aiplatform.v1.GenericOperationMetadataR\x0fgenericMetadata2\x94\n" +
 	"\n" +

@@ -1,0 +1,245 @@
+{
+  "clientLibrary": {
+    "apis": [
+      {
+        "id": "google.cloud.agentregistryendpoint.v1",
+        "version": "v1"
+      }
+    ],
+    "language": "GO",
+    "name": "cloud.google.com/go/agentregistryendpoint/apiv1",
+    "version": "0.1.0"
+  },
+  "snippets": [
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.agentregistryendpoint.v1.Client",
+          "shortName": "Client"
+        },
+        "fullName": "google.cloud.agentregistryendpoint.v1.Client.GetAiApplicationEndpoint",
+        "method": {
+          "fullName": "google.cloud.agentregistryendpoint.v1.AgentRegistryEndpoint.GetAiApplicationEndpoint",
+          "service": {
+            "fullName": "google.cloud.agentregistryendpoint.v1.AgentRegistryEndpoint",
+            "shortName": "AgentRegistryEndpoint"
+          },
+          "shortName": "GetAiApplicationEndpoint"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "agentregistryendpointpb.GetAiApplicationEndpointRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "*agentregistrypb.Endpoint",
+        "shortName": "GetAiApplicationEndpoint"
+      },
+      "description": "GetAiApplicationEndpoint gets an endpoint active within the localized dataplane of the AI\nApplication.",
+      "file": "Client/GetAiApplicationEndpoint/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "agentregistryendpoint_v1_generated_AgentRegistryEndpoint_GetAiApplicationEndpoint_sync",
+      "segments": [
+        {
+          "end": 55,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "agentregistryendpoint GetAiApplicationEndpoint Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.agentregistryendpoint.v1.Client",
+          "shortName": "Client"
+        },
+        "fullName": "google.cloud.agentregistryendpoint.v1.Client.GetAiApplicationMcpServer",
+        "method": {
+          "fullName": "google.cloud.agentregistryendpoint.v1.AgentRegistryEndpoint.GetAiApplicationMcpServer",
+          "service": {
+            "fullName": "google.cloud.agentregistryendpoint.v1.AgentRegistryEndpoint",
+            "shortName": "AgentRegistryEndpoint"
+          },
+          "shortName": "GetAiApplicationMcpServer"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "agentregistryendpointpb.GetAiApplicationMcpServerRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "*agentregistrypb.McpServer",
+        "shortName": "GetAiApplicationMcpServer"
+      },
+      "description": "GetAiApplicationMcpServer gets an MCP server active within the localized dataplane of the AI\nApplication.",
+      "file": "Client/GetAiApplicationMcpServer/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "agentregistryendpoint_v1_generated_AgentRegistryEndpoint_GetAiApplicationMcpServer_sync",
+      "segments": [
+        {
+          "end": 55,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "agentregistryendpoint GetAiApplicationMcpServer Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.agentregistryendpoint.v1.Client",
+          "shortName": "Client"
+        },
+        "fullName": "google.cloud.agentregistryendpoint.v1.Client.ListAiApplicationAgents",
+        "method": {
+          "fullName": "google.cloud.agentregistryendpoint.v1.AgentRegistryEndpoint.ListAiApplicationAgents",
+          "service": {
+            "fullName": "google.cloud.agentregistryendpoint.v1.AgentRegistryEndpoint",
+            "shortName": "AgentRegistryEndpoint"
+          },
+          "shortName": "ListAiApplicationAgents"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "agentregistryendpointpb.ListAiApplicationAgentsRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "AgentIterator",
+        "shortName": "ListAiApplicationAgents"
+      },
+      "description": "ListAiApplicationAgents lists agents active within the localized dataplane of the AI Application.",
+      "file": "Client/ListAiApplicationAgents/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "agentregistryendpoint_v1_generated_AgentRegistryEndpoint_ListAiApplicationAgents_sync",
+      "segments": [
+        {
+          "end": 68,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "agentregistryendpoint ListAiApplicationAgents Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.agentregistryendpoint.v1.Client",
+          "shortName": "Client"
+        },
+        "fullName": "google.cloud.agentregistryendpoint.v1.Client.ListAiApplicationEndpoints",
+        "method": {
+          "fullName": "google.cloud.agentregistryendpoint.v1.AgentRegistryEndpoint.ListAiApplicationEndpoints",
+          "service": {
+            "fullName": "google.cloud.agentregistryendpoint.v1.AgentRegistryEndpoint",
+            "shortName": "AgentRegistryEndpoint"
+          },
+          "shortName": "ListAiApplicationEndpoints"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "agentregistryendpointpb.ListAiApplicationEndpointsRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "EndpointIterator",
+        "shortName": "ListAiApplicationEndpoints"
+      },
+      "description": "ListAiApplicationEndpoints lists endpoints active within the localized dataplane of the AI\nApplication.",
+      "file": "Client/ListAiApplicationEndpoints/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "agentregistryendpoint_v1_generated_AgentRegistryEndpoint_ListAiApplicationEndpoints_sync",
+      "segments": [
+        {
+          "end": 68,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "agentregistryendpoint ListAiApplicationEndpoints Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.agentregistryendpoint.v1.Client",
+          "shortName": "Client"
+        },
+        "fullName": "google.cloud.agentregistryendpoint.v1.Client.ListAiApplicationMcpServers",
+        "method": {
+          "fullName": "google.cloud.agentregistryendpoint.v1.AgentRegistryEndpoint.ListAiApplicationMcpServers",
+          "service": {
+            "fullName": "google.cloud.agentregistryendpoint.v1.AgentRegistryEndpoint",
+            "shortName": "AgentRegistryEndpoint"
+          },
+          "shortName": "ListAiApplicationMcpServers"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "agentregistryendpointpb.ListAiApplicationMcpServersRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "McpServerIterator",
+        "shortName": "ListAiApplicationMcpServers"
+      },
+      "description": "ListAiApplicationMcpServers lists MCP servers active within the localized dataplane of the AI\nApplication.",
+      "file": "Client/ListAiApplicationMcpServers/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "agentregistryendpoint_v1_generated_AgentRegistryEndpoint_ListAiApplicationMcpServers_sync",
+      "segments": [
+        {
+          "end": 68,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "agentregistryendpoint ListAiApplicationMcpServers Sample"
+    }
+  ]
+}

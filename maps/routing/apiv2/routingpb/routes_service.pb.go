@@ -325,9 +325,7 @@ type ComputeRoutesRequest struct {
 	TravelMode RouteTravelMode `protobuf:"varint,4,opt,name=travel_mode,json=travelMode,proto3,enum=google.maps.routing.v2.RouteTravelMode" json:"travel_mode,omitempty"`
 	// Optional. Specifies how to compute the route. The server
 	// attempts to use the selected routing preference to compute the route. If
-	//
-	//	the routing preference results in an error or an extra long latency, then
-	//
+	//  the routing preference results in an error or an extra long latency, then
 	// an error is returned. You can specify this option only when the
 	// `travel_mode` is `DRIVE` or `TWO_WHEELER`, otherwise the request fails.
 	RoutingPreference RoutingPreference `protobuf:"varint,5,opt,name=routing_preference,json=routingPreference,proto3,enum=google.maps.routing.v2.RoutingPreference" json:"routing_preference,omitempty"`

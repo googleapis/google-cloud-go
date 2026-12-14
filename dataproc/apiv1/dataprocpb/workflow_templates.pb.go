@@ -171,13 +171,13 @@ type WorkflowTemplate struct {
 	// Output only. The resource name of the workflow template, as described
 	// in https://cloud.google.com/apis/design/resource_names.
 	//
-	//   - For `projects.regions.workflowTemplates`, the resource name of the
-	//     template has the following format:
-	//     `projects/{project_id}/regions/{region}/workflowTemplates/{template_id}`
+	// * For `projects.regions.workflowTemplates`, the resource name of the
+	//   template has the following format:
+	//   `projects/{project_id}/regions/{region}/workflowTemplates/{template_id}`
 	//
-	//   - For `projects.locations.workflowTemplates`, the resource name of the
-	//     template has the following format:
-	//     `projects/{project_id}/locations/{location}/workflowTemplates/{template_id}`
+	// * For `projects.locations.workflowTemplates`, the resource name of the
+	//   template has the following format:
+	//   `projects/{project_id}/locations/{location}/workflowTemplates/{template_id}`
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Optional. Used to perform a consistent read-modify-write.
 	//
@@ -880,30 +880,30 @@ type TemplateParameter struct {
 	// Also, field paths can reference fields using the following syntax:
 	//
 	// * Values in maps can be referenced by key:
-	//   - labels['key']
-	//   - placement.clusterSelector.clusterLabels['key']
-	//   - placement.managedCluster.labels['key']
-	//   - placement.clusterSelector.clusterLabels['key']
-	//   - jobs['step-id'].labels['key']
+	//     * labels['key']
+	//     * placement.clusterSelector.clusterLabels['key']
+	//     * placement.managedCluster.labels['key']
+	//     * placement.clusterSelector.clusterLabels['key']
+	//     * jobs['step-id'].labels['key']
 	//
 	// * Jobs in the jobs list can be referenced by step-id:
-	//   - jobs['step-id'].hadoopJob.mainJarFileUri
-	//   - jobs['step-id'].hiveJob.queryFileUri
-	//   - jobs['step-id'].pySparkJob.mainPythonFileUri
-	//   - jobs['step-id'].hadoopJob.jarFileUris[0]
-	//   - jobs['step-id'].hadoopJob.archiveUris[0]
-	//   - jobs['step-id'].hadoopJob.fileUris[0]
-	//   - jobs['step-id'].pySparkJob.pythonFileUris[0]
+	//     * jobs['step-id'].hadoopJob.mainJarFileUri
+	//     * jobs['step-id'].hiveJob.queryFileUri
+	//     * jobs['step-id'].pySparkJob.mainPythonFileUri
+	//     * jobs['step-id'].hadoopJob.jarFileUris[0]
+	//     * jobs['step-id'].hadoopJob.archiveUris[0]
+	//     * jobs['step-id'].hadoopJob.fileUris[0]
+	//     * jobs['step-id'].pySparkJob.pythonFileUris[0]
 	//
 	// * Items in repeated fields can be referenced by a zero-based index:
-	//   - jobs['step-id'].sparkJob.args[0]
+	//     * jobs['step-id'].sparkJob.args[0]
 	//
 	// * Other examples:
-	//   - jobs['step-id'].hadoopJob.properties['key']
-	//   - jobs['step-id'].hadoopJob.args[0]
-	//   - jobs['step-id'].hiveJob.scriptVariables['key']
-	//   - jobs['step-id'].hadoopJob.mainJarFileUri
-	//   - placement.clusterSelector.zone
+	//     * jobs['step-id'].hadoopJob.properties['key']
+	//     * jobs['step-id'].hadoopJob.args[0]
+	//     * jobs['step-id'].hiveJob.scriptVariables['key']
+	//     * jobs['step-id'].hadoopJob.mainJarFileUri
+	//     * placement.clusterSelector.zone
 	//
 	// It may not be possible to parameterize maps and repeated fields in their
 	// entirety since only individual map values and individual items in repeated
@@ -1167,13 +1167,13 @@ type WorkflowMetadata struct {
 	// Output only. The resource name of the workflow template as described
 	// in https://cloud.google.com/apis/design/resource_names.
 	//
-	//   - For `projects.regions.workflowTemplates`, the resource name of the
-	//     template has the following format:
-	//     `projects/{project_id}/regions/{region}/workflowTemplates/{template_id}`
+	// * For `projects.regions.workflowTemplates`, the resource name of the
+	//   template has the following format:
+	//   `projects/{project_id}/regions/{region}/workflowTemplates/{template_id}`
 	//
-	//   - For `projects.locations.workflowTemplates`, the resource name of the
-	//     template has the following format:
-	//     `projects/{project_id}/locations/{location}/workflowTemplates/{template_id}`
+	// * For `projects.locations.workflowTemplates`, the resource name of the
+	//   template has the following format:
+	//   `projects/{project_id}/locations/{location}/workflowTemplates/{template_id}`
 	Template string `protobuf:"bytes,1,opt,name=template,proto3" json:"template,omitempty"`
 	// Output only. The version of template at the time of
 	// workflow instantiation.
@@ -1538,13 +1538,13 @@ type CreateWorkflowTemplateRequest struct {
 	// Required. The resource name of the region or location, as described
 	// in https://cloud.google.com/apis/design/resource_names.
 	//
-	//   - For `projects.regions.workflowTemplates.create`, the resource name of the
-	//     region has the following format:
-	//     `projects/{project_id}/regions/{region}`
+	// * For `projects.regions.workflowTemplates.create`, the resource name of the
+	//   region has the following format:
+	//   `projects/{project_id}/regions/{region}`
 	//
-	//   - For `projects.locations.workflowTemplates.create`, the resource name of
-	//     the location has the following format:
-	//     `projects/{project_id}/locations/{location}`
+	// * For `projects.locations.workflowTemplates.create`, the resource name of
+	//   the location has the following format:
+	//   `projects/{project_id}/locations/{location}`
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Required. The Dataproc workflow template to create.
 	Template      *WorkflowTemplate `protobuf:"bytes,2,opt,name=template,proto3" json:"template,omitempty"`
@@ -1602,13 +1602,13 @@ type GetWorkflowTemplateRequest struct {
 	// Required. The resource name of the workflow template, as described
 	// in https://cloud.google.com/apis/design/resource_names.
 	//
-	//   - For `projects.regions.workflowTemplates.get`, the resource name of the
-	//     template has the following format:
-	//     `projects/{project_id}/regions/{region}/workflowTemplates/{template_id}`
+	// * For `projects.regions.workflowTemplates.get`, the resource name of the
+	//   template has the following format:
+	//   `projects/{project_id}/regions/{region}/workflowTemplates/{template_id}`
 	//
-	//   - For `projects.locations.workflowTemplates.get`, the resource name of the
-	//     template has the following format:
-	//     `projects/{project_id}/locations/{location}/workflowTemplates/{template_id}`
+	// * For `projects.locations.workflowTemplates.get`, the resource name of the
+	//   template has the following format:
+	//   `projects/{project_id}/locations/{location}/workflowTemplates/{template_id}`
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Optional. The version of workflow template to retrieve. Only previously
 	// instantiated versions can be retrieved.
@@ -1671,12 +1671,11 @@ type InstantiateWorkflowTemplateRequest struct {
 	//
 	// * For `projects.regions.workflowTemplates.instantiate`, the resource name
 	// of the template has the following format:
+	//   `projects/{project_id}/regions/{region}/workflowTemplates/{template_id}`
 	//
-	//	`projects/{project_id}/regions/{region}/workflowTemplates/{template_id}`
-	//
-	//   - For `projects.locations.workflowTemplates.instantiate`, the resource name
-	//     of the template has the following format:
-	//     `projects/{project_id}/locations/{location}/workflowTemplates/{template_id}`
+	// * For `projects.locations.workflowTemplates.instantiate`, the resource name
+	//   of the template has the following format:
+	//   `projects/{project_id}/locations/{location}/workflowTemplates/{template_id}`
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Optional. The version of workflow template to instantiate. If specified,
 	// the workflow will be instantiated only if the current version of
@@ -1766,13 +1765,13 @@ type InstantiateInlineWorkflowTemplateRequest struct {
 	// Required. The resource name of the region or location, as described
 	// in https://cloud.google.com/apis/design/resource_names.
 	//
-	//   - For `projects.regions.workflowTemplates,instantiateinline`, the resource
-	//     name of the region has the following format:
-	//     `projects/{project_id}/regions/{region}`
+	// * For `projects.regions.workflowTemplates,instantiateinline`, the resource
+	//   name of the region has the following format:
+	//   `projects/{project_id}/regions/{region}`
 	//
-	//   - For `projects.locations.workflowTemplates.instantiateinline`, the
-	//     resource name of the location has the following format:
-	//     `projects/{project_id}/locations/{location}`
+	// * For `projects.locations.workflowTemplates.instantiateinline`, the
+	//   resource name of the location has the following format:
+	//   `projects/{project_id}/locations/{location}`
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Required. The workflow template to instantiate.
 	Template *WorkflowTemplate `protobuf:"bytes,2,opt,name=template,proto3" json:"template,omitempty"`
@@ -1895,13 +1894,13 @@ type ListWorkflowTemplatesRequest struct {
 	// Required. The resource name of the region or location, as described
 	// in https://cloud.google.com/apis/design/resource_names.
 	//
-	//   - For `projects.regions.workflowTemplates,list`, the resource
-	//     name of the region has the following format:
-	//     `projects/{project_id}/regions/{region}`
+	// * For `projects.regions.workflowTemplates,list`, the resource
+	//   name of the region has the following format:
+	//   `projects/{project_id}/regions/{region}`
 	//
-	//   - For `projects.locations.workflowTemplates.list`, the
-	//     resource name of the location has the following format:
-	//     `projects/{project_id}/locations/{location}`
+	// * For `projects.locations.workflowTemplates.list`, the
+	//   resource name of the location has the following format:
+	//   `projects/{project_id}/locations/{location}`
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Optional. The maximum number of results to return in each response.
 	PageSize int32 `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
@@ -2041,12 +2040,11 @@ type DeleteWorkflowTemplateRequest struct {
 	//
 	// * For `projects.regions.workflowTemplates.delete`, the resource name
 	// of the template has the following format:
+	//   `projects/{project_id}/regions/{region}/workflowTemplates/{template_id}`
 	//
-	//	`projects/{project_id}/regions/{region}/workflowTemplates/{template_id}`
-	//
-	//   - For `projects.locations.workflowTemplates.instantiate`, the resource name
-	//     of the template has the following format:
-	//     `projects/{project_id}/locations/{location}/workflowTemplates/{template_id}`
+	// * For `projects.locations.workflowTemplates.instantiate`, the resource name
+	//   of the template has the following format:
+	//   `projects/{project_id}/locations/{location}/workflowTemplates/{template_id}`
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Optional. The version of workflow template to delete. If specified,
 	// will only delete the template if the current server version matches
@@ -2123,14 +2121,14 @@ type WorkflowTemplate_EncryptionConfig struct {
 	// args](https://cloud.google.com/dataproc/docs/reference/rest/v1/SparkRJob)
 	// * [PySparkJob
 	// args](https://cloud.google.com/dataproc/docs/reference/rest/v1/PySparkJob)
-	//   - [SparkSqlJob](https://cloud.google.com/dataproc/docs/reference/rest/v1/SparkSqlJob)
-	//     scriptVariables and queryList.queries
-	//   - [HiveJob](https://cloud.google.com/dataproc/docs/reference/rest/v1/HiveJob)
-	//     scriptVariables and queryList.queries
-	//   - [PigJob](https://cloud.google.com/dataproc/docs/reference/rest/v1/PigJob)
-	//     scriptVariables and queryList.queries
-	//   - [PrestoJob](https://cloud.google.com/dataproc/docs/reference/rest/v1/PrestoJob)
-	//     scriptVariables and queryList.queries
+	// * [SparkSqlJob](https://cloud.google.com/dataproc/docs/reference/rest/v1/SparkSqlJob)
+	//   scriptVariables and queryList.queries
+	// * [HiveJob](https://cloud.google.com/dataproc/docs/reference/rest/v1/HiveJob)
+	//   scriptVariables and queryList.queries
+	// * [PigJob](https://cloud.google.com/dataproc/docs/reference/rest/v1/PigJob)
+	//   scriptVariables and queryList.queries
+	// * [PrestoJob](https://cloud.google.com/dataproc/docs/reference/rest/v1/PrestoJob)
+	//   scriptVariables and queryList.queries
 	KmsKey        string `protobuf:"bytes,1,opt,name=kms_key,json=kmsKey,proto3" json:"kms_key,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

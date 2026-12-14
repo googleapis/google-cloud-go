@@ -8,7 +8,7 @@
     ],
     "language": "GO",
     "name": "cloud.google.com/go/gsuiteaddons/apiv1",
-    "version": "1.14.1"
+    "version": "1.15.0"
   },
   "snippets": [
     {
@@ -147,6 +147,52 @@
         }
       ],
       "title": "gsuiteaddons GetAuthorization Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.gsuiteaddons.v1.Client",
+          "shortName": "Client"
+        },
+        "fullName": "google.cloud.gsuiteaddons.v1.Client.GetChatAppConfig",
+        "method": {
+          "fullName": "google.cloud.gsuiteaddons.v1.GSuiteAddOns.GetChatAppConfig",
+          "service": {
+            "fullName": "google.cloud.gsuiteaddons.v1.GSuiteAddOns",
+            "shortName": "GSuiteAddOns"
+          },
+          "shortName": "GetChatAppConfig"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "gsuiteaddonspb.GetChatAppConfigRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "*gsuiteaddonspb.ChatAppConfig",
+        "shortName": "GetChatAppConfig"
+      },
+      "description": "GetChatAppConfig gets the Chat app configuration of a project. Only Chat apps built as\nGoogle Workspace add-ons are supported. Each Google Cloud project has\nexactly one Chat app configuration.\n\nRequires authenticating and authorizing with user credentials and the\n`gsuiteaddons.chatAppConfigs.get` and `chat.bots.get` IAM permissions on\nthe project.",
+      "file": "Client/GetChatAppConfig/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "gsuiteaddons_v1_generated_GSuiteAddOns_GetChatAppConfig_sync",
+      "segments": [
+        {
+          "end": 55,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "gsuiteaddons GetChatAppConfig Sample"
     },
     {
       "clientMethod": {
@@ -421,6 +467,52 @@
         }
       ],
       "title": "gsuiteaddons UninstallDeployment Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.cloud.gsuiteaddons.v1.Client",
+          "shortName": "Client"
+        },
+        "fullName": "google.cloud.gsuiteaddons.v1.Client.UpdateChatAppConfig",
+        "method": {
+          "fullName": "google.cloud.gsuiteaddons.v1.GSuiteAddOns.UpdateChatAppConfig",
+          "service": {
+            "fullName": "google.cloud.gsuiteaddons.v1.GSuiteAddOns",
+            "shortName": "GSuiteAddOns"
+          },
+          "shortName": "UpdateChatAppConfig"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "gsuiteaddonspb.UpdateChatAppConfigRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "*gsuiteaddonspb.ChatAppConfig",
+        "shortName": "UpdateChatAppConfig"
+      },
+      "description": "UpdateChatAppConfig updates the Chat app configuration of a project. Only Chat apps built as\nGoogle Workspace add-ons are supported. Each Google Cloud project has\nexactly one Chat app configuration.\n\nRequires authenticating and authorizing with user credentials and the\n`gsuiteaddons.chatAppConfigs.update`, `chat.bots.update` and\n`chat.bots.get` IAM permissions on the project.",
+      "file": "Client/UpdateChatAppConfig/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "gsuiteaddons_v1_generated_GSuiteAddOns_UpdateChatAppConfig_sync",
+      "segments": [
+        {
+          "end": 55,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "gsuiteaddons UpdateChatAppConfig Sample"
     }
   ]
 }

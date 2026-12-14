@@ -1088,7 +1088,7 @@ func (c *restClient) ComputeContacts(ctx context.Context, req *essentialcontacts
 		params.Add("$alt", "json;enum-encoding=int")
 		if items := req.GetNotificationCategories(); len(items) > 0 {
 			for _, item := range items {
-				params.Add("notificationCategories", fmt.Sprintf("%v", item))
+				params.Add("notificationCategories", fmt.Sprintf("%v", int32(item)))
 			}
 		}
 		if req.GetPageSize() != 0 {

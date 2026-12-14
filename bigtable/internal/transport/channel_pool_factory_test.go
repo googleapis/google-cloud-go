@@ -132,10 +132,10 @@ func TestCreateAndStartManagedChannelPool_BigtableConnPool(t *testing.T) {
 		t.Error("Expected pool to be non-nil")
 	}
 	if mPool.Dsm == nil {
-		t.Error("Expected DSM to be started for Bigtable pool")
+		t.Error("Expected DSM to be constructed for Bigtable pool")
 	}
-	if mPool.ConnRecycler == nil {
-		t.Error("Expected connection recycler to be started for Bigtable pool")
+	if mPool.ConnRecycler != nil {
+		t.Error("Expected connection recycler to be nil when disabled by default")
 	}
 }
 

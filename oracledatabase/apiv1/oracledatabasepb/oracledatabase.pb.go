@@ -323,6 +323,88 @@ func (x *CreateCloudExadataInfrastructureRequest) GetRequestId() string {
 	return ""
 }
 
+// The request for `CloudExadataInfrastructure.Update`.
+type UpdateCloudExadataInfrastructureRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Optional. Field mask is used to specify the fields to be overwritten in the
+	// Exadata resource by the update. The fields specified in the `update_mask`
+	// are relative to the resource, not the full request. A field will be
+	// overwritten if it is in the mask. If the user does not provide a mask then
+	// the service treats this as an implied field mask equivalent to all fields
+	// that are populated (have a non-empty value). To clear or unset a field, the
+	// field must be explicitly specified in the `update_mask`.
+	UpdateMask *fieldmaskpb.FieldMask `protobuf:"bytes,1,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
+	// Required. The resource being updated. Note only `labels` can be updated.
+	// The provided `labels` will completely replace the existing labels.
+	// Any existing label keys that are not included in the update request will be
+	// deleted. Not providing `labels` and `update_mask` will not update the
+	// labels. To clear all labels, specify `labels` in the `update_mask` and omit
+	// or leave the `labels` field empty in the update request.
+	CloudExadataInfrastructure *CloudExadataInfrastructure `protobuf:"bytes,2,opt,name=cloud_exadata_infrastructure,json=cloudExadataInfrastructure,proto3" json:"cloud_exadata_infrastructure,omitempty"`
+	// Optional. An optional ID to identify the request. This value is used to
+	// identify duplicate requests. If you make a request with the same request ID
+	// and the original request is still in progress or completed, the server
+	// ignores the second request. This prevents clients from
+	// accidentally creating duplicate commitments.
+	//
+	// The request ID must be a valid UUID with the exception that zero UUID is
+	// not supported (00000000-0000-0000-0000-000000000000).
+	RequestId     string `protobuf:"bytes,3,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateCloudExadataInfrastructureRequest) Reset() {
+	*x = UpdateCloudExadataInfrastructureRequest{}
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateCloudExadataInfrastructureRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateCloudExadataInfrastructureRequest) ProtoMessage() {}
+
+func (x *UpdateCloudExadataInfrastructureRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateCloudExadataInfrastructureRequest.ProtoReflect.Descriptor instead.
+func (*UpdateCloudExadataInfrastructureRequest) Descriptor() ([]byte, []int) {
+	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *UpdateCloudExadataInfrastructureRequest) GetUpdateMask() *fieldmaskpb.FieldMask {
+	if x != nil {
+		return x.UpdateMask
+	}
+	return nil
+}
+
+func (x *UpdateCloudExadataInfrastructureRequest) GetCloudExadataInfrastructure() *CloudExadataInfrastructure {
+	if x != nil {
+		return x.CloudExadataInfrastructure
+	}
+	return nil
+}
+
+func (x *UpdateCloudExadataInfrastructureRequest) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
+	}
+	return ""
+}
+
 // The request for `CloudExadataInfrastructure.Delete`.
 type DeleteCloudExadataInfrastructureRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -349,7 +431,7 @@ type DeleteCloudExadataInfrastructureRequest struct {
 
 func (x *DeleteCloudExadataInfrastructureRequest) Reset() {
 	*x = DeleteCloudExadataInfrastructureRequest{}
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[4]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -361,7 +443,7 @@ func (x *DeleteCloudExadataInfrastructureRequest) String() string {
 func (*DeleteCloudExadataInfrastructureRequest) ProtoMessage() {}
 
 func (x *DeleteCloudExadataInfrastructureRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[4]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -374,7 +456,7 @@ func (x *DeleteCloudExadataInfrastructureRequest) ProtoReflect() protoreflect.Me
 
 // Deprecated: Use DeleteCloudExadataInfrastructureRequest.ProtoReflect.Descriptor instead.
 func (*DeleteCloudExadataInfrastructureRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{4}
+	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *DeleteCloudExadataInfrastructureRequest) GetName() string {
@@ -418,7 +500,7 @@ type ListCloudVmClustersRequest struct {
 
 func (x *ListCloudVmClustersRequest) Reset() {
 	*x = ListCloudVmClustersRequest{}
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[5]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -430,7 +512,7 @@ func (x *ListCloudVmClustersRequest) String() string {
 func (*ListCloudVmClustersRequest) ProtoMessage() {}
 
 func (x *ListCloudVmClustersRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[5]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -443,7 +525,7 @@ func (x *ListCloudVmClustersRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListCloudVmClustersRequest.ProtoReflect.Descriptor instead.
 func (*ListCloudVmClustersRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{5}
+	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *ListCloudVmClustersRequest) GetParent() string {
@@ -490,7 +572,7 @@ type ListCloudVmClustersResponse struct {
 
 func (x *ListCloudVmClustersResponse) Reset() {
 	*x = ListCloudVmClustersResponse{}
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[6]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -502,7 +584,7 @@ func (x *ListCloudVmClustersResponse) String() string {
 func (*ListCloudVmClustersResponse) ProtoMessage() {}
 
 func (x *ListCloudVmClustersResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[6]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -515,7 +597,7 @@ func (x *ListCloudVmClustersResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListCloudVmClustersResponse.ProtoReflect.Descriptor instead.
 func (*ListCloudVmClustersResponse) Descriptor() ([]byte, []int) {
-	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{6}
+	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *ListCloudVmClustersResponse) GetCloudVmClusters() []*CloudVmCluster {
@@ -551,7 +633,7 @@ type GetCloudVmClusterRequest struct {
 
 func (x *GetCloudVmClusterRequest) Reset() {
 	*x = GetCloudVmClusterRequest{}
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[7]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -563,7 +645,7 @@ func (x *GetCloudVmClusterRequest) String() string {
 func (*GetCloudVmClusterRequest) ProtoMessage() {}
 
 func (x *GetCloudVmClusterRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[7]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -576,7 +658,7 @@ func (x *GetCloudVmClusterRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetCloudVmClusterRequest.ProtoReflect.Descriptor instead.
 func (*GetCloudVmClusterRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{7}
+	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *GetCloudVmClusterRequest) GetName() string {
@@ -614,7 +696,7 @@ type CreateCloudVmClusterRequest struct {
 
 func (x *CreateCloudVmClusterRequest) Reset() {
 	*x = CreateCloudVmClusterRequest{}
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[8]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -626,7 +708,7 @@ func (x *CreateCloudVmClusterRequest) String() string {
 func (*CreateCloudVmClusterRequest) ProtoMessage() {}
 
 func (x *CreateCloudVmClusterRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[8]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -639,7 +721,7 @@ func (x *CreateCloudVmClusterRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateCloudVmClusterRequest.ProtoReflect.Descriptor instead.
 func (*CreateCloudVmClusterRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{8}
+	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *CreateCloudVmClusterRequest) GetParent() string {
@@ -664,6 +746,86 @@ func (x *CreateCloudVmClusterRequest) GetCloudVmCluster() *CloudVmCluster {
 }
 
 func (x *CreateCloudVmClusterRequest) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
+	}
+	return ""
+}
+
+// The request for `CloudVmCluster.Update`.
+type UpdateCloudVmClusterRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Optional. A mask specifying which fields in the VM Cluster should be
+	// updated. A field specified in the mask is overwritten. If a mask isn't
+	// provided, the service treats this as an implied field mask equivalent to
+	// all fields that are populated (have a non-empty value). To clear or unset
+	// a field, the field must be explicitly specified in the `update_mask`.
+	UpdateMask *fieldmaskpb.FieldMask `protobuf:"bytes,1,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
+	// Required. The resource being updated. Note only `labels` can be updated.
+	// The provided `labels` will completely replace the existing labels.
+	// Any existing label keys that are not included in the update request will be
+	// deleted. Not providing `labels` and `update_mask` will not update the
+	// labels. To clear all labels, specify `labels` in the `update_mask` and omit
+	// or leave the `labels` field empty in the update request.
+	CloudVmCluster *CloudVmCluster `protobuf:"bytes,2,opt,name=cloud_vm_cluster,json=cloudVmCluster,proto3" json:"cloud_vm_cluster,omitempty"`
+	// Optional. An optional ID to identify the request. This value is used to
+	// identify duplicate requests. If you make a request with the same request ID
+	// and the original request is still in progress or completed, the server
+	// ignores the second request. This prevents clients from
+	// accidentally creating duplicate commitments.
+	//
+	// The request ID must be a valid UUID with the exception that zero UUID is
+	// not supported (00000000-0000-0000-0000-000000000000).
+	RequestId     string `protobuf:"bytes,3,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateCloudVmClusterRequest) Reset() {
+	*x = UpdateCloudVmClusterRequest{}
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateCloudVmClusterRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateCloudVmClusterRequest) ProtoMessage() {}
+
+func (x *UpdateCloudVmClusterRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateCloudVmClusterRequest.ProtoReflect.Descriptor instead.
+func (*UpdateCloudVmClusterRequest) Descriptor() ([]byte, []int) {
+	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *UpdateCloudVmClusterRequest) GetUpdateMask() *fieldmaskpb.FieldMask {
+	if x != nil {
+		return x.UpdateMask
+	}
+	return nil
+}
+
+func (x *UpdateCloudVmClusterRequest) GetCloudVmCluster() *CloudVmCluster {
+	if x != nil {
+		return x.CloudVmCluster
+	}
+	return nil
+}
+
+func (x *UpdateCloudVmClusterRequest) GetRequestId() string {
 	if x != nil {
 		return x.RequestId
 	}
@@ -695,7 +857,7 @@ type DeleteCloudVmClusterRequest struct {
 
 func (x *DeleteCloudVmClusterRequest) Reset() {
 	*x = DeleteCloudVmClusterRequest{}
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[9]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -707,7 +869,7 @@ func (x *DeleteCloudVmClusterRequest) String() string {
 func (*DeleteCloudVmClusterRequest) ProtoMessage() {}
 
 func (x *DeleteCloudVmClusterRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[9]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -720,7 +882,7 @@ func (x *DeleteCloudVmClusterRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteCloudVmClusterRequest.ProtoReflect.Descriptor instead.
 func (*DeleteCloudVmClusterRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{9}
+	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *DeleteCloudVmClusterRequest) GetName() string {
@@ -762,7 +924,7 @@ type ListEntitlementsRequest struct {
 
 func (x *ListEntitlementsRequest) Reset() {
 	*x = ListEntitlementsRequest{}
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[10]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -774,7 +936,7 @@ func (x *ListEntitlementsRequest) String() string {
 func (*ListEntitlementsRequest) ProtoMessage() {}
 
 func (x *ListEntitlementsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[10]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -787,7 +949,7 @@ func (x *ListEntitlementsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListEntitlementsRequest.ProtoReflect.Descriptor instead.
 func (*ListEntitlementsRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{10}
+	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *ListEntitlementsRequest) GetParent() string {
@@ -824,7 +986,7 @@ type ListEntitlementsResponse struct {
 
 func (x *ListEntitlementsResponse) Reset() {
 	*x = ListEntitlementsResponse{}
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[11]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -836,7 +998,7 @@ func (x *ListEntitlementsResponse) String() string {
 func (*ListEntitlementsResponse) ProtoMessage() {}
 
 func (x *ListEntitlementsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[11]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -849,7 +1011,7 @@ func (x *ListEntitlementsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListEntitlementsResponse.ProtoReflect.Descriptor instead.
 func (*ListEntitlementsResponse) Descriptor() ([]byte, []int) {
-	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{11}
+	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *ListEntitlementsResponse) GetEntitlements() []*Entitlement {
@@ -884,7 +1046,7 @@ type ListDbServersRequest struct {
 
 func (x *ListDbServersRequest) Reset() {
 	*x = ListDbServersRequest{}
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[12]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -896,7 +1058,7 @@ func (x *ListDbServersRequest) String() string {
 func (*ListDbServersRequest) ProtoMessage() {}
 
 func (x *ListDbServersRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[12]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -909,7 +1071,7 @@ func (x *ListDbServersRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListDbServersRequest.ProtoReflect.Descriptor instead.
 func (*ListDbServersRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{12}
+	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *ListDbServersRequest) GetParent() string {
@@ -946,7 +1108,7 @@ type ListDbServersResponse struct {
 
 func (x *ListDbServersResponse) Reset() {
 	*x = ListDbServersResponse{}
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[13]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -958,7 +1120,7 @@ func (x *ListDbServersResponse) String() string {
 func (*ListDbServersResponse) ProtoMessage() {}
 
 func (x *ListDbServersResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[13]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -971,7 +1133,7 @@ func (x *ListDbServersResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListDbServersResponse.ProtoReflect.Descriptor instead.
 func (*ListDbServersResponse) Descriptor() ([]byte, []int) {
-	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{13}
+	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *ListDbServersResponse) GetDbServers() []*DbServer {
@@ -1007,7 +1169,7 @@ type ListDbNodesRequest struct {
 
 func (x *ListDbNodesRequest) Reset() {
 	*x = ListDbNodesRequest{}
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[14]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1019,7 +1181,7 @@ func (x *ListDbNodesRequest) String() string {
 func (*ListDbNodesRequest) ProtoMessage() {}
 
 func (x *ListDbNodesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[14]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1032,7 +1194,7 @@ func (x *ListDbNodesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListDbNodesRequest.ProtoReflect.Descriptor instead.
 func (*ListDbNodesRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{14}
+	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *ListDbNodesRequest) GetParent() string {
@@ -1069,7 +1231,7 @@ type ListDbNodesResponse struct {
 
 func (x *ListDbNodesResponse) Reset() {
 	*x = ListDbNodesResponse{}
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[15]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1081,7 +1243,7 @@ func (x *ListDbNodesResponse) String() string {
 func (*ListDbNodesResponse) ProtoMessage() {}
 
 func (x *ListDbNodesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[15]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1094,7 +1256,7 @@ func (x *ListDbNodesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListDbNodesResponse.ProtoReflect.Descriptor instead.
 func (*ListDbNodesResponse) Descriptor() ([]byte, []int) {
-	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{15}
+	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *ListDbNodesResponse) GetDbNodes() []*DbNode {
@@ -1134,7 +1296,7 @@ type ListGiVersionsRequest struct {
 
 func (x *ListGiVersionsRequest) Reset() {
 	*x = ListGiVersionsRequest{}
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[16]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1146,7 +1308,7 @@ func (x *ListGiVersionsRequest) String() string {
 func (*ListGiVersionsRequest) ProtoMessage() {}
 
 func (x *ListGiVersionsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[16]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1159,7 +1321,7 @@ func (x *ListGiVersionsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListGiVersionsRequest.ProtoReflect.Descriptor instead.
 func (*ListGiVersionsRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{16}
+	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *ListGiVersionsRequest) GetParent() string {
@@ -1203,7 +1365,7 @@ type ListGiVersionsResponse struct {
 
 func (x *ListGiVersionsResponse) Reset() {
 	*x = ListGiVersionsResponse{}
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[17]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1215,7 +1377,7 @@ func (x *ListGiVersionsResponse) String() string {
 func (*ListGiVersionsResponse) ProtoMessage() {}
 
 func (x *ListGiVersionsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[17]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1228,7 +1390,7 @@ func (x *ListGiVersionsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListGiVersionsResponse.ProtoReflect.Descriptor instead.
 func (*ListGiVersionsResponse) Descriptor() ([]byte, []int) {
-	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{17}
+	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *ListGiVersionsResponse) GetGiVersions() []*GiVersion {
@@ -1269,7 +1431,7 @@ type ListDbSystemShapesRequest struct {
 
 func (x *ListDbSystemShapesRequest) Reset() {
 	*x = ListDbSystemShapesRequest{}
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[18]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1281,7 +1443,7 @@ func (x *ListDbSystemShapesRequest) String() string {
 func (*ListDbSystemShapesRequest) ProtoMessage() {}
 
 func (x *ListDbSystemShapesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[18]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1294,7 +1456,7 @@ func (x *ListDbSystemShapesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListDbSystemShapesRequest.ProtoReflect.Descriptor instead.
 func (*ListDbSystemShapesRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{18}
+	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *ListDbSystemShapesRequest) GetParent() string {
@@ -1338,7 +1500,7 @@ type ListDbSystemShapesResponse struct {
 
 func (x *ListDbSystemShapesResponse) Reset() {
 	*x = ListDbSystemShapesResponse{}
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[19]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1350,7 +1512,7 @@ func (x *ListDbSystemShapesResponse) String() string {
 func (*ListDbSystemShapesResponse) ProtoMessage() {}
 
 func (x *ListDbSystemShapesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[19]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1363,7 +1525,7 @@ func (x *ListDbSystemShapesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListDbSystemShapesResponse.ProtoReflect.Descriptor instead.
 func (*ListDbSystemShapesResponse) Descriptor() ([]byte, []int) {
-	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{19}
+	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *ListDbSystemShapesResponse) GetDbSystemShapes() []*DbSystemShape {
@@ -1410,7 +1572,7 @@ type OperationMetadata struct {
 
 func (x *OperationMetadata) Reset() {
 	*x = OperationMetadata{}
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[20]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1422,7 +1584,7 @@ func (x *OperationMetadata) String() string {
 func (*OperationMetadata) ProtoMessage() {}
 
 func (x *OperationMetadata) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[20]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1435,7 +1597,7 @@ func (x *OperationMetadata) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OperationMetadata.ProtoReflect.Descriptor instead.
 func (*OperationMetadata) Descriptor() ([]byte, []int) {
-	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{20}
+	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *OperationMetadata) GetCreateTime() *timestamppb.Timestamp {
@@ -1516,7 +1678,7 @@ type ListAutonomousDatabasesRequest struct {
 
 func (x *ListAutonomousDatabasesRequest) Reset() {
 	*x = ListAutonomousDatabasesRequest{}
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[21]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1528,7 +1690,7 @@ func (x *ListAutonomousDatabasesRequest) String() string {
 func (*ListAutonomousDatabasesRequest) ProtoMessage() {}
 
 func (x *ListAutonomousDatabasesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[21]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1541,7 +1703,7 @@ func (x *ListAutonomousDatabasesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListAutonomousDatabasesRequest.ProtoReflect.Descriptor instead.
 func (*ListAutonomousDatabasesRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{21}
+	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *ListAutonomousDatabasesRequest) GetParent() string {
@@ -1595,7 +1757,7 @@ type ListAutonomousDatabasesResponse struct {
 
 func (x *ListAutonomousDatabasesResponse) Reset() {
 	*x = ListAutonomousDatabasesResponse{}
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[22]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1607,7 +1769,7 @@ func (x *ListAutonomousDatabasesResponse) String() string {
 func (*ListAutonomousDatabasesResponse) ProtoMessage() {}
 
 func (x *ListAutonomousDatabasesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[22]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1620,7 +1782,7 @@ func (x *ListAutonomousDatabasesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListAutonomousDatabasesResponse.ProtoReflect.Descriptor instead.
 func (*ListAutonomousDatabasesResponse) Descriptor() ([]byte, []int) {
-	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{22}
+	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *ListAutonomousDatabasesResponse) GetAutonomousDatabases() []*AutonomousDatabase {
@@ -1656,7 +1818,7 @@ type GetAutonomousDatabaseRequest struct {
 
 func (x *GetAutonomousDatabaseRequest) Reset() {
 	*x = GetAutonomousDatabaseRequest{}
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[23]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1668,7 +1830,7 @@ func (x *GetAutonomousDatabaseRequest) String() string {
 func (*GetAutonomousDatabaseRequest) ProtoMessage() {}
 
 func (x *GetAutonomousDatabaseRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[23]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1681,7 +1843,7 @@ func (x *GetAutonomousDatabaseRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetAutonomousDatabaseRequest.ProtoReflect.Descriptor instead.
 func (*GetAutonomousDatabaseRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{23}
+	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *GetAutonomousDatabaseRequest) GetName() string {
@@ -1719,7 +1881,7 @@ type CreateAutonomousDatabaseRequest struct {
 
 func (x *CreateAutonomousDatabaseRequest) Reset() {
 	*x = CreateAutonomousDatabaseRequest{}
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[24]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1731,7 +1893,7 @@ func (x *CreateAutonomousDatabaseRequest) String() string {
 func (*CreateAutonomousDatabaseRequest) ProtoMessage() {}
 
 func (x *CreateAutonomousDatabaseRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[24]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1744,7 +1906,7 @@ func (x *CreateAutonomousDatabaseRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateAutonomousDatabaseRequest.ProtoReflect.Descriptor instead.
 func (*CreateAutonomousDatabaseRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{24}
+	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *CreateAutonomousDatabaseRequest) GetParent() string {
@@ -1779,12 +1941,18 @@ func (x *CreateAutonomousDatabaseRequest) GetRequestId() string {
 type UpdateAutonomousDatabaseRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Optional. Field mask is used to specify the fields to be overwritten in the
-	// Exadata resource by the update. The fields specified in the update_mask are
-	// relative to the resource, not the full request. A field will be overwritten
-	// if it is in the mask. If the user does not provide a mask then all fields
-	// will be overwritten.
+	// Exadata resource by the update. The fields specified in the `update_mask`
+	// are relative to the resource, not the full request. A field will be
+	// overwritten if it is in the mask. If the user does not provide a mask then
+	// the service treats this as an implied field mask equivalent to
+	// all fields that are populated (have a non-empty value). To clear or unset
+	// a field, the field must be explicitly specified in the `update_mask`.
 	UpdateMask *fieldmaskpb.FieldMask `protobuf:"bytes,1,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
-	// Required. The resource being updated
+	// Required. The Autonomous Database resource being updated.
+	// For `labels`, the provided map completely replaces existing labels; any
+	// existing keys not included will be deleted. To clear all labels, specify
+	// `labels` in the `update_mask` and omit or leave the `labels` field empty in
+	// the update request.
 	AutonomousDatabase *AutonomousDatabase `protobuf:"bytes,2,opt,name=autonomous_database,json=autonomousDatabase,proto3" json:"autonomous_database,omitempty"`
 	// Optional. An optional ID to identify the request. This value is used to
 	// identify duplicate requests. If you make a request with the same request ID
@@ -1801,7 +1969,7 @@ type UpdateAutonomousDatabaseRequest struct {
 
 func (x *UpdateAutonomousDatabaseRequest) Reset() {
 	*x = UpdateAutonomousDatabaseRequest{}
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[25]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1813,7 +1981,7 @@ func (x *UpdateAutonomousDatabaseRequest) String() string {
 func (*UpdateAutonomousDatabaseRequest) ProtoMessage() {}
 
 func (x *UpdateAutonomousDatabaseRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[25]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1826,7 +1994,7 @@ func (x *UpdateAutonomousDatabaseRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateAutonomousDatabaseRequest.ProtoReflect.Descriptor instead.
 func (*UpdateAutonomousDatabaseRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{25}
+	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *UpdateAutonomousDatabaseRequest) GetUpdateMask() *fieldmaskpb.FieldMask {
@@ -1871,7 +2039,7 @@ type DeleteAutonomousDatabaseRequest struct {
 
 func (x *DeleteAutonomousDatabaseRequest) Reset() {
 	*x = DeleteAutonomousDatabaseRequest{}
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[26]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1883,7 +2051,7 @@ func (x *DeleteAutonomousDatabaseRequest) String() string {
 func (*DeleteAutonomousDatabaseRequest) ProtoMessage() {}
 
 func (x *DeleteAutonomousDatabaseRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[26]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1896,7 +2064,7 @@ func (x *DeleteAutonomousDatabaseRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteAutonomousDatabaseRequest.ProtoReflect.Descriptor instead.
 func (*DeleteAutonomousDatabaseRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{26}
+	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *DeleteAutonomousDatabaseRequest) GetName() string {
@@ -1927,7 +2095,7 @@ type RestoreAutonomousDatabaseRequest struct {
 
 func (x *RestoreAutonomousDatabaseRequest) Reset() {
 	*x = RestoreAutonomousDatabaseRequest{}
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[27]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1939,7 +2107,7 @@ func (x *RestoreAutonomousDatabaseRequest) String() string {
 func (*RestoreAutonomousDatabaseRequest) ProtoMessage() {}
 
 func (x *RestoreAutonomousDatabaseRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[27]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1952,7 +2120,7 @@ func (x *RestoreAutonomousDatabaseRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RestoreAutonomousDatabaseRequest.ProtoReflect.Descriptor instead.
 func (*RestoreAutonomousDatabaseRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{27}
+	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *RestoreAutonomousDatabaseRequest) GetName() string {
@@ -1981,7 +2149,7 @@ type StopAutonomousDatabaseRequest struct {
 
 func (x *StopAutonomousDatabaseRequest) Reset() {
 	*x = StopAutonomousDatabaseRequest{}
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[28]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1993,7 +2161,7 @@ func (x *StopAutonomousDatabaseRequest) String() string {
 func (*StopAutonomousDatabaseRequest) ProtoMessage() {}
 
 func (x *StopAutonomousDatabaseRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[28]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2006,7 +2174,7 @@ func (x *StopAutonomousDatabaseRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StopAutonomousDatabaseRequest.ProtoReflect.Descriptor instead.
 func (*StopAutonomousDatabaseRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{28}
+	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *StopAutonomousDatabaseRequest) GetName() string {
@@ -2028,7 +2196,7 @@ type StartAutonomousDatabaseRequest struct {
 
 func (x *StartAutonomousDatabaseRequest) Reset() {
 	*x = StartAutonomousDatabaseRequest{}
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[29]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2040,7 +2208,7 @@ func (x *StartAutonomousDatabaseRequest) String() string {
 func (*StartAutonomousDatabaseRequest) ProtoMessage() {}
 
 func (x *StartAutonomousDatabaseRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[29]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2053,7 +2221,7 @@ func (x *StartAutonomousDatabaseRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StartAutonomousDatabaseRequest.ProtoReflect.Descriptor instead.
 func (*StartAutonomousDatabaseRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{29}
+	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *StartAutonomousDatabaseRequest) GetName() string {
@@ -2075,7 +2243,7 @@ type RestartAutonomousDatabaseRequest struct {
 
 func (x *RestartAutonomousDatabaseRequest) Reset() {
 	*x = RestartAutonomousDatabaseRequest{}
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[30]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2087,7 +2255,7 @@ func (x *RestartAutonomousDatabaseRequest) String() string {
 func (*RestartAutonomousDatabaseRequest) ProtoMessage() {}
 
 func (x *RestartAutonomousDatabaseRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[30]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2100,7 +2268,7 @@ func (x *RestartAutonomousDatabaseRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RestartAutonomousDatabaseRequest.ProtoReflect.Descriptor instead.
 func (*RestartAutonomousDatabaseRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{30}
+	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *RestartAutonomousDatabaseRequest) GetName() string {
@@ -2125,7 +2293,7 @@ type SwitchoverAutonomousDatabaseRequest struct {
 
 func (x *SwitchoverAutonomousDatabaseRequest) Reset() {
 	*x = SwitchoverAutonomousDatabaseRequest{}
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[31]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2137,7 +2305,7 @@ func (x *SwitchoverAutonomousDatabaseRequest) String() string {
 func (*SwitchoverAutonomousDatabaseRequest) ProtoMessage() {}
 
 func (x *SwitchoverAutonomousDatabaseRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[31]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2150,7 +2318,7 @@ func (x *SwitchoverAutonomousDatabaseRequest) ProtoReflect() protoreflect.Messag
 
 // Deprecated: Use SwitchoverAutonomousDatabaseRequest.ProtoReflect.Descriptor instead.
 func (*SwitchoverAutonomousDatabaseRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{31}
+	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *SwitchoverAutonomousDatabaseRequest) GetName() string {
@@ -2182,7 +2350,7 @@ type FailoverAutonomousDatabaseRequest struct {
 
 func (x *FailoverAutonomousDatabaseRequest) Reset() {
 	*x = FailoverAutonomousDatabaseRequest{}
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[32]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2194,7 +2362,7 @@ func (x *FailoverAutonomousDatabaseRequest) String() string {
 func (*FailoverAutonomousDatabaseRequest) ProtoMessage() {}
 
 func (x *FailoverAutonomousDatabaseRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[32]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2207,7 +2375,7 @@ func (x *FailoverAutonomousDatabaseRequest) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use FailoverAutonomousDatabaseRequest.ProtoReflect.Descriptor instead.
 func (*FailoverAutonomousDatabaseRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{32}
+	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *FailoverAutonomousDatabaseRequest) GetName() string {
@@ -2237,7 +2405,7 @@ type GetAutonomousDatabaseRefreshableClonesRequest struct {
 
 func (x *GetAutonomousDatabaseRefreshableClonesRequest) Reset() {
 	*x = GetAutonomousDatabaseRefreshableClonesRequest{}
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[33]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2249,7 +2417,7 @@ func (x *GetAutonomousDatabaseRefreshableClonesRequest) String() string {
 func (*GetAutonomousDatabaseRefreshableClonesRequest) ProtoMessage() {}
 
 func (x *GetAutonomousDatabaseRefreshableClonesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[33]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2262,7 +2430,7 @@ func (x *GetAutonomousDatabaseRefreshableClonesRequest) ProtoReflect() protorefl
 
 // Deprecated: Use GetAutonomousDatabaseRefreshableClonesRequest.ProtoReflect.Descriptor instead.
 func (*GetAutonomousDatabaseRefreshableClonesRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{33}
+	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *GetAutonomousDatabaseRefreshableClonesRequest) GetName() string {
@@ -2283,7 +2451,7 @@ type AutonomousDatabaseRefreshableClones struct {
 
 func (x *AutonomousDatabaseRefreshableClones) Reset() {
 	*x = AutonomousDatabaseRefreshableClones{}
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[34]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2295,7 +2463,7 @@ func (x *AutonomousDatabaseRefreshableClones) String() string {
 func (*AutonomousDatabaseRefreshableClones) ProtoMessage() {}
 
 func (x *AutonomousDatabaseRefreshableClones) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[34]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2308,7 +2476,7 @@ func (x *AutonomousDatabaseRefreshableClones) ProtoReflect() protoreflect.Messag
 
 // Deprecated: Use AutonomousDatabaseRefreshableClones.ProtoReflect.Descriptor instead.
 func (*AutonomousDatabaseRefreshableClones) Descriptor() ([]byte, []int) {
-	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{34}
+	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *AutonomousDatabaseRefreshableClones) GetAutonomousDatabaseRefreshableClones() []*AutonomousDatabaseRefreshableClone {
@@ -2335,7 +2503,7 @@ type RefreshAutonomousDatabaseRequest struct {
 
 func (x *RefreshAutonomousDatabaseRequest) Reset() {
 	*x = RefreshAutonomousDatabaseRequest{}
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[35]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2347,7 +2515,7 @@ func (x *RefreshAutonomousDatabaseRequest) String() string {
 func (*RefreshAutonomousDatabaseRequest) ProtoMessage() {}
 
 func (x *RefreshAutonomousDatabaseRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[35]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2360,7 +2528,7 @@ func (x *RefreshAutonomousDatabaseRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RefreshAutonomousDatabaseRequest.ProtoReflect.Descriptor instead.
 func (*RefreshAutonomousDatabaseRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{35}
+	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *RefreshAutonomousDatabaseRequest) GetName() string {
@@ -2398,7 +2566,7 @@ type GenerateAutonomousDatabaseWalletRequest struct {
 
 func (x *GenerateAutonomousDatabaseWalletRequest) Reset() {
 	*x = GenerateAutonomousDatabaseWalletRequest{}
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[36]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2410,7 +2578,7 @@ func (x *GenerateAutonomousDatabaseWalletRequest) String() string {
 func (*GenerateAutonomousDatabaseWalletRequest) ProtoMessage() {}
 
 func (x *GenerateAutonomousDatabaseWalletRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[36]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2423,7 +2591,7 @@ func (x *GenerateAutonomousDatabaseWalletRequest) ProtoReflect() protoreflect.Me
 
 // Deprecated: Use GenerateAutonomousDatabaseWalletRequest.ProtoReflect.Descriptor instead.
 func (*GenerateAutonomousDatabaseWalletRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{36}
+	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *GenerateAutonomousDatabaseWalletRequest) GetName() string {
@@ -2465,7 +2633,7 @@ type GenerateAutonomousDatabaseWalletResponse struct {
 
 func (x *GenerateAutonomousDatabaseWalletResponse) Reset() {
 	*x = GenerateAutonomousDatabaseWalletResponse{}
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[37]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2477,7 +2645,7 @@ func (x *GenerateAutonomousDatabaseWalletResponse) String() string {
 func (*GenerateAutonomousDatabaseWalletResponse) ProtoMessage() {}
 
 func (x *GenerateAutonomousDatabaseWalletResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[37]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2490,7 +2658,7 @@ func (x *GenerateAutonomousDatabaseWalletResponse) ProtoReflect() protoreflect.M
 
 // Deprecated: Use GenerateAutonomousDatabaseWalletResponse.ProtoReflect.Descriptor instead.
 func (*GenerateAutonomousDatabaseWalletResponse) Descriptor() ([]byte, []int) {
-	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{37}
+	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *GenerateAutonomousDatabaseWalletResponse) GetArchiveContent() []byte {
@@ -2518,7 +2686,7 @@ type ListAutonomousDbVersionsRequest struct {
 
 func (x *ListAutonomousDbVersionsRequest) Reset() {
 	*x = ListAutonomousDbVersionsRequest{}
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[38]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2530,7 +2698,7 @@ func (x *ListAutonomousDbVersionsRequest) String() string {
 func (*ListAutonomousDbVersionsRequest) ProtoMessage() {}
 
 func (x *ListAutonomousDbVersionsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[38]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2543,7 +2711,7 @@ func (x *ListAutonomousDbVersionsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListAutonomousDbVersionsRequest.ProtoReflect.Descriptor instead.
 func (*ListAutonomousDbVersionsRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{38}
+	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *ListAutonomousDbVersionsRequest) GetParent() string {
@@ -2580,7 +2748,7 @@ type ListAutonomousDbVersionsResponse struct {
 
 func (x *ListAutonomousDbVersionsResponse) Reset() {
 	*x = ListAutonomousDbVersionsResponse{}
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[39]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2592,7 +2760,7 @@ func (x *ListAutonomousDbVersionsResponse) String() string {
 func (*ListAutonomousDbVersionsResponse) ProtoMessage() {}
 
 func (x *ListAutonomousDbVersionsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[39]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2605,7 +2773,7 @@ func (x *ListAutonomousDbVersionsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListAutonomousDbVersionsResponse.ProtoReflect.Descriptor instead.
 func (*ListAutonomousDbVersionsResponse) Descriptor() ([]byte, []int) {
-	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{39}
+	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *ListAutonomousDbVersionsResponse) GetAutonomousDbVersions() []*AutonomousDbVersion {
@@ -2645,7 +2813,7 @@ type ListAutonomousDatabaseCharacterSetsRequest struct {
 
 func (x *ListAutonomousDatabaseCharacterSetsRequest) Reset() {
 	*x = ListAutonomousDatabaseCharacterSetsRequest{}
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[40]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2657,7 +2825,7 @@ func (x *ListAutonomousDatabaseCharacterSetsRequest) String() string {
 func (*ListAutonomousDatabaseCharacterSetsRequest) ProtoMessage() {}
 
 func (x *ListAutonomousDatabaseCharacterSetsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[40]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2670,7 +2838,7 @@ func (x *ListAutonomousDatabaseCharacterSetsRequest) ProtoReflect() protoreflect
 
 // Deprecated: Use ListAutonomousDatabaseCharacterSetsRequest.ProtoReflect.Descriptor instead.
 func (*ListAutonomousDatabaseCharacterSetsRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{40}
+	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{42}
 }
 
 func (x *ListAutonomousDatabaseCharacterSetsRequest) GetParent() string {
@@ -2714,7 +2882,7 @@ type ListAutonomousDatabaseCharacterSetsResponse struct {
 
 func (x *ListAutonomousDatabaseCharacterSetsResponse) Reset() {
 	*x = ListAutonomousDatabaseCharacterSetsResponse{}
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[41]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2726,7 +2894,7 @@ func (x *ListAutonomousDatabaseCharacterSetsResponse) String() string {
 func (*ListAutonomousDatabaseCharacterSetsResponse) ProtoMessage() {}
 
 func (x *ListAutonomousDatabaseCharacterSetsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[41]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2739,7 +2907,7 @@ func (x *ListAutonomousDatabaseCharacterSetsResponse) ProtoReflect() protoreflec
 
 // Deprecated: Use ListAutonomousDatabaseCharacterSetsResponse.ProtoReflect.Descriptor instead.
 func (*ListAutonomousDatabaseCharacterSetsResponse) Descriptor() ([]byte, []int) {
-	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{41}
+	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{43}
 }
 
 func (x *ListAutonomousDatabaseCharacterSetsResponse) GetAutonomousDatabaseCharacterSets() []*AutonomousDatabaseCharacterSet {
@@ -2782,7 +2950,7 @@ type ListAutonomousDatabaseBackupsRequest struct {
 
 func (x *ListAutonomousDatabaseBackupsRequest) Reset() {
 	*x = ListAutonomousDatabaseBackupsRequest{}
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[42]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2794,7 +2962,7 @@ func (x *ListAutonomousDatabaseBackupsRequest) String() string {
 func (*ListAutonomousDatabaseBackupsRequest) ProtoMessage() {}
 
 func (x *ListAutonomousDatabaseBackupsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[42]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2807,7 +2975,7 @@ func (x *ListAutonomousDatabaseBackupsRequest) ProtoReflect() protoreflect.Messa
 
 // Deprecated: Use ListAutonomousDatabaseBackupsRequest.ProtoReflect.Descriptor instead.
 func (*ListAutonomousDatabaseBackupsRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{42}
+	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{44}
 }
 
 func (x *ListAutonomousDatabaseBackupsRequest) GetParent() string {
@@ -2851,7 +3019,7 @@ type ListAutonomousDatabaseBackupsResponse struct {
 
 func (x *ListAutonomousDatabaseBackupsResponse) Reset() {
 	*x = ListAutonomousDatabaseBackupsResponse{}
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[43]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2863,7 +3031,7 @@ func (x *ListAutonomousDatabaseBackupsResponse) String() string {
 func (*ListAutonomousDatabaseBackupsResponse) ProtoMessage() {}
 
 func (x *ListAutonomousDatabaseBackupsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[43]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2876,7 +3044,7 @@ func (x *ListAutonomousDatabaseBackupsResponse) ProtoReflect() protoreflect.Mess
 
 // Deprecated: Use ListAutonomousDatabaseBackupsResponse.ProtoReflect.Descriptor instead.
 func (*ListAutonomousDatabaseBackupsResponse) Descriptor() ([]byte, []int) {
-	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{43}
+	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{45}
 }
 
 func (x *ListAutonomousDatabaseBackupsResponse) GetAutonomousDatabaseBackups() []*AutonomousDatabaseBackup {
@@ -2926,7 +3094,7 @@ type CreateExadbVmClusterRequest struct {
 
 func (x *CreateExadbVmClusterRequest) Reset() {
 	*x = CreateExadbVmClusterRequest{}
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[44]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2938,7 +3106,7 @@ func (x *CreateExadbVmClusterRequest) String() string {
 func (*CreateExadbVmClusterRequest) ProtoMessage() {}
 
 func (x *CreateExadbVmClusterRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[44]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2951,7 +3119,7 @@ func (x *CreateExadbVmClusterRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateExadbVmClusterRequest.ProtoReflect.Descriptor instead.
 func (*CreateExadbVmClusterRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{44}
+	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{46}
 }
 
 func (x *CreateExadbVmClusterRequest) GetParent() string {
@@ -3003,7 +3171,7 @@ type DeleteExadbVmClusterRequest struct {
 
 func (x *DeleteExadbVmClusterRequest) Reset() {
 	*x = DeleteExadbVmClusterRequest{}
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[45]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3015,7 +3183,7 @@ func (x *DeleteExadbVmClusterRequest) String() string {
 func (*DeleteExadbVmClusterRequest) ProtoMessage() {}
 
 func (x *DeleteExadbVmClusterRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[45]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3028,7 +3196,7 @@ func (x *DeleteExadbVmClusterRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteExadbVmClusterRequest.ProtoReflect.Descriptor instead.
 func (*DeleteExadbVmClusterRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{45}
+	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{47}
 }
 
 func (x *DeleteExadbVmClusterRequest) GetName() string {
@@ -3057,7 +3225,7 @@ type GetExadbVmClusterRequest struct {
 
 func (x *GetExadbVmClusterRequest) Reset() {
 	*x = GetExadbVmClusterRequest{}
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[46]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3069,7 +3237,7 @@ func (x *GetExadbVmClusterRequest) String() string {
 func (*GetExadbVmClusterRequest) ProtoMessage() {}
 
 func (x *GetExadbVmClusterRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[46]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3082,7 +3250,7 @@ func (x *GetExadbVmClusterRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetExadbVmClusterRequest.ProtoReflect.Descriptor instead.
 func (*GetExadbVmClusterRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{46}
+	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{48}
 }
 
 func (x *GetExadbVmClusterRequest) GetName() string {
@@ -3114,7 +3282,7 @@ type ListExadbVmClustersRequest struct {
 
 func (x *ListExadbVmClustersRequest) Reset() {
 	*x = ListExadbVmClustersRequest{}
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[47]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3126,7 +3294,7 @@ func (x *ListExadbVmClustersRequest) String() string {
 func (*ListExadbVmClustersRequest) ProtoMessage() {}
 
 func (x *ListExadbVmClustersRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[47]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3139,7 +3307,7 @@ func (x *ListExadbVmClustersRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListExadbVmClustersRequest.ProtoReflect.Descriptor instead.
 func (*ListExadbVmClustersRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{47}
+	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{49}
 }
 
 func (x *ListExadbVmClustersRequest) GetParent() string {
@@ -3193,7 +3361,7 @@ type ListExadbVmClustersResponse struct {
 
 func (x *ListExadbVmClustersResponse) Reset() {
 	*x = ListExadbVmClustersResponse{}
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[48]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[50]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3205,7 +3373,7 @@ func (x *ListExadbVmClustersResponse) String() string {
 func (*ListExadbVmClustersResponse) ProtoMessage() {}
 
 func (x *ListExadbVmClustersResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[48]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[50]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3218,7 +3386,7 @@ func (x *ListExadbVmClustersResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListExadbVmClustersResponse.ProtoReflect.Descriptor instead.
 func (*ListExadbVmClustersResponse) Descriptor() ([]byte, []int) {
-	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{48}
+	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{50}
 }
 
 func (x *ListExadbVmClustersResponse) GetExadbVmClusters() []*ExadbVmCluster {
@@ -3243,15 +3411,22 @@ func (x *ListExadbVmClustersResponse) GetUnreachable() []string {
 }
 
 // The request for `ExadbVmCluster.Update`. We only support adding the
-// Virtual Machine to the ExadbVmCluster. Rest of the fields in ExadbVmCluster
-// are immutable.
+// Virtual Machine to the ExadbVmCluster and updating labels. Rest of the fields
+// in ExadbVmCluster are immutable.
 type UpdateExadbVmClusterRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Optional. A mask specifying which fields in th VM Cluster should be
 	// updated. A field specified in the mask is overwritten. If a mask isn't
-	// provided then all the fields in the VM Cluster are overwritten.
+	// provided then the service treats this as an implied field mask equivalent
+	// to all fields that are populated (have a non-empty value). To clear or
+	// unset a field, the field must be explicitly specified in the `update_mask`.
 	UpdateMask *fieldmaskpb.FieldMask `protobuf:"bytes,1,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
-	// Required. The resource being updated.
+	// Required. The ExadbVmCluster resource being updated.
+	// Mutable fields that can be updated include `labels` and
+	// `properties.node_count`. For `labels`, the provided map completely
+	// replaces existing labels; any existing keys not included will be deleted.
+	// To clear all labels, specify `labels` in the `update_mask` and omit or
+	// leave the `labels` field empty in the update request.
 	ExadbVmCluster *ExadbVmCluster `protobuf:"bytes,2,opt,name=exadb_vm_cluster,json=exadbVmCluster,proto3" json:"exadb_vm_cluster,omitempty"`
 	// Optional. An optional ID to identify the request. This value is used to
 	// identify duplicate requests. If you make a request with the same request ID
@@ -3268,7 +3443,7 @@ type UpdateExadbVmClusterRequest struct {
 
 func (x *UpdateExadbVmClusterRequest) Reset() {
 	*x = UpdateExadbVmClusterRequest{}
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[49]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[51]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3280,7 +3455,7 @@ func (x *UpdateExadbVmClusterRequest) String() string {
 func (*UpdateExadbVmClusterRequest) ProtoMessage() {}
 
 func (x *UpdateExadbVmClusterRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[49]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[51]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3293,7 +3468,7 @@ func (x *UpdateExadbVmClusterRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateExadbVmClusterRequest.ProtoReflect.Descriptor instead.
 func (*UpdateExadbVmClusterRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{49}
+	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{51}
 }
 
 func (x *UpdateExadbVmClusterRequest) GetUpdateMask() *fieldmaskpb.FieldMask {
@@ -3341,7 +3516,7 @@ type RemoveVirtualMachineExadbVmClusterRequest struct {
 
 func (x *RemoveVirtualMachineExadbVmClusterRequest) Reset() {
 	*x = RemoveVirtualMachineExadbVmClusterRequest{}
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[50]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[52]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3353,7 +3528,7 @@ func (x *RemoveVirtualMachineExadbVmClusterRequest) String() string {
 func (*RemoveVirtualMachineExadbVmClusterRequest) ProtoMessage() {}
 
 func (x *RemoveVirtualMachineExadbVmClusterRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[50]
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[52]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3366,7 +3541,7 @@ func (x *RemoveVirtualMachineExadbVmClusterRequest) ProtoReflect() protoreflect.
 
 // Deprecated: Use RemoveVirtualMachineExadbVmClusterRequest.ProtoReflect.Descriptor instead.
 func (*RemoveVirtualMachineExadbVmClusterRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{50}
+	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{52}
 }
 
 func (x *RemoveVirtualMachineExadbVmClusterRequest) GetName() string {
@@ -3390,11 +3565,199 @@ func (x *RemoveVirtualMachineExadbVmClusterRequest) GetHostnames() []string {
 	return nil
 }
 
+// The request for `CloudVmCluster.EnableCloudVmClusterIdentityConnector`.
+type EnableCloudVmClusterIdentityConnectorRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The name of the Cloud VM Cluster in the following format:
+	// projects/{project}/locations/{location}/cloudVmClusters/{cloud_vm_cluster}
+	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *EnableCloudVmClusterIdentityConnectorRequest) Reset() {
+	*x = EnableCloudVmClusterIdentityConnectorRequest{}
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[53]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *EnableCloudVmClusterIdentityConnectorRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*EnableCloudVmClusterIdentityConnectorRequest) ProtoMessage() {}
+
+func (x *EnableCloudVmClusterIdentityConnectorRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[53]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use EnableCloudVmClusterIdentityConnectorRequest.ProtoReflect.Descriptor instead.
+func (*EnableCloudVmClusterIdentityConnectorRequest) Descriptor() ([]byte, []int) {
+	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{53}
+}
+
+func (x *EnableCloudVmClusterIdentityConnectorRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+// The request for `ExadbVmCluster.EnableExadbVmClusterIdentityConnector`.
+type EnableExadbVmClusterIdentityConnectorRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The name of the Exadb VM Cluster in the following format:
+	// projects/{project}/locations/{location}/exadbVmClusters/{exadb_vm_cluster}
+	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *EnableExadbVmClusterIdentityConnectorRequest) Reset() {
+	*x = EnableExadbVmClusterIdentityConnectorRequest{}
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[54]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *EnableExadbVmClusterIdentityConnectorRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*EnableExadbVmClusterIdentityConnectorRequest) ProtoMessage() {}
+
+func (x *EnableExadbVmClusterIdentityConnectorRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[54]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use EnableExadbVmClusterIdentityConnectorRequest.ProtoReflect.Descriptor instead.
+func (*EnableExadbVmClusterIdentityConnectorRequest) Descriptor() ([]byte, []int) {
+	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{54}
+}
+
+func (x *EnableExadbVmClusterIdentityConnectorRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+// The request for `CloudVmCluster.DisableCloudVmClusterIdentityConnector`.
+type DisableCloudVmClusterIdentityConnectorRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The name of the Cloud VM Cluster in the following format:
+	// projects/{project}/locations/{location}/cloudVmClusters/{cloud_vm_cluster}
+	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DisableCloudVmClusterIdentityConnectorRequest) Reset() {
+	*x = DisableCloudVmClusterIdentityConnectorRequest{}
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[55]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DisableCloudVmClusterIdentityConnectorRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DisableCloudVmClusterIdentityConnectorRequest) ProtoMessage() {}
+
+func (x *DisableCloudVmClusterIdentityConnectorRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[55]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DisableCloudVmClusterIdentityConnectorRequest.ProtoReflect.Descriptor instead.
+func (*DisableCloudVmClusterIdentityConnectorRequest) Descriptor() ([]byte, []int) {
+	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{55}
+}
+
+func (x *DisableCloudVmClusterIdentityConnectorRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+// The request for `ExadbVmCluster.DisableExadbVmClusterIdentityConnector`.
+type DisableExadbVmClusterIdentityConnectorRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The name of the Exadb VM Cluster in the following format:
+	// projects/{project}/locations/{location}/exadbVmClusters/{exadb_vm_cluster}
+	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DisableExadbVmClusterIdentityConnectorRequest) Reset() {
+	*x = DisableExadbVmClusterIdentityConnectorRequest{}
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[56]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DisableExadbVmClusterIdentityConnectorRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DisableExadbVmClusterIdentityConnectorRequest) ProtoMessage() {}
+
+func (x *DisableExadbVmClusterIdentityConnectorRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes[56]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DisableExadbVmClusterIdentityConnectorRequest.ProtoReflect.Descriptor instead.
+func (*DisableExadbVmClusterIdentityConnectorRequest) Descriptor() ([]byte, []int) {
+	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP(), []int{56}
+}
+
+func (x *DisableExadbVmClusterIdentityConnectorRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
 var File_google_cloud_oracledatabase_v1_oracledatabase_proto protoreflect.FileDescriptor
 
 const file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDesc = "" +
 	"\n" +
-	"3google/cloud/oracledatabase/v1/oracledatabase.proto\x12\x1egoogle.cloud.oracledatabase.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a8google/cloud/oracledatabase/v1/autonomous_database.proto\x1aFgoogle/cloud/oracledatabase/v1/autonomous_database_character_set.proto\x1a9google/cloud/oracledatabase/v1/autonomous_db_backup.proto\x1a:google/cloud/oracledatabase/v1/autonomous_db_version.proto\x1a-google/cloud/oracledatabase/v1/database.proto\x1a;google/cloud/oracledatabase/v1/database_character_set.proto\x1a,google/cloud/oracledatabase/v1/db_node.proto\x1a.google/cloud/oracledatabase/v1/db_server.proto\x1a.google/cloud/oracledatabase/v1/db_system.proto\x1aCgoogle/cloud/oracledatabase/v1/db_system_initial_storage_size.proto\x1a4google/cloud/oracledatabase/v1/db_system_shape.proto\x1a/google/cloud/oracledatabase/v1/db_version.proto\x1a0google/cloud/oracledatabase/v1/entitlement.proto\x1a2google/cloud/oracledatabase/v1/exadata_infra.proto\x1a5google/cloud/oracledatabase/v1/exadb_vm_cluster.proto\x1a>google/cloud/oracledatabase/v1/exascale_db_storage_vault.proto\x1a/google/cloud/oracledatabase/v1/gi_version.proto\x1a:google/cloud/oracledatabase/v1/goldengate_connection.proto\x1aEgoogle/cloud/oracledatabase/v1/goldengate_connection_assignment.proto\x1a?google/cloud/oracledatabase/v1/goldengate_connection_type.proto\x1a:google/cloud/oracledatabase/v1/goldengate_deployment.proto\x1aFgoogle/cloud/oracledatabase/v1/goldengate_deployment_environment.proto\x1a?google/cloud/oracledatabase/v1/goldengate_deployment_type.proto\x1aBgoogle/cloud/oracledatabase/v1/goldengate_deployment_version.proto\x1a2google/cloud/oracledatabase/v1/minor_version.proto\x1a1google/cloud/oracledatabase/v1/odb_dns_zone.proto\x1a0google/cloud/oracledatabase/v1/odb_network.proto\x1a/google/cloud/oracledatabase/v1/odb_subnet.proto\x1a7google/cloud/oracledatabase/v1/pluggable_database.proto\x1a/google/cloud/oracledatabase/v1/vm_cluster.proto\x1a#google/longrunning/operations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x8a\x02\n" +
+	"3google/cloud/oracledatabase/v1/oracledatabase.proto\x12\x1egoogle.cloud.oracledatabase.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a8google/cloud/oracledatabase/v1/autonomous_database.proto\x1aFgoogle/cloud/oracledatabase/v1/autonomous_database_character_set.proto\x1a9google/cloud/oracledatabase/v1/autonomous_db_backup.proto\x1a:google/cloud/oracledatabase/v1/autonomous_db_version.proto\x1a-google/cloud/oracledatabase/v1/database.proto\x1a;google/cloud/oracledatabase/v1/database_character_set.proto\x1a8google/cloud/oracledatabase/v1/database_connection.proto\x1a,google/cloud/oracledatabase/v1/db_node.proto\x1a.google/cloud/oracledatabase/v1/db_server.proto\x1a.google/cloud/oracledatabase/v1/db_system.proto\x1aBgoogle/cloud/oracledatabase/v1/db_system_compute_performance.proto\x1aCgoogle/cloud/oracledatabase/v1/db_system_initial_storage_size.proto\x1a4google/cloud/oracledatabase/v1/db_system_shape.proto\x1a/google/cloud/oracledatabase/v1/db_version.proto\x1a0google/cloud/oracledatabase/v1/entitlement.proto\x1a2google/cloud/oracledatabase/v1/exadata_infra.proto\x1a5google/cloud/oracledatabase/v1/exadb_vm_cluster.proto\x1a>google/cloud/oracledatabase/v1/exascale_db_storage_vault.proto\x1a0google/cloud/oracledatabase/v1/execute_sql.proto\x1a3google/cloud/oracledatabase/v1/flex_component.proto\x1a/google/cloud/oracledatabase/v1/gi_version.proto\x1a:google/cloud/oracledatabase/v1/goldengate_connection.proto\x1aEgoogle/cloud/oracledatabase/v1/goldengate_connection_assignment.proto\x1a?google/cloud/oracledatabase/v1/goldengate_connection_type.proto\x1a:google/cloud/oracledatabase/v1/goldengate_deployment.proto\x1aFgoogle/cloud/oracledatabase/v1/goldengate_deployment_environment.proto\x1a?google/cloud/oracledatabase/v1/goldengate_deployment_type.proto\x1aBgoogle/cloud/oracledatabase/v1/goldengate_deployment_version.proto\x1a2google/cloud/oracledatabase/v1/minor_version.proto\x1a1google/cloud/oracledatabase/v1/odb_dns_zone.proto\x1a0google/cloud/oracledatabase/v1/odb_network.proto\x1a/google/cloud/oracledatabase/v1/odb_subnet.proto\x1a7google/cloud/oracledatabase/v1/pluggable_database.proto\x1a/google/cloud/oracledatabase/v1/vm_cluster.proto\x1a#google/longrunning/operations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x8a\x02\n" +
 	"&ListCloudExadataInfrastructuresRequest\x12Y\n" +
 	"\x06parent\x18\x01 \x01(\tBA\xe2A\x01\x02\xfaA:\x128oracledatabase.googleapis.com/CloudExadataInfrastructureR\x06parent\x12!\n" +
 	"\tpage_size\x18\x02 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
@@ -3414,7 +3777,13 @@ const file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDesc = "" +
 	"\x1fcloud_exadata_infrastructure_id\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\x1ccloudExadataInfrastructureId\x12\x82\x01\n" +
 	"\x1ccloud_exadata_infrastructure\x18\x03 \x01(\v2:.google.cloud.oracledatabase.v1.CloudExadataInfrastructureB\x04\xe2A\x01\x02R\x1acloudExadataInfrastructure\x12+\n" +
 	"\n" +
-	"request_id\x18\x04 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\xc9\x01\n" +
+	"request_id\x18\x04 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\x9e\x02\n" +
+	"'UpdateCloudExadataInfrastructureRequest\x12A\n" +
+	"\vupdate_mask\x18\x01 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x01R\n" +
+	"updateMask\x12\x82\x01\n" +
+	"\x1ccloud_exadata_infrastructure\x18\x02 \x01(\v2:.google.cloud.oracledatabase.v1.CloudExadataInfrastructureB\x04\xe2A\x01\x02R\x1acloudExadataInfrastructure\x12+\n" +
+	"\n" +
+	"request_id\x18\x03 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\xc9\x01\n" +
 	"'DeleteCloudExadataInfrastructureRequest\x12U\n" +
 	"\x04name\x18\x01 \x01(\tBA\xe2A\x01\x02\xfaA:\n" +
 	"8oracledatabase.googleapis.com/CloudExadataInfrastructureR\x04name\x12+\n" +
@@ -3439,7 +3808,13 @@ const file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDesc = "" +
 	"\x13cloud_vm_cluster_id\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\x10cloudVmClusterId\x12^\n" +
 	"\x10cloud_vm_cluster\x18\x03 \x01(\v2..google.cloud.oracledatabase.v1.CloudVmClusterB\x04\xe2A\x01\x02R\x0ecloudVmCluster\x12+\n" +
 	"\n" +
-	"request_id\x18\x04 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\xb1\x01\n" +
+	"request_id\x18\x04 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\xed\x01\n" +
+	"\x1bUpdateCloudVmClusterRequest\x12A\n" +
+	"\vupdate_mask\x18\x01 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x01R\n" +
+	"updateMask\x12^\n" +
+	"\x10cloud_vm_cluster\x18\x02 \x01(\v2..google.cloud.oracledatabase.v1.CloudVmClusterB\x04\xe2A\x01\x02R\x0ecloudVmCluster\x12+\n" +
+	"\n" +
+	"request_id\x18\x03 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\xb1\x01\n" +
 	"\x1bDeleteCloudVmClusterRequest\x12I\n" +
 	"\x04name\x18\x01 \x01(\tB5\xe2A\x01\x02\xfaA.\n" +
 	",oracledatabase.googleapis.com/CloudVmClusterR\x04name\x12+\n" +
@@ -3635,12 +4010,26 @@ const file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDesc = "" +
 	",oracledatabase.googleapis.com/ExadbVmClusterR\x04name\x12+\n" +
 	"\n" +
 	"request_id\x18\x03 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\x12\"\n" +
-	"\thostnames\x18\x04 \x03(\tB\x04\xe2A\x01\x02R\thostnames2\xc1\xa3\x01\n" +
+	"\thostnames\x18\x04 \x03(\tB\x04\xe2A\x01\x02R\thostnames\"y\n" +
+	",EnableCloudVmClusterIdentityConnectorRequest\x12I\n" +
+	"\x04name\x18\x01 \x01(\tB5\xe2A\x01\x02\xfaA.\n" +
+	",oracledatabase.googleapis.com/CloudVmClusterR\x04name\"y\n" +
+	",EnableExadbVmClusterIdentityConnectorRequest\x12I\n" +
+	"\x04name\x18\x01 \x01(\tB5\xe2A\x01\x02\xfaA.\n" +
+	",oracledatabase.googleapis.com/ExadbVmClusterR\x04name\"z\n" +
+	"-DisableCloudVmClusterIdentityConnectorRequest\x12I\n" +
+	"\x04name\x18\x01 \x01(\tB5\xe2A\x01\x02\xfaA.\n" +
+	",oracledatabase.googleapis.com/CloudVmClusterR\x04name\"z\n" +
+	"-DisableExadbVmClusterIdentityConnectorRequest\x12I\n" +
+	"\x04name\x18\x01 \x01(\tB5\xe2A\x01\x02\xfaA.\n" +
+	",oracledatabase.googleapis.com/ExadbVmClusterR\x04name2\xd6\xd5\x01\n" +
 	"\x0eOracleDatabase\x12\x84\x02\n" +
 	"\x1fListCloudExadataInfrastructures\x12F.google.cloud.oracledatabase.v1.ListCloudExadataInfrastructuresRequest\x1aG.google.cloud.oracledatabase.v1.ListCloudExadataInfrastructuresResponse\"P\xdaA\x06parent\x82\xd3\xe4\x93\x02A\x12?/v1/{parent=projects/*/locations/*}/cloudExadataInfrastructures\x12\xf1\x01\n" +
 	"\x1dGetCloudExadataInfrastructure\x12D.google.cloud.oracledatabase.v1.GetCloudExadataInfrastructureRequest\x1a:.google.cloud.oracledatabase.v1.CloudExadataInfrastructure\"N\xdaA\x04name\x82\xd3\xe4\x93\x02A\x12?/v1/{name=projects/*/locations/*/cloudExadataInfrastructures/*}\x12\xea\x02\n" +
 	" CreateCloudExadataInfrastructure\x12G.google.cloud.oracledatabase.v1.CreateCloudExadataInfrastructureRequest\x1a\x1d.google.longrunning.Operation\"\xdd\x01\xcaA/\n" +
-	"\x1aCloudExadataInfrastructure\x12\x11OperationMetadata\xdaACparent,cloud_exadata_infrastructure,cloud_exadata_infrastructure_id\x82\xd3\xe4\x93\x02_:\x1ccloud_exadata_infrastructure\"?/v1/{parent=projects/*/locations/*}/cloudExadataInfrastructures\x12\x87\x02\n" +
+	"\x1aCloudExadataInfrastructure\x12\x11OperationMetadata\xdaACparent,cloud_exadata_infrastructure,cloud_exadata_infrastructure_id\x82\xd3\xe4\x93\x02_:\x1ccloud_exadata_infrastructure\"?/v1/{parent=projects/*/locations/*}/cloudExadataInfrastructures\x12\xec\x02\n" +
+	" UpdateCloudExadataInfrastructure\x12G.google.cloud.oracledatabase.v1.UpdateCloudExadataInfrastructureRequest\x1a\x1d.google.longrunning.Operation\"\xdf\x01\xcaA/\n" +
+	"\x1aCloudExadataInfrastructure\x12\x11OperationMetadata\xdaA(cloud_exadata_infrastructure,update_mask\x82\xd3\xe4\x93\x02|:\x1ccloud_exadata_infrastructure2\\/v1/{cloud_exadata_infrastructure.name=projects/*/locations/*/cloudExadataInfrastructures/*}\x12\x87\x02\n" +
 	" DeleteCloudExadataInfrastructure\x12G.google.cloud.oracledatabase.v1.DeleteCloudExadataInfrastructureRequest\x1a\x1d.google.longrunning.Operation\"{\xcaA*\n" +
 	"\x15google.protobuf.Empty\x12\x11OperationMetadata\xdaA\x04name\x82\xd3\xe4\x93\x02A*?/v1/{name=projects/*/locations/*/cloudExadataInfrastructures/*}\x12\xce\x02\n" +
 	"+ConfigureExascaleCloudExadataInfrastructure\x12R.google.cloud.oracledatabase.v1.ConfigureExascaleCloudExadataInfrastructureRequest\x1a\x1d.google.longrunning.Operation\"\xab\x01\xcaA/\n" +
@@ -3648,10 +4037,21 @@ const file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDesc = "" +
 	"\x13ListCloudVmClusters\x12:.google.cloud.oracledatabase.v1.ListCloudVmClustersRequest\x1a;.google.cloud.oracledatabase.v1.ListCloudVmClustersResponse\"D\xdaA\x06parent\x82\xd3\xe4\x93\x025\x123/v1/{parent=projects/*/locations/*}/cloudVmClusters\x12\xc1\x01\n" +
 	"\x11GetCloudVmCluster\x128.google.cloud.oracledatabase.v1.GetCloudVmClusterRequest\x1a..google.cloud.oracledatabase.v1.CloudVmCluster\"B\xdaA\x04name\x82\xd3\xe4\x93\x025\x123/v1/{name=projects/*/locations/*/cloudVmClusters/*}\x12\x96\x02\n" +
 	"\x14CreateCloudVmCluster\x12;.google.cloud.oracledatabase.v1.CreateCloudVmClusterRequest\x1a\x1d.google.longrunning.Operation\"\xa1\x01\xcaA#\n" +
-	"\x0eCloudVmCluster\x12\x11OperationMetadata\xdaA+parent,cloud_vm_cluster,cloud_vm_cluster_id\x82\xd3\xe4\x93\x02G:\x10cloud_vm_cluster\"3/v1/{parent=projects/*/locations/*}/cloudVmClusters\x12\xe3\x01\n" +
+	"\x0eCloudVmCluster\x12\x11OperationMetadata\xdaA+parent,cloud_vm_cluster,cloud_vm_cluster_id\x82\xd3\xe4\x93\x02G:\x10cloud_vm_cluster\"3/v1/{parent=projects/*/locations/*}/cloudVmClusters\x12\x98\x02\n" +
+	"\x14UpdateCloudVmCluster\x12;.google.cloud.oracledatabase.v1.UpdateCloudVmClusterRequest\x1a\x1d.google.longrunning.Operation\"\xa3\x01\xcaA#\n" +
+	"\x0eCloudVmCluster\x12\x11OperationMetadata\xdaA\x1ccloud_vm_cluster,update_mask\x82\xd3\xe4\x93\x02X:\x10cloud_vm_cluster2D/v1/{cloud_vm_cluster.name=projects/*/locations/*/cloudVmClusters/*}\x12\xe3\x01\n" +
 	"\x14DeleteCloudVmCluster\x12;.google.cloud.oracledatabase.v1.DeleteCloudVmClusterRequest\x1a\x1d.google.longrunning.Operation\"o\xcaA*\n" +
-	"\x15google.protobuf.Empty\x12\x11OperationMetadata\xdaA\x04name\x82\xd3\xe4\x93\x025*3/v1/{name=projects/*/locations/*/cloudVmClusters/*}\x12\xc8\x01\n" +
-	"\x10ListEntitlements\x127.google.cloud.oracledatabase.v1.ListEntitlementsRequest\x1a8.google.cloud.oracledatabase.v1.ListEntitlementsResponse\"A\xdaA\x06parent\x82\xd3\xe4\x93\x022\x120/v1/{parent=projects/*/locations/*}/entitlements\x12\xda\x01\n" +
+	"\x15google.protobuf.Empty\x12\x11OperationMetadata\xdaA\x04name\x82\xd3\xe4\x93\x025*3/v1/{name=projects/*/locations/*/cloudVmClusters/*}\x12\x9a\x02\n" +
+	"%EnableCloudVmClusterIdentityConnector\x12L.google.cloud.oracledatabase.v1.EnableCloudVmClusterIdentityConnectorRequest\x1a\x1d.google.longrunning.Operation\"\x83\x01\xcaA#\n" +
+	"\x0eCloudVmCluster\x12\x11OperationMetadata\xdaA\x04name\x82\xd3\xe4\x93\x02P:\x01*\"K/v1/{name=projects/*/locations/*/cloudVmClusters/*}:enableIdentityConnector\x12\x9d\x02\n" +
+	"&DisableCloudVmClusterIdentityConnector\x12M.google.cloud.oracledatabase.v1.DisableCloudVmClusterIdentityConnectorRequest\x1a\x1d.google.longrunning.Operation\"\x84\x01\xcaA#\n" +
+	"\x0eCloudVmCluster\x12\x11OperationMetadata\xdaA\x04name\x82\xd3\xe4\x93\x02Q:\x01*\"L/v1/{name=projects/*/locations/*/cloudVmClusters/*}:disableIdentityConnector\x12\x9a\x02\n" +
+	"%EnableExadbVmClusterIdentityConnector\x12L.google.cloud.oracledatabase.v1.EnableExadbVmClusterIdentityConnectorRequest\x1a\x1d.google.longrunning.Operation\"\x83\x01\xcaA#\n" +
+	"\x0eExadbVmCluster\x12\x11OperationMetadata\xdaA\x04name\x82\xd3\xe4\x93\x02P:\x01*\"K/v1/{name=projects/*/locations/*/exadbVmClusters/*}:enableIdentityConnector\x12\x9d\x02\n" +
+	"&DisableExadbVmClusterIdentityConnector\x12M.google.cloud.oracledatabase.v1.DisableExadbVmClusterIdentityConnectorRequest\x1a\x1d.google.longrunning.Operation\"\x84\x01\xcaA#\n" +
+	"\x0eExadbVmCluster\x12\x11OperationMetadata\xdaA\x04name\x82\xd3\xe4\x93\x02Q:\x01*\"L/v1/{name=projects/*/locations/*/exadbVmClusters/*}:disableIdentityConnector\x12\xc8\x01\n" +
+	"\x10ListEntitlements\x127.google.cloud.oracledatabase.v1.ListEntitlementsRequest\x1a8.google.cloud.oracledatabase.v1.ListEntitlementsResponse\"A\xdaA\x06parent\x82\xd3\xe4\x93\x022\x120/v1/{parent=projects/*/locations/*}/entitlements\x12\xd0\x01\n" +
+	"\x12ListFlexComponents\x129.google.cloud.oracledatabase.v1.ListFlexComponentsRequest\x1a:.google.cloud.oracledatabase.v1.ListFlexComponentsResponse\"C\xdaA\x06parent\x82\xd3\xe4\x93\x024\x122/v1/{parent=projects/*/locations/*}/flexComponents\x12\xda\x01\n" +
 	"\rListDbServers\x124.google.cloud.oracledatabase.v1.ListDbServersRequest\x1a5.google.cloud.oracledatabase.v1.ListDbServersResponse\"\\\xdaA\x06parent\x82\xd3\xe4\x93\x02M\x12K/v1/{parent=projects/*/locations/*/cloudExadataInfrastructures/*}/dbServers\x12\x89\x02\n" +
 	"\vListDbNodes\x122.google.cloud.oracledatabase.v1.ListDbNodesRequest\x1a3.google.cloud.oracledatabase.v1.ListDbNodesResponse\"\x90\x01\xdaA\x06parent\x82\xd3\xe4\x93\x02\x80\x01Z?\x12=/v1/{parent=projects/*/locations/*/exadbVmClusters/*}/dbNodes\x12=/v1/{parent=projects/*/locations/*/cloudVmClusters/*}/dbNodes\x12\xc0\x01\n" +
 	"\x0eListGiVersions\x125.google.cloud.oracledatabase.v1.ListGiVersionsRequest\x1a6.google.cloud.oracledatabase.v1.ListGiVersionsResponse\"?\xdaA\x06parent\x82\xd3\xe4\x93\x020\x12./v1/{parent=projects/*/locations/*}/giVersions\x12\xd9\x01\n" +
@@ -3688,21 +4088,30 @@ const file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDesc = "" +
 	"\rGetOdbNetwork\x124.google.cloud.oracledatabase.v1.GetOdbNetworkRequest\x1a*.google.cloud.oracledatabase.v1.OdbNetwork\">\xdaA\x04name\x82\xd3\xe4\x93\x021\x12//v1/{name=projects/*/locations/*/odbNetworks/*}\x12\xf7\x01\n" +
 	"\x10CreateOdbNetwork\x127.google.cloud.oracledatabase.v1.CreateOdbNetworkRequest\x1a\x1d.google.longrunning.Operation\"\x8a\x01\xcaA\x1f\n" +
 	"\n" +
-	"OdbNetwork\x12\x11OperationMetadata\xdaA!parent,odb_network,odb_network_id\x82\xd3\xe4\x93\x02>:\vodb_network\"//v1/{parent=projects/*/locations/*}/odbNetworks\x12\xd7\x01\n" +
+	"OdbNetwork\x12\x11OperationMetadata\xdaA!parent,odb_network,odb_network_id\x82\xd3\xe4\x93\x02>:\vodb_network\"//v1/{parent=projects/*/locations/*}/odbNetworks\x12\xf9\x01\n" +
+	"\x10UpdateOdbNetwork\x127.google.cloud.oracledatabase.v1.UpdateOdbNetworkRequest\x1a\x1d.google.longrunning.Operation\"\x8c\x01\xcaA\x1f\n" +
+	"\n" +
+	"OdbNetwork\x12\x11OperationMetadata\xdaA\x17odb_network,update_mask\x82\xd3\xe4\x93\x02J:\vodb_network2;/v1/{odb_network.name=projects/*/locations/*/odbNetworks/*}\x12\xd7\x01\n" +
 	"\x10DeleteOdbNetwork\x127.google.cloud.oracledatabase.v1.DeleteOdbNetworkRequest\x1a\x1d.google.longrunning.Operation\"k\xcaA*\n" +
 	"\x15google.protobuf.Empty\x12\x11OperationMetadata\xdaA\x04name\x82\xd3\xe4\x93\x021*//v1/{name=projects/*/locations/*/odbNetworks/*}\x12\xce\x01\n" +
 	"\x0eListOdbSubnets\x125.google.cloud.oracledatabase.v1.ListOdbSubnetsRequest\x1a6.google.cloud.oracledatabase.v1.ListOdbSubnetsResponse\"M\xdaA\x06parent\x82\xd3\xe4\x93\x02>\x12</v1/{parent=projects/*/locations/*/odbNetworks/*}/odbSubnets\x12\xbb\x01\n" +
 	"\fGetOdbSubnet\x123.google.cloud.oracledatabase.v1.GetOdbSubnetRequest\x1a).google.cloud.oracledatabase.v1.OdbSubnet\"K\xdaA\x04name\x82\xd3\xe4\x93\x02>\x12</v1/{name=projects/*/locations/*/odbNetworks/*/odbSubnets/*}\x12\xfe\x01\n" +
 	"\x0fCreateOdbSubnet\x126.google.cloud.oracledatabase.v1.CreateOdbSubnetRequest\x1a\x1d.google.longrunning.Operation\"\x93\x01\xcaA\x1e\n" +
 	"\tOdbSubnet\x12\x11OperationMetadata\xdaA\x1fparent,odb_subnet,odb_subnet_id\x82\xd3\xe4\x93\x02J:\n" +
-	"odb_subnet\"</v1/{parent=projects/*/locations/*/odbNetworks/*}/odbSubnets\x12\xe2\x01\n" +
+	"odb_subnet\"</v1/{parent=projects/*/locations/*/odbNetworks/*}/odbSubnets\x12\x80\x02\n" +
+	"\x0fUpdateOdbSubnet\x126.google.cloud.oracledatabase.v1.UpdateOdbSubnetRequest\x1a\x1d.google.longrunning.Operation\"\x95\x01\xcaA\x1e\n" +
+	"\tOdbSubnet\x12\x11OperationMetadata\xdaA\x16odb_subnet,update_mask\x82\xd3\xe4\x93\x02U:\n" +
+	"odb_subnet2G/v1/{odb_subnet.name=projects/*/locations/*/odbNetworks/*/odbSubnets/*}\x12\xe2\x01\n" +
 	"\x0fDeleteOdbSubnet\x126.google.cloud.oracledatabase.v1.DeleteOdbSubnetRequest\x1a\x1d.google.longrunning.Operation\"x\xcaA*\n" +
 	"\x15google.protobuf.Empty\x12\x11OperationMetadata\xdaA\x04name\x82\xd3\xe4\x93\x02>*</v1/{name=projects/*/locations/*/odbNetworks/*/odbSubnets/*}\x12\xd2\x01\n" +
 	"\x0fListOdbDnsZones\x126.google.cloud.oracledatabase.v1.ListOdbDnsZonesRequest\x1a7.google.cloud.oracledatabase.v1.ListOdbDnsZonesResponse\"N\xdaA\x06parent\x82\xd3\xe4\x93\x02?\x12=/v1/{parent=projects/*/locations/*/odbNetworks/*}/odbDnsZones\x12\xbf\x01\n" +
 	"\rGetOdbDnsZone\x124.google.cloud.oracledatabase.v1.GetOdbDnsZoneRequest\x1a*.google.cloud.oracledatabase.v1.OdbDnsZone\"L\xdaA\x04name\x82\xd3\xe4\x93\x02?\x12=/v1/{name=projects/*/locations/*/odbNetworks/*/odbDnsZones/*}\x12\x88\x02\n" +
 	"\x10CreateOdbDnsZone\x127.google.cloud.oracledatabase.v1.CreateOdbDnsZoneRequest\x1a\x1d.google.longrunning.Operation\"\x9b\x01\xcaA\x1f\n" +
 	"\n" +
-	"OdbDnsZone\x12\x11OperationMetadata\xdaA#parent,odb_dns_zone,odb_dns_zone_id\x82\xd3\xe4\x93\x02M:\fodb_dns_zone\"=/v1/{parent=projects/*/locations/*/odbNetworks/*}/odbDnsZones\x12\xe5\x01\n" +
+	"OdbDnsZone\x12\x11OperationMetadata\xdaA#parent,odb_dns_zone,odb_dns_zone_id\x82\xd3\xe4\x93\x02M:\fodb_dns_zone\"=/v1/{parent=projects/*/locations/*/odbNetworks/*}/odbDnsZones\x12\x8a\x02\n" +
+	"\x10UpdateOdbDnsZone\x127.google.cloud.oracledatabase.v1.UpdateOdbDnsZoneRequest\x1a\x1d.google.longrunning.Operation\"\x9d\x01\xcaA\x1f\n" +
+	"\n" +
+	"OdbDnsZone\x12\x11OperationMetadata\xdaA\x18odb_dns_zone,update_mask\x82\xd3\xe4\x93\x02Z:\fodb_dns_zone2J/v1/{odb_dns_zone.name=projects/*/locations/*/odbNetworks/*/odbDnsZones/*}\x12\xe5\x01\n" +
 	"\x10DeleteOdbDnsZone\x127.google.cloud.oracledatabase.v1.DeleteOdbDnsZoneRequest\x1a\x1d.google.longrunning.Operation\"y\xcaA*\n" +
 	"\x15google.protobuf.Empty\x12\x11OperationMetadata\xdaA\x04name\x82\xd3\xe4\x93\x02?*=/v1/{name=projects/*/locations/*/odbNetworks/*/odbDnsZones/*}\x12\xd4\x01\n" +
 	"\x13ListExadbVmClusters\x12:.google.cloud.oracledatabase.v1.ListExadbVmClustersRequest\x1a;.google.cloud.oracledatabase.v1.ListExadbVmClustersResponse\"D\xdaA\x06parent\x82\xd3\xe4\x93\x025\x123/v1/{parent=projects/*/locations/*}/exadbVmClusters\x12\xc1\x01\n" +
@@ -3718,10 +4127,13 @@ const file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDesc = "" +
 	"\x1bListExascaleDbStorageVaults\x12B.google.cloud.oracledatabase.v1.ListExascaleDbStorageVaultsRequest\x1aC.google.cloud.oracledatabase.v1.ListExascaleDbStorageVaultsResponse\"L\xdaA\x06parent\x82\xd3\xe4\x93\x02=\x12;/v1/{parent=projects/*/locations/*}/exascaleDbStorageVaults\x12\xe1\x01\n" +
 	"\x19GetExascaleDbStorageVault\x12@.google.cloud.oracledatabase.v1.GetExascaleDbStorageVaultRequest\x1a6.google.cloud.oracledatabase.v1.ExascaleDbStorageVault\"J\xdaA\x04name\x82\xd3\xe4\x93\x02=\x12;/v1/{name=projects/*/locations/*/exascaleDbStorageVaults/*}\x12\xd1\x02\n" +
 	"\x1cCreateExascaleDbStorageVault\x12C.google.cloud.oracledatabase.v1.CreateExascaleDbStorageVaultRequest\x1a\x1d.google.longrunning.Operation\"\xcc\x01\xcaA+\n" +
-	"\x16ExascaleDbStorageVault\x12\x11OperationMetadata\xdaA=parent,exascale_db_storage_vault,exascale_db_storage_vault_id\x82\xd3\xe4\x93\x02X:\x19exascale_db_storage_vault\";/v1/{parent=projects/*/locations/*}/exascaleDbStorageVaults\x12\xfb\x01\n" +
+	"\x16ExascaleDbStorageVault\x12\x11OperationMetadata\xdaA=parent,exascale_db_storage_vault,exascale_db_storage_vault_id\x82\xd3\xe4\x93\x02X:\x19exascale_db_storage_vault\";/v1/{parent=projects/*/locations/*}/exascaleDbStorageVaults\x12\xd3\x02\n" +
+	"\x1cUpdateExascaleDbStorageVault\x12C.google.cloud.oracledatabase.v1.UpdateExascaleDbStorageVaultRequest\x1a\x1d.google.longrunning.Operation\"\xce\x01\xcaA+\n" +
+	"\x16ExascaleDbStorageVault\x12\x11OperationMetadata\xdaA%exascale_db_storage_vault,update_mask\x82\xd3\xe4\x93\x02r:\x19exascale_db_storage_vault2U/v1/{exascale_db_storage_vault.name=projects/*/locations/*/exascaleDbStorageVaults/*}\x12\xfb\x01\n" +
 	"\x1cDeleteExascaleDbStorageVault\x12C.google.cloud.oracledatabase.v1.DeleteExascaleDbStorageVaultRequest\x1a\x1d.google.longrunning.Operation\"w\xcaA*\n" +
 	"\x15google.protobuf.Empty\x12\x11OperationMetadata\xdaA\x04name\x82\xd3\xe4\x93\x02=*;/v1/{name=projects/*/locations/*/exascaleDbStorageVaults/*}\x12\x84\x02\n" +
-	"\x1fListDbSystemInitialStorageSizes\x12F.google.cloud.oracledatabase.v1.ListDbSystemInitialStorageSizesRequest\x1aG.google.cloud.oracledatabase.v1.ListDbSystemInitialStorageSizesResponse\"P\xdaA\x06parent\x82\xd3\xe4\x93\x02A\x12?/v1/{parent=projects/*/locations/*}/dbSystemInitialStorageSizes\x12\xbc\x01\n" +
+	"\x1fListDbSystemInitialStorageSizes\x12F.google.cloud.oracledatabase.v1.ListDbSystemInitialStorageSizesRequest\x1aG.google.cloud.oracledatabase.v1.ListDbSystemInitialStorageSizesResponse\"P\xdaA\x06parent\x82\xd3\xe4\x93\x02A\x12?/v1/{parent=projects/*/locations/*}/dbSystemInitialStorageSizes\x12\x84\x02\n" +
+	"\x1fListDbSystemComputePerformances\x12F.google.cloud.oracledatabase.v1.ListDbSystemComputePerformancesRequest\x1aG.google.cloud.oracledatabase.v1.ListDbSystemComputePerformancesResponse\"P\xdaA\x06parent\x82\xd3\xe4\x93\x02A\x12?/v1/{parent=projects/*/locations/*}/dbSystemComputePerformances\x12\xbc\x01\n" +
 	"\rListDatabases\x124.google.cloud.oracledatabase.v1.ListDatabasesRequest\x1a5.google.cloud.oracledatabase.v1.ListDatabasesResponse\">\xdaA\x06parent\x82\xd3\xe4\x93\x02/\x12-/v1/{parent=projects/*/locations/*}/databases\x12\xa9\x01\n" +
 	"\vGetDatabase\x122.google.cloud.oracledatabase.v1.GetDatabaseRequest\x1a(.google.cloud.oracledatabase.v1.Database\"<\xdaA\x04name\x82\xd3\xe4\x93\x02/\x12-/v1/{name=projects/*/locations/*/databases/*}\x12\xe0\x01\n" +
 	"\x16ListPluggableDatabases\x12=.google.cloud.oracledatabase.v1.ListPluggableDatabasesRequest\x1a>.google.cloud.oracledatabase.v1.ListPluggableDatabasesResponse\"G\xdaA\x06parent\x82\xd3\xe4\x93\x028\x126/v1/{parent=projects/*/locations/*}/pluggableDatabases\x12\xcd\x01\n" +
@@ -3729,13 +4141,17 @@ const file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDesc = "" +
 	"\rListDbSystems\x124.google.cloud.oracledatabase.v1.ListDbSystemsRequest\x1a5.google.cloud.oracledatabase.v1.ListDbSystemsResponse\">\xdaA\x06parent\x82\xd3\xe4\x93\x02/\x12-/v1/{parent=projects/*/locations/*}/dbSystems\x12\xa9\x01\n" +
 	"\vGetDbSystem\x122.google.cloud.oracledatabase.v1.GetDbSystemRequest\x1a(.google.cloud.oracledatabase.v1.DbSystem\"<\xdaA\x04name\x82\xd3\xe4\x93\x02/\x12-/v1/{name=projects/*/locations/*/dbSystems/*}\x12\xe9\x01\n" +
 	"\x0eCreateDbSystem\x125.google.cloud.oracledatabase.v1.CreateDbSystemRequest\x1a\x1d.google.longrunning.Operation\"\x80\x01\xcaA\x1d\n" +
-	"\bDbSystem\x12\x11OperationMetadata\xdaA\x1dparent,db_system,db_system_id\x82\xd3\xe4\x93\x02::\tdb_system\"-/v1/{parent=projects/*/locations/*}/dbSystems\x12\xd1\x01\n" +
+	"\bDbSystem\x12\x11OperationMetadata\xdaA\x1dparent,db_system,db_system_id\x82\xd3\xe4\x93\x02::\tdb_system\"-/v1/{parent=projects/*/locations/*}/dbSystems\x12\xeb\x01\n" +
+	"\x0eUpdateDbSystem\x125.google.cloud.oracledatabase.v1.UpdateDbSystemRequest\x1a\x1d.google.longrunning.Operation\"\x82\x01\xcaA\x1d\n" +
+	"\bDbSystem\x12\x11OperationMetadata\xdaA\x15db_system,update_mask\x82\xd3\xe4\x93\x02D:\tdb_system27/v1/{db_system.name=projects/*/locations/*/dbSystems/*}\x12\xd1\x01\n" +
 	"\x0eDeleteDbSystem\x125.google.cloud.oracledatabase.v1.DeleteDbSystemRequest\x1a\x1d.google.longrunning.Operation\"i\xcaA*\n" +
 	"\x15google.protobuf.Empty\x12\x11OperationMetadata\xdaA\x04name\x82\xd3\xe4\x93\x02/*-/v1/{name=projects/*/locations/*/dbSystems/*}\x12\xec\x01\n" +
 	"\x19ListGoldengateDeployments\x12@.google.cloud.oracledatabase.v1.ListGoldengateDeploymentsRequest\x1aA.google.cloud.oracledatabase.v1.ListGoldengateDeploymentsResponse\"J\xdaA\x06parent\x82\xd3\xe4\x93\x02;\x129/v1/{parent=projects/*/locations/*}/goldengateDeployments\x12\xd9\x01\n" +
 	"\x17GetGoldengateDeployment\x12>.google.cloud.oracledatabase.v1.GetGoldengateDeploymentRequest\x1a4.google.cloud.oracledatabase.v1.GoldengateDeployment\"H\xdaA\x04name\x82\xd3\xe4\x93\x02;\x129/v1/{name=projects/*/locations/*/goldengateDeployments/*}\x12\xbd\x02\n" +
 	"\x1aCreateGoldengateDeployment\x12A.google.cloud.oracledatabase.v1.CreateGoldengateDeploymentRequest\x1a\x1d.google.longrunning.Operation\"\xbc\x01\xcaA)\n" +
-	"\x14GoldengateDeployment\x12\x11OperationMetadata\xdaA5parent,goldengate_deployment,goldengate_deployment_id\x82\xd3\xe4\x93\x02R:\x15goldengate_deployment\"9/v1/{parent=projects/*/locations/*}/goldengateDeployments\x12\xf5\x01\n" +
+	"\x14GoldengateDeployment\x12\x11OperationMetadata\xdaA5parent,goldengate_deployment,goldengate_deployment_id\x82\xd3\xe4\x93\x02R:\x15goldengate_deployment\"9/v1/{parent=projects/*/locations/*}/goldengateDeployments\x12\xbf\x02\n" +
+	"\x1aUpdateGoldengateDeployment\x12A.google.cloud.oracledatabase.v1.UpdateGoldengateDeploymentRequest\x1a\x1d.google.longrunning.Operation\"\xbe\x01\xcaA)\n" +
+	"\x14GoldengateDeployment\x12\x11OperationMetadata\xdaA!goldengate_deployment,update_mask\x82\xd3\xe4\x93\x02h:\x15goldengate_deployment2O/v1/{goldengate_deployment.name=projects/*/locations/*/goldengateDeployments/*}\x12\xf5\x01\n" +
 	"\x1aDeleteGoldengateDeployment\x12A.google.cloud.oracledatabase.v1.DeleteGoldengateDeploymentRequest\x1a\x1d.google.longrunning.Operation\"u\xcaA*\n" +
 	"\x15google.protobuf.Empty\x12\x11OperationMetadata\xdaA\x04name\x82\xd3\xe4\x93\x02;*9/v1/{name=projects/*/locations/*/goldengateDeployments/*}\x12\xf8\x01\n" +
 	"\x18StopGoldengateDeployment\x12?.google.cloud.oracledatabase.v1.StopGoldengateDeploymentRequest\x1a\x1d.google.longrunning.Operation\"|\xcaA)\n" +
@@ -3745,7 +4161,9 @@ const file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDesc = "" +
 	"\x19ListGoldengateConnections\x12@.google.cloud.oracledatabase.v1.ListGoldengateConnectionsRequest\x1aA.google.cloud.oracledatabase.v1.ListGoldengateConnectionsResponse\"J\xdaA\x06parent\x82\xd3\xe4\x93\x02;\x129/v1/{parent=projects/*/locations/*}/goldengateConnections\x12\xd9\x01\n" +
 	"\x17GetGoldengateConnection\x12>.google.cloud.oracledatabase.v1.GetGoldengateConnectionRequest\x1a4.google.cloud.oracledatabase.v1.GoldengateConnection\"H\xdaA\x04name\x82\xd3\xe4\x93\x02;\x129/v1/{name=projects/*/locations/*/goldengateConnections/*}\x12\xbd\x02\n" +
 	"\x1aCreateGoldengateConnection\x12A.google.cloud.oracledatabase.v1.CreateGoldengateConnectionRequest\x1a\x1d.google.longrunning.Operation\"\xbc\x01\xcaA)\n" +
-	"\x14GoldengateConnection\x12\x11OperationMetadata\xdaA5parent,goldengate_connection,goldengate_connection_id\x82\xd3\xe4\x93\x02R:\x15goldengate_connection\"9/v1/{parent=projects/*/locations/*}/goldengateConnections\x12\xf5\x01\n" +
+	"\x14GoldengateConnection\x12\x11OperationMetadata\xdaA5parent,goldengate_connection,goldengate_connection_id\x82\xd3\xe4\x93\x02R:\x15goldengate_connection\"9/v1/{parent=projects/*/locations/*}/goldengateConnections\x12\xbf\x02\n" +
+	"\x1aUpdateGoldengateConnection\x12A.google.cloud.oracledatabase.v1.UpdateGoldengateConnectionRequest\x1a\x1d.google.longrunning.Operation\"\xbe\x01\xcaA)\n" +
+	"\x14GoldengateConnection\x12\x11OperationMetadata\xdaA!goldengate_connection,update_mask\x82\xd3\xe4\x93\x02h:\x15goldengate_connection2O/v1/{goldengate_connection.name=projects/*/locations/*/goldengateConnections/*}\x12\xf5\x01\n" +
 	"\x1aDeleteGoldengateConnection\x12A.google.cloud.oracledatabase.v1.DeleteGoldengateConnectionRequest\x1a\x1d.google.longrunning.Operation\"u\xcaA*\n" +
 	"\x15google.protobuf.Empty\x12\x11OperationMetadata\xdaA\x04name\x82\xd3\xe4\x93\x02;*9/v1/{name=projects/*/locations/*/goldengateConnections/*}\x12\x88\x02\n" +
 	" ListGoldengateDeploymentVersions\x12G.google.cloud.oracledatabase.v1.ListGoldengateDeploymentVersionsRequest\x1aH.google.cloud.oracledatabase.v1.ListGoldengateDeploymentVersionsResponse\"Q\xdaA\x06parent\x82\xd3\xe4\x93\x02B\x12@/v1/{parent=projects/*/locations/*}/goldengateDeploymentVersions\x12\xfc\x01\n" +
@@ -3757,13 +4175,28 @@ const file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDesc = "" +
 	"#ListGoldengateConnectionAssignments\x12J.google.cloud.oracledatabase.v1.ListGoldengateConnectionAssignmentsRequest\x1aK.google.cloud.oracledatabase.v1.ListGoldengateConnectionAssignmentsResponse\"T\xdaA\x06parent\x82\xd3\xe4\x93\x02E\x12C/v1/{parent=projects/*/locations/*}/goldengateConnectionAssignments\x12\x81\x02\n" +
 	"!GetGoldengateConnectionAssignment\x12H.google.cloud.oracledatabase.v1.GetGoldengateConnectionAssignmentRequest\x1a>.google.cloud.oracledatabase.v1.GoldengateConnectionAssignment\"R\xdaA\x04name\x82\xd3\xe4\x93\x02E\x12C/v1/{name=projects/*/locations/*/goldengateConnectionAssignments/*}\x12\x86\x03\n" +
 	"$CreateGoldengateConnectionAssignment\x12K.google.cloud.oracledatabase.v1.CreateGoldengateConnectionAssignmentRequest\x1a\x1d.google.longrunning.Operation\"\xf1\x01\xcaA3\n" +
-	"\x1eGoldengateConnectionAssignment\x12\x11OperationMetadata\xdaAKparent,goldengate_connection_assignment,goldengate_connection_assignment_id\x82\xd3\xe4\x93\x02g: goldengate_connection_assignment\"C/v1/{parent=projects/*/locations/*}/goldengateConnectionAssignments\x12\x93\x02\n" +
+	"\x1eGoldengateConnectionAssignment\x12\x11OperationMetadata\xdaAKparent,goldengate_connection_assignment,goldengate_connection_assignment_id\x82\xd3\xe4\x93\x02g: goldengate_connection_assignment\"C/v1/{parent=projects/*/locations/*}/goldengateConnectionAssignments\x12\x89\x03\n" +
+	"$UpdateGoldengateConnectionAssignment\x12K.google.cloud.oracledatabase.v1.UpdateGoldengateConnectionAssignmentRequest\x1a\x1d.google.longrunning.Operation\"\xf4\x01\xcaA3\n" +
+	"\x1eGoldengateConnectionAssignment\x12\x11OperationMetadata\xdaA,goldengate_connection_assignment,update_mask\x82\xd3\xe4\x93\x02\x88\x01: goldengate_connection_assignment2d/v1/{goldengate_connection_assignment.name=projects/*/locations/*/goldengateConnectionAssignments/*}\x12\x93\x02\n" +
 	"$DeleteGoldengateConnectionAssignment\x12K.google.cloud.oracledatabase.v1.DeleteGoldengateConnectionAssignmentRequest\x1a\x1d.google.longrunning.Operation\"\x7f\xcaA*\n" +
 	"\x15google.protobuf.Empty\x12\x11OperationMetadata\xdaA\x04name\x82\xd3\xe4\x93\x02E*C/v1/{name=projects/*/locations/*/goldengateConnectionAssignments/*}\x12\x97\x02\n" +
-	"\"TestGoldengateConnectionAssignment\x12I.google.cloud.oracledatabase.v1.TestGoldengateConnectionAssignmentRequest\x1aJ.google.cloud.oracledatabase.v1.TestGoldengateConnectionAssignmentResponse\"Z\xdaA\x04name\x82\xd3\xe4\x93\x02M:\x01*\"H/v1/{name=projects/*/locations/*/goldengateConnectionAssignments/*}:test\x1aQ\xcaA\x1doracledatabase.googleapis.com\xd2A.https://www.googleapis.com/auth/cloud-platformB\x9f\x04\xeaAN\n" +
+	"\"TestGoldengateConnectionAssignment\x12I.google.cloud.oracledatabase.v1.TestGoldengateConnectionAssignmentRequest\x1aJ.google.cloud.oracledatabase.v1.TestGoldengateConnectionAssignmentResponse\"Z\xdaA\x04name\x82\xd3\xe4\x93\x02M:\x01*\"H/v1/{name=projects/*/locations/*/goldengateConnectionAssignments/*}:test\x12\xe4\x01\n" +
+	"\x17ListDatabaseConnections\x12>.google.cloud.oracledatabase.v1.ListDatabaseConnectionsRequest\x1a?.google.cloud.oracledatabase.v1.ListDatabaseConnectionsResponse\"H\xdaA\x06parent\x82\xd3\xe4\x93\x029\x127/v1/{parent=projects/*/locations/*}/databaseConnections\x12\xd1\x01\n" +
+	"\x15GetDatabaseConnection\x12<.google.cloud.oracledatabase.v1.GetDatabaseConnectionRequest\x1a2.google.cloud.oracledatabase.v1.DatabaseConnection\"F\xdaA\x04name\x82\xd3\xe4\x93\x029\x127/v1/{name=projects/*/locations/*/databaseConnections/*}\x12\xaf\x02\n" +
+	"\x18CreateDatabaseConnection\x12?.google.cloud.oracledatabase.v1.CreateDatabaseConnectionRequest\x1a\x1d.google.longrunning.Operation\"\xb2\x01\xcaA'\n" +
+	"\x12DatabaseConnection\x12\x11OperationMetadata\xdaA1parent,database_connection,database_connection_id\x82\xd3\xe4\x93\x02N:\x13database_connection\"7/v1/{parent=projects/*/locations/*}/databaseConnections\x12\xb1\x02\n" +
+	"\x18UpdateDatabaseConnection\x12?.google.cloud.oracledatabase.v1.UpdateDatabaseConnectionRequest\x1a\x1d.google.longrunning.Operation\"\xb4\x01\xcaA'\n" +
+	"\x12DatabaseConnection\x12\x11OperationMetadata\xdaA\x1fdatabase_connection,update_mask\x82\xd3\xe4\x93\x02b:\x13database_connection2K/v1/{database_connection.name=projects/*/locations/*/databaseConnections/*}\x12\xef\x01\n" +
+	"\x18DeleteDatabaseConnection\x12?.google.cloud.oracledatabase.v1.DeleteDatabaseConnectionRequest\x1a\x1d.google.longrunning.Operation\"s\xcaA*\n" +
+	"\x15google.protobuf.Empty\x12\x11OperationMetadata\xdaA\x04name\x82\xd3\xe4\x93\x029*7/v1/{name=projects/*/locations/*/databaseConnections/*}\x12\xe7\x01\n" +
+	"\x16TestDatabaseConnection\x12=.google.cloud.oracledatabase.v1.TestDatabaseConnectionRequest\x1a>.google.cloud.oracledatabase.v1.TestDatabaseConnectionResponse\"N\xdaA\x04name\x82\xd3\xe4\x93\x02A:\x01*\"</v1/{name=projects/*/locations/*/databaseConnections/*}:test\x12\xd7\x01\n" +
+	"\n" +
+	"ExecuteSql\x121.google.cloud.oracledatabase.v1.ExecuteSqlRequest\x1a2.google.cloud.oracledatabase.v1.ExecuteSqlResponse\"b\xdaA\x12name,sql_statement\x82\xd3\xe4\x93\x02G:\x01*\"B/v1/{name=projects/*/locations/*/databaseConnections/*}:executeSql\x1aQ\xcaA\x1doracledatabase.googleapis.com\xd2A.https://www.googleapis.com/auth/cloud-platformB\x9e\x06\xeaAN\n" +
 	"\x1ecompute.googleapis.com/Network\x12,projects/{project}/global/networks/{network}\xeaAx\n" +
 	"!cloudkms.googleapis.com/CryptoKey\x12Sprojects/{project}/locations/{location}/keyRings/{key_ring}/cryptoKeys/{crypto_key}\xeaAk\n" +
-	"*secretmanager.googleapis.com/SecretVersion\x12=projects/{project}/secrets/{secret}/versions/{secret_version}\n" +
+	"*secretmanager.googleapis.com/SecretVersion\x12=projects/{project}/secrets/{secret}/versions/{secret_version}\xeaA\x81\x01\n" +
+	"'iam.googleapis.com/WorkloadIdentityPool\x12Vprojects/{project}/locations/{location}/workloadIdentityPools/{workload_identity_pool}\xeaAw\n" +
+	"(compute.googleapis.com/NetworkAttachment\x12Kprojects/{project}/regions/{region}/networkAttachments/{network_attachment}\n" +
 	"\"com.google.cloud.oracledatabase.v1B\vV1mainProtoP\x01ZJcloud.google.com/go/oracledatabase/apiv1/oracledatabasepb;oracledatabasepb\xaa\x02\x1eGoogle.Cloud.OracleDatabase.V1\xca\x02\x1eGoogle\\Cloud\\OracleDatabase\\V1\xea\x02!Google::Cloud::OracleDatabase::V1b\x06proto3"
 
 var (
@@ -3778,354 +4211,433 @@ func file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescGZIP() []by
 	return file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDescData
 }
 
-var file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes = make([]protoimpl.MessageInfo, 51)
+var file_google_cloud_oracledatabase_v1_oracledatabase_proto_msgTypes = make([]protoimpl.MessageInfo, 57)
 var file_google_cloud_oracledatabase_v1_oracledatabase_proto_goTypes = []any{
 	(*ListCloudExadataInfrastructuresRequest)(nil),             // 0: google.cloud.oracledatabase.v1.ListCloudExadataInfrastructuresRequest
 	(*ListCloudExadataInfrastructuresResponse)(nil),            // 1: google.cloud.oracledatabase.v1.ListCloudExadataInfrastructuresResponse
 	(*GetCloudExadataInfrastructureRequest)(nil),               // 2: google.cloud.oracledatabase.v1.GetCloudExadataInfrastructureRequest
 	(*CreateCloudExadataInfrastructureRequest)(nil),            // 3: google.cloud.oracledatabase.v1.CreateCloudExadataInfrastructureRequest
-	(*DeleteCloudExadataInfrastructureRequest)(nil),            // 4: google.cloud.oracledatabase.v1.DeleteCloudExadataInfrastructureRequest
-	(*ListCloudVmClustersRequest)(nil),                         // 5: google.cloud.oracledatabase.v1.ListCloudVmClustersRequest
-	(*ListCloudVmClustersResponse)(nil),                        // 6: google.cloud.oracledatabase.v1.ListCloudVmClustersResponse
-	(*GetCloudVmClusterRequest)(nil),                           // 7: google.cloud.oracledatabase.v1.GetCloudVmClusterRequest
-	(*CreateCloudVmClusterRequest)(nil),                        // 8: google.cloud.oracledatabase.v1.CreateCloudVmClusterRequest
-	(*DeleteCloudVmClusterRequest)(nil),                        // 9: google.cloud.oracledatabase.v1.DeleteCloudVmClusterRequest
-	(*ListEntitlementsRequest)(nil),                            // 10: google.cloud.oracledatabase.v1.ListEntitlementsRequest
-	(*ListEntitlementsResponse)(nil),                           // 11: google.cloud.oracledatabase.v1.ListEntitlementsResponse
-	(*ListDbServersRequest)(nil),                               // 12: google.cloud.oracledatabase.v1.ListDbServersRequest
-	(*ListDbServersResponse)(nil),                              // 13: google.cloud.oracledatabase.v1.ListDbServersResponse
-	(*ListDbNodesRequest)(nil),                                 // 14: google.cloud.oracledatabase.v1.ListDbNodesRequest
-	(*ListDbNodesResponse)(nil),                                // 15: google.cloud.oracledatabase.v1.ListDbNodesResponse
-	(*ListGiVersionsRequest)(nil),                              // 16: google.cloud.oracledatabase.v1.ListGiVersionsRequest
-	(*ListGiVersionsResponse)(nil),                             // 17: google.cloud.oracledatabase.v1.ListGiVersionsResponse
-	(*ListDbSystemShapesRequest)(nil),                          // 18: google.cloud.oracledatabase.v1.ListDbSystemShapesRequest
-	(*ListDbSystemShapesResponse)(nil),                         // 19: google.cloud.oracledatabase.v1.ListDbSystemShapesResponse
-	(*OperationMetadata)(nil),                                  // 20: google.cloud.oracledatabase.v1.OperationMetadata
-	(*ListAutonomousDatabasesRequest)(nil),                     // 21: google.cloud.oracledatabase.v1.ListAutonomousDatabasesRequest
-	(*ListAutonomousDatabasesResponse)(nil),                    // 22: google.cloud.oracledatabase.v1.ListAutonomousDatabasesResponse
-	(*GetAutonomousDatabaseRequest)(nil),                       // 23: google.cloud.oracledatabase.v1.GetAutonomousDatabaseRequest
-	(*CreateAutonomousDatabaseRequest)(nil),                    // 24: google.cloud.oracledatabase.v1.CreateAutonomousDatabaseRequest
-	(*UpdateAutonomousDatabaseRequest)(nil),                    // 25: google.cloud.oracledatabase.v1.UpdateAutonomousDatabaseRequest
-	(*DeleteAutonomousDatabaseRequest)(nil),                    // 26: google.cloud.oracledatabase.v1.DeleteAutonomousDatabaseRequest
-	(*RestoreAutonomousDatabaseRequest)(nil),                   // 27: google.cloud.oracledatabase.v1.RestoreAutonomousDatabaseRequest
-	(*StopAutonomousDatabaseRequest)(nil),                      // 28: google.cloud.oracledatabase.v1.StopAutonomousDatabaseRequest
-	(*StartAutonomousDatabaseRequest)(nil),                     // 29: google.cloud.oracledatabase.v1.StartAutonomousDatabaseRequest
-	(*RestartAutonomousDatabaseRequest)(nil),                   // 30: google.cloud.oracledatabase.v1.RestartAutonomousDatabaseRequest
-	(*SwitchoverAutonomousDatabaseRequest)(nil),                // 31: google.cloud.oracledatabase.v1.SwitchoverAutonomousDatabaseRequest
-	(*FailoverAutonomousDatabaseRequest)(nil),                  // 32: google.cloud.oracledatabase.v1.FailoverAutonomousDatabaseRequest
-	(*GetAutonomousDatabaseRefreshableClonesRequest)(nil),      // 33: google.cloud.oracledatabase.v1.GetAutonomousDatabaseRefreshableClonesRequest
-	(*AutonomousDatabaseRefreshableClones)(nil),                // 34: google.cloud.oracledatabase.v1.AutonomousDatabaseRefreshableClones
-	(*RefreshAutonomousDatabaseRequest)(nil),                   // 35: google.cloud.oracledatabase.v1.RefreshAutonomousDatabaseRequest
-	(*GenerateAutonomousDatabaseWalletRequest)(nil),            // 36: google.cloud.oracledatabase.v1.GenerateAutonomousDatabaseWalletRequest
-	(*GenerateAutonomousDatabaseWalletResponse)(nil),           // 37: google.cloud.oracledatabase.v1.GenerateAutonomousDatabaseWalletResponse
-	(*ListAutonomousDbVersionsRequest)(nil),                    // 38: google.cloud.oracledatabase.v1.ListAutonomousDbVersionsRequest
-	(*ListAutonomousDbVersionsResponse)(nil),                   // 39: google.cloud.oracledatabase.v1.ListAutonomousDbVersionsResponse
-	(*ListAutonomousDatabaseCharacterSetsRequest)(nil),         // 40: google.cloud.oracledatabase.v1.ListAutonomousDatabaseCharacterSetsRequest
-	(*ListAutonomousDatabaseCharacterSetsResponse)(nil),        // 41: google.cloud.oracledatabase.v1.ListAutonomousDatabaseCharacterSetsResponse
-	(*ListAutonomousDatabaseBackupsRequest)(nil),               // 42: google.cloud.oracledatabase.v1.ListAutonomousDatabaseBackupsRequest
-	(*ListAutonomousDatabaseBackupsResponse)(nil),              // 43: google.cloud.oracledatabase.v1.ListAutonomousDatabaseBackupsResponse
-	(*CreateExadbVmClusterRequest)(nil),                        // 44: google.cloud.oracledatabase.v1.CreateExadbVmClusterRequest
-	(*DeleteExadbVmClusterRequest)(nil),                        // 45: google.cloud.oracledatabase.v1.DeleteExadbVmClusterRequest
-	(*GetExadbVmClusterRequest)(nil),                           // 46: google.cloud.oracledatabase.v1.GetExadbVmClusterRequest
-	(*ListExadbVmClustersRequest)(nil),                         // 47: google.cloud.oracledatabase.v1.ListExadbVmClustersRequest
-	(*ListExadbVmClustersResponse)(nil),                        // 48: google.cloud.oracledatabase.v1.ListExadbVmClustersResponse
-	(*UpdateExadbVmClusterRequest)(nil),                        // 49: google.cloud.oracledatabase.v1.UpdateExadbVmClusterRequest
-	(*RemoveVirtualMachineExadbVmClusterRequest)(nil),          // 50: google.cloud.oracledatabase.v1.RemoveVirtualMachineExadbVmClusterRequest
-	(*CloudExadataInfrastructure)(nil),                         // 51: google.cloud.oracledatabase.v1.CloudExadataInfrastructure
-	(*CloudVmCluster)(nil),                                     // 52: google.cloud.oracledatabase.v1.CloudVmCluster
-	(*Entitlement)(nil),                                        // 53: google.cloud.oracledatabase.v1.Entitlement
-	(*DbServer)(nil),                                           // 54: google.cloud.oracledatabase.v1.DbServer
-	(*DbNode)(nil),                                             // 55: google.cloud.oracledatabase.v1.DbNode
-	(*GiVersion)(nil),                                          // 56: google.cloud.oracledatabase.v1.GiVersion
-	(*DbSystemShape)(nil),                                      // 57: google.cloud.oracledatabase.v1.DbSystemShape
-	(*timestamppb.Timestamp)(nil),                              // 58: google.protobuf.Timestamp
-	(*AutonomousDatabase)(nil),                                 // 59: google.cloud.oracledatabase.v1.AutonomousDatabase
-	(*fieldmaskpb.FieldMask)(nil),                              // 60: google.protobuf.FieldMask
-	(*AutonomousDatabaseRefreshableClone)(nil),                 // 61: google.cloud.oracledatabase.v1.AutonomousDatabaseRefreshableClone
-	(GenerateType)(0),                                          // 62: google.cloud.oracledatabase.v1.GenerateType
-	(*AutonomousDbVersion)(nil),                                // 63: google.cloud.oracledatabase.v1.AutonomousDbVersion
-	(*AutonomousDatabaseCharacterSet)(nil),                     // 64: google.cloud.oracledatabase.v1.AutonomousDatabaseCharacterSet
-	(*AutonomousDatabaseBackup)(nil),                           // 65: google.cloud.oracledatabase.v1.AutonomousDatabaseBackup
-	(*ExadbVmCluster)(nil),                                     // 66: google.cloud.oracledatabase.v1.ExadbVmCluster
-	(*ConfigureExascaleCloudExadataInfrastructureRequest)(nil), // 67: google.cloud.oracledatabase.v1.ConfigureExascaleCloudExadataInfrastructureRequest
-	(*ListMinorVersionsRequest)(nil),                           // 68: google.cloud.oracledatabase.v1.ListMinorVersionsRequest
-	(*ListOdbNetworksRequest)(nil),                             // 69: google.cloud.oracledatabase.v1.ListOdbNetworksRequest
-	(*GetOdbNetworkRequest)(nil),                               // 70: google.cloud.oracledatabase.v1.GetOdbNetworkRequest
-	(*CreateOdbNetworkRequest)(nil),                            // 71: google.cloud.oracledatabase.v1.CreateOdbNetworkRequest
-	(*DeleteOdbNetworkRequest)(nil),                            // 72: google.cloud.oracledatabase.v1.DeleteOdbNetworkRequest
-	(*ListOdbSubnetsRequest)(nil),                              // 73: google.cloud.oracledatabase.v1.ListOdbSubnetsRequest
-	(*GetOdbSubnetRequest)(nil),                                // 74: google.cloud.oracledatabase.v1.GetOdbSubnetRequest
-	(*CreateOdbSubnetRequest)(nil),                             // 75: google.cloud.oracledatabase.v1.CreateOdbSubnetRequest
-	(*DeleteOdbSubnetRequest)(nil),                             // 76: google.cloud.oracledatabase.v1.DeleteOdbSubnetRequest
-	(*ListOdbDnsZonesRequest)(nil),                             // 77: google.cloud.oracledatabase.v1.ListOdbDnsZonesRequest
-	(*GetOdbDnsZoneRequest)(nil),                               // 78: google.cloud.oracledatabase.v1.GetOdbDnsZoneRequest
-	(*CreateOdbDnsZoneRequest)(nil),                            // 79: google.cloud.oracledatabase.v1.CreateOdbDnsZoneRequest
-	(*DeleteOdbDnsZoneRequest)(nil),                            // 80: google.cloud.oracledatabase.v1.DeleteOdbDnsZoneRequest
-	(*ListExascaleDbStorageVaultsRequest)(nil),                 // 81: google.cloud.oracledatabase.v1.ListExascaleDbStorageVaultsRequest
-	(*GetExascaleDbStorageVaultRequest)(nil),                   // 82: google.cloud.oracledatabase.v1.GetExascaleDbStorageVaultRequest
-	(*CreateExascaleDbStorageVaultRequest)(nil),                // 83: google.cloud.oracledatabase.v1.CreateExascaleDbStorageVaultRequest
-	(*DeleteExascaleDbStorageVaultRequest)(nil),                // 84: google.cloud.oracledatabase.v1.DeleteExascaleDbStorageVaultRequest
-	(*ListDbSystemInitialStorageSizesRequest)(nil),             // 85: google.cloud.oracledatabase.v1.ListDbSystemInitialStorageSizesRequest
-	(*ListDatabasesRequest)(nil),                               // 86: google.cloud.oracledatabase.v1.ListDatabasesRequest
-	(*GetDatabaseRequest)(nil),                                 // 87: google.cloud.oracledatabase.v1.GetDatabaseRequest
-	(*ListPluggableDatabasesRequest)(nil),                      // 88: google.cloud.oracledatabase.v1.ListPluggableDatabasesRequest
-	(*GetPluggableDatabaseRequest)(nil),                        // 89: google.cloud.oracledatabase.v1.GetPluggableDatabaseRequest
-	(*ListDbSystemsRequest)(nil),                               // 90: google.cloud.oracledatabase.v1.ListDbSystemsRequest
-	(*GetDbSystemRequest)(nil),                                 // 91: google.cloud.oracledatabase.v1.GetDbSystemRequest
-	(*CreateDbSystemRequest)(nil),                              // 92: google.cloud.oracledatabase.v1.CreateDbSystemRequest
-	(*DeleteDbSystemRequest)(nil),                              // 93: google.cloud.oracledatabase.v1.DeleteDbSystemRequest
-	(*ListGoldengateDeploymentsRequest)(nil),                   // 94: google.cloud.oracledatabase.v1.ListGoldengateDeploymentsRequest
-	(*GetGoldengateDeploymentRequest)(nil),                     // 95: google.cloud.oracledatabase.v1.GetGoldengateDeploymentRequest
-	(*CreateGoldengateDeploymentRequest)(nil),                  // 96: google.cloud.oracledatabase.v1.CreateGoldengateDeploymentRequest
-	(*DeleteGoldengateDeploymentRequest)(nil),                  // 97: google.cloud.oracledatabase.v1.DeleteGoldengateDeploymentRequest
-	(*StopGoldengateDeploymentRequest)(nil),                    // 98: google.cloud.oracledatabase.v1.StopGoldengateDeploymentRequest
-	(*StartGoldengateDeploymentRequest)(nil),                   // 99: google.cloud.oracledatabase.v1.StartGoldengateDeploymentRequest
-	(*ListGoldengateConnectionsRequest)(nil),                   // 100: google.cloud.oracledatabase.v1.ListGoldengateConnectionsRequest
-	(*GetGoldengateConnectionRequest)(nil),                     // 101: google.cloud.oracledatabase.v1.GetGoldengateConnectionRequest
-	(*CreateGoldengateConnectionRequest)(nil),                  // 102: google.cloud.oracledatabase.v1.CreateGoldengateConnectionRequest
-	(*DeleteGoldengateConnectionRequest)(nil),                  // 103: google.cloud.oracledatabase.v1.DeleteGoldengateConnectionRequest
-	(*ListGoldengateDeploymentVersionsRequest)(nil),            // 104: google.cloud.oracledatabase.v1.ListGoldengateDeploymentVersionsRequest
-	(*ListGoldengateDeploymentTypesRequest)(nil),               // 105: google.cloud.oracledatabase.v1.ListGoldengateDeploymentTypesRequest
-	(*ListGoldengateDeploymentEnvironmentsRequest)(nil),        // 106: google.cloud.oracledatabase.v1.ListGoldengateDeploymentEnvironmentsRequest
-	(*ListGoldengateConnectionTypesRequest)(nil),               // 107: google.cloud.oracledatabase.v1.ListGoldengateConnectionTypesRequest
-	(*ListDbVersionsRequest)(nil),                              // 108: google.cloud.oracledatabase.v1.ListDbVersionsRequest
-	(*ListDatabaseCharacterSetsRequest)(nil),                   // 109: google.cloud.oracledatabase.v1.ListDatabaseCharacterSetsRequest
-	(*ListGoldengateConnectionAssignmentsRequest)(nil),         // 110: google.cloud.oracledatabase.v1.ListGoldengateConnectionAssignmentsRequest
-	(*GetGoldengateConnectionAssignmentRequest)(nil),           // 111: google.cloud.oracledatabase.v1.GetGoldengateConnectionAssignmentRequest
-	(*CreateGoldengateConnectionAssignmentRequest)(nil),        // 112: google.cloud.oracledatabase.v1.CreateGoldengateConnectionAssignmentRequest
-	(*DeleteGoldengateConnectionAssignmentRequest)(nil),        // 113: google.cloud.oracledatabase.v1.DeleteGoldengateConnectionAssignmentRequest
-	(*TestGoldengateConnectionAssignmentRequest)(nil),          // 114: google.cloud.oracledatabase.v1.TestGoldengateConnectionAssignmentRequest
-	(*longrunningpb.Operation)(nil),                            // 115: google.longrunning.Operation
-	(*ListMinorVersionsResponse)(nil),                          // 116: google.cloud.oracledatabase.v1.ListMinorVersionsResponse
-	(*ListOdbNetworksResponse)(nil),                            // 117: google.cloud.oracledatabase.v1.ListOdbNetworksResponse
-	(*OdbNetwork)(nil),                                         // 118: google.cloud.oracledatabase.v1.OdbNetwork
-	(*ListOdbSubnetsResponse)(nil),                             // 119: google.cloud.oracledatabase.v1.ListOdbSubnetsResponse
-	(*OdbSubnet)(nil),                                          // 120: google.cloud.oracledatabase.v1.OdbSubnet
-	(*ListOdbDnsZonesResponse)(nil),                            // 121: google.cloud.oracledatabase.v1.ListOdbDnsZonesResponse
-	(*OdbDnsZone)(nil),                                         // 122: google.cloud.oracledatabase.v1.OdbDnsZone
-	(*ListExascaleDbStorageVaultsResponse)(nil),                // 123: google.cloud.oracledatabase.v1.ListExascaleDbStorageVaultsResponse
-	(*ExascaleDbStorageVault)(nil),                             // 124: google.cloud.oracledatabase.v1.ExascaleDbStorageVault
-	(*ListDbSystemInitialStorageSizesResponse)(nil),            // 125: google.cloud.oracledatabase.v1.ListDbSystemInitialStorageSizesResponse
-	(*ListDatabasesResponse)(nil),                              // 126: google.cloud.oracledatabase.v1.ListDatabasesResponse
-	(*Database)(nil),                                           // 127: google.cloud.oracledatabase.v1.Database
-	(*ListPluggableDatabasesResponse)(nil),                     // 128: google.cloud.oracledatabase.v1.ListPluggableDatabasesResponse
-	(*PluggableDatabase)(nil),                                  // 129: google.cloud.oracledatabase.v1.PluggableDatabase
-	(*ListDbSystemsResponse)(nil),                              // 130: google.cloud.oracledatabase.v1.ListDbSystemsResponse
-	(*DbSystem)(nil),                                           // 131: google.cloud.oracledatabase.v1.DbSystem
-	(*ListGoldengateDeploymentsResponse)(nil),                  // 132: google.cloud.oracledatabase.v1.ListGoldengateDeploymentsResponse
-	(*GoldengateDeployment)(nil),                               // 133: google.cloud.oracledatabase.v1.GoldengateDeployment
-	(*ListGoldengateConnectionsResponse)(nil),                  // 134: google.cloud.oracledatabase.v1.ListGoldengateConnectionsResponse
-	(*GoldengateConnection)(nil),                               // 135: google.cloud.oracledatabase.v1.GoldengateConnection
-	(*ListGoldengateDeploymentVersionsResponse)(nil),           // 136: google.cloud.oracledatabase.v1.ListGoldengateDeploymentVersionsResponse
-	(*ListGoldengateDeploymentTypesResponse)(nil),              // 137: google.cloud.oracledatabase.v1.ListGoldengateDeploymentTypesResponse
-	(*ListGoldengateDeploymentEnvironmentsResponse)(nil),       // 138: google.cloud.oracledatabase.v1.ListGoldengateDeploymentEnvironmentsResponse
-	(*ListGoldengateConnectionTypesResponse)(nil),              // 139: google.cloud.oracledatabase.v1.ListGoldengateConnectionTypesResponse
-	(*ListDbVersionsResponse)(nil),                             // 140: google.cloud.oracledatabase.v1.ListDbVersionsResponse
-	(*ListDatabaseCharacterSetsResponse)(nil),                  // 141: google.cloud.oracledatabase.v1.ListDatabaseCharacterSetsResponse
-	(*ListGoldengateConnectionAssignmentsResponse)(nil),        // 142: google.cloud.oracledatabase.v1.ListGoldengateConnectionAssignmentsResponse
-	(*GoldengateConnectionAssignment)(nil),                     // 143: google.cloud.oracledatabase.v1.GoldengateConnectionAssignment
-	(*TestGoldengateConnectionAssignmentResponse)(nil),         // 144: google.cloud.oracledatabase.v1.TestGoldengateConnectionAssignmentResponse
+	(*UpdateCloudExadataInfrastructureRequest)(nil),            // 4: google.cloud.oracledatabase.v1.UpdateCloudExadataInfrastructureRequest
+	(*DeleteCloudExadataInfrastructureRequest)(nil),            // 5: google.cloud.oracledatabase.v1.DeleteCloudExadataInfrastructureRequest
+	(*ListCloudVmClustersRequest)(nil),                         // 6: google.cloud.oracledatabase.v1.ListCloudVmClustersRequest
+	(*ListCloudVmClustersResponse)(nil),                        // 7: google.cloud.oracledatabase.v1.ListCloudVmClustersResponse
+	(*GetCloudVmClusterRequest)(nil),                           // 8: google.cloud.oracledatabase.v1.GetCloudVmClusterRequest
+	(*CreateCloudVmClusterRequest)(nil),                        // 9: google.cloud.oracledatabase.v1.CreateCloudVmClusterRequest
+	(*UpdateCloudVmClusterRequest)(nil),                        // 10: google.cloud.oracledatabase.v1.UpdateCloudVmClusterRequest
+	(*DeleteCloudVmClusterRequest)(nil),                        // 11: google.cloud.oracledatabase.v1.DeleteCloudVmClusterRequest
+	(*ListEntitlementsRequest)(nil),                            // 12: google.cloud.oracledatabase.v1.ListEntitlementsRequest
+	(*ListEntitlementsResponse)(nil),                           // 13: google.cloud.oracledatabase.v1.ListEntitlementsResponse
+	(*ListDbServersRequest)(nil),                               // 14: google.cloud.oracledatabase.v1.ListDbServersRequest
+	(*ListDbServersResponse)(nil),                              // 15: google.cloud.oracledatabase.v1.ListDbServersResponse
+	(*ListDbNodesRequest)(nil),                                 // 16: google.cloud.oracledatabase.v1.ListDbNodesRequest
+	(*ListDbNodesResponse)(nil),                                // 17: google.cloud.oracledatabase.v1.ListDbNodesResponse
+	(*ListGiVersionsRequest)(nil),                              // 18: google.cloud.oracledatabase.v1.ListGiVersionsRequest
+	(*ListGiVersionsResponse)(nil),                             // 19: google.cloud.oracledatabase.v1.ListGiVersionsResponse
+	(*ListDbSystemShapesRequest)(nil),                          // 20: google.cloud.oracledatabase.v1.ListDbSystemShapesRequest
+	(*ListDbSystemShapesResponse)(nil),                         // 21: google.cloud.oracledatabase.v1.ListDbSystemShapesResponse
+	(*OperationMetadata)(nil),                                  // 22: google.cloud.oracledatabase.v1.OperationMetadata
+	(*ListAutonomousDatabasesRequest)(nil),                     // 23: google.cloud.oracledatabase.v1.ListAutonomousDatabasesRequest
+	(*ListAutonomousDatabasesResponse)(nil),                    // 24: google.cloud.oracledatabase.v1.ListAutonomousDatabasesResponse
+	(*GetAutonomousDatabaseRequest)(nil),                       // 25: google.cloud.oracledatabase.v1.GetAutonomousDatabaseRequest
+	(*CreateAutonomousDatabaseRequest)(nil),                    // 26: google.cloud.oracledatabase.v1.CreateAutonomousDatabaseRequest
+	(*UpdateAutonomousDatabaseRequest)(nil),                    // 27: google.cloud.oracledatabase.v1.UpdateAutonomousDatabaseRequest
+	(*DeleteAutonomousDatabaseRequest)(nil),                    // 28: google.cloud.oracledatabase.v1.DeleteAutonomousDatabaseRequest
+	(*RestoreAutonomousDatabaseRequest)(nil),                   // 29: google.cloud.oracledatabase.v1.RestoreAutonomousDatabaseRequest
+	(*StopAutonomousDatabaseRequest)(nil),                      // 30: google.cloud.oracledatabase.v1.StopAutonomousDatabaseRequest
+	(*StartAutonomousDatabaseRequest)(nil),                     // 31: google.cloud.oracledatabase.v1.StartAutonomousDatabaseRequest
+	(*RestartAutonomousDatabaseRequest)(nil),                   // 32: google.cloud.oracledatabase.v1.RestartAutonomousDatabaseRequest
+	(*SwitchoverAutonomousDatabaseRequest)(nil),                // 33: google.cloud.oracledatabase.v1.SwitchoverAutonomousDatabaseRequest
+	(*FailoverAutonomousDatabaseRequest)(nil),                  // 34: google.cloud.oracledatabase.v1.FailoverAutonomousDatabaseRequest
+	(*GetAutonomousDatabaseRefreshableClonesRequest)(nil),      // 35: google.cloud.oracledatabase.v1.GetAutonomousDatabaseRefreshableClonesRequest
+	(*AutonomousDatabaseRefreshableClones)(nil),                // 36: google.cloud.oracledatabase.v1.AutonomousDatabaseRefreshableClones
+	(*RefreshAutonomousDatabaseRequest)(nil),                   // 37: google.cloud.oracledatabase.v1.RefreshAutonomousDatabaseRequest
+	(*GenerateAutonomousDatabaseWalletRequest)(nil),            // 38: google.cloud.oracledatabase.v1.GenerateAutonomousDatabaseWalletRequest
+	(*GenerateAutonomousDatabaseWalletResponse)(nil),           // 39: google.cloud.oracledatabase.v1.GenerateAutonomousDatabaseWalletResponse
+	(*ListAutonomousDbVersionsRequest)(nil),                    // 40: google.cloud.oracledatabase.v1.ListAutonomousDbVersionsRequest
+	(*ListAutonomousDbVersionsResponse)(nil),                   // 41: google.cloud.oracledatabase.v1.ListAutonomousDbVersionsResponse
+	(*ListAutonomousDatabaseCharacterSetsRequest)(nil),         // 42: google.cloud.oracledatabase.v1.ListAutonomousDatabaseCharacterSetsRequest
+	(*ListAutonomousDatabaseCharacterSetsResponse)(nil),        // 43: google.cloud.oracledatabase.v1.ListAutonomousDatabaseCharacterSetsResponse
+	(*ListAutonomousDatabaseBackupsRequest)(nil),               // 44: google.cloud.oracledatabase.v1.ListAutonomousDatabaseBackupsRequest
+	(*ListAutonomousDatabaseBackupsResponse)(nil),              // 45: google.cloud.oracledatabase.v1.ListAutonomousDatabaseBackupsResponse
+	(*CreateExadbVmClusterRequest)(nil),                        // 46: google.cloud.oracledatabase.v1.CreateExadbVmClusterRequest
+	(*DeleteExadbVmClusterRequest)(nil),                        // 47: google.cloud.oracledatabase.v1.DeleteExadbVmClusterRequest
+	(*GetExadbVmClusterRequest)(nil),                           // 48: google.cloud.oracledatabase.v1.GetExadbVmClusterRequest
+	(*ListExadbVmClustersRequest)(nil),                         // 49: google.cloud.oracledatabase.v1.ListExadbVmClustersRequest
+	(*ListExadbVmClustersResponse)(nil),                        // 50: google.cloud.oracledatabase.v1.ListExadbVmClustersResponse
+	(*UpdateExadbVmClusterRequest)(nil),                        // 51: google.cloud.oracledatabase.v1.UpdateExadbVmClusterRequest
+	(*RemoveVirtualMachineExadbVmClusterRequest)(nil),          // 52: google.cloud.oracledatabase.v1.RemoveVirtualMachineExadbVmClusterRequest
+	(*EnableCloudVmClusterIdentityConnectorRequest)(nil),       // 53: google.cloud.oracledatabase.v1.EnableCloudVmClusterIdentityConnectorRequest
+	(*EnableExadbVmClusterIdentityConnectorRequest)(nil),       // 54: google.cloud.oracledatabase.v1.EnableExadbVmClusterIdentityConnectorRequest
+	(*DisableCloudVmClusterIdentityConnectorRequest)(nil),      // 55: google.cloud.oracledatabase.v1.DisableCloudVmClusterIdentityConnectorRequest
+	(*DisableExadbVmClusterIdentityConnectorRequest)(nil),      // 56: google.cloud.oracledatabase.v1.DisableExadbVmClusterIdentityConnectorRequest
+	(*CloudExadataInfrastructure)(nil),                         // 57: google.cloud.oracledatabase.v1.CloudExadataInfrastructure
+	(*fieldmaskpb.FieldMask)(nil),                              // 58: google.protobuf.FieldMask
+	(*CloudVmCluster)(nil),                                     // 59: google.cloud.oracledatabase.v1.CloudVmCluster
+	(*Entitlement)(nil),                                        // 60: google.cloud.oracledatabase.v1.Entitlement
+	(*DbServer)(nil),                                           // 61: google.cloud.oracledatabase.v1.DbServer
+	(*DbNode)(nil),                                             // 62: google.cloud.oracledatabase.v1.DbNode
+	(*GiVersion)(nil),                                          // 63: google.cloud.oracledatabase.v1.GiVersion
+	(*DbSystemShape)(nil),                                      // 64: google.cloud.oracledatabase.v1.DbSystemShape
+	(*timestamppb.Timestamp)(nil),                              // 65: google.protobuf.Timestamp
+	(*AutonomousDatabase)(nil),                                 // 66: google.cloud.oracledatabase.v1.AutonomousDatabase
+	(*AutonomousDatabaseRefreshableClone)(nil),                 // 67: google.cloud.oracledatabase.v1.AutonomousDatabaseRefreshableClone
+	(GenerateType)(0),                                          // 68: google.cloud.oracledatabase.v1.GenerateType
+	(*AutonomousDbVersion)(nil),                                // 69: google.cloud.oracledatabase.v1.AutonomousDbVersion
+	(*AutonomousDatabaseCharacterSet)(nil),                     // 70: google.cloud.oracledatabase.v1.AutonomousDatabaseCharacterSet
+	(*AutonomousDatabaseBackup)(nil),                           // 71: google.cloud.oracledatabase.v1.AutonomousDatabaseBackup
+	(*ExadbVmCluster)(nil),                                     // 72: google.cloud.oracledatabase.v1.ExadbVmCluster
+	(*ConfigureExascaleCloudExadataInfrastructureRequest)(nil), // 73: google.cloud.oracledatabase.v1.ConfigureExascaleCloudExadataInfrastructureRequest
+	(*ListFlexComponentsRequest)(nil),                          // 74: google.cloud.oracledatabase.v1.ListFlexComponentsRequest
+	(*ListMinorVersionsRequest)(nil),                           // 75: google.cloud.oracledatabase.v1.ListMinorVersionsRequest
+	(*ListOdbNetworksRequest)(nil),                             // 76: google.cloud.oracledatabase.v1.ListOdbNetworksRequest
+	(*GetOdbNetworkRequest)(nil),                               // 77: google.cloud.oracledatabase.v1.GetOdbNetworkRequest
+	(*CreateOdbNetworkRequest)(nil),                            // 78: google.cloud.oracledatabase.v1.CreateOdbNetworkRequest
+	(*UpdateOdbNetworkRequest)(nil),                            // 79: google.cloud.oracledatabase.v1.UpdateOdbNetworkRequest
+	(*DeleteOdbNetworkRequest)(nil),                            // 80: google.cloud.oracledatabase.v1.DeleteOdbNetworkRequest
+	(*ListOdbSubnetsRequest)(nil),                              // 81: google.cloud.oracledatabase.v1.ListOdbSubnetsRequest
+	(*GetOdbSubnetRequest)(nil),                                // 82: google.cloud.oracledatabase.v1.GetOdbSubnetRequest
+	(*CreateOdbSubnetRequest)(nil),                             // 83: google.cloud.oracledatabase.v1.CreateOdbSubnetRequest
+	(*UpdateOdbSubnetRequest)(nil),                             // 84: google.cloud.oracledatabase.v1.UpdateOdbSubnetRequest
+	(*DeleteOdbSubnetRequest)(nil),                             // 85: google.cloud.oracledatabase.v1.DeleteOdbSubnetRequest
+	(*ListOdbDnsZonesRequest)(nil),                             // 86: google.cloud.oracledatabase.v1.ListOdbDnsZonesRequest
+	(*GetOdbDnsZoneRequest)(nil),                               // 87: google.cloud.oracledatabase.v1.GetOdbDnsZoneRequest
+	(*CreateOdbDnsZoneRequest)(nil),                            // 88: google.cloud.oracledatabase.v1.CreateOdbDnsZoneRequest
+	(*UpdateOdbDnsZoneRequest)(nil),                            // 89: google.cloud.oracledatabase.v1.UpdateOdbDnsZoneRequest
+	(*DeleteOdbDnsZoneRequest)(nil),                            // 90: google.cloud.oracledatabase.v1.DeleteOdbDnsZoneRequest
+	(*ListExascaleDbStorageVaultsRequest)(nil),                 // 91: google.cloud.oracledatabase.v1.ListExascaleDbStorageVaultsRequest
+	(*GetExascaleDbStorageVaultRequest)(nil),                   // 92: google.cloud.oracledatabase.v1.GetExascaleDbStorageVaultRequest
+	(*CreateExascaleDbStorageVaultRequest)(nil),                // 93: google.cloud.oracledatabase.v1.CreateExascaleDbStorageVaultRequest
+	(*UpdateExascaleDbStorageVaultRequest)(nil),                // 94: google.cloud.oracledatabase.v1.UpdateExascaleDbStorageVaultRequest
+	(*DeleteExascaleDbStorageVaultRequest)(nil),                // 95: google.cloud.oracledatabase.v1.DeleteExascaleDbStorageVaultRequest
+	(*ListDbSystemInitialStorageSizesRequest)(nil),             // 96: google.cloud.oracledatabase.v1.ListDbSystemInitialStorageSizesRequest
+	(*ListDbSystemComputePerformancesRequest)(nil),             // 97: google.cloud.oracledatabase.v1.ListDbSystemComputePerformancesRequest
+	(*ListDatabasesRequest)(nil),                               // 98: google.cloud.oracledatabase.v1.ListDatabasesRequest
+	(*GetDatabaseRequest)(nil),                                 // 99: google.cloud.oracledatabase.v1.GetDatabaseRequest
+	(*ListPluggableDatabasesRequest)(nil),                      // 100: google.cloud.oracledatabase.v1.ListPluggableDatabasesRequest
+	(*GetPluggableDatabaseRequest)(nil),                        // 101: google.cloud.oracledatabase.v1.GetPluggableDatabaseRequest
+	(*ListDbSystemsRequest)(nil),                               // 102: google.cloud.oracledatabase.v1.ListDbSystemsRequest
+	(*GetDbSystemRequest)(nil),                                 // 103: google.cloud.oracledatabase.v1.GetDbSystemRequest
+	(*CreateDbSystemRequest)(nil),                              // 104: google.cloud.oracledatabase.v1.CreateDbSystemRequest
+	(*UpdateDbSystemRequest)(nil),                              // 105: google.cloud.oracledatabase.v1.UpdateDbSystemRequest
+	(*DeleteDbSystemRequest)(nil),                              // 106: google.cloud.oracledatabase.v1.DeleteDbSystemRequest
+	(*ListGoldengateDeploymentsRequest)(nil),                   // 107: google.cloud.oracledatabase.v1.ListGoldengateDeploymentsRequest
+	(*GetGoldengateDeploymentRequest)(nil),                     // 108: google.cloud.oracledatabase.v1.GetGoldengateDeploymentRequest
+	(*CreateGoldengateDeploymentRequest)(nil),                  // 109: google.cloud.oracledatabase.v1.CreateGoldengateDeploymentRequest
+	(*UpdateGoldengateDeploymentRequest)(nil),                  // 110: google.cloud.oracledatabase.v1.UpdateGoldengateDeploymentRequest
+	(*DeleteGoldengateDeploymentRequest)(nil),                  // 111: google.cloud.oracledatabase.v1.DeleteGoldengateDeploymentRequest
+	(*StopGoldengateDeploymentRequest)(nil),                    // 112: google.cloud.oracledatabase.v1.StopGoldengateDeploymentRequest
+	(*StartGoldengateDeploymentRequest)(nil),                   // 113: google.cloud.oracledatabase.v1.StartGoldengateDeploymentRequest
+	(*ListGoldengateConnectionsRequest)(nil),                   // 114: google.cloud.oracledatabase.v1.ListGoldengateConnectionsRequest
+	(*GetGoldengateConnectionRequest)(nil),                     // 115: google.cloud.oracledatabase.v1.GetGoldengateConnectionRequest
+	(*CreateGoldengateConnectionRequest)(nil),                  // 116: google.cloud.oracledatabase.v1.CreateGoldengateConnectionRequest
+	(*UpdateGoldengateConnectionRequest)(nil),                  // 117: google.cloud.oracledatabase.v1.UpdateGoldengateConnectionRequest
+	(*DeleteGoldengateConnectionRequest)(nil),                  // 118: google.cloud.oracledatabase.v1.DeleteGoldengateConnectionRequest
+	(*ListGoldengateDeploymentVersionsRequest)(nil),            // 119: google.cloud.oracledatabase.v1.ListGoldengateDeploymentVersionsRequest
+	(*ListGoldengateDeploymentTypesRequest)(nil),               // 120: google.cloud.oracledatabase.v1.ListGoldengateDeploymentTypesRequest
+	(*ListGoldengateDeploymentEnvironmentsRequest)(nil),        // 121: google.cloud.oracledatabase.v1.ListGoldengateDeploymentEnvironmentsRequest
+	(*ListGoldengateConnectionTypesRequest)(nil),               // 122: google.cloud.oracledatabase.v1.ListGoldengateConnectionTypesRequest
+	(*ListDbVersionsRequest)(nil),                              // 123: google.cloud.oracledatabase.v1.ListDbVersionsRequest
+	(*ListDatabaseCharacterSetsRequest)(nil),                   // 124: google.cloud.oracledatabase.v1.ListDatabaseCharacterSetsRequest
+	(*ListGoldengateConnectionAssignmentsRequest)(nil),         // 125: google.cloud.oracledatabase.v1.ListGoldengateConnectionAssignmentsRequest
+	(*GetGoldengateConnectionAssignmentRequest)(nil),           // 126: google.cloud.oracledatabase.v1.GetGoldengateConnectionAssignmentRequest
+	(*CreateGoldengateConnectionAssignmentRequest)(nil),        // 127: google.cloud.oracledatabase.v1.CreateGoldengateConnectionAssignmentRequest
+	(*UpdateGoldengateConnectionAssignmentRequest)(nil),        // 128: google.cloud.oracledatabase.v1.UpdateGoldengateConnectionAssignmentRequest
+	(*DeleteGoldengateConnectionAssignmentRequest)(nil),        // 129: google.cloud.oracledatabase.v1.DeleteGoldengateConnectionAssignmentRequest
+	(*TestGoldengateConnectionAssignmentRequest)(nil),          // 130: google.cloud.oracledatabase.v1.TestGoldengateConnectionAssignmentRequest
+	(*ListDatabaseConnectionsRequest)(nil),                     // 131: google.cloud.oracledatabase.v1.ListDatabaseConnectionsRequest
+	(*GetDatabaseConnectionRequest)(nil),                       // 132: google.cloud.oracledatabase.v1.GetDatabaseConnectionRequest
+	(*CreateDatabaseConnectionRequest)(nil),                    // 133: google.cloud.oracledatabase.v1.CreateDatabaseConnectionRequest
+	(*UpdateDatabaseConnectionRequest)(nil),                    // 134: google.cloud.oracledatabase.v1.UpdateDatabaseConnectionRequest
+	(*DeleteDatabaseConnectionRequest)(nil),                    // 135: google.cloud.oracledatabase.v1.DeleteDatabaseConnectionRequest
+	(*TestDatabaseConnectionRequest)(nil),                      // 136: google.cloud.oracledatabase.v1.TestDatabaseConnectionRequest
+	(*ExecuteSqlRequest)(nil),                                  // 137: google.cloud.oracledatabase.v1.ExecuteSqlRequest
+	(*longrunningpb.Operation)(nil),                            // 138: google.longrunning.Operation
+	(*ListFlexComponentsResponse)(nil),                         // 139: google.cloud.oracledatabase.v1.ListFlexComponentsResponse
+	(*ListMinorVersionsResponse)(nil),                          // 140: google.cloud.oracledatabase.v1.ListMinorVersionsResponse
+	(*ListOdbNetworksResponse)(nil),                            // 141: google.cloud.oracledatabase.v1.ListOdbNetworksResponse
+	(*OdbNetwork)(nil),                                         // 142: google.cloud.oracledatabase.v1.OdbNetwork
+	(*ListOdbSubnetsResponse)(nil),                             // 143: google.cloud.oracledatabase.v1.ListOdbSubnetsResponse
+	(*OdbSubnet)(nil),                                          // 144: google.cloud.oracledatabase.v1.OdbSubnet
+	(*ListOdbDnsZonesResponse)(nil),                            // 145: google.cloud.oracledatabase.v1.ListOdbDnsZonesResponse
+	(*OdbDnsZone)(nil),                                         // 146: google.cloud.oracledatabase.v1.OdbDnsZone
+	(*ListExascaleDbStorageVaultsResponse)(nil),                // 147: google.cloud.oracledatabase.v1.ListExascaleDbStorageVaultsResponse
+	(*ExascaleDbStorageVault)(nil),                             // 148: google.cloud.oracledatabase.v1.ExascaleDbStorageVault
+	(*ListDbSystemInitialStorageSizesResponse)(nil),            // 149: google.cloud.oracledatabase.v1.ListDbSystemInitialStorageSizesResponse
+	(*ListDbSystemComputePerformancesResponse)(nil),            // 150: google.cloud.oracledatabase.v1.ListDbSystemComputePerformancesResponse
+	(*ListDatabasesResponse)(nil),                              // 151: google.cloud.oracledatabase.v1.ListDatabasesResponse
+	(*Database)(nil),                                           // 152: google.cloud.oracledatabase.v1.Database
+	(*ListPluggableDatabasesResponse)(nil),                     // 153: google.cloud.oracledatabase.v1.ListPluggableDatabasesResponse
+	(*PluggableDatabase)(nil),                                  // 154: google.cloud.oracledatabase.v1.PluggableDatabase
+	(*ListDbSystemsResponse)(nil),                              // 155: google.cloud.oracledatabase.v1.ListDbSystemsResponse
+	(*DbSystem)(nil),                                           // 156: google.cloud.oracledatabase.v1.DbSystem
+	(*ListGoldengateDeploymentsResponse)(nil),                  // 157: google.cloud.oracledatabase.v1.ListGoldengateDeploymentsResponse
+	(*GoldengateDeployment)(nil),                               // 158: google.cloud.oracledatabase.v1.GoldengateDeployment
+	(*ListGoldengateConnectionsResponse)(nil),                  // 159: google.cloud.oracledatabase.v1.ListGoldengateConnectionsResponse
+	(*GoldengateConnection)(nil),                               // 160: google.cloud.oracledatabase.v1.GoldengateConnection
+	(*ListGoldengateDeploymentVersionsResponse)(nil),           // 161: google.cloud.oracledatabase.v1.ListGoldengateDeploymentVersionsResponse
+	(*ListGoldengateDeploymentTypesResponse)(nil),              // 162: google.cloud.oracledatabase.v1.ListGoldengateDeploymentTypesResponse
+	(*ListGoldengateDeploymentEnvironmentsResponse)(nil),       // 163: google.cloud.oracledatabase.v1.ListGoldengateDeploymentEnvironmentsResponse
+	(*ListGoldengateConnectionTypesResponse)(nil),              // 164: google.cloud.oracledatabase.v1.ListGoldengateConnectionTypesResponse
+	(*ListDbVersionsResponse)(nil),                             // 165: google.cloud.oracledatabase.v1.ListDbVersionsResponse
+	(*ListDatabaseCharacterSetsResponse)(nil),                  // 166: google.cloud.oracledatabase.v1.ListDatabaseCharacterSetsResponse
+	(*ListGoldengateConnectionAssignmentsResponse)(nil),        // 167: google.cloud.oracledatabase.v1.ListGoldengateConnectionAssignmentsResponse
+	(*GoldengateConnectionAssignment)(nil),                     // 168: google.cloud.oracledatabase.v1.GoldengateConnectionAssignment
+	(*TestGoldengateConnectionAssignmentResponse)(nil),         // 169: google.cloud.oracledatabase.v1.TestGoldengateConnectionAssignmentResponse
+	(*ListDatabaseConnectionsResponse)(nil),                    // 170: google.cloud.oracledatabase.v1.ListDatabaseConnectionsResponse
+	(*DatabaseConnection)(nil),                                 // 171: google.cloud.oracledatabase.v1.DatabaseConnection
+	(*TestDatabaseConnectionResponse)(nil),                     // 172: google.cloud.oracledatabase.v1.TestDatabaseConnectionResponse
+	(*ExecuteSqlResponse)(nil),                                 // 173: google.cloud.oracledatabase.v1.ExecuteSqlResponse
 }
 var file_google_cloud_oracledatabase_v1_oracledatabase_proto_depIdxs = []int32{
-	51,  // 0: google.cloud.oracledatabase.v1.ListCloudExadataInfrastructuresResponse.cloud_exadata_infrastructures:type_name -> google.cloud.oracledatabase.v1.CloudExadataInfrastructure
-	51,  // 1: google.cloud.oracledatabase.v1.CreateCloudExadataInfrastructureRequest.cloud_exadata_infrastructure:type_name -> google.cloud.oracledatabase.v1.CloudExadataInfrastructure
-	52,  // 2: google.cloud.oracledatabase.v1.ListCloudVmClustersResponse.cloud_vm_clusters:type_name -> google.cloud.oracledatabase.v1.CloudVmCluster
-	52,  // 3: google.cloud.oracledatabase.v1.CreateCloudVmClusterRequest.cloud_vm_cluster:type_name -> google.cloud.oracledatabase.v1.CloudVmCluster
-	53,  // 4: google.cloud.oracledatabase.v1.ListEntitlementsResponse.entitlements:type_name -> google.cloud.oracledatabase.v1.Entitlement
-	54,  // 5: google.cloud.oracledatabase.v1.ListDbServersResponse.db_servers:type_name -> google.cloud.oracledatabase.v1.DbServer
-	55,  // 6: google.cloud.oracledatabase.v1.ListDbNodesResponse.db_nodes:type_name -> google.cloud.oracledatabase.v1.DbNode
-	56,  // 7: google.cloud.oracledatabase.v1.ListGiVersionsResponse.gi_versions:type_name -> google.cloud.oracledatabase.v1.GiVersion
-	57,  // 8: google.cloud.oracledatabase.v1.ListDbSystemShapesResponse.db_system_shapes:type_name -> google.cloud.oracledatabase.v1.DbSystemShape
-	58,  // 9: google.cloud.oracledatabase.v1.OperationMetadata.create_time:type_name -> google.protobuf.Timestamp
-	58,  // 10: google.cloud.oracledatabase.v1.OperationMetadata.end_time:type_name -> google.protobuf.Timestamp
-	59,  // 11: google.cloud.oracledatabase.v1.ListAutonomousDatabasesResponse.autonomous_databases:type_name -> google.cloud.oracledatabase.v1.AutonomousDatabase
-	59,  // 12: google.cloud.oracledatabase.v1.CreateAutonomousDatabaseRequest.autonomous_database:type_name -> google.cloud.oracledatabase.v1.AutonomousDatabase
-	60,  // 13: google.cloud.oracledatabase.v1.UpdateAutonomousDatabaseRequest.update_mask:type_name -> google.protobuf.FieldMask
-	59,  // 14: google.cloud.oracledatabase.v1.UpdateAutonomousDatabaseRequest.autonomous_database:type_name -> google.cloud.oracledatabase.v1.AutonomousDatabase
-	58,  // 15: google.cloud.oracledatabase.v1.RestoreAutonomousDatabaseRequest.restore_time:type_name -> google.protobuf.Timestamp
-	61,  // 16: google.cloud.oracledatabase.v1.AutonomousDatabaseRefreshableClones.autonomous_database_refreshable_clones:type_name -> google.cloud.oracledatabase.v1.AutonomousDatabaseRefreshableClone
-	58,  // 17: google.cloud.oracledatabase.v1.RefreshAutonomousDatabaseRequest.refresh_cutoff_time:type_name -> google.protobuf.Timestamp
-	62,  // 18: google.cloud.oracledatabase.v1.GenerateAutonomousDatabaseWalletRequest.type:type_name -> google.cloud.oracledatabase.v1.GenerateType
-	63,  // 19: google.cloud.oracledatabase.v1.ListAutonomousDbVersionsResponse.autonomous_db_versions:type_name -> google.cloud.oracledatabase.v1.AutonomousDbVersion
-	64,  // 20: google.cloud.oracledatabase.v1.ListAutonomousDatabaseCharacterSetsResponse.autonomous_database_character_sets:type_name -> google.cloud.oracledatabase.v1.AutonomousDatabaseCharacterSet
-	65,  // 21: google.cloud.oracledatabase.v1.ListAutonomousDatabaseBackupsResponse.autonomous_database_backups:type_name -> google.cloud.oracledatabase.v1.AutonomousDatabaseBackup
-	66,  // 22: google.cloud.oracledatabase.v1.CreateExadbVmClusterRequest.exadb_vm_cluster:type_name -> google.cloud.oracledatabase.v1.ExadbVmCluster
-	66,  // 23: google.cloud.oracledatabase.v1.ListExadbVmClustersResponse.exadb_vm_clusters:type_name -> google.cloud.oracledatabase.v1.ExadbVmCluster
-	60,  // 24: google.cloud.oracledatabase.v1.UpdateExadbVmClusterRequest.update_mask:type_name -> google.protobuf.FieldMask
-	66,  // 25: google.cloud.oracledatabase.v1.UpdateExadbVmClusterRequest.exadb_vm_cluster:type_name -> google.cloud.oracledatabase.v1.ExadbVmCluster
-	0,   // 26: google.cloud.oracledatabase.v1.OracleDatabase.ListCloudExadataInfrastructures:input_type -> google.cloud.oracledatabase.v1.ListCloudExadataInfrastructuresRequest
-	2,   // 27: google.cloud.oracledatabase.v1.OracleDatabase.GetCloudExadataInfrastructure:input_type -> google.cloud.oracledatabase.v1.GetCloudExadataInfrastructureRequest
-	3,   // 28: google.cloud.oracledatabase.v1.OracleDatabase.CreateCloudExadataInfrastructure:input_type -> google.cloud.oracledatabase.v1.CreateCloudExadataInfrastructureRequest
-	4,   // 29: google.cloud.oracledatabase.v1.OracleDatabase.DeleteCloudExadataInfrastructure:input_type -> google.cloud.oracledatabase.v1.DeleteCloudExadataInfrastructureRequest
-	67,  // 30: google.cloud.oracledatabase.v1.OracleDatabase.ConfigureExascaleCloudExadataInfrastructure:input_type -> google.cloud.oracledatabase.v1.ConfigureExascaleCloudExadataInfrastructureRequest
-	5,   // 31: google.cloud.oracledatabase.v1.OracleDatabase.ListCloudVmClusters:input_type -> google.cloud.oracledatabase.v1.ListCloudVmClustersRequest
-	7,   // 32: google.cloud.oracledatabase.v1.OracleDatabase.GetCloudVmCluster:input_type -> google.cloud.oracledatabase.v1.GetCloudVmClusterRequest
-	8,   // 33: google.cloud.oracledatabase.v1.OracleDatabase.CreateCloudVmCluster:input_type -> google.cloud.oracledatabase.v1.CreateCloudVmClusterRequest
-	9,   // 34: google.cloud.oracledatabase.v1.OracleDatabase.DeleteCloudVmCluster:input_type -> google.cloud.oracledatabase.v1.DeleteCloudVmClusterRequest
-	10,  // 35: google.cloud.oracledatabase.v1.OracleDatabase.ListEntitlements:input_type -> google.cloud.oracledatabase.v1.ListEntitlementsRequest
-	12,  // 36: google.cloud.oracledatabase.v1.OracleDatabase.ListDbServers:input_type -> google.cloud.oracledatabase.v1.ListDbServersRequest
-	14,  // 37: google.cloud.oracledatabase.v1.OracleDatabase.ListDbNodes:input_type -> google.cloud.oracledatabase.v1.ListDbNodesRequest
-	16,  // 38: google.cloud.oracledatabase.v1.OracleDatabase.ListGiVersions:input_type -> google.cloud.oracledatabase.v1.ListGiVersionsRequest
-	68,  // 39: google.cloud.oracledatabase.v1.OracleDatabase.ListMinorVersions:input_type -> google.cloud.oracledatabase.v1.ListMinorVersionsRequest
-	18,  // 40: google.cloud.oracledatabase.v1.OracleDatabase.ListDbSystemShapes:input_type -> google.cloud.oracledatabase.v1.ListDbSystemShapesRequest
-	21,  // 41: google.cloud.oracledatabase.v1.OracleDatabase.ListAutonomousDatabases:input_type -> google.cloud.oracledatabase.v1.ListAutonomousDatabasesRequest
-	23,  // 42: google.cloud.oracledatabase.v1.OracleDatabase.GetAutonomousDatabase:input_type -> google.cloud.oracledatabase.v1.GetAutonomousDatabaseRequest
-	24,  // 43: google.cloud.oracledatabase.v1.OracleDatabase.CreateAutonomousDatabase:input_type -> google.cloud.oracledatabase.v1.CreateAutonomousDatabaseRequest
-	25,  // 44: google.cloud.oracledatabase.v1.OracleDatabase.UpdateAutonomousDatabase:input_type -> google.cloud.oracledatabase.v1.UpdateAutonomousDatabaseRequest
-	26,  // 45: google.cloud.oracledatabase.v1.OracleDatabase.DeleteAutonomousDatabase:input_type -> google.cloud.oracledatabase.v1.DeleteAutonomousDatabaseRequest
-	27,  // 46: google.cloud.oracledatabase.v1.OracleDatabase.RestoreAutonomousDatabase:input_type -> google.cloud.oracledatabase.v1.RestoreAutonomousDatabaseRequest
-	36,  // 47: google.cloud.oracledatabase.v1.OracleDatabase.GenerateAutonomousDatabaseWallet:input_type -> google.cloud.oracledatabase.v1.GenerateAutonomousDatabaseWalletRequest
-	38,  // 48: google.cloud.oracledatabase.v1.OracleDatabase.ListAutonomousDbVersions:input_type -> google.cloud.oracledatabase.v1.ListAutonomousDbVersionsRequest
-	40,  // 49: google.cloud.oracledatabase.v1.OracleDatabase.ListAutonomousDatabaseCharacterSets:input_type -> google.cloud.oracledatabase.v1.ListAutonomousDatabaseCharacterSetsRequest
-	42,  // 50: google.cloud.oracledatabase.v1.OracleDatabase.ListAutonomousDatabaseBackups:input_type -> google.cloud.oracledatabase.v1.ListAutonomousDatabaseBackupsRequest
-	28,  // 51: google.cloud.oracledatabase.v1.OracleDatabase.StopAutonomousDatabase:input_type -> google.cloud.oracledatabase.v1.StopAutonomousDatabaseRequest
-	29,  // 52: google.cloud.oracledatabase.v1.OracleDatabase.StartAutonomousDatabase:input_type -> google.cloud.oracledatabase.v1.StartAutonomousDatabaseRequest
-	30,  // 53: google.cloud.oracledatabase.v1.OracleDatabase.RestartAutonomousDatabase:input_type -> google.cloud.oracledatabase.v1.RestartAutonomousDatabaseRequest
-	31,  // 54: google.cloud.oracledatabase.v1.OracleDatabase.SwitchoverAutonomousDatabase:input_type -> google.cloud.oracledatabase.v1.SwitchoverAutonomousDatabaseRequest
-	32,  // 55: google.cloud.oracledatabase.v1.OracleDatabase.FailoverAutonomousDatabase:input_type -> google.cloud.oracledatabase.v1.FailoverAutonomousDatabaseRequest
-	35,  // 56: google.cloud.oracledatabase.v1.OracleDatabase.RefreshAutonomousDatabase:input_type -> google.cloud.oracledatabase.v1.RefreshAutonomousDatabaseRequest
-	33,  // 57: google.cloud.oracledatabase.v1.OracleDatabase.GetAutonomousDatabaseRefreshableClones:input_type -> google.cloud.oracledatabase.v1.GetAutonomousDatabaseRefreshableClonesRequest
-	69,  // 58: google.cloud.oracledatabase.v1.OracleDatabase.ListOdbNetworks:input_type -> google.cloud.oracledatabase.v1.ListOdbNetworksRequest
-	70,  // 59: google.cloud.oracledatabase.v1.OracleDatabase.GetOdbNetwork:input_type -> google.cloud.oracledatabase.v1.GetOdbNetworkRequest
-	71,  // 60: google.cloud.oracledatabase.v1.OracleDatabase.CreateOdbNetwork:input_type -> google.cloud.oracledatabase.v1.CreateOdbNetworkRequest
-	72,  // 61: google.cloud.oracledatabase.v1.OracleDatabase.DeleteOdbNetwork:input_type -> google.cloud.oracledatabase.v1.DeleteOdbNetworkRequest
-	73,  // 62: google.cloud.oracledatabase.v1.OracleDatabase.ListOdbSubnets:input_type -> google.cloud.oracledatabase.v1.ListOdbSubnetsRequest
-	74,  // 63: google.cloud.oracledatabase.v1.OracleDatabase.GetOdbSubnet:input_type -> google.cloud.oracledatabase.v1.GetOdbSubnetRequest
-	75,  // 64: google.cloud.oracledatabase.v1.OracleDatabase.CreateOdbSubnet:input_type -> google.cloud.oracledatabase.v1.CreateOdbSubnetRequest
-	76,  // 65: google.cloud.oracledatabase.v1.OracleDatabase.DeleteOdbSubnet:input_type -> google.cloud.oracledatabase.v1.DeleteOdbSubnetRequest
-	77,  // 66: google.cloud.oracledatabase.v1.OracleDatabase.ListOdbDnsZones:input_type -> google.cloud.oracledatabase.v1.ListOdbDnsZonesRequest
-	78,  // 67: google.cloud.oracledatabase.v1.OracleDatabase.GetOdbDnsZone:input_type -> google.cloud.oracledatabase.v1.GetOdbDnsZoneRequest
-	79,  // 68: google.cloud.oracledatabase.v1.OracleDatabase.CreateOdbDnsZone:input_type -> google.cloud.oracledatabase.v1.CreateOdbDnsZoneRequest
-	80,  // 69: google.cloud.oracledatabase.v1.OracleDatabase.DeleteOdbDnsZone:input_type -> google.cloud.oracledatabase.v1.DeleteOdbDnsZoneRequest
-	47,  // 70: google.cloud.oracledatabase.v1.OracleDatabase.ListExadbVmClusters:input_type -> google.cloud.oracledatabase.v1.ListExadbVmClustersRequest
-	46,  // 71: google.cloud.oracledatabase.v1.OracleDatabase.GetExadbVmCluster:input_type -> google.cloud.oracledatabase.v1.GetExadbVmClusterRequest
-	44,  // 72: google.cloud.oracledatabase.v1.OracleDatabase.CreateExadbVmCluster:input_type -> google.cloud.oracledatabase.v1.CreateExadbVmClusterRequest
-	45,  // 73: google.cloud.oracledatabase.v1.OracleDatabase.DeleteExadbVmCluster:input_type -> google.cloud.oracledatabase.v1.DeleteExadbVmClusterRequest
-	49,  // 74: google.cloud.oracledatabase.v1.OracleDatabase.UpdateExadbVmCluster:input_type -> google.cloud.oracledatabase.v1.UpdateExadbVmClusterRequest
-	50,  // 75: google.cloud.oracledatabase.v1.OracleDatabase.RemoveVirtualMachineExadbVmCluster:input_type -> google.cloud.oracledatabase.v1.RemoveVirtualMachineExadbVmClusterRequest
-	81,  // 76: google.cloud.oracledatabase.v1.OracleDatabase.ListExascaleDbStorageVaults:input_type -> google.cloud.oracledatabase.v1.ListExascaleDbStorageVaultsRequest
-	82,  // 77: google.cloud.oracledatabase.v1.OracleDatabase.GetExascaleDbStorageVault:input_type -> google.cloud.oracledatabase.v1.GetExascaleDbStorageVaultRequest
-	83,  // 78: google.cloud.oracledatabase.v1.OracleDatabase.CreateExascaleDbStorageVault:input_type -> google.cloud.oracledatabase.v1.CreateExascaleDbStorageVaultRequest
-	84,  // 79: google.cloud.oracledatabase.v1.OracleDatabase.DeleteExascaleDbStorageVault:input_type -> google.cloud.oracledatabase.v1.DeleteExascaleDbStorageVaultRequest
-	85,  // 80: google.cloud.oracledatabase.v1.OracleDatabase.ListDbSystemInitialStorageSizes:input_type -> google.cloud.oracledatabase.v1.ListDbSystemInitialStorageSizesRequest
-	86,  // 81: google.cloud.oracledatabase.v1.OracleDatabase.ListDatabases:input_type -> google.cloud.oracledatabase.v1.ListDatabasesRequest
-	87,  // 82: google.cloud.oracledatabase.v1.OracleDatabase.GetDatabase:input_type -> google.cloud.oracledatabase.v1.GetDatabaseRequest
-	88,  // 83: google.cloud.oracledatabase.v1.OracleDatabase.ListPluggableDatabases:input_type -> google.cloud.oracledatabase.v1.ListPluggableDatabasesRequest
-	89,  // 84: google.cloud.oracledatabase.v1.OracleDatabase.GetPluggableDatabase:input_type -> google.cloud.oracledatabase.v1.GetPluggableDatabaseRequest
-	90,  // 85: google.cloud.oracledatabase.v1.OracleDatabase.ListDbSystems:input_type -> google.cloud.oracledatabase.v1.ListDbSystemsRequest
-	91,  // 86: google.cloud.oracledatabase.v1.OracleDatabase.GetDbSystem:input_type -> google.cloud.oracledatabase.v1.GetDbSystemRequest
-	92,  // 87: google.cloud.oracledatabase.v1.OracleDatabase.CreateDbSystem:input_type -> google.cloud.oracledatabase.v1.CreateDbSystemRequest
-	93,  // 88: google.cloud.oracledatabase.v1.OracleDatabase.DeleteDbSystem:input_type -> google.cloud.oracledatabase.v1.DeleteDbSystemRequest
-	94,  // 89: google.cloud.oracledatabase.v1.OracleDatabase.ListGoldengateDeployments:input_type -> google.cloud.oracledatabase.v1.ListGoldengateDeploymentsRequest
-	95,  // 90: google.cloud.oracledatabase.v1.OracleDatabase.GetGoldengateDeployment:input_type -> google.cloud.oracledatabase.v1.GetGoldengateDeploymentRequest
-	96,  // 91: google.cloud.oracledatabase.v1.OracleDatabase.CreateGoldengateDeployment:input_type -> google.cloud.oracledatabase.v1.CreateGoldengateDeploymentRequest
-	97,  // 92: google.cloud.oracledatabase.v1.OracleDatabase.DeleteGoldengateDeployment:input_type -> google.cloud.oracledatabase.v1.DeleteGoldengateDeploymentRequest
-	98,  // 93: google.cloud.oracledatabase.v1.OracleDatabase.StopGoldengateDeployment:input_type -> google.cloud.oracledatabase.v1.StopGoldengateDeploymentRequest
-	99,  // 94: google.cloud.oracledatabase.v1.OracleDatabase.StartGoldengateDeployment:input_type -> google.cloud.oracledatabase.v1.StartGoldengateDeploymentRequest
-	100, // 95: google.cloud.oracledatabase.v1.OracleDatabase.ListGoldengateConnections:input_type -> google.cloud.oracledatabase.v1.ListGoldengateConnectionsRequest
-	101, // 96: google.cloud.oracledatabase.v1.OracleDatabase.GetGoldengateConnection:input_type -> google.cloud.oracledatabase.v1.GetGoldengateConnectionRequest
-	102, // 97: google.cloud.oracledatabase.v1.OracleDatabase.CreateGoldengateConnection:input_type -> google.cloud.oracledatabase.v1.CreateGoldengateConnectionRequest
-	103, // 98: google.cloud.oracledatabase.v1.OracleDatabase.DeleteGoldengateConnection:input_type -> google.cloud.oracledatabase.v1.DeleteGoldengateConnectionRequest
-	104, // 99: google.cloud.oracledatabase.v1.OracleDatabase.ListGoldengateDeploymentVersions:input_type -> google.cloud.oracledatabase.v1.ListGoldengateDeploymentVersionsRequest
-	105, // 100: google.cloud.oracledatabase.v1.OracleDatabase.ListGoldengateDeploymentTypes:input_type -> google.cloud.oracledatabase.v1.ListGoldengateDeploymentTypesRequest
-	106, // 101: google.cloud.oracledatabase.v1.OracleDatabase.ListGoldengateDeploymentEnvironments:input_type -> google.cloud.oracledatabase.v1.ListGoldengateDeploymentEnvironmentsRequest
-	107, // 102: google.cloud.oracledatabase.v1.OracleDatabase.ListGoldengateConnectionTypes:input_type -> google.cloud.oracledatabase.v1.ListGoldengateConnectionTypesRequest
-	108, // 103: google.cloud.oracledatabase.v1.OracleDatabase.ListDbVersions:input_type -> google.cloud.oracledatabase.v1.ListDbVersionsRequest
-	109, // 104: google.cloud.oracledatabase.v1.OracleDatabase.ListDatabaseCharacterSets:input_type -> google.cloud.oracledatabase.v1.ListDatabaseCharacterSetsRequest
-	110, // 105: google.cloud.oracledatabase.v1.OracleDatabase.ListGoldengateConnectionAssignments:input_type -> google.cloud.oracledatabase.v1.ListGoldengateConnectionAssignmentsRequest
-	111, // 106: google.cloud.oracledatabase.v1.OracleDatabase.GetGoldengateConnectionAssignment:input_type -> google.cloud.oracledatabase.v1.GetGoldengateConnectionAssignmentRequest
-	112, // 107: google.cloud.oracledatabase.v1.OracleDatabase.CreateGoldengateConnectionAssignment:input_type -> google.cloud.oracledatabase.v1.CreateGoldengateConnectionAssignmentRequest
-	113, // 108: google.cloud.oracledatabase.v1.OracleDatabase.DeleteGoldengateConnectionAssignment:input_type -> google.cloud.oracledatabase.v1.DeleteGoldengateConnectionAssignmentRequest
-	114, // 109: google.cloud.oracledatabase.v1.OracleDatabase.TestGoldengateConnectionAssignment:input_type -> google.cloud.oracledatabase.v1.TestGoldengateConnectionAssignmentRequest
-	1,   // 110: google.cloud.oracledatabase.v1.OracleDatabase.ListCloudExadataInfrastructures:output_type -> google.cloud.oracledatabase.v1.ListCloudExadataInfrastructuresResponse
-	51,  // 111: google.cloud.oracledatabase.v1.OracleDatabase.GetCloudExadataInfrastructure:output_type -> google.cloud.oracledatabase.v1.CloudExadataInfrastructure
-	115, // 112: google.cloud.oracledatabase.v1.OracleDatabase.CreateCloudExadataInfrastructure:output_type -> google.longrunning.Operation
-	115, // 113: google.cloud.oracledatabase.v1.OracleDatabase.DeleteCloudExadataInfrastructure:output_type -> google.longrunning.Operation
-	115, // 114: google.cloud.oracledatabase.v1.OracleDatabase.ConfigureExascaleCloudExadataInfrastructure:output_type -> google.longrunning.Operation
-	6,   // 115: google.cloud.oracledatabase.v1.OracleDatabase.ListCloudVmClusters:output_type -> google.cloud.oracledatabase.v1.ListCloudVmClustersResponse
-	52,  // 116: google.cloud.oracledatabase.v1.OracleDatabase.GetCloudVmCluster:output_type -> google.cloud.oracledatabase.v1.CloudVmCluster
-	115, // 117: google.cloud.oracledatabase.v1.OracleDatabase.CreateCloudVmCluster:output_type -> google.longrunning.Operation
-	115, // 118: google.cloud.oracledatabase.v1.OracleDatabase.DeleteCloudVmCluster:output_type -> google.longrunning.Operation
-	11,  // 119: google.cloud.oracledatabase.v1.OracleDatabase.ListEntitlements:output_type -> google.cloud.oracledatabase.v1.ListEntitlementsResponse
-	13,  // 120: google.cloud.oracledatabase.v1.OracleDatabase.ListDbServers:output_type -> google.cloud.oracledatabase.v1.ListDbServersResponse
-	15,  // 121: google.cloud.oracledatabase.v1.OracleDatabase.ListDbNodes:output_type -> google.cloud.oracledatabase.v1.ListDbNodesResponse
-	17,  // 122: google.cloud.oracledatabase.v1.OracleDatabase.ListGiVersions:output_type -> google.cloud.oracledatabase.v1.ListGiVersionsResponse
-	116, // 123: google.cloud.oracledatabase.v1.OracleDatabase.ListMinorVersions:output_type -> google.cloud.oracledatabase.v1.ListMinorVersionsResponse
-	19,  // 124: google.cloud.oracledatabase.v1.OracleDatabase.ListDbSystemShapes:output_type -> google.cloud.oracledatabase.v1.ListDbSystemShapesResponse
-	22,  // 125: google.cloud.oracledatabase.v1.OracleDatabase.ListAutonomousDatabases:output_type -> google.cloud.oracledatabase.v1.ListAutonomousDatabasesResponse
-	59,  // 126: google.cloud.oracledatabase.v1.OracleDatabase.GetAutonomousDatabase:output_type -> google.cloud.oracledatabase.v1.AutonomousDatabase
-	115, // 127: google.cloud.oracledatabase.v1.OracleDatabase.CreateAutonomousDatabase:output_type -> google.longrunning.Operation
-	115, // 128: google.cloud.oracledatabase.v1.OracleDatabase.UpdateAutonomousDatabase:output_type -> google.longrunning.Operation
-	115, // 129: google.cloud.oracledatabase.v1.OracleDatabase.DeleteAutonomousDatabase:output_type -> google.longrunning.Operation
-	115, // 130: google.cloud.oracledatabase.v1.OracleDatabase.RestoreAutonomousDatabase:output_type -> google.longrunning.Operation
-	37,  // 131: google.cloud.oracledatabase.v1.OracleDatabase.GenerateAutonomousDatabaseWallet:output_type -> google.cloud.oracledatabase.v1.GenerateAutonomousDatabaseWalletResponse
-	39,  // 132: google.cloud.oracledatabase.v1.OracleDatabase.ListAutonomousDbVersions:output_type -> google.cloud.oracledatabase.v1.ListAutonomousDbVersionsResponse
-	41,  // 133: google.cloud.oracledatabase.v1.OracleDatabase.ListAutonomousDatabaseCharacterSets:output_type -> google.cloud.oracledatabase.v1.ListAutonomousDatabaseCharacterSetsResponse
-	43,  // 134: google.cloud.oracledatabase.v1.OracleDatabase.ListAutonomousDatabaseBackups:output_type -> google.cloud.oracledatabase.v1.ListAutonomousDatabaseBackupsResponse
-	115, // 135: google.cloud.oracledatabase.v1.OracleDatabase.StopAutonomousDatabase:output_type -> google.longrunning.Operation
-	115, // 136: google.cloud.oracledatabase.v1.OracleDatabase.StartAutonomousDatabase:output_type -> google.longrunning.Operation
-	115, // 137: google.cloud.oracledatabase.v1.OracleDatabase.RestartAutonomousDatabase:output_type -> google.longrunning.Operation
-	115, // 138: google.cloud.oracledatabase.v1.OracleDatabase.SwitchoverAutonomousDatabase:output_type -> google.longrunning.Operation
-	115, // 139: google.cloud.oracledatabase.v1.OracleDatabase.FailoverAutonomousDatabase:output_type -> google.longrunning.Operation
-	115, // 140: google.cloud.oracledatabase.v1.OracleDatabase.RefreshAutonomousDatabase:output_type -> google.longrunning.Operation
-	34,  // 141: google.cloud.oracledatabase.v1.OracleDatabase.GetAutonomousDatabaseRefreshableClones:output_type -> google.cloud.oracledatabase.v1.AutonomousDatabaseRefreshableClones
-	117, // 142: google.cloud.oracledatabase.v1.OracleDatabase.ListOdbNetworks:output_type -> google.cloud.oracledatabase.v1.ListOdbNetworksResponse
-	118, // 143: google.cloud.oracledatabase.v1.OracleDatabase.GetOdbNetwork:output_type -> google.cloud.oracledatabase.v1.OdbNetwork
-	115, // 144: google.cloud.oracledatabase.v1.OracleDatabase.CreateOdbNetwork:output_type -> google.longrunning.Operation
-	115, // 145: google.cloud.oracledatabase.v1.OracleDatabase.DeleteOdbNetwork:output_type -> google.longrunning.Operation
-	119, // 146: google.cloud.oracledatabase.v1.OracleDatabase.ListOdbSubnets:output_type -> google.cloud.oracledatabase.v1.ListOdbSubnetsResponse
-	120, // 147: google.cloud.oracledatabase.v1.OracleDatabase.GetOdbSubnet:output_type -> google.cloud.oracledatabase.v1.OdbSubnet
-	115, // 148: google.cloud.oracledatabase.v1.OracleDatabase.CreateOdbSubnet:output_type -> google.longrunning.Operation
-	115, // 149: google.cloud.oracledatabase.v1.OracleDatabase.DeleteOdbSubnet:output_type -> google.longrunning.Operation
-	121, // 150: google.cloud.oracledatabase.v1.OracleDatabase.ListOdbDnsZones:output_type -> google.cloud.oracledatabase.v1.ListOdbDnsZonesResponse
-	122, // 151: google.cloud.oracledatabase.v1.OracleDatabase.GetOdbDnsZone:output_type -> google.cloud.oracledatabase.v1.OdbDnsZone
-	115, // 152: google.cloud.oracledatabase.v1.OracleDatabase.CreateOdbDnsZone:output_type -> google.longrunning.Operation
-	115, // 153: google.cloud.oracledatabase.v1.OracleDatabase.DeleteOdbDnsZone:output_type -> google.longrunning.Operation
-	48,  // 154: google.cloud.oracledatabase.v1.OracleDatabase.ListExadbVmClusters:output_type -> google.cloud.oracledatabase.v1.ListExadbVmClustersResponse
-	66,  // 155: google.cloud.oracledatabase.v1.OracleDatabase.GetExadbVmCluster:output_type -> google.cloud.oracledatabase.v1.ExadbVmCluster
-	115, // 156: google.cloud.oracledatabase.v1.OracleDatabase.CreateExadbVmCluster:output_type -> google.longrunning.Operation
-	115, // 157: google.cloud.oracledatabase.v1.OracleDatabase.DeleteExadbVmCluster:output_type -> google.longrunning.Operation
-	115, // 158: google.cloud.oracledatabase.v1.OracleDatabase.UpdateExadbVmCluster:output_type -> google.longrunning.Operation
-	115, // 159: google.cloud.oracledatabase.v1.OracleDatabase.RemoveVirtualMachineExadbVmCluster:output_type -> google.longrunning.Operation
-	123, // 160: google.cloud.oracledatabase.v1.OracleDatabase.ListExascaleDbStorageVaults:output_type -> google.cloud.oracledatabase.v1.ListExascaleDbStorageVaultsResponse
-	124, // 161: google.cloud.oracledatabase.v1.OracleDatabase.GetExascaleDbStorageVault:output_type -> google.cloud.oracledatabase.v1.ExascaleDbStorageVault
-	115, // 162: google.cloud.oracledatabase.v1.OracleDatabase.CreateExascaleDbStorageVault:output_type -> google.longrunning.Operation
-	115, // 163: google.cloud.oracledatabase.v1.OracleDatabase.DeleteExascaleDbStorageVault:output_type -> google.longrunning.Operation
-	125, // 164: google.cloud.oracledatabase.v1.OracleDatabase.ListDbSystemInitialStorageSizes:output_type -> google.cloud.oracledatabase.v1.ListDbSystemInitialStorageSizesResponse
-	126, // 165: google.cloud.oracledatabase.v1.OracleDatabase.ListDatabases:output_type -> google.cloud.oracledatabase.v1.ListDatabasesResponse
-	127, // 166: google.cloud.oracledatabase.v1.OracleDatabase.GetDatabase:output_type -> google.cloud.oracledatabase.v1.Database
-	128, // 167: google.cloud.oracledatabase.v1.OracleDatabase.ListPluggableDatabases:output_type -> google.cloud.oracledatabase.v1.ListPluggableDatabasesResponse
-	129, // 168: google.cloud.oracledatabase.v1.OracleDatabase.GetPluggableDatabase:output_type -> google.cloud.oracledatabase.v1.PluggableDatabase
-	130, // 169: google.cloud.oracledatabase.v1.OracleDatabase.ListDbSystems:output_type -> google.cloud.oracledatabase.v1.ListDbSystemsResponse
-	131, // 170: google.cloud.oracledatabase.v1.OracleDatabase.GetDbSystem:output_type -> google.cloud.oracledatabase.v1.DbSystem
-	115, // 171: google.cloud.oracledatabase.v1.OracleDatabase.CreateDbSystem:output_type -> google.longrunning.Operation
-	115, // 172: google.cloud.oracledatabase.v1.OracleDatabase.DeleteDbSystem:output_type -> google.longrunning.Operation
-	132, // 173: google.cloud.oracledatabase.v1.OracleDatabase.ListGoldengateDeployments:output_type -> google.cloud.oracledatabase.v1.ListGoldengateDeploymentsResponse
-	133, // 174: google.cloud.oracledatabase.v1.OracleDatabase.GetGoldengateDeployment:output_type -> google.cloud.oracledatabase.v1.GoldengateDeployment
-	115, // 175: google.cloud.oracledatabase.v1.OracleDatabase.CreateGoldengateDeployment:output_type -> google.longrunning.Operation
-	115, // 176: google.cloud.oracledatabase.v1.OracleDatabase.DeleteGoldengateDeployment:output_type -> google.longrunning.Operation
-	115, // 177: google.cloud.oracledatabase.v1.OracleDatabase.StopGoldengateDeployment:output_type -> google.longrunning.Operation
-	115, // 178: google.cloud.oracledatabase.v1.OracleDatabase.StartGoldengateDeployment:output_type -> google.longrunning.Operation
-	134, // 179: google.cloud.oracledatabase.v1.OracleDatabase.ListGoldengateConnections:output_type -> google.cloud.oracledatabase.v1.ListGoldengateConnectionsResponse
-	135, // 180: google.cloud.oracledatabase.v1.OracleDatabase.GetGoldengateConnection:output_type -> google.cloud.oracledatabase.v1.GoldengateConnection
-	115, // 181: google.cloud.oracledatabase.v1.OracleDatabase.CreateGoldengateConnection:output_type -> google.longrunning.Operation
-	115, // 182: google.cloud.oracledatabase.v1.OracleDatabase.DeleteGoldengateConnection:output_type -> google.longrunning.Operation
-	136, // 183: google.cloud.oracledatabase.v1.OracleDatabase.ListGoldengateDeploymentVersions:output_type -> google.cloud.oracledatabase.v1.ListGoldengateDeploymentVersionsResponse
-	137, // 184: google.cloud.oracledatabase.v1.OracleDatabase.ListGoldengateDeploymentTypes:output_type -> google.cloud.oracledatabase.v1.ListGoldengateDeploymentTypesResponse
-	138, // 185: google.cloud.oracledatabase.v1.OracleDatabase.ListGoldengateDeploymentEnvironments:output_type -> google.cloud.oracledatabase.v1.ListGoldengateDeploymentEnvironmentsResponse
-	139, // 186: google.cloud.oracledatabase.v1.OracleDatabase.ListGoldengateConnectionTypes:output_type -> google.cloud.oracledatabase.v1.ListGoldengateConnectionTypesResponse
-	140, // 187: google.cloud.oracledatabase.v1.OracleDatabase.ListDbVersions:output_type -> google.cloud.oracledatabase.v1.ListDbVersionsResponse
-	141, // 188: google.cloud.oracledatabase.v1.OracleDatabase.ListDatabaseCharacterSets:output_type -> google.cloud.oracledatabase.v1.ListDatabaseCharacterSetsResponse
-	142, // 189: google.cloud.oracledatabase.v1.OracleDatabase.ListGoldengateConnectionAssignments:output_type -> google.cloud.oracledatabase.v1.ListGoldengateConnectionAssignmentsResponse
-	143, // 190: google.cloud.oracledatabase.v1.OracleDatabase.GetGoldengateConnectionAssignment:output_type -> google.cloud.oracledatabase.v1.GoldengateConnectionAssignment
-	115, // 191: google.cloud.oracledatabase.v1.OracleDatabase.CreateGoldengateConnectionAssignment:output_type -> google.longrunning.Operation
-	115, // 192: google.cloud.oracledatabase.v1.OracleDatabase.DeleteGoldengateConnectionAssignment:output_type -> google.longrunning.Operation
-	144, // 193: google.cloud.oracledatabase.v1.OracleDatabase.TestGoldengateConnectionAssignment:output_type -> google.cloud.oracledatabase.v1.TestGoldengateConnectionAssignmentResponse
-	110, // [110:194] is the sub-list for method output_type
-	26,  // [26:110] is the sub-list for method input_type
-	26,  // [26:26] is the sub-list for extension type_name
-	26,  // [26:26] is the sub-list for extension extendee
-	0,   // [0:26] is the sub-list for field type_name
+	57,  // 0: google.cloud.oracledatabase.v1.ListCloudExadataInfrastructuresResponse.cloud_exadata_infrastructures:type_name -> google.cloud.oracledatabase.v1.CloudExadataInfrastructure
+	57,  // 1: google.cloud.oracledatabase.v1.CreateCloudExadataInfrastructureRequest.cloud_exadata_infrastructure:type_name -> google.cloud.oracledatabase.v1.CloudExadataInfrastructure
+	58,  // 2: google.cloud.oracledatabase.v1.UpdateCloudExadataInfrastructureRequest.update_mask:type_name -> google.protobuf.FieldMask
+	57,  // 3: google.cloud.oracledatabase.v1.UpdateCloudExadataInfrastructureRequest.cloud_exadata_infrastructure:type_name -> google.cloud.oracledatabase.v1.CloudExadataInfrastructure
+	59,  // 4: google.cloud.oracledatabase.v1.ListCloudVmClustersResponse.cloud_vm_clusters:type_name -> google.cloud.oracledatabase.v1.CloudVmCluster
+	59,  // 5: google.cloud.oracledatabase.v1.CreateCloudVmClusterRequest.cloud_vm_cluster:type_name -> google.cloud.oracledatabase.v1.CloudVmCluster
+	58,  // 6: google.cloud.oracledatabase.v1.UpdateCloudVmClusterRequest.update_mask:type_name -> google.protobuf.FieldMask
+	59,  // 7: google.cloud.oracledatabase.v1.UpdateCloudVmClusterRequest.cloud_vm_cluster:type_name -> google.cloud.oracledatabase.v1.CloudVmCluster
+	60,  // 8: google.cloud.oracledatabase.v1.ListEntitlementsResponse.entitlements:type_name -> google.cloud.oracledatabase.v1.Entitlement
+	61,  // 9: google.cloud.oracledatabase.v1.ListDbServersResponse.db_servers:type_name -> google.cloud.oracledatabase.v1.DbServer
+	62,  // 10: google.cloud.oracledatabase.v1.ListDbNodesResponse.db_nodes:type_name -> google.cloud.oracledatabase.v1.DbNode
+	63,  // 11: google.cloud.oracledatabase.v1.ListGiVersionsResponse.gi_versions:type_name -> google.cloud.oracledatabase.v1.GiVersion
+	64,  // 12: google.cloud.oracledatabase.v1.ListDbSystemShapesResponse.db_system_shapes:type_name -> google.cloud.oracledatabase.v1.DbSystemShape
+	65,  // 13: google.cloud.oracledatabase.v1.OperationMetadata.create_time:type_name -> google.protobuf.Timestamp
+	65,  // 14: google.cloud.oracledatabase.v1.OperationMetadata.end_time:type_name -> google.protobuf.Timestamp
+	66,  // 15: google.cloud.oracledatabase.v1.ListAutonomousDatabasesResponse.autonomous_databases:type_name -> google.cloud.oracledatabase.v1.AutonomousDatabase
+	66,  // 16: google.cloud.oracledatabase.v1.CreateAutonomousDatabaseRequest.autonomous_database:type_name -> google.cloud.oracledatabase.v1.AutonomousDatabase
+	58,  // 17: google.cloud.oracledatabase.v1.UpdateAutonomousDatabaseRequest.update_mask:type_name -> google.protobuf.FieldMask
+	66,  // 18: google.cloud.oracledatabase.v1.UpdateAutonomousDatabaseRequest.autonomous_database:type_name -> google.cloud.oracledatabase.v1.AutonomousDatabase
+	65,  // 19: google.cloud.oracledatabase.v1.RestoreAutonomousDatabaseRequest.restore_time:type_name -> google.protobuf.Timestamp
+	67,  // 20: google.cloud.oracledatabase.v1.AutonomousDatabaseRefreshableClones.autonomous_database_refreshable_clones:type_name -> google.cloud.oracledatabase.v1.AutonomousDatabaseRefreshableClone
+	65,  // 21: google.cloud.oracledatabase.v1.RefreshAutonomousDatabaseRequest.refresh_cutoff_time:type_name -> google.protobuf.Timestamp
+	68,  // 22: google.cloud.oracledatabase.v1.GenerateAutonomousDatabaseWalletRequest.type:type_name -> google.cloud.oracledatabase.v1.GenerateType
+	69,  // 23: google.cloud.oracledatabase.v1.ListAutonomousDbVersionsResponse.autonomous_db_versions:type_name -> google.cloud.oracledatabase.v1.AutonomousDbVersion
+	70,  // 24: google.cloud.oracledatabase.v1.ListAutonomousDatabaseCharacterSetsResponse.autonomous_database_character_sets:type_name -> google.cloud.oracledatabase.v1.AutonomousDatabaseCharacterSet
+	71,  // 25: google.cloud.oracledatabase.v1.ListAutonomousDatabaseBackupsResponse.autonomous_database_backups:type_name -> google.cloud.oracledatabase.v1.AutonomousDatabaseBackup
+	72,  // 26: google.cloud.oracledatabase.v1.CreateExadbVmClusterRequest.exadb_vm_cluster:type_name -> google.cloud.oracledatabase.v1.ExadbVmCluster
+	72,  // 27: google.cloud.oracledatabase.v1.ListExadbVmClustersResponse.exadb_vm_clusters:type_name -> google.cloud.oracledatabase.v1.ExadbVmCluster
+	58,  // 28: google.cloud.oracledatabase.v1.UpdateExadbVmClusterRequest.update_mask:type_name -> google.protobuf.FieldMask
+	72,  // 29: google.cloud.oracledatabase.v1.UpdateExadbVmClusterRequest.exadb_vm_cluster:type_name -> google.cloud.oracledatabase.v1.ExadbVmCluster
+	0,   // 30: google.cloud.oracledatabase.v1.OracleDatabase.ListCloudExadataInfrastructures:input_type -> google.cloud.oracledatabase.v1.ListCloudExadataInfrastructuresRequest
+	2,   // 31: google.cloud.oracledatabase.v1.OracleDatabase.GetCloudExadataInfrastructure:input_type -> google.cloud.oracledatabase.v1.GetCloudExadataInfrastructureRequest
+	3,   // 32: google.cloud.oracledatabase.v1.OracleDatabase.CreateCloudExadataInfrastructure:input_type -> google.cloud.oracledatabase.v1.CreateCloudExadataInfrastructureRequest
+	4,   // 33: google.cloud.oracledatabase.v1.OracleDatabase.UpdateCloudExadataInfrastructure:input_type -> google.cloud.oracledatabase.v1.UpdateCloudExadataInfrastructureRequest
+	5,   // 34: google.cloud.oracledatabase.v1.OracleDatabase.DeleteCloudExadataInfrastructure:input_type -> google.cloud.oracledatabase.v1.DeleteCloudExadataInfrastructureRequest
+	73,  // 35: google.cloud.oracledatabase.v1.OracleDatabase.ConfigureExascaleCloudExadataInfrastructure:input_type -> google.cloud.oracledatabase.v1.ConfigureExascaleCloudExadataInfrastructureRequest
+	6,   // 36: google.cloud.oracledatabase.v1.OracleDatabase.ListCloudVmClusters:input_type -> google.cloud.oracledatabase.v1.ListCloudVmClustersRequest
+	8,   // 37: google.cloud.oracledatabase.v1.OracleDatabase.GetCloudVmCluster:input_type -> google.cloud.oracledatabase.v1.GetCloudVmClusterRequest
+	9,   // 38: google.cloud.oracledatabase.v1.OracleDatabase.CreateCloudVmCluster:input_type -> google.cloud.oracledatabase.v1.CreateCloudVmClusterRequest
+	10,  // 39: google.cloud.oracledatabase.v1.OracleDatabase.UpdateCloudVmCluster:input_type -> google.cloud.oracledatabase.v1.UpdateCloudVmClusterRequest
+	11,  // 40: google.cloud.oracledatabase.v1.OracleDatabase.DeleteCloudVmCluster:input_type -> google.cloud.oracledatabase.v1.DeleteCloudVmClusterRequest
+	53,  // 41: google.cloud.oracledatabase.v1.OracleDatabase.EnableCloudVmClusterIdentityConnector:input_type -> google.cloud.oracledatabase.v1.EnableCloudVmClusterIdentityConnectorRequest
+	55,  // 42: google.cloud.oracledatabase.v1.OracleDatabase.DisableCloudVmClusterIdentityConnector:input_type -> google.cloud.oracledatabase.v1.DisableCloudVmClusterIdentityConnectorRequest
+	54,  // 43: google.cloud.oracledatabase.v1.OracleDatabase.EnableExadbVmClusterIdentityConnector:input_type -> google.cloud.oracledatabase.v1.EnableExadbVmClusterIdentityConnectorRequest
+	56,  // 44: google.cloud.oracledatabase.v1.OracleDatabase.DisableExadbVmClusterIdentityConnector:input_type -> google.cloud.oracledatabase.v1.DisableExadbVmClusterIdentityConnectorRequest
+	12,  // 45: google.cloud.oracledatabase.v1.OracleDatabase.ListEntitlements:input_type -> google.cloud.oracledatabase.v1.ListEntitlementsRequest
+	74,  // 46: google.cloud.oracledatabase.v1.OracleDatabase.ListFlexComponents:input_type -> google.cloud.oracledatabase.v1.ListFlexComponentsRequest
+	14,  // 47: google.cloud.oracledatabase.v1.OracleDatabase.ListDbServers:input_type -> google.cloud.oracledatabase.v1.ListDbServersRequest
+	16,  // 48: google.cloud.oracledatabase.v1.OracleDatabase.ListDbNodes:input_type -> google.cloud.oracledatabase.v1.ListDbNodesRequest
+	18,  // 49: google.cloud.oracledatabase.v1.OracleDatabase.ListGiVersions:input_type -> google.cloud.oracledatabase.v1.ListGiVersionsRequest
+	75,  // 50: google.cloud.oracledatabase.v1.OracleDatabase.ListMinorVersions:input_type -> google.cloud.oracledatabase.v1.ListMinorVersionsRequest
+	20,  // 51: google.cloud.oracledatabase.v1.OracleDatabase.ListDbSystemShapes:input_type -> google.cloud.oracledatabase.v1.ListDbSystemShapesRequest
+	23,  // 52: google.cloud.oracledatabase.v1.OracleDatabase.ListAutonomousDatabases:input_type -> google.cloud.oracledatabase.v1.ListAutonomousDatabasesRequest
+	25,  // 53: google.cloud.oracledatabase.v1.OracleDatabase.GetAutonomousDatabase:input_type -> google.cloud.oracledatabase.v1.GetAutonomousDatabaseRequest
+	26,  // 54: google.cloud.oracledatabase.v1.OracleDatabase.CreateAutonomousDatabase:input_type -> google.cloud.oracledatabase.v1.CreateAutonomousDatabaseRequest
+	27,  // 55: google.cloud.oracledatabase.v1.OracleDatabase.UpdateAutonomousDatabase:input_type -> google.cloud.oracledatabase.v1.UpdateAutonomousDatabaseRequest
+	28,  // 56: google.cloud.oracledatabase.v1.OracleDatabase.DeleteAutonomousDatabase:input_type -> google.cloud.oracledatabase.v1.DeleteAutonomousDatabaseRequest
+	29,  // 57: google.cloud.oracledatabase.v1.OracleDatabase.RestoreAutonomousDatabase:input_type -> google.cloud.oracledatabase.v1.RestoreAutonomousDatabaseRequest
+	38,  // 58: google.cloud.oracledatabase.v1.OracleDatabase.GenerateAutonomousDatabaseWallet:input_type -> google.cloud.oracledatabase.v1.GenerateAutonomousDatabaseWalletRequest
+	40,  // 59: google.cloud.oracledatabase.v1.OracleDatabase.ListAutonomousDbVersions:input_type -> google.cloud.oracledatabase.v1.ListAutonomousDbVersionsRequest
+	42,  // 60: google.cloud.oracledatabase.v1.OracleDatabase.ListAutonomousDatabaseCharacterSets:input_type -> google.cloud.oracledatabase.v1.ListAutonomousDatabaseCharacterSetsRequest
+	44,  // 61: google.cloud.oracledatabase.v1.OracleDatabase.ListAutonomousDatabaseBackups:input_type -> google.cloud.oracledatabase.v1.ListAutonomousDatabaseBackupsRequest
+	30,  // 62: google.cloud.oracledatabase.v1.OracleDatabase.StopAutonomousDatabase:input_type -> google.cloud.oracledatabase.v1.StopAutonomousDatabaseRequest
+	31,  // 63: google.cloud.oracledatabase.v1.OracleDatabase.StartAutonomousDatabase:input_type -> google.cloud.oracledatabase.v1.StartAutonomousDatabaseRequest
+	32,  // 64: google.cloud.oracledatabase.v1.OracleDatabase.RestartAutonomousDatabase:input_type -> google.cloud.oracledatabase.v1.RestartAutonomousDatabaseRequest
+	33,  // 65: google.cloud.oracledatabase.v1.OracleDatabase.SwitchoverAutonomousDatabase:input_type -> google.cloud.oracledatabase.v1.SwitchoverAutonomousDatabaseRequest
+	34,  // 66: google.cloud.oracledatabase.v1.OracleDatabase.FailoverAutonomousDatabase:input_type -> google.cloud.oracledatabase.v1.FailoverAutonomousDatabaseRequest
+	37,  // 67: google.cloud.oracledatabase.v1.OracleDatabase.RefreshAutonomousDatabase:input_type -> google.cloud.oracledatabase.v1.RefreshAutonomousDatabaseRequest
+	35,  // 68: google.cloud.oracledatabase.v1.OracleDatabase.GetAutonomousDatabaseRefreshableClones:input_type -> google.cloud.oracledatabase.v1.GetAutonomousDatabaseRefreshableClonesRequest
+	76,  // 69: google.cloud.oracledatabase.v1.OracleDatabase.ListOdbNetworks:input_type -> google.cloud.oracledatabase.v1.ListOdbNetworksRequest
+	77,  // 70: google.cloud.oracledatabase.v1.OracleDatabase.GetOdbNetwork:input_type -> google.cloud.oracledatabase.v1.GetOdbNetworkRequest
+	78,  // 71: google.cloud.oracledatabase.v1.OracleDatabase.CreateOdbNetwork:input_type -> google.cloud.oracledatabase.v1.CreateOdbNetworkRequest
+	79,  // 72: google.cloud.oracledatabase.v1.OracleDatabase.UpdateOdbNetwork:input_type -> google.cloud.oracledatabase.v1.UpdateOdbNetworkRequest
+	80,  // 73: google.cloud.oracledatabase.v1.OracleDatabase.DeleteOdbNetwork:input_type -> google.cloud.oracledatabase.v1.DeleteOdbNetworkRequest
+	81,  // 74: google.cloud.oracledatabase.v1.OracleDatabase.ListOdbSubnets:input_type -> google.cloud.oracledatabase.v1.ListOdbSubnetsRequest
+	82,  // 75: google.cloud.oracledatabase.v1.OracleDatabase.GetOdbSubnet:input_type -> google.cloud.oracledatabase.v1.GetOdbSubnetRequest
+	83,  // 76: google.cloud.oracledatabase.v1.OracleDatabase.CreateOdbSubnet:input_type -> google.cloud.oracledatabase.v1.CreateOdbSubnetRequest
+	84,  // 77: google.cloud.oracledatabase.v1.OracleDatabase.UpdateOdbSubnet:input_type -> google.cloud.oracledatabase.v1.UpdateOdbSubnetRequest
+	85,  // 78: google.cloud.oracledatabase.v1.OracleDatabase.DeleteOdbSubnet:input_type -> google.cloud.oracledatabase.v1.DeleteOdbSubnetRequest
+	86,  // 79: google.cloud.oracledatabase.v1.OracleDatabase.ListOdbDnsZones:input_type -> google.cloud.oracledatabase.v1.ListOdbDnsZonesRequest
+	87,  // 80: google.cloud.oracledatabase.v1.OracleDatabase.GetOdbDnsZone:input_type -> google.cloud.oracledatabase.v1.GetOdbDnsZoneRequest
+	88,  // 81: google.cloud.oracledatabase.v1.OracleDatabase.CreateOdbDnsZone:input_type -> google.cloud.oracledatabase.v1.CreateOdbDnsZoneRequest
+	89,  // 82: google.cloud.oracledatabase.v1.OracleDatabase.UpdateOdbDnsZone:input_type -> google.cloud.oracledatabase.v1.UpdateOdbDnsZoneRequest
+	90,  // 83: google.cloud.oracledatabase.v1.OracleDatabase.DeleteOdbDnsZone:input_type -> google.cloud.oracledatabase.v1.DeleteOdbDnsZoneRequest
+	49,  // 84: google.cloud.oracledatabase.v1.OracleDatabase.ListExadbVmClusters:input_type -> google.cloud.oracledatabase.v1.ListExadbVmClustersRequest
+	48,  // 85: google.cloud.oracledatabase.v1.OracleDatabase.GetExadbVmCluster:input_type -> google.cloud.oracledatabase.v1.GetExadbVmClusterRequest
+	46,  // 86: google.cloud.oracledatabase.v1.OracleDatabase.CreateExadbVmCluster:input_type -> google.cloud.oracledatabase.v1.CreateExadbVmClusterRequest
+	47,  // 87: google.cloud.oracledatabase.v1.OracleDatabase.DeleteExadbVmCluster:input_type -> google.cloud.oracledatabase.v1.DeleteExadbVmClusterRequest
+	51,  // 88: google.cloud.oracledatabase.v1.OracleDatabase.UpdateExadbVmCluster:input_type -> google.cloud.oracledatabase.v1.UpdateExadbVmClusterRequest
+	52,  // 89: google.cloud.oracledatabase.v1.OracleDatabase.RemoveVirtualMachineExadbVmCluster:input_type -> google.cloud.oracledatabase.v1.RemoveVirtualMachineExadbVmClusterRequest
+	91,  // 90: google.cloud.oracledatabase.v1.OracleDatabase.ListExascaleDbStorageVaults:input_type -> google.cloud.oracledatabase.v1.ListExascaleDbStorageVaultsRequest
+	92,  // 91: google.cloud.oracledatabase.v1.OracleDatabase.GetExascaleDbStorageVault:input_type -> google.cloud.oracledatabase.v1.GetExascaleDbStorageVaultRequest
+	93,  // 92: google.cloud.oracledatabase.v1.OracleDatabase.CreateExascaleDbStorageVault:input_type -> google.cloud.oracledatabase.v1.CreateExascaleDbStorageVaultRequest
+	94,  // 93: google.cloud.oracledatabase.v1.OracleDatabase.UpdateExascaleDbStorageVault:input_type -> google.cloud.oracledatabase.v1.UpdateExascaleDbStorageVaultRequest
+	95,  // 94: google.cloud.oracledatabase.v1.OracleDatabase.DeleteExascaleDbStorageVault:input_type -> google.cloud.oracledatabase.v1.DeleteExascaleDbStorageVaultRequest
+	96,  // 95: google.cloud.oracledatabase.v1.OracleDatabase.ListDbSystemInitialStorageSizes:input_type -> google.cloud.oracledatabase.v1.ListDbSystemInitialStorageSizesRequest
+	97,  // 96: google.cloud.oracledatabase.v1.OracleDatabase.ListDbSystemComputePerformances:input_type -> google.cloud.oracledatabase.v1.ListDbSystemComputePerformancesRequest
+	98,  // 97: google.cloud.oracledatabase.v1.OracleDatabase.ListDatabases:input_type -> google.cloud.oracledatabase.v1.ListDatabasesRequest
+	99,  // 98: google.cloud.oracledatabase.v1.OracleDatabase.GetDatabase:input_type -> google.cloud.oracledatabase.v1.GetDatabaseRequest
+	100, // 99: google.cloud.oracledatabase.v1.OracleDatabase.ListPluggableDatabases:input_type -> google.cloud.oracledatabase.v1.ListPluggableDatabasesRequest
+	101, // 100: google.cloud.oracledatabase.v1.OracleDatabase.GetPluggableDatabase:input_type -> google.cloud.oracledatabase.v1.GetPluggableDatabaseRequest
+	102, // 101: google.cloud.oracledatabase.v1.OracleDatabase.ListDbSystems:input_type -> google.cloud.oracledatabase.v1.ListDbSystemsRequest
+	103, // 102: google.cloud.oracledatabase.v1.OracleDatabase.GetDbSystem:input_type -> google.cloud.oracledatabase.v1.GetDbSystemRequest
+	104, // 103: google.cloud.oracledatabase.v1.OracleDatabase.CreateDbSystem:input_type -> google.cloud.oracledatabase.v1.CreateDbSystemRequest
+	105, // 104: google.cloud.oracledatabase.v1.OracleDatabase.UpdateDbSystem:input_type -> google.cloud.oracledatabase.v1.UpdateDbSystemRequest
+	106, // 105: google.cloud.oracledatabase.v1.OracleDatabase.DeleteDbSystem:input_type -> google.cloud.oracledatabase.v1.DeleteDbSystemRequest
+	107, // 106: google.cloud.oracledatabase.v1.OracleDatabase.ListGoldengateDeployments:input_type -> google.cloud.oracledatabase.v1.ListGoldengateDeploymentsRequest
+	108, // 107: google.cloud.oracledatabase.v1.OracleDatabase.GetGoldengateDeployment:input_type -> google.cloud.oracledatabase.v1.GetGoldengateDeploymentRequest
+	109, // 108: google.cloud.oracledatabase.v1.OracleDatabase.CreateGoldengateDeployment:input_type -> google.cloud.oracledatabase.v1.CreateGoldengateDeploymentRequest
+	110, // 109: google.cloud.oracledatabase.v1.OracleDatabase.UpdateGoldengateDeployment:input_type -> google.cloud.oracledatabase.v1.UpdateGoldengateDeploymentRequest
+	111, // 110: google.cloud.oracledatabase.v1.OracleDatabase.DeleteGoldengateDeployment:input_type -> google.cloud.oracledatabase.v1.DeleteGoldengateDeploymentRequest
+	112, // 111: google.cloud.oracledatabase.v1.OracleDatabase.StopGoldengateDeployment:input_type -> google.cloud.oracledatabase.v1.StopGoldengateDeploymentRequest
+	113, // 112: google.cloud.oracledatabase.v1.OracleDatabase.StartGoldengateDeployment:input_type -> google.cloud.oracledatabase.v1.StartGoldengateDeploymentRequest
+	114, // 113: google.cloud.oracledatabase.v1.OracleDatabase.ListGoldengateConnections:input_type -> google.cloud.oracledatabase.v1.ListGoldengateConnectionsRequest
+	115, // 114: google.cloud.oracledatabase.v1.OracleDatabase.GetGoldengateConnection:input_type -> google.cloud.oracledatabase.v1.GetGoldengateConnectionRequest
+	116, // 115: google.cloud.oracledatabase.v1.OracleDatabase.CreateGoldengateConnection:input_type -> google.cloud.oracledatabase.v1.CreateGoldengateConnectionRequest
+	117, // 116: google.cloud.oracledatabase.v1.OracleDatabase.UpdateGoldengateConnection:input_type -> google.cloud.oracledatabase.v1.UpdateGoldengateConnectionRequest
+	118, // 117: google.cloud.oracledatabase.v1.OracleDatabase.DeleteGoldengateConnection:input_type -> google.cloud.oracledatabase.v1.DeleteGoldengateConnectionRequest
+	119, // 118: google.cloud.oracledatabase.v1.OracleDatabase.ListGoldengateDeploymentVersions:input_type -> google.cloud.oracledatabase.v1.ListGoldengateDeploymentVersionsRequest
+	120, // 119: google.cloud.oracledatabase.v1.OracleDatabase.ListGoldengateDeploymentTypes:input_type -> google.cloud.oracledatabase.v1.ListGoldengateDeploymentTypesRequest
+	121, // 120: google.cloud.oracledatabase.v1.OracleDatabase.ListGoldengateDeploymentEnvironments:input_type -> google.cloud.oracledatabase.v1.ListGoldengateDeploymentEnvironmentsRequest
+	122, // 121: google.cloud.oracledatabase.v1.OracleDatabase.ListGoldengateConnectionTypes:input_type -> google.cloud.oracledatabase.v1.ListGoldengateConnectionTypesRequest
+	123, // 122: google.cloud.oracledatabase.v1.OracleDatabase.ListDbVersions:input_type -> google.cloud.oracledatabase.v1.ListDbVersionsRequest
+	124, // 123: google.cloud.oracledatabase.v1.OracleDatabase.ListDatabaseCharacterSets:input_type -> google.cloud.oracledatabase.v1.ListDatabaseCharacterSetsRequest
+	125, // 124: google.cloud.oracledatabase.v1.OracleDatabase.ListGoldengateConnectionAssignments:input_type -> google.cloud.oracledatabase.v1.ListGoldengateConnectionAssignmentsRequest
+	126, // 125: google.cloud.oracledatabase.v1.OracleDatabase.GetGoldengateConnectionAssignment:input_type -> google.cloud.oracledatabase.v1.GetGoldengateConnectionAssignmentRequest
+	127, // 126: google.cloud.oracledatabase.v1.OracleDatabase.CreateGoldengateConnectionAssignment:input_type -> google.cloud.oracledatabase.v1.CreateGoldengateConnectionAssignmentRequest
+	128, // 127: google.cloud.oracledatabase.v1.OracleDatabase.UpdateGoldengateConnectionAssignment:input_type -> google.cloud.oracledatabase.v1.UpdateGoldengateConnectionAssignmentRequest
+	129, // 128: google.cloud.oracledatabase.v1.OracleDatabase.DeleteGoldengateConnectionAssignment:input_type -> google.cloud.oracledatabase.v1.DeleteGoldengateConnectionAssignmentRequest
+	130, // 129: google.cloud.oracledatabase.v1.OracleDatabase.TestGoldengateConnectionAssignment:input_type -> google.cloud.oracledatabase.v1.TestGoldengateConnectionAssignmentRequest
+	131, // 130: google.cloud.oracledatabase.v1.OracleDatabase.ListDatabaseConnections:input_type -> google.cloud.oracledatabase.v1.ListDatabaseConnectionsRequest
+	132, // 131: google.cloud.oracledatabase.v1.OracleDatabase.GetDatabaseConnection:input_type -> google.cloud.oracledatabase.v1.GetDatabaseConnectionRequest
+	133, // 132: google.cloud.oracledatabase.v1.OracleDatabase.CreateDatabaseConnection:input_type -> google.cloud.oracledatabase.v1.CreateDatabaseConnectionRequest
+	134, // 133: google.cloud.oracledatabase.v1.OracleDatabase.UpdateDatabaseConnection:input_type -> google.cloud.oracledatabase.v1.UpdateDatabaseConnectionRequest
+	135, // 134: google.cloud.oracledatabase.v1.OracleDatabase.DeleteDatabaseConnection:input_type -> google.cloud.oracledatabase.v1.DeleteDatabaseConnectionRequest
+	136, // 135: google.cloud.oracledatabase.v1.OracleDatabase.TestDatabaseConnection:input_type -> google.cloud.oracledatabase.v1.TestDatabaseConnectionRequest
+	137, // 136: google.cloud.oracledatabase.v1.OracleDatabase.ExecuteSql:input_type -> google.cloud.oracledatabase.v1.ExecuteSqlRequest
+	1,   // 137: google.cloud.oracledatabase.v1.OracleDatabase.ListCloudExadataInfrastructures:output_type -> google.cloud.oracledatabase.v1.ListCloudExadataInfrastructuresResponse
+	57,  // 138: google.cloud.oracledatabase.v1.OracleDatabase.GetCloudExadataInfrastructure:output_type -> google.cloud.oracledatabase.v1.CloudExadataInfrastructure
+	138, // 139: google.cloud.oracledatabase.v1.OracleDatabase.CreateCloudExadataInfrastructure:output_type -> google.longrunning.Operation
+	138, // 140: google.cloud.oracledatabase.v1.OracleDatabase.UpdateCloudExadataInfrastructure:output_type -> google.longrunning.Operation
+	138, // 141: google.cloud.oracledatabase.v1.OracleDatabase.DeleteCloudExadataInfrastructure:output_type -> google.longrunning.Operation
+	138, // 142: google.cloud.oracledatabase.v1.OracleDatabase.ConfigureExascaleCloudExadataInfrastructure:output_type -> google.longrunning.Operation
+	7,   // 143: google.cloud.oracledatabase.v1.OracleDatabase.ListCloudVmClusters:output_type -> google.cloud.oracledatabase.v1.ListCloudVmClustersResponse
+	59,  // 144: google.cloud.oracledatabase.v1.OracleDatabase.GetCloudVmCluster:output_type -> google.cloud.oracledatabase.v1.CloudVmCluster
+	138, // 145: google.cloud.oracledatabase.v1.OracleDatabase.CreateCloudVmCluster:output_type -> google.longrunning.Operation
+	138, // 146: google.cloud.oracledatabase.v1.OracleDatabase.UpdateCloudVmCluster:output_type -> google.longrunning.Operation
+	138, // 147: google.cloud.oracledatabase.v1.OracleDatabase.DeleteCloudVmCluster:output_type -> google.longrunning.Operation
+	138, // 148: google.cloud.oracledatabase.v1.OracleDatabase.EnableCloudVmClusterIdentityConnector:output_type -> google.longrunning.Operation
+	138, // 149: google.cloud.oracledatabase.v1.OracleDatabase.DisableCloudVmClusterIdentityConnector:output_type -> google.longrunning.Operation
+	138, // 150: google.cloud.oracledatabase.v1.OracleDatabase.EnableExadbVmClusterIdentityConnector:output_type -> google.longrunning.Operation
+	138, // 151: google.cloud.oracledatabase.v1.OracleDatabase.DisableExadbVmClusterIdentityConnector:output_type -> google.longrunning.Operation
+	13,  // 152: google.cloud.oracledatabase.v1.OracleDatabase.ListEntitlements:output_type -> google.cloud.oracledatabase.v1.ListEntitlementsResponse
+	139, // 153: google.cloud.oracledatabase.v1.OracleDatabase.ListFlexComponents:output_type -> google.cloud.oracledatabase.v1.ListFlexComponentsResponse
+	15,  // 154: google.cloud.oracledatabase.v1.OracleDatabase.ListDbServers:output_type -> google.cloud.oracledatabase.v1.ListDbServersResponse
+	17,  // 155: google.cloud.oracledatabase.v1.OracleDatabase.ListDbNodes:output_type -> google.cloud.oracledatabase.v1.ListDbNodesResponse
+	19,  // 156: google.cloud.oracledatabase.v1.OracleDatabase.ListGiVersions:output_type -> google.cloud.oracledatabase.v1.ListGiVersionsResponse
+	140, // 157: google.cloud.oracledatabase.v1.OracleDatabase.ListMinorVersions:output_type -> google.cloud.oracledatabase.v1.ListMinorVersionsResponse
+	21,  // 158: google.cloud.oracledatabase.v1.OracleDatabase.ListDbSystemShapes:output_type -> google.cloud.oracledatabase.v1.ListDbSystemShapesResponse
+	24,  // 159: google.cloud.oracledatabase.v1.OracleDatabase.ListAutonomousDatabases:output_type -> google.cloud.oracledatabase.v1.ListAutonomousDatabasesResponse
+	66,  // 160: google.cloud.oracledatabase.v1.OracleDatabase.GetAutonomousDatabase:output_type -> google.cloud.oracledatabase.v1.AutonomousDatabase
+	138, // 161: google.cloud.oracledatabase.v1.OracleDatabase.CreateAutonomousDatabase:output_type -> google.longrunning.Operation
+	138, // 162: google.cloud.oracledatabase.v1.OracleDatabase.UpdateAutonomousDatabase:output_type -> google.longrunning.Operation
+	138, // 163: google.cloud.oracledatabase.v1.OracleDatabase.DeleteAutonomousDatabase:output_type -> google.longrunning.Operation
+	138, // 164: google.cloud.oracledatabase.v1.OracleDatabase.RestoreAutonomousDatabase:output_type -> google.longrunning.Operation
+	39,  // 165: google.cloud.oracledatabase.v1.OracleDatabase.GenerateAutonomousDatabaseWallet:output_type -> google.cloud.oracledatabase.v1.GenerateAutonomousDatabaseWalletResponse
+	41,  // 166: google.cloud.oracledatabase.v1.OracleDatabase.ListAutonomousDbVersions:output_type -> google.cloud.oracledatabase.v1.ListAutonomousDbVersionsResponse
+	43,  // 167: google.cloud.oracledatabase.v1.OracleDatabase.ListAutonomousDatabaseCharacterSets:output_type -> google.cloud.oracledatabase.v1.ListAutonomousDatabaseCharacterSetsResponse
+	45,  // 168: google.cloud.oracledatabase.v1.OracleDatabase.ListAutonomousDatabaseBackups:output_type -> google.cloud.oracledatabase.v1.ListAutonomousDatabaseBackupsResponse
+	138, // 169: google.cloud.oracledatabase.v1.OracleDatabase.StopAutonomousDatabase:output_type -> google.longrunning.Operation
+	138, // 170: google.cloud.oracledatabase.v1.OracleDatabase.StartAutonomousDatabase:output_type -> google.longrunning.Operation
+	138, // 171: google.cloud.oracledatabase.v1.OracleDatabase.RestartAutonomousDatabase:output_type -> google.longrunning.Operation
+	138, // 172: google.cloud.oracledatabase.v1.OracleDatabase.SwitchoverAutonomousDatabase:output_type -> google.longrunning.Operation
+	138, // 173: google.cloud.oracledatabase.v1.OracleDatabase.FailoverAutonomousDatabase:output_type -> google.longrunning.Operation
+	138, // 174: google.cloud.oracledatabase.v1.OracleDatabase.RefreshAutonomousDatabase:output_type -> google.longrunning.Operation
+	36,  // 175: google.cloud.oracledatabase.v1.OracleDatabase.GetAutonomousDatabaseRefreshableClones:output_type -> google.cloud.oracledatabase.v1.AutonomousDatabaseRefreshableClones
+	141, // 176: google.cloud.oracledatabase.v1.OracleDatabase.ListOdbNetworks:output_type -> google.cloud.oracledatabase.v1.ListOdbNetworksResponse
+	142, // 177: google.cloud.oracledatabase.v1.OracleDatabase.GetOdbNetwork:output_type -> google.cloud.oracledatabase.v1.OdbNetwork
+	138, // 178: google.cloud.oracledatabase.v1.OracleDatabase.CreateOdbNetwork:output_type -> google.longrunning.Operation
+	138, // 179: google.cloud.oracledatabase.v1.OracleDatabase.UpdateOdbNetwork:output_type -> google.longrunning.Operation
+	138, // 180: google.cloud.oracledatabase.v1.OracleDatabase.DeleteOdbNetwork:output_type -> google.longrunning.Operation
+	143, // 181: google.cloud.oracledatabase.v1.OracleDatabase.ListOdbSubnets:output_type -> google.cloud.oracledatabase.v1.ListOdbSubnetsResponse
+	144, // 182: google.cloud.oracledatabase.v1.OracleDatabase.GetOdbSubnet:output_type -> google.cloud.oracledatabase.v1.OdbSubnet
+	138, // 183: google.cloud.oracledatabase.v1.OracleDatabase.CreateOdbSubnet:output_type -> google.longrunning.Operation
+	138, // 184: google.cloud.oracledatabase.v1.OracleDatabase.UpdateOdbSubnet:output_type -> google.longrunning.Operation
+	138, // 185: google.cloud.oracledatabase.v1.OracleDatabase.DeleteOdbSubnet:output_type -> google.longrunning.Operation
+	145, // 186: google.cloud.oracledatabase.v1.OracleDatabase.ListOdbDnsZones:output_type -> google.cloud.oracledatabase.v1.ListOdbDnsZonesResponse
+	146, // 187: google.cloud.oracledatabase.v1.OracleDatabase.GetOdbDnsZone:output_type -> google.cloud.oracledatabase.v1.OdbDnsZone
+	138, // 188: google.cloud.oracledatabase.v1.OracleDatabase.CreateOdbDnsZone:output_type -> google.longrunning.Operation
+	138, // 189: google.cloud.oracledatabase.v1.OracleDatabase.UpdateOdbDnsZone:output_type -> google.longrunning.Operation
+	138, // 190: google.cloud.oracledatabase.v1.OracleDatabase.DeleteOdbDnsZone:output_type -> google.longrunning.Operation
+	50,  // 191: google.cloud.oracledatabase.v1.OracleDatabase.ListExadbVmClusters:output_type -> google.cloud.oracledatabase.v1.ListExadbVmClustersResponse
+	72,  // 192: google.cloud.oracledatabase.v1.OracleDatabase.GetExadbVmCluster:output_type -> google.cloud.oracledatabase.v1.ExadbVmCluster
+	138, // 193: google.cloud.oracledatabase.v1.OracleDatabase.CreateExadbVmCluster:output_type -> google.longrunning.Operation
+	138, // 194: google.cloud.oracledatabase.v1.OracleDatabase.DeleteExadbVmCluster:output_type -> google.longrunning.Operation
+	138, // 195: google.cloud.oracledatabase.v1.OracleDatabase.UpdateExadbVmCluster:output_type -> google.longrunning.Operation
+	138, // 196: google.cloud.oracledatabase.v1.OracleDatabase.RemoveVirtualMachineExadbVmCluster:output_type -> google.longrunning.Operation
+	147, // 197: google.cloud.oracledatabase.v1.OracleDatabase.ListExascaleDbStorageVaults:output_type -> google.cloud.oracledatabase.v1.ListExascaleDbStorageVaultsResponse
+	148, // 198: google.cloud.oracledatabase.v1.OracleDatabase.GetExascaleDbStorageVault:output_type -> google.cloud.oracledatabase.v1.ExascaleDbStorageVault
+	138, // 199: google.cloud.oracledatabase.v1.OracleDatabase.CreateExascaleDbStorageVault:output_type -> google.longrunning.Operation
+	138, // 200: google.cloud.oracledatabase.v1.OracleDatabase.UpdateExascaleDbStorageVault:output_type -> google.longrunning.Operation
+	138, // 201: google.cloud.oracledatabase.v1.OracleDatabase.DeleteExascaleDbStorageVault:output_type -> google.longrunning.Operation
+	149, // 202: google.cloud.oracledatabase.v1.OracleDatabase.ListDbSystemInitialStorageSizes:output_type -> google.cloud.oracledatabase.v1.ListDbSystemInitialStorageSizesResponse
+	150, // 203: google.cloud.oracledatabase.v1.OracleDatabase.ListDbSystemComputePerformances:output_type -> google.cloud.oracledatabase.v1.ListDbSystemComputePerformancesResponse
+	151, // 204: google.cloud.oracledatabase.v1.OracleDatabase.ListDatabases:output_type -> google.cloud.oracledatabase.v1.ListDatabasesResponse
+	152, // 205: google.cloud.oracledatabase.v1.OracleDatabase.GetDatabase:output_type -> google.cloud.oracledatabase.v1.Database
+	153, // 206: google.cloud.oracledatabase.v1.OracleDatabase.ListPluggableDatabases:output_type -> google.cloud.oracledatabase.v1.ListPluggableDatabasesResponse
+	154, // 207: google.cloud.oracledatabase.v1.OracleDatabase.GetPluggableDatabase:output_type -> google.cloud.oracledatabase.v1.PluggableDatabase
+	155, // 208: google.cloud.oracledatabase.v1.OracleDatabase.ListDbSystems:output_type -> google.cloud.oracledatabase.v1.ListDbSystemsResponse
+	156, // 209: google.cloud.oracledatabase.v1.OracleDatabase.GetDbSystem:output_type -> google.cloud.oracledatabase.v1.DbSystem
+	138, // 210: google.cloud.oracledatabase.v1.OracleDatabase.CreateDbSystem:output_type -> google.longrunning.Operation
+	138, // 211: google.cloud.oracledatabase.v1.OracleDatabase.UpdateDbSystem:output_type -> google.longrunning.Operation
+	138, // 212: google.cloud.oracledatabase.v1.OracleDatabase.DeleteDbSystem:output_type -> google.longrunning.Operation
+	157, // 213: google.cloud.oracledatabase.v1.OracleDatabase.ListGoldengateDeployments:output_type -> google.cloud.oracledatabase.v1.ListGoldengateDeploymentsResponse
+	158, // 214: google.cloud.oracledatabase.v1.OracleDatabase.GetGoldengateDeployment:output_type -> google.cloud.oracledatabase.v1.GoldengateDeployment
+	138, // 215: google.cloud.oracledatabase.v1.OracleDatabase.CreateGoldengateDeployment:output_type -> google.longrunning.Operation
+	138, // 216: google.cloud.oracledatabase.v1.OracleDatabase.UpdateGoldengateDeployment:output_type -> google.longrunning.Operation
+	138, // 217: google.cloud.oracledatabase.v1.OracleDatabase.DeleteGoldengateDeployment:output_type -> google.longrunning.Operation
+	138, // 218: google.cloud.oracledatabase.v1.OracleDatabase.StopGoldengateDeployment:output_type -> google.longrunning.Operation
+	138, // 219: google.cloud.oracledatabase.v1.OracleDatabase.StartGoldengateDeployment:output_type -> google.longrunning.Operation
+	159, // 220: google.cloud.oracledatabase.v1.OracleDatabase.ListGoldengateConnections:output_type -> google.cloud.oracledatabase.v1.ListGoldengateConnectionsResponse
+	160, // 221: google.cloud.oracledatabase.v1.OracleDatabase.GetGoldengateConnection:output_type -> google.cloud.oracledatabase.v1.GoldengateConnection
+	138, // 222: google.cloud.oracledatabase.v1.OracleDatabase.CreateGoldengateConnection:output_type -> google.longrunning.Operation
+	138, // 223: google.cloud.oracledatabase.v1.OracleDatabase.UpdateGoldengateConnection:output_type -> google.longrunning.Operation
+	138, // 224: google.cloud.oracledatabase.v1.OracleDatabase.DeleteGoldengateConnection:output_type -> google.longrunning.Operation
+	161, // 225: google.cloud.oracledatabase.v1.OracleDatabase.ListGoldengateDeploymentVersions:output_type -> google.cloud.oracledatabase.v1.ListGoldengateDeploymentVersionsResponse
+	162, // 226: google.cloud.oracledatabase.v1.OracleDatabase.ListGoldengateDeploymentTypes:output_type -> google.cloud.oracledatabase.v1.ListGoldengateDeploymentTypesResponse
+	163, // 227: google.cloud.oracledatabase.v1.OracleDatabase.ListGoldengateDeploymentEnvironments:output_type -> google.cloud.oracledatabase.v1.ListGoldengateDeploymentEnvironmentsResponse
+	164, // 228: google.cloud.oracledatabase.v1.OracleDatabase.ListGoldengateConnectionTypes:output_type -> google.cloud.oracledatabase.v1.ListGoldengateConnectionTypesResponse
+	165, // 229: google.cloud.oracledatabase.v1.OracleDatabase.ListDbVersions:output_type -> google.cloud.oracledatabase.v1.ListDbVersionsResponse
+	166, // 230: google.cloud.oracledatabase.v1.OracleDatabase.ListDatabaseCharacterSets:output_type -> google.cloud.oracledatabase.v1.ListDatabaseCharacterSetsResponse
+	167, // 231: google.cloud.oracledatabase.v1.OracleDatabase.ListGoldengateConnectionAssignments:output_type -> google.cloud.oracledatabase.v1.ListGoldengateConnectionAssignmentsResponse
+	168, // 232: google.cloud.oracledatabase.v1.OracleDatabase.GetGoldengateConnectionAssignment:output_type -> google.cloud.oracledatabase.v1.GoldengateConnectionAssignment
+	138, // 233: google.cloud.oracledatabase.v1.OracleDatabase.CreateGoldengateConnectionAssignment:output_type -> google.longrunning.Operation
+	138, // 234: google.cloud.oracledatabase.v1.OracleDatabase.UpdateGoldengateConnectionAssignment:output_type -> google.longrunning.Operation
+	138, // 235: google.cloud.oracledatabase.v1.OracleDatabase.DeleteGoldengateConnectionAssignment:output_type -> google.longrunning.Operation
+	169, // 236: google.cloud.oracledatabase.v1.OracleDatabase.TestGoldengateConnectionAssignment:output_type -> google.cloud.oracledatabase.v1.TestGoldengateConnectionAssignmentResponse
+	170, // 237: google.cloud.oracledatabase.v1.OracleDatabase.ListDatabaseConnections:output_type -> google.cloud.oracledatabase.v1.ListDatabaseConnectionsResponse
+	171, // 238: google.cloud.oracledatabase.v1.OracleDatabase.GetDatabaseConnection:output_type -> google.cloud.oracledatabase.v1.DatabaseConnection
+	138, // 239: google.cloud.oracledatabase.v1.OracleDatabase.CreateDatabaseConnection:output_type -> google.longrunning.Operation
+	138, // 240: google.cloud.oracledatabase.v1.OracleDatabase.UpdateDatabaseConnection:output_type -> google.longrunning.Operation
+	138, // 241: google.cloud.oracledatabase.v1.OracleDatabase.DeleteDatabaseConnection:output_type -> google.longrunning.Operation
+	172, // 242: google.cloud.oracledatabase.v1.OracleDatabase.TestDatabaseConnection:output_type -> google.cloud.oracledatabase.v1.TestDatabaseConnectionResponse
+	173, // 243: google.cloud.oracledatabase.v1.OracleDatabase.ExecuteSql:output_type -> google.cloud.oracledatabase.v1.ExecuteSqlResponse
+	137, // [137:244] is the sub-list for method output_type
+	30,  // [30:137] is the sub-list for method input_type
+	30,  // [30:30] is the sub-list for extension type_name
+	30,  // [30:30] is the sub-list for extension extendee
+	0,   // [0:30] is the sub-list for field type_name
 }
 
 func init() { file_google_cloud_oracledatabase_v1_oracledatabase_proto_init() }
@@ -4139,9 +4651,11 @@ func file_google_cloud_oracledatabase_v1_oracledatabase_proto_init() {
 	file_google_cloud_oracledatabase_v1_autonomous_db_version_proto_init()
 	file_google_cloud_oracledatabase_v1_database_proto_init()
 	file_google_cloud_oracledatabase_v1_database_character_set_proto_init()
+	file_google_cloud_oracledatabase_v1_database_connection_proto_init()
 	file_google_cloud_oracledatabase_v1_db_node_proto_init()
 	file_google_cloud_oracledatabase_v1_db_server_proto_init()
 	file_google_cloud_oracledatabase_v1_db_system_proto_init()
+	file_google_cloud_oracledatabase_v1_db_system_compute_performance_proto_init()
 	file_google_cloud_oracledatabase_v1_db_system_initial_storage_size_proto_init()
 	file_google_cloud_oracledatabase_v1_db_system_shape_proto_init()
 	file_google_cloud_oracledatabase_v1_db_version_proto_init()
@@ -4149,6 +4663,8 @@ func file_google_cloud_oracledatabase_v1_oracledatabase_proto_init() {
 	file_google_cloud_oracledatabase_v1_exadata_infra_proto_init()
 	file_google_cloud_oracledatabase_v1_exadb_vm_cluster_proto_init()
 	file_google_cloud_oracledatabase_v1_exascale_db_storage_vault_proto_init()
+	file_google_cloud_oracledatabase_v1_execute_sql_proto_init()
+	file_google_cloud_oracledatabase_v1_flex_component_proto_init()
 	file_google_cloud_oracledatabase_v1_gi_version_proto_init()
 	file_google_cloud_oracledatabase_v1_goldengate_connection_proto_init()
 	file_google_cloud_oracledatabase_v1_goldengate_connection_assignment_proto_init()
@@ -4169,7 +4685,7 @@ func file_google_cloud_oracledatabase_v1_oracledatabase_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDesc), len(file_google_cloud_oracledatabase_v1_oracledatabase_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   51,
+			NumMessages:   57,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

@@ -151,18 +151,14 @@ type Schema struct {
 	// ```
 	// type: object
 	// properties:
-	//
-	//	pet:
-	//	  ref: #/defs/Pet
-	//
+	//   pet:
+	//     ref: #/defs/Pet
 	// defs:
-	//
-	//	Pet:
-	//	  type: object
-	//	  properties:
-	//	    name:
-	//	      type: string
-	//
+	//   Pet:
+	//     type: object
+	//     properties:
+	//       name:
+	//         type: string
 	// ```
 	//
 	// The value of the "pet" property is a reference to the schema node

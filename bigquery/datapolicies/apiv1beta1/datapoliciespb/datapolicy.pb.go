@@ -110,7 +110,7 @@ const (
 	// The default masking values for each type listed as below:
 	//
 	// * STRING: ""
-	// * BYTES: b”
+	// * BYTES: b''
 	// * INTEGER: 0
 	// * FLOAT: 0.0
 	// * NUMERIC: 0

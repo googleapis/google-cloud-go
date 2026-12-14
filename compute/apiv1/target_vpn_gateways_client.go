@@ -119,7 +119,7 @@ type internalTargetVpnGatewaysClient interface {
 //
 // The TargetVpnGateways API.
 //
-// This client uses TargetVpnGateways version 2026-09-01.
+// This client uses TargetVpnGateways version 2026-11-01.
 type TargetVpnGatewaysClient struct {
 	// The internal transport-dependent client.
 	internalClient internalTargetVpnGatewaysClient
@@ -296,6 +296,7 @@ func NewTargetVpnGatewaysRESTClient(ctx context.Context, opts ...option.ClientOp
 	o := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opC, err := NewRegionOperationsRESTClient(ctx, o...)
 	if err != nil {
@@ -326,7 +327,7 @@ func (c *targetVpnGatewaysRESTClient) setGoogleClientInfo(keyval ...string) {
 	kv = append(kv, "gapic", getVersionClient(), "gax", gax.Version, "rest", "UNKNOWN", "pb", protoVersion)
 	c.xGoogHeaders = []string{
 		"x-goog-api-client", gax.XGoogHeader(kv...),
-		"x-goog-api-version", "2026-09-01",
+		"x-goog-api-version", "2026-11-01",
 	}
 }
 

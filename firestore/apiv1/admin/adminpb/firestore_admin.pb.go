@@ -919,7 +919,7 @@ type CreateBackupScheduleRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The parent database.
 	//
-	//	Format `projects/{project}/databases/{database}`
+	//  Format `projects/{project}/databases/{database}`
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Required. The backup schedule to create.
 	BackupSchedule *BackupSchedule `protobuf:"bytes,2,opt,name=backup_schedule,json=backupSchedule,proto3" json:"backup_schedule,omitempty"`
@@ -2138,7 +2138,7 @@ type ListBackupsRequest struct {
 	// The following fields in the [Backup][google.firestore.admin.v1.Backup] are
 	// eligible for filtering:
 	//
-	//   - `database_uid` (supports `=` only)
+	//   * `database_uid` (supports `=` only)
 	Filter        string `protobuf:"bytes,2,opt,name=filter,proto3" json:"filter,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

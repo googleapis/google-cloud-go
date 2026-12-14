@@ -129,7 +129,7 @@ type internalForwardingRulesClient interface {
 //
 // The ForwardingRules API.
 //
-// This client uses ForwardingRules version 2026-09-01.
+// This client uses ForwardingRules version 2026-11-01.
 type ForwardingRulesClient struct {
 	// The internal transport-dependent client.
 	internalClient internalForwardingRulesClient
@@ -328,6 +328,7 @@ func NewForwardingRulesRESTClient(ctx context.Context, opts ...option.ClientOpti
 	o := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opC, err := NewRegionOperationsRESTClient(ctx, o...)
 	if err != nil {
@@ -358,7 +359,7 @@ func (c *forwardingRulesRESTClient) setGoogleClientInfo(keyval ...string) {
 	kv = append(kv, "gapic", getVersionClient(), "gax", gax.Version, "rest", "UNKNOWN", "pb", protoVersion)
 	c.xGoogHeaders = []string{
 		"x-goog-api-client", gax.XGoogHeader(kv...),
-		"x-goog-api-version", "2026-09-01",
+		"x-goog-api-version", "2026-11-01",
 	}
 }
 

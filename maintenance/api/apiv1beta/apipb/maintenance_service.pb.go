@@ -567,9 +567,8 @@ type ResourceMaintenance struct {
 	MaintenanceScheduledEndTime *timestamppb.Timestamp `protobuf:"bytes,11,opt,name=maintenance_scheduled_end_time,json=maintenanceScheduledEndTime,proto3" json:"maintenance_scheduled_end_time,omitempty"`
 	// Output only. Indicates whether the user has some control over that
 	// maintenance, either
-	//
-	//	proactively before maintenance was scheduled with maintenance policy or
-	//	with reactive controls after it was scheduled (see controls field)
+	//  proactively before maintenance was scheduled with maintenance policy or
+	//  with reactive controls after it was scheduled (see controls field)
 	UserControllable bool `protobuf:"varint,12,opt,name=user_controllable,json=userControllable,proto3" json:"user_controllable,omitempty"`
 	// Output only. The controls of the maintenance.
 	Controls []*MaintenanceControl `protobuf:"bytes,13,rep,name=controls,proto3" json:"controls,omitempty"`

@@ -92,9 +92,9 @@ type RecaptchaEnterpriseServiceClient interface {
 	// destination project.
 	MigrateKey(ctx context.Context, in *MigrateKeyRequest, opts ...grpc.CallOption) (*Key, error)
 	// Adds an IP override to a key. The following restrictions hold:
-	//   - The maximum number of IP overrides per key is 1000.
-	//   - For any conflict (such as IP already exists or IP part of an existing
-	//     IP range), an error is returned.
+	// * The maximum number of IP overrides per key is 1000.
+	// * For any conflict (such as IP already exists or IP part of an existing
+	//   IP range), an error is returned.
 	AddIpOverride(ctx context.Context, in *AddIpOverrideRequest, opts ...grpc.CallOption) (*AddIpOverrideResponse, error)
 	// Removes an IP override from a key. The following restrictions hold:
 	// * If the IP isn't found in an existing IP override, a `NOT_FOUND` error
@@ -388,9 +388,9 @@ type RecaptchaEnterpriseServiceServer interface {
 	// destination project.
 	MigrateKey(context.Context, *MigrateKeyRequest) (*Key, error)
 	// Adds an IP override to a key. The following restrictions hold:
-	//   - The maximum number of IP overrides per key is 1000.
-	//   - For any conflict (such as IP already exists or IP part of an existing
-	//     IP range), an error is returned.
+	// * The maximum number of IP overrides per key is 1000.
+	// * For any conflict (such as IP already exists or IP part of an existing
+	//   IP range), an error is returned.
 	AddIpOverride(context.Context, *AddIpOverrideRequest) (*AddIpOverrideResponse, error)
 	// Removes an IP override from a key. The following restrictions hold:
 	// * If the IP isn't found in an existing IP override, a `NOT_FOUND` error

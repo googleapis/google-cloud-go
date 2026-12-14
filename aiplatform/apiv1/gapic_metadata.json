@@ -5,6 +5,135 @@
   "protoPackage": "google.cloud.aiplatform.v1",
   "libraryPackage": "cloud.google.com/go/aiplatform/apiv1",
   "services": {
+    "AgentAnomalyDetectionService": {
+      "clients": {
+        "grpc": {
+          "libraryClient": "AgentAnomalyDetectionClient",
+          "rpcs": {
+            "AggregateAnalyzedSessions": {
+              "methods": [
+                "AggregateAnalyzedSessions"
+              ]
+            },
+            "CancelOperation": {
+              "methods": [
+                "CancelOperation"
+              ]
+            },
+            "ClearTrainingData": {
+              "methods": [
+                "ClearTrainingData"
+              ]
+            },
+            "CreateAgentAnomalyDetectionScope": {
+              "methods": [
+                "CreateAgentAnomalyDetectionScope"
+              ]
+            },
+            "DeleteAgentAnomalyDetectionScope": {
+              "methods": [
+                "DeleteAgentAnomalyDetectionScope"
+              ]
+            },
+            "DeleteOperation": {
+              "methods": [
+                "DeleteOperation"
+              ]
+            },
+            "DisableMonitoredAgent": {
+              "methods": [
+                "DisableMonitoredAgent"
+              ]
+            },
+            "EnableMonitoredAgent": {
+              "methods": [
+                "EnableMonitoredAgent"
+              ]
+            },
+            "GetAgentAnomalyDetectionScope": {
+              "methods": [
+                "GetAgentAnomalyDetectionScope"
+              ]
+            },
+            "GetAnalyzedInvocation": {
+              "methods": [
+                "GetAnalyzedInvocation"
+              ]
+            },
+            "GetAnalyzedSession": {
+              "methods": [
+                "GetAnalyzedSession"
+              ]
+            },
+            "GetIamPolicy": {
+              "methods": [
+                "GetIamPolicy"
+              ]
+            },
+            "GetLocation": {
+              "methods": [
+                "GetLocation"
+              ]
+            },
+            "GetMonitoredAgent": {
+              "methods": [
+                "GetMonitoredAgent"
+              ]
+            },
+            "GetOperation": {
+              "methods": [
+                "GetOperation"
+              ]
+            },
+            "ListAgentAnomalyDetectionScopes": {
+              "methods": [
+                "ListAgentAnomalyDetectionScopes"
+              ]
+            },
+            "ListAnalyzedInvocations": {
+              "methods": [
+                "ListAnalyzedInvocations"
+              ]
+            },
+            "ListAnalyzedSessions": {
+              "methods": [
+                "ListAnalyzedSessions"
+              ]
+            },
+            "ListLocations": {
+              "methods": [
+                "ListLocations"
+              ]
+            },
+            "ListMonitoredAgents": {
+              "methods": [
+                "ListMonitoredAgents"
+              ]
+            },
+            "ListOperations": {
+              "methods": [
+                "ListOperations"
+              ]
+            },
+            "SetIamPolicy": {
+              "methods": [
+                "SetIamPolicy"
+              ]
+            },
+            "TestIamPermissions": {
+              "methods": [
+                "TestIamPermissions"
+              ]
+            },
+            "WaitOperation": {
+              "methods": [
+                "WaitOperation"
+              ]
+            }
+          }
+        }
+      }
+    },
     "DataFoundryService": {
       "clients": {
         "grpc": {
@@ -2765,6 +2894,11 @@
                 "AsyncQueryReasoningEngine"
               ]
             },
+            "CancelAsyncQueryReasoningEngine": {
+              "methods": [
+                "CancelAsyncQueryReasoningEngine"
+              ]
+            },
             "CancelOperation": {
               "methods": [
                 "CancelOperation"
@@ -2996,6 +3130,90 @@
             "UpdateSchedule": {
               "methods": [
                 "UpdateSchedule"
+              ]
+            },
+            "WaitOperation": {
+              "methods": [
+                "WaitOperation"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "SemanticGovernancePolicyService": {
+      "clients": {
+        "grpc": {
+          "libraryClient": "SemanticGovernancePolicyClient",
+          "rpcs": {
+            "CancelOperation": {
+              "methods": [
+                "CancelOperation"
+              ]
+            },
+            "CreateSemanticGovernancePolicy": {
+              "methods": [
+                "CreateSemanticGovernancePolicy"
+              ]
+            },
+            "DeleteOperation": {
+              "methods": [
+                "DeleteOperation"
+              ]
+            },
+            "DeleteSemanticGovernancePolicy": {
+              "methods": [
+                "DeleteSemanticGovernancePolicy"
+              ]
+            },
+            "GetIamPolicy": {
+              "methods": [
+                "GetIamPolicy"
+              ]
+            },
+            "GetLocation": {
+              "methods": [
+                "GetLocation"
+              ]
+            },
+            "GetOperation": {
+              "methods": [
+                "GetOperation"
+              ]
+            },
+            "GetSemanticGovernancePolicy": {
+              "methods": [
+                "GetSemanticGovernancePolicy"
+              ]
+            },
+            "ListLocations": {
+              "methods": [
+                "ListLocations"
+              ]
+            },
+            "ListOperations": {
+              "methods": [
+                "ListOperations"
+              ]
+            },
+            "ListSemanticGovernancePolicies": {
+              "methods": [
+                "ListSemanticGovernancePolicies"
+              ]
+            },
+            "SetIamPolicy": {
+              "methods": [
+                "SetIamPolicy"
+              ]
+            },
+            "TestIamPermissions": {
+              "methods": [
+                "TestIamPermissions"
+              ]
+            },
+            "UpdateSemanticGovernancePolicy": {
+              "methods": [
+                "UpdateSemanticGovernancePolicy"
               ]
             },
             "WaitOperation": {

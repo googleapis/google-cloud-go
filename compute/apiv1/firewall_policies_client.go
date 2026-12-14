@@ -205,7 +205,7 @@ type internalFirewallPoliciesClient interface {
 //
 // The FirewallPolicies API.
 //
-// This client uses FirewallPolicies version 2026-09-01.
+// This client uses FirewallPolicies version 2026-11-01.
 type FirewallPoliciesClient struct {
 	// The internal transport-dependent client.
 	internalClient internalFirewallPoliciesClient
@@ -476,6 +476,7 @@ func NewFirewallPoliciesRESTClient(ctx context.Context, opts ...option.ClientOpt
 	o := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opC, err := NewGlobalOrganizationOperationsRESTClient(ctx, o...)
 	if err != nil {
@@ -506,7 +507,7 @@ func (c *firewallPoliciesRESTClient) setGoogleClientInfo(keyval ...string) {
 	kv = append(kv, "gapic", getVersionClient(), "gax", gax.Version, "rest", "UNKNOWN", "pb", protoVersion)
 	c.xGoogHeaders = []string{
 		"x-goog-api-client", gax.XGoogHeader(kv...),
-		"x-goog-api-version", "2026-09-01",
+		"x-goog-api-version", "2026-11-01",
 	}
 }
 

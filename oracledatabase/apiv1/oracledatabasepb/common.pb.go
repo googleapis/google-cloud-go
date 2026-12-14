@@ -212,8 +212,21 @@ type IdentityConnector struct {
 	ServiceAgentEmail string `protobuf:"bytes,1,opt,name=service_agent_email,json=serviceAgentEmail,proto3" json:"service_agent_email,omitempty"`
 	// Output only. The connection state of the identity connector.
 	ConnectionState IdentityConnector_ConnectionState `protobuf:"varint,2,opt,name=connection_state,json=connectionState,proto3,enum=google.cloud.oracledatabase.v1.IdentityConnector_ConnectionState" json:"connection_state,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	// Output only. The resource name of the Workload Identity Pool
+	// configured for identity federation with OCI. This exact pool name can be
+	// used to configure VPC Service Controls (VPC-SC) egress rules.
+	// Format:
+	// `projects/{project}/locations/global/workloadIdentityPools/{workload_identity_pool}`
+	WorkloadIdentityPool string `protobuf:"bytes,3,opt,name=workload_identity_pool,json=workloadIdentityPool,proto3" json:"workload_identity_pool,omitempty"`
+	// Output only. The unique partner identifier for the Identity Connector,
+	// used to establish secure cross-cloud access between Google Cloud and OCI.
+	// This corresponds directly to the ID of the OracleDbGcpIdentityConnector
+	// resource in Oracle Cloud Infrastructure (OCI).
+	IdentityConnectorId string `protobuf:"bytes,4,opt,name=identity_connector_id,json=identityConnectorId,proto3" json:"identity_connector_id,omitempty"`
+	// Output only. Additional information about the current lifecycle state.
+	LifecycleStateDetails string `protobuf:"bytes,5,opt,name=lifecycle_state_details,json=lifecycleStateDetails,proto3" json:"lifecycle_state_details,omitempty"`
+	unknownFields         protoimpl.UnknownFields
+	sizeCache             protoimpl.SizeCache
 }
 
 func (x *IdentityConnector) Reset() {
@@ -258,6 +271,27 @@ func (x *IdentityConnector) GetConnectionState() IdentityConnector_ConnectionSta
 		return x.ConnectionState
 	}
 	return IdentityConnector_CONNECTION_STATE_UNSPECIFIED
+}
+
+func (x *IdentityConnector) GetWorkloadIdentityPool() string {
+	if x != nil {
+		return x.WorkloadIdentityPool
+	}
+	return ""
+}
+
+func (x *IdentityConnector) GetIdentityConnectorId() string {
+	if x != nil {
+		return x.IdentityConnectorId
+	}
+	return ""
+}
+
+func (x *IdentityConnector) GetLifecycleStateDetails() string {
+	if x != nil {
+		return x.LifecycleStateDetails
+	}
+	return ""
 }
 
 // Data collection options for diagnostics.
@@ -329,12 +363,16 @@ var File_google_cloud_oracledatabase_v1_common_proto protoreflect.FileDescriptor
 
 const file_google_cloud_oracledatabase_v1_common_proto_rawDesc = "" +
 	"\n" +
-	"+google/cloud/oracledatabase/v1/common.proto\x12\x1egoogle.cloud.oracledatabase.v1\x1a\x1fgoogle/api/field_behavior.proto\"-\n" +
+	"+google/cloud/oracledatabase/v1/common.proto\x12\x1egoogle.cloud.oracledatabase.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\"-\n" +
 	"\x0fCustomerContact\x12\x1a\n" +
-	"\x05email\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x05email\"\xb9\x02\n" +
+	"\x05email\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x05email\"\x99\x04\n" +
 	"\x11IdentityConnector\x124\n" +
 	"\x13service_agent_email\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\x11serviceAgentEmail\x12r\n" +
-	"\x10connection_state\x18\x02 \x01(\x0e2A.google.cloud.oracledatabase.v1.IdentityConnector.ConnectionStateB\x04\xe2A\x01\x03R\x0fconnectionState\"z\n" +
+	"\x10connection_state\x18\x02 \x01(\x0e2A.google.cloud.oracledatabase.v1.IdentityConnector.ConnectionStateB\x04\xe2A\x01\x03R\x0fconnectionState\x12f\n" +
+	"\x16workload_identity_pool\x18\x03 \x01(\tB0\xe2A\x01\x03\xfaA)\n" +
+	"'iam.googleapis.com/WorkloadIdentityPoolR\x14workloadIdentityPool\x128\n" +
+	"\x15identity_connector_id\x18\x04 \x01(\tB\x04\xe2A\x01\x03R\x13identityConnectorId\x12<\n" +
+	"\x17lifecycle_state_details\x18\x05 \x01(\tB\x04\xe2A\x01\x03R\x15lifecycleStateDetails\"z\n" +
 	"\x0fConnectionState\x12 \n" +
 	"\x1cCONNECTION_STATE_UNSPECIFIED\x10\x00\x12\r\n" +
 	"\tCONNECTED\x10\x01\x12\x17\n" +

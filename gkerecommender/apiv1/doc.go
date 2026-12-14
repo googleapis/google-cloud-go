@@ -17,7 +17,7 @@
 // Package gkerecommender is an auto-generated package for the
 // GKE Recommender API.
 //
-// # GKE Recommender API
+// GKE Recommender API.
 //
 // # General documentation
 //

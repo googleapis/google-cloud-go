@@ -45,11 +45,10 @@ type CreateAccessPolicyRequest struct {
 	// Required. The parent resource where this access policy will be created.
 	//
 	// Format:
-	//
-	//	`projects/{project_id}/locations/{location}`
-	//	`projects/{project_number}/locations/{location}`
-	//	`folders/{folder_id}/locations/{location}`
-	//	`organizations/{organization_id}/locations/{location}`
+	//   `projects/{project_id}/locations/{location}`
+	//   `projects/{project_number}/locations/{location}`
+	//   `folders/{folder_id}/locations/{location}`
+	//   `organizations/{organization_id}/locations/{location}`
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Required. The ID to use for the access policy, which
 	// will become the final component of the access policy's
@@ -134,11 +133,10 @@ type GetAccessPolicyRequest struct {
 	// Required. The name of the access policy to retrieve.
 	//
 	// Format:
-	//
-	//	`projects/{project_id}/locations/{location}/accessPolicies/{access_policy_id}`
-	//	`projects/{project_number}/locations/{location}/accessPolicies/{access_policy_id}`
-	//	`folders/{folder_id}/locations/{location}/accessPolicies/{access_policy_id}`
-	//	`organizations/{organization_id}/locations/{location}/accessPolicies/{access_policy_id}`
+	//   `projects/{project_id}/locations/{location}/accessPolicies/{access_policy_id}`
+	//   `projects/{project_number}/locations/{location}/accessPolicies/{access_policy_id}`
+	//   `folders/{folder_id}/locations/{location}/accessPolicies/{access_policy_id}`
+	//   `organizations/{organization_id}/locations/{location}/accessPolicies/{access_policy_id}`
 	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -246,11 +244,10 @@ type DeleteAccessPolicyRequest struct {
 	// Required. The name of the access policy to delete.
 	//
 	// Format:
-	//
-	//	`projects/{project_id}/locations/{location}/accessPolicies/{access_policy_id}`
-	//	`projects/{project_number}/locations/{location}/accessPolicies/{access_policy_id}`
-	//	`folders/{folder_id}/locations/{location}/accessPolicies/{access_policy_id}`
-	//	`organizations/{organization_id}/locations/{location}/accessPolicies/{access_policy_id}`
+	//   `projects/{project_id}/locations/{location}/accessPolicies/{access_policy_id}`
+	//   `projects/{project_number}/locations/{location}/accessPolicies/{access_policy_id}`
+	//   `folders/{folder_id}/locations/{location}/accessPolicies/{access_policy_id}`
+	//   `organizations/{organization_id}/locations/{location}/accessPolicies/{access_policy_id}`
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Optional. The etag of the access policy. If this is provided, it must match
 	// the server's etag.
@@ -330,11 +327,10 @@ type ListAccessPoliciesRequest struct {
 	// resources.
 	//
 	// Format:
-	//
-	//	`projects/{project_id}/locations/{location}`
-	//	`projects/{project_number}/locations/{location}`
-	//	`folders/{folder_id}/locations/{location}`
-	//	`organizations/{organization_id}/locations/{location}`
+	//   `projects/{project_id}/locations/{location}`
+	//   `projects/{project_number}/locations/{location}`
+	//   `folders/{folder_id}/locations/{location}`
+	//   `organizations/{organization_id}/locations/{location}`
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Optional. The maximum number of access policies to return. The
 	// service may return fewer than this value.
@@ -466,11 +462,10 @@ type SearchAccessPolicyBindingsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The name of the access policy.
 	// Format:
-	//
-	//	`organizations/{organization_id}/locations/{location}/accessPolicies/{access_policy_id}`
-	//	`folders/{folder_id}/locations/{location}/accessPolicies/{access_policy_id}`
-	//	`projects/{project_id}/locations/{location}/accessPolicies/{access_policy_id}`
-	//	`projects/{project_number}/locations/{location}/accessPolicies/{access_policy_id}`
+	//  `organizations/{organization_id}/locations/{location}/accessPolicies/{access_policy_id}`
+	//  `folders/{folder_id}/locations/{location}/accessPolicies/{access_policy_id}`
+	//  `projects/{project_id}/locations/{location}/accessPolicies/{access_policy_id}`
+	//  `projects/{project_number}/locations/{location}/accessPolicies/{access_policy_id}`
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Optional. The maximum number of policy bindings to return. The service may
 	// return fewer than this value.

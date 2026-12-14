@@ -52,13 +52,20 @@ type CallOptions struct {
 	ListCloudExadataInfrastructures             []gax.CallOption
 	GetCloudExadataInfrastructure               []gax.CallOption
 	CreateCloudExadataInfrastructure            []gax.CallOption
+	UpdateCloudExadataInfrastructure            []gax.CallOption
 	DeleteCloudExadataInfrastructure            []gax.CallOption
 	ConfigureExascaleCloudExadataInfrastructure []gax.CallOption
 	ListCloudVmClusters                         []gax.CallOption
 	GetCloudVmCluster                           []gax.CallOption
 	CreateCloudVmCluster                        []gax.CallOption
+	UpdateCloudVmCluster                        []gax.CallOption
 	DeleteCloudVmCluster                        []gax.CallOption
+	EnableCloudVmClusterIdentityConnector       []gax.CallOption
+	DisableCloudVmClusterIdentityConnector      []gax.CallOption
+	EnableExadbVmClusterIdentityConnector       []gax.CallOption
+	DisableExadbVmClusterIdentityConnector      []gax.CallOption
 	ListEntitlements                            []gax.CallOption
+	ListFlexComponents                          []gax.CallOption
 	ListDbServers                               []gax.CallOption
 	ListDbNodes                                 []gax.CallOption
 	ListGiVersions                              []gax.CallOption
@@ -84,14 +91,17 @@ type CallOptions struct {
 	ListOdbNetworks                             []gax.CallOption
 	GetOdbNetwork                               []gax.CallOption
 	CreateOdbNetwork                            []gax.CallOption
+	UpdateOdbNetwork                            []gax.CallOption
 	DeleteOdbNetwork                            []gax.CallOption
 	ListOdbSubnets                              []gax.CallOption
 	GetOdbSubnet                                []gax.CallOption
 	CreateOdbSubnet                             []gax.CallOption
+	UpdateOdbSubnet                             []gax.CallOption
 	DeleteOdbSubnet                             []gax.CallOption
 	ListOdbDnsZones                             []gax.CallOption
 	GetOdbDnsZone                               []gax.CallOption
 	CreateOdbDnsZone                            []gax.CallOption
+	UpdateOdbDnsZone                            []gax.CallOption
 	DeleteOdbDnsZone                            []gax.CallOption
 	ListExadbVmClusters                         []gax.CallOption
 	GetExadbVmCluster                           []gax.CallOption
@@ -102,8 +112,10 @@ type CallOptions struct {
 	ListExascaleDbStorageVaults                 []gax.CallOption
 	GetExascaleDbStorageVault                   []gax.CallOption
 	CreateExascaleDbStorageVault                []gax.CallOption
+	UpdateExascaleDbStorageVault                []gax.CallOption
 	DeleteExascaleDbStorageVault                []gax.CallOption
 	ListDbSystemInitialStorageSizes             []gax.CallOption
+	ListDbSystemComputePerformances             []gax.CallOption
 	ListDatabases                               []gax.CallOption
 	GetDatabase                                 []gax.CallOption
 	ListPluggableDatabases                      []gax.CallOption
@@ -111,16 +123,19 @@ type CallOptions struct {
 	ListDbSystems                               []gax.CallOption
 	GetDbSystem                                 []gax.CallOption
 	CreateDbSystem                              []gax.CallOption
+	UpdateDbSystem                              []gax.CallOption
 	DeleteDbSystem                              []gax.CallOption
 	ListGoldengateDeployments                   []gax.CallOption
 	GetGoldengateDeployment                     []gax.CallOption
 	CreateGoldengateDeployment                  []gax.CallOption
+	UpdateGoldengateDeployment                  []gax.CallOption
 	DeleteGoldengateDeployment                  []gax.CallOption
 	StopGoldengateDeployment                    []gax.CallOption
 	StartGoldengateDeployment                   []gax.CallOption
 	ListGoldengateConnections                   []gax.CallOption
 	GetGoldengateConnection                     []gax.CallOption
 	CreateGoldengateConnection                  []gax.CallOption
+	UpdateGoldengateConnection                  []gax.CallOption
 	DeleteGoldengateConnection                  []gax.CallOption
 	ListGoldengateDeploymentVersions            []gax.CallOption
 	ListGoldengateDeploymentTypes               []gax.CallOption
@@ -131,8 +146,16 @@ type CallOptions struct {
 	ListGoldengateConnectionAssignments         []gax.CallOption
 	GetGoldengateConnectionAssignment           []gax.CallOption
 	CreateGoldengateConnectionAssignment        []gax.CallOption
+	UpdateGoldengateConnectionAssignment        []gax.CallOption
 	DeleteGoldengateConnectionAssignment        []gax.CallOption
 	TestGoldengateConnectionAssignment          []gax.CallOption
+	ListDatabaseConnections                     []gax.CallOption
+	GetDatabaseConnection                       []gax.CallOption
+	CreateDatabaseConnection                    []gax.CallOption
+	UpdateDatabaseConnection                    []gax.CallOption
+	DeleteDatabaseConnection                    []gax.CallOption
+	TestDatabaseConnection                      []gax.CallOption
+	ExecuteSql                                  []gax.CallOption
 	GetLocation                                 []gax.CallOption
 	ListLocations                               []gax.CallOption
 	CancelOperation                             []gax.CallOption
@@ -187,6 +210,9 @@ func defaultCallOptions() *CallOptions {
 		CreateCloudExadataInfrastructure: []gax.CallOption{
 			gax.WithTimeout(60000 * time.Millisecond),
 		},
+		UpdateCloudExadataInfrastructure: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+		},
 		DeleteCloudExadataInfrastructure: []gax.CallOption{
 			gax.WithTimeout(60000 * time.Millisecond),
 		},
@@ -222,10 +248,38 @@ func defaultCallOptions() *CallOptions {
 		CreateCloudVmCluster: []gax.CallOption{
 			gax.WithTimeout(60000 * time.Millisecond),
 		},
+		UpdateCloudVmCluster: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+		},
 		DeleteCloudVmCluster: []gax.CallOption{
 			gax.WithTimeout(60000 * time.Millisecond),
 		},
+		EnableCloudVmClusterIdentityConnector: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+		},
+		DisableCloudVmClusterIdentityConnector: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+		},
+		EnableExadbVmClusterIdentityConnector: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+		},
+		DisableExadbVmClusterIdentityConnector: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+		},
 		ListEntitlements: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+			gax.WithRetry(func() gax.Retryer {
+				return gax.OnCodes([]codes.Code{
+					codes.Unavailable,
+					codes.DeadlineExceeded,
+				}, gax.Backoff{
+					Initial:    1000 * time.Millisecond,
+					Max:        10000 * time.Millisecond,
+					Multiplier: 1.30,
+				})
+			}),
+		},
+		ListFlexComponents: []gax.CallOption{
 			gax.WithTimeout(60000 * time.Millisecond),
 			gax.WithRetry(func() gax.Retryer {
 				return gax.OnCodes([]codes.Code{
@@ -433,6 +487,9 @@ func defaultCallOptions() *CallOptions {
 		CreateOdbNetwork: []gax.CallOption{
 			gax.WithTimeout(60000 * time.Millisecond),
 		},
+		UpdateOdbNetwork: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+		},
 		DeleteOdbNetwork: []gax.CallOption{
 			gax.WithTimeout(60000 * time.Millisecond),
 		},
@@ -465,6 +522,9 @@ func defaultCallOptions() *CallOptions {
 		CreateOdbSubnet: []gax.CallOption{
 			gax.WithTimeout(60000 * time.Millisecond),
 		},
+		UpdateOdbSubnet: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+		},
 		DeleteOdbSubnet: []gax.CallOption{
 			gax.WithTimeout(60000 * time.Millisecond),
 		},
@@ -495,6 +555,9 @@ func defaultCallOptions() *CallOptions {
 			}),
 		},
 		CreateOdbDnsZone: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+		},
+		UpdateOdbDnsZone: []gax.CallOption{
 			gax.WithTimeout(60000 * time.Millisecond),
 		},
 		DeleteOdbDnsZone: []gax.CallOption{
@@ -567,10 +630,26 @@ func defaultCallOptions() *CallOptions {
 		CreateExascaleDbStorageVault: []gax.CallOption{
 			gax.WithTimeout(60000 * time.Millisecond),
 		},
+		UpdateExascaleDbStorageVault: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+		},
 		DeleteExascaleDbStorageVault: []gax.CallOption{
 			gax.WithTimeout(60000 * time.Millisecond),
 		},
 		ListDbSystemInitialStorageSizes: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+			gax.WithRetry(func() gax.Retryer {
+				return gax.OnCodes([]codes.Code{
+					codes.Unavailable,
+					codes.DeadlineExceeded,
+				}, gax.Backoff{
+					Initial:    1000 * time.Millisecond,
+					Max:        10000 * time.Millisecond,
+					Multiplier: 1.30,
+				})
+			}),
+		},
+		ListDbSystemComputePerformances: []gax.CallOption{
 			gax.WithTimeout(60000 * time.Millisecond),
 			gax.WithRetry(func() gax.Retryer {
 				return gax.OnCodes([]codes.Code{
@@ -664,6 +743,9 @@ func defaultCallOptions() *CallOptions {
 		CreateDbSystem: []gax.CallOption{
 			gax.WithTimeout(60000 * time.Millisecond),
 		},
+		UpdateDbSystem: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+		},
 		DeleteDbSystem: []gax.CallOption{
 			gax.WithTimeout(60000 * time.Millisecond),
 		},
@@ -694,6 +776,9 @@ func defaultCallOptions() *CallOptions {
 			}),
 		},
 		CreateGoldengateDeployment: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+		},
+		UpdateGoldengateDeployment: []gax.CallOption{
 			gax.WithTimeout(60000 * time.Millisecond),
 		},
 		DeleteGoldengateDeployment: []gax.CallOption{
@@ -732,6 +817,9 @@ func defaultCallOptions() *CallOptions {
 			}),
 		},
 		CreateGoldengateConnection: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+		},
+		UpdateGoldengateConnection: []gax.CallOption{
 			gax.WithTimeout(60000 * time.Millisecond),
 		},
 		DeleteGoldengateConnection: []gax.CallOption{
@@ -844,10 +932,54 @@ func defaultCallOptions() *CallOptions {
 		CreateGoldengateConnectionAssignment: []gax.CallOption{
 			gax.WithTimeout(60000 * time.Millisecond),
 		},
+		UpdateGoldengateConnectionAssignment: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+		},
 		DeleteGoldengateConnectionAssignment: []gax.CallOption{
 			gax.WithTimeout(60000 * time.Millisecond),
 		},
 		TestGoldengateConnectionAssignment: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+		},
+		ListDatabaseConnections: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+			gax.WithRetry(func() gax.Retryer {
+				return gax.OnCodes([]codes.Code{
+					codes.Unavailable,
+					codes.DeadlineExceeded,
+				}, gax.Backoff{
+					Initial:    1000 * time.Millisecond,
+					Max:        10000 * time.Millisecond,
+					Multiplier: 1.30,
+				})
+			}),
+		},
+		GetDatabaseConnection: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+			gax.WithRetry(func() gax.Retryer {
+				return gax.OnCodes([]codes.Code{
+					codes.Unavailable,
+					codes.DeadlineExceeded,
+				}, gax.Backoff{
+					Initial:    1000 * time.Millisecond,
+					Max:        10000 * time.Millisecond,
+					Multiplier: 1.30,
+				})
+			}),
+		},
+		CreateDatabaseConnection: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+		},
+		UpdateDatabaseConnection: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+		},
+		DeleteDatabaseConnection: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+		},
+		TestDatabaseConnection: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+		},
+		ExecuteSql: []gax.CallOption{
 			gax.WithTimeout(60000 * time.Millisecond),
 		},
 		GetLocation:     []gax.CallOption{},
@@ -888,6 +1020,9 @@ func defaultRESTCallOptions() *CallOptions {
 		CreateCloudExadataInfrastructure: []gax.CallOption{
 			gax.WithTimeout(60000 * time.Millisecond),
 		},
+		UpdateCloudExadataInfrastructure: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+		},
 		DeleteCloudExadataInfrastructure: []gax.CallOption{
 			gax.WithTimeout(60000 * time.Millisecond),
 		},
@@ -921,10 +1056,37 @@ func defaultRESTCallOptions() *CallOptions {
 		CreateCloudVmCluster: []gax.CallOption{
 			gax.WithTimeout(60000 * time.Millisecond),
 		},
+		UpdateCloudVmCluster: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+		},
 		DeleteCloudVmCluster: []gax.CallOption{
 			gax.WithTimeout(60000 * time.Millisecond),
 		},
+		EnableCloudVmClusterIdentityConnector: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+		},
+		DisableCloudVmClusterIdentityConnector: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+		},
+		EnableExadbVmClusterIdentityConnector: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+		},
+		DisableExadbVmClusterIdentityConnector: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+		},
 		ListEntitlements: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+			gax.WithRetry(func() gax.Retryer {
+				return gax.OnHTTPCodes(gax.Backoff{
+					Initial:    1000 * time.Millisecond,
+					Max:        10000 * time.Millisecond,
+					Multiplier: 1.30,
+				},
+					http.StatusServiceUnavailable,
+					http.StatusGatewayTimeout)
+			}),
+		},
+		ListFlexComponents: []gax.CallOption{
 			gax.WithTimeout(60000 * time.Millisecond),
 			gax.WithRetry(func() gax.Retryer {
 				return gax.OnHTTPCodes(gax.Backoff{
@@ -1119,6 +1281,9 @@ func defaultRESTCallOptions() *CallOptions {
 		CreateOdbNetwork: []gax.CallOption{
 			gax.WithTimeout(60000 * time.Millisecond),
 		},
+		UpdateOdbNetwork: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+		},
 		DeleteOdbNetwork: []gax.CallOption{
 			gax.WithTimeout(60000 * time.Millisecond),
 		},
@@ -1149,6 +1314,9 @@ func defaultRESTCallOptions() *CallOptions {
 		CreateOdbSubnet: []gax.CallOption{
 			gax.WithTimeout(60000 * time.Millisecond),
 		},
+		UpdateOdbSubnet: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+		},
 		DeleteOdbSubnet: []gax.CallOption{
 			gax.WithTimeout(60000 * time.Millisecond),
 		},
@@ -1177,6 +1345,9 @@ func defaultRESTCallOptions() *CallOptions {
 			}),
 		},
 		CreateOdbDnsZone: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+		},
+		UpdateOdbDnsZone: []gax.CallOption{
 			gax.WithTimeout(60000 * time.Millisecond),
 		},
 		DeleteOdbDnsZone: []gax.CallOption{
@@ -1245,10 +1416,25 @@ func defaultRESTCallOptions() *CallOptions {
 		CreateExascaleDbStorageVault: []gax.CallOption{
 			gax.WithTimeout(60000 * time.Millisecond),
 		},
+		UpdateExascaleDbStorageVault: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+		},
 		DeleteExascaleDbStorageVault: []gax.CallOption{
 			gax.WithTimeout(60000 * time.Millisecond),
 		},
 		ListDbSystemInitialStorageSizes: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+			gax.WithRetry(func() gax.Retryer {
+				return gax.OnHTTPCodes(gax.Backoff{
+					Initial:    1000 * time.Millisecond,
+					Max:        10000 * time.Millisecond,
+					Multiplier: 1.30,
+				},
+					http.StatusServiceUnavailable,
+					http.StatusGatewayTimeout)
+			}),
+		},
+		ListDbSystemComputePerformances: []gax.CallOption{
 			gax.WithTimeout(60000 * time.Millisecond),
 			gax.WithRetry(func() gax.Retryer {
 				return gax.OnHTTPCodes(gax.Backoff{
@@ -1335,6 +1521,9 @@ func defaultRESTCallOptions() *CallOptions {
 		CreateDbSystem: []gax.CallOption{
 			gax.WithTimeout(60000 * time.Millisecond),
 		},
+		UpdateDbSystem: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+		},
 		DeleteDbSystem: []gax.CallOption{
 			gax.WithTimeout(60000 * time.Millisecond),
 		},
@@ -1363,6 +1552,9 @@ func defaultRESTCallOptions() *CallOptions {
 			}),
 		},
 		CreateGoldengateDeployment: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+		},
+		UpdateGoldengateDeployment: []gax.CallOption{
 			gax.WithTimeout(60000 * time.Millisecond),
 		},
 		DeleteGoldengateDeployment: []gax.CallOption{
@@ -1399,6 +1591,9 @@ func defaultRESTCallOptions() *CallOptions {
 			}),
 		},
 		CreateGoldengateConnection: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+		},
+		UpdateGoldengateConnection: []gax.CallOption{
 			gax.WithTimeout(60000 * time.Millisecond),
 		},
 		DeleteGoldengateConnection: []gax.CallOption{
@@ -1503,10 +1698,52 @@ func defaultRESTCallOptions() *CallOptions {
 		CreateGoldengateConnectionAssignment: []gax.CallOption{
 			gax.WithTimeout(60000 * time.Millisecond),
 		},
+		UpdateGoldengateConnectionAssignment: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+		},
 		DeleteGoldengateConnectionAssignment: []gax.CallOption{
 			gax.WithTimeout(60000 * time.Millisecond),
 		},
 		TestGoldengateConnectionAssignment: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+		},
+		ListDatabaseConnections: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+			gax.WithRetry(func() gax.Retryer {
+				return gax.OnHTTPCodes(gax.Backoff{
+					Initial:    1000 * time.Millisecond,
+					Max:        10000 * time.Millisecond,
+					Multiplier: 1.30,
+				},
+					http.StatusServiceUnavailable,
+					http.StatusGatewayTimeout)
+			}),
+		},
+		GetDatabaseConnection: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+			gax.WithRetry(func() gax.Retryer {
+				return gax.OnHTTPCodes(gax.Backoff{
+					Initial:    1000 * time.Millisecond,
+					Max:        10000 * time.Millisecond,
+					Multiplier: 1.30,
+				},
+					http.StatusServiceUnavailable,
+					http.StatusGatewayTimeout)
+			}),
+		},
+		CreateDatabaseConnection: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+		},
+		UpdateDatabaseConnection: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+		},
+		DeleteDatabaseConnection: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+		},
+		TestDatabaseConnection: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+		},
+		ExecuteSql: []gax.CallOption{
 			gax.WithTimeout(60000 * time.Millisecond),
 		},
 		GetLocation:     []gax.CallOption{},
@@ -1527,6 +1764,8 @@ type internalClient interface {
 	GetCloudExadataInfrastructure(context.Context, *oracledatabasepb.GetCloudExadataInfrastructureRequest, ...gax.CallOption) (*oracledatabasepb.CloudExadataInfrastructure, error)
 	CreateCloudExadataInfrastructure(context.Context, *oracledatabasepb.CreateCloudExadataInfrastructureRequest, ...gax.CallOption) (*CreateCloudExadataInfrastructureOperation, error)
 	CreateCloudExadataInfrastructureOperation(name string) *CreateCloudExadataInfrastructureOperation
+	UpdateCloudExadataInfrastructure(context.Context, *oracledatabasepb.UpdateCloudExadataInfrastructureRequest, ...gax.CallOption) (*UpdateCloudExadataInfrastructureOperation, error)
+	UpdateCloudExadataInfrastructureOperation(name string) *UpdateCloudExadataInfrastructureOperation
 	DeleteCloudExadataInfrastructure(context.Context, *oracledatabasepb.DeleteCloudExadataInfrastructureRequest, ...gax.CallOption) (*DeleteCloudExadataInfrastructureOperation, error)
 	DeleteCloudExadataInfrastructureOperation(name string) *DeleteCloudExadataInfrastructureOperation
 	ConfigureExascaleCloudExadataInfrastructure(context.Context, *oracledatabasepb.ConfigureExascaleCloudExadataInfrastructureRequest, ...gax.CallOption) (*ConfigureExascaleCloudExadataInfrastructureOperation, error)
@@ -1535,9 +1774,20 @@ type internalClient interface {
 	GetCloudVmCluster(context.Context, *oracledatabasepb.GetCloudVmClusterRequest, ...gax.CallOption) (*oracledatabasepb.CloudVmCluster, error)
 	CreateCloudVmCluster(context.Context, *oracledatabasepb.CreateCloudVmClusterRequest, ...gax.CallOption) (*CreateCloudVmClusterOperation, error)
 	CreateCloudVmClusterOperation(name string) *CreateCloudVmClusterOperation
+	UpdateCloudVmCluster(context.Context, *oracledatabasepb.UpdateCloudVmClusterRequest, ...gax.CallOption) (*UpdateCloudVmClusterOperation, error)
+	UpdateCloudVmClusterOperation(name string) *UpdateCloudVmClusterOperation
 	DeleteCloudVmCluster(context.Context, *oracledatabasepb.DeleteCloudVmClusterRequest, ...gax.CallOption) (*DeleteCloudVmClusterOperation, error)
 	DeleteCloudVmClusterOperation(name string) *DeleteCloudVmClusterOperation
+	EnableCloudVmClusterIdentityConnector(context.Context, *oracledatabasepb.EnableCloudVmClusterIdentityConnectorRequest, ...gax.CallOption) (*EnableCloudVmClusterIdentityConnectorOperation, error)
+	EnableCloudVmClusterIdentityConnectorOperation(name string) *EnableCloudVmClusterIdentityConnectorOperation
+	DisableCloudVmClusterIdentityConnector(context.Context, *oracledatabasepb.DisableCloudVmClusterIdentityConnectorRequest, ...gax.CallOption) (*DisableCloudVmClusterIdentityConnectorOperation, error)
+	DisableCloudVmClusterIdentityConnectorOperation(name string) *DisableCloudVmClusterIdentityConnectorOperation
+	EnableExadbVmClusterIdentityConnector(context.Context, *oracledatabasepb.EnableExadbVmClusterIdentityConnectorRequest, ...gax.CallOption) (*EnableExadbVmClusterIdentityConnectorOperation, error)
+	EnableExadbVmClusterIdentityConnectorOperation(name string) *EnableExadbVmClusterIdentityConnectorOperation
+	DisableExadbVmClusterIdentityConnector(context.Context, *oracledatabasepb.DisableExadbVmClusterIdentityConnectorRequest, ...gax.CallOption) (*DisableExadbVmClusterIdentityConnectorOperation, error)
+	DisableExadbVmClusterIdentityConnectorOperation(name string) *DisableExadbVmClusterIdentityConnectorOperation
 	ListEntitlements(context.Context, *oracledatabasepb.ListEntitlementsRequest, ...gax.CallOption) *EntitlementIterator
+	ListFlexComponents(context.Context, *oracledatabasepb.ListFlexComponentsRequest, ...gax.CallOption) *FlexComponentIterator
 	ListDbServers(context.Context, *oracledatabasepb.ListDbServersRequest, ...gax.CallOption) *DbServerIterator
 	ListDbNodes(context.Context, *oracledatabasepb.ListDbNodesRequest, ...gax.CallOption) *DbNodeIterator
 	ListGiVersions(context.Context, *oracledatabasepb.ListGiVersionsRequest, ...gax.CallOption) *GiVersionIterator
@@ -1574,18 +1824,24 @@ type internalClient interface {
 	GetOdbNetwork(context.Context, *oracledatabasepb.GetOdbNetworkRequest, ...gax.CallOption) (*oracledatabasepb.OdbNetwork, error)
 	CreateOdbNetwork(context.Context, *oracledatabasepb.CreateOdbNetworkRequest, ...gax.CallOption) (*CreateOdbNetworkOperation, error)
 	CreateOdbNetworkOperation(name string) *CreateOdbNetworkOperation
+	UpdateOdbNetwork(context.Context, *oracledatabasepb.UpdateOdbNetworkRequest, ...gax.CallOption) (*UpdateOdbNetworkOperation, error)
+	UpdateOdbNetworkOperation(name string) *UpdateOdbNetworkOperation
 	DeleteOdbNetwork(context.Context, *oracledatabasepb.DeleteOdbNetworkRequest, ...gax.CallOption) (*DeleteOdbNetworkOperation, error)
 	DeleteOdbNetworkOperation(name string) *DeleteOdbNetworkOperation
 	ListOdbSubnets(context.Context, *oracledatabasepb.ListOdbSubnetsRequest, ...gax.CallOption) *OdbSubnetIterator
 	GetOdbSubnet(context.Context, *oracledatabasepb.GetOdbSubnetRequest, ...gax.CallOption) (*oracledatabasepb.OdbSubnet, error)
 	CreateOdbSubnet(context.Context, *oracledatabasepb.CreateOdbSubnetRequest, ...gax.CallOption) (*CreateOdbSubnetOperation, error)
 	CreateOdbSubnetOperation(name string) *CreateOdbSubnetOperation
+	UpdateOdbSubnet(context.Context, *oracledatabasepb.UpdateOdbSubnetRequest, ...gax.CallOption) (*UpdateOdbSubnetOperation, error)
+	UpdateOdbSubnetOperation(name string) *UpdateOdbSubnetOperation
 	DeleteOdbSubnet(context.Context, *oracledatabasepb.DeleteOdbSubnetRequest, ...gax.CallOption) (*DeleteOdbSubnetOperation, error)
 	DeleteOdbSubnetOperation(name string) *DeleteOdbSubnetOperation
 	ListOdbDnsZones(context.Context, *oracledatabasepb.ListOdbDnsZonesRequest, ...gax.CallOption) *OdbDnsZoneIterator
 	GetOdbDnsZone(context.Context, *oracledatabasepb.GetOdbDnsZoneRequest, ...gax.CallOption) (*oracledatabasepb.OdbDnsZone, error)
 	CreateOdbDnsZone(context.Context, *oracledatabasepb.CreateOdbDnsZoneRequest, ...gax.CallOption) (*CreateOdbDnsZoneOperation, error)
 	CreateOdbDnsZoneOperation(name string) *CreateOdbDnsZoneOperation
+	UpdateOdbDnsZone(context.Context, *oracledatabasepb.UpdateOdbDnsZoneRequest, ...gax.CallOption) (*UpdateOdbDnsZoneOperation, error)
+	UpdateOdbDnsZoneOperation(name string) *UpdateOdbDnsZoneOperation
 	DeleteOdbDnsZone(context.Context, *oracledatabasepb.DeleteOdbDnsZoneRequest, ...gax.CallOption) (*DeleteOdbDnsZoneOperation, error)
 	DeleteOdbDnsZoneOperation(name string) *DeleteOdbDnsZoneOperation
 	ListExadbVmClusters(context.Context, *oracledatabasepb.ListExadbVmClustersRequest, ...gax.CallOption) *ExadbVmClusterIterator
@@ -1602,9 +1858,12 @@ type internalClient interface {
 	GetExascaleDbStorageVault(context.Context, *oracledatabasepb.GetExascaleDbStorageVaultRequest, ...gax.CallOption) (*oracledatabasepb.ExascaleDbStorageVault, error)
 	CreateExascaleDbStorageVault(context.Context, *oracledatabasepb.CreateExascaleDbStorageVaultRequest, ...gax.CallOption) (*CreateExascaleDbStorageVaultOperation, error)
 	CreateExascaleDbStorageVaultOperation(name string) *CreateExascaleDbStorageVaultOperation
+	UpdateExascaleDbStorageVault(context.Context, *oracledatabasepb.UpdateExascaleDbStorageVaultRequest, ...gax.CallOption) (*UpdateExascaleDbStorageVaultOperation, error)
+	UpdateExascaleDbStorageVaultOperation(name string) *UpdateExascaleDbStorageVaultOperation
 	DeleteExascaleDbStorageVault(context.Context, *oracledatabasepb.DeleteExascaleDbStorageVaultRequest, ...gax.CallOption) (*DeleteExascaleDbStorageVaultOperation, error)
 	DeleteExascaleDbStorageVaultOperation(name string) *DeleteExascaleDbStorageVaultOperation
 	ListDbSystemInitialStorageSizes(context.Context, *oracledatabasepb.ListDbSystemInitialStorageSizesRequest, ...gax.CallOption) *DbSystemInitialStorageSizeIterator
+	ListDbSystemComputePerformances(context.Context, *oracledatabasepb.ListDbSystemComputePerformancesRequest, ...gax.CallOption) *DbSystemComputePerformanceIterator
 	ListDatabases(context.Context, *oracledatabasepb.ListDatabasesRequest, ...gax.CallOption) *DatabaseIterator
 	GetDatabase(context.Context, *oracledatabasepb.GetDatabaseRequest, ...gax.CallOption) (*oracledatabasepb.Database, error)
 	ListPluggableDatabases(context.Context, *oracledatabasepb.ListPluggableDatabasesRequest, ...gax.CallOption) *PluggableDatabaseIterator
@@ -1613,12 +1872,16 @@ type internalClient interface {
 	GetDbSystem(context.Context, *oracledatabasepb.GetDbSystemRequest, ...gax.CallOption) (*oracledatabasepb.DbSystem, error)
 	CreateDbSystem(context.Context, *oracledatabasepb.CreateDbSystemRequest, ...gax.CallOption) (*CreateDbSystemOperation, error)
 	CreateDbSystemOperation(name string) *CreateDbSystemOperation
+	UpdateDbSystem(context.Context, *oracledatabasepb.UpdateDbSystemRequest, ...gax.CallOption) (*UpdateDbSystemOperation, error)
+	UpdateDbSystemOperation(name string) *UpdateDbSystemOperation
 	DeleteDbSystem(context.Context, *oracledatabasepb.DeleteDbSystemRequest, ...gax.CallOption) (*DeleteDbSystemOperation, error)
 	DeleteDbSystemOperation(name string) *DeleteDbSystemOperation
 	ListGoldengateDeployments(context.Context, *oracledatabasepb.ListGoldengateDeploymentsRequest, ...gax.CallOption) *GoldengateDeploymentIterator
 	GetGoldengateDeployment(context.Context, *oracledatabasepb.GetGoldengateDeploymentRequest, ...gax.CallOption) (*oracledatabasepb.GoldengateDeployment, error)
 	CreateGoldengateDeployment(context.Context, *oracledatabasepb.CreateGoldengateDeploymentRequest, ...gax.CallOption) (*CreateGoldengateDeploymentOperation, error)
 	CreateGoldengateDeploymentOperation(name string) *CreateGoldengateDeploymentOperation
+	UpdateGoldengateDeployment(context.Context, *oracledatabasepb.UpdateGoldengateDeploymentRequest, ...gax.CallOption) (*UpdateGoldengateDeploymentOperation, error)
+	UpdateGoldengateDeploymentOperation(name string) *UpdateGoldengateDeploymentOperation
 	DeleteGoldengateDeployment(context.Context, *oracledatabasepb.DeleteGoldengateDeploymentRequest, ...gax.CallOption) (*DeleteGoldengateDeploymentOperation, error)
 	DeleteGoldengateDeploymentOperation(name string) *DeleteGoldengateDeploymentOperation
 	StopGoldengateDeployment(context.Context, *oracledatabasepb.StopGoldengateDeploymentRequest, ...gax.CallOption) (*StopGoldengateDeploymentOperation, error)
@@ -1629,6 +1892,8 @@ type internalClient interface {
 	GetGoldengateConnection(context.Context, *oracledatabasepb.GetGoldengateConnectionRequest, ...gax.CallOption) (*oracledatabasepb.GoldengateConnection, error)
 	CreateGoldengateConnection(context.Context, *oracledatabasepb.CreateGoldengateConnectionRequest, ...gax.CallOption) (*CreateGoldengateConnectionOperation, error)
 	CreateGoldengateConnectionOperation(name string) *CreateGoldengateConnectionOperation
+	UpdateGoldengateConnection(context.Context, *oracledatabasepb.UpdateGoldengateConnectionRequest, ...gax.CallOption) (*UpdateGoldengateConnectionOperation, error)
+	UpdateGoldengateConnectionOperation(name string) *UpdateGoldengateConnectionOperation
 	DeleteGoldengateConnection(context.Context, *oracledatabasepb.DeleteGoldengateConnectionRequest, ...gax.CallOption) (*DeleteGoldengateConnectionOperation, error)
 	DeleteGoldengateConnectionOperation(name string) *DeleteGoldengateConnectionOperation
 	ListGoldengateDeploymentVersions(context.Context, *oracledatabasepb.ListGoldengateDeploymentVersionsRequest, ...gax.CallOption) *GoldengateDeploymentVersionIterator
@@ -1641,9 +1906,21 @@ type internalClient interface {
 	GetGoldengateConnectionAssignment(context.Context, *oracledatabasepb.GetGoldengateConnectionAssignmentRequest, ...gax.CallOption) (*oracledatabasepb.GoldengateConnectionAssignment, error)
 	CreateGoldengateConnectionAssignment(context.Context, *oracledatabasepb.CreateGoldengateConnectionAssignmentRequest, ...gax.CallOption) (*CreateGoldengateConnectionAssignmentOperation, error)
 	CreateGoldengateConnectionAssignmentOperation(name string) *CreateGoldengateConnectionAssignmentOperation
+	UpdateGoldengateConnectionAssignment(context.Context, *oracledatabasepb.UpdateGoldengateConnectionAssignmentRequest, ...gax.CallOption) (*UpdateGoldengateConnectionAssignmentOperation, error)
+	UpdateGoldengateConnectionAssignmentOperation(name string) *UpdateGoldengateConnectionAssignmentOperation
 	DeleteGoldengateConnectionAssignment(context.Context, *oracledatabasepb.DeleteGoldengateConnectionAssignmentRequest, ...gax.CallOption) (*DeleteGoldengateConnectionAssignmentOperation, error)
 	DeleteGoldengateConnectionAssignmentOperation(name string) *DeleteGoldengateConnectionAssignmentOperation
 	TestGoldengateConnectionAssignment(context.Context, *oracledatabasepb.TestGoldengateConnectionAssignmentRequest, ...gax.CallOption) (*oracledatabasepb.TestGoldengateConnectionAssignmentResponse, error)
+	ListDatabaseConnections(context.Context, *oracledatabasepb.ListDatabaseConnectionsRequest, ...gax.CallOption) *DatabaseConnectionIterator
+	GetDatabaseConnection(context.Context, *oracledatabasepb.GetDatabaseConnectionRequest, ...gax.CallOption) (*oracledatabasepb.DatabaseConnection, error)
+	CreateDatabaseConnection(context.Context, *oracledatabasepb.CreateDatabaseConnectionRequest, ...gax.CallOption) (*CreateDatabaseConnectionOperation, error)
+	CreateDatabaseConnectionOperation(name string) *CreateDatabaseConnectionOperation
+	UpdateDatabaseConnection(context.Context, *oracledatabasepb.UpdateDatabaseConnectionRequest, ...gax.CallOption) (*UpdateDatabaseConnectionOperation, error)
+	UpdateDatabaseConnectionOperation(name string) *UpdateDatabaseConnectionOperation
+	DeleteDatabaseConnection(context.Context, *oracledatabasepb.DeleteDatabaseConnectionRequest, ...gax.CallOption) (*DeleteDatabaseConnectionOperation, error)
+	DeleteDatabaseConnectionOperation(name string) *DeleteDatabaseConnectionOperation
+	TestDatabaseConnection(context.Context, *oracledatabasepb.TestDatabaseConnectionRequest, ...gax.CallOption) (*oracledatabasepb.TestDatabaseConnectionResponse, error)
+	ExecuteSql(context.Context, *oracledatabasepb.ExecuteSqlRequest, ...gax.CallOption) (*oracledatabasepb.ExecuteSqlResponse, error)
 	GetLocation(context.Context, *locationpb.GetLocationRequest, ...gax.CallOption) (*locationpb.Location, error)
 	ListLocations(context.Context, *locationpb.ListLocationsRequest, ...gax.CallOption) *LocationIterator
 	CancelOperation(context.Context, *longrunningpb.CancelOperationRequest, ...gax.CallOption) error
@@ -1713,6 +1990,17 @@ func (c *Client) CreateCloudExadataInfrastructureOperation(name string) *CreateC
 	return c.internalClient.CreateCloudExadataInfrastructureOperation(name)
 }
 
+// UpdateCloudExadataInfrastructure updates the parameters of a single Exadata Infrastructure.
+func (c *Client) UpdateCloudExadataInfrastructure(ctx context.Context, req *oracledatabasepb.UpdateCloudExadataInfrastructureRequest, opts ...gax.CallOption) (*UpdateCloudExadataInfrastructureOperation, error) {
+	return c.internalClient.UpdateCloudExadataInfrastructure(ctx, req, opts...)
+}
+
+// UpdateCloudExadataInfrastructureOperation returns a new UpdateCloudExadataInfrastructureOperation from a given name.
+// The name must be that of a previously created UpdateCloudExadataInfrastructureOperation, possibly from a different process.
+func (c *Client) UpdateCloudExadataInfrastructureOperation(name string) *UpdateCloudExadataInfrastructureOperation {
+	return c.internalClient.UpdateCloudExadataInfrastructureOperation(name)
+}
+
 // DeleteCloudExadataInfrastructure deletes a single Exadata Infrastructure.
 func (c *Client) DeleteCloudExadataInfrastructure(ctx context.Context, req *oracledatabasepb.DeleteCloudExadataInfrastructureRequest, opts ...gax.CallOption) (*DeleteCloudExadataInfrastructureOperation, error) {
 	return c.internalClient.DeleteCloudExadataInfrastructure(ctx, req, opts...)
@@ -1756,6 +2044,17 @@ func (c *Client) CreateCloudVmClusterOperation(name string) *CreateCloudVmCluste
 	return c.internalClient.CreateCloudVmClusterOperation(name)
 }
 
+// UpdateCloudVmCluster updates the parameters of a single Vm Cluster.
+func (c *Client) UpdateCloudVmCluster(ctx context.Context, req *oracledatabasepb.UpdateCloudVmClusterRequest, opts ...gax.CallOption) (*UpdateCloudVmClusterOperation, error) {
+	return c.internalClient.UpdateCloudVmCluster(ctx, req, opts...)
+}
+
+// UpdateCloudVmClusterOperation returns a new UpdateCloudVmClusterOperation from a given name.
+// The name must be that of a previously created UpdateCloudVmClusterOperation, possibly from a different process.
+func (c *Client) UpdateCloudVmClusterOperation(name string) *UpdateCloudVmClusterOperation {
+	return c.internalClient.UpdateCloudVmClusterOperation(name)
+}
+
 // DeleteCloudVmCluster deletes a single VM Cluster.
 func (c *Client) DeleteCloudVmCluster(ctx context.Context, req *oracledatabasepb.DeleteCloudVmClusterRequest, opts ...gax.CallOption) (*DeleteCloudVmClusterOperation, error) {
 	return c.internalClient.DeleteCloudVmCluster(ctx, req, opts...)
@@ -1767,9 +2066,58 @@ func (c *Client) DeleteCloudVmClusterOperation(name string) *DeleteCloudVmCluste
 	return c.internalClient.DeleteCloudVmClusterOperation(name)
 }
 
+// EnableCloudVmClusterIdentityConnector enables the Workload Identity Connector for a Cloud VM Cluster.
+func (c *Client) EnableCloudVmClusterIdentityConnector(ctx context.Context, req *oracledatabasepb.EnableCloudVmClusterIdentityConnectorRequest, opts ...gax.CallOption) (*EnableCloudVmClusterIdentityConnectorOperation, error) {
+	return c.internalClient.EnableCloudVmClusterIdentityConnector(ctx, req, opts...)
+}
+
+// EnableCloudVmClusterIdentityConnectorOperation returns a new EnableCloudVmClusterIdentityConnectorOperation from a given name.
+// The name must be that of a previously created EnableCloudVmClusterIdentityConnectorOperation, possibly from a different process.
+func (c *Client) EnableCloudVmClusterIdentityConnectorOperation(name string) *EnableCloudVmClusterIdentityConnectorOperation {
+	return c.internalClient.EnableCloudVmClusterIdentityConnectorOperation(name)
+}
+
+// DisableCloudVmClusterIdentityConnector disables the Workload Identity Connector for a Cloud VM Cluster.
+func (c *Client) DisableCloudVmClusterIdentityConnector(ctx context.Context, req *oracledatabasepb.DisableCloudVmClusterIdentityConnectorRequest, opts ...gax.CallOption) (*DisableCloudVmClusterIdentityConnectorOperation, error) {
+	return c.internalClient.DisableCloudVmClusterIdentityConnector(ctx, req, opts...)
+}
+
+// DisableCloudVmClusterIdentityConnectorOperation returns a new DisableCloudVmClusterIdentityConnectorOperation from a given name.
+// The name must be that of a previously created DisableCloudVmClusterIdentityConnectorOperation, possibly from a different process.
+func (c *Client) DisableCloudVmClusterIdentityConnectorOperation(name string) *DisableCloudVmClusterIdentityConnectorOperation {
+	return c.internalClient.DisableCloudVmClusterIdentityConnectorOperation(name)
+}
+
+// EnableExadbVmClusterIdentityConnector enables the Workload Identity Connector for an Exadb VM Cluster.
+func (c *Client) EnableExadbVmClusterIdentityConnector(ctx context.Context, req *oracledatabasepb.EnableExadbVmClusterIdentityConnectorRequest, opts ...gax.CallOption) (*EnableExadbVmClusterIdentityConnectorOperation, error) {
+	return c.internalClient.EnableExadbVmClusterIdentityConnector(ctx, req, opts...)
+}
+
+// EnableExadbVmClusterIdentityConnectorOperation returns a new EnableExadbVmClusterIdentityConnectorOperation from a given name.
+// The name must be that of a previously created EnableExadbVmClusterIdentityConnectorOperation, possibly from a different process.
+func (c *Client) EnableExadbVmClusterIdentityConnectorOperation(name string) *EnableExadbVmClusterIdentityConnectorOperation {
+	return c.internalClient.EnableExadbVmClusterIdentityConnectorOperation(name)
+}
+
+// DisableExadbVmClusterIdentityConnector disables the Workload Identity Connector for an Exadb VM Cluster.
+func (c *Client) DisableExadbVmClusterIdentityConnector(ctx context.Context, req *oracledatabasepb.DisableExadbVmClusterIdentityConnectorRequest, opts ...gax.CallOption) (*DisableExadbVmClusterIdentityConnectorOperation, error) {
+	return c.internalClient.DisableExadbVmClusterIdentityConnector(ctx, req, opts...)
+}
+
+// DisableExadbVmClusterIdentityConnectorOperation returns a new DisableExadbVmClusterIdentityConnectorOperation from a given name.
+// The name must be that of a previously created DisableExadbVmClusterIdentityConnectorOperation, possibly from a different process.
+func (c *Client) DisableExadbVmClusterIdentityConnectorOperation(name string) *DisableExadbVmClusterIdentityConnectorOperation {
+	return c.internalClient.DisableExadbVmClusterIdentityConnectorOperation(name)
+}
+
 // ListEntitlements lists the entitlements in a given project.
 func (c *Client) ListEntitlements(ctx context.Context, req *oracledatabasepb.ListEntitlementsRequest, opts ...gax.CallOption) *EntitlementIterator {
 	return c.internalClient.ListEntitlements(ctx, req, opts...)
+}
+
+// ListFlexComponents lists Flex Components in a given project and location.
+func (c *Client) ListFlexComponents(ctx context.Context, req *oracledatabasepb.ListFlexComponentsRequest, opts ...gax.CallOption) *FlexComponentIterator {
+	return c.internalClient.ListFlexComponents(ctx, req, opts...)
 }
 
 // ListDbServers lists the database servers of an Exadata Infrastructure instance.
@@ -1968,6 +2316,18 @@ func (c *Client) CreateOdbNetworkOperation(name string) *CreateOdbNetworkOperati
 	return c.internalClient.CreateOdbNetworkOperation(name)
 }
 
+// UpdateOdbNetwork updates the labels and service_connectivity_config of a single
+// OdbNetwork.
+func (c *Client) UpdateOdbNetwork(ctx context.Context, req *oracledatabasepb.UpdateOdbNetworkRequest, opts ...gax.CallOption) (*UpdateOdbNetworkOperation, error) {
+	return c.internalClient.UpdateOdbNetwork(ctx, req, opts...)
+}
+
+// UpdateOdbNetworkOperation returns a new UpdateOdbNetworkOperation from a given name.
+// The name must be that of a previously created UpdateOdbNetworkOperation, possibly from a different process.
+func (c *Client) UpdateOdbNetworkOperation(name string) *UpdateOdbNetworkOperation {
+	return c.internalClient.UpdateOdbNetworkOperation(name)
+}
+
 // DeleteOdbNetwork deletes a single ODB Network.
 func (c *Client) DeleteOdbNetwork(ctx context.Context, req *oracledatabasepb.DeleteOdbNetworkRequest, opts ...gax.CallOption) (*DeleteOdbNetworkOperation, error) {
 	return c.internalClient.DeleteOdbNetwork(ctx, req, opts...)
@@ -2000,6 +2360,17 @@ func (c *Client) CreateOdbSubnetOperation(name string) *CreateOdbSubnetOperation
 	return c.internalClient.CreateOdbSubnetOperation(name)
 }
 
+// UpdateOdbSubnet updates the labels of a single ODB Subnet.
+func (c *Client) UpdateOdbSubnet(ctx context.Context, req *oracledatabasepb.UpdateOdbSubnetRequest, opts ...gax.CallOption) (*UpdateOdbSubnetOperation, error) {
+	return c.internalClient.UpdateOdbSubnet(ctx, req, opts...)
+}
+
+// UpdateOdbSubnetOperation returns a new UpdateOdbSubnetOperation from a given name.
+// The name must be that of a previously created UpdateOdbSubnetOperation, possibly from a different process.
+func (c *Client) UpdateOdbSubnetOperation(name string) *UpdateOdbSubnetOperation {
+	return c.internalClient.UpdateOdbSubnetOperation(name)
+}
+
 // DeleteOdbSubnet deletes a single ODB Subnet.
 func (c *Client) DeleteOdbSubnet(ctx context.Context, req *oracledatabasepb.DeleteOdbSubnetRequest, opts ...gax.CallOption) (*DeleteOdbSubnetOperation, error) {
 	return c.internalClient.DeleteOdbSubnet(ctx, req, opts...)
@@ -2030,6 +2401,17 @@ func (c *Client) CreateOdbDnsZone(ctx context.Context, req *oracledatabasepb.Cre
 // The name must be that of a previously created CreateOdbDnsZoneOperation, possibly from a different process.
 func (c *Client) CreateOdbDnsZoneOperation(name string) *CreateOdbDnsZoneOperation {
 	return c.internalClient.CreateOdbDnsZoneOperation(name)
+}
+
+// UpdateOdbDnsZone updates the labels of a single ODB DNS Zone.
+func (c *Client) UpdateOdbDnsZone(ctx context.Context, req *oracledatabasepb.UpdateOdbDnsZoneRequest, opts ...gax.CallOption) (*UpdateOdbDnsZoneOperation, error) {
+	return c.internalClient.UpdateOdbDnsZone(ctx, req, opts...)
+}
+
+// UpdateOdbDnsZoneOperation returns a new UpdateOdbDnsZoneOperation from a given name.
+// The name must be that of a previously created UpdateOdbDnsZoneOperation, possibly from a different process.
+func (c *Client) UpdateOdbDnsZoneOperation(name string) *UpdateOdbDnsZoneOperation {
+	return c.internalClient.UpdateOdbDnsZoneOperation(name)
 }
 
 // DeleteOdbDnsZone deletes a single ODB DNS Zone.
@@ -2121,6 +2503,17 @@ func (c *Client) CreateExascaleDbStorageVaultOperation(name string) *CreateExasc
 	return c.internalClient.CreateExascaleDbStorageVaultOperation(name)
 }
 
+// UpdateExascaleDbStorageVault updates the labels of a single ExascaleDbStorageVault.
+func (c *Client) UpdateExascaleDbStorageVault(ctx context.Context, req *oracledatabasepb.UpdateExascaleDbStorageVaultRequest, opts ...gax.CallOption) (*UpdateExascaleDbStorageVaultOperation, error) {
+	return c.internalClient.UpdateExascaleDbStorageVault(ctx, req, opts...)
+}
+
+// UpdateExascaleDbStorageVaultOperation returns a new UpdateExascaleDbStorageVaultOperation from a given name.
+// The name must be that of a previously created UpdateExascaleDbStorageVaultOperation, possibly from a different process.
+func (c *Client) UpdateExascaleDbStorageVaultOperation(name string) *UpdateExascaleDbStorageVaultOperation {
+	return c.internalClient.UpdateExascaleDbStorageVaultOperation(name)
+}
+
 // DeleteExascaleDbStorageVault deletes a single ExascaleDB Storage Vault.
 func (c *Client) DeleteExascaleDbStorageVault(ctx context.Context, req *oracledatabasepb.DeleteExascaleDbStorageVaultRequest, opts ...gax.CallOption) (*DeleteExascaleDbStorageVaultOperation, error) {
 	return c.internalClient.DeleteExascaleDbStorageVault(ctx, req, opts...)
@@ -2136,6 +2529,12 @@ func (c *Client) DeleteExascaleDbStorageVaultOperation(name string) *DeleteExasc
 // location.
 func (c *Client) ListDbSystemInitialStorageSizes(ctx context.Context, req *oracledatabasepb.ListDbSystemInitialStorageSizesRequest, opts ...gax.CallOption) *DbSystemInitialStorageSizeIterator {
 	return c.internalClient.ListDbSystemInitialStorageSizes(ctx, req, opts...)
+}
+
+// ListDbSystemComputePerformances lists all the DbSystemComputePerformances for the given project and
+// location.
+func (c *Client) ListDbSystemComputePerformances(ctx context.Context, req *oracledatabasepb.ListDbSystemComputePerformancesRequest, opts ...gax.CallOption) *DbSystemComputePerformanceIterator {
+	return c.internalClient.ListDbSystemComputePerformances(ctx, req, opts...)
 }
 
 // ListDatabases lists all the Databases for the given project, location and DbSystem.
@@ -2180,6 +2579,17 @@ func (c *Client) CreateDbSystemOperation(name string) *CreateDbSystemOperation {
 	return c.internalClient.CreateDbSystemOperation(name)
 }
 
+// UpdateDbSystem updates the labels of a single DbSystem.
+func (c *Client) UpdateDbSystem(ctx context.Context, req *oracledatabasepb.UpdateDbSystemRequest, opts ...gax.CallOption) (*UpdateDbSystemOperation, error) {
+	return c.internalClient.UpdateDbSystem(ctx, req, opts...)
+}
+
+// UpdateDbSystemOperation returns a new UpdateDbSystemOperation from a given name.
+// The name must be that of a previously created UpdateDbSystemOperation, possibly from a different process.
+func (c *Client) UpdateDbSystemOperation(name string) *UpdateDbSystemOperation {
+	return c.internalClient.UpdateDbSystemOperation(name)
+}
+
 // DeleteDbSystem deletes a single DbSystem.
 func (c *Client) DeleteDbSystem(ctx context.Context, req *oracledatabasepb.DeleteDbSystemRequest, opts ...gax.CallOption) (*DeleteDbSystemOperation, error) {
 	return c.internalClient.DeleteDbSystem(ctx, req, opts...)
@@ -2210,6 +2620,17 @@ func (c *Client) CreateGoldengateDeployment(ctx context.Context, req *oracledata
 // The name must be that of a previously created CreateGoldengateDeploymentOperation, possibly from a different process.
 func (c *Client) CreateGoldengateDeploymentOperation(name string) *CreateGoldengateDeploymentOperation {
 	return c.internalClient.CreateGoldengateDeploymentOperation(name)
+}
+
+// UpdateGoldengateDeployment updates the labels of a single GoldengateDeployment.
+func (c *Client) UpdateGoldengateDeployment(ctx context.Context, req *oracledatabasepb.UpdateGoldengateDeploymentRequest, opts ...gax.CallOption) (*UpdateGoldengateDeploymentOperation, error) {
+	return c.internalClient.UpdateGoldengateDeployment(ctx, req, opts...)
+}
+
+// UpdateGoldengateDeploymentOperation returns a new UpdateGoldengateDeploymentOperation from a given name.
+// The name must be that of a previously created UpdateGoldengateDeploymentOperation, possibly from a different process.
+func (c *Client) UpdateGoldengateDeploymentOperation(name string) *UpdateGoldengateDeploymentOperation {
+	return c.internalClient.UpdateGoldengateDeploymentOperation(name)
 }
 
 // DeleteGoldengateDeployment deletes a single GoldengateDeployment.
@@ -2264,6 +2685,17 @@ func (c *Client) CreateGoldengateConnection(ctx context.Context, req *oracledata
 // The name must be that of a previously created CreateGoldengateConnectionOperation, possibly from a different process.
 func (c *Client) CreateGoldengateConnectionOperation(name string) *CreateGoldengateConnectionOperation {
 	return c.internalClient.CreateGoldengateConnectionOperation(name)
+}
+
+// UpdateGoldengateConnection updates the labels of a single GoldengateConnection.
+func (c *Client) UpdateGoldengateConnection(ctx context.Context, req *oracledatabasepb.UpdateGoldengateConnectionRequest, opts ...gax.CallOption) (*UpdateGoldengateConnectionOperation, error) {
+	return c.internalClient.UpdateGoldengateConnection(ctx, req, opts...)
+}
+
+// UpdateGoldengateConnectionOperation returns a new UpdateGoldengateConnectionOperation from a given name.
+// The name must be that of a previously created UpdateGoldengateConnectionOperation, possibly from a different process.
+func (c *Client) UpdateGoldengateConnectionOperation(name string) *UpdateGoldengateConnectionOperation {
+	return c.internalClient.UpdateGoldengateConnectionOperation(name)
 }
 
 // DeleteGoldengateConnection deletes a single GoldengateConnection.
@@ -2329,6 +2761,17 @@ func (c *Client) CreateGoldengateConnectionAssignmentOperation(name string) *Cre
 	return c.internalClient.CreateGoldengateConnectionAssignmentOperation(name)
 }
 
+// UpdateGoldengateConnectionAssignment updates the labels of a single GoldengateConnectionAssignment.
+func (c *Client) UpdateGoldengateConnectionAssignment(ctx context.Context, req *oracledatabasepb.UpdateGoldengateConnectionAssignmentRequest, opts ...gax.CallOption) (*UpdateGoldengateConnectionAssignmentOperation, error) {
+	return c.internalClient.UpdateGoldengateConnectionAssignment(ctx, req, opts...)
+}
+
+// UpdateGoldengateConnectionAssignmentOperation returns a new UpdateGoldengateConnectionAssignmentOperation from a given name.
+// The name must be that of a previously created UpdateGoldengateConnectionAssignmentOperation, possibly from a different process.
+func (c *Client) UpdateGoldengateConnectionAssignmentOperation(name string) *UpdateGoldengateConnectionAssignmentOperation {
+	return c.internalClient.UpdateGoldengateConnectionAssignmentOperation(name)
+}
+
 // DeleteGoldengateConnectionAssignment deletes a single GoldengateConnectionAssignment.
 func (c *Client) DeleteGoldengateConnectionAssignment(ctx context.Context, req *oracledatabasepb.DeleteGoldengateConnectionAssignmentRequest, opts ...gax.CallOption) (*DeleteGoldengateConnectionAssignmentOperation, error) {
 	return c.internalClient.DeleteGoldengateConnectionAssignment(ctx, req, opts...)
@@ -2343,6 +2786,59 @@ func (c *Client) DeleteGoldengateConnectionAssignmentOperation(name string) *Del
 // TestGoldengateConnectionAssignment tests a single GoldengateConnectionAssignment.
 func (c *Client) TestGoldengateConnectionAssignment(ctx context.Context, req *oracledatabasepb.TestGoldengateConnectionAssignmentRequest, opts ...gax.CallOption) (*oracledatabasepb.TestGoldengateConnectionAssignmentResponse, error) {
 	return c.internalClient.TestGoldengateConnectionAssignment(ctx, req, opts...)
+}
+
+// ListDatabaseConnections lists DatabaseConnections in a given project and location.
+func (c *Client) ListDatabaseConnections(ctx context.Context, req *oracledatabasepb.ListDatabaseConnectionsRequest, opts ...gax.CallOption) *DatabaseConnectionIterator {
+	return c.internalClient.ListDatabaseConnections(ctx, req, opts...)
+}
+
+// GetDatabaseConnection gets details of a single DatabaseConnection.
+func (c *Client) GetDatabaseConnection(ctx context.Context, req *oracledatabasepb.GetDatabaseConnectionRequest, opts ...gax.CallOption) (*oracledatabasepb.DatabaseConnection, error) {
+	return c.internalClient.GetDatabaseConnection(ctx, req, opts...)
+}
+
+// CreateDatabaseConnection creates a new DatabaseConnection in a given project and location.
+func (c *Client) CreateDatabaseConnection(ctx context.Context, req *oracledatabasepb.CreateDatabaseConnectionRequest, opts ...gax.CallOption) (*CreateDatabaseConnectionOperation, error) {
+	return c.internalClient.CreateDatabaseConnection(ctx, req, opts...)
+}
+
+// CreateDatabaseConnectionOperation returns a new CreateDatabaseConnectionOperation from a given name.
+// The name must be that of a previously created CreateDatabaseConnectionOperation, possibly from a different process.
+func (c *Client) CreateDatabaseConnectionOperation(name string) *CreateDatabaseConnectionOperation {
+	return c.internalClient.CreateDatabaseConnectionOperation(name)
+}
+
+// UpdateDatabaseConnection updates the parameters of a single DatabaseConnection.
+func (c *Client) UpdateDatabaseConnection(ctx context.Context, req *oracledatabasepb.UpdateDatabaseConnectionRequest, opts ...gax.CallOption) (*UpdateDatabaseConnectionOperation, error) {
+	return c.internalClient.UpdateDatabaseConnection(ctx, req, opts...)
+}
+
+// UpdateDatabaseConnectionOperation returns a new UpdateDatabaseConnectionOperation from a given name.
+// The name must be that of a previously created UpdateDatabaseConnectionOperation, possibly from a different process.
+func (c *Client) UpdateDatabaseConnectionOperation(name string) *UpdateDatabaseConnectionOperation {
+	return c.internalClient.UpdateDatabaseConnectionOperation(name)
+}
+
+// DeleteDatabaseConnection deletes a single DatabaseConnection.
+func (c *Client) DeleteDatabaseConnection(ctx context.Context, req *oracledatabasepb.DeleteDatabaseConnectionRequest, opts ...gax.CallOption) (*DeleteDatabaseConnectionOperation, error) {
+	return c.internalClient.DeleteDatabaseConnection(ctx, req, opts...)
+}
+
+// DeleteDatabaseConnectionOperation returns a new DeleteDatabaseConnectionOperation from a given name.
+// The name must be that of a previously created DeleteDatabaseConnectionOperation, possibly from a different process.
+func (c *Client) DeleteDatabaseConnectionOperation(name string) *DeleteDatabaseConnectionOperation {
+	return c.internalClient.DeleteDatabaseConnectionOperation(name)
+}
+
+// TestDatabaseConnection tests connectivity of a DatabaseConnection.
+func (c *Client) TestDatabaseConnection(ctx context.Context, req *oracledatabasepb.TestDatabaseConnectionRequest, opts ...gax.CallOption) (*oracledatabasepb.TestDatabaseConnectionResponse, error) {
+	return c.internalClient.TestDatabaseConnection(ctx, req, opts...)
+}
+
+// ExecuteSql executes a SQL statement on a DatabaseConnection.
+func (c *Client) ExecuteSql(ctx context.Context, req *oracledatabasepb.ExecuteSqlRequest, opts ...gax.CallOption) (*oracledatabasepb.ExecuteSqlResponse, error) {
+	return c.internalClient.ExecuteSql(ctx, req, opts...)
 }
 
 // GetLocation gets information about a location.
@@ -2472,13 +2968,20 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 		client.CallOptions.ListCloudExadataInfrastructures = append(client.CallOptions.ListCloudExadataInfrastructures, gax.WithClientMetrics(metrics))
 		client.CallOptions.GetCloudExadataInfrastructure = append(client.CallOptions.GetCloudExadataInfrastructure, gax.WithClientMetrics(metrics))
 		client.CallOptions.CreateCloudExadataInfrastructure = append(client.CallOptions.CreateCloudExadataInfrastructure, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateCloudExadataInfrastructure = append(client.CallOptions.UpdateCloudExadataInfrastructure, gax.WithClientMetrics(metrics))
 		client.CallOptions.DeleteCloudExadataInfrastructure = append(client.CallOptions.DeleteCloudExadataInfrastructure, gax.WithClientMetrics(metrics))
 		client.CallOptions.ConfigureExascaleCloudExadataInfrastructure = append(client.CallOptions.ConfigureExascaleCloudExadataInfrastructure, gax.WithClientMetrics(metrics))
 		client.CallOptions.ListCloudVmClusters = append(client.CallOptions.ListCloudVmClusters, gax.WithClientMetrics(metrics))
 		client.CallOptions.GetCloudVmCluster = append(client.CallOptions.GetCloudVmCluster, gax.WithClientMetrics(metrics))
 		client.CallOptions.CreateCloudVmCluster = append(client.CallOptions.CreateCloudVmCluster, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateCloudVmCluster = append(client.CallOptions.UpdateCloudVmCluster, gax.WithClientMetrics(metrics))
 		client.CallOptions.DeleteCloudVmCluster = append(client.CallOptions.DeleteCloudVmCluster, gax.WithClientMetrics(metrics))
+		client.CallOptions.EnableCloudVmClusterIdentityConnector = append(client.CallOptions.EnableCloudVmClusterIdentityConnector, gax.WithClientMetrics(metrics))
+		client.CallOptions.DisableCloudVmClusterIdentityConnector = append(client.CallOptions.DisableCloudVmClusterIdentityConnector, gax.WithClientMetrics(metrics))
+		client.CallOptions.EnableExadbVmClusterIdentityConnector = append(client.CallOptions.EnableExadbVmClusterIdentityConnector, gax.WithClientMetrics(metrics))
+		client.CallOptions.DisableExadbVmClusterIdentityConnector = append(client.CallOptions.DisableExadbVmClusterIdentityConnector, gax.WithClientMetrics(metrics))
 		client.CallOptions.ListEntitlements = append(client.CallOptions.ListEntitlements, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListFlexComponents = append(client.CallOptions.ListFlexComponents, gax.WithClientMetrics(metrics))
 		client.CallOptions.ListDbServers = append(client.CallOptions.ListDbServers, gax.WithClientMetrics(metrics))
 		client.CallOptions.ListDbNodes = append(client.CallOptions.ListDbNodes, gax.WithClientMetrics(metrics))
 		client.CallOptions.ListGiVersions = append(client.CallOptions.ListGiVersions, gax.WithClientMetrics(metrics))
@@ -2504,14 +3007,17 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 		client.CallOptions.ListOdbNetworks = append(client.CallOptions.ListOdbNetworks, gax.WithClientMetrics(metrics))
 		client.CallOptions.GetOdbNetwork = append(client.CallOptions.GetOdbNetwork, gax.WithClientMetrics(metrics))
 		client.CallOptions.CreateOdbNetwork = append(client.CallOptions.CreateOdbNetwork, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateOdbNetwork = append(client.CallOptions.UpdateOdbNetwork, gax.WithClientMetrics(metrics))
 		client.CallOptions.DeleteOdbNetwork = append(client.CallOptions.DeleteOdbNetwork, gax.WithClientMetrics(metrics))
 		client.CallOptions.ListOdbSubnets = append(client.CallOptions.ListOdbSubnets, gax.WithClientMetrics(metrics))
 		client.CallOptions.GetOdbSubnet = append(client.CallOptions.GetOdbSubnet, gax.WithClientMetrics(metrics))
 		client.CallOptions.CreateOdbSubnet = append(client.CallOptions.CreateOdbSubnet, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateOdbSubnet = append(client.CallOptions.UpdateOdbSubnet, gax.WithClientMetrics(metrics))
 		client.CallOptions.DeleteOdbSubnet = append(client.CallOptions.DeleteOdbSubnet, gax.WithClientMetrics(metrics))
 		client.CallOptions.ListOdbDnsZones = append(client.CallOptions.ListOdbDnsZones, gax.WithClientMetrics(metrics))
 		client.CallOptions.GetOdbDnsZone = append(client.CallOptions.GetOdbDnsZone, gax.WithClientMetrics(metrics))
 		client.CallOptions.CreateOdbDnsZone = append(client.CallOptions.CreateOdbDnsZone, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateOdbDnsZone = append(client.CallOptions.UpdateOdbDnsZone, gax.WithClientMetrics(metrics))
 		client.CallOptions.DeleteOdbDnsZone = append(client.CallOptions.DeleteOdbDnsZone, gax.WithClientMetrics(metrics))
 		client.CallOptions.ListExadbVmClusters = append(client.CallOptions.ListExadbVmClusters, gax.WithClientMetrics(metrics))
 		client.CallOptions.GetExadbVmCluster = append(client.CallOptions.GetExadbVmCluster, gax.WithClientMetrics(metrics))
@@ -2522,8 +3028,10 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 		client.CallOptions.ListExascaleDbStorageVaults = append(client.CallOptions.ListExascaleDbStorageVaults, gax.WithClientMetrics(metrics))
 		client.CallOptions.GetExascaleDbStorageVault = append(client.CallOptions.GetExascaleDbStorageVault, gax.WithClientMetrics(metrics))
 		client.CallOptions.CreateExascaleDbStorageVault = append(client.CallOptions.CreateExascaleDbStorageVault, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateExascaleDbStorageVault = append(client.CallOptions.UpdateExascaleDbStorageVault, gax.WithClientMetrics(metrics))
 		client.CallOptions.DeleteExascaleDbStorageVault = append(client.CallOptions.DeleteExascaleDbStorageVault, gax.WithClientMetrics(metrics))
 		client.CallOptions.ListDbSystemInitialStorageSizes = append(client.CallOptions.ListDbSystemInitialStorageSizes, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListDbSystemComputePerformances = append(client.CallOptions.ListDbSystemComputePerformances, gax.WithClientMetrics(metrics))
 		client.CallOptions.ListDatabases = append(client.CallOptions.ListDatabases, gax.WithClientMetrics(metrics))
 		client.CallOptions.GetDatabase = append(client.CallOptions.GetDatabase, gax.WithClientMetrics(metrics))
 		client.CallOptions.ListPluggableDatabases = append(client.CallOptions.ListPluggableDatabases, gax.WithClientMetrics(metrics))
@@ -2531,16 +3039,19 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 		client.CallOptions.ListDbSystems = append(client.CallOptions.ListDbSystems, gax.WithClientMetrics(metrics))
 		client.CallOptions.GetDbSystem = append(client.CallOptions.GetDbSystem, gax.WithClientMetrics(metrics))
 		client.CallOptions.CreateDbSystem = append(client.CallOptions.CreateDbSystem, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateDbSystem = append(client.CallOptions.UpdateDbSystem, gax.WithClientMetrics(metrics))
 		client.CallOptions.DeleteDbSystem = append(client.CallOptions.DeleteDbSystem, gax.WithClientMetrics(metrics))
 		client.CallOptions.ListGoldengateDeployments = append(client.CallOptions.ListGoldengateDeployments, gax.WithClientMetrics(metrics))
 		client.CallOptions.GetGoldengateDeployment = append(client.CallOptions.GetGoldengateDeployment, gax.WithClientMetrics(metrics))
 		client.CallOptions.CreateGoldengateDeployment = append(client.CallOptions.CreateGoldengateDeployment, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateGoldengateDeployment = append(client.CallOptions.UpdateGoldengateDeployment, gax.WithClientMetrics(metrics))
 		client.CallOptions.DeleteGoldengateDeployment = append(client.CallOptions.DeleteGoldengateDeployment, gax.WithClientMetrics(metrics))
 		client.CallOptions.StopGoldengateDeployment = append(client.CallOptions.StopGoldengateDeployment, gax.WithClientMetrics(metrics))
 		client.CallOptions.StartGoldengateDeployment = append(client.CallOptions.StartGoldengateDeployment, gax.WithClientMetrics(metrics))
 		client.CallOptions.ListGoldengateConnections = append(client.CallOptions.ListGoldengateConnections, gax.WithClientMetrics(metrics))
 		client.CallOptions.GetGoldengateConnection = append(client.CallOptions.GetGoldengateConnection, gax.WithClientMetrics(metrics))
 		client.CallOptions.CreateGoldengateConnection = append(client.CallOptions.CreateGoldengateConnection, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateGoldengateConnection = append(client.CallOptions.UpdateGoldengateConnection, gax.WithClientMetrics(metrics))
 		client.CallOptions.DeleteGoldengateConnection = append(client.CallOptions.DeleteGoldengateConnection, gax.WithClientMetrics(metrics))
 		client.CallOptions.ListGoldengateDeploymentVersions = append(client.CallOptions.ListGoldengateDeploymentVersions, gax.WithClientMetrics(metrics))
 		client.CallOptions.ListGoldengateDeploymentTypes = append(client.CallOptions.ListGoldengateDeploymentTypes, gax.WithClientMetrics(metrics))
@@ -2551,8 +3062,16 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 		client.CallOptions.ListGoldengateConnectionAssignments = append(client.CallOptions.ListGoldengateConnectionAssignments, gax.WithClientMetrics(metrics))
 		client.CallOptions.GetGoldengateConnectionAssignment = append(client.CallOptions.GetGoldengateConnectionAssignment, gax.WithClientMetrics(metrics))
 		client.CallOptions.CreateGoldengateConnectionAssignment = append(client.CallOptions.CreateGoldengateConnectionAssignment, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateGoldengateConnectionAssignment = append(client.CallOptions.UpdateGoldengateConnectionAssignment, gax.WithClientMetrics(metrics))
 		client.CallOptions.DeleteGoldengateConnectionAssignment = append(client.CallOptions.DeleteGoldengateConnectionAssignment, gax.WithClientMetrics(metrics))
 		client.CallOptions.TestGoldengateConnectionAssignment = append(client.CallOptions.TestGoldengateConnectionAssignment, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListDatabaseConnections = append(client.CallOptions.ListDatabaseConnections, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetDatabaseConnection = append(client.CallOptions.GetDatabaseConnection, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateDatabaseConnection = append(client.CallOptions.CreateDatabaseConnection, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateDatabaseConnection = append(client.CallOptions.UpdateDatabaseConnection, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteDatabaseConnection = append(client.CallOptions.DeleteDatabaseConnection, gax.WithClientMetrics(metrics))
+		client.CallOptions.TestDatabaseConnection = append(client.CallOptions.TestDatabaseConnection, gax.WithClientMetrics(metrics))
+		client.CallOptions.ExecuteSql = append(client.CallOptions.ExecuteSql, gax.WithClientMetrics(metrics))
 		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientMetrics(metrics))
 		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
 		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientMetrics(metrics))
@@ -2574,13 +3093,20 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 		client.CallOptions.ListCloudExadataInfrastructures = append(client.CallOptions.ListCloudExadataInfrastructures, gax.WithClientTracing(tracing))
 		client.CallOptions.GetCloudExadataInfrastructure = append(client.CallOptions.GetCloudExadataInfrastructure, gax.WithClientTracing(tracing))
 		client.CallOptions.CreateCloudExadataInfrastructure = append(client.CallOptions.CreateCloudExadataInfrastructure, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateCloudExadataInfrastructure = append(client.CallOptions.UpdateCloudExadataInfrastructure, gax.WithClientTracing(tracing))
 		client.CallOptions.DeleteCloudExadataInfrastructure = append(client.CallOptions.DeleteCloudExadataInfrastructure, gax.WithClientTracing(tracing))
 		client.CallOptions.ConfigureExascaleCloudExadataInfrastructure = append(client.CallOptions.ConfigureExascaleCloudExadataInfrastructure, gax.WithClientTracing(tracing))
 		client.CallOptions.ListCloudVmClusters = append(client.CallOptions.ListCloudVmClusters, gax.WithClientTracing(tracing))
 		client.CallOptions.GetCloudVmCluster = append(client.CallOptions.GetCloudVmCluster, gax.WithClientTracing(tracing))
 		client.CallOptions.CreateCloudVmCluster = append(client.CallOptions.CreateCloudVmCluster, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateCloudVmCluster = append(client.CallOptions.UpdateCloudVmCluster, gax.WithClientTracing(tracing))
 		client.CallOptions.DeleteCloudVmCluster = append(client.CallOptions.DeleteCloudVmCluster, gax.WithClientTracing(tracing))
+		client.CallOptions.EnableCloudVmClusterIdentityConnector = append(client.CallOptions.EnableCloudVmClusterIdentityConnector, gax.WithClientTracing(tracing))
+		client.CallOptions.DisableCloudVmClusterIdentityConnector = append(client.CallOptions.DisableCloudVmClusterIdentityConnector, gax.WithClientTracing(tracing))
+		client.CallOptions.EnableExadbVmClusterIdentityConnector = append(client.CallOptions.EnableExadbVmClusterIdentityConnector, gax.WithClientTracing(tracing))
+		client.CallOptions.DisableExadbVmClusterIdentityConnector = append(client.CallOptions.DisableExadbVmClusterIdentityConnector, gax.WithClientTracing(tracing))
 		client.CallOptions.ListEntitlements = append(client.CallOptions.ListEntitlements, gax.WithClientTracing(tracing))
+		client.CallOptions.ListFlexComponents = append(client.CallOptions.ListFlexComponents, gax.WithClientTracing(tracing))
 		client.CallOptions.ListDbServers = append(client.CallOptions.ListDbServers, gax.WithClientTracing(tracing))
 		client.CallOptions.ListDbNodes = append(client.CallOptions.ListDbNodes, gax.WithClientTracing(tracing))
 		client.CallOptions.ListGiVersions = append(client.CallOptions.ListGiVersions, gax.WithClientTracing(tracing))
@@ -2606,14 +3132,17 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 		client.CallOptions.ListOdbNetworks = append(client.CallOptions.ListOdbNetworks, gax.WithClientTracing(tracing))
 		client.CallOptions.GetOdbNetwork = append(client.CallOptions.GetOdbNetwork, gax.WithClientTracing(tracing))
 		client.CallOptions.CreateOdbNetwork = append(client.CallOptions.CreateOdbNetwork, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateOdbNetwork = append(client.CallOptions.UpdateOdbNetwork, gax.WithClientTracing(tracing))
 		client.CallOptions.DeleteOdbNetwork = append(client.CallOptions.DeleteOdbNetwork, gax.WithClientTracing(tracing))
 		client.CallOptions.ListOdbSubnets = append(client.CallOptions.ListOdbSubnets, gax.WithClientTracing(tracing))
 		client.CallOptions.GetOdbSubnet = append(client.CallOptions.GetOdbSubnet, gax.WithClientTracing(tracing))
 		client.CallOptions.CreateOdbSubnet = append(client.CallOptions.CreateOdbSubnet, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateOdbSubnet = append(client.CallOptions.UpdateOdbSubnet, gax.WithClientTracing(tracing))
 		client.CallOptions.DeleteOdbSubnet = append(client.CallOptions.DeleteOdbSubnet, gax.WithClientTracing(tracing))
 		client.CallOptions.ListOdbDnsZones = append(client.CallOptions.ListOdbDnsZones, gax.WithClientTracing(tracing))
 		client.CallOptions.GetOdbDnsZone = append(client.CallOptions.GetOdbDnsZone, gax.WithClientTracing(tracing))
 		client.CallOptions.CreateOdbDnsZone = append(client.CallOptions.CreateOdbDnsZone, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateOdbDnsZone = append(client.CallOptions.UpdateOdbDnsZone, gax.WithClientTracing(tracing))
 		client.CallOptions.DeleteOdbDnsZone = append(client.CallOptions.DeleteOdbDnsZone, gax.WithClientTracing(tracing))
 		client.CallOptions.ListExadbVmClusters = append(client.CallOptions.ListExadbVmClusters, gax.WithClientTracing(tracing))
 		client.CallOptions.GetExadbVmCluster = append(client.CallOptions.GetExadbVmCluster, gax.WithClientTracing(tracing))
@@ -2624,8 +3153,10 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 		client.CallOptions.ListExascaleDbStorageVaults = append(client.CallOptions.ListExascaleDbStorageVaults, gax.WithClientTracing(tracing))
 		client.CallOptions.GetExascaleDbStorageVault = append(client.CallOptions.GetExascaleDbStorageVault, gax.WithClientTracing(tracing))
 		client.CallOptions.CreateExascaleDbStorageVault = append(client.CallOptions.CreateExascaleDbStorageVault, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateExascaleDbStorageVault = append(client.CallOptions.UpdateExascaleDbStorageVault, gax.WithClientTracing(tracing))
 		client.CallOptions.DeleteExascaleDbStorageVault = append(client.CallOptions.DeleteExascaleDbStorageVault, gax.WithClientTracing(tracing))
 		client.CallOptions.ListDbSystemInitialStorageSizes = append(client.CallOptions.ListDbSystemInitialStorageSizes, gax.WithClientTracing(tracing))
+		client.CallOptions.ListDbSystemComputePerformances = append(client.CallOptions.ListDbSystemComputePerformances, gax.WithClientTracing(tracing))
 		client.CallOptions.ListDatabases = append(client.CallOptions.ListDatabases, gax.WithClientTracing(tracing))
 		client.CallOptions.GetDatabase = append(client.CallOptions.GetDatabase, gax.WithClientTracing(tracing))
 		client.CallOptions.ListPluggableDatabases = append(client.CallOptions.ListPluggableDatabases, gax.WithClientTracing(tracing))
@@ -2633,16 +3164,19 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 		client.CallOptions.ListDbSystems = append(client.CallOptions.ListDbSystems, gax.WithClientTracing(tracing))
 		client.CallOptions.GetDbSystem = append(client.CallOptions.GetDbSystem, gax.WithClientTracing(tracing))
 		client.CallOptions.CreateDbSystem = append(client.CallOptions.CreateDbSystem, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateDbSystem = append(client.CallOptions.UpdateDbSystem, gax.WithClientTracing(tracing))
 		client.CallOptions.DeleteDbSystem = append(client.CallOptions.DeleteDbSystem, gax.WithClientTracing(tracing))
 		client.CallOptions.ListGoldengateDeployments = append(client.CallOptions.ListGoldengateDeployments, gax.WithClientTracing(tracing))
 		client.CallOptions.GetGoldengateDeployment = append(client.CallOptions.GetGoldengateDeployment, gax.WithClientTracing(tracing))
 		client.CallOptions.CreateGoldengateDeployment = append(client.CallOptions.CreateGoldengateDeployment, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateGoldengateDeployment = append(client.CallOptions.UpdateGoldengateDeployment, gax.WithClientTracing(tracing))
 		client.CallOptions.DeleteGoldengateDeployment = append(client.CallOptions.DeleteGoldengateDeployment, gax.WithClientTracing(tracing))
 		client.CallOptions.StopGoldengateDeployment = append(client.CallOptions.StopGoldengateDeployment, gax.WithClientTracing(tracing))
 		client.CallOptions.StartGoldengateDeployment = append(client.CallOptions.StartGoldengateDeployment, gax.WithClientTracing(tracing))
 		client.CallOptions.ListGoldengateConnections = append(client.CallOptions.ListGoldengateConnections, gax.WithClientTracing(tracing))
 		client.CallOptions.GetGoldengateConnection = append(client.CallOptions.GetGoldengateConnection, gax.WithClientTracing(tracing))
 		client.CallOptions.CreateGoldengateConnection = append(client.CallOptions.CreateGoldengateConnection, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateGoldengateConnection = append(client.CallOptions.UpdateGoldengateConnection, gax.WithClientTracing(tracing))
 		client.CallOptions.DeleteGoldengateConnection = append(client.CallOptions.DeleteGoldengateConnection, gax.WithClientTracing(tracing))
 		client.CallOptions.ListGoldengateDeploymentVersions = append(client.CallOptions.ListGoldengateDeploymentVersions, gax.WithClientTracing(tracing))
 		client.CallOptions.ListGoldengateDeploymentTypes = append(client.CallOptions.ListGoldengateDeploymentTypes, gax.WithClientTracing(tracing))
@@ -2653,8 +3187,16 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 		client.CallOptions.ListGoldengateConnectionAssignments = append(client.CallOptions.ListGoldengateConnectionAssignments, gax.WithClientTracing(tracing))
 		client.CallOptions.GetGoldengateConnectionAssignment = append(client.CallOptions.GetGoldengateConnectionAssignment, gax.WithClientTracing(tracing))
 		client.CallOptions.CreateGoldengateConnectionAssignment = append(client.CallOptions.CreateGoldengateConnectionAssignment, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateGoldengateConnectionAssignment = append(client.CallOptions.UpdateGoldengateConnectionAssignment, gax.WithClientTracing(tracing))
 		client.CallOptions.DeleteGoldengateConnectionAssignment = append(client.CallOptions.DeleteGoldengateConnectionAssignment, gax.WithClientTracing(tracing))
 		client.CallOptions.TestGoldengateConnectionAssignment = append(client.CallOptions.TestGoldengateConnectionAssignment, gax.WithClientTracing(tracing))
+		client.CallOptions.ListDatabaseConnections = append(client.CallOptions.ListDatabaseConnections, gax.WithClientTracing(tracing))
+		client.CallOptions.GetDatabaseConnection = append(client.CallOptions.GetDatabaseConnection, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateDatabaseConnection = append(client.CallOptions.CreateDatabaseConnection, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateDatabaseConnection = append(client.CallOptions.UpdateDatabaseConnection, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteDatabaseConnection = append(client.CallOptions.DeleteDatabaseConnection, gax.WithClientTracing(tracing))
+		client.CallOptions.TestDatabaseConnection = append(client.CallOptions.TestDatabaseConnection, gax.WithClientTracing(tracing))
+		client.CallOptions.ExecuteSql = append(client.CallOptions.ExecuteSql, gax.WithClientTracing(tracing))
 		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
 		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
 		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
@@ -2677,13 +3219,20 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 		client.CallOptions.ListCloudExadataInfrastructures = append(client.CallOptions.ListCloudExadataInfrastructures, gax.WithClientLogging(logging))
 		client.CallOptions.GetCloudExadataInfrastructure = append(client.CallOptions.GetCloudExadataInfrastructure, gax.WithClientLogging(logging))
 		client.CallOptions.CreateCloudExadataInfrastructure = append(client.CallOptions.CreateCloudExadataInfrastructure, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateCloudExadataInfrastructure = append(client.CallOptions.UpdateCloudExadataInfrastructure, gax.WithClientLogging(logging))
 		client.CallOptions.DeleteCloudExadataInfrastructure = append(client.CallOptions.DeleteCloudExadataInfrastructure, gax.WithClientLogging(logging))
 		client.CallOptions.ConfigureExascaleCloudExadataInfrastructure = append(client.CallOptions.ConfigureExascaleCloudExadataInfrastructure, gax.WithClientLogging(logging))
 		client.CallOptions.ListCloudVmClusters = append(client.CallOptions.ListCloudVmClusters, gax.WithClientLogging(logging))
 		client.CallOptions.GetCloudVmCluster = append(client.CallOptions.GetCloudVmCluster, gax.WithClientLogging(logging))
 		client.CallOptions.CreateCloudVmCluster = append(client.CallOptions.CreateCloudVmCluster, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateCloudVmCluster = append(client.CallOptions.UpdateCloudVmCluster, gax.WithClientLogging(logging))
 		client.CallOptions.DeleteCloudVmCluster = append(client.CallOptions.DeleteCloudVmCluster, gax.WithClientLogging(logging))
+		client.CallOptions.EnableCloudVmClusterIdentityConnector = append(client.CallOptions.EnableCloudVmClusterIdentityConnector, gax.WithClientLogging(logging))
+		client.CallOptions.DisableCloudVmClusterIdentityConnector = append(client.CallOptions.DisableCloudVmClusterIdentityConnector, gax.WithClientLogging(logging))
+		client.CallOptions.EnableExadbVmClusterIdentityConnector = append(client.CallOptions.EnableExadbVmClusterIdentityConnector, gax.WithClientLogging(logging))
+		client.CallOptions.DisableExadbVmClusterIdentityConnector = append(client.CallOptions.DisableExadbVmClusterIdentityConnector, gax.WithClientLogging(logging))
 		client.CallOptions.ListEntitlements = append(client.CallOptions.ListEntitlements, gax.WithClientLogging(logging))
+		client.CallOptions.ListFlexComponents = append(client.CallOptions.ListFlexComponents, gax.WithClientLogging(logging))
 		client.CallOptions.ListDbServers = append(client.CallOptions.ListDbServers, gax.WithClientLogging(logging))
 		client.CallOptions.ListDbNodes = append(client.CallOptions.ListDbNodes, gax.WithClientLogging(logging))
 		client.CallOptions.ListGiVersions = append(client.CallOptions.ListGiVersions, gax.WithClientLogging(logging))
@@ -2709,14 +3258,17 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 		client.CallOptions.ListOdbNetworks = append(client.CallOptions.ListOdbNetworks, gax.WithClientLogging(logging))
 		client.CallOptions.GetOdbNetwork = append(client.CallOptions.GetOdbNetwork, gax.WithClientLogging(logging))
 		client.CallOptions.CreateOdbNetwork = append(client.CallOptions.CreateOdbNetwork, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateOdbNetwork = append(client.CallOptions.UpdateOdbNetwork, gax.WithClientLogging(logging))
 		client.CallOptions.DeleteOdbNetwork = append(client.CallOptions.DeleteOdbNetwork, gax.WithClientLogging(logging))
 		client.CallOptions.ListOdbSubnets = append(client.CallOptions.ListOdbSubnets, gax.WithClientLogging(logging))
 		client.CallOptions.GetOdbSubnet = append(client.CallOptions.GetOdbSubnet, gax.WithClientLogging(logging))
 		client.CallOptions.CreateOdbSubnet = append(client.CallOptions.CreateOdbSubnet, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateOdbSubnet = append(client.CallOptions.UpdateOdbSubnet, gax.WithClientLogging(logging))
 		client.CallOptions.DeleteOdbSubnet = append(client.CallOptions.DeleteOdbSubnet, gax.WithClientLogging(logging))
 		client.CallOptions.ListOdbDnsZones = append(client.CallOptions.ListOdbDnsZones, gax.WithClientLogging(logging))
 		client.CallOptions.GetOdbDnsZone = append(client.CallOptions.GetOdbDnsZone, gax.WithClientLogging(logging))
 		client.CallOptions.CreateOdbDnsZone = append(client.CallOptions.CreateOdbDnsZone, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateOdbDnsZone = append(client.CallOptions.UpdateOdbDnsZone, gax.WithClientLogging(logging))
 		client.CallOptions.DeleteOdbDnsZone = append(client.CallOptions.DeleteOdbDnsZone, gax.WithClientLogging(logging))
 		client.CallOptions.ListExadbVmClusters = append(client.CallOptions.ListExadbVmClusters, gax.WithClientLogging(logging))
 		client.CallOptions.GetExadbVmCluster = append(client.CallOptions.GetExadbVmCluster, gax.WithClientLogging(logging))
@@ -2727,8 +3279,10 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 		client.CallOptions.ListExascaleDbStorageVaults = append(client.CallOptions.ListExascaleDbStorageVaults, gax.WithClientLogging(logging))
 		client.CallOptions.GetExascaleDbStorageVault = append(client.CallOptions.GetExascaleDbStorageVault, gax.WithClientLogging(logging))
 		client.CallOptions.CreateExascaleDbStorageVault = append(client.CallOptions.CreateExascaleDbStorageVault, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateExascaleDbStorageVault = append(client.CallOptions.UpdateExascaleDbStorageVault, gax.WithClientLogging(logging))
 		client.CallOptions.DeleteExascaleDbStorageVault = append(client.CallOptions.DeleteExascaleDbStorageVault, gax.WithClientLogging(logging))
 		client.CallOptions.ListDbSystemInitialStorageSizes = append(client.CallOptions.ListDbSystemInitialStorageSizes, gax.WithClientLogging(logging))
+		client.CallOptions.ListDbSystemComputePerformances = append(client.CallOptions.ListDbSystemComputePerformances, gax.WithClientLogging(logging))
 		client.CallOptions.ListDatabases = append(client.CallOptions.ListDatabases, gax.WithClientLogging(logging))
 		client.CallOptions.GetDatabase = append(client.CallOptions.GetDatabase, gax.WithClientLogging(logging))
 		client.CallOptions.ListPluggableDatabases = append(client.CallOptions.ListPluggableDatabases, gax.WithClientLogging(logging))
@@ -2736,16 +3290,19 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 		client.CallOptions.ListDbSystems = append(client.CallOptions.ListDbSystems, gax.WithClientLogging(logging))
 		client.CallOptions.GetDbSystem = append(client.CallOptions.GetDbSystem, gax.WithClientLogging(logging))
 		client.CallOptions.CreateDbSystem = append(client.CallOptions.CreateDbSystem, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateDbSystem = append(client.CallOptions.UpdateDbSystem, gax.WithClientLogging(logging))
 		client.CallOptions.DeleteDbSystem = append(client.CallOptions.DeleteDbSystem, gax.WithClientLogging(logging))
 		client.CallOptions.ListGoldengateDeployments = append(client.CallOptions.ListGoldengateDeployments, gax.WithClientLogging(logging))
 		client.CallOptions.GetGoldengateDeployment = append(client.CallOptions.GetGoldengateDeployment, gax.WithClientLogging(logging))
 		client.CallOptions.CreateGoldengateDeployment = append(client.CallOptions.CreateGoldengateDeployment, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateGoldengateDeployment = append(client.CallOptions.UpdateGoldengateDeployment, gax.WithClientLogging(logging))
 		client.CallOptions.DeleteGoldengateDeployment = append(client.CallOptions.DeleteGoldengateDeployment, gax.WithClientLogging(logging))
 		client.CallOptions.StopGoldengateDeployment = append(client.CallOptions.StopGoldengateDeployment, gax.WithClientLogging(logging))
 		client.CallOptions.StartGoldengateDeployment = append(client.CallOptions.StartGoldengateDeployment, gax.WithClientLogging(logging))
 		client.CallOptions.ListGoldengateConnections = append(client.CallOptions.ListGoldengateConnections, gax.WithClientLogging(logging))
 		client.CallOptions.GetGoldengateConnection = append(client.CallOptions.GetGoldengateConnection, gax.WithClientLogging(logging))
 		client.CallOptions.CreateGoldengateConnection = append(client.CallOptions.CreateGoldengateConnection, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateGoldengateConnection = append(client.CallOptions.UpdateGoldengateConnection, gax.WithClientLogging(logging))
 		client.CallOptions.DeleteGoldengateConnection = append(client.CallOptions.DeleteGoldengateConnection, gax.WithClientLogging(logging))
 		client.CallOptions.ListGoldengateDeploymentVersions = append(client.CallOptions.ListGoldengateDeploymentVersions, gax.WithClientLogging(logging))
 		client.CallOptions.ListGoldengateDeploymentTypes = append(client.CallOptions.ListGoldengateDeploymentTypes, gax.WithClientLogging(logging))
@@ -2756,8 +3313,16 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 		client.CallOptions.ListGoldengateConnectionAssignments = append(client.CallOptions.ListGoldengateConnectionAssignments, gax.WithClientLogging(logging))
 		client.CallOptions.GetGoldengateConnectionAssignment = append(client.CallOptions.GetGoldengateConnectionAssignment, gax.WithClientLogging(logging))
 		client.CallOptions.CreateGoldengateConnectionAssignment = append(client.CallOptions.CreateGoldengateConnectionAssignment, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateGoldengateConnectionAssignment = append(client.CallOptions.UpdateGoldengateConnectionAssignment, gax.WithClientLogging(logging))
 		client.CallOptions.DeleteGoldengateConnectionAssignment = append(client.CallOptions.DeleteGoldengateConnectionAssignment, gax.WithClientLogging(logging))
 		client.CallOptions.TestGoldengateConnectionAssignment = append(client.CallOptions.TestGoldengateConnectionAssignment, gax.WithClientLogging(logging))
+		client.CallOptions.ListDatabaseConnections = append(client.CallOptions.ListDatabaseConnections, gax.WithClientLogging(logging))
+		client.CallOptions.GetDatabaseConnection = append(client.CallOptions.GetDatabaseConnection, gax.WithClientLogging(logging))
+		client.CallOptions.CreateDatabaseConnection = append(client.CallOptions.CreateDatabaseConnection, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateDatabaseConnection = append(client.CallOptions.UpdateDatabaseConnection, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteDatabaseConnection = append(client.CallOptions.DeleteDatabaseConnection, gax.WithClientLogging(logging))
+		client.CallOptions.TestDatabaseConnection = append(client.CallOptions.TestDatabaseConnection, gax.WithClientLogging(logging))
+		client.CallOptions.ExecuteSql = append(client.CallOptions.ExecuteSql, gax.WithClientLogging(logging))
 		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
 		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
 		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
@@ -2768,7 +3333,11 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -2873,13 +3442,20 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		callOpts.ListCloudExadataInfrastructures = append(callOpts.ListCloudExadataInfrastructures, gax.WithClientMetrics(metrics))
 		callOpts.GetCloudExadataInfrastructure = append(callOpts.GetCloudExadataInfrastructure, gax.WithClientMetrics(metrics))
 		callOpts.CreateCloudExadataInfrastructure = append(callOpts.CreateCloudExadataInfrastructure, gax.WithClientMetrics(metrics))
+		callOpts.UpdateCloudExadataInfrastructure = append(callOpts.UpdateCloudExadataInfrastructure, gax.WithClientMetrics(metrics))
 		callOpts.DeleteCloudExadataInfrastructure = append(callOpts.DeleteCloudExadataInfrastructure, gax.WithClientMetrics(metrics))
 		callOpts.ConfigureExascaleCloudExadataInfrastructure = append(callOpts.ConfigureExascaleCloudExadataInfrastructure, gax.WithClientMetrics(metrics))
 		callOpts.ListCloudVmClusters = append(callOpts.ListCloudVmClusters, gax.WithClientMetrics(metrics))
 		callOpts.GetCloudVmCluster = append(callOpts.GetCloudVmCluster, gax.WithClientMetrics(metrics))
 		callOpts.CreateCloudVmCluster = append(callOpts.CreateCloudVmCluster, gax.WithClientMetrics(metrics))
+		callOpts.UpdateCloudVmCluster = append(callOpts.UpdateCloudVmCluster, gax.WithClientMetrics(metrics))
 		callOpts.DeleteCloudVmCluster = append(callOpts.DeleteCloudVmCluster, gax.WithClientMetrics(metrics))
+		callOpts.EnableCloudVmClusterIdentityConnector = append(callOpts.EnableCloudVmClusterIdentityConnector, gax.WithClientMetrics(metrics))
+		callOpts.DisableCloudVmClusterIdentityConnector = append(callOpts.DisableCloudVmClusterIdentityConnector, gax.WithClientMetrics(metrics))
+		callOpts.EnableExadbVmClusterIdentityConnector = append(callOpts.EnableExadbVmClusterIdentityConnector, gax.WithClientMetrics(metrics))
+		callOpts.DisableExadbVmClusterIdentityConnector = append(callOpts.DisableExadbVmClusterIdentityConnector, gax.WithClientMetrics(metrics))
 		callOpts.ListEntitlements = append(callOpts.ListEntitlements, gax.WithClientMetrics(metrics))
+		callOpts.ListFlexComponents = append(callOpts.ListFlexComponents, gax.WithClientMetrics(metrics))
 		callOpts.ListDbServers = append(callOpts.ListDbServers, gax.WithClientMetrics(metrics))
 		callOpts.ListDbNodes = append(callOpts.ListDbNodes, gax.WithClientMetrics(metrics))
 		callOpts.ListGiVersions = append(callOpts.ListGiVersions, gax.WithClientMetrics(metrics))
@@ -2905,14 +3481,17 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		callOpts.ListOdbNetworks = append(callOpts.ListOdbNetworks, gax.WithClientMetrics(metrics))
 		callOpts.GetOdbNetwork = append(callOpts.GetOdbNetwork, gax.WithClientMetrics(metrics))
 		callOpts.CreateOdbNetwork = append(callOpts.CreateOdbNetwork, gax.WithClientMetrics(metrics))
+		callOpts.UpdateOdbNetwork = append(callOpts.UpdateOdbNetwork, gax.WithClientMetrics(metrics))
 		callOpts.DeleteOdbNetwork = append(callOpts.DeleteOdbNetwork, gax.WithClientMetrics(metrics))
 		callOpts.ListOdbSubnets = append(callOpts.ListOdbSubnets, gax.WithClientMetrics(metrics))
 		callOpts.GetOdbSubnet = append(callOpts.GetOdbSubnet, gax.WithClientMetrics(metrics))
 		callOpts.CreateOdbSubnet = append(callOpts.CreateOdbSubnet, gax.WithClientMetrics(metrics))
+		callOpts.UpdateOdbSubnet = append(callOpts.UpdateOdbSubnet, gax.WithClientMetrics(metrics))
 		callOpts.DeleteOdbSubnet = append(callOpts.DeleteOdbSubnet, gax.WithClientMetrics(metrics))
 		callOpts.ListOdbDnsZones = append(callOpts.ListOdbDnsZones, gax.WithClientMetrics(metrics))
 		callOpts.GetOdbDnsZone = append(callOpts.GetOdbDnsZone, gax.WithClientMetrics(metrics))
 		callOpts.CreateOdbDnsZone = append(callOpts.CreateOdbDnsZone, gax.WithClientMetrics(metrics))
+		callOpts.UpdateOdbDnsZone = append(callOpts.UpdateOdbDnsZone, gax.WithClientMetrics(metrics))
 		callOpts.DeleteOdbDnsZone = append(callOpts.DeleteOdbDnsZone, gax.WithClientMetrics(metrics))
 		callOpts.ListExadbVmClusters = append(callOpts.ListExadbVmClusters, gax.WithClientMetrics(metrics))
 		callOpts.GetExadbVmCluster = append(callOpts.GetExadbVmCluster, gax.WithClientMetrics(metrics))
@@ -2923,8 +3502,10 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		callOpts.ListExascaleDbStorageVaults = append(callOpts.ListExascaleDbStorageVaults, gax.WithClientMetrics(metrics))
 		callOpts.GetExascaleDbStorageVault = append(callOpts.GetExascaleDbStorageVault, gax.WithClientMetrics(metrics))
 		callOpts.CreateExascaleDbStorageVault = append(callOpts.CreateExascaleDbStorageVault, gax.WithClientMetrics(metrics))
+		callOpts.UpdateExascaleDbStorageVault = append(callOpts.UpdateExascaleDbStorageVault, gax.WithClientMetrics(metrics))
 		callOpts.DeleteExascaleDbStorageVault = append(callOpts.DeleteExascaleDbStorageVault, gax.WithClientMetrics(metrics))
 		callOpts.ListDbSystemInitialStorageSizes = append(callOpts.ListDbSystemInitialStorageSizes, gax.WithClientMetrics(metrics))
+		callOpts.ListDbSystemComputePerformances = append(callOpts.ListDbSystemComputePerformances, gax.WithClientMetrics(metrics))
 		callOpts.ListDatabases = append(callOpts.ListDatabases, gax.WithClientMetrics(metrics))
 		callOpts.GetDatabase = append(callOpts.GetDatabase, gax.WithClientMetrics(metrics))
 		callOpts.ListPluggableDatabases = append(callOpts.ListPluggableDatabases, gax.WithClientMetrics(metrics))
@@ -2932,16 +3513,19 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		callOpts.ListDbSystems = append(callOpts.ListDbSystems, gax.WithClientMetrics(metrics))
 		callOpts.GetDbSystem = append(callOpts.GetDbSystem, gax.WithClientMetrics(metrics))
 		callOpts.CreateDbSystem = append(callOpts.CreateDbSystem, gax.WithClientMetrics(metrics))
+		callOpts.UpdateDbSystem = append(callOpts.UpdateDbSystem, gax.WithClientMetrics(metrics))
 		callOpts.DeleteDbSystem = append(callOpts.DeleteDbSystem, gax.WithClientMetrics(metrics))
 		callOpts.ListGoldengateDeployments = append(callOpts.ListGoldengateDeployments, gax.WithClientMetrics(metrics))
 		callOpts.GetGoldengateDeployment = append(callOpts.GetGoldengateDeployment, gax.WithClientMetrics(metrics))
 		callOpts.CreateGoldengateDeployment = append(callOpts.CreateGoldengateDeployment, gax.WithClientMetrics(metrics))
+		callOpts.UpdateGoldengateDeployment = append(callOpts.UpdateGoldengateDeployment, gax.WithClientMetrics(metrics))
 		callOpts.DeleteGoldengateDeployment = append(callOpts.DeleteGoldengateDeployment, gax.WithClientMetrics(metrics))
 		callOpts.StopGoldengateDeployment = append(callOpts.StopGoldengateDeployment, gax.WithClientMetrics(metrics))
 		callOpts.StartGoldengateDeployment = append(callOpts.StartGoldengateDeployment, gax.WithClientMetrics(metrics))
 		callOpts.ListGoldengateConnections = append(callOpts.ListGoldengateConnections, gax.WithClientMetrics(metrics))
 		callOpts.GetGoldengateConnection = append(callOpts.GetGoldengateConnection, gax.WithClientMetrics(metrics))
 		callOpts.CreateGoldengateConnection = append(callOpts.CreateGoldengateConnection, gax.WithClientMetrics(metrics))
+		callOpts.UpdateGoldengateConnection = append(callOpts.UpdateGoldengateConnection, gax.WithClientMetrics(metrics))
 		callOpts.DeleteGoldengateConnection = append(callOpts.DeleteGoldengateConnection, gax.WithClientMetrics(metrics))
 		callOpts.ListGoldengateDeploymentVersions = append(callOpts.ListGoldengateDeploymentVersions, gax.WithClientMetrics(metrics))
 		callOpts.ListGoldengateDeploymentTypes = append(callOpts.ListGoldengateDeploymentTypes, gax.WithClientMetrics(metrics))
@@ -2952,8 +3536,16 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		callOpts.ListGoldengateConnectionAssignments = append(callOpts.ListGoldengateConnectionAssignments, gax.WithClientMetrics(metrics))
 		callOpts.GetGoldengateConnectionAssignment = append(callOpts.GetGoldengateConnectionAssignment, gax.WithClientMetrics(metrics))
 		callOpts.CreateGoldengateConnectionAssignment = append(callOpts.CreateGoldengateConnectionAssignment, gax.WithClientMetrics(metrics))
+		callOpts.UpdateGoldengateConnectionAssignment = append(callOpts.UpdateGoldengateConnectionAssignment, gax.WithClientMetrics(metrics))
 		callOpts.DeleteGoldengateConnectionAssignment = append(callOpts.DeleteGoldengateConnectionAssignment, gax.WithClientMetrics(metrics))
 		callOpts.TestGoldengateConnectionAssignment = append(callOpts.TestGoldengateConnectionAssignment, gax.WithClientMetrics(metrics))
+		callOpts.ListDatabaseConnections = append(callOpts.ListDatabaseConnections, gax.WithClientMetrics(metrics))
+		callOpts.GetDatabaseConnection = append(callOpts.GetDatabaseConnection, gax.WithClientMetrics(metrics))
+		callOpts.CreateDatabaseConnection = append(callOpts.CreateDatabaseConnection, gax.WithClientMetrics(metrics))
+		callOpts.UpdateDatabaseConnection = append(callOpts.UpdateDatabaseConnection, gax.WithClientMetrics(metrics))
+		callOpts.DeleteDatabaseConnection = append(callOpts.DeleteDatabaseConnection, gax.WithClientMetrics(metrics))
+		callOpts.TestDatabaseConnection = append(callOpts.TestDatabaseConnection, gax.WithClientMetrics(metrics))
+		callOpts.ExecuteSql = append(callOpts.ExecuteSql, gax.WithClientMetrics(metrics))
 		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientMetrics(metrics))
 		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientMetrics(metrics))
 		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientMetrics(metrics))
@@ -2975,13 +3567,20 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		callOpts.ListCloudExadataInfrastructures = append(callOpts.ListCloudExadataInfrastructures, gax.WithClientTracing(tracing))
 		callOpts.GetCloudExadataInfrastructure = append(callOpts.GetCloudExadataInfrastructure, gax.WithClientTracing(tracing))
 		callOpts.CreateCloudExadataInfrastructure = append(callOpts.CreateCloudExadataInfrastructure, gax.WithClientTracing(tracing))
+		callOpts.UpdateCloudExadataInfrastructure = append(callOpts.UpdateCloudExadataInfrastructure, gax.WithClientTracing(tracing))
 		callOpts.DeleteCloudExadataInfrastructure = append(callOpts.DeleteCloudExadataInfrastructure, gax.WithClientTracing(tracing))
 		callOpts.ConfigureExascaleCloudExadataInfrastructure = append(callOpts.ConfigureExascaleCloudExadataInfrastructure, gax.WithClientTracing(tracing))
 		callOpts.ListCloudVmClusters = append(callOpts.ListCloudVmClusters, gax.WithClientTracing(tracing))
 		callOpts.GetCloudVmCluster = append(callOpts.GetCloudVmCluster, gax.WithClientTracing(tracing))
 		callOpts.CreateCloudVmCluster = append(callOpts.CreateCloudVmCluster, gax.WithClientTracing(tracing))
+		callOpts.UpdateCloudVmCluster = append(callOpts.UpdateCloudVmCluster, gax.WithClientTracing(tracing))
 		callOpts.DeleteCloudVmCluster = append(callOpts.DeleteCloudVmCluster, gax.WithClientTracing(tracing))
+		callOpts.EnableCloudVmClusterIdentityConnector = append(callOpts.EnableCloudVmClusterIdentityConnector, gax.WithClientTracing(tracing))
+		callOpts.DisableCloudVmClusterIdentityConnector = append(callOpts.DisableCloudVmClusterIdentityConnector, gax.WithClientTracing(tracing))
+		callOpts.EnableExadbVmClusterIdentityConnector = append(callOpts.EnableExadbVmClusterIdentityConnector, gax.WithClientTracing(tracing))
+		callOpts.DisableExadbVmClusterIdentityConnector = append(callOpts.DisableExadbVmClusterIdentityConnector, gax.WithClientTracing(tracing))
 		callOpts.ListEntitlements = append(callOpts.ListEntitlements, gax.WithClientTracing(tracing))
+		callOpts.ListFlexComponents = append(callOpts.ListFlexComponents, gax.WithClientTracing(tracing))
 		callOpts.ListDbServers = append(callOpts.ListDbServers, gax.WithClientTracing(tracing))
 		callOpts.ListDbNodes = append(callOpts.ListDbNodes, gax.WithClientTracing(tracing))
 		callOpts.ListGiVersions = append(callOpts.ListGiVersions, gax.WithClientTracing(tracing))
@@ -3007,14 +3606,17 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		callOpts.ListOdbNetworks = append(callOpts.ListOdbNetworks, gax.WithClientTracing(tracing))
 		callOpts.GetOdbNetwork = append(callOpts.GetOdbNetwork, gax.WithClientTracing(tracing))
 		callOpts.CreateOdbNetwork = append(callOpts.CreateOdbNetwork, gax.WithClientTracing(tracing))
+		callOpts.UpdateOdbNetwork = append(callOpts.UpdateOdbNetwork, gax.WithClientTracing(tracing))
 		callOpts.DeleteOdbNetwork = append(callOpts.DeleteOdbNetwork, gax.WithClientTracing(tracing))
 		callOpts.ListOdbSubnets = append(callOpts.ListOdbSubnets, gax.WithClientTracing(tracing))
 		callOpts.GetOdbSubnet = append(callOpts.GetOdbSubnet, gax.WithClientTracing(tracing))
 		callOpts.CreateOdbSubnet = append(callOpts.CreateOdbSubnet, gax.WithClientTracing(tracing))
+		callOpts.UpdateOdbSubnet = append(callOpts.UpdateOdbSubnet, gax.WithClientTracing(tracing))
 		callOpts.DeleteOdbSubnet = append(callOpts.DeleteOdbSubnet, gax.WithClientTracing(tracing))
 		callOpts.ListOdbDnsZones = append(callOpts.ListOdbDnsZones, gax.WithClientTracing(tracing))
 		callOpts.GetOdbDnsZone = append(callOpts.GetOdbDnsZone, gax.WithClientTracing(tracing))
 		callOpts.CreateOdbDnsZone = append(callOpts.CreateOdbDnsZone, gax.WithClientTracing(tracing))
+		callOpts.UpdateOdbDnsZone = append(callOpts.UpdateOdbDnsZone, gax.WithClientTracing(tracing))
 		callOpts.DeleteOdbDnsZone = append(callOpts.DeleteOdbDnsZone, gax.WithClientTracing(tracing))
 		callOpts.ListExadbVmClusters = append(callOpts.ListExadbVmClusters, gax.WithClientTracing(tracing))
 		callOpts.GetExadbVmCluster = append(callOpts.GetExadbVmCluster, gax.WithClientTracing(tracing))
@@ -3025,8 +3627,10 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		callOpts.ListExascaleDbStorageVaults = append(callOpts.ListExascaleDbStorageVaults, gax.WithClientTracing(tracing))
 		callOpts.GetExascaleDbStorageVault = append(callOpts.GetExascaleDbStorageVault, gax.WithClientTracing(tracing))
 		callOpts.CreateExascaleDbStorageVault = append(callOpts.CreateExascaleDbStorageVault, gax.WithClientTracing(tracing))
+		callOpts.UpdateExascaleDbStorageVault = append(callOpts.UpdateExascaleDbStorageVault, gax.WithClientTracing(tracing))
 		callOpts.DeleteExascaleDbStorageVault = append(callOpts.DeleteExascaleDbStorageVault, gax.WithClientTracing(tracing))
 		callOpts.ListDbSystemInitialStorageSizes = append(callOpts.ListDbSystemInitialStorageSizes, gax.WithClientTracing(tracing))
+		callOpts.ListDbSystemComputePerformances = append(callOpts.ListDbSystemComputePerformances, gax.WithClientTracing(tracing))
 		callOpts.ListDatabases = append(callOpts.ListDatabases, gax.WithClientTracing(tracing))
 		callOpts.GetDatabase = append(callOpts.GetDatabase, gax.WithClientTracing(tracing))
 		callOpts.ListPluggableDatabases = append(callOpts.ListPluggableDatabases, gax.WithClientTracing(tracing))
@@ -3034,16 +3638,19 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		callOpts.ListDbSystems = append(callOpts.ListDbSystems, gax.WithClientTracing(tracing))
 		callOpts.GetDbSystem = append(callOpts.GetDbSystem, gax.WithClientTracing(tracing))
 		callOpts.CreateDbSystem = append(callOpts.CreateDbSystem, gax.WithClientTracing(tracing))
+		callOpts.UpdateDbSystem = append(callOpts.UpdateDbSystem, gax.WithClientTracing(tracing))
 		callOpts.DeleteDbSystem = append(callOpts.DeleteDbSystem, gax.WithClientTracing(tracing))
 		callOpts.ListGoldengateDeployments = append(callOpts.ListGoldengateDeployments, gax.WithClientTracing(tracing))
 		callOpts.GetGoldengateDeployment = append(callOpts.GetGoldengateDeployment, gax.WithClientTracing(tracing))
 		callOpts.CreateGoldengateDeployment = append(callOpts.CreateGoldengateDeployment, gax.WithClientTracing(tracing))
+		callOpts.UpdateGoldengateDeployment = append(callOpts.UpdateGoldengateDeployment, gax.WithClientTracing(tracing))
 		callOpts.DeleteGoldengateDeployment = append(callOpts.DeleteGoldengateDeployment, gax.WithClientTracing(tracing))
 		callOpts.StopGoldengateDeployment = append(callOpts.StopGoldengateDeployment, gax.WithClientTracing(tracing))
 		callOpts.StartGoldengateDeployment = append(callOpts.StartGoldengateDeployment, gax.WithClientTracing(tracing))
 		callOpts.ListGoldengateConnections = append(callOpts.ListGoldengateConnections, gax.WithClientTracing(tracing))
 		callOpts.GetGoldengateConnection = append(callOpts.GetGoldengateConnection, gax.WithClientTracing(tracing))
 		callOpts.CreateGoldengateConnection = append(callOpts.CreateGoldengateConnection, gax.WithClientTracing(tracing))
+		callOpts.UpdateGoldengateConnection = append(callOpts.UpdateGoldengateConnection, gax.WithClientTracing(tracing))
 		callOpts.DeleteGoldengateConnection = append(callOpts.DeleteGoldengateConnection, gax.WithClientTracing(tracing))
 		callOpts.ListGoldengateDeploymentVersions = append(callOpts.ListGoldengateDeploymentVersions, gax.WithClientTracing(tracing))
 		callOpts.ListGoldengateDeploymentTypes = append(callOpts.ListGoldengateDeploymentTypes, gax.WithClientTracing(tracing))
@@ -3054,8 +3661,16 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		callOpts.ListGoldengateConnectionAssignments = append(callOpts.ListGoldengateConnectionAssignments, gax.WithClientTracing(tracing))
 		callOpts.GetGoldengateConnectionAssignment = append(callOpts.GetGoldengateConnectionAssignment, gax.WithClientTracing(tracing))
 		callOpts.CreateGoldengateConnectionAssignment = append(callOpts.CreateGoldengateConnectionAssignment, gax.WithClientTracing(tracing))
+		callOpts.UpdateGoldengateConnectionAssignment = append(callOpts.UpdateGoldengateConnectionAssignment, gax.WithClientTracing(tracing))
 		callOpts.DeleteGoldengateConnectionAssignment = append(callOpts.DeleteGoldengateConnectionAssignment, gax.WithClientTracing(tracing))
 		callOpts.TestGoldengateConnectionAssignment = append(callOpts.TestGoldengateConnectionAssignment, gax.WithClientTracing(tracing))
+		callOpts.ListDatabaseConnections = append(callOpts.ListDatabaseConnections, gax.WithClientTracing(tracing))
+		callOpts.GetDatabaseConnection = append(callOpts.GetDatabaseConnection, gax.WithClientTracing(tracing))
+		callOpts.CreateDatabaseConnection = append(callOpts.CreateDatabaseConnection, gax.WithClientTracing(tracing))
+		callOpts.UpdateDatabaseConnection = append(callOpts.UpdateDatabaseConnection, gax.WithClientTracing(tracing))
+		callOpts.DeleteDatabaseConnection = append(callOpts.DeleteDatabaseConnection, gax.WithClientTracing(tracing))
+		callOpts.TestDatabaseConnection = append(callOpts.TestDatabaseConnection, gax.WithClientTracing(tracing))
+		callOpts.ExecuteSql = append(callOpts.ExecuteSql, gax.WithClientTracing(tracing))
 		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientTracing(tracing))
 		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientTracing(tracing))
 		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientTracing(tracing))
@@ -3078,13 +3693,20 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		callOpts.ListCloudExadataInfrastructures = append(callOpts.ListCloudExadataInfrastructures, gax.WithClientLogging(logging))
 		callOpts.GetCloudExadataInfrastructure = append(callOpts.GetCloudExadataInfrastructure, gax.WithClientLogging(logging))
 		callOpts.CreateCloudExadataInfrastructure = append(callOpts.CreateCloudExadataInfrastructure, gax.WithClientLogging(logging))
+		callOpts.UpdateCloudExadataInfrastructure = append(callOpts.UpdateCloudExadataInfrastructure, gax.WithClientLogging(logging))
 		callOpts.DeleteCloudExadataInfrastructure = append(callOpts.DeleteCloudExadataInfrastructure, gax.WithClientLogging(logging))
 		callOpts.ConfigureExascaleCloudExadataInfrastructure = append(callOpts.ConfigureExascaleCloudExadataInfrastructure, gax.WithClientLogging(logging))
 		callOpts.ListCloudVmClusters = append(callOpts.ListCloudVmClusters, gax.WithClientLogging(logging))
 		callOpts.GetCloudVmCluster = append(callOpts.GetCloudVmCluster, gax.WithClientLogging(logging))
 		callOpts.CreateCloudVmCluster = append(callOpts.CreateCloudVmCluster, gax.WithClientLogging(logging))
+		callOpts.UpdateCloudVmCluster = append(callOpts.UpdateCloudVmCluster, gax.WithClientLogging(logging))
 		callOpts.DeleteCloudVmCluster = append(callOpts.DeleteCloudVmCluster, gax.WithClientLogging(logging))
+		callOpts.EnableCloudVmClusterIdentityConnector = append(callOpts.EnableCloudVmClusterIdentityConnector, gax.WithClientLogging(logging))
+		callOpts.DisableCloudVmClusterIdentityConnector = append(callOpts.DisableCloudVmClusterIdentityConnector, gax.WithClientLogging(logging))
+		callOpts.EnableExadbVmClusterIdentityConnector = append(callOpts.EnableExadbVmClusterIdentityConnector, gax.WithClientLogging(logging))
+		callOpts.DisableExadbVmClusterIdentityConnector = append(callOpts.DisableExadbVmClusterIdentityConnector, gax.WithClientLogging(logging))
 		callOpts.ListEntitlements = append(callOpts.ListEntitlements, gax.WithClientLogging(logging))
+		callOpts.ListFlexComponents = append(callOpts.ListFlexComponents, gax.WithClientLogging(logging))
 		callOpts.ListDbServers = append(callOpts.ListDbServers, gax.WithClientLogging(logging))
 		callOpts.ListDbNodes = append(callOpts.ListDbNodes, gax.WithClientLogging(logging))
 		callOpts.ListGiVersions = append(callOpts.ListGiVersions, gax.WithClientLogging(logging))
@@ -3110,14 +3732,17 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		callOpts.ListOdbNetworks = append(callOpts.ListOdbNetworks, gax.WithClientLogging(logging))
 		callOpts.GetOdbNetwork = append(callOpts.GetOdbNetwork, gax.WithClientLogging(logging))
 		callOpts.CreateOdbNetwork = append(callOpts.CreateOdbNetwork, gax.WithClientLogging(logging))
+		callOpts.UpdateOdbNetwork = append(callOpts.UpdateOdbNetwork, gax.WithClientLogging(logging))
 		callOpts.DeleteOdbNetwork = append(callOpts.DeleteOdbNetwork, gax.WithClientLogging(logging))
 		callOpts.ListOdbSubnets = append(callOpts.ListOdbSubnets, gax.WithClientLogging(logging))
 		callOpts.GetOdbSubnet = append(callOpts.GetOdbSubnet, gax.WithClientLogging(logging))
 		callOpts.CreateOdbSubnet = append(callOpts.CreateOdbSubnet, gax.WithClientLogging(logging))
+		callOpts.UpdateOdbSubnet = append(callOpts.UpdateOdbSubnet, gax.WithClientLogging(logging))
 		callOpts.DeleteOdbSubnet = append(callOpts.DeleteOdbSubnet, gax.WithClientLogging(logging))
 		callOpts.ListOdbDnsZones = append(callOpts.ListOdbDnsZones, gax.WithClientLogging(logging))
 		callOpts.GetOdbDnsZone = append(callOpts.GetOdbDnsZone, gax.WithClientLogging(logging))
 		callOpts.CreateOdbDnsZone = append(callOpts.CreateOdbDnsZone, gax.WithClientLogging(logging))
+		callOpts.UpdateOdbDnsZone = append(callOpts.UpdateOdbDnsZone, gax.WithClientLogging(logging))
 		callOpts.DeleteOdbDnsZone = append(callOpts.DeleteOdbDnsZone, gax.WithClientLogging(logging))
 		callOpts.ListExadbVmClusters = append(callOpts.ListExadbVmClusters, gax.WithClientLogging(logging))
 		callOpts.GetExadbVmCluster = append(callOpts.GetExadbVmCluster, gax.WithClientLogging(logging))
@@ -3128,8 +3753,10 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		callOpts.ListExascaleDbStorageVaults = append(callOpts.ListExascaleDbStorageVaults, gax.WithClientLogging(logging))
 		callOpts.GetExascaleDbStorageVault = append(callOpts.GetExascaleDbStorageVault, gax.WithClientLogging(logging))
 		callOpts.CreateExascaleDbStorageVault = append(callOpts.CreateExascaleDbStorageVault, gax.WithClientLogging(logging))
+		callOpts.UpdateExascaleDbStorageVault = append(callOpts.UpdateExascaleDbStorageVault, gax.WithClientLogging(logging))
 		callOpts.DeleteExascaleDbStorageVault = append(callOpts.DeleteExascaleDbStorageVault, gax.WithClientLogging(logging))
 		callOpts.ListDbSystemInitialStorageSizes = append(callOpts.ListDbSystemInitialStorageSizes, gax.WithClientLogging(logging))
+		callOpts.ListDbSystemComputePerformances = append(callOpts.ListDbSystemComputePerformances, gax.WithClientLogging(logging))
 		callOpts.ListDatabases = append(callOpts.ListDatabases, gax.WithClientLogging(logging))
 		callOpts.GetDatabase = append(callOpts.GetDatabase, gax.WithClientLogging(logging))
 		callOpts.ListPluggableDatabases = append(callOpts.ListPluggableDatabases, gax.WithClientLogging(logging))
@@ -3137,16 +3764,19 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		callOpts.ListDbSystems = append(callOpts.ListDbSystems, gax.WithClientLogging(logging))
 		callOpts.GetDbSystem = append(callOpts.GetDbSystem, gax.WithClientLogging(logging))
 		callOpts.CreateDbSystem = append(callOpts.CreateDbSystem, gax.WithClientLogging(logging))
+		callOpts.UpdateDbSystem = append(callOpts.UpdateDbSystem, gax.WithClientLogging(logging))
 		callOpts.DeleteDbSystem = append(callOpts.DeleteDbSystem, gax.WithClientLogging(logging))
 		callOpts.ListGoldengateDeployments = append(callOpts.ListGoldengateDeployments, gax.WithClientLogging(logging))
 		callOpts.GetGoldengateDeployment = append(callOpts.GetGoldengateDeployment, gax.WithClientLogging(logging))
 		callOpts.CreateGoldengateDeployment = append(callOpts.CreateGoldengateDeployment, gax.WithClientLogging(logging))
+		callOpts.UpdateGoldengateDeployment = append(callOpts.UpdateGoldengateDeployment, gax.WithClientLogging(logging))
 		callOpts.DeleteGoldengateDeployment = append(callOpts.DeleteGoldengateDeployment, gax.WithClientLogging(logging))
 		callOpts.StopGoldengateDeployment = append(callOpts.StopGoldengateDeployment, gax.WithClientLogging(logging))
 		callOpts.StartGoldengateDeployment = append(callOpts.StartGoldengateDeployment, gax.WithClientLogging(logging))
 		callOpts.ListGoldengateConnections = append(callOpts.ListGoldengateConnections, gax.WithClientLogging(logging))
 		callOpts.GetGoldengateConnection = append(callOpts.GetGoldengateConnection, gax.WithClientLogging(logging))
 		callOpts.CreateGoldengateConnection = append(callOpts.CreateGoldengateConnection, gax.WithClientLogging(logging))
+		callOpts.UpdateGoldengateConnection = append(callOpts.UpdateGoldengateConnection, gax.WithClientLogging(logging))
 		callOpts.DeleteGoldengateConnection = append(callOpts.DeleteGoldengateConnection, gax.WithClientLogging(logging))
 		callOpts.ListGoldengateDeploymentVersions = append(callOpts.ListGoldengateDeploymentVersions, gax.WithClientLogging(logging))
 		callOpts.ListGoldengateDeploymentTypes = append(callOpts.ListGoldengateDeploymentTypes, gax.WithClientLogging(logging))
@@ -3157,8 +3787,16 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		callOpts.ListGoldengateConnectionAssignments = append(callOpts.ListGoldengateConnectionAssignments, gax.WithClientLogging(logging))
 		callOpts.GetGoldengateConnectionAssignment = append(callOpts.GetGoldengateConnectionAssignment, gax.WithClientLogging(logging))
 		callOpts.CreateGoldengateConnectionAssignment = append(callOpts.CreateGoldengateConnectionAssignment, gax.WithClientLogging(logging))
+		callOpts.UpdateGoldengateConnectionAssignment = append(callOpts.UpdateGoldengateConnectionAssignment, gax.WithClientLogging(logging))
 		callOpts.DeleteGoldengateConnectionAssignment = append(callOpts.DeleteGoldengateConnectionAssignment, gax.WithClientLogging(logging))
 		callOpts.TestGoldengateConnectionAssignment = append(callOpts.TestGoldengateConnectionAssignment, gax.WithClientLogging(logging))
+		callOpts.ListDatabaseConnections = append(callOpts.ListDatabaseConnections, gax.WithClientLogging(logging))
+		callOpts.GetDatabaseConnection = append(callOpts.GetDatabaseConnection, gax.WithClientLogging(logging))
+		callOpts.CreateDatabaseConnection = append(callOpts.CreateDatabaseConnection, gax.WithClientLogging(logging))
+		callOpts.UpdateDatabaseConnection = append(callOpts.UpdateDatabaseConnection, gax.WithClientLogging(logging))
+		callOpts.DeleteDatabaseConnection = append(callOpts.DeleteDatabaseConnection, gax.WithClientLogging(logging))
+		callOpts.TestDatabaseConnection = append(callOpts.TestDatabaseConnection, gax.WithClientLogging(logging))
+		callOpts.ExecuteSql = append(callOpts.ExecuteSql, gax.WithClientLogging(logging))
 		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientLogging(logging))
 		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientLogging(logging))
 		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientLogging(logging))
@@ -3170,6 +3808,7 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -3310,6 +3949,33 @@ func (c *gRPCClient) CreateCloudExadataInfrastructure(ctx context.Context, req *
 		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
 	}
 	return &CreateCloudExadataInfrastructureOperation{
+		lro: lro,
+	}, nil
+}
+
+func (c *gRPCClient) UpdateCloudExadataInfrastructure(ctx context.Context, req *oracledatabasepb.UpdateCloudExadataInfrastructureRequest, opts ...gax.CallOption) (*UpdateCloudExadataInfrastructureOperation, error) {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "cloud_exadata_infrastructure.name", url.QueryEscape(req.GetCloudExadataInfrastructure().GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.oracledatabase.v1.OracleDatabase/UpdateCloudExadataInfrastructure")
+	}
+	opts = append((*c.CallOptions).UpdateCloudExadataInfrastructure[0:len((*c.CallOptions).UpdateCloudExadataInfrastructure):len((*c.CallOptions).UpdateCloudExadataInfrastructure)], opts...)
+	var resp *longrunningpb.Operation
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.client.UpdateCloudExadataInfrastructure, req, settings.GRPC, c.logger, "UpdateCloudExadataInfrastructure")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*oracledatabase.UpdateCloudExadataInfrastructureOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
+	return &UpdateCloudExadataInfrastructureOperation{
 		lro: lro,
 	}, nil
 }
@@ -3465,6 +4131,33 @@ func (c *gRPCClient) CreateCloudVmCluster(ctx context.Context, req *oracledataba
 	}, nil
 }
 
+func (c *gRPCClient) UpdateCloudVmCluster(ctx context.Context, req *oracledatabasepb.UpdateCloudVmClusterRequest, opts ...gax.CallOption) (*UpdateCloudVmClusterOperation, error) {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "cloud_vm_cluster.name", url.QueryEscape(req.GetCloudVmCluster().GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.oracledatabase.v1.OracleDatabase/UpdateCloudVmCluster")
+	}
+	opts = append((*c.CallOptions).UpdateCloudVmCluster[0:len((*c.CallOptions).UpdateCloudVmCluster):len((*c.CallOptions).UpdateCloudVmCluster)], opts...)
+	var resp *longrunningpb.Operation
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.client.UpdateCloudVmCluster, req, settings.GRPC, c.logger, "UpdateCloudVmCluster")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*oracledatabase.UpdateCloudVmClusterOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
+	return &UpdateCloudVmClusterOperation{
+		lro: lro,
+	}, nil
+}
+
 func (c *gRPCClient) DeleteCloudVmCluster(ctx context.Context, req *oracledatabasepb.DeleteCloudVmClusterRequest, opts ...gax.CallOption) (*DeleteCloudVmClusterOperation, error) {
 	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
 
@@ -3488,6 +4181,114 @@ func (c *gRPCClient) DeleteCloudVmCluster(ctx context.Context, req *oracledataba
 		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
 	}
 	return &DeleteCloudVmClusterOperation{
+		lro: lro,
+	}, nil
+}
+
+func (c *gRPCClient) EnableCloudVmClusterIdentityConnector(ctx context.Context, req *oracledatabasepb.EnableCloudVmClusterIdentityConnectorRequest, opts ...gax.CallOption) (*EnableCloudVmClusterIdentityConnectorOperation, error) {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.oracledatabase.v1.OracleDatabase/EnableCloudVmClusterIdentityConnector")
+	}
+	opts = append((*c.CallOptions).EnableCloudVmClusterIdentityConnector[0:len((*c.CallOptions).EnableCloudVmClusterIdentityConnector):len((*c.CallOptions).EnableCloudVmClusterIdentityConnector)], opts...)
+	var resp *longrunningpb.Operation
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.client.EnableCloudVmClusterIdentityConnector, req, settings.GRPC, c.logger, "EnableCloudVmClusterIdentityConnector")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*oracledatabase.EnableCloudVmClusterIdentityConnectorOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
+	return &EnableCloudVmClusterIdentityConnectorOperation{
+		lro: lro,
+	}, nil
+}
+
+func (c *gRPCClient) DisableCloudVmClusterIdentityConnector(ctx context.Context, req *oracledatabasepb.DisableCloudVmClusterIdentityConnectorRequest, opts ...gax.CallOption) (*DisableCloudVmClusterIdentityConnectorOperation, error) {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.oracledatabase.v1.OracleDatabase/DisableCloudVmClusterIdentityConnector")
+	}
+	opts = append((*c.CallOptions).DisableCloudVmClusterIdentityConnector[0:len((*c.CallOptions).DisableCloudVmClusterIdentityConnector):len((*c.CallOptions).DisableCloudVmClusterIdentityConnector)], opts...)
+	var resp *longrunningpb.Operation
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.client.DisableCloudVmClusterIdentityConnector, req, settings.GRPC, c.logger, "DisableCloudVmClusterIdentityConnector")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*oracledatabase.DisableCloudVmClusterIdentityConnectorOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
+	return &DisableCloudVmClusterIdentityConnectorOperation{
+		lro: lro,
+	}, nil
+}
+
+func (c *gRPCClient) EnableExadbVmClusterIdentityConnector(ctx context.Context, req *oracledatabasepb.EnableExadbVmClusterIdentityConnectorRequest, opts ...gax.CallOption) (*EnableExadbVmClusterIdentityConnectorOperation, error) {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.oracledatabase.v1.OracleDatabase/EnableExadbVmClusterIdentityConnector")
+	}
+	opts = append((*c.CallOptions).EnableExadbVmClusterIdentityConnector[0:len((*c.CallOptions).EnableExadbVmClusterIdentityConnector):len((*c.CallOptions).EnableExadbVmClusterIdentityConnector)], opts...)
+	var resp *longrunningpb.Operation
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.client.EnableExadbVmClusterIdentityConnector, req, settings.GRPC, c.logger, "EnableExadbVmClusterIdentityConnector")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*oracledatabase.EnableExadbVmClusterIdentityConnectorOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
+	return &EnableExadbVmClusterIdentityConnectorOperation{
+		lro: lro,
+	}, nil
+}
+
+func (c *gRPCClient) DisableExadbVmClusterIdentityConnector(ctx context.Context, req *oracledatabasepb.DisableExadbVmClusterIdentityConnectorRequest, opts ...gax.CallOption) (*DisableExadbVmClusterIdentityConnectorOperation, error) {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.oracledatabase.v1.OracleDatabase/DisableExadbVmClusterIdentityConnector")
+	}
+	opts = append((*c.CallOptions).DisableExadbVmClusterIdentityConnector[0:len((*c.CallOptions).DisableExadbVmClusterIdentityConnector):len((*c.CallOptions).DisableExadbVmClusterIdentityConnector)], opts...)
+	var resp *longrunningpb.Operation
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.client.DisableExadbVmClusterIdentityConnector, req, settings.GRPC, c.logger, "DisableExadbVmClusterIdentityConnector")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*oracledatabase.DisableExadbVmClusterIdentityConnectorOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
+	return &DisableExadbVmClusterIdentityConnectorOperation{
 		lro: lro,
 	}, nil
 }
@@ -3524,6 +4325,55 @@ func (c *gRPCClient) ListEntitlements(ctx context.Context, req *oracledatabasepb
 
 		it.Response = resp
 		return resp.GetEntitlements(), resp.GetNextPageToken(), nil
+	}
+	fetch := func(pageSize int, pageToken string) (string, error) {
+		items, nextPageToken, err := it.InternalFetch(pageSize, pageToken)
+		if err != nil {
+			return "", err
+		}
+		it.items = append(it.items, items...)
+		return nextPageToken, nil
+	}
+
+	it.pageInfo, it.nextFunc = iterator.NewPageInfo(fetch, it.bufLen, it.takeBuf)
+	it.pageInfo.MaxSize = int(req.GetPageSize())
+	it.pageInfo.Token = req.GetPageToken()
+
+	return it
+}
+
+func (c *gRPCClient) ListFlexComponents(ctx context.Context, req *oracledatabasepb.ListFlexComponentsRequest, opts ...gax.CallOption) *FlexComponentIterator {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.oracledatabase.v1.OracleDatabase/ListFlexComponents")
+	}
+	opts = append((*c.CallOptions).ListFlexComponents[0:len((*c.CallOptions).ListFlexComponents):len((*c.CallOptions).ListFlexComponents)], opts...)
+	it := &FlexComponentIterator{}
+	req = proto.CloneOf(req)
+	it.InternalFetch = func(pageSize int, pageToken string) ([]*oracledatabasepb.FlexComponent, string, error) {
+		resp := &oracledatabasepb.ListFlexComponentsResponse{}
+		if pageToken != "" {
+			req.PageToken = pageToken
+		}
+		if pageSize > math.MaxInt32 {
+			req.PageSize = math.MaxInt32
+		} else if pageSize != 0 {
+			req.PageSize = int32(pageSize)
+		}
+		err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+			var err error
+			resp, err = executeRPC(ctx, c.client.ListFlexComponents, req, settings.GRPC, c.logger, "ListFlexComponents")
+			return err
+		}, opts...)
+		if err != nil {
+			return nil, "", err
+		}
+
+		it.Response = resp
+		return resp.GetFlexComponents(), resp.GetNextPageToken(), nil
 	}
 	fetch := func(pageSize int, pageToken string) (string, error) {
 		items, nextPageToken, err := it.InternalFetch(pageSize, pageToken)
@@ -4412,6 +5262,33 @@ func (c *gRPCClient) CreateOdbNetwork(ctx context.Context, req *oracledatabasepb
 	}, nil
 }
 
+func (c *gRPCClient) UpdateOdbNetwork(ctx context.Context, req *oracledatabasepb.UpdateOdbNetworkRequest, opts ...gax.CallOption) (*UpdateOdbNetworkOperation, error) {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "odb_network.name", url.QueryEscape(req.GetOdbNetwork().GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.oracledatabase.v1.OracleDatabase/UpdateOdbNetwork")
+	}
+	opts = append((*c.CallOptions).UpdateOdbNetwork[0:len((*c.CallOptions).UpdateOdbNetwork):len((*c.CallOptions).UpdateOdbNetwork)], opts...)
+	var resp *longrunningpb.Operation
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.client.UpdateOdbNetwork, req, settings.GRPC, c.logger, "UpdateOdbNetwork")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*oracledatabase.UpdateOdbNetworkOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
+	return &UpdateOdbNetworkOperation{
+		lro: lro,
+	}, nil
+}
+
 func (c *gRPCClient) DeleteOdbNetwork(ctx context.Context, req *oracledatabasepb.DeleteOdbNetworkRequest, opts ...gax.CallOption) (*DeleteOdbNetworkOperation, error) {
 	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
 
@@ -4536,6 +5413,33 @@ func (c *gRPCClient) CreateOdbSubnet(ctx context.Context, req *oracledatabasepb.
 	}, nil
 }
 
+func (c *gRPCClient) UpdateOdbSubnet(ctx context.Context, req *oracledatabasepb.UpdateOdbSubnetRequest, opts ...gax.CallOption) (*UpdateOdbSubnetOperation, error) {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "odb_subnet.name", url.QueryEscape(req.GetOdbSubnet().GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.oracledatabase.v1.OracleDatabase/UpdateOdbSubnet")
+	}
+	opts = append((*c.CallOptions).UpdateOdbSubnet[0:len((*c.CallOptions).UpdateOdbSubnet):len((*c.CallOptions).UpdateOdbSubnet)], opts...)
+	var resp *longrunningpb.Operation
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.client.UpdateOdbSubnet, req, settings.GRPC, c.logger, "UpdateOdbSubnet")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*oracledatabase.UpdateOdbSubnetOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
+	return &UpdateOdbSubnetOperation{
+		lro: lro,
+	}, nil
+}
+
 func (c *gRPCClient) DeleteOdbSubnet(ctx context.Context, req *oracledatabasepb.DeleteOdbSubnetRequest, opts ...gax.CallOption) (*DeleteOdbSubnetOperation, error) {
 	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
 
@@ -4656,6 +5560,33 @@ func (c *gRPCClient) CreateOdbDnsZone(ctx context.Context, req *oracledatabasepb
 		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
 	}
 	return &CreateOdbDnsZoneOperation{
+		lro: lro,
+	}, nil
+}
+
+func (c *gRPCClient) UpdateOdbDnsZone(ctx context.Context, req *oracledatabasepb.UpdateOdbDnsZoneRequest, opts ...gax.CallOption) (*UpdateOdbDnsZoneOperation, error) {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "odb_dns_zone.name", url.QueryEscape(req.GetOdbDnsZone().GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.oracledatabase.v1.OracleDatabase/UpdateOdbDnsZone")
+	}
+	opts = append((*c.CallOptions).UpdateOdbDnsZone[0:len((*c.CallOptions).UpdateOdbDnsZone):len((*c.CallOptions).UpdateOdbDnsZone)], opts...)
+	var resp *longrunningpb.Operation
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.client.UpdateOdbDnsZone, req, settings.GRPC, c.logger, "UpdateOdbDnsZone")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*oracledatabase.UpdateOdbDnsZoneOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
+	return &UpdateOdbDnsZoneOperation{
 		lro: lro,
 	}, nil
 }
@@ -4962,6 +5893,33 @@ func (c *gRPCClient) CreateExascaleDbStorageVault(ctx context.Context, req *orac
 	}, nil
 }
 
+func (c *gRPCClient) UpdateExascaleDbStorageVault(ctx context.Context, req *oracledatabasepb.UpdateExascaleDbStorageVaultRequest, opts ...gax.CallOption) (*UpdateExascaleDbStorageVaultOperation, error) {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "exascale_db_storage_vault.name", url.QueryEscape(req.GetExascaleDbStorageVault().GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.oracledatabase.v1.OracleDatabase/UpdateExascaleDbStorageVault")
+	}
+	opts = append((*c.CallOptions).UpdateExascaleDbStorageVault[0:len((*c.CallOptions).UpdateExascaleDbStorageVault):len((*c.CallOptions).UpdateExascaleDbStorageVault)], opts...)
+	var resp *longrunningpb.Operation
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.client.UpdateExascaleDbStorageVault, req, settings.GRPC, c.logger, "UpdateExascaleDbStorageVault")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*oracledatabase.UpdateExascaleDbStorageVaultOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
+	return &UpdateExascaleDbStorageVaultOperation{
+		lro: lro,
+	}, nil
+}
+
 func (c *gRPCClient) DeleteExascaleDbStorageVault(ctx context.Context, req *oracledatabasepb.DeleteExascaleDbStorageVaultRequest, opts ...gax.CallOption) (*DeleteExascaleDbStorageVaultOperation, error) {
 	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
 
@@ -5021,6 +5979,55 @@ func (c *gRPCClient) ListDbSystemInitialStorageSizes(ctx context.Context, req *o
 
 		it.Response = resp
 		return resp.GetDbSystemInitialStorageSizes(), resp.GetNextPageToken(), nil
+	}
+	fetch := func(pageSize int, pageToken string) (string, error) {
+		items, nextPageToken, err := it.InternalFetch(pageSize, pageToken)
+		if err != nil {
+			return "", err
+		}
+		it.items = append(it.items, items...)
+		return nextPageToken, nil
+	}
+
+	it.pageInfo, it.nextFunc = iterator.NewPageInfo(fetch, it.bufLen, it.takeBuf)
+	it.pageInfo.MaxSize = int(req.GetPageSize())
+	it.pageInfo.Token = req.GetPageToken()
+
+	return it
+}
+
+func (c *gRPCClient) ListDbSystemComputePerformances(ctx context.Context, req *oracledatabasepb.ListDbSystemComputePerformancesRequest, opts ...gax.CallOption) *DbSystemComputePerformanceIterator {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.oracledatabase.v1.OracleDatabase/ListDbSystemComputePerformances")
+	}
+	opts = append((*c.CallOptions).ListDbSystemComputePerformances[0:len((*c.CallOptions).ListDbSystemComputePerformances):len((*c.CallOptions).ListDbSystemComputePerformances)], opts...)
+	it := &DbSystemComputePerformanceIterator{}
+	req = proto.CloneOf(req)
+	it.InternalFetch = func(pageSize int, pageToken string) ([]*oracledatabasepb.DbSystemComputePerformance, string, error) {
+		resp := &oracledatabasepb.ListDbSystemComputePerformancesResponse{}
+		if pageToken != "" {
+			req.PageToken = pageToken
+		}
+		if pageSize > math.MaxInt32 {
+			req.PageSize = math.MaxInt32
+		} else if pageSize != 0 {
+			req.PageSize = int32(pageSize)
+		}
+		err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+			var err error
+			resp, err = executeRPC(ctx, c.client.ListDbSystemComputePerformances, req, settings.GRPC, c.logger, "ListDbSystemComputePerformances")
+			return err
+		}, opts...)
+		if err != nil {
+			return nil, "", err
+		}
+
+		it.Response = resp
+		return resp.GetDbSystemComputePerformances(), resp.GetNextPageToken(), nil
 	}
 	fetch := func(pageSize int, pageToken string) (string, error) {
 		items, nextPageToken, err := it.InternalFetch(pageSize, pageToken)
@@ -5275,6 +6282,33 @@ func (c *gRPCClient) CreateDbSystem(ctx context.Context, req *oracledatabasepb.C
 	}, nil
 }
 
+func (c *gRPCClient) UpdateDbSystem(ctx context.Context, req *oracledatabasepb.UpdateDbSystemRequest, opts ...gax.CallOption) (*UpdateDbSystemOperation, error) {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "db_system.name", url.QueryEscape(req.GetDbSystem().GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.oracledatabase.v1.OracleDatabase/UpdateDbSystem")
+	}
+	opts = append((*c.CallOptions).UpdateDbSystem[0:len((*c.CallOptions).UpdateDbSystem):len((*c.CallOptions).UpdateDbSystem)], opts...)
+	var resp *longrunningpb.Operation
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.client.UpdateDbSystem, req, settings.GRPC, c.logger, "UpdateDbSystem")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*oracledatabase.UpdateDbSystemOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
+	return &UpdateDbSystemOperation{
+		lro: lro,
+	}, nil
+}
+
 func (c *gRPCClient) DeleteDbSystem(ctx context.Context, req *oracledatabasepb.DeleteDbSystemRequest, opts ...gax.CallOption) (*DeleteDbSystemOperation, error) {
 	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
 
@@ -5395,6 +6429,33 @@ func (c *gRPCClient) CreateGoldengateDeployment(ctx context.Context, req *oracle
 		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
 	}
 	return &CreateGoldengateDeploymentOperation{
+		lro: lro,
+	}, nil
+}
+
+func (c *gRPCClient) UpdateGoldengateDeployment(ctx context.Context, req *oracledatabasepb.UpdateGoldengateDeploymentRequest, opts ...gax.CallOption) (*UpdateGoldengateDeploymentOperation, error) {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "goldengate_deployment.name", url.QueryEscape(req.GetGoldengateDeployment().GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.oracledatabase.v1.OracleDatabase/UpdateGoldengateDeployment")
+	}
+	opts = append((*c.CallOptions).UpdateGoldengateDeployment[0:len((*c.CallOptions).UpdateGoldengateDeployment):len((*c.CallOptions).UpdateGoldengateDeployment)], opts...)
+	var resp *longrunningpb.Operation
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.client.UpdateGoldengateDeployment, req, settings.GRPC, c.logger, "UpdateGoldengateDeployment")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*oracledatabase.UpdateGoldengateDeploymentOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
+	return &UpdateGoldengateDeploymentOperation{
 		lro: lro,
 	}, nil
 }
@@ -5573,6 +6634,33 @@ func (c *gRPCClient) CreateGoldengateConnection(ctx context.Context, req *oracle
 		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
 	}
 	return &CreateGoldengateConnectionOperation{
+		lro: lro,
+	}, nil
+}
+
+func (c *gRPCClient) UpdateGoldengateConnection(ctx context.Context, req *oracledatabasepb.UpdateGoldengateConnectionRequest, opts ...gax.CallOption) (*UpdateGoldengateConnectionOperation, error) {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "goldengate_connection.name", url.QueryEscape(req.GetGoldengateConnection().GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.oracledatabase.v1.OracleDatabase/UpdateGoldengateConnection")
+	}
+	opts = append((*c.CallOptions).UpdateGoldengateConnection[0:len((*c.CallOptions).UpdateGoldengateConnection):len((*c.CallOptions).UpdateGoldengateConnection)], opts...)
+	var resp *longrunningpb.Operation
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.client.UpdateGoldengateConnection, req, settings.GRPC, c.logger, "UpdateGoldengateConnection")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*oracledatabase.UpdateGoldengateConnectionOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
+	return &UpdateGoldengateConnectionOperation{
 		lro: lro,
 	}, nil
 }
@@ -5995,6 +7083,33 @@ func (c *gRPCClient) CreateGoldengateConnectionAssignment(ctx context.Context, r
 	}, nil
 }
 
+func (c *gRPCClient) UpdateGoldengateConnectionAssignment(ctx context.Context, req *oracledatabasepb.UpdateGoldengateConnectionAssignmentRequest, opts ...gax.CallOption) (*UpdateGoldengateConnectionAssignmentOperation, error) {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "goldengate_connection_assignment.name", url.QueryEscape(req.GetGoldengateConnectionAssignment().GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.oracledatabase.v1.OracleDatabase/UpdateGoldengateConnectionAssignment")
+	}
+	opts = append((*c.CallOptions).UpdateGoldengateConnectionAssignment[0:len((*c.CallOptions).UpdateGoldengateConnectionAssignment):len((*c.CallOptions).UpdateGoldengateConnectionAssignment)], opts...)
+	var resp *longrunningpb.Operation
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.client.UpdateGoldengateConnectionAssignment, req, settings.GRPC, c.logger, "UpdateGoldengateConnectionAssignment")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*oracledatabase.UpdateGoldengateConnectionAssignmentOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
+	return &UpdateGoldengateConnectionAssignmentOperation{
+		lro: lro,
+	}, nil
+}
+
 func (c *gRPCClient) DeleteGoldengateConnectionAssignment(ctx context.Context, req *oracledatabasepb.DeleteGoldengateConnectionAssignmentRequest, opts ...gax.CallOption) (*DeleteGoldengateConnectionAssignmentOperation, error) {
 	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
 
@@ -6035,6 +7150,199 @@ func (c *gRPCClient) TestGoldengateConnectionAssignment(ctx context.Context, req
 	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		var err error
 		resp, err = executeRPC(ctx, c.client.TestGoldengateConnectionAssignment, req, settings.GRPC, c.logger, "TestGoldengateConnectionAssignment")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return resp, nil
+}
+
+func (c *gRPCClient) ListDatabaseConnections(ctx context.Context, req *oracledatabasepb.ListDatabaseConnectionsRequest, opts ...gax.CallOption) *DatabaseConnectionIterator {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.oracledatabase.v1.OracleDatabase/ListDatabaseConnections")
+	}
+	opts = append((*c.CallOptions).ListDatabaseConnections[0:len((*c.CallOptions).ListDatabaseConnections):len((*c.CallOptions).ListDatabaseConnections)], opts...)
+	it := &DatabaseConnectionIterator{}
+	req = proto.CloneOf(req)
+	it.InternalFetch = func(pageSize int, pageToken string) ([]*oracledatabasepb.DatabaseConnection, string, error) {
+		resp := &oracledatabasepb.ListDatabaseConnectionsResponse{}
+		if pageToken != "" {
+			req.PageToken = pageToken
+		}
+		if pageSize > math.MaxInt32 {
+			req.PageSize = math.MaxInt32
+		} else if pageSize != 0 {
+			req.PageSize = int32(pageSize)
+		}
+		err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+			var err error
+			resp, err = executeRPC(ctx, c.client.ListDatabaseConnections, req, settings.GRPC, c.logger, "ListDatabaseConnections")
+			return err
+		}, opts...)
+		if err != nil {
+			return nil, "", err
+		}
+
+		it.Response = resp
+		return resp.GetDatabaseConnections(), resp.GetNextPageToken(), nil
+	}
+	fetch := func(pageSize int, pageToken string) (string, error) {
+		items, nextPageToken, err := it.InternalFetch(pageSize, pageToken)
+		if err != nil {
+			return "", err
+		}
+		it.items = append(it.items, items...)
+		return nextPageToken, nil
+	}
+
+	it.pageInfo, it.nextFunc = iterator.NewPageInfo(fetch, it.bufLen, it.takeBuf)
+	it.pageInfo.MaxSize = int(req.GetPageSize())
+	it.pageInfo.Token = req.GetPageToken()
+
+	return it
+}
+
+func (c *gRPCClient) GetDatabaseConnection(ctx context.Context, req *oracledatabasepb.GetDatabaseConnectionRequest, opts ...gax.CallOption) (*oracledatabasepb.DatabaseConnection, error) {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.oracledatabase.v1.OracleDatabase/GetDatabaseConnection")
+	}
+	opts = append((*c.CallOptions).GetDatabaseConnection[0:len((*c.CallOptions).GetDatabaseConnection):len((*c.CallOptions).GetDatabaseConnection)], opts...)
+	var resp *oracledatabasepb.DatabaseConnection
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.client.GetDatabaseConnection, req, settings.GRPC, c.logger, "GetDatabaseConnection")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return resp, nil
+}
+
+func (c *gRPCClient) CreateDatabaseConnection(ctx context.Context, req *oracledatabasepb.CreateDatabaseConnectionRequest, opts ...gax.CallOption) (*CreateDatabaseConnectionOperation, error) {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.oracledatabase.v1.OracleDatabase/CreateDatabaseConnection")
+	}
+	opts = append((*c.CallOptions).CreateDatabaseConnection[0:len((*c.CallOptions).CreateDatabaseConnection):len((*c.CallOptions).CreateDatabaseConnection)], opts...)
+	var resp *longrunningpb.Operation
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.client.CreateDatabaseConnection, req, settings.GRPC, c.logger, "CreateDatabaseConnection")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*oracledatabase.CreateDatabaseConnectionOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
+	return &CreateDatabaseConnectionOperation{
+		lro: lro,
+	}, nil
+}
+
+func (c *gRPCClient) UpdateDatabaseConnection(ctx context.Context, req *oracledatabasepb.UpdateDatabaseConnectionRequest, opts ...gax.CallOption) (*UpdateDatabaseConnectionOperation, error) {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "database_connection.name", url.QueryEscape(req.GetDatabaseConnection().GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.oracledatabase.v1.OracleDatabase/UpdateDatabaseConnection")
+	}
+	opts = append((*c.CallOptions).UpdateDatabaseConnection[0:len((*c.CallOptions).UpdateDatabaseConnection):len((*c.CallOptions).UpdateDatabaseConnection)], opts...)
+	var resp *longrunningpb.Operation
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.client.UpdateDatabaseConnection, req, settings.GRPC, c.logger, "UpdateDatabaseConnection")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*oracledatabase.UpdateDatabaseConnectionOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
+	return &UpdateDatabaseConnectionOperation{
+		lro: lro,
+	}, nil
+}
+
+func (c *gRPCClient) DeleteDatabaseConnection(ctx context.Context, req *oracledatabasepb.DeleteDatabaseConnectionRequest, opts ...gax.CallOption) (*DeleteDatabaseConnectionOperation, error) {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.oracledatabase.v1.OracleDatabase/DeleteDatabaseConnection")
+	}
+	opts = append((*c.CallOptions).DeleteDatabaseConnection[0:len((*c.CallOptions).DeleteDatabaseConnection):len((*c.CallOptions).DeleteDatabaseConnection)], opts...)
+	var resp *longrunningpb.Operation
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.client.DeleteDatabaseConnection, req, settings.GRPC, c.logger, "DeleteDatabaseConnection")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*oracledatabase.DeleteDatabaseConnectionOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
+	return &DeleteDatabaseConnectionOperation{
+		lro: lro,
+	}, nil
+}
+
+func (c *gRPCClient) TestDatabaseConnection(ctx context.Context, req *oracledatabasepb.TestDatabaseConnectionRequest, opts ...gax.CallOption) (*oracledatabasepb.TestDatabaseConnectionResponse, error) {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.oracledatabase.v1.OracleDatabase/TestDatabaseConnection")
+	}
+	opts = append((*c.CallOptions).TestDatabaseConnection[0:len((*c.CallOptions).TestDatabaseConnection):len((*c.CallOptions).TestDatabaseConnection)], opts...)
+	var resp *oracledatabasepb.TestDatabaseConnectionResponse
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.client.TestDatabaseConnection, req, settings.GRPC, c.logger, "TestDatabaseConnection")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return resp, nil
+}
+
+func (c *gRPCClient) ExecuteSql(ctx context.Context, req *oracledatabasepb.ExecuteSqlRequest, opts ...gax.CallOption) (*oracledatabasepb.ExecuteSqlResponse, error) {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.oracledatabase.v1.OracleDatabase/ExecuteSql")
+	}
+	opts = append((*c.CallOptions).ExecuteSql[0:len((*c.CallOptions).ExecuteSql):len((*c.CallOptions).ExecuteSql)], opts...)
+	var resp *oracledatabasepb.ExecuteSqlResponse
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.client.ExecuteSql, req, settings.GRPC, c.logger, "ExecuteSql")
 		return err
 	}, opts...)
 	if err != nil {
@@ -6442,6 +7750,89 @@ func (c *restClient) CreateCloudExadataInfrastructure(ctx context.Context, req *
 	}, nil
 }
 
+// UpdateCloudExadataInfrastructure updates the parameters of a single Exadata Infrastructure.
+func (c *restClient) UpdateCloudExadataInfrastructure(ctx context.Context, req *oracledatabasepb.UpdateCloudExadataInfrastructureRequest, opts ...gax.CallOption) (*UpdateCloudExadataInfrastructureOperation, error) {
+	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
+	body := req.GetCloudExadataInfrastructure()
+	jsonReq, err := m.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetCloudExadataInfrastructure().GetName(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetCloudExadataInfrastructure().GetName())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+	if req.GetRequestId() != "" {
+		params.Add("requestId", fmt.Sprintf("%v", req.GetRequestId()))
+	}
+	if req.GetUpdateMask() != nil {
+		field, err := protojson.Marshal(req.GetUpdateMask())
+		if err != nil {
+			return nil, err
+		}
+		params.Add("updateMask", string(field[1:len(field)-1]))
+	}
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "cloud_exadata_infrastructure.name", url.QueryEscape(req.GetCloudExadataInfrastructure().GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.oracledatabase.v1.OracleDatabase/UpdateCloudExadataInfrastructure")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{cloud_exadata_infrastructure.name=projects/*/locations/*/cloudExadataInfrastructures/*}")
+	}
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &longrunningpb.Operation{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("PATCH", baseUrl.String(), bytes.NewReader(jsonReq))
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, jsonReq, "UpdateCloudExadataInfrastructure")
+		if err != nil {
+			return err
+		}
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+
+	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*oracledatabase.UpdateCloudExadataInfrastructureOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
+	return &UpdateCloudExadataInfrastructureOperation{
+		lro:      lro,
+		pollPath: override,
+	}, nil
+}
+
 // DeleteCloudExadataInfrastructure deletes a single Exadata Infrastructure.
 func (c *restClient) DeleteCloudExadataInfrastructure(ctx context.Context, req *oracledatabasepb.DeleteCloudExadataInfrastructureRequest, opts ...gax.CallOption) (*DeleteCloudExadataInfrastructureOperation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
@@ -6808,6 +8199,89 @@ func (c *restClient) CreateCloudVmCluster(ctx context.Context, req *oracledataba
 	}, nil
 }
 
+// UpdateCloudVmCluster updates the parameters of a single Vm Cluster.
+func (c *restClient) UpdateCloudVmCluster(ctx context.Context, req *oracledatabasepb.UpdateCloudVmClusterRequest, opts ...gax.CallOption) (*UpdateCloudVmClusterOperation, error) {
+	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
+	body := req.GetCloudVmCluster()
+	jsonReq, err := m.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetCloudVmCluster().GetName(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetCloudVmCluster().GetName())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+	if req.GetRequestId() != "" {
+		params.Add("requestId", fmt.Sprintf("%v", req.GetRequestId()))
+	}
+	if req.GetUpdateMask() != nil {
+		field, err := protojson.Marshal(req.GetUpdateMask())
+		if err != nil {
+			return nil, err
+		}
+		params.Add("updateMask", string(field[1:len(field)-1]))
+	}
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "cloud_vm_cluster.name", url.QueryEscape(req.GetCloudVmCluster().GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.oracledatabase.v1.OracleDatabase/UpdateCloudVmCluster")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{cloud_vm_cluster.name=projects/*/locations/*/cloudVmClusters/*}")
+	}
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &longrunningpb.Operation{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("PATCH", baseUrl.String(), bytes.NewReader(jsonReq))
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, jsonReq, "UpdateCloudVmCluster")
+		if err != nil {
+			return err
+		}
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+
+	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*oracledatabase.UpdateCloudVmClusterOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
+	return &UpdateCloudVmClusterOperation{
+		lro:      lro,
+		pollPath: override,
+	}, nil
+}
+
 // DeleteCloudVmCluster deletes a single VM Cluster.
 func (c *restClient) DeleteCloudVmCluster(ctx context.Context, req *oracledatabasepb.DeleteCloudVmClusterRequest, opts ...gax.CallOption) (*DeleteCloudVmClusterOperation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
@@ -6880,6 +8354,294 @@ func (c *restClient) DeleteCloudVmCluster(ctx context.Context, req *oracledataba
 	}, nil
 }
 
+// EnableCloudVmClusterIdentityConnector enables the Workload Identity Connector for a Cloud VM Cluster.
+func (c *restClient) EnableCloudVmClusterIdentityConnector(ctx context.Context, req *oracledatabasepb.EnableCloudVmClusterIdentityConnectorRequest, opts ...gax.CallOption) (*EnableCloudVmClusterIdentityConnectorOperation, error) {
+	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
+	jsonReq, err := m.Marshal(req)
+	if err != nil {
+		return nil, err
+	}
+
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1/%v:enableIdentityConnector", req.GetName())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.oracledatabase.v1.OracleDatabase/EnableCloudVmClusterIdentityConnector")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/cloudVmClusters/*}:enableIdentityConnector")
+	}
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &longrunningpb.Operation{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("POST", baseUrl.String(), bytes.NewReader(jsonReq))
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, jsonReq, "EnableCloudVmClusterIdentityConnector")
+		if err != nil {
+			return err
+		}
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+
+	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*oracledatabase.EnableCloudVmClusterIdentityConnectorOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
+	return &EnableCloudVmClusterIdentityConnectorOperation{
+		lro:      lro,
+		pollPath: override,
+	}, nil
+}
+
+// DisableCloudVmClusterIdentityConnector disables the Workload Identity Connector for a Cloud VM Cluster.
+func (c *restClient) DisableCloudVmClusterIdentityConnector(ctx context.Context, req *oracledatabasepb.DisableCloudVmClusterIdentityConnectorRequest, opts ...gax.CallOption) (*DisableCloudVmClusterIdentityConnectorOperation, error) {
+	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
+	jsonReq, err := m.Marshal(req)
+	if err != nil {
+		return nil, err
+	}
+
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1/%v:disableIdentityConnector", req.GetName())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.oracledatabase.v1.OracleDatabase/DisableCloudVmClusterIdentityConnector")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/cloudVmClusters/*}:disableIdentityConnector")
+	}
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &longrunningpb.Operation{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("POST", baseUrl.String(), bytes.NewReader(jsonReq))
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, jsonReq, "DisableCloudVmClusterIdentityConnector")
+		if err != nil {
+			return err
+		}
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+
+	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*oracledatabase.DisableCloudVmClusterIdentityConnectorOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
+	return &DisableCloudVmClusterIdentityConnectorOperation{
+		lro:      lro,
+		pollPath: override,
+	}, nil
+}
+
+// EnableExadbVmClusterIdentityConnector enables the Workload Identity Connector for an Exadb VM Cluster.
+func (c *restClient) EnableExadbVmClusterIdentityConnector(ctx context.Context, req *oracledatabasepb.EnableExadbVmClusterIdentityConnectorRequest, opts ...gax.CallOption) (*EnableExadbVmClusterIdentityConnectorOperation, error) {
+	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
+	jsonReq, err := m.Marshal(req)
+	if err != nil {
+		return nil, err
+	}
+
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1/%v:enableIdentityConnector", req.GetName())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.oracledatabase.v1.OracleDatabase/EnableExadbVmClusterIdentityConnector")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/exadbVmClusters/*}:enableIdentityConnector")
+	}
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &longrunningpb.Operation{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("POST", baseUrl.String(), bytes.NewReader(jsonReq))
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, jsonReq, "EnableExadbVmClusterIdentityConnector")
+		if err != nil {
+			return err
+		}
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+
+	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*oracledatabase.EnableExadbVmClusterIdentityConnectorOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
+	return &EnableExadbVmClusterIdentityConnectorOperation{
+		lro:      lro,
+		pollPath: override,
+	}, nil
+}
+
+// DisableExadbVmClusterIdentityConnector disables the Workload Identity Connector for an Exadb VM Cluster.
+func (c *restClient) DisableExadbVmClusterIdentityConnector(ctx context.Context, req *oracledatabasepb.DisableExadbVmClusterIdentityConnectorRequest, opts ...gax.CallOption) (*DisableExadbVmClusterIdentityConnectorOperation, error) {
+	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
+	jsonReq, err := m.Marshal(req)
+	if err != nil {
+		return nil, err
+	}
+
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1/%v:disableIdentityConnector", req.GetName())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.oracledatabase.v1.OracleDatabase/DisableExadbVmClusterIdentityConnector")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/exadbVmClusters/*}:disableIdentityConnector")
+	}
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &longrunningpb.Operation{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("POST", baseUrl.String(), bytes.NewReader(jsonReq))
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, jsonReq, "DisableExadbVmClusterIdentityConnector")
+		if err != nil {
+			return err
+		}
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+
+	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*oracledatabase.DisableExadbVmClusterIdentityConnectorOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
+	return &DisableExadbVmClusterIdentityConnectorOperation{
+		lro:      lro,
+		pollPath: override,
+	}, nil
+}
+
 // ListEntitlements lists the entitlements in a given project.
 func (c *restClient) ListEntitlements(ctx context.Context, req *oracledatabasepb.ListEntitlementsRequest, opts ...gax.CallOption) *EntitlementIterator {
 	it := &EntitlementIterator{}
@@ -6945,6 +8707,92 @@ func (c *restClient) ListEntitlements(ctx context.Context, req *oracledatabasepb
 		}
 		it.Response = resp
 		return resp.GetEntitlements(), resp.GetNextPageToken(), nil
+	}
+
+	fetch := func(pageSize int, pageToken string) (string, error) {
+		items, nextPageToken, err := it.InternalFetch(pageSize, pageToken)
+		if err != nil {
+			return "", err
+		}
+		it.items = append(it.items, items...)
+		return nextPageToken, nil
+	}
+
+	it.pageInfo, it.nextFunc = iterator.NewPageInfo(fetch, it.bufLen, it.takeBuf)
+	it.pageInfo.MaxSize = int(req.GetPageSize())
+	it.pageInfo.Token = req.GetPageToken()
+
+	return it
+}
+
+// ListFlexComponents lists Flex Components in a given project and location.
+func (c *restClient) ListFlexComponents(ctx context.Context, req *oracledatabasepb.ListFlexComponentsRequest, opts ...gax.CallOption) *FlexComponentIterator {
+	it := &FlexComponentIterator{}
+	req = proto.CloneOf(req)
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	it.InternalFetch = func(pageSize int, pageToken string) ([]*oracledatabasepb.FlexComponent, string, error) {
+		resp := &oracledatabasepb.ListFlexComponentsResponse{}
+		if pageToken != "" {
+			req.PageToken = pageToken
+		}
+		if pageSize > math.MaxInt32 {
+			req.PageSize = math.MaxInt32
+		} else if pageSize != 0 {
+			req.PageSize = int32(pageSize)
+		}
+		baseUrl, err := url.Parse(c.endpoint)
+		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
+		baseUrl.Path += fmt.Sprintf("/v1/%v/flexComponents", req.GetParent())
+
+		params := url.Values{}
+		params.Add("$alt", "json;enum-encoding=int")
+		if req.GetFilter() != "" {
+			params.Add("filter", fmt.Sprintf("%v", req.GetFilter()))
+		}
+		if req.GetPageSize() != 0 {
+			params.Add("pageSize", fmt.Sprintf("%v", req.GetPageSize()))
+		}
+		if req.GetPageToken() != "" {
+			params.Add("pageToken", fmt.Sprintf("%v", req.GetPageToken()))
+		}
+
+		baseUrl.RawQuery = params.Encode()
+
+		// Build HTTP headers from client and context metadata.
+		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		headers := gax.BuildHeaders(ctx, hds...)
+		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+			if settings.Path != "" {
+				baseUrl.Path = settings.Path
+			}
+			httpReq, err := http.NewRequest("GET", baseUrl.String(), nil)
+			if err != nil {
+				return err
+			}
+			httpReq.Header = headers
+
+			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListFlexComponents")
+			if err != nil {
+				return err
+			}
+			if err := unm.Unmarshal(buf, resp); err != nil {
+				return err
+			}
+
+			return nil
+		}, opts...)
+		if e != nil {
+			return nil, "", e
+		}
+		it.Response = resp
+		return resp.GetFlexComponents(), resp.GetNextPageToken(), nil
 	}
 
 	fetch := func(pageSize int, pageToken string) (string, error) {
@@ -8877,6 +10725,90 @@ func (c *restClient) CreateOdbNetwork(ctx context.Context, req *oracledatabasepb
 	}, nil
 }
 
+// UpdateOdbNetwork updates the labels and service_connectivity_config of a single
+// OdbNetwork.
+func (c *restClient) UpdateOdbNetwork(ctx context.Context, req *oracledatabasepb.UpdateOdbNetworkRequest, opts ...gax.CallOption) (*UpdateOdbNetworkOperation, error) {
+	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
+	body := req.GetOdbNetwork()
+	jsonReq, err := m.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetOdbNetwork().GetName(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetOdbNetwork().GetName())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+	if req.GetRequestId() != "" {
+		params.Add("requestId", fmt.Sprintf("%v", req.GetRequestId()))
+	}
+	if req.GetUpdateMask() != nil {
+		field, err := protojson.Marshal(req.GetUpdateMask())
+		if err != nil {
+			return nil, err
+		}
+		params.Add("updateMask", string(field[1:len(field)-1]))
+	}
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "odb_network.name", url.QueryEscape(req.GetOdbNetwork().GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.oracledatabase.v1.OracleDatabase/UpdateOdbNetwork")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{odb_network.name=projects/*/locations/*/odbNetworks/*}")
+	}
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &longrunningpb.Operation{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("PATCH", baseUrl.String(), bytes.NewReader(jsonReq))
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, jsonReq, "UpdateOdbNetwork")
+		if err != nil {
+			return err
+		}
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+
+	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*oracledatabase.UpdateOdbNetworkOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
+	return &UpdateOdbNetworkOperation{
+		lro:      lro,
+		pollPath: override,
+	}, nil
+}
+
 // DeleteOdbNetwork deletes a single ODB Network.
 func (c *restClient) DeleteOdbNetwork(ctx context.Context, req *oracledatabasepb.DeleteOdbNetworkRequest, opts ...gax.CallOption) (*DeleteOdbNetworkOperation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
@@ -9171,6 +11103,89 @@ func (c *restClient) CreateOdbSubnet(ctx context.Context, req *oracledatabasepb.
 	}, nil
 }
 
+// UpdateOdbSubnet updates the labels of a single ODB Subnet.
+func (c *restClient) UpdateOdbSubnet(ctx context.Context, req *oracledatabasepb.UpdateOdbSubnetRequest, opts ...gax.CallOption) (*UpdateOdbSubnetOperation, error) {
+	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
+	body := req.GetOdbSubnet()
+	jsonReq, err := m.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetOdbSubnet().GetName(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetOdbSubnet().GetName())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+	if req.GetRequestId() != "" {
+		params.Add("requestId", fmt.Sprintf("%v", req.GetRequestId()))
+	}
+	if req.GetUpdateMask() != nil {
+		field, err := protojson.Marshal(req.GetUpdateMask())
+		if err != nil {
+			return nil, err
+		}
+		params.Add("updateMask", string(field[1:len(field)-1]))
+	}
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "odb_subnet.name", url.QueryEscape(req.GetOdbSubnet().GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.oracledatabase.v1.OracleDatabase/UpdateOdbSubnet")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{odb_subnet.name=projects/*/locations/*/odbNetworks/*/odbSubnets/*}")
+	}
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &longrunningpb.Operation{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("PATCH", baseUrl.String(), bytes.NewReader(jsonReq))
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, jsonReq, "UpdateOdbSubnet")
+		if err != nil {
+			return err
+		}
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+
+	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*oracledatabase.UpdateOdbSubnetOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
+	return &UpdateOdbSubnetOperation{
+		lro:      lro,
+		pollPath: override,
+	}, nil
+}
+
 // DeleteOdbSubnet deletes a single ODB Subnet.
 func (c *restClient) DeleteOdbSubnet(ctx context.Context, req *oracledatabasepb.DeleteOdbSubnetRequest, opts ...gax.CallOption) (*DeleteOdbSubnetOperation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
@@ -9460,6 +11475,89 @@ func (c *restClient) CreateOdbDnsZone(ctx context.Context, req *oracledatabasepb
 		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
 	}
 	return &CreateOdbDnsZoneOperation{
+		lro:      lro,
+		pollPath: override,
+	}, nil
+}
+
+// UpdateOdbDnsZone updates the labels of a single ODB DNS Zone.
+func (c *restClient) UpdateOdbDnsZone(ctx context.Context, req *oracledatabasepb.UpdateOdbDnsZoneRequest, opts ...gax.CallOption) (*UpdateOdbDnsZoneOperation, error) {
+	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
+	body := req.GetOdbDnsZone()
+	jsonReq, err := m.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetOdbDnsZone().GetName(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetOdbDnsZone().GetName())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+	if req.GetRequestId() != "" {
+		params.Add("requestId", fmt.Sprintf("%v", req.GetRequestId()))
+	}
+	if req.GetUpdateMask() != nil {
+		field, err := protojson.Marshal(req.GetUpdateMask())
+		if err != nil {
+			return nil, err
+		}
+		params.Add("updateMask", string(field[1:len(field)-1]))
+	}
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "odb_dns_zone.name", url.QueryEscape(req.GetOdbDnsZone().GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.oracledatabase.v1.OracleDatabase/UpdateOdbDnsZone")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{odb_dns_zone.name=projects/*/locations/*/odbNetworks/*/odbDnsZones/*}")
+	}
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &longrunningpb.Operation{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("PATCH", baseUrl.String(), bytes.NewReader(jsonReq))
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, jsonReq, "UpdateOdbDnsZone")
+		if err != nil {
+			return err
+		}
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+
+	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*oracledatabase.UpdateOdbDnsZoneOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
+	return &UpdateOdbDnsZoneOperation{
 		lro:      lro,
 		pollPath: override,
 	}, nil
@@ -10211,6 +12309,89 @@ func (c *restClient) CreateExascaleDbStorageVault(ctx context.Context, req *orac
 	}, nil
 }
 
+// UpdateExascaleDbStorageVault updates the labels of a single ExascaleDbStorageVault.
+func (c *restClient) UpdateExascaleDbStorageVault(ctx context.Context, req *oracledatabasepb.UpdateExascaleDbStorageVaultRequest, opts ...gax.CallOption) (*UpdateExascaleDbStorageVaultOperation, error) {
+	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
+	body := req.GetExascaleDbStorageVault()
+	jsonReq, err := m.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetExascaleDbStorageVault().GetName(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetExascaleDbStorageVault().GetName())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+	if req.GetRequestId() != "" {
+		params.Add("requestId", fmt.Sprintf("%v", req.GetRequestId()))
+	}
+	if req.GetUpdateMask() != nil {
+		field, err := protojson.Marshal(req.GetUpdateMask())
+		if err != nil {
+			return nil, err
+		}
+		params.Add("updateMask", string(field[1:len(field)-1]))
+	}
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "exascale_db_storage_vault.name", url.QueryEscape(req.GetExascaleDbStorageVault().GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.oracledatabase.v1.OracleDatabase/UpdateExascaleDbStorageVault")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{exascale_db_storage_vault.name=projects/*/locations/*/exascaleDbStorageVaults/*}")
+	}
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &longrunningpb.Operation{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("PATCH", baseUrl.String(), bytes.NewReader(jsonReq))
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, jsonReq, "UpdateExascaleDbStorageVault")
+		if err != nil {
+			return err
+		}
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+
+	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*oracledatabase.UpdateExascaleDbStorageVaultOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
+	return &UpdateExascaleDbStorageVaultOperation{
+		lro:      lro,
+		pollPath: override,
+	}, nil
+}
+
 // DeleteExascaleDbStorageVault deletes a single ExascaleDB Storage Vault.
 func (c *restClient) DeleteExascaleDbStorageVault(ctx context.Context, req *oracledatabasepb.DeleteExascaleDbStorageVaultRequest, opts ...gax.CallOption) (*DeleteExascaleDbStorageVaultOperation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
@@ -10346,6 +12527,93 @@ func (c *restClient) ListDbSystemInitialStorageSizes(ctx context.Context, req *o
 		}
 		it.Response = resp
 		return resp.GetDbSystemInitialStorageSizes(), resp.GetNextPageToken(), nil
+	}
+
+	fetch := func(pageSize int, pageToken string) (string, error) {
+		items, nextPageToken, err := it.InternalFetch(pageSize, pageToken)
+		if err != nil {
+			return "", err
+		}
+		it.items = append(it.items, items...)
+		return nextPageToken, nil
+	}
+
+	it.pageInfo, it.nextFunc = iterator.NewPageInfo(fetch, it.bufLen, it.takeBuf)
+	it.pageInfo.MaxSize = int(req.GetPageSize())
+	it.pageInfo.Token = req.GetPageToken()
+
+	return it
+}
+
+// ListDbSystemComputePerformances lists all the DbSystemComputePerformances for the given project and
+// location.
+func (c *restClient) ListDbSystemComputePerformances(ctx context.Context, req *oracledatabasepb.ListDbSystemComputePerformancesRequest, opts ...gax.CallOption) *DbSystemComputePerformanceIterator {
+	it := &DbSystemComputePerformanceIterator{}
+	req = proto.CloneOf(req)
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	it.InternalFetch = func(pageSize int, pageToken string) ([]*oracledatabasepb.DbSystemComputePerformance, string, error) {
+		resp := &oracledatabasepb.ListDbSystemComputePerformancesResponse{}
+		if pageToken != "" {
+			req.PageToken = pageToken
+		}
+		if pageSize > math.MaxInt32 {
+			req.PageSize = math.MaxInt32
+		} else if pageSize != 0 {
+			req.PageSize = int32(pageSize)
+		}
+		baseUrl, err := url.Parse(c.endpoint)
+		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
+		baseUrl.Path += fmt.Sprintf("/v1/%v/dbSystemComputePerformances", req.GetParent())
+
+		params := url.Values{}
+		params.Add("$alt", "json;enum-encoding=int")
+		if req.GetFilter() != "" {
+			params.Add("filter", fmt.Sprintf("%v", req.GetFilter()))
+		}
+		if req.GetPageSize() != 0 {
+			params.Add("pageSize", fmt.Sprintf("%v", req.GetPageSize()))
+		}
+		if req.GetPageToken() != "" {
+			params.Add("pageToken", fmt.Sprintf("%v", req.GetPageToken()))
+		}
+
+		baseUrl.RawQuery = params.Encode()
+
+		// Build HTTP headers from client and context metadata.
+		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		headers := gax.BuildHeaders(ctx, hds...)
+		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+			if settings.Path != "" {
+				baseUrl.Path = settings.Path
+			}
+			httpReq, err := http.NewRequest("GET", baseUrl.String(), nil)
+			if err != nil {
+				return err
+			}
+			httpReq.Header = headers
+
+			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListDbSystemComputePerformances")
+			if err != nil {
+				return err
+			}
+			if err := unm.Unmarshal(buf, resp); err != nil {
+				return err
+			}
+
+			return nil
+		}, opts...)
+		if e != nil {
+			return nil, "", e
+		}
+		it.Response = resp
+		return resp.GetDbSystemComputePerformances(), resp.GetNextPageToken(), nil
 	}
 
 	fetch := func(pageSize int, pageToken string) (string, error) {
@@ -10880,6 +13148,89 @@ func (c *restClient) CreateDbSystem(ctx context.Context, req *oracledatabasepb.C
 	}, nil
 }
 
+// UpdateDbSystem updates the labels of a single DbSystem.
+func (c *restClient) UpdateDbSystem(ctx context.Context, req *oracledatabasepb.UpdateDbSystemRequest, opts ...gax.CallOption) (*UpdateDbSystemOperation, error) {
+	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
+	body := req.GetDbSystem()
+	jsonReq, err := m.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetDbSystem().GetName(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetDbSystem().GetName())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+	if req.GetRequestId() != "" {
+		params.Add("requestId", fmt.Sprintf("%v", req.GetRequestId()))
+	}
+	if req.GetUpdateMask() != nil {
+		field, err := protojson.Marshal(req.GetUpdateMask())
+		if err != nil {
+			return nil, err
+		}
+		params.Add("updateMask", string(field[1:len(field)-1]))
+	}
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "db_system.name", url.QueryEscape(req.GetDbSystem().GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.oracledatabase.v1.OracleDatabase/UpdateDbSystem")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{db_system.name=projects/*/locations/*/dbSystems/*}")
+	}
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &longrunningpb.Operation{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("PATCH", baseUrl.String(), bytes.NewReader(jsonReq))
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, jsonReq, "UpdateDbSystem")
+		if err != nil {
+			return err
+		}
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+
+	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*oracledatabase.UpdateDbSystemOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
+	return &UpdateDbSystemOperation{
+		lro:      lro,
+		pollPath: override,
+	}, nil
+}
+
 // DeleteDbSystem deletes a single DbSystem.
 func (c *restClient) DeleteDbSystem(ctx context.Context, req *oracledatabasepb.DeleteDbSystemRequest, opts ...gax.CallOption) (*DeleteDbSystemOperation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
@@ -11169,6 +13520,89 @@ func (c *restClient) CreateGoldengateDeployment(ctx context.Context, req *oracle
 		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
 	}
 	return &CreateGoldengateDeploymentOperation{
+		lro:      lro,
+		pollPath: override,
+	}, nil
+}
+
+// UpdateGoldengateDeployment updates the labels of a single GoldengateDeployment.
+func (c *restClient) UpdateGoldengateDeployment(ctx context.Context, req *oracledatabasepb.UpdateGoldengateDeploymentRequest, opts ...gax.CallOption) (*UpdateGoldengateDeploymentOperation, error) {
+	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
+	body := req.GetGoldengateDeployment()
+	jsonReq, err := m.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetGoldengateDeployment().GetName(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetGoldengateDeployment().GetName())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+	if req.GetRequestId() != "" {
+		params.Add("requestId", fmt.Sprintf("%v", req.GetRequestId()))
+	}
+	if req.GetUpdateMask() != nil {
+		field, err := protojson.Marshal(req.GetUpdateMask())
+		if err != nil {
+			return nil, err
+		}
+		params.Add("updateMask", string(field[1:len(field)-1]))
+	}
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "goldengate_deployment.name", url.QueryEscape(req.GetGoldengateDeployment().GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.oracledatabase.v1.OracleDatabase/UpdateGoldengateDeployment")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{goldengate_deployment.name=projects/*/locations/*/goldengateDeployments/*}")
+	}
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &longrunningpb.Operation{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("PATCH", baseUrl.String(), bytes.NewReader(jsonReq))
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, jsonReq, "UpdateGoldengateDeployment")
+		if err != nil {
+			return err
+		}
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+
+	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*oracledatabase.UpdateGoldengateDeploymentOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
+	return &UpdateGoldengateDeploymentOperation{
 		lro:      lro,
 		pollPath: override,
 	}, nil
@@ -11607,6 +14041,89 @@ func (c *restClient) CreateGoldengateConnection(ctx context.Context, req *oracle
 		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
 	}
 	return &CreateGoldengateConnectionOperation{
+		lro:      lro,
+		pollPath: override,
+	}, nil
+}
+
+// UpdateGoldengateConnection updates the labels of a single GoldengateConnection.
+func (c *restClient) UpdateGoldengateConnection(ctx context.Context, req *oracledatabasepb.UpdateGoldengateConnectionRequest, opts ...gax.CallOption) (*UpdateGoldengateConnectionOperation, error) {
+	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
+	body := req.GetGoldengateConnection()
+	jsonReq, err := m.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetGoldengateConnection().GetName(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetGoldengateConnection().GetName())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+	if req.GetRequestId() != "" {
+		params.Add("requestId", fmt.Sprintf("%v", req.GetRequestId()))
+	}
+	if req.GetUpdateMask() != nil {
+		field, err := protojson.Marshal(req.GetUpdateMask())
+		if err != nil {
+			return nil, err
+		}
+		params.Add("updateMask", string(field[1:len(field)-1]))
+	}
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "goldengate_connection.name", url.QueryEscape(req.GetGoldengateConnection().GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.oracledatabase.v1.OracleDatabase/UpdateGoldengateConnection")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{goldengate_connection.name=projects/*/locations/*/goldengateConnections/*}")
+	}
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &longrunningpb.Operation{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("PATCH", baseUrl.String(), bytes.NewReader(jsonReq))
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, jsonReq, "UpdateGoldengateConnection")
+		if err != nil {
+			return err
+		}
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+
+	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*oracledatabase.UpdateGoldengateConnectionOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
+	return &UpdateGoldengateConnectionOperation{
 		lro:      lro,
 		pollPath: override,
 	}, nil
@@ -12423,6 +14940,89 @@ func (c *restClient) CreateGoldengateConnectionAssignment(ctx context.Context, r
 	}, nil
 }
 
+// UpdateGoldengateConnectionAssignment updates the labels of a single GoldengateConnectionAssignment.
+func (c *restClient) UpdateGoldengateConnectionAssignment(ctx context.Context, req *oracledatabasepb.UpdateGoldengateConnectionAssignmentRequest, opts ...gax.CallOption) (*UpdateGoldengateConnectionAssignmentOperation, error) {
+	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
+	body := req.GetGoldengateConnectionAssignment()
+	jsonReq, err := m.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetGoldengateConnectionAssignment().GetName(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetGoldengateConnectionAssignment().GetName())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+	if req.GetRequestId() != "" {
+		params.Add("requestId", fmt.Sprintf("%v", req.GetRequestId()))
+	}
+	if req.GetUpdateMask() != nil {
+		field, err := protojson.Marshal(req.GetUpdateMask())
+		if err != nil {
+			return nil, err
+		}
+		params.Add("updateMask", string(field[1:len(field)-1]))
+	}
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "goldengate_connection_assignment.name", url.QueryEscape(req.GetGoldengateConnectionAssignment().GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.oracledatabase.v1.OracleDatabase/UpdateGoldengateConnectionAssignment")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{goldengate_connection_assignment.name=projects/*/locations/*/goldengateConnectionAssignments/*}")
+	}
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &longrunningpb.Operation{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("PATCH", baseUrl.String(), bytes.NewReader(jsonReq))
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, jsonReq, "UpdateGoldengateConnectionAssignment")
+		if err != nil {
+			return err
+		}
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+
+	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*oracledatabase.UpdateGoldengateConnectionAssignmentOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
+	return &UpdateGoldengateConnectionAssignmentOperation{
+		lro:      lro,
+		pollPath: override,
+	}, nil
+}
+
 // DeleteGoldengateConnectionAssignment deletes a single GoldengateConnectionAssignment.
 func (c *restClient) DeleteGoldengateConnectionAssignment(ctx context.Context, req *oracledatabasepb.DeleteGoldengateConnectionAssignmentRequest, opts ...gax.CallOption) (*DeleteGoldengateConnectionAssignmentOperation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
@@ -12541,6 +15141,513 @@ func (c *restClient) TestGoldengateConnectionAssignment(ctx context.Context, req
 		httpReq.Header = headers
 
 		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, jsonReq, "TestGoldengateConnectionAssignment")
+		if err != nil {
+			return err
+		}
+
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+	return resp, nil
+}
+
+// ListDatabaseConnections lists DatabaseConnections in a given project and location.
+func (c *restClient) ListDatabaseConnections(ctx context.Context, req *oracledatabasepb.ListDatabaseConnectionsRequest, opts ...gax.CallOption) *DatabaseConnectionIterator {
+	it := &DatabaseConnectionIterator{}
+	req = proto.CloneOf(req)
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	it.InternalFetch = func(pageSize int, pageToken string) ([]*oracledatabasepb.DatabaseConnection, string, error) {
+		resp := &oracledatabasepb.ListDatabaseConnectionsResponse{}
+		if pageToken != "" {
+			req.PageToken = pageToken
+		}
+		if pageSize > math.MaxInt32 {
+			req.PageSize = math.MaxInt32
+		} else if pageSize != 0 {
+			req.PageSize = int32(pageSize)
+		}
+		baseUrl, err := url.Parse(c.endpoint)
+		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
+		baseUrl.Path += fmt.Sprintf("/v1/%v/databaseConnections", req.GetParent())
+
+		params := url.Values{}
+		params.Add("$alt", "json;enum-encoding=int")
+		if req.GetFilter() != "" {
+			params.Add("filter", fmt.Sprintf("%v", req.GetFilter()))
+		}
+		if req.GetOrderBy() != "" {
+			params.Add("orderBy", fmt.Sprintf("%v", req.GetOrderBy()))
+		}
+		if req.GetPageSize() != 0 {
+			params.Add("pageSize", fmt.Sprintf("%v", req.GetPageSize()))
+		}
+		if req.GetPageToken() != "" {
+			params.Add("pageToken", fmt.Sprintf("%v", req.GetPageToken()))
+		}
+
+		baseUrl.RawQuery = params.Encode()
+
+		// Build HTTP headers from client and context metadata.
+		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		headers := gax.BuildHeaders(ctx, hds...)
+		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+			if settings.Path != "" {
+				baseUrl.Path = settings.Path
+			}
+			httpReq, err := http.NewRequest("GET", baseUrl.String(), nil)
+			if err != nil {
+				return err
+			}
+			httpReq.Header = headers
+
+			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListDatabaseConnections")
+			if err != nil {
+				return err
+			}
+			if err := unm.Unmarshal(buf, resp); err != nil {
+				return err
+			}
+
+			return nil
+		}, opts...)
+		if e != nil {
+			return nil, "", e
+		}
+		it.Response = resp
+		return resp.GetDatabaseConnections(), resp.GetNextPageToken(), nil
+	}
+
+	fetch := func(pageSize int, pageToken string) (string, error) {
+		items, nextPageToken, err := it.InternalFetch(pageSize, pageToken)
+		if err != nil {
+			return "", err
+		}
+		it.items = append(it.items, items...)
+		return nextPageToken, nil
+	}
+
+	it.pageInfo, it.nextFunc = iterator.NewPageInfo(fetch, it.bufLen, it.takeBuf)
+	it.pageInfo.MaxSize = int(req.GetPageSize())
+	it.pageInfo.Token = req.GetPageToken()
+
+	return it
+}
+
+// GetDatabaseConnection gets details of a single DatabaseConnection.
+func (c *restClient) GetDatabaseConnection(ctx context.Context, req *oracledatabasepb.GetDatabaseConnectionRequest, opts ...gax.CallOption) (*oracledatabasepb.DatabaseConnection, error) {
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.oracledatabase.v1.OracleDatabase/GetDatabaseConnection")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/databaseConnections/*}")
+	}
+	opts = append((*c.CallOptions).GetDatabaseConnection[0:len((*c.CallOptions).GetDatabaseConnection):len((*c.CallOptions).GetDatabaseConnection)], opts...)
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &oracledatabasepb.DatabaseConnection{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("GET", baseUrl.String(), nil)
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "GetDatabaseConnection")
+		if err != nil {
+			return err
+		}
+
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+	return resp, nil
+}
+
+// CreateDatabaseConnection creates a new DatabaseConnection in a given project and location.
+func (c *restClient) CreateDatabaseConnection(ctx context.Context, req *oracledatabasepb.CreateDatabaseConnectionRequest, opts ...gax.CallOption) (*CreateDatabaseConnectionOperation, error) {
+	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
+	body := req.GetDatabaseConnection()
+	jsonReq, err := m.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1/%v/databaseConnections", req.GetParent())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+	params.Add("databaseConnectionId", fmt.Sprintf("%v", req.GetDatabaseConnectionId()))
+	if req.GetRequestId() != "" {
+		params.Add("requestId", fmt.Sprintf("%v", req.GetRequestId()))
+	}
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.oracledatabase.v1.OracleDatabase/CreateDatabaseConnection")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/databaseConnections")
+	}
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &longrunningpb.Operation{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("POST", baseUrl.String(), bytes.NewReader(jsonReq))
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, jsonReq, "CreateDatabaseConnection")
+		if err != nil {
+			return err
+		}
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+
+	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*oracledatabase.CreateDatabaseConnectionOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
+	return &CreateDatabaseConnectionOperation{
+		lro:      lro,
+		pollPath: override,
+	}, nil
+}
+
+// UpdateDatabaseConnection updates the parameters of a single DatabaseConnection.
+func (c *restClient) UpdateDatabaseConnection(ctx context.Context, req *oracledatabasepb.UpdateDatabaseConnectionRequest, opts ...gax.CallOption) (*UpdateDatabaseConnectionOperation, error) {
+	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
+	body := req.GetDatabaseConnection()
+	jsonReq, err := m.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetDatabaseConnection().GetName(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetDatabaseConnection().GetName())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+	if req.GetRequestId() != "" {
+		params.Add("requestId", fmt.Sprintf("%v", req.GetRequestId()))
+	}
+	if req.GetUpdateMask() != nil {
+		field, err := protojson.Marshal(req.GetUpdateMask())
+		if err != nil {
+			return nil, err
+		}
+		params.Add("updateMask", string(field[1:len(field)-1]))
+	}
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "database_connection.name", url.QueryEscape(req.GetDatabaseConnection().GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.oracledatabase.v1.OracleDatabase/UpdateDatabaseConnection")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{database_connection.name=projects/*/locations/*/databaseConnections/*}")
+	}
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &longrunningpb.Operation{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("PATCH", baseUrl.String(), bytes.NewReader(jsonReq))
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, jsonReq, "UpdateDatabaseConnection")
+		if err != nil {
+			return err
+		}
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+
+	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*oracledatabase.UpdateDatabaseConnectionOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
+	return &UpdateDatabaseConnectionOperation{
+		lro:      lro,
+		pollPath: override,
+	}, nil
+}
+
+// DeleteDatabaseConnection deletes a single DatabaseConnection.
+func (c *restClient) DeleteDatabaseConnection(ctx context.Context, req *oracledatabasepb.DeleteDatabaseConnectionRequest, opts ...gax.CallOption) (*DeleteDatabaseConnectionOperation, error) {
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+	if req.GetRequestId() != "" {
+		params.Add("requestId", fmt.Sprintf("%v", req.GetRequestId()))
+	}
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.oracledatabase.v1.OracleDatabase/DeleteDatabaseConnection")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/databaseConnections/*}")
+	}
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &longrunningpb.Operation{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("DELETE", baseUrl.String(), nil)
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "DeleteDatabaseConnection")
+		if err != nil {
+			return err
+		}
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+
+	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*oracledatabase.DeleteDatabaseConnectionOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
+	return &DeleteDatabaseConnectionOperation{
+		lro:      lro,
+		pollPath: override,
+	}, nil
+}
+
+// TestDatabaseConnection tests connectivity of a DatabaseConnection.
+func (c *restClient) TestDatabaseConnection(ctx context.Context, req *oracledatabasepb.TestDatabaseConnectionRequest, opts ...gax.CallOption) (*oracledatabasepb.TestDatabaseConnectionResponse, error) {
+	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
+	jsonReq, err := m.Marshal(req)
+	if err != nil {
+		return nil, err
+	}
+
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1/%v:test", req.GetName())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.oracledatabase.v1.OracleDatabase/TestDatabaseConnection")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/databaseConnections/*}:test")
+	}
+	opts = append((*c.CallOptions).TestDatabaseConnection[0:len((*c.CallOptions).TestDatabaseConnection):len((*c.CallOptions).TestDatabaseConnection)], opts...)
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &oracledatabasepb.TestDatabaseConnectionResponse{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("POST", baseUrl.String(), bytes.NewReader(jsonReq))
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, jsonReq, "TestDatabaseConnection")
+		if err != nil {
+			return err
+		}
+
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+	return resp, nil
+}
+
+// ExecuteSql executes a SQL statement on a DatabaseConnection.
+func (c *restClient) ExecuteSql(ctx context.Context, req *oracledatabasepb.ExecuteSqlRequest, opts ...gax.CallOption) (*oracledatabasepb.ExecuteSqlResponse, error) {
+	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
+	jsonReq, err := m.Marshal(req)
+	if err != nil {
+		return nil, err
+	}
+
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1/%v:executeSql", req.GetName())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.oracledatabase.v1.OracleDatabase/ExecuteSql")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/databaseConnections/*}:executeSql")
+	}
+	opts = append((*c.CallOptions).ExecuteSql[0:len((*c.CallOptions).ExecuteSql):len((*c.CallOptions).ExecuteSql)], opts...)
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &oracledatabasepb.ExecuteSqlResponse{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("POST", baseUrl.String(), bytes.NewReader(jsonReq))
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, jsonReq, "ExecuteSql")
 		if err != nil {
 			return err
 		}
@@ -13031,6 +16138,24 @@ func (c *restClient) CreateCloudVmClusterOperation(name string) *CreateCloudVmCl
 	}
 }
 
+// CreateDatabaseConnectionOperation returns a new CreateDatabaseConnectionOperation from a given name.
+// The name must be that of a previously created CreateDatabaseConnectionOperation, possibly from a different process.
+func (c *gRPCClient) CreateDatabaseConnectionOperation(name string) *CreateDatabaseConnectionOperation {
+	return &CreateDatabaseConnectionOperation{
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*oracledatabase.CreateDatabaseConnectionOperation"),
+	}
+}
+
+// CreateDatabaseConnectionOperation returns a new CreateDatabaseConnectionOperation from a given name.
+// The name must be that of a previously created CreateDatabaseConnectionOperation, possibly from a different process.
+func (c *restClient) CreateDatabaseConnectionOperation(name string) *CreateDatabaseConnectionOperation {
+	override := fmt.Sprintf("/v1/%s", name)
+	return &CreateDatabaseConnectionOperation{
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*oracledatabase.CreateDatabaseConnectionOperation"),
+		pollPath: override,
+	}
+}
+
 // CreateDbSystemOperation returns a new CreateDbSystemOperation from a given name.
 // The name must be that of a previously created CreateDbSystemOperation, possibly from a different process.
 func (c *gRPCClient) CreateDbSystemOperation(name string) *CreateDbSystemOperation {
@@ -13247,6 +16372,24 @@ func (c *restClient) DeleteCloudVmClusterOperation(name string) *DeleteCloudVmCl
 	}
 }
 
+// DeleteDatabaseConnectionOperation returns a new DeleteDatabaseConnectionOperation from a given name.
+// The name must be that of a previously created DeleteDatabaseConnectionOperation, possibly from a different process.
+func (c *gRPCClient) DeleteDatabaseConnectionOperation(name string) *DeleteDatabaseConnectionOperation {
+	return &DeleteDatabaseConnectionOperation{
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*oracledatabase.DeleteDatabaseConnectionOperation"),
+	}
+}
+
+// DeleteDatabaseConnectionOperation returns a new DeleteDatabaseConnectionOperation from a given name.
+// The name must be that of a previously created DeleteDatabaseConnectionOperation, possibly from a different process.
+func (c *restClient) DeleteDatabaseConnectionOperation(name string) *DeleteDatabaseConnectionOperation {
+	override := fmt.Sprintf("/v1/%s", name)
+	return &DeleteDatabaseConnectionOperation{
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*oracledatabase.DeleteDatabaseConnectionOperation"),
+		pollPath: override,
+	}
+}
+
 // DeleteDbSystemOperation returns a new DeleteDbSystemOperation from a given name.
 // The name must be that of a previously created DeleteDbSystemOperation, possibly from a different process.
 func (c *gRPCClient) DeleteDbSystemOperation(name string) *DeleteDbSystemOperation {
@@ -13405,6 +16548,78 @@ func (c *restClient) DeleteOdbSubnetOperation(name string) *DeleteOdbSubnetOpera
 	override := fmt.Sprintf("/v1/%s", name)
 	return &DeleteOdbSubnetOperation{
 		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*oracledatabase.DeleteOdbSubnetOperation"),
+		pollPath: override,
+	}
+}
+
+// DisableCloudVmClusterIdentityConnectorOperation returns a new DisableCloudVmClusterIdentityConnectorOperation from a given name.
+// The name must be that of a previously created DisableCloudVmClusterIdentityConnectorOperation, possibly from a different process.
+func (c *gRPCClient) DisableCloudVmClusterIdentityConnectorOperation(name string) *DisableCloudVmClusterIdentityConnectorOperation {
+	return &DisableCloudVmClusterIdentityConnectorOperation{
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*oracledatabase.DisableCloudVmClusterIdentityConnectorOperation"),
+	}
+}
+
+// DisableCloudVmClusterIdentityConnectorOperation returns a new DisableCloudVmClusterIdentityConnectorOperation from a given name.
+// The name must be that of a previously created DisableCloudVmClusterIdentityConnectorOperation, possibly from a different process.
+func (c *restClient) DisableCloudVmClusterIdentityConnectorOperation(name string) *DisableCloudVmClusterIdentityConnectorOperation {
+	override := fmt.Sprintf("/v1/%s", name)
+	return &DisableCloudVmClusterIdentityConnectorOperation{
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*oracledatabase.DisableCloudVmClusterIdentityConnectorOperation"),
+		pollPath: override,
+	}
+}
+
+// DisableExadbVmClusterIdentityConnectorOperation returns a new DisableExadbVmClusterIdentityConnectorOperation from a given name.
+// The name must be that of a previously created DisableExadbVmClusterIdentityConnectorOperation, possibly from a different process.
+func (c *gRPCClient) DisableExadbVmClusterIdentityConnectorOperation(name string) *DisableExadbVmClusterIdentityConnectorOperation {
+	return &DisableExadbVmClusterIdentityConnectorOperation{
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*oracledatabase.DisableExadbVmClusterIdentityConnectorOperation"),
+	}
+}
+
+// DisableExadbVmClusterIdentityConnectorOperation returns a new DisableExadbVmClusterIdentityConnectorOperation from a given name.
+// The name must be that of a previously created DisableExadbVmClusterIdentityConnectorOperation, possibly from a different process.
+func (c *restClient) DisableExadbVmClusterIdentityConnectorOperation(name string) *DisableExadbVmClusterIdentityConnectorOperation {
+	override := fmt.Sprintf("/v1/%s", name)
+	return &DisableExadbVmClusterIdentityConnectorOperation{
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*oracledatabase.DisableExadbVmClusterIdentityConnectorOperation"),
+		pollPath: override,
+	}
+}
+
+// EnableCloudVmClusterIdentityConnectorOperation returns a new EnableCloudVmClusterIdentityConnectorOperation from a given name.
+// The name must be that of a previously created EnableCloudVmClusterIdentityConnectorOperation, possibly from a different process.
+func (c *gRPCClient) EnableCloudVmClusterIdentityConnectorOperation(name string) *EnableCloudVmClusterIdentityConnectorOperation {
+	return &EnableCloudVmClusterIdentityConnectorOperation{
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*oracledatabase.EnableCloudVmClusterIdentityConnectorOperation"),
+	}
+}
+
+// EnableCloudVmClusterIdentityConnectorOperation returns a new EnableCloudVmClusterIdentityConnectorOperation from a given name.
+// The name must be that of a previously created EnableCloudVmClusterIdentityConnectorOperation, possibly from a different process.
+func (c *restClient) EnableCloudVmClusterIdentityConnectorOperation(name string) *EnableCloudVmClusterIdentityConnectorOperation {
+	override := fmt.Sprintf("/v1/%s", name)
+	return &EnableCloudVmClusterIdentityConnectorOperation{
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*oracledatabase.EnableCloudVmClusterIdentityConnectorOperation"),
+		pollPath: override,
+	}
+}
+
+// EnableExadbVmClusterIdentityConnectorOperation returns a new EnableExadbVmClusterIdentityConnectorOperation from a given name.
+// The name must be that of a previously created EnableExadbVmClusterIdentityConnectorOperation, possibly from a different process.
+func (c *gRPCClient) EnableExadbVmClusterIdentityConnectorOperation(name string) *EnableExadbVmClusterIdentityConnectorOperation {
+	return &EnableExadbVmClusterIdentityConnectorOperation{
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*oracledatabase.EnableExadbVmClusterIdentityConnectorOperation"),
+	}
+}
+
+// EnableExadbVmClusterIdentityConnectorOperation returns a new EnableExadbVmClusterIdentityConnectorOperation from a given name.
+// The name must be that of a previously created EnableExadbVmClusterIdentityConnectorOperation, possibly from a different process.
+func (c *restClient) EnableExadbVmClusterIdentityConnectorOperation(name string) *EnableExadbVmClusterIdentityConnectorOperation {
+	override := fmt.Sprintf("/v1/%s", name)
+	return &EnableExadbVmClusterIdentityConnectorOperation{
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*oracledatabase.EnableExadbVmClusterIdentityConnectorOperation"),
 		pollPath: override,
 	}
 }
@@ -13607,6 +16822,78 @@ func (c *restClient) UpdateAutonomousDatabaseOperation(name string) *UpdateAuton
 	}
 }
 
+// UpdateCloudExadataInfrastructureOperation returns a new UpdateCloudExadataInfrastructureOperation from a given name.
+// The name must be that of a previously created UpdateCloudExadataInfrastructureOperation, possibly from a different process.
+func (c *gRPCClient) UpdateCloudExadataInfrastructureOperation(name string) *UpdateCloudExadataInfrastructureOperation {
+	return &UpdateCloudExadataInfrastructureOperation{
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*oracledatabase.UpdateCloudExadataInfrastructureOperation"),
+	}
+}
+
+// UpdateCloudExadataInfrastructureOperation returns a new UpdateCloudExadataInfrastructureOperation from a given name.
+// The name must be that of a previously created UpdateCloudExadataInfrastructureOperation, possibly from a different process.
+func (c *restClient) UpdateCloudExadataInfrastructureOperation(name string) *UpdateCloudExadataInfrastructureOperation {
+	override := fmt.Sprintf("/v1/%s", name)
+	return &UpdateCloudExadataInfrastructureOperation{
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*oracledatabase.UpdateCloudExadataInfrastructureOperation"),
+		pollPath: override,
+	}
+}
+
+// UpdateCloudVmClusterOperation returns a new UpdateCloudVmClusterOperation from a given name.
+// The name must be that of a previously created UpdateCloudVmClusterOperation, possibly from a different process.
+func (c *gRPCClient) UpdateCloudVmClusterOperation(name string) *UpdateCloudVmClusterOperation {
+	return &UpdateCloudVmClusterOperation{
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*oracledatabase.UpdateCloudVmClusterOperation"),
+	}
+}
+
+// UpdateCloudVmClusterOperation returns a new UpdateCloudVmClusterOperation from a given name.
+// The name must be that of a previously created UpdateCloudVmClusterOperation, possibly from a different process.
+func (c *restClient) UpdateCloudVmClusterOperation(name string) *UpdateCloudVmClusterOperation {
+	override := fmt.Sprintf("/v1/%s", name)
+	return &UpdateCloudVmClusterOperation{
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*oracledatabase.UpdateCloudVmClusterOperation"),
+		pollPath: override,
+	}
+}
+
+// UpdateDatabaseConnectionOperation returns a new UpdateDatabaseConnectionOperation from a given name.
+// The name must be that of a previously created UpdateDatabaseConnectionOperation, possibly from a different process.
+func (c *gRPCClient) UpdateDatabaseConnectionOperation(name string) *UpdateDatabaseConnectionOperation {
+	return &UpdateDatabaseConnectionOperation{
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*oracledatabase.UpdateDatabaseConnectionOperation"),
+	}
+}
+
+// UpdateDatabaseConnectionOperation returns a new UpdateDatabaseConnectionOperation from a given name.
+// The name must be that of a previously created UpdateDatabaseConnectionOperation, possibly from a different process.
+func (c *restClient) UpdateDatabaseConnectionOperation(name string) *UpdateDatabaseConnectionOperation {
+	override := fmt.Sprintf("/v1/%s", name)
+	return &UpdateDatabaseConnectionOperation{
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*oracledatabase.UpdateDatabaseConnectionOperation"),
+		pollPath: override,
+	}
+}
+
+// UpdateDbSystemOperation returns a new UpdateDbSystemOperation from a given name.
+// The name must be that of a previously created UpdateDbSystemOperation, possibly from a different process.
+func (c *gRPCClient) UpdateDbSystemOperation(name string) *UpdateDbSystemOperation {
+	return &UpdateDbSystemOperation{
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*oracledatabase.UpdateDbSystemOperation"),
+	}
+}
+
+// UpdateDbSystemOperation returns a new UpdateDbSystemOperation from a given name.
+// The name must be that of a previously created UpdateDbSystemOperation, possibly from a different process.
+func (c *restClient) UpdateDbSystemOperation(name string) *UpdateDbSystemOperation {
+	override := fmt.Sprintf("/v1/%s", name)
+	return &UpdateDbSystemOperation{
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*oracledatabase.UpdateDbSystemOperation"),
+		pollPath: override,
+	}
+}
+
 // UpdateExadbVmClusterOperation returns a new UpdateExadbVmClusterOperation from a given name.
 // The name must be that of a previously created UpdateExadbVmClusterOperation, possibly from a different process.
 func (c *gRPCClient) UpdateExadbVmClusterOperation(name string) *UpdateExadbVmClusterOperation {
@@ -13621,6 +16908,132 @@ func (c *restClient) UpdateExadbVmClusterOperation(name string) *UpdateExadbVmCl
 	override := fmt.Sprintf("/v1/%s", name)
 	return &UpdateExadbVmClusterOperation{
 		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*oracledatabase.UpdateExadbVmClusterOperation"),
+		pollPath: override,
+	}
+}
+
+// UpdateExascaleDbStorageVaultOperation returns a new UpdateExascaleDbStorageVaultOperation from a given name.
+// The name must be that of a previously created UpdateExascaleDbStorageVaultOperation, possibly from a different process.
+func (c *gRPCClient) UpdateExascaleDbStorageVaultOperation(name string) *UpdateExascaleDbStorageVaultOperation {
+	return &UpdateExascaleDbStorageVaultOperation{
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*oracledatabase.UpdateExascaleDbStorageVaultOperation"),
+	}
+}
+
+// UpdateExascaleDbStorageVaultOperation returns a new UpdateExascaleDbStorageVaultOperation from a given name.
+// The name must be that of a previously created UpdateExascaleDbStorageVaultOperation, possibly from a different process.
+func (c *restClient) UpdateExascaleDbStorageVaultOperation(name string) *UpdateExascaleDbStorageVaultOperation {
+	override := fmt.Sprintf("/v1/%s", name)
+	return &UpdateExascaleDbStorageVaultOperation{
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*oracledatabase.UpdateExascaleDbStorageVaultOperation"),
+		pollPath: override,
+	}
+}
+
+// UpdateGoldengateConnectionOperation returns a new UpdateGoldengateConnectionOperation from a given name.
+// The name must be that of a previously created UpdateGoldengateConnectionOperation, possibly from a different process.
+func (c *gRPCClient) UpdateGoldengateConnectionOperation(name string) *UpdateGoldengateConnectionOperation {
+	return &UpdateGoldengateConnectionOperation{
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*oracledatabase.UpdateGoldengateConnectionOperation"),
+	}
+}
+
+// UpdateGoldengateConnectionOperation returns a new UpdateGoldengateConnectionOperation from a given name.
+// The name must be that of a previously created UpdateGoldengateConnectionOperation, possibly from a different process.
+func (c *restClient) UpdateGoldengateConnectionOperation(name string) *UpdateGoldengateConnectionOperation {
+	override := fmt.Sprintf("/v1/%s", name)
+	return &UpdateGoldengateConnectionOperation{
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*oracledatabase.UpdateGoldengateConnectionOperation"),
+		pollPath: override,
+	}
+}
+
+// UpdateGoldengateConnectionAssignmentOperation returns a new UpdateGoldengateConnectionAssignmentOperation from a given name.
+// The name must be that of a previously created UpdateGoldengateConnectionAssignmentOperation, possibly from a different process.
+func (c *gRPCClient) UpdateGoldengateConnectionAssignmentOperation(name string) *UpdateGoldengateConnectionAssignmentOperation {
+	return &UpdateGoldengateConnectionAssignmentOperation{
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*oracledatabase.UpdateGoldengateConnectionAssignmentOperation"),
+	}
+}
+
+// UpdateGoldengateConnectionAssignmentOperation returns a new UpdateGoldengateConnectionAssignmentOperation from a given name.
+// The name must be that of a previously created UpdateGoldengateConnectionAssignmentOperation, possibly from a different process.
+func (c *restClient) UpdateGoldengateConnectionAssignmentOperation(name string) *UpdateGoldengateConnectionAssignmentOperation {
+	override := fmt.Sprintf("/v1/%s", name)
+	return &UpdateGoldengateConnectionAssignmentOperation{
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*oracledatabase.UpdateGoldengateConnectionAssignmentOperation"),
+		pollPath: override,
+	}
+}
+
+// UpdateGoldengateDeploymentOperation returns a new UpdateGoldengateDeploymentOperation from a given name.
+// The name must be that of a previously created UpdateGoldengateDeploymentOperation, possibly from a different process.
+func (c *gRPCClient) UpdateGoldengateDeploymentOperation(name string) *UpdateGoldengateDeploymentOperation {
+	return &UpdateGoldengateDeploymentOperation{
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*oracledatabase.UpdateGoldengateDeploymentOperation"),
+	}
+}
+
+// UpdateGoldengateDeploymentOperation returns a new UpdateGoldengateDeploymentOperation from a given name.
+// The name must be that of a previously created UpdateGoldengateDeploymentOperation, possibly from a different process.
+func (c *restClient) UpdateGoldengateDeploymentOperation(name string) *UpdateGoldengateDeploymentOperation {
+	override := fmt.Sprintf("/v1/%s", name)
+	return &UpdateGoldengateDeploymentOperation{
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*oracledatabase.UpdateGoldengateDeploymentOperation"),
+		pollPath: override,
+	}
+}
+
+// UpdateOdbDnsZoneOperation returns a new UpdateOdbDnsZoneOperation from a given name.
+// The name must be that of a previously created UpdateOdbDnsZoneOperation, possibly from a different process.
+func (c *gRPCClient) UpdateOdbDnsZoneOperation(name string) *UpdateOdbDnsZoneOperation {
+	return &UpdateOdbDnsZoneOperation{
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*oracledatabase.UpdateOdbDnsZoneOperation"),
+	}
+}
+
+// UpdateOdbDnsZoneOperation returns a new UpdateOdbDnsZoneOperation from a given name.
+// The name must be that of a previously created UpdateOdbDnsZoneOperation, possibly from a different process.
+func (c *restClient) UpdateOdbDnsZoneOperation(name string) *UpdateOdbDnsZoneOperation {
+	override := fmt.Sprintf("/v1/%s", name)
+	return &UpdateOdbDnsZoneOperation{
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*oracledatabase.UpdateOdbDnsZoneOperation"),
+		pollPath: override,
+	}
+}
+
+// UpdateOdbNetworkOperation returns a new UpdateOdbNetworkOperation from a given name.
+// The name must be that of a previously created UpdateOdbNetworkOperation, possibly from a different process.
+func (c *gRPCClient) UpdateOdbNetworkOperation(name string) *UpdateOdbNetworkOperation {
+	return &UpdateOdbNetworkOperation{
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*oracledatabase.UpdateOdbNetworkOperation"),
+	}
+}
+
+// UpdateOdbNetworkOperation returns a new UpdateOdbNetworkOperation from a given name.
+// The name must be that of a previously created UpdateOdbNetworkOperation, possibly from a different process.
+func (c *restClient) UpdateOdbNetworkOperation(name string) *UpdateOdbNetworkOperation {
+	override := fmt.Sprintf("/v1/%s", name)
+	return &UpdateOdbNetworkOperation{
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*oracledatabase.UpdateOdbNetworkOperation"),
+		pollPath: override,
+	}
+}
+
+// UpdateOdbSubnetOperation returns a new UpdateOdbSubnetOperation from a given name.
+// The name must be that of a previously created UpdateOdbSubnetOperation, possibly from a different process.
+func (c *gRPCClient) UpdateOdbSubnetOperation(name string) *UpdateOdbSubnetOperation {
+	return &UpdateOdbSubnetOperation{
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*oracledatabase.UpdateOdbSubnetOperation"),
+	}
+}
+
+// UpdateOdbSubnetOperation returns a new UpdateOdbSubnetOperation from a given name.
+// The name must be that of a previously created UpdateOdbSubnetOperation, possibly from a different process.
+func (c *restClient) UpdateOdbSubnetOperation(name string) *UpdateOdbSubnetOperation {
+	override := fmt.Sprintf("/v1/%s", name)
+	return &UpdateOdbSubnetOperation{
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*oracledatabase.UpdateOdbSubnetOperation"),
 		pollPath: override,
 	}
 }

@@ -33,7 +33,7 @@ func TestSignAndVerifyDecode(t *testing.T) {
 		Aud: "",
 		Exp: 3610,
 		Iat: 10,
-		AdditionalClaims: map[string]interface{}{
+		AdditionalClaims: map[string]any{
 			"foo": "bar",
 		},
 	}
@@ -84,7 +84,7 @@ func TestSignAndVerifyDecode_ES256(t *testing.T) {
 		Aud: "audience",
 		Exp: 3610,
 		Iat: 10,
-		AdditionalClaims: map[string]interface{}{
+		AdditionalClaims: map[string]any{
 			"foo": "bar",
 		},
 	}

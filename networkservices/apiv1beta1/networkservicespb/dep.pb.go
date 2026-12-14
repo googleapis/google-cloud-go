@@ -2324,8 +2324,8 @@ type ExtensionBinding_MatchCondition_StringMatch struct {
 	//	*ExtensionBinding_MatchCondition_StringMatch_Contains
 	MatchPattern isExtensionBinding_MatchCondition_StringMatch_MatchPattern `protobuf_oneof:"match_pattern"`
 	// Optional. If true, indicates the exact/prefix/suffix/contains matching
-	// should be case insensitive. For example, the matcher “data“ will
-	// match both input string “Data“ and “data“ if set to true.
+	// should be case insensitive. For example, the matcher ``data`` will
+	// match both input string ``Data`` and ``data`` if set to true.
 	IgnoreCase    bool `protobuf:"varint,5,opt,name=ignore_case,json=ignoreCase,proto3" json:"ignore_case,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -2421,7 +2421,7 @@ type ExtensionBinding_MatchCondition_StringMatch_Exact struct {
 	//
 	// Examples:
 	//
-	// * “abc“ only matches the value “abc“.
+	// * ``abc`` only matches the value ``abc``.
 	Exact string `protobuf:"bytes,1,opt,name=exact,proto3,oneof"`
 }
 
@@ -2431,7 +2431,7 @@ type ExtensionBinding_MatchCondition_StringMatch_Prefix struct {
 	//
 	// Examples:
 	//
-	// * “abc“ matches the value “abc.xyz“
+	// * ``abc`` matches the value ``abc.xyz``
 	Prefix string `protobuf:"bytes,2,opt,name=prefix,proto3,oneof"`
 }
 
@@ -2441,7 +2441,7 @@ type ExtensionBinding_MatchCondition_StringMatch_Suffix struct {
 	//
 	// Examples:
 	//
-	// * “abc“ matches the value “xyz.abc“
+	// * ``abc`` matches the value ``xyz.abc``
 	Suffix string `protobuf:"bytes,3,opt,name=suffix,proto3,oneof"`
 }
 
@@ -2451,7 +2451,7 @@ type ExtensionBinding_MatchCondition_StringMatch_Contains struct {
 	//
 	// Examples:
 	//
-	// * “abc“ matches the value “xyz.abc.def“
+	// * ``abc`` matches the value ``xyz.abc.def``
 	Contains string `protobuf:"bytes,4,opt,name=contains,proto3,oneof"`
 }
 

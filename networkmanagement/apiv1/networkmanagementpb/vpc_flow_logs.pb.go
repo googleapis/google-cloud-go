@@ -324,12 +324,11 @@ type UpdateVpcFlowLogsConfigRequest struct {
 	// Required. Mask of fields to update. At least one path must be supplied in
 	// this field.
 	// For example, to change the state of the configuration to ENABLED, specify
-	//
-	//	`update_mask` = `"state"`, and the `vpc_flow_logs_config` would be:
-	//	`vpc_flow_logs_config = {
-	//	  name =
-	//	  "projects/my-project/locations/global/vpcFlowLogsConfigs/my-config"
-	//	  state = "ENABLED" }`
+	//   `update_mask` = `"state"`, and the `vpc_flow_logs_config` would be:
+	//   `vpc_flow_logs_config = {
+	//     name =
+	//     "projects/my-project/locations/global/vpcFlowLogsConfigs/my-config"
+	//     state = "ENABLED" }`
 	UpdateMask *fieldmaskpb.FieldMask `protobuf:"bytes,1,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
 	// Required. Only fields specified in update_mask are updated.
 	VpcFlowLogsConfig *VpcFlowLogsConfig `protobuf:"bytes,2,opt,name=vpc_flow_logs_config,json=vpcFlowLogsConfig,proto3" json:"vpc_flow_logs_config,omitempty"`

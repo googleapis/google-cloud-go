@@ -52,11 +52,9 @@ type CaseAttachmentServiceClient interface {
 	//
 	// ```shell
 	// attachment="projects/some-project/cases/23598314/attachments/0684M00000P3h1fQAB"
-	//
-	//	curl \
-	//	  --header "Authorization: Bearer $(gcloud auth print-access-token)" \
-	//	  "https://cloudsupport.googleapis.com/v2/$attachment"
-	//
+	// curl \
+	//   --header "Authorization: Bearer $(gcloud auth print-access-token)" \
+	//   "https://cloudsupport.googleapis.com/v2/$attachment"
 	// ```
 	//
 	// Python:
@@ -66,18 +64,14 @@ type CaseAttachmentServiceClient interface {
 	//
 	// api_version = "v2"
 	// supportApiService = googleapiclient.discovery.build(
-	//
-	//	serviceName="cloudsupport",
-	//	version=api_version,
-	//	discoveryServiceUrl=f"https://cloudsupport.googleapis.com/$discovery/rest?version={api_version}",
-	//
+	//     serviceName="cloudsupport",
+	//     version=api_version,
+	//     discoveryServiceUrl=f"https://cloudsupport.googleapis.com/$discovery/rest?version={api_version}",
 	// )
 	// request = (
-	//
-	//	supportApiService.cases()
-	//	.attachments()
-	//	.get(name="projects/some-project/cases/43595344/attachments/0684M00000P3h1fQAB")
-	//
+	//     supportApiService.cases()
+	//     .attachments()
+	//     .get(name="projects/some-project/cases/43595344/attachments/0684M00000P3h1fQAB")
 	// )
 	// print(request.execute())
 	// ```
@@ -124,11 +118,9 @@ type CaseAttachmentServiceServer interface {
 	//
 	// ```shell
 	// attachment="projects/some-project/cases/23598314/attachments/0684M00000P3h1fQAB"
-	//
-	//	curl \
-	//	  --header "Authorization: Bearer $(gcloud auth print-access-token)" \
-	//	  "https://cloudsupport.googleapis.com/v2/$attachment"
-	//
+	// curl \
+	//   --header "Authorization: Bearer $(gcloud auth print-access-token)" \
+	//   "https://cloudsupport.googleapis.com/v2/$attachment"
 	// ```
 	//
 	// Python:
@@ -138,18 +130,14 @@ type CaseAttachmentServiceServer interface {
 	//
 	// api_version = "v2"
 	// supportApiService = googleapiclient.discovery.build(
-	//
-	//	serviceName="cloudsupport",
-	//	version=api_version,
-	//	discoveryServiceUrl=f"https://cloudsupport.googleapis.com/$discovery/rest?version={api_version}",
-	//
+	//     serviceName="cloudsupport",
+	//     version=api_version,
+	//     discoveryServiceUrl=f"https://cloudsupport.googleapis.com/$discovery/rest?version={api_version}",
 	// )
 	// request = (
-	//
-	//	supportApiService.cases()
-	//	.attachments()
-	//	.get(name="projects/some-project/cases/43595344/attachments/0684M00000P3h1fQAB")
-	//
+	//     supportApiService.cases()
+	//     .attachments()
+	//     .get(name="projects/some-project/cases/43595344/attachments/0684M00000P3h1fQAB")
 	// )
 	// print(request.execute())
 	// ```

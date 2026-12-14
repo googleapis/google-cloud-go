@@ -815,6 +815,81 @@
       },
       "apiVersion": "2026-10-01-preview"
     },
+    "FolderRolloutPlans": {
+      "clients": {
+        "rest": {
+          "libraryClient": "FolderRolloutPlansClient",
+          "rpcs": {
+            "Delete": {
+              "methods": [
+                "Delete"
+              ]
+            },
+            "Get": {
+              "methods": [
+                "Get"
+              ]
+            },
+            "Insert": {
+              "methods": [
+                "Insert"
+              ]
+            },
+            "List": {
+              "methods": [
+                "List"
+              ]
+            }
+          }
+        }
+      },
+      "apiVersion": "2026-10-01-preview"
+    },
+    "FolderRollouts": {
+      "clients": {
+        "rest": {
+          "libraryClient": "FolderRolloutsClient",
+          "rpcs": {
+            "Advance": {
+              "methods": [
+                "Advance"
+              ]
+            },
+            "Cancel": {
+              "methods": [
+                "Cancel"
+              ]
+            },
+            "Delete": {
+              "methods": [
+                "Delete"
+              ]
+            },
+            "Get": {
+              "methods": [
+                "Get"
+              ]
+            },
+            "List": {
+              "methods": [
+                "List"
+              ]
+            },
+            "Pause": {
+              "methods": [
+                "Pause"
+              ]
+            },
+            "Resume": {
+              "methods": [
+                "Resume"
+              ]
+            }
+          }
+        }
+      },
+      "apiVersion": "2026-10-01-preview"
+    },
     "FolderZoneVmExtensionPolicies": {
       "clients": {
         "rest": {
@@ -2838,6 +2913,26 @@
             "TestIamPermissions": {
               "methods": [
                 "TestIamPermissions"
+              ]
+            }
+          }
+        }
+      },
+      "apiVersion": "2026-10-01-preview"
+    },
+    "NetworkLocationBindings": {
+      "clients": {
+        "rest": {
+          "libraryClient": "NetworkLocationBindingsClient",
+          "rpcs": {
+            "Get": {
+              "methods": [
+                "Get"
+              ]
+            },
+            "List": {
+              "methods": [
+                "List"
               ]
             }
           }

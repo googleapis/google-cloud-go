@@ -483,14 +483,14 @@ var File_google_cloud_aiplatform_v1_migratable_resource_proto protoreflect.FileD
 
 const file_google_cloud_aiplatform_v1_migratable_resource_proto_rawDesc = "" +
 	"\n" +
-	"4google/cloud/aiplatform/v1/migratable_resource.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xf0\v\n" +
-	"\x12MigratableResource\x12\x81\x01\n" +
-	"\x17ml_engine_model_version\x18\x01 \x01(\v2C.google.cloud.aiplatform.v1.MigratableResource.MlEngineModelVersionB\x03\xe0A\x03H\x00R\x14mlEngineModelVersion\x12d\n" +
-	"\fautoml_model\x18\x02 \x01(\v2:.google.cloud.aiplatform.v1.MigratableResource.AutomlModelB\x03\xe0A\x03H\x00R\vautomlModel\x12j\n" +
-	"\x0eautoml_dataset\x18\x03 \x01(\v2<.google.cloud.aiplatform.v1.MigratableResource.AutomlDatasetB\x03\xe0A\x03H\x00R\rautomlDataset\x12}\n" +
-	"\x15data_labeling_dataset\x18\x04 \x01(\v2B.google.cloud.aiplatform.v1.MigratableResource.DataLabelingDatasetB\x03\xe0A\x03H\x00R\x13dataLabelingDataset\x12K\n" +
-	"\x11last_migrate_time\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\x0flastMigrateTime\x12I\n" +
-	"\x10last_update_time\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\x0elastUpdateTime\x1al\n" +
+	"4google/cloud/aiplatform/v1/migratable_resource.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xf6\v\n" +
+	"\x12MigratableResource\x12\x82\x01\n" +
+	"\x17ml_engine_model_version\x18\x01 \x01(\v2C.google.cloud.aiplatform.v1.MigratableResource.MlEngineModelVersionB\x04\xe2A\x01\x03H\x00R\x14mlEngineModelVersion\x12e\n" +
+	"\fautoml_model\x18\x02 \x01(\v2:.google.cloud.aiplatform.v1.MigratableResource.AutomlModelB\x04\xe2A\x01\x03H\x00R\vautomlModel\x12k\n" +
+	"\x0eautoml_dataset\x18\x03 \x01(\v2<.google.cloud.aiplatform.v1.MigratableResource.AutomlDatasetB\x04\xe2A\x01\x03H\x00R\rautomlDataset\x12~\n" +
+	"\x15data_labeling_dataset\x18\x04 \x01(\v2B.google.cloud.aiplatform.v1.MigratableResource.DataLabelingDatasetB\x04\xe2A\x01\x03H\x00R\x13dataLabelingDataset\x12L\n" +
+	"\x11last_migrate_time\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\x0flastMigrateTime\x12J\n" +
+	"\x10last_update_time\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\x0elastUpdateTime\x1al\n" +
 	"\x14MlEngineModelVersion\x12\x1a\n" +
 	"\bendpoint\x18\x01 \x01(\tR\bendpoint\x128\n" +
 	"\aversion\x18\x02 \x01(\tB\x1e\xfaA\x1b\n" +

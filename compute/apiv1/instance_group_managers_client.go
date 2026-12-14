@@ -218,7 +218,7 @@ type internalInstanceGroupManagersClient interface {
 //
 // The InstanceGroupManagers API.
 //
-// This client uses InstanceGroupManagers version 2026-09-01.
+// This client uses InstanceGroupManagers version 2026-11-01.
 type InstanceGroupManagersClient struct {
 	// The internal transport-dependent client.
 	internalClient internalInstanceGroupManagersClient
@@ -734,6 +734,7 @@ func NewInstanceGroupManagersRESTClient(ctx context.Context, opts ...option.Clie
 	o := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opC, err := NewZoneOperationsRESTClient(ctx, o...)
 	if err != nil {
@@ -764,7 +765,7 @@ func (c *instanceGroupManagersRESTClient) setGoogleClientInfo(keyval ...string) 
 	kv = append(kv, "gapic", getVersionClient(), "gax", gax.Version, "rest", "UNKNOWN", "pb", protoVersion)
 	c.xGoogHeaders = []string{
 		"x-goog-api-client", gax.XGoogHeader(kv...),
-		"x-goog-api-version", "2026-09-01",
+		"x-goog-api-version", "2026-11-01",
 	}
 }
 

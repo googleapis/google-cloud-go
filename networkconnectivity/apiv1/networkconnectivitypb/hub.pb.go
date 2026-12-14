@@ -1,4 +1,4 @@
-// Copyright 2025 Google LLC
+// Copyright 2026 Google LLC
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -41,59 +41,6 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// Supported features for a location
-type LocationFeature int32
-
-const (
-	// No publicly supported feature in this location
-	LocationFeature_LOCATION_FEATURE_UNSPECIFIED LocationFeature = 0
-	// Site-to-cloud spokes are supported in this location
-	LocationFeature_SITE_TO_CLOUD_SPOKES LocationFeature = 1
-	// Site-to-site spokes are supported in this location
-	LocationFeature_SITE_TO_SITE_SPOKES LocationFeature = 2
-)
-
-// Enum value maps for LocationFeature.
-var (
-	LocationFeature_name = map[int32]string{
-		0: "LOCATION_FEATURE_UNSPECIFIED",
-		1: "SITE_TO_CLOUD_SPOKES",
-		2: "SITE_TO_SITE_SPOKES",
-	}
-	LocationFeature_value = map[string]int32{
-		"LOCATION_FEATURE_UNSPECIFIED": 0,
-		"SITE_TO_CLOUD_SPOKES":         1,
-		"SITE_TO_SITE_SPOKES":          2,
-	}
-)
-
-func (x LocationFeature) Enum() *LocationFeature {
-	p := new(LocationFeature)
-	*p = x
-	return p
-}
-
-func (x LocationFeature) String() string {
-	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
-}
-
-func (LocationFeature) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_networkconnectivity_v1_hub_proto_enumTypes[0].Descriptor()
-}
-
-func (LocationFeature) Type() protoreflect.EnumType {
-	return &file_google_cloud_networkconnectivity_v1_hub_proto_enumTypes[0]
-}
-
-func (x LocationFeature) Number() protoreflect.EnumNumber {
-	return protoreflect.EnumNumber(x)
-}
-
-// Deprecated: Use LocationFeature.Descriptor instead.
-func (LocationFeature) EnumDescriptor() ([]byte, []int) {
-	return file_google_cloud_networkconnectivity_v1_hub_proto_rawDescGZIP(), []int{0}
-}
-
 // The route's type
 type RouteType int32
 
@@ -110,6 +57,9 @@ const (
 	// derived from Border Gateway Protocol (BGP) advertisements received from an
 	// NCC hybrid spoke.
 	RouteType_DYNAMIC_ROUTE RouteType = 3
+	// The route leads to a destination within the Private Service Connect
+	// Global Google API range of the VPC network.
+	RouteType_PSC_GLOBAL_GAPI RouteType = 4
 )
 
 // Enum value maps for RouteType.
@@ -119,12 +69,14 @@ var (
 		1: "VPC_PRIMARY_SUBNET",
 		2: "VPC_SECONDARY_SUBNET",
 		3: "DYNAMIC_ROUTE",
+		4: "PSC_GLOBAL_GAPI",
 	}
 	RouteType_value = map[string]int32{
 		"ROUTE_TYPE_UNSPECIFIED": 0,
 		"VPC_PRIMARY_SUBNET":     1,
 		"VPC_SECONDARY_SUBNET":   2,
 		"DYNAMIC_ROUTE":          3,
+		"PSC_GLOBAL_GAPI":        4,
 	}
 )
 
@@ -139,11 +91,11 @@ func (x RouteType) String() string {
 }
 
 func (RouteType) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_networkconnectivity_v1_hub_proto_enumTypes[1].Descriptor()
+	return file_google_cloud_networkconnectivity_v1_hub_proto_enumTypes[0].Descriptor()
 }
 
 func (RouteType) Type() protoreflect.EnumType {
-	return &file_google_cloud_networkconnectivity_v1_hub_proto_enumTypes[1]
+	return &file_google_cloud_networkconnectivity_v1_hub_proto_enumTypes[0]
 }
 
 func (x RouteType) Number() protoreflect.EnumNumber {
@@ -152,7 +104,7 @@ func (x RouteType) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use RouteType.Descriptor instead.
 func (RouteType) EnumDescriptor() ([]byte, []int) {
-	return file_google_cloud_networkconnectivity_v1_hub_proto_rawDescGZIP(), []int{1}
+	return file_google_cloud_networkconnectivity_v1_hub_proto_rawDescGZIP(), []int{0}
 }
 
 // The State enum represents the lifecycle stage of a Network Connectivity
@@ -224,11 +176,11 @@ func (x State) String() string {
 }
 
 func (State) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_networkconnectivity_v1_hub_proto_enumTypes[2].Descriptor()
+	return file_google_cloud_networkconnectivity_v1_hub_proto_enumTypes[1].Descriptor()
 }
 
 func (State) Type() protoreflect.EnumType {
-	return &file_google_cloud_networkconnectivity_v1_hub_proto_enumTypes[2]
+	return &file_google_cloud_networkconnectivity_v1_hub_proto_enumTypes[1]
 }
 
 func (x State) Number() protoreflect.EnumNumber {
@@ -237,7 +189,7 @@ func (x State) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use State.Descriptor instead.
 func (State) EnumDescriptor() ([]byte, []int) {
-	return file_google_cloud_networkconnectivity_v1_hub_proto_rawDescGZIP(), []int{2}
+	return file_google_cloud_networkconnectivity_v1_hub_proto_rawDescGZIP(), []int{1}
 }
 
 // The SpokeType enum represents the type of spoke. The type
@@ -255,6 +207,8 @@ const (
 	SpokeType_ROUTER_APPLIANCE SpokeType = 3
 	// Spokes associated with VPC networks.
 	SpokeType_VPC_NETWORK SpokeType = 4
+	// Spokes that are NCC gateways.
+	SpokeType_GATEWAY SpokeType = 5
 	// Spokes that are backed by a producer VPC network.
 	SpokeType_PRODUCER_VPC_NETWORK SpokeType = 7
 )
@@ -267,6 +221,7 @@ var (
 		2: "INTERCONNECT_ATTACHMENT",
 		3: "ROUTER_APPLIANCE",
 		4: "VPC_NETWORK",
+		5: "GATEWAY",
 		7: "PRODUCER_VPC_NETWORK",
 	}
 	SpokeType_value = map[string]int32{
@@ -275,6 +230,7 @@ var (
 		"INTERCONNECT_ATTACHMENT": 2,
 		"ROUTER_APPLIANCE":        3,
 		"VPC_NETWORK":             4,
+		"GATEWAY":                 5,
 		"PRODUCER_VPC_NETWORK":    7,
 	}
 )
@@ -290,11 +246,11 @@ func (x SpokeType) String() string {
 }
 
 func (SpokeType) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_networkconnectivity_v1_hub_proto_enumTypes[3].Descriptor()
+	return file_google_cloud_networkconnectivity_v1_hub_proto_enumTypes[2].Descriptor()
 }
 
 func (SpokeType) Type() protoreflect.EnumType {
-	return &file_google_cloud_networkconnectivity_v1_hub_proto_enumTypes[3]
+	return &file_google_cloud_networkconnectivity_v1_hub_proto_enumTypes[2]
 }
 
 func (x SpokeType) Number() protoreflect.EnumNumber {
@@ -303,7 +259,7 @@ func (x SpokeType) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use SpokeType.Descriptor instead.
 func (SpokeType) EnumDescriptor() ([]byte, []int) {
-	return file_google_cloud_networkconnectivity_v1_hub_proto_rawDescGZIP(), []int{3}
+	return file_google_cloud_networkconnectivity_v1_hub_proto_rawDescGZIP(), []int{2}
 }
 
 // This enum controls the policy mode used in a hub.
@@ -340,11 +296,11 @@ func (x PolicyMode) String() string {
 }
 
 func (PolicyMode) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_networkconnectivity_v1_hub_proto_enumTypes[4].Descriptor()
+	return file_google_cloud_networkconnectivity_v1_hub_proto_enumTypes[3].Descriptor()
 }
 
 func (PolicyMode) Type() protoreflect.EnumType {
-	return &file_google_cloud_networkconnectivity_v1_hub_proto_enumTypes[4]
+	return &file_google_cloud_networkconnectivity_v1_hub_proto_enumTypes[3]
 }
 
 func (x PolicyMode) Number() protoreflect.EnumNumber {
@@ -353,7 +309,7 @@ func (x PolicyMode) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use PolicyMode.Descriptor instead.
 func (PolicyMode) EnumDescriptor() ([]byte, []int) {
-	return file_google_cloud_networkconnectivity_v1_hub_proto_rawDescGZIP(), []int{4}
+	return file_google_cloud_networkconnectivity_v1_hub_proto_rawDescGZIP(), []int{3}
 }
 
 // The list of available preset topologies.
@@ -370,6 +326,9 @@ const (
 	// automatically created along with hub creation. Spokes have to join one of
 	// the groups during creation.
 	PresetTopology_STAR PresetTopology = 3
+	// Hybrid inspection has 4 groups ('non-prod', 'prod', 'services', and
+	// 'untrusted') that are automatically created along with hub creation.
+	PresetTopology_HYBRID_INSPECTION PresetTopology = 4
 )
 
 // Enum value maps for PresetTopology.
@@ -378,11 +337,13 @@ var (
 		0: "PRESET_TOPOLOGY_UNSPECIFIED",
 		2: "MESH",
 		3: "STAR",
+		4: "HYBRID_INSPECTION",
 	}
 	PresetTopology_value = map[string]int32{
 		"PRESET_TOPOLOGY_UNSPECIFIED": 0,
 		"MESH":                        2,
 		"STAR":                        3,
+		"HYBRID_INSPECTION":           4,
 	}
 )
 
@@ -397,11 +358,11 @@ func (x PresetTopology) String() string {
 }
 
 func (PresetTopology) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_networkconnectivity_v1_hub_proto_enumTypes[5].Descriptor()
+	return file_google_cloud_networkconnectivity_v1_hub_proto_enumTypes[4].Descriptor()
 }
 
 func (PresetTopology) Type() protoreflect.EnumType {
-	return &file_google_cloud_networkconnectivity_v1_hub_proto_enumTypes[5]
+	return &file_google_cloud_networkconnectivity_v1_hub_proto_enumTypes[4]
 }
 
 func (x PresetTopology) Number() protoreflect.EnumNumber {
@@ -410,10 +371,71 @@ func (x PresetTopology) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use PresetTopology.Descriptor instead.
 func (PresetTopology) EnumDescriptor() ([]byte, []int) {
+	return file_google_cloud_networkconnectivity_v1_hub_proto_rawDescGZIP(), []int{4}
+}
+
+// Supported features for a location
+type LocationFeature int32
+
+const (
+	// No publicly supported feature in this location
+	LocationFeature_LOCATION_FEATURE_UNSPECIFIED LocationFeature = 0
+	// Site-to-cloud spokes are supported in this location
+	LocationFeature_SITE_TO_CLOUD_SPOKES LocationFeature = 1
+	// Site-to-site spokes are supported in this location
+	LocationFeature_SITE_TO_SITE_SPOKES LocationFeature = 2
+	// Gateway spokes are supported in this location.
+	LocationFeature_GATEWAY_SPOKES LocationFeature = 3
+	// Supports transports in this location.
+	LocationFeature_TRANSPORTS LocationFeature = 4
+)
+
+// Enum value maps for LocationFeature.
+var (
+	LocationFeature_name = map[int32]string{
+		0: "LOCATION_FEATURE_UNSPECIFIED",
+		1: "SITE_TO_CLOUD_SPOKES",
+		2: "SITE_TO_SITE_SPOKES",
+		3: "GATEWAY_SPOKES",
+		4: "TRANSPORTS",
+	}
+	LocationFeature_value = map[string]int32{
+		"LOCATION_FEATURE_UNSPECIFIED": 0,
+		"SITE_TO_CLOUD_SPOKES":         1,
+		"SITE_TO_SITE_SPOKES":          2,
+		"GATEWAY_SPOKES":               3,
+		"TRANSPORTS":                   4,
+	}
+)
+
+func (x LocationFeature) Enum() *LocationFeature {
+	p := new(LocationFeature)
+	*p = x
+	return p
+}
+
+func (x LocationFeature) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (LocationFeature) Descriptor() protoreflect.EnumDescriptor {
+	return file_google_cloud_networkconnectivity_v1_hub_proto_enumTypes[5].Descriptor()
+}
+
+func (LocationFeature) Type() protoreflect.EnumType {
+	return &file_google_cloud_networkconnectivity_v1_hub_proto_enumTypes[5]
+}
+
+func (x LocationFeature) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use LocationFeature.Descriptor instead.
+func (LocationFeature) EnumDescriptor() ([]byte, []int) {
 	return file_google_cloud_networkconnectivity_v1_hub_proto_rawDescGZIP(), []int{5}
 }
 
-// The Code enum represents the various reasons a state can be `INACTIVE`.
+// The Code enum represents the various reasons for the state of the spoke.
 type Spoke_StateReason_Code int32
 
 const (
@@ -625,6 +647,109 @@ func (PscPropagationStatus_Code) EnumDescriptor() ([]byte, []int) {
 	return file_google_cloud_networkconnectivity_v1_hub_proto_rawDescGZIP(), []int{18, 0}
 }
 
+// The aggregate processing capacity of this gateway.
+type Gateway_GatewayCapacity int32
+
+const (
+	// The gateway capacity is unspecified.
+	Gateway_GATEWAY_CAPACITY_UNSPECIFIED Gateway_GatewayCapacity = 0
+	// The gateway has 1 Gbps of aggregate processing capacity
+	Gateway_CAPACITY_1_GBPS Gateway_GatewayCapacity = 5
+	// The gateway has 10 Gbps of aggregate processing capacity
+	Gateway_CAPACITY_10_GBPS Gateway_GatewayCapacity = 1
+)
+
+// Enum value maps for Gateway_GatewayCapacity.
+var (
+	Gateway_GatewayCapacity_name = map[int32]string{
+		0: "GATEWAY_CAPACITY_UNSPECIFIED",
+		5: "CAPACITY_1_GBPS",
+		1: "CAPACITY_10_GBPS",
+	}
+	Gateway_GatewayCapacity_value = map[string]int32{
+		"GATEWAY_CAPACITY_UNSPECIFIED": 0,
+		"CAPACITY_1_GBPS":              5,
+		"CAPACITY_10_GBPS":             1,
+	}
+)
+
+func (x Gateway_GatewayCapacity) Enum() *Gateway_GatewayCapacity {
+	p := new(Gateway_GatewayCapacity)
+	*p = x
+	return p
+}
+
+func (x Gateway_GatewayCapacity) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (Gateway_GatewayCapacity) Descriptor() protoreflect.EnumDescriptor {
+	return file_google_cloud_networkconnectivity_v1_hub_proto_enumTypes[9].Descriptor()
+}
+
+func (Gateway_GatewayCapacity) Type() protoreflect.EnumType {
+	return &file_google_cloud_networkconnectivity_v1_hub_proto_enumTypes[9]
+}
+
+func (x Gateway_GatewayCapacity) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use Gateway_GatewayCapacity.Descriptor instead.
+func (Gateway_GatewayCapacity) EnumDescriptor() ([]byte, []int) {
+	return file_google_cloud_networkconnectivity_v1_hub_proto_rawDescGZIP(), []int{45, 0}
+}
+
+// The recipient of an advertised route.
+type GatewayAdvertisedRoute_Recipient int32
+
+const (
+	// No recipient specified. By default routes are advertised to the hub.
+	GatewayAdvertisedRoute_RECIPIENT_UNSPECIFIED GatewayAdvertisedRoute_Recipient = 0
+	// Advertises a route toward the hub. Other spokes reachable from this spoke
+	// will receive the route.
+	GatewayAdvertisedRoute_ADVERTISE_TO_HUB GatewayAdvertisedRoute_Recipient = 1
+)
+
+// Enum value maps for GatewayAdvertisedRoute_Recipient.
+var (
+	GatewayAdvertisedRoute_Recipient_name = map[int32]string{
+		0: "RECIPIENT_UNSPECIFIED",
+		1: "ADVERTISE_TO_HUB",
+	}
+	GatewayAdvertisedRoute_Recipient_value = map[string]int32{
+		"RECIPIENT_UNSPECIFIED": 0,
+		"ADVERTISE_TO_HUB":      1,
+	}
+)
+
+func (x GatewayAdvertisedRoute_Recipient) Enum() *GatewayAdvertisedRoute_Recipient {
+	p := new(GatewayAdvertisedRoute_Recipient)
+	*p = x
+	return p
+}
+
+func (x GatewayAdvertisedRoute_Recipient) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (GatewayAdvertisedRoute_Recipient) Descriptor() protoreflect.EnumDescriptor {
+	return file_google_cloud_networkconnectivity_v1_hub_proto_enumTypes[10].Descriptor()
+}
+
+func (GatewayAdvertisedRoute_Recipient) Type() protoreflect.EnumType {
+	return &file_google_cloud_networkconnectivity_v1_hub_proto_enumTypes[10]
+}
+
+func (x GatewayAdvertisedRoute_Recipient) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use GatewayAdvertisedRoute_Recipient.Descriptor instead.
+func (GatewayAdvertisedRoute_Recipient) EnumDescriptor() ([]byte, []int) {
+	return file_google_cloud_networkconnectivity_v1_hub_proto_rawDescGZIP(), []int{46, 0}
+}
+
 // A Network Connectivity Center hub is a global management resource to which
 // you attach spokes. A single hub can contain spokes from multiple regions.
 // However, if any of a hub's spokes use the site-to-site data transfer feature,
@@ -635,8 +760,7 @@ type Hub struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Immutable. The name of the hub. Hub names must be unique. They use the
 	// following form:
-	//
-	//	`projects/{project_number}/locations/global/hubs/{hub_id}`
+	//     `projects/{project_number}/locations/global/hubs/{hub_id}`
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Output only. The time the hub was created.
 	CreateTime *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
@@ -654,15 +778,14 @@ type Hub struct {
 	UniqueId string `protobuf:"bytes,8,opt,name=unique_id,json=uniqueId,proto3" json:"unique_id,omitempty"`
 	// Output only. The current lifecycle state of this hub.
 	State State `protobuf:"varint,9,opt,name=state,proto3,enum=google.cloud.networkconnectivity.v1.State" json:"state,omitempty"`
-	// The VPC networks associated with this hub's spokes.
+	// Output only. The VPC networks associated with this hub's spokes.
 	//
 	// This field is read-only. Network Connectivity Center automatically
 	// populates it based on the set of spokes attached to the hub.
 	RoutingVpcs []*RoutingVPC `protobuf:"bytes,10,rep,name=routing_vpcs,json=routingVpcs,proto3" json:"routing_vpcs,omitempty"`
 	// Output only. The route tables that belong to this hub. They use the
 	// following form:
-	//
-	//	`projects/{project_number}/locations/global/hubs/{hub_id}/routeTables/{route_table_id}`
+	//    `projects/{project_number}/locations/global/hubs/{hub_id}/routeTables/{route_table_id}`
 	//
 	// This field is read-only. Network Connectivity Center automatically
 	// populates it based on the route tables nested under the hub.
@@ -687,9 +810,12 @@ type Hub struct {
 	// for the hub. If true, Private Service Connect endpoints in VPC spokes
 	// attached to the hub are made accessible to other VPC spokes attached to the
 	// hub. The default value is false.
-	ExportPsc     *bool `protobuf:"varint,15,opt,name=export_psc,json=exportPsc,proto3,oneof" json:"export_psc,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	ExportPsc *bool `protobuf:"varint,15,opt,name=export_psc,json=exportPsc,proto3,oneof" json:"export_psc,omitempty"`
+	// Optional. Config for more granular control of Private Service Connect
+	// transitivity.
+	ExportPscConfig *Hub_ExportPscConfig `protobuf:"bytes,17,opt,name=export_psc_config,json=exportPscConfig,proto3" json:"export_psc_config,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *Hub) Reset() {
@@ -813,6 +939,13 @@ func (x *Hub) GetExportPsc() bool {
 	return false
 }
 
+func (x *Hub) GetExportPscConfig() *Hub_ExportPscConfig {
+	if x != nil {
+		return x.ExportPscConfig
+	}
+	return nil
+}
+
 // RoutingVPC contains information about the VPC networks associated
 // with the spokes of a Network Connectivity Center hub.
 type RoutingVPC struct {
@@ -887,8 +1020,7 @@ type Spoke struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Immutable. The name of the spoke. Spoke names must be unique. They use the
 	// following form:
-	//
-	//	`projects/{project_number}/locations/{region}/spokes/{spoke_id}`
+	//     `projects/{project_number}/locations/{region}/spokes/{spoke_id}`
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Output only. The time the spoke was created.
 	CreateTime *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
@@ -912,6 +1044,9 @@ type Spoke struct {
 	LinkedRouterApplianceInstances *LinkedRouterApplianceInstances `protobuf:"bytes,19,opt,name=linked_router_appliance_instances,json=linkedRouterApplianceInstances,proto3" json:"linked_router_appliance_instances,omitempty"`
 	// Optional. VPC network that is associated with the spoke.
 	LinkedVpcNetwork *LinkedVpcNetwork `protobuf:"bytes,20,opt,name=linked_vpc_network,json=linkedVpcNetwork,proto3" json:"linked_vpc_network,omitempty"`
+	// Optional. This is a gateway that can apply specialized processing to
+	// traffic going through it.
+	Gateway *Gateway `protobuf:"bytes,24,opt,name=gateway,proto3" json:"gateway,omitempty"`
 	// Optional. The linked producer VPC that is associated with the spoke.
 	LinkedProducerVpcNetwork *LinkedProducerVpcNetwork `protobuf:"bytes,26,opt,name=linked_producer_vpc_network,json=linkedProducerVpcNetwork,proto3" json:"linked_producer_vpc_network,omitempty"`
 	// Output only. The Google-generated UUID for the spoke. This value is unique
@@ -928,7 +1063,7 @@ type Spoke struct {
 	// other fields, and may be sent on update and delete requests to ensure the
 	// client has an up-to-date value before proceeding.
 	Etag string `protobuf:"bytes,27,opt,name=etag,proto3" json:"etag,omitempty"`
-	// Optional. The list of fields waiting for hub administration's approval.
+	// Output only. The list of fields waiting for hub administrator's approval.
 	FieldPathsPendingUpdate []string `protobuf:"bytes,28,rep,name=field_paths_pending_update,json=fieldPathsPendingUpdate,proto3" json:"field_paths_pending_update,omitempty"`
 	unknownFields           protoimpl.UnknownFields
 	sizeCache               protoimpl.SizeCache
@@ -1041,6 +1176,13 @@ func (x *Spoke) GetLinkedVpcNetwork() *LinkedVpcNetwork {
 	return nil
 }
 
+func (x *Spoke) GetGateway() *Gateway {
+	if x != nil {
+		return x.Gateway
+	}
+	return nil
+}
+
 func (x *Spoke) GetLinkedProducerVpcNetwork() *LinkedProducerVpcNetwork {
 	if x != nil {
 		return x.LinkedProducerVpcNetwork
@@ -1094,8 +1236,7 @@ type RouteTable struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Immutable. The name of the route table. Route table names must be unique.
 	// They use the following form:
-	//
-	//	`projects/{project_number}/locations/global/hubs/{hub}/routeTables/{route_table_id}`
+	//      `projects/{project_number}/locations/global/hubs/{hub}/routeTables/{route_table_id}`
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Output only. The time the route table was created.
 	CreateTime *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
@@ -1203,8 +1344,7 @@ type Route struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Immutable. The name of the route. Route names must be unique. Route names
 	// use the following form:
-	//
-	//	`projects/{project_number}/locations/global/hubs/{hub}/routeTables/{route_table_id}/routes/{route_id}`
+	//      `projects/{project_number}/locations/global/hubs/{hub}/routeTables/{route_table_id}/routes/{route_id}`
 	Name string `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`
 	// Output only. The time the route was created.
 	CreateTime *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
@@ -1248,8 +1388,10 @@ type Route struct {
 	NextHopRouterApplianceInstance *NextHopRouterApplianceInstance `protobuf:"bytes,15,opt,name=next_hop_router_appliance_instance,json=nextHopRouterApplianceInstance,proto3" json:"next_hop_router_appliance_instance,omitempty"`
 	// Immutable. The next-hop VLAN attachment for packets on this route.
 	NextHopInterconnectAttachment *NextHopInterconnectAttachment `protobuf:"bytes,16,opt,name=next_hop_interconnect_attachment,json=nextHopInterconnectAttachment,proto3" json:"next_hop_interconnect_attachment,omitempty"`
-	unknownFields                 protoimpl.UnknownFields
-	sizeCache                     protoimpl.SizeCache
+	// Immutable. The next-hop spoke for packets on this route.
+	NextHopSpoke  *NextHopSpoke `protobuf:"bytes,18,opt,name=next_hop_spoke,json=nextHopSpoke,proto3" json:"next_hop_spoke,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *Route) Reset() {
@@ -1394,13 +1536,19 @@ func (x *Route) GetNextHopInterconnectAttachment() *NextHopInterconnectAttachmen
 	return nil
 }
 
+func (x *Route) GetNextHopSpoke() *NextHopSpoke {
+	if x != nil {
+		return x.NextHopSpoke
+	}
+	return nil
+}
+
 // A group represents a subset of spokes attached to a hub.
 type Group struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Immutable. The name of the group. Group names must be unique. They
 	// use the following form:
-	//
-	//	`projects/{project_number}/locations/global/hubs/{hub}/groups/{group_id}`
+	//      `projects/{project_number}/locations/global/hubs/{hub}/groups/{group_id}`
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Output only. The time the group was created.
 	CreateTime *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
@@ -2207,34 +2355,33 @@ type QueryHubStatusRequest struct {
 	PageToken string `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
 	// Optional. An expression that filters the list of results.
 	// The filter can be used to filter the results by the following fields:
-	//   - `psc_propagation_status.source_spoke`
-	//   - `psc_propagation_status.source_group`
-	//   - `psc_propagation_status.source_forwarding_rule`
-	//   - `psc_propagation_status.target_spoke`
-	//   - `psc_propagation_status.target_group`
-	//   - `psc_propagation_status.code`
-	//   - `psc_propagation_status.message`
+	//   * `psc_propagation_status.source_spoke`
+	//   * `psc_propagation_status.source_group`
+	//   * `psc_propagation_status.source_forwarding_rule`
+	//   * `psc_propagation_status.target_spoke`
+	//   * `psc_propagation_status.target_group`
+	//   * `psc_propagation_status.code`
+	//   * `psc_propagation_status.message`
 	Filter string `protobuf:"bytes,4,opt,name=filter,proto3" json:"filter,omitempty"`
 	// Optional. Sort the results in ascending order by the specified fields.
 	// A comma-separated list of any of these fields:
-	//   - `psc_propagation_status.source_spoke`
-	//   - `psc_propagation_status.source_group`
-	//   - `psc_propagation_status.source_forwarding_rule`
-	//   - `psc_propagation_status.target_spoke`
-	//   - `psc_propagation_status.target_group`
-	//   - `psc_propagation_status.code`
-	//
+	//   * `psc_propagation_status.source_spoke`
+	//   * `psc_propagation_status.source_group`
+	//   * `psc_propagation_status.source_forwarding_rule`
+	//   * `psc_propagation_status.target_spoke`
+	//   * `psc_propagation_status.target_group`
+	//   * `psc_propagation_status.code`
 	// If `group_by` is set, the value of the `order_by` field must be the
 	// same as or a subset of the `group_by` field.
 	OrderBy string `protobuf:"bytes,5,opt,name=order_by,json=orderBy,proto3" json:"order_by,omitempty"`
 	// Optional. Aggregate the results by the specified fields.
 	// A comma-separated list of any of these fields:
-	//   - `psc_propagation_status.source_spoke`
-	//   - `psc_propagation_status.source_group`
-	//   - `psc_propagation_status.source_forwarding_rule`
-	//   - `psc_propagation_status.target_spoke`
-	//   - `psc_propagation_status.target_group`
-	//   - `psc_propagation_status.code`
+	//   * `psc_propagation_status.source_spoke`
+	//   * `psc_propagation_status.source_group`
+	//   * `psc_propagation_status.source_forwarding_rule`
+	//   * `psc_propagation_status.target_spoke`
+	//   * `psc_propagation_status.target_group`
+	//   * `psc_propagation_status.code`
 	GroupBy       string `protobuf:"bytes,6,opt,name=group_by,json=groupBy,proto3" json:"group_by,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -4076,12 +4223,32 @@ type LinkedVpnTunnels struct {
 	SiteToSiteDataTransfer bool `protobuf:"varint,2,opt,name=site_to_site_data_transfer,json=siteToSiteDataTransfer,proto3" json:"site_to_site_data_transfer,omitempty"`
 	// Output only. The VPC network where these VPN tunnels are located.
 	VpcNetwork string `protobuf:"bytes,3,opt,name=vpc_network,json=vpcNetwork,proto3" json:"vpc_network,omitempty"`
-	// Optional. IP ranges allowed to be included during import from hub (does not
-	// control transit connectivity). The only allowed value for now is
-	// "ALL_IPV4_RANGES".
+	// Optional. Hub routes fully encompassed by include import ranges are
+	// included during import from hub.
 	IncludeImportRanges []string `protobuf:"bytes,5,rep,name=include_import_ranges,json=includeImportRanges,proto3" json:"include_import_ranges,omitempty"`
-	unknownFields       protoimpl.UnknownFields
-	sizeCache           protoimpl.SizeCache
+	// Output only. The proposed include import IP ranges waiting for hub
+	// administrator's approval.
+	ProposedIncludeImportRanges []string `protobuf:"bytes,11,rep,name=proposed_include_import_ranges,json=proposedIncludeImportRanges,proto3" json:"proposed_include_import_ranges,omitempty"`
+	// Optional. Hub routes overlapped/encompassed by exclude import ranges are
+	// excluded during import from hub.
+	ExcludeImportRanges []string `protobuf:"bytes,6,rep,name=exclude_import_ranges,json=excludeImportRanges,proto3" json:"exclude_import_ranges,omitempty"`
+	// Output only. The proposed exclude import IP ranges waiting for hub
+	// administrator's approval.
+	ProposedExcludeImportRanges []string `protobuf:"bytes,12,rep,name=proposed_exclude_import_ranges,json=proposedExcludeImportRanges,proto3" json:"proposed_exclude_import_ranges,omitempty"`
+	// Optional. Dynamic routes fully encompassed by include export ranges are
+	// included during export to hub.
+	IncludeExportRanges []string `protobuf:"bytes,7,rep,name=include_export_ranges,json=includeExportRanges,proto3" json:"include_export_ranges,omitempty"`
+	// Output only. The proposed include export IP ranges waiting for hub
+	// administrator's approval.
+	ProposedIncludeExportRanges []string `protobuf:"bytes,9,rep,name=proposed_include_export_ranges,json=proposedIncludeExportRanges,proto3" json:"proposed_include_export_ranges,omitempty"`
+	// Optional. Dynamic routes overlapped/encompassed by exclude export ranges
+	// are excluded during export to hub.
+	ExcludeExportRanges []string `protobuf:"bytes,8,rep,name=exclude_export_ranges,json=excludeExportRanges,proto3" json:"exclude_export_ranges,omitempty"`
+	// Output only. The proposed exclude export IP ranges waiting for hub
+	// administrator's approval.
+	ProposedExcludeExportRanges []string `protobuf:"bytes,10,rep,name=proposed_exclude_export_ranges,json=proposedExcludeExportRanges,proto3" json:"proposed_exclude_export_ranges,omitempty"`
+	unknownFields               protoimpl.UnknownFields
+	sizeCache                   protoimpl.SizeCache
 }
 
 func (x *LinkedVpnTunnels) Reset() {
@@ -4142,6 +4309,55 @@ func (x *LinkedVpnTunnels) GetIncludeImportRanges() []string {
 	return nil
 }
 
+func (x *LinkedVpnTunnels) GetProposedIncludeImportRanges() []string {
+	if x != nil {
+		return x.ProposedIncludeImportRanges
+	}
+	return nil
+}
+
+func (x *LinkedVpnTunnels) GetExcludeImportRanges() []string {
+	if x != nil {
+		return x.ExcludeImportRanges
+	}
+	return nil
+}
+
+func (x *LinkedVpnTunnels) GetProposedExcludeImportRanges() []string {
+	if x != nil {
+		return x.ProposedExcludeImportRanges
+	}
+	return nil
+}
+
+func (x *LinkedVpnTunnels) GetIncludeExportRanges() []string {
+	if x != nil {
+		return x.IncludeExportRanges
+	}
+	return nil
+}
+
+func (x *LinkedVpnTunnels) GetProposedIncludeExportRanges() []string {
+	if x != nil {
+		return x.ProposedIncludeExportRanges
+	}
+	return nil
+}
+
+func (x *LinkedVpnTunnels) GetExcludeExportRanges() []string {
+	if x != nil {
+		return x.ExcludeExportRanges
+	}
+	return nil
+}
+
+func (x *LinkedVpnTunnels) GetProposedExcludeExportRanges() []string {
+	if x != nil {
+		return x.ProposedExcludeExportRanges
+	}
+	return nil
+}
+
 // A collection of VLAN attachment resources. These resources should
 // be redundant attachments that all advertise the same prefixes to Google
 // Cloud. Alternatively, in active/passive configurations, all attachments
@@ -4156,12 +4372,32 @@ type LinkedInterconnectAttachments struct {
 	SiteToSiteDataTransfer bool `protobuf:"varint,2,opt,name=site_to_site_data_transfer,json=siteToSiteDataTransfer,proto3" json:"site_to_site_data_transfer,omitempty"`
 	// Output only. The VPC network where these VLAN attachments are located.
 	VpcNetwork string `protobuf:"bytes,3,opt,name=vpc_network,json=vpcNetwork,proto3" json:"vpc_network,omitempty"`
-	// Optional. IP ranges allowed to be included during import from hub (does not
-	// control transit connectivity). The only allowed value for now is
-	// "ALL_IPV4_RANGES".
+	// Optional. Hub routes fully encompassed by include import ranges are
+	// included during import from hub.
 	IncludeImportRanges []string `protobuf:"bytes,5,rep,name=include_import_ranges,json=includeImportRanges,proto3" json:"include_import_ranges,omitempty"`
-	unknownFields       protoimpl.UnknownFields
-	sizeCache           protoimpl.SizeCache
+	// Output only. The proposed include import IP ranges waiting for hub
+	// administrator's approval.
+	ProposedIncludeImportRanges []string `protobuf:"bytes,11,rep,name=proposed_include_import_ranges,json=proposedIncludeImportRanges,proto3" json:"proposed_include_import_ranges,omitempty"`
+	// Optional. Hub routes overlapped/encompassed by exclude import ranges are
+	// excluded during import from hub.
+	ExcludeImportRanges []string `protobuf:"bytes,6,rep,name=exclude_import_ranges,json=excludeImportRanges,proto3" json:"exclude_import_ranges,omitempty"`
+	// Output only. The proposed exclude import IP ranges waiting for hub
+	// administrator's approval.
+	ProposedExcludeImportRanges []string `protobuf:"bytes,12,rep,name=proposed_exclude_import_ranges,json=proposedExcludeImportRanges,proto3" json:"proposed_exclude_import_ranges,omitempty"`
+	// Optional. Dynamic routes fully encompassed by include export ranges are
+	// included during export to hub.
+	IncludeExportRanges []string `protobuf:"bytes,7,rep,name=include_export_ranges,json=includeExportRanges,proto3" json:"include_export_ranges,omitempty"`
+	// Output only. The proposed include export IP ranges waiting for hub
+	// administrator's approval.
+	ProposedIncludeExportRanges []string `protobuf:"bytes,9,rep,name=proposed_include_export_ranges,json=proposedIncludeExportRanges,proto3" json:"proposed_include_export_ranges,omitempty"`
+	// Optional. Dynamic routes overlapped/encompassed by exclude export ranges
+	// are excluded during export to hub.
+	ExcludeExportRanges []string `protobuf:"bytes,8,rep,name=exclude_export_ranges,json=excludeExportRanges,proto3" json:"exclude_export_ranges,omitempty"`
+	// Output only. The proposed exclude export IP ranges waiting for hub
+	// administrator's approval.
+	ProposedExcludeExportRanges []string `protobuf:"bytes,10,rep,name=proposed_exclude_export_ranges,json=proposedExcludeExportRanges,proto3" json:"proposed_exclude_export_ranges,omitempty"`
+	unknownFields               protoimpl.UnknownFields
+	sizeCache                   protoimpl.SizeCache
 }
 
 func (x *LinkedInterconnectAttachments) Reset() {
@@ -4222,6 +4458,55 @@ func (x *LinkedInterconnectAttachments) GetIncludeImportRanges() []string {
 	return nil
 }
 
+func (x *LinkedInterconnectAttachments) GetProposedIncludeImportRanges() []string {
+	if x != nil {
+		return x.ProposedIncludeImportRanges
+	}
+	return nil
+}
+
+func (x *LinkedInterconnectAttachments) GetExcludeImportRanges() []string {
+	if x != nil {
+		return x.ExcludeImportRanges
+	}
+	return nil
+}
+
+func (x *LinkedInterconnectAttachments) GetProposedExcludeImportRanges() []string {
+	if x != nil {
+		return x.ProposedExcludeImportRanges
+	}
+	return nil
+}
+
+func (x *LinkedInterconnectAttachments) GetIncludeExportRanges() []string {
+	if x != nil {
+		return x.IncludeExportRanges
+	}
+	return nil
+}
+
+func (x *LinkedInterconnectAttachments) GetProposedIncludeExportRanges() []string {
+	if x != nil {
+		return x.ProposedIncludeExportRanges
+	}
+	return nil
+}
+
+func (x *LinkedInterconnectAttachments) GetExcludeExportRanges() []string {
+	if x != nil {
+		return x.ExcludeExportRanges
+	}
+	return nil
+}
+
+func (x *LinkedInterconnectAttachments) GetProposedExcludeExportRanges() []string {
+	if x != nil {
+		return x.ProposedExcludeExportRanges
+	}
+	return nil
+}
+
 // A collection of router appliance instances. If you configure multiple router
 // appliance instances to receive data from the same set of sites outside of
 // Google Cloud, we recommend that you associate those instances with the same
@@ -4237,12 +4522,32 @@ type LinkedRouterApplianceInstances struct {
 	// Output only. The VPC network where these router appliance instances are
 	// located.
 	VpcNetwork string `protobuf:"bytes,3,opt,name=vpc_network,json=vpcNetwork,proto3" json:"vpc_network,omitempty"`
-	// Optional. IP ranges allowed to be included during import from hub (does not
-	// control transit connectivity). The only allowed value for now is
-	// "ALL_IPV4_RANGES".
+	// Optional. Hub routes fully encompassed by include import ranges are
+	// included during import from hub.
 	IncludeImportRanges []string `protobuf:"bytes,5,rep,name=include_import_ranges,json=includeImportRanges,proto3" json:"include_import_ranges,omitempty"`
-	unknownFields       protoimpl.UnknownFields
-	sizeCache           protoimpl.SizeCache
+	// Output only. The proposed include import IP ranges waiting for hub
+	// administrator's approval.
+	ProposedIncludeImportRanges []string `protobuf:"bytes,11,rep,name=proposed_include_import_ranges,json=proposedIncludeImportRanges,proto3" json:"proposed_include_import_ranges,omitempty"`
+	// Optional. Hub routes overlapped/encompassed by exclude import ranges are
+	// excluded during import from hub.
+	ExcludeImportRanges []string `protobuf:"bytes,6,rep,name=exclude_import_ranges,json=excludeImportRanges,proto3" json:"exclude_import_ranges,omitempty"`
+	// Output only. The proposed exclude import IP ranges waiting for hub
+	// administrator's approval.
+	ProposedExcludeImportRanges []string `protobuf:"bytes,12,rep,name=proposed_exclude_import_ranges,json=proposedExcludeImportRanges,proto3" json:"proposed_exclude_import_ranges,omitempty"`
+	// Optional. Dynamic routes fully encompassed by include export ranges are
+	// included during export to hub.
+	IncludeExportRanges []string `protobuf:"bytes,7,rep,name=include_export_ranges,json=includeExportRanges,proto3" json:"include_export_ranges,omitempty"`
+	// Output only. The proposed include export IP ranges waiting for hub
+	// administrator's approval.
+	ProposedIncludeExportRanges []string `protobuf:"bytes,9,rep,name=proposed_include_export_ranges,json=proposedIncludeExportRanges,proto3" json:"proposed_include_export_ranges,omitempty"`
+	// Optional. Dynamic routes overlapped/encompassed by exclude export ranges
+	// are excluded during export to hub.
+	ExcludeExportRanges []string `protobuf:"bytes,8,rep,name=exclude_export_ranges,json=excludeExportRanges,proto3" json:"exclude_export_ranges,omitempty"`
+	// Output only. The proposed exclude export IP ranges waiting for hub
+	// administrator's approval.
+	ProposedExcludeExportRanges []string `protobuf:"bytes,10,rep,name=proposed_exclude_export_ranges,json=proposedExcludeExportRanges,proto3" json:"proposed_exclude_export_ranges,omitempty"`
+	unknownFields               protoimpl.UnknownFields
+	sizeCache                   protoimpl.SizeCache
 }
 
 func (x *LinkedRouterApplianceInstances) Reset() {
@@ -4303,6 +4608,55 @@ func (x *LinkedRouterApplianceInstances) GetIncludeImportRanges() []string {
 	return nil
 }
 
+func (x *LinkedRouterApplianceInstances) GetProposedIncludeImportRanges() []string {
+	if x != nil {
+		return x.ProposedIncludeImportRanges
+	}
+	return nil
+}
+
+func (x *LinkedRouterApplianceInstances) GetExcludeImportRanges() []string {
+	if x != nil {
+		return x.ExcludeImportRanges
+	}
+	return nil
+}
+
+func (x *LinkedRouterApplianceInstances) GetProposedExcludeImportRanges() []string {
+	if x != nil {
+		return x.ProposedExcludeImportRanges
+	}
+	return nil
+}
+
+func (x *LinkedRouterApplianceInstances) GetIncludeExportRanges() []string {
+	if x != nil {
+		return x.IncludeExportRanges
+	}
+	return nil
+}
+
+func (x *LinkedRouterApplianceInstances) GetProposedIncludeExportRanges() []string {
+	if x != nil {
+		return x.ProposedIncludeExportRanges
+	}
+	return nil
+}
+
+func (x *LinkedRouterApplianceInstances) GetExcludeExportRanges() []string {
+	if x != nil {
+		return x.ExcludeExportRanges
+	}
+	return nil
+}
+
+func (x *LinkedRouterApplianceInstances) GetProposedExcludeExportRanges() []string {
+	if x != nil {
+		return x.ProposedExcludeExportRanges
+	}
+	return nil
+}
+
 // An existing VPC network.
 type LinkedVpcNetwork struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -4312,16 +4666,16 @@ type LinkedVpcNetwork struct {
 	ExcludeExportRanges []string `protobuf:"bytes,2,rep,name=exclude_export_ranges,json=excludeExportRanges,proto3" json:"exclude_export_ranges,omitempty"`
 	// Optional. IP ranges allowed to be included from peering.
 	IncludeExportRanges []string `protobuf:"bytes,3,rep,name=include_export_ranges,json=includeExportRanges,proto3" json:"include_export_ranges,omitempty"`
-	// Optional. The proposed include export IP ranges waiting for hub
-	// administration's approval.
+	// Output only. The proposed include export IP ranges waiting for hub
+	// administrator's approval.
 	ProposedIncludeExportRanges []string `protobuf:"bytes,5,rep,name=proposed_include_export_ranges,json=proposedIncludeExportRanges,proto3" json:"proposed_include_export_ranges,omitempty"`
 	// Output only. The proposed exclude export IP ranges waiting for hub
-	// administration's approval.
+	// administrator's approval.
 	ProposedExcludeExportRanges []string `protobuf:"bytes,6,rep,name=proposed_exclude_export_ranges,json=proposedExcludeExportRanges,proto3" json:"proposed_exclude_export_ranges,omitempty"`
 	// Output only. The list of Producer VPC spokes that this VPC spoke is a
 	// service consumer VPC spoke for. These producer VPCs are connected through
 	// VPC peering to this spoke's backing VPC network. Because they are directly
-	// connected throuh VPC peering, NCC export filters do not apply between the
+	// connected through VPC peering, NCC export filters do not apply between the
 	// service consumer VPC spoke and any of its producer VPC spokes. This VPC
 	// spoke cannot be deleted as long as any of these producer VPC spokes are
 	// connected to the NCC Hub.
@@ -4402,6 +4756,672 @@ func (x *LinkedVpcNetwork) GetProducerVpcSpokes() []string {
 	return nil
 }
 
+// A gateway that can apply specialized traffic processing.
+type Gateway struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Optional. A list of IP ranges that are reserved for this gateway's internal
+	// intfrastructure.
+	IpRangeReservations []*Gateway_IpRangeReservation `protobuf:"bytes,7,rep,name=ip_range_reservations,json=ipRangeReservations,proto3" json:"ip_range_reservations,omitempty"`
+	// Optional. The aggregate processing capacity of this gateway.
+	Capacity Gateway_GatewayCapacity `protobuf:"varint,10,opt,name=capacity,proto3,enum=google.cloud.networkconnectivity.v1.Gateway_GatewayCapacity" json:"capacity,omitempty"`
+	// Output only. The list of Cloud Routers that are connected to this gateway.
+	// Should be in the form:
+	// https://www.googleapis.com/compute/v1/projects/{project}/regions/{region}/routers/{router}
+	CloudRouters []string `protobuf:"bytes,13,rep,name=cloud_routers,json=cloudRouters,proto3" json:"cloud_routers,omitempty"`
+	// Output only. The URI of the connected SACAttachment.
+	// Should be in the form:
+	// projects/{project}/locations/{location}/sacAttachments/{sac_attachment}
+	SacAttachment string `protobuf:"bytes,14,opt,name=sac_attachment,json=sacAttachment,proto3" json:"sac_attachment,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Gateway) Reset() {
+	*x = Gateway{}
+	mi := &file_google_cloud_networkconnectivity_v1_hub_proto_msgTypes[45]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Gateway) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Gateway) ProtoMessage() {}
+
+func (x *Gateway) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_networkconnectivity_v1_hub_proto_msgTypes[45]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Gateway.ProtoReflect.Descriptor instead.
+func (*Gateway) Descriptor() ([]byte, []int) {
+	return file_google_cloud_networkconnectivity_v1_hub_proto_rawDescGZIP(), []int{45}
+}
+
+func (x *Gateway) GetIpRangeReservations() []*Gateway_IpRangeReservation {
+	if x != nil {
+		return x.IpRangeReservations
+	}
+	return nil
+}
+
+func (x *Gateway) GetCapacity() Gateway_GatewayCapacity {
+	if x != nil {
+		return x.Capacity
+	}
+	return Gateway_GATEWAY_CAPACITY_UNSPECIFIED
+}
+
+func (x *Gateway) GetCloudRouters() []string {
+	if x != nil {
+		return x.CloudRouters
+	}
+	return nil
+}
+
+func (x *Gateway) GetSacAttachment() string {
+	if x != nil {
+		return x.SacAttachment
+	}
+	return ""
+}
+
+// A gateway advertised route is a route that a gateway spoke advertises
+// somewhere.
+type GatewayAdvertisedRoute struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Identifier. The name of the gateway advertised route. Route names must be
+	// unique and use the following form:
+	//      `projects/{project_number}/locations/{region}/spokes/{spoke}/gatewayAdvertisedRoutes/{gateway_advertised_route_id}`
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// Output only. The time the gateway advertised route was created.
+	CreateTime *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
+	// Output only. The time the gateway advertised route was last updated.
+	UpdateTime *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=update_time,json=updateTime,proto3" json:"update_time,omitempty"`
+	// Optional labels in key-value pair format. For more information about
+	// labels, see [Requirements for
+	// labels](https://cloud.google.com/resource-manager/docs/creating-managing-labels#requirements).
+	Labels map[string]string `protobuf:"bytes,4,rep,name=labels,proto3" json:"labels,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	// An optional description of the gateway advertised route.
+	Description string `protobuf:"bytes,5,opt,name=description,proto3" json:"description,omitempty"`
+	// Output only. The Google-generated UUID for the gateway advertised route.
+	// This value is unique across all gateway advertised route resources. If a
+	// gateway advertised route is deleted and another with the same name is
+	// created, the new route is assigned a different `unique_id`.
+	UniqueId string `protobuf:"bytes,6,opt,name=unique_id,json=uniqueId,proto3" json:"unique_id,omitempty"`
+	// Output only. The current lifecycle state of this gateway advertised route.
+	State State `protobuf:"varint,7,opt,name=state,proto3,enum=google.cloud.networkconnectivity.v1.State" json:"state,omitempty"`
+	// Immutable. This route's advertised IP address range. Must be a valid
+	// CIDR-formatted prefix. If an IP address is provided without a subnet mask,
+	// it is interpreted as, for IPv4, a `/32` singular IP address range, and, for
+	// IPv6,
+	// `/128`.
+	IpRange string `protobuf:"bytes,8,opt,name=ip_range,json=ipRange,proto3" json:"ip_range,omitempty"`
+	// Optional. The priority of this advertised route. You can choose a value
+	// from `0` to `65335`. If you don't provide a value, Google Cloud assigns a
+	// priority of `100` to the ranges.
+	Priority *int32 `protobuf:"varint,9,opt,name=priority,proto3,oneof" json:"priority,omitempty"`
+	// Optional. The recipient of this advertised route.
+	Recipient     GatewayAdvertisedRoute_Recipient `protobuf:"varint,10,opt,name=recipient,proto3,enum=google.cloud.networkconnectivity.v1.GatewayAdvertisedRoute_Recipient" json:"recipient,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GatewayAdvertisedRoute) Reset() {
+	*x = GatewayAdvertisedRoute{}
+	mi := &file_google_cloud_networkconnectivity_v1_hub_proto_msgTypes[46]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GatewayAdvertisedRoute) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GatewayAdvertisedRoute) ProtoMessage() {}
+
+func (x *GatewayAdvertisedRoute) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_networkconnectivity_v1_hub_proto_msgTypes[46]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GatewayAdvertisedRoute.ProtoReflect.Descriptor instead.
+func (*GatewayAdvertisedRoute) Descriptor() ([]byte, []int) {
+	return file_google_cloud_networkconnectivity_v1_hub_proto_rawDescGZIP(), []int{46}
+}
+
+func (x *GatewayAdvertisedRoute) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *GatewayAdvertisedRoute) GetCreateTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreateTime
+	}
+	return nil
+}
+
+func (x *GatewayAdvertisedRoute) GetUpdateTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.UpdateTime
+	}
+	return nil
+}
+
+func (x *GatewayAdvertisedRoute) GetLabels() map[string]string {
+	if x != nil {
+		return x.Labels
+	}
+	return nil
+}
+
+func (x *GatewayAdvertisedRoute) GetDescription() string {
+	if x != nil {
+		return x.Description
+	}
+	return ""
+}
+
+func (x *GatewayAdvertisedRoute) GetUniqueId() string {
+	if x != nil {
+		return x.UniqueId
+	}
+	return ""
+}
+
+func (x *GatewayAdvertisedRoute) GetState() State {
+	if x != nil {
+		return x.State
+	}
+	return State_STATE_UNSPECIFIED
+}
+
+func (x *GatewayAdvertisedRoute) GetIpRange() string {
+	if x != nil {
+		return x.IpRange
+	}
+	return ""
+}
+
+func (x *GatewayAdvertisedRoute) GetPriority() int32 {
+	if x != nil && x.Priority != nil {
+		return *x.Priority
+	}
+	return 0
+}
+
+func (x *GatewayAdvertisedRoute) GetRecipient() GatewayAdvertisedRoute_Recipient {
+	if x != nil {
+		return x.Recipient
+	}
+	return GatewayAdvertisedRoute_RECIPIENT_UNSPECIFIED
+}
+
+// The request for
+// [HubService.CreateGatewayAdvertisedRoute][google.cloud.networkconnectivity.v1.HubService.CreateGatewayAdvertisedRoute].
+type CreateGatewayAdvertisedRouteRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The parent resource.
+	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
+	// Required. Unique id for the route to create.
+	GatewayAdvertisedRouteId string `protobuf:"bytes,2,opt,name=gateway_advertised_route_id,json=gatewayAdvertisedRouteId,proto3" json:"gateway_advertised_route_id,omitempty"`
+	// Required. Initial values for the new gateway advertised route.
+	GatewayAdvertisedRoute *GatewayAdvertisedRoute `protobuf:"bytes,3,opt,name=gateway_advertised_route,json=gatewayAdvertisedRoute,proto3" json:"gateway_advertised_route,omitempty"`
+	// Optional. A request ID to identify requests. Specify a unique request ID so
+	// that if you must retry your request, the server knows to ignore the request
+	// if it has already been completed. The server guarantees that a request
+	// doesn't result in creation of duplicate commitments for at least 60
+	// minutes.
+	//
+	// For example, consider a situation where you make an initial request and
+	// the request times out. If you make the request again with the same request
+	// ID, the server can check to see whether the original operation
+	// was received. If it was, the server ignores the second request. This
+	// behavior prevents clients from mistakenly creating duplicate commitments.
+	//
+	// The request ID must be a valid UUID, with the exception that zero UUID is
+	// not supported (00000000-0000-0000-0000-000000000000).
+	RequestId     string `protobuf:"bytes,4,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateGatewayAdvertisedRouteRequest) Reset() {
+	*x = CreateGatewayAdvertisedRouteRequest{}
+	mi := &file_google_cloud_networkconnectivity_v1_hub_proto_msgTypes[47]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateGatewayAdvertisedRouteRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateGatewayAdvertisedRouteRequest) ProtoMessage() {}
+
+func (x *CreateGatewayAdvertisedRouteRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_networkconnectivity_v1_hub_proto_msgTypes[47]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateGatewayAdvertisedRouteRequest.ProtoReflect.Descriptor instead.
+func (*CreateGatewayAdvertisedRouteRequest) Descriptor() ([]byte, []int) {
+	return file_google_cloud_networkconnectivity_v1_hub_proto_rawDescGZIP(), []int{47}
+}
+
+func (x *CreateGatewayAdvertisedRouteRequest) GetParent() string {
+	if x != nil {
+		return x.Parent
+	}
+	return ""
+}
+
+func (x *CreateGatewayAdvertisedRouteRequest) GetGatewayAdvertisedRouteId() string {
+	if x != nil {
+		return x.GatewayAdvertisedRouteId
+	}
+	return ""
+}
+
+func (x *CreateGatewayAdvertisedRouteRequest) GetGatewayAdvertisedRoute() *GatewayAdvertisedRoute {
+	if x != nil {
+		return x.GatewayAdvertisedRoute
+	}
+	return nil
+}
+
+func (x *CreateGatewayAdvertisedRouteRequest) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
+	}
+	return ""
+}
+
+// The request for
+// [HubService.GetGatewayAdvertisedRoute][google.cloud.networkconnectivity.v1.HubService.GetGatewayAdvertisedRoute].
+type GetGatewayAdvertisedRouteRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The name of the gateway advertised route to get.
+	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetGatewayAdvertisedRouteRequest) Reset() {
+	*x = GetGatewayAdvertisedRouteRequest{}
+	mi := &file_google_cloud_networkconnectivity_v1_hub_proto_msgTypes[48]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetGatewayAdvertisedRouteRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetGatewayAdvertisedRouteRequest) ProtoMessage() {}
+
+func (x *GetGatewayAdvertisedRouteRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_networkconnectivity_v1_hub_proto_msgTypes[48]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetGatewayAdvertisedRouteRequest.ProtoReflect.Descriptor instead.
+func (*GetGatewayAdvertisedRouteRequest) Descriptor() ([]byte, []int) {
+	return file_google_cloud_networkconnectivity_v1_hub_proto_rawDescGZIP(), []int{48}
+}
+
+func (x *GetGatewayAdvertisedRouteRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+// The request for
+// [HubService.ListGatewayAdvertisedRoutes][google.cloud.networkconnectivity.v1.HubService.ListGatewayAdvertisedRoutes].
+type ListGatewayAdvertisedRoutesRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The parent resource's name.
+	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
+	// Optional. The maximum number of results per page that should be returned.
+	PageSize int32 `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	// Optional. A page token, received from a previous
+	// `ListGatewayAdvertisedRoutes` call. Provide this to retrieve the subsequent
+	// page.
+	//
+	// When paginating, all other parameters provided to
+	// `ListGatewayAdvertisedRoutes` must match the call that provided the page
+	// token.
+	PageToken string `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	// An expression that filters the list of results.
+	Filter string `protobuf:"bytes,4,opt,name=filter,proto3" json:"filter,omitempty"`
+	// Sort the results by a certain order.
+	OrderBy       string `protobuf:"bytes,5,opt,name=order_by,json=orderBy,proto3" json:"order_by,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListGatewayAdvertisedRoutesRequest) Reset() {
+	*x = ListGatewayAdvertisedRoutesRequest{}
+	mi := &file_google_cloud_networkconnectivity_v1_hub_proto_msgTypes[49]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListGatewayAdvertisedRoutesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListGatewayAdvertisedRoutesRequest) ProtoMessage() {}
+
+func (x *ListGatewayAdvertisedRoutesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_networkconnectivity_v1_hub_proto_msgTypes[49]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListGatewayAdvertisedRoutesRequest.ProtoReflect.Descriptor instead.
+func (*ListGatewayAdvertisedRoutesRequest) Descriptor() ([]byte, []int) {
+	return file_google_cloud_networkconnectivity_v1_hub_proto_rawDescGZIP(), []int{49}
+}
+
+func (x *ListGatewayAdvertisedRoutesRequest) GetParent() string {
+	if x != nil {
+		return x.Parent
+	}
+	return ""
+}
+
+func (x *ListGatewayAdvertisedRoutesRequest) GetPageSize() int32 {
+	if x != nil {
+		return x.PageSize
+	}
+	return 0
+}
+
+func (x *ListGatewayAdvertisedRoutesRequest) GetPageToken() string {
+	if x != nil {
+		return x.PageToken
+	}
+	return ""
+}
+
+func (x *ListGatewayAdvertisedRoutesRequest) GetFilter() string {
+	if x != nil {
+		return x.Filter
+	}
+	return ""
+}
+
+func (x *ListGatewayAdvertisedRoutesRequest) GetOrderBy() string {
+	if x != nil {
+		return x.OrderBy
+	}
+	return ""
+}
+
+// Response for
+// [HubService.ListGatewayAdvertisedRoutes][google.cloud.networkconnectivity.v1.HubService.ListGatewayAdvertisedRoutes]
+// method.
+type ListGatewayAdvertisedRoutesResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The requested gateway advertised routes.
+	GatewayAdvertisedRoutes []*GatewayAdvertisedRoute `protobuf:"bytes,1,rep,name=gateway_advertised_routes,json=gatewayAdvertisedRoutes,proto3" json:"gateway_advertised_routes,omitempty"`
+	// The token for the next page of the response. To see more results,
+	// use this value as the page_token for your next request. If this value
+	// is empty, there are no more results.
+	NextPageToken string `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
+	// Hubs that could not be reached.
+	Unreachable   []string `protobuf:"bytes,3,rep,name=unreachable,proto3" json:"unreachable,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListGatewayAdvertisedRoutesResponse) Reset() {
+	*x = ListGatewayAdvertisedRoutesResponse{}
+	mi := &file_google_cloud_networkconnectivity_v1_hub_proto_msgTypes[50]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListGatewayAdvertisedRoutesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListGatewayAdvertisedRoutesResponse) ProtoMessage() {}
+
+func (x *ListGatewayAdvertisedRoutesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_networkconnectivity_v1_hub_proto_msgTypes[50]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListGatewayAdvertisedRoutesResponse.ProtoReflect.Descriptor instead.
+func (*ListGatewayAdvertisedRoutesResponse) Descriptor() ([]byte, []int) {
+	return file_google_cloud_networkconnectivity_v1_hub_proto_rawDescGZIP(), []int{50}
+}
+
+func (x *ListGatewayAdvertisedRoutesResponse) GetGatewayAdvertisedRoutes() []*GatewayAdvertisedRoute {
+	if x != nil {
+		return x.GatewayAdvertisedRoutes
+	}
+	return nil
+}
+
+func (x *ListGatewayAdvertisedRoutesResponse) GetNextPageToken() string {
+	if x != nil {
+		return x.NextPageToken
+	}
+	return ""
+}
+
+func (x *ListGatewayAdvertisedRoutesResponse) GetUnreachable() []string {
+	if x != nil {
+		return x.Unreachable
+	}
+	return nil
+}
+
+// The request for
+// [HubService.UpdateGatewayAdvertisedRoute][google.cloud.networkconnectivity.v1.HubService.UpdateGatewayAdvertisedRoute].
+type UpdateGatewayAdvertisedRouteRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Optional. In the case of an update to an existing group, field mask is used
+	// to specify the fields to be overwritten. The fields specified in the
+	// update_mask are relative to the resource, not the full request. A field is
+	// overwritten if it is in the mask. If the user does not provide a mask, then
+	// all fields are overwritten.
+	UpdateMask *fieldmaskpb.FieldMask `protobuf:"bytes,1,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
+	// Required. The gateway advertised route to update.
+	//
+	// The gateway advertised route's `name` field is used to identify the gateway
+	// advertised route to update. Format:
+	// `projects/{project}/locations/{location}/spokes/{spoke}/gatewayAdvertisedRoutes/{gatewayAdvertisedRoute}`
+	GatewayAdvertisedRoute *GatewayAdvertisedRoute `protobuf:"bytes,2,opt,name=gateway_advertised_route,json=gatewayAdvertisedRoute,proto3" json:"gateway_advertised_route,omitempty"`
+	// Optional. A request ID to identify requests. Specify a unique request ID so
+	// that if you must retry your request, the server knows to ignore the request
+	// if it has already been completed. The server guarantees that a request
+	// doesn't result in creation of duplicate commitments for at least 60
+	// minutes.
+	//
+	// For example, consider a situation where you make an initial request and
+	// the request times out. If you make the request again with the same request
+	// ID, the server can check to see whether the original operation
+	// was received. If it was, the server ignores the second request. This
+	// behavior prevents clients from mistakenly creating duplicate commitments.
+	//
+	// The request ID must be a valid UUID, with the exception that zero UUID is
+	// not supported (00000000-0000-0000-0000-000000000000).
+	RequestId     string `protobuf:"bytes,3,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateGatewayAdvertisedRouteRequest) Reset() {
+	*x = UpdateGatewayAdvertisedRouteRequest{}
+	mi := &file_google_cloud_networkconnectivity_v1_hub_proto_msgTypes[51]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateGatewayAdvertisedRouteRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateGatewayAdvertisedRouteRequest) ProtoMessage() {}
+
+func (x *UpdateGatewayAdvertisedRouteRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_networkconnectivity_v1_hub_proto_msgTypes[51]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateGatewayAdvertisedRouteRequest.ProtoReflect.Descriptor instead.
+func (*UpdateGatewayAdvertisedRouteRequest) Descriptor() ([]byte, []int) {
+	return file_google_cloud_networkconnectivity_v1_hub_proto_rawDescGZIP(), []int{51}
+}
+
+func (x *UpdateGatewayAdvertisedRouteRequest) GetUpdateMask() *fieldmaskpb.FieldMask {
+	if x != nil {
+		return x.UpdateMask
+	}
+	return nil
+}
+
+func (x *UpdateGatewayAdvertisedRouteRequest) GetGatewayAdvertisedRoute() *GatewayAdvertisedRoute {
+	if x != nil {
+		return x.GatewayAdvertisedRoute
+	}
+	return nil
+}
+
+func (x *UpdateGatewayAdvertisedRouteRequest) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
+	}
+	return ""
+}
+
+// Request for
+// [HubService.DeleteGatewayAdvertisedRoute][google.cloud.networkconnectivity.v1.HubService.DeleteGatewayAdvertisedRoute]
+// method.
+type DeleteGatewayAdvertisedRouteRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The name of the gateway advertised route to delete.
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// Optional. A request ID to identify requests. Specify a unique request ID so
+	// that if you must retry your request, the server knows to ignore the request
+	// if it has already been completed. The server guarantees that a request
+	// doesn't result in creation of duplicate commitments for at least 60
+	// minutes.
+	//
+	// For example, consider a situation where you make an initial request and
+	// the request times out. If you make the request again with the same request
+	// ID, the server can check to see whether the original operation
+	// was received. If it was, the server ignores the second request. This
+	// behavior prevents clients from mistakenly creating duplicate commitments.
+	//
+	// The request ID must be a valid UUID, with the exception that zero UUID is
+	// not supported (00000000-0000-0000-0000-000000000000).
+	RequestId     string `protobuf:"bytes,2,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteGatewayAdvertisedRouteRequest) Reset() {
+	*x = DeleteGatewayAdvertisedRouteRequest{}
+	mi := &file_google_cloud_networkconnectivity_v1_hub_proto_msgTypes[52]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteGatewayAdvertisedRouteRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteGatewayAdvertisedRouteRequest) ProtoMessage() {}
+
+func (x *DeleteGatewayAdvertisedRouteRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_networkconnectivity_v1_hub_proto_msgTypes[52]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteGatewayAdvertisedRouteRequest.ProtoReflect.Descriptor instead.
+func (*DeleteGatewayAdvertisedRouteRequest) Descriptor() ([]byte, []int) {
+	return file_google_cloud_networkconnectivity_v1_hub_proto_rawDescGZIP(), []int{52}
+}
+
+func (x *DeleteGatewayAdvertisedRouteRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *DeleteGatewayAdvertisedRouteRequest) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
+	}
+	return ""
+}
+
 type LinkedProducerVpcNetwork struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Immutable. The URI of the Service Consumer VPC that the Producer VPC is
@@ -4419,11 +5439,11 @@ type LinkedProducerVpcNetwork struct {
 	ExcludeExportRanges []string `protobuf:"bytes,3,rep,name=exclude_export_ranges,json=excludeExportRanges,proto3" json:"exclude_export_ranges,omitempty"`
 	// Optional. IP ranges allowed to be included from peering.
 	IncludeExportRanges []string `protobuf:"bytes,4,rep,name=include_export_ranges,json=includeExportRanges,proto3" json:"include_export_ranges,omitempty"`
-	// Optional. The proposed include export IP ranges waiting for hub
-	// administration's approval.
+	// Output only. The proposed include export IP ranges waiting for hub
+	// administrator's approval.
 	ProposedIncludeExportRanges []string `protobuf:"bytes,7,rep,name=proposed_include_export_ranges,json=proposedIncludeExportRanges,proto3" json:"proposed_include_export_ranges,omitempty"`
 	// Output only. The proposed exclude export IP ranges waiting for hub
-	// administration's approval.
+	// administrator's approval.
 	ProposedExcludeExportRanges []string `protobuf:"bytes,8,rep,name=proposed_exclude_export_ranges,json=proposedExcludeExportRanges,proto3" json:"proposed_exclude_export_ranges,omitempty"`
 	unknownFields               protoimpl.UnknownFields
 	sizeCache                   protoimpl.SizeCache
@@ -4431,7 +5451,7 @@ type LinkedProducerVpcNetwork struct {
 
 func (x *LinkedProducerVpcNetwork) Reset() {
 	*x = LinkedProducerVpcNetwork{}
-	mi := &file_google_cloud_networkconnectivity_v1_hub_proto_msgTypes[45]
+	mi := &file_google_cloud_networkconnectivity_v1_hub_proto_msgTypes[53]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4443,7 +5463,7 @@ func (x *LinkedProducerVpcNetwork) String() string {
 func (*LinkedProducerVpcNetwork) ProtoMessage() {}
 
 func (x *LinkedProducerVpcNetwork) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_networkconnectivity_v1_hub_proto_msgTypes[45]
+	mi := &file_google_cloud_networkconnectivity_v1_hub_proto_msgTypes[53]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4456,7 +5476,7 @@ func (x *LinkedProducerVpcNetwork) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LinkedProducerVpcNetwork.ProtoReflect.Descriptor instead.
 func (*LinkedProducerVpcNetwork) Descriptor() ([]byte, []int) {
-	return file_google_cloud_networkconnectivity_v1_hub_proto_rawDescGZIP(), []int{45}
+	return file_google_cloud_networkconnectivity_v1_hub_proto_rawDescGZIP(), []int{53}
 }
 
 func (x *LinkedProducerVpcNetwork) GetNetwork() string {
@@ -4531,7 +5551,7 @@ type RouterApplianceInstance struct {
 
 func (x *RouterApplianceInstance) Reset() {
 	*x = RouterApplianceInstance{}
-	mi := &file_google_cloud_networkconnectivity_v1_hub_proto_msgTypes[46]
+	mi := &file_google_cloud_networkconnectivity_v1_hub_proto_msgTypes[54]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4543,7 +5563,7 @@ func (x *RouterApplianceInstance) String() string {
 func (*RouterApplianceInstance) ProtoMessage() {}
 
 func (x *RouterApplianceInstance) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_networkconnectivity_v1_hub_proto_msgTypes[46]
+	mi := &file_google_cloud_networkconnectivity_v1_hub_proto_msgTypes[54]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4556,7 +5576,7 @@ func (x *RouterApplianceInstance) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RouterApplianceInstance.ProtoReflect.Descriptor instead.
 func (*RouterApplianceInstance) Descriptor() ([]byte, []int) {
-	return file_google_cloud_networkconnectivity_v1_hub_proto_rawDescGZIP(), []int{46}
+	return file_google_cloud_networkconnectivity_v1_hub_proto_rawDescGZIP(), []int{54}
 }
 
 func (x *RouterApplianceInstance) GetVirtualMachine() string {
@@ -4584,7 +5604,7 @@ type LocationMetadata struct {
 
 func (x *LocationMetadata) Reset() {
 	*x = LocationMetadata{}
-	mi := &file_google_cloud_networkconnectivity_v1_hub_proto_msgTypes[47]
+	mi := &file_google_cloud_networkconnectivity_v1_hub_proto_msgTypes[55]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4596,7 +5616,7 @@ func (x *LocationMetadata) String() string {
 func (*LocationMetadata) ProtoMessage() {}
 
 func (x *LocationMetadata) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_networkconnectivity_v1_hub_proto_msgTypes[47]
+	mi := &file_google_cloud_networkconnectivity_v1_hub_proto_msgTypes[55]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4609,7 +5629,7 @@ func (x *LocationMetadata) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LocationMetadata.ProtoReflect.Descriptor instead.
 func (*LocationMetadata) Descriptor() ([]byte, []int) {
-	return file_google_cloud_networkconnectivity_v1_hub_proto_rawDescGZIP(), []int{47}
+	return file_google_cloud_networkconnectivity_v1_hub_proto_rawDescGZIP(), []int{55}
 }
 
 func (x *LocationMetadata) GetLocationFeatures() []LocationFeature {
@@ -4629,7 +5649,7 @@ type NextHopVpcNetwork struct {
 
 func (x *NextHopVpcNetwork) Reset() {
 	*x = NextHopVpcNetwork{}
-	mi := &file_google_cloud_networkconnectivity_v1_hub_proto_msgTypes[48]
+	mi := &file_google_cloud_networkconnectivity_v1_hub_proto_msgTypes[56]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4641,7 +5661,7 @@ func (x *NextHopVpcNetwork) String() string {
 func (*NextHopVpcNetwork) ProtoMessage() {}
 
 func (x *NextHopVpcNetwork) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_networkconnectivity_v1_hub_proto_msgTypes[48]
+	mi := &file_google_cloud_networkconnectivity_v1_hub_proto_msgTypes[56]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4654,7 +5674,7 @@ func (x *NextHopVpcNetwork) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NextHopVpcNetwork.ProtoReflect.Descriptor instead.
 func (*NextHopVpcNetwork) Descriptor() ([]byte, []int) {
-	return file_google_cloud_networkconnectivity_v1_hub_proto_rawDescGZIP(), []int{48}
+	return file_google_cloud_networkconnectivity_v1_hub_proto_rawDescGZIP(), []int{56}
 }
 
 func (x *NextHopVpcNetwork) GetUri() string {
@@ -4681,7 +5701,7 @@ type NextHopVPNTunnel struct {
 
 func (x *NextHopVPNTunnel) Reset() {
 	*x = NextHopVPNTunnel{}
-	mi := &file_google_cloud_networkconnectivity_v1_hub_proto_msgTypes[49]
+	mi := &file_google_cloud_networkconnectivity_v1_hub_proto_msgTypes[57]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4693,7 +5713,7 @@ func (x *NextHopVPNTunnel) String() string {
 func (*NextHopVPNTunnel) ProtoMessage() {}
 
 func (x *NextHopVPNTunnel) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_networkconnectivity_v1_hub_proto_msgTypes[49]
+	mi := &file_google_cloud_networkconnectivity_v1_hub_proto_msgTypes[57]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4706,7 +5726,7 @@ func (x *NextHopVPNTunnel) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NextHopVPNTunnel.ProtoReflect.Descriptor instead.
 func (*NextHopVPNTunnel) Descriptor() ([]byte, []int) {
-	return file_google_cloud_networkconnectivity_v1_hub_proto_rawDescGZIP(), []int{49}
+	return file_google_cloud_networkconnectivity_v1_hub_proto_rawDescGZIP(), []int{57}
 }
 
 func (x *NextHopVPNTunnel) GetUri() string {
@@ -4747,7 +5767,7 @@ type NextHopRouterApplianceInstance struct {
 
 func (x *NextHopRouterApplianceInstance) Reset() {
 	*x = NextHopRouterApplianceInstance{}
-	mi := &file_google_cloud_networkconnectivity_v1_hub_proto_msgTypes[50]
+	mi := &file_google_cloud_networkconnectivity_v1_hub_proto_msgTypes[58]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4759,7 +5779,7 @@ func (x *NextHopRouterApplianceInstance) String() string {
 func (*NextHopRouterApplianceInstance) ProtoMessage() {}
 
 func (x *NextHopRouterApplianceInstance) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_networkconnectivity_v1_hub_proto_msgTypes[50]
+	mi := &file_google_cloud_networkconnectivity_v1_hub_proto_msgTypes[58]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4772,7 +5792,7 @@ func (x *NextHopRouterApplianceInstance) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NextHopRouterApplianceInstance.ProtoReflect.Descriptor instead.
 func (*NextHopRouterApplianceInstance) Descriptor() ([]byte, []int) {
-	return file_google_cloud_networkconnectivity_v1_hub_proto_rawDescGZIP(), []int{50}
+	return file_google_cloud_networkconnectivity_v1_hub_proto_rawDescGZIP(), []int{58}
 }
 
 func (x *NextHopRouterApplianceInstance) GetUri() string {
@@ -4814,7 +5834,7 @@ type NextHopInterconnectAttachment struct {
 
 func (x *NextHopInterconnectAttachment) Reset() {
 	*x = NextHopInterconnectAttachment{}
-	mi := &file_google_cloud_networkconnectivity_v1_hub_proto_msgTypes[51]
+	mi := &file_google_cloud_networkconnectivity_v1_hub_proto_msgTypes[59]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4826,7 +5846,7 @@ func (x *NextHopInterconnectAttachment) String() string {
 func (*NextHopInterconnectAttachment) ProtoMessage() {}
 
 func (x *NextHopInterconnectAttachment) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_networkconnectivity_v1_hub_proto_msgTypes[51]
+	mi := &file_google_cloud_networkconnectivity_v1_hub_proto_msgTypes[59]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4839,7 +5859,7 @@ func (x *NextHopInterconnectAttachment) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NextHopInterconnectAttachment.ProtoReflect.Descriptor instead.
 func (*NextHopInterconnectAttachment) Descriptor() ([]byte, []int) {
-	return file_google_cloud_networkconnectivity_v1_hub_proto_rawDescGZIP(), []int{51}
+	return file_google_cloud_networkconnectivity_v1_hub_proto_rawDescGZIP(), []int{59}
 }
 
 func (x *NextHopInterconnectAttachment) GetUri() string {
@@ -4857,6 +5877,67 @@ func (x *NextHopInterconnectAttachment) GetVpcNetwork() string {
 }
 
 func (x *NextHopInterconnectAttachment) GetSiteToSiteDataTransfer() bool {
+	if x != nil {
+		return x.SiteToSiteDataTransfer
+	}
+	return false
+}
+
+// A route next hop that leads to a spoke resource.
+type NextHopSpoke struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The URI of the spoke resource.
+	Uri string `protobuf:"bytes,1,opt,name=uri,proto3" json:"uri,omitempty"`
+	// Indicates whether site-to-site data transfer is allowed for this
+	// spoke resource. Data transfer is available only in
+	// [supported
+	// locations](https://cloud.google.com/network-connectivity/docs/network-connectivity-center/concepts/locations).
+	// Whether this route is accessible to other hybrid spokes with site-to-site
+	// data transfer enabled. If this is false, the route is only accessible to
+	// VPC spokes of the connected Hub.
+	SiteToSiteDataTransfer bool `protobuf:"varint,2,opt,name=site_to_site_data_transfer,json=siteToSiteDataTransfer,proto3" json:"site_to_site_data_transfer,omitempty"`
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *NextHopSpoke) Reset() {
+	*x = NextHopSpoke{}
+	mi := &file_google_cloud_networkconnectivity_v1_hub_proto_msgTypes[60]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *NextHopSpoke) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*NextHopSpoke) ProtoMessage() {}
+
+func (x *NextHopSpoke) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_networkconnectivity_v1_hub_proto_msgTypes[60]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use NextHopSpoke.ProtoReflect.Descriptor instead.
+func (*NextHopSpoke) Descriptor() ([]byte, []int) {
+	return file_google_cloud_networkconnectivity_v1_hub_proto_rawDescGZIP(), []int{60}
+}
+
+func (x *NextHopSpoke) GetUri() string {
+	if x != nil {
+		return x.Uri
+	}
+	return ""
+}
+
+func (x *NextHopSpoke) GetSiteToSiteDataTransfer() bool {
 	if x != nil {
 		return x.SiteToSiteDataTransfer
 	}
@@ -4885,7 +5966,7 @@ type SpokeSummary struct {
 
 func (x *SpokeSummary) Reset() {
 	*x = SpokeSummary{}
-	mi := &file_google_cloud_networkconnectivity_v1_hub_proto_msgTypes[52]
+	mi := &file_google_cloud_networkconnectivity_v1_hub_proto_msgTypes[61]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4897,7 +5978,7 @@ func (x *SpokeSummary) String() string {
 func (*SpokeSummary) ProtoMessage() {}
 
 func (x *SpokeSummary) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_networkconnectivity_v1_hub_proto_msgTypes[52]
+	mi := &file_google_cloud_networkconnectivity_v1_hub_proto_msgTypes[61]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4910,7 +5991,7 @@ func (x *SpokeSummary) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SpokeSummary.ProtoReflect.Descriptor instead.
 func (*SpokeSummary) Descriptor() ([]byte, []int) {
-	return file_google_cloud_networkconnectivity_v1_hub_proto_rawDescGZIP(), []int{52}
+	return file_google_cloud_networkconnectivity_v1_hub_proto_rawDescGZIP(), []int{61}
 }
 
 func (x *SpokeSummary) GetSpokeTypeCounts() []*SpokeSummary_SpokeTypeCount {
@@ -4946,7 +6027,7 @@ type GetGroupRequest struct {
 
 func (x *GetGroupRequest) Reset() {
 	*x = GetGroupRequest{}
-	mi := &file_google_cloud_networkconnectivity_v1_hub_proto_msgTypes[53]
+	mi := &file_google_cloud_networkconnectivity_v1_hub_proto_msgTypes[62]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4958,7 +6039,7 @@ func (x *GetGroupRequest) String() string {
 func (*GetGroupRequest) ProtoMessage() {}
 
 func (x *GetGroupRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_networkconnectivity_v1_hub_proto_msgTypes[53]
+	mi := &file_google_cloud_networkconnectivity_v1_hub_proto_msgTypes[62]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4971,7 +6052,7 @@ func (x *GetGroupRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetGroupRequest.ProtoReflect.Descriptor instead.
 func (*GetGroupRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_networkconnectivity_v1_hub_proto_rawDescGZIP(), []int{53}
+	return file_google_cloud_networkconnectivity_v1_hub_proto_rawDescGZIP(), []int{62}
 }
 
 func (x *GetGroupRequest) GetName() string {
@@ -5015,7 +6096,7 @@ type UpdateGroupRequest struct {
 
 func (x *UpdateGroupRequest) Reset() {
 	*x = UpdateGroupRequest{}
-	mi := &file_google_cloud_networkconnectivity_v1_hub_proto_msgTypes[54]
+	mi := &file_google_cloud_networkconnectivity_v1_hub_proto_msgTypes[63]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5027,7 +6108,7 @@ func (x *UpdateGroupRequest) String() string {
 func (*UpdateGroupRequest) ProtoMessage() {}
 
 func (x *UpdateGroupRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_networkconnectivity_v1_hub_proto_msgTypes[54]
+	mi := &file_google_cloud_networkconnectivity_v1_hub_proto_msgTypes[63]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5040,7 +6121,7 @@ func (x *UpdateGroupRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateGroupRequest.ProtoReflect.Descriptor instead.
 func (*UpdateGroupRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_networkconnectivity_v1_hub_proto_rawDescGZIP(), []int{54}
+	return file_google_cloud_networkconnectivity_v1_hub_proto_rawDescGZIP(), []int{63}
 }
 
 func (x *UpdateGroupRequest) GetUpdateMask() *fieldmaskpb.FieldMask {
@@ -5064,7 +6145,68 @@ func (x *UpdateGroupRequest) GetRequestId() string {
 	return ""
 }
 
-// The reason a spoke is inactive.
+// Configuration for more granular control of Private Service Connect
+// connection propagation.
+// This allows enabling or disabling connection propagation for specific types
+// of Private Service Connect endpoints.
+type Hub_ExportPscConfig struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Optional. Controls whether Private Service Connect endpoints for regional
+	// ILBs and regional Google APIs should be propagated. Default value is true
+	// if export_psc is true. Otherwise, the default value is false.
+	PublishedServicesAndRegionalGoogleApis *bool `protobuf:"varint,1,opt,name=published_services_and_regional_google_apis,json=publishedServicesAndRegionalGoogleApis,proto3,oneof" json:"published_services_and_regional_google_apis,omitempty"`
+	// Optional. Controls whether Private Service Connect endpoints for global
+	// Google APIs should be propagated. The default value is false.
+	GlobalGoogleApis *bool `protobuf:"varint,2,opt,name=global_google_apis,json=globalGoogleApis,proto3,oneof" json:"global_google_apis,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *Hub_ExportPscConfig) Reset() {
+	*x = Hub_ExportPscConfig{}
+	mi := &file_google_cloud_networkconnectivity_v1_hub_proto_msgTypes[64]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Hub_ExportPscConfig) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Hub_ExportPscConfig) ProtoMessage() {}
+
+func (x *Hub_ExportPscConfig) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_networkconnectivity_v1_hub_proto_msgTypes[64]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Hub_ExportPscConfig.ProtoReflect.Descriptor instead.
+func (*Hub_ExportPscConfig) Descriptor() ([]byte, []int) {
+	return file_google_cloud_networkconnectivity_v1_hub_proto_rawDescGZIP(), []int{0, 0}
+}
+
+func (x *Hub_ExportPscConfig) GetPublishedServicesAndRegionalGoogleApis() bool {
+	if x != nil && x.PublishedServicesAndRegionalGoogleApis != nil {
+		return *x.PublishedServicesAndRegionalGoogleApis
+	}
+	return false
+}
+
+func (x *Hub_ExportPscConfig) GetGlobalGoogleApis() bool {
+	if x != nil && x.GlobalGoogleApis != nil {
+		return *x.GlobalGoogleApis
+	}
+	return false
+}
+
+// The reason for the current state of the spoke.
 type Spoke_StateReason struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The code associated with this reason.
@@ -5079,7 +6221,7 @@ type Spoke_StateReason struct {
 
 func (x *Spoke_StateReason) Reset() {
 	*x = Spoke_StateReason{}
-	mi := &file_google_cloud_networkconnectivity_v1_hub_proto_msgTypes[56]
+	mi := &file_google_cloud_networkconnectivity_v1_hub_proto_msgTypes[66]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5091,7 +6233,7 @@ func (x *Spoke_StateReason) String() string {
 func (*Spoke_StateReason) ProtoMessage() {}
 
 func (x *Spoke_StateReason) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_networkconnectivity_v1_hub_proto_msgTypes[56]
+	mi := &file_google_cloud_networkconnectivity_v1_hub_proto_msgTypes[66]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5128,6 +6270,56 @@ func (x *Spoke_StateReason) GetUserDetails() string {
 	return ""
 }
 
+// A list of IP ranges that are reserved for this gateway's internal
+// intfrastructure.
+type Gateway_IpRangeReservation struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. A block of IP addresses used to allocate supporting
+	// infrastructure for this gateway. This block must not overlap with subnets
+	// in any spokes or peer VPC networks that the gateway can communicate with.
+	// Example: "10.1.2.0/24"
+	IpRange       string `protobuf:"bytes,1,opt,name=ip_range,json=ipRange,proto3" json:"ip_range,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Gateway_IpRangeReservation) Reset() {
+	*x = Gateway_IpRangeReservation{}
+	mi := &file_google_cloud_networkconnectivity_v1_hub_proto_msgTypes[71]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Gateway_IpRangeReservation) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Gateway_IpRangeReservation) ProtoMessage() {}
+
+func (x *Gateway_IpRangeReservation) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_networkconnectivity_v1_hub_proto_msgTypes[71]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Gateway_IpRangeReservation.ProtoReflect.Descriptor instead.
+func (*Gateway_IpRangeReservation) Descriptor() ([]byte, []int) {
+	return file_google_cloud_networkconnectivity_v1_hub_proto_rawDescGZIP(), []int{45, 0}
+}
+
+func (x *Gateway_IpRangeReservation) GetIpRange() string {
+	if x != nil {
+		return x.IpRange
+	}
+	return ""
+}
+
 // The number of spokes of a given type that are associated
 // with a specific hub. The type indicates what kind of
 // resource is associated with the spoke.
@@ -5144,7 +6336,7 @@ type SpokeSummary_SpokeTypeCount struct {
 
 func (x *SpokeSummary_SpokeTypeCount) Reset() {
 	*x = SpokeSummary_SpokeTypeCount{}
-	mi := &file_google_cloud_networkconnectivity_v1_hub_proto_msgTypes[61]
+	mi := &file_google_cloud_networkconnectivity_v1_hub_proto_msgTypes[73]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5156,7 +6348,7 @@ func (x *SpokeSummary_SpokeTypeCount) String() string {
 func (*SpokeSummary_SpokeTypeCount) ProtoMessage() {}
 
 func (x *SpokeSummary_SpokeTypeCount) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_networkconnectivity_v1_hub_proto_msgTypes[61]
+	mi := &file_google_cloud_networkconnectivity_v1_hub_proto_msgTypes[73]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5169,7 +6361,7 @@ func (x *SpokeSummary_SpokeTypeCount) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SpokeSummary_SpokeTypeCount.ProtoReflect.Descriptor instead.
 func (*SpokeSummary_SpokeTypeCount) Descriptor() ([]byte, []int) {
-	return file_google_cloud_networkconnectivity_v1_hub_proto_rawDescGZIP(), []int{52, 0}
+	return file_google_cloud_networkconnectivity_v1_hub_proto_rawDescGZIP(), []int{61, 0}
 }
 
 func (x *SpokeSummary_SpokeTypeCount) GetSpokeType() SpokeType {
@@ -5201,7 +6393,7 @@ type SpokeSummary_SpokeStateCount struct {
 
 func (x *SpokeSummary_SpokeStateCount) Reset() {
 	*x = SpokeSummary_SpokeStateCount{}
-	mi := &file_google_cloud_networkconnectivity_v1_hub_proto_msgTypes[62]
+	mi := &file_google_cloud_networkconnectivity_v1_hub_proto_msgTypes[74]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5213,7 +6405,7 @@ func (x *SpokeSummary_SpokeStateCount) String() string {
 func (*SpokeSummary_SpokeStateCount) ProtoMessage() {}
 
 func (x *SpokeSummary_SpokeStateCount) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_networkconnectivity_v1_hub_proto_msgTypes[62]
+	mi := &file_google_cloud_networkconnectivity_v1_hub_proto_msgTypes[74]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5226,7 +6418,7 @@ func (x *SpokeSummary_SpokeStateCount) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SpokeSummary_SpokeStateCount.ProtoReflect.Descriptor instead.
 func (*SpokeSummary_SpokeStateCount) Descriptor() ([]byte, []int) {
-	return file_google_cloud_networkconnectivity_v1_hub_proto_rawDescGZIP(), []int{52, 1}
+	return file_google_cloud_networkconnectivity_v1_hub_proto_rawDescGZIP(), []int{61, 1}
 }
 
 func (x *SpokeSummary_SpokeStateCount) GetState() State {
@@ -5257,7 +6449,7 @@ type SpokeSummary_SpokeStateReasonCount struct {
 
 func (x *SpokeSummary_SpokeStateReasonCount) Reset() {
 	*x = SpokeSummary_SpokeStateReasonCount{}
-	mi := &file_google_cloud_networkconnectivity_v1_hub_proto_msgTypes[63]
+	mi := &file_google_cloud_networkconnectivity_v1_hub_proto_msgTypes[75]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5269,7 +6461,7 @@ func (x *SpokeSummary_SpokeStateReasonCount) String() string {
 func (*SpokeSummary_SpokeStateReasonCount) ProtoMessage() {}
 
 func (x *SpokeSummary_SpokeStateReasonCount) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_networkconnectivity_v1_hub_proto_msgTypes[63]
+	mi := &file_google_cloud_networkconnectivity_v1_hub_proto_msgTypes[75]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5282,7 +6474,7 @@ func (x *SpokeSummary_SpokeStateReasonCount) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use SpokeSummary_SpokeStateReasonCount.ProtoReflect.Descriptor instead.
 func (*SpokeSummary_SpokeStateReasonCount) Descriptor() ([]byte, []int) {
-	return file_google_cloud_networkconnectivity_v1_hub_proto_rawDescGZIP(), []int{52, 2}
+	return file_google_cloud_networkconnectivity_v1_hub_proto_rawDescGZIP(), []int{61, 2}
 }
 
 func (x *SpokeSummary_SpokeStateReasonCount) GetStateReasonCode() Spoke_StateReason_Code {
@@ -5303,7 +6495,8 @@ var File_google_cloud_networkconnectivity_v1_hub_proto protoreflect.FileDescript
 
 const file_google_cloud_networkconnectivity_v1_hub_proto_rawDesc = "" +
 	"\n" +
-	"-google/cloud/networkconnectivity/v1/hub.proto\x12#google.cloud.networkconnectivity.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a0google/cloud/networkconnectivity/v1/common.proto\x1a#google/longrunning/operations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xee\a\n" +
+	"-google/cloud/networkconnectivity/v1/hub.proto\x12#google.cloud.networkconnectivity.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a0google/cloud/networkconnectivity/v1/common.proto\x1a#google/longrunning/operations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xdc\n" +
+	"\n" +
 	"\x03Hub\x12\x18\n" +
 	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\x05R\x04name\x12A\n" +
 	"\vcreate_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
@@ -5313,16 +6506,22 @@ const file_google_cloud_networkconnectivity_v1_hub_proto_rawDesc = "" +
 	"\x06labels\x18\x04 \x03(\v24.google.cloud.networkconnectivity.v1.Hub.LabelsEntryR\x06labels\x12&\n" +
 	"\vdescription\x18\x05 \x01(\tB\x04\xe2A\x01\x01R\vdescription\x12!\n" +
 	"\tunique_id\x18\b \x01(\tB\x04\xe2A\x01\x03R\buniqueId\x12F\n" +
-	"\x05state\x18\t \x01(\x0e2*.google.cloud.networkconnectivity.v1.StateB\x04\xe2A\x01\x03R\x05state\x12R\n" +
+	"\x05state\x18\t \x01(\x0e2*.google.cloud.networkconnectivity.v1.StateB\x04\xe2A\x01\x03R\x05state\x12X\n" +
 	"\frouting_vpcs\x18\n" +
-	" \x03(\v2/.google.cloud.networkconnectivity.v1.RoutingVPCR\vroutingVpcs\x12'\n" +
+	" \x03(\v2/.google.cloud.networkconnectivity.v1.RoutingVPCB\x04\xe2A\x01\x03R\vroutingVpcs\x12'\n" +
 	"\froute_tables\x18\v \x03(\tB\x04\xe2A\x01\x03R\vrouteTables\x12\\\n" +
 	"\rspoke_summary\x18\f \x01(\v21.google.cloud.networkconnectivity.v1.SpokeSummaryB\x04\xe2A\x01\x03R\fspokeSummary\x12V\n" +
 	"\vpolicy_mode\x18\r \x01(\x0e2/.google.cloud.networkconnectivity.v1.PolicyModeB\x04\xe2A\x01\x01R\n" +
 	"policyMode\x12b\n" +
 	"\x0fpreset_topology\x18\x0e \x01(\x0e23.google.cloud.networkconnectivity.v1.PresetTopologyB\x04\xe2A\x01\x01R\x0epresetTopology\x12(\n" +
 	"\n" +
-	"export_psc\x18\x0f \x01(\bB\x04\xe2A\x01\x01H\x00R\texportPsc\x88\x01\x01\x1a9\n" +
+	"export_psc\x18\x0f \x01(\bB\x04\xe2A\x01\x01H\x00R\texportPsc\x88\x01\x01\x12j\n" +
+	"\x11export_psc_config\x18\x11 \x01(\v28.google.cloud.networkconnectivity.v1.Hub.ExportPscConfigB\x04\xe2A\x01\x01R\x0fexportPscConfig\x1a\xf9\x01\n" +
+	"\x0fExportPscConfig\x12f\n" +
+	"+published_services_and_regional_google_apis\x18\x01 \x01(\bB\x04\xe2A\x01\x01H\x00R&publishedServicesAndRegionalGoogleApis\x88\x01\x01\x127\n" +
+	"\x12global_google_apis\x18\x02 \x01(\bB\x04\xe2A\x01\x01H\x01R\x10globalGoogleApis\x88\x01\x01B.\n" +
+	",_published_services_and_regional_google_apisB\x15\n" +
+	"\x13_global_google_apis\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:[\xeaAX\n" +
@@ -5332,7 +6531,7 @@ const file_google_cloud_networkconnectivity_v1_hub_proto_rawDesc = "" +
 	"RoutingVPC\x125\n" +
 	"\x03uri\x18\x01 \x01(\tB#\xfaA \n" +
 	"\x1ecompute.googleapis.com/NetworkR\x03uri\x12l\n" +
-	"2required_for_new_site_to_site_data_transfer_spokes\x18\x02 \x01(\bB\x04\xe2A\x01\x03R*requiredForNewSiteToSiteDataTransferSpokes\"\x81\x0f\n" +
+	"2required_for_new_site_to_site_data_transfer_spokes\x18\x02 \x01(\bB\x04\xe2A\x01\x03R*requiredForNewSiteToSiteDataTransferSpokes\"\xcf\x0f\n" +
 	"\x05Spoke\x12\x18\n" +
 	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\x05R\x04name\x12A\n" +
 	"\vcreate_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
@@ -5348,7 +6547,8 @@ const file_google_cloud_networkconnectivity_v1_hub_proto_rawDesc = "" +
 	"\x12linked_vpn_tunnels\x18\x11 \x01(\v25.google.cloud.networkconnectivity.v1.LinkedVpnTunnelsB\x04\xe2A\x01\x01R\x10linkedVpnTunnels\x12\x90\x01\n" +
 	"\x1flinked_interconnect_attachments\x18\x12 \x01(\v2B.google.cloud.networkconnectivity.v1.LinkedInterconnectAttachmentsB\x04\xe2A\x01\x01R\x1dlinkedInterconnectAttachments\x12\x94\x01\n" +
 	"!linked_router_appliance_instances\x18\x13 \x01(\v2C.google.cloud.networkconnectivity.v1.LinkedRouterApplianceInstancesB\x04\xe2A\x01\x01R\x1elinkedRouterApplianceInstances\x12i\n" +
-	"\x12linked_vpc_network\x18\x14 \x01(\v25.google.cloud.networkconnectivity.v1.LinkedVpcNetworkB\x04\xe2A\x01\x01R\x10linkedVpcNetwork\x12\x82\x01\n" +
+	"\x12linked_vpc_network\x18\x14 \x01(\v25.google.cloud.networkconnectivity.v1.LinkedVpcNetworkB\x04\xe2A\x01\x01R\x10linkedVpcNetwork\x12L\n" +
+	"\agateway\x18\x18 \x01(\v2,.google.cloud.networkconnectivity.v1.GatewayB\x04\xe2A\x01\x01R\agateway\x12\x82\x01\n" +
 	"\x1blinked_producer_vpc_network\x18\x1a \x01(\v2=.google.cloud.networkconnectivity.v1.LinkedProducerVpcNetworkB\x04\xe2A\x01\x01R\x18linkedProducerVpcNetwork\x12!\n" +
 	"\tunique_id\x18\v \x01(\tB\x04\xe2A\x01\x03R\buniqueId\x12F\n" +
 	"\x05state\x18\x0f \x01(\x0e2*.google.cloud.networkconnectivity.v1.StateB\x04\xe2A\x01\x03R\x05state\x12V\n" +
@@ -5356,7 +6556,7 @@ const file_google_cloud_networkconnectivity_v1_hub_proto_rawDesc = "" +
 	"\n" +
 	"spoke_type\x18\x16 \x01(\x0e2..google.cloud.networkconnectivity.v1.SpokeTypeB\x04\xe2A\x01\x03R\tspokeType\x12\x18\n" +
 	"\x04etag\x18\x1b \x01(\tB\x04\xe2A\x01\x01R\x04etag\x12A\n" +
-	"\x1afield_paths_pending_update\x18\x1c \x03(\tB\x04\xe2A\x01\x01R\x17fieldPathsPendingUpdate\x1a\xb7\x02\n" +
+	"\x1afield_paths_pending_update\x18\x1c \x03(\tB\x04\xe2A\x01\x03R\x17fieldPathsPendingUpdate\x1a\xb7\x02\n" +
 	"\vStateReason\x12O\n" +
 	"\x04code\x18\x01 \x01(\x0e2;.google.cloud.networkconnectivity.v1.Spoke.StateReason.CodeR\x04code\x12\x18\n" +
 	"\amessage\x18\x02 \x01(\tR\amessage\x12!\n" +
@@ -5390,8 +6590,7 @@ const file_google_cloud_networkconnectivity_v1_hub_proto_rawDesc = "" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:|\xeaAy\n" +
-	"-networkconnectivity.googleapis.com/RouteTable\x12Hprojects/{project}/locations/global/hubs/{hub}/routeTables/{route_table}\"\xc3\n" +
-	"\n" +
+	"-networkconnectivity.googleapis.com/RouteTable\x12Hprojects/{project}/locations/global/hubs/{hub}/routeTables/{route_table}\"\xa2\v\n" +
 	"\x05Route\x12\x18\n" +
 	"\x04name\x18\x03 \x01(\tB\x04\xe2A\x01\x05R\x04name\x12A\n" +
 	"\vcreate_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
@@ -5412,11 +6611,12 @@ const file_google_cloud_networkconnectivity_v1_hub_proto_rawDesc = "" +
 	"\bpriority\x18\r \x01(\x03B\x04\xe2A\x01\x03R\bpriority\x12j\n" +
 	"\x13next_hop_vpn_tunnel\x18\x0e \x01(\v25.google.cloud.networkconnectivity.v1.NextHopVPNTunnelB\x04\xe2A\x01\x05R\x10nextHopVpnTunnel\x12\x95\x01\n" +
 	"\"next_hop_router_appliance_instance\x18\x0f \x01(\v2C.google.cloud.networkconnectivity.v1.NextHopRouterApplianceInstanceB\x04\xe2A\x01\x05R\x1enextHopRouterApplianceInstance\x12\x91\x01\n" +
-	" next_hop_interconnect_attachment\x18\x10 \x01(\v2B.google.cloud.networkconnectivity.v1.NextHopInterconnectAttachmentB\x04\xe2A\x01\x05R\x1dnextHopInterconnectAttachment\x1a9\n" +
+	" next_hop_interconnect_attachment\x18\x10 \x01(\v2B.google.cloud.networkconnectivity.v1.NextHopInterconnectAttachmentB\x04\xe2A\x01\x05R\x1dnextHopInterconnectAttachment\x12]\n" +
+	"\x0enext_hop_spoke\x18\x12 \x01(\v21.google.cloud.networkconnectivity.v1.NextHopSpokeB\x04\xe2A\x01\x05R\fnextHopSpoke\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:\x8a\x01\xeaA\x86\x01\n" +
-	"+networkconnectivity.googleapis.com/HubRoute\x12Wprojects/{project}/locations/global/hubs/{hub}/routeTables/{route_table}/routes/{route}\"\xad\x05\n" +
+	"+networkconnectivity.googleapis.com/HubRoute\x12Wprojects/{project}/locations/global/hubs/{hub}/routeTables/{route_table}/routes/{route}\"\xdf\x05\n" +
 	"\x05Group\x12\x18\n" +
 	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\x05R\x04name\x12A\n" +
 	"\vcreate_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
@@ -5428,8 +6628,9 @@ const file_google_cloud_networkconnectivity_v1_hub_proto_rawDesc = "" +
 	"\x03uid\x18\x06 \x01(\tB\x04\xe2A\x01\x03R\x03uid\x12F\n" +
 	"\x05state\x18\a \x01(\x0e2*.google.cloud.networkconnectivity.v1.StateB\x04\xe2A\x01\x03R\x05state\x12V\n" +
 	"\vauto_accept\x18\b \x01(\v2/.google.cloud.networkconnectivity.v1.AutoAcceptB\x04\xe2A\x01\x01R\n" +
-	"autoAccept\x12%\n" +
-	"\vroute_table\x18\t \x01(\tB\x04\xe2A\x01\x03R\n" +
+	"autoAccept\x12W\n" +
+	"\vroute_table\x18\t \x01(\tB6\xe2A\x01\x03\xfaA/\n" +
+	"-networkconnectivity.googleapis.com/RouteTableR\n" +
 	"routeTable\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
@@ -5637,7 +6838,7 @@ const file_google_cloud_networkconnectivity_v1_hub_proto_rawDesc = "" +
 	"\x12ListGroupsResponse\x12B\n" +
 	"\x06groups\x18\x01 \x03(\v2*.google.cloud.networkconnectivity.v1.GroupR\x06groups\x12&\n" +
 	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\x12 \n" +
-	"\vunreachable\x18\x03 \x03(\tR\vunreachable\"\x8d\x02\n" +
+	"\vunreachable\x18\x03 \x03(\tR\vunreachable\"\xe7\x05\n" +
 	"\x10LinkedVpnTunnels\x129\n" +
 	"\x04uris\x18\x01 \x03(\tB%\xfaA\"\n" +
 	" compute.googleapis.com/VpnTunnelR\x04uris\x12:\n" +
@@ -5645,7 +6846,15 @@ const file_google_cloud_networkconnectivity_v1_hub_proto_rawDesc = "" +
 	"\vvpc_network\x18\x03 \x01(\tB'\xe2A\x01\x03\xfaA \n" +
 	"\x1ecompute.googleapis.com/NetworkR\n" +
 	"vpcNetwork\x128\n" +
-	"\x15include_import_ranges\x18\x05 \x03(\tB\x04\xe2A\x01\x01R\x13includeImportRanges\"\xa7\x02\n" +
+	"\x15include_import_ranges\x18\x05 \x03(\tB\x04\xe2A\x01\x01R\x13includeImportRanges\x12I\n" +
+	"\x1eproposed_include_import_ranges\x18\v \x03(\tB\x04\xe2A\x01\x03R\x1bproposedIncludeImportRanges\x128\n" +
+	"\x15exclude_import_ranges\x18\x06 \x03(\tB\x04\xe2A\x01\x01R\x13excludeImportRanges\x12I\n" +
+	"\x1eproposed_exclude_import_ranges\x18\f \x03(\tB\x04\xe2A\x01\x03R\x1bproposedExcludeImportRanges\x128\n" +
+	"\x15include_export_ranges\x18\a \x03(\tB\x04\xe2A\x01\x01R\x13includeExportRanges\x12I\n" +
+	"\x1eproposed_include_export_ranges\x18\t \x03(\tB\x04\xe2A\x01\x03R\x1bproposedIncludeExportRanges\x128\n" +
+	"\x15exclude_export_ranges\x18\b \x03(\tB\x04\xe2A\x01\x01R\x13excludeExportRanges\x12I\n" +
+	"\x1eproposed_exclude_export_ranges\x18\n" +
+	" \x03(\tB\x04\xe2A\x01\x03R\x1bproposedExcludeExportRanges\"\x81\x06\n" +
 	"\x1dLinkedInterconnectAttachments\x12F\n" +
 	"\x04uris\x18\x01 \x03(\tB2\xfaA/\n" +
 	"-compute.googleapis.com/InterconnectAttachmentR\x04uris\x12:\n" +
@@ -5653,23 +6862,107 @@ const file_google_cloud_networkconnectivity_v1_hub_proto_rawDesc = "" +
 	"\vvpc_network\x18\x03 \x01(\tB'\xe2A\x01\x03\xfaA \n" +
 	"\x1ecompute.googleapis.com/NetworkR\n" +
 	"vpcNetwork\x128\n" +
-	"\x15include_import_ranges\x18\x05 \x03(\tB\x04\xe2A\x01\x01R\x13includeImportRanges\"\xbc\x02\n" +
+	"\x15include_import_ranges\x18\x05 \x03(\tB\x04\xe2A\x01\x01R\x13includeImportRanges\x12I\n" +
+	"\x1eproposed_include_import_ranges\x18\v \x03(\tB\x04\xe2A\x01\x03R\x1bproposedIncludeImportRanges\x128\n" +
+	"\x15exclude_import_ranges\x18\x06 \x03(\tB\x04\xe2A\x01\x01R\x13excludeImportRanges\x12I\n" +
+	"\x1eproposed_exclude_import_ranges\x18\f \x03(\tB\x04\xe2A\x01\x03R\x1bproposedExcludeImportRanges\x128\n" +
+	"\x15include_export_ranges\x18\a \x03(\tB\x04\xe2A\x01\x01R\x13includeExportRanges\x12I\n" +
+	"\x1eproposed_include_export_ranges\x18\t \x03(\tB\x04\xe2A\x01\x03R\x1bproposedIncludeExportRanges\x128\n" +
+	"\x15exclude_export_ranges\x18\b \x03(\tB\x04\xe2A\x01\x01R\x13excludeExportRanges\x12I\n" +
+	"\x1eproposed_exclude_export_ranges\x18\n" +
+	" \x03(\tB\x04\xe2A\x01\x03R\x1bproposedExcludeExportRanges\"\x96\x06\n" +
 	"\x1eLinkedRouterApplianceInstances\x12Z\n" +
 	"\tinstances\x18\x01 \x03(\v2<.google.cloud.networkconnectivity.v1.RouterApplianceInstanceR\tinstances\x12:\n" +
 	"\x1asite_to_site_data_transfer\x18\x02 \x01(\bR\x16siteToSiteDataTransfer\x12H\n" +
 	"\vvpc_network\x18\x03 \x01(\tB'\xe2A\x01\x03\xfaA \n" +
 	"\x1ecompute.googleapis.com/NetworkR\n" +
 	"vpcNetwork\x128\n" +
-	"\x15include_import_ranges\x18\x05 \x03(\tB\x04\xe2A\x01\x01R\x13includeImportRanges\"\xba\x03\n" +
+	"\x15include_import_ranges\x18\x05 \x03(\tB\x04\xe2A\x01\x01R\x13includeImportRanges\x12I\n" +
+	"\x1eproposed_include_import_ranges\x18\v \x03(\tB\x04\xe2A\x01\x03R\x1bproposedIncludeImportRanges\x128\n" +
+	"\x15exclude_import_ranges\x18\x06 \x03(\tB\x04\xe2A\x01\x01R\x13excludeImportRanges\x12I\n" +
+	"\x1eproposed_exclude_import_ranges\x18\f \x03(\tB\x04\xe2A\x01\x03R\x1bproposedExcludeImportRanges\x128\n" +
+	"\x15include_export_ranges\x18\a \x03(\tB\x04\xe2A\x01\x01R\x13includeExportRanges\x12I\n" +
+	"\x1eproposed_include_export_ranges\x18\t \x03(\tB\x04\xe2A\x01\x03R\x1bproposedIncludeExportRanges\x128\n" +
+	"\x15exclude_export_ranges\x18\b \x03(\tB\x04\xe2A\x01\x01R\x13excludeExportRanges\x12I\n" +
+	"\x1eproposed_exclude_export_ranges\x18\n" +
+	" \x03(\tB\x04\xe2A\x01\x03R\x1bproposedExcludeExportRanges\"\xba\x03\n" +
 	"\x10LinkedVpcNetwork\x129\n" +
 	"\x03uri\x18\x01 \x01(\tB'\xe2A\x01\x02\xfaA \n" +
 	"\x1ecompute.googleapis.com/NetworkR\x03uri\x128\n" +
 	"\x15exclude_export_ranges\x18\x02 \x03(\tB\x04\xe2A\x01\x01R\x13excludeExportRanges\x128\n" +
 	"\x15include_export_ranges\x18\x03 \x03(\tB\x04\xe2A\x01\x01R\x13includeExportRanges\x12I\n" +
-	"\x1eproposed_include_export_ranges\x18\x05 \x03(\tB\x04\xe2A\x01\x01R\x1bproposedIncludeExportRanges\x12I\n" +
+	"\x1eproposed_include_export_ranges\x18\x05 \x03(\tB\x04\xe2A\x01\x03R\x1bproposedIncludeExportRanges\x12I\n" +
 	"\x1eproposed_exclude_export_ranges\x18\x06 \x03(\tB\x04\xe2A\x01\x03R\x1bproposedExcludeExportRanges\x12a\n" +
 	"\x13producer_vpc_spokes\x18\x04 \x03(\tB1\xe2A\x01\x03\xfaA*\n" +
-	"(networkconnectivity.googleapis.com/SpokeR\x11producerVpcSpokes\"\xcb\x04\n" +
+	"(networkconnectivity.googleapis.com/SpokeR\x11producerVpcSpokes\"\x84\x04\n" +
+	"\aGateway\x12y\n" +
+	"\x15ip_range_reservations\x18\a \x03(\v2?.google.cloud.networkconnectivity.v1.Gateway.IpRangeReservationB\x04\xe2A\x01\x01R\x13ipRangeReservations\x12^\n" +
+	"\bcapacity\x18\n" +
+	" \x01(\x0e2<.google.cloud.networkconnectivity.v1.Gateway.GatewayCapacityB\x04\xe2A\x01\x01R\bcapacity\x12)\n" +
+	"\rcloud_routers\x18\r \x03(\tB\x04\xe2A\x01\x03R\fcloudRouters\x12\\\n" +
+	"\x0esac_attachment\x18\x0e \x01(\tB5\xe2A\x01\x03\xfaA.\n" +
+	",networksecurity.googleapis.com/SACAttachmentR\rsacAttachment\x1a5\n" +
+	"\x12IpRangeReservation\x12\x1f\n" +
+	"\bip_range\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\aipRange\"^\n" +
+	"\x0fGatewayCapacity\x12 \n" +
+	"\x1cGATEWAY_CAPACITY_UNSPECIFIED\x10\x00\x12\x13\n" +
+	"\x0fCAPACITY_1_GBPS\x10\x05\x12\x14\n" +
+	"\x10CAPACITY_10_GBPS\x10\x01\"\xbd\a\n" +
+	"\x16GatewayAdvertisedRoute\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12A\n" +
+	"\vcreate_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x12A\n" +
+	"\vupdate_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"updateTime\x12_\n" +
+	"\x06labels\x18\x04 \x03(\v2G.google.cloud.networkconnectivity.v1.GatewayAdvertisedRoute.LabelsEntryR\x06labels\x12 \n" +
+	"\vdescription\x18\x05 \x01(\tR\vdescription\x12!\n" +
+	"\tunique_id\x18\x06 \x01(\tB\x04\xe2A\x01\x03R\buniqueId\x12F\n" +
+	"\x05state\x18\a \x01(\x0e2*.google.cloud.networkconnectivity.v1.StateB\x04\xe2A\x01\x03R\x05state\x12\x1f\n" +
+	"\bip_range\x18\b \x01(\tB\x04\xe2A\x01\x05R\aipRange\x12%\n" +
+	"\bpriority\x18\t \x01(\x05B\x04\xe2A\x01\x01H\x00R\bpriority\x88\x01\x01\x12i\n" +
+	"\trecipient\x18\n" +
+	" \x01(\x0e2E.google.cloud.networkconnectivity.v1.GatewayAdvertisedRoute.RecipientB\x04\xe2A\x01\x01R\trecipient\x1a9\n" +
+	"\vLabelsEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"<\n" +
+	"\tRecipient\x12\x19\n" +
+	"\x15RECIPIENT_UNSPECIFIED\x10\x00\x12\x14\n" +
+	"\x10ADVERTISE_TO_HUB\x10\x01:\xdb\x01\xeaA\xd7\x01\n" +
+	"9networkconnectivity.googleapis.com/GatewayAdvertisedRoute\x12iprojects/{project}/locations/{location}/spokes/{spoke}/gatewayAdvertisedRoutes/{gateway_advertised_route}*\x17gatewayAdvertisedRoutes2\x16gatewayAdvertisedRouteB\v\n" +
+	"\t_priority\"\xdf\x02\n" +
+	"#CreateGatewayAdvertisedRouteRequest\x12I\n" +
+	"\x06parent\x18\x01 \x01(\tB1\xe2A\x01\x02\xfaA*\n" +
+	"(networkconnectivity.googleapis.com/SpokeR\x06parent\x12C\n" +
+	"\x1bgateway_advertised_route_id\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\x18gatewayAdvertisedRouteId\x12{\n" +
+	"\x18gateway_advertised_route\x18\x03 \x01(\v2;.google.cloud.networkconnectivity.v1.GatewayAdvertisedRouteB\x04\xe2A\x01\x02R\x16gatewayAdvertisedRoute\x12+\n" +
+	"\n" +
+	"request_id\x18\x04 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"z\n" +
+	" GetGatewayAdvertisedRouteRequest\x12V\n" +
+	"\x04name\x18\x01 \x01(\tBB\xe2A\x01\x02\xfaA;\n" +
+	"9networkconnectivity.googleapis.com/GatewayAdvertisedRouteR\x04name\"\xea\x01\n" +
+	"\"ListGatewayAdvertisedRoutesRequest\x12I\n" +
+	"\x06parent\x18\x01 \x01(\tB1\xe2A\x01\x02\xfaA*\n" +
+	"(networkconnectivity.googleapis.com/SpokeR\x06parent\x12!\n" +
+	"\tpage_size\x18\x02 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
+	"\n" +
+	"page_token\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\x12\x16\n" +
+	"\x06filter\x18\x04 \x01(\tR\x06filter\x12\x19\n" +
+	"\border_by\x18\x05 \x01(\tR\aorderBy\"\xe8\x01\n" +
+	"#ListGatewayAdvertisedRoutesResponse\x12w\n" +
+	"\x19gateway_advertised_routes\x18\x01 \x03(\v2;.google.cloud.networkconnectivity.v1.GatewayAdvertisedRouteR\x17gatewayAdvertisedRoutes\x12&\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\x12 \n" +
+	"\vunreachable\x18\x03 \x03(\tR\vunreachable\"\x92\x02\n" +
+	"#UpdateGatewayAdvertisedRouteRequest\x12A\n" +
+	"\vupdate_mask\x18\x01 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x01R\n" +
+	"updateMask\x12{\n" +
+	"\x18gateway_advertised_route\x18\x02 \x01(\v2;.google.cloud.networkconnectivity.v1.GatewayAdvertisedRouteB\x04\xe2A\x01\x02R\x16gatewayAdvertisedRoute\x12+\n" +
+	"\n" +
+	"request_id\x18\x03 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\xaa\x01\n" +
+	"#DeleteGatewayAdvertisedRouteRequest\x12V\n" +
+	"\x04name\x18\x01 \x01(\tBB\xe2A\x01\x02\xfaA;\n" +
+	"9networkconnectivity.googleapis.com/GatewayAdvertisedRouteR\x04name\x12+\n" +
+	"\n" +
+	"request_id\x18\x02 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\xcb\x04\n" +
 	"\x18LinkedProducerVpcNetwork\x12A\n" +
 	"\anetwork\x18\x01 \x01(\tB'\xe2A\x01\x05\xfaA \n" +
 	"\x1ecompute.googleapis.com/NetworkR\anetwork\x12n\n" +
@@ -5680,7 +6973,7 @@ const file_google_cloud_networkconnectivity_v1_hub_proto_rawDesc = "" +
 	"\x1ecompute.googleapis.com/NetworkR\x0fproducerNetwork\x128\n" +
 	"\x15exclude_export_ranges\x18\x03 \x03(\tB\x04\xe2A\x01\x01R\x13excludeExportRanges\x128\n" +
 	"\x15include_export_ranges\x18\x04 \x03(\tB\x04\xe2A\x01\x01R\x13includeExportRanges\x12I\n" +
-	"\x1eproposed_include_export_ranges\x18\a \x03(\tB\x04\xe2A\x01\x01R\x1bproposedIncludeExportRanges\x12I\n" +
+	"\x1eproposed_include_export_ranges\x18\a \x03(\tB\x04\xe2A\x01\x03R\x1bproposedIncludeExportRanges\x12I\n" +
 	"\x1eproposed_exclude_export_ranges\x18\b \x03(\tB\x04\xe2A\x01\x03R\x1bproposedExcludeExportRanges\"\x87\x01\n" +
 	"\x17RouterApplianceInstance\x12M\n" +
 	"\x0fvirtual_machine\x18\x01 \x01(\tB$\xfaA!\n" +
@@ -5712,7 +7005,11 @@ const file_google_cloud_networkconnectivity_v1_hub_proto_rawDesc = "" +
 	"\vvpc_network\x18\x02 \x01(\tB#\xfaA \n" +
 	"\x1ecompute.googleapis.com/NetworkR\n" +
 	"vpcNetwork\x12:\n" +
-	"\x1asite_to_site_data_transfer\x18\x03 \x01(\bR\x16siteToSiteDataTransfer\"\xa4\x06\n" +
+	"\x1asite_to_site_data_transfer\x18\x03 \x01(\bR\x16siteToSiteDataTransfer\"\x8b\x01\n" +
+	"\fNextHopSpoke\x12?\n" +
+	"\x03uri\x18\x01 \x01(\tB-\xfaA*\n" +
+	"(networkconnectivity.googleapis.com/SpokeR\x03uri\x12:\n" +
+	"\x1asite_to_site_data_transfer\x18\x02 \x01(\bR\x16siteToSiteDataTransfer\"\xa4\x06\n" +
 	"\fSpokeSummary\x12r\n" +
 	"\x11spoke_type_counts\x18\x01 \x03(\v2@.google.cloud.networkconnectivity.v1.SpokeSummary.SpokeTypeCountB\x04\xe2A\x01\x03R\x0fspokeTypeCounts\x12u\n" +
 	"\x12spoke_state_counts\x18\x02 \x03(\v2A.google.cloud.networkconnectivity.v1.SpokeSummary.SpokeStateCountB\x04\xe2A\x01\x03R\x10spokeStateCounts\x12\x88\x01\n" +
@@ -5735,16 +7032,13 @@ const file_google_cloud_networkconnectivity_v1_hub_proto_rawDesc = "" +
 	"updateMask\x12F\n" +
 	"\x05group\x18\x02 \x01(\v2*.google.cloud.networkconnectivity.v1.GroupB\x04\xe2A\x01\x02R\x05group\x12#\n" +
 	"\n" +
-	"request_id\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\trequestId*f\n" +
-	"\x0fLocationFeature\x12 \n" +
-	"\x1cLOCATION_FEATURE_UNSPECIFIED\x10\x00\x12\x18\n" +
-	"\x14SITE_TO_CLOUD_SPOKES\x10\x01\x12\x17\n" +
-	"\x13SITE_TO_SITE_SPOKES\x10\x02*l\n" +
+	"request_id\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\trequestId*\x81\x01\n" +
 	"\tRouteType\x12\x1a\n" +
 	"\x16ROUTE_TYPE_UNSPECIFIED\x10\x00\x12\x16\n" +
 	"\x12VPC_PRIMARY_SUBNET\x10\x01\x12\x18\n" +
 	"\x14VPC_SECONDARY_SUBNET\x10\x02\x12\x11\n" +
-	"\rDYNAMIC_ROUTE\x10\x03*\x9a\x01\n" +
+	"\rDYNAMIC_ROUTE\x10\x03\x12\x13\n" +
+	"\x0fPSC_GLOBAL_GAPI\x10\x04*\x9a\x01\n" +
 	"\x05State\x12\x15\n" +
 	"\x11STATE_UNSPECIFIED\x10\x00\x12\f\n" +
 	"\bCREATING\x10\x01\x12\n" +
@@ -5758,24 +7052,33 @@ const file_google_cloud_networkconnectivity_v1_hub_proto_rawDesc = "" +
 	"\bOBSOLETE\x10\n" +
 	"\x12\n" +
 	"\n" +
-	"\x06FAILED\x10\v*\x95\x01\n" +
+	"\x06FAILED\x10\v*\xa2\x01\n" +
 	"\tSpokeType\x12\x1a\n" +
 	"\x16SPOKE_TYPE_UNSPECIFIED\x10\x00\x12\x0e\n" +
 	"\n" +
 	"VPN_TUNNEL\x10\x01\x12\x1b\n" +
 	"\x17INTERCONNECT_ATTACHMENT\x10\x02\x12\x14\n" +
 	"\x10ROUTER_APPLIANCE\x10\x03\x12\x0f\n" +
-	"\vVPC_NETWORK\x10\x04\x12\x18\n" +
+	"\vVPC_NETWORK\x10\x04\x12\v\n" +
+	"\aGATEWAY\x10\x05\x12\x18\n" +
 	"\x14PRODUCER_VPC_NETWORK\x10\a*5\n" +
 	"\n" +
 	"PolicyMode\x12\x1b\n" +
 	"\x17POLICY_MODE_UNSPECIFIED\x10\x00\x12\n" +
 	"\n" +
-	"\x06PRESET\x10\x01*E\n" +
+	"\x06PRESET\x10\x01*\\\n" +
 	"\x0ePresetTopology\x12\x1f\n" +
 	"\x1bPRESET_TOPOLOGY_UNSPECIFIED\x10\x00\x12\b\n" +
 	"\x04MESH\x10\x02\x12\b\n" +
-	"\x04STAR\x10\x032\xf0&\n" +
+	"\x04STAR\x10\x03\x12\x15\n" +
+	"\x11HYBRID_INSPECTION\x10\x04*\x8a\x01\n" +
+	"\x0fLocationFeature\x12 \n" +
+	"\x1cLOCATION_FEATURE_UNSPECIFIED\x10\x00\x12\x18\n" +
+	"\x14SITE_TO_CLOUD_SPOKES\x10\x01\x12\x17\n" +
+	"\x13SITE_TO_SITE_SPOKES\x10\x02\x12\x12\n" +
+	"\x0eGATEWAY_SPOKES\x10\x03\x12\x0e\n" +
+	"\n" +
+	"TRANSPORTS\x10\x042\xbe2\n" +
 	"\n" +
 	"HubService\x12\xb7\x01\n" +
 	"\bListHubs\x124.google.cloud.networkconnectivity.v1.ListHubsRequest\x1a5.google.cloud.networkconnectivity.v1.ListHubsResponse\">\xdaA\x06parent\x82\xd3\xe4\x93\x02/\x12-/v1/{parent=projects/*/locations/global}/hubs\x12\xa4\x01\n" +
@@ -5814,9 +7117,18 @@ const file_google_cloud_networkconnectivity_v1_hub_proto_rawDesc = "" +
 	"\n" +
 	"ListGroups\x126.google.cloud.networkconnectivity.v1.ListGroupsRequest\x1a7.google.cloud.networkconnectivity.v1.ListGroupsResponse\"G\xdaA\x06parent\x82\xd3\xe4\x93\x028\x126/v1/{parent=projects/*/locations/global/hubs/*}/groups\x12\xe3\x01\n" +
 	"\vUpdateGroup\x127.google.cloud.networkconnectivity.v1.UpdateGroupRequest\x1a\x1d.google.longrunning.Operation\"|\xcaA\x1a\n" +
-	"\x05Group\x12\x11OperationMetadata\xdaA\x11group,update_mask\x82\xd3\xe4\x93\x02E:\x05group2</v1/{group.name=projects/*/locations/global/hubs/*/groups/*}\x1aV\xcaA\"networkconnectivity.googleapis.com\xd2A.https://www.googleapis.com/auth/cloud-platformB\xc2\x03\xeaA`\n" +
+	"\x05Group\x12\x11OperationMetadata\xdaA\x11group,update_mask\x82\xd3\xe4\x93\x02E:\x05group2</v1/{group.name=projects/*/locations/global/hubs/*/groups/*}\x12\xdc\x02\n" +
+	"\x1cCreateGatewayAdvertisedRoute\x12H.google.cloud.networkconnectivity.v1.CreateGatewayAdvertisedRouteRequest\x1a\x1d.google.longrunning.Operation\"\xd2\x01\xcaA+\n" +
+	"\x16GatewayAdvertisedRoute\x12\x11OperationMetadata\xdaA;parent,gateway_advertised_route,gateway_advertised_route_id\x82\xd3\xe4\x93\x02`:\x18gateway_advertised_route\"D/v1/{parent=projects/*/locations/*/spokes/*}/gatewayAdvertisedRoutes\x12\xf4\x01\n" +
+	"\x19GetGatewayAdvertisedRoute\x12E.google.cloud.networkconnectivity.v1.GetGatewayAdvertisedRouteRequest\x1a;.google.cloud.networkconnectivity.v1.GatewayAdvertisedRoute\"S\xdaA\x04name\x82\xd3\xe4\x93\x02F\x12D/v1/{name=projects/*/locations/*/spokes/*/gatewayAdvertisedRoutes/*}\x12\x87\x02\n" +
+	"\x1bListGatewayAdvertisedRoutes\x12G.google.cloud.networkconnectivity.v1.ListGatewayAdvertisedRoutesRequest\x1aH.google.cloud.networkconnectivity.v1.ListGatewayAdvertisedRoutesResponse\"U\xdaA\x06parent\x82\xd3\xe4\x93\x02F\x12D/v1/{parent=projects/*/locations/*/spokes/*}/gatewayAdvertisedRoutes\x12\xde\x02\n" +
+	"\x1cUpdateGatewayAdvertisedRoute\x12H.google.cloud.networkconnectivity.v1.UpdateGatewayAdvertisedRouteRequest\x1a\x1d.google.longrunning.Operation\"\xd4\x01\xcaA+\n" +
+	"\x16GatewayAdvertisedRoute\x12\x11OperationMetadata\xdaA$gateway_advertised_route,update_mask\x82\xd3\xe4\x93\x02y:\x18gateway_advertised_route2]/v1/{gateway_advertised_route.name=projects/*/locations/*/spokes/*/gatewayAdvertisedRoutes/*}\x12\x8a\x02\n" +
+	"\x1cDeleteGatewayAdvertisedRoute\x12H.google.cloud.networkconnectivity.v1.DeleteGatewayAdvertisedRouteRequest\x1a\x1d.google.longrunning.Operation\"\x80\x01\xcaA*\n" +
+	"\x15google.protobuf.Empty\x12\x11OperationMetadata\xdaA\x04name\x82\xd3\xe4\x93\x02F*D/v1/{name=projects/*/locations/*/spokes/*/gatewayAdvertisedRoutes/*}\x1aV\xcaA\"networkconnectivity.googleapis.com\xd2A.https://www.googleapis.com/auth/cloud-platformB\xbc\x04\xeaA`\n" +
 	" compute.googleapis.com/VpnTunnel\x12<projects/{project}/regions/{region}/vpnTunnels/{resource_id}\xeaAW\n" +
-	"\x1fcompute.googleapis.com/Instance\x124projects/{project}/zones/{zone}/instances/{instance}\n" +
+	"\x1fcompute.googleapis.com/Instance\x124projects/{project}/zones/{zone}/instances/{instance}\xeaAw\n" +
+	",networksecurity.googleapis.com/SACAttachment\x12Gprojects/{project}/locations/{location}/sacAttachments/{sac_attachment}\n" +
 	"'com.google.cloud.networkconnectivity.v1B\bHubProtoP\x01ZYcloud.google.com/go/networkconnectivity/apiv1/networkconnectivitypb;networkconnectivitypb\xaa\x02#Google.Cloud.NetworkConnectivity.V1\xca\x02#Google\\Cloud\\NetworkConnectivity\\V1\xea\x02&Google::Cloud::NetworkConnectivity::V1b\x06proto3"
 
 var (
@@ -5831,206 +7143,244 @@ func file_google_cloud_networkconnectivity_v1_hub_proto_rawDescGZIP() []byte {
 	return file_google_cloud_networkconnectivity_v1_hub_proto_rawDescData
 }
 
-var file_google_cloud_networkconnectivity_v1_hub_proto_enumTypes = make([]protoimpl.EnumInfo, 9)
-var file_google_cloud_networkconnectivity_v1_hub_proto_msgTypes = make([]protoimpl.MessageInfo, 64)
+var file_google_cloud_networkconnectivity_v1_hub_proto_enumTypes = make([]protoimpl.EnumInfo, 11)
+var file_google_cloud_networkconnectivity_v1_hub_proto_msgTypes = make([]protoimpl.MessageInfo, 76)
 var file_google_cloud_networkconnectivity_v1_hub_proto_goTypes = []any{
-	(LocationFeature)(0),                       // 0: google.cloud.networkconnectivity.v1.LocationFeature
-	(RouteType)(0),                             // 1: google.cloud.networkconnectivity.v1.RouteType
-	(State)(0),                                 // 2: google.cloud.networkconnectivity.v1.State
-	(SpokeType)(0),                             // 3: google.cloud.networkconnectivity.v1.SpokeType
-	(PolicyMode)(0),                            // 4: google.cloud.networkconnectivity.v1.PolicyMode
-	(PresetTopology)(0),                        // 5: google.cloud.networkconnectivity.v1.PresetTopology
-	(Spoke_StateReason_Code)(0),                // 6: google.cloud.networkconnectivity.v1.Spoke.StateReason.Code
-	(ListHubSpokesRequest_SpokeView)(0),        // 7: google.cloud.networkconnectivity.v1.ListHubSpokesRequest.SpokeView
-	(PscPropagationStatus_Code)(0),             // 8: google.cloud.networkconnectivity.v1.PscPropagationStatus.Code
-	(*Hub)(nil),                                // 9: google.cloud.networkconnectivity.v1.Hub
-	(*RoutingVPC)(nil),                         // 10: google.cloud.networkconnectivity.v1.RoutingVPC
-	(*Spoke)(nil),                              // 11: google.cloud.networkconnectivity.v1.Spoke
-	(*RouteTable)(nil),                         // 12: google.cloud.networkconnectivity.v1.RouteTable
-	(*Route)(nil),                              // 13: google.cloud.networkconnectivity.v1.Route
-	(*Group)(nil),                              // 14: google.cloud.networkconnectivity.v1.Group
-	(*AutoAccept)(nil),                         // 15: google.cloud.networkconnectivity.v1.AutoAccept
-	(*ListHubsRequest)(nil),                    // 16: google.cloud.networkconnectivity.v1.ListHubsRequest
-	(*ListHubsResponse)(nil),                   // 17: google.cloud.networkconnectivity.v1.ListHubsResponse
-	(*GetHubRequest)(nil),                      // 18: google.cloud.networkconnectivity.v1.GetHubRequest
-	(*CreateHubRequest)(nil),                   // 19: google.cloud.networkconnectivity.v1.CreateHubRequest
-	(*UpdateHubRequest)(nil),                   // 20: google.cloud.networkconnectivity.v1.UpdateHubRequest
-	(*DeleteHubRequest)(nil),                   // 21: google.cloud.networkconnectivity.v1.DeleteHubRequest
-	(*ListHubSpokesRequest)(nil),               // 22: google.cloud.networkconnectivity.v1.ListHubSpokesRequest
-	(*ListHubSpokesResponse)(nil),              // 23: google.cloud.networkconnectivity.v1.ListHubSpokesResponse
-	(*QueryHubStatusRequest)(nil),              // 24: google.cloud.networkconnectivity.v1.QueryHubStatusRequest
-	(*QueryHubStatusResponse)(nil),             // 25: google.cloud.networkconnectivity.v1.QueryHubStatusResponse
-	(*HubStatusEntry)(nil),                     // 26: google.cloud.networkconnectivity.v1.HubStatusEntry
-	(*PscPropagationStatus)(nil),               // 27: google.cloud.networkconnectivity.v1.PscPropagationStatus
-	(*ListSpokesRequest)(nil),                  // 28: google.cloud.networkconnectivity.v1.ListSpokesRequest
-	(*ListSpokesResponse)(nil),                 // 29: google.cloud.networkconnectivity.v1.ListSpokesResponse
-	(*GetSpokeRequest)(nil),                    // 30: google.cloud.networkconnectivity.v1.GetSpokeRequest
-	(*CreateSpokeRequest)(nil),                 // 31: google.cloud.networkconnectivity.v1.CreateSpokeRequest
-	(*UpdateSpokeRequest)(nil),                 // 32: google.cloud.networkconnectivity.v1.UpdateSpokeRequest
-	(*DeleteSpokeRequest)(nil),                 // 33: google.cloud.networkconnectivity.v1.DeleteSpokeRequest
-	(*AcceptHubSpokeRequest)(nil),              // 34: google.cloud.networkconnectivity.v1.AcceptHubSpokeRequest
-	(*AcceptHubSpokeResponse)(nil),             // 35: google.cloud.networkconnectivity.v1.AcceptHubSpokeResponse
-	(*RejectHubSpokeRequest)(nil),              // 36: google.cloud.networkconnectivity.v1.RejectHubSpokeRequest
-	(*RejectHubSpokeResponse)(nil),             // 37: google.cloud.networkconnectivity.v1.RejectHubSpokeResponse
-	(*AcceptSpokeUpdateRequest)(nil),           // 38: google.cloud.networkconnectivity.v1.AcceptSpokeUpdateRequest
-	(*AcceptSpokeUpdateResponse)(nil),          // 39: google.cloud.networkconnectivity.v1.AcceptSpokeUpdateResponse
-	(*RejectSpokeUpdateRequest)(nil),           // 40: google.cloud.networkconnectivity.v1.RejectSpokeUpdateRequest
-	(*RejectSpokeUpdateResponse)(nil),          // 41: google.cloud.networkconnectivity.v1.RejectSpokeUpdateResponse
-	(*GetRouteTableRequest)(nil),               // 42: google.cloud.networkconnectivity.v1.GetRouteTableRequest
-	(*GetRouteRequest)(nil),                    // 43: google.cloud.networkconnectivity.v1.GetRouteRequest
-	(*ListRoutesRequest)(nil),                  // 44: google.cloud.networkconnectivity.v1.ListRoutesRequest
-	(*ListRoutesResponse)(nil),                 // 45: google.cloud.networkconnectivity.v1.ListRoutesResponse
-	(*ListRouteTablesRequest)(nil),             // 46: google.cloud.networkconnectivity.v1.ListRouteTablesRequest
-	(*ListRouteTablesResponse)(nil),            // 47: google.cloud.networkconnectivity.v1.ListRouteTablesResponse
-	(*ListGroupsRequest)(nil),                  // 48: google.cloud.networkconnectivity.v1.ListGroupsRequest
-	(*ListGroupsResponse)(nil),                 // 49: google.cloud.networkconnectivity.v1.ListGroupsResponse
-	(*LinkedVpnTunnels)(nil),                   // 50: google.cloud.networkconnectivity.v1.LinkedVpnTunnels
-	(*LinkedInterconnectAttachments)(nil),      // 51: google.cloud.networkconnectivity.v1.LinkedInterconnectAttachments
-	(*LinkedRouterApplianceInstances)(nil),     // 52: google.cloud.networkconnectivity.v1.LinkedRouterApplianceInstances
-	(*LinkedVpcNetwork)(nil),                   // 53: google.cloud.networkconnectivity.v1.LinkedVpcNetwork
-	(*LinkedProducerVpcNetwork)(nil),           // 54: google.cloud.networkconnectivity.v1.LinkedProducerVpcNetwork
-	(*RouterApplianceInstance)(nil),            // 55: google.cloud.networkconnectivity.v1.RouterApplianceInstance
-	(*LocationMetadata)(nil),                   // 56: google.cloud.networkconnectivity.v1.LocationMetadata
-	(*NextHopVpcNetwork)(nil),                  // 57: google.cloud.networkconnectivity.v1.NextHopVpcNetwork
-	(*NextHopVPNTunnel)(nil),                   // 58: google.cloud.networkconnectivity.v1.NextHopVPNTunnel
-	(*NextHopRouterApplianceInstance)(nil),     // 59: google.cloud.networkconnectivity.v1.NextHopRouterApplianceInstance
-	(*NextHopInterconnectAttachment)(nil),      // 60: google.cloud.networkconnectivity.v1.NextHopInterconnectAttachment
-	(*SpokeSummary)(nil),                       // 61: google.cloud.networkconnectivity.v1.SpokeSummary
-	(*GetGroupRequest)(nil),                    // 62: google.cloud.networkconnectivity.v1.GetGroupRequest
-	(*UpdateGroupRequest)(nil),                 // 63: google.cloud.networkconnectivity.v1.UpdateGroupRequest
-	nil,                                        // 64: google.cloud.networkconnectivity.v1.Hub.LabelsEntry
-	(*Spoke_StateReason)(nil),                  // 65: google.cloud.networkconnectivity.v1.Spoke.StateReason
-	nil,                                        // 66: google.cloud.networkconnectivity.v1.Spoke.LabelsEntry
-	nil,                                        // 67: google.cloud.networkconnectivity.v1.RouteTable.LabelsEntry
-	nil,                                        // 68: google.cloud.networkconnectivity.v1.Route.LabelsEntry
-	nil,                                        // 69: google.cloud.networkconnectivity.v1.Group.LabelsEntry
-	(*SpokeSummary_SpokeTypeCount)(nil),        // 70: google.cloud.networkconnectivity.v1.SpokeSummary.SpokeTypeCount
-	(*SpokeSummary_SpokeStateCount)(nil),       // 71: google.cloud.networkconnectivity.v1.SpokeSummary.SpokeStateCount
-	(*SpokeSummary_SpokeStateReasonCount)(nil), // 72: google.cloud.networkconnectivity.v1.SpokeSummary.SpokeStateReasonCount
-	(*timestamppb.Timestamp)(nil),              // 73: google.protobuf.Timestamp
-	(*fieldmaskpb.FieldMask)(nil),              // 74: google.protobuf.FieldMask
-	(*longrunningpb.Operation)(nil),            // 75: google.longrunning.Operation
+	(RouteType)(0),                              // 0: google.cloud.networkconnectivity.v1.RouteType
+	(State)(0),                                  // 1: google.cloud.networkconnectivity.v1.State
+	(SpokeType)(0),                              // 2: google.cloud.networkconnectivity.v1.SpokeType
+	(PolicyMode)(0),                             // 3: google.cloud.networkconnectivity.v1.PolicyMode
+	(PresetTopology)(0),                         // 4: google.cloud.networkconnectivity.v1.PresetTopology
+	(LocationFeature)(0),                        // 5: google.cloud.networkconnectivity.v1.LocationFeature
+	(Spoke_StateReason_Code)(0),                 // 6: google.cloud.networkconnectivity.v1.Spoke.StateReason.Code
+	(ListHubSpokesRequest_SpokeView)(0),         // 7: google.cloud.networkconnectivity.v1.ListHubSpokesRequest.SpokeView
+	(PscPropagationStatus_Code)(0),              // 8: google.cloud.networkconnectivity.v1.PscPropagationStatus.Code
+	(Gateway_GatewayCapacity)(0),                // 9: google.cloud.networkconnectivity.v1.Gateway.GatewayCapacity
+	(GatewayAdvertisedRoute_Recipient)(0),       // 10: google.cloud.networkconnectivity.v1.GatewayAdvertisedRoute.Recipient
+	(*Hub)(nil),                                 // 11: google.cloud.networkconnectivity.v1.Hub
+	(*RoutingVPC)(nil),                          // 12: google.cloud.networkconnectivity.v1.RoutingVPC
+	(*Spoke)(nil),                               // 13: google.cloud.networkconnectivity.v1.Spoke
+	(*RouteTable)(nil),                          // 14: google.cloud.networkconnectivity.v1.RouteTable
+	(*Route)(nil),                               // 15: google.cloud.networkconnectivity.v1.Route
+	(*Group)(nil),                               // 16: google.cloud.networkconnectivity.v1.Group
+	(*AutoAccept)(nil),                          // 17: google.cloud.networkconnectivity.v1.AutoAccept
+	(*ListHubsRequest)(nil),                     // 18: google.cloud.networkconnectivity.v1.ListHubsRequest
+	(*ListHubsResponse)(nil),                    // 19: google.cloud.networkconnectivity.v1.ListHubsResponse
+	(*GetHubRequest)(nil),                       // 20: google.cloud.networkconnectivity.v1.GetHubRequest
+	(*CreateHubRequest)(nil),                    // 21: google.cloud.networkconnectivity.v1.CreateHubRequest
+	(*UpdateHubRequest)(nil),                    // 22: google.cloud.networkconnectivity.v1.UpdateHubRequest
+	(*DeleteHubRequest)(nil),                    // 23: google.cloud.networkconnectivity.v1.DeleteHubRequest
+	(*ListHubSpokesRequest)(nil),                // 24: google.cloud.networkconnectivity.v1.ListHubSpokesRequest
+	(*ListHubSpokesResponse)(nil),               // 25: google.cloud.networkconnectivity.v1.ListHubSpokesResponse
+	(*QueryHubStatusRequest)(nil),               // 26: google.cloud.networkconnectivity.v1.QueryHubStatusRequest
+	(*QueryHubStatusResponse)(nil),              // 27: google.cloud.networkconnectivity.v1.QueryHubStatusResponse
+	(*HubStatusEntry)(nil),                      // 28: google.cloud.networkconnectivity.v1.HubStatusEntry
+	(*PscPropagationStatus)(nil),                // 29: google.cloud.networkconnectivity.v1.PscPropagationStatus
+	(*ListSpokesRequest)(nil),                   // 30: google.cloud.networkconnectivity.v1.ListSpokesRequest
+	(*ListSpokesResponse)(nil),                  // 31: google.cloud.networkconnectivity.v1.ListSpokesResponse
+	(*GetSpokeRequest)(nil),                     // 32: google.cloud.networkconnectivity.v1.GetSpokeRequest
+	(*CreateSpokeRequest)(nil),                  // 33: google.cloud.networkconnectivity.v1.CreateSpokeRequest
+	(*UpdateSpokeRequest)(nil),                  // 34: google.cloud.networkconnectivity.v1.UpdateSpokeRequest
+	(*DeleteSpokeRequest)(nil),                  // 35: google.cloud.networkconnectivity.v1.DeleteSpokeRequest
+	(*AcceptHubSpokeRequest)(nil),               // 36: google.cloud.networkconnectivity.v1.AcceptHubSpokeRequest
+	(*AcceptHubSpokeResponse)(nil),              // 37: google.cloud.networkconnectivity.v1.AcceptHubSpokeResponse
+	(*RejectHubSpokeRequest)(nil),               // 38: google.cloud.networkconnectivity.v1.RejectHubSpokeRequest
+	(*RejectHubSpokeResponse)(nil),              // 39: google.cloud.networkconnectivity.v1.RejectHubSpokeResponse
+	(*AcceptSpokeUpdateRequest)(nil),            // 40: google.cloud.networkconnectivity.v1.AcceptSpokeUpdateRequest
+	(*AcceptSpokeUpdateResponse)(nil),           // 41: google.cloud.networkconnectivity.v1.AcceptSpokeUpdateResponse
+	(*RejectSpokeUpdateRequest)(nil),            // 42: google.cloud.networkconnectivity.v1.RejectSpokeUpdateRequest
+	(*RejectSpokeUpdateResponse)(nil),           // 43: google.cloud.networkconnectivity.v1.RejectSpokeUpdateResponse
+	(*GetRouteTableRequest)(nil),                // 44: google.cloud.networkconnectivity.v1.GetRouteTableRequest
+	(*GetRouteRequest)(nil),                     // 45: google.cloud.networkconnectivity.v1.GetRouteRequest
+	(*ListRoutesRequest)(nil),                   // 46: google.cloud.networkconnectivity.v1.ListRoutesRequest
+	(*ListRoutesResponse)(nil),                  // 47: google.cloud.networkconnectivity.v1.ListRoutesResponse
+	(*ListRouteTablesRequest)(nil),              // 48: google.cloud.networkconnectivity.v1.ListRouteTablesRequest
+	(*ListRouteTablesResponse)(nil),             // 49: google.cloud.networkconnectivity.v1.ListRouteTablesResponse
+	(*ListGroupsRequest)(nil),                   // 50: google.cloud.networkconnectivity.v1.ListGroupsRequest
+	(*ListGroupsResponse)(nil),                  // 51: google.cloud.networkconnectivity.v1.ListGroupsResponse
+	(*LinkedVpnTunnels)(nil),                    // 52: google.cloud.networkconnectivity.v1.LinkedVpnTunnels
+	(*LinkedInterconnectAttachments)(nil),       // 53: google.cloud.networkconnectivity.v1.LinkedInterconnectAttachments
+	(*LinkedRouterApplianceInstances)(nil),      // 54: google.cloud.networkconnectivity.v1.LinkedRouterApplianceInstances
+	(*LinkedVpcNetwork)(nil),                    // 55: google.cloud.networkconnectivity.v1.LinkedVpcNetwork
+	(*Gateway)(nil),                             // 56: google.cloud.networkconnectivity.v1.Gateway
+	(*GatewayAdvertisedRoute)(nil),              // 57: google.cloud.networkconnectivity.v1.GatewayAdvertisedRoute
+	(*CreateGatewayAdvertisedRouteRequest)(nil), // 58: google.cloud.networkconnectivity.v1.CreateGatewayAdvertisedRouteRequest
+	(*GetGatewayAdvertisedRouteRequest)(nil),    // 59: google.cloud.networkconnectivity.v1.GetGatewayAdvertisedRouteRequest
+	(*ListGatewayAdvertisedRoutesRequest)(nil),  // 60: google.cloud.networkconnectivity.v1.ListGatewayAdvertisedRoutesRequest
+	(*ListGatewayAdvertisedRoutesResponse)(nil), // 61: google.cloud.networkconnectivity.v1.ListGatewayAdvertisedRoutesResponse
+	(*UpdateGatewayAdvertisedRouteRequest)(nil), // 62: google.cloud.networkconnectivity.v1.UpdateGatewayAdvertisedRouteRequest
+	(*DeleteGatewayAdvertisedRouteRequest)(nil), // 63: google.cloud.networkconnectivity.v1.DeleteGatewayAdvertisedRouteRequest
+	(*LinkedProducerVpcNetwork)(nil),            // 64: google.cloud.networkconnectivity.v1.LinkedProducerVpcNetwork
+	(*RouterApplianceInstance)(nil),             // 65: google.cloud.networkconnectivity.v1.RouterApplianceInstance
+	(*LocationMetadata)(nil),                    // 66: google.cloud.networkconnectivity.v1.LocationMetadata
+	(*NextHopVpcNetwork)(nil),                   // 67: google.cloud.networkconnectivity.v1.NextHopVpcNetwork
+	(*NextHopVPNTunnel)(nil),                    // 68: google.cloud.networkconnectivity.v1.NextHopVPNTunnel
+	(*NextHopRouterApplianceInstance)(nil),      // 69: google.cloud.networkconnectivity.v1.NextHopRouterApplianceInstance
+	(*NextHopInterconnectAttachment)(nil),       // 70: google.cloud.networkconnectivity.v1.NextHopInterconnectAttachment
+	(*NextHopSpoke)(nil),                        // 71: google.cloud.networkconnectivity.v1.NextHopSpoke
+	(*SpokeSummary)(nil),                        // 72: google.cloud.networkconnectivity.v1.SpokeSummary
+	(*GetGroupRequest)(nil),                     // 73: google.cloud.networkconnectivity.v1.GetGroupRequest
+	(*UpdateGroupRequest)(nil),                  // 74: google.cloud.networkconnectivity.v1.UpdateGroupRequest
+	(*Hub_ExportPscConfig)(nil),                 // 75: google.cloud.networkconnectivity.v1.Hub.ExportPscConfig
+	nil,                                         // 76: google.cloud.networkconnectivity.v1.Hub.LabelsEntry
+	(*Spoke_StateReason)(nil),                   // 77: google.cloud.networkconnectivity.v1.Spoke.StateReason
+	nil,                                         // 78: google.cloud.networkconnectivity.v1.Spoke.LabelsEntry
+	nil,                                         // 79: google.cloud.networkconnectivity.v1.RouteTable.LabelsEntry
+	nil,                                         // 80: google.cloud.networkconnectivity.v1.Route.LabelsEntry
+	nil,                                         // 81: google.cloud.networkconnectivity.v1.Group.LabelsEntry
+	(*Gateway_IpRangeReservation)(nil),          // 82: google.cloud.networkconnectivity.v1.Gateway.IpRangeReservation
+	nil,                                         // 83: google.cloud.networkconnectivity.v1.GatewayAdvertisedRoute.LabelsEntry
+	(*SpokeSummary_SpokeTypeCount)(nil),         // 84: google.cloud.networkconnectivity.v1.SpokeSummary.SpokeTypeCount
+	(*SpokeSummary_SpokeStateCount)(nil),        // 85: google.cloud.networkconnectivity.v1.SpokeSummary.SpokeStateCount
+	(*SpokeSummary_SpokeStateReasonCount)(nil),  // 86: google.cloud.networkconnectivity.v1.SpokeSummary.SpokeStateReasonCount
+	(*timestamppb.Timestamp)(nil),               // 87: google.protobuf.Timestamp
+	(*fieldmaskpb.FieldMask)(nil),               // 88: google.protobuf.FieldMask
+	(*longrunningpb.Operation)(nil),             // 89: google.longrunning.Operation
 }
 var file_google_cloud_networkconnectivity_v1_hub_proto_depIdxs = []int32{
-	73, // 0: google.cloud.networkconnectivity.v1.Hub.create_time:type_name -> google.protobuf.Timestamp
-	73, // 1: google.cloud.networkconnectivity.v1.Hub.update_time:type_name -> google.protobuf.Timestamp
-	64, // 2: google.cloud.networkconnectivity.v1.Hub.labels:type_name -> google.cloud.networkconnectivity.v1.Hub.LabelsEntry
-	2,  // 3: google.cloud.networkconnectivity.v1.Hub.state:type_name -> google.cloud.networkconnectivity.v1.State
-	10, // 4: google.cloud.networkconnectivity.v1.Hub.routing_vpcs:type_name -> google.cloud.networkconnectivity.v1.RoutingVPC
-	61, // 5: google.cloud.networkconnectivity.v1.Hub.spoke_summary:type_name -> google.cloud.networkconnectivity.v1.SpokeSummary
-	4,  // 6: google.cloud.networkconnectivity.v1.Hub.policy_mode:type_name -> google.cloud.networkconnectivity.v1.PolicyMode
-	5,  // 7: google.cloud.networkconnectivity.v1.Hub.preset_topology:type_name -> google.cloud.networkconnectivity.v1.PresetTopology
-	73, // 8: google.cloud.networkconnectivity.v1.Spoke.create_time:type_name -> google.protobuf.Timestamp
-	73, // 9: google.cloud.networkconnectivity.v1.Spoke.update_time:type_name -> google.protobuf.Timestamp
-	66, // 10: google.cloud.networkconnectivity.v1.Spoke.labels:type_name -> google.cloud.networkconnectivity.v1.Spoke.LabelsEntry
-	50, // 11: google.cloud.networkconnectivity.v1.Spoke.linked_vpn_tunnels:type_name -> google.cloud.networkconnectivity.v1.LinkedVpnTunnels
-	51, // 12: google.cloud.networkconnectivity.v1.Spoke.linked_interconnect_attachments:type_name -> google.cloud.networkconnectivity.v1.LinkedInterconnectAttachments
-	52, // 13: google.cloud.networkconnectivity.v1.Spoke.linked_router_appliance_instances:type_name -> google.cloud.networkconnectivity.v1.LinkedRouterApplianceInstances
-	53, // 14: google.cloud.networkconnectivity.v1.Spoke.linked_vpc_network:type_name -> google.cloud.networkconnectivity.v1.LinkedVpcNetwork
-	54, // 15: google.cloud.networkconnectivity.v1.Spoke.linked_producer_vpc_network:type_name -> google.cloud.networkconnectivity.v1.LinkedProducerVpcNetwork
-	2,  // 16: google.cloud.networkconnectivity.v1.Spoke.state:type_name -> google.cloud.networkconnectivity.v1.State
-	65, // 17: google.cloud.networkconnectivity.v1.Spoke.reasons:type_name -> google.cloud.networkconnectivity.v1.Spoke.StateReason
-	3,  // 18: google.cloud.networkconnectivity.v1.Spoke.spoke_type:type_name -> google.cloud.networkconnectivity.v1.SpokeType
-	73, // 19: google.cloud.networkconnectivity.v1.RouteTable.create_time:type_name -> google.protobuf.Timestamp
-	73, // 20: google.cloud.networkconnectivity.v1.RouteTable.update_time:type_name -> google.protobuf.Timestamp
-	67, // 21: google.cloud.networkconnectivity.v1.RouteTable.labels:type_name -> google.cloud.networkconnectivity.v1.RouteTable.LabelsEntry
-	2,  // 22: google.cloud.networkconnectivity.v1.RouteTable.state:type_name -> google.cloud.networkconnectivity.v1.State
-	73, // 23: google.cloud.networkconnectivity.v1.Route.create_time:type_name -> google.protobuf.Timestamp
-	73, // 24: google.cloud.networkconnectivity.v1.Route.update_time:type_name -> google.protobuf.Timestamp
-	1,  // 25: google.cloud.networkconnectivity.v1.Route.type:type_name -> google.cloud.networkconnectivity.v1.RouteType
-	57, // 26: google.cloud.networkconnectivity.v1.Route.next_hop_vpc_network:type_name -> google.cloud.networkconnectivity.v1.NextHopVpcNetwork
-	68, // 27: google.cloud.networkconnectivity.v1.Route.labels:type_name -> google.cloud.networkconnectivity.v1.Route.LabelsEntry
-	2,  // 28: google.cloud.networkconnectivity.v1.Route.state:type_name -> google.cloud.networkconnectivity.v1.State
-	58, // 29: google.cloud.networkconnectivity.v1.Route.next_hop_vpn_tunnel:type_name -> google.cloud.networkconnectivity.v1.NextHopVPNTunnel
-	59, // 30: google.cloud.networkconnectivity.v1.Route.next_hop_router_appliance_instance:type_name -> google.cloud.networkconnectivity.v1.NextHopRouterApplianceInstance
-	60, // 31: google.cloud.networkconnectivity.v1.Route.next_hop_interconnect_attachment:type_name -> google.cloud.networkconnectivity.v1.NextHopInterconnectAttachment
-	73, // 32: google.cloud.networkconnectivity.v1.Group.create_time:type_name -> google.protobuf.Timestamp
-	73, // 33: google.cloud.networkconnectivity.v1.Group.update_time:type_name -> google.protobuf.Timestamp
-	69, // 34: google.cloud.networkconnectivity.v1.Group.labels:type_name -> google.cloud.networkconnectivity.v1.Group.LabelsEntry
-	2,  // 35: google.cloud.networkconnectivity.v1.Group.state:type_name -> google.cloud.networkconnectivity.v1.State
-	15, // 36: google.cloud.networkconnectivity.v1.Group.auto_accept:type_name -> google.cloud.networkconnectivity.v1.AutoAccept
-	9,  // 37: google.cloud.networkconnectivity.v1.ListHubsResponse.hubs:type_name -> google.cloud.networkconnectivity.v1.Hub
-	9,  // 38: google.cloud.networkconnectivity.v1.CreateHubRequest.hub:type_name -> google.cloud.networkconnectivity.v1.Hub
-	74, // 39: google.cloud.networkconnectivity.v1.UpdateHubRequest.update_mask:type_name -> google.protobuf.FieldMask
-	9,  // 40: google.cloud.networkconnectivity.v1.UpdateHubRequest.hub:type_name -> google.cloud.networkconnectivity.v1.Hub
-	7,  // 41: google.cloud.networkconnectivity.v1.ListHubSpokesRequest.view:type_name -> google.cloud.networkconnectivity.v1.ListHubSpokesRequest.SpokeView
-	11, // 42: google.cloud.networkconnectivity.v1.ListHubSpokesResponse.spokes:type_name -> google.cloud.networkconnectivity.v1.Spoke
-	26, // 43: google.cloud.networkconnectivity.v1.QueryHubStatusResponse.hub_status_entries:type_name -> google.cloud.networkconnectivity.v1.HubStatusEntry
-	27, // 44: google.cloud.networkconnectivity.v1.HubStatusEntry.psc_propagation_status:type_name -> google.cloud.networkconnectivity.v1.PscPropagationStatus
-	8,  // 45: google.cloud.networkconnectivity.v1.PscPropagationStatus.code:type_name -> google.cloud.networkconnectivity.v1.PscPropagationStatus.Code
-	11, // 46: google.cloud.networkconnectivity.v1.ListSpokesResponse.spokes:type_name -> google.cloud.networkconnectivity.v1.Spoke
-	11, // 47: google.cloud.networkconnectivity.v1.CreateSpokeRequest.spoke:type_name -> google.cloud.networkconnectivity.v1.Spoke
-	74, // 48: google.cloud.networkconnectivity.v1.UpdateSpokeRequest.update_mask:type_name -> google.protobuf.FieldMask
-	11, // 49: google.cloud.networkconnectivity.v1.UpdateSpokeRequest.spoke:type_name -> google.cloud.networkconnectivity.v1.Spoke
-	11, // 50: google.cloud.networkconnectivity.v1.AcceptHubSpokeResponse.spoke:type_name -> google.cloud.networkconnectivity.v1.Spoke
-	11, // 51: google.cloud.networkconnectivity.v1.RejectHubSpokeResponse.spoke:type_name -> google.cloud.networkconnectivity.v1.Spoke
-	11, // 52: google.cloud.networkconnectivity.v1.AcceptSpokeUpdateResponse.spoke:type_name -> google.cloud.networkconnectivity.v1.Spoke
-	11, // 53: google.cloud.networkconnectivity.v1.RejectSpokeUpdateResponse.spoke:type_name -> google.cloud.networkconnectivity.v1.Spoke
-	13, // 54: google.cloud.networkconnectivity.v1.ListRoutesResponse.routes:type_name -> google.cloud.networkconnectivity.v1.Route
-	12, // 55: google.cloud.networkconnectivity.v1.ListRouteTablesResponse.route_tables:type_name -> google.cloud.networkconnectivity.v1.RouteTable
-	14, // 56: google.cloud.networkconnectivity.v1.ListGroupsResponse.groups:type_name -> google.cloud.networkconnectivity.v1.Group
-	55, // 57: google.cloud.networkconnectivity.v1.LinkedRouterApplianceInstances.instances:type_name -> google.cloud.networkconnectivity.v1.RouterApplianceInstance
-	0,  // 58: google.cloud.networkconnectivity.v1.LocationMetadata.location_features:type_name -> google.cloud.networkconnectivity.v1.LocationFeature
-	70, // 59: google.cloud.networkconnectivity.v1.SpokeSummary.spoke_type_counts:type_name -> google.cloud.networkconnectivity.v1.SpokeSummary.SpokeTypeCount
-	71, // 60: google.cloud.networkconnectivity.v1.SpokeSummary.spoke_state_counts:type_name -> google.cloud.networkconnectivity.v1.SpokeSummary.SpokeStateCount
-	72, // 61: google.cloud.networkconnectivity.v1.SpokeSummary.spoke_state_reason_counts:type_name -> google.cloud.networkconnectivity.v1.SpokeSummary.SpokeStateReasonCount
-	74, // 62: google.cloud.networkconnectivity.v1.UpdateGroupRequest.update_mask:type_name -> google.protobuf.FieldMask
-	14, // 63: google.cloud.networkconnectivity.v1.UpdateGroupRequest.group:type_name -> google.cloud.networkconnectivity.v1.Group
-	6,  // 64: google.cloud.networkconnectivity.v1.Spoke.StateReason.code:type_name -> google.cloud.networkconnectivity.v1.Spoke.StateReason.Code
-	3,  // 65: google.cloud.networkconnectivity.v1.SpokeSummary.SpokeTypeCount.spoke_type:type_name -> google.cloud.networkconnectivity.v1.SpokeType
-	2,  // 66: google.cloud.networkconnectivity.v1.SpokeSummary.SpokeStateCount.state:type_name -> google.cloud.networkconnectivity.v1.State
-	6,  // 67: google.cloud.networkconnectivity.v1.SpokeSummary.SpokeStateReasonCount.state_reason_code:type_name -> google.cloud.networkconnectivity.v1.Spoke.StateReason.Code
-	16, // 68: google.cloud.networkconnectivity.v1.HubService.ListHubs:input_type -> google.cloud.networkconnectivity.v1.ListHubsRequest
-	18, // 69: google.cloud.networkconnectivity.v1.HubService.GetHub:input_type -> google.cloud.networkconnectivity.v1.GetHubRequest
-	19, // 70: google.cloud.networkconnectivity.v1.HubService.CreateHub:input_type -> google.cloud.networkconnectivity.v1.CreateHubRequest
-	20, // 71: google.cloud.networkconnectivity.v1.HubService.UpdateHub:input_type -> google.cloud.networkconnectivity.v1.UpdateHubRequest
-	21, // 72: google.cloud.networkconnectivity.v1.HubService.DeleteHub:input_type -> google.cloud.networkconnectivity.v1.DeleteHubRequest
-	22, // 73: google.cloud.networkconnectivity.v1.HubService.ListHubSpokes:input_type -> google.cloud.networkconnectivity.v1.ListHubSpokesRequest
-	24, // 74: google.cloud.networkconnectivity.v1.HubService.QueryHubStatus:input_type -> google.cloud.networkconnectivity.v1.QueryHubStatusRequest
-	28, // 75: google.cloud.networkconnectivity.v1.HubService.ListSpokes:input_type -> google.cloud.networkconnectivity.v1.ListSpokesRequest
-	30, // 76: google.cloud.networkconnectivity.v1.HubService.GetSpoke:input_type -> google.cloud.networkconnectivity.v1.GetSpokeRequest
-	31, // 77: google.cloud.networkconnectivity.v1.HubService.CreateSpoke:input_type -> google.cloud.networkconnectivity.v1.CreateSpokeRequest
-	32, // 78: google.cloud.networkconnectivity.v1.HubService.UpdateSpoke:input_type -> google.cloud.networkconnectivity.v1.UpdateSpokeRequest
-	36, // 79: google.cloud.networkconnectivity.v1.HubService.RejectHubSpoke:input_type -> google.cloud.networkconnectivity.v1.RejectHubSpokeRequest
-	34, // 80: google.cloud.networkconnectivity.v1.HubService.AcceptHubSpoke:input_type -> google.cloud.networkconnectivity.v1.AcceptHubSpokeRequest
-	38, // 81: google.cloud.networkconnectivity.v1.HubService.AcceptSpokeUpdate:input_type -> google.cloud.networkconnectivity.v1.AcceptSpokeUpdateRequest
-	40, // 82: google.cloud.networkconnectivity.v1.HubService.RejectSpokeUpdate:input_type -> google.cloud.networkconnectivity.v1.RejectSpokeUpdateRequest
-	33, // 83: google.cloud.networkconnectivity.v1.HubService.DeleteSpoke:input_type -> google.cloud.networkconnectivity.v1.DeleteSpokeRequest
-	42, // 84: google.cloud.networkconnectivity.v1.HubService.GetRouteTable:input_type -> google.cloud.networkconnectivity.v1.GetRouteTableRequest
-	43, // 85: google.cloud.networkconnectivity.v1.HubService.GetRoute:input_type -> google.cloud.networkconnectivity.v1.GetRouteRequest
-	44, // 86: google.cloud.networkconnectivity.v1.HubService.ListRoutes:input_type -> google.cloud.networkconnectivity.v1.ListRoutesRequest
-	46, // 87: google.cloud.networkconnectivity.v1.HubService.ListRouteTables:input_type -> google.cloud.networkconnectivity.v1.ListRouteTablesRequest
-	62, // 88: google.cloud.networkconnectivity.v1.HubService.GetGroup:input_type -> google.cloud.networkconnectivity.v1.GetGroupRequest
-	48, // 89: google.cloud.networkconnectivity.v1.HubService.ListGroups:input_type -> google.cloud.networkconnectivity.v1.ListGroupsRequest
-	63, // 90: google.cloud.networkconnectivity.v1.HubService.UpdateGroup:input_type -> google.cloud.networkconnectivity.v1.UpdateGroupRequest
-	17, // 91: google.cloud.networkconnectivity.v1.HubService.ListHubs:output_type -> google.cloud.networkconnectivity.v1.ListHubsResponse
-	9,  // 92: google.cloud.networkconnectivity.v1.HubService.GetHub:output_type -> google.cloud.networkconnectivity.v1.Hub
-	75, // 93: google.cloud.networkconnectivity.v1.HubService.CreateHub:output_type -> google.longrunning.Operation
-	75, // 94: google.cloud.networkconnectivity.v1.HubService.UpdateHub:output_type -> google.longrunning.Operation
-	75, // 95: google.cloud.networkconnectivity.v1.HubService.DeleteHub:output_type -> google.longrunning.Operation
-	23, // 96: google.cloud.networkconnectivity.v1.HubService.ListHubSpokes:output_type -> google.cloud.networkconnectivity.v1.ListHubSpokesResponse
-	25, // 97: google.cloud.networkconnectivity.v1.HubService.QueryHubStatus:output_type -> google.cloud.networkconnectivity.v1.QueryHubStatusResponse
-	29, // 98: google.cloud.networkconnectivity.v1.HubService.ListSpokes:output_type -> google.cloud.networkconnectivity.v1.ListSpokesResponse
-	11, // 99: google.cloud.networkconnectivity.v1.HubService.GetSpoke:output_type -> google.cloud.networkconnectivity.v1.Spoke
-	75, // 100: google.cloud.networkconnectivity.v1.HubService.CreateSpoke:output_type -> google.longrunning.Operation
-	75, // 101: google.cloud.networkconnectivity.v1.HubService.UpdateSpoke:output_type -> google.longrunning.Operation
-	75, // 102: google.cloud.networkconnectivity.v1.HubService.RejectHubSpoke:output_type -> google.longrunning.Operation
-	75, // 103: google.cloud.networkconnectivity.v1.HubService.AcceptHubSpoke:output_type -> google.longrunning.Operation
-	75, // 104: google.cloud.networkconnectivity.v1.HubService.AcceptSpokeUpdate:output_type -> google.longrunning.Operation
-	75, // 105: google.cloud.networkconnectivity.v1.HubService.RejectSpokeUpdate:output_type -> google.longrunning.Operation
-	75, // 106: google.cloud.networkconnectivity.v1.HubService.DeleteSpoke:output_type -> google.longrunning.Operation
-	12, // 107: google.cloud.networkconnectivity.v1.HubService.GetRouteTable:output_type -> google.cloud.networkconnectivity.v1.RouteTable
-	13, // 108: google.cloud.networkconnectivity.v1.HubService.GetRoute:output_type -> google.cloud.networkconnectivity.v1.Route
-	45, // 109: google.cloud.networkconnectivity.v1.HubService.ListRoutes:output_type -> google.cloud.networkconnectivity.v1.ListRoutesResponse
-	47, // 110: google.cloud.networkconnectivity.v1.HubService.ListRouteTables:output_type -> google.cloud.networkconnectivity.v1.ListRouteTablesResponse
-	14, // 111: google.cloud.networkconnectivity.v1.HubService.GetGroup:output_type -> google.cloud.networkconnectivity.v1.Group
-	49, // 112: google.cloud.networkconnectivity.v1.HubService.ListGroups:output_type -> google.cloud.networkconnectivity.v1.ListGroupsResponse
-	75, // 113: google.cloud.networkconnectivity.v1.HubService.UpdateGroup:output_type -> google.longrunning.Operation
-	91, // [91:114] is the sub-list for method output_type
-	68, // [68:91] is the sub-list for method input_type
-	68, // [68:68] is the sub-list for extension type_name
-	68, // [68:68] is the sub-list for extension extendee
-	0,  // [0:68] is the sub-list for field type_name
+	87,  // 0: google.cloud.networkconnectivity.v1.Hub.create_time:type_name -> google.protobuf.Timestamp
+	87,  // 1: google.cloud.networkconnectivity.v1.Hub.update_time:type_name -> google.protobuf.Timestamp
+	76,  // 2: google.cloud.networkconnectivity.v1.Hub.labels:type_name -> google.cloud.networkconnectivity.v1.Hub.LabelsEntry
+	1,   // 3: google.cloud.networkconnectivity.v1.Hub.state:type_name -> google.cloud.networkconnectivity.v1.State
+	12,  // 4: google.cloud.networkconnectivity.v1.Hub.routing_vpcs:type_name -> google.cloud.networkconnectivity.v1.RoutingVPC
+	72,  // 5: google.cloud.networkconnectivity.v1.Hub.spoke_summary:type_name -> google.cloud.networkconnectivity.v1.SpokeSummary
+	3,   // 6: google.cloud.networkconnectivity.v1.Hub.policy_mode:type_name -> google.cloud.networkconnectivity.v1.PolicyMode
+	4,   // 7: google.cloud.networkconnectivity.v1.Hub.preset_topology:type_name -> google.cloud.networkconnectivity.v1.PresetTopology
+	75,  // 8: google.cloud.networkconnectivity.v1.Hub.export_psc_config:type_name -> google.cloud.networkconnectivity.v1.Hub.ExportPscConfig
+	87,  // 9: google.cloud.networkconnectivity.v1.Spoke.create_time:type_name -> google.protobuf.Timestamp
+	87,  // 10: google.cloud.networkconnectivity.v1.Spoke.update_time:type_name -> google.protobuf.Timestamp
+	78,  // 11: google.cloud.networkconnectivity.v1.Spoke.labels:type_name -> google.cloud.networkconnectivity.v1.Spoke.LabelsEntry
+	52,  // 12: google.cloud.networkconnectivity.v1.Spoke.linked_vpn_tunnels:type_name -> google.cloud.networkconnectivity.v1.LinkedVpnTunnels
+	53,  // 13: google.cloud.networkconnectivity.v1.Spoke.linked_interconnect_attachments:type_name -> google.cloud.networkconnectivity.v1.LinkedInterconnectAttachments
+	54,  // 14: google.cloud.networkconnectivity.v1.Spoke.linked_router_appliance_instances:type_name -> google.cloud.networkconnectivity.v1.LinkedRouterApplianceInstances
+	55,  // 15: google.cloud.networkconnectivity.v1.Spoke.linked_vpc_network:type_name -> google.cloud.networkconnectivity.v1.LinkedVpcNetwork
+	56,  // 16: google.cloud.networkconnectivity.v1.Spoke.gateway:type_name -> google.cloud.networkconnectivity.v1.Gateway
+	64,  // 17: google.cloud.networkconnectivity.v1.Spoke.linked_producer_vpc_network:type_name -> google.cloud.networkconnectivity.v1.LinkedProducerVpcNetwork
+	1,   // 18: google.cloud.networkconnectivity.v1.Spoke.state:type_name -> google.cloud.networkconnectivity.v1.State
+	77,  // 19: google.cloud.networkconnectivity.v1.Spoke.reasons:type_name -> google.cloud.networkconnectivity.v1.Spoke.StateReason
+	2,   // 20: google.cloud.networkconnectivity.v1.Spoke.spoke_type:type_name -> google.cloud.networkconnectivity.v1.SpokeType
+	87,  // 21: google.cloud.networkconnectivity.v1.RouteTable.create_time:type_name -> google.protobuf.Timestamp
+	87,  // 22: google.cloud.networkconnectivity.v1.RouteTable.update_time:type_name -> google.protobuf.Timestamp
+	79,  // 23: google.cloud.networkconnectivity.v1.RouteTable.labels:type_name -> google.cloud.networkconnectivity.v1.RouteTable.LabelsEntry
+	1,   // 24: google.cloud.networkconnectivity.v1.RouteTable.state:type_name -> google.cloud.networkconnectivity.v1.State
+	87,  // 25: google.cloud.networkconnectivity.v1.Route.create_time:type_name -> google.protobuf.Timestamp
+	87,  // 26: google.cloud.networkconnectivity.v1.Route.update_time:type_name -> google.protobuf.Timestamp
+	0,   // 27: google.cloud.networkconnectivity.v1.Route.type:type_name -> google.cloud.networkconnectivity.v1.RouteType
+	67,  // 28: google.cloud.networkconnectivity.v1.Route.next_hop_vpc_network:type_name -> google.cloud.networkconnectivity.v1.NextHopVpcNetwork
+	80,  // 29: google.cloud.networkconnectivity.v1.Route.labels:type_name -> google.cloud.networkconnectivity.v1.Route.LabelsEntry
+	1,   // 30: google.cloud.networkconnectivity.v1.Route.state:type_name -> google.cloud.networkconnectivity.v1.State
+	68,  // 31: google.cloud.networkconnectivity.v1.Route.next_hop_vpn_tunnel:type_name -> google.cloud.networkconnectivity.v1.NextHopVPNTunnel
+	69,  // 32: google.cloud.networkconnectivity.v1.Route.next_hop_router_appliance_instance:type_name -> google.cloud.networkconnectivity.v1.NextHopRouterApplianceInstance
+	70,  // 33: google.cloud.networkconnectivity.v1.Route.next_hop_interconnect_attachment:type_name -> google.cloud.networkconnectivity.v1.NextHopInterconnectAttachment
+	71,  // 34: google.cloud.networkconnectivity.v1.Route.next_hop_spoke:type_name -> google.cloud.networkconnectivity.v1.NextHopSpoke
+	87,  // 35: google.cloud.networkconnectivity.v1.Group.create_time:type_name -> google.protobuf.Timestamp
+	87,  // 36: google.cloud.networkconnectivity.v1.Group.update_time:type_name -> google.protobuf.Timestamp
+	81,  // 37: google.cloud.networkconnectivity.v1.Group.labels:type_name -> google.cloud.networkconnectivity.v1.Group.LabelsEntry
+	1,   // 38: google.cloud.networkconnectivity.v1.Group.state:type_name -> google.cloud.networkconnectivity.v1.State
+	17,  // 39: google.cloud.networkconnectivity.v1.Group.auto_accept:type_name -> google.cloud.networkconnectivity.v1.AutoAccept
+	11,  // 40: google.cloud.networkconnectivity.v1.ListHubsResponse.hubs:type_name -> google.cloud.networkconnectivity.v1.Hub
+	11,  // 41: google.cloud.networkconnectivity.v1.CreateHubRequest.hub:type_name -> google.cloud.networkconnectivity.v1.Hub
+	88,  // 42: google.cloud.networkconnectivity.v1.UpdateHubRequest.update_mask:type_name -> google.protobuf.FieldMask
+	11,  // 43: google.cloud.networkconnectivity.v1.UpdateHubRequest.hub:type_name -> google.cloud.networkconnectivity.v1.Hub
+	7,   // 44: google.cloud.networkconnectivity.v1.ListHubSpokesRequest.view:type_name -> google.cloud.networkconnectivity.v1.ListHubSpokesRequest.SpokeView
+	13,  // 45: google.cloud.networkconnectivity.v1.ListHubSpokesResponse.spokes:type_name -> google.cloud.networkconnectivity.v1.Spoke
+	28,  // 46: google.cloud.networkconnectivity.v1.QueryHubStatusResponse.hub_status_entries:type_name -> google.cloud.networkconnectivity.v1.HubStatusEntry
+	29,  // 47: google.cloud.networkconnectivity.v1.HubStatusEntry.psc_propagation_status:type_name -> google.cloud.networkconnectivity.v1.PscPropagationStatus
+	8,   // 48: google.cloud.networkconnectivity.v1.PscPropagationStatus.code:type_name -> google.cloud.networkconnectivity.v1.PscPropagationStatus.Code
+	13,  // 49: google.cloud.networkconnectivity.v1.ListSpokesResponse.spokes:type_name -> google.cloud.networkconnectivity.v1.Spoke
+	13,  // 50: google.cloud.networkconnectivity.v1.CreateSpokeRequest.spoke:type_name -> google.cloud.networkconnectivity.v1.Spoke
+	88,  // 51: google.cloud.networkconnectivity.v1.UpdateSpokeRequest.update_mask:type_name -> google.protobuf.FieldMask
+	13,  // 52: google.cloud.networkconnectivity.v1.UpdateSpokeRequest.spoke:type_name -> google.cloud.networkconnectivity.v1.Spoke
+	13,  // 53: google.cloud.networkconnectivity.v1.AcceptHubSpokeResponse.spoke:type_name -> google.cloud.networkconnectivity.v1.Spoke
+	13,  // 54: google.cloud.networkconnectivity.v1.RejectHubSpokeResponse.spoke:type_name -> google.cloud.networkconnectivity.v1.Spoke
+	13,  // 55: google.cloud.networkconnectivity.v1.AcceptSpokeUpdateResponse.spoke:type_name -> google.cloud.networkconnectivity.v1.Spoke
+	13,  // 56: google.cloud.networkconnectivity.v1.RejectSpokeUpdateResponse.spoke:type_name -> google.cloud.networkconnectivity.v1.Spoke
+	15,  // 57: google.cloud.networkconnectivity.v1.ListRoutesResponse.routes:type_name -> google.cloud.networkconnectivity.v1.Route
+	14,  // 58: google.cloud.networkconnectivity.v1.ListRouteTablesResponse.route_tables:type_name -> google.cloud.networkconnectivity.v1.RouteTable
+	16,  // 59: google.cloud.networkconnectivity.v1.ListGroupsResponse.groups:type_name -> google.cloud.networkconnectivity.v1.Group
+	65,  // 60: google.cloud.networkconnectivity.v1.LinkedRouterApplianceInstances.instances:type_name -> google.cloud.networkconnectivity.v1.RouterApplianceInstance
+	82,  // 61: google.cloud.networkconnectivity.v1.Gateway.ip_range_reservations:type_name -> google.cloud.networkconnectivity.v1.Gateway.IpRangeReservation
+	9,   // 62: google.cloud.networkconnectivity.v1.Gateway.capacity:type_name -> google.cloud.networkconnectivity.v1.Gateway.GatewayCapacity
+	87,  // 63: google.cloud.networkconnectivity.v1.GatewayAdvertisedRoute.create_time:type_name -> google.protobuf.Timestamp
+	87,  // 64: google.cloud.networkconnectivity.v1.GatewayAdvertisedRoute.update_time:type_name -> google.protobuf.Timestamp
+	83,  // 65: google.cloud.networkconnectivity.v1.GatewayAdvertisedRoute.labels:type_name -> google.cloud.networkconnectivity.v1.GatewayAdvertisedRoute.LabelsEntry
+	1,   // 66: google.cloud.networkconnectivity.v1.GatewayAdvertisedRoute.state:type_name -> google.cloud.networkconnectivity.v1.State
+	10,  // 67: google.cloud.networkconnectivity.v1.GatewayAdvertisedRoute.recipient:type_name -> google.cloud.networkconnectivity.v1.GatewayAdvertisedRoute.Recipient
+	57,  // 68: google.cloud.networkconnectivity.v1.CreateGatewayAdvertisedRouteRequest.gateway_advertised_route:type_name -> google.cloud.networkconnectivity.v1.GatewayAdvertisedRoute
+	57,  // 69: google.cloud.networkconnectivity.v1.ListGatewayAdvertisedRoutesResponse.gateway_advertised_routes:type_name -> google.cloud.networkconnectivity.v1.GatewayAdvertisedRoute
+	88,  // 70: google.cloud.networkconnectivity.v1.UpdateGatewayAdvertisedRouteRequest.update_mask:type_name -> google.protobuf.FieldMask
+	57,  // 71: google.cloud.networkconnectivity.v1.UpdateGatewayAdvertisedRouteRequest.gateway_advertised_route:type_name -> google.cloud.networkconnectivity.v1.GatewayAdvertisedRoute
+	5,   // 72: google.cloud.networkconnectivity.v1.LocationMetadata.location_features:type_name -> google.cloud.networkconnectivity.v1.LocationFeature
+	84,  // 73: google.cloud.networkconnectivity.v1.SpokeSummary.spoke_type_counts:type_name -> google.cloud.networkconnectivity.v1.SpokeSummary.SpokeTypeCount
+	85,  // 74: google.cloud.networkconnectivity.v1.SpokeSummary.spoke_state_counts:type_name -> google.cloud.networkconnectivity.v1.SpokeSummary.SpokeStateCount
+	86,  // 75: google.cloud.networkconnectivity.v1.SpokeSummary.spoke_state_reason_counts:type_name -> google.cloud.networkconnectivity.v1.SpokeSummary.SpokeStateReasonCount
+	88,  // 76: google.cloud.networkconnectivity.v1.UpdateGroupRequest.update_mask:type_name -> google.protobuf.FieldMask
+	16,  // 77: google.cloud.networkconnectivity.v1.UpdateGroupRequest.group:type_name -> google.cloud.networkconnectivity.v1.Group
+	6,   // 78: google.cloud.networkconnectivity.v1.Spoke.StateReason.code:type_name -> google.cloud.networkconnectivity.v1.Spoke.StateReason.Code
+	2,   // 79: google.cloud.networkconnectivity.v1.SpokeSummary.SpokeTypeCount.spoke_type:type_name -> google.cloud.networkconnectivity.v1.SpokeType
+	1,   // 80: google.cloud.networkconnectivity.v1.SpokeSummary.SpokeStateCount.state:type_name -> google.cloud.networkconnectivity.v1.State
+	6,   // 81: google.cloud.networkconnectivity.v1.SpokeSummary.SpokeStateReasonCount.state_reason_code:type_name -> google.cloud.networkconnectivity.v1.Spoke.StateReason.Code
+	18,  // 82: google.cloud.networkconnectivity.v1.HubService.ListHubs:input_type -> google.cloud.networkconnectivity.v1.ListHubsRequest
+	20,  // 83: google.cloud.networkconnectivity.v1.HubService.GetHub:input_type -> google.cloud.networkconnectivity.v1.GetHubRequest
+	21,  // 84: google.cloud.networkconnectivity.v1.HubService.CreateHub:input_type -> google.cloud.networkconnectivity.v1.CreateHubRequest
+	22,  // 85: google.cloud.networkconnectivity.v1.HubService.UpdateHub:input_type -> google.cloud.networkconnectivity.v1.UpdateHubRequest
+	23,  // 86: google.cloud.networkconnectivity.v1.HubService.DeleteHub:input_type -> google.cloud.networkconnectivity.v1.DeleteHubRequest
+	24,  // 87: google.cloud.networkconnectivity.v1.HubService.ListHubSpokes:input_type -> google.cloud.networkconnectivity.v1.ListHubSpokesRequest
+	26,  // 88: google.cloud.networkconnectivity.v1.HubService.QueryHubStatus:input_type -> google.cloud.networkconnectivity.v1.QueryHubStatusRequest
+	30,  // 89: google.cloud.networkconnectivity.v1.HubService.ListSpokes:input_type -> google.cloud.networkconnectivity.v1.ListSpokesRequest
+	32,  // 90: google.cloud.networkconnectivity.v1.HubService.GetSpoke:input_type -> google.cloud.networkconnectivity.v1.GetSpokeRequest
+	33,  // 91: google.cloud.networkconnectivity.v1.HubService.CreateSpoke:input_type -> google.cloud.networkconnectivity.v1.CreateSpokeRequest
+	34,  // 92: google.cloud.networkconnectivity.v1.HubService.UpdateSpoke:input_type -> google.cloud.networkconnectivity.v1.UpdateSpokeRequest
+	38,  // 93: google.cloud.networkconnectivity.v1.HubService.RejectHubSpoke:input_type -> google.cloud.networkconnectivity.v1.RejectHubSpokeRequest
+	36,  // 94: google.cloud.networkconnectivity.v1.HubService.AcceptHubSpoke:input_type -> google.cloud.networkconnectivity.v1.AcceptHubSpokeRequest
+	40,  // 95: google.cloud.networkconnectivity.v1.HubService.AcceptSpokeUpdate:input_type -> google.cloud.networkconnectivity.v1.AcceptSpokeUpdateRequest
+	42,  // 96: google.cloud.networkconnectivity.v1.HubService.RejectSpokeUpdate:input_type -> google.cloud.networkconnectivity.v1.RejectSpokeUpdateRequest
+	35,  // 97: google.cloud.networkconnectivity.v1.HubService.DeleteSpoke:input_type -> google.cloud.networkconnectivity.v1.DeleteSpokeRequest
+	44,  // 98: google.cloud.networkconnectivity.v1.HubService.GetRouteTable:input_type -> google.cloud.networkconnectivity.v1.GetRouteTableRequest
+	45,  // 99: google.cloud.networkconnectivity.v1.HubService.GetRoute:input_type -> google.cloud.networkconnectivity.v1.GetRouteRequest
+	46,  // 100: google.cloud.networkconnectivity.v1.HubService.ListRoutes:input_type -> google.cloud.networkconnectivity.v1.ListRoutesRequest
+	48,  // 101: google.cloud.networkconnectivity.v1.HubService.ListRouteTables:input_type -> google.cloud.networkconnectivity.v1.ListRouteTablesRequest
+	73,  // 102: google.cloud.networkconnectivity.v1.HubService.GetGroup:input_type -> google.cloud.networkconnectivity.v1.GetGroupRequest
+	50,  // 103: google.cloud.networkconnectivity.v1.HubService.ListGroups:input_type -> google.cloud.networkconnectivity.v1.ListGroupsRequest
+	74,  // 104: google.cloud.networkconnectivity.v1.HubService.UpdateGroup:input_type -> google.cloud.networkconnectivity.v1.UpdateGroupRequest
+	58,  // 105: google.cloud.networkconnectivity.v1.HubService.CreateGatewayAdvertisedRoute:input_type -> google.cloud.networkconnectivity.v1.CreateGatewayAdvertisedRouteRequest
+	59,  // 106: google.cloud.networkconnectivity.v1.HubService.GetGatewayAdvertisedRoute:input_type -> google.cloud.networkconnectivity.v1.GetGatewayAdvertisedRouteRequest
+	60,  // 107: google.cloud.networkconnectivity.v1.HubService.ListGatewayAdvertisedRoutes:input_type -> google.cloud.networkconnectivity.v1.ListGatewayAdvertisedRoutesRequest
+	62,  // 108: google.cloud.networkconnectivity.v1.HubService.UpdateGatewayAdvertisedRoute:input_type -> google.cloud.networkconnectivity.v1.UpdateGatewayAdvertisedRouteRequest
+	63,  // 109: google.cloud.networkconnectivity.v1.HubService.DeleteGatewayAdvertisedRoute:input_type -> google.cloud.networkconnectivity.v1.DeleteGatewayAdvertisedRouteRequest
+	19,  // 110: google.cloud.networkconnectivity.v1.HubService.ListHubs:output_type -> google.cloud.networkconnectivity.v1.ListHubsResponse
+	11,  // 111: google.cloud.networkconnectivity.v1.HubService.GetHub:output_type -> google.cloud.networkconnectivity.v1.Hub
+	89,  // 112: google.cloud.networkconnectivity.v1.HubService.CreateHub:output_type -> google.longrunning.Operation
+	89,  // 113: google.cloud.networkconnectivity.v1.HubService.UpdateHub:output_type -> google.longrunning.Operation
+	89,  // 114: google.cloud.networkconnectivity.v1.HubService.DeleteHub:output_type -> google.longrunning.Operation
+	25,  // 115: google.cloud.networkconnectivity.v1.HubService.ListHubSpokes:output_type -> google.cloud.networkconnectivity.v1.ListHubSpokesResponse
+	27,  // 116: google.cloud.networkconnectivity.v1.HubService.QueryHubStatus:output_type -> google.cloud.networkconnectivity.v1.QueryHubStatusResponse
+	31,  // 117: google.cloud.networkconnectivity.v1.HubService.ListSpokes:output_type -> google.cloud.networkconnectivity.v1.ListSpokesResponse
+	13,  // 118: google.cloud.networkconnectivity.v1.HubService.GetSpoke:output_type -> google.cloud.networkconnectivity.v1.Spoke
+	89,  // 119: google.cloud.networkconnectivity.v1.HubService.CreateSpoke:output_type -> google.longrunning.Operation
+	89,  // 120: google.cloud.networkconnectivity.v1.HubService.UpdateSpoke:output_type -> google.longrunning.Operation
+	89,  // 121: google.cloud.networkconnectivity.v1.HubService.RejectHubSpoke:output_type -> google.longrunning.Operation
+	89,  // 122: google.cloud.networkconnectivity.v1.HubService.AcceptHubSpoke:output_type -> google.longrunning.Operation
+	89,  // 123: google.cloud.networkconnectivity.v1.HubService.AcceptSpokeUpdate:output_type -> google.longrunning.Operation
+	89,  // 124: google.cloud.networkconnectivity.v1.HubService.RejectSpokeUpdate:output_type -> google.longrunning.Operation
+	89,  // 125: google.cloud.networkconnectivity.v1.HubService.DeleteSpoke:output_type -> google.longrunning.Operation
+	14,  // 126: google.cloud.networkconnectivity.v1.HubService.GetRouteTable:output_type -> google.cloud.networkconnectivity.v1.RouteTable
+	15,  // 127: google.cloud.networkconnectivity.v1.HubService.GetRoute:output_type -> google.cloud.networkconnectivity.v1.Route
+	47,  // 128: google.cloud.networkconnectivity.v1.HubService.ListRoutes:output_type -> google.cloud.networkconnectivity.v1.ListRoutesResponse
+	49,  // 129: google.cloud.networkconnectivity.v1.HubService.ListRouteTables:output_type -> google.cloud.networkconnectivity.v1.ListRouteTablesResponse
+	16,  // 130: google.cloud.networkconnectivity.v1.HubService.GetGroup:output_type -> google.cloud.networkconnectivity.v1.Group
+	51,  // 131: google.cloud.networkconnectivity.v1.HubService.ListGroups:output_type -> google.cloud.networkconnectivity.v1.ListGroupsResponse
+	89,  // 132: google.cloud.networkconnectivity.v1.HubService.UpdateGroup:output_type -> google.longrunning.Operation
+	89,  // 133: google.cloud.networkconnectivity.v1.HubService.CreateGatewayAdvertisedRoute:output_type -> google.longrunning.Operation
+	57,  // 134: google.cloud.networkconnectivity.v1.HubService.GetGatewayAdvertisedRoute:output_type -> google.cloud.networkconnectivity.v1.GatewayAdvertisedRoute
+	61,  // 135: google.cloud.networkconnectivity.v1.HubService.ListGatewayAdvertisedRoutes:output_type -> google.cloud.networkconnectivity.v1.ListGatewayAdvertisedRoutesResponse
+	89,  // 136: google.cloud.networkconnectivity.v1.HubService.UpdateGatewayAdvertisedRoute:output_type -> google.longrunning.Operation
+	89,  // 137: google.cloud.networkconnectivity.v1.HubService.DeleteGatewayAdvertisedRoute:output_type -> google.longrunning.Operation
+	110, // [110:138] is the sub-list for method output_type
+	82,  // [82:110] is the sub-list for method input_type
+	82,  // [82:82] is the sub-list for extension type_name
+	82,  // [82:82] is the sub-list for extension extendee
+	0,   // [0:82] is the sub-list for field type_name
 }
 
 func init() { file_google_cloud_networkconnectivity_v1_hub_proto_init() }
@@ -6040,13 +7390,15 @@ func file_google_cloud_networkconnectivity_v1_hub_proto_init() {
 	}
 	file_google_cloud_networkconnectivity_v1_common_proto_init()
 	file_google_cloud_networkconnectivity_v1_hub_proto_msgTypes[0].OneofWrappers = []any{}
+	file_google_cloud_networkconnectivity_v1_hub_proto_msgTypes[46].OneofWrappers = []any{}
+	file_google_cloud_networkconnectivity_v1_hub_proto_msgTypes[64].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_google_cloud_networkconnectivity_v1_hub_proto_rawDesc), len(file_google_cloud_networkconnectivity_v1_hub_proto_rawDesc)),
-			NumEnums:      9,
-			NumMessages:   64,
+			NumEnums:      11,
+			NumMessages:   76,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

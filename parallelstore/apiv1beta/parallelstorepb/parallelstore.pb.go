@@ -537,20 +537,20 @@ type Instance struct {
 	EffectiveReservedIpRange string `protobuf:"bytes,14,opt,name=effective_reserved_ip_range,json=effectiveReservedIpRange,proto3" json:"effective_reserved_ip_range,omitempty"`
 	// Optional. Immutable. Stripe level for files. Allowed values are:
 	//
-	//   - `FILE_STRIPE_LEVEL_MIN`: offers the best performance for small size
-	//     files.
-	//   - `FILE_STRIPE_LEVEL_BALANCED`: balances performance for workloads
-	//     involving a mix of small and large files.
-	//   - `FILE_STRIPE_LEVEL_MAX`: higher throughput performance for larger files.
+	// * `FILE_STRIPE_LEVEL_MIN`: offers the best performance for small size
+	//   files.
+	// * `FILE_STRIPE_LEVEL_BALANCED`: balances performance for workloads
+	//   involving a mix of small and large files.
+	// * `FILE_STRIPE_LEVEL_MAX`: higher throughput performance for larger files.
 	FileStripeLevel FileStripeLevel `protobuf:"varint,15,opt,name=file_stripe_level,json=fileStripeLevel,proto3,enum=google.cloud.parallelstore.v1beta.FileStripeLevel" json:"file_stripe_level,omitempty"`
 	// Optional. Immutable. Stripe level for directories. Allowed values are:
 	//
-	//   - `DIRECTORY_STRIPE_LEVEL_MIN`: recommended when directories contain a
-	//     small number of files.
-	//   - `DIRECTORY_STRIPE_LEVEL_BALANCED`: balances performance for workloads
-	//     involving a mix of small and large directories.
-	//   - `DIRECTORY_STRIPE_LEVEL_MAX`: recommended for directories with a large
-	//     number of files.
+	// * `DIRECTORY_STRIPE_LEVEL_MIN`: recommended when directories contain a
+	//   small number of files.
+	// * `DIRECTORY_STRIPE_LEVEL_BALANCED`: balances performance for workloads
+	//   involving a mix of small and large directories.
+	// * `DIRECTORY_STRIPE_LEVEL_MAX`: recommended for directories with a large
+	//   number of files.
 	DirectoryStripeLevel DirectoryStripeLevel `protobuf:"varint,16,opt,name=directory_stripe_level,json=directoryStripeLevel,proto3,enum=google.cloud.parallelstore.v1beta.DirectoryStripeLevel" json:"directory_stripe_level,omitempty"`
 	// Optional. Immutable. The deployment type of the instance. Allowed values
 	// are:

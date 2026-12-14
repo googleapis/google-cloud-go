@@ -2601,7 +2601,7 @@ func (c *restClient) ListTasks(ctx context.Context, req *cloudtaskspb.ListTasksR
 			params.Add("pageToken", fmt.Sprintf("%v", req.GetPageToken()))
 		}
 		if req.GetResponseView() != 0 {
-			params.Add("responseView", fmt.Sprintf("%v", req.GetResponseView()))
+			params.Add("responseView", fmt.Sprintf("%v", int32(req.GetResponseView())))
 		}
 
 		baseUrl.RawQuery = params.Encode()
@@ -2668,7 +2668,7 @@ func (c *restClient) GetTask(ctx context.Context, req *cloudtaskspb.GetTaskReque
 	params := url.Values{}
 	params.Add("$alt", "json;enum-encoding=int")
 	if req.GetResponseView() != 0 {
-		params.Add("responseView", fmt.Sprintf("%v", req.GetResponseView()))
+		params.Add("responseView", fmt.Sprintf("%v", int32(req.GetResponseView())))
 	}
 
 	baseUrl.RawQuery = params.Encode()

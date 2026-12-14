@@ -290,6 +290,7 @@ func NewOrganizationRolloutsRESTClient(ctx context.Context, opts ...option.Clien
 	o := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opC, err := NewGlobalOrganizationOperationsRESTClient(ctx, o...)
 	if err != nil {

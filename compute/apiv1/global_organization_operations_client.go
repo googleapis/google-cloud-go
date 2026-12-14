@@ -93,7 +93,7 @@ type internalGlobalOrganizationOperationsClient interface {
 //
 // The GlobalOrganizationOperations API.
 //
-// This client uses GlobalOrganizationOperations version 2026-09-01.
+// This client uses GlobalOrganizationOperations version 2026-11-01.
 type GlobalOrganizationOperationsClient struct {
 	// The internal transport-dependent client.
 	internalClient internalGlobalOrganizationOperationsClient
@@ -259,7 +259,7 @@ func (c *globalOrganizationOperationsRESTClient) setGoogleClientInfo(keyval ...s
 	kv = append(kv, "gapic", getVersionClient(), "gax", gax.Version, "rest", "UNKNOWN", "pb", protoVersion)
 	c.xGoogHeaders = []string{
 		"x-goog-api-client", gax.XGoogHeader(kv...),
-		"x-goog-api-version", "2026-09-01",
+		"x-goog-api-version", "2026-11-01",
 	}
 }
 

@@ -454,6 +454,16 @@ func (r RowList) retainRowsAfter(lastRowKey string) RowSet {
 }
 
 func (r RowList) retainRowsBefore(lastRowKey string) RowSet {
+	// Mirror the sentinel guard in RowRange.retainRowsBefore and
+	// RowRangeList.retainRowsBefore: an empty lastRowKey means no row has
+	// been received yet (e.g. a reversed scan whose first attempt errored
+	// before any chunk arrived). Without this guard the loop below filters
+	// every key out -- no key is lexicographically less than "" -- and the
+	// retry closure's `!arg.valid()` short-circuit then returns success
+	// with zero rows, silently losing the entire result set.
+	if lastRowKey == "" {
+		return r
+	}
 	var retryKeys RowList
 	for _, key := range r {
 		if key < lastRowKey {
@@ -1133,7 +1143,7 @@ func (m *Mutation) addToCell(family, column string, ts Timestamp, value *btpb.Va
 
 // MergeBytesToCell merges a bytes accumulator value to a cell in an aggregate column family.
 func (m *Mutation) MergeBytesToCell(family, column string, ts Timestamp, value []byte) {
-	m.mergeToCell(family, column, ts, &btpb.Value{Kind: &btpb.Value_RawValue{RawValue: value}})
+	m.mergeToCell(family, column, ts, &btpb.Value{Kind: &btpb.Value_BytesValue{BytesValue: value}})
 }
 
 func (m *Mutation) mergeToCell(family, column string, ts Timestamp, value *btpb.Value) {

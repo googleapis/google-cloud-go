@@ -41,6 +41,7 @@ import (
 
 	"cloud.google.com/go/bigtable/internal/metricstest"
 	"cloud.google.com/go/internal/testutil"
+	monitoring "cloud.google.com/go/monitoring/apiv3/v2"
 )
 
 func requireNoError(t *testing.T, err error) {
@@ -525,5 +526,179 @@ func TestBatchingExport(t *testing.T) {
 			gotCalls := testServer.CreateServiceTimeSeriesRequests()
 			assertEqual(t, len(gotCalls), tc.expectedCreateTSCalls)
 		})
+	}
+}
+
+func TestExportTimeSeries_NoDeadlockOnConversionAndBatchErrors(t *testing.T) {
+	testServer, err := metricstest.NewServer()
+	requireNoError(t, err)
+	//nolint:errcheck
+	go testServer.Serve()
+	t.Cleanup(testServer.Shutdown)
+
+	clientOpts := []option.ClientOption{
+		option.WithEndpoint(testServer.Endpoint),
+		option.WithoutAuthentication(),
+		option.WithGRPCDialOption(grpc.WithTransportCredentials(insecure.NewCredentials())),
+	}
+	exporter, err := newMonitoringExporter(context.Background(), "PROJECT_ID_NOT_REAL", clientOpts...)
+	requireNoError(t, err)
+	t.Cleanup(func() {
+		assertNoError(t, exporter.Shutdown(context.Background()))
+	})
+
+	for _, numValid := range []int{1, sendBatchSize, sendBatchSize + 1} {
+		t.Run(fmt.Sprintf("%d_valid_plus_conversion_error", numValid), func(t *testing.T) {
+			metrics := make([]metricdata.Metrics, 0, numValid+1)
+			for i := 0; i < numValid; i++ {
+				metrics = append(metrics, metricdata.Metrics{
+					Name: "testing",
+					Data: metricdata.Histogram[float64]{
+						DataPoints: []metricdata.HistogramDataPoint[float64]{{}},
+					},
+				})
+			}
+			// Unsupported aggregation causes recordsToTimeSeriesPbs to return both
+			// valid time series and a non-nil conversion error.
+			metrics = append(metrics, metricdata.Metrics{
+				Name: "unsupported",
+				Data: metricdata.ExponentialHistogram[float64]{},
+			})
+
+			canceledCtx, cancel := context.WithCancel(context.Background())
+			cancel()
+
+			done := make(chan error, 1)
+			go func() {
+				done <- exporter.Export(canceledCtx, &metricdata.ResourceMetrics{
+					ScopeMetrics: []metricdata.ScopeMetrics{{
+						Scope:   instrumentation.Scope{Name: BuiltInMetricsMeterName},
+						Metrics: metrics,
+					}},
+				})
+			}()
+
+			select {
+			case exportErr := <-done:
+				if exportErr == nil {
+					t.Fatal("Export() = nil, want joined conversion and RPC errors")
+				}
+				var aggErr errUnexpectedAggregationKind
+				if !errors.As(exportErr, &aggErr) {
+					t.Errorf("Export() error = %v, want wrapped errUnexpectedAggregationKind", exportErr)
+				}
+				if !errors.Is(exportErr, context.Canceled) && !strings.Contains(exportErr.Error(), "Canceled") {
+					t.Errorf("Export() error = %v, want RPC cancellation error", exportErr)
+				}
+			case <-time.After(5 * time.Second):
+				t.Fatal("Export() deadlocked on simultaneous conversion error and batch RPC failures")
+			}
+		})
+	}
+}
+
+func TestMonitoringExporterWithClient_NonOwningLeavesClientOpen(t *testing.T) {
+	ctx := context.Background()
+	testServer, err := metricstest.NewServer()
+	requireNoError(t, err)
+	go testServer.Serve()
+	t.Cleanup(testServer.Shutdown)
+
+	clientOpts := []option.ClientOption{
+		option.WithEndpoint(testServer.Endpoint),
+		option.WithoutAuthentication(),
+		option.WithGRPCDialOption(grpc.WithTransportCredentials(insecure.NewCredentials())),
+	}
+	client, err := monitoring.NewMetricClient(ctx, clientOpts...)
+	requireNoError(t, err)
+
+	exp1 := newMonitoringExporterWithClient("test-project", client)
+	exp2, err := newResourceMonitoringExporterWithClient(
+		"test-project",
+		metricFormatter,
+		bigtableClientMonitoredResourceName,
+		bigtableClientMRLabels,
+		client,
+	)
+	requireNoError(t, err)
+
+	// Shut down exporter 2 first (mirrors Factory.Shutdown closing OTel before built-in).
+	requireNoError(t, exp2.Shutdown(ctx))
+	// Exporter 2 must now reject exports.
+	assertErrorIs(t, exp2.Export(ctx, &metricdata.ResourceMetrics{}), errShutdown)
+
+	// Exporter 1 must STILL be able to flush using the caller-owned MetricClient.
+	now := time.Now().Truncate(time.Millisecond)
+	err = exp1.Export(ctx, &metricdata.ResourceMetrics{
+		ScopeMetrics: []metricdata.ScopeMetrics{{
+			Scope: instrumentation.Scope{Name: BuiltInMetricsMeterName},
+			Metrics: []metricdata.Metrics{{
+				Name: "testing",
+				Data: metricdata.Sum[int64]{
+					IsMonotonic: true,
+					DataPoints: []metricdata.DataPoint[int64]{{
+						StartTime: now.Add(-time.Second),
+						Time:      now,
+						Value:     1,
+					}},
+				},
+			}},
+		}},
+	})
+	requireNoError(t, err)
+	if calls := testServer.CreateServiceTimeSeriesRequests(); len(calls) != 1 {
+		t.Errorf("CreateServiceTimeSeriesRequests() len = %d, want 1", len(calls))
+	}
+
+	// Shutting down exporter 1 marks it shut down without closing the caller-owned client;
+	// caller closes client afterward.
+	requireNoError(t, exp1.Shutdown(ctx))
+	assertErrorIs(t, exp1.Shutdown(ctx), errShutdown)
+	requireNoError(t, client.Close())
+}
+
+func TestFactory_ShutdownFlushesAfterInitContextCanceled(t *testing.T) {
+	testServer, err := metricstest.NewServer()
+	requireNoError(t, err)
+	go testServer.Serve()
+	t.Cleanup(testServer.Shutdown)
+
+	origCreateExporterOptions := CreateExporterOptions
+	CreateExporterOptions = func(opts ...option.ClientOption) []option.ClientOption {
+		return []option.ClientOption{
+			option.WithEndpoint(testServer.Endpoint),
+			option.WithoutAuthentication(),
+			option.WithGRPCDialOption(grpc.WithTransportCredentials(insecure.NewCredentials())),
+		}
+	}
+	t.Cleanup(func() { CreateExporterOptions = origCreateExporterOptions })
+
+	// Set a long sample period so the only export happens during Factory.Shutdown.
+	origSamplePeriod := DefaultSamplePeriod
+	DefaultSamplePeriod = time.Hour
+	t.Cleanup(func() { DefaultSamplePeriod = origSamplePeriod })
+
+	initCtx, cancel := context.WithCancel(context.Background())
+	tf, err := NewFactory(initCtx, "test-project", "test-instance", "test-app-profile", "", nil)
+	requireNoError(t, err)
+	if !tf.Enabled {
+		t.Fatal("expected enabled Factory")
+	}
+
+	// Simulate a caller cancelling its short-lived initialization context right
+	// after client construction returns.
+	cancel()
+
+	mt := tf.CreateTracer(context.Background(), "tbl", false)
+	mt.SetMethod("ReadRow")
+	mt.RecordAttemptStart()
+	mt.RecordAttemptCompletion(nil)
+	mt.RecordOperationCompletion()
+
+	// Shutdown must still flush recorded metrics using a fresh bounded context
+	// before closing the shared monitoring.MetricClient.
+	tf.Shutdown()
+	if calls := testServer.CreateServiceTimeSeriesRequests(); len(calls) == 0 {
+		t.Error("expected Factory.Shutdown to flush metrics even after init ctx was canceled, got 0 CreateServiceTimeSeries requests")
 	}
 }

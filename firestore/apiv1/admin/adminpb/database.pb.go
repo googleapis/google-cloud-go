@@ -522,9 +522,8 @@ type Database struct {
 	SourceInfo *Database_SourceInfo `protobuf:"bytes,26,opt,name=source_info,json=sourceInfo,proto3" json:"source_info,omitempty"`
 	// Optional. Input only. Immutable. Tag keys/values directly bound to this
 	// resource. For example:
-	//
-	//	"123/environment": "production",
-	//	"123/costCenter": "marketing"
+	//   "123/environment": "production",
+	//   "123/costCenter": "marketing"
 	Tags map[string]string `protobuf:"bytes,29,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// Output only. Background: Free tier is the ability of a Firestore database
 	// to use a small amount of resources every day without being charged. Once

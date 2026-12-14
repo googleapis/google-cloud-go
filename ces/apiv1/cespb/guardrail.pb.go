@@ -850,7 +850,6 @@ type Guardrail_CodeCallback struct {
 	// object) containing at least:
 	//   - 'decision': Either 'OK' or 'TRIGGER'.
 	//   - 'reason': A string explaining the decision.
-	//
 	// A 'TRIGGER' decision may halt further processing.
 	BeforeAgentCallback *Callback `protobuf:"bytes,1,opt,name=before_agent_callback,json=beforeAgentCallback,proto3" json:"before_agent_callback,omitempty"`
 	// Optional. The callback to execute after the agent is called.
@@ -858,7 +857,6 @@ type Guardrail_CodeCallback struct {
 	// object) containing at least:
 	//   - 'decision': Either 'OK' or 'TRIGGER'.
 	//   - 'reason': A string explaining the decision.
-	//
 	// A 'TRIGGER' decision may halt further processing.
 	AfterAgentCallback *Callback `protobuf:"bytes,2,opt,name=after_agent_callback,json=afterAgentCallback,proto3" json:"after_agent_callback,omitempty"`
 	// Optional. The callback to execute before the model is called. If there
@@ -867,7 +865,6 @@ type Guardrail_CodeCallback struct {
 	// dict or object) containing at least:
 	//   - 'decision': Either 'OK' or 'TRIGGER'.
 	//   - 'reason': A string explaining the decision.
-	//
 	// A 'TRIGGER' decision may halt further processing.
 	BeforeModelCallback *Callback `protobuf:"bytes,3,opt,name=before_model_callback,json=beforeModelCallback,proto3" json:"before_model_callback,omitempty"`
 	// Optional. The callback to execute after the model is called. If there are
@@ -876,7 +873,6 @@ type Guardrail_CodeCallback struct {
 	// dict or object) containing at least:
 	//   - 'decision': Either 'OK' or 'TRIGGER'.
 	//   - 'reason': A string explaining the decision.
-	//
 	// A 'TRIGGER' decision may halt further processing.
 	AfterModelCallback *Callback `protobuf:"bytes,4,opt,name=after_model_callback,json=afterModelCallback,proto3" json:"after_model_callback,omitempty"`
 	unknownFields      protoimpl.UnknownFields

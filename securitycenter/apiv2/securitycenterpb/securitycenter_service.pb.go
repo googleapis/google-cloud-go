@@ -1363,8 +1363,7 @@ type GroupFindingsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. Name of the source to groupBy. If no location is specified,
 	// finding is assumed to be in global.
-	//
-	//	The following list shows some examples:
+	//  The following list shows some examples:
 	//
 	// + `organizations/[organization_id]/sources/[source_id]`
 	// +
@@ -1392,8 +1391,8 @@ type GroupFindingsRequest struct {
 	// Restrictions have the form `<field> <operator> <value>` and may have a `-`
 	// character in front of them to indicate negation. Examples include:
 	//
-	//   - name
-	//   - security_marks.marks.marka
+	//  * name
+	//  * security_marks.marks.marka
 	//
 	// The supported operators are:
 	//
@@ -1417,20 +1416,20 @@ type GroupFindingsRequest struct {
 	// * external_uri: `=`, `:`
 	// * event_time: `=`, `>`, `<`, `>=`, `<=`
 	//
-	//	Usage: This should be milliseconds since epoch or an RFC3339 string.
-	//	Examples:
-	//	  `event_time = "2019-06-10T16:07:18-07:00"`
-	//	  `event_time = 1560208038000`
+	//   Usage: This should be milliseconds since epoch or an RFC3339 string.
+	//   Examples:
+	//     `event_time = "2019-06-10T16:07:18-07:00"`
+	//     `event_time = 1560208038000`
 	//
 	// * severity: `=`, `:`
 	// * security_marks.marks: `=`, `:`
 	// * resource:
-	//   - resource.name: `=`, `:`
-	//   - resource.parent_name: `=`, `:`
-	//   - resource.parent_display_name: `=`, `:`
-	//   - resource.project_name: `=`, `:`
-	//   - resource.project_display_name: `=`, `:`
-	//   - resource.type: `=`, `:`
+	//   * resource.name: `=`, `:`
+	//   * resource.parent_name: `=`, `:`
+	//   * resource.parent_display_name: `=`, `:`
+	//   * resource.project_name: `=`, `:`
+	//   * resource.project_display_name: `=`, `:`
+	//   * resource.type: `=`, `:`
 	Filter string `protobuf:"bytes,2,opt,name=filter,proto3" json:"filter,omitempty"`
 	// Required. Expression that defines what assets fields to use for grouping.
 	// The string value should follow SQL syntax: comma separated list of fields.
@@ -1649,7 +1648,7 @@ type ListAttackPathsRequest struct {
 	// The filter expression that filters the attack path in the response.
 	// Supported fields:
 	//
-	//   - `valued_resources` supports =
+	//   * `valued_resources` supports =
 	Filter string `protobuf:"bytes,2,opt,name=filter,proto3" json:"filter,omitempty"`
 	// The value returned by the last `ListAttackPathsResponse`; indicates
 	// that this is a continuation of a prior `ListAttackPaths` call, and
@@ -2040,8 +2039,8 @@ type ListFindingsRequest struct {
 	// Restrictions have the form `<field> <operator> <value>` and may have a `-`
 	// character in front of them to indicate negation. Examples include:
 	//
-	//   - name
-	//   - security_marks.marks.marka
+	//  * name
+	//  * security_marks.marks.marka
 	//
 	// The supported operators are:
 	//
@@ -2065,22 +2064,22 @@ type ListFindingsRequest struct {
 	// * external_uri: `=`, `:`
 	// * event_time: `=`, `>`, `<`, `>=`, `<=`
 	//
-	//	Usage: This should be milliseconds since epoch or an RFC3339 string.
-	//	Examples:
-	//	  `event_time = "2019-06-10T16:07:18-07:00"`
-	//	  `event_time = 1560208038000`
+	//   Usage: This should be milliseconds since epoch or an RFC3339 string.
+	//   Examples:
+	//     `event_time = "2019-06-10T16:07:18-07:00"`
+	//     `event_time = 1560208038000`
 	//
 	// * severity: `=`, `:`
 	// * security_marks.marks: `=`, `:`
 	// * resource:
-	//   - resource.name: `=`, `:`
-	//   - resource.parent_name: `=`, `:`
-	//   - resource.parent_display_name: `=`, `:`
-	//   - resource.project_name: `=`, `:`
-	//   - resource.project_display_name: `=`, `:`
-	//   - resource.type: `=`, `:`
-	//   - resource.folders.resource_folder: `=`, `:`
-	//   - resource.display_name: `=`, `:`
+	//   * resource.name: `=`, `:`
+	//   * resource.parent_name: `=`, `:`
+	//   * resource.parent_display_name: `=`, `:`
+	//   * resource.project_name: `=`, `:`
+	//   * resource.project_display_name: `=`, `:`
+	//   * resource.type: `=`, `:`
+	//   * resource.folders.resource_folder: `=`, `:`
+	//   * resource.display_name: `=`, `:`
 	Filter string `protobuf:"bytes,2,opt,name=filter,proto3" json:"filter,omitempty"`
 	// Expression that defines what fields and order to use for sorting. The
 	// string value should follow SQL syntax: comma separated list of fields. For
@@ -2782,8 +2781,8 @@ type ListValuedResourcesRequest struct {
 	// The filter expression that filters the valued resources in the response.
 	// Supported fields:
 	//
-	//   - `resource_value` supports =
-	//   - `resource_type` supports =
+	//   * `resource_value` supports =
+	//   * `resource_type` supports =
 	Filter string `protobuf:"bytes,2,opt,name=filter,proto3" json:"filter,omitempty"`
 	// The value returned by the last `ListValuedResourcesResponse`; indicates
 	// that this is a continuation of a prior `ListValuedResources` call, and
@@ -2796,11 +2795,11 @@ type ListValuedResourcesRequest struct {
 	//
 	// Supported fields:
 	//
-	//   - `exposed_score`
+	//   * `exposed_score`
 	//
-	//   - `resource_value`
+	//   * `resource_value`
 	//
-	//   - `resource_type`
+	//   * `resource_type`
 	//
 	// Values should be a comma separated list of fields. For example:
 	// `exposed_score,resource_value`.
