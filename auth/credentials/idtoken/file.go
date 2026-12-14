@@ -18,6 +18,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"os"
 	"path/filepath"
 	"strings"
 
@@ -50,14 +51,13 @@ func credsFromDefault(creds *auth.Credentials, opts *Options) (*auth.Credentials
 	if err != nil {
 		return nil, err
 	}
-	if opts.UniverseDomain != "" {
-		credUD, err := creds.UniverseDomain(context.Background())
-		if err != nil {
-			return nil, fmt.Errorf("idtoken: unable to determine universe domain: %w", err)
-		}
-		if opts.UniverseDomain != credUD {
-			return nil, fmt.Errorf("idtoken: the configured universe domain (%q) does not match the universe domain found in the credentials (%q)", opts.UniverseDomain, credUD)
-		}
+	credUD, err := creds.UniverseDomain(context.Background())
+	if err != nil {
+		return nil, fmt.Errorf("idtoken: unable to determine universe domain: %w", err)
+	}
+	expectedUD := expectedUniverseDomain(opts)
+	if expectedUD != credUD {
+		return nil, fmt.Errorf("idtoken: the configured universe domain (%q) does not match the universe domain found in the credentials (%q)", expectedUD, credUD)
 	}
 	switch credentials.CredType(t) {
 	case credentials.ServiceAccount:
@@ -168,6 +168,16 @@ func new2LOTokenProvider(f *credsfile.ServiceAccountFile, opts *Options) (auth.T
 
 	opts2LO.PrivateClaims = customClaims
 	return auth.New2LOTokenProvider(opts2LO)
+}
+
+func expectedUniverseDomain(opts *Options) string {
+	if opts != nil && opts.UniverseDomain != "" {
+		return opts.UniverseDomain
+	}
+	if envUD := os.Getenv(internal.UniverseDomainEnvVar); envUD != "" {
+		return envUD
+	}
+	return internal.DefaultUniverseDomain
 }
 
 // resolveUniverseDomain returns the default service domain for a given
