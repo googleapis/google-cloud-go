@@ -115,8 +115,6 @@ jobs:
     # flag (`breaking_change_found`) to be used in subsequent steps.
     - name: Detect breaking changes
       id: detect
-      # Only ignore Go interface additions when the PR is from Librarian (e.g., librarian-20251016T095208Z)
-      # as it is likely a new method added to the gRPC client stub interface, which is non-breaking.
       env:
         PR_HEAD_REF: ${{ github.event.pull_request.head.ref }}
         MATRIX_CHANGED: ${{ matrix.changed }}
@@ -124,9 +122,6 @@ jobs:
       run: |
         cd ${MATRIX_CHANGED}
         apidiff -m -incompatible ${STEPS_BASELINE_OUTPUTS_PKG} . > diff.txt
-        if [[ "$PR_HEAD_REF" == librarian-* ]]; then
-          sed -i '/: added/d' ./diff.txt
-        fi
         cat diff.txt
         if [ -s diff.txt ]; then
           echo "breaking_change_found=true" >> "$GITHUB_OUTPUT"
