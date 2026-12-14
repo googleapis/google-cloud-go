@@ -210,9 +210,9 @@ type UpdateDatasetRequest struct {
 	// For the `FieldMask` definition, see
 	// [google.protobuf.FieldMask][google.protobuf.FieldMask]. Updatable fields:
 	//
-	//   - `display_name`
-	//   - `description`
-	//   - `labels`
+	//   * `display_name`
+	//   * `description`
+	//   * `labels`
 	UpdateMask    *fieldmaskpb.FieldMask `protobuf:"bytes,2,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -272,7 +272,7 @@ type UpdateDatasetVersionRequest struct {
 	// For the `FieldMask` definition, see
 	// [google.protobuf.FieldMask][google.protobuf.FieldMask]. Updatable fields:
 	//
-	//   - `display_name`
+	//   * `display_name`
 	UpdateMask    *fieldmaskpb.FieldMask `protobuf:"bytes,2,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -332,17 +332,17 @@ type ListDatasetsRequest struct {
 	// An expression for filtering the results of the request. For field names
 	// both snake_case and camelCase are supported.
 	//
-	//   - `display_name`: supports = and !=
-	//   - `metadata_schema_uri`: supports = and !=
-	//   - `labels` supports general map functions that is:
-	//   - `labels.key=value` - key:value equality
-	//   - `labels.key:* or labels:key - key existence
-	//   - A key including a space must be quoted. `labels."a key"`.
+	//   * `display_name`: supports = and !=
+	//   * `metadata_schema_uri`: supports = and !=
+	//   * `labels` supports general map functions that is:
+	//     * `labels.key=value` - key:value equality
+	//     * `labels.key:* or labels:key - key existence
+	//     * A key including a space must be quoted. `labels."a key"`.
 	//
 	// Some examples:
 	//
-	//   - `displayName="myDisplayName"`
-	//   - `labels.myKey="myValue"`
+	//   * `displayName="myDisplayName"`
+	//   * `labels.myKey="myValue"`
 	Filter string `protobuf:"bytes,2,opt,name=filter,proto3" json:"filter,omitempty"`
 	// The standard list page size.
 	PageSize int32 `protobuf:"varint,3,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
@@ -354,9 +354,9 @@ type ListDatasetsRequest struct {
 	// Use "desc" after a field name for descending.
 	// Supported fields:
 	//
-	//   - `display_name`
-	//   - `create_time`
-	//   - `update_time`
+	//   * `display_name`
+	//   * `create_time`
+	//   * `update_time`
 	OrderBy       string `protobuf:"bytes,6,opt,name=order_by,json=orderBy,proto3" json:"order_by,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1499,9 +1499,9 @@ type SearchDataItemsRequest struct {
 	DataLabelingJob string `protobuf:"bytes,3,opt,name=data_labeling_job,json=dataLabelingJob,proto3" json:"data_labeling_job,omitempty"`
 	// An expression for filtering the DataItem that will be returned.
 	//
-	//   - `data_item_id` - for = or !=.
-	//   - `labeled` - for = or !=.
-	//   - `has_annotation(ANNOTATION_SPEC_ID)` - true only for DataItem that
+	//   * `data_item_id` - for = or !=.
+	//   * `labeled` - for = or !=.
+	//   * `has_annotation(ANNOTATION_SPEC_ID)` - true only for DataItem that
 	//     have at least one annotation with annotation_spec_id =
 	//     `ANNOTATION_SPEC_ID` in the context of SavedQuery or DataLabelingJob.
 	//
@@ -1512,14 +1512,13 @@ type SearchDataItemsRequest struct {
 	DataItemFilter string `protobuf:"bytes,4,opt,name=data_item_filter,json=dataItemFilter,proto3" json:"data_item_filter,omitempty"`
 	// An expression for filtering the Annotations that will be returned per
 	// DataItem.
-	//   - `annotation_spec_id` - for = or !=.
+	//   * `annotation_spec_id` - for = or !=.
 	//
 	// Deprecated: Marked as deprecated in google/cloud/aiplatform/v1/dataset_service.proto.
 	AnnotationsFilter string `protobuf:"bytes,5,opt,name=annotations_filter,json=annotationsFilter,proto3" json:"annotations_filter,omitempty"`
 	// An expression that specifies what Annotations will be returned per
 	// DataItem. Annotations satisfied either of the conditions will be returned.
-	//   - `annotation_spec_id` - for = or !=.
-	//
+	//   * `annotation_spec_id` - for = or !=.
 	// Must specify `saved_query_id=` - saved query id that annotations should
 	// belong to.
 	AnnotationFilters []string `protobuf:"bytes,11,rep,name=annotation_filters,json=annotationFilters,proto3" json:"annotation_filters,omitempty"`
@@ -2304,27 +2303,27 @@ var File_google_cloud_aiplatform_v1_dataset_service_proto protoreflect.FileDescr
 
 const file_google_cloud_aiplatform_v1_dataset_service_proto_rawDesc = "" +
 	"\n" +
-	"0google/cloud/aiplatform/v1/dataset_service.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a+google/cloud/aiplatform/v1/annotation.proto\x1a0google/cloud/aiplatform/v1/annotation_spec.proto\x1a*google/cloud/aiplatform/v1/data_item.proto\x1a(google/cloud/aiplatform/v1/dataset.proto\x1a0google/cloud/aiplatform/v1/dataset_version.proto\x1a&google/cloud/aiplatform/v1/model.proto\x1a*google/cloud/aiplatform/v1/operation.proto\x1a,google/cloud/aiplatform/v1/saved_query.proto\x1a#google/longrunning/operations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\"\x9d\x01\n" +
-	"\x14CreateDatasetRequest\x12A\n" +
-	"\x06parent\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
-	"!locations.googleapis.com/LocationR\x06parent\x12B\n" +
-	"\adataset\x18\x02 \x01(\v2#.google.cloud.aiplatform.v1.DatasetB\x03\xe0A\x02R\adataset\"\x81\x01\n" +
+	"0google/cloud/aiplatform/v1/dataset_service.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a+google/cloud/aiplatform/v1/annotation.proto\x1a0google/cloud/aiplatform/v1/annotation_spec.proto\x1a*google/cloud/aiplatform/v1/data_item.proto\x1a(google/cloud/aiplatform/v1/dataset.proto\x1a0google/cloud/aiplatform/v1/dataset_version.proto\x1a&google/cloud/aiplatform/v1/model.proto\x1a*google/cloud/aiplatform/v1/operation.proto\x1a,google/cloud/aiplatform/v1/saved_query.proto\x1a#google/longrunning/operations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\"\x9f\x01\n" +
+	"\x14CreateDatasetRequest\x12B\n" +
+	"\x06parent\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
+	"!locations.googleapis.com/LocationR\x06parent\x12C\n" +
+	"\adataset\x18\x02 \x01(\v2#.google.cloud.aiplatform.v1.DatasetB\x04\xe2A\x01\x02R\adataset\"\x81\x01\n" +
 	"\x1eCreateDatasetOperationMetadata\x12_\n" +
-	"\x10generic_metadata\x18\x01 \x01(\v24.google.cloud.aiplatform.v1.GenericOperationMetadataR\x0fgenericMetadata\"\x8b\x01\n" +
-	"\x11GetDatasetRequest\x12=\n" +
-	"\x04name\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
+	"\x10generic_metadata\x18\x01 \x01(\v24.google.cloud.aiplatform.v1.GenericOperationMetadataR\x0fgenericMetadata\"\x8c\x01\n" +
+	"\x11GetDatasetRequest\x12>\n" +
+	"\x04name\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
 	"!aiplatform.googleapis.com/DatasetR\x04name\x127\n" +
-	"\tread_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskR\breadMask\"\x9c\x01\n" +
-	"\x14UpdateDatasetRequest\x12B\n" +
-	"\adataset\x18\x01 \x01(\v2#.google.cloud.aiplatform.v1.DatasetB\x03\xe0A\x02R\adataset\x12@\n" +
-	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x02R\n" +
-	"updateMask\"\xb9\x01\n" +
-	"\x1bUpdateDatasetVersionRequest\x12X\n" +
-	"\x0fdataset_version\x18\x01 \x01(\v2*.google.cloud.aiplatform.v1.DatasetVersionB\x03\xe0A\x02R\x0edatasetVersion\x12@\n" +
-	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x02R\n" +
-	"updateMask\"\x80\x02\n" +
-	"\x13ListDatasetsRequest\x12A\n" +
-	"\x06parent\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
+	"\tread_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskR\breadMask\"\x9e\x01\n" +
+	"\x14UpdateDatasetRequest\x12C\n" +
+	"\adataset\x18\x01 \x01(\v2#.google.cloud.aiplatform.v1.DatasetB\x04\xe2A\x01\x02R\adataset\x12A\n" +
+	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x02R\n" +
+	"updateMask\"\xbb\x01\n" +
+	"\x1bUpdateDatasetVersionRequest\x12Y\n" +
+	"\x0fdataset_version\x18\x01 \x01(\v2*.google.cloud.aiplatform.v1.DatasetVersionB\x04\xe2A\x01\x02R\x0edatasetVersion\x12A\n" +
+	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x02R\n" +
+	"updateMask\"\x81\x02\n" +
+	"\x13ListDatasetsRequest\x12B\n" +
+	"\x06parent\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
 	"!locations.googleapis.com/LocationR\x06parent\x12\x16\n" +
 	"\x06filter\x18\x02 \x01(\tR\x06filter\x12\x1b\n" +
 	"\tpage_size\x18\x03 \x01(\x05R\bpageSize\x12\x1d\n" +
@@ -2334,60 +2333,60 @@ const file_google_cloud_aiplatform_v1_dataset_service_proto_rawDesc = "" +
 	"\border_by\x18\x06 \x01(\tR\aorderBy\"\x7f\n" +
 	"\x14ListDatasetsResponse\x12?\n" +
 	"\bdatasets\x18\x01 \x03(\v2#.google.cloud.aiplatform.v1.DatasetR\bdatasets\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"U\n" +
-	"\x14DeleteDatasetRequest\x12=\n" +
-	"\x04name\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
-	"!aiplatform.googleapis.com/DatasetR\x04name\"\xac\x01\n" +
-	"\x11ImportDataRequest\x12=\n" +
-	"\x04name\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
-	"!aiplatform.googleapis.com/DatasetR\x04name\x12X\n" +
-	"\x0eimport_configs\x18\x02 \x03(\v2,.google.cloud.aiplatform.v1.ImportDataConfigB\x03\xe0A\x02R\rimportConfigs\"\x14\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"V\n" +
+	"\x14DeleteDatasetRequest\x12>\n" +
+	"\x04name\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
+	"!aiplatform.googleapis.com/DatasetR\x04name\"\xae\x01\n" +
+	"\x11ImportDataRequest\x12>\n" +
+	"\x04name\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
+	"!aiplatform.googleapis.com/DatasetR\x04name\x12Y\n" +
+	"\x0eimport_configs\x18\x02 \x03(\v2,.google.cloud.aiplatform.v1.ImportDataConfigB\x04\xe2A\x01\x02R\rimportConfigs\"\x14\n" +
 	"\x12ImportDataResponse\"~\n" +
 	"\x1bImportDataOperationMetadata\x12_\n" +
-	"\x10generic_metadata\x18\x01 \x01(\v24.google.cloud.aiplatform.v1.GenericOperationMetadataR\x0fgenericMetadata\"\xaa\x01\n" +
-	"\x11ExportDataRequest\x12=\n" +
-	"\x04name\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
-	"!aiplatform.googleapis.com/DatasetR\x04name\x12V\n" +
-	"\rexport_config\x18\x02 \x01(\v2,.google.cloud.aiplatform.v1.ExportDataConfigB\x03\xe0A\x02R\fexportConfig\"\x87\x01\n" +
+	"\x10generic_metadata\x18\x01 \x01(\v24.google.cloud.aiplatform.v1.GenericOperationMetadataR\x0fgenericMetadata\"\xac\x01\n" +
+	"\x11ExportDataRequest\x12>\n" +
+	"\x04name\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
+	"!aiplatform.googleapis.com/DatasetR\x04name\x12W\n" +
+	"\rexport_config\x18\x02 \x01(\v2,.google.cloud.aiplatform.v1.ExportDataConfigB\x04\xe2A\x01\x02R\fexportConfig\"\x87\x01\n" +
 	"\x12ExportDataResponse\x12%\n" +
 	"\x0eexported_files\x18\x01 \x03(\tR\rexportedFiles\x12J\n" +
 	"\n" +
 	"data_stats\x18\x02 \x01(\v2+.google.cloud.aiplatform.v1.Model.DataStatsR\tdataStats\"\xb0\x01\n" +
 	"\x1bExportDataOperationMetadata\x12_\n" +
 	"\x10generic_metadata\x18\x01 \x01(\v24.google.cloud.aiplatform.v1.GenericOperationMetadataR\x0fgenericMetadata\x120\n" +
-	"\x14gcs_output_directory\x18\x02 \x01(\tR\x12gcsOutputDirectory\"\xba\x01\n" +
-	"\x1bCreateDatasetVersionRequest\x12A\n" +
-	"\x06parent\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
-	"!aiplatform.googleapis.com/DatasetR\x06parent\x12X\n" +
-	"\x0fdataset_version\x18\x02 \x01(\v2*.google.cloud.aiplatform.v1.DatasetVersionB\x03\xe0A\x02R\x0edatasetVersion\"\x88\x01\n" +
+	"\x14gcs_output_directory\x18\x02 \x01(\tR\x12gcsOutputDirectory\"\xbc\x01\n" +
+	"\x1bCreateDatasetVersionRequest\x12B\n" +
+	"\x06parent\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
+	"!aiplatform.googleapis.com/DatasetR\x06parent\x12Y\n" +
+	"\x0fdataset_version\x18\x02 \x01(\v2*.google.cloud.aiplatform.v1.DatasetVersionB\x04\xe2A\x01\x02R\x0edatasetVersion\"\x88\x01\n" +
 	"%CreateDatasetVersionOperationMetadata\x12_\n" +
-	"\x10generic_metadata\x18\x01 \x01(\v24.google.cloud.aiplatform.v1.GenericOperationMetadataR\x0fgenericMetadata\"c\n" +
-	"\x1bDeleteDatasetVersionRequest\x12D\n" +
-	"\x04name\x18\x01 \x01(\tB0\xe0A\x02\xfaA*\n" +
-	"(aiplatform.googleapis.com/DatasetVersionR\x04name\"\x99\x01\n" +
-	"\x18GetDatasetVersionRequest\x12D\n" +
-	"\x04name\x18\x01 \x01(\tB0\xe0A\x02\xfaA*\n" +
+	"\x10generic_metadata\x18\x01 \x01(\v24.google.cloud.aiplatform.v1.GenericOperationMetadataR\x0fgenericMetadata\"d\n" +
+	"\x1bDeleteDatasetVersionRequest\x12E\n" +
+	"\x04name\x18\x01 \x01(\tB1\xe2A\x01\x02\xfaA*\n" +
+	"(aiplatform.googleapis.com/DatasetVersionR\x04name\"\x9a\x01\n" +
+	"\x18GetDatasetVersionRequest\x12E\n" +
+	"\x04name\x18\x01 \x01(\tB1\xe2A\x01\x02\xfaA*\n" +
 	"(aiplatform.googleapis.com/DatasetVersionR\x04name\x127\n" +
-	"\tread_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskR\breadMask\"\xa0\x02\n" +
-	"\x1aListDatasetVersionsRequest\x12A\n" +
-	"\x06parent\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
-	"!aiplatform.googleapis.com/DatasetR\x06parent\x12\x1b\n" +
-	"\x06filter\x18\x02 \x01(\tB\x03\xe0A\x01R\x06filter\x12 \n" +
-	"\tpage_size\x18\x03 \x01(\x05B\x03\xe0A\x01R\bpageSize\x12\"\n" +
+	"\tread_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskR\breadMask\"\xa6\x02\n" +
+	"\x1aListDatasetVersionsRequest\x12B\n" +
+	"\x06parent\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
+	"!aiplatform.googleapis.com/DatasetR\x06parent\x12\x1c\n" +
+	"\x06filter\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\x06filter\x12!\n" +
+	"\tpage_size\x18\x03 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
 	"\n" +
-	"page_token\x18\x04 \x01(\tB\x03\xe0A\x01R\tpageToken\x12<\n" +
-	"\tread_mask\x18\x05 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x01R\breadMask\x12\x1e\n" +
-	"\border_by\x18\x06 \x01(\tB\x03\xe0A\x01R\aorderBy\"\x9c\x01\n" +
+	"page_token\x18\x04 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\x12=\n" +
+	"\tread_mask\x18\x05 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x01R\breadMask\x12\x1f\n" +
+	"\border_by\x18\x06 \x01(\tB\x04\xe2A\x01\x01R\aorderBy\"\x9c\x01\n" +
 	"\x1bListDatasetVersionsResponse\x12U\n" +
 	"\x10dataset_versions\x18\x01 \x03(\v2*.google.cloud.aiplatform.v1.DatasetVersionR\x0fdatasetVersions\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"d\n" +
-	"\x1cRestoreDatasetVersionRequest\x12D\n" +
-	"\x04name\x18\x01 \x01(\tB0\xe0A\x02\xfaA*\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"e\n" +
+	"\x1cRestoreDatasetVersionRequest\x12E\n" +
+	"\x04name\x18\x01 \x01(\tB1\xe2A\x01\x02\xfaA*\n" +
 	"(aiplatform.googleapis.com/DatasetVersionR\x04name\"\x89\x01\n" +
 	"&RestoreDatasetVersionOperationMetadata\x12_\n" +
-	"\x10generic_metadata\x18\x01 \x01(\v24.google.cloud.aiplatform.v1.GenericOperationMetadataR\x0fgenericMetadata\"\x81\x02\n" +
-	"\x14ListDataItemsRequest\x12A\n" +
-	"\x06parent\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
+	"\x10generic_metadata\x18\x01 \x01(\v24.google.cloud.aiplatform.v1.GenericOperationMetadataR\x0fgenericMetadata\"\x82\x02\n" +
+	"\x14ListDataItemsRequest\x12B\n" +
+	"\x06parent\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
 	"!aiplatform.googleapis.com/DatasetR\x06parent\x12\x16\n" +
 	"\x06filter\x18\x02 \x01(\tR\x06filter\x12\x1b\n" +
 	"\tpage_size\x18\x03 \x01(\x05R\bpageSize\x12\x1d\n" +
@@ -2398,11 +2397,11 @@ const file_google_cloud_aiplatform_v1_dataset_service_proto_rawDesc = "" +
 	"\x15ListDataItemsResponse\x12C\n" +
 	"\n" +
 	"data_items\x18\x01 \x03(\v2$.google.cloud.aiplatform.v1.DataItemR\tdataItems\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xac\x06\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xae\x06\n" +
 	"\x16SearchDataItemsRequest\x12-\n" +
 	"\x12order_by_data_item\x18\f \x01(\tH\x00R\x0forderByDataItem\x12v\n" +
-	"\x13order_by_annotation\x18\r \x01(\v2D.google.cloud.aiplatform.v1.SearchDataItemsRequest.OrderByAnnotationH\x00R\x11orderByAnnotation\x12C\n" +
-	"\adataset\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
+	"\x13order_by_annotation\x18\r \x01(\v2D.google.cloud.aiplatform.v1.SearchDataItemsRequest.OrderByAnnotationH\x00R\x11orderByAnnotation\x12D\n" +
+	"\adataset\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
 	"!aiplatform.googleapis.com/DatasetR\adataset\x12L\n" +
 	"\vsaved_query\x18\x02 \x01(\tB+\xfaA&\n" +
 	"$aiplatform.googleapis.com/SavedQuery\x18\x01R\n" +
@@ -2418,9 +2417,9 @@ const file_google_cloud_aiplatform_v1_dataset_service_proto_rawDesc = "" +
 	"\border_by\x18\t \x01(\tB\x02\x18\x01R\aorderBy\x12\x1d\n" +
 	"\n" +
 	"page_token\x18\n" +
-	" \x01(\tR\tpageToken\x1aT\n" +
-	"\x11OrderByAnnotation\x12$\n" +
-	"\vsaved_query\x18\x01 \x01(\tB\x03\xe0A\x02R\n" +
+	" \x01(\tR\tpageToken\x1aU\n" +
+	"\x11OrderByAnnotation\x12%\n" +
+	"\vsaved_query\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\n" +
 	"savedQuery\x12\x19\n" +
 	"\border_by\x18\x02 \x01(\tR\aorderByB\a\n" +
 	"\x05order\"\x93\x01\n" +
@@ -2430,9 +2429,9 @@ const file_google_cloud_aiplatform_v1_dataset_service_proto_rawDesc = "" +
 	"\fDataItemView\x12A\n" +
 	"\tdata_item\x18\x01 \x01(\v2$.google.cloud.aiplatform.v1.DataItemR\bdataItem\x12H\n" +
 	"\vannotations\x18\x02 \x03(\v2&.google.cloud.aiplatform.v1.AnnotationR\vannotations\x12:\n" +
-	"\x19has_truncated_annotations\x18\x03 \x01(\bR\x17hasTruncatedAnnotations\"\x84\x02\n" +
-	"\x17ListSavedQueriesRequest\x12A\n" +
-	"\x06parent\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
+	"\x19has_truncated_annotations\x18\x03 \x01(\bR\x17hasTruncatedAnnotations\"\x85\x02\n" +
+	"\x17ListSavedQueriesRequest\x12B\n" +
+	"\x06parent\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
 	"!aiplatform.googleapis.com/DatasetR\x06parent\x12\x16\n" +
 	"\x06filter\x18\x02 \x01(\tR\x06filter\x12\x1b\n" +
 	"\tpage_size\x18\x03 \x01(\x05R\bpageSize\x12\x1d\n" +
@@ -2442,16 +2441,16 @@ const file_google_cloud_aiplatform_v1_dataset_service_proto_rawDesc = "" +
 	"\border_by\x18\x06 \x01(\tR\aorderBy\"\x8f\x01\n" +
 	"\x18ListSavedQueriesResponse\x12K\n" +
 	"\rsaved_queries\x18\x01 \x03(\v2&.google.cloud.aiplatform.v1.SavedQueryR\fsavedQueries\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"[\n" +
-	"\x17DeleteSavedQueryRequest\x12@\n" +
-	"\x04name\x18\x01 \x01(\tB,\xe0A\x02\xfaA&\n" +
-	"$aiplatform.googleapis.com/SavedQueryR\x04name\"\x99\x01\n" +
-	"\x18GetAnnotationSpecRequest\x12D\n" +
-	"\x04name\x18\x01 \x01(\tB0\xe0A\x02\xfaA*\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\\\n" +
+	"\x17DeleteSavedQueryRequest\x12A\n" +
+	"\x04name\x18\x01 \x01(\tB-\xe2A\x01\x02\xfaA&\n" +
+	"$aiplatform.googleapis.com/SavedQueryR\x04name\"\x9a\x01\n" +
+	"\x18GetAnnotationSpecRequest\x12E\n" +
+	"\x04name\x18\x01 \x01(\tB1\xe2A\x01\x02\xfaA*\n" +
 	"(aiplatform.googleapis.com/AnnotationSpecR\x04name\x127\n" +
-	"\tread_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskR\breadMask\"\x84\x02\n" +
-	"\x16ListAnnotationsRequest\x12B\n" +
-	"\x06parent\x18\x01 \x01(\tB*\xe0A\x02\xfaA$\n" +
+	"\tread_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskR\breadMask\"\x85\x02\n" +
+	"\x16ListAnnotationsRequest\x12C\n" +
+	"\x06parent\x18\x01 \x01(\tB+\xe2A\x01\x02\xfaA$\n" +
 	"\"aiplatform.googleapis.com/DataItemR\x06parent\x12\x16\n" +
 	"\x06filter\x18\x02 \x01(\tR\x06filter\x12\x1b\n" +
 	"\tpage_size\x18\x03 \x01(\x05R\bpageSize\x12\x1d\n" +

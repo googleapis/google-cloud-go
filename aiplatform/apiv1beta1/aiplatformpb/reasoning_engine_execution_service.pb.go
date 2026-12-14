@@ -383,37 +383,142 @@ func (x *AsyncQueryReasoningEngineResponse) GetOutputGcsUri() string {
 	return ""
 }
 
+// Request message for
+// [ReasoningEngineExecutionService.CancelAsyncQueryReasoningEngine][google.cloud.aiplatform.v1beta1.ReasoningEngineExecutionService.CancelAsyncQueryReasoningEngine].
+type CancelAsyncQueryReasoningEngineRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. The name of the ReasoningEngine resource to use.
+	// Format:
+	// `projects/{project}/locations/{location}/reasoningEngines/{reasoning_engine}`
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// Required. The name of the longrunning operation returned from
+	// AsyncQueryReasoningEngine.
+	// Format:
+	// `projects/{project}/locations/{location}/operations/{operation}`
+	OperationName string `protobuf:"bytes,2,opt,name=operation_name,json=operationName,proto3" json:"operation_name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CancelAsyncQueryReasoningEngineRequest) Reset() {
+	*x = CancelAsyncQueryReasoningEngineRequest{}
+	mi := &file_google_cloud_aiplatform_v1beta1_reasoning_engine_execution_service_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CancelAsyncQueryReasoningEngineRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CancelAsyncQueryReasoningEngineRequest) ProtoMessage() {}
+
+func (x *CancelAsyncQueryReasoningEngineRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_aiplatform_v1beta1_reasoning_engine_execution_service_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CancelAsyncQueryReasoningEngineRequest.ProtoReflect.Descriptor instead.
+func (*CancelAsyncQueryReasoningEngineRequest) Descriptor() ([]byte, []int) {
+	return file_google_cloud_aiplatform_v1beta1_reasoning_engine_execution_service_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *CancelAsyncQueryReasoningEngineRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *CancelAsyncQueryReasoningEngineRequest) GetOperationName() string {
+	if x != nil {
+		return x.OperationName
+	}
+	return ""
+}
+
+// Response message for
+// [ReasoningEngineExecutionService.CancelAsyncQueryReasoningEngine][google.cloud.aiplatform.v1beta1.ReasoningEngineExecutionService.CancelAsyncQueryReasoningEngine].
+type CancelAsyncQueryReasoningEngineResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CancelAsyncQueryReasoningEngineResponse) Reset() {
+	*x = CancelAsyncQueryReasoningEngineResponse{}
+	mi := &file_google_cloud_aiplatform_v1beta1_reasoning_engine_execution_service_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CancelAsyncQueryReasoningEngineResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CancelAsyncQueryReasoningEngineResponse) ProtoMessage() {}
+
+func (x *CancelAsyncQueryReasoningEngineResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_aiplatform_v1beta1_reasoning_engine_execution_service_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CancelAsyncQueryReasoningEngineResponse.ProtoReflect.Descriptor instead.
+func (*CancelAsyncQueryReasoningEngineResponse) Descriptor() ([]byte, []int) {
+	return file_google_cloud_aiplatform_v1beta1_reasoning_engine_execution_service_proto_rawDescGZIP(), []int{7}
+}
+
 var File_google_cloud_aiplatform_v1beta1_reasoning_engine_execution_service_proto protoreflect.FileDescriptor
 
 const file_google_cloud_aiplatform_v1beta1_reasoning_engine_execution_service_proto_rawDesc = "" +
 	"\n" +
-	"Hgoogle/cloud/aiplatform/v1beta1/reasoning_engine_execution_service.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/httpbody.proto\x1a\x19google/api/resource.proto\x1a/google/cloud/aiplatform/v1beta1/operation.proto\x1a#google/longrunning/operations.proto\x1a\x1cgoogle/protobuf/struct.proto\"\xc0\x01\n" +
-	"\x1bQueryReasoningEngineRequest\x12E\n" +
-	"\x04name\x18\x01 \x01(\tB1\xe0A\x02\xfaA+\n" +
-	")aiplatform.googleapis.com/ReasoningEngineR\x04name\x122\n" +
-	"\x05input\x18\x02 \x01(\v2\x17.google.protobuf.StructB\x03\xe0A\x01R\x05input\x12&\n" +
-	"\fclass_method\x18\x03 \x01(\tB\x03\xe0A\x01R\vclassMethod\"N\n" +
+	"Hgoogle/cloud/aiplatform/v1beta1/reasoning_engine_execution_service.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/httpbody.proto\x1a\x19google/api/resource.proto\x1a/google/cloud/aiplatform/v1beta1/operation.proto\x1a#google/longrunning/operations.proto\x1a\x1cgoogle/protobuf/struct.proto\"\xc3\x01\n" +
+	"\x1bQueryReasoningEngineRequest\x12F\n" +
+	"\x04name\x18\x01 \x01(\tB2\xe2A\x01\x02\xfaA+\n" +
+	")aiplatform.googleapis.com/ReasoningEngineR\x04name\x123\n" +
+	"\x05input\x18\x02 \x01(\v2\x17.google.protobuf.StructB\x04\xe2A\x01\x01R\x05input\x12'\n" +
+	"\fclass_method\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\vclassMethod\"N\n" +
 	"\x1cQueryReasoningEngineResponse\x12.\n" +
-	"\x06output\x18\x01 \x01(\v2\x16.google.protobuf.ValueR\x06output\"\xc6\x01\n" +
-	"!StreamQueryReasoningEngineRequest\x12E\n" +
-	"\x04name\x18\x01 \x01(\tB1\xe0A\x02\xfaA+\n" +
-	")aiplatform.googleapis.com/ReasoningEngineR\x04name\x122\n" +
-	"\x05input\x18\x02 \x01(\v2\x17.google.protobuf.StructB\x03\xe0A\x01R\x05input\x12&\n" +
-	"\fclass_method\x18\x03 \x01(\tB\x03\xe0A\x01R\vclassMethod\"\xbd\x01\n" +
-	" AsyncQueryReasoningEngineRequest\x12E\n" +
-	"\x04name\x18\x01 \x01(\tB1\xe0A\x02\xfaA+\n" +
-	")aiplatform.googleapis.com/ReasoningEngineR\x04name\x12'\n" +
-	"\rinput_gcs_uri\x18\x02 \x01(\tB\x03\xe0A\x01R\vinputGcsUri\x12)\n" +
-	"\x0eoutput_gcs_uri\x18\x03 \x01(\tB\x03\xe0A\x01R\foutputGcsUri\"\x92\x01\n" +
+	"\x06output\x18\x01 \x01(\v2\x16.google.protobuf.ValueR\x06output\"\xc9\x01\n" +
+	"!StreamQueryReasoningEngineRequest\x12F\n" +
+	"\x04name\x18\x01 \x01(\tB2\xe2A\x01\x02\xfaA+\n" +
+	")aiplatform.googleapis.com/ReasoningEngineR\x04name\x123\n" +
+	"\x05input\x18\x02 \x01(\v2\x17.google.protobuf.StructB\x04\xe2A\x01\x01R\x05input\x12'\n" +
+	"\fclass_method\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\vclassMethod\"\xc0\x01\n" +
+	" AsyncQueryReasoningEngineRequest\x12F\n" +
+	"\x04name\x18\x01 \x01(\tB2\xe2A\x01\x02\xfaA+\n" +
+	")aiplatform.googleapis.com/ReasoningEngineR\x04name\x12(\n" +
+	"\rinput_gcs_uri\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\vinputGcsUri\x12*\n" +
+	"\x0eoutput_gcs_uri\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\foutputGcsUri\"\x92\x01\n" +
 	"*AsyncQueryReasoningEngineOperationMetadata\x12d\n" +
 	"\x10generic_metadata\x18\x01 \x01(\v29.google.cloud.aiplatform.v1beta1.GenericOperationMetadataR\x0fgenericMetadata\"I\n" +
 	"!AsyncQueryReasoningEngineResponse\x12$\n" +
-	"\x0eoutput_gcs_uri\x18\x01 \x01(\tR\foutputGcsUri2\xdc\a\n" +
-	"\x1fReasoningEngineExecutionService\x12\x8e\x02\n" +
-	"\x14QueryReasoningEngine\x12<.google.cloud.aiplatform.v1beta1.QueryReasoningEngineRequest\x1a=.google.cloud.aiplatform.v1beta1.QueryReasoningEngineResponse\"y\x82\xd3\xe4\x93\x02s:\x01*Z-:\x01*\"(/v1beta1/{name=reasoningEngines/*}:query\"?/v1beta1/{name=projects/*/locations/*/reasoningEngines/*}:query\x12\x80\x02\n" +
-	"\x1aStreamQueryReasoningEngine\x12B.google.cloud.aiplatform.v1beta1.StreamQueryReasoningEngineRequest\x1a\x14.google.api.HttpBody\"\x85\x01\x82\xd3\xe4\x93\x02\x7f:\x01*Z3:\x01*\"./v1beta1/{name=reasoningEngines/*}:streamQuery\"E/v1beta1/{name=projects/*/locations/*/reasoningEngines/*}:streamQuery0\x01\x12\xd5\x02\n" +
+	"\x0eoutput_gcs_uri\x18\x01 \x01(\tR\foutputGcsUri\"\x9d\x01\n" +
+	"&CancelAsyncQueryReasoningEngineRequest\x12F\n" +
+	"\x04name\x18\x01 \x01(\tB2\xe2A\x01\x02\xfaA+\n" +
+	")aiplatform.googleapis.com/ReasoningEngineR\x04name\x12+\n" +
+	"\x0eoperation_name\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\roperationName\")\n" +
+	"'CancelAsyncQueryReasoningEngineResponse2\xe1\v\n" +
+	"\x1fReasoningEngineExecutionService\x12\xe9\x02\n" +
+	"\x14QueryReasoningEngine\x12<.google.cloud.aiplatform.v1beta1.QueryReasoningEngineRequest\x1a=.google.cloud.aiplatform.v1beta1.QueryReasoningEngineResponse\"\xd3\x01\x82\xd3\xe4\x93\x02\xcc\x01:\x01*ZW:\x01*\"R/v1beta1/{name=projects/*/locations/*/reasoningEngines/*/runtimeRevisions/*}:queryZ-:\x01*\"(/v1beta1/{name=reasoningEngines/*}:query\"?/v1beta1/{name=projects/*/locations/*/reasoningEngines/*}:query\x12\xe0\x02\n" +
+	"\x1aStreamQueryReasoningEngine\x12B.google.cloud.aiplatform.v1beta1.StreamQueryReasoningEngineRequest\x1a\x14.google.api.HttpBody\"\xe5\x01\x82\xd3\xe4\x93\x02\xde\x01:\x01*Z]:\x01*\"X/v1beta1/{name=projects/*/locations/*/reasoningEngines/*/runtimeRevisions/*}:streamQueryZ3:\x01*\"./v1beta1/{name=reasoningEngines/*}:streamQuery\"E/v1beta1/{name=projects/*/locations/*/reasoningEngines/*}:streamQuery0\x01\x12\xd5\x02\n" +
 	"\x19AsyncQueryReasoningEngine\x12A.google.cloud.aiplatform.v1beta1.AsyncQueryReasoningEngineRequest\x1a\x1d.google.longrunning.Operation\"\xd5\x01\xcaAO\n" +
-	"!AsyncQueryReasoningEngineResponse\x12*AsyncQueryReasoningEngineOperationMetadata\x82\xd3\xe4\x93\x02}:\x01*Z2:\x01*\"-/v1beta1/{name=reasoningEngines/*}:asyncQuery\"D/v1beta1/{name=projects/*/locations/*/reasoningEngines/*}:asyncQuery\x1aM\xcaA\x19aiplatform.googleapis.com\xd2A.https://www.googleapis.com/auth/cloud-platformB\xfb\x01\n" +
+	"!AsyncQueryReasoningEngineResponse\x12*AsyncQueryReasoningEngineOperationMetadata\x82\xd3\xe4\x93\x02}:\x01*Z2:\x01*\"-/v1beta1/{name=reasoningEngines/*}:asyncQuery\"D/v1beta1/{name=projects/*/locations/*/reasoningEngines/*}:asyncQuery\x12\xc7\x02\n" +
+	"\x1fCancelAsyncQueryReasoningEngine\x12G.google.cloud.aiplatform.v1beta1.CancelAsyncQueryReasoningEngineRequest\x1aH.google.cloud.aiplatform.v1beta1.CancelAsyncQueryReasoningEngineResponse\"\x90\x01\x82\xd3\xe4\x93\x02\x89\x01:\x01*Z8:\x01*\"3/v1beta1/{name=reasoningEngines/*}:cancelAsyncQuery\"J/v1beta1/{name=projects/*/locations/*/reasoningEngines/*}:cancelAsyncQuery\x1aM\xcaA\x19aiplatform.googleapis.com\xd2A.https://www.googleapis.com/auth/cloud-platformB\xfb\x01\n" +
 	"#com.google.cloud.aiplatform.v1beta1B$ReasoningEngineExecutionServiceProtoP\x01ZCcloud.google.com/go/aiplatform/apiv1beta1/aiplatformpb;aiplatformpb\xaa\x02\x1fGoogle.Cloud.AIPlatform.V1Beta1\xca\x02\x1fGoogle\\Cloud\\AIPlatform\\V1beta1\xea\x02\"Google::Cloud::AIPlatform::V1beta1b\x06proto3"
 
 var (
@@ -428,7 +533,7 @@ func file_google_cloud_aiplatform_v1beta1_reasoning_engine_execution_service_pro
 	return file_google_cloud_aiplatform_v1beta1_reasoning_engine_execution_service_proto_rawDescData
 }
 
-var file_google_cloud_aiplatform_v1beta1_reasoning_engine_execution_service_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
+var file_google_cloud_aiplatform_v1beta1_reasoning_engine_execution_service_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
 var file_google_cloud_aiplatform_v1beta1_reasoning_engine_execution_service_proto_goTypes = []any{
 	(*QueryReasoningEngineRequest)(nil),                // 0: google.cloud.aiplatform.v1beta1.QueryReasoningEngineRequest
 	(*QueryReasoningEngineResponse)(nil),               // 1: google.cloud.aiplatform.v1beta1.QueryReasoningEngineResponse
@@ -436,25 +541,29 @@ var file_google_cloud_aiplatform_v1beta1_reasoning_engine_execution_service_prot
 	(*AsyncQueryReasoningEngineRequest)(nil),           // 3: google.cloud.aiplatform.v1beta1.AsyncQueryReasoningEngineRequest
 	(*AsyncQueryReasoningEngineOperationMetadata)(nil), // 4: google.cloud.aiplatform.v1beta1.AsyncQueryReasoningEngineOperationMetadata
 	(*AsyncQueryReasoningEngineResponse)(nil),          // 5: google.cloud.aiplatform.v1beta1.AsyncQueryReasoningEngineResponse
-	(*structpb.Struct)(nil),                            // 6: google.protobuf.Struct
-	(*structpb.Value)(nil),                             // 7: google.protobuf.Value
-	(*GenericOperationMetadata)(nil),                   // 8: google.cloud.aiplatform.v1beta1.GenericOperationMetadata
-	(*httpbody.HttpBody)(nil),                          // 9: google.api.HttpBody
-	(*longrunningpb.Operation)(nil),                    // 10: google.longrunning.Operation
+	(*CancelAsyncQueryReasoningEngineRequest)(nil),     // 6: google.cloud.aiplatform.v1beta1.CancelAsyncQueryReasoningEngineRequest
+	(*CancelAsyncQueryReasoningEngineResponse)(nil),    // 7: google.cloud.aiplatform.v1beta1.CancelAsyncQueryReasoningEngineResponse
+	(*structpb.Struct)(nil),                            // 8: google.protobuf.Struct
+	(*structpb.Value)(nil),                             // 9: google.protobuf.Value
+	(*GenericOperationMetadata)(nil),                   // 10: google.cloud.aiplatform.v1beta1.GenericOperationMetadata
+	(*httpbody.HttpBody)(nil),                          // 11: google.api.HttpBody
+	(*longrunningpb.Operation)(nil),                    // 12: google.longrunning.Operation
 }
 var file_google_cloud_aiplatform_v1beta1_reasoning_engine_execution_service_proto_depIdxs = []int32{
-	6,  // 0: google.cloud.aiplatform.v1beta1.QueryReasoningEngineRequest.input:type_name -> google.protobuf.Struct
-	7,  // 1: google.cloud.aiplatform.v1beta1.QueryReasoningEngineResponse.output:type_name -> google.protobuf.Value
-	6,  // 2: google.cloud.aiplatform.v1beta1.StreamQueryReasoningEngineRequest.input:type_name -> google.protobuf.Struct
-	8,  // 3: google.cloud.aiplatform.v1beta1.AsyncQueryReasoningEngineOperationMetadata.generic_metadata:type_name -> google.cloud.aiplatform.v1beta1.GenericOperationMetadata
+	8,  // 0: google.cloud.aiplatform.v1beta1.QueryReasoningEngineRequest.input:type_name -> google.protobuf.Struct
+	9,  // 1: google.cloud.aiplatform.v1beta1.QueryReasoningEngineResponse.output:type_name -> google.protobuf.Value
+	8,  // 2: google.cloud.aiplatform.v1beta1.StreamQueryReasoningEngineRequest.input:type_name -> google.protobuf.Struct
+	10, // 3: google.cloud.aiplatform.v1beta1.AsyncQueryReasoningEngineOperationMetadata.generic_metadata:type_name -> google.cloud.aiplatform.v1beta1.GenericOperationMetadata
 	0,  // 4: google.cloud.aiplatform.v1beta1.ReasoningEngineExecutionService.QueryReasoningEngine:input_type -> google.cloud.aiplatform.v1beta1.QueryReasoningEngineRequest
 	2,  // 5: google.cloud.aiplatform.v1beta1.ReasoningEngineExecutionService.StreamQueryReasoningEngine:input_type -> google.cloud.aiplatform.v1beta1.StreamQueryReasoningEngineRequest
 	3,  // 6: google.cloud.aiplatform.v1beta1.ReasoningEngineExecutionService.AsyncQueryReasoningEngine:input_type -> google.cloud.aiplatform.v1beta1.AsyncQueryReasoningEngineRequest
-	1,  // 7: google.cloud.aiplatform.v1beta1.ReasoningEngineExecutionService.QueryReasoningEngine:output_type -> google.cloud.aiplatform.v1beta1.QueryReasoningEngineResponse
-	9,  // 8: google.cloud.aiplatform.v1beta1.ReasoningEngineExecutionService.StreamQueryReasoningEngine:output_type -> google.api.HttpBody
-	10, // 9: google.cloud.aiplatform.v1beta1.ReasoningEngineExecutionService.AsyncQueryReasoningEngine:output_type -> google.longrunning.Operation
-	7,  // [7:10] is the sub-list for method output_type
-	4,  // [4:7] is the sub-list for method input_type
+	6,  // 7: google.cloud.aiplatform.v1beta1.ReasoningEngineExecutionService.CancelAsyncQueryReasoningEngine:input_type -> google.cloud.aiplatform.v1beta1.CancelAsyncQueryReasoningEngineRequest
+	1,  // 8: google.cloud.aiplatform.v1beta1.ReasoningEngineExecutionService.QueryReasoningEngine:output_type -> google.cloud.aiplatform.v1beta1.QueryReasoningEngineResponse
+	11, // 9: google.cloud.aiplatform.v1beta1.ReasoningEngineExecutionService.StreamQueryReasoningEngine:output_type -> google.api.HttpBody
+	12, // 10: google.cloud.aiplatform.v1beta1.ReasoningEngineExecutionService.AsyncQueryReasoningEngine:output_type -> google.longrunning.Operation
+	7,  // 11: google.cloud.aiplatform.v1beta1.ReasoningEngineExecutionService.CancelAsyncQueryReasoningEngine:output_type -> google.cloud.aiplatform.v1beta1.CancelAsyncQueryReasoningEngineResponse
+	8,  // [8:12] is the sub-list for method output_type
+	4,  // [4:8] is the sub-list for method input_type
 	4,  // [4:4] is the sub-list for extension type_name
 	4,  // [4:4] is the sub-list for extension extendee
 	0,  // [0:4] is the sub-list for field type_name
@@ -472,7 +581,7 @@ func file_google_cloud_aiplatform_v1beta1_reasoning_engine_execution_service_pro
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_google_cloud_aiplatform_v1beta1_reasoning_engine_execution_service_proto_rawDesc), len(file_google_cloud_aiplatform_v1beta1_reasoning_engine_execution_service_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   6,
+			NumMessages:   8,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

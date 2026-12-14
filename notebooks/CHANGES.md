@@ -1,6 +1,13 @@
 # Changes
 
 
+## [1.21.0](https://github.com/googleapis/google-cloud-go/compare/notebooks/v1.20.1...notebooks/v1.21.0) (2026-12-14)
+
+
+### Features
+
+* Update librarian version to v0.58.0 ([#21162](https://github.com/googleapis/google-cloud-go/issues/21162)) ([a8a77c4](https://github.com/googleapis/google-cloud-go/commit/a8a77c41b49c9247f9908c6e49c8682eb094b3dd))
+
 ## [1.20.1](https://github.com/googleapis/google-cloud-go/compare/notebooks/v1.20.0...notebooks/v1.20.1) (2026-10-28)
 
 

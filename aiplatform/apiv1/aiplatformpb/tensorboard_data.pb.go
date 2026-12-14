@@ -437,12 +437,12 @@ var File_google_cloud_aiplatform_v1_tensorboard_data_proto protoreflect.FileDesc
 
 const file_google_cloud_aiplatform_v1_tensorboard_data_proto_rawDesc = "" +
 	"\n" +
-	"1google/cloud/aiplatform/v1/tensorboard_data.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a8google/cloud/aiplatform/v1/tensorboard_time_series.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x84\x02\n" +
-	"\x0eTimeSeriesData\x12@\n" +
-	"\x1atensorboard_time_series_id\x18\x01 \x01(\tB\x03\xe0A\x02R\x17tensorboardTimeSeriesId\x12b\n" +
+	"1google/cloud/aiplatform/v1/tensorboard_data.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a8google/cloud/aiplatform/v1/tensorboard_time_series.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x85\x02\n" +
+	"\x0eTimeSeriesData\x12A\n" +
+	"\x1atensorboard_time_series_id\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x17tensorboardTimeSeriesId\x12a\n" +
 	"\n" +
-	"value_type\x18\x02 \x01(\x0e2;.google.cloud.aiplatform.v1.TensorboardTimeSeries.ValueTypeB\x06\xe0A\x02\xe0A\x05R\tvalueType\x12L\n" +
-	"\x06values\x18\x03 \x03(\v2/.google.cloud.aiplatform.v1.TimeSeriesDataPointB\x03\xe0A\x02R\x06values\"\xbf\x02\n" +
+	"value_type\x18\x02 \x01(\x0e2;.google.cloud.aiplatform.v1.TensorboardTimeSeries.ValueTypeB\x05\xe2A\x02\x02\x05R\tvalueType\x12M\n" +
+	"\x06values\x18\x03 \x03(\v2/.google.cloud.aiplatform.v1.TimeSeriesDataPointB\x04\xe2A\x01\x02R\x06values\"\xbf\x02\n" +
 	"\x13TimeSeriesDataPoint\x12<\n" +
 	"\x06scalar\x18\x03 \x01(\v2\".google.cloud.aiplatform.v1.ScalarH\x00R\x06scalar\x12G\n" +
 	"\x06tensor\x18\x04 \x01(\v2-.google.cloud.aiplatform.v1.TensorboardTensorH\x00R\x06tensor\x12K\n" +
@@ -451,15 +451,15 @@ const file_google_cloud_aiplatform_v1_tensorboard_data_proto_rawDesc = "" +
 	"\x04step\x18\x02 \x01(\x03R\x04stepB\a\n" +
 	"\x05value\"\x1e\n" +
 	"\x06Scalar\x12\x14\n" +
-	"\x05value\x18\x01 \x01(\x01R\x05value\"Z\n" +
-	"\x11TensorboardTensor\x12\x19\n" +
-	"\x05value\x18\x01 \x01(\fB\x03\xe0A\x02R\x05value\x12*\n" +
-	"\x0eversion_number\x18\x02 \x01(\x05B\x03\xe0A\x01R\rversionNumber\"^\n" +
+	"\x05value\x18\x01 \x01(\x01R\x05value\"\\\n" +
+	"\x11TensorboardTensor\x12\x1a\n" +
+	"\x05value\x18\x01 \x01(\fB\x04\xe2A\x01\x02R\x05value\x12+\n" +
+	"\x0eversion_number\x18\x02 \x01(\x05B\x04\xe2A\x01\x01R\rversionNumber\"^\n" +
 	"\x17TensorboardBlobSequence\x12C\n" +
-	"\x06values\x18\x01 \x03(\v2+.google.cloud.aiplatform.v1.TensorboardBlobR\x06values\"?\n" +
-	"\x0fTensorboardBlob\x12\x13\n" +
-	"\x02id\x18\x01 \x01(\tB\x03\xe0A\x03R\x02id\x12\x17\n" +
-	"\x04data\x18\x02 \x01(\fB\x03\xe0A\x01R\x04dataB\xd2\x01\n" +
+	"\x06values\x18\x01 \x03(\v2+.google.cloud.aiplatform.v1.TensorboardBlobR\x06values\"A\n" +
+	"\x0fTensorboardBlob\x12\x14\n" +
+	"\x02id\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\x02id\x12\x18\n" +
+	"\x04data\x18\x02 \x01(\fB\x04\xe2A\x01\x01R\x04dataB\xd2\x01\n" +
 	"\x1ecom.google.cloud.aiplatform.v1B\x14TensorboardDataProtoP\x01Z>cloud.google.com/go/aiplatform/apiv1/aiplatformpb;aiplatformpb\xaa\x02\x1aGoogle.Cloud.AIPlatform.V1\xca\x02\x1aGoogle\\Cloud\\AIPlatform\\V1\xea\x02\x1dGoogle::Cloud::AIPlatform::V1b\x06proto3"
 
 var (

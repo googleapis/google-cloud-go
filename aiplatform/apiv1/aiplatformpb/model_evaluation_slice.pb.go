@@ -146,12 +146,12 @@ type ModelEvaluationSlice_Slice struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Output only. The dimension of the slice.
 	// Well-known dimensions are:
-	//   - `annotationSpec`: This slice is on the test data that has either
+	//   * `annotationSpec`: This slice is on the test data that has either
 	//     ground truth or prediction with
 	//     [AnnotationSpec.display_name][google.cloud.aiplatform.v1.AnnotationSpec.display_name]
 	//     equals to
 	//     [value][google.cloud.aiplatform.v1.ModelEvaluationSlice.Slice.value].
-	//   - `slice`: This slice is a user customized slice defined by its
+	//   * `slice`: This slice is a user customized slice defined by its
 	//     SliceSpec.
 	Dimension string `protobuf:"bytes,1,opt,name=dimension,proto3" json:"dimension,omitempty"`
 	// Output only. The value of the dimension in this slice.
@@ -573,21 +573,21 @@ var File_google_cloud_aiplatform_v1_model_evaluation_slice_proto protoreflect.Fi
 
 const file_google_cloud_aiplatform_v1_model_evaluation_slice_proto_rawDesc = "" +
 	"\n" +
-	"7google/cloud/aiplatform/v1/model_evaluation_slice.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a,google/cloud/aiplatform/v1/explanation.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1egoogle/protobuf/wrappers.proto\"\xf2\n" +
+	"7google/cloud/aiplatform/v1/model_evaluation_slice.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a,google/cloud/aiplatform/v1/explanation.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1egoogle/protobuf/wrappers.proto\"\xfb\n" +
 	"\n" +
-	"\x14ModelEvaluationSlice\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\x03R\x04name\x12Q\n" +
-	"\x05slice\x18\x02 \x01(\v26.google.cloud.aiplatform.v1.ModelEvaluationSlice.SliceB\x03\xe0A\x03R\x05slice\x121\n" +
-	"\x12metrics_schema_uri\x18\x03 \x01(\tB\x03\xe0A\x03R\x10metricsSchemaUri\x125\n" +
-	"\ametrics\x18\x04 \x01(\v2\x16.google.protobuf.ValueB\x03\xe0A\x03R\ametrics\x12@\n" +
-	"\vcreate_time\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"createTime\x12^\n" +
-	"\x11model_explanation\x18\x06 \x01(\v2,.google.cloud.aiplatform.v1.ModelExplanationB\x03\xe0A\x03R\x10modelExplanation\x1a\xca\x06\n" +
-	"\x05Slice\x12!\n" +
-	"\tdimension\x18\x01 \x01(\tB\x03\xe0A\x03R\tdimension\x12\x19\n" +
-	"\x05value\x18\x02 \x01(\tB\x03\xe0A\x03R\x05value\x12d\n" +
+	"\x14ModelEvaluationSlice\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\x04name\x12R\n" +
+	"\x05slice\x18\x02 \x01(\v26.google.cloud.aiplatform.v1.ModelEvaluationSlice.SliceB\x04\xe2A\x01\x03R\x05slice\x122\n" +
+	"\x12metrics_schema_uri\x18\x03 \x01(\tB\x04\xe2A\x01\x03R\x10metricsSchemaUri\x126\n" +
+	"\ametrics\x18\x04 \x01(\v2\x16.google.protobuf.ValueB\x04\xe2A\x01\x03R\ametrics\x12A\n" +
+	"\vcreate_time\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x12_\n" +
+	"\x11model_explanation\x18\x06 \x01(\v2,.google.cloud.aiplatform.v1.ModelExplanationB\x04\xe2A\x01\x03R\x10modelExplanation\x1a\xcd\x06\n" +
+	"\x05Slice\x12\"\n" +
+	"\tdimension\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\tdimension\x12\x1a\n" +
+	"\x05value\x18\x02 \x01(\tB\x04\xe2A\x01\x03R\x05value\x12e\n" +
 	"\n" +
-	"slice_spec\x18\x03 \x01(\v2@.google.cloud.aiplatform.v1.ModelEvaluationSlice.Slice.SliceSpecB\x03\xe0A\x03R\tsliceSpec\x1a\x9c\x05\n" +
+	"slice_spec\x18\x03 \x01(\v2@.google.cloud.aiplatform.v1.ModelEvaluationSlice.Slice.SliceSpecB\x04\xe2A\x01\x03R\tsliceSpec\x1a\x9c\x05\n" +
 	"\tSliceSpec\x12g\n" +
 	"\aconfigs\x18\x01 \x03(\v2M.google.cloud.aiplatform.v1.ModelEvaluationSlice.Slice.SliceSpec.ConfigsEntryR\aconfigs\x1a\x92\x02\n" +
 	"\vSliceConfig\x12^\n" +

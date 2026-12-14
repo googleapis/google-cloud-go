@@ -844,27 +844,27 @@ var File_google_cloud_aiplatform_v1_index_proto protoreflect.FileDescriptor
 
 const file_google_cloud_aiplatform_v1_index_proto_rawDesc = "" +
 	"\n" +
-	"&google/cloud/aiplatform/v1/index.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a3google/cloud/aiplatform/v1/deployed_index_ref.proto\x1a0google/cloud/aiplatform/v1/encryption_spec.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xef\b\n" +
-	"\x05Index\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\x03R\x04name\x12&\n" +
-	"\fdisplay_name\x18\x02 \x01(\tB\x03\xe0A\x02R\vdisplayName\x12 \n" +
-	"\vdescription\x18\x03 \x01(\tR\vdescription\x123\n" +
-	"\x13metadata_schema_uri\x18\x04 \x01(\tB\x03\xe0A\x05R\x11metadataSchemaUri\x122\n" +
-	"\bmetadata\x18\x06 \x01(\v2\x16.google.protobuf.ValueR\bmetadata\x12\\\n" +
-	"\x10deployed_indexes\x18\a \x03(\v2,.google.cloud.aiplatform.v1.DeployedIndexRefB\x03\xe0A\x03R\x0fdeployedIndexes\x12\x12\n" +
+	"&google/cloud/aiplatform/v1/index.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a3google/cloud/aiplatform/v1/deployed_index_ref.proto\x1a0google/cloud/aiplatform/v1/encryption_spec.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xfa\b\n" +
+	"\x05Index\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\x04name\x12'\n" +
+	"\fdisplay_name\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\vdisplayName\x12 \n" +
+	"\vdescription\x18\x03 \x01(\tR\vdescription\x124\n" +
+	"\x13metadata_schema_uri\x18\x04 \x01(\tB\x04\xe2A\x01\x05R\x11metadataSchemaUri\x122\n" +
+	"\bmetadata\x18\x06 \x01(\v2\x16.google.protobuf.ValueR\bmetadata\x12]\n" +
+	"\x10deployed_indexes\x18\a \x03(\v2,.google.cloud.aiplatform.v1.DeployedIndexRefB\x04\xe2A\x01\x03R\x0fdeployedIndexes\x12\x12\n" +
 	"\x04etag\x18\b \x01(\tR\x04etag\x12E\n" +
-	"\x06labels\x18\t \x03(\v2-.google.cloud.aiplatform.v1.Index.LabelsEntryR\x06labels\x12@\n" +
+	"\x06labels\x18\t \x03(\v2-.google.cloud.aiplatform.v1.Index.LabelsEntryR\x06labels\x12A\n" +
 	"\vcreate_time\x18\n" +
-	" \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"createTime\x12@\n" +
-	"\vupdate_time\x18\v \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"updateTime\x12L\n" +
-	"\vindex_stats\x18\x0e \x01(\v2&.google.cloud.aiplatform.v1.IndexStatsB\x03\xe0A\x03R\n" +
-	"indexStats\x12h\n" +
-	"\x13index_update_method\x18\x10 \x01(\x0e23.google.cloud.aiplatform.v1.Index.IndexUpdateMethodB\x03\xe0A\x05R\x11indexUpdateMethod\x12X\n" +
-	"\x0fencryption_spec\x18\x11 \x01(\v2*.google.cloud.aiplatform.v1.EncryptionSpecB\x03\xe0A\x05R\x0eencryptionSpec\x12(\n" +
-	"\rsatisfies_pzs\x18\x12 \x01(\bB\x03\xe0A\x03R\fsatisfiesPzs\x12(\n" +
-	"\rsatisfies_pzi\x18\x13 \x01(\bB\x03\xe0A\x03R\fsatisfiesPzi\x1a9\n" +
+	" \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x12A\n" +
+	"\vupdate_time\x18\v \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"updateTime\x12M\n" +
+	"\vindex_stats\x18\x0e \x01(\v2&.google.cloud.aiplatform.v1.IndexStatsB\x04\xe2A\x01\x03R\n" +
+	"indexStats\x12i\n" +
+	"\x13index_update_method\x18\x10 \x01(\x0e23.google.cloud.aiplatform.v1.Index.IndexUpdateMethodB\x04\xe2A\x01\x05R\x11indexUpdateMethod\x12Y\n" +
+	"\x0fencryption_spec\x18\x11 \x01(\v2*.google.cloud.aiplatform.v1.EncryptionSpecB\x04\xe2A\x01\x05R\x0eencryptionSpec\x12)\n" +
+	"\rsatisfies_pzs\x18\x12 \x01(\bB\x04\xe2A\x01\x03R\fsatisfiesPzs\x12)\n" +
+	"\rsatisfies_pzi\x18\x13 \x01(\bB\x04\xe2A\x01\x03R\fsatisfiesPzi\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"]\n" +
@@ -872,19 +872,19 @@ const file_google_cloud_aiplatform_v1_index_proto_rawDesc = "" +
 	"\x1fINDEX_UPDATE_METHOD_UNSPECIFIED\x10\x00\x12\x10\n" +
 	"\fBATCH_UPDATE\x10\x01\x12\x11\n" +
 	"\rSTREAM_UPDATE\x10\x02:]\xeaAZ\n" +
-	"\x1faiplatform.googleapis.com/Index\x127projects/{project}/locations/{location}/indexes/{index}\"\xbc\t\n" +
-	"\x0eIndexDatapoint\x12&\n" +
-	"\fdatapoint_id\x18\x01 \x01(\tB\x03\xe0A\x02R\vdatapointId\x12*\n" +
-	"\x0efeature_vector\x18\x02 \x03(\x02B\x03\xe0A\x02R\rfeatureVector\x12j\n" +
-	"\x10sparse_embedding\x18\a \x01(\v2:.google.cloud.aiplatform.v1.IndexDatapoint.SparseEmbeddingB\x03\xe0A\x01R\x0fsparseEmbedding\x12Y\n" +
-	"\trestricts\x18\x04 \x03(\v26.google.cloud.aiplatform.v1.IndexDatapoint.RestrictionB\x03\xe0A\x01R\trestricts\x12o\n" +
-	"\x11numeric_restricts\x18\x06 \x03(\v2=.google.cloud.aiplatform.v1.IndexDatapoint.NumericRestrictionB\x03\xe0A\x01R\x10numericRestricts\x12^\n" +
-	"\fcrowding_tag\x18\x05 \x01(\v26.google.cloud.aiplatform.v1.IndexDatapoint.CrowdingTagB\x03\xe0A\x01R\vcrowdingTag\x12K\n" +
-	"\x12embedding_metadata\x18\b \x01(\v2\x17.google.protobuf.StructB\x03\xe0A\x01R\x11embeddingMetadata\x1aS\n" +
-	"\x0fSparseEmbedding\x12\x1b\n" +
-	"\x06values\x18\x01 \x03(\x02B\x03\xe0A\x02R\x06values\x12#\n" +
+	"\x1faiplatform.googleapis.com/Index\x127projects/{project}/locations/{location}/indexes/{index}\"\xc5\t\n" +
+	"\x0eIndexDatapoint\x12'\n" +
+	"\fdatapoint_id\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\vdatapointId\x12+\n" +
+	"\x0efeature_vector\x18\x02 \x03(\x02B\x04\xe2A\x01\x02R\rfeatureVector\x12k\n" +
+	"\x10sparse_embedding\x18\a \x01(\v2:.google.cloud.aiplatform.v1.IndexDatapoint.SparseEmbeddingB\x04\xe2A\x01\x01R\x0fsparseEmbedding\x12Z\n" +
+	"\trestricts\x18\x04 \x03(\v26.google.cloud.aiplatform.v1.IndexDatapoint.RestrictionB\x04\xe2A\x01\x01R\trestricts\x12p\n" +
+	"\x11numeric_restricts\x18\x06 \x03(\v2=.google.cloud.aiplatform.v1.IndexDatapoint.NumericRestrictionB\x04\xe2A\x01\x01R\x10numericRestricts\x12_\n" +
+	"\fcrowding_tag\x18\x05 \x01(\v26.google.cloud.aiplatform.v1.IndexDatapoint.CrowdingTagB\x04\xe2A\x01\x01R\vcrowdingTag\x12L\n" +
+	"\x12embedding_metadata\x18\b \x01(\v2\x17.google.protobuf.StructB\x04\xe2A\x01\x01R\x11embeddingMetadata\x1aU\n" +
+	"\x0fSparseEmbedding\x12\x1c\n" +
+	"\x06values\x18\x01 \x03(\x02B\x04\xe2A\x01\x02R\x06values\x12$\n" +
 	"\n" +
-	"dimensions\x18\x02 \x03(\x03B\x03\xe0A\x02R\n" +
+	"dimensions\x18\x02 \x03(\x03B\x04\xe2A\x01\x02R\n" +
 	"dimensions\x1ag\n" +
 	"\vRestriction\x12\x1c\n" +
 	"\tnamespace\x18\x01 \x01(\tR\tnamespace\x12\x1d\n" +
@@ -909,12 +909,12 @@ const file_google_cloud_aiplatform_v1_index_proto_rawDesc = "" +
 	"\tNOT_EQUAL\x10\x06B\a\n" +
 	"\x05Value\x1a<\n" +
 	"\vCrowdingTag\x12-\n" +
-	"\x12crowding_attribute\x18\x01 \x01(\tR\x11crowdingAttribute\"\x95\x01\n" +
+	"\x12crowding_attribute\x18\x01 \x01(\tR\x11crowdingAttribute\"\x98\x01\n" +
 	"\n" +
-	"IndexStats\x12(\n" +
-	"\rvectors_count\x18\x01 \x01(\x03B\x03\xe0A\x03R\fvectorsCount\x125\n" +
-	"\x14sparse_vectors_count\x18\x03 \x01(\x03B\x03\xe0A\x03R\x12sparseVectorsCount\x12&\n" +
-	"\fshards_count\x18\x02 \x01(\x05B\x03\xe0A\x03R\vshardsCountB\xc8\x01\n" +
+	"IndexStats\x12)\n" +
+	"\rvectors_count\x18\x01 \x01(\x03B\x04\xe2A\x01\x03R\fvectorsCount\x126\n" +
+	"\x14sparse_vectors_count\x18\x03 \x01(\x03B\x04\xe2A\x01\x03R\x12sparseVectorsCount\x12'\n" +
+	"\fshards_count\x18\x02 \x01(\x05B\x04\xe2A\x01\x03R\vshardsCountB\xc8\x01\n" +
 	"\x1ecom.google.cloud.aiplatform.v1B\n" +
 	"IndexProtoP\x01Z>cloud.google.com/go/aiplatform/apiv1/aiplatformpb;aiplatformpb\xaa\x02\x1aGoogle.Cloud.AIPlatform.V1\xca\x02\x1aGoogle\\Cloud\\AIPlatform\\V1\xea\x02\x1dGoogle::Cloud::AIPlatform::V1b\x06proto3"
 
@@ -935,12 +935,12 @@ var file_google_cloud_aiplatform_v1_index_proto_msgTypes = make([]protoimpl.Mess
 var file_google_cloud_aiplatform_v1_index_proto_goTypes = []any{
 	(Index_IndexUpdateMethod)(0),                    // 0: google.cloud.aiplatform.v1.Index.IndexUpdateMethod
 	(IndexDatapoint_NumericRestriction_Operator)(0), // 1: google.cloud.aiplatform.v1.IndexDatapoint.NumericRestriction.Operator
-	(*Index)(nil),                             // 2: google.cloud.aiplatform.v1.Index
-	(*IndexDatapoint)(nil),                    // 3: google.cloud.aiplatform.v1.IndexDatapoint
-	(*IndexStats)(nil),                        // 4: google.cloud.aiplatform.v1.IndexStats
-	nil,                                       // 5: google.cloud.aiplatform.v1.Index.LabelsEntry
-	(*IndexDatapoint_SparseEmbedding)(nil),    // 6: google.cloud.aiplatform.v1.IndexDatapoint.SparseEmbedding
-	(*IndexDatapoint_Restriction)(nil),        // 7: google.cloud.aiplatform.v1.IndexDatapoint.Restriction
+	(*Index)(nil),                          // 2: google.cloud.aiplatform.v1.Index
+	(*IndexDatapoint)(nil),                 // 3: google.cloud.aiplatform.v1.IndexDatapoint
+	(*IndexStats)(nil),                     // 4: google.cloud.aiplatform.v1.IndexStats
+	nil,                                    // 5: google.cloud.aiplatform.v1.Index.LabelsEntry
+	(*IndexDatapoint_SparseEmbedding)(nil), // 6: google.cloud.aiplatform.v1.IndexDatapoint.SparseEmbedding
+	(*IndexDatapoint_Restriction)(nil),     // 7: google.cloud.aiplatform.v1.IndexDatapoint.Restriction
 	(*IndexDatapoint_NumericRestriction)(nil), // 8: google.cloud.aiplatform.v1.IndexDatapoint.NumericRestriction
 	(*IndexDatapoint_CrowdingTag)(nil),        // 9: google.cloud.aiplatform.v1.IndexDatapoint.CrowdingTag
 	(*structpb.Value)(nil),                    // 10: google.protobuf.Value

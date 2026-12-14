@@ -325,27 +325,27 @@ var File_google_cloud_aiplatform_v1beta1_cached_content_proto protoreflect.FileD
 
 const file_google_cloud_aiplatform_v1beta1_cached_content_proto_rawDesc = "" +
 	"\n" +
-	"4google/cloud/aiplatform/v1beta1/cached_content.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a-google/cloud/aiplatform/v1beta1/content.proto\x1a5google/cloud/aiplatform/v1beta1/encryption_spec.proto\x1a*google/cloud/aiplatform/v1beta1/tool.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x9a\n" +
+	"4google/cloud/aiplatform/v1beta1/cached_content.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a-google/cloud/aiplatform/v1beta1/content.proto\x1a5google/cloud/aiplatform/v1beta1/encryption_spec.proto\x1a*google/cloud/aiplatform/v1beta1/tool.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x90\n" +
 	"\n" +
 	"\rCachedContent\x12=\n" +
 	"\vexpire_time\x18\t \x01(\v2\x1a.google.protobuf.TimestampH\x00R\n" +
-	"expireTime\x122\n" +
+	"expireTime\x123\n" +
 	"\x03ttl\x18\n" +
-	" \x01(\v2\x19.google.protobuf.DurationB\x03\xe0A\x04H\x00R\x03ttl\x12\x1a\n" +
-	"\x04name\x18\x01 \x01(\tB\x06\xe0A\b\xe0A\x05R\x04name\x12)\n" +
-	"\fdisplay_name\x18\v \x01(\tB\x06\xe0A\x01\xe0A\x05R\vdisplayName\x12\x19\n" +
-	"\x05model\x18\x02 \x01(\tB\x03\xe0A\x05R\x05model\x12b\n" +
-	"\x12system_instruction\x18\x03 \x01(\v2(.google.cloud.aiplatform.v1beta1.ContentB\t\xe0A\x01\xe0A\x05\xe0A\x04R\x11systemInstruction\x12O\n" +
-	"\bcontents\x18\x04 \x03(\v2(.google.cloud.aiplatform.v1beta1.ContentB\t\xe0A\x01\xe0A\x05\xe0A\x04R\bcontents\x12F\n" +
-	"\x05tools\x18\x05 \x03(\v2%.google.cloud.aiplatform.v1beta1.ToolB\t\xe0A\x01\xe0A\x05\xe0A\x04R\x05tools\x12W\n" +
-	"\vtool_config\x18\x06 \x01(\v2+.google.cloud.aiplatform.v1beta1.ToolConfigB\t\xe0A\x01\xe0A\x05\xe0A\x04R\n" +
-	"toolConfig\x12@\n" +
-	"\vcreate_time\x18\a \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"createTime\x12@\n" +
-	"\vupdate_time\x18\b \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"updateTime\x12h\n" +
-	"\x0eusage_metadata\x18\f \x01(\v2<.google.cloud.aiplatform.v1beta1.CachedContent.UsageMetadataB\x03\xe0A\x03R\rusageMetadata\x12`\n" +
-	"\x0fencryption_spec\x18\r \x01(\v2/.google.cloud.aiplatform.v1beta1.EncryptionSpecB\x06\xe0A\x04\xe0A\x05R\x0eencryptionSpec\x1a\xe7\x01\n" +
+	" \x01(\v2\x19.google.protobuf.DurationB\x04\xe2A\x01\x04H\x00R\x03ttl\x12\x19\n" +
+	"\x04name\x18\x01 \x01(\tB\x05\xe2A\x02\b\x05R\x04name\x12(\n" +
+	"\fdisplay_name\x18\v \x01(\tB\x05\xe2A\x02\x01\x05R\vdisplayName\x12\x1a\n" +
+	"\x05model\x18\x02 \x01(\tB\x04\xe2A\x01\x05R\x05model\x12_\n" +
+	"\x12system_instruction\x18\x03 \x01(\v2(.google.cloud.aiplatform.v1beta1.ContentB\x06\xe2A\x03\x01\x05\x04R\x11systemInstruction\x12L\n" +
+	"\bcontents\x18\x04 \x03(\v2(.google.cloud.aiplatform.v1beta1.ContentB\x06\xe2A\x03\x01\x05\x04R\bcontents\x12C\n" +
+	"\x05tools\x18\x05 \x03(\v2%.google.cloud.aiplatform.v1beta1.ToolB\x06\xe2A\x03\x01\x05\x04R\x05tools\x12T\n" +
+	"\vtool_config\x18\x06 \x01(\v2+.google.cloud.aiplatform.v1beta1.ToolConfigB\x06\xe2A\x03\x01\x05\x04R\n" +
+	"toolConfig\x12A\n" +
+	"\vcreate_time\x18\a \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x12A\n" +
+	"\vupdate_time\x18\b \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"updateTime\x12i\n" +
+	"\x0eusage_metadata\x18\f \x01(\v2<.google.cloud.aiplatform.v1beta1.CachedContent.UsageMetadataB\x04\xe2A\x01\x03R\rusageMetadata\x12_\n" +
+	"\x0fencryption_spec\x18\r \x01(\v2/.google.cloud.aiplatform.v1beta1.EncryptionSpecB\x05\xe2A\x02\x04\x05R\x0eencryptionSpec\x1a\xe7\x01\n" +
 	"\rUsageMetadata\x12*\n" +
 	"\x11total_token_count\x18\x01 \x01(\x05R\x0ftotalTokenCount\x12\x1d\n" +
 	"\n" +

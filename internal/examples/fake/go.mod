@@ -3,7 +3,7 @@ module cloud.google.com/go/internal/examples/fake
 go 1.26.0
 
 require (
-	cloud.google.com/go/translate v1.20.1
+	cloud.google.com/go/translate v1.20.2
 	google.golang.org/api v0.317.0
 	google.golang.org/grpc v1.85.0
 )

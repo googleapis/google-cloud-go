@@ -1,5 +1,25 @@
 # Changes
 
+## [1.60.0](https://github.com/googleapis/google-cloud-go/compare/bigtable/v1.59.0...bigtable/v1.60.0) (2026-12-09)
+
+
+### Features
+
+* Update API sources and regenerate ([#21123](https://github.com/googleapis/google-cloud-go/issues/21123)) ([f29bf15](https://github.com/googleapis/google-cloud-go/commit/f29bf15bfd8482e3692f4cc5c837f89763fe1996))
+
+
+### Bug Fixes
+
+* **bigtable:** Close tripped session clients in accelerator FallbackChannel ([#21120](https://github.com/googleapis/google-cloud-go/issues/21120)) ([677fff6](https://github.com/googleapis/google-cloud-go/commit/677fff629497311920456d0fa54fc786c5ee84f3))
+* **bigtable:** Defer non-positive LimitRows in TableShim.ReadRow ([#20900](https://github.com/googleapis/google-cloud-go/issues/20900)) ([8d96421](https://github.com/googleapis/google-cloud-go/commit/8d96421d4d754345955c4ecff8dd43204b94b960))
+* **bigtable:** Encode MergeBytesToCell input using bytes_value ([#21137](https://github.com/googleapis/google-cloud-go/issues/21137)) ([242ad88](https://github.com/googleapis/google-cloud-go/commit/242ad88d3ef2455bbd66f962602bc03504e8f6b6))
+* **bigtable:** Include retired session RPC counts in recordTimeSeries rate deltas ([#20904](https://github.com/googleapis/google-cloud-go/issues/20904)) ([b8584b4](https://github.com/googleapis/google-cloud-go/commit/b8584b4e8c9b02dbe5c85c88caad6d2e7204845a))
+
+
+### Performance Improvements
+
+* **bigtable:** Eliminate per-RPC metrics allocations and share metrics.Factory ([#21118](https://github.com/googleapis/google-cloud-go/issues/21118)) ([bd7e2b9](https://github.com/googleapis/google-cloud-go/commit/bd7e2b9b65c9260a18bdb73dc640992875ca9b84)), refs [#21121](https://github.com/googleapis/google-cloud-go/issues/21121)
+
 ## [1.59.0](https://github.com/googleapis/google-cloud-go/compare/bigtable/v1.58.0...bigtable/v1.59.0) (2026-12-04)
 
 

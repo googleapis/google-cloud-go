@@ -230,9 +230,9 @@ const (
 	// Boolean type.
 	RagMetadataSchemaDetails_BOOLEAN RagMetadataSchemaDetails_DataType = 5
 	// List type.
-	//   - Each element in the list must be of the exact same data schema;
-	//     otherwise, they are invalid arguments.
-	//   - Elements cannot be another list (no list of list).
+	//  - Each element in the list must be of the exact same data schema;
+	//    otherwise, they are invalid arguments.
+	//  - Elements cannot be another list (no list of list).
 	RagMetadataSchemaDetails_LIST RagMetadataSchemaDetails_DataType = 6
 )
 
@@ -4554,28 +4554,28 @@ var File_google_cloud_aiplatform_v1beta1_vertex_rag_data_proto protoreflect.File
 
 const file_google_cloud_aiplatform_v1beta1_vertex_rag_data_proto_rawDesc = "" +
 	"\n" +
-	"5google/cloud/aiplatform/v1beta1/vertex_rag_data.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a.google/cloud/aiplatform/v1beta1/api_auth.proto\x1a5google/cloud/aiplatform/v1beta1/encryption_spec.proto\x1a(google/cloud/aiplatform/v1beta1/io.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xe7\b\n" +
+	"5google/cloud/aiplatform/v1beta1/vertex_rag_data.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a.google/cloud/aiplatform/v1beta1/api_auth.proto\x1a5google/cloud/aiplatform/v1beta1/encryption_spec.proto\x1a(google/cloud/aiplatform/v1beta1/io.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xef\b\n" +
 	"\x17RagEmbeddingModelConfig\x12\x91\x01\n" +
 	"\x1avertex_prediction_endpoint\x18\x01 \x01(\v2Q.google.cloud.aiplatform.v1beta1.RagEmbeddingModelConfig.VertexPredictionEndpointH\x00R\x18vertexPredictionEndpoint\x12\x7f\n" +
-	"\x14hybrid_search_config\x18\x02 \x01(\v2K.google.cloud.aiplatform.v1beta1.RagEmbeddingModelConfig.HybridSearchConfigH\x00R\x12hybridSearchConfig\x1a\xd0\x01\n" +
-	"\x18VertexPredictionEndpoint\x12F\n" +
-	"\bendpoint\x18\x01 \x01(\tB*\xe0A\x02\xfaA$\n" +
-	"\"aiplatform.googleapis.com/EndpointR\bendpoint\x12=\n" +
-	"\x05model\x18\x02 \x01(\tB'\xe0A\x03\xfaA!\n" +
-	"\x1faiplatform.googleapis.com/ModelR\x05model\x12-\n" +
-	"\x10model_version_id\x18\x03 \x01(\tB\x03\xe0A\x03R\x0emodelVersionId\x1a\xfb\x01\n" +
+	"\x14hybrid_search_config\x18\x02 \x01(\v2K.google.cloud.aiplatform.v1beta1.RagEmbeddingModelConfig.HybridSearchConfigH\x00R\x12hybridSearchConfig\x1a\xd3\x01\n" +
+	"\x18VertexPredictionEndpoint\x12G\n" +
+	"\bendpoint\x18\x01 \x01(\tB+\xe2A\x01\x02\xfaA$\n" +
+	"\"aiplatform.googleapis.com/EndpointR\bendpoint\x12>\n" +
+	"\x05model\x18\x02 \x01(\tB(\xe2A\x01\x03\xfaA!\n" +
+	"\x1faiplatform.googleapis.com/ModelR\x05model\x12.\n" +
+	"\x10model_version_id\x18\x03 \x01(\tB\x04\xe2A\x01\x03R\x0emodelVersionId\x1a\xfe\x01\n" +
 	"\x15SparseEmbeddingConfig\x12i\n" +
-	"\x04bm25\x18\x01 \x01(\v2S.google.cloud.aiplatform.v1beta1.RagEmbeddingModelConfig.SparseEmbeddingConfig.Bm25H\x00R\x04bm25\x1an\n" +
-	"\x04Bm25\x12'\n" +
-	"\fmultilingual\x18\x01 \x01(\bB\x03\xe0A\x01R\fmultilingual\x12\x18\n" +
-	"\x02k1\x18\x02 \x01(\x02B\x03\xe0A\x01H\x00R\x02k1\x88\x01\x01\x12\x16\n" +
-	"\x01b\x18\x03 \x01(\x02B\x03\xe0A\x01H\x01R\x01b\x88\x01\x01B\x05\n" +
+	"\x04bm25\x18\x01 \x01(\v2S.google.cloud.aiplatform.v1beta1.RagEmbeddingModelConfig.SparseEmbeddingConfig.Bm25H\x00R\x04bm25\x1aq\n" +
+	"\x04Bm25\x12(\n" +
+	"\fmultilingual\x18\x01 \x01(\bB\x04\xe2A\x01\x01R\fmultilingual\x12\x19\n" +
+	"\x02k1\x18\x02 \x01(\x02B\x04\xe2A\x01\x01H\x00R\x02k1\x88\x01\x01\x12\x17\n" +
+	"\x01b\x18\x03 \x01(\x02B\x04\xe2A\x01\x01H\x01R\x01b\x88\x01\x01B\x05\n" +
 	"\x03_k1B\x04\n" +
 	"\x02_bB\a\n" +
-	"\x05model\x1a\xd5\x02\n" +
-	"\x12HybridSearchConfig\x12\x8b\x01\n" +
-	"\x17sparse_embedding_config\x18\x01 \x01(\v2N.google.cloud.aiplatform.v1beta1.RagEmbeddingModelConfig.SparseEmbeddingConfigB\x03\xe0A\x01R\x15sparseEmbeddingConfig\x12\xb0\x01\n" +
-	")dense_embedding_model_prediction_endpoint\x18\x02 \x01(\v2Q.google.cloud.aiplatform.v1beta1.RagEmbeddingModelConfig.VertexPredictionEndpointB\x03\xe0A\x02R%denseEmbeddingModelPredictionEndpointB\x0e\n" +
+	"\x05model\x1a\xd7\x02\n" +
+	"\x12HybridSearchConfig\x12\x8c\x01\n" +
+	"\x17sparse_embedding_config\x18\x01 \x01(\v2N.google.cloud.aiplatform.v1beta1.RagEmbeddingModelConfig.SparseEmbeddingConfigB\x04\xe2A\x01\x01R\x15sparseEmbeddingConfig\x12\xb1\x01\n" +
+	")dense_embedding_model_prediction_endpoint\x18\x02 \x01(\v2Q.google.cloud.aiplatform.v1beta1.RagEmbeddingModelConfig.VertexPredictionEndpointB\x04\xe2A\x01\x02R%denseEmbeddingModelPredictionEndpointB\x0e\n" +
 	"\fmodel_config\"\xb3\f\n" +
 	"\x11RagVectorDbConfig\x12g\n" +
 	"\x0erag_managed_db\x18\x01 \x01(\v2?.google.cloud.aiplatform.v1beta1.RagVectorDbConfig.RagManagedDbH\x00R\fragManagedDb\x12Y\n" +
@@ -4584,8 +4584,8 @@ const file_google_cloud_aiplatform_v1beta1_vertex_rag_data_proto_rawDesc = "" +
 	"\x14vertex_feature_store\x18\x04 \x01(\v2E.google.cloud.aiplatform.v1beta1.RagVectorDbConfig.VertexFeatureStoreH\x00R\x12vertexFeatureStore\x12y\n" +
 	"\x14vertex_vector_search\x18\x06 \x01(\v2E.google.cloud.aiplatform.v1beta1.RagVectorDbConfig.VertexVectorSearchH\x00R\x12vertexVectorSearch\x12\x99\x01\n" +
 	" rag_managed_vertex_vector_search\x18\b \x01(\v2O.google.cloud.aiplatform.v1beta1.RagVectorDbConfig.RagManagedVertexVectorSearchH\x00R\x1cragManagedVertexVectorSearch\x12C\n" +
-	"\bapi_auth\x18\x05 \x01(\v2(.google.cloud.aiplatform.v1beta1.ApiAuthR\aapiAuth\x12}\n" +
-	"\x1arag_embedding_model_config\x18\a \x01(\v28.google.cloud.aiplatform.v1beta1.RagEmbeddingModelConfigB\x06\xe0A\x01\xe0A\x05R\x17ragEmbeddingModelConfig\x1a\xa2\x02\n" +
+	"\bapi_auth\x18\x05 \x01(\v2(.google.cloud.aiplatform.v1beta1.ApiAuthR\aapiAuth\x12|\n" +
+	"\x1arag_embedding_model_config\x18\a \x01(\v28.google.cloud.aiplatform.v1beta1.RagEmbeddingModelConfigB\x05\xe2A\x02\x01\x05R\x17ragEmbeddingModelConfig\x1a\xa2\x02\n" +
 	"\fRagManagedDb\x12W\n" +
 	"\x03knn\x18\x01 \x01(\v2C.google.cloud.aiplatform.v1beta1.RagVectorDbConfig.RagManagedDb.KNNH\x00R\x03knn\x12W\n" +
 	"\x03ann\x18\x02 \x01(\v2C.google.cloud.aiplatform.v1beta1.RagVectorDbConfig.RagManagedDb.ANNH\x00R\x03ann\x1a\x05\n" +
@@ -4606,52 +4606,52 @@ const file_google_cloud_aiplatform_v1beta1_vertex_rag_data_proto_rawDesc = "" +
 	"\x1afeature_view_resource_name\x18\x01 \x01(\tR\x17featureViewResourceName\x1aQ\n" +
 	"\x12VertexVectorSearch\x12%\n" +
 	"\x0eindex_endpoint\x18\x01 \x01(\tR\rindexEndpoint\x12\x14\n" +
-	"\x05index\x18\x02 \x01(\tR\x05index\x1aL\n" +
-	"\x1cRagManagedVertexVectorSearch\x12,\n" +
-	"\x0fcollection_name\x18\x01 \x01(\tB\x03\xe0A\x03R\x0ecollectionNameB\v\n" +
-	"\tvector_db\"\xb9\x01\n" +
+	"\x05index\x18\x02 \x01(\tR\x05index\x1aM\n" +
+	"\x1cRagManagedVertexVectorSearch\x12-\n" +
+	"\x0fcollection_name\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\x0ecollectionNameB\v\n" +
+	"\tvector_db\"\xbb\x01\n" +
 	"\n" +
-	"FileStatus\x12L\n" +
-	"\x05state\x18\x01 \x01(\x0e21.google.cloud.aiplatform.v1beta1.FileStatus.StateB\x03\xe0A\x03R\x05state\x12&\n" +
-	"\ferror_status\x18\x02 \x01(\tB\x03\xe0A\x03R\verrorStatus\"5\n" +
+	"FileStatus\x12M\n" +
+	"\x05state\x18\x01 \x01(\x0e21.google.cloud.aiplatform.v1beta1.FileStatus.StateB\x04\xe2A\x01\x03R\x05state\x12'\n" +
+	"\ferror_status\x18\x02 \x01(\tB\x04\xe2A\x01\x03R\verrorStatus\"5\n" +
 	"\x05State\x12\x15\n" +
 	"\x11STATE_UNSPECIFIED\x10\x00\x12\n" +
 	"\n" +
 	"\x06ACTIVE\x10\x01\x12\t\n" +
 	"\x05ERROR\x10\x02\"=\n" +
 	"\x14VertexAiSearchConfig\x12%\n" +
-	"\x0eserving_config\x18\x01 \x01(\tR\rservingConfig\"\xc4\x01\n" +
-	"\fCorpusStatus\x12N\n" +
-	"\x05state\x18\x01 \x01(\x0e23.google.cloud.aiplatform.v1beta1.CorpusStatus.StateB\x03\xe0A\x03R\x05state\x12&\n" +
-	"\ferror_status\x18\x02 \x01(\tB\x03\xe0A\x03R\verrorStatus\"<\n" +
+	"\x0eserving_config\x18\x01 \x01(\tR\rservingConfig\"\xc6\x01\n" +
+	"\fCorpusStatus\x12O\n" +
+	"\x05state\x18\x01 \x01(\x0e23.google.cloud.aiplatform.v1beta1.CorpusStatus.StateB\x04\xe2A\x01\x03R\x05state\x12'\n" +
+	"\ferror_status\x18\x02 \x01(\tB\x04\xe2A\x01\x03R\verrorStatus\"<\n" +
 	"\x05State\x12\v\n" +
 	"\aUNKNOWN\x10\x00\x12\x0f\n" +
 	"\vINITIALIZED\x10\x01\x12\n" +
 	"\n" +
 	"\x06ACTIVE\x10\x02\x12\t\n" +
-	"\x05ERROR\x10\x03\"\xa7\r\n" +
-	"\tRagCorpus\x12f\n" +
-	"\x10vector_db_config\x18\t \x01(\v22.google.cloud.aiplatform.v1beta1.RagVectorDbConfigB\x06\xe0A\x01\xe0A\x05H\x00R\x0evectorDbConfig\x12v\n" +
+	"\x05ERROR\x10\x03\"\xae\r\n" +
+	"\tRagCorpus\x12e\n" +
+	"\x10vector_db_config\x18\t \x01(\v22.google.cloud.aiplatform.v1beta1.RagVectorDbConfigB\x05\xe2A\x02\x01\x05H\x00R\x0evectorDbConfig\x12u\n" +
 	"\x17vertex_ai_search_config\x18\n" +
-	" \x01(\v25.google.cloud.aiplatform.v1beta1.VertexAiSearchConfigB\x06\xe0A\x01\xe0A\x05H\x00R\x14vertexAiSearchConfig\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\x03R\x04name\x12&\n" +
-	"\fdisplay_name\x18\x02 \x01(\tB\x03\xe0A\x02R\vdisplayName\x12%\n" +
-	"\vdescription\x18\x03 \x01(\tB\x03\xe0A\x01R\vdescription\x12\x7f\n" +
-	"\x1arag_embedding_model_config\x18\x06 \x01(\v28.google.cloud.aiplatform.v1beta1.RagEmbeddingModelConfigB\b\xe0A\x01\xe0A\x05\x18\x01R\x17ragEmbeddingModelConfig\x12m\n" +
-	"\x14rag_vector_db_config\x18\a \x01(\v22.google.cloud.aiplatform.v1beta1.RagVectorDbConfigB\b\xe0A\x01\xe0A\x05\x18\x01R\x11ragVectorDbConfig\x12@\n" +
-	"\vcreate_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"createTime\x12@\n" +
-	"\vupdate_time\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"updateTime\x12W\n" +
-	"\rcorpus_status\x18\b \x01(\v2-.google.cloud.aiplatform.v1beta1.CorpusStatusB\x03\xe0A\x03R\fcorpusStatus\x12+\n" +
-	"\x0frag_files_count\x18\v \x01(\x05B\x03\xe0A\x03R\rragFilesCount\x12`\n" +
-	"\x0fencryption_spec\x18\f \x01(\v2/.google.cloud.aiplatform.v1beta1.EncryptionSpecB\x06\xe0A\x05\xe0A\x01R\x0eencryptionSpec\x12n\n" +
-	"\x12corpus_type_config\x18\r \x01(\v2;.google.cloud.aiplatform.v1beta1.RagCorpus.CorpusTypeConfigB\x03\xe0A\x01R\x10corpusTypeConfig\x12(\n" +
-	"\rsatisfies_pzs\x18\x13 \x01(\bB\x03\xe0A\x03R\fsatisfiesPzs\x12(\n" +
-	"\rsatisfies_pzi\x18\x14 \x01(\bB\x03\xe0A\x03R\fsatisfiesPzi\x1a\x9c\x03\n" +
-	"\x10CorpusTypeConfig\x12z\n" +
-	"\x0fdocument_corpus\x18\x01 \x01(\v2J.google.cloud.aiplatform.v1beta1.RagCorpus.CorpusTypeConfig.DocumentCorpusB\x03\xe0A\x01H\x00R\x0edocumentCorpus\x12t\n" +
-	"\rmemory_corpus\x18\x02 \x01(\v2H.google.cloud.aiplatform.v1beta1.RagCorpus.CorpusTypeConfig.MemoryCorpusB\x03\xe0A\x01H\x00R\fmemoryCorpus\x1a\x10\n" +
+	" \x01(\v25.google.cloud.aiplatform.v1beta1.VertexAiSearchConfigB\x05\xe2A\x02\x01\x05H\x00R\x14vertexAiSearchConfig\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\x04name\x12'\n" +
+	"\fdisplay_name\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\vdisplayName\x12&\n" +
+	"\vdescription\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\vdescription\x12~\n" +
+	"\x1arag_embedding_model_config\x18\x06 \x01(\v28.google.cloud.aiplatform.v1beta1.RagEmbeddingModelConfigB\a\xe2A\x02\x01\x05\x18\x01R\x17ragEmbeddingModelConfig\x12l\n" +
+	"\x14rag_vector_db_config\x18\a \x01(\v22.google.cloud.aiplatform.v1beta1.RagVectorDbConfigB\a\xe2A\x02\x01\x05\x18\x01R\x11ragVectorDbConfig\x12A\n" +
+	"\vcreate_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x12A\n" +
+	"\vupdate_time\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"updateTime\x12X\n" +
+	"\rcorpus_status\x18\b \x01(\v2-.google.cloud.aiplatform.v1beta1.CorpusStatusB\x04\xe2A\x01\x03R\fcorpusStatus\x12,\n" +
+	"\x0frag_files_count\x18\v \x01(\x05B\x04\xe2A\x01\x03R\rragFilesCount\x12_\n" +
+	"\x0fencryption_spec\x18\f \x01(\v2/.google.cloud.aiplatform.v1beta1.EncryptionSpecB\x05\xe2A\x02\x05\x01R\x0eencryptionSpec\x12o\n" +
+	"\x12corpus_type_config\x18\r \x01(\v2;.google.cloud.aiplatform.v1beta1.RagCorpus.CorpusTypeConfigB\x04\xe2A\x01\x01R\x10corpusTypeConfig\x12)\n" +
+	"\rsatisfies_pzs\x18\x13 \x01(\bB\x04\xe2A\x01\x03R\fsatisfiesPzs\x12)\n" +
+	"\rsatisfies_pzi\x18\x14 \x01(\bB\x04\xe2A\x01\x03R\fsatisfiesPzi\x1a\x9e\x03\n" +
+	"\x10CorpusTypeConfig\x12{\n" +
+	"\x0fdocument_corpus\x18\x01 \x01(\v2J.google.cloud.aiplatform.v1beta1.RagCorpus.CorpusTypeConfig.DocumentCorpusB\x04\xe2A\x01\x01H\x00R\x0edocumentCorpus\x12u\n" +
+	"\rmemory_corpus\x18\x02 \x01(\v2H.google.cloud.aiplatform.v1beta1.RagCorpus.CorpusTypeConfig.MemoryCorpusB\x04\xe2A\x01\x01H\x00R\fmemoryCorpus\x1a\x10\n" +
 	"\x0eDocumentCorpus\x1an\n" +
 	"\fMemoryCorpus\x12^\n" +
 	"\n" +
@@ -4659,31 +4659,31 @@ const file_google_cloud_aiplatform_v1beta1_vertex_rag_data_proto_rawDesc = "" +
 	"\x12corpus_type_config:\x80\x01\xeaA}\n" +
 	"#aiplatform.googleapis.com/RagCorpus\x12?projects/{project}/locations/{location}/ragCorpora/{rag_corpus}*\n" +
 	"ragCorpora2\tragCorpusB\x10\n" +
-	"\x0ebackend_config\"\xaa\n" +
+	"\x0ebackend_config\"\xb6\n" +
 	"\n" +
-	"\aRagFile\x12P\n" +
+	"\aRagFile\x12Q\n" +
 	"\n" +
-	"gcs_source\x18\b \x01(\v2*.google.cloud.aiplatform.v1beta1.GcsSourceB\x03\xe0A\x03H\x00R\tgcsSource\x12i\n" +
-	"\x13google_drive_source\x18\t \x01(\v22.google.cloud.aiplatform.v1beta1.GoogleDriveSourceB\x03\xe0A\x03H\x00R\x11googleDriveSource\x12l\n" +
+	"gcs_source\x18\b \x01(\v2*.google.cloud.aiplatform.v1beta1.GcsSourceB\x04\xe2A\x01\x03H\x00R\tgcsSource\x12j\n" +
+	"\x13google_drive_source\x18\t \x01(\v22.google.cloud.aiplatform.v1beta1.GoogleDriveSourceB\x04\xe2A\x01\x03H\x00R\x11googleDriveSource\x12m\n" +
 	"\x14direct_upload_source\x18\n" +
-	" \x01(\v23.google.cloud.aiplatform.v1beta1.DirectUploadSourceB\x03\xe0A\x03H\x00R\x12directUploadSource\x12Q\n" +
+	" \x01(\v23.google.cloud.aiplatform.v1beta1.DirectUploadSourceB\x04\xe2A\x01\x03H\x00R\x12directUploadSource\x12Q\n" +
 	"\fslack_source\x18\v \x01(\v2,.google.cloud.aiplatform.v1beta1.SlackSourceH\x00R\vslackSource\x12N\n" +
 	"\vjira_source\x18\f \x01(\v2+.google.cloud.aiplatform.v1beta1.JiraSourceH\x00R\n" +
 	"jiraSource\x12d\n" +
-	"\x13share_point_sources\x18\x0e \x01(\v22.google.cloud.aiplatform.v1beta1.SharePointSourcesH\x00R\x11sharePointSources\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\x03R\x04name\x12&\n" +
-	"\fdisplay_name\x18\x02 \x01(\tB\x03\xe0A\x02R\vdisplayName\x12%\n" +
-	"\vdescription\x18\x03 \x01(\tB\x03\xe0A\x01R\vdescription\x12\"\n" +
+	"\x13share_point_sources\x18\x0e \x01(\v22.google.cloud.aiplatform.v1beta1.SharePointSourcesH\x00R\x11sharePointSources\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\x04name\x12'\n" +
+	"\fdisplay_name\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\vdisplayName\x12&\n" +
+	"\vdescription\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\vdescription\x12#\n" +
 	"\n" +
-	"size_bytes\x18\x04 \x01(\x03B\x03\xe0A\x03R\tsizeBytes\x12]\n" +
-	"\rrag_file_type\x18\x05 \x01(\x0e24.google.cloud.aiplatform.v1beta1.RagFile.RagFileTypeB\x03\xe0A\x03R\vragFileType\x12@\n" +
-	"\vcreate_time\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"createTime\x12@\n" +
-	"\vupdate_time\x18\a \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"updateTime\x12Q\n" +
-	"\vfile_status\x18\r \x01(\v2+.google.cloud.aiplatform.v1beta1.FileStatusB\x03\xe0A\x03R\n" +
-	"fileStatus\x12(\n" +
-	"\ruser_metadata\x18\x0f \x01(\tB\x03\xe0A\x03R\fuserMetadata\"Z\n" +
+	"size_bytes\x18\x04 \x01(\x03B\x04\xe2A\x01\x03R\tsizeBytes\x12^\n" +
+	"\rrag_file_type\x18\x05 \x01(\x0e24.google.cloud.aiplatform.v1beta1.RagFile.RagFileTypeB\x04\xe2A\x01\x03R\vragFileType\x12A\n" +
+	"\vcreate_time\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x12A\n" +
+	"\vupdate_time\x18\a \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"updateTime\x12R\n" +
+	"\vfile_status\x18\r \x01(\v2+.google.cloud.aiplatform.v1beta1.FileStatusB\x04\xe2A\x01\x03R\n" +
+	"fileStatus\x12)\n" +
+	"\ruser_metadata\x18\x0f \x01(\tB\x04\xe2A\x01\x03R\fuserMetadata\"Z\n" +
 	"\vRagFileType\x12\x1d\n" +
 	"\x19RAG_FILE_TYPE_UNSPECIFIED\x10\x00\x12\x15\n" +
 	"\x11RAG_FILE_TYPE_TXT\x10\x01\x12\x15\n" +
@@ -4740,12 +4740,12 @@ const file_google_cloud_aiplatform_v1beta1_vertex_rag_data_proto_rawDesc = "" +
 	"\x1cgoogle_drive_metadata_source\x18\x05 \x01(\v22.google.cloud.aiplatform.v1beta1.GoogleDriveSourceH\x01R\x19googleDriveMetadataSource\x126\n" +
 	"\x16inline_metadata_source\x18\x06 \x01(\tH\x01R\x14inlineMetadataSourceB\x18\n" +
 	"\x16metadata_schema_sourceB\x11\n" +
-	"\x0fmetadata_source\"\xf9\x03\n" +
+	"\x0fmetadata_source\"\xfb\x03\n" +
 	"\x13UploadRagFileConfig\x12s\n" +
 	"\x18rag_file_chunking_config\x18\x01 \x01(\v26.google.cloud.aiplatform.v1beta1.RagFileChunkingConfigB\x02\x18\x01R\x15ragFileChunkingConfig\x12\x81\x01\n" +
-	"\x1erag_file_transformation_config\x18\x03 \x01(\v2<.google.cloud.aiplatform.v1beta1.RagFileTransformationConfigR\x1bragFileTransformationConfig\x12v\n" +
-	"\x18rag_file_metadata_config\x18\x04 \x01(\v26.google.cloud.aiplatform.v1beta1.RagFileMetadataConfigB\x05\xe0A\x01\x18\x01R\x15ragFileMetadataConfig\x12q\n" +
-	"\x17rag_file_parsing_config\x18\x05 \x01(\v25.google.cloud.aiplatform.v1beta1.RagFileParsingConfigB\x03\xe0A\x01R\x14ragFileParsingConfig\"\x8b\r\n" +
+	"\x1erag_file_transformation_config\x18\x03 \x01(\v2<.google.cloud.aiplatform.v1beta1.RagFileTransformationConfigR\x1bragFileTransformationConfig\x12w\n" +
+	"\x18rag_file_metadata_config\x18\x04 \x01(\v26.google.cloud.aiplatform.v1beta1.RagFileMetadataConfigB\x06\xe2A\x01\x01\x18\x01R\x15ragFileMetadataConfig\x12r\n" +
+	"\x17rag_file_parsing_config\x18\x05 \x01(\v25.google.cloud.aiplatform.v1beta1.RagFileParsingConfigB\x04\xe2A\x01\x01R\x14ragFileParsingConfig\"\x8e\r\n" +
 	"\x14ImportRagFilesConfig\x12K\n" +
 	"\n" +
 	"gcs_source\x18\x02 \x01(\v2*.google.cloud.aiplatform.v1beta1.GcsSourceH\x00R\tgcsSource\x12d\n" +
@@ -4759,11 +4759,11 @@ const file_google_cloud_aiplatform_v1beta1_vertex_rag_data_proto_rawDesc = "" +
 	"\x16import_result_gcs_sink\x18\x0e \x01(\v2/.google.cloud.aiplatform.v1beta1.GcsDestinationH\x02R\x13importResultGcsSink\x12u\n" +
 	"\x1bimport_result_bigquery_sink\x18\x0f \x01(\v24.google.cloud.aiplatform.v1beta1.BigQueryDestinationH\x02R\x18importResultBigquerySink\x12s\n" +
 	"\x18rag_file_chunking_config\x18\x04 \x01(\v26.google.cloud.aiplatform.v1beta1.RagFileChunkingConfigB\x02\x18\x01R\x15ragFileChunkingConfig\x12\x81\x01\n" +
-	"\x1erag_file_transformation_config\x18\x10 \x01(\v2<.google.cloud.aiplatform.v1beta1.RagFileTransformationConfigR\x1bragFileTransformationConfig\x12q\n" +
-	"\x17rag_file_parsing_config\x18\b \x01(\v25.google.cloud.aiplatform.v1beta1.RagFileParsingConfigB\x03\xe0A\x01R\x14ragFileParsingConfig\x12s\n" +
-	"\x18rag_file_metadata_config\x18\x11 \x01(\v26.google.cloud.aiplatform.v1beta1.RagFileMetadataConfigB\x02\x18\x01R\x15ragFileMetadataConfig\x12G\n" +
-	"\x1emax_embedding_requests_per_min\x18\x05 \x01(\x05B\x03\xe0A\x01R\x1amaxEmbeddingRequestsPerMin\x12T\n" +
-	"%global_max_embedding_requests_per_min\x18\x12 \x01(\x05B\x03\xe0A\x01R globalMaxEmbeddingRequestsPerMin\x12*\n" +
+	"\x1erag_file_transformation_config\x18\x10 \x01(\v2<.google.cloud.aiplatform.v1beta1.RagFileTransformationConfigR\x1bragFileTransformationConfig\x12r\n" +
+	"\x17rag_file_parsing_config\x18\b \x01(\v25.google.cloud.aiplatform.v1beta1.RagFileParsingConfigB\x04\xe2A\x01\x01R\x14ragFileParsingConfig\x12s\n" +
+	"\x18rag_file_metadata_config\x18\x11 \x01(\v26.google.cloud.aiplatform.v1beta1.RagFileMetadataConfigB\x02\x18\x01R\x15ragFileMetadataConfig\x12H\n" +
+	"\x1emax_embedding_requests_per_min\x18\x05 \x01(\x05B\x04\xe2A\x01\x01R\x1amaxEmbeddingRequestsPerMin\x12U\n" +
+	"%global_max_embedding_requests_per_min\x18\x12 \x01(\x05B\x04\xe2A\x01\x01R globalMaxEmbeddingRequestsPerMin\x12*\n" +
 	"\x11rebuild_ann_index\x18\x13 \x01(\bR\x0frebuildAnnIndexB\x0f\n" +
 	"\rimport_sourceB\x16\n" +
 	"\x14partial_failure_sinkB\x14\n" +
@@ -4792,14 +4792,14 @@ const file_google_cloud_aiplatform_v1beta1_vertex_rag_data_proto_rawDesc = "" +
 	"\n" +
 	"ServerlessB\x06\n" +
 	"\x04tierB\x06\n" +
-	"\x04mode\"\xa0\x02\n" +
-	"\x0fRagEngineConfig\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\bR\x04name\x12f\n" +
+	"\x04mode\"\xa1\x02\n" +
+	"\x0fRagEngineConfig\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12f\n" +
 	"\x15rag_managed_db_config\x18\x02 \x01(\v23.google.cloud.aiplatform.v1beta1.RagManagedDbConfigR\x12ragManagedDbConfig:\x8b\x01\xeaA\x87\x01\n" +
-	")aiplatform.googleapis.com/RagEngineConfig\x127projects/{project}/locations/{location}/ragEngineConfig*\x10ragEngineConfigs2\x0fragEngineConfig\"\xd2\x02\n" +
-	"\rRagDataSchema\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\bR\x04name\x12\x15\n" +
-	"\x03key\x18\x02 \x01(\tB\x03\xe0A\x02R\x03key\x12`\n" +
+	")aiplatform.googleapis.com/RagEngineConfig\x127projects/{project}/locations/{location}/ragEngineConfig*\x10ragEngineConfigs2\x0fragEngineConfig\"\xd4\x02\n" +
+	"\rRagDataSchema\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12\x16\n" +
+	"\x03key\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\x03key\x12`\n" +
 	"\x0eschema_details\x18\x03 \x01(\v29.google.cloud.aiplatform.v1beta1.RagMetadataSchemaDetailsR\rschemaDetails:\xae\x01\xeaA\xaa\x01\n" +
 	"'aiplatform.googleapis.com/RagDataSchema\x12`projects/{project}/locations/{location}/ragCorpora/{rag_corpus}/ragDataSchemas/{rag_data_schema}*\x0eragDataSchemas2\rragDataSchema\"\xb3\b\n" +
 	"\x18RagMetadataSchemaDetails\x12[\n" +
@@ -4832,13 +4832,13 @@ const file_google_cloud_aiplatform_v1beta1_vertex_rag_data_proto_rawDesc = "" +
 	"\x16GRANULARITY_FILE_LEVEL\x10\x01B\a\n" +
 	"\x05_typeB\x0e\n" +
 	"\f_granularityB\x12\n" +
-	"\x10_search_strategy\"\xce\x02\n" +
-	"\vRagMetadata\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\bR\x04name\x12n\n" +
+	"\x10_search_strategy\"\xcf\x02\n" +
+	"\vRagMetadata\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12n\n" +
 	"\x17user_specified_metadata\x18\x02 \x01(\v26.google.cloud.aiplatform.v1beta1.UserSpecifiedMetadataR\x15userSpecifiedMetadata:\xb5\x01\xeaA\xb1\x01\n" +
-	"%aiplatform.googleapis.com/RagMetadata\x12nprojects/{project}/locations/{location}/ragCorpora/{rag_corpus}/ragFiles/{rag_file}/ragMetadata/{rag_metadata}*\vragMetadata2\vragMetadata\"t\n" +
-	"\x15UserSpecifiedMetadata\x12\x15\n" +
-	"\x03key\x18\x01 \x01(\tB\x03\xe0A\x02R\x03key\x12D\n" +
+	"%aiplatform.googleapis.com/RagMetadata\x12nprojects/{project}/locations/{location}/ragCorpora/{rag_corpus}/ragFiles/{rag_file}/ragMetadata/{rag_metadata}*\vragMetadata2\vragMetadata\"u\n" +
+	"\x15UserSpecifiedMetadata\x12\x16\n" +
+	"\x03key\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x03key\x12D\n" +
 	"\x05value\x18\x02 \x01(\v2..google.cloud.aiplatform.v1beta1.MetadataValueR\x05value\"\x93\x02\n" +
 	"\rMetadataValue\x12\x1d\n" +
 	"\tint_value\x18\x01 \x01(\x03H\x00R\bintValue\x12!\n" +

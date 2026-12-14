@@ -15,7 +15,9 @@
 package transport
 
 import (
+	"crypto/tls"
 	"net/http"
+	"net/http/httptest"
 	"reflect"
 	"testing"
 
@@ -133,5 +135,31 @@ func TestStaticTelemetryAttributes_KnownKeys(t *testing.T) {
 	}
 	if !reflect.DeepEqual(knownKeys, want) {
 		t.Errorf("got %v, want %v", knownKeys, want)
+	}
+}
+
+func TestDefaultHTTPClientWithTLS_DisablesRedirects(t *testing.T) {
+	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/redirected" {
+			t.Error("client unexpectedly followed redirect")
+			w.WriteHeader(http.StatusOK)
+			return
+		}
+		http.Redirect(w, r, "/redirected", http.StatusFound)
+	}))
+	defer ts.Close()
+
+	client := DefaultHTTPClientWithTLS(&tls.Config{})
+	resp, err := client.Get(ts.URL)
+	if err != nil {
+		t.Fatalf("client.Get() = %v, want nil", err)
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode != http.StatusFound {
+		t.Errorf("got status %d, want %d", resp.StatusCode, http.StatusFound)
+	}
+	if got, want := resp.Header.Get("Location"), "/redirected"; got != want {
+		t.Errorf("got Location %q, want %q", got, want)
 	}
 }

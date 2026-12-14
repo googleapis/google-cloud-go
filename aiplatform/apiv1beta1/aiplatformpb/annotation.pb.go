@@ -79,14 +79,14 @@ type Annotation struct {
 	// System reserved label keys are prefixed with "aiplatform.googleapis.com/"
 	// and are immutable. Following system labels exist for each Annotation:
 	//
-	//   - "aiplatform.googleapis.com/annotation_set_name":
-	//     optional, name of the UI's annotation set this Annotation belongs to.
-	//     If not set, the Annotation is not visible in the UI.
+	// * "aiplatform.googleapis.com/annotation_set_name":
+	//   optional, name of the UI's annotation set this Annotation belongs to.
+	//   If not set, the Annotation is not visible in the UI.
 	//
-	//   - "aiplatform.googleapis.com/payload_schema":
-	//     output only, its value is the
-	//     [payload_schema's][google.cloud.aiplatform.v1beta1.Annotation.payload_schema_uri]
-	//     title.
+	// * "aiplatform.googleapis.com/payload_schema":
+	//   output only, its value is the
+	//   [payload_schema's][google.cloud.aiplatform.v1beta1.Annotation.payload_schema_uri]
+	//   title.
 	Labels        map[string]string `protobuf:"bytes,6,rep,name=labels,proto3" json:"labels,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -182,19 +182,19 @@ var File_google_cloud_aiplatform_v1beta1_annotation_proto protoreflect.FileDescr
 
 const file_google_cloud_aiplatform_v1beta1_annotation_proto_rawDesc = "" +
 	"\n" +
-	"0google/cloud/aiplatform/v1beta1/annotation.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a;google/cloud/aiplatform/v1beta1/user_action_reference.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xbd\x05\n" +
+	"0google/cloud/aiplatform/v1beta1/annotation.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a;google/cloud/aiplatform/v1beta1/user_action_reference.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xc5\x05\n" +
 	"\n" +
-	"Annotation\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\x03R\x04name\x121\n" +
-	"\x12payload_schema_uri\x18\x02 \x01(\tB\x03\xe0A\x02R\x10payloadSchemaUri\x125\n" +
-	"\apayload\x18\x03 \x01(\v2\x16.google.protobuf.ValueB\x03\xe0A\x02R\apayload\x12@\n" +
-	"\vcreate_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"createTime\x12@\n" +
-	"\vupdate_time\x18\a \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"updateTime\x12\x17\n" +
-	"\x04etag\x18\b \x01(\tB\x03\xe0A\x01R\x04etag\x12f\n" +
-	"\x11annotation_source\x18\x05 \x01(\v24.google.cloud.aiplatform.v1beta1.UserActionReferenceB\x03\xe0A\x03R\x10annotationSource\x12T\n" +
-	"\x06labels\x18\x06 \x03(\v27.google.cloud.aiplatform.v1beta1.Annotation.LabelsEntryB\x03\xe0A\x01R\x06labels\x1a9\n" +
+	"Annotation\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\x04name\x122\n" +
+	"\x12payload_schema_uri\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\x10payloadSchemaUri\x126\n" +
+	"\apayload\x18\x03 \x01(\v2\x16.google.protobuf.ValueB\x04\xe2A\x01\x02R\apayload\x12A\n" +
+	"\vcreate_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x12A\n" +
+	"\vupdate_time\x18\a \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"updateTime\x12\x18\n" +
+	"\x04etag\x18\b \x01(\tB\x04\xe2A\x01\x01R\x04etag\x12g\n" +
+	"\x11annotation_source\x18\x05 \x01(\v24.google.cloud.aiplatform.v1beta1.UserActionReferenceB\x04\xe2A\x01\x03R\x10annotationSource\x12U\n" +
+	"\x06labels\x18\x06 \x03(\v27.google.cloud.aiplatform.v1beta1.Annotation.LabelsEntryB\x04\xe2A\x01\x01R\x06labels\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:\x95\x01\xeaA\x91\x01\n" +

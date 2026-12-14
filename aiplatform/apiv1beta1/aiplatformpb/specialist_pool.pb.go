@@ -140,13 +140,13 @@ var File_google_cloud_aiplatform_v1beta1_specialist_pool_proto protoreflect.File
 
 const file_google_cloud_aiplatform_v1beta1_specialist_pool_proto_rawDesc = "" +
 	"\n" +
-	"5google/cloud/aiplatform/v1beta1/specialist_pool.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\"\xc4\x03\n" +
-	"\x0eSpecialistPool\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\x02R\x04name\x12&\n" +
-	"\fdisplay_name\x18\x02 \x01(\tB\x03\xe0A\x02R\vdisplayName\x12?\n" +
-	"\x19specialist_managers_count\x18\x03 \x01(\x05B\x03\xe0A\x03R\x17specialistManagersCount\x12:\n" +
-	"\x19specialist_manager_emails\x18\x04 \x03(\tR\x17specialistManagerEmails\x12@\n" +
-	"\x1apending_data_labeling_jobs\x18\x05 \x03(\tB\x03\xe0A\x03R\x17pendingDataLabelingJobs\x128\n" +
+	"5google/cloud/aiplatform/v1beta1/specialist_pool.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\"\xc8\x03\n" +
+	"\x0eSpecialistPool\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x04name\x12'\n" +
+	"\fdisplay_name\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\vdisplayName\x12@\n" +
+	"\x19specialist_managers_count\x18\x03 \x01(\x05B\x04\xe2A\x01\x03R\x17specialistManagersCount\x12:\n" +
+	"\x19specialist_manager_emails\x18\x04 \x03(\tR\x17specialistManagerEmails\x12A\n" +
+	"\x1apending_data_labeling_jobs\x18\x05 \x03(\tB\x04\xe2A\x01\x03R\x17pendingDataLabelingJobs\x128\n" +
 	"\x18specialist_worker_emails\x18\a \x03(\tR\x16specialistWorkerEmails:x\xeaAu\n" +
 	"(aiplatform.googleapis.com/SpecialistPool\x12Iprojects/{project}/locations/{location}/specialistPools/{specialist_pool}B\xea\x01\n" +
 	"#com.google.cloud.aiplatform.v1beta1B\x13SpecialistPoolProtoP\x01ZCcloud.google.com/go/aiplatform/apiv1beta1/aiplatformpb;aiplatformpb\xaa\x02\x1fGoogle.Cloud.AIPlatform.V1Beta1\xca\x02\x1fGoogle\\Cloud\\AIPlatform\\V1beta1\xea\x02\"Google::Cloud::AIPlatform::V1beta1b\x06proto3"
