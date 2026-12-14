@@ -2235,7 +2235,7 @@ func newTestServer(handler func(w http.ResponseWriter, r *http.Request)) (*http.
 			return tls.Dial("tcp", ts.Listener.Addr().String(), tlsConf)
 		},
 	}
-	return &http.Client{Transport: tr}, func() {
+	return &http.Client{Transport: tr, CheckRedirect: TestCheckRedirectFn}, func() {
 		tr.CloseIdleConnections()
 		ts.Close()
 	}

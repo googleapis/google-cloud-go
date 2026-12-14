@@ -32,6 +32,10 @@ type mockTransport struct {
 	results []transportResult
 }
 
+var TestCheckRedirectFn = func(req *http.Request, via []*http.Request) error {
+	return http.ErrUseLastResponse
+}
+
 type transportResult struct {
 	res *http.Response
 	err error
@@ -72,7 +76,7 @@ func (t *mockTransport) gotJSONBody() map[string]interface{} {
 }
 
 func mockClient(t *testing.T, m *mockTransport, opts ...option.ClientOption) *Client {
-	opts = append(opts, option.WithHTTPClient(&http.Client{Transport: m}))
+	opts = append(opts, option.WithHTTPClient(&http.Client{Transport: m, CheckRedirect: TestCheckRedirectFn}))
 	client, err := NewClient(context.Background(), opts...)
 	if err != nil {
 		t.Fatal(err)
