@@ -18,7 +18,6 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"os"
 	"path/filepath"
 	"strings"
 
@@ -173,9 +172,6 @@ func new2LOTokenProvider(f *credsfile.ServiceAccountFile, opts *Options) (auth.T
 func expectedUniverseDomain(opts *Options) string {
 	if opts != nil && opts.UniverseDomain != "" {
 		return opts.UniverseDomain
-	}
-	if envUD := os.Getenv(internal.UniverseDomainEnvVar); envUD != "" {
-		return envUD
 	}
 	return internal.DefaultUniverseDomain
 }

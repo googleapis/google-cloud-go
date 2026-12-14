@@ -722,20 +722,12 @@ func TestNewCredentials_UniverseDomainMismatch(t *testing.T) {
 		}
 	})
 
-	t.Run("TPC SA matching GOOGLE_CLOUD_UNIVERSE_DOMAIN", func(t *testing.T) {
+	t.Run("TPC SA ignores GOOGLE_CLOUD_UNIVERSE_DOMAIN when Options.UniverseDomain is empty", func(t *testing.T) {
 		t.Setenv(internal.UniverseDomainEnvVar, "example.com")
-		creds, err := NewCredentialsFromJSON(credentials.ServiceAccount, saTPC, &Options{
+		if _, err := NewCredentialsFromJSON(credentials.ServiceAccount, saTPC, &Options{
 			Audience: "aud",
-		})
-		if err != nil {
-			t.Fatalf("NewCredentialsFromJSON() = %v, want nil", err)
-		}
-		got, err := creds.UniverseDomain(context.Background())
-		if err != nil {
-			t.Fatalf("creds.UniverseDomain() = %v", err)
-		}
-		if got != "example.com" {
-			t.Errorf("creds.UniverseDomain() = %q, want %q", got, "example.com")
+		}); err == nil || !strings.Contains(err.Error(), "does not match") {
+			t.Errorf("NewCredentialsFromJSON() err = %v, want mismatch error", err)
 		}
 	})
 }
