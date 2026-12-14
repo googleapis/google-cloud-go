@@ -464,9 +464,7 @@ func (w *Writer) markClosed(err error) error {
 
 	if state := metricsStateFromContext(w.ctx); state != nil {
 		state.recordRequestBodySize(w.ctx, "WriteObject", total, closingErr)
-		if state.record != nil {
-			state.record(closingErr)
-		}
+		state.recordOp(w.ctx, closingErr)
 	}
 	// Update write mode on close once it is known whether the payload fit in a
 	// single chunk (oneshot) or used a resumable session.

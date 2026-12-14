@@ -1093,8 +1093,8 @@ func TestOperationDuration_HTTPRPCMethodFallback(t *testing.T) {
 
 	// An HTTP operation without an operation span falls back to the v2-qualified
 	// rpc.method and defaultClientMethods for gcp.client.method.
-	_, record := cm.startOperation(ctx, "GetHMACKey", true)
-	record(nil)
+	ctx, state := cm.startOperation(ctx, "GetHMACKey", true)
+	state.recordOp(ctx, nil)
 
 	found := false
 	for _, m := range collectMetrics(t, mr) {
@@ -2807,7 +2807,7 @@ func TestRecordServerMetrics(t *testing.T) {
 			name:  "DirectPath with grpc-server-stats-bin",
 			debug: true,
 			run: func(ctx context.Context, cm *clientMetrics) {
-				cm.recordServerMetrics(ctx, nil, trailerWithStats, nil, "GetObject", "storage.googleapis.com", dpPeer)
+				cm.recordServerMetrics(ctx, nil, trailerWithStats, nil, "GetObject", "storage.googleapis.com", networkPathOfPeer(dpPeer))
 			},
 			wantUnreached:   0,
 			wantDuration:    0.042,
@@ -2817,7 +2817,7 @@ func TestRecordServerMetrics(t *testing.T) {
 			name:  "DirectPath success without headers",
 			debug: true,
 			run: func(ctx context.Context, cm *clientMetrics) {
-				cm.recordServerMetrics(ctx, nil, nil, nil, "GetObject", "storage.googleapis.com", dpPeer)
+				cm.recordServerMetrics(ctx, nil, nil, nil, "GetObject", "storage.googleapis.com", networkPathOfPeer(dpPeer))
 			},
 			wantUnreached: 0,
 		},
@@ -2825,7 +2825,7 @@ func TestRecordServerMetrics(t *testing.T) {
 			name:  "DirectPath pre-response connection error",
 			debug: true,
 			run: func(ctx context.Context, cm *clientMetrics) {
-				cm.recordServerMetrics(ctx, nil, nil, errors.New("connection refused"), "GetObject", "storage.googleapis.com", dpPeer)
+				cm.recordServerMetrics(ctx, nil, nil, errors.New("connection refused"), "GetObject", "storage.googleapis.com", networkPathOfPeer(dpPeer))
 			},
 			wantUnreached:   1,
 			wantNetworkPath: networkPathDirect,
@@ -2834,7 +2834,7 @@ func TestRecordServerMetrics(t *testing.T) {
 			name:  "DirectPath ambiguous client timeout",
 			debug: true,
 			run: func(ctx context.Context, cm *clientMetrics) {
-				cm.recordServerMetrics(ctx, nil, nil, status.Error(codes.DeadlineExceeded, "context deadline exceeded"), "GetObject", "storage.googleapis.com", dpPeer)
+				cm.recordServerMetrics(ctx, nil, nil, status.Error(codes.DeadlineExceeded, "context deadline exceeded"), "GetObject", "storage.googleapis.com", networkPathOfPeer(dpPeer))
 			},
 			wantUnreached: 0,
 		},
@@ -2842,7 +2842,7 @@ func TestRecordServerMetrics(t *testing.T) {
 			name:  "DirectPath unavailable without metadata skipped as ambiguous",
 			debug: true,
 			run: func(ctx context.Context, cm *clientMetrics) {
-				cm.recordServerMetrics(ctx, nil, nil, status.Error(codes.Unavailable, "transport is closing"), "GetObject", "storage.googleapis.com", dpPeer)
+				cm.recordServerMetrics(ctx, nil, nil, status.Error(codes.Unavailable, "transport is closing"), "GetObject", "storage.googleapis.com", networkPathOfPeer(dpPeer))
 			},
 			wantUnreached: 0,
 		},
@@ -2850,7 +2850,7 @@ func TestRecordServerMetrics(t *testing.T) {
 			name:  "CloudPath ambiguous client timeout",
 			debug: true,
 			run: func(ctx context.Context, cm *clientMetrics) {
-				cm.recordServerMetrics(ctx, nil, nil, status.Error(codes.DeadlineExceeded, "context deadline exceeded"), "GetObject", "storage.googleapis.com", cpPeer)
+				cm.recordServerMetrics(ctx, nil, nil, status.Error(codes.DeadlineExceeded, "context deadline exceeded"), "GetObject", "storage.googleapis.com", networkPathOfPeer(cpPeer))
 			},
 			wantUnreached: 0,
 		},
@@ -2858,7 +2858,7 @@ func TestRecordServerMetrics(t *testing.T) {
 			name:  "CloudPath service deadline exceeded",
 			debug: true,
 			run: func(ctx context.Context, cm *clientMetrics) {
-				cm.recordServerMetrics(ctx, nil, nil, status.Error(codes.DeadlineExceeded, "Deadline exceeded."), "GetObject", "storage.googleapis.com", cpPeer)
+				cm.recordServerMetrics(ctx, nil, nil, status.Error(codes.DeadlineExceeded, "Deadline exceeded."), "GetObject", "storage.googleapis.com", networkPathOfPeer(cpPeer))
 			},
 			wantUnreached: 0,
 		},
@@ -2866,7 +2866,7 @@ func TestRecordServerMetrics(t *testing.T) {
 			name:  "CloudPath with upload ID and malformed GFE/stats headers",
 			debug: true,
 			run: func(ctx context.Context, cm *clientMetrics) {
-				cm.recordServerMetrics(ctx, metadata.Pairs(uploadIDHeader, "abc", "x-goog-gfe-service-time", "not-a-number"), metadata.Pairs("grpc-server-stats-bin", "short"), nil, "GetObject", "storage.googleapis.com", cpPeer)
+				cm.recordServerMetrics(ctx, metadata.Pairs(uploadIDHeader, "abc", "x-goog-gfe-service-time", "not-a-number"), metadata.Pairs("grpc-server-stats-bin", "short"), nil, "GetObject", "storage.googleapis.com", networkPathOfPeer(cpPeer))
 			},
 			wantUnreached: 0,
 		},
@@ -2874,7 +2874,7 @@ func TestRecordServerMetrics(t *testing.T) {
 			name:  "CloudPath failure without headers",
 			debug: true,
 			run: func(ctx context.Context, cm *clientMetrics) {
-				cm.recordServerMetrics(ctx, nil, nil, errors.New("connection refused"), "GetObject", "storage.googleapis.com", cpPeer)
+				cm.recordServerMetrics(ctx, nil, nil, errors.New("connection refused"), "GetObject", "storage.googleapis.com", networkPathOfPeer(cpPeer))
 			},
 			wantUnreached:   1,
 			wantNetworkPath: networkPathCloud,
@@ -2883,7 +2883,7 @@ func TestRecordServerMetrics(t *testing.T) {
 			name:  "Nil peer failure without headers",
 			debug: true,
 			run: func(ctx context.Context, cm *clientMetrics) {
-				cm.recordServerMetrics(ctx, nil, nil, errors.New("connection refused"), "GetObject", "storage.googleapis.com", nil)
+				cm.recordServerMetrics(ctx, nil, nil, errors.New("connection refused"), "GetObject", "storage.googleapis.com", networkPathOfPeer(nil))
 			},
 			wantUnreached:   1,
 			wantNetworkPath: networkPathUnknown,
@@ -3764,7 +3764,7 @@ func TestWrappedClientStream_SendMsgEOFDoesNotRecordOK(t *testing.T) {
 func TestMetricAttrCache(t *testing.T) {
 	var nilCache *metricAttrCache
 	if opts := nilCache.get(metricAttrKey{shape: attrShapeActiveReq, system: "grpc", op: "ReadObject", server: "storage.googleapis.com"}); len(opts.add) != 1 || len(opts.record) != 1 {
-		t.Fatalf("nil cache returned unexpected options: %+v", opts)
+		t.Fatalf("nil cache opts = (add=%d, record=%d), want (1, 1)", len(opts.add), len(opts.record))
 	}
 
 	var cache metricAttrCache
@@ -3777,7 +3777,7 @@ func TestMetricAttrCache(t *testing.T) {
 	first := cache.get(firstKey)
 	second := cache.get(firstKey)
 	if &first.add[0] != &second.add[0] || &first.record[0] != &second.record[0] {
-		t.Fatalf("expected cache hit to reuse cached option slices")
+		t.Fatalf("cache hit add=%p/%p record=%p/%p, want identical cached slices", &first.add[0], &second.add[0], &first.record[0], &second.record[0])
 	}
 
 	for i := 1; i < maxMetricAttrCacheEntries; i++ {
@@ -3788,52 +3788,33 @@ func TestMetricAttrCache(t *testing.T) {
 			server: fmt.Sprintf("host-%d.googleapis.com", i),
 		})
 	}
-	cache.mu.RLock()
-	gotLen := len(cache.entries)
-	cache.mu.RUnlock()
-	if gotLen != maxMetricAttrCacheEntries {
-		t.Fatalf("cache size = %d, want %d", gotLen, maxMetricAttrCacheEntries)
+	if got := cache.size(); got != maxMetricAttrCacheEntries {
+		t.Fatalf("cache size = %d, want %d", got, maxMetricAttrCacheEntries)
 	}
 
 	// Already-cached keys still hit after reaching the cap.
 	if hit := cache.get(firstKey); &hit.add[0] != &first.add[0] {
-		t.Fatalf("expected existing key to remain cached when full")
+		t.Fatalf("cached key after cap add=%p, want %p", &hit.add[0], &first.add[0])
 	}
 
 	// Overflow misses return valid options without growing the map.
-	reader := sdkmetric.NewManualReader()
-	provider := sdkmetric.NewMeterProvider(sdkmetric.WithReader(reader))
-	defer provider.Shutdown(context.Background())
-	counter, err := provider.Meter("test").Int64Counter("test.overflow")
-	if err != nil {
-		t.Fatalf("Int64Counter: %v", err)
-	}
 	overflowOpts := cache.get(metricAttrKey{
 		shape:  attrShapeActiveReq,
 		system: "grpc",
 		op:     "ReadObject",
 		server: "overflow.googleapis.com",
 	})
-	counter.Add(context.Background(), 1, overflowOpts.add...)
-
-	cache.mu.RLock()
-	gotLen = len(cache.entries)
-	cache.mu.RUnlock()
-	if gotLen != maxMetricAttrCacheEntries {
-		t.Fatalf("cache size after overflow = %d, want %d", gotLen, maxMetricAttrCacheEntries)
+	if got := cache.size(); got != maxMetricAttrCacheEntries {
+		t.Fatalf("cache size after overflow = %d, want %d", got, maxMetricAttrCacheEntries)
 	}
-	var rm metricdata.ResourceMetrics
-	if err := reader.Collect(context.Background(), &rm); err != nil {
-		t.Fatalf("Collect: %v", err)
-	}
-	dps := rm.ScopeMetrics[0].Metrics[0].Data.(metricdata.Sum[int64]).DataPoints
+	gotSet := metric.NewAddConfig(overflowOpts.add).Attributes()
 	wantSet := attribute.NewSet(
 		attribute.String(storageOperationAttr, "ReadObject"),
 		attribute.String("rpc.system.name", "grpc"),
 		attribute.String("server.address", "overflow.googleapis.com"),
 	)
-	if len(dps) != 1 || !dps[0].Attributes.Equals(&wantSet) {
-		t.Fatalf("overflow datapoints = %+v, want single datapoint with %v", dps, wantSet.ToSlice())
+	if !gotSet.Equals(&wantSet) {
+		t.Fatalf("overflow attributes = %v, want %v", gotSet.ToSlice(), wantSet.ToSlice())
 	}
 
 	// Concurrent access must be race-free.
@@ -3852,7 +3833,7 @@ func TestMetricAttrCache(t *testing.T) {
 					networkPath: networkPathDirect,
 				})
 				if len(opts.record) != 1 || len(opts.add) != 1 {
-					t.Errorf("unexpected opts: %+v", opts)
+					t.Errorf("concurrent opts = (add=%d, record=%d), want (1, 1)", len(opts.add), len(opts.record))
 				}
 			}
 		}(g)

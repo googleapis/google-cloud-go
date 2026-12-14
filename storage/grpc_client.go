@@ -485,8 +485,8 @@ func (c *grpcStorageClient) ListBuckets(ctx context.Context, project string, opt
 
 	var gitr *gapic.BucketIterator
 	fetch := func(pageSize int, pageToken string) (token string, err error) {
-		ctx, record := startMetricsOp(it.ctx, "ListBuckets", false)
-		defer func() { record(err) }()
+		ctx, state := startMetricsOp(it.ctx, "ListBuckets", false)
+		defer func() { state.recordOp(ctx, err) }()
 
 		var buckets []*storagepb.Bucket
 		var next string
@@ -729,8 +729,8 @@ func (c *grpcStorageClient) ListObjects(ctx context.Context, bucket string, q *Q
 		Filter:                   it.query.Filter,
 	}
 	fetch := func(pageSize int, pageToken string) (token string, err error) {
-		ctx, record := startMetricsOp(it.ctx, "ListObjects", false)
-		defer func() { record(err) }()
+		ctx, state := startMetricsOp(it.ctx, "ListObjects", false)
+		defer func() { state.recordOp(ctx, err) }()
 		// Add trace span around List API call within the fetch.
 		ctx, _ = startObjectsListCallSpan(ctx, bucket, "grpcStorageClient.ObjectsListCall", rpcSystemGRPCOpt)
 		defer func() { endSpan(ctx, err) }()

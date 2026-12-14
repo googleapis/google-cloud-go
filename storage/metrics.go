@@ -872,6 +872,15 @@ func mapHTTPStatusCode(code int) string {
 	}
 }
 
+func (cm *clientMetrics) activeRequestOpts(system, op, host string) []metric.AddOption {
+	return cm.attrCache.get(metricAttrKey{
+		shape:  attrShapeActiveReq,
+		system: system,
+		op:     op,
+		server: host,
+	}).add
+}
+
 func (cm *clientMetrics) recordTTFB(ctx context.Context, system, op, host, networkPath string, seconds float64) {
 	if cm == nil || cm.ttfb == nil {
 		return
@@ -880,17 +889,13 @@ func (cm *clientMetrics) recordTTFB(ctx context.Context, system, op, host, netwo
 		shape:       attrShapeOpPath,
 		system:      system,
 		op:          op,
-		server:      stripPort(host),
+		server:      host,
 		networkPath: networkPath,
 	})
 	cm.ttfb.Record(ctx, seconds, opts.record...)
 }
 
-func (cm *clientMetrics) recordRPC(ctx context.Context, method, target string, duration float64, err error, p *peer.Peer) string {
-	return cm.recordRPCResolved(ctx, method, operationName(ctx, method), stripPort(target), networkPathOfPeer(p), duration, err)
-}
-
-func (cm *clientMetrics) recordRPCResolved(ctx context.Context, method, logicalMethod, host, path string, duration float64, err error) string {
+func (cm *clientMetrics) recordRPC(ctx context.Context, method, logicalMethod, host, path string, duration float64, err error) string {
 	code := codes.OK
 	if err != nil && !errors.Is(err, io.EOF) {
 		code = status.Code(err)
@@ -1061,6 +1066,68 @@ type metricsRoundTripper struct {
 	metrics *clientMetrics
 }
 
+// monotonicOffsetNs returns the monotonic nanosecond offset since start,
+// biased by +1 so 0 represents an unset timestamp.
+func monotonicOffsetNs(start time.Time) int64 {
+	return max(time.Since(start).Nanoseconds(), 0) + 1
+}
+
+type httpRequestTiming struct {
+	startTime      time.Time
+	getConnNs      atomic.Int64
+	firstByteNs    atomic.Int64
+	wroteRequestNs atomic.Int64
+	trace          httptrace.ClientTrace
+}
+
+func (t *httpRequestTiming) initTrace() {
+	t.trace = httptrace.ClientTrace{
+		GetConn: func(string) {
+			// Clear any timestamps recorded by a preceding hop sharing req's
+			// context (for example a synchronous auth token refresh or transport
+			// retry) and stamp getConnNs when the GCS connection attempt starts.
+			t.getConnNs.Store(monotonicOffsetNs(t.startTime))
+			t.wroteRequestNs.Store(0)
+			t.firstByteNs.Store(0)
+		},
+		WroteRequest: func(info httptrace.WroteRequestInfo) {
+			if info.Err == nil {
+				t.wroteRequestNs.Store(monotonicOffsetNs(t.startTime))
+			} else {
+				t.wroteRequestNs.Store(0)
+			}
+		},
+		GotFirstResponseByte: func() {
+			t.firstByteNs.Store(monotonicOffsetNs(t.startTime))
+		},
+	}
+}
+
+func (t *httpRequestTiming) ttfbSeconds(payloadUpload bool) (float64, bool) {
+	gc, fb, wr := t.getConnNs.Load(), t.firstByteNs.Load(), t.wroteRequestNs.Load()
+	endNs := time.Since(t.startTime).Nanoseconds()
+	if fb > 0 {
+		endNs = fb - 1
+	}
+	startNs := int64(0)
+	if gc > 0 {
+		startNs = gc - 1
+	}
+	if payloadUpload {
+		if wr == 0 {
+			// The server responded before the body was fully written (for
+			// example an early 412), or WroteRequest never fired, so there
+			// is no request-sent anchor and the elapsed time reflects upload
+			// or framing rather than server TTFB.
+			return 0, false
+		}
+		startNs = wr - 1
+	}
+	// WroteRequest runs in a deferred call on the transport's write
+	// goroutine and can be stamped just after GotFirstResponseByte.
+	return float64(max(endNs-startNs, 0)) / float64(time.Second), true
+}
+
 func (rt *metricsRoundTripper) RoundTrip(req *http.Request) (*http.Response, error) {
 	logicalMethod := operationName(req.Context(), "Unknown")
 
@@ -1073,12 +1140,7 @@ func (rt *metricsRoundTripper) RoundTrip(req *http.Request) (*http.Response, err
 			state.setTarget(req.URL.Host)
 		}
 		if rt.metrics.activeRequests != nil {
-			activeOpts = rt.metrics.attrCache.get(metricAttrKey{
-				shape:  attrShapeActiveReq,
-				system: "http",
-				op:     logicalMethod,
-				server: host,
-			}).add
+			activeOpts = rt.metrics.activeRequestOpts("http", logicalMethod, host)
 			rt.metrics.activeRequests.Add(req.Context(), 1, activeOpts...)
 			decrementActiveRequests = true
 		}
@@ -1090,38 +1152,18 @@ func (rt *metricsRoundTripper) RoundTrip(req *http.Request) (*http.Response, err
 	}()
 
 	startTime := time.Now()
-	// Monotonic offsets in nanoseconds from startTime (+1 so 0 means unset),
-	// avoiding per-request heap allocations for time.Time pointers.
-	var getConnNs, firstByteNs, wroteRequestNs atomic.Int64
+	var timing *httpRequestTiming
 	if rt.metrics != nil {
-		trace := &httptrace.ClientTrace{
-			GetConn: func(hostPort string) {
-				// Clear any timestamps recorded by a preceding hop sharing req's
-				// context (for example a synchronous auth token refresh or transport
-				// retry) and stamp getConnNs when the GCS connection attempt starts.
-				getConnNs.Store(max(time.Since(startTime).Nanoseconds(), 0) + 1)
-				wroteRequestNs.Store(0)
-				firstByteNs.Store(0)
-			},
-			WroteRequest: func(info httptrace.WroteRequestInfo) {
-				if info.Err == nil {
-					wroteRequestNs.Store(max(time.Since(startTime).Nanoseconds(), 0) + 1)
-				} else {
-					wroteRequestNs.Store(0)
-				}
-			},
-			GotFirstResponseByte: func() {
-				firstByteNs.Store(max(time.Since(startTime).Nanoseconds(), 0) + 1)
-			},
-		}
+		timing = &httpRequestTiming{startTime: startTime}
+		timing.initTrace()
 		if rt.metrics.dnsLookupDuration != nil || rt.metrics.tcpConnectDuration != nil || rt.metrics.tlsHandshakeDuration != nil {
 			var dnsStart, tlsStart time.Time
 			var tcpStarts sync.Map
 
-			trace.DNSStart = func(info httptrace.DNSStartInfo) {
+			timing.trace.DNSStart = func(info httptrace.DNSStartInfo) {
 				dnsStart = time.Now()
 			}
-			trace.DNSDone = func(info httptrace.DNSDoneInfo) {
+			timing.trace.DNSDone = func(info httptrace.DNSDoneInfo) {
 				if rt.metrics.dnsLookupDuration != nil {
 					start := dnsStart
 					if !start.IsZero() {
@@ -1133,10 +1175,10 @@ func (rt *metricsRoundTripper) RoundTrip(req *http.Request) (*http.Response, err
 					}
 				}
 			}
-			trace.ConnectStart = func(network, addr string) {
+			timing.trace.ConnectStart = func(network, addr string) {
 				tcpStarts.Store(addr, time.Now())
 			}
-			trace.ConnectDone = func(network, addr string, err error) {
+			timing.trace.ConnectDone = func(network, addr string, err error) {
 				if err == nil && rt.metrics.tcpConnectDuration != nil {
 					if startV, ok := tcpStarts.LoadAndDelete(addr); ok {
 						duration := time.Since(startV.(time.Time)).Seconds()
@@ -1148,10 +1190,10 @@ func (rt *metricsRoundTripper) RoundTrip(req *http.Request) (*http.Response, err
 					}
 				}
 			}
-			trace.TLSHandshakeStart = func() {
+			timing.trace.TLSHandshakeStart = func() {
 				tlsStart = time.Now()
 			}
-			trace.TLSHandshakeDone = func(state tls.ConnectionState, err error) {
+			timing.trace.TLSHandshakeDone = func(state tls.ConnectionState, err error) {
 				if err == nil && rt.metrics.tlsHandshakeDuration != nil {
 					start := tlsStart
 					if !start.IsZero() {
@@ -1165,7 +1207,7 @@ func (rt *metricsRoundTripper) RoundTrip(req *http.Request) (*http.Response, err
 				}
 			}
 		}
-		req = req.WithContext(httptrace.WithClientTrace(req.Context(), trace))
+		req = req.WithContext(httptrace.WithClientTrace(req.Context(), &timing.trace))
 	}
 
 	resp, err := rt.base.RoundTrip(req)
@@ -1211,31 +1253,7 @@ func (rt *metricsRoundTripper) RoundTrip(req *http.Request) (*http.Response, err
 		// (including those with a JSON body), measure from GetConn (excluding
 		// preceding auth token refreshes) to GotFirstResponseByte.
 		if err == nil && resp != nil {
-			gc, fb, wr := getConnNs.Load(), firstByteNs.Load(), wroteRequestNs.Load()
-			endNs := time.Since(startTime).Nanoseconds()
-			if fb > 0 {
-				endNs = fb - 1
-			}
-			startNs := int64(0)
-			if gc > 0 {
-				startNs = gc - 1
-			}
-			recordTTFB := true
-			if isHTTPPayloadUpload(req, logicalMethod) {
-				if wr > 0 {
-					startNs = wr - 1
-				} else {
-					// The server responded before the body was fully written (for
-					// example an early 412), or WroteRequest never fired, so there
-					// is no request-sent anchor and the elapsed time reflects upload
-					// or framing rather than server TTFB.
-					recordTTFB = false
-				}
-			}
-			if recordTTFB {
-				// WroteRequest runs in a deferred call on the transport's write
-				// goroutine and can be stamped just after GotFirstResponseByte.
-				ttfbSeconds := float64(max(endNs-startNs, 0)) / float64(time.Second)
+			if ttfbSeconds, ok := timing.ttfbSeconds(isHTTPPayloadUpload(req, logicalMethod)); ok {
 				rt.metrics.recordTTFB(req.Context(), "http", logicalMethod, host, networkPathCloud, ttfbSeconds)
 			}
 		}
@@ -1442,11 +1460,7 @@ func grpcServerElapsed(md metadata.MD) (time.Duration, bool) {
 	return time.Duration(binary.LittleEndian.Uint64(b[2:])), true
 }
 
-func (cm *clientMetrics) recordServerMetrics(ctx context.Context, headerMD, trailerMD metadata.MD, err error, logicalMethod, target string, p *peer.Peer) {
-	cm.recordServerMetricsResolved(ctx, headerMD, trailerMD, err, logicalMethod, stripPort(target), networkPathOfPeer(p))
-}
-
-func (cm *clientMetrics) recordServerMetricsResolved(ctx context.Context, headerMD, trailerMD metadata.MD, err error, logicalMethod, host, path string) {
+func (cm *clientMetrics) recordServerMetrics(ctx context.Context, headerMD, trailerMD metadata.MD, err error, logicalMethod, host, path string) {
 	if cm.serverUnreached == nil {
 		return
 	}
@@ -1516,12 +1530,7 @@ func metricsInterceptors(cm *clientMetrics) (grpc.UnaryClientInterceptor, grpc.S
 
 		var activeOpts []metric.AddOption
 		if cm.activeRequests != nil {
-			activeOpts = cm.attrCache.get(metricAttrKey{
-				shape:  attrShapeActiveReq,
-				system: "grpc",
-				op:     logicalMethod,
-				server: host,
-			}).add
+			activeOpts = cm.activeRequestOpts("grpc", logicalMethod, host)
 			cm.activeRequests.Add(ctx, 1, activeOpts...)
 			defer cm.activeRequests.Add(ctx, -1, activeOpts...)
 		}
@@ -1534,11 +1543,11 @@ func metricsInterceptors(cm *clientMetrics) (grpc.UnaryClientInterceptor, grpc.S
 		err := invoker(ctx, method, req, reply, cc, opts...)
 
 		path := networkPathOfPeer(&p)
-		cm.recordServerMetricsResolved(ctx, headerMD, trailerMD, err, logicalMethod, host, path)
+		cm.recordServerMetrics(ctx, headerMD, trailerMD, err, logicalMethod, host, path)
 
 		responded := err == nil || len(headerMD) > 0 || len(trailerMD) > 0
 		duration := time.Since(startTime).Seconds()
-		errorType := cm.recordRPCResolved(ctx, method, logicalMethod, host, path, duration, err)
+		errorType := cm.recordRPC(ctx, method, logicalMethod, host, path, duration, err)
 		// For unary calls that received a server response, record TTFB equal to
 		// the attempt latency. Calls that failed with a transport, auth, timeout,
 		// or cancel error after response headers arrived are skipped because their
@@ -1564,12 +1573,7 @@ func metricsInterceptors(cm *clientMetrics) (grpc.UnaryClientInterceptor, grpc.S
 
 		var activeOpts []metric.AddOption
 		if cm.activeRequests != nil {
-			activeOpts = cm.attrCache.get(metricAttrKey{
-				shape:  attrShapeActiveReq,
-				system: "grpc",
-				op:     logicalMethod,
-				server: host,
-			}).add
+			activeOpts = cm.activeRequestOpts("grpc", logicalMethod, host)
 			cm.activeRequests.Add(ctx, 1, activeOpts...)
 		}
 
@@ -1580,9 +1584,9 @@ func metricsInterceptors(cm *clientMetrics) (grpc.UnaryClientInterceptor, grpc.S
 			if cm.activeRequests != nil {
 				cm.activeRequests.Add(ctx, -1, activeOpts...)
 			}
-			cm.recordServerMetricsResolved(ctx, nil, nil, err, logicalMethod, host, networkPathUnknown)
+			cm.recordServerMetrics(ctx, nil, nil, err, logicalMethod, host, networkPathUnknown)
 			duration := time.Since(startTime).Seconds()
-			cm.recordRPCResolved(ctx, method, logicalMethod, host, networkPathUnknown, duration, err)
+			cm.recordRPC(ctx, method, logicalMethod, host, networkPathUnknown, duration, err)
 			return nil, err
 		}
 
@@ -1677,7 +1681,7 @@ func (w *wrappedClientStream) stampFirstFlush(send func() error) error {
 	if !w.isWrite || w.recordedTTFB.Load() || w.firstFlushNs.Load() != 0 {
 		return send()
 	}
-	pre := max(time.Since(w.startTime).Nanoseconds(), 0) + 1
+	pre := monotonicOffsetNs(w.startTime)
 	if !w.firstFlushNs.CompareAndSwap(0, pre) {
 		return send()
 	}
@@ -1686,7 +1690,7 @@ func (w *wrappedClientStream) stampFirstFlush(send func() error) error {
 		w.firstFlushNs.CompareAndSwap(pre, 0)
 		return err
 	}
-	post := max(time.Since(w.startTime).Nanoseconds(), 0) + 1
+	post := monotonicOffsetNs(w.startTime)
 	w.firstFlushNs.CompareAndSwap(pre, post)
 	return nil
 }
@@ -1741,22 +1745,17 @@ func (w *wrappedClientStream) record(err error) {
 			logicalMethod = operationName(w.ctx, w.method)
 		}
 		path := networkPathOfPeer(p)
-		w.metrics.recordRPCResolved(w.ctx, w.method, logicalMethod, w.host, path, duration, err)
+		w.metrics.recordRPC(w.ctx, w.method, logicalMethod, w.host, path, duration, err)
 
 		if w.metrics.activeRequests != nil {
 			opts := w.activeOpts
 			if len(opts) == 0 {
-				opts = w.metrics.attrCache.get(metricAttrKey{
-					shape:  attrShapeActiveReq,
-					system: "grpc",
-					op:     logicalMethod,
-					server: w.host,
-				}).add
+				opts = w.metrics.activeRequestOpts("grpc", logicalMethod, w.host)
 			}
 			w.metrics.activeRequests.Add(w.ctx, -1, opts...)
 		}
 
-		w.metrics.recordServerMetricsResolved(w.ctx, headerMD, trailerMD, err, logicalMethod, w.host, path)
+		w.metrics.recordServerMetrics(w.ctx, headerMD, trailerMD, err, logicalMethod, w.host, path)
 	}
 }
 
@@ -1859,7 +1858,6 @@ type metricsState struct {
 	metrics              *clientMetrics
 	isHTTP               bool
 	recordOnce           sync.Once
-	record               func(error)
 	retryTracker         retryTracker
 }
 
@@ -2018,6 +2016,9 @@ func contextWithoutMetrics(ctx context.Context) context.Context {
 }
 
 func (s *metricsState) recordOp(ctx context.Context, err error) {
+	if s == nil || s.metrics == nil {
+		return
+	}
 	s.recordOnce.Do(func() {
 		duration := time.Since(s.startTime).Seconds()
 		errorType := computeErrorType(err, s.isHTTP, 0)
@@ -2047,9 +2048,9 @@ func (s *metricsState) recordOp(ctx context.Context, err error) {
 	})
 }
 
-func (cm *clientMetrics) startOperation(ctx context.Context, method string, isHTTP bool) (context.Context, func(error)) {
+func (cm *clientMetrics) startOperation(ctx context.Context, method string, isHTTP bool) (context.Context, *metricsState) {
 	if cm == nil {
-		return ctx, func(error) {}
+		return ctx, nil
 	}
 	state := &metricsState{
 		method:    method,
@@ -2058,22 +2059,16 @@ func (cm *clientMetrics) startOperation(ctx context.Context, method string, isHT
 		metrics:   cm,
 		isHTTP:    isHTTP,
 	}
-	record := func(err error) {
-		state.recordOp(ctx, err)
-	}
-	state.record = record
-
-	ctx = contextWithMetricsState(ctx, state)
-	return ctx, record
+	return contextWithMetricsState(ctx, state), state
 }
 
 // startMetricsOp starts a client operation if OpenTelemetry metrics are enabled in ctx.
-// It returns the updated context containing metrics state and a recording closure.
-func startMetricsOp(ctx context.Context, method string, isHTTP bool) (context.Context, func(error)) {
+// It returns the updated context and the metricsState (or nil when metrics are disabled).
+func startMetricsOp(ctx context.Context, method string, isHTTP bool) (context.Context, *metricsState) {
 	if state := metricsStateFromContext(ctx); state != nil && state.metrics != nil {
 		return state.metrics.startOperation(ctx, method, isHTTP)
 	}
-	return ctx, func(error) {}
+	return ctx, nil
 }
 
 // initClientMetrics initializes OpenTelemetry client metrics if enabled in config.
@@ -2098,16 +2093,16 @@ type metricsStorageClient struct {
 }
 
 func (mc *metricsStorageClient) GetServiceAccount(ctx context.Context, project string, opts ...storageOption) (string, error) {
-	ctx, record := mc.metrics.startOperation(ctx, "GetServiceAccount", mc.isHTTP)
+	ctx, state := mc.metrics.startOperation(ctx, "GetServiceAccount", mc.isHTTP)
 	res, err := mc.storageClient.GetServiceAccount(ctx, project, opts...)
-	record(err)
+	state.recordOp(ctx, err)
 	return res, err
 }
 
 func (mc *metricsStorageClient) CreateBucket(ctx context.Context, project, bucket string, attrs *BucketAttrs, enableObjectRetention *bool, opts ...storageOption) (*BucketAttrs, error) {
-	ctx, record := mc.metrics.startOperation(ctx, "CreateBucket", mc.isHTTP)
+	ctx, state := mc.metrics.startOperation(ctx, "CreateBucket", mc.isHTTP)
 	res, err := mc.storageClient.CreateBucket(ctx, project, bucket, attrs, enableObjectRetention, opts...)
-	record(err)
+	state.recordOp(ctx, err)
 	return res, err
 }
 
@@ -2117,30 +2112,30 @@ func (mc *metricsStorageClient) ListBuckets(ctx context.Context, project string,
 }
 
 func (mc *metricsStorageClient) DeleteBucket(ctx context.Context, bucket string, conds *BucketConditions, opts ...storageOption) error {
-	ctx, record := mc.metrics.startOperation(ctx, "DeleteBucket", mc.isHTTP)
+	ctx, state := mc.metrics.startOperation(ctx, "DeleteBucket", mc.isHTTP)
 	err := mc.storageClient.DeleteBucket(ctx, bucket, conds, opts...)
-	record(err)
+	state.recordOp(ctx, err)
 	return err
 }
 
 func (mc *metricsStorageClient) GetBucket(ctx context.Context, bucket string, conds *BucketConditions, opts ...storageOption) (*BucketAttrs, error) {
-	ctx, record := mc.metrics.startOperation(ctx, "GetBucket", mc.isHTTP)
+	ctx, state := mc.metrics.startOperation(ctx, "GetBucket", mc.isHTTP)
 	res, err := mc.storageClient.GetBucket(ctx, bucket, conds, opts...)
-	record(err)
+	state.recordOp(ctx, err)
 	return res, err
 }
 
 func (mc *metricsStorageClient) UpdateBucket(ctx context.Context, bucket string, uattrs *BucketAttrsToUpdate, conds *BucketConditions, opts ...storageOption) (*BucketAttrs, error) {
-	ctx, record := mc.metrics.startOperation(ctx, "UpdateBucket", mc.isHTTP)
+	ctx, state := mc.metrics.startOperation(ctx, "UpdateBucket", mc.isHTTP)
 	res, err := mc.storageClient.UpdateBucket(ctx, bucket, uattrs, conds, opts...)
-	record(err)
+	state.recordOp(ctx, err)
 	return res, err
 }
 
 func (mc *metricsStorageClient) LockBucketRetentionPolicy(ctx context.Context, bucket string, conds *BucketConditions, opts ...storageOption) error {
-	ctx, record := mc.metrics.startOperation(ctx, "LockBucketRetentionPolicy", mc.isHTTP)
+	ctx, state := mc.metrics.startOperation(ctx, "LockBucketRetentionPolicy", mc.isHTTP)
 	err := mc.storageClient.LockBucketRetentionPolicy(ctx, bucket, conds, opts...)
-	record(err)
+	state.recordOp(ctx, err)
 	return err
 }
 
@@ -2150,62 +2145,62 @@ func (mc *metricsStorageClient) ListObjects(ctx context.Context, bucket string, 
 }
 
 func (mc *metricsStorageClient) DeleteObject(ctx context.Context, bucket, object string, gen int64, conds *Conditions, opts ...storageOption) error {
-	ctx, record := mc.metrics.startOperation(ctx, "DeleteObject", mc.isHTTP)
+	ctx, state := mc.metrics.startOperation(ctx, "DeleteObject", mc.isHTTP)
 	err := mc.storageClient.DeleteObject(ctx, bucket, object, gen, conds, opts...)
-	record(err)
+	state.recordOp(ctx, err)
 	return err
 }
 
 func (mc *metricsStorageClient) GetObject(ctx context.Context, params *getObjectParams, opts ...storageOption) (*ObjectAttrs, error) {
-	ctx, record := mc.metrics.startOperation(ctx, "GetObject", mc.isHTTP)
+	ctx, state := mc.metrics.startOperation(ctx, "GetObject", mc.isHTTP)
 	res, err := mc.storageClient.GetObject(ctx, params, opts...)
-	record(err)
+	state.recordOp(ctx, err)
 	return res, err
 }
 
 func (mc *metricsStorageClient) UpdateObject(ctx context.Context, params *updateObjectParams, opts ...storageOption) (*ObjectAttrs, error) {
-	ctx, record := mc.metrics.startOperation(ctx, "UpdateObject", mc.isHTTP)
+	ctx, state := mc.metrics.startOperation(ctx, "UpdateObject", mc.isHTTP)
 	res, err := mc.storageClient.UpdateObject(ctx, params, opts...)
-	record(err)
+	state.recordOp(ctx, err)
 	return res, err
 }
 
 func (mc *metricsStorageClient) RestoreObject(ctx context.Context, params *restoreObjectParams, opts ...storageOption) (*ObjectAttrs, error) {
-	ctx, record := mc.metrics.startOperation(ctx, "RestoreObject", mc.isHTTP)
+	ctx, state := mc.metrics.startOperation(ctx, "RestoreObject", mc.isHTTP)
 	res, err := mc.storageClient.RestoreObject(ctx, params, opts...)
-	record(err)
+	state.recordOp(ctx, err)
 	return res, err
 }
 
 func (mc *metricsStorageClient) MoveObject(ctx context.Context, params *moveObjectParams, opts ...storageOption) (*ObjectAttrs, error) {
-	ctx, record := mc.metrics.startOperation(ctx, "MoveObject", mc.isHTTP)
+	ctx, state := mc.metrics.startOperation(ctx, "MoveObject", mc.isHTTP)
 	res, err := mc.storageClient.MoveObject(ctx, params, opts...)
-	record(err)
+	state.recordOp(ctx, err)
 	return res, err
 }
 
 func (mc *metricsStorageClient) ComposeObject(ctx context.Context, req *composeObjectRequest, opts ...storageOption) (*ObjectAttrs, error) {
-	ctx, record := mc.metrics.startOperation(ctx, "ComposeObject", mc.isHTTP)
+	ctx, state := mc.metrics.startOperation(ctx, "ComposeObject", mc.isHTTP)
 	res, err := mc.storageClient.ComposeObject(ctx, req, opts...)
-	record(err)
+	state.recordOp(ctx, err)
 	return res, err
 }
 
 func (mc *metricsStorageClient) RewriteObject(ctx context.Context, req *rewriteObjectRequest, opts ...storageOption) (*rewriteObjectResponse, error) {
-	ctx, record := mc.metrics.startOperation(ctx, "RewriteObject", mc.isHTTP)
+	ctx, state := mc.metrics.startOperation(ctx, "RewriteObject", mc.isHTTP)
 	res, err := mc.storageClient.RewriteObject(ctx, req, opts...)
-	record(err)
+	state.recordOp(ctx, err)
 	return res, err
 }
 
 func (mc *metricsStorageClient) NewRangeReader(ctx context.Context, params *newRangeReaderParams, opts ...storageOption) (*Reader, error) {
-	ctx, record := mc.metrics.startOperation(ctx, "ReadObject", mc.isHTTP)
+	ctx, state := mc.metrics.startOperation(ctx, "ReadObject", mc.isHTTP)
 	r, err := mc.storageClient.NewRangeReader(ctx, params, opts...)
 	if err != nil {
-		record(err)
+		state.recordOp(ctx, err)
 		return nil, err
 	}
-	if state := metricsStateFromContext(ctx); state != nil {
+	if state != nil {
 		r.metricsState = state
 	}
 	return r, nil
@@ -2223,30 +2218,30 @@ func (mc *metricsStorageClient) NewMultiRangeDownloader(ctx context.Context, par
 }
 
 func (mc *metricsStorageClient) GetIamPolicy(ctx context.Context, resource string, version int32, opts ...storageOption) (*iampb.Policy, error) {
-	ctx, record := mc.metrics.startOperation(ctx, "GetIamPolicy", mc.isHTTP)
+	ctx, state := mc.metrics.startOperation(ctx, "GetIamPolicy", mc.isHTTP)
 	res, err := mc.storageClient.GetIamPolicy(ctx, resource, version, opts...)
-	record(err)
+	state.recordOp(ctx, err)
 	return res, err
 }
 
 func (mc *metricsStorageClient) SetIamPolicy(ctx context.Context, resource string, policy *iampb.Policy, opts ...storageOption) error {
-	ctx, record := mc.metrics.startOperation(ctx, "SetIamPolicy", mc.isHTTP)
+	ctx, state := mc.metrics.startOperation(ctx, "SetIamPolicy", mc.isHTTP)
 	err := mc.storageClient.SetIamPolicy(ctx, resource, policy, opts...)
-	record(err)
+	state.recordOp(ctx, err)
 	return err
 }
 
 func (mc *metricsStorageClient) TestIamPermissions(ctx context.Context, resource string, permissions []string, opts ...storageOption) ([]string, error) {
-	ctx, record := mc.metrics.startOperation(ctx, "TestIamPermissions", mc.isHTTP)
+	ctx, state := mc.metrics.startOperation(ctx, "TestIamPermissions", mc.isHTTP)
 	res, err := mc.storageClient.TestIamPermissions(ctx, resource, permissions, opts...)
-	record(err)
+	state.recordOp(ctx, err)
 	return res, err
 }
 
 func (mc *metricsStorageClient) GetHMACKey(ctx context.Context, project, accessID string, opts ...storageOption) (*HMACKey, error) {
-	ctx, record := mc.metrics.startOperation(ctx, "GetHMACKey", mc.isHTTP)
+	ctx, state := mc.metrics.startOperation(ctx, "GetHMACKey", mc.isHTTP)
 	res, err := mc.storageClient.GetHMACKey(ctx, project, accessID, opts...)
-	record(err)
+	state.recordOp(ctx, err)
 	return res, err
 }
 
@@ -2256,107 +2251,107 @@ func (mc *metricsStorageClient) ListHMACKeys(ctx context.Context, project string
 }
 
 func (mc *metricsStorageClient) UpdateHMACKey(ctx context.Context, project, serviceAccountEmail, accessID string, attrs *HMACKeyAttrsToUpdate, opts ...storageOption) (*HMACKey, error) {
-	ctx, record := mc.metrics.startOperation(ctx, "UpdateHMACKey", mc.isHTTP)
+	ctx, state := mc.metrics.startOperation(ctx, "UpdateHMACKey", mc.isHTTP)
 	res, err := mc.storageClient.UpdateHMACKey(ctx, project, serviceAccountEmail, accessID, attrs, opts...)
-	record(err)
+	state.recordOp(ctx, err)
 	return res, err
 }
 
 func (mc *metricsStorageClient) CreateHMACKey(ctx context.Context, project, serviceAccountEmail string, opts ...storageOption) (*HMACKey, error) {
-	ctx, record := mc.metrics.startOperation(ctx, "CreateHMACKey", mc.isHTTP)
+	ctx, state := mc.metrics.startOperation(ctx, "CreateHMACKey", mc.isHTTP)
 	res, err := mc.storageClient.CreateHMACKey(ctx, project, serviceAccountEmail, opts...)
-	record(err)
+	state.recordOp(ctx, err)
 	return res, err
 }
 
 func (mc *metricsStorageClient) DeleteHMACKey(ctx context.Context, project, accessID string, opts ...storageOption) error {
-	ctx, record := mc.metrics.startOperation(ctx, "DeleteHMACKey", mc.isHTTP)
+	ctx, state := mc.metrics.startOperation(ctx, "DeleteHMACKey", mc.isHTTP)
 	err := mc.storageClient.DeleteHMACKey(ctx, project, accessID, opts...)
-	record(err)
+	state.recordOp(ctx, err)
 	return err
 }
 
 func (mc *metricsStorageClient) ListNotifications(ctx context.Context, bucket string, opts ...storageOption) (map[string]*Notification, error) {
-	ctx, record := mc.metrics.startOperation(ctx, "ListNotifications", mc.isHTTP)
+	ctx, state := mc.metrics.startOperation(ctx, "ListNotifications", mc.isHTTP)
 	res, err := mc.storageClient.ListNotifications(ctx, bucket, opts...)
-	record(err)
+	state.recordOp(ctx, err)
 	return res, err
 }
 
 func (mc *metricsStorageClient) CreateNotification(ctx context.Context, bucket string, n *Notification, opts ...storageOption) (*Notification, error) {
-	ctx, record := mc.metrics.startOperation(ctx, "CreateNotification", mc.isHTTP)
+	ctx, state := mc.metrics.startOperation(ctx, "CreateNotification", mc.isHTTP)
 	res, err := mc.storageClient.CreateNotification(ctx, bucket, n, opts...)
-	record(err)
+	state.recordOp(ctx, err)
 	return res, err
 }
 
 func (mc *metricsStorageClient) DeleteNotification(ctx context.Context, bucket string, id string, opts ...storageOption) error {
-	ctx, record := mc.metrics.startOperation(ctx, "DeleteNotification", mc.isHTTP)
+	ctx, state := mc.metrics.startOperation(ctx, "DeleteNotification", mc.isHTTP)
 	err := mc.storageClient.DeleteNotification(ctx, bucket, id, opts...)
-	record(err)
+	state.recordOp(ctx, err)
 	return err
 }
 
 func (mc *metricsStorageClient) DeleteDefaultObjectACL(ctx context.Context, bucket string, entity ACLEntity, opts ...storageOption) error {
-	ctx, record := mc.metrics.startOperation(ctx, "DeleteDefaultObjectACL", mc.isHTTP)
+	ctx, state := mc.metrics.startOperation(ctx, "DeleteDefaultObjectACL", mc.isHTTP)
 	err := mc.storageClient.DeleteDefaultObjectACL(ctx, bucket, entity, opts...)
-	record(err)
+	state.recordOp(ctx, err)
 	return err
 }
 
 func (mc *metricsStorageClient) ListDefaultObjectACLs(ctx context.Context, bucket string, opts ...storageOption) ([]ACLRule, error) {
-	ctx, record := mc.metrics.startOperation(ctx, "ListDefaultObjectACLs", mc.isHTTP)
+	ctx, state := mc.metrics.startOperation(ctx, "ListDefaultObjectACLs", mc.isHTTP)
 	res, err := mc.storageClient.ListDefaultObjectACLs(ctx, bucket, opts...)
-	record(err)
+	state.recordOp(ctx, err)
 	return res, err
 }
 
 func (mc *metricsStorageClient) UpdateDefaultObjectACL(ctx context.Context, bucket string, entity ACLEntity, role ACLRole, opts ...storageOption) error {
-	ctx, record := mc.metrics.startOperation(ctx, "UpdateDefaultObjectACL", mc.isHTTP)
+	ctx, state := mc.metrics.startOperation(ctx, "UpdateDefaultObjectACL", mc.isHTTP)
 	err := mc.storageClient.UpdateDefaultObjectACL(ctx, bucket, entity, role, opts...)
-	record(err)
+	state.recordOp(ctx, err)
 	return err
 }
 
 func (mc *metricsStorageClient) DeleteBucketACL(ctx context.Context, bucket string, entity ACLEntity, opts ...storageOption) error {
-	ctx, record := mc.metrics.startOperation(ctx, "DeleteBucketACL", mc.isHTTP)
+	ctx, state := mc.metrics.startOperation(ctx, "DeleteBucketACL", mc.isHTTP)
 	err := mc.storageClient.DeleteBucketACL(ctx, bucket, entity, opts...)
-	record(err)
+	state.recordOp(ctx, err)
 	return err
 }
 
 func (mc *metricsStorageClient) ListBucketACLs(ctx context.Context, bucket string, opts ...storageOption) ([]ACLRule, error) {
-	ctx, record := mc.metrics.startOperation(ctx, "ListBucketACLs", mc.isHTTP)
+	ctx, state := mc.metrics.startOperation(ctx, "ListBucketACLs", mc.isHTTP)
 	res, err := mc.storageClient.ListBucketACLs(ctx, bucket, opts...)
-	record(err)
+	state.recordOp(ctx, err)
 	return res, err
 }
 
 func (mc *metricsStorageClient) UpdateBucketACL(ctx context.Context, bucket string, entity ACLEntity, role ACLRole, opts ...storageOption) error {
-	ctx, record := mc.metrics.startOperation(ctx, "UpdateBucketACL", mc.isHTTP)
+	ctx, state := mc.metrics.startOperation(ctx, "UpdateBucketACL", mc.isHTTP)
 	err := mc.storageClient.UpdateBucketACL(ctx, bucket, entity, role, opts...)
-	record(err)
+	state.recordOp(ctx, err)
 	return err
 }
 
 func (mc *metricsStorageClient) DeleteObjectACL(ctx context.Context, bucket, object string, entity ACLEntity, opts ...storageOption) error {
-	ctx, record := mc.metrics.startOperation(ctx, "DeleteObjectACL", mc.isHTTP)
+	ctx, state := mc.metrics.startOperation(ctx, "DeleteObjectACL", mc.isHTTP)
 	err := mc.storageClient.DeleteObjectACL(ctx, bucket, object, entity, opts...)
-	record(err)
+	state.recordOp(ctx, err)
 	return err
 }
 
 func (mc *metricsStorageClient) ListObjectACLs(ctx context.Context, bucket, object string, opts ...storageOption) ([]ACLRule, error) {
-	ctx, record := mc.metrics.startOperation(ctx, "ListObjectACLs", mc.isHTTP)
+	ctx, state := mc.metrics.startOperation(ctx, "ListObjectACLs", mc.isHTTP)
 	res, err := mc.storageClient.ListObjectACLs(ctx, bucket, object, opts...)
-	record(err)
+	state.recordOp(ctx, err)
 	return res, err
 }
 
 func (mc *metricsStorageClient) UpdateObjectACL(ctx context.Context, bucket, object string, entity ACLEntity, role ACLRole, opts ...storageOption) error {
-	ctx, record := mc.metrics.startOperation(ctx, "UpdateObjectACL", mc.isHTTP)
+	ctx, state := mc.metrics.startOperation(ctx, "UpdateObjectACL", mc.isHTTP)
 	err := mc.storageClient.UpdateObjectACL(ctx, bucket, object, entity, role, opts...)
-	record(err)
+	state.recordOp(ctx, err)
 	return err
 }
 
@@ -2768,41 +2763,49 @@ type cachedAttrOpts struct {
 
 // metricAttrCache caches pre-built OpenTelemetry MeasurementOptions wrapping
 // immutable attribute.Sets so hot-path metric recording avoids per-call slice
-// allocations and attribute-set sorting.
+// allocations and attribute-set sorting. Cache hits are lock-free via sync.Map;
+// cold misses serialize on mu to enforce maxMetricAttrCacheEntries.
 type metricAttrCache struct {
-	mu      sync.RWMutex
-	entries map[metricAttrKey]cachedAttrOpts
+	entries sync.Map // map[metricAttrKey]cachedAttrOpts
+	full    atomic.Bool
+
+	mu    sync.Mutex
+	count int
+}
+
+func (c *metricAttrCache) size() int {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.count
 }
 
 func (c *metricAttrCache) get(key metricAttrKey) cachedAttrOpts {
 	if c == nil {
 		return buildCachedAttrOpts(key)
 	}
-	c.mu.RLock()
-	opts, ok := c.entries[key]
-	full := len(c.entries) >= maxMetricAttrCacheEntries
-	c.mu.RUnlock()
-	if ok {
-		return opts
+	if v, ok := c.entries.Load(key); ok {
+		return v.(cachedAttrOpts)
 	}
 
-	opts = buildCachedAttrOpts(key)
-	if full {
+	opts := buildCachedAttrOpts(key)
+	if c.full.Load() {
 		return opts
 	}
 
 	c.mu.Lock()
-	if c.entries == nil {
-		c.entries = make(map[metricAttrKey]cachedAttrOpts)
+	defer c.mu.Unlock()
+	if v, ok := c.entries.Load(key); ok {
+		return v.(cachedAttrOpts)
 	}
-	if existing, ok := c.entries[key]; ok {
-		c.mu.Unlock()
-		return existing
+	if c.count >= maxMetricAttrCacheEntries {
+		c.full.Store(true)
+		return opts
 	}
-	if len(c.entries) < maxMetricAttrCacheEntries {
-		c.entries[key] = opts
+	c.entries.Store(key, opts)
+	c.count++
+	if c.count >= maxMetricAttrCacheEntries {
+		c.full.Store(true)
 	}
-	c.mu.Unlock()
 	return opts
 }
 
