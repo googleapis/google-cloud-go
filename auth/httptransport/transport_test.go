@@ -72,12 +72,16 @@ func TestAuthTransport_GetClientUniverseDomain(t *testing.T) {
 }
 
 type countingTP struct {
-	calls int
+	calls    int
+	metadata map[string]any
 }
 
 func (tp *countingTP) Token(context.Context) (*auth.Token, error) {
 	tp.calls++
-	return &auth.Token{Value: "fake-token"}, nil
+	return &auth.Token{
+		Value:    "fake-token",
+		Metadata: tp.metadata,
+	}, nil
 }
 
 type roundTripFunc func(*http.Request) (*http.Response, error)
@@ -92,6 +96,7 @@ func TestAuthTransport_RoundTrip_ValidatesUniverseDomainBeforeToken(t *testing.T
 		clientUniverseDomain string
 		envUniverseDomain    string
 		credUniverseDomain   string
+		tokenMetadata        map[string]any
 		skipValidation       bool
 		wantErr              bool
 		wantTokenCalls       int
@@ -109,6 +114,22 @@ func TestAuthTransport_RoundTrip_ValidatesUniverseDomainBeforeToken(t *testing.T
 			credUniverseDomain: "",
 			wantErr:            true,
 			wantTokenCalls:     0,
+		},
+		{
+			name:                 "compute-metadata mismatch fails before Token",
+			clientUniverseDomain: "example.com",
+			credUniverseDomain:   internal.DefaultUniverseDomain,
+			tokenMetadata:        map[string]any{"auth.google.tokenSource": "compute-metadata"},
+			wantErr:              true,
+			wantTokenCalls:       0,
+		},
+		{
+			name:                 "compute-metadata matching universe calls Token",
+			clientUniverseDomain: "example.com",
+			credUniverseDomain:   "example.com",
+			tokenMetadata:        map[string]any{"auth.google.tokenSource": "compute-metadata"},
+			wantErr:              false,
+			wantTokenCalls:       1,
 		},
 		{
 			name:                 "matching non-default universe calls Token",
@@ -129,7 +150,7 @@ func TestAuthTransport_RoundTrip_ValidatesUniverseDomainBeforeToken(t *testing.T
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Setenv(internal.UniverseDomainEnvVar, tt.envUniverseDomain)
-			tp := &countingTP{}
+			tp := &countingTP{metadata: tt.tokenMetadata}
 			var udp auth.CredentialsPropertyProvider
 			if tt.credUniverseDomain != "" {
 				udp = internal.StaticCredentialsProperty(tt.credUniverseDomain)

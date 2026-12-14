@@ -504,6 +504,7 @@ func TestGrpcCredentialsProvider_GetRequestMetadata_ValidatesUniverseDomainBefor
 		clientUniverseDomain string
 		envUniverseDomain    string
 		credUniverseDomain   string
+		tokenMetadata        map[string]any
 		wantErr              bool
 		wantTokenCalls       int
 	}{
@@ -522,6 +523,22 @@ func TestGrpcCredentialsProvider_GetRequestMetadata_ValidatesUniverseDomainBefor
 			wantTokenCalls:     0,
 		},
 		{
+			name:                 "compute-metadata mismatch fails before Token",
+			clientUniverseDomain: "example.com",
+			credUniverseDomain:   internal.DefaultUniverseDomain,
+			tokenMetadata:        map[string]any{"auth.google.tokenSource": "compute-metadata"},
+			wantErr:              true,
+			wantTokenCalls:       0,
+		},
+		{
+			name:                 "compute-metadata matching universe calls Token",
+			clientUniverseDomain: "example.com",
+			credUniverseDomain:   "example.com",
+			tokenMetadata:        map[string]any{"auth.google.tokenSource": "compute-metadata"},
+			wantErr:              false,
+			wantTokenCalls:       1,
+		},
+		{
 			name:                 "matching non-default universe calls Token",
 			clientUniverseDomain: "example.com",
 			credUniverseDomain:   "example.com",
@@ -532,7 +549,10 @@ func TestGrpcCredentialsProvider_GetRequestMetadata_ValidatesUniverseDomainBefor
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Setenv(internal.UniverseDomainEnvVar, tt.envUniverseDomain)
-			tp := &countingTP{base: &staticTP{tok: &auth.Token{Value: "fake-token"}}}
+			tp := &countingTP{base: &staticTP{tok: &auth.Token{
+				Value:    "fake-token",
+				Metadata: tt.tokenMetadata,
+			}}}
 			var udp auth.CredentialsPropertyProvider
 			if tt.credUniverseDomain != "" {
 				udp = internal.StaticCredentialsProperty(tt.credUniverseDomain)
