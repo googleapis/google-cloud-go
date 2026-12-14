@@ -147,12 +147,12 @@ type ListDatasetsRequest struct {
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// An expression for filtering the results of the request.
 	//
-	//   - `dataset_metadata` - for existence of the case (e.g.
-	//     `image_classification_dataset_metadata:*`). Some examples of
-	//     using the filter are:
+	//   * `dataset_metadata` - for existence of the case (e.g.
+	//             `image_classification_dataset_metadata:*`). Some examples of
+	//             using the filter are:
 	//
-	//   - `translation_dataset_metadata:*` --> The dataset has
-	//     `translation_dataset_metadata`.
+	//   * `translation_dataset_metadata:*` --> The dataset has
+	//                                          `translation_dataset_metadata`.
 	Filter string `protobuf:"bytes,3,opt,name=filter,proto3" json:"filter,omitempty"`
 	// Requested page size. Server may return fewer results than requested.
 	// If unspecified, server will pick a default size.
@@ -1151,15 +1151,13 @@ type ListModelsRequest struct {
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// An expression for filtering the results of the request.
 	//
-	//   - `model_metadata` - for existence of the case (e.g.
-	//     `video_classification_model_metadata:*`).
+	//   * `model_metadata` - for existence of the case (e.g.
+	//             `video_classification_model_metadata:*`).
+	//   * `dataset_id` - for = or !=. Some examples of using the filter are:
 	//
-	//   - `dataset_id` - for = or !=. Some examples of using the filter are:
-	//
-	//   - `image_classification_model_metadata:*` --> The model has
-	//     `image_classification_model_metadata`.
-	//
-	//   - `dataset_id=5` --> The model was created from a dataset with ID 5.
+	//   * `image_classification_model_metadata:*` --> The model has
+	//                                      `image_classification_model_metadata`.
+	//   * `dataset_id=5` --> The model was created from a dataset with ID 5.
 	Filter string `protobuf:"bytes,3,opt,name=filter,proto3" json:"filter,omitempty"`
 	// Requested page size.
 	PageSize int32 `protobuf:"varint,4,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
@@ -1644,15 +1642,15 @@ type ListModelEvaluationsRequest struct {
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// An expression for filtering the results of the request.
 	//
-	//   - `annotation_spec_id` - for =, !=  or existence. See example below for
-	//     the last.
+	//   * `annotation_spec_id` - for =, !=  or existence. See example below for
+	//                          the last.
 	//
 	// Some examples of using the filter are:
 	//
-	//   - `annotation_spec_id!=4` --> The model evaluation was done for
-	//     annotation spec with ID different than 4.
-	//   - `NOT annotation_spec_id:*` --> The model evaluation was done for
-	//     aggregate of all annotation specs.
+	//   * `annotation_spec_id!=4` --> The model evaluation was done for
+	//                             annotation spec with ID different than 4.
+	//   * `NOT annotation_spec_id:*` --> The model evaluation was done for
+	//                                aggregate of all annotation specs.
 	Filter string `protobuf:"bytes,3,opt,name=filter,proto3" json:"filter,omitempty"`
 	// Requested page size.
 	PageSize int32 `protobuf:"varint,4,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`

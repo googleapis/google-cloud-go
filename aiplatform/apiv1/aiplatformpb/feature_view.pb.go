@@ -733,13 +733,13 @@ type FeatureView_VertexRagSource struct {
 	// Required. The BigQuery view/table URI that will be materialized on each
 	// manual sync trigger. The table/view is expected to have the following
 	// columns and types at least:
-	//   - `corpus_id` (STRING, NULLABLE/REQUIRED)
-	//   - `file_id` (STRING, NULLABLE/REQUIRED)
-	//   - `chunk_id` (STRING, NULLABLE/REQUIRED)
-	//   - `chunk_data_type` (STRING, NULLABLE/REQUIRED)
-	//   - `chunk_data` (STRING, NULLABLE/REQUIRED)
-	//   - `embeddings` (FLOAT, REPEATED)
-	//   - `file_original_uri` (STRING, NULLABLE/REQUIRED)
+	//  - `corpus_id` (STRING, NULLABLE/REQUIRED)
+	//  - `file_id` (STRING, NULLABLE/REQUIRED)
+	//  - `chunk_id` (STRING, NULLABLE/REQUIRED)
+	//  - `chunk_data_type` (STRING, NULLABLE/REQUIRED)
+	//  - `chunk_data` (STRING, NULLABLE/REQUIRED)
+	//  - `embeddings` (FLOAT, REPEATED)
+	//  - `file_original_uri` (STRING, NULLABLE/REQUIRED)
 	Uri string `protobuf:"bytes,1,opt,name=uri,proto3" json:"uri,omitempty"`
 	// Optional. The RAG corpus id corresponding to this FeatureView.
 	RagCorpusId   int64 `protobuf:"varint,2,opt,name=rag_corpus_id,json=ragCorpusId,proto3" json:"rag_corpus_id,omitempty"`
@@ -1032,47 +1032,47 @@ var File_google_cloud_aiplatform_v1_feature_view_proto protoreflect.FileDescript
 
 const file_google_cloud_aiplatform_v1_feature_view_proto_rawDesc = "" +
 	"\n" +
-	"-google/cloud/aiplatform/v1/feature_view.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a2google/cloud/aiplatform/v1/machine_resources.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xb0\x19\n" +
-	"\vFeatureView\x12g\n" +
-	"\x10big_query_source\x18\x06 \x01(\v26.google.cloud.aiplatform.v1.FeatureView.BigQuerySourceB\x03\xe0A\x01H\x00R\x0ebigQuerySource\x12|\n" +
-	"\x17feature_registry_source\x18\t \x01(\v2=.google.cloud.aiplatform.v1.FeatureView.FeatureRegistrySourceB\x03\xe0A\x01H\x00R\x15featureRegistrySource\x12j\n" +
-	"\x11vertex_rag_source\x18\x12 \x01(\v27.google.cloud.aiplatform.v1.FeatureView.VertexRagSourceB\x03\xe0A\x01H\x00R\x0fvertexRagSource\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\bR\x04name\x12@\n" +
-	"\vcreate_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"createTime\x12@\n" +
-	"\vupdate_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"updateTime\x12\x17\n" +
-	"\x04etag\x18\x04 \x01(\tB\x03\xe0A\x01R\x04etag\x12P\n" +
-	"\x06labels\x18\x05 \x03(\v23.google.cloud.aiplatform.v1.FeatureView.LabelsEntryB\x03\xe0A\x01R\x06labels\x12S\n" +
+	"-google/cloud/aiplatform/v1/feature_view.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a2google/cloud/aiplatform/v1/machine_resources.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xd2\x19\n" +
+	"\vFeatureView\x12h\n" +
+	"\x10big_query_source\x18\x06 \x01(\v26.google.cloud.aiplatform.v1.FeatureView.BigQuerySourceB\x04\xe2A\x01\x01H\x00R\x0ebigQuerySource\x12}\n" +
+	"\x17feature_registry_source\x18\t \x01(\v2=.google.cloud.aiplatform.v1.FeatureView.FeatureRegistrySourceB\x04\xe2A\x01\x01H\x00R\x15featureRegistrySource\x12k\n" +
+	"\x11vertex_rag_source\x18\x12 \x01(\v27.google.cloud.aiplatform.v1.FeatureView.VertexRagSourceB\x04\xe2A\x01\x01H\x00R\x0fvertexRagSource\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12A\n" +
+	"\vcreate_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x12A\n" +
+	"\vupdate_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"updateTime\x12\x18\n" +
+	"\x04etag\x18\x04 \x01(\tB\x04\xe2A\x01\x01R\x04etag\x12Q\n" +
+	"\x06labels\x18\x05 \x03(\v23.google.cloud.aiplatform.v1.FeatureView.LabelsEntryB\x04\xe2A\x01\x01R\x06labels\x12S\n" +
 	"\vsync_config\x18\a \x01(\v22.google.cloud.aiplatform.v1.FeatureView.SyncConfigR\n" +
-	"syncConfig\x12[\n" +
-	"\findex_config\x18\x0f \x01(\v23.google.cloud.aiplatform.v1.FeatureView.IndexConfigB\x03\xe0A\x01R\vindexConfig\x12g\n" +
-	"\x10optimized_config\x18\x10 \x01(\v27.google.cloud.aiplatform.v1.FeatureView.OptimizedConfigB\x03\xe0A\x01R\x0foptimizedConfig\x12k\n" +
-	"\x12service_agent_type\x18\x0e \x01(\x0e28.google.cloud.aiplatform.v1.FeatureView.ServiceAgentTypeB\x03\xe0A\x01R\x10serviceAgentType\x127\n" +
-	"\x15service_account_email\x18\r \x01(\tB\x03\xe0A\x03R\x13serviceAccountEmail\x12(\n" +
-	"\rsatisfies_pzs\x18\x13 \x01(\bB\x03\xe0A\x03R\fsatisfiesPzs\x12(\n" +
-	"\rsatisfies_pzi\x18\x14 \x01(\bB\x03\xe0A\x03R\fsatisfiesPzi\x12j\n" +
-	"\x11bigtable_metadata\x18\x16 \x01(\v28.google.cloud.aiplatform.v1.FeatureView.BigtableMetadataB\x03\xe0A\x03R\x10bigtableMetadata\x1aX\n" +
-	"\x0eBigQuerySource\x12\x15\n" +
-	"\x03uri\x18\x01 \x01(\tB\x03\xe0A\x02R\x03uri\x12/\n" +
-	"\x11entity_id_columns\x18\x02 \x03(\tB\x03\xe0A\x02R\x0fentityIdColumns\x1aE\n" +
+	"syncConfig\x12\\\n" +
+	"\findex_config\x18\x0f \x01(\v23.google.cloud.aiplatform.v1.FeatureView.IndexConfigB\x04\xe2A\x01\x01R\vindexConfig\x12h\n" +
+	"\x10optimized_config\x18\x10 \x01(\v27.google.cloud.aiplatform.v1.FeatureView.OptimizedConfigB\x04\xe2A\x01\x01R\x0foptimizedConfig\x12l\n" +
+	"\x12service_agent_type\x18\x0e \x01(\x0e28.google.cloud.aiplatform.v1.FeatureView.ServiceAgentTypeB\x04\xe2A\x01\x01R\x10serviceAgentType\x128\n" +
+	"\x15service_account_email\x18\r \x01(\tB\x04\xe2A\x01\x03R\x13serviceAccountEmail\x12)\n" +
+	"\rsatisfies_pzs\x18\x13 \x01(\bB\x04\xe2A\x01\x03R\fsatisfiesPzs\x12)\n" +
+	"\rsatisfies_pzi\x18\x14 \x01(\bB\x04\xe2A\x01\x03R\fsatisfiesPzi\x12k\n" +
+	"\x11bigtable_metadata\x18\x16 \x01(\v28.google.cloud.aiplatform.v1.FeatureView.BigtableMetadataB\x04\xe2A\x01\x03R\x10bigtableMetadata\x1aZ\n" +
+	"\x0eBigQuerySource\x12\x16\n" +
+	"\x03uri\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x03uri\x120\n" +
+	"\x11entity_id_columns\x18\x02 \x03(\tB\x04\xe2A\x01\x02R\x0fentityIdColumns\x1aF\n" +
 	"\n" +
 	"SyncConfig\x12\x12\n" +
-	"\x04cron\x18\x01 \x01(\tR\x04cron\x12#\n" +
+	"\x04cron\x18\x01 \x01(\tR\x04cron\x12$\n" +
 	"\n" +
-	"continuous\x18\x02 \x01(\bB\x03\xe0A\x01R\n" +
-	"continuous\x1a\xf9\x06\n" +
-	"\vIndexConfig\x12m\n" +
-	"\x0etree_ah_config\x18\x06 \x01(\v2@.google.cloud.aiplatform.v1.FeatureView.IndexConfig.TreeAHConfigB\x03\xe0A\x01H\x00R\ftreeAhConfig\x12y\n" +
-	"\x12brute_force_config\x18\a \x01(\v2D.google.cloud.aiplatform.v1.FeatureView.IndexConfig.BruteForceConfigB\x03\xe0A\x01H\x00R\x10bruteForceConfig\x12.\n" +
-	"\x10embedding_column\x18\x01 \x01(\tB\x03\xe0A\x01R\x0fembeddingColumn\x12*\n" +
-	"\x0efilter_columns\x18\x02 \x03(\tB\x03\xe0A\x01R\rfilterColumns\x12,\n" +
-	"\x0fcrowding_column\x18\x03 \x01(\tB\x03\xe0A\x01R\x0ecrowdingColumn\x129\n" +
-	"\x13embedding_dimension\x18\x04 \x01(\x05B\x03\xe0A\x01H\x01R\x12embeddingDimension\x88\x01\x01\x12\x80\x01\n" +
-	"\x15distance_measure_type\x18\x05 \x01(\x0e2G.google.cloud.aiplatform.v1.FeatureView.IndexConfig.DistanceMeasureTypeB\x03\xe0A\x01R\x13distanceMeasureType\x1a\x12\n" +
-	"\x10BruteForceConfig\x1aq\n" +
-	"\fTreeAHConfig\x12C\n" +
-	"\x19leaf_node_embedding_count\x18\x01 \x01(\x03B\x03\xe0A\x01H\x00R\x16leafNodeEmbeddingCount\x88\x01\x01B\x1c\n" +
+	"continuous\x18\x02 \x01(\bB\x04\xe2A\x01\x01R\n" +
+	"continuous\x1a\x81\a\n" +
+	"\vIndexConfig\x12n\n" +
+	"\x0etree_ah_config\x18\x06 \x01(\v2@.google.cloud.aiplatform.v1.FeatureView.IndexConfig.TreeAHConfigB\x04\xe2A\x01\x01H\x00R\ftreeAhConfig\x12z\n" +
+	"\x12brute_force_config\x18\a \x01(\v2D.google.cloud.aiplatform.v1.FeatureView.IndexConfig.BruteForceConfigB\x04\xe2A\x01\x01H\x00R\x10bruteForceConfig\x12/\n" +
+	"\x10embedding_column\x18\x01 \x01(\tB\x04\xe2A\x01\x01R\x0fembeddingColumn\x12+\n" +
+	"\x0efilter_columns\x18\x02 \x03(\tB\x04\xe2A\x01\x01R\rfilterColumns\x12-\n" +
+	"\x0fcrowding_column\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\x0ecrowdingColumn\x12:\n" +
+	"\x13embedding_dimension\x18\x04 \x01(\x05B\x04\xe2A\x01\x01H\x01R\x12embeddingDimension\x88\x01\x01\x12\x81\x01\n" +
+	"\x15distance_measure_type\x18\x05 \x01(\x0e2G.google.cloud.aiplatform.v1.FeatureView.IndexConfig.DistanceMeasureTypeB\x04\xe2A\x01\x01R\x13distanceMeasureType\x1a\x12\n" +
+	"\x10BruteForceConfig\x1ar\n" +
+	"\fTreeAHConfig\x12D\n" +
+	"\x19leaf_node_embedding_count\x18\x01 \x01(\x03B\x04\xe2A\x01\x01H\x00R\x16leafNodeEmbeddingCount\x88\x01\x01B\x1c\n" +
 	"\x1a_leaf_node_embedding_count\"\x84\x01\n" +
 	"\x13DistanceMeasureType\x12%\n" +
 	"!DISTANCE_MEASURE_TYPE_UNSPECIFIED\x10\x00\x12\x17\n" +
@@ -1080,25 +1080,25 @@ const file_google_cloud_aiplatform_v1_feature_view_proto_rawDesc = "" +
 	"\x0fCOSINE_DISTANCE\x10\x02\x12\x18\n" +
 	"\x14DOT_PRODUCT_DISTANCE\x10\x03B\x12\n" +
 	"\x10algorithm_configB\x16\n" +
-	"\x14_embedding_dimension\x1a\xb8\x02\n" +
-	"\x15FeatureRegistrySource\x12v\n" +
-	"\x0efeature_groups\x18\x01 \x03(\v2J.google.cloud.aiplatform.v1.FeatureView.FeatureRegistrySource.FeatureGroupB\x03\xe0A\x02R\rfeatureGroups\x12/\n" +
-	"\x0eproject_number\x18\x02 \x01(\x03B\x03\xe0A\x01H\x00R\rprojectNumber\x88\x01\x01\x1ac\n" +
-	"\fFeatureGroup\x12-\n" +
-	"\x10feature_group_id\x18\x01 \x01(\tB\x03\xe0A\x02R\x0efeatureGroupId\x12$\n" +
-	"\vfeature_ids\x18\x02 \x03(\tB\x03\xe0A\x02R\n" +
+	"\x14_embedding_dimension\x1a\xbc\x02\n" +
+	"\x15FeatureRegistrySource\x12w\n" +
+	"\x0efeature_groups\x18\x01 \x03(\v2J.google.cloud.aiplatform.v1.FeatureView.FeatureRegistrySource.FeatureGroupB\x04\xe2A\x01\x02R\rfeatureGroups\x120\n" +
+	"\x0eproject_number\x18\x02 \x01(\x03B\x04\xe2A\x01\x01H\x00R\rprojectNumber\x88\x01\x01\x1ae\n" +
+	"\fFeatureGroup\x12.\n" +
+	"\x10feature_group_id\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x0efeatureGroupId\x12%\n" +
+	"\vfeature_ids\x18\x02 \x03(\tB\x04\xe2A\x01\x02R\n" +
 	"featureIdsB\x11\n" +
-	"\x0f_project_number\x1aQ\n" +
-	"\x0fVertexRagSource\x12\x15\n" +
-	"\x03uri\x18\x01 \x01(\tB\x03\xe0A\x02R\x03uri\x12'\n" +
-	"\rrag_corpus_id\x18\x02 \x01(\x03B\x03\xe0A\x01R\vragCorpusId\x1aw\n" +
-	"\x0fOptimizedConfig\x12d\n" +
-	"\x13automatic_resources\x18\a \x01(\v2..google.cloud.aiplatform.v1.AutomaticResourcesB\x03\xe0A\x01R\x12automaticResources\x1a9\n" +
+	"\x0f_project_number\x1aS\n" +
+	"\x0fVertexRagSource\x12\x16\n" +
+	"\x03uri\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x03uri\x12(\n" +
+	"\rrag_corpus_id\x18\x02 \x01(\x03B\x04\xe2A\x01\x01R\vragCorpusId\x1ax\n" +
+	"\x0fOptimizedConfig\x12e\n" +
+	"\x13automatic_resources\x18\a \x01(\v2..google.cloud.aiplatform.v1.AutomaticResourcesB\x04\xe2A\x01\x01R\x12automaticResources\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1aA\n" +
-	"\x10BigtableMetadata\x12-\n" +
-	"\x10read_app_profile\x18\x01 \x01(\tB\x03\xe0A\x03R\x0ereadAppProfile\"{\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1aB\n" +
+	"\x10BigtableMetadata\x12.\n" +
+	"\x10read_app_profile\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\x0ereadAppProfile\"{\n" +
 	"\x10ServiceAgentType\x12\"\n" +
 	"\x1eSERVICE_AGENT_TYPE_UNSPECIFIED\x10\x00\x12\x1e\n" +
 	"\x1aSERVICE_AGENT_TYPE_PROJECT\x10\x01\x12#\n" +

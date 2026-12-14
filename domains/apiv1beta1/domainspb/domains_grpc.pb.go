@@ -83,11 +83,13 @@ type DomainsClient interface {
 	// Cloud Domains. For domains managed by Google Domains, transferring to Cloud
 	// Domains is not supported.
 	//
+	//
 	// Use the returned values to call `TransferDomain`.
 	RetrieveTransferParameters(ctx context.Context, in *RetrieveTransferParametersRequest, opts ...grpc.CallOption) (*RetrieveTransferParametersResponse, error)
 	// Transfers a domain name from another registrar to Cloud Domains.  For
 	// domains managed by Google Domains, transferring to Cloud Domains is not
 	// supported.
+	//
 	//
 	// Before calling this method, go to the domain's current registrar to unlock
 	// the domain for transfer and retrieve the domain's transfer authorization
@@ -341,11 +343,13 @@ type DomainsServer interface {
 	// Cloud Domains. For domains managed by Google Domains, transferring to Cloud
 	// Domains is not supported.
 	//
+	//
 	// Use the returned values to call `TransferDomain`.
 	RetrieveTransferParameters(context.Context, *RetrieveTransferParametersRequest) (*RetrieveTransferParametersResponse, error)
 	// Transfers a domain name from another registrar to Cloud Domains.  For
 	// domains managed by Google Domains, transferring to Cloud Domains is not
 	// supported.
+	//
 	//
 	// Before calling this method, go to the domain's current registrar to unlock
 	// the domain for transfer and retrieve the domain's transfer authorization

@@ -17,6 +17,7 @@ package internal
 import (
 	"context"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -675,6 +676,135 @@ func TestManagerPoll_StopPollingFlagsCurrentConfig(t *testing.T) {
 	}
 }
 
+func TestManagerPoll_PerPollTimeoutExpiresLeaseToDefault(t *testing.T) {
+	client := &mockBigtableClient{
+		getConfigFunc: func(ctx context.Context, req *bigtablepb.GetClientConfigurationRequest) (*bigtablepb.ClientConfiguration, error) {
+			<-ctx.Done()
+			return nil, status.FromContextError(ctx.Err()).Err()
+		},
+	}
+	manager := NewClientConfigurationManager(client, "instance", "profile", nil, nil)
+	manager.ctx, manager.cancel = context.WithCancel(context.Background())
+	defer manager.cancel()
+
+	// Seed an expired non-default config with 0 retries so a timed-out pollCtx
+	// terminates immediately without manager.ctx being cancelled.
+	manager.currentConfig = &bigtablepb.ClientConfiguration{
+		Polling: &bigtablepb.ClientConfiguration_PollingConfiguration_{
+			PollingConfiguration: &bigtablepb.ClientConfiguration_PollingConfiguration{
+				MaxRpcRetryCount: 0,
+			},
+		},
+		SessionConfiguration: &bigtablepb.SessionClientConfiguration{
+			SessionDiversionConfiguration: &bigtablepb.SessionDiversionConfiguration{
+				DiversionStrategy: &bigtablepb.SessionDiversionConfiguration_GlobalDiversion{
+					GlobalDiversion: &bigtablepb.SessionScopeDiversionConfiguration{
+						SessionLoad: 0.75,
+					},
+				},
+			},
+		},
+	}
+	manager.validUntil = time.Now().Add(-time.Second)
+
+	pollCtx, cancel := context.WithTimeout(manager.ctx, 10*time.Millisecond)
+	defer cancel()
+	manager.poll(pollCtx)
+
+	if !proto.Equal(manager.getConfig(), manager.defaultConfig) {
+		t.Fatalf("expected expired config to fall back to defaultConfig on per-poll timeout, got %v", manager.getConfig())
+	}
+	if snap := manager.Snapshot(); snap.LastErr == nil {
+		t.Fatal("expected LastErr to be recorded on per-poll timeout")
+	}
+}
+
+func TestManagerPoll_ParentCtxCancelSkipsFallback(t *testing.T) {
+	client := &mockBigtableClient{
+		getConfigFunc: func(ctx context.Context, req *bigtablepb.GetClientConfigurationRequest) (*bigtablepb.ClientConfiguration, error) {
+			<-ctx.Done()
+			return nil, status.FromContextError(ctx.Err()).Err()
+		},
+	}
+	manager := NewClientConfigurationManager(client, "instance", "profile", nil, nil)
+	manager.ctx, manager.cancel = context.WithCancel(context.Background())
+
+	seeded := &bigtablepb.ClientConfiguration{
+		Polling: &bigtablepb.ClientConfiguration_PollingConfiguration_{
+			PollingConfiguration: &bigtablepb.ClientConfiguration_PollingConfiguration{
+				MaxRpcRetryCount: 0,
+			},
+		},
+		SessionConfiguration: &bigtablepb.SessionClientConfiguration{SessionLoad: 0.75},
+	}
+	manager.currentConfig = seeded
+	manager.validUntil = time.Now().Add(-time.Second)
+
+	manager.cancel()
+	pollCtx, cancel := context.WithTimeout(manager.ctx, time.Second)
+	defer cancel()
+	manager.poll(pollCtx)
+
+	if !proto.Equal(manager.getConfig(), seeded) {
+		t.Fatalf("expected parent ctx cancellation to skip fallback, got %v", manager.getConfig())
+	}
+	if snap := manager.Snapshot(); snap.LastErr != nil {
+		t.Fatalf("expected LastErr to remain nil on parent ctx cancellation, got %v", snap.LastErr)
+	}
+}
+
+func TestManagerPoll_StopPollingSetsMaxValidityAndRetainsConfig(t *testing.T) {
+	stopCfg := &bigtablepb.ClientConfiguration{
+		Polling: &bigtablepb.ClientConfiguration_StopPolling{StopPolling: true},
+		SessionConfiguration: &bigtablepb.SessionClientConfiguration{
+			SessionDiversionConfiguration: &bigtablepb.SessionDiversionConfiguration{
+				DiversionStrategy: &bigtablepb.SessionDiversionConfiguration_GlobalDiversion{
+					GlobalDiversion: &bigtablepb.SessionScopeDiversionConfiguration{
+						SessionLoad: 0.75,
+					},
+				},
+			},
+		},
+	}
+	if got := validityDuration(stopCfg); got != maxValidityDuration {
+		t.Fatalf("validityDuration(StopPolling) = %v, want %v", got, maxValidityDuration)
+	}
+
+	client := &mockBigtableClient{
+		getConfigFunc: func(ctx context.Context, req *bigtablepb.GetClientConfigurationRequest) (*bigtablepb.ClientConfiguration, error) {
+			return stopCfg, nil
+		},
+	}
+	manager := NewClientConfigurationManager(client, "instance", "profile", nil, nil)
+	// Start from a short finite lease so we verify StopPolling extends validUntil
+	// to maxValidityDuration instead of inheriting or expiring the prior lease.
+	manager.validUntil = time.Now().Add(10 * time.Millisecond)
+
+	before := time.Now()
+	manager.Start(context.Background())
+	defer manager.Close()
+
+	// pollingLoop runs one eager poll, observes StopPolling, and exits.
+	done := make(chan struct{})
+	go func() {
+		manager.pollsWG.Wait()
+		close(done)
+	}()
+	select {
+	case <-done:
+	case <-time.After(time.Second):
+		t.Fatal("pollingLoop did not exit after StopPolling response")
+	}
+
+	if !proto.Equal(manager.getConfig(), stopCfg) {
+		t.Fatalf("expected StopPolling config to remain active, got %v", manager.getConfig())
+	}
+	snap := manager.Snapshot()
+	if minValidUntil := before.Add(maxValidityDuration - time.Minute); snap.ValidUntil.Before(minValidUntil) {
+		t.Errorf("StopPolling ValidUntil = %v, want >= %v", snap.ValidUntil, minValidUntil)
+	}
+}
+
 func TestAddSessionDiversionListener(t *testing.T) {
 	configs := []*bigtablepb.ClientConfiguration{
 		{
@@ -821,75 +951,11 @@ func TestAddSessionDiversionListener(t *testing.T) {
 	}
 }
 
-func TestAddSessionDiversionListener_DropsOutOfOrderSeq(t *testing.T) {
-	manager := NewClientConfigurationManager(&mockBigtableClient{}, "instance", "profile", nil, nil)
-
-	var mu sync.Mutex
-	var deliveries []*bigtablepb.SessionClientConfiguration
-	unregister := manager.AddSessionDiversionListener(func(sc *bigtablepb.SessionClientConfiguration) {
-		mu.Lock()
-		deliveries = append(deliveries, sc)
-		mu.Unlock()
-	})
-	defer unregister()
-
-	// Snapshot the internal raw listener registered by AddSessionDiversionListener
-	// so we can simulate overlapping poll() invocations arriving out of seq order.
-	manager.mu.RLock()
-	if len(manager.listeners) != 1 {
-		manager.mu.RUnlock()
-		t.Fatalf("len(manager.listeners) = %d, want 1", len(manager.listeners))
-	}
-	var rawListener func(*bigtablepb.ClientConfiguration, int64)
-	for _, fn := range manager.listeners {
-		rawListener = fn
-	}
-	manager.mu.RUnlock()
-
-	cfgSeq2 := &bigtablepb.ClientConfiguration{
-		SessionConfiguration: &bigtablepb.SessionClientConfiguration{
-			SessionDiversionConfiguration: &bigtablepb.SessionDiversionConfiguration{
-				DiversionStrategy: &bigtablepb.SessionDiversionConfiguration_GlobalDiversion{
-					GlobalDiversion: &bigtablepb.SessionScopeDiversionConfiguration{SessionLoad: 1.0},
-				},
-			},
-		},
-	}
-	cfgSeq1Stale := &bigtablepb.ClientConfiguration{
-		SessionConfiguration: &bigtablepb.SessionClientConfiguration{
-			SessionDiversionConfiguration: &bigtablepb.SessionDiversionConfiguration{
-				DiversionStrategy: &bigtablepb.SessionDiversionConfiguration_GlobalDiversion{
-					GlobalDiversion: &bigtablepb.SessionScopeDiversionConfiguration{SessionLoad: 0.25},
-				},
-			},
-		},
-	}
-
-	// Deliver newer seq=2 first, then stale seq=1; seq=1 must be dropped without
-	// overwriting prevLoads or invoking listener.
-	rawListener(cfgSeq2, 2)
-	rawListener(cfgSeq1Stale, 1)
-	// A subsequent seq=3 with the same 1.0 load must also be suppressed, proving
-	// stale seq=1 did not overwrite prevLoads.
-	rawListener(cfgSeq2, 3)
-
-	mu.Lock()
-	defer mu.Unlock()
-	if len(deliveries) != 1 {
-		t.Fatalf("deliveries = %d, want 1 (stale seq=1 and unchanged seq=3 must be dropped)", len(deliveries))
-	}
-	if got := deliveries[0].GetSessionDiversionConfiguration().GetGlobalDiversion().GetSessionLoad(); got != 1.0 {
-		t.Errorf("delivered GlobalDiversion SessionLoad = %v, want 1.0", got)
-	}
-}
-
-// TestManagerNotifyListeners_Race was removed when addListener moved to
-// holding m.mu across the registration-time fire. The race it guarded
-// against — poll() fan-out interleaving with addListener's deferred fire
-// and delivering seq=N+1 before seq=N — is structurally impossible now:
-// poll() cannot snapshot the listener map while addListener holds the
-// write lock, so the registration fire always lands before any poll
-// fire and listeners observe seq monotonically by construction.
+// TestManagerNotifyListeners_Race and per-listener out-of-order seq tests were
+// removed because pollingLoop is now the sole caller of poll() (preventing
+// overlapping polls) and addListener / notifyListeners serialize all fires
+// under m.notifyMu (without holding m.mu across callbacks), so listeners
+// observe strictly monotonic seq values by construction.
 
 // TestAddChannelPoolConfigListener_FiresOnUpdate exercises the
 // bootstrap-fire + poll-driven-fire path for the channel-pool config
@@ -975,5 +1041,106 @@ func TestAddChannelPoolConfigListener_FiresOnUpdate(t *testing.T) {
 	}
 	if got := deliveries[1].GetPerServerSessionCount(); got != perServer {
 		t.Errorf("post-first-poll PerServerSessionCount = %d, want %d", got, perServer)
+	}
+}
+
+func TestAddListenerAndPoll_MonotonicSeqOrder(t *testing.T) {
+	pollCfg := &bigtablepb.ClientConfiguration{
+		SessionConfiguration: &bigtablepb.SessionClientConfiguration{
+			SessionPoolConfiguration: &bigtablepb.SessionClientConfiguration_SessionPoolConfiguration{
+				MinSessionCount: 20,
+				MaxSessionCount: 200,
+			},
+		},
+	}
+	client := &mockBigtableClient{
+		getConfigFunc: func(ctx context.Context, req *bigtablepb.GetClientConfigurationRequest) (*bigtablepb.ClientConfiguration, error) {
+			return pollCfg, nil
+		},
+	}
+	manager := NewClientConfigurationManager(client, "instance", "profile", nil, nil)
+
+	inBootstrap := make(chan struct{})
+	releaseBootstrap := make(chan struct{})
+	var seqs []int64
+	var active atomic.Int32
+	var overlapped atomic.Bool
+
+	addDone := make(chan struct{})
+	go func() {
+		defer close(addDone)
+		manager.addListener(func(cfg *bigtablepb.ClientConfiguration, seq int64) {
+			if active.Add(1) > 1 {
+				overlapped.Store(true)
+			}
+			defer active.Add(-1)
+			seqs = append(seqs, seq)
+			if seq == 0 {
+				close(inBootstrap)
+				<-releaseBootstrap
+			}
+		})
+	}()
+
+	<-inBootstrap
+
+	// Trigger poll() while addListener's bootstrap callback (seq=0) is still
+	// running. poll() can acquire m.mu to update configSeq=1 immediately, then
+	// must wait on m.notifyMu before delivering seq=1.
+	pollDone := make(chan struct{})
+	go func() {
+		defer close(pollDone)
+		manager.poll(context.Background())
+	}()
+
+	deadline := time.Now().Add(2 * time.Second)
+	for manager.Snapshot().ConfigSeq < 1 {
+		if time.Now().After(deadline) {
+			close(releaseBootstrap)
+			t.Fatal("timed out waiting for poll() to update configSeq while bootstrap callback was blocked")
+		}
+		time.Sleep(time.Millisecond)
+	}
+
+	close(releaseBootstrap)
+	<-addDone
+	<-pollDone
+
+	if overlapped.Load() {
+		t.Fatal("listener callback invocations overlapped across addListener and poll")
+	}
+	if len(seqs) != 2 || seqs[0] != 0 || seqs[1] != 1 {
+		t.Fatalf("observed seqs = %v, want [0 1]", seqs)
+	}
+}
+
+func TestListenerCallback_SnapshotAndUnregisterDoNotDeadlock(t *testing.T) {
+	client := &mockBigtableClient{
+		getConfigFunc: func(ctx context.Context, req *bigtablepb.GetClientConfigurationRequest) (*bigtablepb.ClientConfiguration, error) {
+			return &bigtablepb.ClientConfiguration{
+				SessionConfiguration: &bigtablepb.SessionClientConfiguration{
+					SessionPoolConfiguration: &bigtablepb.SessionClientConfiguration_SessionPoolConfiguration{
+						MinSessionCount: 15,
+						MaxSessionCount: 150,
+					},
+				},
+			}, nil
+		},
+	}
+	manager := NewClientConfigurationManager(client, "instance", "profile", nil, nil)
+
+	var unreg func()
+	var calls int
+	unreg = manager.AddSessionPoolListener(func(sp *bigtablepb.SessionClientConfiguration_SessionPoolConfiguration) {
+		_ = manager.Snapshot()
+		calls++
+		if calls == 2 && unreg != nil {
+			unreg()
+		}
+	})
+
+	manager.poll(context.Background())
+	if calls != 2 {
+		t.Fatalf("listener calls = %d, want 2 (bootstrap + first poll)", calls)
 	}
 }

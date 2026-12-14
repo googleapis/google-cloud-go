@@ -283,6 +283,11 @@
                 "CancelOperation"
               ]
             },
+            "CreateGatewayAdvertisedRoute": {
+              "methods": [
+                "CreateGatewayAdvertisedRoute"
+              ]
+            },
             "CreateHub": {
               "methods": [
                 "CreateHub"
@@ -291,6 +296,11 @@
             "CreateSpoke": {
               "methods": [
                 "CreateSpoke"
+              ]
+            },
+            "DeleteGatewayAdvertisedRoute": {
+              "methods": [
+                "DeleteGatewayAdvertisedRoute"
               ]
             },
             "DeleteHub": {
@@ -306,6 +316,11 @@
             "DeleteSpoke": {
               "methods": [
                 "DeleteSpoke"
+              ]
+            },
+            "GetGatewayAdvertisedRoute": {
+              "methods": [
+                "GetGatewayAdvertisedRoute"
               ]
             },
             "GetGroup": {
@@ -346,6 +361,11 @@
             "GetSpoke": {
               "methods": [
                 "GetSpoke"
+              ]
+            },
+            "ListGatewayAdvertisedRoutes": {
+              "methods": [
+                "ListGatewayAdvertisedRoutes"
               ]
             },
             "ListGroups": {
@@ -411,6 +431,11 @@
             "TestIamPermissions": {
               "methods": [
                 "TestIamPermissions"
+              ]
+            },
+            "UpdateGatewayAdvertisedRoute": {
+              "methods": [
+                "UpdateGatewayAdvertisedRoute"
               ]
             },
             "UpdateGroup": {

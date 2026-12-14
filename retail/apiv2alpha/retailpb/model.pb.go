@@ -344,22 +344,21 @@ const (
 	//
 	// `Panel2 candidates`: home_page_ctr_no_diversity,
 	// home_page_ctr_diversity,
-	//
-	//	pdp_cvr_no_diversity
+	//  pdp_cvr_no_diversity
 	//
 	// `Restriction` = NO_RESTRICTION
 	//
 	// `Valid combinations`:
 	//
-	//   - <i> (pdp_ctr, home_page_ctr_no_diversity)
-	//   - (pdp_ctr, home_page_ctr_diversity)
-	//   - (pdp_ctr, pdp_cvr_no_diversity)
-	//   - (pdp_cvr, home_page_ctr_no_diversity)
-	//   - (pdp_cvr, home_page_ctr_diversity)
-	//   - (pdp_cvr, pdp_cvr_no_diversity)
-	//   - (home_page_ctr_no_diversity, home_page_ctr_no_diversity)
-	//   - (home_page_ctr_no_diversity, home_page_ctr_diversity)
-	//   - (home_page_ctr_no_diversity, pdp_cvr_no_diversity) </i>
+	//   * <i> (pdp_ctr, home_page_ctr_no_diversity)
+	//   * (pdp_ctr, home_page_ctr_diversity)
+	//   * (pdp_ctr, pdp_cvr_no_diversity)
+	//   * (pdp_cvr, home_page_ctr_no_diversity)
+	//   * (pdp_cvr, home_page_ctr_diversity)
+	//   * (pdp_cvr, pdp_cvr_no_diversity)
+	//   * (home_page_ctr_no_diversity, home_page_ctr_no_diversity)
+	//   * (home_page_ctr_no_diversity, home_page_ctr_diversity)
+	//   * (home_page_ctr_no_diversity, pdp_cvr_no_diversity) </i>
 	//
 	// `Invalid combinations`: []
 	Model_PageOptimizationConfig_NO_RESTRICTION Model_PageOptimizationConfig_Restriction = 1
@@ -374,26 +373,25 @@ const (
 	//
 	// `Panel2 candidates`: <i> home_page_ctr_no_diversity,
 	// home_page_ctr_diversity_low,
-	//
-	//	pdp_cvr_no_diversity </i>
+	//    pdp_cvr_no_diversity </i>
 	//
 	// `Restriction` = `UNIQUE_SERVING_CONFIG_RESTRICTION`
 	//
 	// `Valid combinations`:
 	//
-	//   - <i> (pdp_ctr, home_page_ctr_no_diversity)
-	//   - (pdp_ctr, home_page_ctr_diversity_low)
-	//   - (pdp_ctr, pdp_cvr_no_diversity)
-	//   - (pdp_ctr, pdp_cvr_no_diversity)
-	//   - (pdp_cvr, home_page_ctr_no_diversity)
-	//   - (pdp_cvr, home_page_ctr_diversity_low)
-	//   - (pdp_cvr, pdp_cvr_no_diversity)
-	//   - (home_page_ctr_no_diversity, home_page_ctr_diversity_low)
-	//   - (home_page_ctr_no_diversity, pdp_cvr_no_diversity) </i>
+	//   * <i> (pdp_ctr, home_page_ctr_no_diversity)
+	//   * (pdp_ctr, home_page_ctr_diversity_low)
+	//   * (pdp_ctr, pdp_cvr_no_diversity)
+	//   * (pdp_ctr, pdp_cvr_no_diversity)
+	//   * (pdp_cvr, home_page_ctr_no_diversity)
+	//   * (pdp_cvr, home_page_ctr_diversity_low)
+	//   * (pdp_cvr, pdp_cvr_no_diversity)
+	//   * (home_page_ctr_no_diversity, home_page_ctr_diversity_low)
+	//   * (home_page_ctr_no_diversity, pdp_cvr_no_diversity) </i>
 	//
 	// `Invalid combinations`:
 	//
-	//   - <i> (home_page_ctr_no_diversity, home_page_ctr_no_diversity) </i>
+	//  * <i> (home_page_ctr_no_diversity, home_page_ctr_no_diversity) </i>
 	Model_PageOptimizationConfig_UNIQUE_SERVING_CONFIG_RESTRICTION Model_PageOptimizationConfig_Restriction = 2
 	// Do not allow multiple
 	// [ServingConfigs][google.cloud.retail.v2alpha.ServingConfig] with same
@@ -407,25 +405,24 @@ const (
 	//
 	// `Panel2 candidates`: <i> home_page_ctr_no_diversity,
 	// home_page_ctr_diversity_low,
-	//
-	//	pdp_cvr_no_diversity </i>
+	//  pdp_cvr_no_diversity </i>
 	//
 	// `Restriction` = `UNIQUE_MODEL_RESTRICTION`
 	//
 	// `Valid combinations`:
 	//
-	//   - <i> (pdp_ctr, home_page_ctr_no_diversity)
-	//   - (pdp_ctr, home_page_ctr_diversity)
-	//   - (pdp_ctr, pdp_cvr_no_diversity)
-	//   - (pdp_ctr, pdp_cvr_no_diversity)
-	//   - (pdp_cvr, home_page_ctr_no_diversity)
-	//   - (pdp_cvr, home_page_ctr_diversity_low)
-	//   - (home_page_ctr_no_diversity, pdp_cvr_no_diversity) </i>
+	//  * <i> (pdp_ctr, home_page_ctr_no_diversity)
+	//  * (pdp_ctr, home_page_ctr_diversity)
+	//  * (pdp_ctr, pdp_cvr_no_diversity)
+	//  * (pdp_ctr, pdp_cvr_no_diversity)
+	//  * (pdp_cvr, home_page_ctr_no_diversity)
+	//  * (pdp_cvr, home_page_ctr_diversity_low)
+	//  * (home_page_ctr_no_diversity, pdp_cvr_no_diversity) </i>
 	//
 	// `Invalid combinations`:
 	//
-	//   - <i> (home_page_ctr_no_diversity, home_page_ctr_no_diversity)
-	//   - (pdp_cvr, pdp_cvr_no_diversity) </i>
+	//  *  <i> (home_page_ctr_no_diversity, home_page_ctr_no_diversity)
+	//  * (pdp_cvr, pdp_cvr_no_diversity) </i>
 	Model_PageOptimizationConfig_UNIQUE_MODEL_RESTRICTION Model_PageOptimizationConfig_Restriction = 3
 	// Do not allow multiple
 	// [ServingConfigs][google.cloud.retail.v2alpha.ServingConfig] with same
@@ -439,8 +436,7 @@ const (
 	//
 	// `Panel2 candidates`: <i> home_page_ctr_no_diversity,
 	// home_page_ctr_diversity_low,
-	//
-	//	pdp_cvr_no_diversity </i>
+	//  pdp_cvr_no_diversity </i>
 	//
 	// `Restriction` = `UNIQUE_MODEL_RESTRICTION`
 	//
@@ -454,11 +450,11 @@ const (
 	//
 	// `Invalid combinations`:
 	//
-	//   - <i> (pdp_ctr, pdp_cvr_no_diversity)
-	//   - (pdp_ctr, pdp_cvr_no_diversity)
-	//   - (pdp_cvr, pdp_cvr_no_diversity)
-	//   - (home_page_ctr_no_diversity, home_page_ctr_no_diversity)
-	//   - (home_page_ctr_no_diversity, home_page_ctr_diversity) </i>
+	//  *  <i> (pdp_ctr, pdp_cvr_no_diversity)
+	//  * (pdp_ctr, pdp_cvr_no_diversity)
+	//  * (pdp_cvr, pdp_cvr_no_diversity)
+	//  * (home_page_ctr_no_diversity, home_page_ctr_no_diversity)
+	//  *  (home_page_ctr_no_diversity, home_page_ctr_diversity) </i>
 	Model_PageOptimizationConfig_UNIQUE_MODEL_TYPE_RESTRICTION Model_PageOptimizationConfig_Restriction = 4
 )
 
@@ -573,8 +569,7 @@ type Model struct {
 	// Currently supported
 	// values: `ctr`, `cvr`, `revenue-per-order`.
 	//
-	//	If not specified, we choose default based on model type.
-	//
+	//  If not specified, we choose default based on model type.
 	// Default depends on type of recommendation:
 	//
 	// `recommended-for-you` => `ctr`

@@ -196,9 +196,9 @@ type DataStore struct {
 	// The solutions that the data store enrolls. Available solutions for each
 	// [industry_vertical][google.cloud.discoveryengine.v1alpha.DataStore.industry_vertical]:
 	//
-	//   - `MEDIA`: `SOLUTION_TYPE_RECOMMENDATION` and `SOLUTION_TYPE_SEARCH`.
-	//   - `SITE_SEARCH`: `SOLUTION_TYPE_SEARCH` is automatically enrolled. Other
-	//     solutions cannot be enrolled.
+	// * `MEDIA`: `SOLUTION_TYPE_RECOMMENDATION` and `SOLUTION_TYPE_SEARCH`.
+	// * `SITE_SEARCH`: `SOLUTION_TYPE_SEARCH` is automatically enrolled. Other
+	//   solutions cannot be enrolled.
 	SolutionTypes []SolutionType `protobuf:"varint,5,rep,packed,name=solution_types,json=solutionTypes,proto3,enum=google.cloud.discoveryengine.v1alpha.SolutionType" json:"solution_types,omitempty"`
 	// Output only. The id of the default
 	// [Schema][google.cloud.discoveryengine.v1alpha.Schema] asscociated to this
@@ -395,7 +395,7 @@ type LanguageInfo struct {
 	// E.g.: `en-US` -> `en`, `zh-Hans-HK` -> `zh`, `en` -> `en`.
 	Language string `protobuf:"bytes,3,opt,name=language,proto3" json:"language,omitempty"`
 	// Output only. Region part of normalized_language_code, if present.
-	// E.g.: `en-US` -> `US`, `zh-Hans-HK` -> `HK`, `en` -> “.
+	// E.g.: `en-US` -> `US`, `zh-Hans-HK` -> `HK`, `en` -> ``.
 	Region        string `protobuf:"bytes,4,opt,name=region,proto3" json:"region,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

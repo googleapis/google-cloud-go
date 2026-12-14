@@ -660,6 +660,13 @@ var (
 	maxBytesBetweenResumeTokens = int32(128 * 1024 * 1024)
 )
 
+// drainStreamTimeout bounds how long the background goroutine spawned after
+// PartialResultSet.Last=true waits for trailing EOF before canceling the stream
+// context. HTTP/2 trailers follow Last=true in the same flight, so 5s is well
+// above normal RTT while bounding goroutine and HTTP/2 stream leaks if a server
+// never closes the stream.
+const drainStreamTimeout = 5 * time.Second
+
 func (d *resumableStreamDecoder) next() bool {
 	retryCodes := []codes.Code{codes.Unavailable, codes.Internal}
 	if d.retryResourceExhausted {
@@ -787,8 +794,13 @@ func (d *resumableStreamDecoder) tryRecv(retryer gax.Retryer) {
 				// Remove the cancel function to prevent iter.Stop from also calling it.
 				cancel := d.cancel
 				d.cancel = nil
+				vt, stream := d.vt, d.stream
 				go func() {
-					drainStream(d.vt, d.stream)
+					// A server may keep the stream open after Last=true, and the parent
+					// ctx may never end, so bound how long the drain waits for trailers.
+					timer := time.AfterFunc(drainStreamTimeout, cancel)
+					drainStream(vt, stream)
+					timer.Stop()
 					cancel()
 				}()
 			}
@@ -957,14 +969,16 @@ func (p *partialResultSetDecoder) observeMetadata(metadata *sppb.ResultSetMetada
 	}
 }
 
-// isMergeable returns if a protobuf Value can be potentially merged with other
-// protobuf Values.
-func (p *partialResultSetDecoder) isMergeable(a *proto3.Value) bool {
+// sameMergeableKind reports whether a and b are protobuf Values of the same
+// mergeable kind (StringValue or ListValue).
+func sameMergeableKind(a, b *proto3.Value) bool {
 	switch a.Kind.(type) {
 	case *proto3.Value_StringValue:
-		return true
+		_, ok := b.Kind.(*proto3.Value_StringValue)
+		return ok
 	case *proto3.Value_ListValue:
-		return true
+		_, ok := b.Kind.(*proto3.Value_ListValue)
+		return ok
 	default:
 		return false
 	}
@@ -984,13 +998,11 @@ func errUnsupportedMergeType(a *proto3.Value) error {
 
 // merge tries to combine two protobuf Values if possible.
 func (p *partialResultSetDecoder) merge(a, b *proto3.Value) (*proto3.Value, error) {
-	var err error
-	typeErr := errIncompatibleMergeTypes(a, b)
 	switch t := a.Kind.(type) {
 	case *proto3.Value_StringValue:
 		s, ok := b.Kind.(*proto3.Value_StringValue)
 		if !ok {
-			return nil, typeErr
+			return nil, errIncompatibleMergeTypes(a, b)
 		}
 		return &proto3.Value{
 			Kind: &proto3.Value_StringValue{StringValue: t.StringValue + s.StringValue},
@@ -998,7 +1010,7 @@ func (p *partialResultSetDecoder) merge(a, b *proto3.Value) (*proto3.Value, erro
 	case *proto3.Value_ListValue:
 		l, ok := b.Kind.(*proto3.Value_ListValue)
 		if !ok {
-			return nil, typeErr
+			return nil, errIncompatibleMergeTypes(a, b)
 		}
 		if l.ListValue == nil || len(l.ListValue.Values) <= 0 {
 			// b is an empty list, just return a.
@@ -1008,27 +1020,28 @@ func (p *partialResultSetDecoder) merge(a, b *proto3.Value) (*proto3.Value, erro
 			// a is an empty list, just return b.
 			return b, nil
 		}
-		if la := len(t.ListValue.Values) - 1; p.isMergeable(t.ListValue.Values[la]) {
-			// When the last item in a is of type String, List or Struct
-			// (encoded into List by Cloud Spanner), try to Merge last item in
-			// a and first item in b.
-			t.ListValue.Values[la], err = p.merge(t.ListValue.Values[la], l.ListValue.Values[0])
+		bVals := l.ListValue.Values
+		if la := len(t.ListValue.Values) - 1; sameMergeableKind(t.ListValue.Values[la], bVals[0]) {
+			// When the last item in a and the first item in b are the same
+			// mergeable kind (String, List, or Struct encoded as List), merge
+			// them before concatenating the remaining elements.
+			merged, err := p.merge(t.ListValue.Values[la], bVals[0])
 			if err != nil {
 				return nil, err
 			}
-			l.ListValue.Values = l.ListValue.Values[1:]
+			t.ListValue.Values[la] = merged
+			bVals = bVals[1:]
 		}
 		return &proto3.Value{
 			Kind: &proto3.Value_ListValue{
 				ListValue: &proto3.ListValue{
-					Values: append(t.ListValue.Values, l.ListValue.Values...),
+					Values: append(t.ListValue.Values, bVals...),
 				},
 			},
 		}, nil
 	default:
 		return nil, errUnsupportedMergeType(a)
 	}
-
 }
 
 // Done returns if partialResultSetDecoder has already done with all buffered

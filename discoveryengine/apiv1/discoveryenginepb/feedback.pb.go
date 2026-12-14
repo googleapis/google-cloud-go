@@ -368,9 +368,8 @@ type Feedback_ConversationInfo struct {
 	// Optional. The full resource name of the Sobi task if the conversation was
 	// handled by a long-running agent task. Format (canonical, or the short
 	// alias the Task API also accepts):
-	//
-	//	projects/{project}/locations/{location}/agents/{agent}/tasks/{task}
-	//	projects/{project}/locations/{location}/tasks/{task}
+	//   projects/{project}/locations/{location}/agents/{agent}/tasks/{task}
+	//   projects/{project}/locations/{location}/tasks/{task}
 	TaskName string `protobuf:"bytes,6,opt,name=task_name,json=taskName,proto3" json:"task_name,omitempty"`
 	// Optional. The runtime trajectory id of the rated agent task turn, as set
 	// on `TaskServerEvent.trajectory_id`. Shared by all steps of the turn.

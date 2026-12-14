@@ -28,6 +28,7 @@ import (
 	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	fieldmaskpb "google.golang.org/protobuf/types/known/fieldmaskpb"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
 )
 
@@ -1621,21 +1622,21 @@ type GoldengateConnection struct {
 	// format:
 	// projects/{project}/locations/{region}/goldengateConnections/{goldengate_connection}
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	// Required. The properties of the GoldengateConnection.
+	// Required. Immutable. The properties of the GoldengateConnection.
 	Properties *GoldengateConnectionProperties `protobuf:"bytes,2,opt,name=properties,proto3" json:"properties,omitempty"`
-	// Optional. The GCP Oracle zone where Oracle GoldengateConnection is hosted.
-	// Example: us-east4-b-r2.
-	// If not specified, the system will pick a zone based on availability.
+	// Optional. Immutable. The GCP Oracle zone where Oracle GoldengateConnection
+	// is hosted. Example: us-east4-b-r2. If not specified, the system will pick a
+	// zone based on availability.
 	GcpOracleZone string `protobuf:"bytes,3,opt,name=gcp_oracle_zone,json=gcpOracleZone,proto3" json:"gcp_oracle_zone,omitempty"`
 	// Optional. The labels or tags associated with the GoldengateConnection.
 	Labels map[string]string `protobuf:"bytes,4,rep,name=labels,proto3" json:"labels,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	// Optional. The name of the OdbNetwork associated with the
+	// Optional. Immutable. The name of the OdbNetwork associated with the
 	// GoldengateConnection. The format is
 	// projects/{project}/locations/{location}/odbNetworks/{odb_network}.
 	// It is optional but if specified, this should match the parent ODBNetwork
 	// of the OdbSubnet.
 	OdbNetwork string `protobuf:"bytes,5,opt,name=odb_network,json=odbNetwork,proto3" json:"odb_network,omitempty"`
-	// Optional. The name of the OdbSubnet associated with the
+	// Optional. Immutable. The name of the OdbSubnet associated with the
 	// GoldengateConnection for IP allocation. Format:
 	// projects/{project}/locations/{location}/odbNetworks/{odb_network}/odbSubnets/{odb_subnet}
 	OdbSubnet string `protobuf:"bytes,6,opt,name=odb_subnet,json=odbSubnet,proto3" json:"odb_subnet,omitempty"`
@@ -7645,6 +7646,86 @@ func (x *CreateGoldengateConnectionRequest) GetRequestId() string {
 	return ""
 }
 
+// The request for `GoldengateConnection.Update`.
+type UpdateGoldengateConnectionRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Optional. A mask specifying which fields in the GoldengateConnection should
+	// be updated. A field specified in the mask is updated. If a mask isn't
+	// provided, the service treats this as an implied field mask equivalent to
+	// all fields that are populated (have a non-empty value). To clear or unset a
+	// field, the field must be explicitly specified in the `update_mask`.
+	UpdateMask *fieldmaskpb.FieldMask `protobuf:"bytes,1,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
+	// Required. The resource being updated. Note only labels can be updated.
+	// The provided labels will completely replace the existing labels.
+	// Any existing label keys that are not included in the update request will be
+	// deleted. Not providing labels and update_mask will not update the labels.
+	// To clear all labels, specify `labels` in the `update_mask` and omit or
+	// leave the `labels` field empty in the update request.
+	GoldengateConnection *GoldengateConnection `protobuf:"bytes,2,opt,name=goldengate_connection,json=goldengateConnection,proto3" json:"goldengate_connection,omitempty"`
+	// Optional. An optional ID to identify the request. This value is used to
+	// identify duplicate requests. If you make a request with the same request ID
+	// and the original request is still in progress or completed, the server
+	// ignores the second request. This prevents clients from
+	// accidentally creating duplicate commitments.
+	//
+	// The request ID must be a valid UUID with the exception that zero UUID is
+	// not supported (00000000-0000-0000-0000-000000000000).
+	RequestId     string `protobuf:"bytes,3,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateGoldengateConnectionRequest) Reset() {
+	*x = UpdateGoldengateConnectionRequest{}
+	mi := &file_google_cloud_oracledatabase_v1_goldengate_connection_proto_msgTypes[41]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateGoldengateConnectionRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateGoldengateConnectionRequest) ProtoMessage() {}
+
+func (x *UpdateGoldengateConnectionRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_oracledatabase_v1_goldengate_connection_proto_msgTypes[41]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateGoldengateConnectionRequest.ProtoReflect.Descriptor instead.
+func (*UpdateGoldengateConnectionRequest) Descriptor() ([]byte, []int) {
+	return file_google_cloud_oracledatabase_v1_goldengate_connection_proto_rawDescGZIP(), []int{41}
+}
+
+func (x *UpdateGoldengateConnectionRequest) GetUpdateMask() *fieldmaskpb.FieldMask {
+	if x != nil {
+		return x.UpdateMask
+	}
+	return nil
+}
+
+func (x *UpdateGoldengateConnectionRequest) GetGoldengateConnection() *GoldengateConnection {
+	if x != nil {
+		return x.GoldengateConnection
+	}
+	return nil
+}
+
+func (x *UpdateGoldengateConnectionRequest) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
+	}
+	return ""
+}
+
 // The request for `GoldengateConnection.Delete`.
 type DeleteGoldengateConnectionRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -7666,7 +7747,7 @@ type DeleteGoldengateConnectionRequest struct {
 
 func (x *DeleteGoldengateConnectionRequest) Reset() {
 	*x = DeleteGoldengateConnectionRequest{}
-	mi := &file_google_cloud_oracledatabase_v1_goldengate_connection_proto_msgTypes[41]
+	mi := &file_google_cloud_oracledatabase_v1_goldengate_connection_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7678,7 +7759,7 @@ func (x *DeleteGoldengateConnectionRequest) String() string {
 func (*DeleteGoldengateConnectionRequest) ProtoMessage() {}
 
 func (x *DeleteGoldengateConnectionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_oracledatabase_v1_goldengate_connection_proto_msgTypes[41]
+	mi := &file_google_cloud_oracledatabase_v1_goldengate_connection_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7691,7 +7772,7 @@ func (x *DeleteGoldengateConnectionRequest) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use DeleteGoldengateConnectionRequest.ProtoReflect.Descriptor instead.
 func (*DeleteGoldengateConnectionRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_oracledatabase_v1_goldengate_connection_proto_rawDescGZIP(), []int{41}
+	return file_google_cloud_oracledatabase_v1_goldengate_connection_proto_rawDescGZIP(), []int{42}
 }
 
 func (x *DeleteGoldengateConnectionRequest) GetName() string {
@@ -7720,7 +7801,7 @@ type GetGoldengateConnectionRequest struct {
 
 func (x *GetGoldengateConnectionRequest) Reset() {
 	*x = GetGoldengateConnectionRequest{}
-	mi := &file_google_cloud_oracledatabase_v1_goldengate_connection_proto_msgTypes[42]
+	mi := &file_google_cloud_oracledatabase_v1_goldengate_connection_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7732,7 +7813,7 @@ func (x *GetGoldengateConnectionRequest) String() string {
 func (*GetGoldengateConnectionRequest) ProtoMessage() {}
 
 func (x *GetGoldengateConnectionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_oracledatabase_v1_goldengate_connection_proto_msgTypes[42]
+	mi := &file_google_cloud_oracledatabase_v1_goldengate_connection_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7745,7 +7826,7 @@ func (x *GetGoldengateConnectionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetGoldengateConnectionRequest.ProtoReflect.Descriptor instead.
 func (*GetGoldengateConnectionRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_oracledatabase_v1_goldengate_connection_proto_rawDescGZIP(), []int{42}
+	return file_google_cloud_oracledatabase_v1_goldengate_connection_proto_rawDescGZIP(), []int{43}
 }
 
 func (x *GetGoldengateConnectionRequest) GetName() string {
@@ -7778,7 +7859,7 @@ type ListGoldengateConnectionsRequest struct {
 
 func (x *ListGoldengateConnectionsRequest) Reset() {
 	*x = ListGoldengateConnectionsRequest{}
-	mi := &file_google_cloud_oracledatabase_v1_goldengate_connection_proto_msgTypes[43]
+	mi := &file_google_cloud_oracledatabase_v1_goldengate_connection_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7790,7 +7871,7 @@ func (x *ListGoldengateConnectionsRequest) String() string {
 func (*ListGoldengateConnectionsRequest) ProtoMessage() {}
 
 func (x *ListGoldengateConnectionsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_oracledatabase_v1_goldengate_connection_proto_msgTypes[43]
+	mi := &file_google_cloud_oracledatabase_v1_goldengate_connection_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7803,7 +7884,7 @@ func (x *ListGoldengateConnectionsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListGoldengateConnectionsRequest.ProtoReflect.Descriptor instead.
 func (*ListGoldengateConnectionsRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_oracledatabase_v1_goldengate_connection_proto_rawDescGZIP(), []int{43}
+	return file_google_cloud_oracledatabase_v1_goldengate_connection_proto_rawDescGZIP(), []int{44}
 }
 
 func (x *ListGoldengateConnectionsRequest) GetParent() string {
@@ -7856,7 +7937,7 @@ type ListGoldengateConnectionsResponse struct {
 
 func (x *ListGoldengateConnectionsResponse) Reset() {
 	*x = ListGoldengateConnectionsResponse{}
-	mi := &file_google_cloud_oracledatabase_v1_goldengate_connection_proto_msgTypes[44]
+	mi := &file_google_cloud_oracledatabase_v1_goldengate_connection_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7868,7 +7949,7 @@ func (x *ListGoldengateConnectionsResponse) String() string {
 func (*ListGoldengateConnectionsResponse) ProtoMessage() {}
 
 func (x *ListGoldengateConnectionsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_oracledatabase_v1_goldengate_connection_proto_msgTypes[44]
+	mi := &file_google_cloud_oracledatabase_v1_goldengate_connection_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7881,7 +7962,7 @@ func (x *ListGoldengateConnectionsResponse) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use ListGoldengateConnectionsResponse.ProtoReflect.Descriptor instead.
 func (*ListGoldengateConnectionsResponse) Descriptor() ([]byte, []int) {
-	return file_google_cloud_oracledatabase_v1_goldengate_connection_proto_rawDescGZIP(), []int{44}
+	return file_google_cloud_oracledatabase_v1_goldengate_connection_proto_rawDescGZIP(), []int{45}
 }
 
 func (x *ListGoldengateConnectionsResponse) GetGoldengateConnections() []*GoldengateConnection {
@@ -7919,7 +8000,7 @@ type NameValuePair struct {
 
 func (x *NameValuePair) Reset() {
 	*x = NameValuePair{}
-	mi := &file_google_cloud_oracledatabase_v1_goldengate_connection_proto_msgTypes[45]
+	mi := &file_google_cloud_oracledatabase_v1_goldengate_connection_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7931,7 +8012,7 @@ func (x *NameValuePair) String() string {
 func (*NameValuePair) ProtoMessage() {}
 
 func (x *NameValuePair) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_oracledatabase_v1_goldengate_connection_proto_msgTypes[45]
+	mi := &file_google_cloud_oracledatabase_v1_goldengate_connection_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7944,7 +8025,7 @@ func (x *NameValuePair) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NameValuePair.ProtoReflect.Descriptor instead.
 func (*NameValuePair) Descriptor() ([]byte, []int) {
-	return file_google_cloud_oracledatabase_v1_goldengate_connection_proto_rawDescGZIP(), []int{45}
+	return file_google_cloud_oracledatabase_v1_goldengate_connection_proto_rawDescGZIP(), []int{46}
 }
 
 func (x *NameValuePair) GetKey() string {
@@ -7983,7 +8064,7 @@ type KafkaBootstrapServer struct {
 
 func (x *KafkaBootstrapServer) Reset() {
 	*x = KafkaBootstrapServer{}
-	mi := &file_google_cloud_oracledatabase_v1_goldengate_connection_proto_msgTypes[46]
+	mi := &file_google_cloud_oracledatabase_v1_goldengate_connection_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7995,7 +8076,7 @@ func (x *KafkaBootstrapServer) String() string {
 func (*KafkaBootstrapServer) ProtoMessage() {}
 
 func (x *KafkaBootstrapServer) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_oracledatabase_v1_goldengate_connection_proto_msgTypes[46]
+	mi := &file_google_cloud_oracledatabase_v1_goldengate_connection_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8008,7 +8089,7 @@ func (x *KafkaBootstrapServer) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use KafkaBootstrapServer.ProtoReflect.Descriptor instead.
 func (*KafkaBootstrapServer) Descriptor() ([]byte, []int) {
-	return file_google_cloud_oracledatabase_v1_goldengate_connection_proto_rawDescGZIP(), []int{46}
+	return file_google_cloud_oracledatabase_v1_goldengate_connection_proto_rawDescGZIP(), []int{47}
 }
 
 func (x *KafkaBootstrapServer) GetHost() string {
@@ -8036,19 +8117,19 @@ var File_google_cloud_oracledatabase_v1_goldengate_connection_proto protoreflect
 
 const file_google_cloud_oracledatabase_v1_goldengate_connection_proto_rawDesc = "" +
 	"\n" +
-	":google/cloud/oracledatabase/v1/goldengate_connection.proto\x12\x1egoogle.cloud.oracledatabase.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xd2\x06\n" +
+	":google/cloud/oracledatabase/v1/goldengate_connection.proto\x12\x1egoogle.cloud.oracledatabase.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xd6\x06\n" +
 	"\x14GoldengateConnection\x12\x18\n" +
-	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12d\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12e\n" +
 	"\n" +
-	"properties\x18\x02 \x01(\v2>.google.cloud.oracledatabase.v1.GoldengateConnectionPropertiesB\x04\xe2A\x01\x02R\n" +
-	"properties\x12,\n" +
-	"\x0fgcp_oracle_zone\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\rgcpOracleZone\x12^\n" +
-	"\x06labels\x18\x04 \x03(\v2@.google.cloud.oracledatabase.v1.GoldengateConnection.LabelsEntryB\x04\xe2A\x01\x01R\x06labels\x12R\n" +
-	"\vodb_network\x18\x05 \x01(\tB1\xe2A\x01\x01\xfaA*\n" +
+	"properties\x18\x02 \x01(\v2>.google.cloud.oracledatabase.v1.GoldengateConnectionPropertiesB\x05\xe2A\x02\x02\x05R\n" +
+	"properties\x12-\n" +
+	"\x0fgcp_oracle_zone\x18\x03 \x01(\tB\x05\xe2A\x02\x01\x05R\rgcpOracleZone\x12^\n" +
+	"\x06labels\x18\x04 \x03(\v2@.google.cloud.oracledatabase.v1.GoldengateConnection.LabelsEntryB\x04\xe2A\x01\x01R\x06labels\x12S\n" +
+	"\vodb_network\x18\x05 \x01(\tB2\xe2A\x02\x01\x05\xfaA*\n" +
 	"(oracledatabase.googleapis.com/OdbNetworkR\n" +
-	"odbNetwork\x12O\n" +
+	"odbNetwork\x12P\n" +
 	"\n" +
-	"odb_subnet\x18\x06 \x01(\tB0\xe2A\x01\x01\xfaA)\n" +
+	"odb_subnet\x18\x06 \x01(\tB1\xe2A\x02\x01\x05\xfaA)\n" +
 	"'oracledatabase.googleapis.com/OdbSubnetR\todbSubnet\x12+\n" +
 	"\x0eentitlement_id\x18\a \x01(\tB\x04\xe2A\x01\x03R\rentitlementId\x12A\n" +
 	"\vcreate_time\x18\b \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
@@ -8676,7 +8757,13 @@ const file_google_cloud_oracledatabase_v1_goldengate_connection_proto_rawDesc = 
 	"\x18goldengate_connection_id\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\x16goldengateConnectionId\x12o\n" +
 	"\x15goldengate_connection\x18\x03 \x01(\v24.google.cloud.oracledatabase.v1.GoldengateConnectionB\x04\xe2A\x01\x02R\x14goldengateConnection\x12+\n" +
 	"\n" +
-	"request_id\x18\x04 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\xa1\x01\n" +
+	"request_id\x18\x04 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\x84\x02\n" +
+	"!UpdateGoldengateConnectionRequest\x12A\n" +
+	"\vupdate_mask\x18\x01 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x01R\n" +
+	"updateMask\x12o\n" +
+	"\x15goldengate_connection\x18\x02 \x01(\v24.google.cloud.oracledatabase.v1.GoldengateConnectionB\x04\xe2A\x01\x02R\x14goldengateConnection\x12+\n" +
+	"\n" +
+	"request_id\x18\x03 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\xa1\x01\n" +
 	"!DeleteGoldengateConnectionRequest\x12O\n" +
 	"\x04name\x18\x01 \x01(\tB;\xe2A\x01\x02\xfaA4\n" +
 	"2oracledatabase.googleapis.com/GoldengateConnectionR\x04name\x12+\n" +
@@ -8718,7 +8805,7 @@ func file_google_cloud_oracledatabase_v1_goldengate_connection_proto_rawDescGZIP
 }
 
 var file_google_cloud_oracledatabase_v1_goldengate_connection_proto_enumTypes = make([]protoimpl.EnumInfo, 26)
-var file_google_cloud_oracledatabase_v1_goldengate_connection_proto_msgTypes = make([]protoimpl.MessageInfo, 48)
+var file_google_cloud_oracledatabase_v1_goldengate_connection_proto_msgTypes = make([]protoimpl.MessageInfo, 49)
 var file_google_cloud_oracledatabase_v1_goldengate_connection_proto_goTypes = []any{
 	(GoldengateConnectionProperties_GoldengateConnectionType)(0),                             // 0: google.cloud.oracledatabase.v1.GoldengateConnectionProperties.GoldengateConnectionType
 	(GoldengateConnectionProperties_GoldengateConnectionLifecycleState)(0),                   // 1: google.cloud.oracledatabase.v1.GoldengateConnectionProperties.GoldengateConnectionLifecycleState
@@ -8787,19 +8874,21 @@ var file_google_cloud_oracledatabase_v1_goldengate_connection_proto_goTypes = []
 	(*IcebergStorage)(nil),                                                                   // 64: google.cloud.oracledatabase.v1.IcebergStorage
 	(*GoldengateIcebergConnectionProperties)(nil),                                            // 65: google.cloud.oracledatabase.v1.GoldengateIcebergConnectionProperties
 	(*CreateGoldengateConnectionRequest)(nil),                                                // 66: google.cloud.oracledatabase.v1.CreateGoldengateConnectionRequest
-	(*DeleteGoldengateConnectionRequest)(nil),                                                // 67: google.cloud.oracledatabase.v1.DeleteGoldengateConnectionRequest
-	(*GetGoldengateConnectionRequest)(nil),                                                   // 68: google.cloud.oracledatabase.v1.GetGoldengateConnectionRequest
-	(*ListGoldengateConnectionsRequest)(nil),                                                 // 69: google.cloud.oracledatabase.v1.ListGoldengateConnectionsRequest
-	(*ListGoldengateConnectionsResponse)(nil),                                                // 70: google.cloud.oracledatabase.v1.ListGoldengateConnectionsResponse
-	(*NameValuePair)(nil),                                                                    // 71: google.cloud.oracledatabase.v1.NameValuePair
-	(*KafkaBootstrapServer)(nil),                                                             // 72: google.cloud.oracledatabase.v1.KafkaBootstrapServer
-	nil,                                                                                      // 73: google.cloud.oracledatabase.v1.GoldengateConnection.LabelsEntry
-	(*timestamppb.Timestamp)(nil),                                                            // 74: google.protobuf.Timestamp
+	(*UpdateGoldengateConnectionRequest)(nil),                                                // 67: google.cloud.oracledatabase.v1.UpdateGoldengateConnectionRequest
+	(*DeleteGoldengateConnectionRequest)(nil),                                                // 68: google.cloud.oracledatabase.v1.DeleteGoldengateConnectionRequest
+	(*GetGoldengateConnectionRequest)(nil),                                                   // 69: google.cloud.oracledatabase.v1.GetGoldengateConnectionRequest
+	(*ListGoldengateConnectionsRequest)(nil),                                                 // 70: google.cloud.oracledatabase.v1.ListGoldengateConnectionsRequest
+	(*ListGoldengateConnectionsResponse)(nil),                                                // 71: google.cloud.oracledatabase.v1.ListGoldengateConnectionsResponse
+	(*NameValuePair)(nil),                                                                    // 72: google.cloud.oracledatabase.v1.NameValuePair
+	(*KafkaBootstrapServer)(nil),                                                             // 73: google.cloud.oracledatabase.v1.KafkaBootstrapServer
+	nil,                                                                                      // 74: google.cloud.oracledatabase.v1.GoldengateConnection.LabelsEntry
+	(*timestamppb.Timestamp)(nil),                                                            // 75: google.protobuf.Timestamp
+	(*fieldmaskpb.FieldMask)(nil),                                                            // 76: google.protobuf.FieldMask
 }
 var file_google_cloud_oracledatabase_v1_goldengate_connection_proto_depIdxs = []int32{
 	27, // 0: google.cloud.oracledatabase.v1.GoldengateConnection.properties:type_name -> google.cloud.oracledatabase.v1.GoldengateConnectionProperties
-	73, // 1: google.cloud.oracledatabase.v1.GoldengateConnection.labels:type_name -> google.cloud.oracledatabase.v1.GoldengateConnection.LabelsEntry
-	74, // 2: google.cloud.oracledatabase.v1.GoldengateConnection.create_time:type_name -> google.protobuf.Timestamp
+	74, // 1: google.cloud.oracledatabase.v1.GoldengateConnection.labels:type_name -> google.cloud.oracledatabase.v1.GoldengateConnection.LabelsEntry
+	75, // 2: google.cloud.oracledatabase.v1.GoldengateConnection.create_time:type_name -> google.protobuf.Timestamp
 	28, // 3: google.cloud.oracledatabase.v1.GoldengateConnectionProperties.oracle_connection_properties:type_name -> google.cloud.oracledatabase.v1.GoldengateOracleConnectionProperties
 	29, // 4: google.cloud.oracledatabase.v1.GoldengateConnectionProperties.goldengate_connection_properties:type_name -> google.cloud.oracledatabase.v1.GoldengateGoldengateConnectionProperties
 	30, // 5: google.cloud.oracledatabase.v1.GoldengateConnectionProperties.generic_connection_properties:type_name -> google.cloud.oracledatabase.v1.GoldengateGenericConnectionProperties
@@ -8831,21 +8920,21 @@ var file_google_cloud_oracledatabase_v1_goldengate_connection_proto_depIdxs = []
 	65, // 31: google.cloud.oracledatabase.v1.GoldengateConnectionProperties.iceberg_connection_properties:type_name -> google.cloud.oracledatabase.v1.GoldengateIcebergConnectionProperties
 	0,  // 32: google.cloud.oracledatabase.v1.GoldengateConnectionProperties.connection_type:type_name -> google.cloud.oracledatabase.v1.GoldengateConnectionProperties.GoldengateConnectionType
 	1,  // 33: google.cloud.oracledatabase.v1.GoldengateConnectionProperties.lifecycle_state:type_name -> google.cloud.oracledatabase.v1.GoldengateConnectionProperties.GoldengateConnectionLifecycleState
-	74, // 34: google.cloud.oracledatabase.v1.GoldengateConnectionProperties.update_time:type_name -> google.protobuf.Timestamp
+	75, // 34: google.cloud.oracledatabase.v1.GoldengateConnectionProperties.update_time:type_name -> google.protobuf.Timestamp
 	2,  // 35: google.cloud.oracledatabase.v1.GoldengateConnectionProperties.routing_method:type_name -> google.cloud.oracledatabase.v1.GoldengateConnectionProperties.GoldengateConnectionRoutingMethod
 	3,  // 36: google.cloud.oracledatabase.v1.GoldengateOracleConnectionProperties.authentication_mode:type_name -> google.cloud.oracledatabase.v1.GoldengateOracleConnectionProperties.OracleAuthenticationMode
 	4,  // 37: google.cloud.oracledatabase.v1.GoldengateOracleConnectionProperties.session_mode:type_name -> google.cloud.oracledatabase.v1.GoldengateOracleConnectionProperties.SessionMode
 	5,  // 38: google.cloud.oracledatabase.v1.GoldengateMysqlConnectionProperties.security_protocol:type_name -> google.cloud.oracledatabase.v1.GoldengateMysqlConnectionProperties.MysqlSecurityProtocol
 	6,  // 39: google.cloud.oracledatabase.v1.GoldengateMysqlConnectionProperties.ssl_mode:type_name -> google.cloud.oracledatabase.v1.GoldengateMysqlConnectionProperties.SSLMode
-	71, // 40: google.cloud.oracledatabase.v1.GoldengateMysqlConnectionProperties.additional_attributes:type_name -> google.cloud.oracledatabase.v1.NameValuePair
-	72, // 41: google.cloud.oracledatabase.v1.GoldengateKafkaConnectionProperties.bootstrap_servers:type_name -> google.cloud.oracledatabase.v1.KafkaBootstrapServer
+	72, // 40: google.cloud.oracledatabase.v1.GoldengateMysqlConnectionProperties.additional_attributes:type_name -> google.cloud.oracledatabase.v1.NameValuePair
+	73, // 41: google.cloud.oracledatabase.v1.GoldengateKafkaConnectionProperties.bootstrap_servers:type_name -> google.cloud.oracledatabase.v1.KafkaBootstrapServer
 	7,  // 42: google.cloud.oracledatabase.v1.GoldengateKafkaConnectionProperties.security_protocol:type_name -> google.cloud.oracledatabase.v1.GoldengateKafkaConnectionProperties.KafkaSecurityProtocol
 	8,  // 43: google.cloud.oracledatabase.v1.GoldengateKafkaSchemaRegistryConnectionProperties.authentication_type:type_name -> google.cloud.oracledatabase.v1.GoldengateKafkaSchemaRegistryConnectionProperties.AuthenticationType
 	9,  // 44: google.cloud.oracledatabase.v1.GoldengateAzureDataLakeStorageConnectionProperties.authentication_type:type_name -> google.cloud.oracledatabase.v1.GoldengateAzureDataLakeStorageConnectionProperties.AuthenticationType
-	71, // 45: google.cloud.oracledatabase.v1.GoldengatePostgresqlConnectionProperties.additional_attributes:type_name -> google.cloud.oracledatabase.v1.NameValuePair
+	72, // 45: google.cloud.oracledatabase.v1.GoldengatePostgresqlConnectionProperties.additional_attributes:type_name -> google.cloud.oracledatabase.v1.NameValuePair
 	10, // 46: google.cloud.oracledatabase.v1.GoldengatePostgresqlConnectionProperties.security_protocol:type_name -> google.cloud.oracledatabase.v1.GoldengatePostgresqlConnectionProperties.PostgresqlSecurityProtocol
 	11, // 47: google.cloud.oracledatabase.v1.GoldengatePostgresqlConnectionProperties.ssl_mode:type_name -> google.cloud.oracledatabase.v1.GoldengatePostgresqlConnectionProperties.PostgresqlSslMode
-	71, // 48: google.cloud.oracledatabase.v1.GoldengateMicrosoftSqlserverConnectionProperties.additional_attributes:type_name -> google.cloud.oracledatabase.v1.NameValuePair
+	72, // 48: google.cloud.oracledatabase.v1.GoldengateMicrosoftSqlserverConnectionProperties.additional_attributes:type_name -> google.cloud.oracledatabase.v1.NameValuePair
 	12, // 49: google.cloud.oracledatabase.v1.GoldengateMicrosoftSqlserverConnectionProperties.security_protocol:type_name -> google.cloud.oracledatabase.v1.GoldengateMicrosoftSqlserverConnectionProperties.MicrosoftSqlserverSecurityProtocol
 	13, // 50: google.cloud.oracledatabase.v1.GoldengateJavaMessageServiceConnectionProperties.security_protocol:type_name -> google.cloud.oracledatabase.v1.GoldengateJavaMessageServiceConnectionProperties.JmsSecurityProtocol
 	14, // 51: google.cloud.oracledatabase.v1.GoldengateJavaMessageServiceConnectionProperties.authentication_type:type_name -> google.cloud.oracledatabase.v1.GoldengateJavaMessageServiceConnectionProperties.JmsAuthenticationType
@@ -8854,7 +8943,7 @@ var file_google_cloud_oracledatabase_v1_goldengate_connection_proto_depIdxs = []
 	17, // 54: google.cloud.oracledatabase.v1.GoldengateElasticsearchConnectionProperties.security_protocol:type_name -> google.cloud.oracledatabase.v1.GoldengateElasticsearchConnectionProperties.ElasticsearchSecurityProtocol
 	18, // 55: google.cloud.oracledatabase.v1.GoldengateElasticsearchConnectionProperties.authentication_type:type_name -> google.cloud.oracledatabase.v1.GoldengateElasticsearchConnectionProperties.ElasticsearchAuthenticationType
 	19, // 56: google.cloud.oracledatabase.v1.GoldengateDb2ConnectionProperties.security_protocol:type_name -> google.cloud.oracledatabase.v1.GoldengateDb2ConnectionProperties.Db2SecurityProtocol
-	71, // 57: google.cloud.oracledatabase.v1.GoldengateDb2ConnectionProperties.additional_attributes:type_name -> google.cloud.oracledatabase.v1.NameValuePair
+	72, // 57: google.cloud.oracledatabase.v1.GoldengateDb2ConnectionProperties.additional_attributes:type_name -> google.cloud.oracledatabase.v1.NameValuePair
 	20, // 58: google.cloud.oracledatabase.v1.GoldengateRedisConnectionProperties.security_protocol:type_name -> google.cloud.oracledatabase.v1.GoldengateRedisConnectionProperties.RedisSecurityProtocol
 	21, // 59: google.cloud.oracledatabase.v1.GoldengateRedisConnectionProperties.authentication_type:type_name -> google.cloud.oracledatabase.v1.GoldengateRedisConnectionProperties.RedisAuthenticationType
 	22, // 60: google.cloud.oracledatabase.v1.GoldengateDatabricksConnectionProperties.authentication_type:type_name -> google.cloud.oracledatabase.v1.GoldengateDatabricksConnectionProperties.DatabricksAuthenticationType
@@ -8871,12 +8960,14 @@ var file_google_cloud_oracledatabase_v1_goldengate_connection_proto_depIdxs = []
 	60, // 71: google.cloud.oracledatabase.v1.GoldengateIcebergConnectionProperties.catalog:type_name -> google.cloud.oracledatabase.v1.IcebergCatalog
 	64, // 72: google.cloud.oracledatabase.v1.GoldengateIcebergConnectionProperties.storage:type_name -> google.cloud.oracledatabase.v1.IcebergStorage
 	26, // 73: google.cloud.oracledatabase.v1.CreateGoldengateConnectionRequest.goldengate_connection:type_name -> google.cloud.oracledatabase.v1.GoldengateConnection
-	26, // 74: google.cloud.oracledatabase.v1.ListGoldengateConnectionsResponse.goldengate_connections:type_name -> google.cloud.oracledatabase.v1.GoldengateConnection
-	75, // [75:75] is the sub-list for method output_type
-	75, // [75:75] is the sub-list for method input_type
-	75, // [75:75] is the sub-list for extension type_name
-	75, // [75:75] is the sub-list for extension extendee
-	0,  // [0:75] is the sub-list for field type_name
+	76, // 74: google.cloud.oracledatabase.v1.UpdateGoldengateConnectionRequest.update_mask:type_name -> google.protobuf.FieldMask
+	26, // 75: google.cloud.oracledatabase.v1.UpdateGoldengateConnectionRequest.goldengate_connection:type_name -> google.cloud.oracledatabase.v1.GoldengateConnection
+	26, // 76: google.cloud.oracledatabase.v1.ListGoldengateConnectionsResponse.goldengate_connections:type_name -> google.cloud.oracledatabase.v1.GoldengateConnection
+	77, // [77:77] is the sub-list for method output_type
+	77, // [77:77] is the sub-list for method input_type
+	77, // [77:77] is the sub-list for extension type_name
+	77, // [77:77] is the sub-list for extension extendee
+	0,  // [0:77] is the sub-list for field type_name
 }
 
 func init() { file_google_cloud_oracledatabase_v1_goldengate_connection_proto_init() }
@@ -9020,7 +9111,7 @@ func file_google_cloud_oracledatabase_v1_goldengate_connection_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_google_cloud_oracledatabase_v1_goldengate_connection_proto_rawDesc), len(file_google_cloud_oracledatabase_v1_goldengate_connection_proto_rawDesc)),
 			NumEnums:      26,
-			NumMessages:   48,
+			NumMessages:   49,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

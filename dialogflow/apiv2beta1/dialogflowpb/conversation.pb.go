@@ -2055,15 +2055,13 @@ type SearchKnowledgeRequest struct {
 	// Example:
 	//
 	// ```json
-	//
-	//	{
-	//	  "subscription plan": "Business Premium Plus",
-	//	  "devices owned": [
-	//	    {"model": "Google Pixel 7"},
-	//	    {"model": "Google Pixel Tablet"}
-	//	  ]
-	//	}
-	//
+	// {
+	//   "subscription plan": "Business Premium Plus",
+	//   "devices owned": [
+	//     {"model": "Google Pixel 7"},
+	//     {"model": "Google Pixel Tablet"}
+	//   ]
+	// }
 	// ```
 	EndUserMetadata *structpb.Struct `protobuf:"bytes,9,opt,name=end_user_metadata,json=endUserMetadata,proto3" json:"end_user_metadata,omitempty"`
 	// Optional. Configuration specific to search queries with data stores.
@@ -3367,9 +3365,8 @@ type SearchKnowledgeRequest_SearchConfig_BoostSpecs_BoostSpec_ConditionBoostSpec
 	//
 	// * To boost documents with document ID "doc_1" or "doc_2", and
 	// color
-	//
-	//	"Red" or "Blue":
-	//	  * (id: ANY("doc_1", "doc_2")) AND (color: ANY("Red","Blue"))
+	//   "Red" or "Blue":
+	//     * (id: ANY("doc_1", "doc_2")) AND (color: ANY("Red","Blue"))
 	Condition string `protobuf:"bytes,1,opt,name=condition,proto3" json:"condition,omitempty"`
 	// Optional. Strength of the condition boost, which should be in [-1,
 	// 1]. Negative boost means demotion. Default is 0.0.

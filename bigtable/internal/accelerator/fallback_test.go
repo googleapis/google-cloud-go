@@ -79,7 +79,6 @@ func newClassicFallbackWithMock(mocks map[string]bigtable.TableAPI) *classicFall
 	return &classicFallback{
 		instance:    testInstance,
 		scopePrefix: scopePrefixFor(testProject, testInstance),
-		mu:          sync.Mutex{},
 		tables:      tables,
 	}
 }

@@ -519,6 +519,7 @@ func NewCloudFtpRESTClient(ctx context.Context, opts ...option.ClientOption) (*C
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -608,7 +609,7 @@ func (c *cloudFtpRESTClient) ListServers(ctx context.Context, req *ftppb.ListSer
 			params.Add("pageToken", fmt.Sprintf("%v", req.GetPageToken()))
 		}
 		if req.GetView() != 0 {
-			params.Add("view", fmt.Sprintf("%v", req.GetView()))
+			params.Add("view", fmt.Sprintf("%v", int32(req.GetView())))
 		}
 
 		baseUrl.RawQuery = params.Encode()
@@ -675,7 +676,7 @@ func (c *cloudFtpRESTClient) GetServer(ctx context.Context, req *ftppb.GetServer
 	params := url.Values{}
 	params.Add("$alt", "json;enum-encoding=int")
 	if req.GetView() != 0 {
-		params.Add("view", fmt.Sprintf("%v", req.GetView()))
+		params.Add("view", fmt.Sprintf("%v", int32(req.GetView())))
 	}
 
 	baseUrl.RawQuery = params.Encode()
@@ -988,7 +989,7 @@ func (c *cloudFtpRESTClient) ListUsers(ctx context.Context, req *ftppb.ListUsers
 			params.Add("pageToken", fmt.Sprintf("%v", req.GetPageToken()))
 		}
 		if req.GetView() != 0 {
-			params.Add("view", fmt.Sprintf("%v", req.GetView()))
+			params.Add("view", fmt.Sprintf("%v", int32(req.GetView())))
 		}
 
 		baseUrl.RawQuery = params.Encode()
@@ -1055,7 +1056,7 @@ func (c *cloudFtpRESTClient) GetUser(ctx context.Context, req *ftppb.GetUserRequ
 	params := url.Values{}
 	params.Add("$alt", "json;enum-encoding=int")
 	if req.GetView() != 0 {
-		params.Add("view", fmt.Sprintf("%v", req.GetView()))
+		params.Add("view", fmt.Sprintf("%v", int32(req.GetView())))
 	}
 
 	baseUrl.RawQuery = params.Encode()

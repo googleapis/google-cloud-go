@@ -282,6 +282,7 @@ func NewDhcpOptionsConfigsRESTClient(ctx context.Context, opts ...option.ClientO
 	o := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opC, err := NewRegionOperationsRESTClient(ctx, o...)
 	if err != nil {

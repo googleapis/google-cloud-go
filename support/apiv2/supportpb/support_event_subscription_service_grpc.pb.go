@@ -68,12 +68,10 @@ type SupportEventSubscriptionServiceClient interface {
 	//
 	// ```shell
 	// support_event_subscription="organizations/123456789/supportEventSubscriptions/abcdef123456"
-	//
-	//	curl \
-	//	  --request POST \
-	//	  --header "Authorization: Bearer $(gcloud auth print-access-token)" \
-	//	  "https://cloudsupport.googleapis.com/v2/$support_event_subscription:expunge"
-	//
+	// curl \
+	//   --request POST \
+	//   --header "Authorization: Bearer $(gcloud auth print-access-token)" \
+	//   "https://cloudsupport.googleapis.com/v2/$support_event_subscription:expunge"
 	// ```
 	//
 	// Python:
@@ -83,17 +81,13 @@ type SupportEventSubscriptionServiceClient interface {
 	//
 	// api_version = "v2"
 	// supportApiService = googleapiclient.discovery.build(
-	//
-	//	serviceName="cloudsupport",
-	//	version=api_version,
-	//	discoveryServiceUrl=f"https://cloudsupport.googleapis.com/$discovery/rest?version={api_version}",
-	//
+	//     serviceName="cloudsupport",
+	//     version=api_version,
+	//     discoveryServiceUrl=f"https://cloudsupport.googleapis.com/$discovery/rest?version={api_version}",
 	// )
 	//
 	// request = supportApiService.supportEventSubscriptions().expunge(
-	//
-	//	name="organizations/123456789/supportEventSubscriptions/abcdef123456"
-	//
+	//     name="organizations/123456789/supportEventSubscriptions/abcdef123456"
 	// )
 	// print(request.execute())
 	// ```
@@ -195,12 +189,10 @@ type SupportEventSubscriptionServiceServer interface {
 	//
 	// ```shell
 	// support_event_subscription="organizations/123456789/supportEventSubscriptions/abcdef123456"
-	//
-	//	curl \
-	//	  --request POST \
-	//	  --header "Authorization: Bearer $(gcloud auth print-access-token)" \
-	//	  "https://cloudsupport.googleapis.com/v2/$support_event_subscription:expunge"
-	//
+	// curl \
+	//   --request POST \
+	//   --header "Authorization: Bearer $(gcloud auth print-access-token)" \
+	//   "https://cloudsupport.googleapis.com/v2/$support_event_subscription:expunge"
 	// ```
 	//
 	// Python:
@@ -210,17 +202,13 @@ type SupportEventSubscriptionServiceServer interface {
 	//
 	// api_version = "v2"
 	// supportApiService = googleapiclient.discovery.build(
-	//
-	//	serviceName="cloudsupport",
-	//	version=api_version,
-	//	discoveryServiceUrl=f"https://cloudsupport.googleapis.com/$discovery/rest?version={api_version}",
-	//
+	//     serviceName="cloudsupport",
+	//     version=api_version,
+	//     discoveryServiceUrl=f"https://cloudsupport.googleapis.com/$discovery/rest?version={api_version}",
 	// )
 	//
 	// request = supportApiService.supportEventSubscriptions().expunge(
-	//
-	//	name="organizations/123456789/supportEventSubscriptions/abcdef123456"
-	//
+	//     name="organizations/123456789/supportEventSubscriptions/abcdef123456"
 	// )
 	// print(request.execute())
 	// ```

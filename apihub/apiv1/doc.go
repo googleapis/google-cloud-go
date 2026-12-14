@@ -40,7 +40,7 @@
 //	// - It may require correct/in-range values for request initialization.
 //	// - It may require specifying regional endpoints when creating the service client as shown in:
 //	//   https://pkg.go.dev/cloud.google.com/go#hdr-Client_Options
-//	c, err := apihub.NewRESTClient(ctx)
+//	c, err := apihub.NewApiHubAddonRESTClient(ctx)
 //	if err != nil {
 //		// TODO: Handle error.
 //	}
@@ -54,11 +54,11 @@
 //
 // The following is an example of making an API call with the newly created client, mentioned above.
 //
-//	req := &apihubpb.CreateApiRequest{
+//	req := &apihubpb.GetAddonRequest{
 //		// TODO: Fill request struct fields.
-//		// See https://pkg.go.dev/cloud.google.com/go/apihub/apiv1/apihubpb#CreateApiRequest.
+//		// See https://pkg.go.dev/cloud.google.com/go/apihub/apiv1/apihubpb#GetAddonRequest.
 //	}
-//	resp, err := c.CreateApi(ctx, req)
+//	resp, err := c.GetAddon(ctx, req)
 //	if err != nil {
 //		// TODO: Handle error.
 //	}
@@ -67,7 +67,7 @@
 //
 // # Use of Context
 //
-// The ctx passed to NewRESTClient is used for authentication requests and
+// The ctx passed to NewApiHubAddonRESTClient is used for authentication requests and
 // for creating the underlying connection, but is not used for subsequent calls.
 // Individual methods on the client use the ctx given to them.
 //

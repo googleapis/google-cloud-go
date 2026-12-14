@@ -189,10 +189,9 @@ type Violation struct {
 	State Violation_State `protobuf:"varint,7,opt,name=state,proto3,enum=google.cloud.cloudcontrolspartner.v1.Violation_State" json:"state,omitempty"`
 	// Output only. Immutable. Name of the OrgPolicy which was modified with
 	// non-compliant change and resulted this violation. Format:
-	//
-	//	`projects/{project_number}/policies/{constraint_name}`
-	//	`folders/{folder_id}/policies/{constraint_name}`
-	//	`organizations/{organization_id}/policies/{constraint_name}`
+	//  `projects/{project_number}/policies/{constraint_name}`
+	//  `folders/{folder_id}/policies/{constraint_name}`
+	//  `organizations/{organization_id}/policies/{constraint_name}`
 	NonCompliantOrgPolicy string `protobuf:"bytes,8,opt,name=non_compliant_org_policy,json=nonCompliantOrgPolicy,proto3" json:"non_compliant_org_policy,omitempty"`
 	// The folder_id of the violation
 	FolderId int64 `protobuf:"varint,9,opt,name=folder_id,json=folderId,proto3" json:"folder_id,omitempty"`

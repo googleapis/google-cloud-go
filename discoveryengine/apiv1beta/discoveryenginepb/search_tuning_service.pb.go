@@ -156,7 +156,7 @@ type TrainCustomModelRequest struct {
 	DataStore string `protobuf:"bytes,1,opt,name=data_store,json=dataStore,proto3" json:"data_store,omitempty"`
 	// Model to be trained. Supported values are:
 	//
-	//   - **search-tuning**: Fine tuning the search system based on data provided.
+	//  * **search-tuning**: Fine tuning the search system based on data provided.
 	ModelType string `protobuf:"bytes,3,opt,name=model_type,json=modelType,proto3" json:"model_type,omitempty"`
 	// The desired location of errors incurred during the data ingestion and
 	// training.
@@ -263,13 +263,13 @@ type TrainCustomModelResponse struct {
 	ErrorConfig *ImportErrorConfig `protobuf:"bytes,2,opt,name=error_config,json=errorConfig,proto3" json:"error_config,omitempty"`
 	// The trained model status. Possible values are:
 	//
-	//   - **bad-data**: The training data quality is bad.
-	//   - **no-improvement**: Tuning didn't improve performance. Won't deploy.
-	//   - **in-progress**: Model training job creation is in progress.
-	//   - **training**: Model is actively training.
-	//   - **evaluating**: The model is evaluating trained metrics.
-	//   - **indexing**: The model trained metrics are indexing.
-	//   - **ready**: The model is ready for serving.
+	//  * **bad-data**: The training data quality is bad.
+	//  * **no-improvement**: Tuning didn't improve performance. Won't deploy.
+	//  * **in-progress**: Model training job creation is in progress.
+	//  * **training**: Model is actively training.
+	//  * **evaluating**: The model is evaluating trained metrics.
+	//  * **indexing**: The model trained metrics are indexing.
+	//  * **ready**: The model is ready for serving.
 	ModelStatus string `protobuf:"bytes,3,opt,name=model_status,json=modelStatus,proto3" json:"model_status,omitempty"`
 	// The metrics of the trained model.
 	Metrics map[string]float64 `protobuf:"bytes,4,rep,name=metrics,proto3" json:"metrics,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"fixed64,2,opt,name=value"`

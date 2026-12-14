@@ -604,10 +604,9 @@ type isHadoopJob_Driver interface {
 type HadoopJob_MainJarFileUri struct {
 	// The HCFS URI of the jar file containing the main class.
 	// Examples:
-	//
-	//	'gs://foo-bucket/analytics-binaries/extract-useful-metrics-mr.jar'
-	//	'hdfs:/tmp/test-samples/custom-wordcount.jar'
-	//	'file:///home/usr/lib/hadoop-mapreduce/hadoop-mapreduce-examples.jar'
+	//     'gs://foo-bucket/analytics-binaries/extract-useful-metrics-mr.jar'
+	//     'hdfs:/tmp/test-samples/custom-wordcount.jar'
+	//     'file:///home/usr/lib/hadoop-mapreduce/hadoop-mapreduce-examples.jar'
 	MainJarFileUri string `protobuf:"bytes,1,opt,name=main_jar_file_uri,json=mainJarFileUri,proto3,oneof"`
 }
 
@@ -910,15 +909,15 @@ type QueryList struct {
 	// string by separating each with a semicolon. Here is an example of a
 	// Dataproc API snippet that uses a QueryList to specify a HiveJob:
 	//
-	//	"hiveJob": {
-	//	  "queryList": {
-	//	    "queries": [
-	//	      "query1",
-	//	      "query2",
-	//	      "query3;query4",
-	//	    ]
-	//	  }
-	//	}
+	//     "hiveJob": {
+	//       "queryList": {
+	//         "queries": [
+	//           "query1",
+	//           "query2",
+	//           "query3;query4",
+	//         ]
+	//       }
+	//     }
 	Queries       []string `protobuf:"bytes,1,rep,name=queries,proto3" json:"queries,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

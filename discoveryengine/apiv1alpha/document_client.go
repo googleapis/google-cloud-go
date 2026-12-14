@@ -666,7 +666,11 @@ func NewDocumentClient(ctx context.Context, opts ...option.ClientOption) (*Docum
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -836,6 +840,7 @@ func NewDocumentRESTClient(ctx context.Context, opts ...option.ClientOption) (*D
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -1707,9 +1712,9 @@ func (c *documentRESTClient) GetProcessedDocument(ctx context.Context, req *disc
 	params := url.Values{}
 	params.Add("$alt", "json;enum-encoding=int")
 	if req.GetProcessedDocumentFormat() != 0 {
-		params.Add("processedDocumentFormat", fmt.Sprintf("%v", req.GetProcessedDocumentFormat()))
+		params.Add("processedDocumentFormat", fmt.Sprintf("%v", int32(req.GetProcessedDocumentFormat())))
 	}
-	params.Add("processedDocumentType", fmt.Sprintf("%v", req.GetProcessedDocumentType()))
+	params.Add("processedDocumentType", fmt.Sprintf("%v", int32(req.GetProcessedDocumentType())))
 
 	baseUrl.RawQuery = params.Encode()
 

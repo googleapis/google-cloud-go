@@ -2016,13 +2016,13 @@ const file_google_cloud_aiplatform_v1beta1_feature_online_store_service_proto_ra
 	"\rcomposite_key\x18\x02 \x01(\v2@.google.cloud.aiplatform.v1beta1.FeatureViewDataKey.CompositeKeyH\x00R\fcompositeKey\x1a$\n" +
 	"\fCompositeKey\x12\x14\n" +
 	"\x05parts\x18\x01 \x03(\tR\x05partsB\v\n" +
-	"\tkey_oneof\"\xe9\x03\n" +
+	"\tkey_oneof\"\xec\x03\n" +
 	"\x19FetchFeatureValuesRequest\x12\x14\n" +
-	"\x02id\x18\x03 \x01(\tB\x02\x18\x01H\x00R\x02id\x12P\n" +
-	"\ffeature_view\x18\x01 \x01(\tB-\xe0A\x02\xfaA'\n" +
-	"%aiplatform.googleapis.com/FeatureViewR\vfeatureView\x12S\n" +
-	"\bdata_key\x18\x06 \x01(\v23.google.cloud.aiplatform.v1beta1.FeatureViewDataKeyB\x03\xe0A\x01R\adataKey\x12\\\n" +
-	"\vdata_format\x18\a \x01(\x0e26.google.cloud.aiplatform.v1beta1.FeatureViewDataFormatB\x03\xe0A\x01R\n" +
+	"\x02id\x18\x03 \x01(\tB\x02\x18\x01H\x00R\x02id\x12Q\n" +
+	"\ffeature_view\x18\x01 \x01(\tB.\xe2A\x01\x02\xfaA'\n" +
+	"%aiplatform.googleapis.com/FeatureViewR\vfeatureView\x12T\n" +
+	"\bdata_key\x18\x06 \x01(\v23.google.cloud.aiplatform.v1beta1.FeatureViewDataKeyB\x04\xe2A\x01\x01R\adataKey\x12]\n" +
+	"\vdata_format\x18\a \x01(\x0e26.google.cloud.aiplatform.v1beta1.FeatureViewDataFormatB\x04\xe2A\x01\x01R\n" +
 	"dataFormat\x12]\n" +
 	"\x06format\x18\x05 \x01(\x0e2A.google.cloud.aiplatform.v1beta1.FetchFeatureValuesRequest.FormatB\x02\x18\x01R\x06format\"E\n" +
 	"\x06Format\x12\x16\n" +
@@ -2041,9 +2041,9 @@ const file_google_cloud_aiplatform_v1beta1_feature_online_store_service_proto_ra
 	"\x05value\x18\x02 \x01(\v2-.google.cloud.aiplatform.v1beta1.FeatureValueH\x00R\x05value\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04nameB\x06\n" +
 	"\x04dataB\b\n" +
-	"\x06format\"\xa1\x02\n" +
-	"\"StreamingFetchFeatureValuesRequest\x12P\n" +
-	"\ffeature_view\x18\x01 \x01(\tB-\xe0A\x02\xfaA'\n" +
+	"\x06format\"\xa2\x02\n" +
+	"\"StreamingFetchFeatureValuesRequest\x12Q\n" +
+	"\ffeature_view\x18\x01 \x01(\tB.\xe2A\x01\x02\xfaA'\n" +
 	"%aiplatform.googleapis.com/FeatureViewR\vfeatureView\x12P\n" +
 	"\tdata_keys\x18\x02 \x03(\v23.google.cloud.aiplatform.v1beta1.FeatureViewDataKeyR\bdataKeys\x12W\n" +
 	"\vdata_format\x18\x03 \x01(\x0e26.google.cloud.aiplatform.v1beta1.FeatureViewDataFormatR\n" +
@@ -2051,32 +2051,32 @@ const file_google_cloud_aiplatform_v1beta1_feature_online_store_service_proto_ra
 	"#StreamingFetchFeatureValuesResponse\x12*\n" +
 	"\x06status\x18\x01 \x01(\v2\x12.google.rpc.StatusR\x06status\x12O\n" +
 	"\x04data\x18\x02 \x03(\v2;.google.cloud.aiplatform.v1beta1.FetchFeatureValuesResponseR\x04data\x12d\n" +
-	"\x14data_keys_with_error\x18\x03 \x03(\v23.google.cloud.aiplatform.v1beta1.FeatureViewDataKeyR\x11dataKeysWithError\"\xba\n" +
+	"\x14data_keys_with_error\x18\x03 \x03(\v23.google.cloud.aiplatform.v1beta1.FeatureViewDataKeyR\x11dataKeysWithError\"\xc9\n" +
 	"\n" +
-	"\x14NearestNeighborQuery\x12\"\n" +
-	"\tentity_id\x18\x01 \x01(\tB\x03\xe0A\x01H\x00R\bentityId\x12d\n" +
-	"\tembedding\x18\x02 \x01(\v2?.google.cloud.aiplatform.v1beta1.NearestNeighborQuery.EmbeddingB\x03\xe0A\x01H\x00R\tembedding\x12*\n" +
-	"\x0eneighbor_count\x18\x03 \x01(\x05B\x03\xe0A\x01R\rneighborCount\x12n\n" +
-	"\x0estring_filters\x18\x04 \x03(\v2B.google.cloud.aiplatform.v1beta1.NearestNeighborQuery.StringFilterB\x03\xe0A\x01R\rstringFilters\x12q\n" +
-	"\x0fnumeric_filters\x18\b \x03(\v2C.google.cloud.aiplatform.v1beta1.NearestNeighborQuery.NumericFilterB\x03\xe0A\x01R\x0enumericFilters\x12U\n" +
-	"%per_crowding_attribute_neighbor_count\x18\x05 \x01(\x05B\x03\xe0A\x01R!perCrowdingAttributeNeighborCount\x12e\n" +
+	"\x14NearestNeighborQuery\x12#\n" +
+	"\tentity_id\x18\x01 \x01(\tB\x04\xe2A\x01\x01H\x00R\bentityId\x12e\n" +
+	"\tembedding\x18\x02 \x01(\v2?.google.cloud.aiplatform.v1beta1.NearestNeighborQuery.EmbeddingB\x04\xe2A\x01\x01H\x00R\tembedding\x12+\n" +
+	"\x0eneighbor_count\x18\x03 \x01(\x05B\x04\xe2A\x01\x01R\rneighborCount\x12o\n" +
+	"\x0estring_filters\x18\x04 \x03(\v2B.google.cloud.aiplatform.v1beta1.NearestNeighborQuery.StringFilterB\x04\xe2A\x01\x01R\rstringFilters\x12r\n" +
+	"\x0fnumeric_filters\x18\b \x03(\v2C.google.cloud.aiplatform.v1beta1.NearestNeighborQuery.NumericFilterB\x04\xe2A\x01\x01R\x0enumericFilters\x12V\n" +
+	"%per_crowding_attribute_neighbor_count\x18\x05 \x01(\x05B\x04\xe2A\x01\x01R!perCrowdingAttributeNeighborCount\x12f\n" +
 	"\n" +
-	"parameters\x18\a \x01(\v2@.google.cloud.aiplatform.v1beta1.NearestNeighborQuery.ParametersB\x03\xe0A\x01R\n" +
-	"parameters\x1a&\n" +
-	"\tEmbedding\x12\x19\n" +
-	"\x05value\x18\x01 \x03(\x02B\x03\xe0A\x01R\x05value\x1au\n" +
-	"\fStringFilter\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\x02R\x04name\x12&\n" +
-	"\fallow_tokens\x18\x02 \x03(\tB\x03\xe0A\x01R\vallowTokens\x12$\n" +
-	"\vdeny_tokens\x18\x03 \x03(\tB\x03\xe0A\x01R\n" +
-	"denyTokens\x1a\x81\x03\n" +
+	"parameters\x18\a \x01(\v2@.google.cloud.aiplatform.v1beta1.NearestNeighborQuery.ParametersB\x04\xe2A\x01\x01R\n" +
+	"parameters\x1a'\n" +
+	"\tEmbedding\x12\x1a\n" +
+	"\x05value\x18\x01 \x03(\x02B\x04\xe2A\x01\x01R\x05value\x1ax\n" +
+	"\fStringFilter\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x04name\x12'\n" +
+	"\fallow_tokens\x18\x02 \x03(\tB\x04\xe2A\x01\x01R\vallowTokens\x12%\n" +
+	"\vdeny_tokens\x18\x03 \x03(\tB\x04\xe2A\x01\x01R\n" +
+	"denyTokens\x1a\x83\x03\n" +
 	"\rNumericFilter\x12\x1d\n" +
 	"\tvalue_int\x18\x02 \x01(\x03H\x00R\bvalueInt\x12!\n" +
 	"\vvalue_float\x18\x03 \x01(\x02H\x00R\n" +
 	"valueFloat\x12#\n" +
-	"\fvalue_double\x18\x04 \x01(\x01H\x00R\vvalueDouble\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\x02R\x04name\x12f\n" +
-	"\x02op\x18\x05 \x01(\x0e2L.google.cloud.aiplatform.v1beta1.NearestNeighborQuery.NumericFilter.OperatorB\x03\xe0A\x01H\x01R\x02op\x88\x01\x01\"x\n" +
+	"\fvalue_double\x18\x04 \x01(\x01H\x00R\vvalueDouble\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x04name\x12g\n" +
+	"\x02op\x18\x05 \x01(\x0e2L.google.cloud.aiplatform.v1beta1.NearestNeighborQuery.NumericFilter.OperatorB\x04\xe2A\x01\x01H\x01R\x02op\x88\x01\x01\"x\n" +
 	"\bOperator\x12\x18\n" +
 	"\x14OPERATOR_UNSPECIFIED\x10\x00\x12\b\n" +
 	"\x04LESS\x10\x01\x12\x0e\n" +
@@ -2087,18 +2087,18 @@ const file_google_cloud_aiplatform_v1beta1_feature_online_store_service_proto_ra
 	"\aGREATER\x10\x05\x12\r\n" +
 	"\tNOT_EQUAL\x10\x06B\a\n" +
 	"\x05ValueB\x05\n" +
-	"\x03_op\x1a\x9b\x01\n" +
+	"\x03_op\x1a\x9d\x01\n" +
 	"\n" +
-	"Parameters\x12K\n" +
-	"\x1fapproximate_neighbor_candidates\x18\x01 \x01(\x05B\x03\xe0A\x01R\x1dapproximateNeighborCandidates\x12@\n" +
-	"\x1aleaf_nodes_search_fraction\x18\x02 \x01(\x01B\x03\xe0A\x01R\x17leafNodesSearchFractionB\n" +
+	"Parameters\x12L\n" +
+	"\x1fapproximate_neighbor_candidates\x18\x01 \x01(\x05B\x04\xe2A\x01\x01R\x1dapproximateNeighborCandidates\x12A\n" +
+	"\x1aleaf_nodes_search_fraction\x18\x02 \x01(\x01B\x04\xe2A\x01\x01R\x17leafNodesSearchFractionB\n" +
 	"\n" +
-	"\binstance\"\xf5\x01\n" +
-	"\x1cSearchNearestEntitiesRequest\x12P\n" +
-	"\ffeature_view\x18\x01 \x01(\tB-\xe0A\x02\xfaA'\n" +
-	"%aiplatform.googleapis.com/FeatureViewR\vfeatureView\x12P\n" +
-	"\x05query\x18\x02 \x01(\v25.google.cloud.aiplatform.v1beta1.NearestNeighborQueryB\x03\xe0A\x02R\x05query\x121\n" +
-	"\x12return_full_entity\x18\x03 \x01(\bB\x03\xe0A\x01R\x10returnFullEntity\"\x9b\x02\n" +
+	"\binstance\"\xf8\x01\n" +
+	"\x1cSearchNearestEntitiesRequest\x12Q\n" +
+	"\ffeature_view\x18\x01 \x01(\tB.\xe2A\x01\x02\xfaA'\n" +
+	"%aiplatform.googleapis.com/FeatureViewR\vfeatureView\x12Q\n" +
+	"\x05query\x18\x02 \x01(\v25.google.cloud.aiplatform.v1beta1.NearestNeighborQueryB\x04\xe2A\x01\x02R\x05query\x122\n" +
+	"\x12return_full_entity\x18\x03 \x01(\bB\x04\xe2A\x01\x01R\x10returnFullEntity\"\x9b\x02\n" +
 	"\x10NearestNeighbors\x12X\n" +
 	"\tneighbors\x18\x01 \x03(\v2:.google.cloud.aiplatform.v1beta1.NearestNeighbors.NeighborR\tneighbors\x1a\xac\x01\n" +
 	"\bNeighbor\x12\x1b\n" +
@@ -2106,11 +2106,11 @@ const file_google_cloud_aiplatform_v1beta1_feature_online_store_service_proto_ra
 	"\bdistance\x18\x02 \x01(\x01R\bdistance\x12g\n" +
 	"\x11entity_key_values\x18\x03 \x01(\v2;.google.cloud.aiplatform.v1beta1.FetchFeatureValuesResponseR\x0fentityKeyValues\"\x7f\n" +
 	"\x1dSearchNearestEntitiesResponse\x12^\n" +
-	"\x11nearest_neighbors\x18\x01 \x01(\v21.google.cloud.aiplatform.v1beta1.NearestNeighborsR\x10nearestNeighbors\"\xaf\a\n" +
+	"\x11nearest_neighbors\x18\x01 \x01(\v21.google.cloud.aiplatform.v1beta1.NearestNeighborsR\x10nearestNeighbors\"\xb0\a\n" +
 	"\x1dFeatureViewDirectWriteRequest\x12M\n" +
 	"\ffeature_view\x18\x01 \x01(\tB*\xfaA'\n" +
-	"%aiplatform.googleapis.com/FeatureViewR\vfeatureView\x12\x99\x01\n" +
-	"\x1bdata_key_and_feature_values\x18\x02 \x03(\v2V.google.cloud.aiplatform.v1beta1.FeatureViewDirectWriteRequest.DataKeyAndFeatureValuesB\x03\xe0A\x02R\x17dataKeyAndFeatureValues\x1a\xa2\x05\n" +
+	"%aiplatform.googleapis.com/FeatureViewR\vfeatureView\x12\x9a\x01\n" +
+	"\x1bdata_key_and_feature_values\x18\x02 \x03(\v2V.google.cloud.aiplatform.v1beta1.FeatureViewDirectWriteRequest.DataKeyAndFeatureValuesB\x04\xe2A\x01\x02R\x17dataKeyAndFeatureValues\x1a\xa2\x05\n" +
 	"\x17DataKeyAndFeatureValues\x12N\n" +
 	"\bdata_key\x18\x01 \x01(\v23.google.cloud.aiplatform.v1beta1.FeatureViewDataKeyR\adataKey\x12z\n" +
 	"\bfeatures\x18\x02 \x03(\v2^.google.cloud.aiplatform.v1beta1.FeatureViewDirectWriteRequest.DataKeyAndFeatureValues.FeatureR\bfeatures\x1a\xba\x03\n" +

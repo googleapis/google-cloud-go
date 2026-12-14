@@ -1220,11 +1220,11 @@ func (c *restClient) CreateDeliveryVehicle(ctx context.Context, req *deliverypb.
 		params.Add("header.osVersion", fmt.Sprintf("%v", req.GetHeader().GetOsVersion()))
 	}
 	if req.GetHeader().GetPlatform() != 0 {
-		params.Add("header.platform", fmt.Sprintf("%v", req.GetHeader().GetPlatform()))
+		params.Add("header.platform", fmt.Sprintf("%v", int32(req.GetHeader().GetPlatform())))
 	}
 	params.Add("header.regionCode", fmt.Sprintf("%v", req.GetHeader().GetRegionCode()))
 	if req.GetHeader().GetSdkType() != 0 {
-		params.Add("header.sdkType", fmt.Sprintf("%v", req.GetHeader().GetSdkType()))
+		params.Add("header.sdkType", fmt.Sprintf("%v", int32(req.GetHeader().GetSdkType())))
 	}
 	if req.GetHeader().GetSdkVersion() != "" {
 		params.Add("header.sdkVersion", fmt.Sprintf("%v", req.GetHeader().GetSdkVersion()))
@@ -1322,11 +1322,11 @@ func (c *restClient) GetDeliveryVehicle(ctx context.Context, req *deliverypb.Get
 		params.Add("header.osVersion", fmt.Sprintf("%v", req.GetHeader().GetOsVersion()))
 	}
 	if req.GetHeader().GetPlatform() != 0 {
-		params.Add("header.platform", fmt.Sprintf("%v", req.GetHeader().GetPlatform()))
+		params.Add("header.platform", fmt.Sprintf("%v", int32(req.GetHeader().GetPlatform())))
 	}
 	params.Add("header.regionCode", fmt.Sprintf("%v", req.GetHeader().GetRegionCode()))
 	if req.GetHeader().GetSdkType() != 0 {
-		params.Add("header.sdkType", fmt.Sprintf("%v", req.GetHeader().GetSdkType()))
+		params.Add("header.sdkType", fmt.Sprintf("%v", int32(req.GetHeader().GetSdkType())))
 	}
 	if req.GetHeader().GetSdkVersion() != "" {
 		params.Add("header.sdkVersion", fmt.Sprintf("%v", req.GetHeader().GetSdkVersion()))
@@ -1427,11 +1427,11 @@ func (c *restClient) DeleteDeliveryVehicle(ctx context.Context, req *deliverypb.
 		params.Add("header.osVersion", fmt.Sprintf("%v", req.GetHeader().GetOsVersion()))
 	}
 	if req.GetHeader().GetPlatform() != 0 {
-		params.Add("header.platform", fmt.Sprintf("%v", req.GetHeader().GetPlatform()))
+		params.Add("header.platform", fmt.Sprintf("%v", int32(req.GetHeader().GetPlatform())))
 	}
 	params.Add("header.regionCode", fmt.Sprintf("%v", req.GetHeader().GetRegionCode()))
 	if req.GetHeader().GetSdkType() != 0 {
-		params.Add("header.sdkType", fmt.Sprintf("%v", req.GetHeader().GetSdkType()))
+		params.Add("header.sdkType", fmt.Sprintf("%v", int32(req.GetHeader().GetSdkType())))
 	}
 	if req.GetHeader().GetSdkVersion() != "" {
 		params.Add("header.sdkVersion", fmt.Sprintf("%v", req.GetHeader().GetSdkVersion()))
@@ -1527,11 +1527,11 @@ func (c *restClient) UpdateDeliveryVehicle(ctx context.Context, req *deliverypb.
 		params.Add("header.osVersion", fmt.Sprintf("%v", req.GetHeader().GetOsVersion()))
 	}
 	if req.GetHeader().GetPlatform() != 0 {
-		params.Add("header.platform", fmt.Sprintf("%v", req.GetHeader().GetPlatform()))
+		params.Add("header.platform", fmt.Sprintf("%v", int32(req.GetHeader().GetPlatform())))
 	}
 	params.Add("header.regionCode", fmt.Sprintf("%v", req.GetHeader().GetRegionCode()))
 	if req.GetHeader().GetSdkType() != 0 {
-		params.Add("header.sdkType", fmt.Sprintf("%v", req.GetHeader().GetSdkType()))
+		params.Add("header.sdkType", fmt.Sprintf("%v", int32(req.GetHeader().GetSdkType())))
 	}
 	if req.GetHeader().GetSdkVersion() != "" {
 		params.Add("header.sdkVersion", fmt.Sprintf("%v", req.GetHeader().GetSdkVersion()))
@@ -1717,11 +1717,11 @@ func (c *restClient) CreateTask(ctx context.Context, req *deliverypb.CreateTaskR
 		params.Add("header.osVersion", fmt.Sprintf("%v", req.GetHeader().GetOsVersion()))
 	}
 	if req.GetHeader().GetPlatform() != 0 {
-		params.Add("header.platform", fmt.Sprintf("%v", req.GetHeader().GetPlatform()))
+		params.Add("header.platform", fmt.Sprintf("%v", int32(req.GetHeader().GetPlatform())))
 	}
 	params.Add("header.regionCode", fmt.Sprintf("%v", req.GetHeader().GetRegionCode()))
 	if req.GetHeader().GetSdkType() != 0 {
-		params.Add("header.sdkType", fmt.Sprintf("%v", req.GetHeader().GetSdkType()))
+		params.Add("header.sdkType", fmt.Sprintf("%v", int32(req.GetHeader().GetSdkType())))
 	}
 	if req.GetHeader().GetSdkVersion() != "" {
 		params.Add("header.sdkVersion", fmt.Sprintf("%v", req.GetHeader().GetSdkVersion()))
@@ -1820,11 +1820,11 @@ func (c *restClient) GetTask(ctx context.Context, req *deliverypb.GetTaskRequest
 		params.Add("header.osVersion", fmt.Sprintf("%v", req.GetHeader().GetOsVersion()))
 	}
 	if req.GetHeader().GetPlatform() != 0 {
-		params.Add("header.platform", fmt.Sprintf("%v", req.GetHeader().GetPlatform()))
+		params.Add("header.platform", fmt.Sprintf("%v", int32(req.GetHeader().GetPlatform())))
 	}
 	params.Add("header.regionCode", fmt.Sprintf("%v", req.GetHeader().GetRegionCode()))
 	if req.GetHeader().GetSdkType() != 0 {
-		params.Add("header.sdkType", fmt.Sprintf("%v", req.GetHeader().GetSdkType()))
+		params.Add("header.sdkType", fmt.Sprintf("%v", int32(req.GetHeader().GetSdkType())))
 	}
 	if req.GetHeader().GetSdkVersion() != "" {
 		params.Add("header.sdkVersion", fmt.Sprintf("%v", req.GetHeader().GetSdkVersion()))
@@ -1925,11 +1925,11 @@ func (c *restClient) DeleteTask(ctx context.Context, req *deliverypb.DeleteTaskR
 		params.Add("header.osVersion", fmt.Sprintf("%v", req.GetHeader().GetOsVersion()))
 	}
 	if req.GetHeader().GetPlatform() != 0 {
-		params.Add("header.platform", fmt.Sprintf("%v", req.GetHeader().GetPlatform()))
+		params.Add("header.platform", fmt.Sprintf("%v", int32(req.GetHeader().GetPlatform())))
 	}
 	params.Add("header.regionCode", fmt.Sprintf("%v", req.GetHeader().GetRegionCode()))
 	if req.GetHeader().GetSdkType() != 0 {
-		params.Add("header.sdkType", fmt.Sprintf("%v", req.GetHeader().GetSdkType()))
+		params.Add("header.sdkType", fmt.Sprintf("%v", int32(req.GetHeader().GetSdkType())))
 	}
 	if req.GetHeader().GetSdkVersion() != "" {
 		params.Add("header.sdkVersion", fmt.Sprintf("%v", req.GetHeader().GetSdkVersion()))
@@ -2019,11 +2019,11 @@ func (c *restClient) UpdateTask(ctx context.Context, req *deliverypb.UpdateTaskR
 		params.Add("header.osVersion", fmt.Sprintf("%v", req.GetHeader().GetOsVersion()))
 	}
 	if req.GetHeader().GetPlatform() != 0 {
-		params.Add("header.platform", fmt.Sprintf("%v", req.GetHeader().GetPlatform()))
+		params.Add("header.platform", fmt.Sprintf("%v", int32(req.GetHeader().GetPlatform())))
 	}
 	params.Add("header.regionCode", fmt.Sprintf("%v", req.GetHeader().GetRegionCode()))
 	if req.GetHeader().GetSdkType() != 0 {
-		params.Add("header.sdkType", fmt.Sprintf("%v", req.GetHeader().GetSdkType()))
+		params.Add("header.sdkType", fmt.Sprintf("%v", int32(req.GetHeader().GetSdkType())))
 	}
 	if req.GetHeader().GetSdkVersion() != "" {
 		params.Add("header.sdkVersion", fmt.Sprintf("%v", req.GetHeader().GetSdkVersion()))
@@ -2144,11 +2144,11 @@ func (c *restClient) ListTasks(ctx context.Context, req *deliverypb.ListTasksReq
 			params.Add("header.osVersion", fmt.Sprintf("%v", req.GetHeader().GetOsVersion()))
 		}
 		if req.GetHeader().GetPlatform() != 0 {
-			params.Add("header.platform", fmt.Sprintf("%v", req.GetHeader().GetPlatform()))
+			params.Add("header.platform", fmt.Sprintf("%v", int32(req.GetHeader().GetPlatform())))
 		}
 		params.Add("header.regionCode", fmt.Sprintf("%v", req.GetHeader().GetRegionCode()))
 		if req.GetHeader().GetSdkType() != 0 {
-			params.Add("header.sdkType", fmt.Sprintf("%v", req.GetHeader().GetSdkType()))
+			params.Add("header.sdkType", fmt.Sprintf("%v", int32(req.GetHeader().GetSdkType())))
 		}
 		if req.GetHeader().GetSdkVersion() != "" {
 			params.Add("header.sdkVersion", fmt.Sprintf("%v", req.GetHeader().GetSdkVersion()))
@@ -2248,11 +2248,11 @@ func (c *restClient) GetTaskTrackingInfo(ctx context.Context, req *deliverypb.Ge
 		params.Add("header.osVersion", fmt.Sprintf("%v", req.GetHeader().GetOsVersion()))
 	}
 	if req.GetHeader().GetPlatform() != 0 {
-		params.Add("header.platform", fmt.Sprintf("%v", req.GetHeader().GetPlatform()))
+		params.Add("header.platform", fmt.Sprintf("%v", int32(req.GetHeader().GetPlatform())))
 	}
 	params.Add("header.regionCode", fmt.Sprintf("%v", req.GetHeader().GetRegionCode()))
 	if req.GetHeader().GetSdkType() != 0 {
-		params.Add("header.sdkType", fmt.Sprintf("%v", req.GetHeader().GetSdkType()))
+		params.Add("header.sdkType", fmt.Sprintf("%v", int32(req.GetHeader().GetSdkType())))
 	}
 	if req.GetHeader().GetSdkVersion() != "" {
 		params.Add("header.sdkVersion", fmt.Sprintf("%v", req.GetHeader().GetSdkVersion()))
@@ -2366,11 +2366,11 @@ func (c *restClient) ListDeliveryVehicles(ctx context.Context, req *deliverypb.L
 			params.Add("header.osVersion", fmt.Sprintf("%v", req.GetHeader().GetOsVersion()))
 		}
 		if req.GetHeader().GetPlatform() != 0 {
-			params.Add("header.platform", fmt.Sprintf("%v", req.GetHeader().GetPlatform()))
+			params.Add("header.platform", fmt.Sprintf("%v", int32(req.GetHeader().GetPlatform())))
 		}
 		params.Add("header.regionCode", fmt.Sprintf("%v", req.GetHeader().GetRegionCode()))
 		if req.GetHeader().GetSdkType() != 0 {
-			params.Add("header.sdkType", fmt.Sprintf("%v", req.GetHeader().GetSdkType()))
+			params.Add("header.sdkType", fmt.Sprintf("%v", int32(req.GetHeader().GetSdkType())))
 		}
 		if req.GetHeader().GetSdkVersion() != "" {
 			params.Add("header.sdkVersion", fmt.Sprintf("%v", req.GetHeader().GetSdkVersion()))

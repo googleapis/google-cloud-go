@@ -491,6 +491,7 @@ type SearchProjectsRequest struct {
 	//
 	// Some examples queries:
 	//
+	//
 	// - **`name:how*`**: The project's name starts with "how".
 	// - **`name:Howl`**: The project's name is `Howl` or `howl`.
 	// - **`name:HOWL`**: Equivalent to above.

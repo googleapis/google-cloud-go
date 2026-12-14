@@ -2815,10 +2815,9 @@ type IcebergCatalog_FederatedCatalogOptions_RefreshScope struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Optional. Filters to determine which namespaces are included in the
 	// refresh process.
-	//   - empty list means include all namespaces.
-	//   - "[namespaces]" means include the specified namespaces.
-	//     ['ns1', 'ns2']    : Discover only namespaces 'ns1' and 'ns2'.
-	//
+	// - empty list means include all namespaces.
+	// - "[namespaces]" means include the specified namespaces.
+	//   ['ns1', 'ns2']    : Discover only namespaces 'ns1' and 'ns2'.
 	// The maximum number of namespace filters allowed is 32.
 	NamespaceFilters []string `protobuf:"bytes,1,rep,name=namespace_filters,json=namespace-filters,proto3" json:"namespace_filters,omitempty"`
 	unknownFields    protoimpl.UnknownFields

@@ -128,7 +128,7 @@ type internalLicensesClient interface {
 //
 // The Licenses API.
 //
-// This client uses Licenses version 2026-09-01.
+// This client uses Licenses version 2026-11-01.
 type LicensesClient struct {
 	// The internal transport-dependent client.
 	internalClient internalLicensesClient
@@ -346,6 +346,7 @@ func NewLicensesRESTClient(ctx context.Context, opts ...option.ClientOption) (*L
 	o := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opC, err := NewGlobalOperationsRESTClient(ctx, o...)
 	if err != nil {
@@ -376,7 +377,7 @@ func (c *licensesRESTClient) setGoogleClientInfo(keyval ...string) {
 	kv = append(kv, "gapic", getVersionClient(), "gax", gax.Version, "rest", "UNKNOWN", "pb", protoVersion)
 	c.xGoogHeaders = []string{
 		"x-goog-api-client", gax.XGoogHeader(kv...),
-		"x-goog-api-version", "2026-09-01",
+		"x-goog-api-version", "2026-11-01",
 	}
 }
 

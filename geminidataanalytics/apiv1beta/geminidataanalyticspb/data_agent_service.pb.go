@@ -863,10 +863,10 @@ type SetAgentOpsObservabilityRequest struct {
 	// providing an explicit `update_mask` containing "bqaa_enabled".
 	//
 	// Per AIP-161:
-	//   - The special wildcard value '*' is supported to update all fields.
-	//   - Field paths should use snake_case, though camelCase equivalents
-	//     (`telemetryEnabled`, `bqaaEnabled`) are accepted for REST/JSON
-	//     transcoding compatibility.
+	// - The special wildcard value '*' is supported to update all fields.
+	// - Field paths should use snake_case, though camelCase equivalents
+	//   (`telemetryEnabled`, `bqaaEnabled`) are accepted for REST/JSON
+	//   transcoding compatibility.
 	UpdateMask    *fieldmaskpb.FieldMask `protobuf:"bytes,5,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

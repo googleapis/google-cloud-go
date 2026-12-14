@@ -684,7 +684,7 @@ func (c *templatesRESTClient) GetTemplate(ctx context.Context, req *dataflowpb.G
 		params.Add("gcsPath", fmt.Sprintf("%v", req.GetGcsPath()))
 	}
 	if req.GetView() != 0 {
-		params.Add("view", fmt.Sprintf("%v", req.GetView()))
+		params.Add("view", fmt.Sprintf("%v", int32(req.GetView())))
 	}
 
 	baseUrl.RawQuery = params.Encode()

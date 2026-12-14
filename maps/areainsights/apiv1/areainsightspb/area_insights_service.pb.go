@@ -51,38 +51,34 @@ const (
 	//
 	// Example request:
 	// ```
-	//
-	//	{
-	//	  "insights": ["INSIGHT_COUNT"],
-	//	  "filter": {
-	//	    "locationFilter": {
-	//	      "region": {
-	//	        "place": "places/ChIJPV4oX_65j4ARVW8IJ6IJUYs"
-	//	      }
-	//	    },
-	//	    "typeFilter": {
-	//	      "includedTypes": ["restaurant"]
-	//	    },
-	//	    "operatingStatus": ["OPERATING_STATUS_OPERATIONAL"],
-	//	    "priceLevels": [
-	//	      "PRICE_LEVEL_FREE",
-	//	      "PRICE_LEVEL_INEXPENSIVE"
-	//	    ],
-	//	    "ratingFilter": {
-	//	      "minRating": 4.0
-	//	    }
-	//	  }
-	//	}
-	//
+	// {
+	//   "insights": ["INSIGHT_COUNT"],
+	//   "filter": {
+	//     "locationFilter": {
+	//       "region": {
+	//         "place": "places/ChIJPV4oX_65j4ARVW8IJ6IJUYs"
+	//       }
+	//     },
+	//     "typeFilter": {
+	//       "includedTypes": ["restaurant"]
+	//     },
+	//     "operatingStatus": ["OPERATING_STATUS_OPERATIONAL"],
+	//     "priceLevels": [
+	//       "PRICE_LEVEL_FREE",
+	//       "PRICE_LEVEL_INEXPENSIVE"
+	//     ],
+	//     "ratingFilter": {
+	//       "minRating": 4.0
+	//     }
+	//   }
+	// }
 	// ```
 	//
 	// Example response:
 	// ```
-	//
-	//	{
-	//	  "count": 1234
-	//	}
-	//
+	// {
+	//   "count": 1234
+	// }
 	// ```
 	Insight_INSIGHT_COUNT Insight = 1
 	// Return Places
@@ -92,42 +88,38 @@ const (
 	//
 	// Example request:
 	// ```
-	//
-	//	{
-	//	  "insights": ["INSIGHT_PLACES"],
-	//	  "filter": {
-	//	    "locationFilter": {
-	//	      "region": {
-	//	        "place": "places/ChIJPV4oX_65j4ARVW8IJ6IJUYs"
-	//	      }
-	//	    },
-	//	    "typeFilter": {
-	//	      "includedTypes": ["restaurant"]
-	//	    },
-	//	    "operatingStatus": ["OPERATING_STATUS_OPERATIONAL"],
-	//	    "priceLevels": [
-	//	      "PRICE_LEVEL_FREE",
-	//	      "PRICE_LEVEL_INEXPENSIVE"
-	//	    ],
-	//	    "ratingFilter": {
-	//	      "minRating": 4.0
-	//	    }
-	//	  }
-	//	}
-	//
+	// {
+	//   "insights": ["INSIGHT_PLACES"],
+	//   "filter": {
+	//     "locationFilter": {
+	//       "region": {
+	//         "place": "places/ChIJPV4oX_65j4ARVW8IJ6IJUYs"
+	//       }
+	//     },
+	//     "typeFilter": {
+	//       "includedTypes": ["restaurant"]
+	//     },
+	//     "operatingStatus": ["OPERATING_STATUS_OPERATIONAL"],
+	//     "priceLevels": [
+	//       "PRICE_LEVEL_FREE",
+	//       "PRICE_LEVEL_INEXPENSIVE"
+	//     ],
+	//     "ratingFilter": {
+	//       "minRating": 4.0
+	//     }
+	//   }
+	// }
 	// ```
 	//
 	// Example response:
 	// ```
-	//
-	//	{
-	//	  "placeInsights": [
-	//	    {"place": "places/ABC"},
-	//	    {"place": "places/PQR"},
-	//	    {"place": "places/XYZ"}
-	//	  ]
-	//	}
-	//
+	// {
+	//   "placeInsights": [
+	//     {"place": "places/ABC"},
+	//     {"place": "places/PQR"},
+	//     {"place": "places/XYZ"}
+	//   ]
+	// }
 	// ```
 	Insight_INSIGHT_PLACES Insight = 2
 )

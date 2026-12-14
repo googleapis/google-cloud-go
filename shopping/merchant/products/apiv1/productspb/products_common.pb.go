@@ -5221,9 +5221,9 @@ type SubscriptionCost struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The type of subscription period.
 	// Supported values are:
-	//   - "`month`"
-	//   - "`year`"
-	//   - "`week`"
+	//   * "`month`"
+	//   * "`year`"
+	//   * "`week`"
 	Period SubscriptionPeriod `protobuf:"varint,1,opt,name=period,proto3,enum=google.shopping.merchant.products.v1.SubscriptionPeriod" json:"period,omitempty"`
 	// The number of subscription periods the buyer has to pay.
 	PeriodLength int64 `protobuf:"varint,2,opt,name=period_length,json=periodLength,proto3" json:"period_length,omitempty"`
@@ -6154,8 +6154,8 @@ type ProductDimension struct {
 	Value float64 `protobuf:"fixed64,1,opt,name=value,proto3" json:"value,omitempty"`
 	// Required. The dimension units.
 	// Acceptable values are:
-	//   - "`in`"
-	//   - "`cm`"
+	//   * "`in`"
+	//   * "`cm`"
 	Unit          string `protobuf:"bytes,2,opt,name=unit,proto3" json:"unit,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -6213,10 +6213,10 @@ type ProductWeight struct {
 	Value float64 `protobuf:"fixed64,1,opt,name=value,proto3" json:"value,omitempty"`
 	// Required. The weight unit.
 	// Acceptable values are:
-	//   - "`g`"
-	//   - "`kg`"
-	//   - "`oz`"
-	//   - "`lb`"
+	//   * "`g`"
+	//   * "`kg`"
+	//   * "`oz`"
+	//   * "`lb`"
 	Unit          string `protobuf:"bytes,2,opt,name=unit,proto3" json:"unit,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

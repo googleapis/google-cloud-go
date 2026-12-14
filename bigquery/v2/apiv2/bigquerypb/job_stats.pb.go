@@ -2688,9 +2688,8 @@ type JobStatistics2 struct {
 	// * `DROP_MODEL`: [`DROP
 	// MODEL`](https://cloud.google.com/bigquery-ml/docs/reference/standard-sql/bigqueryml-syntax-drop-model)
 	// statement.
-	//   - `DROP_MATERIALIZED_VIEW`: [`DROP MATERIALIZED
-	//     VIEW`](https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#drop_materialized_view_statement)
-	//
+	// * `DROP_MATERIALIZED_VIEW`: [`DROP MATERIALIZED
+	//  VIEW`](https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#drop_materialized_view_statement)
 	// statement.
 	// * `DROP_FUNCTION` : [`DROP
 	// FUNCTION`](https://cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language#drop_function_statement)
@@ -4583,7 +4582,7 @@ type SparkStatistics struct {
 	SparkJobLocation *string `protobuf:"bytes,2,opt,name=spark_job_location,json=sparkJobLocation,proto3,oneof" json:"spark_job_location,omitempty"`
 	// Output only. Endpoints returned from Dataproc.
 	// Key list:
-	//   - history_server_endpoint: A link to Spark job UI.
+	//  - history_server_endpoint: A link to Spark job UI.
 	Endpoints map[string]string `protobuf:"bytes,3,rep,name=endpoints,proto3" json:"endpoints,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// Output only. Logging info is used to generate a link to Cloud Logging.
 	LoggingInfo *SparkStatistics_LoggingInfo `protobuf:"bytes,4,opt,name=logging_info,json=loggingInfo,proto3,oneof" json:"logging_info,omitempty"`

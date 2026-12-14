@@ -65,10 +65,10 @@ func NewTableShim(classic TableAPI, sessionAPI session.TableAPI, diverter *btran
 }
 
 // ReadRow implements TableAPI. Routes through the session path when
-// the diverter allows and the session API is available; otherwise
-// delegates to classic.
+// the diverter allows, no non-positive LimitRows option is present,
+// and the session API is available; otherwise delegates to classic.
 func (t *TableShim) ReadRow(ctx context.Context, row string, opts ...ReadOption) (Row, error) {
-	if !t.useSessionForMethod(btransport.ScopeMethodReadRow) {
+	if deferToClassicForLimit(opts) || !t.useSessionForMethod(btransport.ScopeMethodReadRow) {
 		return t.classic.ReadRow(ctx, row, opts...)
 	}
 	r, err := t.readRowSession(ctx, row, opts...)

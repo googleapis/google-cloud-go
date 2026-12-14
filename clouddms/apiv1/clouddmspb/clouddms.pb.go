@@ -2772,8 +2772,7 @@ type ApplyConversionWorkspaceRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The name of the conversion workspace resource for which to apply
 	// the draft tree. Must be in the form of:
-	//
-	//	projects/{project}/locations/{location}/conversionWorkspaces/{conversion_workspace}.
+	//  projects/{project}/locations/{location}/conversionWorkspaces/{conversion_workspace}.
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Filter which entities to apply. Leaving this field empty will apply all of
 	// the entities. Supports Google AIP 160 based filtering.

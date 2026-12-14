@@ -355,6 +355,8 @@ func DefaultMetricsReporterConfig() MetricsReporterConfig {
 
 // ConnectionRecycleConfig controls the behavior of the connection recycler.
 type ConnectionRecycleConfig struct {
+	// Enabled controls whether preemptive connection recycling is active.
+	Enabled bool
 	// MaxAge is the base lifespan of a connection.
 	MaxAge time.Duration
 	// Jitter is the random buffer added to MaxAge which can allow for connection to be recycled.
@@ -363,16 +365,15 @@ type ConnectionRecycleConfig struct {
 	RunFrequency time.Duration
 }
 
-// DefaultConnectionRecycleConfig returns the default configuration:
-// MaxAge: 7 days, MaxJitter: 12 hours, RunFrequency: 1 hour.
+// DefaultConnectionRecycleConfig returns the default configuration with
+// preemptive connection recycling disabled (Enabled: false).
 //
-// MaxAge was raised from 45 minutes to 7 days to limit the recycle rate while
-// the upstream gRPC-Go xDS client memory leak is being addressed; the prior
-// default churned DirectPath-xDS connections frequently enough to expose that
-// leak as steady heap growth
+// Connection recycling is disabled across all pools (classic and session) as it
+// is unnecessary and previously caused DirectPath-xDS connection churn
 // (see https://github.com/googleapis/google-cloud-go/issues/14582).
 func DefaultConnectionRecycleConfig() ConnectionRecycleConfig {
 	return ConnectionRecycleConfig{
+		Enabled:      false,
 		MaxAge:       7 * 24 * time.Hour,
 		MaxJitter:    12 * time.Hour,
 		RunFrequency: 1 * time.Hour,

@@ -45,6 +45,7 @@ type Policy struct {
 	// Immutable. The resource name of the `Policy`, which must be unique. Format:
 	// `policies/{attachment_point}/denypolicies/{policy_id}`
 	//
+	//
 	// The attachment point is identified by its URL-encoded full resource name,
 	// which means that the forward-slash character, `/`, must be written as
 	// `%2F`. For example,
@@ -280,6 +281,7 @@ type ListPoliciesRequest struct {
 	// to list. Format:
 	// `policies/{attachment_point}/denypolicies`
 	//
+	//
 	// The attachment point is identified by its URL-encoded full resource name,
 	// which means that the forward-slash character, `/`, must be written as
 	// `%2F`. For example,
@@ -411,6 +413,7 @@ type GetPolicyRequest struct {
 	// Required. The resource name of the policy to retrieve. Format:
 	// `policies/{attachment_point}/denypolicies/{policy_id}`
 	//
+	//
 	// Use the URL-encoded full resource name, which means that the forward-slash
 	// character, `/`, must be written as `%2F`. For example,
 	// `policies/cloudresourcemanager.googleapis.com%2Fprojects%2Fmy-project/denypolicies/my-policy`.
@@ -464,6 +467,7 @@ type CreatePolicyRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The resource that the policy is attached to, along with the kind of policy
 	// to create. Format: `policies/{attachment_point}/denypolicies`
+	//
 	//
 	// The attachment point is identified by its URL-encoded full resource name,
 	// which means that the forward-slash character, `/`, must be written as
@@ -590,6 +594,7 @@ type DeletePolicyRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The resource name of the policy to delete. Format:
 	// `policies/{attachment_point}/denypolicies/{policy_id}`
+	//
 	//
 	// Use the URL-encoded full resource name, which means that the forward-slash
 	// character, `/`, must be written as `%2F`. For example,

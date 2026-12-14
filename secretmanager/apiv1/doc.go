@@ -43,7 +43,7 @@
 //	// - It may require correct/in-range values for request initialization.
 //	// - It may require specifying regional endpoints when creating the service client as shown in:
 //	//   https://pkg.go.dev/cloud.google.com/go#hdr-Client_Options
-//	c, err := secretmanager.NewClient(ctx)
+//	c, err := secretmanager.NewSecretOperationsClient(ctx)
 //	if err != nil {
 //		// TODO: Handle error.
 //	}
@@ -57,11 +57,16 @@
 //
 // The following is an example of making an API call with the newly created client, mentioned above.
 //
-//	req := &secretmanagerpb.AccessSecretVersionRequest{
+//	req := &secretmanagerpb.CreateBackupRequest{
 //		// TODO: Fill request struct fields.
-//		// See https://pkg.go.dev/cloud.google.com/go/secretmanager/apiv1/secretmanagerpb#AccessSecretVersionRequest.
+//		// See https://pkg.go.dev/cloud.google.com/go/secretmanager/apiv1/secretmanagerpb#CreateBackupRequest.
 //	}
-//	resp, err := c.AccessSecretVersion(ctx, req)
+//	op, err := c.CreateBackup(ctx, req)
+//	if err != nil {
+//		// TODO: Handle error.
+//	}
+//
+//	resp, err := op.Wait(ctx)
 //	if err != nil {
 //		// TODO: Handle error.
 //	}
@@ -70,7 +75,7 @@
 //
 // # Use of Context
 //
-// The ctx passed to NewClient is used for authentication requests and
+// The ctx passed to NewSecretOperationsClient is used for authentication requests and
 // for creating the underlying connection, but is not used for subsequent calls.
 // Individual methods on the client use the ctx given to them.
 //

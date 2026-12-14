@@ -134,9 +134,8 @@ type ArtifactTypeSchema_SchemaTitle struct {
 	// The name of the type. The format of the title must be:
 	// `<namespace>.<title>`.
 	// Examples:
-	//   - `aiplatform.Model`
-	//   - `acme.CustomModel`
-	//
+	//  - `aiplatform.Model`
+	//  - `acme.CustomModel`
 	// When this field is set, the type must be pre-registered in the MLMD
 	// store.
 	SchemaTitle string `protobuf:"bytes,1,opt,name=schema_title,json=schemaTitle,proto3,oneof"`

@@ -9435,8 +9435,7 @@ type TrellixHxHostsSettings struct {
 	// This must be a valid URL with an http or https scheme. It has no default.
 	// Usually a device URL is in the form of either:
 	// https://xxx.trellix.com/hx/id/<hx id>/
-	//   - or -
-	//
+	//  - or -
 	// https://htapdeviceproxy.md.mandiant.net/dphb/hx/<device uuid>/
 	Endpoint      string `protobuf:"bytes,2,opt,name=endpoint,proto3" json:"endpoint,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -9496,8 +9495,7 @@ type TrellixHxAlertsSettings struct {
 	// This must be a valid URL with an http or https scheme. It has no default.
 	// Usually a device URL is in the form of either:
 	// https://xxx.trellix.com/hx/id/<hx id>/
-	//   - or -
-	//
+	//  - or -
 	// https://htapdeviceproxy.md.mandiant.net/dphb/hx/<device uuid>/
 	Endpoint      string `protobuf:"bytes,2,opt,name=endpoint,proto3" json:"endpoint,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -9557,8 +9555,7 @@ type TrellixHxBulkAcqsSettings struct {
 	// This must be a valid URL with an http or https scheme. It has no default.
 	// Usually a device URL is in the form of either:
 	// https://xxx.trellix.com/hx/id/<hx id>/
-	//   - or -
-	//
+	//  - or -
 	// https://htapdeviceproxy.md.mandiant.net/dphb/hx/<device uuid>/
 	Endpoint      string `protobuf:"bytes,2,opt,name=endpoint,proto3" json:"endpoint,omitempty"`
 	unknownFields protoimpl.UnknownFields

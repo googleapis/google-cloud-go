@@ -748,9 +748,9 @@ const (
 	Instance_PRIMARY Instance_InstanceType = 1
 	// READ POOL instances support read operations only. Each read pool instance
 	// consists of one or more homogeneous nodes.
-	//   - Read pool of size 1 can only have zonal availability.
-	//   - Read pools with node count of 2 or more can have regional
-	//     availability (nodes are present in 2 or more zones in a region).
+	//  * Read pool of size 1 can only have zonal availability.
+	//  * Read pools with node count of 2 or more can have regional
+	//    availability (nodes are present in 2 or more zones in a region).
 	Instance_READ_POOL Instance_InstanceType = 2
 	// SECONDARY instances support read operations only. SECONDARY instance
 	// is a cross-region read replica
@@ -1841,7 +1841,7 @@ type BackupSource struct {
 	// it is retained until the backup is deleted.
 	BackupUid string `protobuf:"bytes,2,opt,name=backup_uid,json=backupUid,proto3" json:"backup_uid,omitempty"`
 	// Required. The name of the backup resource with the format:
-	//   - projects/{project}/locations/{region}/backups/{backup_id}
+	//  * projects/{project}/locations/{region}/backups/{backup_id}
 	BackupName    string `protobuf:"bytes,1,opt,name=backup_name,json=backupName,proto3" json:"backup_name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -2068,12 +2068,11 @@ type Cluster struct {
 	//	*Cluster_CloudsqlBackupRunSource
 	Source isCluster_Source `protobuf_oneof:"source"`
 	// Output only. The name of the cluster resource with the format:
-	//   - projects/{project}/locations/{region}/clusters/{cluster_id}
-	//
+	//  * projects/{project}/locations/{region}/clusters/{cluster_id}
 	// where the cluster ID segment should satisfy the regex expression
 	// `[a-z0-9-]+`. For more details see https://google.aip.dev/122.
 	// The prefix of the cluster resource name is the name of the parent resource:
-	//   - projects/{project}/locations/{region}
+	//  * projects/{project}/locations/{region}
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// User-settable and human-readable display name for the Cluster.
 	DisplayName string `protobuf:"bytes,2,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
@@ -2500,15 +2499,14 @@ func (*Cluster_CloudsqlBackupRunSource) isCluster_Source() {}
 type Instance struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Output only. The name of the instance resource with the format:
-	//   - projects/{project}/locations/{region}/clusters/{cluster_id}/instances/{instance_id}
-	//
+	//  * projects/{project}/locations/{region}/clusters/{cluster_id}/instances/{instance_id}
 	// where the cluster and instance ID segments should satisfy the regex
 	// expression `[a-z]([a-z0-9-]{0,61}[a-z0-9])?`, e.g. 1-63 characters of
 	// lowercase letters, numbers, and dashes, starting with a letter, and ending
 	// with a letter or number. For more details see https://google.aip.dev/122.
 	// The prefix of the instance resource name is the name of the parent
 	// resource:
-	//   - projects/{project}/locations/{region}/clusters/{cluster_id}
+	//  * projects/{project}/locations/{region}/clusters/{cluster_id}
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// User-settable and human-readable display name for the Instance.
 	DisplayName string `protobuf:"bytes,2,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
@@ -2551,6 +2549,7 @@ type Instance struct {
 	// flags or override existing flags that are relevant for reads, for example,
 	// for enabling columnar cache on a read instance. Flags set on read instance
 	// might or might not be present on the primary instance.
+	//
 	//
 	// This is a list of "key": "value" pairs.
 	// "key": The name of the flag. These flags are passed at instance setup time,
@@ -2965,15 +2964,14 @@ func (x *ConnectionInfo) GetInstanceUid() string {
 type Backup struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Output only. The name of the backup resource with the format:
-	//   - projects/{project}/locations/{region}/backups/{backup_id}
-	//
+	//  * projects/{project}/locations/{region}/backups/{backup_id}
 	// where the cluster and backup ID segments should satisfy the regex
 	// expression `[a-z]([a-z0-9-]{0,61}[a-z0-9])?`, e.g. 1-63 characters of
 	// lowercase letters, numbers, and dashes, starting with a letter, and ending
 	// with a letter or number. For more details see https://google.aip.dev/122.
 	// The prefix of the backup resource name is the name of the parent
 	// resource:
-	//   - projects/{project}/locations/{region}
+	//  * projects/{project}/locations/{region}
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// User-settable and human-readable display name for the Backup.
 	DisplayName string `protobuf:"bytes,2,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
@@ -3270,8 +3268,7 @@ type SupportedDatabaseFlag struct {
 	//	*SupportedDatabaseFlag_RecommendedIntegerValue
 	RecommendedValue isSupportedDatabaseFlag_RecommendedValue `protobuf_oneof:"recommended_value"`
 	// The name of the flag resource, following Google Cloud conventions, e.g.:
-	//   - projects/{project}/locations/{location}/flags/{flag}
-	//
+	//  * projects/{project}/locations/{location}/flags/{flag}
 	// This field currently has no semantic meaning.
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// The name of the database flag, e.g. "max_allowed_packets".
@@ -4972,43 +4969,29 @@ type Instance_PscAutoConnectionConfig struct {
 	IpAddress string `protobuf:"bytes,3,opt,name=ip_address,json=ipAddress,proto3" json:"ip_address,omitempty"`
 	// Output only. The status of the PSC service automation connection.
 	// Possible values:
-	//
-	//	"STATE_UNSPECIFIED" - An invalid state as the default case.
-	//	"ACTIVE" - The connection has been created successfully.
-	//	"FAILED" - The connection is not functional since some resources on the
-	//
+	//   "STATE_UNSPECIFIED" - An invalid state as the default case.
+	//   "ACTIVE" - The connection has been created successfully.
+	//   "FAILED" - The connection is not functional since some resources on the
 	// connection fail to be created.
-	//
-	//	"CREATING" - The connection is being created.
-	//	"DELETING" - The connection is being deleted.
-	//	"CREATE_REPAIRING" - The connection is being repaired to complete
-	//
+	//   "CREATING" - The connection is being created.
+	//   "DELETING" - The connection is being deleted.
+	//   "CREATE_REPAIRING" - The connection is being repaired to complete
 	// creation.
-	//
-	//	"DELETE_REPAIRING" - The connection is being repaired to complete
-	//
+	//   "DELETE_REPAIRING" - The connection is being repaired to complete
 	// deletion.
 	Status string `protobuf:"bytes,4,opt,name=status,proto3" json:"status,omitempty"`
 	// Output only. The status of the service connection policy.
 	// Possible values:
-	//
-	//	"STATE_UNSPECIFIED" - Default state, when Connection Map is created
-	//
+	//   "STATE_UNSPECIFIED" - Default state, when Connection Map is created
 	// initially.
-	//
-	//	"VALID" - Set when policy and map configuration is valid, and their
-	//
+	//   "VALID" - Set when policy and map configuration is valid, and their
 	// matching can lead to allowing creation of PSC Connections subject to
 	// other constraints like connections limit.
-	//
-	//	"CONNECTION_POLICY_MISSING" - No Service Connection Policy found for
-	//
+	//   "CONNECTION_POLICY_MISSING" - No Service Connection Policy found for
 	// this network and Service Class
-	//
-	//	"POLICY_LIMIT_REACHED" - Service Connection Policy limit reached for
-	//	this network and Service Class
-	//	"CONSUMER_INSTANCE_PROJECT_NOT_ALLOWLISTED" - The consumer instance
-	//
+	//   "POLICY_LIMIT_REACHED" - Service Connection Policy limit reached for
+	//   this network and Service Class
+	//   "CONSUMER_INSTANCE_PROJECT_NOT_ALLOWLISTED" - The consumer instance
 	// project is not in AllowedGoogleProducersResourceHierarchyLevels of the
 	// matching ServiceConnectionPolicy.
 	ConsumerNetworkStatus string `protobuf:"bytes,5,opt,name=consumer_network_status,json=consumerNetworkStatus,proto3" json:"consumer_network_status,omitempty"`

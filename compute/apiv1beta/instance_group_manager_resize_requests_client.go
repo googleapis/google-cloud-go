@@ -272,6 +272,7 @@ func NewInstanceGroupManagerResizeRequestsRESTClient(ctx context.Context, opts .
 	o := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opC, err := NewZoneOperationsRESTClient(ctx, o...)
 	if err != nil {

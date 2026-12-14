@@ -616,7 +616,7 @@ type CreateDatabaseRequest struct {
 	// new database.  The database ID must conform to the regular expression
 	// `[a-z][a-z0-9_\-]*[a-z0-9]` and be between 2 and 30 characters in length.
 	// If the database ID is a reserved word or if it contains a hyphen, the
-	// database ID must be enclosed in backticks (“ ` “).
+	// database ID must be enclosed in backticks (`` ` ``).
 	CreateStatement string `protobuf:"bytes,2,opt,name=create_statement,json=createStatement,proto3" json:"create_statement,omitempty"`
 	// Optional. A list of DDL statements to run inside the newly created
 	// database. Statements can create tables, indexes, etc. These
@@ -637,12 +637,10 @@ type CreateDatabaseRequest struct {
 	// run `protoc` with --include_imports and --descriptor_set_out. For example,
 	// to generate for moon/shot/app.proto, run
 	// ```
-	//
-	//	$protoc  --proto_path=/app_path --proto_path=/lib_path \
-	//	         --include_imports \
-	//	         --descriptor_set_out=descriptors.data \
-	//	         moon/shot/app.proto
-	//
+	// $protoc  --proto_path=/app_path --proto_path=/lib_path \
+	//          --include_imports \
+	//          --descriptor_set_out=descriptors.data \
+	//          moon/shot/app.proto
 	// ```
 	// For more details, see protobuffer [self
 	// description](https://developers.google.com/protocol-buffers/docs/techniques#self-description).
@@ -997,12 +995,10 @@ type UpdateDatabaseDdlRequest struct {
 	// run `protoc` with --include_imports and --descriptor_set_out. For example,
 	// to generate for moon/shot/app.proto, run
 	// ```
-	//
-	//	$protoc  --proto_path=/app_path --proto_path=/lib_path \
-	//	         --include_imports \
-	//	         --descriptor_set_out=descriptors.data \
-	//	         moon/shot/app.proto
-	//
+	// $protoc  --proto_path=/app_path --proto_path=/lib_path \
+	//          --include_imports \
+	//          --descriptor_set_out=descriptors.data \
+	//          moon/shot/app.proto
 	// ```
 	// For more details, see protobuffer [self
 	// description](https://developers.google.com/protocol-buffers/docs/techniques#self-description).
@@ -1432,19 +1428,19 @@ type ListDatabaseOperationsRequest struct {
 	// The following fields in the [Operation][google.longrunning.Operation]
 	// are eligible for filtering:
 	//
-	//   - `name` - The name of the long-running operation
-	//   - `done` - False if the operation is in progress, else true.
-	//   - `metadata.@type` - the type of metadata. For example, the type string
-	//     for
-	//     [RestoreDatabaseMetadata][google.spanner.admin.database.v1.RestoreDatabaseMetadata]
-	//     is
-	//     `type.googleapis.com/google.spanner.admin.database.v1.RestoreDatabaseMetadata`.
-	//   - `metadata.<field_name>` - any field in metadata.value.
-	//     `metadata.@type` must be specified first, if filtering on metadata
-	//     fields.
-	//   - `error` - Error associated with the long-running operation.
-	//   - `response.@type` - the type of response.
-	//   - `response.<field_name>` - any field in response.value.
+	//   * `name` - The name of the long-running operation
+	//   * `done` - False if the operation is in progress, else true.
+	//   * `metadata.@type` - the type of metadata. For example, the type string
+	//      for
+	//      [RestoreDatabaseMetadata][google.spanner.admin.database.v1.RestoreDatabaseMetadata]
+	//      is
+	//      `type.googleapis.com/google.spanner.admin.database.v1.RestoreDatabaseMetadata`.
+	//   * `metadata.<field_name>` - any field in metadata.value.
+	//      `metadata.@type` must be specified first, if filtering on metadata
+	//      fields.
+	//   * `error` - Error associated with the long-running operation.
+	//   * `response.@type` - the type of response.
+	//   * `response.<field_name>` - any field in response.value.
 	//
 	// You can combine multiple expressions by enclosing each expression in
 	// parentheses. By default, expressions are combined with AND logic. However,
@@ -1452,20 +1448,20 @@ type ListDatabaseOperationsRequest struct {
 	//
 	// Here are a few examples:
 	//
-	//   - `done:true` - The operation is complete.
-	//   - `(metadata.@type=type.googleapis.com/google.spanner.admin.database.v1.RestoreDatabaseMetadata) AND` \
+	//   * `done:true` - The operation is complete.
+	//   * `(metadata.@type=type.googleapis.com/google.spanner.admin.database.v1.RestoreDatabaseMetadata) AND` \
 	//     `(metadata.source_type:BACKUP) AND` \
 	//     `(metadata.backup_info.backup:backup_howl) AND` \
 	//     `(metadata.name:restored_howl) AND` \
 	//     `(metadata.progress.start_time < \"2018-03-28T14:50:00Z\") AND` \
 	//     `(error:*)` - Return operations where:
-	//   - The operation's metadata type is
+	//     * The operation's metadata type is
 	//     [RestoreDatabaseMetadata][google.spanner.admin.database.v1.RestoreDatabaseMetadata].
-	//   - The database is restored from a backup.
-	//   - The backup name contains "backup_howl".
-	//   - The restored database's name contains "restored_howl".
-	//   - The operation started before 2018-03-28T14:50:00Z.
-	//   - The operation resulted in an error.
+	//     * The database is restored from a backup.
+	//     * The backup name contains "backup_howl".
+	//     * The restored database's name contains "restored_howl".
+	//     * The operation started before 2018-03-28T14:50:00Z.
+	//     * The operation resulted in an error.
 	Filter string `protobuf:"bytes,2,opt,name=filter,proto3" json:"filter,omitempty"`
 	// Number of operations to be returned in the response. If 0 or
 	// less, defaults to the server's maximum allowed page size.

@@ -103,7 +103,7 @@ type internalNodeTypesClient interface {
 //
 // The NodeTypes API.
 //
-// This client uses NodeTypes version 2026-09-01.
+// This client uses NodeTypes version 2026-11-01.
 type NodeTypesClient struct {
 	// The internal transport-dependent client.
 	internalClient internalNodeTypesClient
@@ -271,7 +271,7 @@ func (c *nodeTypesRESTClient) setGoogleClientInfo(keyval ...string) {
 	kv = append(kv, "gapic", getVersionClient(), "gax", gax.Version, "rest", "UNKNOWN", "pb", protoVersion)
 	c.xGoogHeaders = []string{
 		"x-goog-api-client", gax.XGoogHeader(kv...),
-		"x-goog-api-version", "2026-09-01",
+		"x-goog-api-version", "2026-11-01",
 	}
 }
 

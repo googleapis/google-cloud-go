@@ -270,17 +270,17 @@ type SearchDocumentChunksRequest struct {
 	//
 	// Supported fields for filtering:
 	//
-	//   - `content_length_bytes` (INTEGER): The length of the `Document.content`
-	//     field in bytes.
-	//   - `data_source` (STRING): The source of the document, e.g.
-	//     `docs.cloud.google.com`. See
-	//     https://developers.google.com/knowledge/reference/corpus-reference for
-	//     the complete list of data sources in the corpus.
-	//   - `update_time` (TIMESTAMP): The timestamp of when the document was last
-	//     meaningfully updated. A meaningful update is one that changes document's
-	//     markdown content or metadata.
-	//   - `uri` (STRING): The document URI, e.g.
-	//     `https://docs.cloud.google.com/bigquery/docs/tables`.
+	// * `content_length_bytes` (INTEGER): The length of the `Document.content`
+	//   field in bytes.
+	// * `data_source` (STRING): The source of the document, e.g.
+	//   `docs.cloud.google.com`. See
+	//   https://developers.google.com/knowledge/reference/corpus-reference for
+	//   the complete list of data sources in the corpus.
+	// * `update_time` (TIMESTAMP): The timestamp of when the document was last
+	//   meaningfully updated. A meaningful update is one that changes document's
+	//   markdown content or metadata.
+	// * `uri` (STRING): The document URI, e.g.
+	//   `https://docs.cloud.google.com/bigquery/docs/tables`.
 	//
 	// INTEGER fields support `=`, `<`, `<=`, `>`, and `>=` operators.
 	//
@@ -301,15 +301,15 @@ type SearchDocumentChunksRequest struct {
 	//
 	// Examples:
 	//
-	//   - Filter by `Document.content_length_bytes`:
-	//     `content_length_bytes < 50000`
-	//   - `data_source = "docs.cloud.google.com" OR data_source =
-	//     "firebase.google.com"`
-	//   - `data_source != "firebase.google.com"`
-	//   - `update_time < "2024-01-01T00:00:00Z"`
-	//   - `update_time >= "2025-01-22T00:00:00Z" AND (data_source =
-	//     "developer.chrome.com" OR data_source = "web.dev")`
-	//   - `uri = "https://docs.cloud.google.com/release-notes"`
+	// * Filter by `Document.content_length_bytes`:
+	//   `content_length_bytes < 50000`
+	// * `data_source = "docs.cloud.google.com" OR data_source =
+	//   "firebase.google.com"`
+	// * `data_source != "firebase.google.com"`
+	// * `update_time < "2024-01-01T00:00:00Z"`
+	// * `update_time >= "2025-01-22T00:00:00Z" AND (data_source =
+	//   "developer.chrome.com" OR data_source = "web.dev")`
+	// * `uri = "https://docs.cloud.google.com/release-notes"`
 	//
 	// The `filter` string must not exceed 500 characters; values longer than 500
 	// characters will result in an `INVALID_ARGUMENT` error.
@@ -520,6 +520,7 @@ type BatchGetDocumentsRequest struct {
 	//
 	// Each name must not exceed 500 characters; values longer than 500 characters
 	// will result in an `INVALID_ARGUMENT` error.
+	//
 	Names []string `protobuf:"bytes,1,rep,name=names,proto3" json:"names,omitempty"`
 	// Optional. Specifies the
 	// [DocumentView][google.developers.knowledge.v1.DocumentView] of the
@@ -634,17 +635,17 @@ type AnswerQueryRequest struct {
 	//
 	// Supported fields for filtering:
 	//
-	//   - `content_length_bytes` (INTEGER): The length of the `Document.content`
-	//     field in bytes.
-	//   - `data_source` (STRING): The source of the document, e.g.
-	//     `docs.cloud.google.com`. See
-	//     https://developers.google.com/knowledge/reference/corpus-reference for
-	//     the complete list of data sources in the corpus.
-	//   - `update_time` (TIMESTAMP): The timestamp of when the document was last
-	//     meaningfully updated. A meaningful update is one that changes document's
-	//     markdown content or metadata.
-	//   - `uri` (STRING): The document URI, e.g.
-	//     `https://docs.cloud.google.com/bigquery/docs/tables`.
+	// * `content_length_bytes` (INTEGER): The length of the `Document.content`
+	//   field in bytes.
+	// * `data_source` (STRING): The source of the document, e.g.
+	//   `docs.cloud.google.com`. See
+	//   https://developers.google.com/knowledge/reference/corpus-reference for
+	//   the complete list of data sources in the corpus.
+	// * `update_time` (TIMESTAMP): The timestamp of when the document was last
+	//   meaningfully updated. A meaningful update is one that changes document's
+	//   markdown content or metadata.
+	// * `uri` (STRING): The document URI, e.g.
+	//   `https://docs.cloud.google.com/bigquery/docs/tables`.
 	//
 	// INTEGER fields support `=`, `<`, `<=`, `>`, and `>=` operators.
 	//
@@ -661,15 +662,15 @@ type AnswerQueryRequest struct {
 	//
 	// Examples:
 	//
-	//   - Filter by `Document.content_length_bytes`:
-	//     `content_length_bytes < 50000`
-	//   - `data_source = "docs.cloud.google.com" OR data_source =
-	//     "firebase.google.com"`
-	//   - `data_source != "firebase.google.com"`
-	//   - `update_time < "2024-01-01T00:00:00Z"`
-	//   - `update_time >= "2025-01-22T00:00:00Z" AND (data_source =
-	//     "developer.chrome.com" OR data_source = "web.dev")`
-	//   - `uri = "https://docs.cloud.google.com/release-notes"`
+	// * Filter by `Document.content_length_bytes`:
+	//   `content_length_bytes < 50000`
+	// * `data_source = "docs.cloud.google.com" OR data_source =
+	//   "firebase.google.com"`
+	// * `data_source != "firebase.google.com"`
+	// * `update_time < "2024-01-01T00:00:00Z"`
+	// * `update_time >= "2025-01-22T00:00:00Z" AND (data_source =
+	//   "developer.chrome.com" OR data_source = "web.dev")`
+	// * `uri = "https://docs.cloud.google.com/release-notes"`
 	//
 	// The `filter` string must not exceed 500 characters; values longer than 500
 	// characters will result in an `INVALID_ARGUMENT` error.

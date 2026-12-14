@@ -130,26 +130,6 @@ var GenprotoPkgMigration map[string]Pkg = map[string]Pkg{
 		ImportPath: "cloud.google.com/go/batch/apiv1/batchpb",
 		Status:     StatusMigrated,
 	},
-	"google.golang.org/genproto/googleapis/cloud/beyondcorp/appconnections/v1": {
-		ImportPath: "cloud.google.com/go/beyondcorp/appconnections/apiv1/appconnectionspb",
-		Status:     StatusMigrated,
-	},
-	"google.golang.org/genproto/googleapis/cloud/beyondcorp/appconnectors/v1": {
-		ImportPath: "cloud.google.com/go/beyondcorp/appconnectors/apiv1/appconnectorspb",
-		Status:     StatusMigrated,
-	},
-	"google.golang.org/genproto/googleapis/cloud/beyondcorp/appgateways/v1": {
-		ImportPath: "cloud.google.com/go/beyondcorp/appgateways/apiv1/appgatewayspb",
-		Status:     StatusMigrated,
-	},
-	"google.golang.org/genproto/googleapis/cloud/beyondcorp/clientconnectorservices/v1": {
-		ImportPath: "cloud.google.com/go/beyondcorp/clientconnectorservices/apiv1/clientconnectorservicespb",
-		Status:     StatusMigrated,
-	},
-	"google.golang.org/genproto/googleapis/cloud/beyondcorp/clientgateways/v1": {
-		ImportPath: "cloud.google.com/go/beyondcorp/clientgateways/apiv1/clientgatewayspb",
-		Status:     StatusMigrated,
-	},
 	"google.golang.org/genproto/googleapis/cloud/bigquery/connection/v1": {
 		ImportPath: "cloud.google.com/go/bigquery/connection/apiv1/connectionpb",
 		Status:     StatusMigrated,

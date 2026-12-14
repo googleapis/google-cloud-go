@@ -80,6 +80,11 @@
                 "CreateWorkspace"
               ]
             },
+            "CreateWorkspaceLongRunning": {
+              "methods": [
+                "CreateWorkspaceLongRunning"
+              ]
+            },
             "DeleteFolder": {
               "methods": [
                 "DeleteFolder"
@@ -483,6 +488,11 @@
             "CreateWorkspace": {
               "methods": [
                 "CreateWorkspace"
+              ]
+            },
+            "CreateWorkspaceLongRunning": {
+              "methods": [
+                "CreateWorkspaceLongRunning"
               ]
             },
             "DeleteFolder": {

@@ -787,9 +787,9 @@ type QueryUsageHistoriesRequest struct {
 	// Required. The compute engine resource and location for the time series
 	// values to return. The format is:
 	//
-	//	projects/{project}/locations/{location} or
-	//	organizations/{organization}/locations/{location} or
-	//	folders/{folder}/locations/{location}
+	//     projects/{project}/locations/{location} or
+	//     organizations/{organization}/locations/{location} or
+	//     folders/{folder}/locations/{location}
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Optional. The location level of the reservations usage timeseries.
 	LocationLevel TimeSeries_LocationType `protobuf:"varint,11,opt,name=location_level,json=locationLevel,proto3,enum=google.cloud.capacityplanner.v1beta.TimeSeries_LocationType" json:"location_level,omitempty"`
@@ -2034,10 +2034,9 @@ type ExportUsageHistoriesRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The compute engine resource and location for the time series
 	// values to return. The format is:
-	//
-	//	projects/{project}/locations/{location} or
-	//	organizations/{organization}/locations/{location} or
-	//	folders/{folder}/locations/{location}
+	//    projects/{project}/locations/{location} or
+	//    organizations/{organization}/locations/{location} or
+	//    folders/{folder}/locations/{location}
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Optional. Set true to export usage for spot resources.
 	IsSpot bool `protobuf:"varint,11,opt,name=is_spot,json=isSpot,proto3" json:"is_spot,omitempty"`
@@ -2198,10 +2197,9 @@ type ExportForecastsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The compute engine resource and location for the time series
 	// values to return. The format is:
-	//
-	//	projects/{project}/locations/{location} or
-	//	organizations/{organization}/locations/{location} or
-	//	folders/{folder}/locations/{location}
+	//    projects/{project}/locations/{location} or
+	//    organizations/{organization}/locations/{location} or
+	//    folders/{folder}/locations/{location}
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Optional. The machine family to use to select the `Forecast` values to
 	// return. Possible values include "n1", and "n2d".
@@ -2368,10 +2366,9 @@ type ExportReservationsUsageRequest struct {
 	Resource isExportReservationsUsageRequest_Resource `protobuf_oneof:"resource"`
 	// Required. The compute engine resource and location of the
 	// reservationsusage. The format is:
-	//
-	//	projects/{project}/locations/{location} or
-	//	organizations/{organization}/locations/{location} or
-	//	folders/{folder}/locations/{location}
+	//    projects/{project}/locations/{location} or
+	//    organizations/{organization}/locations/{location} or
+	//    folders/{folder}/locations/{location}
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Optional. The location level of the reservations usage timeseries.
 	LocationLevel TimeSeries_LocationType `protobuf:"varint,11,opt,name=location_level,json=locationLevel,proto3,enum=google.cloud.capacityplanner.v1beta.TimeSeries_LocationType" json:"location_level,omitempty"`

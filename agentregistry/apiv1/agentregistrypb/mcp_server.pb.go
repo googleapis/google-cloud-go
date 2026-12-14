@@ -62,11 +62,11 @@ type McpServer struct {
 	// Output only. Attributes of the MCP Server.
 	// Valid values:
 	//
-	//   - `agentregistry.googleapis.com/system/RuntimeIdentity`: {"principal":
-	//     "principal://..."} - the runtime identity associated with the MCP Server.
-	//   - `agentregistry.googleapis.com/system/RuntimeReference`: {"uri": "//..."}
-	//   - the URI of the underlying resource hosting the MCP Server, for
-	//     example, the GKE Deployment.
+	//  * `agentregistry.googleapis.com/system/RuntimeIdentity`: {"principal":
+	//  "principal://..."} - the runtime identity associated with the MCP Server.
+	//  * `agentregistry.googleapis.com/system/RuntimeReference`: {"uri": "//..."}
+	//  - the URI of the underlying resource hosting the MCP Server, for
+	//  example, the GKE Deployment.
 	Attributes    map[string]*structpb.Struct `protobuf:"bytes,8,rep,name=attributes,proto3" json:"attributes,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -173,7 +173,10 @@ type McpServer_Tool struct {
 	// Output only. Description of what the tool does.
 	Description string `protobuf:"bytes,2,opt,name=description,proto3" json:"description,omitempty"`
 	// Output only. Annotations associated with the tool.
-	Annotations   *McpServer_Tool_Annotations `protobuf:"bytes,3,opt,name=annotations,proto3" json:"annotations,omitempty"`
+	Annotations *McpServer_Tool_Annotations `protobuf:"bytes,3,opt,name=annotations,proto3" json:"annotations,omitempty"`
+	// Output only. Protocol-level tool metadata conforming to MCP _meta
+	// specification. Output only.
+	Meta          *structpb.Struct `protobuf:"bytes,4,opt,name=meta,json=_meta,proto3" json:"meta,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -225,6 +228,13 @@ func (x *McpServer_Tool) GetDescription() string {
 func (x *McpServer_Tool) GetAnnotations() *McpServer_Tool_Annotations {
 	if x != nil {
 		return x.Annotations
+	}
+	return nil
+}
+
+func (x *McpServer_Tool) GetMeta() *structpb.Struct {
+	if x != nil {
+		return x.Meta
 	}
 	return nil
 }
@@ -326,7 +336,8 @@ var File_google_cloud_agentregistry_v1_mcp_server_proto protoreflect.FileDescrip
 
 const file_google_cloud_agentregistry_v1_mcp_server_proto_rawDesc = "" +
 	"\n" +
-	".google/cloud/agentregistry/v1/mcp_server.proto\x12\x1dgoogle.cloud.agentregistry.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a.google/cloud/agentregistry/v1/properties.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x94\t\n" +
+	".google/cloud/agentregistry/v1/mcp_server.proto\x12\x1dgoogle.cloud.agentregistry.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a.google/cloud/agentregistry/v1/properties.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xa9\n" +
+	"\n" +
 	"\tMcpServer\x12\x18\n" +
 	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12(\n" +
 	"\rmcp_server_id\x18\t \x01(\tB\x04\xe2A\x01\x03R\vmcpServerId\x12'\n" +
@@ -342,11 +353,12 @@ const file_google_cloud_agentregistry_v1_mcp_server_proto_rawDesc = "" +
 	"updateTime\x12^\n" +
 	"\n" +
 	"attributes\x18\b \x03(\v28.google.cloud.agentregistry.v1.McpServer.AttributesEntryB\x04\xe2A\x01\x03R\n" +
-	"attributes\x1a\x91\x03\n" +
+	"attributes\x1a\xc5\x03\n" +
 	"\x04Tool\x12\x18\n" +
 	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\x04name\x12&\n" +
 	"\vdescription\x18\x02 \x01(\tB\x04\xe2A\x01\x03R\vdescription\x12a\n" +
-	"\vannotations\x18\x03 \x01(\v29.google.cloud.agentregistry.v1.McpServer.Tool.AnnotationsB\x04\xe2A\x01\x03R\vannotations\x1a\xe3\x01\n" +
+	"\vannotations\x18\x03 \x01(\v29.google.cloud.agentregistry.v1.McpServer.Tool.AnnotationsB\x04\xe2A\x01\x03R\vannotations\x122\n" +
+	"\x04meta\x18\x04 \x01(\v2\x17.google.protobuf.StructB\x04\xe2A\x01\x03R\x05_meta\x1a\xe3\x01\n" +
 	"\vAnnotations\x12\x1a\n" +
 	"\x05title\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\x05title\x12/\n" +
 	"\x10destructive_hint\x18\x02 \x01(\bB\x04\xe2A\x01\x03R\x0fdestructiveHint\x12-\n" +
@@ -355,8 +367,8 @@ const file_google_cloud_agentregistry_v1_mcp_server_proto_rawDesc = "" +
 	"\x0eread_only_hint\x18\x05 \x01(\bB\x04\xe2A\x01\x03R\freadOnlyHint\x1aV\n" +
 	"\x0fAttributesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12-\n" +
-	"\x05value\x18\x02 \x01(\v2\x17.google.protobuf.StructR\x05value:\x028\x01:\x84\x01\xeaA\x80\x01\n" +
-	"&agentregistry.googleapis.com/McpServer\x12?projects/{project}/locations/{location}/mcpServers/{mcp_server}*\n" +
+	"\x05value\x18\x02 \x01(\v2\x17.google.protobuf.StructR\x05value:\x028\x01:\xe5\x01\xeaA\xe1\x01\n" +
+	"&agentregistry.googleapis.com/McpServer\x12?projects/{project}/locations/{location}/mcpServers/{mcp_server}\x12_projects/{project}/locations/{location}/aiApplications/{ai_application}/mcpServers/{mcp_server}*\n" +
 	"mcpServers2\tmcpServerB\xe1\x01\n" +
 	"!com.google.cloud.agentregistry.v1B\x0eMcpServerProtoP\x01ZGcloud.google.com/go/agentregistry/apiv1/agentregistrypb;agentregistrypb\xaa\x02\x1dGoogle.Cloud.AgentRegistry.V1\xca\x02\x1dGoogle\\Cloud\\AgentRegistry\\V1\xea\x02 Google::Cloud::AgentRegistry::V1b\x06proto3"
 
@@ -389,12 +401,13 @@ var file_google_cloud_agentregistry_v1_mcp_server_proto_depIdxs = []int32{
 	5, // 3: google.cloud.agentregistry.v1.McpServer.update_time:type_name -> google.protobuf.Timestamp
 	2, // 4: google.cloud.agentregistry.v1.McpServer.attributes:type_name -> google.cloud.agentregistry.v1.McpServer.AttributesEntry
 	3, // 5: google.cloud.agentregistry.v1.McpServer.Tool.annotations:type_name -> google.cloud.agentregistry.v1.McpServer.Tool.Annotations
-	6, // 6: google.cloud.agentregistry.v1.McpServer.AttributesEntry.value:type_name -> google.protobuf.Struct
-	7, // [7:7] is the sub-list for method output_type
-	7, // [7:7] is the sub-list for method input_type
-	7, // [7:7] is the sub-list for extension type_name
-	7, // [7:7] is the sub-list for extension extendee
-	0, // [0:7] is the sub-list for field type_name
+	6, // 6: google.cloud.agentregistry.v1.McpServer.Tool.meta:type_name -> google.protobuf.Struct
+	6, // 7: google.cloud.agentregistry.v1.McpServer.AttributesEntry.value:type_name -> google.protobuf.Struct
+	8, // [8:8] is the sub-list for method output_type
+	8, // [8:8] is the sub-list for method input_type
+	8, // [8:8] is the sub-list for extension type_name
+	8, // [8:8] is the sub-list for extension extendee
+	0, // [0:8] is the sub-list for field type_name
 }
 
 func init() { file_google_cloud_agentregistry_v1_mcp_server_proto_init() }

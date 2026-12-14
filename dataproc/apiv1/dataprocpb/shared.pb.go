@@ -1713,6 +1713,65 @@ func (x *PyPiRepositoryConfig) GetPypiRepository() string {
 	return ""
 }
 
+// A summary of Spark Application
+type SparkApplication struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Identifier. Name of the Spark application. Note: `SearchSparkApplications`
+	// and `SearchSessionSparkApplications` populate this field with the
+	// human-readable Spark application display name; construct the full resource
+	// name for per-application RPCs as
+	// `{parent}/sparkApplications/{application.application_id}`.
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// Output only. High level information corresponding to an application.
+	Application   *ApplicationInfo `protobuf:"bytes,2,opt,name=application,proto3" json:"application,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SparkApplication) Reset() {
+	*x = SparkApplication{}
+	mi := &file_google_cloud_dataproc_v1_shared_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SparkApplication) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SparkApplication) ProtoMessage() {}
+
+func (x *SparkApplication) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_dataproc_v1_shared_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SparkApplication.ProtoReflect.Descriptor instead.
+func (*SparkApplication) Descriptor() ([]byte, []int) {
+	return file_google_cloud_dataproc_v1_shared_proto_rawDescGZIP(), []int{17}
+}
+
+func (x *SparkApplication) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *SparkApplication) GetApplication() *ApplicationInfo {
+	if x != nil {
+		return x.Application
+	}
+	return nil
+}
+
 // Parameters that describe cluster nodes.
 type GkeNodePoolConfig_GkeNodeConfig struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -1767,7 +1826,7 @@ type GkeNodePoolConfig_GkeNodeConfig struct {
 
 func (x *GkeNodePoolConfig_GkeNodeConfig) Reset() {
 	*x = GkeNodePoolConfig_GkeNodeConfig{}
-	mi := &file_google_cloud_dataproc_v1_shared_proto_msgTypes[22]
+	mi := &file_google_cloud_dataproc_v1_shared_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1779,7 +1838,7 @@ func (x *GkeNodePoolConfig_GkeNodeConfig) String() string {
 func (*GkeNodePoolConfig_GkeNodeConfig) ProtoMessage() {}
 
 func (x *GkeNodePoolConfig_GkeNodeConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataproc_v1_shared_proto_msgTypes[22]
+	mi := &file_google_cloud_dataproc_v1_shared_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1862,7 +1921,7 @@ type GkeNodePoolConfig_GkeNodePoolAcceleratorConfig struct {
 
 func (x *GkeNodePoolConfig_GkeNodePoolAcceleratorConfig) Reset() {
 	*x = GkeNodePoolConfig_GkeNodePoolAcceleratorConfig{}
-	mi := &file_google_cloud_dataproc_v1_shared_proto_msgTypes[23]
+	mi := &file_google_cloud_dataproc_v1_shared_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1874,7 +1933,7 @@ func (x *GkeNodePoolConfig_GkeNodePoolAcceleratorConfig) String() string {
 func (*GkeNodePoolConfig_GkeNodePoolAcceleratorConfig) ProtoMessage() {}
 
 func (x *GkeNodePoolConfig_GkeNodePoolAcceleratorConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataproc_v1_shared_proto_msgTypes[23]
+	mi := &file_google_cloud_dataproc_v1_shared_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1928,7 +1987,7 @@ type GkeNodePoolConfig_GkeNodePoolAutoscalingConfig struct {
 
 func (x *GkeNodePoolConfig_GkeNodePoolAutoscalingConfig) Reset() {
 	*x = GkeNodePoolConfig_GkeNodePoolAutoscalingConfig{}
-	mi := &file_google_cloud_dataproc_v1_shared_proto_msgTypes[24]
+	mi := &file_google_cloud_dataproc_v1_shared_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1940,7 +1999,7 @@ func (x *GkeNodePoolConfig_GkeNodePoolAutoscalingConfig) String() string {
 func (*GkeNodePoolConfig_GkeNodePoolAutoscalingConfig) ProtoMessage() {}
 
 func (x *GkeNodePoolConfig_GkeNodePoolAutoscalingConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataproc_v1_shared_proto_msgTypes[24]
+	mi := &file_google_cloud_dataproc_v1_shared_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1974,7 +2033,7 @@ var File_google_cloud_dataproc_v1_shared_proto protoreflect.FileDescriptor
 
 const file_google_cloud_dataproc_v1_shared_proto_rawDesc = "" +
 	"\n" +
-	"%google/cloud/dataproc/v1/shared.proto\x12\x18google.cloud.dataproc.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xd8\x03\n" +
+	"%google/cloud/dataproc/v1/shared.proto\x12\x18google.cloud.dataproc.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a+google/cloud/dataproc/v1/spark_common.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xd8\x03\n" +
 	"\rRuntimeConfig\x12\x1e\n" +
 	"\aversion\x18\x01 \x01(\tB\x04\xe2A\x01\x01R\aversion\x12-\n" +
 	"\x0fcontainer_image\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\x0econtainerImage\x12]\n" +
@@ -2110,7 +2169,11 @@ const file_google_cloud_dataproc_v1_shared_proto_rawDesc = "" +
 	"\x10RepositoryConfig\x12j\n" +
 	"\x16pypi_repository_config\x18\x01 \x01(\v2..google.cloud.dataproc.v1.PyPiRepositoryConfigB\x04\xe2A\x01\x01R\x14pypiRepositoryConfig\"E\n" +
 	"\x14PyPiRepositoryConfig\x12-\n" +
-	"\x0fpypi_repository\x18\x01 \x01(\tB\x04\xe2A\x01\x01R\x0epypiRepository*\x91\x02\n" +
+	"\x0fpypi_repository\x18\x01 \x01(\tB\x04\xe2A\x01\x01R\x0epypiRepository\"\x8a\x03\n" +
+	"\x10SparkApplication\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12Q\n" +
+	"\vapplication\x18\x02 \x01(\v2).google.cloud.dataproc.v1.ApplicationInfoB\x04\xe2A\x01\x03R\vapplication:\x88\x02\xeaA\x84\x02\n" +
+	"(dataproc.googleapis.com/SparkApplication\x12Wprojects/{project}/locations/{location}/batches/{batch}/sparkApplications/{application}\x12Zprojects/{project}/locations/{location}/sessions/{session}/sparkApplications/{application}*\x11sparkApplications2\x10sparkApplication*\x91\x02\n" +
 	"\tComponent\x12\x19\n" +
 	"\x15COMPONENT_UNSPECIFIED\x10\x00\x12\f\n" +
 	"\bANACONDA\x10\x05\x12\t\n" +
@@ -2158,7 +2221,7 @@ func file_google_cloud_dataproc_v1_shared_proto_rawDescGZIP() []byte {
 }
 
 var file_google_cloud_dataproc_v1_shared_proto_enumTypes = make([]protoimpl.EnumInfo, 5)
-var file_google_cloud_dataproc_v1_shared_proto_msgTypes = make([]protoimpl.MessageInfo, 25)
+var file_google_cloud_dataproc_v1_shared_proto_msgTypes = make([]protoimpl.MessageInfo, 26)
 var file_google_cloud_dataproc_v1_shared_proto_goTypes = []any{
 	(Component)(0),                               // 0: google.cloud.dataproc.v1.Component
 	(FailureAction)(0),                           // 1: google.cloud.dataproc.v1.FailureAction
@@ -2182,51 +2245,54 @@ var file_google_cloud_dataproc_v1_shared_proto_goTypes = []any{
 	(*AutotuningConfig)(nil),                     // 19: google.cloud.dataproc.v1.AutotuningConfig
 	(*RepositoryConfig)(nil),                     // 20: google.cloud.dataproc.v1.RepositoryConfig
 	(*PyPiRepositoryConfig)(nil),                 // 21: google.cloud.dataproc.v1.PyPiRepositoryConfig
-	nil,                                          // 22: google.cloud.dataproc.v1.RuntimeConfig.PropertiesEntry
-	nil,                                          // 23: google.cloud.dataproc.v1.ExecutionConfig.ResourceManagerTagsEntry
-	nil,                                          // 24: google.cloud.dataproc.v1.RuntimeInfo.EndpointsEntry
-	nil,                                          // 25: google.cloud.dataproc.v1.KubernetesSoftwareConfig.ComponentVersionEntry
-	nil,                                          // 26: google.cloud.dataproc.v1.KubernetesSoftwareConfig.PropertiesEntry
-	(*GkeNodePoolConfig_GkeNodeConfig)(nil),      // 27: google.cloud.dataproc.v1.GkeNodePoolConfig.GkeNodeConfig
-	(*GkeNodePoolConfig_GkeNodePoolAcceleratorConfig)(nil), // 28: google.cloud.dataproc.v1.GkeNodePoolConfig.GkeNodePoolAcceleratorConfig
-	(*GkeNodePoolConfig_GkeNodePoolAutoscalingConfig)(nil), // 29: google.cloud.dataproc.v1.GkeNodePoolConfig.GkeNodePoolAutoscalingConfig
-	(*durationpb.Duration)(nil),                            // 30: google.protobuf.Duration
-	(*timestamppb.Timestamp)(nil),                          // 31: google.protobuf.Timestamp
+	(*SparkApplication)(nil),                     // 22: google.cloud.dataproc.v1.SparkApplication
+	nil,                                          // 23: google.cloud.dataproc.v1.RuntimeConfig.PropertiesEntry
+	nil,                                          // 24: google.cloud.dataproc.v1.ExecutionConfig.ResourceManagerTagsEntry
+	nil,                                          // 25: google.cloud.dataproc.v1.RuntimeInfo.EndpointsEntry
+	nil,                                          // 26: google.cloud.dataproc.v1.KubernetesSoftwareConfig.ComponentVersionEntry
+	nil,                                          // 27: google.cloud.dataproc.v1.KubernetesSoftwareConfig.PropertiesEntry
+	(*GkeNodePoolConfig_GkeNodeConfig)(nil),      // 28: google.cloud.dataproc.v1.GkeNodePoolConfig.GkeNodeConfig
+	(*GkeNodePoolConfig_GkeNodePoolAcceleratorConfig)(nil), // 29: google.cloud.dataproc.v1.GkeNodePoolConfig.GkeNodePoolAcceleratorConfig
+	(*GkeNodePoolConfig_GkeNodePoolAutoscalingConfig)(nil), // 30: google.cloud.dataproc.v1.GkeNodePoolConfig.GkeNodePoolAutoscalingConfig
+	(*durationpb.Duration)(nil),                            // 31: google.protobuf.Duration
+	(*timestamppb.Timestamp)(nil),                          // 32: google.protobuf.Timestamp
+	(*ApplicationInfo)(nil),                                // 33: google.cloud.dataproc.v1.ApplicationInfo
 }
 var file_google_cloud_dataproc_v1_shared_proto_depIdxs = []int32{
-	22, // 0: google.cloud.dataproc.v1.RuntimeConfig.properties:type_name -> google.cloud.dataproc.v1.RuntimeConfig.PropertiesEntry
+	23, // 0: google.cloud.dataproc.v1.RuntimeConfig.properties:type_name -> google.cloud.dataproc.v1.RuntimeConfig.PropertiesEntry
 	20, // 1: google.cloud.dataproc.v1.RuntimeConfig.repository_config:type_name -> google.cloud.dataproc.v1.RepositoryConfig
 	19, // 2: google.cloud.dataproc.v1.RuntimeConfig.autotuning_config:type_name -> google.cloud.dataproc.v1.AutotuningConfig
 	7,  // 3: google.cloud.dataproc.v1.EnvironmentConfig.execution_config:type_name -> google.cloud.dataproc.v1.ExecutionConfig
 	9,  // 4: google.cloud.dataproc.v1.EnvironmentConfig.peripherals_config:type_name -> google.cloud.dataproc.v1.PeripheralsConfig
-	30, // 5: google.cloud.dataproc.v1.ExecutionConfig.idle_ttl:type_name -> google.protobuf.Duration
-	30, // 6: google.cloud.dataproc.v1.ExecutionConfig.ttl:type_name -> google.protobuf.Duration
+	31, // 5: google.cloud.dataproc.v1.ExecutionConfig.idle_ttl:type_name -> google.protobuf.Duration
+	31, // 6: google.cloud.dataproc.v1.ExecutionConfig.ttl:type_name -> google.protobuf.Duration
 	18, // 7: google.cloud.dataproc.v1.ExecutionConfig.authentication_config:type_name -> google.cloud.dataproc.v1.AuthenticationConfig
-	23, // 8: google.cloud.dataproc.v1.ExecutionConfig.resource_manager_tags:type_name -> google.cloud.dataproc.v1.ExecutionConfig.ResourceManagerTagsEntry
+	24, // 8: google.cloud.dataproc.v1.ExecutionConfig.resource_manager_tags:type_name -> google.cloud.dataproc.v1.ExecutionConfig.ResourceManagerTagsEntry
 	8,  // 9: google.cloud.dataproc.v1.PeripheralsConfig.spark_history_server_config:type_name -> google.cloud.dataproc.v1.SparkHistoryServerConfig
-	24, // 10: google.cloud.dataproc.v1.RuntimeInfo.endpoints:type_name -> google.cloud.dataproc.v1.RuntimeInfo.EndpointsEntry
+	25, // 10: google.cloud.dataproc.v1.RuntimeInfo.endpoints:type_name -> google.cloud.dataproc.v1.RuntimeInfo.EndpointsEntry
 	11, // 11: google.cloud.dataproc.v1.RuntimeInfo.approximate_usage:type_name -> google.cloud.dataproc.v1.UsageMetrics
 	12, // 12: google.cloud.dataproc.v1.RuntimeInfo.current_usage:type_name -> google.cloud.dataproc.v1.UsageSnapshot
-	31, // 13: google.cloud.dataproc.v1.UsageMetrics.update_time:type_name -> google.protobuf.Timestamp
-	31, // 14: google.cloud.dataproc.v1.UsageSnapshot.snapshot_time:type_name -> google.protobuf.Timestamp
+	32, // 13: google.cloud.dataproc.v1.UsageMetrics.update_time:type_name -> google.protobuf.Timestamp
+	32, // 14: google.cloud.dataproc.v1.UsageSnapshot.snapshot_time:type_name -> google.protobuf.Timestamp
 	16, // 15: google.cloud.dataproc.v1.GkeClusterConfig.node_pool_target:type_name -> google.cloud.dataproc.v1.GkeNodePoolTarget
 	13, // 16: google.cloud.dataproc.v1.KubernetesClusterConfig.gke_cluster_config:type_name -> google.cloud.dataproc.v1.GkeClusterConfig
 	15, // 17: google.cloud.dataproc.v1.KubernetesClusterConfig.kubernetes_software_config:type_name -> google.cloud.dataproc.v1.KubernetesSoftwareConfig
-	25, // 18: google.cloud.dataproc.v1.KubernetesSoftwareConfig.component_version:type_name -> google.cloud.dataproc.v1.KubernetesSoftwareConfig.ComponentVersionEntry
-	26, // 19: google.cloud.dataproc.v1.KubernetesSoftwareConfig.properties:type_name -> google.cloud.dataproc.v1.KubernetesSoftwareConfig.PropertiesEntry
+	26, // 18: google.cloud.dataproc.v1.KubernetesSoftwareConfig.component_version:type_name -> google.cloud.dataproc.v1.KubernetesSoftwareConfig.ComponentVersionEntry
+	27, // 19: google.cloud.dataproc.v1.KubernetesSoftwareConfig.properties:type_name -> google.cloud.dataproc.v1.KubernetesSoftwareConfig.PropertiesEntry
 	2,  // 20: google.cloud.dataproc.v1.GkeNodePoolTarget.roles:type_name -> google.cloud.dataproc.v1.GkeNodePoolTarget.Role
 	17, // 21: google.cloud.dataproc.v1.GkeNodePoolTarget.node_pool_config:type_name -> google.cloud.dataproc.v1.GkeNodePoolConfig
-	27, // 22: google.cloud.dataproc.v1.GkeNodePoolConfig.config:type_name -> google.cloud.dataproc.v1.GkeNodePoolConfig.GkeNodeConfig
-	29, // 23: google.cloud.dataproc.v1.GkeNodePoolConfig.autoscaling:type_name -> google.cloud.dataproc.v1.GkeNodePoolConfig.GkeNodePoolAutoscalingConfig
+	28, // 22: google.cloud.dataproc.v1.GkeNodePoolConfig.config:type_name -> google.cloud.dataproc.v1.GkeNodePoolConfig.GkeNodeConfig
+	30, // 23: google.cloud.dataproc.v1.GkeNodePoolConfig.autoscaling:type_name -> google.cloud.dataproc.v1.GkeNodePoolConfig.GkeNodePoolAutoscalingConfig
 	3,  // 24: google.cloud.dataproc.v1.AuthenticationConfig.user_workload_authentication_type:type_name -> google.cloud.dataproc.v1.AuthenticationConfig.AuthenticationType
 	4,  // 25: google.cloud.dataproc.v1.AutotuningConfig.scenarios:type_name -> google.cloud.dataproc.v1.AutotuningConfig.Scenario
 	21, // 26: google.cloud.dataproc.v1.RepositoryConfig.pypi_repository_config:type_name -> google.cloud.dataproc.v1.PyPiRepositoryConfig
-	28, // 27: google.cloud.dataproc.v1.GkeNodePoolConfig.GkeNodeConfig.accelerators:type_name -> google.cloud.dataproc.v1.GkeNodePoolConfig.GkeNodePoolAcceleratorConfig
-	28, // [28:28] is the sub-list for method output_type
-	28, // [28:28] is the sub-list for method input_type
-	28, // [28:28] is the sub-list for extension type_name
-	28, // [28:28] is the sub-list for extension extendee
-	0,  // [0:28] is the sub-list for field type_name
+	33, // 27: google.cloud.dataproc.v1.SparkApplication.application:type_name -> google.cloud.dataproc.v1.ApplicationInfo
+	29, // 28: google.cloud.dataproc.v1.GkeNodePoolConfig.GkeNodeConfig.accelerators:type_name -> google.cloud.dataproc.v1.GkeNodePoolConfig.GkeNodePoolAcceleratorConfig
+	29, // [29:29] is the sub-list for method output_type
+	29, // [29:29] is the sub-list for method input_type
+	29, // [29:29] is the sub-list for extension type_name
+	29, // [29:29] is the sub-list for extension extendee
+	0,  // [0:29] is the sub-list for field type_name
 }
 
 func init() { file_google_cloud_dataproc_v1_shared_proto_init() }
@@ -2234,6 +2300,7 @@ func file_google_cloud_dataproc_v1_shared_proto_init() {
 	if File_google_cloud_dataproc_v1_shared_proto != nil {
 		return
 	}
+	file_google_cloud_dataproc_v1_spark_common_proto_init()
 	file_google_cloud_dataproc_v1_shared_proto_msgTypes[2].OneofWrappers = []any{
 		(*ExecutionConfig_NetworkUri)(nil),
 		(*ExecutionConfig_SubnetworkUri)(nil),
@@ -2247,7 +2314,7 @@ func file_google_cloud_dataproc_v1_shared_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_google_cloud_dataproc_v1_shared_proto_rawDesc), len(file_google_cloud_dataproc_v1_shared_proto_rawDesc)),
 			NumEnums:      5,
-			NumMessages:   25,
+			NumMessages:   26,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

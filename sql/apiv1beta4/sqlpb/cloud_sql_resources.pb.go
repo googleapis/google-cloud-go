@@ -3227,6 +3227,55 @@ func (OnPremisesConfiguration_SslOption) EnumDescriptor() ([]byte, []int) {
 	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{68, 0}
 }
 
+// A resource type that can be automatically re-encrypted.
+type AutoReencryptConfig_Resource int32
+
+const (
+	// Must not be used. Requests that include this value are rejected.
+	AutoReencryptConfig_RESOURCE_UNSPECIFIED AutoReencryptConfig_Resource = 0
+	// The instance's disks and replication-log storage.
+	AutoReencryptConfig_INSTANCE AutoReencryptConfig_Resource = 1
+)
+
+// Enum value maps for AutoReencryptConfig_Resource.
+var (
+	AutoReencryptConfig_Resource_name = map[int32]string{
+		0: "RESOURCE_UNSPECIFIED",
+		1: "INSTANCE",
+	}
+	AutoReencryptConfig_Resource_value = map[string]int32{
+		"RESOURCE_UNSPECIFIED": 0,
+		"INSTANCE":             1,
+	}
+)
+
+func (x AutoReencryptConfig_Resource) Enum() *AutoReencryptConfig_Resource {
+	p := new(AutoReencryptConfig_Resource)
+	*p = x
+	return p
+}
+
+func (x AutoReencryptConfig_Resource) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (AutoReencryptConfig_Resource) Descriptor() protoreflect.EnumDescriptor {
+	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_enumTypes[45].Descriptor()
+}
+
+func (AutoReencryptConfig_Resource) Type() protoreflect.EnumType {
+	return &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_enumTypes[45]
+}
+
+func (x AutoReencryptConfig_Resource) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use AutoReencryptConfig_Resource.Descriptor instead.
+func (AutoReencryptConfig_Resource) EnumDescriptor() ([]byte, []int) {
+	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{70, 0}
+}
+
 // The type of Cloud SQL operation.
 type Operation_SqlOperationType int32
 
@@ -3519,11 +3568,11 @@ func (x Operation_SqlOperationType) String() string {
 }
 
 func (Operation_SqlOperationType) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_enumTypes[45].Descriptor()
+	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_enumTypes[46].Descriptor()
 }
 
 func (Operation_SqlOperationType) Type() protoreflect.EnumType {
-	return &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_enumTypes[45]
+	return &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_enumTypes[46]
 }
 
 func (x Operation_SqlOperationType) Number() protoreflect.EnumNumber {
@@ -3532,7 +3581,7 @@ func (x Operation_SqlOperationType) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use Operation_SqlOperationType.Descriptor instead.
 func (Operation_SqlOperationType) EnumDescriptor() ([]byte, []int) {
-	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{72, 0}
+	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{73, 0}
 }
 
 // The status of an operation.
@@ -3576,11 +3625,11 @@ func (x Operation_SqlOperationStatus) String() string {
 }
 
 func (Operation_SqlOperationStatus) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_enumTypes[46].Descriptor()
+	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_enumTypes[47].Descriptor()
 }
 
 func (Operation_SqlOperationStatus) Type() protoreflect.EnumType {
-	return &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_enumTypes[46]
+	return &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_enumTypes[47]
 }
 
 func (x Operation_SqlOperationStatus) Number() protoreflect.EnumNumber {
@@ -3589,7 +3638,7 @@ func (x Operation_SqlOperationStatus) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use Operation_SqlOperationStatus.Descriptor instead.
 func (Operation_SqlOperationStatus) EnumDescriptor() ([]byte, []int) {
-	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{72, 1}
+	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{73, 1}
 }
 
 // The complexity choices of the password.
@@ -3626,11 +3675,11 @@ func (x PasswordValidationPolicy_Complexity) String() string {
 }
 
 func (PasswordValidationPolicy_Complexity) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_enumTypes[47].Descriptor()
+	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_enumTypes[48].Descriptor()
 }
 
 func (PasswordValidationPolicy_Complexity) Type() protoreflect.EnumType {
-	return &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_enumTypes[47]
+	return &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_enumTypes[48]
 }
 
 func (x PasswordValidationPolicy_Complexity) Number() protoreflect.EnumNumber {
@@ -3639,7 +3688,7 @@ func (x PasswordValidationPolicy_Complexity) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use PasswordValidationPolicy_Complexity.Descriptor instead.
 func (PasswordValidationPolicy_Complexity) EnumDescriptor() ([]byte, []int) {
-	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{75, 0}
+	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{76, 0}
 }
 
 // Specifies when the instance is activated.
@@ -3685,11 +3734,11 @@ func (x Settings_SqlActivationPolicy) String() string {
 }
 
 func (Settings_SqlActivationPolicy) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_enumTypes[48].Descriptor()
+	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_enumTypes[49].Descriptor()
 }
 
 func (Settings_SqlActivationPolicy) Type() protoreflect.EnumType {
-	return &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_enumTypes[48]
+	return &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_enumTypes[49]
 }
 
 func (x Settings_SqlActivationPolicy) Number() protoreflect.EnumNumber {
@@ -3698,7 +3747,7 @@ func (x Settings_SqlActivationPolicy) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use Settings_SqlActivationPolicy.Descriptor instead.
 func (Settings_SqlActivationPolicy) EnumDescriptor() ([]byte, []int) {
-	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{84, 0}
+	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{86, 0}
 }
 
 // RPC authentication modes for Microsoft Distributed Transaction Coordinator
@@ -3708,19 +3757,22 @@ type Settings_MsdtcRpcAuthMode int32
 const (
 	// Unspecified RPC authentication mode.
 	Settings_MSDTC_RPC_AUTH_MODE_UNSPECIFIED Settings_MsdtcRpcAuthMode = 0
-	// Allow only secure RPC calls. Both servers (caller and receiver) must
-	// successfully verify each other's identities, typically using Active
-	// Directory machine accounts and Kerberos Service Principal Names (SPNs).
-	// This is equivalent to Mutual Authentication in Microsoft SQL Server on
+	// Allows only mutually authenticated RPC calls. The caller and the receiver
+	// each verify the other's identity, typically with Active Directory
+	// machine accounts and Kerberos service principal names (SPNs). This is
+	// equivalent to the Mutual Authentication Required setting for MSDTC on
 	// Windows.
 	Settings_ALLOW_ONLY_SECURE_RPC_CALLS Settings_MsdtcRpcAuthMode = 1
-	// Similar to Incoming authentication mode in Microsoft SQL Server on
-	// Windows, the caller authenticates to the receiver.
-	// The receiver verifies the caller's identity, but the Receiver does not
-	// authenticate itself back to the caller.
+	// Authenticates the caller to the receiver, but the receiver doesn't
+	// authenticate itself back to the caller. This is equivalent to the
+	// Incoming Caller Authentication Required setting for MSDTC on Windows.
 	Settings_FALLBACK_TO_UNSECURE_RPC_IF_NECESSARY Settings_MsdtcRpcAuthMode = 2
-	// No authentication. Highly insecure and thus should only be used on
-	// already secure networks and never over public IP.
+	// Turns off RPC authentication. MSDTC accepts RPC calls without verifying
+	// the identity of the caller, so any client that can reach the instance
+	// can send MSDTC RPC calls to it. Use this mode only on a trusted network,
+	// and use VPC firewall rules to limit which clients can reach TCP ports 135
+	// and 51999 on the instance. This is equivalent to the No Authentication
+	// Required setting for MSDTC on Windows.
 	Settings_TURN_OFF_RPC_SECURITY Settings_MsdtcRpcAuthMode = 3
 )
 
@@ -3751,11 +3803,11 @@ func (x Settings_MsdtcRpcAuthMode) String() string {
 }
 
 func (Settings_MsdtcRpcAuthMode) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_enumTypes[49].Descriptor()
+	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_enumTypes[50].Descriptor()
 }
 
 func (Settings_MsdtcRpcAuthMode) Type() protoreflect.EnumType {
-	return &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_enumTypes[49]
+	return &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_enumTypes[50]
 }
 
 func (x Settings_MsdtcRpcAuthMode) Number() protoreflect.EnumNumber {
@@ -3764,7 +3816,7 @@ func (x Settings_MsdtcRpcAuthMode) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use Settings_MsdtcRpcAuthMode.Descriptor instead.
 func (Settings_MsdtcRpcAuthMode) EnumDescriptor() ([]byte, []int) {
-	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{84, 1}
+	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{86, 1}
 }
 
 // The list of Cloud SQL editions available to users.
@@ -3808,11 +3860,11 @@ func (x Settings_Edition) String() string {
 }
 
 func (Settings_Edition) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_enumTypes[50].Descriptor()
+	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_enumTypes[51].Descriptor()
 }
 
 func (Settings_Edition) Type() protoreflect.EnumType {
-	return &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_enumTypes[50]
+	return &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_enumTypes[51]
 }
 
 func (x Settings_Edition) Number() protoreflect.EnumNumber {
@@ -3821,7 +3873,7 @@ func (x Settings_Edition) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use Settings_Edition.Descriptor instead.
 func (Settings_Edition) EnumDescriptor() ([]byte, []int) {
-	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{84, 2}
+	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{86, 2}
 }
 
 // The options for enforcing Cloud SQL connectors in the instance.
@@ -3863,11 +3915,11 @@ func (x Settings_ConnectorEnforcement) String() string {
 }
 
 func (Settings_ConnectorEnforcement) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_enumTypes[51].Descriptor()
+	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_enumTypes[52].Descriptor()
 }
 
 func (Settings_ConnectorEnforcement) Type() protoreflect.EnumType {
-	return &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_enumTypes[51]
+	return &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_enumTypes[52]
 }
 
 func (x Settings_ConnectorEnforcement) Number() protoreflect.EnumNumber {
@@ -3876,7 +3928,7 @@ func (x Settings_ConnectorEnforcement) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use Settings_ConnectorEnforcement.Descriptor instead.
 func (Settings_ConnectorEnforcement) EnumDescriptor() ([]byte, []int) {
-	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{84, 3}
+	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{86, 3}
 }
 
 // ExecuteSql API's access to the instance.
@@ -3918,11 +3970,11 @@ func (x Settings_DataApiAccess) String() string {
 }
 
 func (Settings_DataApiAccess) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_enumTypes[52].Descriptor()
+	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_enumTypes[53].Descriptor()
 }
 
 func (Settings_DataApiAccess) Type() protoreflect.EnumType {
-	return &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_enumTypes[52]
+	return &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_enumTypes[53]
 }
 
 func (x Settings_DataApiAccess) Number() protoreflect.EnumNumber {
@@ -3931,7 +3983,63 @@ func (x Settings_DataApiAccess) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use Settings_DataApiAccess.Descriptor instead.
 func (Settings_DataApiAccess) EnumDescriptor() ([]byte, []int) {
-	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{84, 4}
+	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{86, 4}
+}
+
+// Managed connect tunnel's access to the instance.
+type Settings_ConnectTunnelAccess int32
+
+const (
+	// Unspecified, effectively the same as `DISABLED`.
+	Settings_CONNECT_TUNNEL_ACCESS_UNSPECIFIED Settings_ConnectTunnelAccess = 0
+	// Disallow connecting to the instance using the managed connect tunnel.
+	Settings_DISABLED Settings_ConnectTunnelAccess = 1
+	// Allow connecting to the instance using the managed connect tunnel. This
+	// allows authorized users to connect to the instance through the
+	// managed connect tunnel without configuring network peering or authorized
+	// networks.
+	Settings_ENABLED Settings_ConnectTunnelAccess = 2
+)
+
+// Enum value maps for Settings_ConnectTunnelAccess.
+var (
+	Settings_ConnectTunnelAccess_name = map[int32]string{
+		0: "CONNECT_TUNNEL_ACCESS_UNSPECIFIED",
+		1: "DISABLED",
+		2: "ENABLED",
+	}
+	Settings_ConnectTunnelAccess_value = map[string]int32{
+		"CONNECT_TUNNEL_ACCESS_UNSPECIFIED": 0,
+		"DISABLED":                          1,
+		"ENABLED":                           2,
+	}
+)
+
+func (x Settings_ConnectTunnelAccess) Enum() *Settings_ConnectTunnelAccess {
+	p := new(Settings_ConnectTunnelAccess)
+	*p = x
+	return p
+}
+
+func (x Settings_ConnectTunnelAccess) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (Settings_ConnectTunnelAccess) Descriptor() protoreflect.EnumDescriptor {
+	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_enumTypes[54].Descriptor()
+}
+
+func (Settings_ConnectTunnelAccess) Type() protoreflect.EnumType {
+	return &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_enumTypes[54]
+}
+
+func (x Settings_ConnectTunnelAccess) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use Settings_ConnectTunnelAccess.Descriptor instead.
+func (Settings_ConnectTunnelAccess) EnumDescriptor() ([]byte, []int) {
+	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{86, 5}
 }
 
 // Defines the categories of long-running transactions eligible for automatic
@@ -3973,11 +4081,11 @@ func (x PerformanceCaptureConfig_TransactionKillType) String() string {
 }
 
 func (PerformanceCaptureConfig_TransactionKillType) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_enumTypes[53].Descriptor()
+	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_enumTypes[55].Descriptor()
 }
 
 func (PerformanceCaptureConfig_TransactionKillType) Type() protoreflect.EnumType {
-	return &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_enumTypes[53]
+	return &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_enumTypes[55]
 }
 
 func (x PerformanceCaptureConfig_TransactionKillType) Number() protoreflect.EnumNumber {
@@ -3986,7 +4094,7 @@ func (x PerformanceCaptureConfig_TransactionKillType) Number() protoreflect.Enum
 
 // Deprecated: Use PerformanceCaptureConfig_TransactionKillType.Descriptor instead.
 func (PerformanceCaptureConfig_TransactionKillType) EnumDescriptor() ([]byte, []int) {
-	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{85, 0}
+	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{87, 0}
 }
 
 type SqlInstancesRescheduleMaintenanceRequestBody_RescheduleType int32
@@ -4029,11 +4137,11 @@ func (x SqlInstancesRescheduleMaintenanceRequestBody_RescheduleType) String() st
 }
 
 func (SqlInstancesRescheduleMaintenanceRequestBody_RescheduleType) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_enumTypes[54].Descriptor()
+	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_enumTypes[56].Descriptor()
 }
 
 func (SqlInstancesRescheduleMaintenanceRequestBody_RescheduleType) Type() protoreflect.EnumType {
-	return &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_enumTypes[54]
+	return &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_enumTypes[56]
 }
 
 func (x SqlInstancesRescheduleMaintenanceRequestBody_RescheduleType) Number() protoreflect.EnumNumber {
@@ -4042,7 +4150,7 @@ func (x SqlInstancesRescheduleMaintenanceRequestBody_RescheduleType) Number() pr
 
 // Deprecated: Use SqlInstancesRescheduleMaintenanceRequestBody_RescheduleType.Descriptor instead.
 func (SqlInstancesRescheduleMaintenanceRequestBody_RescheduleType) EnumDescriptor() ([]byte, []int) {
-	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{94, 0}
+	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{96, 0}
 }
 
 // The modes of Active Directory configuration.
@@ -4089,11 +4197,11 @@ func (x SqlActiveDirectoryConfig_ActiveDirectoryMode) String() string {
 }
 
 func (SqlActiveDirectoryConfig_ActiveDirectoryMode) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_enumTypes[55].Descriptor()
+	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_enumTypes[57].Descriptor()
 }
 
 func (SqlActiveDirectoryConfig_ActiveDirectoryMode) Type() protoreflect.EnumType {
-	return &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_enumTypes[55]
+	return &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_enumTypes[57]
 }
 
 func (x SqlActiveDirectoryConfig_ActiveDirectoryMode) Number() protoreflect.EnumNumber {
@@ -4102,7 +4210,7 @@ func (x SqlActiveDirectoryConfig_ActiveDirectoryMode) Number() protoreflect.Enum
 
 // Deprecated: Use SqlActiveDirectoryConfig_ActiveDirectoryMode.Descriptor instead.
 func (SqlActiveDirectoryConfig_ActiveDirectoryMode) EnumDescriptor() ([]byte, []int) {
-	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{98, 0}
+	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{100, 0}
 }
 
 // The user type.
@@ -4172,11 +4280,11 @@ func (x InitialUsersConfig_InitialUser_SqlUserType) String() string {
 }
 
 func (InitialUsersConfig_InitialUser_SqlUserType) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_enumTypes[56].Descriptor()
+	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_enumTypes[58].Descriptor()
 }
 
 func (InitialUsersConfig_InitialUser_SqlUserType) Type() protoreflect.EnumType {
-	return &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_enumTypes[56]
+	return &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_enumTypes[58]
 }
 
 func (x InitialUsersConfig_InitialUser_SqlUserType) Number() protoreflect.EnumNumber {
@@ -4185,7 +4293,7 @@ func (x InitialUsersConfig_InitialUser_SqlUserType) Number() protoreflect.EnumNu
 
 // Deprecated: Use InitialUsersConfig_InitialUser_SqlUserType.Descriptor instead.
 func (InitialUsersConfig_InitialUser_SqlUserType) EnumDescriptor() ([]byte, []int) {
-	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{101, 0, 0}
+	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{103, 0, 0}
 }
 
 // An entry for an Access Control list.
@@ -5899,10 +6007,9 @@ type DatabaseInstance struct {
 	// This field represents the report generated by the proactive database
 	// wellness job for OutOfDisk issues.
 	// *  Writers:
-	//   - the proactive database wellness job for OOD.
-	//
+	//   *  the proactive database wellness job for OOD.
 	// *  Readers:
-	//   - the proactive database wellness job
+	//   *  the proactive database wellness job
 	OutOfDiskReport *DatabaseInstance_SqlOutOfDiskReport `protobuf:"bytes,38,opt,name=out_of_disk_report,json=outOfDiskReport,proto3,oneof" json:"out_of_disk_report,omitempty"`
 	// Output only. The time when the instance was created in
 	// [RFC 3339](https://tools.ietf.org/html/rfc3339) format, for example
@@ -5954,10 +6061,8 @@ type DatabaseInstance struct {
 	//
 	// For example, a single resource can have the following tags:
 	// ```
-	//
-	//	"123/environment": "production",
-	//	"123/costCenter": "marketing",
-	//
+	//   "123/environment": "production",
+	//   "123/costCenter": "marketing",
 	// ```
 	//
 	// For more information on tag creation and management, see
@@ -8979,9 +9084,9 @@ type PointInTimeRestoreContext struct {
 	PointInTime *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=point_in_time,json=pointInTime,proto3" json:"point_in_time,omitempty"`
 	// Target instance name.
 	TargetInstance *string `protobuf:"bytes,3,opt,name=target_instance,json=targetInstance,proto3,oneof" json:"target_instance,omitempty"`
-	// Optional. The resource link for the VPC network from which the Cloud SQL
-	// instance is accessible for private IP. For example,
-	// `/projects/myProject/global/networks/default`.
+	// Optional. The resource name for the VPC network that your Cloud SQL
+	// instance uses for private IP connectivity. For example:
+	// `projects/myProject/global/networks/default`.
 	PrivateNetwork *string `protobuf:"bytes,4,opt,name=private_network,json=privateNetwork,proto3,oneof" json:"private_network,omitempty"`
 	// Optional. The name of the allocated IP range for the internal IP Cloud SQL
 	// instance. For example: "google-managed-services-default". If you set this,
@@ -9495,10 +9600,10 @@ type IpConfiguration struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Whether the instance is assigned a public IP address or not.
 	Ipv4Enabled *wrapperspb.BoolValue `protobuf:"bytes,1,opt,name=ipv4_enabled,json=ipv4Enabled,proto3" json:"ipv4_enabled,omitempty"`
-	// The resource link for the VPC network from which the Cloud SQL instance is
-	// accessible for private IP. For example,
-	// `/projects/myProject/global/networks/default`. This setting can
-	// be updated, but it cannot be removed after it is set.
+	// The resource name for the VPC network that your Cloud SQL instance uses
+	// for private IP connectivity. For example:
+	// `projects/myProject/global/networks/default`. After you set this field,
+	// you can update it, but you can't remove it.
 	PrivateNetwork string `protobuf:"bytes,2,opt,name=private_network,json=privateNetwork,proto3" json:"private_network,omitempty"`
 	// Use `ssl_mode` instead.
 	//
@@ -10688,8 +10793,13 @@ type DiskEncryptionConfiguration struct {
 	// transaction logs are encrypted prior to being uploaded to Cloud Storage. If
 	// not enforced, then CMEK logs are encrypted by the Cloud Storage service.
 	CmekSourceLogEncryptionEnforced *bool `protobuf:"varint,4,opt,name=cmek_source_log_encryption_enforced,json=cmekSourceLogEncryptionEnforced,proto3,oneof" json:"cmek_source_log_encryption_enforced,omitempty"`
-	unknownFields                   protoimpl.UnknownFields
-	sizeCache                       protoimpl.SizeCache
+	// Optional. Automatic CMEK re-encryption configuration. If not set on
+	// create, the server applies the default (`[INSTANCE]` for CMEK instances).
+	// If not set on update, the current value is kept. Set it with an empty
+	// `resources` list to opt out.
+	AutoReencryptConfig *AutoReencryptConfig `protobuf:"bytes,5,opt,name=auto_reencrypt_config,json=autoReencryptConfig,proto3" json:"auto_reencrypt_config,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
 }
 
 func (x *DiskEncryptionConfiguration) Reset() {
@@ -10750,6 +10860,62 @@ func (x *DiskEncryptionConfiguration) GetCmekSourceLogEncryptionEnforced() bool 
 	return false
 }
 
+func (x *DiskEncryptionConfiguration) GetAutoReencryptConfig() *AutoReencryptConfig {
+	if x != nil {
+		return x.AutoReencryptConfig
+	}
+	return nil
+}
+
+// Configuration for automatic CMEK re-encryption when the primary version of
+// the instance's Cloud KMS key rotates.
+type AutoReencryptConfig struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Optional. The resources to re-encrypt automatically when the key rotates.
+	// An empty list disables automatic re-encryption. Duplicates are rejected.
+	// Order is not significant.
+	Resources     []AutoReencryptConfig_Resource `protobuf:"varint,1,rep,packed,name=resources,proto3,enum=google.cloud.sql.v1beta4.AutoReencryptConfig_Resource" json:"resources,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AutoReencryptConfig) Reset() {
+	*x = AutoReencryptConfig{}
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[70]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AutoReencryptConfig) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AutoReencryptConfig) ProtoMessage() {}
+
+func (x *AutoReencryptConfig) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[70]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AutoReencryptConfig.ProtoReflect.Descriptor instead.
+func (*AutoReencryptConfig) Descriptor() ([]byte, []int) {
+	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{70}
+}
+
+func (x *AutoReencryptConfig) GetResources() []AutoReencryptConfig_Resource {
+	if x != nil {
+		return x.Resources
+	}
+	return nil
+}
+
 // Disk encryption status for an instance.
 type DiskEncryptionStatus struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -10763,7 +10929,7 @@ type DiskEncryptionStatus struct {
 
 func (x *DiskEncryptionStatus) Reset() {
 	*x = DiskEncryptionStatus{}
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[70]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[71]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10775,7 +10941,7 @@ func (x *DiskEncryptionStatus) String() string {
 func (*DiskEncryptionStatus) ProtoMessage() {}
 
 func (x *DiskEncryptionStatus) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[70]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[71]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10788,7 +10954,7 @@ func (x *DiskEncryptionStatus) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DiskEncryptionStatus.ProtoReflect.Descriptor instead.
 func (*DiskEncryptionStatus) Descriptor() ([]byte, []int) {
-	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{70}
+	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{71}
 }
 
 func (x *DiskEncryptionStatus) GetKmsKeyVersionName() string {
@@ -10820,7 +10986,7 @@ type SqlSubOperationType struct {
 
 func (x *SqlSubOperationType) Reset() {
 	*x = SqlSubOperationType{}
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[71]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[72]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10832,7 +10998,7 @@ func (x *SqlSubOperationType) String() string {
 func (*SqlSubOperationType) ProtoMessage() {}
 
 func (x *SqlSubOperationType) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[71]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[72]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10845,7 +11011,7 @@ func (x *SqlSubOperationType) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SqlSubOperationType.ProtoReflect.Descriptor instead.
 func (*SqlSubOperationType) Descriptor() ([]byte, []int) {
-	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{71}
+	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{72}
 }
 
 func (x *SqlSubOperationType) GetSubOperationDetails() isSqlSubOperationType_SubOperationDetails {
@@ -10968,7 +11134,7 @@ type Operation struct {
 
 func (x *Operation) Reset() {
 	*x = Operation{}
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[72]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[73]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10980,7 +11146,7 @@ func (x *Operation) String() string {
 func (*Operation) ProtoMessage() {}
 
 func (x *Operation) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[72]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[73]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10993,7 +11159,7 @@ func (x *Operation) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Operation.ProtoReflect.Descriptor instead.
 func (*Operation) Descriptor() ([]byte, []int) {
-	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{72}
+	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{73}
 }
 
 func (x *Operation) GetKind() string {
@@ -11179,7 +11345,7 @@ type OperationError struct {
 
 func (x *OperationError) Reset() {
 	*x = OperationError{}
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[73]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[74]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11191,7 +11357,7 @@ func (x *OperationError) String() string {
 func (*OperationError) ProtoMessage() {}
 
 func (x *OperationError) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[73]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[74]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11204,7 +11370,7 @@ func (x *OperationError) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OperationError.ProtoReflect.Descriptor instead.
 func (*OperationError) Descriptor() ([]byte, []int) {
-	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{73}
+	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{74}
 }
 
 func (x *OperationError) GetKind() string {
@@ -11241,7 +11407,7 @@ type OperationErrors struct {
 
 func (x *OperationErrors) Reset() {
 	*x = OperationErrors{}
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[74]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[75]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11253,7 +11419,7 @@ func (x *OperationErrors) String() string {
 func (*OperationErrors) ProtoMessage() {}
 
 func (x *OperationErrors) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[74]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[75]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11266,7 +11432,7 @@ func (x *OperationErrors) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OperationErrors.ProtoReflect.Descriptor instead.
 func (*OperationErrors) Descriptor() ([]byte, []int) {
-	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{74}
+	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{75}
 }
 
 func (x *OperationErrors) GetKind() string {
@@ -11315,7 +11481,7 @@ type PasswordValidationPolicy struct {
 
 func (x *PasswordValidationPolicy) Reset() {
 	*x = PasswordValidationPolicy{}
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[75]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[76]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11327,7 +11493,7 @@ func (x *PasswordValidationPolicy) String() string {
 func (*PasswordValidationPolicy) ProtoMessage() {}
 
 func (x *PasswordValidationPolicy) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[75]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[76]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11340,7 +11506,7 @@ func (x *PasswordValidationPolicy) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PasswordValidationPolicy.ProtoReflect.Descriptor instead.
 func (*PasswordValidationPolicy) Descriptor() ([]byte, []int) {
-	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{75}
+	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{76}
 }
 
 func (x *PasswordValidationPolicy) GetMinLength() *wrapperspb.Int32Value {
@@ -11393,6 +11559,121 @@ func (x *PasswordValidationPolicy) GetDisallowCompromisedCredentials() *wrappers
 	return nil
 }
 
+// Represents instance-level password validation policy configurations for SQL
+// Server local logins.
+type SqlServerPasswordValidationPolicy struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Optional. Enables password policy enforcement for SQL Server logins created
+	// via Cloud SQL APIs.
+	//
+	// When set to `true`, Cloud SQL enforces default password policy rules when
+	// creating or altering logins via the Control Plane:
+	// - Minimum length of 8 characters (can be overridden by
+	// `password_minimum_length`).
+	// - Character complexity (password must contain characters from at least 3 of
+	// 4 categories:
+	//   uppercase, lowercase, numbers, and special characters).
+	// - Password must not contain the SQL Server login name.
+	//
+	// Setting this flag to `true` also allows configuring custom password policy
+	// rules on the instance (such as history length, minimum age, and maximum
+	// age).
+	//
+	// Note: Password policies are already enforced by default for logins created
+	// directly within SQL Server T-SQL. Setting this flag to `true` will also
+	// enable password policy enforcement for logins created via Cloud SQL APIs.
+	EnablePasswordPolicy *wrapperspb.BoolValue `protobuf:"bytes,1,opt,name=enable_password_policy,json=enablePasswordPolicy,proto3" json:"enable_password_policy,omitempty"`
+	// Optional. Specifies the minimum number of characters required for passwords
+	// on local logins. Allowed values range from 8 to 14 for SQL Server 2022, and
+	// 8 to 128 for SQL Server 2025. If unspecified, defaults to 8. Requires
+	// `enable_password_policy` to be `true`.
+	PasswordMinimumLength *wrapperspb.Int32Value `protobuf:"bytes,2,opt,name=password_minimum_length,json=passwordMinimumLength,proto3" json:"password_minimum_length,omitempty"`
+	// Optional. Specifies the number of previously used passwords that cannot be
+	// reused when creating or updating a password for a local login. Allowed
+	// values range from 1 to 24. If set to `null`, password history validation is
+	// disabled for the instance. Requires `enable_password_policy` to be `true`.
+	PasswordHistoryLength *wrapperspb.Int32Value `protobuf:"bytes,3,opt,name=password_history_length,json=passwordHistoryLength,proto3" json:"password_history_length,omitempty"`
+	// Optional. Specifies the minimum duration that must pass before a password
+	// can be changed for a local login. Allowed values range from 1 to 999 days
+	// (must be a whole number of days; sub-day values are not supported). If set
+	// to `null`, minimum age validation is disabled for the instance. Requires
+	// `enable_password_policy` to be `true`.
+	PasswordMinimumAge *durationpb.Duration `protobuf:"bytes,4,opt,name=password_minimum_age,json=passwordMinimumAge,proto3" json:"password_minimum_age,omitempty"`
+	// Optional. Specifies the maximum duration that a password remains valid
+	// before it expires for a local login. Allowed values range from 1 to 999
+	// days (must be a whole number of days; sub-day values are not supported). If
+	// set to `null`, password expiration validation is disabled for the instance.
+	// Requires `enable_password_policy` to be `true`.
+	PasswordMaximumAge *durationpb.Duration `protobuf:"bytes,5,opt,name=password_maximum_age,json=passwordMaximumAge,proto3" json:"password_maximum_age,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
+}
+
+func (x *SqlServerPasswordValidationPolicy) Reset() {
+	*x = SqlServerPasswordValidationPolicy{}
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[77]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SqlServerPasswordValidationPolicy) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SqlServerPasswordValidationPolicy) ProtoMessage() {}
+
+func (x *SqlServerPasswordValidationPolicy) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[77]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SqlServerPasswordValidationPolicy.ProtoReflect.Descriptor instead.
+func (*SqlServerPasswordValidationPolicy) Descriptor() ([]byte, []int) {
+	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{77}
+}
+
+func (x *SqlServerPasswordValidationPolicy) GetEnablePasswordPolicy() *wrapperspb.BoolValue {
+	if x != nil {
+		return x.EnablePasswordPolicy
+	}
+	return nil
+}
+
+func (x *SqlServerPasswordValidationPolicy) GetPasswordMinimumLength() *wrapperspb.Int32Value {
+	if x != nil {
+		return x.PasswordMinimumLength
+	}
+	return nil
+}
+
+func (x *SqlServerPasswordValidationPolicy) GetPasswordHistoryLength() *wrapperspb.Int32Value {
+	if x != nil {
+		return x.PasswordHistoryLength
+	}
+	return nil
+}
+
+func (x *SqlServerPasswordValidationPolicy) GetPasswordMinimumAge() *durationpb.Duration {
+	if x != nil {
+		return x.PasswordMinimumAge
+	}
+	return nil
+}
+
+func (x *SqlServerPasswordValidationPolicy) GetPasswordMaximumAge() *durationpb.Duration {
+	if x != nil {
+		return x.PasswordMaximumAge
+	}
+	return nil
+}
+
 // Operations list response.
 type OperationsListResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -11409,7 +11690,7 @@ type OperationsListResponse struct {
 
 func (x *OperationsListResponse) Reset() {
 	*x = OperationsListResponse{}
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[76]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[78]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11421,7 +11702,7 @@ func (x *OperationsListResponse) String() string {
 func (*OperationsListResponse) ProtoMessage() {}
 
 func (x *OperationsListResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[76]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[78]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11434,7 +11715,7 @@ func (x *OperationsListResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OperationsListResponse.ProtoReflect.Descriptor instead.
 func (*OperationsListResponse) Descriptor() ([]byte, []int) {
-	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{76}
+	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{78}
 }
 
 func (x *OperationsListResponse) GetKind() string {
@@ -11486,7 +11767,7 @@ type ReplicaConfiguration struct {
 
 func (x *ReplicaConfiguration) Reset() {
 	*x = ReplicaConfiguration{}
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[77]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[79]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11498,7 +11779,7 @@ func (x *ReplicaConfiguration) String() string {
 func (*ReplicaConfiguration) ProtoMessage() {}
 
 func (x *ReplicaConfiguration) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[77]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[79]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11511,7 +11792,7 @@ func (x *ReplicaConfiguration) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReplicaConfiguration.ProtoReflect.Descriptor instead.
 func (*ReplicaConfiguration) Descriptor() ([]byte, []int) {
-	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{77}
+	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{79}
 }
 
 func (x *ReplicaConfiguration) GetKind() string {
@@ -11560,7 +11841,7 @@ type RestoreBackupContext struct {
 
 func (x *RestoreBackupContext) Reset() {
 	*x = RestoreBackupContext{}
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[78]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[80]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11572,7 +11853,7 @@ func (x *RestoreBackupContext) String() string {
 func (*RestoreBackupContext) ProtoMessage() {}
 
 func (x *RestoreBackupContext) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[78]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[80]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11585,7 +11866,7 @@ func (x *RestoreBackupContext) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RestoreBackupContext.ProtoReflect.Descriptor instead.
 func (*RestoreBackupContext) Descriptor() ([]byte, []int) {
-	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{78}
+	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{80}
 }
 
 func (x *RestoreBackupContext) GetKind() string {
@@ -11630,7 +11911,7 @@ type RotateServerCaContext struct {
 
 func (x *RotateServerCaContext) Reset() {
 	*x = RotateServerCaContext{}
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[79]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[81]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11642,7 +11923,7 @@ func (x *RotateServerCaContext) String() string {
 func (*RotateServerCaContext) ProtoMessage() {}
 
 func (x *RotateServerCaContext) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[79]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[81]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11655,7 +11936,7 @@ func (x *RotateServerCaContext) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RotateServerCaContext.ProtoReflect.Descriptor instead.
 func (*RotateServerCaContext) Descriptor() ([]byte, []int) {
-	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{79}
+	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{81}
 }
 
 func (x *RotateServerCaContext) GetKind() string {
@@ -11687,7 +11968,7 @@ type RotateServerCertificateContext struct {
 
 func (x *RotateServerCertificateContext) Reset() {
 	*x = RotateServerCertificateContext{}
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[80]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[82]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11699,7 +11980,7 @@ func (x *RotateServerCertificateContext) String() string {
 func (*RotateServerCertificateContext) ProtoMessage() {}
 
 func (x *RotateServerCertificateContext) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[80]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[82]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11712,7 +11993,7 @@ func (x *RotateServerCertificateContext) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RotateServerCertificateContext.ProtoReflect.Descriptor instead.
 func (*RotateServerCertificateContext) Descriptor() ([]byte, []int) {
-	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{80}
+	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{82}
 }
 
 func (x *RotateServerCertificateContext) GetKind() string {
@@ -11744,7 +12025,7 @@ type RotateEntraIdCertificateContext struct {
 
 func (x *RotateEntraIdCertificateContext) Reset() {
 	*x = RotateEntraIdCertificateContext{}
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[81]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[83]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11756,7 +12037,7 @@ func (x *RotateEntraIdCertificateContext) String() string {
 func (*RotateEntraIdCertificateContext) ProtoMessage() {}
 
 func (x *RotateEntraIdCertificateContext) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[81]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[83]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11769,7 +12050,7 @@ func (x *RotateEntraIdCertificateContext) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RotateEntraIdCertificateContext.ProtoReflect.Descriptor instead.
 func (*RotateEntraIdCertificateContext) Descriptor() ([]byte, []int) {
-	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{81}
+	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{83}
 }
 
 func (x *RotateEntraIdCertificateContext) GetKind() string {
@@ -11797,7 +12078,7 @@ type DataCacheConfig struct {
 
 func (x *DataCacheConfig) Reset() {
 	*x = DataCacheConfig{}
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[82]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[84]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11809,7 +12090,7 @@ func (x *DataCacheConfig) String() string {
 func (*DataCacheConfig) ProtoMessage() {}
 
 func (x *DataCacheConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[82]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[84]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11822,7 +12103,7 @@ func (x *DataCacheConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DataCacheConfig.ProtoReflect.Descriptor instead.
 func (*DataCacheConfig) Descriptor() ([]byte, []int) {
-	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{82}
+	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{84}
 }
 
 func (x *DataCacheConfig) GetDataCacheEnabled() bool {
@@ -11847,7 +12128,7 @@ type FinalBackupConfig struct {
 
 func (x *FinalBackupConfig) Reset() {
 	*x = FinalBackupConfig{}
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[83]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[85]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11859,7 +12140,7 @@ func (x *FinalBackupConfig) String() string {
 func (*FinalBackupConfig) ProtoMessage() {}
 
 func (x *FinalBackupConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[83]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[85]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11872,7 +12153,7 @@ func (x *FinalBackupConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FinalBackupConfig.ProtoReflect.Descriptor instead.
 func (*FinalBackupConfig) Descriptor() ([]byte, []int) {
-	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{83}
+	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{85}
 }
 
 func (x *FinalBackupConfig) GetEnabled() bool {
@@ -11980,14 +12261,16 @@ type Settings struct {
 	DenyMaintenancePeriods []*DenyMaintenancePeriod `protobuf:"bytes,24,rep,name=deny_maintenance_periods,json=denyMaintenancePeriods,proto3" json:"deny_maintenance_periods,omitempty"`
 	// Insights configuration, for now relevant only for Postgres.
 	InsightsConfig *InsightsConfig `protobuf:"bytes,25,opt,name=insights_config,json=insightsConfig,proto3" json:"insights_config,omitempty"`
-	// Optional. Enables Microsoft Distributed Transaction Coordinator (MSDTC) for
-	// SQL Server.
+	// Optional. Whether Microsoft Distributed Transaction Coordinator (MSDTC) is
+	// enabled for the instance. MSDTC is supported only for Cloud SQL for SQL
+	// Server instances that use private services access, with public IP and
+	// Private Service Connect disabled.
 	MsdtcEnabled *bool `protobuf:"varint,58,opt,name=msdtc_enabled,json=msdtcEnabled,proto3,oneof" json:"msdtc_enabled,omitempty"`
-	// Optional. RPC authentication mode for Microsoft Distributed Transaction
-	// Coordinator (MSDTC).
+	// Optional. The RPC authentication mode for Microsoft Distributed Transaction
+	// Coordinator (MSDTC). Takes effect only when `msdtc_enabled` is `true`.
 	MsdtcRpcAuthMode *Settings_MsdtcRpcAuthMode `protobuf:"varint,60,opt,name=msdtc_rpc_auth_mode,json=msdtcRpcAuthMode,proto3,enum=google.cloud.sql.v1beta4.Settings_MsdtcRpcAuthMode,oneof" json:"msdtc_rpc_auth_mode,omitempty"`
 	// The local user password validation policy of the instance for PostgreSQL
-	// and MySQL.
+	// and MySQL. For SQL Server, see `sql_server_password_validation_policy`.
 	PasswordValidationPolicy *PasswordValidationPolicy `protobuf:"bytes,27,opt,name=password_validation_policy,json=passwordValidationPolicy,proto3" json:"password_validation_policy,omitempty"`
 	// SQL Server specific audit configuration.
 	SqlServerAuditConfig *SqlServerAuditConfig `protobuf:"bytes,29,opt,name=sql_server_audit_config,json=sqlServerAuditConfig,proto3" json:"sql_server_audit_config,omitempty"`
@@ -12060,13 +12343,21 @@ type Settings struct {
 	// Optional. Input only. Users to be created on the instance during instance
 	// creation.
 	InitialUsersConfig *InitialUsersConfig `protobuf:"bytes,55,opt,name=initial_users_config,json=initialUsersConfig,proto3" json:"initial_users_config,omitempty"`
-	unknownFields      protoimpl.UnknownFields
-	sizeCache          protoimpl.SizeCache
+	// Optional. Instance-level password validation policy configuration for SQL
+	// Server local logins.
+	SqlServerPasswordValidationPolicy *SqlServerPasswordValidationPolicy `protobuf:"bytes,61,opt,name=sql_server_password_validation_policy,json=sqlServerPasswordValidationPolicy,proto3" json:"sql_server_password_validation_policy,omitempty"`
+	// Optional. Controls whether to allow connecting to the instance using the
+	// managed connect tunnel. When `ENABLED`, authorized users can connect to the
+	// instance through the managed connect tunnel. When `DISABLED` (the default),
+	// connections through the managed connect tunnel are rejected.
+	ConnectTunnelAccess *Settings_ConnectTunnelAccess `protobuf:"varint,63,opt,name=connect_tunnel_access,json=connectTunnelAccess,proto3,enum=google.cloud.sql.v1beta4.Settings_ConnectTunnelAccess,oneof" json:"connect_tunnel_access,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
 }
 
 func (x *Settings) Reset() {
 	*x = Settings{}
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[84]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[86]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12078,7 +12369,7 @@ func (x *Settings) String() string {
 func (*Settings) ProtoMessage() {}
 
 func (x *Settings) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[84]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[86]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12091,7 +12382,7 @@ func (x *Settings) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Settings.ProtoReflect.Descriptor instead.
 func (*Settings) Descriptor() ([]byte, []int) {
-	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{84}
+	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{86}
 }
 
 func (x *Settings) GetSettingsVersion() *wrapperspb.Int64Value {
@@ -12440,6 +12731,20 @@ func (x *Settings) GetInitialUsersConfig() *InitialUsersConfig {
 	return nil
 }
 
+func (x *Settings) GetSqlServerPasswordValidationPolicy() *SqlServerPasswordValidationPolicy {
+	if x != nil {
+		return x.SqlServerPasswordValidationPolicy
+	}
+	return nil
+}
+
+func (x *Settings) GetConnectTunnelAccess() Settings_ConnectTunnelAccess {
+	if x != nil && x.ConnectTunnelAccess != nil {
+		return *x.ConnectTunnelAccess
+	}
+	return Settings_CONNECT_TUNNEL_ACCESS_UNSPECIFIED
+}
+
 // Performance capture configuration.
 type PerformanceCaptureConfig struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -12505,7 +12810,7 @@ type PerformanceCaptureConfig struct {
 
 func (x *PerformanceCaptureConfig) Reset() {
 	*x = PerformanceCaptureConfig{}
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[85]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[87]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12517,7 +12822,7 @@ func (x *PerformanceCaptureConfig) String() string {
 func (*PerformanceCaptureConfig) ProtoMessage() {}
 
 func (x *PerformanceCaptureConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[85]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[87]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12530,7 +12835,7 @@ func (x *PerformanceCaptureConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PerformanceCaptureConfig.ProtoReflect.Descriptor instead.
 func (*PerformanceCaptureConfig) Descriptor() ([]byte, []int) {
-	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{85}
+	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{87}
 }
 
 func (x *PerformanceCaptureConfig) GetEnabled() bool {
@@ -12642,7 +12947,7 @@ type AdvancedMachineFeatures struct {
 
 func (x *AdvancedMachineFeatures) Reset() {
 	*x = AdvancedMachineFeatures{}
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[86]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[88]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12654,7 +12959,7 @@ func (x *AdvancedMachineFeatures) String() string {
 func (*AdvancedMachineFeatures) ProtoMessage() {}
 
 func (x *AdvancedMachineFeatures) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[86]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[88]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12667,7 +12972,7 @@ func (x *AdvancedMachineFeatures) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AdvancedMachineFeatures.ProtoReflect.Descriptor instead.
 func (*AdvancedMachineFeatures) Descriptor() ([]byte, []int) {
-	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{86}
+	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{88}
 }
 
 func (x *AdvancedMachineFeatures) GetThreadsPerCore() int32 {
@@ -12708,7 +13013,7 @@ type SslCert struct {
 
 func (x *SslCert) Reset() {
 	*x = SslCert{}
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[87]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[89]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12720,7 +13025,7 @@ func (x *SslCert) String() string {
 func (*SslCert) ProtoMessage() {}
 
 func (x *SslCert) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[87]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[89]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12733,7 +13038,7 @@ func (x *SslCert) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SslCert.ProtoReflect.Descriptor instead.
 func (*SslCert) Descriptor() ([]byte, []int) {
-	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{87}
+	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{89}
 }
 
 func (x *SslCert) GetKind() string {
@@ -12813,7 +13118,7 @@ type SslCertDetail struct {
 
 func (x *SslCertDetail) Reset() {
 	*x = SslCertDetail{}
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[88]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[90]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12825,7 +13130,7 @@ func (x *SslCertDetail) String() string {
 func (*SslCertDetail) ProtoMessage() {}
 
 func (x *SslCertDetail) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[88]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[90]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12838,7 +13143,7 @@ func (x *SslCertDetail) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SslCertDetail.ProtoReflect.Descriptor instead.
 func (*SslCertDetail) Descriptor() ([]byte, []int) {
-	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{88}
+	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{90}
 }
 
 func (x *SslCertDetail) GetCertInfo() *SslCert {
@@ -12868,7 +13173,7 @@ type DNSEntry struct {
 
 func (x *DNSEntry) Reset() {
 	*x = DNSEntry{}
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[89]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[91]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12880,7 +13185,7 @@ func (x *DNSEntry) String() string {
 func (*DNSEntry) ProtoMessage() {}
 
 func (x *DNSEntry) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[89]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[91]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12893,7 +13198,7 @@ func (x *DNSEntry) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DNSEntry.ProtoReflect.Descriptor instead.
 func (*DNSEntry) Descriptor() ([]byte, []int) {
-	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{89}
+	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{91}
 }
 
 func (x *DNSEntry) GetDns() string {
@@ -12926,7 +13231,7 @@ type CustomerManagedCertificate struct {
 
 func (x *CustomerManagedCertificate) Reset() {
 	*x = CustomerManagedCertificate{}
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[90]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[92]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12938,7 +13243,7 @@ func (x *CustomerManagedCertificate) String() string {
 func (*CustomerManagedCertificate) ProtoMessage() {}
 
 func (x *CustomerManagedCertificate) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[90]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[92]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12951,7 +13256,7 @@ func (x *CustomerManagedCertificate) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CustomerManagedCertificate.ProtoReflect.Descriptor instead.
 func (*CustomerManagedCertificate) Descriptor() ([]byte, []int) {
-	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{90}
+	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{92}
 }
 
 func (x *CustomerManagedCertificate) GetCertificateType() CertificateType {
@@ -12994,7 +13299,7 @@ type CustomerManagedCertificateConfig struct {
 
 func (x *CustomerManagedCertificateConfig) Reset() {
 	*x = CustomerManagedCertificateConfig{}
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[91]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[93]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13006,7 +13311,7 @@ func (x *CustomerManagedCertificateConfig) String() string {
 func (*CustomerManagedCertificateConfig) ProtoMessage() {}
 
 func (x *CustomerManagedCertificateConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[91]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[93]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13019,7 +13324,7 @@ func (x *CustomerManagedCertificateConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CustomerManagedCertificateConfig.ProtoReflect.Descriptor instead.
 func (*CustomerManagedCertificateConfig) Descriptor() ([]byte, []int) {
-	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{91}
+	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{93}
 }
 
 func (x *CustomerManagedCertificateConfig) GetBundle() string {
@@ -13063,7 +13368,7 @@ type SslCertsCreateEphemeralRequest struct {
 
 func (x *SslCertsCreateEphemeralRequest) Reset() {
 	*x = SslCertsCreateEphemeralRequest{}
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[92]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[94]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13075,7 +13380,7 @@ func (x *SslCertsCreateEphemeralRequest) String() string {
 func (*SslCertsCreateEphemeralRequest) ProtoMessage() {}
 
 func (x *SslCertsCreateEphemeralRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[92]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[94]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13088,7 +13393,7 @@ func (x *SslCertsCreateEphemeralRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SslCertsCreateEphemeralRequest.ProtoReflect.Descriptor instead.
 func (*SslCertsCreateEphemeralRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{92}
+	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{94}
 }
 
 func (x *SslCertsCreateEphemeralRequest) GetPublicKey() string {
@@ -13117,7 +13422,7 @@ type SslCertsInsertRequest struct {
 
 func (x *SslCertsInsertRequest) Reset() {
 	*x = SslCertsInsertRequest{}
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[93]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[95]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13129,7 +13434,7 @@ func (x *SslCertsInsertRequest) String() string {
 func (*SslCertsInsertRequest) ProtoMessage() {}
 
 func (x *SslCertsInsertRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[93]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[95]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13142,7 +13447,7 @@ func (x *SslCertsInsertRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SslCertsInsertRequest.ProtoReflect.Descriptor instead.
 func (*SslCertsInsertRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{93}
+	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{95}
 }
 
 func (x *SslCertsInsertRequest) GetCommonName() string {
@@ -13163,7 +13468,7 @@ type SqlInstancesRescheduleMaintenanceRequestBody struct {
 
 func (x *SqlInstancesRescheduleMaintenanceRequestBody) Reset() {
 	*x = SqlInstancesRescheduleMaintenanceRequestBody{}
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[94]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[96]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13175,7 +13480,7 @@ func (x *SqlInstancesRescheduleMaintenanceRequestBody) String() string {
 func (*SqlInstancesRescheduleMaintenanceRequestBody) ProtoMessage() {}
 
 func (x *SqlInstancesRescheduleMaintenanceRequestBody) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[94]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[96]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13188,7 +13493,7 @@ func (x *SqlInstancesRescheduleMaintenanceRequestBody) ProtoReflect() protorefle
 
 // Deprecated: Use SqlInstancesRescheduleMaintenanceRequestBody.ProtoReflect.Descriptor instead.
 func (*SqlInstancesRescheduleMaintenanceRequestBody) Descriptor() ([]byte, []int) {
-	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{94}
+	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{96}
 }
 
 func (x *SqlInstancesRescheduleMaintenanceRequestBody) GetReschedule() *SqlInstancesRescheduleMaintenanceRequestBody_Reschedule {
@@ -13217,7 +13522,7 @@ type SslCertsInsertResponse struct {
 
 func (x *SslCertsInsertResponse) Reset() {
 	*x = SslCertsInsertResponse{}
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[95]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[97]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13229,7 +13534,7 @@ func (x *SslCertsInsertResponse) String() string {
 func (*SslCertsInsertResponse) ProtoMessage() {}
 
 func (x *SslCertsInsertResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[95]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[97]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13242,7 +13547,7 @@ func (x *SslCertsInsertResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SslCertsInsertResponse.ProtoReflect.Descriptor instead.
 func (*SslCertsInsertResponse) Descriptor() ([]byte, []int) {
-	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{95}
+	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{97}
 }
 
 func (x *SslCertsInsertResponse) GetKind() string {
@@ -13286,7 +13591,7 @@ type SslCertsListResponse struct {
 
 func (x *SslCertsListResponse) Reset() {
 	*x = SslCertsListResponse{}
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[96]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[98]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13298,7 +13603,7 @@ func (x *SslCertsListResponse) String() string {
 func (*SslCertsListResponse) ProtoMessage() {}
 
 func (x *SslCertsListResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[96]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[98]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13311,7 +13616,7 @@ func (x *SslCertsListResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SslCertsListResponse.ProtoReflect.Descriptor instead.
 func (*SslCertsListResponse) Descriptor() ([]byte, []int) {
-	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{96}
+	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{98}
 }
 
 func (x *SslCertsListResponse) GetKind() string {
@@ -13342,7 +13647,7 @@ type TruncateLogContext struct {
 
 func (x *TruncateLogContext) Reset() {
 	*x = TruncateLogContext{}
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[97]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[99]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13354,7 +13659,7 @@ func (x *TruncateLogContext) String() string {
 func (*TruncateLogContext) ProtoMessage() {}
 
 func (x *TruncateLogContext) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[97]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[99]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13367,7 +13672,7 @@ func (x *TruncateLogContext) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TruncateLogContext.ProtoReflect.Descriptor instead.
 func (*TruncateLogContext) Descriptor() ([]byte, []int) {
-	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{97}
+	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{99}
 }
 
 func (x *TruncateLogContext) GetKind() string {
@@ -13408,7 +13713,7 @@ type SqlActiveDirectoryConfig struct {
 
 func (x *SqlActiveDirectoryConfig) Reset() {
 	*x = SqlActiveDirectoryConfig{}
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[98]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[100]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13420,7 +13725,7 @@ func (x *SqlActiveDirectoryConfig) String() string {
 func (*SqlActiveDirectoryConfig) ProtoMessage() {}
 
 func (x *SqlActiveDirectoryConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[98]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[100]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13433,7 +13738,7 @@ func (x *SqlActiveDirectoryConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SqlActiveDirectoryConfig.ProtoReflect.Descriptor instead.
 func (*SqlActiveDirectoryConfig) Descriptor() ([]byte, []int) {
-	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{98}
+	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{100}
 }
 
 func (x *SqlActiveDirectoryConfig) GetKind() string {
@@ -13495,7 +13800,7 @@ type SqlServerAuditConfig struct {
 
 func (x *SqlServerAuditConfig) Reset() {
 	*x = SqlServerAuditConfig{}
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[99]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[101]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13507,7 +13812,7 @@ func (x *SqlServerAuditConfig) String() string {
 func (*SqlServerAuditConfig) ProtoMessage() {}
 
 func (x *SqlServerAuditConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[99]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[101]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13520,7 +13825,7 @@ func (x *SqlServerAuditConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SqlServerAuditConfig.ProtoReflect.Descriptor instead.
 func (*SqlServerAuditConfig) Descriptor() ([]byte, []int) {
-	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{99}
+	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{101}
 }
 
 func (x *SqlServerAuditConfig) GetKind() string {
@@ -13566,7 +13871,7 @@ type SqlServerEntraIdConfig struct {
 
 func (x *SqlServerEntraIdConfig) Reset() {
 	*x = SqlServerEntraIdConfig{}
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[100]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[102]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13578,7 +13883,7 @@ func (x *SqlServerEntraIdConfig) String() string {
 func (*SqlServerEntraIdConfig) ProtoMessage() {}
 
 func (x *SqlServerEntraIdConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[100]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[102]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13591,7 +13896,7 @@ func (x *SqlServerEntraIdConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SqlServerEntraIdConfig.ProtoReflect.Descriptor instead.
 func (*SqlServerEntraIdConfig) Descriptor() ([]byte, []int) {
-	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{100}
+	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{102}
 }
 
 func (x *SqlServerEntraIdConfig) GetKind() string {
@@ -13627,7 +13932,7 @@ type InitialUsersConfig struct {
 
 func (x *InitialUsersConfig) Reset() {
 	*x = InitialUsersConfig{}
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[101]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[103]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13639,7 +13944,7 @@ func (x *InitialUsersConfig) String() string {
 func (*InitialUsersConfig) ProtoMessage() {}
 
 func (x *InitialUsersConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[101]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[103]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13652,7 +13957,7 @@ func (x *InitialUsersConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use InitialUsersConfig.ProtoReflect.Descriptor instead.
 func (*InitialUsersConfig) Descriptor() ([]byte, []int) {
-	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{101}
+	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{103}
 }
 
 func (x *InitialUsersConfig) GetInitialUsers() []*InitialUsersConfig_InitialUser {
@@ -13678,7 +13983,7 @@ type ConnectionPoolFlags struct {
 
 func (x *ConnectionPoolFlags) Reset() {
 	*x = ConnectionPoolFlags{}
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[102]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[104]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13690,7 +13995,7 @@ func (x *ConnectionPoolFlags) String() string {
 func (*ConnectionPoolFlags) ProtoMessage() {}
 
 func (x *ConnectionPoolFlags) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[102]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[104]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13703,7 +14008,7 @@ func (x *ConnectionPoolFlags) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConnectionPoolFlags.ProtoReflect.Descriptor instead.
 func (*ConnectionPoolFlags) Descriptor() ([]byte, []int) {
-	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{102}
+	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{104}
 }
 
 func (x *ConnectionPoolFlags) GetName() string {
@@ -13744,7 +14049,7 @@ type ReadPoolAutoScaleConfig struct {
 
 func (x *ReadPoolAutoScaleConfig) Reset() {
 	*x = ReadPoolAutoScaleConfig{}
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[103]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[105]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13756,7 +14061,7 @@ func (x *ReadPoolAutoScaleConfig) String() string {
 func (*ReadPoolAutoScaleConfig) ProtoMessage() {}
 
 func (x *ReadPoolAutoScaleConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[103]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[105]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13769,7 +14074,7 @@ func (x *ReadPoolAutoScaleConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReadPoolAutoScaleConfig.ProtoReflect.Descriptor instead.
 func (*ReadPoolAutoScaleConfig) Descriptor() ([]byte, []int) {
-	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{103}
+	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{105}
 }
 
 func (x *ReadPoolAutoScaleConfig) GetEnabled() bool {
@@ -13836,7 +14141,7 @@ type ConnectionPoolConfig struct {
 
 func (x *ConnectionPoolConfig) Reset() {
 	*x = ConnectionPoolConfig{}
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[104]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[106]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13848,7 +14153,7 @@ func (x *ConnectionPoolConfig) String() string {
 func (*ConnectionPoolConfig) ProtoMessage() {}
 
 func (x *ConnectionPoolConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[104]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[106]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13861,7 +14166,7 @@ func (x *ConnectionPoolConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConnectionPoolConfig.ProtoReflect.Descriptor instead.
 func (*ConnectionPoolConfig) Descriptor() ([]byte, []int) {
-	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{104}
+	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{106}
 }
 
 func (x *ConnectionPoolConfig) GetConnectionPoolingEnabled() bool {
@@ -13904,7 +14209,7 @@ type AcquireSsrsLeaseContext struct {
 
 func (x *AcquireSsrsLeaseContext) Reset() {
 	*x = AcquireSsrsLeaseContext{}
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[105]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[107]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13916,7 +14221,7 @@ func (x *AcquireSsrsLeaseContext) String() string {
 func (*AcquireSsrsLeaseContext) ProtoMessage() {}
 
 func (x *AcquireSsrsLeaseContext) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[105]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[107]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13929,7 +14234,7 @@ func (x *AcquireSsrsLeaseContext) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AcquireSsrsLeaseContext.ProtoReflect.Descriptor instead.
 func (*AcquireSsrsLeaseContext) Descriptor() ([]byte, []int) {
-	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{105}
+	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{107}
 }
 
 func (x *AcquireSsrsLeaseContext) GetSetupLogin() string {
@@ -13986,7 +14291,7 @@ type StartWorkloadCaptureContext struct {
 
 func (x *StartWorkloadCaptureContext) Reset() {
 	*x = StartWorkloadCaptureContext{}
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[106]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[108]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13998,7 +14303,7 @@ func (x *StartWorkloadCaptureContext) String() string {
 func (*StartWorkloadCaptureContext) ProtoMessage() {}
 
 func (x *StartWorkloadCaptureContext) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[106]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[108]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -14011,7 +14316,7 @@ func (x *StartWorkloadCaptureContext) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StartWorkloadCaptureContext.ProtoReflect.Descriptor instead.
 func (*StartWorkloadCaptureContext) Descriptor() ([]byte, []int) {
-	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{106}
+	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{108}
 }
 
 func (x *StartWorkloadCaptureContext) GetEnableLiveReplay() bool {
@@ -14045,7 +14350,7 @@ type StopWorkloadCaptureContext struct {
 
 func (x *StopWorkloadCaptureContext) Reset() {
 	*x = StopWorkloadCaptureContext{}
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[107]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[109]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -14057,7 +14362,7 @@ func (x *StopWorkloadCaptureContext) String() string {
 func (*StopWorkloadCaptureContext) ProtoMessage() {}
 
 func (x *StopWorkloadCaptureContext) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[107]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[109]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -14070,7 +14375,7 @@ func (x *StopWorkloadCaptureContext) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StopWorkloadCaptureContext.ProtoReflect.Descriptor instead.
 func (*StopWorkloadCaptureContext) Descriptor() ([]byte, []int) {
-	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{107}
+	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{109}
 }
 
 func (x *StopWorkloadCaptureContext) GetAbortLiveReplay() bool {
@@ -14106,7 +14411,7 @@ type StartWorkloadReplayContext struct {
 
 func (x *StartWorkloadReplayContext) Reset() {
 	*x = StartWorkloadReplayContext{}
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[108]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[110]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -14118,7 +14423,7 @@ func (x *StartWorkloadReplayContext) String() string {
 func (*StartWorkloadReplayContext) ProtoMessage() {}
 
 func (x *StartWorkloadReplayContext) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[108]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[110]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -14131,7 +14436,7 @@ func (x *StartWorkloadReplayContext) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StartWorkloadReplayContext.ProtoReflect.Descriptor instead.
 func (*StartWorkloadReplayContext) Descriptor() ([]byte, []int) {
-	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{108}
+	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{110}
 }
 
 func (x *StartWorkloadReplayContext) GetReplayInstance() string {
@@ -14166,7 +14471,7 @@ type StopWorkloadReplayContext struct {
 
 func (x *StopWorkloadReplayContext) Reset() {
 	*x = StopWorkloadReplayContext{}
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[109]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[111]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -14178,7 +14483,7 @@ func (x *StopWorkloadReplayContext) String() string {
 func (*StopWorkloadReplayContext) ProtoMessage() {}
 
 func (x *StopWorkloadReplayContext) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[109]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[111]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -14191,7 +14496,7 @@ func (x *StopWorkloadReplayContext) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StopWorkloadReplayContext.ProtoReflect.Descriptor instead.
 func (*StopWorkloadReplayContext) Descriptor() ([]byte, []int) {
-	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{109}
+	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{111}
 }
 
 type DatabaseInstance_SqlFailoverReplica struct {
@@ -14210,7 +14515,7 @@ type DatabaseInstance_SqlFailoverReplica struct {
 
 func (x *DatabaseInstance_SqlFailoverReplica) Reset() {
 	*x = DatabaseInstance_SqlFailoverReplica{}
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[110]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[112]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -14222,7 +14527,7 @@ func (x *DatabaseInstance_SqlFailoverReplica) String() string {
 func (*DatabaseInstance_SqlFailoverReplica) ProtoMessage() {}
 
 func (x *DatabaseInstance_SqlFailoverReplica) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[110]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[112]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -14269,7 +14574,7 @@ type DatabaseInstance_SqlScheduledMaintenance struct {
 
 func (x *DatabaseInstance_SqlScheduledMaintenance) Reset() {
 	*x = DatabaseInstance_SqlScheduledMaintenance{}
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[111]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[113]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -14281,7 +14586,7 @@ func (x *DatabaseInstance_SqlScheduledMaintenance) String() string {
 func (*DatabaseInstance_SqlScheduledMaintenance) ProtoMessage() {}
 
 func (x *DatabaseInstance_SqlScheduledMaintenance) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[111]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[113]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -14332,16 +14637,14 @@ type DatabaseInstance_SqlOutOfDiskReport struct {
 	// This field represents the state generated by the proactive database
 	// wellness job for OutOfDisk issues.
 	// *  Writers:
-	//   - the proactive database wellness job for OOD.
-	//
+	//   *  the proactive database wellness job for OOD.
 	// *  Readers:
-	//   - the proactive database wellness job
+	//   *  the proactive database wellness job
 	SqlOutOfDiskState *DatabaseInstance_SqlOutOfDiskReport_SqlOutOfDiskState `protobuf:"varint,1,opt,name=sql_out_of_disk_state,json=sqlOutOfDiskState,proto3,enum=google.cloud.sql.v1beta4.DatabaseInstance_SqlOutOfDiskReport_SqlOutOfDiskState,oneof" json:"sql_out_of_disk_state,omitempty"`
 	// The minimum recommended increase size in GigaBytes
 	// This field is consumed by the frontend
 	// *  Writers:
-	//   - the proactive database wellness job for OOD.
-	//
+	//   *  the proactive database wellness job for OOD.
 	// *  Readers:
 	SqlMinRecommendedIncreaseSizeGb *int32 `protobuf:"varint,2,opt,name=sql_min_recommended_increase_size_gb,json=sqlMinRecommendedIncreaseSizeGb,proto3,oneof" json:"sql_min_recommended_increase_size_gb,omitempty"`
 	unknownFields                   protoimpl.UnknownFields
@@ -14350,7 +14653,7 @@ type DatabaseInstance_SqlOutOfDiskReport struct {
 
 func (x *DatabaseInstance_SqlOutOfDiskReport) Reset() {
 	*x = DatabaseInstance_SqlOutOfDiskReport{}
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[112]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[114]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -14362,7 +14665,7 @@ func (x *DatabaseInstance_SqlOutOfDiskReport) String() string {
 func (*DatabaseInstance_SqlOutOfDiskReport) ProtoMessage() {}
 
 func (x *DatabaseInstance_SqlOutOfDiskReport) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[112]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[114]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -14422,7 +14725,7 @@ type DatabaseInstance_PoolNodeConfig struct {
 
 func (x *DatabaseInstance_PoolNodeConfig) Reset() {
 	*x = DatabaseInstance_PoolNodeConfig{}
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[113]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[115]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -14434,7 +14737,7 @@ func (x *DatabaseInstance_PoolNodeConfig) String() string {
 func (*DatabaseInstance_PoolNodeConfig) ProtoMessage() {}
 
 func (x *DatabaseInstance_PoolNodeConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[113]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[115]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -14518,7 +14821,7 @@ type BlueGreenDeploymentInfo_SourceRole struct {
 
 func (x *BlueGreenDeploymentInfo_SourceRole) Reset() {
 	*x = BlueGreenDeploymentInfo_SourceRole{}
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[115]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[117]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -14530,7 +14833,7 @@ func (x *BlueGreenDeploymentInfo_SourceRole) String() string {
 func (*BlueGreenDeploymentInfo_SourceRole) ProtoMessage() {}
 
 func (x *BlueGreenDeploymentInfo_SourceRole) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[115]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[117]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -14565,7 +14868,7 @@ type BlueGreenDeploymentInfo_TargetRole struct {
 
 func (x *BlueGreenDeploymentInfo_TargetRole) Reset() {
 	*x = BlueGreenDeploymentInfo_TargetRole{}
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[116]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[118]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -14577,7 +14880,7 @@ func (x *BlueGreenDeploymentInfo_TargetRole) String() string {
 func (*BlueGreenDeploymentInfo_TargetRole) ProtoMessage() {}
 
 func (x *BlueGreenDeploymentInfo_TargetRole) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[116]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[118]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -14621,7 +14924,7 @@ type ExportContext_SqlCsvExportOptions struct {
 
 func (x *ExportContext_SqlCsvExportOptions) Reset() {
 	*x = ExportContext_SqlCsvExportOptions{}
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[117]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[119]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -14633,7 +14936,7 @@ func (x *ExportContext_SqlCsvExportOptions) String() string {
 func (*ExportContext_SqlCsvExportOptions) ProtoMessage() {}
 
 func (x *ExportContext_SqlCsvExportOptions) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[117]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[119]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -14705,7 +15008,7 @@ type ExportContext_SqlExportOptions struct {
 
 func (x *ExportContext_SqlExportOptions) Reset() {
 	*x = ExportContext_SqlExportOptions{}
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[118]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[120]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -14717,7 +15020,7 @@ func (x *ExportContext_SqlExportOptions) String() string {
 func (*ExportContext_SqlExportOptions) ProtoMessage() {}
 
 func (x *ExportContext_SqlExportOptions) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[118]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[120]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -14811,7 +15114,7 @@ type ExportContext_SqlBakExportOptions struct {
 
 func (x *ExportContext_SqlBakExportOptions) Reset() {
 	*x = ExportContext_SqlBakExportOptions{}
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[119]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[121]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -14823,7 +15126,7 @@ func (x *ExportContext_SqlBakExportOptions) String() string {
 func (*ExportContext_SqlBakExportOptions) ProtoMessage() {}
 
 func (x *ExportContext_SqlBakExportOptions) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[119]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[121]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -14912,7 +15215,7 @@ type ExportContext_SqlTdeExportOptions struct {
 
 func (x *ExportContext_SqlTdeExportOptions) Reset() {
 	*x = ExportContext_SqlTdeExportOptions{}
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[120]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[122]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -14924,7 +15227,7 @@ func (x *ExportContext_SqlTdeExportOptions) String() string {
 func (*ExportContext_SqlTdeExportOptions) ProtoMessage() {}
 
 func (x *ExportContext_SqlTdeExportOptions) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[120]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[122]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -14984,7 +15287,7 @@ type ExportContext_SqlExportOptions_MysqlExportOptions struct {
 
 func (x *ExportContext_SqlExportOptions_MysqlExportOptions) Reset() {
 	*x = ExportContext_SqlExportOptions_MysqlExportOptions{}
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[121]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[123]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -14996,7 +15299,7 @@ func (x *ExportContext_SqlExportOptions_MysqlExportOptions) String() string {
 func (*ExportContext_SqlExportOptions_MysqlExportOptions) ProtoMessage() {}
 
 func (x *ExportContext_SqlExportOptions_MysqlExportOptions) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[121]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[123]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -15035,7 +15338,7 @@ type ExportContext_SqlExportOptions_PostgresExportOptions struct {
 
 func (x *ExportContext_SqlExportOptions_PostgresExportOptions) Reset() {
 	*x = ExportContext_SqlExportOptions_PostgresExportOptions{}
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[122]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[124]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -15047,7 +15350,7 @@ func (x *ExportContext_SqlExportOptions_PostgresExportOptions) String() string {
 func (*ExportContext_SqlExportOptions_PostgresExportOptions) ProtoMessage() {}
 
 func (x *ExportContext_SqlExportOptions_PostgresExportOptions) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[122]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[124]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -15091,7 +15394,7 @@ type ImportContext_SqlImportOptions struct {
 
 func (x *ImportContext_SqlImportOptions) Reset() {
 	*x = ImportContext_SqlImportOptions{}
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[123]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[125]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -15103,7 +15406,7 @@ func (x *ImportContext_SqlImportOptions) String() string {
 func (*ImportContext_SqlImportOptions) ProtoMessage() {}
 
 func (x *ImportContext_SqlImportOptions) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[123]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[125]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -15164,7 +15467,7 @@ type ImportContext_SqlCsvImportOptions struct {
 
 func (x *ImportContext_SqlCsvImportOptions) Reset() {
 	*x = ImportContext_SqlCsvImportOptions{}
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[124]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[126]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -15176,7 +15479,7 @@ func (x *ImportContext_SqlCsvImportOptions) String() string {
 func (*ImportContext_SqlCsvImportOptions) ProtoMessage() {}
 
 func (x *ImportContext_SqlCsvImportOptions) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[124]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[126]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -15266,7 +15569,7 @@ type ImportContext_SqlBakImportOptions struct {
 
 func (x *ImportContext_SqlBakImportOptions) Reset() {
 	*x = ImportContext_SqlBakImportOptions{}
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[125]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[127]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -15278,7 +15581,7 @@ func (x *ImportContext_SqlBakImportOptions) String() string {
 func (*ImportContext_SqlBakImportOptions) ProtoMessage() {}
 
 func (x *ImportContext_SqlBakImportOptions) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[125]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[127]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -15366,7 +15669,7 @@ type ImportContext_SqlTdeImportOptions struct {
 
 func (x *ImportContext_SqlTdeImportOptions) Reset() {
 	*x = ImportContext_SqlTdeImportOptions{}
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[126]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[128]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -15378,7 +15681,7 @@ func (x *ImportContext_SqlTdeImportOptions) String() string {
 func (*ImportContext_SqlTdeImportOptions) ProtoMessage() {}
 
 func (x *ImportContext_SqlTdeImportOptions) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[126]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[128]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -15436,7 +15739,7 @@ type ImportContext_SqlImportOptions_PostgresImportOptions struct {
 
 func (x *ImportContext_SqlImportOptions_PostgresImportOptions) Reset() {
 	*x = ImportContext_SqlImportOptions_PostgresImportOptions{}
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[127]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[129]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -15448,7 +15751,7 @@ func (x *ImportContext_SqlImportOptions_PostgresImportOptions) String() string {
 func (*ImportContext_SqlImportOptions_PostgresImportOptions) ProtoMessage() {}
 
 func (x *ImportContext_SqlImportOptions_PostgresImportOptions) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[127]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[129]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -15498,7 +15801,7 @@ type ImportContext_SqlBakImportOptions_EncryptionOptions struct {
 
 func (x *ImportContext_SqlBakImportOptions_EncryptionOptions) Reset() {
 	*x = ImportContext_SqlBakImportOptions_EncryptionOptions{}
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[128]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[130]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -15510,7 +15813,7 @@ func (x *ImportContext_SqlBakImportOptions_EncryptionOptions) String() string {
 func (*ImportContext_SqlBakImportOptions_EncryptionOptions) ProtoMessage() {}
 
 func (x *ImportContext_SqlBakImportOptions_EncryptionOptions) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[128]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[130]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -15569,7 +15872,7 @@ type SqlInstancesRescheduleMaintenanceRequestBody_Reschedule struct {
 
 func (x *SqlInstancesRescheduleMaintenanceRequestBody_Reschedule) Reset() {
 	*x = SqlInstancesRescheduleMaintenanceRequestBody_Reschedule{}
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[130]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[132]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -15581,7 +15884,7 @@ func (x *SqlInstancesRescheduleMaintenanceRequestBody_Reschedule) String() strin
 func (*SqlInstancesRescheduleMaintenanceRequestBody_Reschedule) ProtoMessage() {}
 
 func (x *SqlInstancesRescheduleMaintenanceRequestBody_Reschedule) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[130]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[132]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -15594,7 +15897,7 @@ func (x *SqlInstancesRescheduleMaintenanceRequestBody_Reschedule) ProtoReflect()
 
 // Deprecated: Use SqlInstancesRescheduleMaintenanceRequestBody_Reschedule.ProtoReflect.Descriptor instead.
 func (*SqlInstancesRescheduleMaintenanceRequestBody_Reschedule) Descriptor() ([]byte, []int) {
-	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{94, 0}
+	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{96, 0}
 }
 
 func (x *SqlInstancesRescheduleMaintenanceRequestBody_Reschedule) GetRescheduleType() SqlInstancesRescheduleMaintenanceRequestBody_RescheduleType {
@@ -15627,7 +15930,7 @@ type InitialUsersConfig_InitialUser struct {
 
 func (x *InitialUsersConfig_InitialUser) Reset() {
 	*x = InitialUsersConfig_InitialUser{}
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[131]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[133]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -15639,7 +15942,7 @@ func (x *InitialUsersConfig_InitialUser) String() string {
 func (*InitialUsersConfig_InitialUser) ProtoMessage() {}
 
 func (x *InitialUsersConfig_InitialUser) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[131]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[133]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -15652,7 +15955,7 @@ func (x *InitialUsersConfig_InitialUser) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use InitialUsersConfig_InitialUser.ProtoReflect.Descriptor instead.
 func (*InitialUsersConfig_InitialUser) Descriptor() ([]byte, []int) {
-	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{101, 0}
+	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{103, 0}
 }
 
 func (x *InitialUsersConfig_InitialUser) GetName() string {
@@ -15689,7 +15992,7 @@ type ReadPoolAutoScaleConfig_TargetMetric struct {
 
 func (x *ReadPoolAutoScaleConfig_TargetMetric) Reset() {
 	*x = ReadPoolAutoScaleConfig_TargetMetric{}
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[132]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[134]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -15701,7 +16004,7 @@ func (x *ReadPoolAutoScaleConfig_TargetMetric) String() string {
 func (*ReadPoolAutoScaleConfig_TargetMetric) ProtoMessage() {}
 
 func (x *ReadPoolAutoScaleConfig_TargetMetric) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[132]
+	mi := &file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[134]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -15714,7 +16017,7 @@ func (x *ReadPoolAutoScaleConfig_TargetMetric) ProtoReflect() protoreflect.Messa
 
 // Deprecated: Use ReadPoolAutoScaleConfig_TargetMetric.ProtoReflect.Descriptor instead.
 func (*ReadPoolAutoScaleConfig_TargetMetric) Descriptor() ([]byte, []int) {
-	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{103, 0}
+	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP(), []int{105, 0}
 }
 
 func (x *ReadPoolAutoScaleConfig_TargetMetric) GetMetric() string {
@@ -16614,16 +16917,22 @@ const file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDesc = "" +
 	"\x16SSL_OPTION_UNSPECIFIED\x10\x00\x12\v\n" +
 	"\aDISABLE\x10\x01\x12\v\n" +
 	"\aREQUIRE\x10\x02\x12\r\n" +
-	"\tVERIFY_CA\x10\x03\"\xca\x02\n" +
+	"\tVERIFY_CA\x10\x03\"\xb3\x03\n" +
 	"\x1bDiskEncryptionConfiguration\x12H\n" +
 	"\fkms_key_name\x18\x01 \x01(\tB&\xfaA#\n" +
 	"!cloudkms.googleapis.com/CryptoKeyR\n" +
 	"kmsKeyName\x12\x12\n" +
 	"\x04kind\x18\x02 \x01(\tR\x04kind\x126\n" +
 	"\x11confidential_mode\x18\x03 \x01(\bB\x04\xe2A\x01\x01H\x00R\x10confidentialMode\x88\x01\x01\x12W\n" +
-	"#cmek_source_log_encryption_enforced\x18\x04 \x01(\bB\x04\xe2A\x01\x01H\x01R\x1fcmekSourceLogEncryptionEnforced\x88\x01\x01B\x14\n" +
+	"#cmek_source_log_encryption_enforced\x18\x04 \x01(\bB\x04\xe2A\x01\x01H\x01R\x1fcmekSourceLogEncryptionEnforced\x88\x01\x01\x12g\n" +
+	"\x15auto_reencrypt_config\x18\x05 \x01(\v2-.google.cloud.sql.v1beta4.AutoReencryptConfigB\x04\xe2A\x01\x01R\x13autoReencryptConfigB\x14\n" +
 	"\x12_confidential_modeB&\n" +
-	"$_cmek_source_log_encryption_enforced\"\x8a\x01\n" +
+	"$_cmek_source_log_encryption_enforced\"\xa5\x01\n" +
+	"\x13AutoReencryptConfig\x12Z\n" +
+	"\tresources\x18\x01 \x03(\x0e26.google.cloud.sql.v1beta4.AutoReencryptConfig.ResourceB\x04\xe2A\x01\x01R\tresources\"2\n" +
+	"\bResource\x12\x18\n" +
+	"\x14RESOURCE_UNSPECIFIED\x10\x00\x12\f\n" +
+	"\bINSTANCE\x10\x01\"\x8a\x01\n" +
 	"\x14DiskEncryptionStatus\x12^\n" +
 	"\x14kms_key_version_name\x18\x01 \x01(\tB-\xfaA*\n" +
 	"(cloudkms.googleapis.com/CryptoKeyVersionR\x11kmsKeyVersionName\x12\x12\n" +
@@ -16754,7 +17063,13 @@ const file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDesc = "" +
 	"\n" +
 	"Complexity\x12\x1a\n" +
 	"\x16COMPLEXITY_UNSPECIFIED\x10\x00\x12\x16\n" +
-	"\x12COMPLEXITY_DEFAULT\x10\x01\"\x8f\x01\n" +
+	"\x12COMPLEXITY_DEFAULT\x10\x01\"\xd7\x03\n" +
+	"!SqlServerPasswordValidationPolicy\x12V\n" +
+	"\x16enable_password_policy\x18\x01 \x01(\v2\x1a.google.protobuf.BoolValueB\x04\xe2A\x01\x01R\x14enablePasswordPolicy\x12Y\n" +
+	"\x17password_minimum_length\x18\x02 \x01(\v2\x1b.google.protobuf.Int32ValueB\x04\xe2A\x01\x01R\x15passwordMinimumLength\x12Y\n" +
+	"\x17password_history_length\x18\x03 \x01(\v2\x1b.google.protobuf.Int32ValueB\x04\xe2A\x01\x01R\x15passwordHistoryLength\x12Q\n" +
+	"\x14password_minimum_age\x18\x04 \x01(\v2\x19.google.protobuf.DurationB\x04\xe2A\x01\x01R\x12passwordMinimumAge\x12Q\n" +
+	"\x14password_maximum_age\x18\x05 \x01(\v2\x19.google.protobuf.DurationB\x04\xe2A\x01\x01R\x12passwordMaximumAge\"\x8f\x01\n" +
 	"\x16OperationsListResponse\x12\x12\n" +
 	"\x04kind\x18\x01 \x01(\tR\x04kind\x129\n" +
 	"\x05items\x18\x02 \x03(\v2#.google.cloud.sql.v1beta4.OperationR\x05items\x12&\n" +
@@ -16786,7 +17101,7 @@ const file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDesc = "" +
 	"\x0eretention_days\x18\x03 \x01(\x05H\x01R\rretentionDays\x88\x01\x01B\n" +
 	"\n" +
 	"\b_enabledB\x11\n" +
-	"\x0f_retention_days\"\xed'\n" +
+	"\x0f_retention_days\"\xed*\n" +
 	"\bSettings\x12F\n" +
 	"\x10settings_version\x18\x01 \x01(\v2\x1b.google.protobuf.Int64ValueR\x0fsettingsVersion\x12B\n" +
 	"\x1bauthorized_gae_applications\x18\x02 \x03(\tB\x02\x18\x01R\x19authorizedGaeApplications\x12\x12\n" +
@@ -16838,7 +17153,9 @@ const file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDesc = "" +
 	"\x0eentraid_config\x184 \x01(\v20.google.cloud.sql.v1beta4.SqlServerEntraIdConfigB\x04\xe2A\x01\x01R\rentraidConfig\x12]\n" +
 	"\x0fdata_api_access\x185 \x01(\x0e20.google.cloud.sql.v1beta4.Settings.DataApiAccessH\bR\rdataApiAccess\x88\x01\x01\x12v\n" +
 	"\x1aperformance_capture_config\x186 \x01(\v22.google.cloud.sql.v1beta4.PerformanceCaptureConfigB\x04\xe2A\x01\x01R\x18performanceCaptureConfig\x12e\n" +
-	"\x14initial_users_config\x187 \x01(\v2,.google.cloud.sql.v1beta4.InitialUsersConfigB\x05\xe2A\x02\x01\x04R\x12initialUsersConfig\x1a=\n" +
+	"\x14initial_users_config\x187 \x01(\v2,.google.cloud.sql.v1beta4.InitialUsersConfigB\x05\xe2A\x02\x01\x04R\x12initialUsersConfig\x12\x93\x01\n" +
+	"%sql_server_password_validation_policy\x18= \x01(\v2;.google.cloud.sql.v1beta4.SqlServerPasswordValidationPolicyB\x04\xe2A\x01\x01R!sqlServerPasswordValidationPolicy\x12u\n" +
+	"\x15connect_tunnel_access\x18? \x01(\x0e26.google.cloud.sql.v1beta4.Settings.ConnectTunnelAccessB\x04\xe2A\x01\x01H\tR\x13connectTunnelAccess\x88\x01\x01\x1a=\n" +
 	"\x0fUserLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"f\n" +
@@ -16866,7 +17183,11 @@ const file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDesc = "" +
 	"\rDataApiAccess\x12\x1f\n" +
 	"\x1bDATA_API_ACCESS_UNSPECIFIED\x10\x00\x12\x15\n" +
 	"\x11DISALLOW_DATA_API\x10\x01\x12\x12\n" +
-	"\x0eALLOW_DATA_API\x10\x02B\x10\n" +
+	"\x0eALLOW_DATA_API\x10\x02\"W\n" +
+	"\x13ConnectTunnelAccess\x12%\n" +
+	"!CONNECT_TUNNEL_ACCESS_UNSPECIFIED\x10\x00\x12\f\n" +
+	"\bDISABLED\x10\x01\x12\v\n" +
+	"\aENABLED\x10\x02B\x10\n" +
 	"\x0e_msdtc_enabledB\x16\n" +
 	"\x14_msdtc_rpc_auth_modeB\x1d\n" +
 	"\x1b_data_disk_provisioned_iopsB#\n" +
@@ -16875,7 +17196,8 @@ const file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDesc = "" +
 	"\x14_final_backup_configB\x1e\n" +
 	"\x1c_read_pool_auto_scale_configB\x17\n" +
 	"\x15_auto_upgrade_enabledB\x12\n" +
-	"\x10_data_api_access\"\x95\r\n" +
+	"\x10_data_api_accessB\x18\n" +
+	"\x16_connect_tunnel_access\"\x95\r\n" +
 	"\x18PerformanceCaptureConfig\x12#\n" +
 	"\aenabled\x18\x01 \x01(\bB\x04\xe2A\x01\x01H\x00R\aenabled\x88\x01\x01\x12C\n" +
 	"\x18probing_interval_seconds\x18\x02 \x01(\x05B\x04\xe2A\x01\x01H\x01R\x16probingIntervalSeconds\x88\x01\x01\x122\n" +
@@ -17265,8 +17587,8 @@ func file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescGZIP() []byt
 	return file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDescData
 }
 
-var file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_enumTypes = make([]protoimpl.EnumInfo, 57)
-var file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes = make([]protoimpl.MessageInfo, 133)
+var file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_enumTypes = make([]protoimpl.EnumInfo, 59)
+var file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes = make([]protoimpl.MessageInfo, 135)
 var file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_goTypes = []any{
 	(SqlFileType)(0),                           // 0: google.cloud.sql.v1beta4.SqlFileType
 	(BakType)(0),                               // 1: google.cloud.sql.v1beta4.BakType
@@ -17313,462 +17635,475 @@ var file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_goTypes = []any{
 	(IpConfiguration_CaMode)(0),                                      // 42: google.cloud.sql.v1beta4.IpConfiguration.CaMode
 	(IpConfiguration_ServerCertificateRotationMode)(0),               // 43: google.cloud.sql.v1beta4.IpConfiguration.ServerCertificateRotationMode
 	(OnPremisesConfiguration_SslOption)(0),                           // 44: google.cloud.sql.v1beta4.OnPremisesConfiguration.SslOption
-	(Operation_SqlOperationType)(0),                                  // 45: google.cloud.sql.v1beta4.Operation.SqlOperationType
-	(Operation_SqlOperationStatus)(0),                                // 46: google.cloud.sql.v1beta4.Operation.SqlOperationStatus
-	(PasswordValidationPolicy_Complexity)(0),                         // 47: google.cloud.sql.v1beta4.PasswordValidationPolicy.Complexity
-	(Settings_SqlActivationPolicy)(0),                                // 48: google.cloud.sql.v1beta4.Settings.SqlActivationPolicy
-	(Settings_MsdtcRpcAuthMode)(0),                                   // 49: google.cloud.sql.v1beta4.Settings.MsdtcRpcAuthMode
-	(Settings_Edition)(0),                                            // 50: google.cloud.sql.v1beta4.Settings.Edition
-	(Settings_ConnectorEnforcement)(0),                               // 51: google.cloud.sql.v1beta4.Settings.ConnectorEnforcement
-	(Settings_DataApiAccess)(0),                                      // 52: google.cloud.sql.v1beta4.Settings.DataApiAccess
-	(PerformanceCaptureConfig_TransactionKillType)(0),                // 53: google.cloud.sql.v1beta4.PerformanceCaptureConfig.TransactionKillType
-	(SqlInstancesRescheduleMaintenanceRequestBody_RescheduleType)(0), // 54: google.cloud.sql.v1beta4.SqlInstancesRescheduleMaintenanceRequestBody.RescheduleType
-	(SqlActiveDirectoryConfig_ActiveDirectoryMode)(0),                // 55: google.cloud.sql.v1beta4.SqlActiveDirectoryConfig.ActiveDirectoryMode
-	(InitialUsersConfig_InitialUser_SqlUserType)(0),                  // 56: google.cloud.sql.v1beta4.InitialUsersConfig.InitialUser.SqlUserType
-	(*AclEntry)(nil),                                                 // 57: google.cloud.sql.v1beta4.AclEntry
-	(*ApiWarning)(nil),                                               // 58: google.cloud.sql.v1beta4.ApiWarning
-	(*BackupRetentionSettings)(nil),                                  // 59: google.cloud.sql.v1beta4.BackupRetentionSettings
-	(*BackupConfiguration)(nil),                                      // 60: google.cloud.sql.v1beta4.BackupConfiguration
-	(*BackupRun)(nil),                                                // 61: google.cloud.sql.v1beta4.BackupRun
-	(*Backup)(nil),                                                   // 62: google.cloud.sql.v1beta4.Backup
-	(*BackupRunsListResponse)(nil),                                   // 63: google.cloud.sql.v1beta4.BackupRunsListResponse
-	(*BinLogCoordinates)(nil),                                        // 64: google.cloud.sql.v1beta4.BinLogCoordinates
-	(*BackupContext)(nil),                                            // 65: google.cloud.sql.v1beta4.BackupContext
-	(*CloneContext)(nil),                                             // 66: google.cloud.sql.v1beta4.CloneContext
-	(*Database)(nil),                                                 // 67: google.cloud.sql.v1beta4.Database
-	(*SqlServerDatabaseDetails)(nil),                                 // 68: google.cloud.sql.v1beta4.SqlServerDatabaseDetails
-	(*DatabaseFlags)(nil),                                            // 69: google.cloud.sql.v1beta4.DatabaseFlags
-	(*SyncFlags)(nil),                                                // 70: google.cloud.sql.v1beta4.SyncFlags
-	(*InstanceReference)(nil),                                        // 71: google.cloud.sql.v1beta4.InstanceReference
-	(*DatabaseInstance)(nil),                                         // 72: google.cloud.sql.v1beta4.DatabaseInstance
-	(*BlueGreenDeploymentInfo)(nil),                                  // 73: google.cloud.sql.v1beta4.BlueGreenDeploymentInfo
-	(*WorkloadReplayConfig)(nil),                                     // 74: google.cloud.sql.v1beta4.WorkloadReplayConfig
-	(*WorkloadCaptureConfig)(nil),                                    // 75: google.cloud.sql.v1beta4.WorkloadCaptureConfig
-	(*DnsNameMapping)(nil),                                           // 76: google.cloud.sql.v1beta4.DnsNameMapping
-	(*GeminiInstanceConfig)(nil),                                     // 77: google.cloud.sql.v1beta4.GeminiInstanceConfig
-	(*ReplicationCluster)(nil),                                       // 78: google.cloud.sql.v1beta4.ReplicationCluster
-	(*AvailableDatabaseVersion)(nil),                                 // 79: google.cloud.sql.v1beta4.AvailableDatabaseVersion
-	(*DatabasesListResponse)(nil),                                    // 80: google.cloud.sql.v1beta4.DatabasesListResponse
-	(*DemoteMasterConfiguration)(nil),                                // 81: google.cloud.sql.v1beta4.DemoteMasterConfiguration
-	(*DemoteMasterContext)(nil),                                      // 82: google.cloud.sql.v1beta4.DemoteMasterContext
-	(*DemoteMasterMySqlReplicaConfiguration)(nil),                    // 83: google.cloud.sql.v1beta4.DemoteMasterMySqlReplicaConfiguration
-	(*DemoteContext)(nil),                                            // 84: google.cloud.sql.v1beta4.DemoteContext
-	(*ExportContext)(nil),                                            // 85: google.cloud.sql.v1beta4.ExportContext
-	(*FailoverContext)(nil),                                          // 86: google.cloud.sql.v1beta4.FailoverContext
-	(*Flag)(nil),                                                     // 87: google.cloud.sql.v1beta4.Flag
-	(*FlagsListResponse)(nil),                                        // 88: google.cloud.sql.v1beta4.FlagsListResponse
-	(*ImportContext)(nil),                                            // 89: google.cloud.sql.v1beta4.ImportContext
-	(*InstancesCloneRequest)(nil),                                    // 90: google.cloud.sql.v1beta4.InstancesCloneRequest
-	(*InstancesDemoteMasterRequest)(nil),                             // 91: google.cloud.sql.v1beta4.InstancesDemoteMasterRequest
-	(*InstancesDemoteRequest)(nil),                                   // 92: google.cloud.sql.v1beta4.InstancesDemoteRequest
-	(*InstancesExportRequest)(nil),                                   // 93: google.cloud.sql.v1beta4.InstancesExportRequest
-	(*InstancesFailoverRequest)(nil),                                 // 94: google.cloud.sql.v1beta4.InstancesFailoverRequest
-	(*InstancesImportRequest)(nil),                                   // 95: google.cloud.sql.v1beta4.InstancesImportRequest
-	(*InstancesPreCheckMajorVersionUpgradeRequest)(nil),              // 96: google.cloud.sql.v1beta4.InstancesPreCheckMajorVersionUpgradeRequest
-	(*MySqlSyncConfig)(nil),                                          // 97: google.cloud.sql.v1beta4.MySqlSyncConfig
-	(*InstancesListResponse)(nil),                                    // 98: google.cloud.sql.v1beta4.InstancesListResponse
-	(*InstancesListServerCasResponse)(nil),                           // 99: google.cloud.sql.v1beta4.InstancesListServerCasResponse
-	(*InstancesListServerCertificatesResponse)(nil),                  // 100: google.cloud.sql.v1beta4.InstancesListServerCertificatesResponse
-	(*InstancesListEntraIdCertificatesResponse)(nil),                 // 101: google.cloud.sql.v1beta4.InstancesListEntraIdCertificatesResponse
-	(*InstancesRestoreBackupRequest)(nil),                            // 102: google.cloud.sql.v1beta4.InstancesRestoreBackupRequest
-	(*InstancesRotateServerCaRequest)(nil),                           // 103: google.cloud.sql.v1beta4.InstancesRotateServerCaRequest
-	(*InstancesRotateServerCertificateRequest)(nil),                  // 104: google.cloud.sql.v1beta4.InstancesRotateServerCertificateRequest
-	(*InstancesRotateEntraIdCertificateRequest)(nil),                 // 105: google.cloud.sql.v1beta4.InstancesRotateEntraIdCertificateRequest
-	(*InstancesTruncateLogRequest)(nil),                              // 106: google.cloud.sql.v1beta4.InstancesTruncateLogRequest
-	(*InstancesAcquireSsrsLeaseRequest)(nil),                         // 107: google.cloud.sql.v1beta4.InstancesAcquireSsrsLeaseRequest
-	(*PointInTimeRestoreContext)(nil),                                // 108: google.cloud.sql.v1beta4.PointInTimeRestoreContext
-	(*PerformDiskShrinkContext)(nil),                                 // 109: google.cloud.sql.v1beta4.PerformDiskShrinkContext
-	(*PreCheckResponse)(nil),                                         // 110: google.cloud.sql.v1beta4.PreCheckResponse
-	(*PreCheckMajorVersionUpgradeContext)(nil),                       // 111: google.cloud.sql.v1beta4.PreCheckMajorVersionUpgradeContext
-	(*SqlInstancesGetDiskShrinkConfigResponse)(nil),                  // 112: google.cloud.sql.v1beta4.SqlInstancesGetDiskShrinkConfigResponse
-	(*SqlInstancesVerifyExternalSyncSettingsResponse)(nil),           // 113: google.cloud.sql.v1beta4.SqlInstancesVerifyExternalSyncSettingsResponse
-	(*SqlExternalSyncSettingError)(nil),                              // 114: google.cloud.sql.v1beta4.SqlExternalSyncSettingError
-	(*IpConfiguration)(nil),                                          // 115: google.cloud.sql.v1beta4.IpConfiguration
-	(*PscConfig)(nil),                                                // 116: google.cloud.sql.v1beta4.PscConfig
-	(*PscAutoConnectionConfig)(nil),                                  // 117: google.cloud.sql.v1beta4.PscAutoConnectionConfig
-	(*IpMapping)(nil),                                                // 118: google.cloud.sql.v1beta4.IpMapping
-	(*LocationPreference)(nil),                                       // 119: google.cloud.sql.v1beta4.LocationPreference
-	(*MaintenanceWindow)(nil),                                        // 120: google.cloud.sql.v1beta4.MaintenanceWindow
-	(*DenyMaintenancePeriod)(nil),                                    // 121: google.cloud.sql.v1beta4.DenyMaintenancePeriod
-	(*InsightsConfig)(nil),                                           // 122: google.cloud.sql.v1beta4.InsightsConfig
-	(*MySqlReplicaConfiguration)(nil),                                // 123: google.cloud.sql.v1beta4.MySqlReplicaConfiguration
-	(*SelectedObjects)(nil),                                          // 124: google.cloud.sql.v1beta4.SelectedObjects
-	(*OnPremisesConfiguration)(nil),                                  // 125: google.cloud.sql.v1beta4.OnPremisesConfiguration
-	(*DiskEncryptionConfiguration)(nil),                              // 126: google.cloud.sql.v1beta4.DiskEncryptionConfiguration
-	(*DiskEncryptionStatus)(nil),                                     // 127: google.cloud.sql.v1beta4.DiskEncryptionStatus
-	(*SqlSubOperationType)(nil),                                      // 128: google.cloud.sql.v1beta4.SqlSubOperationType
-	(*Operation)(nil),                                                // 129: google.cloud.sql.v1beta4.Operation
-	(*OperationError)(nil),                                           // 130: google.cloud.sql.v1beta4.OperationError
-	(*OperationErrors)(nil),                                          // 131: google.cloud.sql.v1beta4.OperationErrors
-	(*PasswordValidationPolicy)(nil),                                 // 132: google.cloud.sql.v1beta4.PasswordValidationPolicy
-	(*OperationsListResponse)(nil),                                   // 133: google.cloud.sql.v1beta4.OperationsListResponse
-	(*ReplicaConfiguration)(nil),                                     // 134: google.cloud.sql.v1beta4.ReplicaConfiguration
-	(*RestoreBackupContext)(nil),                                     // 135: google.cloud.sql.v1beta4.RestoreBackupContext
-	(*RotateServerCaContext)(nil),                                    // 136: google.cloud.sql.v1beta4.RotateServerCaContext
-	(*RotateServerCertificateContext)(nil),                           // 137: google.cloud.sql.v1beta4.RotateServerCertificateContext
-	(*RotateEntraIdCertificateContext)(nil),                          // 138: google.cloud.sql.v1beta4.RotateEntraIdCertificateContext
-	(*DataCacheConfig)(nil),                                          // 139: google.cloud.sql.v1beta4.DataCacheConfig
-	(*FinalBackupConfig)(nil),                                        // 140: google.cloud.sql.v1beta4.FinalBackupConfig
-	(*Settings)(nil),                                                 // 141: google.cloud.sql.v1beta4.Settings
-	(*PerformanceCaptureConfig)(nil),                                 // 142: google.cloud.sql.v1beta4.PerformanceCaptureConfig
-	(*AdvancedMachineFeatures)(nil),                                  // 143: google.cloud.sql.v1beta4.AdvancedMachineFeatures
-	(*SslCert)(nil),                                                  // 144: google.cloud.sql.v1beta4.SslCert
-	(*SslCertDetail)(nil),                                            // 145: google.cloud.sql.v1beta4.SslCertDetail
-	(*DNSEntry)(nil),                                                 // 146: google.cloud.sql.v1beta4.DNSEntry
-	(*CustomerManagedCertificate)(nil),                               // 147: google.cloud.sql.v1beta4.CustomerManagedCertificate
-	(*CustomerManagedCertificateConfig)(nil),                         // 148: google.cloud.sql.v1beta4.CustomerManagedCertificateConfig
-	(*SslCertsCreateEphemeralRequest)(nil),                           // 149: google.cloud.sql.v1beta4.SslCertsCreateEphemeralRequest
-	(*SslCertsInsertRequest)(nil),                                    // 150: google.cloud.sql.v1beta4.SslCertsInsertRequest
-	(*SqlInstancesRescheduleMaintenanceRequestBody)(nil),             // 151: google.cloud.sql.v1beta4.SqlInstancesRescheduleMaintenanceRequestBody
-	(*SslCertsInsertResponse)(nil),                                   // 152: google.cloud.sql.v1beta4.SslCertsInsertResponse
-	(*SslCertsListResponse)(nil),                                     // 153: google.cloud.sql.v1beta4.SslCertsListResponse
-	(*TruncateLogContext)(nil),                                       // 154: google.cloud.sql.v1beta4.TruncateLogContext
-	(*SqlActiveDirectoryConfig)(nil),                                 // 155: google.cloud.sql.v1beta4.SqlActiveDirectoryConfig
-	(*SqlServerAuditConfig)(nil),                                     // 156: google.cloud.sql.v1beta4.SqlServerAuditConfig
-	(*SqlServerEntraIdConfig)(nil),                                   // 157: google.cloud.sql.v1beta4.SqlServerEntraIdConfig
-	(*InitialUsersConfig)(nil),                                       // 158: google.cloud.sql.v1beta4.InitialUsersConfig
-	(*ConnectionPoolFlags)(nil),                                      // 159: google.cloud.sql.v1beta4.ConnectionPoolFlags
-	(*ReadPoolAutoScaleConfig)(nil),                                  // 160: google.cloud.sql.v1beta4.ReadPoolAutoScaleConfig
-	(*ConnectionPoolConfig)(nil),                                     // 161: google.cloud.sql.v1beta4.ConnectionPoolConfig
-	(*AcquireSsrsLeaseContext)(nil),                                  // 162: google.cloud.sql.v1beta4.AcquireSsrsLeaseContext
-	(*StartWorkloadCaptureContext)(nil),                              // 163: google.cloud.sql.v1beta4.StartWorkloadCaptureContext
-	(*StopWorkloadCaptureContext)(nil),                               // 164: google.cloud.sql.v1beta4.StopWorkloadCaptureContext
-	(*StartWorkloadReplayContext)(nil),                               // 165: google.cloud.sql.v1beta4.StartWorkloadReplayContext
-	(*StopWorkloadReplayContext)(nil),                                // 166: google.cloud.sql.v1beta4.StopWorkloadReplayContext
-	(*DatabaseInstance_SqlFailoverReplica)(nil),                      // 167: google.cloud.sql.v1beta4.DatabaseInstance.SqlFailoverReplica
-	(*DatabaseInstance_SqlScheduledMaintenance)(nil),                 // 168: google.cloud.sql.v1beta4.DatabaseInstance.SqlScheduledMaintenance
-	(*DatabaseInstance_SqlOutOfDiskReport)(nil),                      // 169: google.cloud.sql.v1beta4.DatabaseInstance.SqlOutOfDiskReport
-	(*DatabaseInstance_PoolNodeConfig)(nil),                          // 170: google.cloud.sql.v1beta4.DatabaseInstance.PoolNodeConfig
-	nil,                                                              // 171: google.cloud.sql.v1beta4.DatabaseInstance.TagsEntry
-	(*BlueGreenDeploymentInfo_SourceRole)(nil),                       // 172: google.cloud.sql.v1beta4.BlueGreenDeploymentInfo.SourceRole
-	(*BlueGreenDeploymentInfo_TargetRole)(nil),                       // 173: google.cloud.sql.v1beta4.BlueGreenDeploymentInfo.TargetRole
-	(*ExportContext_SqlCsvExportOptions)(nil),                        // 174: google.cloud.sql.v1beta4.ExportContext.SqlCsvExportOptions
-	(*ExportContext_SqlExportOptions)(nil),                           // 175: google.cloud.sql.v1beta4.ExportContext.SqlExportOptions
-	(*ExportContext_SqlBakExportOptions)(nil),                        // 176: google.cloud.sql.v1beta4.ExportContext.SqlBakExportOptions
-	(*ExportContext_SqlTdeExportOptions)(nil),                        // 177: google.cloud.sql.v1beta4.ExportContext.SqlTdeExportOptions
-	(*ExportContext_SqlExportOptions_MysqlExportOptions)(nil),        // 178: google.cloud.sql.v1beta4.ExportContext.SqlExportOptions.MysqlExportOptions
-	(*ExportContext_SqlExportOptions_PostgresExportOptions)(nil),     // 179: google.cloud.sql.v1beta4.ExportContext.SqlExportOptions.PostgresExportOptions
-	(*ImportContext_SqlImportOptions)(nil),                           // 180: google.cloud.sql.v1beta4.ImportContext.SqlImportOptions
-	(*ImportContext_SqlCsvImportOptions)(nil),                        // 181: google.cloud.sql.v1beta4.ImportContext.SqlCsvImportOptions
-	(*ImportContext_SqlBakImportOptions)(nil),                        // 182: google.cloud.sql.v1beta4.ImportContext.SqlBakImportOptions
-	(*ImportContext_SqlTdeImportOptions)(nil),                        // 183: google.cloud.sql.v1beta4.ImportContext.SqlTdeImportOptions
-	(*ImportContext_SqlImportOptions_PostgresImportOptions)(nil),     // 184: google.cloud.sql.v1beta4.ImportContext.SqlImportOptions.PostgresImportOptions
-	(*ImportContext_SqlBakImportOptions_EncryptionOptions)(nil),      // 185: google.cloud.sql.v1beta4.ImportContext.SqlBakImportOptions.EncryptionOptions
-	nil, // 186: google.cloud.sql.v1beta4.Settings.UserLabelsEntry
-	(*SqlInstancesRescheduleMaintenanceRequestBody_Reschedule)(nil), // 187: google.cloud.sql.v1beta4.SqlInstancesRescheduleMaintenanceRequestBody.Reschedule
-	(*InitialUsersConfig_InitialUser)(nil),                          // 188: google.cloud.sql.v1beta4.InitialUsersConfig.InitialUser
-	(*ReadPoolAutoScaleConfig_TargetMetric)(nil),                    // 189: google.cloud.sql.v1beta4.ReadPoolAutoScaleConfig.TargetMetric
-	(*timestamppb.Timestamp)(nil),                                   // 190: google.protobuf.Timestamp
-	(*wrapperspb.Int32Value)(nil),                                   // 191: google.protobuf.Int32Value
-	(*wrapperspb.BoolValue)(nil),                                    // 192: google.protobuf.BoolValue
-	(*interval.Interval)(nil),                                       // 193: google.type.Interval
-	(*wrapperspb.Int64Value)(nil),                                   // 194: google.protobuf.Int64Value
-	(*durationpb.Duration)(nil),                                     // 195: google.protobuf.Duration
+	(AutoReencryptConfig_Resource)(0),                                // 45: google.cloud.sql.v1beta4.AutoReencryptConfig.Resource
+	(Operation_SqlOperationType)(0),                                  // 46: google.cloud.sql.v1beta4.Operation.SqlOperationType
+	(Operation_SqlOperationStatus)(0),                                // 47: google.cloud.sql.v1beta4.Operation.SqlOperationStatus
+	(PasswordValidationPolicy_Complexity)(0),                         // 48: google.cloud.sql.v1beta4.PasswordValidationPolicy.Complexity
+	(Settings_SqlActivationPolicy)(0),                                // 49: google.cloud.sql.v1beta4.Settings.SqlActivationPolicy
+	(Settings_MsdtcRpcAuthMode)(0),                                   // 50: google.cloud.sql.v1beta4.Settings.MsdtcRpcAuthMode
+	(Settings_Edition)(0),                                            // 51: google.cloud.sql.v1beta4.Settings.Edition
+	(Settings_ConnectorEnforcement)(0),                               // 52: google.cloud.sql.v1beta4.Settings.ConnectorEnforcement
+	(Settings_DataApiAccess)(0),                                      // 53: google.cloud.sql.v1beta4.Settings.DataApiAccess
+	(Settings_ConnectTunnelAccess)(0),                                // 54: google.cloud.sql.v1beta4.Settings.ConnectTunnelAccess
+	(PerformanceCaptureConfig_TransactionKillType)(0),                // 55: google.cloud.sql.v1beta4.PerformanceCaptureConfig.TransactionKillType
+	(SqlInstancesRescheduleMaintenanceRequestBody_RescheduleType)(0), // 56: google.cloud.sql.v1beta4.SqlInstancesRescheduleMaintenanceRequestBody.RescheduleType
+	(SqlActiveDirectoryConfig_ActiveDirectoryMode)(0),                // 57: google.cloud.sql.v1beta4.SqlActiveDirectoryConfig.ActiveDirectoryMode
+	(InitialUsersConfig_InitialUser_SqlUserType)(0),                  // 58: google.cloud.sql.v1beta4.InitialUsersConfig.InitialUser.SqlUserType
+	(*AclEntry)(nil),                                                 // 59: google.cloud.sql.v1beta4.AclEntry
+	(*ApiWarning)(nil),                                               // 60: google.cloud.sql.v1beta4.ApiWarning
+	(*BackupRetentionSettings)(nil),                                  // 61: google.cloud.sql.v1beta4.BackupRetentionSettings
+	(*BackupConfiguration)(nil),                                      // 62: google.cloud.sql.v1beta4.BackupConfiguration
+	(*BackupRun)(nil),                                                // 63: google.cloud.sql.v1beta4.BackupRun
+	(*Backup)(nil),                                                   // 64: google.cloud.sql.v1beta4.Backup
+	(*BackupRunsListResponse)(nil),                                   // 65: google.cloud.sql.v1beta4.BackupRunsListResponse
+	(*BinLogCoordinates)(nil),                                        // 66: google.cloud.sql.v1beta4.BinLogCoordinates
+	(*BackupContext)(nil),                                            // 67: google.cloud.sql.v1beta4.BackupContext
+	(*CloneContext)(nil),                                             // 68: google.cloud.sql.v1beta4.CloneContext
+	(*Database)(nil),                                                 // 69: google.cloud.sql.v1beta4.Database
+	(*SqlServerDatabaseDetails)(nil),                                 // 70: google.cloud.sql.v1beta4.SqlServerDatabaseDetails
+	(*DatabaseFlags)(nil),                                            // 71: google.cloud.sql.v1beta4.DatabaseFlags
+	(*SyncFlags)(nil),                                                // 72: google.cloud.sql.v1beta4.SyncFlags
+	(*InstanceReference)(nil),                                        // 73: google.cloud.sql.v1beta4.InstanceReference
+	(*DatabaseInstance)(nil),                                         // 74: google.cloud.sql.v1beta4.DatabaseInstance
+	(*BlueGreenDeploymentInfo)(nil),                                  // 75: google.cloud.sql.v1beta4.BlueGreenDeploymentInfo
+	(*WorkloadReplayConfig)(nil),                                     // 76: google.cloud.sql.v1beta4.WorkloadReplayConfig
+	(*WorkloadCaptureConfig)(nil),                                    // 77: google.cloud.sql.v1beta4.WorkloadCaptureConfig
+	(*DnsNameMapping)(nil),                                           // 78: google.cloud.sql.v1beta4.DnsNameMapping
+	(*GeminiInstanceConfig)(nil),                                     // 79: google.cloud.sql.v1beta4.GeminiInstanceConfig
+	(*ReplicationCluster)(nil),                                       // 80: google.cloud.sql.v1beta4.ReplicationCluster
+	(*AvailableDatabaseVersion)(nil),                                 // 81: google.cloud.sql.v1beta4.AvailableDatabaseVersion
+	(*DatabasesListResponse)(nil),                                    // 82: google.cloud.sql.v1beta4.DatabasesListResponse
+	(*DemoteMasterConfiguration)(nil),                                // 83: google.cloud.sql.v1beta4.DemoteMasterConfiguration
+	(*DemoteMasterContext)(nil),                                      // 84: google.cloud.sql.v1beta4.DemoteMasterContext
+	(*DemoteMasterMySqlReplicaConfiguration)(nil),                    // 85: google.cloud.sql.v1beta4.DemoteMasterMySqlReplicaConfiguration
+	(*DemoteContext)(nil),                                            // 86: google.cloud.sql.v1beta4.DemoteContext
+	(*ExportContext)(nil),                                            // 87: google.cloud.sql.v1beta4.ExportContext
+	(*FailoverContext)(nil),                                          // 88: google.cloud.sql.v1beta4.FailoverContext
+	(*Flag)(nil),                                                     // 89: google.cloud.sql.v1beta4.Flag
+	(*FlagsListResponse)(nil),                                        // 90: google.cloud.sql.v1beta4.FlagsListResponse
+	(*ImportContext)(nil),                                            // 91: google.cloud.sql.v1beta4.ImportContext
+	(*InstancesCloneRequest)(nil),                                    // 92: google.cloud.sql.v1beta4.InstancesCloneRequest
+	(*InstancesDemoteMasterRequest)(nil),                             // 93: google.cloud.sql.v1beta4.InstancesDemoteMasterRequest
+	(*InstancesDemoteRequest)(nil),                                   // 94: google.cloud.sql.v1beta4.InstancesDemoteRequest
+	(*InstancesExportRequest)(nil),                                   // 95: google.cloud.sql.v1beta4.InstancesExportRequest
+	(*InstancesFailoverRequest)(nil),                                 // 96: google.cloud.sql.v1beta4.InstancesFailoverRequest
+	(*InstancesImportRequest)(nil),                                   // 97: google.cloud.sql.v1beta4.InstancesImportRequest
+	(*InstancesPreCheckMajorVersionUpgradeRequest)(nil),              // 98: google.cloud.sql.v1beta4.InstancesPreCheckMajorVersionUpgradeRequest
+	(*MySqlSyncConfig)(nil),                                          // 99: google.cloud.sql.v1beta4.MySqlSyncConfig
+	(*InstancesListResponse)(nil),                                    // 100: google.cloud.sql.v1beta4.InstancesListResponse
+	(*InstancesListServerCasResponse)(nil),                           // 101: google.cloud.sql.v1beta4.InstancesListServerCasResponse
+	(*InstancesListServerCertificatesResponse)(nil),                  // 102: google.cloud.sql.v1beta4.InstancesListServerCertificatesResponse
+	(*InstancesListEntraIdCertificatesResponse)(nil),                 // 103: google.cloud.sql.v1beta4.InstancesListEntraIdCertificatesResponse
+	(*InstancesRestoreBackupRequest)(nil),                            // 104: google.cloud.sql.v1beta4.InstancesRestoreBackupRequest
+	(*InstancesRotateServerCaRequest)(nil),                           // 105: google.cloud.sql.v1beta4.InstancesRotateServerCaRequest
+	(*InstancesRotateServerCertificateRequest)(nil),                  // 106: google.cloud.sql.v1beta4.InstancesRotateServerCertificateRequest
+	(*InstancesRotateEntraIdCertificateRequest)(nil),                 // 107: google.cloud.sql.v1beta4.InstancesRotateEntraIdCertificateRequest
+	(*InstancesTruncateLogRequest)(nil),                              // 108: google.cloud.sql.v1beta4.InstancesTruncateLogRequest
+	(*InstancesAcquireSsrsLeaseRequest)(nil),                         // 109: google.cloud.sql.v1beta4.InstancesAcquireSsrsLeaseRequest
+	(*PointInTimeRestoreContext)(nil),                                // 110: google.cloud.sql.v1beta4.PointInTimeRestoreContext
+	(*PerformDiskShrinkContext)(nil),                                 // 111: google.cloud.sql.v1beta4.PerformDiskShrinkContext
+	(*PreCheckResponse)(nil),                                         // 112: google.cloud.sql.v1beta4.PreCheckResponse
+	(*PreCheckMajorVersionUpgradeContext)(nil),                       // 113: google.cloud.sql.v1beta4.PreCheckMajorVersionUpgradeContext
+	(*SqlInstancesGetDiskShrinkConfigResponse)(nil),                  // 114: google.cloud.sql.v1beta4.SqlInstancesGetDiskShrinkConfigResponse
+	(*SqlInstancesVerifyExternalSyncSettingsResponse)(nil),           // 115: google.cloud.sql.v1beta4.SqlInstancesVerifyExternalSyncSettingsResponse
+	(*SqlExternalSyncSettingError)(nil),                              // 116: google.cloud.sql.v1beta4.SqlExternalSyncSettingError
+	(*IpConfiguration)(nil),                                          // 117: google.cloud.sql.v1beta4.IpConfiguration
+	(*PscConfig)(nil),                                                // 118: google.cloud.sql.v1beta4.PscConfig
+	(*PscAutoConnectionConfig)(nil),                                  // 119: google.cloud.sql.v1beta4.PscAutoConnectionConfig
+	(*IpMapping)(nil),                                                // 120: google.cloud.sql.v1beta4.IpMapping
+	(*LocationPreference)(nil),                                       // 121: google.cloud.sql.v1beta4.LocationPreference
+	(*MaintenanceWindow)(nil),                                        // 122: google.cloud.sql.v1beta4.MaintenanceWindow
+	(*DenyMaintenancePeriod)(nil),                                    // 123: google.cloud.sql.v1beta4.DenyMaintenancePeriod
+	(*InsightsConfig)(nil),                                           // 124: google.cloud.sql.v1beta4.InsightsConfig
+	(*MySqlReplicaConfiguration)(nil),                                // 125: google.cloud.sql.v1beta4.MySqlReplicaConfiguration
+	(*SelectedObjects)(nil),                                          // 126: google.cloud.sql.v1beta4.SelectedObjects
+	(*OnPremisesConfiguration)(nil),                                  // 127: google.cloud.sql.v1beta4.OnPremisesConfiguration
+	(*DiskEncryptionConfiguration)(nil),                              // 128: google.cloud.sql.v1beta4.DiskEncryptionConfiguration
+	(*AutoReencryptConfig)(nil),                                      // 129: google.cloud.sql.v1beta4.AutoReencryptConfig
+	(*DiskEncryptionStatus)(nil),                                     // 130: google.cloud.sql.v1beta4.DiskEncryptionStatus
+	(*SqlSubOperationType)(nil),                                      // 131: google.cloud.sql.v1beta4.SqlSubOperationType
+	(*Operation)(nil),                                                // 132: google.cloud.sql.v1beta4.Operation
+	(*OperationError)(nil),                                           // 133: google.cloud.sql.v1beta4.OperationError
+	(*OperationErrors)(nil),                                          // 134: google.cloud.sql.v1beta4.OperationErrors
+	(*PasswordValidationPolicy)(nil),                                 // 135: google.cloud.sql.v1beta4.PasswordValidationPolicy
+	(*SqlServerPasswordValidationPolicy)(nil),                        // 136: google.cloud.sql.v1beta4.SqlServerPasswordValidationPolicy
+	(*OperationsListResponse)(nil),                                   // 137: google.cloud.sql.v1beta4.OperationsListResponse
+	(*ReplicaConfiguration)(nil),                                     // 138: google.cloud.sql.v1beta4.ReplicaConfiguration
+	(*RestoreBackupContext)(nil),                                     // 139: google.cloud.sql.v1beta4.RestoreBackupContext
+	(*RotateServerCaContext)(nil),                                    // 140: google.cloud.sql.v1beta4.RotateServerCaContext
+	(*RotateServerCertificateContext)(nil),                           // 141: google.cloud.sql.v1beta4.RotateServerCertificateContext
+	(*RotateEntraIdCertificateContext)(nil),                          // 142: google.cloud.sql.v1beta4.RotateEntraIdCertificateContext
+	(*DataCacheConfig)(nil),                                          // 143: google.cloud.sql.v1beta4.DataCacheConfig
+	(*FinalBackupConfig)(nil),                                        // 144: google.cloud.sql.v1beta4.FinalBackupConfig
+	(*Settings)(nil),                                                 // 145: google.cloud.sql.v1beta4.Settings
+	(*PerformanceCaptureConfig)(nil),                                 // 146: google.cloud.sql.v1beta4.PerformanceCaptureConfig
+	(*AdvancedMachineFeatures)(nil),                                  // 147: google.cloud.sql.v1beta4.AdvancedMachineFeatures
+	(*SslCert)(nil),                                                  // 148: google.cloud.sql.v1beta4.SslCert
+	(*SslCertDetail)(nil),                                            // 149: google.cloud.sql.v1beta4.SslCertDetail
+	(*DNSEntry)(nil),                                                 // 150: google.cloud.sql.v1beta4.DNSEntry
+	(*CustomerManagedCertificate)(nil),                               // 151: google.cloud.sql.v1beta4.CustomerManagedCertificate
+	(*CustomerManagedCertificateConfig)(nil),                         // 152: google.cloud.sql.v1beta4.CustomerManagedCertificateConfig
+	(*SslCertsCreateEphemeralRequest)(nil),                           // 153: google.cloud.sql.v1beta4.SslCertsCreateEphemeralRequest
+	(*SslCertsInsertRequest)(nil),                                    // 154: google.cloud.sql.v1beta4.SslCertsInsertRequest
+	(*SqlInstancesRescheduleMaintenanceRequestBody)(nil),             // 155: google.cloud.sql.v1beta4.SqlInstancesRescheduleMaintenanceRequestBody
+	(*SslCertsInsertResponse)(nil),                                   // 156: google.cloud.sql.v1beta4.SslCertsInsertResponse
+	(*SslCertsListResponse)(nil),                                     // 157: google.cloud.sql.v1beta4.SslCertsListResponse
+	(*TruncateLogContext)(nil),                                       // 158: google.cloud.sql.v1beta4.TruncateLogContext
+	(*SqlActiveDirectoryConfig)(nil),                                 // 159: google.cloud.sql.v1beta4.SqlActiveDirectoryConfig
+	(*SqlServerAuditConfig)(nil),                                     // 160: google.cloud.sql.v1beta4.SqlServerAuditConfig
+	(*SqlServerEntraIdConfig)(nil),                                   // 161: google.cloud.sql.v1beta4.SqlServerEntraIdConfig
+	(*InitialUsersConfig)(nil),                                       // 162: google.cloud.sql.v1beta4.InitialUsersConfig
+	(*ConnectionPoolFlags)(nil),                                      // 163: google.cloud.sql.v1beta4.ConnectionPoolFlags
+	(*ReadPoolAutoScaleConfig)(nil),                                  // 164: google.cloud.sql.v1beta4.ReadPoolAutoScaleConfig
+	(*ConnectionPoolConfig)(nil),                                     // 165: google.cloud.sql.v1beta4.ConnectionPoolConfig
+	(*AcquireSsrsLeaseContext)(nil),                                  // 166: google.cloud.sql.v1beta4.AcquireSsrsLeaseContext
+	(*StartWorkloadCaptureContext)(nil),                              // 167: google.cloud.sql.v1beta4.StartWorkloadCaptureContext
+	(*StopWorkloadCaptureContext)(nil),                               // 168: google.cloud.sql.v1beta4.StopWorkloadCaptureContext
+	(*StartWorkloadReplayContext)(nil),                               // 169: google.cloud.sql.v1beta4.StartWorkloadReplayContext
+	(*StopWorkloadReplayContext)(nil),                                // 170: google.cloud.sql.v1beta4.StopWorkloadReplayContext
+	(*DatabaseInstance_SqlFailoverReplica)(nil),                      // 171: google.cloud.sql.v1beta4.DatabaseInstance.SqlFailoverReplica
+	(*DatabaseInstance_SqlScheduledMaintenance)(nil),                 // 172: google.cloud.sql.v1beta4.DatabaseInstance.SqlScheduledMaintenance
+	(*DatabaseInstance_SqlOutOfDiskReport)(nil),                      // 173: google.cloud.sql.v1beta4.DatabaseInstance.SqlOutOfDiskReport
+	(*DatabaseInstance_PoolNodeConfig)(nil),                          // 174: google.cloud.sql.v1beta4.DatabaseInstance.PoolNodeConfig
+	nil,                                                              // 175: google.cloud.sql.v1beta4.DatabaseInstance.TagsEntry
+	(*BlueGreenDeploymentInfo_SourceRole)(nil),                       // 176: google.cloud.sql.v1beta4.BlueGreenDeploymentInfo.SourceRole
+	(*BlueGreenDeploymentInfo_TargetRole)(nil),                       // 177: google.cloud.sql.v1beta4.BlueGreenDeploymentInfo.TargetRole
+	(*ExportContext_SqlCsvExportOptions)(nil),                        // 178: google.cloud.sql.v1beta4.ExportContext.SqlCsvExportOptions
+	(*ExportContext_SqlExportOptions)(nil),                           // 179: google.cloud.sql.v1beta4.ExportContext.SqlExportOptions
+	(*ExportContext_SqlBakExportOptions)(nil),                        // 180: google.cloud.sql.v1beta4.ExportContext.SqlBakExportOptions
+	(*ExportContext_SqlTdeExportOptions)(nil),                        // 181: google.cloud.sql.v1beta4.ExportContext.SqlTdeExportOptions
+	(*ExportContext_SqlExportOptions_MysqlExportOptions)(nil),        // 182: google.cloud.sql.v1beta4.ExportContext.SqlExportOptions.MysqlExportOptions
+	(*ExportContext_SqlExportOptions_PostgresExportOptions)(nil),     // 183: google.cloud.sql.v1beta4.ExportContext.SqlExportOptions.PostgresExportOptions
+	(*ImportContext_SqlImportOptions)(nil),                           // 184: google.cloud.sql.v1beta4.ImportContext.SqlImportOptions
+	(*ImportContext_SqlCsvImportOptions)(nil),                        // 185: google.cloud.sql.v1beta4.ImportContext.SqlCsvImportOptions
+	(*ImportContext_SqlBakImportOptions)(nil),                        // 186: google.cloud.sql.v1beta4.ImportContext.SqlBakImportOptions
+	(*ImportContext_SqlTdeImportOptions)(nil),                        // 187: google.cloud.sql.v1beta4.ImportContext.SqlTdeImportOptions
+	(*ImportContext_SqlImportOptions_PostgresImportOptions)(nil),     // 188: google.cloud.sql.v1beta4.ImportContext.SqlImportOptions.PostgresImportOptions
+	(*ImportContext_SqlBakImportOptions_EncryptionOptions)(nil),      // 189: google.cloud.sql.v1beta4.ImportContext.SqlBakImportOptions.EncryptionOptions
+	nil, // 190: google.cloud.sql.v1beta4.Settings.UserLabelsEntry
+	(*SqlInstancesRescheduleMaintenanceRequestBody_Reschedule)(nil), // 191: google.cloud.sql.v1beta4.SqlInstancesRescheduleMaintenanceRequestBody.Reschedule
+	(*InitialUsersConfig_InitialUser)(nil),                          // 192: google.cloud.sql.v1beta4.InitialUsersConfig.InitialUser
+	(*ReadPoolAutoScaleConfig_TargetMetric)(nil),                    // 193: google.cloud.sql.v1beta4.ReadPoolAutoScaleConfig.TargetMetric
+	(*timestamppb.Timestamp)(nil),                                   // 194: google.protobuf.Timestamp
+	(*wrapperspb.Int32Value)(nil),                                   // 195: google.protobuf.Int32Value
+	(*wrapperspb.BoolValue)(nil),                                    // 196: google.protobuf.BoolValue
+	(*interval.Interval)(nil),                                       // 197: google.type.Interval
+	(*wrapperspb.Int64Value)(nil),                                   // 198: google.protobuf.Int64Value
+	(*durationpb.Duration)(nil),                                     // 199: google.protobuf.Duration
 }
 var file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_depIdxs = []int32{
-	190, // 0: google.cloud.sql.v1beta4.AclEntry.expiration_time:type_name -> google.protobuf.Timestamp
+	194, // 0: google.cloud.sql.v1beta4.AclEntry.expiration_time:type_name -> google.protobuf.Timestamp
 	21,  // 1: google.cloud.sql.v1beta4.ApiWarning.code:type_name -> google.cloud.sql.v1beta4.ApiWarning.SqlApiWarningCode
 	22,  // 2: google.cloud.sql.v1beta4.BackupRetentionSettings.retention_unit:type_name -> google.cloud.sql.v1beta4.BackupRetentionSettings.RetentionUnit
-	191, // 3: google.cloud.sql.v1beta4.BackupRetentionSettings.retained_backups:type_name -> google.protobuf.Int32Value
-	192, // 4: google.cloud.sql.v1beta4.BackupConfiguration.enabled:type_name -> google.protobuf.BoolValue
-	192, // 5: google.cloud.sql.v1beta4.BackupConfiguration.binary_log_enabled:type_name -> google.protobuf.BoolValue
-	192, // 6: google.cloud.sql.v1beta4.BackupConfiguration.replication_log_archiving_enabled:type_name -> google.protobuf.BoolValue
-	192, // 7: google.cloud.sql.v1beta4.BackupConfiguration.point_in_time_recovery_enabled:type_name -> google.protobuf.BoolValue
-	191, // 8: google.cloud.sql.v1beta4.BackupConfiguration.transaction_log_retention_days:type_name -> google.protobuf.Int32Value
-	59,  // 9: google.cloud.sql.v1beta4.BackupConfiguration.backup_retention_settings:type_name -> google.cloud.sql.v1beta4.BackupRetentionSettings
+	195, // 3: google.cloud.sql.v1beta4.BackupRetentionSettings.retained_backups:type_name -> google.protobuf.Int32Value
+	196, // 4: google.cloud.sql.v1beta4.BackupConfiguration.enabled:type_name -> google.protobuf.BoolValue
+	196, // 5: google.cloud.sql.v1beta4.BackupConfiguration.binary_log_enabled:type_name -> google.protobuf.BoolValue
+	196, // 6: google.cloud.sql.v1beta4.BackupConfiguration.replication_log_archiving_enabled:type_name -> google.protobuf.BoolValue
+	196, // 7: google.cloud.sql.v1beta4.BackupConfiguration.point_in_time_recovery_enabled:type_name -> google.protobuf.BoolValue
+	195, // 8: google.cloud.sql.v1beta4.BackupConfiguration.transaction_log_retention_days:type_name -> google.protobuf.Int32Value
+	61,  // 9: google.cloud.sql.v1beta4.BackupConfiguration.backup_retention_settings:type_name -> google.cloud.sql.v1beta4.BackupRetentionSettings
 	23,  // 10: google.cloud.sql.v1beta4.BackupConfiguration.transactional_log_storage_state:type_name -> google.cloud.sql.v1beta4.BackupConfiguration.TransactionalLogStorageState
 	24,  // 11: google.cloud.sql.v1beta4.BackupConfiguration.backup_tier:type_name -> google.cloud.sql.v1beta4.BackupConfiguration.BackupTier
 	6,   // 12: google.cloud.sql.v1beta4.BackupRun.status:type_name -> google.cloud.sql.v1beta4.SqlBackupRunStatus
-	190, // 13: google.cloud.sql.v1beta4.BackupRun.enqueued_time:type_name -> google.protobuf.Timestamp
-	190, // 14: google.cloud.sql.v1beta4.BackupRun.start_time:type_name -> google.protobuf.Timestamp
-	190, // 15: google.cloud.sql.v1beta4.BackupRun.end_time:type_name -> google.protobuf.Timestamp
-	130, // 16: google.cloud.sql.v1beta4.BackupRun.error:type_name -> google.cloud.sql.v1beta4.OperationError
+	194, // 13: google.cloud.sql.v1beta4.BackupRun.enqueued_time:type_name -> google.protobuf.Timestamp
+	194, // 14: google.cloud.sql.v1beta4.BackupRun.start_time:type_name -> google.protobuf.Timestamp
+	194, // 15: google.cloud.sql.v1beta4.BackupRun.end_time:type_name -> google.protobuf.Timestamp
+	133, // 16: google.cloud.sql.v1beta4.BackupRun.error:type_name -> google.cloud.sql.v1beta4.OperationError
 	7,   // 17: google.cloud.sql.v1beta4.BackupRun.type:type_name -> google.cloud.sql.v1beta4.SqlBackupRunType
-	190, // 18: google.cloud.sql.v1beta4.BackupRun.window_start_time:type_name -> google.protobuf.Timestamp
+	194, // 18: google.cloud.sql.v1beta4.BackupRun.window_start_time:type_name -> google.protobuf.Timestamp
 	12,  // 19: google.cloud.sql.v1beta4.BackupRun.database_version:type_name -> google.cloud.sql.v1beta4.SqlDatabaseVersion
-	126, // 20: google.cloud.sql.v1beta4.BackupRun.disk_encryption_configuration:type_name -> google.cloud.sql.v1beta4.DiskEncryptionConfiguration
-	127, // 21: google.cloud.sql.v1beta4.BackupRun.disk_encryption_status:type_name -> google.cloud.sql.v1beta4.DiskEncryptionStatus
+	128, // 20: google.cloud.sql.v1beta4.BackupRun.disk_encryption_configuration:type_name -> google.cloud.sql.v1beta4.DiskEncryptionConfiguration
+	130, // 21: google.cloud.sql.v1beta4.BackupRun.disk_encryption_status:type_name -> google.cloud.sql.v1beta4.DiskEncryptionStatus
 	8,   // 22: google.cloud.sql.v1beta4.BackupRun.backup_kind:type_name -> google.cloud.sql.v1beta4.SqlBackupKind
 	25,  // 23: google.cloud.sql.v1beta4.Backup.type:type_name -> google.cloud.sql.v1beta4.Backup.SqlBackupType
-	193, // 24: google.cloud.sql.v1beta4.Backup.backup_interval:type_name -> google.type.Interval
+	197, // 24: google.cloud.sql.v1beta4.Backup.backup_interval:type_name -> google.type.Interval
 	26,  // 25: google.cloud.sql.v1beta4.Backup.state:type_name -> google.cloud.sql.v1beta4.Backup.SqlBackupState
-	130, // 26: google.cloud.sql.v1beta4.Backup.error:type_name -> google.cloud.sql.v1beta4.OperationError
+	133, // 26: google.cloud.sql.v1beta4.Backup.error:type_name -> google.cloud.sql.v1beta4.OperationError
 	8,   // 27: google.cloud.sql.v1beta4.Backup.backup_kind:type_name -> google.cloud.sql.v1beta4.SqlBackupKind
-	190, // 28: google.cloud.sql.v1beta4.Backup.expiry_time:type_name -> google.protobuf.Timestamp
+	194, // 28: google.cloud.sql.v1beta4.Backup.expiry_time:type_name -> google.protobuf.Timestamp
 	12,  // 29: google.cloud.sql.v1beta4.Backup.database_version:type_name -> google.cloud.sql.v1beta4.SqlDatabaseVersion
-	190, // 30: google.cloud.sql.v1beta4.Backup.instance_deletion_time:type_name -> google.protobuf.Timestamp
-	72,  // 31: google.cloud.sql.v1beta4.Backup.instance_settings:type_name -> google.cloud.sql.v1beta4.DatabaseInstance
-	192, // 32: google.cloud.sql.v1beta4.Backup.satisfies_pzs:type_name -> google.protobuf.BoolValue
-	192, // 33: google.cloud.sql.v1beta4.Backup.satisfies_pzi:type_name -> google.protobuf.BoolValue
-	61,  // 34: google.cloud.sql.v1beta4.BackupRunsListResponse.items:type_name -> google.cloud.sql.v1beta4.BackupRun
-	64,  // 35: google.cloud.sql.v1beta4.CloneContext.bin_log_coordinates:type_name -> google.cloud.sql.v1beta4.BinLogCoordinates
-	190, // 36: google.cloud.sql.v1beta4.CloneContext.point_in_time:type_name -> google.protobuf.Timestamp
-	190, // 37: google.cloud.sql.v1beta4.CloneContext.source_instance_deletion_time:type_name -> google.protobuf.Timestamp
-	68,  // 38: google.cloud.sql.v1beta4.Database.sqlserver_database_details:type_name -> google.cloud.sql.v1beta4.SqlServerDatabaseDetails
+	194, // 30: google.cloud.sql.v1beta4.Backup.instance_deletion_time:type_name -> google.protobuf.Timestamp
+	74,  // 31: google.cloud.sql.v1beta4.Backup.instance_settings:type_name -> google.cloud.sql.v1beta4.DatabaseInstance
+	196, // 32: google.cloud.sql.v1beta4.Backup.satisfies_pzs:type_name -> google.protobuf.BoolValue
+	196, // 33: google.cloud.sql.v1beta4.Backup.satisfies_pzi:type_name -> google.protobuf.BoolValue
+	63,  // 34: google.cloud.sql.v1beta4.BackupRunsListResponse.items:type_name -> google.cloud.sql.v1beta4.BackupRun
+	66,  // 35: google.cloud.sql.v1beta4.CloneContext.bin_log_coordinates:type_name -> google.cloud.sql.v1beta4.BinLogCoordinates
+	194, // 36: google.cloud.sql.v1beta4.CloneContext.point_in_time:type_name -> google.protobuf.Timestamp
+	194, // 37: google.cloud.sql.v1beta4.CloneContext.source_instance_deletion_time:type_name -> google.protobuf.Timestamp
+	70,  // 38: google.cloud.sql.v1beta4.Database.sqlserver_database_details:type_name -> google.cloud.sql.v1beta4.SqlServerDatabaseDetails
 	27,  // 39: google.cloud.sql.v1beta4.DatabaseInstance.state:type_name -> google.cloud.sql.v1beta4.DatabaseInstance.SqlInstanceState
 	12,  // 40: google.cloud.sql.v1beta4.DatabaseInstance.database_version:type_name -> google.cloud.sql.v1beta4.SqlDatabaseVersion
-	141, // 41: google.cloud.sql.v1beta4.DatabaseInstance.settings:type_name -> google.cloud.sql.v1beta4.Settings
-	167, // 42: google.cloud.sql.v1beta4.DatabaseInstance.failover_replica:type_name -> google.cloud.sql.v1beta4.DatabaseInstance.SqlFailoverReplica
-	194, // 43: google.cloud.sql.v1beta4.DatabaseInstance.max_disk_size:type_name -> google.protobuf.Int64Value
-	194, // 44: google.cloud.sql.v1beta4.DatabaseInstance.current_disk_size:type_name -> google.protobuf.Int64Value
-	118, // 45: google.cloud.sql.v1beta4.DatabaseInstance.ip_addresses:type_name -> google.cloud.sql.v1beta4.IpMapping
-	144, // 46: google.cloud.sql.v1beta4.DatabaseInstance.server_ca_cert:type_name -> google.cloud.sql.v1beta4.SslCert
+	145, // 41: google.cloud.sql.v1beta4.DatabaseInstance.settings:type_name -> google.cloud.sql.v1beta4.Settings
+	171, // 42: google.cloud.sql.v1beta4.DatabaseInstance.failover_replica:type_name -> google.cloud.sql.v1beta4.DatabaseInstance.SqlFailoverReplica
+	198, // 43: google.cloud.sql.v1beta4.DatabaseInstance.max_disk_size:type_name -> google.protobuf.Int64Value
+	198, // 44: google.cloud.sql.v1beta4.DatabaseInstance.current_disk_size:type_name -> google.protobuf.Int64Value
+	120, // 45: google.cloud.sql.v1beta4.DatabaseInstance.ip_addresses:type_name -> google.cloud.sql.v1beta4.IpMapping
+	148, // 46: google.cloud.sql.v1beta4.DatabaseInstance.server_ca_cert:type_name -> google.cloud.sql.v1beta4.SslCert
 	11,  // 47: google.cloud.sql.v1beta4.DatabaseInstance.instance_type:type_name -> google.cloud.sql.v1beta4.SqlInstanceType
-	125, // 48: google.cloud.sql.v1beta4.DatabaseInstance.on_premises_configuration:type_name -> google.cloud.sql.v1beta4.OnPremisesConfiguration
-	134, // 49: google.cloud.sql.v1beta4.DatabaseInstance.replica_configuration:type_name -> google.cloud.sql.v1beta4.ReplicaConfiguration
+	127, // 48: google.cloud.sql.v1beta4.DatabaseInstance.on_premises_configuration:type_name -> google.cloud.sql.v1beta4.OnPremisesConfiguration
+	138, // 49: google.cloud.sql.v1beta4.DatabaseInstance.replica_configuration:type_name -> google.cloud.sql.v1beta4.ReplicaConfiguration
 	9,   // 50: google.cloud.sql.v1beta4.DatabaseInstance.backend_type:type_name -> google.cloud.sql.v1beta4.SqlBackendType
 	13,  // 51: google.cloud.sql.v1beta4.DatabaseInstance.suspension_reason:type_name -> google.cloud.sql.v1beta4.SqlSuspensionReason
-	126, // 52: google.cloud.sql.v1beta4.DatabaseInstance.disk_encryption_configuration:type_name -> google.cloud.sql.v1beta4.DiskEncryptionConfiguration
-	127, // 53: google.cloud.sql.v1beta4.DatabaseInstance.disk_encryption_status:type_name -> google.cloud.sql.v1beta4.DiskEncryptionStatus
-	168, // 54: google.cloud.sql.v1beta4.DatabaseInstance.scheduled_maintenance:type_name -> google.cloud.sql.v1beta4.DatabaseInstance.SqlScheduledMaintenance
-	192, // 55: google.cloud.sql.v1beta4.DatabaseInstance.satisfies_pzs:type_name -> google.protobuf.BoolValue
-	169, // 56: google.cloud.sql.v1beta4.DatabaseInstance.out_of_disk_report:type_name -> google.cloud.sql.v1beta4.DatabaseInstance.SqlOutOfDiskReport
-	190, // 57: google.cloud.sql.v1beta4.DatabaseInstance.create_time:type_name -> google.protobuf.Timestamp
-	79,  // 58: google.cloud.sql.v1beta4.DatabaseInstance.upgradable_database_versions:type_name -> google.cloud.sql.v1beta4.AvailableDatabaseVersion
+	128, // 52: google.cloud.sql.v1beta4.DatabaseInstance.disk_encryption_configuration:type_name -> google.cloud.sql.v1beta4.DiskEncryptionConfiguration
+	130, // 53: google.cloud.sql.v1beta4.DatabaseInstance.disk_encryption_status:type_name -> google.cloud.sql.v1beta4.DiskEncryptionStatus
+	172, // 54: google.cloud.sql.v1beta4.DatabaseInstance.scheduled_maintenance:type_name -> google.cloud.sql.v1beta4.DatabaseInstance.SqlScheduledMaintenance
+	196, // 55: google.cloud.sql.v1beta4.DatabaseInstance.satisfies_pzs:type_name -> google.protobuf.BoolValue
+	173, // 56: google.cloud.sql.v1beta4.DatabaseInstance.out_of_disk_report:type_name -> google.cloud.sql.v1beta4.DatabaseInstance.SqlOutOfDiskReport
+	194, // 57: google.cloud.sql.v1beta4.DatabaseInstance.create_time:type_name -> google.protobuf.Timestamp
+	81,  // 58: google.cloud.sql.v1beta4.DatabaseInstance.upgradable_database_versions:type_name -> google.cloud.sql.v1beta4.AvailableDatabaseVersion
 	28,  // 59: google.cloud.sql.v1beta4.DatabaseInstance.sql_network_architecture:type_name -> google.cloud.sql.v1beta4.DatabaseInstance.SqlNetworkArchitecture
-	78,  // 60: google.cloud.sql.v1beta4.DatabaseInstance.replication_cluster:type_name -> google.cloud.sql.v1beta4.ReplicationCluster
-	77,  // 61: google.cloud.sql.v1beta4.DatabaseInstance.gemini_config:type_name -> google.cloud.sql.v1beta4.GeminiInstanceConfig
-	192, // 62: google.cloud.sql.v1beta4.DatabaseInstance.satisfies_pzi:type_name -> google.protobuf.BoolValue
-	192, // 63: google.cloud.sql.v1beta4.DatabaseInstance.switch_transaction_logs_to_cloud_storage_enabled:type_name -> google.protobuf.BoolValue
-	192, // 64: google.cloud.sql.v1beta4.DatabaseInstance.include_replicas_for_major_version_upgrade:type_name -> google.protobuf.BoolValue
-	192, // 65: google.cloud.sql.v1beta4.DatabaseInstance.skip_precheck:type_name -> google.protobuf.BoolValue
-	171, // 66: google.cloud.sql.v1beta4.DatabaseInstance.tags:type_name -> google.cloud.sql.v1beta4.DatabaseInstance.TagsEntry
-	170, // 67: google.cloud.sql.v1beta4.DatabaseInstance.nodes:type_name -> google.cloud.sql.v1beta4.DatabaseInstance.PoolNodeConfig
-	76,  // 68: google.cloud.sql.v1beta4.DatabaseInstance.dns_names:type_name -> google.cloud.sql.v1beta4.DnsNameMapping
-	73,  // 69: google.cloud.sql.v1beta4.DatabaseInstance.deployment_info:type_name -> google.cloud.sql.v1beta4.BlueGreenDeploymentInfo
-	192, // 70: google.cloud.sql.v1beta4.DatabaseInstance.database_center_integration_enabled:type_name -> google.protobuf.BoolValue
+	80,  // 60: google.cloud.sql.v1beta4.DatabaseInstance.replication_cluster:type_name -> google.cloud.sql.v1beta4.ReplicationCluster
+	79,  // 61: google.cloud.sql.v1beta4.DatabaseInstance.gemini_config:type_name -> google.cloud.sql.v1beta4.GeminiInstanceConfig
+	196, // 62: google.cloud.sql.v1beta4.DatabaseInstance.satisfies_pzi:type_name -> google.protobuf.BoolValue
+	196, // 63: google.cloud.sql.v1beta4.DatabaseInstance.switch_transaction_logs_to_cloud_storage_enabled:type_name -> google.protobuf.BoolValue
+	196, // 64: google.cloud.sql.v1beta4.DatabaseInstance.include_replicas_for_major_version_upgrade:type_name -> google.protobuf.BoolValue
+	196, // 65: google.cloud.sql.v1beta4.DatabaseInstance.skip_precheck:type_name -> google.protobuf.BoolValue
+	175, // 66: google.cloud.sql.v1beta4.DatabaseInstance.tags:type_name -> google.cloud.sql.v1beta4.DatabaseInstance.TagsEntry
+	174, // 67: google.cloud.sql.v1beta4.DatabaseInstance.nodes:type_name -> google.cloud.sql.v1beta4.DatabaseInstance.PoolNodeConfig
+	78,  // 68: google.cloud.sql.v1beta4.DatabaseInstance.dns_names:type_name -> google.cloud.sql.v1beta4.DnsNameMapping
+	75,  // 69: google.cloud.sql.v1beta4.DatabaseInstance.deployment_info:type_name -> google.cloud.sql.v1beta4.BlueGreenDeploymentInfo
+	196, // 70: google.cloud.sql.v1beta4.DatabaseInstance.database_center_integration_enabled:type_name -> google.protobuf.BoolValue
 	29,  // 71: google.cloud.sql.v1beta4.DatabaseInstance.database_center_integration:type_name -> google.cloud.sql.v1beta4.DatabaseInstance.DatabaseCenterIntegration
-	74,  // 72: google.cloud.sql.v1beta4.DatabaseInstance.workload_replay_config:type_name -> google.cloud.sql.v1beta4.WorkloadReplayConfig
-	75,  // 73: google.cloud.sql.v1beta4.DatabaseInstance.workload_capture_config:type_name -> google.cloud.sql.v1beta4.WorkloadCaptureConfig
-	172, // 74: google.cloud.sql.v1beta4.BlueGreenDeploymentInfo.source:type_name -> google.cloud.sql.v1beta4.BlueGreenDeploymentInfo.SourceRole
-	173, // 75: google.cloud.sql.v1beta4.BlueGreenDeploymentInfo.target:type_name -> google.cloud.sql.v1beta4.BlueGreenDeploymentInfo.TargetRole
+	76,  // 72: google.cloud.sql.v1beta4.DatabaseInstance.workload_replay_config:type_name -> google.cloud.sql.v1beta4.WorkloadReplayConfig
+	77,  // 73: google.cloud.sql.v1beta4.DatabaseInstance.workload_capture_config:type_name -> google.cloud.sql.v1beta4.WorkloadCaptureConfig
+	176, // 74: google.cloud.sql.v1beta4.BlueGreenDeploymentInfo.source:type_name -> google.cloud.sql.v1beta4.BlueGreenDeploymentInfo.SourceRole
+	177, // 75: google.cloud.sql.v1beta4.BlueGreenDeploymentInfo.target:type_name -> google.cloud.sql.v1beta4.BlueGreenDeploymentInfo.TargetRole
 	31,  // 76: google.cloud.sql.v1beta4.BlueGreenDeploymentInfo.state:type_name -> google.cloud.sql.v1beta4.BlueGreenDeploymentInfo.State
 	32,  // 77: google.cloud.sql.v1beta4.WorkloadReplayConfig.replay_mode:type_name -> google.cloud.sql.v1beta4.WorkloadReplayConfig.ReplayMode
 	33,  // 78: google.cloud.sql.v1beta4.WorkloadReplayConfig.state:type_name -> google.cloud.sql.v1beta4.WorkloadReplayConfig.State
-	190, // 79: google.cloud.sql.v1beta4.WorkloadReplayConfig.start_time:type_name -> google.protobuf.Timestamp
-	190, // 80: google.cloud.sql.v1beta4.WorkloadReplayConfig.end_time:type_name -> google.protobuf.Timestamp
+	194, // 79: google.cloud.sql.v1beta4.WorkloadReplayConfig.start_time:type_name -> google.protobuf.Timestamp
+	194, // 80: google.cloud.sql.v1beta4.WorkloadReplayConfig.end_time:type_name -> google.protobuf.Timestamp
 	34,  // 81: google.cloud.sql.v1beta4.WorkloadCaptureConfig.capture_mode:type_name -> google.cloud.sql.v1beta4.WorkloadCaptureConfig.CaptureMode
 	35,  // 82: google.cloud.sql.v1beta4.WorkloadCaptureConfig.state:type_name -> google.cloud.sql.v1beta4.WorkloadCaptureConfig.State
-	190, // 83: google.cloud.sql.v1beta4.WorkloadCaptureConfig.start_time:type_name -> google.protobuf.Timestamp
-	190, // 84: google.cloud.sql.v1beta4.WorkloadCaptureConfig.end_time:type_name -> google.protobuf.Timestamp
-	195, // 85: google.cloud.sql.v1beta4.WorkloadCaptureConfig.max_capture_duration:type_name -> google.protobuf.Duration
+	194, // 83: google.cloud.sql.v1beta4.WorkloadCaptureConfig.start_time:type_name -> google.protobuf.Timestamp
+	194, // 84: google.cloud.sql.v1beta4.WorkloadCaptureConfig.end_time:type_name -> google.protobuf.Timestamp
+	199, // 85: google.cloud.sql.v1beta4.WorkloadCaptureConfig.max_capture_duration:type_name -> google.protobuf.Duration
 	36,  // 86: google.cloud.sql.v1beta4.DnsNameMapping.connection_type:type_name -> google.cloud.sql.v1beta4.DnsNameMapping.ConnectionType
 	37,  // 87: google.cloud.sql.v1beta4.DnsNameMapping.dns_scope:type_name -> google.cloud.sql.v1beta4.DnsNameMapping.DnsScope
 	38,  // 88: google.cloud.sql.v1beta4.DnsNameMapping.record_manager:type_name -> google.cloud.sql.v1beta4.DnsNameMapping.RecordManager
-	67,  // 89: google.cloud.sql.v1beta4.DatabasesListResponse.items:type_name -> google.cloud.sql.v1beta4.Database
-	83,  // 90: google.cloud.sql.v1beta4.DemoteMasterConfiguration.mysql_replica_configuration:type_name -> google.cloud.sql.v1beta4.DemoteMasterMySqlReplicaConfiguration
-	192, // 91: google.cloud.sql.v1beta4.DemoteMasterContext.verify_gtid_consistency:type_name -> google.protobuf.BoolValue
-	81,  // 92: google.cloud.sql.v1beta4.DemoteMasterContext.replica_configuration:type_name -> google.cloud.sql.v1beta4.DemoteMasterConfiguration
-	175, // 93: google.cloud.sql.v1beta4.ExportContext.sql_export_options:type_name -> google.cloud.sql.v1beta4.ExportContext.SqlExportOptions
-	174, // 94: google.cloud.sql.v1beta4.ExportContext.csv_export_options:type_name -> google.cloud.sql.v1beta4.ExportContext.SqlCsvExportOptions
+	69,  // 89: google.cloud.sql.v1beta4.DatabasesListResponse.items:type_name -> google.cloud.sql.v1beta4.Database
+	85,  // 90: google.cloud.sql.v1beta4.DemoteMasterConfiguration.mysql_replica_configuration:type_name -> google.cloud.sql.v1beta4.DemoteMasterMySqlReplicaConfiguration
+	196, // 91: google.cloud.sql.v1beta4.DemoteMasterContext.verify_gtid_consistency:type_name -> google.protobuf.BoolValue
+	83,  // 92: google.cloud.sql.v1beta4.DemoteMasterContext.replica_configuration:type_name -> google.cloud.sql.v1beta4.DemoteMasterConfiguration
+	179, // 93: google.cloud.sql.v1beta4.ExportContext.sql_export_options:type_name -> google.cloud.sql.v1beta4.ExportContext.SqlExportOptions
+	178, // 94: google.cloud.sql.v1beta4.ExportContext.csv_export_options:type_name -> google.cloud.sql.v1beta4.ExportContext.SqlCsvExportOptions
 	0,   // 95: google.cloud.sql.v1beta4.ExportContext.file_type:type_name -> google.cloud.sql.v1beta4.SqlFileType
-	192, // 96: google.cloud.sql.v1beta4.ExportContext.offload:type_name -> google.protobuf.BoolValue
-	176, // 97: google.cloud.sql.v1beta4.ExportContext.bak_export_options:type_name -> google.cloud.sql.v1beta4.ExportContext.SqlBakExportOptions
-	177, // 98: google.cloud.sql.v1beta4.ExportContext.tde_export_options:type_name -> google.cloud.sql.v1beta4.ExportContext.SqlTdeExportOptions
+	196, // 96: google.cloud.sql.v1beta4.ExportContext.offload:type_name -> google.protobuf.BoolValue
+	180, // 97: google.cloud.sql.v1beta4.ExportContext.bak_export_options:type_name -> google.cloud.sql.v1beta4.ExportContext.SqlBakExportOptions
+	181, // 98: google.cloud.sql.v1beta4.ExportContext.tde_export_options:type_name -> google.cloud.sql.v1beta4.ExportContext.SqlTdeExportOptions
 	19,  // 99: google.cloud.sql.v1beta4.Flag.type:type_name -> google.cloud.sql.v1beta4.SqlFlagType
 	12,  // 100: google.cloud.sql.v1beta4.Flag.applies_to:type_name -> google.cloud.sql.v1beta4.SqlDatabaseVersion
-	194, // 101: google.cloud.sql.v1beta4.Flag.min_value:type_name -> google.protobuf.Int64Value
-	194, // 102: google.cloud.sql.v1beta4.Flag.max_value:type_name -> google.protobuf.Int64Value
-	192, // 103: google.cloud.sql.v1beta4.Flag.requires_restart:type_name -> google.protobuf.BoolValue
-	192, // 104: google.cloud.sql.v1beta4.Flag.in_beta:type_name -> google.protobuf.BoolValue
+	198, // 101: google.cloud.sql.v1beta4.Flag.min_value:type_name -> google.protobuf.Int64Value
+	198, // 102: google.cloud.sql.v1beta4.Flag.max_value:type_name -> google.protobuf.Int64Value
+	196, // 103: google.cloud.sql.v1beta4.Flag.requires_restart:type_name -> google.protobuf.BoolValue
+	196, // 104: google.cloud.sql.v1beta4.Flag.in_beta:type_name -> google.protobuf.BoolValue
 	20,  // 105: google.cloud.sql.v1beta4.Flag.flag_scope:type_name -> google.cloud.sql.v1beta4.SqlFlagScope
-	194, // 106: google.cloud.sql.v1beta4.Flag.recommended_int_value:type_name -> google.protobuf.Int64Value
-	87,  // 107: google.cloud.sql.v1beta4.FlagsListResponse.items:type_name -> google.cloud.sql.v1beta4.Flag
+	198, // 106: google.cloud.sql.v1beta4.Flag.recommended_int_value:type_name -> google.protobuf.Int64Value
+	89,  // 107: google.cloud.sql.v1beta4.FlagsListResponse.items:type_name -> google.cloud.sql.v1beta4.Flag
 	0,   // 108: google.cloud.sql.v1beta4.ImportContext.file_type:type_name -> google.cloud.sql.v1beta4.SqlFileType
-	181, // 109: google.cloud.sql.v1beta4.ImportContext.csv_import_options:type_name -> google.cloud.sql.v1beta4.ImportContext.SqlCsvImportOptions
-	182, // 110: google.cloud.sql.v1beta4.ImportContext.bak_import_options:type_name -> google.cloud.sql.v1beta4.ImportContext.SqlBakImportOptions
-	180, // 111: google.cloud.sql.v1beta4.ImportContext.sql_import_options:type_name -> google.cloud.sql.v1beta4.ImportContext.SqlImportOptions
-	183, // 112: google.cloud.sql.v1beta4.ImportContext.tde_import_options:type_name -> google.cloud.sql.v1beta4.ImportContext.SqlTdeImportOptions
-	66,  // 113: google.cloud.sql.v1beta4.InstancesCloneRequest.clone_context:type_name -> google.cloud.sql.v1beta4.CloneContext
-	82,  // 114: google.cloud.sql.v1beta4.InstancesDemoteMasterRequest.demote_master_context:type_name -> google.cloud.sql.v1beta4.DemoteMasterContext
-	84,  // 115: google.cloud.sql.v1beta4.InstancesDemoteRequest.demote_context:type_name -> google.cloud.sql.v1beta4.DemoteContext
-	85,  // 116: google.cloud.sql.v1beta4.InstancesExportRequest.export_context:type_name -> google.cloud.sql.v1beta4.ExportContext
-	86,  // 117: google.cloud.sql.v1beta4.InstancesFailoverRequest.failover_context:type_name -> google.cloud.sql.v1beta4.FailoverContext
-	89,  // 118: google.cloud.sql.v1beta4.InstancesImportRequest.import_context:type_name -> google.cloud.sql.v1beta4.ImportContext
-	111, // 119: google.cloud.sql.v1beta4.InstancesPreCheckMajorVersionUpgradeRequest.pre_check_major_version_upgrade_context:type_name -> google.cloud.sql.v1beta4.PreCheckMajorVersionUpgradeContext
-	70,  // 120: google.cloud.sql.v1beta4.MySqlSyncConfig.initial_sync_flags:type_name -> google.cloud.sql.v1beta4.SyncFlags
-	58,  // 121: google.cloud.sql.v1beta4.InstancesListResponse.warnings:type_name -> google.cloud.sql.v1beta4.ApiWarning
-	72,  // 122: google.cloud.sql.v1beta4.InstancesListResponse.items:type_name -> google.cloud.sql.v1beta4.DatabaseInstance
-	144, // 123: google.cloud.sql.v1beta4.InstancesListServerCasResponse.certs:type_name -> google.cloud.sql.v1beta4.SslCert
-	144, // 124: google.cloud.sql.v1beta4.InstancesListServerCertificatesResponse.ca_certs:type_name -> google.cloud.sql.v1beta4.SslCert
-	144, // 125: google.cloud.sql.v1beta4.InstancesListServerCertificatesResponse.server_certs:type_name -> google.cloud.sql.v1beta4.SslCert
-	144, // 126: google.cloud.sql.v1beta4.InstancesListEntraIdCertificatesResponse.certs:type_name -> google.cloud.sql.v1beta4.SslCert
-	135, // 127: google.cloud.sql.v1beta4.InstancesRestoreBackupRequest.restore_backup_context:type_name -> google.cloud.sql.v1beta4.RestoreBackupContext
-	72,  // 128: google.cloud.sql.v1beta4.InstancesRestoreBackupRequest.restore_instance_settings:type_name -> google.cloud.sql.v1beta4.DatabaseInstance
-	136, // 129: google.cloud.sql.v1beta4.InstancesRotateServerCaRequest.rotate_server_ca_context:type_name -> google.cloud.sql.v1beta4.RotateServerCaContext
-	137, // 130: google.cloud.sql.v1beta4.InstancesRotateServerCertificateRequest.rotate_server_certificate_context:type_name -> google.cloud.sql.v1beta4.RotateServerCertificateContext
-	138, // 131: google.cloud.sql.v1beta4.InstancesRotateEntraIdCertificateRequest.rotate_entra_id_certificate_context:type_name -> google.cloud.sql.v1beta4.RotateEntraIdCertificateContext
-	154, // 132: google.cloud.sql.v1beta4.InstancesTruncateLogRequest.truncate_log_context:type_name -> google.cloud.sql.v1beta4.TruncateLogContext
-	162, // 133: google.cloud.sql.v1beta4.InstancesAcquireSsrsLeaseRequest.acquire_ssrs_lease_context:type_name -> google.cloud.sql.v1beta4.AcquireSsrsLeaseContext
-	190, // 134: google.cloud.sql.v1beta4.PointInTimeRestoreContext.point_in_time:type_name -> google.protobuf.Timestamp
-	72,  // 135: google.cloud.sql.v1beta4.PointInTimeRestoreContext.target_instance_settings:type_name -> google.cloud.sql.v1beta4.DatabaseInstance
+	185, // 109: google.cloud.sql.v1beta4.ImportContext.csv_import_options:type_name -> google.cloud.sql.v1beta4.ImportContext.SqlCsvImportOptions
+	186, // 110: google.cloud.sql.v1beta4.ImportContext.bak_import_options:type_name -> google.cloud.sql.v1beta4.ImportContext.SqlBakImportOptions
+	184, // 111: google.cloud.sql.v1beta4.ImportContext.sql_import_options:type_name -> google.cloud.sql.v1beta4.ImportContext.SqlImportOptions
+	187, // 112: google.cloud.sql.v1beta4.ImportContext.tde_import_options:type_name -> google.cloud.sql.v1beta4.ImportContext.SqlTdeImportOptions
+	68,  // 113: google.cloud.sql.v1beta4.InstancesCloneRequest.clone_context:type_name -> google.cloud.sql.v1beta4.CloneContext
+	84,  // 114: google.cloud.sql.v1beta4.InstancesDemoteMasterRequest.demote_master_context:type_name -> google.cloud.sql.v1beta4.DemoteMasterContext
+	86,  // 115: google.cloud.sql.v1beta4.InstancesDemoteRequest.demote_context:type_name -> google.cloud.sql.v1beta4.DemoteContext
+	87,  // 116: google.cloud.sql.v1beta4.InstancesExportRequest.export_context:type_name -> google.cloud.sql.v1beta4.ExportContext
+	88,  // 117: google.cloud.sql.v1beta4.InstancesFailoverRequest.failover_context:type_name -> google.cloud.sql.v1beta4.FailoverContext
+	91,  // 118: google.cloud.sql.v1beta4.InstancesImportRequest.import_context:type_name -> google.cloud.sql.v1beta4.ImportContext
+	113, // 119: google.cloud.sql.v1beta4.InstancesPreCheckMajorVersionUpgradeRequest.pre_check_major_version_upgrade_context:type_name -> google.cloud.sql.v1beta4.PreCheckMajorVersionUpgradeContext
+	72,  // 120: google.cloud.sql.v1beta4.MySqlSyncConfig.initial_sync_flags:type_name -> google.cloud.sql.v1beta4.SyncFlags
+	60,  // 121: google.cloud.sql.v1beta4.InstancesListResponse.warnings:type_name -> google.cloud.sql.v1beta4.ApiWarning
+	74,  // 122: google.cloud.sql.v1beta4.InstancesListResponse.items:type_name -> google.cloud.sql.v1beta4.DatabaseInstance
+	148, // 123: google.cloud.sql.v1beta4.InstancesListServerCasResponse.certs:type_name -> google.cloud.sql.v1beta4.SslCert
+	148, // 124: google.cloud.sql.v1beta4.InstancesListServerCertificatesResponse.ca_certs:type_name -> google.cloud.sql.v1beta4.SslCert
+	148, // 125: google.cloud.sql.v1beta4.InstancesListServerCertificatesResponse.server_certs:type_name -> google.cloud.sql.v1beta4.SslCert
+	148, // 126: google.cloud.sql.v1beta4.InstancesListEntraIdCertificatesResponse.certs:type_name -> google.cloud.sql.v1beta4.SslCert
+	139, // 127: google.cloud.sql.v1beta4.InstancesRestoreBackupRequest.restore_backup_context:type_name -> google.cloud.sql.v1beta4.RestoreBackupContext
+	74,  // 128: google.cloud.sql.v1beta4.InstancesRestoreBackupRequest.restore_instance_settings:type_name -> google.cloud.sql.v1beta4.DatabaseInstance
+	140, // 129: google.cloud.sql.v1beta4.InstancesRotateServerCaRequest.rotate_server_ca_context:type_name -> google.cloud.sql.v1beta4.RotateServerCaContext
+	141, // 130: google.cloud.sql.v1beta4.InstancesRotateServerCertificateRequest.rotate_server_certificate_context:type_name -> google.cloud.sql.v1beta4.RotateServerCertificateContext
+	142, // 131: google.cloud.sql.v1beta4.InstancesRotateEntraIdCertificateRequest.rotate_entra_id_certificate_context:type_name -> google.cloud.sql.v1beta4.RotateEntraIdCertificateContext
+	158, // 132: google.cloud.sql.v1beta4.InstancesTruncateLogRequest.truncate_log_context:type_name -> google.cloud.sql.v1beta4.TruncateLogContext
+	166, // 133: google.cloud.sql.v1beta4.InstancesAcquireSsrsLeaseRequest.acquire_ssrs_lease_context:type_name -> google.cloud.sql.v1beta4.AcquireSsrsLeaseContext
+	194, // 134: google.cloud.sql.v1beta4.PointInTimeRestoreContext.point_in_time:type_name -> google.protobuf.Timestamp
+	74,  // 135: google.cloud.sql.v1beta4.PointInTimeRestoreContext.target_instance_settings:type_name -> google.cloud.sql.v1beta4.DatabaseInstance
 	39,  // 136: google.cloud.sql.v1beta4.PreCheckResponse.message_type:type_name -> google.cloud.sql.v1beta4.PreCheckResponse.MessageType
 	12,  // 137: google.cloud.sql.v1beta4.PreCheckMajorVersionUpgradeContext.target_database_version:type_name -> google.cloud.sql.v1beta4.SqlDatabaseVersion
-	110, // 138: google.cloud.sql.v1beta4.PreCheckMajorVersionUpgradeContext.pre_check_response:type_name -> google.cloud.sql.v1beta4.PreCheckResponse
-	195, // 139: google.cloud.sql.v1beta4.PreCheckMajorVersionUpgradeContext.max_runtime:type_name -> google.protobuf.Duration
-	114, // 140: google.cloud.sql.v1beta4.SqlInstancesVerifyExternalSyncSettingsResponse.errors:type_name -> google.cloud.sql.v1beta4.SqlExternalSyncSettingError
-	114, // 141: google.cloud.sql.v1beta4.SqlInstancesVerifyExternalSyncSettingsResponse.warnings:type_name -> google.cloud.sql.v1beta4.SqlExternalSyncSettingError
+	112, // 138: google.cloud.sql.v1beta4.PreCheckMajorVersionUpgradeContext.pre_check_response:type_name -> google.cloud.sql.v1beta4.PreCheckResponse
+	199, // 139: google.cloud.sql.v1beta4.PreCheckMajorVersionUpgradeContext.max_runtime:type_name -> google.protobuf.Duration
+	116, // 140: google.cloud.sql.v1beta4.SqlInstancesVerifyExternalSyncSettingsResponse.errors:type_name -> google.cloud.sql.v1beta4.SqlExternalSyncSettingError
+	116, // 141: google.cloud.sql.v1beta4.SqlInstancesVerifyExternalSyncSettingsResponse.warnings:type_name -> google.cloud.sql.v1beta4.SqlExternalSyncSettingError
 	40,  // 142: google.cloud.sql.v1beta4.SqlExternalSyncSettingError.type:type_name -> google.cloud.sql.v1beta4.SqlExternalSyncSettingError.SqlExternalSyncSettingErrorType
-	192, // 143: google.cloud.sql.v1beta4.IpConfiguration.ipv4_enabled:type_name -> google.protobuf.BoolValue
-	192, // 144: google.cloud.sql.v1beta4.IpConfiguration.require_ssl:type_name -> google.protobuf.BoolValue
-	57,  // 145: google.cloud.sql.v1beta4.IpConfiguration.authorized_networks:type_name -> google.cloud.sql.v1beta4.AclEntry
-	192, // 146: google.cloud.sql.v1beta4.IpConfiguration.enable_private_path_for_google_cloud_services:type_name -> google.protobuf.BoolValue
+	196, // 143: google.cloud.sql.v1beta4.IpConfiguration.ipv4_enabled:type_name -> google.protobuf.BoolValue
+	196, // 144: google.cloud.sql.v1beta4.IpConfiguration.require_ssl:type_name -> google.protobuf.BoolValue
+	59,  // 145: google.cloud.sql.v1beta4.IpConfiguration.authorized_networks:type_name -> google.cloud.sql.v1beta4.AclEntry
+	196, // 146: google.cloud.sql.v1beta4.IpConfiguration.enable_private_path_for_google_cloud_services:type_name -> google.protobuf.BoolValue
 	41,  // 147: google.cloud.sql.v1beta4.IpConfiguration.ssl_mode:type_name -> google.cloud.sql.v1beta4.IpConfiguration.SslMode
-	116, // 148: google.cloud.sql.v1beta4.IpConfiguration.psc_config:type_name -> google.cloud.sql.v1beta4.PscConfig
+	118, // 148: google.cloud.sql.v1beta4.IpConfiguration.psc_config:type_name -> google.cloud.sql.v1beta4.PscConfig
 	42,  // 149: google.cloud.sql.v1beta4.IpConfiguration.server_ca_mode:type_name -> google.cloud.sql.v1beta4.IpConfiguration.CaMode
 	43,  // 150: google.cloud.sql.v1beta4.IpConfiguration.server_certificate_rotation_mode:type_name -> google.cloud.sql.v1beta4.IpConfiguration.ServerCertificateRotationMode
-	117, // 151: google.cloud.sql.v1beta4.PscConfig.psc_auto_connections:type_name -> google.cloud.sql.v1beta4.PscAutoConnectionConfig
+	119, // 151: google.cloud.sql.v1beta4.PscConfig.psc_auto_connections:type_name -> google.cloud.sql.v1beta4.PscAutoConnectionConfig
 	2,   // 152: google.cloud.sql.v1beta4.PscAutoConnectionConfig.instance_auto_dns_status:type_name -> google.cloud.sql.v1beta4.AutoDnsStatus
 	2,   // 153: google.cloud.sql.v1beta4.PscAutoConnectionConfig.write_endpoint_auto_dns_status:type_name -> google.cloud.sql.v1beta4.AutoDnsStatus
 	10,  // 154: google.cloud.sql.v1beta4.IpMapping.type:type_name -> google.cloud.sql.v1beta4.SqlIpAddressType
-	190, // 155: google.cloud.sql.v1beta4.IpMapping.time_to_retire:type_name -> google.protobuf.Timestamp
-	191, // 156: google.cloud.sql.v1beta4.MaintenanceWindow.hour:type_name -> google.protobuf.Int32Value
-	191, // 157: google.cloud.sql.v1beta4.MaintenanceWindow.day:type_name -> google.protobuf.Int32Value
+	194, // 155: google.cloud.sql.v1beta4.IpMapping.time_to_retire:type_name -> google.protobuf.Timestamp
+	195, // 156: google.cloud.sql.v1beta4.MaintenanceWindow.hour:type_name -> google.protobuf.Int32Value
+	195, // 157: google.cloud.sql.v1beta4.MaintenanceWindow.day:type_name -> google.protobuf.Int32Value
 	18,  // 158: google.cloud.sql.v1beta4.MaintenanceWindow.update_track:type_name -> google.cloud.sql.v1beta4.SqlUpdateTrack
-	191, // 159: google.cloud.sql.v1beta4.InsightsConfig.query_string_length:type_name -> google.protobuf.Int32Value
-	191, // 160: google.cloud.sql.v1beta4.InsightsConfig.query_plans_per_minute:type_name -> google.protobuf.Int32Value
-	192, // 161: google.cloud.sql.v1beta4.InsightsConfig.enhanced_query_insights_enabled:type_name -> google.protobuf.BoolValue
-	191, // 162: google.cloud.sql.v1beta4.MySqlReplicaConfiguration.connect_retry_interval:type_name -> google.protobuf.Int32Value
-	194, // 163: google.cloud.sql.v1beta4.MySqlReplicaConfiguration.master_heartbeat_period:type_name -> google.protobuf.Int64Value
-	192, // 164: google.cloud.sql.v1beta4.MySqlReplicaConfiguration.verify_server_certificate:type_name -> google.protobuf.BoolValue
-	71,  // 165: google.cloud.sql.v1beta4.OnPremisesConfiguration.source_instance:type_name -> google.cloud.sql.v1beta4.InstanceReference
-	124, // 166: google.cloud.sql.v1beta4.OnPremisesConfiguration.selected_objects:type_name -> google.cloud.sql.v1beta4.SelectedObjects
+	195, // 159: google.cloud.sql.v1beta4.InsightsConfig.query_string_length:type_name -> google.protobuf.Int32Value
+	195, // 160: google.cloud.sql.v1beta4.InsightsConfig.query_plans_per_minute:type_name -> google.protobuf.Int32Value
+	196, // 161: google.cloud.sql.v1beta4.InsightsConfig.enhanced_query_insights_enabled:type_name -> google.protobuf.BoolValue
+	195, // 162: google.cloud.sql.v1beta4.MySqlReplicaConfiguration.connect_retry_interval:type_name -> google.protobuf.Int32Value
+	198, // 163: google.cloud.sql.v1beta4.MySqlReplicaConfiguration.master_heartbeat_period:type_name -> google.protobuf.Int64Value
+	196, // 164: google.cloud.sql.v1beta4.MySqlReplicaConfiguration.verify_server_certificate:type_name -> google.protobuf.BoolValue
+	73,  // 165: google.cloud.sql.v1beta4.OnPremisesConfiguration.source_instance:type_name -> google.cloud.sql.v1beta4.InstanceReference
+	126, // 166: google.cloud.sql.v1beta4.OnPremisesConfiguration.selected_objects:type_name -> google.cloud.sql.v1beta4.SelectedObjects
 	44,  // 167: google.cloud.sql.v1beta4.OnPremisesConfiguration.ssl_option:type_name -> google.cloud.sql.v1beta4.OnPremisesConfiguration.SslOption
-	3,   // 168: google.cloud.sql.v1beta4.SqlSubOperationType.maintenance_type:type_name -> google.cloud.sql.v1beta4.SqlMaintenanceType
-	46,  // 169: google.cloud.sql.v1beta4.Operation.status:type_name -> google.cloud.sql.v1beta4.Operation.SqlOperationStatus
-	190, // 170: google.cloud.sql.v1beta4.Operation.insert_time:type_name -> google.protobuf.Timestamp
-	190, // 171: google.cloud.sql.v1beta4.Operation.start_time:type_name -> google.protobuf.Timestamp
-	190, // 172: google.cloud.sql.v1beta4.Operation.end_time:type_name -> google.protobuf.Timestamp
-	131, // 173: google.cloud.sql.v1beta4.Operation.error:type_name -> google.cloud.sql.v1beta4.OperationErrors
-	58,  // 174: google.cloud.sql.v1beta4.Operation.api_warning:type_name -> google.cloud.sql.v1beta4.ApiWarning
-	45,  // 175: google.cloud.sql.v1beta4.Operation.operation_type:type_name -> google.cloud.sql.v1beta4.Operation.SqlOperationType
-	89,  // 176: google.cloud.sql.v1beta4.Operation.import_context:type_name -> google.cloud.sql.v1beta4.ImportContext
-	85,  // 177: google.cloud.sql.v1beta4.Operation.export_context:type_name -> google.cloud.sql.v1beta4.ExportContext
-	65,  // 178: google.cloud.sql.v1beta4.Operation.backup_context:type_name -> google.cloud.sql.v1beta4.BackupContext
-	111, // 179: google.cloud.sql.v1beta4.Operation.pre_check_major_version_upgrade_context:type_name -> google.cloud.sql.v1beta4.PreCheckMajorVersionUpgradeContext
-	163, // 180: google.cloud.sql.v1beta4.Operation.start_workload_capture_context:type_name -> google.cloud.sql.v1beta4.StartWorkloadCaptureContext
-	164, // 181: google.cloud.sql.v1beta4.Operation.stop_workload_capture_context:type_name -> google.cloud.sql.v1beta4.StopWorkloadCaptureContext
-	165, // 182: google.cloud.sql.v1beta4.Operation.start_workload_replay_context:type_name -> google.cloud.sql.v1beta4.StartWorkloadReplayContext
-	166, // 183: google.cloud.sql.v1beta4.Operation.stop_workload_replay_context:type_name -> google.cloud.sql.v1beta4.StopWorkloadReplayContext
-	162, // 184: google.cloud.sql.v1beta4.Operation.acquire_ssrs_lease_context:type_name -> google.cloud.sql.v1beta4.AcquireSsrsLeaseContext
-	128, // 185: google.cloud.sql.v1beta4.Operation.sub_operation_type:type_name -> google.cloud.sql.v1beta4.SqlSubOperationType
-	130, // 186: google.cloud.sql.v1beta4.OperationErrors.errors:type_name -> google.cloud.sql.v1beta4.OperationError
-	191, // 187: google.cloud.sql.v1beta4.PasswordValidationPolicy.min_length:type_name -> google.protobuf.Int32Value
-	47,  // 188: google.cloud.sql.v1beta4.PasswordValidationPolicy.complexity:type_name -> google.cloud.sql.v1beta4.PasswordValidationPolicy.Complexity
-	191, // 189: google.cloud.sql.v1beta4.PasswordValidationPolicy.reuse_interval:type_name -> google.protobuf.Int32Value
-	192, // 190: google.cloud.sql.v1beta4.PasswordValidationPolicy.disallow_username_substring:type_name -> google.protobuf.BoolValue
-	195, // 191: google.cloud.sql.v1beta4.PasswordValidationPolicy.password_change_interval:type_name -> google.protobuf.Duration
-	192, // 192: google.cloud.sql.v1beta4.PasswordValidationPolicy.enable_password_policy:type_name -> google.protobuf.BoolValue
-	192, // 193: google.cloud.sql.v1beta4.PasswordValidationPolicy.disallow_compromised_credentials:type_name -> google.protobuf.BoolValue
-	129, // 194: google.cloud.sql.v1beta4.OperationsListResponse.items:type_name -> google.cloud.sql.v1beta4.Operation
-	123, // 195: google.cloud.sql.v1beta4.ReplicaConfiguration.mysql_replica_configuration:type_name -> google.cloud.sql.v1beta4.MySqlReplicaConfiguration
-	192, // 196: google.cloud.sql.v1beta4.ReplicaConfiguration.failover_target:type_name -> google.protobuf.BoolValue
-	192, // 197: google.cloud.sql.v1beta4.ReplicaConfiguration.cascadable_replica:type_name -> google.protobuf.BoolValue
-	194, // 198: google.cloud.sql.v1beta4.Settings.settings_version:type_name -> google.protobuf.Int64Value
-	186, // 199: google.cloud.sql.v1beta4.Settings.user_labels:type_name -> google.cloud.sql.v1beta4.Settings.UserLabelsEntry
-	17,  // 200: google.cloud.sql.v1beta4.Settings.availability_type:type_name -> google.cloud.sql.v1beta4.SqlAvailabilityType
-	14,  // 201: google.cloud.sql.v1beta4.Settings.pricing_plan:type_name -> google.cloud.sql.v1beta4.SqlPricingPlan
-	15,  // 202: google.cloud.sql.v1beta4.Settings.replication_type:type_name -> google.cloud.sql.v1beta4.SqlReplicationType
-	194, // 203: google.cloud.sql.v1beta4.Settings.storage_auto_resize_limit:type_name -> google.protobuf.Int64Value
-	48,  // 204: google.cloud.sql.v1beta4.Settings.activation_policy:type_name -> google.cloud.sql.v1beta4.Settings.SqlActivationPolicy
-	115, // 205: google.cloud.sql.v1beta4.Settings.ip_configuration:type_name -> google.cloud.sql.v1beta4.IpConfiguration
-	192, // 206: google.cloud.sql.v1beta4.Settings.storage_auto_resize:type_name -> google.protobuf.BoolValue
-	119, // 207: google.cloud.sql.v1beta4.Settings.location_preference:type_name -> google.cloud.sql.v1beta4.LocationPreference
-	69,  // 208: google.cloud.sql.v1beta4.Settings.database_flags:type_name -> google.cloud.sql.v1beta4.DatabaseFlags
-	16,  // 209: google.cloud.sql.v1beta4.Settings.data_disk_type:type_name -> google.cloud.sql.v1beta4.SqlDataDiskType
-	120, // 210: google.cloud.sql.v1beta4.Settings.maintenance_window:type_name -> google.cloud.sql.v1beta4.MaintenanceWindow
-	60,  // 211: google.cloud.sql.v1beta4.Settings.backup_configuration:type_name -> google.cloud.sql.v1beta4.BackupConfiguration
-	192, // 212: google.cloud.sql.v1beta4.Settings.database_replication_enabled:type_name -> google.protobuf.BoolValue
-	192, // 213: google.cloud.sql.v1beta4.Settings.crash_safe_replication_enabled:type_name -> google.protobuf.BoolValue
-	194, // 214: google.cloud.sql.v1beta4.Settings.data_disk_size_gb:type_name -> google.protobuf.Int64Value
-	155, // 215: google.cloud.sql.v1beta4.Settings.active_directory_config:type_name -> google.cloud.sql.v1beta4.SqlActiveDirectoryConfig
-	121, // 216: google.cloud.sql.v1beta4.Settings.deny_maintenance_periods:type_name -> google.cloud.sql.v1beta4.DenyMaintenancePeriod
-	122, // 217: google.cloud.sql.v1beta4.Settings.insights_config:type_name -> google.cloud.sql.v1beta4.InsightsConfig
-	49,  // 218: google.cloud.sql.v1beta4.Settings.msdtc_rpc_auth_mode:type_name -> google.cloud.sql.v1beta4.Settings.MsdtcRpcAuthMode
-	132, // 219: google.cloud.sql.v1beta4.Settings.password_validation_policy:type_name -> google.cloud.sql.v1beta4.PasswordValidationPolicy
-	156, // 220: google.cloud.sql.v1beta4.Settings.sql_server_audit_config:type_name -> google.cloud.sql.v1beta4.SqlServerAuditConfig
-	50,  // 221: google.cloud.sql.v1beta4.Settings.edition:type_name -> google.cloud.sql.v1beta4.Settings.Edition
-	51,  // 222: google.cloud.sql.v1beta4.Settings.connector_enforcement:type_name -> google.cloud.sql.v1beta4.Settings.ConnectorEnforcement
-	192, // 223: google.cloud.sql.v1beta4.Settings.deletion_protection_enabled:type_name -> google.protobuf.BoolValue
-	143, // 224: google.cloud.sql.v1beta4.Settings.advanced_machine_features:type_name -> google.cloud.sql.v1beta4.AdvancedMachineFeatures
-	139, // 225: google.cloud.sql.v1beta4.Settings.data_cache_config:type_name -> google.cloud.sql.v1beta4.DataCacheConfig
-	191, // 226: google.cloud.sql.v1beta4.Settings.replication_lag_max_seconds:type_name -> google.protobuf.Int32Value
-	192, // 227: google.cloud.sql.v1beta4.Settings.enable_google_ml_integration:type_name -> google.protobuf.BoolValue
-	192, // 228: google.cloud.sql.v1beta4.Settings.enable_dataplex_integration:type_name -> google.protobuf.BoolValue
-	192, // 229: google.cloud.sql.v1beta4.Settings.retain_backups_on_delete:type_name -> google.protobuf.BoolValue
-	161, // 230: google.cloud.sql.v1beta4.Settings.connection_pool_config:type_name -> google.cloud.sql.v1beta4.ConnectionPoolConfig
-	140, // 231: google.cloud.sql.v1beta4.Settings.final_backup_config:type_name -> google.cloud.sql.v1beta4.FinalBackupConfig
-	160, // 232: google.cloud.sql.v1beta4.Settings.read_pool_auto_scale_config:type_name -> google.cloud.sql.v1beta4.ReadPoolAutoScaleConfig
-	192, // 233: google.cloud.sql.v1beta4.Settings.accelerated_replica_mode:type_name -> google.protobuf.BoolValue
-	157, // 234: google.cloud.sql.v1beta4.Settings.entraid_config:type_name -> google.cloud.sql.v1beta4.SqlServerEntraIdConfig
-	52,  // 235: google.cloud.sql.v1beta4.Settings.data_api_access:type_name -> google.cloud.sql.v1beta4.Settings.DataApiAccess
-	142, // 236: google.cloud.sql.v1beta4.Settings.performance_capture_config:type_name -> google.cloud.sql.v1beta4.PerformanceCaptureConfig
-	158, // 237: google.cloud.sql.v1beta4.Settings.initial_users_config:type_name -> google.cloud.sql.v1beta4.InitialUsersConfig
-	53,  // 238: google.cloud.sql.v1beta4.PerformanceCaptureConfig.transaction_kill_type:type_name -> google.cloud.sql.v1beta4.PerformanceCaptureConfig.TransactionKillType
-	190, // 239: google.cloud.sql.v1beta4.SslCert.create_time:type_name -> google.protobuf.Timestamp
-	190, // 240: google.cloud.sql.v1beta4.SslCert.expiration_time:type_name -> google.protobuf.Timestamp
-	144, // 241: google.cloud.sql.v1beta4.SslCertDetail.cert_info:type_name -> google.cloud.sql.v1beta4.SslCert
-	4,   // 242: google.cloud.sql.v1beta4.CustomerManagedCertificate.certificate_type:type_name -> google.cloud.sql.v1beta4.CertificateType
-	5,   // 243: google.cloud.sql.v1beta4.CustomerManagedCertificateConfig.intent:type_name -> google.cloud.sql.v1beta4.Intent
-	146, // 244: google.cloud.sql.v1beta4.CustomerManagedCertificateConfig.primary_dns_record:type_name -> google.cloud.sql.v1beta4.DNSEntry
-	147, // 245: google.cloud.sql.v1beta4.CustomerManagedCertificateConfig.customer_managed_certificates:type_name -> google.cloud.sql.v1beta4.CustomerManagedCertificate
-	187, // 246: google.cloud.sql.v1beta4.SqlInstancesRescheduleMaintenanceRequestBody.reschedule:type_name -> google.cloud.sql.v1beta4.SqlInstancesRescheduleMaintenanceRequestBody.Reschedule
-	129, // 247: google.cloud.sql.v1beta4.SslCertsInsertResponse.operation:type_name -> google.cloud.sql.v1beta4.Operation
-	144, // 248: google.cloud.sql.v1beta4.SslCertsInsertResponse.server_ca_cert:type_name -> google.cloud.sql.v1beta4.SslCert
-	145, // 249: google.cloud.sql.v1beta4.SslCertsInsertResponse.client_cert:type_name -> google.cloud.sql.v1beta4.SslCertDetail
-	144, // 250: google.cloud.sql.v1beta4.SslCertsListResponse.items:type_name -> google.cloud.sql.v1beta4.SslCert
-	55,  // 251: google.cloud.sql.v1beta4.SqlActiveDirectoryConfig.mode:type_name -> google.cloud.sql.v1beta4.SqlActiveDirectoryConfig.ActiveDirectoryMode
-	195, // 252: google.cloud.sql.v1beta4.SqlServerAuditConfig.retention_interval:type_name -> google.protobuf.Duration
-	195, // 253: google.cloud.sql.v1beta4.SqlServerAuditConfig.upload_interval:type_name -> google.protobuf.Duration
-	188, // 254: google.cloud.sql.v1beta4.InitialUsersConfig.initial_users:type_name -> google.cloud.sql.v1beta4.InitialUsersConfig.InitialUser
-	189, // 255: google.cloud.sql.v1beta4.ReadPoolAutoScaleConfig.target_metrics:type_name -> google.cloud.sql.v1beta4.ReadPoolAutoScaleConfig.TargetMetric
-	159, // 256: google.cloud.sql.v1beta4.ConnectionPoolConfig.flags:type_name -> google.cloud.sql.v1beta4.ConnectionPoolFlags
-	195, // 257: google.cloud.sql.v1beta4.AcquireSsrsLeaseContext.duration:type_name -> google.protobuf.Duration
-	192, // 258: google.cloud.sql.v1beta4.DatabaseInstance.SqlFailoverReplica.available:type_name -> google.protobuf.BoolValue
-	190, // 259: google.cloud.sql.v1beta4.DatabaseInstance.SqlScheduledMaintenance.start_time:type_name -> google.protobuf.Timestamp
-	190, // 260: google.cloud.sql.v1beta4.DatabaseInstance.SqlScheduledMaintenance.schedule_deadline_time:type_name -> google.protobuf.Timestamp
-	30,  // 261: google.cloud.sql.v1beta4.DatabaseInstance.SqlOutOfDiskReport.sql_out_of_disk_state:type_name -> google.cloud.sql.v1beta4.DatabaseInstance.SqlOutOfDiskReport.SqlOutOfDiskState
-	118, // 262: google.cloud.sql.v1beta4.DatabaseInstance.PoolNodeConfig.ip_addresses:type_name -> google.cloud.sql.v1beta4.IpMapping
-	27,  // 263: google.cloud.sql.v1beta4.DatabaseInstance.PoolNodeConfig.state:type_name -> google.cloud.sql.v1beta4.DatabaseInstance.SqlInstanceState
-	76,  // 264: google.cloud.sql.v1beta4.DatabaseInstance.PoolNodeConfig.dns_names:type_name -> google.cloud.sql.v1beta4.DnsNameMapping
-	117, // 265: google.cloud.sql.v1beta4.DatabaseInstance.PoolNodeConfig.psc_auto_connections:type_name -> google.cloud.sql.v1beta4.PscAutoConnectionConfig
-	71,  // 266: google.cloud.sql.v1beta4.BlueGreenDeploymentInfo.SourceRole.target_id:type_name -> google.cloud.sql.v1beta4.InstanceReference
-	71,  // 267: google.cloud.sql.v1beta4.BlueGreenDeploymentInfo.TargetRole.source_id:type_name -> google.cloud.sql.v1beta4.InstanceReference
-	192, // 268: google.cloud.sql.v1beta4.ExportContext.SqlExportOptions.schema_only:type_name -> google.protobuf.BoolValue
-	178, // 269: google.cloud.sql.v1beta4.ExportContext.SqlExportOptions.mysql_export_options:type_name -> google.cloud.sql.v1beta4.ExportContext.SqlExportOptions.MysqlExportOptions
-	191, // 270: google.cloud.sql.v1beta4.ExportContext.SqlExportOptions.threads:type_name -> google.protobuf.Int32Value
-	192, // 271: google.cloud.sql.v1beta4.ExportContext.SqlExportOptions.parallel:type_name -> google.protobuf.BoolValue
-	179, // 272: google.cloud.sql.v1beta4.ExportContext.SqlExportOptions.postgres_export_options:type_name -> google.cloud.sql.v1beta4.ExportContext.SqlExportOptions.PostgresExportOptions
-	192, // 273: google.cloud.sql.v1beta4.ExportContext.SqlBakExportOptions.striped:type_name -> google.protobuf.BoolValue
-	191, // 274: google.cloud.sql.v1beta4.ExportContext.SqlBakExportOptions.stripe_count:type_name -> google.protobuf.Int32Value
-	1,   // 275: google.cloud.sql.v1beta4.ExportContext.SqlBakExportOptions.bak_type:type_name -> google.cloud.sql.v1beta4.BakType
-	192, // 276: google.cloud.sql.v1beta4.ExportContext.SqlBakExportOptions.copy_only:type_name -> google.protobuf.BoolValue
-	192, // 277: google.cloud.sql.v1beta4.ExportContext.SqlBakExportOptions.differential_base:type_name -> google.protobuf.BoolValue
-	190, // 278: google.cloud.sql.v1beta4.ExportContext.SqlBakExportOptions.export_log_start_time:type_name -> google.protobuf.Timestamp
-	190, // 279: google.cloud.sql.v1beta4.ExportContext.SqlBakExportOptions.export_log_end_time:type_name -> google.protobuf.Timestamp
-	191, // 280: google.cloud.sql.v1beta4.ExportContext.SqlExportOptions.MysqlExportOptions.master_data:type_name -> google.protobuf.Int32Value
-	192, // 281: google.cloud.sql.v1beta4.ExportContext.SqlExportOptions.PostgresExportOptions.clean:type_name -> google.protobuf.BoolValue
-	192, // 282: google.cloud.sql.v1beta4.ExportContext.SqlExportOptions.PostgresExportOptions.if_exists:type_name -> google.protobuf.BoolValue
-	191, // 283: google.cloud.sql.v1beta4.ImportContext.SqlImportOptions.threads:type_name -> google.protobuf.Int32Value
-	192, // 284: google.cloud.sql.v1beta4.ImportContext.SqlImportOptions.parallel:type_name -> google.protobuf.BoolValue
-	184, // 285: google.cloud.sql.v1beta4.ImportContext.SqlImportOptions.postgres_import_options:type_name -> google.cloud.sql.v1beta4.ImportContext.SqlImportOptions.PostgresImportOptions
-	185, // 286: google.cloud.sql.v1beta4.ImportContext.SqlBakImportOptions.encryption_options:type_name -> google.cloud.sql.v1beta4.ImportContext.SqlBakImportOptions.EncryptionOptions
-	192, // 287: google.cloud.sql.v1beta4.ImportContext.SqlBakImportOptions.striped:type_name -> google.protobuf.BoolValue
-	192, // 288: google.cloud.sql.v1beta4.ImportContext.SqlBakImportOptions.no_recovery:type_name -> google.protobuf.BoolValue
-	192, // 289: google.cloud.sql.v1beta4.ImportContext.SqlBakImportOptions.recovery_only:type_name -> google.protobuf.BoolValue
-	1,   // 290: google.cloud.sql.v1beta4.ImportContext.SqlBakImportOptions.bak_type:type_name -> google.cloud.sql.v1beta4.BakType
-	190, // 291: google.cloud.sql.v1beta4.ImportContext.SqlBakImportOptions.stop_at:type_name -> google.protobuf.Timestamp
-	192, // 292: google.cloud.sql.v1beta4.ImportContext.SqlImportOptions.PostgresImportOptions.clean:type_name -> google.protobuf.BoolValue
-	192, // 293: google.cloud.sql.v1beta4.ImportContext.SqlImportOptions.PostgresImportOptions.if_exists:type_name -> google.protobuf.BoolValue
-	192, // 294: google.cloud.sql.v1beta4.ImportContext.SqlBakImportOptions.EncryptionOptions.keep_encrypted:type_name -> google.protobuf.BoolValue
-	54,  // 295: google.cloud.sql.v1beta4.SqlInstancesRescheduleMaintenanceRequestBody.Reschedule.reschedule_type:type_name -> google.cloud.sql.v1beta4.SqlInstancesRescheduleMaintenanceRequestBody.RescheduleType
-	190, // 296: google.cloud.sql.v1beta4.SqlInstancesRescheduleMaintenanceRequestBody.Reschedule.schedule_time:type_name -> google.protobuf.Timestamp
-	56,  // 297: google.cloud.sql.v1beta4.InitialUsersConfig.InitialUser.type:type_name -> google.cloud.sql.v1beta4.InitialUsersConfig.InitialUser.SqlUserType
-	298, // [298:298] is the sub-list for method output_type
-	298, // [298:298] is the sub-list for method input_type
-	298, // [298:298] is the sub-list for extension type_name
-	298, // [298:298] is the sub-list for extension extendee
-	0,   // [0:298] is the sub-list for field type_name
+	129, // 168: google.cloud.sql.v1beta4.DiskEncryptionConfiguration.auto_reencrypt_config:type_name -> google.cloud.sql.v1beta4.AutoReencryptConfig
+	45,  // 169: google.cloud.sql.v1beta4.AutoReencryptConfig.resources:type_name -> google.cloud.sql.v1beta4.AutoReencryptConfig.Resource
+	3,   // 170: google.cloud.sql.v1beta4.SqlSubOperationType.maintenance_type:type_name -> google.cloud.sql.v1beta4.SqlMaintenanceType
+	47,  // 171: google.cloud.sql.v1beta4.Operation.status:type_name -> google.cloud.sql.v1beta4.Operation.SqlOperationStatus
+	194, // 172: google.cloud.sql.v1beta4.Operation.insert_time:type_name -> google.protobuf.Timestamp
+	194, // 173: google.cloud.sql.v1beta4.Operation.start_time:type_name -> google.protobuf.Timestamp
+	194, // 174: google.cloud.sql.v1beta4.Operation.end_time:type_name -> google.protobuf.Timestamp
+	134, // 175: google.cloud.sql.v1beta4.Operation.error:type_name -> google.cloud.sql.v1beta4.OperationErrors
+	60,  // 176: google.cloud.sql.v1beta4.Operation.api_warning:type_name -> google.cloud.sql.v1beta4.ApiWarning
+	46,  // 177: google.cloud.sql.v1beta4.Operation.operation_type:type_name -> google.cloud.sql.v1beta4.Operation.SqlOperationType
+	91,  // 178: google.cloud.sql.v1beta4.Operation.import_context:type_name -> google.cloud.sql.v1beta4.ImportContext
+	87,  // 179: google.cloud.sql.v1beta4.Operation.export_context:type_name -> google.cloud.sql.v1beta4.ExportContext
+	67,  // 180: google.cloud.sql.v1beta4.Operation.backup_context:type_name -> google.cloud.sql.v1beta4.BackupContext
+	113, // 181: google.cloud.sql.v1beta4.Operation.pre_check_major_version_upgrade_context:type_name -> google.cloud.sql.v1beta4.PreCheckMajorVersionUpgradeContext
+	167, // 182: google.cloud.sql.v1beta4.Operation.start_workload_capture_context:type_name -> google.cloud.sql.v1beta4.StartWorkloadCaptureContext
+	168, // 183: google.cloud.sql.v1beta4.Operation.stop_workload_capture_context:type_name -> google.cloud.sql.v1beta4.StopWorkloadCaptureContext
+	169, // 184: google.cloud.sql.v1beta4.Operation.start_workload_replay_context:type_name -> google.cloud.sql.v1beta4.StartWorkloadReplayContext
+	170, // 185: google.cloud.sql.v1beta4.Operation.stop_workload_replay_context:type_name -> google.cloud.sql.v1beta4.StopWorkloadReplayContext
+	166, // 186: google.cloud.sql.v1beta4.Operation.acquire_ssrs_lease_context:type_name -> google.cloud.sql.v1beta4.AcquireSsrsLeaseContext
+	131, // 187: google.cloud.sql.v1beta4.Operation.sub_operation_type:type_name -> google.cloud.sql.v1beta4.SqlSubOperationType
+	133, // 188: google.cloud.sql.v1beta4.OperationErrors.errors:type_name -> google.cloud.sql.v1beta4.OperationError
+	195, // 189: google.cloud.sql.v1beta4.PasswordValidationPolicy.min_length:type_name -> google.protobuf.Int32Value
+	48,  // 190: google.cloud.sql.v1beta4.PasswordValidationPolicy.complexity:type_name -> google.cloud.sql.v1beta4.PasswordValidationPolicy.Complexity
+	195, // 191: google.cloud.sql.v1beta4.PasswordValidationPolicy.reuse_interval:type_name -> google.protobuf.Int32Value
+	196, // 192: google.cloud.sql.v1beta4.PasswordValidationPolicy.disallow_username_substring:type_name -> google.protobuf.BoolValue
+	199, // 193: google.cloud.sql.v1beta4.PasswordValidationPolicy.password_change_interval:type_name -> google.protobuf.Duration
+	196, // 194: google.cloud.sql.v1beta4.PasswordValidationPolicy.enable_password_policy:type_name -> google.protobuf.BoolValue
+	196, // 195: google.cloud.sql.v1beta4.PasswordValidationPolicy.disallow_compromised_credentials:type_name -> google.protobuf.BoolValue
+	196, // 196: google.cloud.sql.v1beta4.SqlServerPasswordValidationPolicy.enable_password_policy:type_name -> google.protobuf.BoolValue
+	195, // 197: google.cloud.sql.v1beta4.SqlServerPasswordValidationPolicy.password_minimum_length:type_name -> google.protobuf.Int32Value
+	195, // 198: google.cloud.sql.v1beta4.SqlServerPasswordValidationPolicy.password_history_length:type_name -> google.protobuf.Int32Value
+	199, // 199: google.cloud.sql.v1beta4.SqlServerPasswordValidationPolicy.password_minimum_age:type_name -> google.protobuf.Duration
+	199, // 200: google.cloud.sql.v1beta4.SqlServerPasswordValidationPolicy.password_maximum_age:type_name -> google.protobuf.Duration
+	132, // 201: google.cloud.sql.v1beta4.OperationsListResponse.items:type_name -> google.cloud.sql.v1beta4.Operation
+	125, // 202: google.cloud.sql.v1beta4.ReplicaConfiguration.mysql_replica_configuration:type_name -> google.cloud.sql.v1beta4.MySqlReplicaConfiguration
+	196, // 203: google.cloud.sql.v1beta4.ReplicaConfiguration.failover_target:type_name -> google.protobuf.BoolValue
+	196, // 204: google.cloud.sql.v1beta4.ReplicaConfiguration.cascadable_replica:type_name -> google.protobuf.BoolValue
+	198, // 205: google.cloud.sql.v1beta4.Settings.settings_version:type_name -> google.protobuf.Int64Value
+	190, // 206: google.cloud.sql.v1beta4.Settings.user_labels:type_name -> google.cloud.sql.v1beta4.Settings.UserLabelsEntry
+	17,  // 207: google.cloud.sql.v1beta4.Settings.availability_type:type_name -> google.cloud.sql.v1beta4.SqlAvailabilityType
+	14,  // 208: google.cloud.sql.v1beta4.Settings.pricing_plan:type_name -> google.cloud.sql.v1beta4.SqlPricingPlan
+	15,  // 209: google.cloud.sql.v1beta4.Settings.replication_type:type_name -> google.cloud.sql.v1beta4.SqlReplicationType
+	198, // 210: google.cloud.sql.v1beta4.Settings.storage_auto_resize_limit:type_name -> google.protobuf.Int64Value
+	49,  // 211: google.cloud.sql.v1beta4.Settings.activation_policy:type_name -> google.cloud.sql.v1beta4.Settings.SqlActivationPolicy
+	117, // 212: google.cloud.sql.v1beta4.Settings.ip_configuration:type_name -> google.cloud.sql.v1beta4.IpConfiguration
+	196, // 213: google.cloud.sql.v1beta4.Settings.storage_auto_resize:type_name -> google.protobuf.BoolValue
+	121, // 214: google.cloud.sql.v1beta4.Settings.location_preference:type_name -> google.cloud.sql.v1beta4.LocationPreference
+	71,  // 215: google.cloud.sql.v1beta4.Settings.database_flags:type_name -> google.cloud.sql.v1beta4.DatabaseFlags
+	16,  // 216: google.cloud.sql.v1beta4.Settings.data_disk_type:type_name -> google.cloud.sql.v1beta4.SqlDataDiskType
+	122, // 217: google.cloud.sql.v1beta4.Settings.maintenance_window:type_name -> google.cloud.sql.v1beta4.MaintenanceWindow
+	62,  // 218: google.cloud.sql.v1beta4.Settings.backup_configuration:type_name -> google.cloud.sql.v1beta4.BackupConfiguration
+	196, // 219: google.cloud.sql.v1beta4.Settings.database_replication_enabled:type_name -> google.protobuf.BoolValue
+	196, // 220: google.cloud.sql.v1beta4.Settings.crash_safe_replication_enabled:type_name -> google.protobuf.BoolValue
+	198, // 221: google.cloud.sql.v1beta4.Settings.data_disk_size_gb:type_name -> google.protobuf.Int64Value
+	159, // 222: google.cloud.sql.v1beta4.Settings.active_directory_config:type_name -> google.cloud.sql.v1beta4.SqlActiveDirectoryConfig
+	123, // 223: google.cloud.sql.v1beta4.Settings.deny_maintenance_periods:type_name -> google.cloud.sql.v1beta4.DenyMaintenancePeriod
+	124, // 224: google.cloud.sql.v1beta4.Settings.insights_config:type_name -> google.cloud.sql.v1beta4.InsightsConfig
+	50,  // 225: google.cloud.sql.v1beta4.Settings.msdtc_rpc_auth_mode:type_name -> google.cloud.sql.v1beta4.Settings.MsdtcRpcAuthMode
+	135, // 226: google.cloud.sql.v1beta4.Settings.password_validation_policy:type_name -> google.cloud.sql.v1beta4.PasswordValidationPolicy
+	160, // 227: google.cloud.sql.v1beta4.Settings.sql_server_audit_config:type_name -> google.cloud.sql.v1beta4.SqlServerAuditConfig
+	51,  // 228: google.cloud.sql.v1beta4.Settings.edition:type_name -> google.cloud.sql.v1beta4.Settings.Edition
+	52,  // 229: google.cloud.sql.v1beta4.Settings.connector_enforcement:type_name -> google.cloud.sql.v1beta4.Settings.ConnectorEnforcement
+	196, // 230: google.cloud.sql.v1beta4.Settings.deletion_protection_enabled:type_name -> google.protobuf.BoolValue
+	147, // 231: google.cloud.sql.v1beta4.Settings.advanced_machine_features:type_name -> google.cloud.sql.v1beta4.AdvancedMachineFeatures
+	143, // 232: google.cloud.sql.v1beta4.Settings.data_cache_config:type_name -> google.cloud.sql.v1beta4.DataCacheConfig
+	195, // 233: google.cloud.sql.v1beta4.Settings.replication_lag_max_seconds:type_name -> google.protobuf.Int32Value
+	196, // 234: google.cloud.sql.v1beta4.Settings.enable_google_ml_integration:type_name -> google.protobuf.BoolValue
+	196, // 235: google.cloud.sql.v1beta4.Settings.enable_dataplex_integration:type_name -> google.protobuf.BoolValue
+	196, // 236: google.cloud.sql.v1beta4.Settings.retain_backups_on_delete:type_name -> google.protobuf.BoolValue
+	165, // 237: google.cloud.sql.v1beta4.Settings.connection_pool_config:type_name -> google.cloud.sql.v1beta4.ConnectionPoolConfig
+	144, // 238: google.cloud.sql.v1beta4.Settings.final_backup_config:type_name -> google.cloud.sql.v1beta4.FinalBackupConfig
+	164, // 239: google.cloud.sql.v1beta4.Settings.read_pool_auto_scale_config:type_name -> google.cloud.sql.v1beta4.ReadPoolAutoScaleConfig
+	196, // 240: google.cloud.sql.v1beta4.Settings.accelerated_replica_mode:type_name -> google.protobuf.BoolValue
+	161, // 241: google.cloud.sql.v1beta4.Settings.entraid_config:type_name -> google.cloud.sql.v1beta4.SqlServerEntraIdConfig
+	53,  // 242: google.cloud.sql.v1beta4.Settings.data_api_access:type_name -> google.cloud.sql.v1beta4.Settings.DataApiAccess
+	146, // 243: google.cloud.sql.v1beta4.Settings.performance_capture_config:type_name -> google.cloud.sql.v1beta4.PerformanceCaptureConfig
+	162, // 244: google.cloud.sql.v1beta4.Settings.initial_users_config:type_name -> google.cloud.sql.v1beta4.InitialUsersConfig
+	136, // 245: google.cloud.sql.v1beta4.Settings.sql_server_password_validation_policy:type_name -> google.cloud.sql.v1beta4.SqlServerPasswordValidationPolicy
+	54,  // 246: google.cloud.sql.v1beta4.Settings.connect_tunnel_access:type_name -> google.cloud.sql.v1beta4.Settings.ConnectTunnelAccess
+	55,  // 247: google.cloud.sql.v1beta4.PerformanceCaptureConfig.transaction_kill_type:type_name -> google.cloud.sql.v1beta4.PerformanceCaptureConfig.TransactionKillType
+	194, // 248: google.cloud.sql.v1beta4.SslCert.create_time:type_name -> google.protobuf.Timestamp
+	194, // 249: google.cloud.sql.v1beta4.SslCert.expiration_time:type_name -> google.protobuf.Timestamp
+	148, // 250: google.cloud.sql.v1beta4.SslCertDetail.cert_info:type_name -> google.cloud.sql.v1beta4.SslCert
+	4,   // 251: google.cloud.sql.v1beta4.CustomerManagedCertificate.certificate_type:type_name -> google.cloud.sql.v1beta4.CertificateType
+	5,   // 252: google.cloud.sql.v1beta4.CustomerManagedCertificateConfig.intent:type_name -> google.cloud.sql.v1beta4.Intent
+	150, // 253: google.cloud.sql.v1beta4.CustomerManagedCertificateConfig.primary_dns_record:type_name -> google.cloud.sql.v1beta4.DNSEntry
+	151, // 254: google.cloud.sql.v1beta4.CustomerManagedCertificateConfig.customer_managed_certificates:type_name -> google.cloud.sql.v1beta4.CustomerManagedCertificate
+	191, // 255: google.cloud.sql.v1beta4.SqlInstancesRescheduleMaintenanceRequestBody.reschedule:type_name -> google.cloud.sql.v1beta4.SqlInstancesRescheduleMaintenanceRequestBody.Reschedule
+	132, // 256: google.cloud.sql.v1beta4.SslCertsInsertResponse.operation:type_name -> google.cloud.sql.v1beta4.Operation
+	148, // 257: google.cloud.sql.v1beta4.SslCertsInsertResponse.server_ca_cert:type_name -> google.cloud.sql.v1beta4.SslCert
+	149, // 258: google.cloud.sql.v1beta4.SslCertsInsertResponse.client_cert:type_name -> google.cloud.sql.v1beta4.SslCertDetail
+	148, // 259: google.cloud.sql.v1beta4.SslCertsListResponse.items:type_name -> google.cloud.sql.v1beta4.SslCert
+	57,  // 260: google.cloud.sql.v1beta4.SqlActiveDirectoryConfig.mode:type_name -> google.cloud.sql.v1beta4.SqlActiveDirectoryConfig.ActiveDirectoryMode
+	199, // 261: google.cloud.sql.v1beta4.SqlServerAuditConfig.retention_interval:type_name -> google.protobuf.Duration
+	199, // 262: google.cloud.sql.v1beta4.SqlServerAuditConfig.upload_interval:type_name -> google.protobuf.Duration
+	192, // 263: google.cloud.sql.v1beta4.InitialUsersConfig.initial_users:type_name -> google.cloud.sql.v1beta4.InitialUsersConfig.InitialUser
+	193, // 264: google.cloud.sql.v1beta4.ReadPoolAutoScaleConfig.target_metrics:type_name -> google.cloud.sql.v1beta4.ReadPoolAutoScaleConfig.TargetMetric
+	163, // 265: google.cloud.sql.v1beta4.ConnectionPoolConfig.flags:type_name -> google.cloud.sql.v1beta4.ConnectionPoolFlags
+	199, // 266: google.cloud.sql.v1beta4.AcquireSsrsLeaseContext.duration:type_name -> google.protobuf.Duration
+	196, // 267: google.cloud.sql.v1beta4.DatabaseInstance.SqlFailoverReplica.available:type_name -> google.protobuf.BoolValue
+	194, // 268: google.cloud.sql.v1beta4.DatabaseInstance.SqlScheduledMaintenance.start_time:type_name -> google.protobuf.Timestamp
+	194, // 269: google.cloud.sql.v1beta4.DatabaseInstance.SqlScheduledMaintenance.schedule_deadline_time:type_name -> google.protobuf.Timestamp
+	30,  // 270: google.cloud.sql.v1beta4.DatabaseInstance.SqlOutOfDiskReport.sql_out_of_disk_state:type_name -> google.cloud.sql.v1beta4.DatabaseInstance.SqlOutOfDiskReport.SqlOutOfDiskState
+	120, // 271: google.cloud.sql.v1beta4.DatabaseInstance.PoolNodeConfig.ip_addresses:type_name -> google.cloud.sql.v1beta4.IpMapping
+	27,  // 272: google.cloud.sql.v1beta4.DatabaseInstance.PoolNodeConfig.state:type_name -> google.cloud.sql.v1beta4.DatabaseInstance.SqlInstanceState
+	78,  // 273: google.cloud.sql.v1beta4.DatabaseInstance.PoolNodeConfig.dns_names:type_name -> google.cloud.sql.v1beta4.DnsNameMapping
+	119, // 274: google.cloud.sql.v1beta4.DatabaseInstance.PoolNodeConfig.psc_auto_connections:type_name -> google.cloud.sql.v1beta4.PscAutoConnectionConfig
+	73,  // 275: google.cloud.sql.v1beta4.BlueGreenDeploymentInfo.SourceRole.target_id:type_name -> google.cloud.sql.v1beta4.InstanceReference
+	73,  // 276: google.cloud.sql.v1beta4.BlueGreenDeploymentInfo.TargetRole.source_id:type_name -> google.cloud.sql.v1beta4.InstanceReference
+	196, // 277: google.cloud.sql.v1beta4.ExportContext.SqlExportOptions.schema_only:type_name -> google.protobuf.BoolValue
+	182, // 278: google.cloud.sql.v1beta4.ExportContext.SqlExportOptions.mysql_export_options:type_name -> google.cloud.sql.v1beta4.ExportContext.SqlExportOptions.MysqlExportOptions
+	195, // 279: google.cloud.sql.v1beta4.ExportContext.SqlExportOptions.threads:type_name -> google.protobuf.Int32Value
+	196, // 280: google.cloud.sql.v1beta4.ExportContext.SqlExportOptions.parallel:type_name -> google.protobuf.BoolValue
+	183, // 281: google.cloud.sql.v1beta4.ExportContext.SqlExportOptions.postgres_export_options:type_name -> google.cloud.sql.v1beta4.ExportContext.SqlExportOptions.PostgresExportOptions
+	196, // 282: google.cloud.sql.v1beta4.ExportContext.SqlBakExportOptions.striped:type_name -> google.protobuf.BoolValue
+	195, // 283: google.cloud.sql.v1beta4.ExportContext.SqlBakExportOptions.stripe_count:type_name -> google.protobuf.Int32Value
+	1,   // 284: google.cloud.sql.v1beta4.ExportContext.SqlBakExportOptions.bak_type:type_name -> google.cloud.sql.v1beta4.BakType
+	196, // 285: google.cloud.sql.v1beta4.ExportContext.SqlBakExportOptions.copy_only:type_name -> google.protobuf.BoolValue
+	196, // 286: google.cloud.sql.v1beta4.ExportContext.SqlBakExportOptions.differential_base:type_name -> google.protobuf.BoolValue
+	194, // 287: google.cloud.sql.v1beta4.ExportContext.SqlBakExportOptions.export_log_start_time:type_name -> google.protobuf.Timestamp
+	194, // 288: google.cloud.sql.v1beta4.ExportContext.SqlBakExportOptions.export_log_end_time:type_name -> google.protobuf.Timestamp
+	195, // 289: google.cloud.sql.v1beta4.ExportContext.SqlExportOptions.MysqlExportOptions.master_data:type_name -> google.protobuf.Int32Value
+	196, // 290: google.cloud.sql.v1beta4.ExportContext.SqlExportOptions.PostgresExportOptions.clean:type_name -> google.protobuf.BoolValue
+	196, // 291: google.cloud.sql.v1beta4.ExportContext.SqlExportOptions.PostgresExportOptions.if_exists:type_name -> google.protobuf.BoolValue
+	195, // 292: google.cloud.sql.v1beta4.ImportContext.SqlImportOptions.threads:type_name -> google.protobuf.Int32Value
+	196, // 293: google.cloud.sql.v1beta4.ImportContext.SqlImportOptions.parallel:type_name -> google.protobuf.BoolValue
+	188, // 294: google.cloud.sql.v1beta4.ImportContext.SqlImportOptions.postgres_import_options:type_name -> google.cloud.sql.v1beta4.ImportContext.SqlImportOptions.PostgresImportOptions
+	189, // 295: google.cloud.sql.v1beta4.ImportContext.SqlBakImportOptions.encryption_options:type_name -> google.cloud.sql.v1beta4.ImportContext.SqlBakImportOptions.EncryptionOptions
+	196, // 296: google.cloud.sql.v1beta4.ImportContext.SqlBakImportOptions.striped:type_name -> google.protobuf.BoolValue
+	196, // 297: google.cloud.sql.v1beta4.ImportContext.SqlBakImportOptions.no_recovery:type_name -> google.protobuf.BoolValue
+	196, // 298: google.cloud.sql.v1beta4.ImportContext.SqlBakImportOptions.recovery_only:type_name -> google.protobuf.BoolValue
+	1,   // 299: google.cloud.sql.v1beta4.ImportContext.SqlBakImportOptions.bak_type:type_name -> google.cloud.sql.v1beta4.BakType
+	194, // 300: google.cloud.sql.v1beta4.ImportContext.SqlBakImportOptions.stop_at:type_name -> google.protobuf.Timestamp
+	196, // 301: google.cloud.sql.v1beta4.ImportContext.SqlImportOptions.PostgresImportOptions.clean:type_name -> google.protobuf.BoolValue
+	196, // 302: google.cloud.sql.v1beta4.ImportContext.SqlImportOptions.PostgresImportOptions.if_exists:type_name -> google.protobuf.BoolValue
+	196, // 303: google.cloud.sql.v1beta4.ImportContext.SqlBakImportOptions.EncryptionOptions.keep_encrypted:type_name -> google.protobuf.BoolValue
+	56,  // 304: google.cloud.sql.v1beta4.SqlInstancesRescheduleMaintenanceRequestBody.Reschedule.reschedule_type:type_name -> google.cloud.sql.v1beta4.SqlInstancesRescheduleMaintenanceRequestBody.RescheduleType
+	194, // 305: google.cloud.sql.v1beta4.SqlInstancesRescheduleMaintenanceRequestBody.Reschedule.schedule_time:type_name -> google.protobuf.Timestamp
+	58,  // 306: google.cloud.sql.v1beta4.InitialUsersConfig.InitialUser.type:type_name -> google.cloud.sql.v1beta4.InitialUsersConfig.InitialUser.SqlUserType
+	307, // [307:307] is the sub-list for method output_type
+	307, // [307:307] is the sub-list for method input_type
+	307, // [307:307] is the sub-list for extension type_name
+	307, // [307:307] is the sub-list for extension extendee
+	0,   // [0:307] is the sub-list for field type_name
 }
 
 func init() { file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_init() }
@@ -17807,30 +18142,30 @@ func file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_init() {
 	file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[59].OneofWrappers = []any{}
 	file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[60].OneofWrappers = []any{}
 	file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[69].OneofWrappers = []any{}
-	file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[71].OneofWrappers = []any{
+	file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[72].OneofWrappers = []any{
 		(*SqlSubOperationType_MaintenanceType)(nil),
 	}
-	file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[83].OneofWrappers = []any{}
-	file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[84].OneofWrappers = []any{}
 	file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[85].OneofWrappers = []any{}
-	file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[91].OneofWrappers = []any{}
-	file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[103].OneofWrappers = []any{}
-	file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[104].OneofWrappers = []any{}
+	file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[86].OneofWrappers = []any{}
+	file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[87].OneofWrappers = []any{}
+	file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[93].OneofWrappers = []any{}
 	file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[105].OneofWrappers = []any{}
 	file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[106].OneofWrappers = []any{}
-	file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[111].OneofWrappers = []any{}
-	file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[112].OneofWrappers = []any{}
+	file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[107].OneofWrappers = []any{}
+	file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[108].OneofWrappers = []any{}
 	file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[113].OneofWrappers = []any{}
+	file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[114].OneofWrappers = []any{}
 	file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[115].OneofWrappers = []any{}
-	file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[116].OneofWrappers = []any{}
-	file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[132].OneofWrappers = []any{}
+	file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[117].OneofWrappers = []any{}
+	file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[118].OneofWrappers = []any{}
+	file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_msgTypes[134].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDesc), len(file_google_cloud_sql_v1beta4_cloud_sql_resources_proto_rawDesc)),
-			NumEnums:      57,
-			NumMessages:   133,
+			NumEnums:      59,
+			NumMessages:   135,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

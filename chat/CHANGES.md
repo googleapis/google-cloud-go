@@ -1,5 +1,12 @@
 # Changes
 
+## [1.12.0](https://github.com/googleapis/google-cloud-go/compare/chat/v1.11.0...chat/v1.12.0) (2026-12-03)
+
+
+### Features
+
+* Update API sources and regenerate ([#21069](https://github.com/googleapis/google-cloud-go/issues/21069)) ([fa8f493](https://github.com/googleapis/google-cloud-go/commit/fa8f4939cab028493cc37c49b24c49044a6439eb))
+
 ## [1.11.0](https://github.com/googleapis/google-cloud-go/compare/chat/v1.10.1...chat/v1.11.0) (2026-10-29)
 
 

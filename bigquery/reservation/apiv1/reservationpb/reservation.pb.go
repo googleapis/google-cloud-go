@@ -666,6 +666,7 @@ type Reservation struct {
 	// autoscale.current_slots (which accounts for the additional added slots), it
 	// will never exceed the max_slots - baseline.
 	//
+	//
 	// This field must be set together with the scaling_mode enum value,
 	// otherwise the request will be rejected with error code
 	// `google.rpc.Code.INVALID_ARGUMENT`.
@@ -1296,8 +1297,7 @@ func (x *CreateReservationRequest) GetReservation() *Reservation {
 type ListReservationsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The parent resource name containing project and location, e.g.:
-	//
-	//	`projects/myproject/locations/US`
+	//   `projects/myproject/locations/US`
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// The maximum number of items to return per page.
 	PageSize int32 `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
@@ -1420,8 +1420,7 @@ func (x *ListReservationsResponse) GetNextPageToken() string {
 type GetReservationRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. Resource name of the reservation to retrieve. E.g.,
-	//
-	//	`projects/myproject/locations/US/reservations/team1-prod`
+	//    `projects/myproject/locations/US/reservations/team1-prod`
 	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1469,8 +1468,7 @@ func (x *GetReservationRequest) GetName() string {
 type DeleteReservationRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. Resource name of the reservation to retrieve. E.g.,
-	//
-	//	`projects/myproject/locations/US/reservations/team1-prod`
+	//    `projects/myproject/locations/US/reservations/team1-prod`
 	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1573,8 +1571,7 @@ func (x *UpdateReservationRequest) GetUpdateMask() *fieldmaskpb.FieldMask {
 type FailoverReservationRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. Resource name of the reservation to failover. E.g.,
-	//
-	//	`projects/myproject/locations/US/reservations/team1-prod`
+	//    `projects/myproject/locations/US/reservations/team1-prod`
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Optional. A parameter that determines how writes that are pending
 	// replication are handled after a failover is initiated. If not specified,
@@ -1701,8 +1698,7 @@ func (x *CreateReservationGroupRequest) GetReservationGroup() *ReservationGroup 
 type GetReservationGroupRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. Resource name of the reservation group to retrieve. E.g.,
-	//
-	//	`projects/myproject/locations/US/reservationGroups/team1-prod`
+	//    `projects/myproject/locations/US/reservationGroups/team1-prod`
 	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1750,8 +1746,7 @@ func (x *GetReservationGroupRequest) GetName() string {
 type ListReservationGroupsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The parent resource name containing project and location, e.g.:
-	//
-	//	`projects/myproject/locations/US`
+	//   `projects/myproject/locations/US`
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// The maximum number of items to return per page.
 	PageSize int32 `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
@@ -1874,8 +1869,7 @@ func (x *ListReservationGroupsResponse) GetNextPageToken() string {
 type DeleteReservationGroupRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. Resource name of the reservation group to retrieve. E.g.,
-	//
-	//	`projects/myproject/locations/US/reservationGroups/team1-prod`
+	//    `projects/myproject/locations/US/reservationGroups/team1-prod`
 	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1979,8 +1973,7 @@ func (x *UpdateReservationGroupRequest) GetUpdateMask() *fieldmaskpb.FieldMask {
 type CreateCapacityCommitmentRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. Resource name of the parent reservation. E.g.,
-	//
-	//	`projects/myproject/locations/US`
+	//    `projects/myproject/locations/US`
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Content of the capacity commitment to create.
 	CapacityCommitment *CapacityCommitment `protobuf:"bytes,2,opt,name=capacity_commitment,json=capacityCommitment,proto3" json:"capacity_commitment,omitempty"`
@@ -2060,8 +2053,7 @@ func (x *CreateCapacityCommitmentRequest) GetCapacityCommitmentId() string {
 type ListCapacityCommitmentsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. Resource name of the parent reservation. E.g.,
-	//
-	//	`projects/myproject/locations/US`
+	//    `projects/myproject/locations/US`
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// The maximum number of items to return.
 	PageSize int32 `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
@@ -2184,8 +2176,7 @@ func (x *ListCapacityCommitmentsResponse) GetNextPageToken() string {
 type GetCapacityCommitmentRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. Resource name of the capacity commitment to retrieve. E.g.,
-	//
-	//	`projects/myproject/locations/US/capacityCommitments/123`
+	//    `projects/myproject/locations/US/capacityCommitments/123`
 	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -2233,8 +2224,7 @@ func (x *GetCapacityCommitmentRequest) GetName() string {
 type DeleteCapacityCommitmentRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. Resource name of the capacity commitment to delete. E.g.,
-	//
-	//	`projects/myproject/locations/US/capacityCommitments/123`
+	//    `projects/myproject/locations/US/capacityCommitments/123`
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Can be used to force delete commitments even if assignments exist. Deleting
 	// commitments with assignments may cause queries to fail if they no longer
@@ -2349,8 +2339,7 @@ func (x *UpdateCapacityCommitmentRequest) GetUpdateMask() *fieldmaskpb.FieldMask
 type SplitCapacityCommitmentRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The resource name e.g.,:
-	//
-	//	`projects/myproject/locations/US/capacityCommitments/123`
+	//  `projects/myproject/locations/US/capacityCommitments/123`
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Number of slots in the capacity commitment after the split.
 	SlotCount     int64 `protobuf:"varint,2,opt,name=slot_count,json=slotCount,proto3" json:"slot_count,omitempty"`
@@ -2463,8 +2452,7 @@ func (x *SplitCapacityCommitmentResponse) GetSecond() *CapacityCommitment {
 type MergeCapacityCommitmentsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Parent resource that identifies admin project and location e.g.,
-	//
-	//	`projects/myproject/locations/us`
+	//  `projects/myproject/locations/us`
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Ids of capacity commitments to merge.
 	// These capacity commitments must exist under admin project and location
@@ -2571,13 +2559,13 @@ type Assignment struct {
 	//
 	// The supported formats are:
 	//
-	//   - `principal://goog/subject/USER_EMAIL_ADDRESS` for users,
-	//   - `principal://iam.googleapis.com/projects/-/serviceAccounts/SA_EMAIL_ADDRESS`
-	//     for service accounts,
-	//   - `principal://iam.googleapis.com/projects/PROJECT_NUMBER/locations/global/workloadIdentityPools/POOL_ID/subject/SUBJECT_ID`
-	//     for workload identity pool identities.
-	//   - The special value `unknown_or_deleted_user` represents principals which
-	//     cannot be read from the user info service, for example, deleted users.
+	// * `principal://goog/subject/USER_EMAIL_ADDRESS` for users,
+	// * `principal://iam.googleapis.com/projects/-/serviceAccounts/SA_EMAIL_ADDRESS`
+	//   for service accounts,
+	// * `principal://iam.googleapis.com/projects/PROJECT_NUMBER/locations/global/workloadIdentityPools/POOL_ID/subject/SUBJECT_ID`
+	//   for workload identity pool identities.
+	// * The special value `unknown_or_deleted_user` represents principals which
+	//   cannot be read from the user info service, for example, deleted users.
 	Principal string `protobuf:"bytes,12,opt,name=principal,proto3" json:"principal,omitempty"`
 	// Optional. Specifies the priority precedence for this assignment. Used to
 	// resolve ambiguity when multiple assignments match a single job. Higher
@@ -2895,8 +2883,7 @@ func (x *ListAssignmentsResponse) GetNextPageToken() string {
 type DeleteAssignmentRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. Name of the resource, e.g.
-	//
-	//	`projects/myproject/locations/US/reservations/team1-prod/assignments/123`
+	//   `projects/myproject/locations/US/reservations/team1-prod/assignments/123`
 	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -2947,8 +2934,7 @@ type SearchAssignmentsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The resource name of the admin project(containing project and
 	// location), e.g.:
-	//
-	//	`projects/myproject/locations/US`.
+	//   `projects/myproject/locations/US`.
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Please specify resource name as assignee in the query.
 	//
@@ -3032,8 +3018,7 @@ type SearchAllAssignmentsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The resource name with location (project name could be the
 	// wildcard '-'), e.g.:
-	//
-	//	`projects/-/locations/US`.
+	//   `projects/-/locations/US`.
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Please specify resource name as assignee in the query.
 	//
@@ -3239,8 +3224,7 @@ type MoveAssignmentRequest struct {
 	// `projects/myproject/locations/US/reservations/team1-prod/assignments/123`
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// The new reservation ID, e.g.:
-	//
-	//	`projects/myotherproject/locations/US/reservations/team2-prod`
+	//   `projects/myotherproject/locations/US/reservations/team2-prod`
 	DestinationId string `protobuf:"bytes,3,opt,name=destination_id,json=destinationId,proto3" json:"destination_id,omitempty"`
 	// The optional assignment ID. A new assignment name is generated if this
 	// field is empty.

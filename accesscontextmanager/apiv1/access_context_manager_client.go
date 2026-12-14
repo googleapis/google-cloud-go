@@ -915,7 +915,11 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -1138,6 +1142,7 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -2343,7 +2348,7 @@ func (c *restClient) ListAccessLevels(ctx context.Context, req *accesscontextman
 		params := url.Values{}
 		params.Add("$alt", "json;enum-encoding=int")
 		if req.GetAccessLevelFormat() != 0 {
-			params.Add("accessLevelFormat", fmt.Sprintf("%v", req.GetAccessLevelFormat()))
+			params.Add("accessLevelFormat", fmt.Sprintf("%v", int32(req.GetAccessLevelFormat())))
 		}
 		if req.GetPageSize() != 0 {
 			params.Add("pageSize", fmt.Sprintf("%v", req.GetPageSize()))
@@ -2418,7 +2423,7 @@ func (c *restClient) GetAccessLevel(ctx context.Context, req *accesscontextmanag
 	params := url.Values{}
 	params.Add("$alt", "json;enum-encoding=int")
 	if req.GetAccessLevelFormat() != 0 {
-		params.Add("accessLevelFormat", fmt.Sprintf("%v", req.GetAccessLevelFormat()))
+		params.Add("accessLevelFormat", fmt.Sprintf("%v", int32(req.GetAccessLevelFormat())))
 	}
 
 	baseUrl.RawQuery = params.Encode()

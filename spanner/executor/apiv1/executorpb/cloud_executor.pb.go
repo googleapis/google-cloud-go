@@ -3389,11 +3389,12 @@ type UpdateCloudDatabaseAction struct {
 	ProjectId string `protobuf:"bytes,2,opt,name=project_id,json=projectId,proto3" json:"project_id,omitempty"`
 	// Cloud database name (not full path), e.g. "db0".
 	DatabaseName string `protobuf:"bytes,3,opt,name=database_name,json=databaseName,proto3" json:"database_name,omitempty"`
-	// Updated value of enable_drop_protection, this is the only field that has
-	// supported to be updated.
+	// Updated value of enable_drop_protection.
 	EnableDropProtection bool `protobuf:"varint,4,opt,name=enable_drop_protection,json=enableDropProtection,proto3" json:"enable_drop_protection,omitempty"`
-	unknownFields        protoimpl.UnknownFields
-	sizeCache            protoimpl.SizeCache
+	// Optional encryption config for key changes.
+	EncryptionConfig *databasepb.EncryptionConfig `protobuf:"bytes,5,opt,name=encryption_config,json=encryptionConfig,proto3" json:"encryption_config,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *UpdateCloudDatabaseAction) Reset() {
@@ -3452,6 +3453,13 @@ func (x *UpdateCloudDatabaseAction) GetEnableDropProtection() bool {
 		return x.EnableDropProtection
 	}
 	return false
+}
+
+func (x *UpdateCloudDatabaseAction) GetEncryptionConfig() *databasepb.EncryptionConfig {
+	if x != nil {
+		return x.EncryptionConfig
+	}
+	return nil
 }
 
 // Action that drops a Cloud Spanner database.
@@ -7510,14 +7518,15 @@ const file_google_spanner_executor_v1_cloud_executor_proto_rawDesc = "" +
 	"\rsdl_statement\x18\x04 \x03(\tR\fsdlStatement\x12!\n" +
 	"\foperation_id\x18\x05 \x01(\tR\voperationId\x120\n" +
 	"\x11proto_descriptors\x18\x06 \x01(\fH\x00R\x10protoDescriptors\x88\x01\x01B\x14\n" +
-	"\x12_proto_descriptors\"\xb6\x01\n" +
+	"\x12_proto_descriptors\"\x97\x02\n" +
 	"\x19UpdateCloudDatabaseAction\x12\x1f\n" +
 	"\vinstance_id\x18\x01 \x01(\tR\n" +
 	"instanceId\x12\x1d\n" +
 	"\n" +
 	"project_id\x18\x02 \x01(\tR\tprojectId\x12#\n" +
 	"\rdatabase_name\x18\x03 \x01(\tR\fdatabaseName\x124\n" +
-	"\x16enable_drop_protection\x18\x04 \x01(\bR\x14enableDropProtection\"z\n" +
+	"\x16enable_drop_protection\x18\x04 \x01(\bR\x14enableDropProtection\x12_\n" +
+	"\x11encryption_config\x18\x05 \x01(\v22.google.spanner.admin.database.v1.EncryptionConfigR\x10encryptionConfig\"z\n" +
 	"\x17DropCloudDatabaseAction\x12\x1f\n" +
 	"\vinstance_id\x18\x01 \x01(\tR\n" +
 	"instanceId\x12\x1d\n" +
@@ -8034,81 +8043,82 @@ var file_google_spanner_executor_v1_cloud_executor_proto_depIdxs = []int32{
 	84,  // 82: google.spanner.executor.v1.UpdateCloudInstanceAction.labels:type_name -> google.spanner.executor.v1.UpdateCloudInstanceAction.LabelsEntry
 	94,  // 83: google.spanner.executor.v1.UpdateCloudInstanceAction.edition:type_name -> google.spanner.admin.instance.v1.Instance.Edition
 	95,  // 84: google.spanner.executor.v1.CreateCloudDatabaseAction.encryption_config:type_name -> google.spanner.admin.database.v1.EncryptionConfig
-	85,  // 85: google.spanner.executor.v1.AdaptMessageAction.attachments:type_name -> google.spanner.executor.v1.AdaptMessageAction.AttachmentsEntry
-	95,  // 86: google.spanner.executor.v1.RestoreCloudDatabaseAction.encryption_config:type_name -> google.spanner.admin.database.v1.EncryptionConfig
-	90,  // 87: google.spanner.executor.v1.CreateCloudBackupAction.expire_time:type_name -> google.protobuf.Timestamp
-	90,  // 88: google.spanner.executor.v1.CreateCloudBackupAction.version_time:type_name -> google.protobuf.Timestamp
-	95,  // 89: google.spanner.executor.v1.CreateCloudBackupAction.encryption_config:type_name -> google.spanner.admin.database.v1.EncryptionConfig
-	90,  // 90: google.spanner.executor.v1.CopyCloudBackupAction.expire_time:type_name -> google.protobuf.Timestamp
-	90,  // 91: google.spanner.executor.v1.UpdateCloudBackupAction.expire_time:type_name -> google.protobuf.Timestamp
-	96,  // 92: google.spanner.executor.v1.AddSplitPointsAction.split_points:type_name -> google.spanner.admin.database.v1.SplitPoints
-	90,  // 93: google.spanner.executor.v1.StartBatchTransactionAction.batch_txn_time:type_name -> google.protobuf.Timestamp
-	5,   // 94: google.spanner.executor.v1.GenerateDbPartitionsForReadAction.read:type_name -> google.spanner.executor.v1.ReadAction
-	18,  // 95: google.spanner.executor.v1.GenerateDbPartitionsForReadAction.table:type_name -> google.spanner.executor.v1.TableMetadata
-	6,   // 96: google.spanner.executor.v1.GenerateDbPartitionsForQueryAction.query:type_name -> google.spanner.executor.v1.QueryAction
-	58,  // 97: google.spanner.executor.v1.ExecutePartitionAction.partition:type_name -> google.spanner.executor.v1.BatchPartition
-	86,  // 98: google.spanner.executor.v1.ExecutePartitionAction.secure_context:type_name -> google.spanner.executor.v1.ExecutePartitionAction.SecureContextEntry
-	90,  // 99: google.spanner.executor.v1.ExecuteChangeStreamQuery.start_time:type_name -> google.protobuf.Timestamp
-	90,  // 100: google.spanner.executor.v1.ExecuteChangeStreamQuery.end_time:type_name -> google.protobuf.Timestamp
-	97,  // 101: google.spanner.executor.v1.SpannerActionOutcome.status:type_name -> google.rpc.Status
-	90,  // 102: google.spanner.executor.v1.SpannerActionOutcome.commit_time:type_name -> google.protobuf.Timestamp
-	68,  // 103: google.spanner.executor.v1.SpannerActionOutcome.read_result:type_name -> google.spanner.executor.v1.ReadResult
-	69,  // 104: google.spanner.executor.v1.SpannerActionOutcome.query_result:type_name -> google.spanner.executor.v1.QueryResult
-	58,  // 105: google.spanner.executor.v1.SpannerActionOutcome.db_partition:type_name -> google.spanner.executor.v1.BatchPartition
-	62,  // 106: google.spanner.executor.v1.SpannerActionOutcome.admin_result:type_name -> google.spanner.executor.v1.AdminResult
-	70,  // 107: google.spanner.executor.v1.SpannerActionOutcome.change_stream_records:type_name -> google.spanner.executor.v1.ChangeStreamRecord
-	63,  // 108: google.spanner.executor.v1.AdminResult.backup_response:type_name -> google.spanner.executor.v1.CloudBackupResponse
-	64,  // 109: google.spanner.executor.v1.AdminResult.operation_response:type_name -> google.spanner.executor.v1.OperationResponse
-	67,  // 110: google.spanner.executor.v1.AdminResult.database_response:type_name -> google.spanner.executor.v1.CloudDatabaseResponse
-	65,  // 111: google.spanner.executor.v1.AdminResult.instance_response:type_name -> google.spanner.executor.v1.CloudInstanceResponse
-	66,  // 112: google.spanner.executor.v1.AdminResult.instance_config_response:type_name -> google.spanner.executor.v1.CloudInstanceConfigResponse
-	98,  // 113: google.spanner.executor.v1.CloudBackupResponse.listed_backups:type_name -> google.spanner.admin.database.v1.Backup
-	99,  // 114: google.spanner.executor.v1.CloudBackupResponse.listed_backup_operations:type_name -> google.longrunning.Operation
-	98,  // 115: google.spanner.executor.v1.CloudBackupResponse.backup:type_name -> google.spanner.admin.database.v1.Backup
-	99,  // 116: google.spanner.executor.v1.OperationResponse.listed_operations:type_name -> google.longrunning.Operation
-	99,  // 117: google.spanner.executor.v1.OperationResponse.operation:type_name -> google.longrunning.Operation
-	100, // 118: google.spanner.executor.v1.CloudInstanceResponse.listed_instances:type_name -> google.spanner.admin.instance.v1.Instance
-	100, // 119: google.spanner.executor.v1.CloudInstanceResponse.instance:type_name -> google.spanner.admin.instance.v1.Instance
-	101, // 120: google.spanner.executor.v1.CloudInstanceConfigResponse.listed_instance_configs:type_name -> google.spanner.admin.instance.v1.InstanceConfig
-	101, // 121: google.spanner.executor.v1.CloudInstanceConfigResponse.instance_config:type_name -> google.spanner.admin.instance.v1.InstanceConfig
-	102, // 122: google.spanner.executor.v1.CloudDatabaseResponse.listed_databases:type_name -> google.spanner.admin.database.v1.Database
-	99,  // 123: google.spanner.executor.v1.CloudDatabaseResponse.listed_database_operations:type_name -> google.longrunning.Operation
-	102, // 124: google.spanner.executor.v1.CloudDatabaseResponse.database:type_name -> google.spanner.admin.database.v1.Database
-	12,  // 125: google.spanner.executor.v1.ReadResult.row:type_name -> google.spanner.executor.v1.ValueList
-	103, // 126: google.spanner.executor.v1.ReadResult.row_type:type_name -> google.spanner.v1.StructType
-	12,  // 127: google.spanner.executor.v1.QueryResult.row:type_name -> google.spanner.executor.v1.ValueList
-	103, // 128: google.spanner.executor.v1.QueryResult.row_type:type_name -> google.spanner.v1.StructType
-	71,  // 129: google.spanner.executor.v1.ChangeStreamRecord.data_change:type_name -> google.spanner.executor.v1.DataChangeRecord
-	72,  // 130: google.spanner.executor.v1.ChangeStreamRecord.child_partition:type_name -> google.spanner.executor.v1.ChildPartitionsRecord
-	73,  // 131: google.spanner.executor.v1.ChangeStreamRecord.heartbeat:type_name -> google.spanner.executor.v1.HeartbeatRecord
-	90,  // 132: google.spanner.executor.v1.DataChangeRecord.commit_time:type_name -> google.protobuf.Timestamp
-	87,  // 133: google.spanner.executor.v1.DataChangeRecord.column_types:type_name -> google.spanner.executor.v1.DataChangeRecord.ColumnType
-	88,  // 134: google.spanner.executor.v1.DataChangeRecord.mods:type_name -> google.spanner.executor.v1.DataChangeRecord.Mod
-	90,  // 135: google.spanner.executor.v1.ChildPartitionsRecord.start_time:type_name -> google.protobuf.Timestamp
-	89,  // 136: google.spanner.executor.v1.ChildPartitionsRecord.child_partitions:type_name -> google.spanner.executor.v1.ChildPartitionsRecord.ChildPartition
-	90,  // 137: google.spanner.executor.v1.HeartbeatRecord.heartbeat_time:type_name -> google.protobuf.Timestamp
-	75,  // 138: google.spanner.executor.v1.SpannerOptions.session_pool_options:type_name -> google.spanner.executor.v1.SessionPoolOptions
-	91,  // 139: google.spanner.executor.v1.QueryAction.Parameter.type:type_name -> google.spanner.v1.Type
-	9,   // 140: google.spanner.executor.v1.QueryAction.Parameter.value:type_name -> google.spanner.executor.v1.Value
-	9,   // 141: google.spanner.executor.v1.QueryAction.SecureContextEntry.value:type_name -> google.spanner.executor.v1.Value
-	91,  // 142: google.spanner.executor.v1.MutationAction.InsertArgs.type:type_name -> google.spanner.v1.Type
-	12,  // 143: google.spanner.executor.v1.MutationAction.InsertArgs.values:type_name -> google.spanner.executor.v1.ValueList
-	91,  // 144: google.spanner.executor.v1.MutationAction.UpdateArgs.type:type_name -> google.spanner.v1.Type
-	12,  // 145: google.spanner.executor.v1.MutationAction.UpdateArgs.values:type_name -> google.spanner.executor.v1.ValueList
-	78,  // 146: google.spanner.executor.v1.MutationAction.Mod.insert:type_name -> google.spanner.executor.v1.MutationAction.InsertArgs
-	79,  // 147: google.spanner.executor.v1.MutationAction.Mod.update:type_name -> google.spanner.executor.v1.MutationAction.UpdateArgs
-	78,  // 148: google.spanner.executor.v1.MutationAction.Mod.insert_or_update:type_name -> google.spanner.executor.v1.MutationAction.InsertArgs
-	78,  // 149: google.spanner.executor.v1.MutationAction.Mod.replace:type_name -> google.spanner.executor.v1.MutationAction.InsertArgs
-	11,  // 150: google.spanner.executor.v1.MutationAction.Mod.delete_keys:type_name -> google.spanner.executor.v1.KeySet
-	104, // 151: google.spanner.executor.v1.PartitionedUpdateAction.ExecutePartitionedUpdateOptions.rpc_priority:type_name -> google.spanner.v1.RequestOptions.Priority
-	9,   // 152: google.spanner.executor.v1.ExecutePartitionAction.SecureContextEntry.value:type_name -> google.spanner.executor.v1.Value
-	2,   // 153: google.spanner.executor.v1.SpannerExecutorProxy.ExecuteActionAsync:input_type -> google.spanner.executor.v1.SpannerAsyncActionRequest
-	3,   // 154: google.spanner.executor.v1.SpannerExecutorProxy.ExecuteActionAsync:output_type -> google.spanner.executor.v1.SpannerAsyncActionResponse
-	154, // [154:155] is the sub-list for method output_type
-	153, // [153:154] is the sub-list for method input_type
-	153, // [153:153] is the sub-list for extension type_name
-	153, // [153:153] is the sub-list for extension extendee
-	0,   // [0:153] is the sub-list for field type_name
+	95,  // 85: google.spanner.executor.v1.UpdateCloudDatabaseAction.encryption_config:type_name -> google.spanner.admin.database.v1.EncryptionConfig
+	85,  // 86: google.spanner.executor.v1.AdaptMessageAction.attachments:type_name -> google.spanner.executor.v1.AdaptMessageAction.AttachmentsEntry
+	95,  // 87: google.spanner.executor.v1.RestoreCloudDatabaseAction.encryption_config:type_name -> google.spanner.admin.database.v1.EncryptionConfig
+	90,  // 88: google.spanner.executor.v1.CreateCloudBackupAction.expire_time:type_name -> google.protobuf.Timestamp
+	90,  // 89: google.spanner.executor.v1.CreateCloudBackupAction.version_time:type_name -> google.protobuf.Timestamp
+	95,  // 90: google.spanner.executor.v1.CreateCloudBackupAction.encryption_config:type_name -> google.spanner.admin.database.v1.EncryptionConfig
+	90,  // 91: google.spanner.executor.v1.CopyCloudBackupAction.expire_time:type_name -> google.protobuf.Timestamp
+	90,  // 92: google.spanner.executor.v1.UpdateCloudBackupAction.expire_time:type_name -> google.protobuf.Timestamp
+	96,  // 93: google.spanner.executor.v1.AddSplitPointsAction.split_points:type_name -> google.spanner.admin.database.v1.SplitPoints
+	90,  // 94: google.spanner.executor.v1.StartBatchTransactionAction.batch_txn_time:type_name -> google.protobuf.Timestamp
+	5,   // 95: google.spanner.executor.v1.GenerateDbPartitionsForReadAction.read:type_name -> google.spanner.executor.v1.ReadAction
+	18,  // 96: google.spanner.executor.v1.GenerateDbPartitionsForReadAction.table:type_name -> google.spanner.executor.v1.TableMetadata
+	6,   // 97: google.spanner.executor.v1.GenerateDbPartitionsForQueryAction.query:type_name -> google.spanner.executor.v1.QueryAction
+	58,  // 98: google.spanner.executor.v1.ExecutePartitionAction.partition:type_name -> google.spanner.executor.v1.BatchPartition
+	86,  // 99: google.spanner.executor.v1.ExecutePartitionAction.secure_context:type_name -> google.spanner.executor.v1.ExecutePartitionAction.SecureContextEntry
+	90,  // 100: google.spanner.executor.v1.ExecuteChangeStreamQuery.start_time:type_name -> google.protobuf.Timestamp
+	90,  // 101: google.spanner.executor.v1.ExecuteChangeStreamQuery.end_time:type_name -> google.protobuf.Timestamp
+	97,  // 102: google.spanner.executor.v1.SpannerActionOutcome.status:type_name -> google.rpc.Status
+	90,  // 103: google.spanner.executor.v1.SpannerActionOutcome.commit_time:type_name -> google.protobuf.Timestamp
+	68,  // 104: google.spanner.executor.v1.SpannerActionOutcome.read_result:type_name -> google.spanner.executor.v1.ReadResult
+	69,  // 105: google.spanner.executor.v1.SpannerActionOutcome.query_result:type_name -> google.spanner.executor.v1.QueryResult
+	58,  // 106: google.spanner.executor.v1.SpannerActionOutcome.db_partition:type_name -> google.spanner.executor.v1.BatchPartition
+	62,  // 107: google.spanner.executor.v1.SpannerActionOutcome.admin_result:type_name -> google.spanner.executor.v1.AdminResult
+	70,  // 108: google.spanner.executor.v1.SpannerActionOutcome.change_stream_records:type_name -> google.spanner.executor.v1.ChangeStreamRecord
+	63,  // 109: google.spanner.executor.v1.AdminResult.backup_response:type_name -> google.spanner.executor.v1.CloudBackupResponse
+	64,  // 110: google.spanner.executor.v1.AdminResult.operation_response:type_name -> google.spanner.executor.v1.OperationResponse
+	67,  // 111: google.spanner.executor.v1.AdminResult.database_response:type_name -> google.spanner.executor.v1.CloudDatabaseResponse
+	65,  // 112: google.spanner.executor.v1.AdminResult.instance_response:type_name -> google.spanner.executor.v1.CloudInstanceResponse
+	66,  // 113: google.spanner.executor.v1.AdminResult.instance_config_response:type_name -> google.spanner.executor.v1.CloudInstanceConfigResponse
+	98,  // 114: google.spanner.executor.v1.CloudBackupResponse.listed_backups:type_name -> google.spanner.admin.database.v1.Backup
+	99,  // 115: google.spanner.executor.v1.CloudBackupResponse.listed_backup_operations:type_name -> google.longrunning.Operation
+	98,  // 116: google.spanner.executor.v1.CloudBackupResponse.backup:type_name -> google.spanner.admin.database.v1.Backup
+	99,  // 117: google.spanner.executor.v1.OperationResponse.listed_operations:type_name -> google.longrunning.Operation
+	99,  // 118: google.spanner.executor.v1.OperationResponse.operation:type_name -> google.longrunning.Operation
+	100, // 119: google.spanner.executor.v1.CloudInstanceResponse.listed_instances:type_name -> google.spanner.admin.instance.v1.Instance
+	100, // 120: google.spanner.executor.v1.CloudInstanceResponse.instance:type_name -> google.spanner.admin.instance.v1.Instance
+	101, // 121: google.spanner.executor.v1.CloudInstanceConfigResponse.listed_instance_configs:type_name -> google.spanner.admin.instance.v1.InstanceConfig
+	101, // 122: google.spanner.executor.v1.CloudInstanceConfigResponse.instance_config:type_name -> google.spanner.admin.instance.v1.InstanceConfig
+	102, // 123: google.spanner.executor.v1.CloudDatabaseResponse.listed_databases:type_name -> google.spanner.admin.database.v1.Database
+	99,  // 124: google.spanner.executor.v1.CloudDatabaseResponse.listed_database_operations:type_name -> google.longrunning.Operation
+	102, // 125: google.spanner.executor.v1.CloudDatabaseResponse.database:type_name -> google.spanner.admin.database.v1.Database
+	12,  // 126: google.spanner.executor.v1.ReadResult.row:type_name -> google.spanner.executor.v1.ValueList
+	103, // 127: google.spanner.executor.v1.ReadResult.row_type:type_name -> google.spanner.v1.StructType
+	12,  // 128: google.spanner.executor.v1.QueryResult.row:type_name -> google.spanner.executor.v1.ValueList
+	103, // 129: google.spanner.executor.v1.QueryResult.row_type:type_name -> google.spanner.v1.StructType
+	71,  // 130: google.spanner.executor.v1.ChangeStreamRecord.data_change:type_name -> google.spanner.executor.v1.DataChangeRecord
+	72,  // 131: google.spanner.executor.v1.ChangeStreamRecord.child_partition:type_name -> google.spanner.executor.v1.ChildPartitionsRecord
+	73,  // 132: google.spanner.executor.v1.ChangeStreamRecord.heartbeat:type_name -> google.spanner.executor.v1.HeartbeatRecord
+	90,  // 133: google.spanner.executor.v1.DataChangeRecord.commit_time:type_name -> google.protobuf.Timestamp
+	87,  // 134: google.spanner.executor.v1.DataChangeRecord.column_types:type_name -> google.spanner.executor.v1.DataChangeRecord.ColumnType
+	88,  // 135: google.spanner.executor.v1.DataChangeRecord.mods:type_name -> google.spanner.executor.v1.DataChangeRecord.Mod
+	90,  // 136: google.spanner.executor.v1.ChildPartitionsRecord.start_time:type_name -> google.protobuf.Timestamp
+	89,  // 137: google.spanner.executor.v1.ChildPartitionsRecord.child_partitions:type_name -> google.spanner.executor.v1.ChildPartitionsRecord.ChildPartition
+	90,  // 138: google.spanner.executor.v1.HeartbeatRecord.heartbeat_time:type_name -> google.protobuf.Timestamp
+	75,  // 139: google.spanner.executor.v1.SpannerOptions.session_pool_options:type_name -> google.spanner.executor.v1.SessionPoolOptions
+	91,  // 140: google.spanner.executor.v1.QueryAction.Parameter.type:type_name -> google.spanner.v1.Type
+	9,   // 141: google.spanner.executor.v1.QueryAction.Parameter.value:type_name -> google.spanner.executor.v1.Value
+	9,   // 142: google.spanner.executor.v1.QueryAction.SecureContextEntry.value:type_name -> google.spanner.executor.v1.Value
+	91,  // 143: google.spanner.executor.v1.MutationAction.InsertArgs.type:type_name -> google.spanner.v1.Type
+	12,  // 144: google.spanner.executor.v1.MutationAction.InsertArgs.values:type_name -> google.spanner.executor.v1.ValueList
+	91,  // 145: google.spanner.executor.v1.MutationAction.UpdateArgs.type:type_name -> google.spanner.v1.Type
+	12,  // 146: google.spanner.executor.v1.MutationAction.UpdateArgs.values:type_name -> google.spanner.executor.v1.ValueList
+	78,  // 147: google.spanner.executor.v1.MutationAction.Mod.insert:type_name -> google.spanner.executor.v1.MutationAction.InsertArgs
+	79,  // 148: google.spanner.executor.v1.MutationAction.Mod.update:type_name -> google.spanner.executor.v1.MutationAction.UpdateArgs
+	78,  // 149: google.spanner.executor.v1.MutationAction.Mod.insert_or_update:type_name -> google.spanner.executor.v1.MutationAction.InsertArgs
+	78,  // 150: google.spanner.executor.v1.MutationAction.Mod.replace:type_name -> google.spanner.executor.v1.MutationAction.InsertArgs
+	11,  // 151: google.spanner.executor.v1.MutationAction.Mod.delete_keys:type_name -> google.spanner.executor.v1.KeySet
+	104, // 152: google.spanner.executor.v1.PartitionedUpdateAction.ExecutePartitionedUpdateOptions.rpc_priority:type_name -> google.spanner.v1.RequestOptions.Priority
+	9,   // 153: google.spanner.executor.v1.ExecutePartitionAction.SecureContextEntry.value:type_name -> google.spanner.executor.v1.Value
+	2,   // 154: google.spanner.executor.v1.SpannerExecutorProxy.ExecuteActionAsync:input_type -> google.spanner.executor.v1.SpannerAsyncActionRequest
+	3,   // 155: google.spanner.executor.v1.SpannerExecutorProxy.ExecuteActionAsync:output_type -> google.spanner.executor.v1.SpannerAsyncActionResponse
+	155, // [155:156] is the sub-list for method output_type
+	154, // [154:155] is the sub-list for method input_type
+	154, // [154:154] is the sub-list for extension type_name
+	154, // [154:154] is the sub-list for extension extendee
+	0,   // [0:154] is the sub-list for field type_name
 }
 
 func init() { file_google_spanner_executor_v1_cloud_executor_proto_init() }

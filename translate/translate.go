@@ -30,7 +30,6 @@ import (
 	"golang.org/x/text/language"
 	"google.golang.org/api/option"
 	raw "google.golang.org/api/translate/v2"
-	htransport "google.golang.org/api/transport/http"
 )
 
 const userAgent = "gcloud-golang-translate/20161115"
@@ -43,28 +42,19 @@ type Client struct {
 	raw *raw.Service
 }
 
-const prodAddr = "https://translation.googleapis.com/language/translate/"
-
 // NewClient constructs a new Client that can perform Translation operations.
 //
 // You can find or create API key for your project from the Credentials page of
 // the Developers Console (console.developers.google.com).
 func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error) {
 	o := []option.ClientOption{
-		option.WithEndpoint(prodAddr),
-		option.WithScopes(Scope),
 		option.WithUserAgent(userAgent),
 	}
 	o = append(o, opts...)
-	httpClient, endpoint, err := htransport.NewClient(ctx, o...)
-	if err != nil {
-		return nil, fmt.Errorf("dialing: %w", err)
-	}
-	rawService, err := raw.New(httpClient)
+	rawService, err := raw.NewService(ctx, o...)
 	if err != nil {
 		return nil, fmt.Errorf("translate client: %w", err)
 	}
-	rawService.BasePath = endpoint
 	return &Client{raw: rawService}, nil
 }
 

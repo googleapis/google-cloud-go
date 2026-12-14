@@ -486,7 +486,7 @@ func (c *restClient) ListAssets(ctx context.Context, req *assetpb.ListAssetsRequ
 			}
 		}
 		if req.GetContentType() != 0 {
-			params.Add("contentType", fmt.Sprintf("%v", req.GetContentType()))
+			params.Add("contentType", fmt.Sprintf("%v", int32(req.GetContentType())))
 		}
 		if req.GetPageSize() != 0 {
 			params.Add("pageSize", fmt.Sprintf("%v", req.GetPageSize()))

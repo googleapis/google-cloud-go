@@ -30,8 +30,9 @@ jobs:
       id: changed_dirs
       # Ignore changes to the internal and root directories.
       # Ignore added files with --diff-filter=a.
+      # Only consider .go files (.md, .mod, .sum, etc. changes are ignored).
       run: |
-        dirs=$(cd internal/actions; go run ./cmd/changefinder -q --diff-filter=a --dir=${{ github.workspace }})
+        dirs=$(cd internal/actions; go run ./cmd/changefinder -q --diff-filter=a --path-filter='*.go' --dir=${{ github.workspace }})
         if [ -z "$dirs" ]
         then
           echo "skip=1" >> "$GITHUB_OUTPUT"

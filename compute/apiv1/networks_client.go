@@ -162,7 +162,7 @@ type internalNetworksClient interface {
 //
 // The Networks API.
 //
-// This client uses Networks version 2026-09-01.
+// This client uses Networks version 2026-11-01.
 type NetworksClient struct {
 	// The internal transport-dependent client.
 	internalClient internalNetworksClient
@@ -396,6 +396,7 @@ func NewNetworksRESTClient(ctx context.Context, opts ...option.ClientOption) (*N
 	o := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opC, err := NewGlobalOperationsRESTClient(ctx, o...)
 	if err != nil {
@@ -426,7 +427,7 @@ func (c *networksRESTClient) setGoogleClientInfo(keyval ...string) {
 	kv = append(kv, "gapic", getVersionClient(), "gax", gax.Version, "rest", "UNKNOWN", "pb", protoVersion)
 	c.xGoogHeaders = []string{
 		"x-goog-api-client", gax.XGoogHeader(kv...),
-		"x-goog-api-version", "2026-09-01",
+		"x-goog-api-version", "2026-11-01",
 	}
 }
 

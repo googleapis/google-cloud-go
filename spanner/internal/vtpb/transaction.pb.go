@@ -122,16 +122,16 @@ type TransactionOptions_ReadWrite_ReadLockMode int32
 const (
 	// Default value.
 	//
-	//   - If isolation level is
-	//     [SERIALIZABLE][google.spanner.v1.TransactionOptions.IsolationLevel.SERIALIZABLE],
-	//     locking semantics default to `PESSIMISTIC`.
-	//   - If isolation level is
-	//     [REPEATABLE_READ][google.spanner.v1.TransactionOptions.IsolationLevel.REPEATABLE_READ],
-	//     locking semantics default to `OPTIMISTIC`.
-	//   - See
-	//     [Concurrency
-	//     control](https://cloud.google.com/spanner/docs/concurrency-control)
-	//     for more details.
+	// * If isolation level is
+	//   [SERIALIZABLE][google.spanner.v1.TransactionOptions.IsolationLevel.SERIALIZABLE],
+	//   locking semantics default to `PESSIMISTIC`.
+	// * If isolation level is
+	//   [REPEATABLE_READ][google.spanner.v1.TransactionOptions.IsolationLevel.REPEATABLE_READ],
+	//   locking semantics default to `OPTIMISTIC`.
+	// * See
+	//   [Concurrency
+	//   control](https://cloud.google.com/spanner/docs/concurrency-control)
+	//   for more details.
 	TransactionOptions_ReadWrite_READ_LOCK_MODE_UNSPECIFIED TransactionOptions_ReadWrite_ReadLockMode = 0
 	// Pessimistic lock mode.
 	//
@@ -221,12 +221,11 @@ type TransactionOptions struct {
 	//
 	// * If the DDL option `allow_txn_exclusion` is set to `true`, then the
 	// updates
+	//  made within this transaction aren't recorded in the change stream.
 	//
-	//	made within this transaction aren't recorded in the change stream.
-	//
-	//   - If you don't set the DDL option `allow_txn_exclusion` or if it's
-	//     set to `false`, then the updates made within this transaction are
-	//     recorded in the change stream.
+	// * If you don't set the DDL option `allow_txn_exclusion` or if it's
+	//  set to `false`, then the updates made within this transaction are
+	//  recorded in the change stream.
 	//
 	// When `exclude_txn_from_change_streams` is set to `false` or not set,
 	// modifications from this transaction are recorded in all change streams

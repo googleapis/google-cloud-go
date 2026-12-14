@@ -114,7 +114,7 @@ type internalRegionCommitmentsClient interface {
 //
 // The RegionCommitments API.
 //
-// This client uses RegionCommitments version 2026-09-01.
+// This client uses RegionCommitments version 2026-11-01.
 type RegionCommitmentsClient struct {
 	// The internal transport-dependent client.
 	internalClient internalRegionCommitmentsClient
@@ -284,6 +284,7 @@ func NewRegionCommitmentsRESTClient(ctx context.Context, opts ...option.ClientOp
 	o := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opC, err := NewRegionOperationsRESTClient(ctx, o...)
 	if err != nil {
@@ -314,7 +315,7 @@ func (c *regionCommitmentsRESTClient) setGoogleClientInfo(keyval ...string) {
 	kv = append(kv, "gapic", getVersionClient(), "gax", gax.Version, "rest", "UNKNOWN", "pb", protoVersion)
 	c.xGoogHeaders = []string{
 		"x-goog-api-client", gax.XGoogHeader(kv...),
-		"x-goog-api-version", "2026-09-01",
+		"x-goog-api-version", "2026-11-01",
 	}
 }
 

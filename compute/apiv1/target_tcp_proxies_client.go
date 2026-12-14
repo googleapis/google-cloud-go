@@ -129,7 +129,7 @@ type internalTargetTcpProxiesClient interface {
 //
 // The TargetTcpProxies API.
 //
-// This client uses TargetTcpProxies version 2026-09-01.
+// This client uses TargetTcpProxies version 2026-11-01.
 type TargetTcpProxiesClient struct {
 	// The internal transport-dependent client.
 	internalClient internalTargetTcpProxiesClient
@@ -322,6 +322,7 @@ func NewTargetTcpProxiesRESTClient(ctx context.Context, opts ...option.ClientOpt
 	o := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opC, err := NewGlobalOperationsRESTClient(ctx, o...)
 	if err != nil {
@@ -352,7 +353,7 @@ func (c *targetTcpProxiesRESTClient) setGoogleClientInfo(keyval ...string) {
 	kv = append(kv, "gapic", getVersionClient(), "gax", gax.Version, "rest", "UNKNOWN", "pb", protoVersion)
 	c.xGoogHeaders = []string{
 		"x-goog-api-client", gax.XGoogHeader(kv...),
-		"x-goog-api-version", "2026-09-01",
+		"x-goog-api-version", "2026-11-01",
 	}
 }
 

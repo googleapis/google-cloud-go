@@ -28,6 +28,7 @@ import (
 	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	fieldmaskpb "google.golang.org/protobuf/types/known/fieldmaskpb"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
 )
 
@@ -216,14 +217,15 @@ type GoldengateConnectionAssignment struct {
 	// following format:
 	// projects/{project}/locations/{region}/goldengateConnectionAssignments/{goldengate_connection_assignment}
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	// Required. The properties of the GoldengateConnectionAssignment.
+	// Required. Immutable. The properties of the GoldengateConnectionAssignment.
 	Properties *GoldengateConnectionAssignmentProperties `protobuf:"bytes,2,opt,name=properties,proto3" json:"properties,omitempty"`
 	// Output only. The time when the connection assignment was created.
 	CreateTime *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
 	// Optional. The labels or tags associated with the
 	// GoldengateConnectionAssignment.
 	Labels map[string]string `protobuf:"bytes,4,rep,name=labels,proto3" json:"labels,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	// Optional. The display name for the GoldengateConnectionAssignment.
+	// Optional. Immutable. The display name for the
+	// GoldengateConnectionAssignment.
 	DisplayName string `protobuf:"bytes,5,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
 	// Output only. The OCID of the entitlement linked to this resource.
 	EntitlementId string `protobuf:"bytes,6,opt,name=entitlement_id,json=entitlementId,proto3" json:"entitlement_id,omitempty"`
@@ -880,6 +882,87 @@ func (x *TestGoldengateConnectionAssignmentResponse) GetErrors() []*TestConnecti
 	return nil
 }
 
+// Request message for updating a GoldengateConnectionAssignment.
+type UpdateGoldengateConnectionAssignmentRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Optional. A mask specifying which fields in the
+	// GoldengateConnectionAssignment should be updated. A field specified in the
+	// mask is updated. If a mask isn't provided, the service treats this as an
+	// implied field mask equivalent to all fields that are populated (have a
+	// non-empty value). To clear or unset a field, the field must be explicitly
+	// specified in the `update_mask`.
+	UpdateMask *fieldmaskpb.FieldMask `protobuf:"bytes,1,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
+	// Required. The resource being updated. Note only labels can be updated.
+	// The provided labels will completely replace the existing labels.
+	// Any existing label keys that are not included in the update request will be
+	// deleted. Not providing labels and update_mask will not update the labels.
+	// To clear all labels, specify `labels` in the `update_mask` and omit or
+	// leave the `labels` field empty in the update request.
+	GoldengateConnectionAssignment *GoldengateConnectionAssignment `protobuf:"bytes,2,opt,name=goldengate_connection_assignment,json=goldengateConnectionAssignment,proto3" json:"goldengate_connection_assignment,omitempty"`
+	// Optional. An optional ID to identify the request. This value is used to
+	// identify duplicate requests. If you make a request with the same request ID
+	// and the original request is still in progress or completed, the server
+	// ignores the second request. This prevents clients from
+	// accidentally creating duplicate commitments.
+	//
+	// The request ID must be a valid UUID with the exception that zero UUID is
+	// not supported (00000000-0000-0000-0000-000000000000).
+	RequestId     string `protobuf:"bytes,3,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateGoldengateConnectionAssignmentRequest) Reset() {
+	*x = UpdateGoldengateConnectionAssignmentRequest{}
+	mi := &file_google_cloud_oracledatabase_v1_goldengate_connection_assignment_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateGoldengateConnectionAssignmentRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateGoldengateConnectionAssignmentRequest) ProtoMessage() {}
+
+func (x *UpdateGoldengateConnectionAssignmentRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_oracledatabase_v1_goldengate_connection_assignment_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateGoldengateConnectionAssignmentRequest.ProtoReflect.Descriptor instead.
+func (*UpdateGoldengateConnectionAssignmentRequest) Descriptor() ([]byte, []int) {
+	return file_google_cloud_oracledatabase_v1_goldengate_connection_assignment_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *UpdateGoldengateConnectionAssignmentRequest) GetUpdateMask() *fieldmaskpb.FieldMask {
+	if x != nil {
+		return x.UpdateMask
+	}
+	return nil
+}
+
+func (x *UpdateGoldengateConnectionAssignmentRequest) GetGoldengateConnectionAssignment() *GoldengateConnectionAssignment {
+	if x != nil {
+		return x.GoldengateConnectionAssignment
+	}
+	return nil
+}
+
+func (x *UpdateGoldengateConnectionAssignmentRequest) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
+	}
+	return ""
+}
+
 // Request message for deleting a GoldengateConnectionAssignment.
 type DeleteGoldengateConnectionAssignmentRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -907,7 +990,7 @@ type DeleteGoldengateConnectionAssignmentRequest struct {
 
 func (x *DeleteGoldengateConnectionAssignmentRequest) Reset() {
 	*x = DeleteGoldengateConnectionAssignmentRequest{}
-	mi := &file_google_cloud_oracledatabase_v1_goldengate_connection_assignment_proto_msgTypes[9]
+	mi := &file_google_cloud_oracledatabase_v1_goldengate_connection_assignment_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -919,7 +1002,7 @@ func (x *DeleteGoldengateConnectionAssignmentRequest) String() string {
 func (*DeleteGoldengateConnectionAssignmentRequest) ProtoMessage() {}
 
 func (x *DeleteGoldengateConnectionAssignmentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_oracledatabase_v1_goldengate_connection_assignment_proto_msgTypes[9]
+	mi := &file_google_cloud_oracledatabase_v1_goldengate_connection_assignment_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -932,7 +1015,7 @@ func (x *DeleteGoldengateConnectionAssignmentRequest) ProtoReflect() protoreflec
 
 // Deprecated: Use DeleteGoldengateConnectionAssignmentRequest.ProtoReflect.Descriptor instead.
 func (*DeleteGoldengateConnectionAssignmentRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_oracledatabase_v1_goldengate_connection_assignment_proto_rawDescGZIP(), []int{9}
+	return file_google_cloud_oracledatabase_v1_goldengate_connection_assignment_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *DeleteGoldengateConnectionAssignmentRequest) GetName() string {
@@ -953,16 +1036,16 @@ var File_google_cloud_oracledatabase_v1_goldengate_connection_assignment_proto p
 
 const file_google_cloud_oracledatabase_v1_goldengate_connection_assignment_proto_rawDesc = "" +
 	"\n" +
-	"Egoogle/cloud/oracledatabase/v1/goldengate_connection_assignment.proto\x12\x1egoogle.cloud.oracledatabase.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xda\x05\n" +
+	"Egoogle/cloud/oracledatabase/v1/goldengate_connection_assignment.proto\x12\x1egoogle.cloud.oracledatabase.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1bgoogle/api/field_info.proto\x1a\x19google/api/resource.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xdc\x05\n" +
 	"\x1eGoldengateConnectionAssignment\x12\x18\n" +
-	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12n\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12o\n" +
 	"\n" +
-	"properties\x18\x02 \x01(\v2H.google.cloud.oracledatabase.v1.GoldengateConnectionAssignmentPropertiesB\x04\xe2A\x01\x02R\n" +
+	"properties\x18\x02 \x01(\v2H.google.cloud.oracledatabase.v1.GoldengateConnectionAssignmentPropertiesB\x05\xe2A\x02\x02\x05R\n" +
 	"properties\x12A\n" +
 	"\vcreate_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
 	"createTime\x12h\n" +
-	"\x06labels\x18\x04 \x03(\v2J.google.cloud.oracledatabase.v1.GoldengateConnectionAssignment.LabelsEntryB\x04\xe2A\x01\x01R\x06labels\x12'\n" +
-	"\fdisplay_name\x18\x05 \x01(\tB\x04\xe2A\x01\x01R\vdisplayName\x12+\n" +
+	"\x06labels\x18\x04 \x03(\v2J.google.cloud.oracledatabase.v1.GoldengateConnectionAssignment.LabelsEntryB\x04\xe2A\x01\x01R\x06labels\x12(\n" +
+	"\fdisplay_name\x18\x05 \x01(\tB\x05\xe2A\x02\x01\x05R\vdisplayName\x12+\n" +
 	"\x0eentitlement_id\x18\x06 \x01(\tB\x04\xe2A\x01\x03R\rentitlementId\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
@@ -1028,7 +1111,13 @@ const file_google_cloud_oracledatabase_v1_goldengate_connection_assignment_proto
 	"\tSUCCEEDED\x10\x01\x12\n" +
 	"\n" +
 	"\x06FAILED\x10\x02\x12\r\n" +
-	"\tTIMED_OUT\x10\x03\"\xb5\x01\n" +
+	"\tTIMED_OUT\x10\x03\"\xae\x02\n" +
+	"+UpdateGoldengateConnectionAssignmentRequest\x12A\n" +
+	"\vupdate_mask\x18\x01 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x01R\n" +
+	"updateMask\x12\x8e\x01\n" +
+	" goldengate_connection_assignment\x18\x02 \x01(\v2>.google.cloud.oracledatabase.v1.GoldengateConnectionAssignmentB\x04\xe2A\x01\x02R\x1egoldengateConnectionAssignment\x12+\n" +
+	"\n" +
+	"request_id\x18\x03 \x01(\tB\f\xe2A\x01\x01\xe2\x8c\xcf\xd7\b\x02\b\x01R\trequestId\"\xb5\x01\n" +
 	"+DeleteGoldengateConnectionAssignmentRequest\x12Y\n" +
 	"\x04name\x18\x01 \x01(\tBE\xe2A\x01\x02\xfaA>\n" +
 	"<oracledatabase.googleapis.com/GoldengateConnectionAssignmentR\x04name\x12+\n" +
@@ -1049,7 +1138,7 @@ func file_google_cloud_oracledatabase_v1_goldengate_connection_assignment_proto_
 }
 
 var file_google_cloud_oracledatabase_v1_goldengate_connection_assignment_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
-var file_google_cloud_oracledatabase_v1_goldengate_connection_assignment_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
+var file_google_cloud_oracledatabase_v1_goldengate_connection_assignment_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
 var file_google_cloud_oracledatabase_v1_goldengate_connection_assignment_proto_goTypes = []any{
 	(GoldengateConnectionAssignmentProperties_State)(0),        // 0: google.cloud.oracledatabase.v1.GoldengateConnectionAssignmentProperties.State
 	(TestGoldengateConnectionAssignmentRequest_TestType)(0),    // 1: google.cloud.oracledatabase.v1.TestGoldengateConnectionAssignmentRequest.TestType
@@ -1063,14 +1152,16 @@ var file_google_cloud_oracledatabase_v1_goldengate_connection_assignment_proto_g
 	(*TestGoldengateConnectionAssignmentRequest)(nil),          // 9: google.cloud.oracledatabase.v1.TestGoldengateConnectionAssignmentRequest
 	(*TestConnectionAssignmentError)(nil),                      // 10: google.cloud.oracledatabase.v1.TestConnectionAssignmentError
 	(*TestGoldengateConnectionAssignmentResponse)(nil),         // 11: google.cloud.oracledatabase.v1.TestGoldengateConnectionAssignmentResponse
-	(*DeleteGoldengateConnectionAssignmentRequest)(nil),        // 12: google.cloud.oracledatabase.v1.DeleteGoldengateConnectionAssignmentRequest
-	nil,                           // 13: google.cloud.oracledatabase.v1.GoldengateConnectionAssignment.LabelsEntry
-	(*timestamppb.Timestamp)(nil), // 14: google.protobuf.Timestamp
+	(*UpdateGoldengateConnectionAssignmentRequest)(nil),        // 12: google.cloud.oracledatabase.v1.UpdateGoldengateConnectionAssignmentRequest
+	(*DeleteGoldengateConnectionAssignmentRequest)(nil),        // 13: google.cloud.oracledatabase.v1.DeleteGoldengateConnectionAssignmentRequest
+	nil,                           // 14: google.cloud.oracledatabase.v1.GoldengateConnectionAssignment.LabelsEntry
+	(*timestamppb.Timestamp)(nil), // 15: google.protobuf.Timestamp
+	(*fieldmaskpb.FieldMask)(nil), // 16: google.protobuf.FieldMask
 }
 var file_google_cloud_oracledatabase_v1_goldengate_connection_assignment_proto_depIdxs = []int32{
 	4,  // 0: google.cloud.oracledatabase.v1.GoldengateConnectionAssignment.properties:type_name -> google.cloud.oracledatabase.v1.GoldengateConnectionAssignmentProperties
-	14, // 1: google.cloud.oracledatabase.v1.GoldengateConnectionAssignment.create_time:type_name -> google.protobuf.Timestamp
-	13, // 2: google.cloud.oracledatabase.v1.GoldengateConnectionAssignment.labels:type_name -> google.cloud.oracledatabase.v1.GoldengateConnectionAssignment.LabelsEntry
+	15, // 1: google.cloud.oracledatabase.v1.GoldengateConnectionAssignment.create_time:type_name -> google.protobuf.Timestamp
+	14, // 2: google.cloud.oracledatabase.v1.GoldengateConnectionAssignment.labels:type_name -> google.cloud.oracledatabase.v1.GoldengateConnectionAssignment.LabelsEntry
 	0,  // 3: google.cloud.oracledatabase.v1.GoldengateConnectionAssignmentProperties.state:type_name -> google.cloud.oracledatabase.v1.GoldengateConnectionAssignmentProperties.State
 	3,  // 4: google.cloud.oracledatabase.v1.ListGoldengateConnectionAssignmentsResponse.goldengate_connection_assignments:type_name -> google.cloud.oracledatabase.v1.GoldengateConnectionAssignment
 	3,  // 5: google.cloud.oracledatabase.v1.CreateGoldengateConnectionAssignmentRequest.goldengate_connection_assignment:type_name -> google.cloud.oracledatabase.v1.GoldengateConnectionAssignment
@@ -1078,11 +1169,13 @@ var file_google_cloud_oracledatabase_v1_goldengate_connection_assignment_proto_d
 	2,  // 7: google.cloud.oracledatabase.v1.TestGoldengateConnectionAssignmentResponse.result_type:type_name -> google.cloud.oracledatabase.v1.TestGoldengateConnectionAssignmentResponse.ResultType
 	10, // 8: google.cloud.oracledatabase.v1.TestGoldengateConnectionAssignmentResponse.error:type_name -> google.cloud.oracledatabase.v1.TestConnectionAssignmentError
 	10, // 9: google.cloud.oracledatabase.v1.TestGoldengateConnectionAssignmentResponse.errors:type_name -> google.cloud.oracledatabase.v1.TestConnectionAssignmentError
-	10, // [10:10] is the sub-list for method output_type
-	10, // [10:10] is the sub-list for method input_type
-	10, // [10:10] is the sub-list for extension type_name
-	10, // [10:10] is the sub-list for extension extendee
-	0,  // [0:10] is the sub-list for field type_name
+	16, // 10: google.cloud.oracledatabase.v1.UpdateGoldengateConnectionAssignmentRequest.update_mask:type_name -> google.protobuf.FieldMask
+	3,  // 11: google.cloud.oracledatabase.v1.UpdateGoldengateConnectionAssignmentRequest.goldengate_connection_assignment:type_name -> google.cloud.oracledatabase.v1.GoldengateConnectionAssignment
+	12, // [12:12] is the sub-list for method output_type
+	12, // [12:12] is the sub-list for method input_type
+	12, // [12:12] is the sub-list for extension type_name
+	12, // [12:12] is the sub-list for extension extendee
+	0,  // [0:12] is the sub-list for field type_name
 }
 
 func init() { file_google_cloud_oracledatabase_v1_goldengate_connection_assignment_proto_init() }
@@ -1096,7 +1189,7 @@ func file_google_cloud_oracledatabase_v1_goldengate_connection_assignment_proto_
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_google_cloud_oracledatabase_v1_goldengate_connection_assignment_proto_rawDesc), len(file_google_cloud_oracledatabase_v1_goldengate_connection_assignment_proto_rawDesc)),
 			NumEnums:      3,
-			NumMessages:   11,
+			NumMessages:   12,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

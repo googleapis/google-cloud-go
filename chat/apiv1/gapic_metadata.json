@@ -270,6 +270,11 @@
                 "UpdateSpaceReadState"
               ]
             },
+            "UpdateThreadReadState": {
+              "methods": [
+                "UpdateThreadReadState"
+              ]
+            },
             "UploadAttachment": {
               "methods": [
                 "UploadAttachment"
@@ -538,6 +543,11 @@
             "UpdateSpaceReadState": {
               "methods": [
                 "UpdateSpaceReadState"
+              ]
+            },
+            "UpdateThreadReadState": {
+              "methods": [
+                "UpdateThreadReadState"
               ]
             },
             "UploadAttachment": {

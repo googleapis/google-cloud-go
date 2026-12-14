@@ -50,25 +50,43 @@ var newClientHook clientHook
 
 // CallOptions contains the retry settings for each method of Client.
 type CallOptions struct {
-	CreateBuild              []gax.CallOption
-	GetBuild                 []gax.CallOption
-	ListBuilds               []gax.CallOption
-	CancelBuild              []gax.CallOption
-	RetryBuild               []gax.CallOption
-	ApproveBuild             []gax.CallOption
-	CreateBuildTrigger       []gax.CallOption
-	GetBuildTrigger          []gax.CallOption
-	ListBuildTriggers        []gax.CallOption
-	DeleteBuildTrigger       []gax.CallOption
-	UpdateBuildTrigger       []gax.CallOption
-	RunBuildTrigger          []gax.CallOption
-	ReceiveTriggerWebhook    []gax.CallOption
-	CreateWorkerPool         []gax.CallOption
-	GetWorkerPool            []gax.CallOption
-	DeleteWorkerPool         []gax.CallOption
-	UpdateWorkerPool         []gax.CallOption
-	ListWorkerPools          []gax.CallOption
-	GetDefaultServiceAccount []gax.CallOption
+	CreateBuild                                     []gax.CallOption
+	GetBuild                                        []gax.CallOption
+	ListBuilds                                      []gax.CallOption
+	CancelBuild                                     []gax.CallOption
+	RetryBuild                                      []gax.CallOption
+	ApproveBuild                                    []gax.CallOption
+	CreateBuildTrigger                              []gax.CallOption
+	GetBuildTrigger                                 []gax.CallOption
+	ListBuildTriggers                               []gax.CallOption
+	DeleteBuildTrigger                              []gax.CallOption
+	UpdateBuildTrigger                              []gax.CallOption
+	RunBuildTrigger                                 []gax.CallOption
+	ReceiveGitHubDotComWebhook                      []gax.CallOption
+	ReceiveRegionalWebhook                          []gax.CallOption
+	ReceiveWebhook                                  []gax.CallOption
+	ReceiveTriggerWebhook                           []gax.CallOption
+	CreateBitbucketServerConfig                     []gax.CallOption
+	UpdateBitbucketServerConfig                     []gax.CallOption
+	GetBitbucketServerConfig                        []gax.CallOption
+	ListBitbucketServerConfigs                      []gax.CallOption
+	DeleteBitbucketServerConfig                     []gax.CallOption
+	ListBitbucketServerRepositories                 []gax.CallOption
+	RemoveBitbucketServerConnectedRepository        []gax.CallOption
+	BatchCreateBitbucketServerConnectedRepositories []gax.CallOption
+	CreateGitHubEnterpriseConfig                    []gax.CallOption
+	UpdateGitHubEnterpriseConfig                    []gax.CallOption
+	GetGitHubEnterpriseConfig                       []gax.CallOption
+	ListGitHubEnterpriseConfigs                     []gax.CallOption
+	DeleteGitHubEnterpriseConfig                    []gax.CallOption
+	CreateWorkerPool                                []gax.CallOption
+	GetWorkerPool                                   []gax.CallOption
+	DeleteWorkerPool                                []gax.CallOption
+	UpdateWorkerPool                                []gax.CallOption
+	ListWorkerPools                                 []gax.CallOption
+	GetDefaultServiceAccount                        []gax.CallOption
+	CancelOperation                                 []gax.CallOption
+	GetOperation                                    []gax.CallOption
 }
 
 func defaultGRPCClientOptions() []option.ClientOption {
@@ -172,7 +190,23 @@ func defaultCallOptions() *CallOptions {
 		RunBuildTrigger: []gax.CallOption{
 			gax.WithTimeout(600000 * time.Millisecond),
 		},
-		ReceiveTriggerWebhook: []gax.CallOption{},
+		ReceiveGitHubDotComWebhook:                      []gax.CallOption{},
+		ReceiveRegionalWebhook:                          []gax.CallOption{},
+		ReceiveWebhook:                                  []gax.CallOption{},
+		ReceiveTriggerWebhook:                           []gax.CallOption{},
+		CreateBitbucketServerConfig:                     []gax.CallOption{},
+		UpdateBitbucketServerConfig:                     []gax.CallOption{},
+		GetBitbucketServerConfig:                        []gax.CallOption{},
+		ListBitbucketServerConfigs:                      []gax.CallOption{},
+		DeleteBitbucketServerConfig:                     []gax.CallOption{},
+		ListBitbucketServerRepositories:                 []gax.CallOption{},
+		RemoveBitbucketServerConnectedRepository:        []gax.CallOption{},
+		BatchCreateBitbucketServerConnectedRepositories: []gax.CallOption{},
+		CreateGitHubEnterpriseConfig:                    []gax.CallOption{},
+		UpdateGitHubEnterpriseConfig:                    []gax.CallOption{},
+		GetGitHubEnterpriseConfig:                       []gax.CallOption{},
+		ListGitHubEnterpriseConfigs:                     []gax.CallOption{},
+		DeleteGitHubEnterpriseConfig:                    []gax.CallOption{},
 		CreateWorkerPool: []gax.CallOption{
 			gax.WithTimeout(600000 * time.Millisecond),
 		},
@@ -209,6 +243,8 @@ func defaultCallOptions() *CallOptions {
 			}),
 		},
 		GetDefaultServiceAccount: []gax.CallOption{},
+		CancelOperation:          []gax.CallOption{},
+		GetOperation:             []gax.CallOption{},
 	}
 }
 
@@ -293,7 +329,23 @@ func defaultRESTCallOptions() *CallOptions {
 		RunBuildTrigger: []gax.CallOption{
 			gax.WithTimeout(600000 * time.Millisecond),
 		},
-		ReceiveTriggerWebhook: []gax.CallOption{},
+		ReceiveGitHubDotComWebhook:                      []gax.CallOption{},
+		ReceiveRegionalWebhook:                          []gax.CallOption{},
+		ReceiveWebhook:                                  []gax.CallOption{},
+		ReceiveTriggerWebhook:                           []gax.CallOption{},
+		CreateBitbucketServerConfig:                     []gax.CallOption{},
+		UpdateBitbucketServerConfig:                     []gax.CallOption{},
+		GetBitbucketServerConfig:                        []gax.CallOption{},
+		ListBitbucketServerConfigs:                      []gax.CallOption{},
+		DeleteBitbucketServerConfig:                     []gax.CallOption{},
+		ListBitbucketServerRepositories:                 []gax.CallOption{},
+		RemoveBitbucketServerConnectedRepository:        []gax.CallOption{},
+		BatchCreateBitbucketServerConnectedRepositories: []gax.CallOption{},
+		CreateGitHubEnterpriseConfig:                    []gax.CallOption{},
+		UpdateGitHubEnterpriseConfig:                    []gax.CallOption{},
+		GetGitHubEnterpriseConfig:                       []gax.CallOption{},
+		ListGitHubEnterpriseConfigs:                     []gax.CallOption{},
+		DeleteGitHubEnterpriseConfig:                    []gax.CallOption{},
 		CreateWorkerPool: []gax.CallOption{
 			gax.WithTimeout(600000 * time.Millisecond),
 		},
@@ -328,6 +380,8 @@ func defaultRESTCallOptions() *CallOptions {
 			}),
 		},
 		GetDefaultServiceAccount: []gax.CallOption{},
+		CancelOperation:          []gax.CallOption{},
+		GetOperation:             []gax.CallOption{},
 	}
 }
 
@@ -352,7 +406,30 @@ type internalClient interface {
 	UpdateBuildTrigger(context.Context, *cloudbuildpb.UpdateBuildTriggerRequest, ...gax.CallOption) (*cloudbuildpb.BuildTrigger, error)
 	RunBuildTrigger(context.Context, *cloudbuildpb.RunBuildTriggerRequest, ...gax.CallOption) (*RunBuildTriggerOperation, error)
 	RunBuildTriggerOperation(name string) *RunBuildTriggerOperation
+	ReceiveGitHubDotComWebhook(context.Context, *cloudbuildpb.WebhookRequest, ...gax.CallOption) error
+	ReceiveRegionalWebhook(context.Context, *cloudbuildpb.RegionalWebhookRequest, ...gax.CallOption) error
+	ReceiveWebhook(context.Context, *cloudbuildpb.WebhookRequest, ...gax.CallOption) error
 	ReceiveTriggerWebhook(context.Context, *cloudbuildpb.ReceiveTriggerWebhookRequest, ...gax.CallOption) (*cloudbuildpb.ReceiveTriggerWebhookResponse, error)
+	CreateBitbucketServerConfig(context.Context, *cloudbuildpb.CreateBitbucketServerConfigRequest, ...gax.CallOption) (*CreateBitbucketServerConfigOperation, error)
+	CreateBitbucketServerConfigOperation(name string) *CreateBitbucketServerConfigOperation
+	UpdateBitbucketServerConfig(context.Context, *cloudbuildpb.UpdateBitbucketServerConfigRequest, ...gax.CallOption) (*UpdateBitbucketServerConfigOperation, error)
+	UpdateBitbucketServerConfigOperation(name string) *UpdateBitbucketServerConfigOperation
+	GetBitbucketServerConfig(context.Context, *cloudbuildpb.GetBitbucketServerConfigRequest, ...gax.CallOption) (*cloudbuildpb.BitbucketServerConfig, error)
+	ListBitbucketServerConfigs(context.Context, *cloudbuildpb.ListBitbucketServerConfigsRequest, ...gax.CallOption) *BitbucketServerConfigIterator
+	DeleteBitbucketServerConfig(context.Context, *cloudbuildpb.DeleteBitbucketServerConfigRequest, ...gax.CallOption) (*DeleteBitbucketServerConfigOperation, error)
+	DeleteBitbucketServerConfigOperation(name string) *DeleteBitbucketServerConfigOperation
+	ListBitbucketServerRepositories(context.Context, *cloudbuildpb.ListBitbucketServerRepositoriesRequest, ...gax.CallOption) *BitbucketServerRepositoryIterator
+	RemoveBitbucketServerConnectedRepository(context.Context, *cloudbuildpb.RemoveBitbucketServerConnectedRepositoryRequest, ...gax.CallOption) error
+	BatchCreateBitbucketServerConnectedRepositories(context.Context, *cloudbuildpb.BatchCreateBitbucketServerConnectedRepositoriesRequest, ...gax.CallOption) (*BatchCreateBitbucketServerConnectedRepositoriesOperation, error)
+	BatchCreateBitbucketServerConnectedRepositoriesOperation(name string) *BatchCreateBitbucketServerConnectedRepositoriesOperation
+	CreateGitHubEnterpriseConfig(context.Context, *cloudbuildpb.CreateGitHubEnterpriseConfigRequest, ...gax.CallOption) (*CreateGitHubEnterpriseConfigOperation, error)
+	CreateGitHubEnterpriseConfigOperation(name string) *CreateGitHubEnterpriseConfigOperation
+	UpdateGitHubEnterpriseConfig(context.Context, *cloudbuildpb.UpdateGitHubEnterpriseConfigRequest, ...gax.CallOption) (*UpdateGitHubEnterpriseConfigOperation, error)
+	UpdateGitHubEnterpriseConfigOperation(name string) *UpdateGitHubEnterpriseConfigOperation
+	GetGitHubEnterpriseConfig(context.Context, *cloudbuildpb.GetGitHubEnterpriseConfigRequest, ...gax.CallOption) (*cloudbuildpb.GitHubEnterpriseConfig, error)
+	ListGitHubEnterpriseConfigs(context.Context, *cloudbuildpb.ListGithubEnterpriseConfigsRequest, ...gax.CallOption) (*cloudbuildpb.ListGithubEnterpriseConfigsResponse, error)
+	DeleteGitHubEnterpriseConfig(context.Context, *cloudbuildpb.DeleteGitHubEnterpriseConfigRequest, ...gax.CallOption) (*DeleteGitHubEnterpriseConfigOperation, error)
+	DeleteGitHubEnterpriseConfigOperation(name string) *DeleteGitHubEnterpriseConfigOperation
 	CreateWorkerPool(context.Context, *cloudbuildpb.CreateWorkerPoolRequest, ...gax.CallOption) (*CreateWorkerPoolOperation, error)
 	CreateWorkerPoolOperation(name string) *CreateWorkerPoolOperation
 	GetWorkerPool(context.Context, *cloudbuildpb.GetWorkerPoolRequest, ...gax.CallOption) (*cloudbuildpb.WorkerPool, error)
@@ -362,6 +439,8 @@ type internalClient interface {
 	UpdateWorkerPoolOperation(name string) *UpdateWorkerPoolOperation
 	ListWorkerPools(context.Context, *cloudbuildpb.ListWorkerPoolsRequest, ...gax.CallOption) *WorkerPoolIterator
 	GetDefaultServiceAccount(context.Context, *cloudbuildpb.GetDefaultServiceAccountRequest, ...gax.CallOption) (*cloudbuildpb.DefaultServiceAccount, error)
+	CancelOperation(context.Context, *longrunningpb.CancelOperationRequest, ...gax.CallOption) error
+	GetOperation(context.Context, *longrunningpb.GetOperationRequest, ...gax.CallOption) (*longrunningpb.Operation, error)
 }
 
 // Client is a client for interacting with Cloud Build API.
@@ -416,6 +495,11 @@ func (c *Client) Connection() *grpc.ClientConn {
 // This method returns a long-running Operation, which includes the build
 // ID. Pass the build ID to GetBuild to determine the build status (such as
 // SUCCESS or FAILURE).
+//
+// Note: This method only creates builds in the “global” region when using the
+// legacy resource path projects/{project_id}/builds. For all regions,
+// use the regional resource path:
+// projects/{project_id}/locations/{location}/builds.
 func (c *Client) CreateBuild(ctx context.Context, req *cloudbuildpb.CreateBuildRequest, opts ...gax.CallOption) (*CreateBuildOperation, error) {
 	return c.internalClient.CreateBuild(ctx, req, opts...)
 }
@@ -430,6 +514,12 @@ func (c *Client) CreateBuildOperation(name string) *CreateBuildOperation {
 //
 // The Build that is returned includes its status (such as SUCCESS,
 // FAILURE, or WORKING), and timing information.
+//
+// Note: This method only gets builds in the “global” region when using
+// the legacy resource path projects/{project_id}/builds/{id}. For all
+// regions,
+// use the regional resource path:
+// projects/{project_id}/locations/{location}/builds/{id}.
 func (c *Client) GetBuild(ctx context.Context, req *cloudbuildpb.GetBuildRequest, opts ...gax.CallOption) (*cloudbuildpb.Build, error) {
 	return c.internalClient.GetBuild(ctx, req, opts...)
 }
@@ -438,16 +528,31 @@ func (c *Client) GetBuild(ctx context.Context, req *cloudbuildpb.GetBuildRequest
 //
 // Previously requested builds may still be in-progress, or may have finished
 // successfully or unsuccessfully.
+//
+// Note: This method only lists builds in the “global” region when using the
+// legacy resource path projects/{project_id}/builds. For all regions,
+// use the regional resource path:
+// projects/{project_id}/locations/{location}/builds.
 func (c *Client) ListBuilds(ctx context.Context, req *cloudbuildpb.ListBuildsRequest, opts ...gax.CallOption) *BuildIterator {
 	return c.internalClient.ListBuilds(ctx, req, opts...)
 }
 
 // CancelBuild cancels a build in progress.
+//
+// Note: This method only cancels builds in the “global” region when using the
+// legacy resource path projects/{project_id}/builds/{id}:cancel. For all
+// regions, use the regional resource path:
+// projects/{project_id}/locations/{location}/builds/{id}:cancel.
 func (c *Client) CancelBuild(ctx context.Context, req *cloudbuildpb.CancelBuildRequest, opts ...gax.CallOption) (*cloudbuildpb.Build, error) {
 	return c.internalClient.CancelBuild(ctx, req, opts...)
 }
 
 // RetryBuild creates a new build based on the specified build.
+//
+// Note: This method only creates builds in the “global” region when using the
+// legacy resource path projects/{project_id}/builds/{id}:retry. For all
+// regions, use the regional resource path:
+// projects/{project_id}/locations/{location}/builds/{id}:retry.
 //
 // This method creates a new build using the original build request, which may
 // or may not result in an identical build.
@@ -492,6 +597,12 @@ func (c *Client) RetryBuildOperation(name string) *RetryBuildOperation {
 // the LRO returned from a CreateBuild call.
 //
 // If rejected, the returned LRO will be immediately done.
+//
+// Note: This method only approves or rejects builds in the “global” region
+// when using the legacy resource path
+// projects/{project_id}/builds/{id}:approve. For all regions, use the
+// regional resource path:
+// projects/{project_id}/locations/{location}/builds/{id}:approve.
 func (c *Client) ApproveBuild(ctx context.Context, req *cloudbuildpb.ApproveBuildRequest, opts ...gax.CallOption) (*ApproveBuildOperation, error) {
 	return c.internalClient.ApproveBuild(ctx, req, opts...)
 }
@@ -503,26 +614,51 @@ func (c *Client) ApproveBuildOperation(name string) *ApproveBuildOperation {
 }
 
 // CreateBuildTrigger creates a new BuildTrigger.
+//
+// Note: This method only creates triggers in the “global” region when using
+// the legacy resource path projects/{project_id}/triggers. For all regions,
+// use the regional resource path:
+// projects/{project_id}/locations/{location}/triggers.
 func (c *Client) CreateBuildTrigger(ctx context.Context, req *cloudbuildpb.CreateBuildTriggerRequest, opts ...gax.CallOption) (*cloudbuildpb.BuildTrigger, error) {
 	return c.internalClient.CreateBuildTrigger(ctx, req, opts...)
 }
 
 // GetBuildTrigger returns information about a BuildTrigger.
+//
+// Note: This method only gets triggers in the “global” region when using the
+// legacy resource path projects/{project_id}/triggers/{trigger_id}. For all
+// regions, use the regional resource path:
+// projects/{project_id}/locations/{location}/triggers/{trigger_id}.
 func (c *Client) GetBuildTrigger(ctx context.Context, req *cloudbuildpb.GetBuildTriggerRequest, opts ...gax.CallOption) (*cloudbuildpb.BuildTrigger, error) {
 	return c.internalClient.GetBuildTrigger(ctx, req, opts...)
 }
 
 // ListBuildTriggers lists existing BuildTriggers.
+//
+// Note: This method only lists triggers in the “global” region when using the
+// legacy resource path projects/{project_id}/triggers. For all regions,
+// use the regional resource path:
+// projects/{project_id}/locations/{location}/triggers.
 func (c *Client) ListBuildTriggers(ctx context.Context, req *cloudbuildpb.ListBuildTriggersRequest, opts ...gax.CallOption) *BuildTriggerIterator {
 	return c.internalClient.ListBuildTriggers(ctx, req, opts...)
 }
 
 // DeleteBuildTrigger deletes a BuildTrigger by its project ID and trigger ID.
+//
+// Note: This method only deletes triggers in the “global” region when using
+// the legacy resource path projects/{project_id}/triggers/{trigger_id}. For
+// all regions, use the regional resource path:
+// projects/{project_id}/locations/{location}/triggers/{trigger_id}.
 func (c *Client) DeleteBuildTrigger(ctx context.Context, req *cloudbuildpb.DeleteBuildTriggerRequest, opts ...gax.CallOption) error {
 	return c.internalClient.DeleteBuildTrigger(ctx, req, opts...)
 }
 
 // UpdateBuildTrigger updates a BuildTrigger by its project ID and trigger ID.
+//
+// Note: This method only updates triggers in the “global” region when using
+// the legacy resource path projects/{project_id}/triggers/{trigger_id}. For
+// all regions, use the regional resource path:
+// projects/{project_id}/locations/{location}/triggers/{trigger_id}.
 func (c *Client) UpdateBuildTrigger(ctx context.Context, req *cloudbuildpb.UpdateBuildTriggerRequest, opts ...gax.CallOption) (*cloudbuildpb.BuildTrigger, error) {
 	return c.internalClient.UpdateBuildTrigger(ctx, req, opts...)
 }
@@ -544,10 +680,149 @@ func (c *Client) RunBuildTriggerOperation(name string) *RunBuildTriggerOperation
 	return c.internalClient.RunBuildTriggerOperation(name)
 }
 
+// ReceiveGitHubDotComWebhook receiveGitHubDotComWebhook is called when the API receives a github.com (at http://github.com)
+// webhook.
+func (c *Client) ReceiveGitHubDotComWebhook(ctx context.Context, req *cloudbuildpb.WebhookRequest, opts ...gax.CallOption) error {
+	return c.internalClient.ReceiveGitHubDotComWebhook(ctx, req, opts...)
+}
+
+// ReceiveRegionalWebhook receiveRegionalWebhook is called when the API receives a regional GitHub
+// webhook.
+func (c *Client) ReceiveRegionalWebhook(ctx context.Context, req *cloudbuildpb.RegionalWebhookRequest, opts ...gax.CallOption) error {
+	return c.internalClient.ReceiveRegionalWebhook(ctx, req, opts...)
+}
+
+// ReceiveWebhook receiveWebhook is called when the API receives a GitHub webhook.
+func (c *Client) ReceiveWebhook(ctx context.Context, req *cloudbuildpb.WebhookRequest, opts ...gax.CallOption) error {
+	return c.internalClient.ReceiveWebhook(ctx, req, opts...)
+}
+
 // ReceiveTriggerWebhook receiveTriggerWebhook [Experimental] is called when the API receives a
 // webhook request targeted at a specific trigger.
 func (c *Client) ReceiveTriggerWebhook(ctx context.Context, req *cloudbuildpb.ReceiveTriggerWebhookRequest, opts ...gax.CallOption) (*cloudbuildpb.ReceiveTriggerWebhookResponse, error) {
 	return c.internalClient.ReceiveTriggerWebhook(ctx, req, opts...)
+}
+
+// CreateBitbucketServerConfig creates a new BitbucketServerConfig.
+//
+// This API is experimental.
+func (c *Client) CreateBitbucketServerConfig(ctx context.Context, req *cloudbuildpb.CreateBitbucketServerConfigRequest, opts ...gax.CallOption) (*CreateBitbucketServerConfigOperation, error) {
+	return c.internalClient.CreateBitbucketServerConfig(ctx, req, opts...)
+}
+
+// CreateBitbucketServerConfigOperation returns a new CreateBitbucketServerConfigOperation from a given name.
+// The name must be that of a previously created CreateBitbucketServerConfigOperation, possibly from a different process.
+func (c *Client) CreateBitbucketServerConfigOperation(name string) *CreateBitbucketServerConfigOperation {
+	return c.internalClient.CreateBitbucketServerConfigOperation(name)
+}
+
+// UpdateBitbucketServerConfig updates an existing BitbucketServerConfig.
+//
+// This API is experimental.
+func (c *Client) UpdateBitbucketServerConfig(ctx context.Context, req *cloudbuildpb.UpdateBitbucketServerConfigRequest, opts ...gax.CallOption) (*UpdateBitbucketServerConfigOperation, error) {
+	return c.internalClient.UpdateBitbucketServerConfig(ctx, req, opts...)
+}
+
+// UpdateBitbucketServerConfigOperation returns a new UpdateBitbucketServerConfigOperation from a given name.
+// The name must be that of a previously created UpdateBitbucketServerConfigOperation, possibly from a different process.
+func (c *Client) UpdateBitbucketServerConfigOperation(name string) *UpdateBitbucketServerConfigOperation {
+	return c.internalClient.UpdateBitbucketServerConfigOperation(name)
+}
+
+// GetBitbucketServerConfig retrieve a BitbucketServerConfig.
+//
+// This API is experimental.
+func (c *Client) GetBitbucketServerConfig(ctx context.Context, req *cloudbuildpb.GetBitbucketServerConfigRequest, opts ...gax.CallOption) (*cloudbuildpb.BitbucketServerConfig, error) {
+	return c.internalClient.GetBitbucketServerConfig(ctx, req, opts...)
+}
+
+// ListBitbucketServerConfigs list all BitbucketServerConfigs for a given project.
+//
+// This API is experimental.
+func (c *Client) ListBitbucketServerConfigs(ctx context.Context, req *cloudbuildpb.ListBitbucketServerConfigsRequest, opts ...gax.CallOption) *BitbucketServerConfigIterator {
+	return c.internalClient.ListBitbucketServerConfigs(ctx, req, opts...)
+}
+
+// DeleteBitbucketServerConfig delete a BitbucketServerConfig.
+//
+// This API is experimental.
+func (c *Client) DeleteBitbucketServerConfig(ctx context.Context, req *cloudbuildpb.DeleteBitbucketServerConfigRequest, opts ...gax.CallOption) (*DeleteBitbucketServerConfigOperation, error) {
+	return c.internalClient.DeleteBitbucketServerConfig(ctx, req, opts...)
+}
+
+// DeleteBitbucketServerConfigOperation returns a new DeleteBitbucketServerConfigOperation from a given name.
+// The name must be that of a previously created DeleteBitbucketServerConfigOperation, possibly from a different process.
+func (c *Client) DeleteBitbucketServerConfigOperation(name string) *DeleteBitbucketServerConfigOperation {
+	return c.internalClient.DeleteBitbucketServerConfigOperation(name)
+}
+
+// ListBitbucketServerRepositories list all repositories for a given BitbucketServerConfig.
+//
+// This API is experimental.
+func (c *Client) ListBitbucketServerRepositories(ctx context.Context, req *cloudbuildpb.ListBitbucketServerRepositoriesRequest, opts ...gax.CallOption) *BitbucketServerRepositoryIterator {
+	return c.internalClient.ListBitbucketServerRepositories(ctx, req, opts...)
+}
+
+// RemoveBitbucketServerConnectedRepository remove a Bitbucket Server repository from a given
+// BitbucketServerConfig’s connected repositories.
+//
+// This API is experimental.
+func (c *Client) RemoveBitbucketServerConnectedRepository(ctx context.Context, req *cloudbuildpb.RemoveBitbucketServerConnectedRepositoryRequest, opts ...gax.CallOption) error {
+	return c.internalClient.RemoveBitbucketServerConnectedRepository(ctx, req, opts...)
+}
+
+// BatchCreateBitbucketServerConnectedRepositories batch connecting Bitbucket Server repositories to Cloud Build.
+func (c *Client) BatchCreateBitbucketServerConnectedRepositories(ctx context.Context, req *cloudbuildpb.BatchCreateBitbucketServerConnectedRepositoriesRequest, opts ...gax.CallOption) (*BatchCreateBitbucketServerConnectedRepositoriesOperation, error) {
+	return c.internalClient.BatchCreateBitbucketServerConnectedRepositories(ctx, req, opts...)
+}
+
+// BatchCreateBitbucketServerConnectedRepositoriesOperation returns a new BatchCreateBitbucketServerConnectedRepositoriesOperation from a given name.
+// The name must be that of a previously created BatchCreateBitbucketServerConnectedRepositoriesOperation, possibly from a different process.
+func (c *Client) BatchCreateBitbucketServerConnectedRepositoriesOperation(name string) *BatchCreateBitbucketServerConnectedRepositoriesOperation {
+	return c.internalClient.BatchCreateBitbucketServerConnectedRepositoriesOperation(name)
+}
+
+// CreateGitHubEnterpriseConfig create an association between a GCP project and a GitHub Enterprise server.
+func (c *Client) CreateGitHubEnterpriseConfig(ctx context.Context, req *cloudbuildpb.CreateGitHubEnterpriseConfigRequest, opts ...gax.CallOption) (*CreateGitHubEnterpriseConfigOperation, error) {
+	return c.internalClient.CreateGitHubEnterpriseConfig(ctx, req, opts...)
+}
+
+// CreateGitHubEnterpriseConfigOperation returns a new CreateGitHubEnterpriseConfigOperation from a given name.
+// The name must be that of a previously created CreateGitHubEnterpriseConfigOperation, possibly from a different process.
+func (c *Client) CreateGitHubEnterpriseConfigOperation(name string) *CreateGitHubEnterpriseConfigOperation {
+	return c.internalClient.CreateGitHubEnterpriseConfigOperation(name)
+}
+
+// UpdateGitHubEnterpriseConfig update an association between a GCP project and a GitHub Enterprise server.
+func (c *Client) UpdateGitHubEnterpriseConfig(ctx context.Context, req *cloudbuildpb.UpdateGitHubEnterpriseConfigRequest, opts ...gax.CallOption) (*UpdateGitHubEnterpriseConfigOperation, error) {
+	return c.internalClient.UpdateGitHubEnterpriseConfig(ctx, req, opts...)
+}
+
+// UpdateGitHubEnterpriseConfigOperation returns a new UpdateGitHubEnterpriseConfigOperation from a given name.
+// The name must be that of a previously created UpdateGitHubEnterpriseConfigOperation, possibly from a different process.
+func (c *Client) UpdateGitHubEnterpriseConfigOperation(name string) *UpdateGitHubEnterpriseConfigOperation {
+	return c.internalClient.UpdateGitHubEnterpriseConfigOperation(name)
+}
+
+// GetGitHubEnterpriseConfig retrieve a GitHubEnterpriseConfig.
+func (c *Client) GetGitHubEnterpriseConfig(ctx context.Context, req *cloudbuildpb.GetGitHubEnterpriseConfigRequest, opts ...gax.CallOption) (*cloudbuildpb.GitHubEnterpriseConfig, error) {
+	return c.internalClient.GetGitHubEnterpriseConfig(ctx, req, opts...)
+}
+
+// ListGitHubEnterpriseConfigs list all GitHubEnterpriseConfigs for a given project.
+func (c *Client) ListGitHubEnterpriseConfigs(ctx context.Context, req *cloudbuildpb.ListGithubEnterpriseConfigsRequest, opts ...gax.CallOption) (*cloudbuildpb.ListGithubEnterpriseConfigsResponse, error) {
+	return c.internalClient.ListGitHubEnterpriseConfigs(ctx, req, opts...)
+}
+
+// DeleteGitHubEnterpriseConfig delete an association between a GCP project and a GitHub Enterprise server.
+func (c *Client) DeleteGitHubEnterpriseConfig(ctx context.Context, req *cloudbuildpb.DeleteGitHubEnterpriseConfigRequest, opts ...gax.CallOption) (*DeleteGitHubEnterpriseConfigOperation, error) {
+	return c.internalClient.DeleteGitHubEnterpriseConfig(ctx, req, opts...)
+}
+
+// DeleteGitHubEnterpriseConfigOperation returns a new DeleteGitHubEnterpriseConfigOperation from a given name.
+// The name must be that of a previously created DeleteGitHubEnterpriseConfigOperation, possibly from a different process.
+func (c *Client) DeleteGitHubEnterpriseConfigOperation(name string) *DeleteGitHubEnterpriseConfigOperation {
+	return c.internalClient.DeleteGitHubEnterpriseConfigOperation(name)
 }
 
 // CreateWorkerPool creates a WorkerPool.
@@ -598,6 +873,16 @@ func (c *Client) GetDefaultServiceAccount(ctx context.Context, req *cloudbuildpb
 	return c.internalClient.GetDefaultServiceAccount(ctx, req, opts...)
 }
 
+// CancelOperation is a utility method from google.longrunning.Operations.
+func (c *Client) CancelOperation(ctx context.Context, req *longrunningpb.CancelOperationRequest, opts ...gax.CallOption) error {
+	return c.internalClient.CancelOperation(ctx, req, opts...)
+}
+
+// GetOperation is a utility method from google.longrunning.Operations.
+func (c *Client) GetOperation(ctx context.Context, req *longrunningpb.GetOperationRequest, opts ...gax.CallOption) (*longrunningpb.Operation, error) {
+	return c.internalClient.GetOperation(ctx, req, opts...)
+}
+
 // gRPCClient is a client for interacting with Cloud Build API over gRPC transport.
 //
 // Methods, except Close, may be called concurrently. However, fields must not be modified concurrently with method calls.
@@ -615,6 +900,8 @@ type gRPCClient struct {
 	// It is exposed so that its CallOptions can be modified if required.
 	// Users should not Close this client.
 	LROClient **lroauto.OperationsClient
+
+	operationsClient longrunningpb.OperationsClient
 
 	// The x-goog-* metadata to be sent with each request.
 	xGoogHeaders []string
@@ -660,10 +947,11 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 	client := Client{CallOptions: defaultCallOptions()}
 
 	c := &gRPCClient{
-		connPool:    connPool,
-		client:      cloudbuildpb.NewCloudBuildClient(connPool),
-		CallOptions: &client.CallOptions,
-		logger:      internaloption.GetLogger(opts),
+		connPool:         connPool,
+		client:           cloudbuildpb.NewCloudBuildClient(connPool),
+		CallOptions:      &client.CallOptions,
+		logger:           internaloption.GetLogger(opts),
+		operationsClient: longrunningpb.NewOperationsClient(connPool),
 	}
 	c.setGoogleClientInfo()
 	if gax.IsFeatureEnabled("METRICS") {
@@ -690,13 +978,31 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 		client.CallOptions.DeleteBuildTrigger = append(client.CallOptions.DeleteBuildTrigger, gax.WithClientMetrics(metrics))
 		client.CallOptions.UpdateBuildTrigger = append(client.CallOptions.UpdateBuildTrigger, gax.WithClientMetrics(metrics))
 		client.CallOptions.RunBuildTrigger = append(client.CallOptions.RunBuildTrigger, gax.WithClientMetrics(metrics))
+		client.CallOptions.ReceiveGitHubDotComWebhook = append(client.CallOptions.ReceiveGitHubDotComWebhook, gax.WithClientMetrics(metrics))
+		client.CallOptions.ReceiveRegionalWebhook = append(client.CallOptions.ReceiveRegionalWebhook, gax.WithClientMetrics(metrics))
+		client.CallOptions.ReceiveWebhook = append(client.CallOptions.ReceiveWebhook, gax.WithClientMetrics(metrics))
 		client.CallOptions.ReceiveTriggerWebhook = append(client.CallOptions.ReceiveTriggerWebhook, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateBitbucketServerConfig = append(client.CallOptions.CreateBitbucketServerConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateBitbucketServerConfig = append(client.CallOptions.UpdateBitbucketServerConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetBitbucketServerConfig = append(client.CallOptions.GetBitbucketServerConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListBitbucketServerConfigs = append(client.CallOptions.ListBitbucketServerConfigs, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteBitbucketServerConfig = append(client.CallOptions.DeleteBitbucketServerConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListBitbucketServerRepositories = append(client.CallOptions.ListBitbucketServerRepositories, gax.WithClientMetrics(metrics))
+		client.CallOptions.RemoveBitbucketServerConnectedRepository = append(client.CallOptions.RemoveBitbucketServerConnectedRepository, gax.WithClientMetrics(metrics))
+		client.CallOptions.BatchCreateBitbucketServerConnectedRepositories = append(client.CallOptions.BatchCreateBitbucketServerConnectedRepositories, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateGitHubEnterpriseConfig = append(client.CallOptions.CreateGitHubEnterpriseConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateGitHubEnterpriseConfig = append(client.CallOptions.UpdateGitHubEnterpriseConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetGitHubEnterpriseConfig = append(client.CallOptions.GetGitHubEnterpriseConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListGitHubEnterpriseConfigs = append(client.CallOptions.ListGitHubEnterpriseConfigs, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteGitHubEnterpriseConfig = append(client.CallOptions.DeleteGitHubEnterpriseConfig, gax.WithClientMetrics(metrics))
 		client.CallOptions.CreateWorkerPool = append(client.CallOptions.CreateWorkerPool, gax.WithClientMetrics(metrics))
 		client.CallOptions.GetWorkerPool = append(client.CallOptions.GetWorkerPool, gax.WithClientMetrics(metrics))
 		client.CallOptions.DeleteWorkerPool = append(client.CallOptions.DeleteWorkerPool, gax.WithClientMetrics(metrics))
 		client.CallOptions.UpdateWorkerPool = append(client.CallOptions.UpdateWorkerPool, gax.WithClientMetrics(metrics))
 		client.CallOptions.ListWorkerPools = append(client.CallOptions.ListWorkerPools, gax.WithClientMetrics(metrics))
 		client.CallOptions.GetDefaultServiceAccount = append(client.CallOptions.GetDefaultServiceAccount, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -721,13 +1027,31 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 		client.CallOptions.DeleteBuildTrigger = append(client.CallOptions.DeleteBuildTrigger, gax.WithClientTracing(tracing))
 		client.CallOptions.UpdateBuildTrigger = append(client.CallOptions.UpdateBuildTrigger, gax.WithClientTracing(tracing))
 		client.CallOptions.RunBuildTrigger = append(client.CallOptions.RunBuildTrigger, gax.WithClientTracing(tracing))
+		client.CallOptions.ReceiveGitHubDotComWebhook = append(client.CallOptions.ReceiveGitHubDotComWebhook, gax.WithClientTracing(tracing))
+		client.CallOptions.ReceiveRegionalWebhook = append(client.CallOptions.ReceiveRegionalWebhook, gax.WithClientTracing(tracing))
+		client.CallOptions.ReceiveWebhook = append(client.CallOptions.ReceiveWebhook, gax.WithClientTracing(tracing))
 		client.CallOptions.ReceiveTriggerWebhook = append(client.CallOptions.ReceiveTriggerWebhook, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateBitbucketServerConfig = append(client.CallOptions.CreateBitbucketServerConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateBitbucketServerConfig = append(client.CallOptions.UpdateBitbucketServerConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.GetBitbucketServerConfig = append(client.CallOptions.GetBitbucketServerConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.ListBitbucketServerConfigs = append(client.CallOptions.ListBitbucketServerConfigs, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteBitbucketServerConfig = append(client.CallOptions.DeleteBitbucketServerConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.ListBitbucketServerRepositories = append(client.CallOptions.ListBitbucketServerRepositories, gax.WithClientTracing(tracing))
+		client.CallOptions.RemoveBitbucketServerConnectedRepository = append(client.CallOptions.RemoveBitbucketServerConnectedRepository, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchCreateBitbucketServerConnectedRepositories = append(client.CallOptions.BatchCreateBitbucketServerConnectedRepositories, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateGitHubEnterpriseConfig = append(client.CallOptions.CreateGitHubEnterpriseConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateGitHubEnterpriseConfig = append(client.CallOptions.UpdateGitHubEnterpriseConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.GetGitHubEnterpriseConfig = append(client.CallOptions.GetGitHubEnterpriseConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.ListGitHubEnterpriseConfigs = append(client.CallOptions.ListGitHubEnterpriseConfigs, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteGitHubEnterpriseConfig = append(client.CallOptions.DeleteGitHubEnterpriseConfig, gax.WithClientTracing(tracing))
 		client.CallOptions.CreateWorkerPool = append(client.CallOptions.CreateWorkerPool, gax.WithClientTracing(tracing))
 		client.CallOptions.GetWorkerPool = append(client.CallOptions.GetWorkerPool, gax.WithClientTracing(tracing))
 		client.CallOptions.DeleteWorkerPool = append(client.CallOptions.DeleteWorkerPool, gax.WithClientTracing(tracing))
 		client.CallOptions.UpdateWorkerPool = append(client.CallOptions.UpdateWorkerPool, gax.WithClientTracing(tracing))
 		client.CallOptions.ListWorkerPools = append(client.CallOptions.ListWorkerPools, gax.WithClientTracing(tracing))
 		client.CallOptions.GetDefaultServiceAccount = append(client.CallOptions.GetDefaultServiceAccount, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -753,18 +1077,40 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 		client.CallOptions.DeleteBuildTrigger = append(client.CallOptions.DeleteBuildTrigger, gax.WithClientLogging(logging))
 		client.CallOptions.UpdateBuildTrigger = append(client.CallOptions.UpdateBuildTrigger, gax.WithClientLogging(logging))
 		client.CallOptions.RunBuildTrigger = append(client.CallOptions.RunBuildTrigger, gax.WithClientLogging(logging))
+		client.CallOptions.ReceiveGitHubDotComWebhook = append(client.CallOptions.ReceiveGitHubDotComWebhook, gax.WithClientLogging(logging))
+		client.CallOptions.ReceiveRegionalWebhook = append(client.CallOptions.ReceiveRegionalWebhook, gax.WithClientLogging(logging))
+		client.CallOptions.ReceiveWebhook = append(client.CallOptions.ReceiveWebhook, gax.WithClientLogging(logging))
 		client.CallOptions.ReceiveTriggerWebhook = append(client.CallOptions.ReceiveTriggerWebhook, gax.WithClientLogging(logging))
+		client.CallOptions.CreateBitbucketServerConfig = append(client.CallOptions.CreateBitbucketServerConfig, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateBitbucketServerConfig = append(client.CallOptions.UpdateBitbucketServerConfig, gax.WithClientLogging(logging))
+		client.CallOptions.GetBitbucketServerConfig = append(client.CallOptions.GetBitbucketServerConfig, gax.WithClientLogging(logging))
+		client.CallOptions.ListBitbucketServerConfigs = append(client.CallOptions.ListBitbucketServerConfigs, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteBitbucketServerConfig = append(client.CallOptions.DeleteBitbucketServerConfig, gax.WithClientLogging(logging))
+		client.CallOptions.ListBitbucketServerRepositories = append(client.CallOptions.ListBitbucketServerRepositories, gax.WithClientLogging(logging))
+		client.CallOptions.RemoveBitbucketServerConnectedRepository = append(client.CallOptions.RemoveBitbucketServerConnectedRepository, gax.WithClientLogging(logging))
+		client.CallOptions.BatchCreateBitbucketServerConnectedRepositories = append(client.CallOptions.BatchCreateBitbucketServerConnectedRepositories, gax.WithClientLogging(logging))
+		client.CallOptions.CreateGitHubEnterpriseConfig = append(client.CallOptions.CreateGitHubEnterpriseConfig, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateGitHubEnterpriseConfig = append(client.CallOptions.UpdateGitHubEnterpriseConfig, gax.WithClientLogging(logging))
+		client.CallOptions.GetGitHubEnterpriseConfig = append(client.CallOptions.GetGitHubEnterpriseConfig, gax.WithClientLogging(logging))
+		client.CallOptions.ListGitHubEnterpriseConfigs = append(client.CallOptions.ListGitHubEnterpriseConfigs, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteGitHubEnterpriseConfig = append(client.CallOptions.DeleteGitHubEnterpriseConfig, gax.WithClientLogging(logging))
 		client.CallOptions.CreateWorkerPool = append(client.CallOptions.CreateWorkerPool, gax.WithClientLogging(logging))
 		client.CallOptions.GetWorkerPool = append(client.CallOptions.GetWorkerPool, gax.WithClientLogging(logging))
 		client.CallOptions.DeleteWorkerPool = append(client.CallOptions.DeleteWorkerPool, gax.WithClientLogging(logging))
 		client.CallOptions.UpdateWorkerPool = append(client.CallOptions.UpdateWorkerPool, gax.WithClientLogging(logging))
 		client.CallOptions.ListWorkerPools = append(client.CallOptions.ListWorkerPools, gax.WithClientLogging(logging))
 		client.CallOptions.GetDefaultServiceAccount = append(client.CallOptions.GetDefaultServiceAccount, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
 	}
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -885,13 +1231,31 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		callOpts.DeleteBuildTrigger = append(callOpts.DeleteBuildTrigger, gax.WithClientMetrics(metrics))
 		callOpts.UpdateBuildTrigger = append(callOpts.UpdateBuildTrigger, gax.WithClientMetrics(metrics))
 		callOpts.RunBuildTrigger = append(callOpts.RunBuildTrigger, gax.WithClientMetrics(metrics))
+		callOpts.ReceiveGitHubDotComWebhook = append(callOpts.ReceiveGitHubDotComWebhook, gax.WithClientMetrics(metrics))
+		callOpts.ReceiveRegionalWebhook = append(callOpts.ReceiveRegionalWebhook, gax.WithClientMetrics(metrics))
+		callOpts.ReceiveWebhook = append(callOpts.ReceiveWebhook, gax.WithClientMetrics(metrics))
 		callOpts.ReceiveTriggerWebhook = append(callOpts.ReceiveTriggerWebhook, gax.WithClientMetrics(metrics))
+		callOpts.CreateBitbucketServerConfig = append(callOpts.CreateBitbucketServerConfig, gax.WithClientMetrics(metrics))
+		callOpts.UpdateBitbucketServerConfig = append(callOpts.UpdateBitbucketServerConfig, gax.WithClientMetrics(metrics))
+		callOpts.GetBitbucketServerConfig = append(callOpts.GetBitbucketServerConfig, gax.WithClientMetrics(metrics))
+		callOpts.ListBitbucketServerConfigs = append(callOpts.ListBitbucketServerConfigs, gax.WithClientMetrics(metrics))
+		callOpts.DeleteBitbucketServerConfig = append(callOpts.DeleteBitbucketServerConfig, gax.WithClientMetrics(metrics))
+		callOpts.ListBitbucketServerRepositories = append(callOpts.ListBitbucketServerRepositories, gax.WithClientMetrics(metrics))
+		callOpts.RemoveBitbucketServerConnectedRepository = append(callOpts.RemoveBitbucketServerConnectedRepository, gax.WithClientMetrics(metrics))
+		callOpts.BatchCreateBitbucketServerConnectedRepositories = append(callOpts.BatchCreateBitbucketServerConnectedRepositories, gax.WithClientMetrics(metrics))
+		callOpts.CreateGitHubEnterpriseConfig = append(callOpts.CreateGitHubEnterpriseConfig, gax.WithClientMetrics(metrics))
+		callOpts.UpdateGitHubEnterpriseConfig = append(callOpts.UpdateGitHubEnterpriseConfig, gax.WithClientMetrics(metrics))
+		callOpts.GetGitHubEnterpriseConfig = append(callOpts.GetGitHubEnterpriseConfig, gax.WithClientMetrics(metrics))
+		callOpts.ListGitHubEnterpriseConfigs = append(callOpts.ListGitHubEnterpriseConfigs, gax.WithClientMetrics(metrics))
+		callOpts.DeleteGitHubEnterpriseConfig = append(callOpts.DeleteGitHubEnterpriseConfig, gax.WithClientMetrics(metrics))
 		callOpts.CreateWorkerPool = append(callOpts.CreateWorkerPool, gax.WithClientMetrics(metrics))
 		callOpts.GetWorkerPool = append(callOpts.GetWorkerPool, gax.WithClientMetrics(metrics))
 		callOpts.DeleteWorkerPool = append(callOpts.DeleteWorkerPool, gax.WithClientMetrics(metrics))
 		callOpts.UpdateWorkerPool = append(callOpts.UpdateWorkerPool, gax.WithClientMetrics(metrics))
 		callOpts.ListWorkerPools = append(callOpts.ListWorkerPools, gax.WithClientMetrics(metrics))
 		callOpts.GetDefaultServiceAccount = append(callOpts.GetDefaultServiceAccount, gax.WithClientMetrics(metrics))
+		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientMetrics(metrics))
+		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -916,13 +1280,31 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		callOpts.DeleteBuildTrigger = append(callOpts.DeleteBuildTrigger, gax.WithClientTracing(tracing))
 		callOpts.UpdateBuildTrigger = append(callOpts.UpdateBuildTrigger, gax.WithClientTracing(tracing))
 		callOpts.RunBuildTrigger = append(callOpts.RunBuildTrigger, gax.WithClientTracing(tracing))
+		callOpts.ReceiveGitHubDotComWebhook = append(callOpts.ReceiveGitHubDotComWebhook, gax.WithClientTracing(tracing))
+		callOpts.ReceiveRegionalWebhook = append(callOpts.ReceiveRegionalWebhook, gax.WithClientTracing(tracing))
+		callOpts.ReceiveWebhook = append(callOpts.ReceiveWebhook, gax.WithClientTracing(tracing))
 		callOpts.ReceiveTriggerWebhook = append(callOpts.ReceiveTriggerWebhook, gax.WithClientTracing(tracing))
+		callOpts.CreateBitbucketServerConfig = append(callOpts.CreateBitbucketServerConfig, gax.WithClientTracing(tracing))
+		callOpts.UpdateBitbucketServerConfig = append(callOpts.UpdateBitbucketServerConfig, gax.WithClientTracing(tracing))
+		callOpts.GetBitbucketServerConfig = append(callOpts.GetBitbucketServerConfig, gax.WithClientTracing(tracing))
+		callOpts.ListBitbucketServerConfigs = append(callOpts.ListBitbucketServerConfigs, gax.WithClientTracing(tracing))
+		callOpts.DeleteBitbucketServerConfig = append(callOpts.DeleteBitbucketServerConfig, gax.WithClientTracing(tracing))
+		callOpts.ListBitbucketServerRepositories = append(callOpts.ListBitbucketServerRepositories, gax.WithClientTracing(tracing))
+		callOpts.RemoveBitbucketServerConnectedRepository = append(callOpts.RemoveBitbucketServerConnectedRepository, gax.WithClientTracing(tracing))
+		callOpts.BatchCreateBitbucketServerConnectedRepositories = append(callOpts.BatchCreateBitbucketServerConnectedRepositories, gax.WithClientTracing(tracing))
+		callOpts.CreateGitHubEnterpriseConfig = append(callOpts.CreateGitHubEnterpriseConfig, gax.WithClientTracing(tracing))
+		callOpts.UpdateGitHubEnterpriseConfig = append(callOpts.UpdateGitHubEnterpriseConfig, gax.WithClientTracing(tracing))
+		callOpts.GetGitHubEnterpriseConfig = append(callOpts.GetGitHubEnterpriseConfig, gax.WithClientTracing(tracing))
+		callOpts.ListGitHubEnterpriseConfigs = append(callOpts.ListGitHubEnterpriseConfigs, gax.WithClientTracing(tracing))
+		callOpts.DeleteGitHubEnterpriseConfig = append(callOpts.DeleteGitHubEnterpriseConfig, gax.WithClientTracing(tracing))
 		callOpts.CreateWorkerPool = append(callOpts.CreateWorkerPool, gax.WithClientTracing(tracing))
 		callOpts.GetWorkerPool = append(callOpts.GetWorkerPool, gax.WithClientTracing(tracing))
 		callOpts.DeleteWorkerPool = append(callOpts.DeleteWorkerPool, gax.WithClientTracing(tracing))
 		callOpts.UpdateWorkerPool = append(callOpts.UpdateWorkerPool, gax.WithClientTracing(tracing))
 		callOpts.ListWorkerPools = append(callOpts.ListWorkerPools, gax.WithClientTracing(tracing))
 		callOpts.GetDefaultServiceAccount = append(callOpts.GetDefaultServiceAccount, gax.WithClientTracing(tracing))
+		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientTracing(tracing))
+		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -948,18 +1330,37 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		callOpts.DeleteBuildTrigger = append(callOpts.DeleteBuildTrigger, gax.WithClientLogging(logging))
 		callOpts.UpdateBuildTrigger = append(callOpts.UpdateBuildTrigger, gax.WithClientLogging(logging))
 		callOpts.RunBuildTrigger = append(callOpts.RunBuildTrigger, gax.WithClientLogging(logging))
+		callOpts.ReceiveGitHubDotComWebhook = append(callOpts.ReceiveGitHubDotComWebhook, gax.WithClientLogging(logging))
+		callOpts.ReceiveRegionalWebhook = append(callOpts.ReceiveRegionalWebhook, gax.WithClientLogging(logging))
+		callOpts.ReceiveWebhook = append(callOpts.ReceiveWebhook, gax.WithClientLogging(logging))
 		callOpts.ReceiveTriggerWebhook = append(callOpts.ReceiveTriggerWebhook, gax.WithClientLogging(logging))
+		callOpts.CreateBitbucketServerConfig = append(callOpts.CreateBitbucketServerConfig, gax.WithClientLogging(logging))
+		callOpts.UpdateBitbucketServerConfig = append(callOpts.UpdateBitbucketServerConfig, gax.WithClientLogging(logging))
+		callOpts.GetBitbucketServerConfig = append(callOpts.GetBitbucketServerConfig, gax.WithClientLogging(logging))
+		callOpts.ListBitbucketServerConfigs = append(callOpts.ListBitbucketServerConfigs, gax.WithClientLogging(logging))
+		callOpts.DeleteBitbucketServerConfig = append(callOpts.DeleteBitbucketServerConfig, gax.WithClientLogging(logging))
+		callOpts.ListBitbucketServerRepositories = append(callOpts.ListBitbucketServerRepositories, gax.WithClientLogging(logging))
+		callOpts.RemoveBitbucketServerConnectedRepository = append(callOpts.RemoveBitbucketServerConnectedRepository, gax.WithClientLogging(logging))
+		callOpts.BatchCreateBitbucketServerConnectedRepositories = append(callOpts.BatchCreateBitbucketServerConnectedRepositories, gax.WithClientLogging(logging))
+		callOpts.CreateGitHubEnterpriseConfig = append(callOpts.CreateGitHubEnterpriseConfig, gax.WithClientLogging(logging))
+		callOpts.UpdateGitHubEnterpriseConfig = append(callOpts.UpdateGitHubEnterpriseConfig, gax.WithClientLogging(logging))
+		callOpts.GetGitHubEnterpriseConfig = append(callOpts.GetGitHubEnterpriseConfig, gax.WithClientLogging(logging))
+		callOpts.ListGitHubEnterpriseConfigs = append(callOpts.ListGitHubEnterpriseConfigs, gax.WithClientLogging(logging))
+		callOpts.DeleteGitHubEnterpriseConfig = append(callOpts.DeleteGitHubEnterpriseConfig, gax.WithClientLogging(logging))
 		callOpts.CreateWorkerPool = append(callOpts.CreateWorkerPool, gax.WithClientLogging(logging))
 		callOpts.GetWorkerPool = append(callOpts.GetWorkerPool, gax.WithClientLogging(logging))
 		callOpts.DeleteWorkerPool = append(callOpts.DeleteWorkerPool, gax.WithClientLogging(logging))
 		callOpts.UpdateWorkerPool = append(callOpts.UpdateWorkerPool, gax.WithClientLogging(logging))
 		callOpts.ListWorkerPools = append(callOpts.ListWorkerPools, gax.WithClientLogging(logging))
 		callOpts.GetDefaultServiceAccount = append(callOpts.GetDefaultServiceAccount, gax.WithClientLogging(logging))
+		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientLogging(logging))
+		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -1443,6 +1844,51 @@ func (c *gRPCClient) RunBuildTrigger(ctx context.Context, req *cloudbuildpb.RunB
 	}, nil
 }
 
+func (c *gRPCClient) ReceiveGitHubDotComWebhook(ctx context.Context, req *cloudbuildpb.WebhookRequest, opts ...gax.CallOption) error {
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, c.xGoogHeaders...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.devtools.cloudbuild.v1.CloudBuild/ReceiveGitHubDotComWebhook")
+	}
+	opts = append((*c.CallOptions).ReceiveGitHubDotComWebhook[0:len((*c.CallOptions).ReceiveGitHubDotComWebhook):len((*c.CallOptions).ReceiveGitHubDotComWebhook)], opts...)
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		_, err = executeRPC(ctx, c.client.ReceiveGitHubDotComWebhook, req, settings.GRPC, c.logger, "ReceiveGitHubDotComWebhook")
+		return err
+	}, opts...)
+	return err
+}
+
+func (c *gRPCClient) ReceiveRegionalWebhook(ctx context.Context, req *cloudbuildpb.RegionalWebhookRequest, opts ...gax.CallOption) error {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "location", url.QueryEscape(req.GetLocation()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.devtools.cloudbuild.v1.CloudBuild/ReceiveRegionalWebhook")
+	}
+	opts = append((*c.CallOptions).ReceiveRegionalWebhook[0:len((*c.CallOptions).ReceiveRegionalWebhook):len((*c.CallOptions).ReceiveRegionalWebhook)], opts...)
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		_, err = executeRPC(ctx, c.client.ReceiveRegionalWebhook, req, settings.GRPC, c.logger, "ReceiveRegionalWebhook")
+		return err
+	}, opts...)
+	return err
+}
+
+func (c *gRPCClient) ReceiveWebhook(ctx context.Context, req *cloudbuildpb.WebhookRequest, opts ...gax.CallOption) error {
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, c.xGoogHeaders...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.devtools.cloudbuild.v1.CloudBuild/ReceiveWebhook")
+	}
+	opts = append((*c.CallOptions).ReceiveWebhook[0:len((*c.CallOptions).ReceiveWebhook):len((*c.CallOptions).ReceiveWebhook)], opts...)
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		_, err = executeRPC(ctx, c.client.ReceiveWebhook, req, settings.GRPC, c.logger, "ReceiveWebhook")
+		return err
+	}, opts...)
+	return err
+}
+
 func (c *gRPCClient) ReceiveTriggerWebhook(ctx context.Context, req *cloudbuildpb.ReceiveTriggerWebhookRequest, opts ...gax.CallOption) (*cloudbuildpb.ReceiveTriggerWebhookResponse, error) {
 	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v&%s=%v&%s=%v", "project_id", url.QueryEscape(req.GetProjectId()), "trigger", url.QueryEscape(req.GetTrigger()), "name", url.QueryEscape(req.GetName()))}
 
@@ -1462,6 +1908,490 @@ func (c *gRPCClient) ReceiveTriggerWebhook(ctx context.Context, req *cloudbuildp
 		return nil, err
 	}
 	return resp, nil
+}
+
+func (c *gRPCClient) CreateBitbucketServerConfig(ctx context.Context, req *cloudbuildpb.CreateBitbucketServerConfigRequest, opts ...gax.CallOption) (*CreateBitbucketServerConfigOperation, error) {
+	routingHeaders := ""
+	routingHeadersMap := make(map[string]string)
+	if reg := regexp.MustCompile("projects/[^/]+/locations/(?P<location>[^/]+)"); reg.MatchString(req.GetParent()) && len(url.QueryEscape(reg.FindStringSubmatch(req.GetParent())[1])) > 0 {
+		routingHeadersMap["location"] = url.QueryEscape(reg.FindStringSubmatch(req.GetParent())[1])
+	}
+	for headerName, headerValue := range routingHeadersMap {
+		routingHeaders = fmt.Sprintf("%s%s=%s&", routingHeaders, headerName, headerValue)
+	}
+	routingHeaders = strings.TrimSuffix(routingHeaders, "&")
+	hds := []string{"x-goog-request-params", routingHeaders}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.devtools.cloudbuild.v1.CloudBuild/CreateBitbucketServerConfig")
+	}
+	opts = append((*c.CallOptions).CreateBitbucketServerConfig[0:len((*c.CallOptions).CreateBitbucketServerConfig):len((*c.CallOptions).CreateBitbucketServerConfig)], opts...)
+	var resp *longrunningpb.Operation
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.client.CreateBitbucketServerConfig, req, settings.GRPC, c.logger, "CreateBitbucketServerConfig")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*cloudbuild.CreateBitbucketServerConfigOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
+	return &CreateBitbucketServerConfigOperation{
+		lro: lro,
+	}, nil
+}
+
+func (c *gRPCClient) UpdateBitbucketServerConfig(ctx context.Context, req *cloudbuildpb.UpdateBitbucketServerConfigRequest, opts ...gax.CallOption) (*UpdateBitbucketServerConfigOperation, error) {
+	routingHeaders := ""
+	routingHeadersMap := make(map[string]string)
+	if reg := regexp.MustCompile("projects/[^/]+/locations/(?P<location>[^/]+)/bitbucketServerConfigs/[^/]+"); reg.MatchString(req.GetBitbucketServerConfig().GetName()) && len(url.QueryEscape(reg.FindStringSubmatch(req.GetBitbucketServerConfig().GetName())[1])) > 0 {
+		routingHeadersMap["location"] = url.QueryEscape(reg.FindStringSubmatch(req.GetBitbucketServerConfig().GetName())[1])
+	}
+	for headerName, headerValue := range routingHeadersMap {
+		routingHeaders = fmt.Sprintf("%s%s=%s&", routingHeaders, headerName, headerValue)
+	}
+	routingHeaders = strings.TrimSuffix(routingHeaders, "&")
+	hds := []string{"x-goog-request-params", routingHeaders}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.devtools.cloudbuild.v1.CloudBuild/UpdateBitbucketServerConfig")
+	}
+	opts = append((*c.CallOptions).UpdateBitbucketServerConfig[0:len((*c.CallOptions).UpdateBitbucketServerConfig):len((*c.CallOptions).UpdateBitbucketServerConfig)], opts...)
+	var resp *longrunningpb.Operation
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.client.UpdateBitbucketServerConfig, req, settings.GRPC, c.logger, "UpdateBitbucketServerConfig")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*cloudbuild.UpdateBitbucketServerConfigOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
+	return &UpdateBitbucketServerConfigOperation{
+		lro: lro,
+	}, nil
+}
+
+func (c *gRPCClient) GetBitbucketServerConfig(ctx context.Context, req *cloudbuildpb.GetBitbucketServerConfigRequest, opts ...gax.CallOption) (*cloudbuildpb.BitbucketServerConfig, error) {
+	routingHeaders := ""
+	routingHeadersMap := make(map[string]string)
+	if reg := regexp.MustCompile("projects/[^/]+/locations/(?P<location>[^/]+)/bitbucketServerConfigs/[^/]+"); reg.MatchString(req.GetName()) && len(url.QueryEscape(reg.FindStringSubmatch(req.GetName())[1])) > 0 {
+		routingHeadersMap["location"] = url.QueryEscape(reg.FindStringSubmatch(req.GetName())[1])
+	}
+	for headerName, headerValue := range routingHeadersMap {
+		routingHeaders = fmt.Sprintf("%s%s=%s&", routingHeaders, headerName, headerValue)
+	}
+	routingHeaders = strings.TrimSuffix(routingHeaders, "&")
+	hds := []string{"x-goog-request-params", routingHeaders}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.devtools.cloudbuild.v1.CloudBuild/GetBitbucketServerConfig")
+	}
+	opts = append((*c.CallOptions).GetBitbucketServerConfig[0:len((*c.CallOptions).GetBitbucketServerConfig):len((*c.CallOptions).GetBitbucketServerConfig)], opts...)
+	var resp *cloudbuildpb.BitbucketServerConfig
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.client.GetBitbucketServerConfig, req, settings.GRPC, c.logger, "GetBitbucketServerConfig")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return resp, nil
+}
+
+func (c *gRPCClient) ListBitbucketServerConfigs(ctx context.Context, req *cloudbuildpb.ListBitbucketServerConfigsRequest, opts ...gax.CallOption) *BitbucketServerConfigIterator {
+	routingHeaders := ""
+	routingHeadersMap := make(map[string]string)
+	if reg := regexp.MustCompile("projects/[^/]+/locations/(?P<location>[^/]+)"); reg.MatchString(req.GetParent()) && len(url.QueryEscape(reg.FindStringSubmatch(req.GetParent())[1])) > 0 {
+		routingHeadersMap["location"] = url.QueryEscape(reg.FindStringSubmatch(req.GetParent())[1])
+	}
+	for headerName, headerValue := range routingHeadersMap {
+		routingHeaders = fmt.Sprintf("%s%s=%s&", routingHeaders, headerName, headerValue)
+	}
+	routingHeaders = strings.TrimSuffix(routingHeaders, "&")
+	hds := []string{"x-goog-request-params", routingHeaders}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.devtools.cloudbuild.v1.CloudBuild/ListBitbucketServerConfigs")
+	}
+	opts = append((*c.CallOptions).ListBitbucketServerConfigs[0:len((*c.CallOptions).ListBitbucketServerConfigs):len((*c.CallOptions).ListBitbucketServerConfigs)], opts...)
+	it := &BitbucketServerConfigIterator{}
+	req = proto.CloneOf(req)
+	it.InternalFetch = func(pageSize int, pageToken string) ([]*cloudbuildpb.BitbucketServerConfig, string, error) {
+		resp := &cloudbuildpb.ListBitbucketServerConfigsResponse{}
+		if pageToken != "" {
+			req.PageToken = pageToken
+		}
+		if pageSize > math.MaxInt32 {
+			req.PageSize = math.MaxInt32
+		} else if pageSize != 0 {
+			req.PageSize = int32(pageSize)
+		}
+		err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+			var err error
+			resp, err = executeRPC(ctx, c.client.ListBitbucketServerConfigs, req, settings.GRPC, c.logger, "ListBitbucketServerConfigs")
+			return err
+		}, opts...)
+		if err != nil {
+			return nil, "", err
+		}
+
+		it.Response = resp
+		return resp.GetBitbucketServerConfigs(), resp.GetNextPageToken(), nil
+	}
+	fetch := func(pageSize int, pageToken string) (string, error) {
+		items, nextPageToken, err := it.InternalFetch(pageSize, pageToken)
+		if err != nil {
+			return "", err
+		}
+		it.items = append(it.items, items...)
+		return nextPageToken, nil
+	}
+
+	it.pageInfo, it.nextFunc = iterator.NewPageInfo(fetch, it.bufLen, it.takeBuf)
+	it.pageInfo.MaxSize = int(req.GetPageSize())
+	it.pageInfo.Token = req.GetPageToken()
+
+	return it
+}
+
+func (c *gRPCClient) DeleteBitbucketServerConfig(ctx context.Context, req *cloudbuildpb.DeleteBitbucketServerConfigRequest, opts ...gax.CallOption) (*DeleteBitbucketServerConfigOperation, error) {
+	routingHeaders := ""
+	routingHeadersMap := make(map[string]string)
+	if reg := regexp.MustCompile("projects/[^/]+/locations/(?P<location>[^/]+)/bitbucketServerConfigs/[^/]+"); reg.MatchString(req.GetName()) && len(url.QueryEscape(reg.FindStringSubmatch(req.GetName())[1])) > 0 {
+		routingHeadersMap["location"] = url.QueryEscape(reg.FindStringSubmatch(req.GetName())[1])
+	}
+	for headerName, headerValue := range routingHeadersMap {
+		routingHeaders = fmt.Sprintf("%s%s=%s&", routingHeaders, headerName, headerValue)
+	}
+	routingHeaders = strings.TrimSuffix(routingHeaders, "&")
+	hds := []string{"x-goog-request-params", routingHeaders}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.devtools.cloudbuild.v1.CloudBuild/DeleteBitbucketServerConfig")
+	}
+	opts = append((*c.CallOptions).DeleteBitbucketServerConfig[0:len((*c.CallOptions).DeleteBitbucketServerConfig):len((*c.CallOptions).DeleteBitbucketServerConfig)], opts...)
+	var resp *longrunningpb.Operation
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.client.DeleteBitbucketServerConfig, req, settings.GRPC, c.logger, "DeleteBitbucketServerConfig")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*cloudbuild.DeleteBitbucketServerConfigOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
+	return &DeleteBitbucketServerConfigOperation{
+		lro: lro,
+	}, nil
+}
+
+func (c *gRPCClient) ListBitbucketServerRepositories(ctx context.Context, req *cloudbuildpb.ListBitbucketServerRepositoriesRequest, opts ...gax.CallOption) *BitbucketServerRepositoryIterator {
+	routingHeaders := ""
+	routingHeadersMap := make(map[string]string)
+	if reg := regexp.MustCompile("projects/[^/]+/locations/(?P<location>[^/]+)/bitbucketServerConfigs/[^/]+"); reg.MatchString(req.GetParent()) && len(url.QueryEscape(reg.FindStringSubmatch(req.GetParent())[1])) > 0 {
+		routingHeadersMap["location"] = url.QueryEscape(reg.FindStringSubmatch(req.GetParent())[1])
+	}
+	for headerName, headerValue := range routingHeadersMap {
+		routingHeaders = fmt.Sprintf("%s%s=%s&", routingHeaders, headerName, headerValue)
+	}
+	routingHeaders = strings.TrimSuffix(routingHeaders, "&")
+	hds := []string{"x-goog-request-params", routingHeaders}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.devtools.cloudbuild.v1.CloudBuild/ListBitbucketServerRepositories")
+	}
+	opts = append((*c.CallOptions).ListBitbucketServerRepositories[0:len((*c.CallOptions).ListBitbucketServerRepositories):len((*c.CallOptions).ListBitbucketServerRepositories)], opts...)
+	it := &BitbucketServerRepositoryIterator{}
+	req = proto.CloneOf(req)
+	it.InternalFetch = func(pageSize int, pageToken string) ([]*cloudbuildpb.BitbucketServerRepository, string, error) {
+		resp := &cloudbuildpb.ListBitbucketServerRepositoriesResponse{}
+		if pageToken != "" {
+			req.PageToken = pageToken
+		}
+		if pageSize > math.MaxInt32 {
+			req.PageSize = math.MaxInt32
+		} else if pageSize != 0 {
+			req.PageSize = int32(pageSize)
+		}
+		err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+			var err error
+			resp, err = executeRPC(ctx, c.client.ListBitbucketServerRepositories, req, settings.GRPC, c.logger, "ListBitbucketServerRepositories")
+			return err
+		}, opts...)
+		if err != nil {
+			return nil, "", err
+		}
+
+		it.Response = resp
+		return resp.GetBitbucketServerRepositories(), resp.GetNextPageToken(), nil
+	}
+	fetch := func(pageSize int, pageToken string) (string, error) {
+		items, nextPageToken, err := it.InternalFetch(pageSize, pageToken)
+		if err != nil {
+			return "", err
+		}
+		it.items = append(it.items, items...)
+		return nextPageToken, nil
+	}
+
+	it.pageInfo, it.nextFunc = iterator.NewPageInfo(fetch, it.bufLen, it.takeBuf)
+	it.pageInfo.MaxSize = int(req.GetPageSize())
+	it.pageInfo.Token = req.GetPageToken()
+
+	return it
+}
+
+func (c *gRPCClient) RemoveBitbucketServerConnectedRepository(ctx context.Context, req *cloudbuildpb.RemoveBitbucketServerConnectedRepositoryRequest, opts ...gax.CallOption) error {
+	routingHeaders := ""
+	routingHeadersMap := make(map[string]string)
+	if reg := regexp.MustCompile("projects/[^/]+/locations/(?P<location>[^/]+)/bitbucketServerConfigs/[^/]+"); reg.MatchString(req.GetConfig()) && len(url.QueryEscape(reg.FindStringSubmatch(req.GetConfig())[1])) > 0 {
+		routingHeadersMap["location"] = url.QueryEscape(reg.FindStringSubmatch(req.GetConfig())[1])
+	}
+	for headerName, headerValue := range routingHeadersMap {
+		routingHeaders = fmt.Sprintf("%s%s=%s&", routingHeaders, headerName, headerValue)
+	}
+	routingHeaders = strings.TrimSuffix(routingHeaders, "&")
+	hds := []string{"x-goog-request-params", routingHeaders}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.devtools.cloudbuild.v1.CloudBuild/RemoveBitbucketServerConnectedRepository")
+	}
+	opts = append((*c.CallOptions).RemoveBitbucketServerConnectedRepository[0:len((*c.CallOptions).RemoveBitbucketServerConnectedRepository):len((*c.CallOptions).RemoveBitbucketServerConnectedRepository)], opts...)
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		_, err = executeRPC(ctx, c.client.RemoveBitbucketServerConnectedRepository, req, settings.GRPC, c.logger, "RemoveBitbucketServerConnectedRepository")
+		return err
+	}, opts...)
+	return err
+}
+
+func (c *gRPCClient) BatchCreateBitbucketServerConnectedRepositories(ctx context.Context, req *cloudbuildpb.BatchCreateBitbucketServerConnectedRepositoriesRequest, opts ...gax.CallOption) (*BatchCreateBitbucketServerConnectedRepositoriesOperation, error) {
+	routingHeaders := ""
+	routingHeadersMap := make(map[string]string)
+	if reg := regexp.MustCompile("projects/[^/]+/locations/(?P<location>[^/]+)/bitbucketServerConfigs/[^/]+"); reg.MatchString(req.GetParent()) && len(url.QueryEscape(reg.FindStringSubmatch(req.GetParent())[1])) > 0 {
+		routingHeadersMap["location"] = url.QueryEscape(reg.FindStringSubmatch(req.GetParent())[1])
+	}
+	for headerName, headerValue := range routingHeadersMap {
+		routingHeaders = fmt.Sprintf("%s%s=%s&", routingHeaders, headerName, headerValue)
+	}
+	routingHeaders = strings.TrimSuffix(routingHeaders, "&")
+	hds := []string{"x-goog-request-params", routingHeaders}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.devtools.cloudbuild.v1.CloudBuild/BatchCreateBitbucketServerConnectedRepositories")
+	}
+	opts = append((*c.CallOptions).BatchCreateBitbucketServerConnectedRepositories[0:len((*c.CallOptions).BatchCreateBitbucketServerConnectedRepositories):len((*c.CallOptions).BatchCreateBitbucketServerConnectedRepositories)], opts...)
+	var resp *longrunningpb.Operation
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.client.BatchCreateBitbucketServerConnectedRepositories, req, settings.GRPC, c.logger, "BatchCreateBitbucketServerConnectedRepositories")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*cloudbuild.BatchCreateBitbucketServerConnectedRepositoriesOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
+	return &BatchCreateBitbucketServerConnectedRepositoriesOperation{
+		lro: lro,
+	}, nil
+}
+
+func (c *gRPCClient) CreateGitHubEnterpriseConfig(ctx context.Context, req *cloudbuildpb.CreateGitHubEnterpriseConfigRequest, opts ...gax.CallOption) (*CreateGitHubEnterpriseConfigOperation, error) {
+	routingHeaders := ""
+	routingHeadersMap := make(map[string]string)
+	if reg := regexp.MustCompile("projects/[^/]+/locations/(?P<location>[^/]+)"); reg.MatchString(req.GetParent()) && len(url.QueryEscape(reg.FindStringSubmatch(req.GetParent())[1])) > 0 {
+		routingHeadersMap["location"] = url.QueryEscape(reg.FindStringSubmatch(req.GetParent())[1])
+	}
+	for headerName, headerValue := range routingHeadersMap {
+		routingHeaders = fmt.Sprintf("%s%s=%s&", routingHeaders, headerName, headerValue)
+	}
+	routingHeaders = strings.TrimSuffix(routingHeaders, "&")
+	hds := []string{"x-goog-request-params", routingHeaders}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.devtools.cloudbuild.v1.CloudBuild/CreateGitHubEnterpriseConfig")
+	}
+	opts = append((*c.CallOptions).CreateGitHubEnterpriseConfig[0:len((*c.CallOptions).CreateGitHubEnterpriseConfig):len((*c.CallOptions).CreateGitHubEnterpriseConfig)], opts...)
+	var resp *longrunningpb.Operation
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.client.CreateGitHubEnterpriseConfig, req, settings.GRPC, c.logger, "CreateGitHubEnterpriseConfig")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*cloudbuild.CreateGitHubEnterpriseConfigOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
+	return &CreateGitHubEnterpriseConfigOperation{
+		lro: lro,
+	}, nil
+}
+
+func (c *gRPCClient) UpdateGitHubEnterpriseConfig(ctx context.Context, req *cloudbuildpb.UpdateGitHubEnterpriseConfigRequest, opts ...gax.CallOption) (*UpdateGitHubEnterpriseConfigOperation, error) {
+	routingHeaders := ""
+	routingHeadersMap := make(map[string]string)
+	if reg := regexp.MustCompile("projects/[^/]+/locations/(?P<location>[^/]+)/githubEnterpriseConfigs/[^/]+"); reg.MatchString(req.GetGithubEnterpriseConfig().GetName()) && len(url.QueryEscape(reg.FindStringSubmatch(req.GetGithubEnterpriseConfig().GetName())[1])) > 0 {
+		routingHeadersMap["location"] = url.QueryEscape(reg.FindStringSubmatch(req.GetGithubEnterpriseConfig().GetName())[1])
+	}
+	for headerName, headerValue := range routingHeadersMap {
+		routingHeaders = fmt.Sprintf("%s%s=%s&", routingHeaders, headerName, headerValue)
+	}
+	routingHeaders = strings.TrimSuffix(routingHeaders, "&")
+	hds := []string{"x-goog-request-params", routingHeaders}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.devtools.cloudbuild.v1.CloudBuild/UpdateGitHubEnterpriseConfig")
+	}
+	opts = append((*c.CallOptions).UpdateGitHubEnterpriseConfig[0:len((*c.CallOptions).UpdateGitHubEnterpriseConfig):len((*c.CallOptions).UpdateGitHubEnterpriseConfig)], opts...)
+	var resp *longrunningpb.Operation
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.client.UpdateGitHubEnterpriseConfig, req, settings.GRPC, c.logger, "UpdateGitHubEnterpriseConfig")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*cloudbuild.UpdateGitHubEnterpriseConfigOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
+	return &UpdateGitHubEnterpriseConfigOperation{
+		lro: lro,
+	}, nil
+}
+
+func (c *gRPCClient) GetGitHubEnterpriseConfig(ctx context.Context, req *cloudbuildpb.GetGitHubEnterpriseConfigRequest, opts ...gax.CallOption) (*cloudbuildpb.GitHubEnterpriseConfig, error) {
+	routingHeaders := ""
+	routingHeadersMap := make(map[string]string)
+	if reg := regexp.MustCompile("projects/[^/]+/locations/(?P<location>[^/]+)/githubEnterpriseConfigs/[^/]+"); reg.MatchString(req.GetName()) && len(url.QueryEscape(reg.FindStringSubmatch(req.GetName())[1])) > 0 {
+		routingHeadersMap["location"] = url.QueryEscape(reg.FindStringSubmatch(req.GetName())[1])
+	}
+	for headerName, headerValue := range routingHeadersMap {
+		routingHeaders = fmt.Sprintf("%s%s=%s&", routingHeaders, headerName, headerValue)
+	}
+	routingHeaders = strings.TrimSuffix(routingHeaders, "&")
+	hds := []string{"x-goog-request-params", routingHeaders}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.devtools.cloudbuild.v1.CloudBuild/GetGitHubEnterpriseConfig")
+	}
+	opts = append((*c.CallOptions).GetGitHubEnterpriseConfig[0:len((*c.CallOptions).GetGitHubEnterpriseConfig):len((*c.CallOptions).GetGitHubEnterpriseConfig)], opts...)
+	var resp *cloudbuildpb.GitHubEnterpriseConfig
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.client.GetGitHubEnterpriseConfig, req, settings.GRPC, c.logger, "GetGitHubEnterpriseConfig")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return resp, nil
+}
+
+func (c *gRPCClient) ListGitHubEnterpriseConfigs(ctx context.Context, req *cloudbuildpb.ListGithubEnterpriseConfigsRequest, opts ...gax.CallOption) (*cloudbuildpb.ListGithubEnterpriseConfigsResponse, error) {
+	routingHeaders := ""
+	routingHeadersMap := make(map[string]string)
+	if reg := regexp.MustCompile("projects/[^/]+/locations/(?P<location>[^/]+)"); reg.MatchString(req.GetParent()) && len(url.QueryEscape(reg.FindStringSubmatch(req.GetParent())[1])) > 0 {
+		routingHeadersMap["location"] = url.QueryEscape(reg.FindStringSubmatch(req.GetParent())[1])
+	}
+	for headerName, headerValue := range routingHeadersMap {
+		routingHeaders = fmt.Sprintf("%s%s=%s&", routingHeaders, headerName, headerValue)
+	}
+	routingHeaders = strings.TrimSuffix(routingHeaders, "&")
+	hds := []string{"x-goog-request-params", routingHeaders}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.devtools.cloudbuild.v1.CloudBuild/ListGitHubEnterpriseConfigs")
+	}
+	opts = append((*c.CallOptions).ListGitHubEnterpriseConfigs[0:len((*c.CallOptions).ListGitHubEnterpriseConfigs):len((*c.CallOptions).ListGitHubEnterpriseConfigs)], opts...)
+	var resp *cloudbuildpb.ListGithubEnterpriseConfigsResponse
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.client.ListGitHubEnterpriseConfigs, req, settings.GRPC, c.logger, "ListGitHubEnterpriseConfigs")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return resp, nil
+}
+
+func (c *gRPCClient) DeleteGitHubEnterpriseConfig(ctx context.Context, req *cloudbuildpb.DeleteGitHubEnterpriseConfigRequest, opts ...gax.CallOption) (*DeleteGitHubEnterpriseConfigOperation, error) {
+	routingHeaders := ""
+	routingHeadersMap := make(map[string]string)
+	if reg := regexp.MustCompile("projects/[^/]+/locations/(?P<location>[^/]+)/githubEnterpriseConfigs/[^/]+"); reg.MatchString(req.GetName()) && len(url.QueryEscape(reg.FindStringSubmatch(req.GetName())[1])) > 0 {
+		routingHeadersMap["location"] = url.QueryEscape(reg.FindStringSubmatch(req.GetName())[1])
+	}
+	for headerName, headerValue := range routingHeadersMap {
+		routingHeaders = fmt.Sprintf("%s%s=%s&", routingHeaders, headerName, headerValue)
+	}
+	routingHeaders = strings.TrimSuffix(routingHeaders, "&")
+	hds := []string{"x-goog-request-params", routingHeaders}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.devtools.cloudbuild.v1.CloudBuild/DeleteGitHubEnterpriseConfig")
+	}
+	opts = append((*c.CallOptions).DeleteGitHubEnterpriseConfig[0:len((*c.CallOptions).DeleteGitHubEnterpriseConfig):len((*c.CallOptions).DeleteGitHubEnterpriseConfig)], opts...)
+	var resp *longrunningpb.Operation
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.client.DeleteGitHubEnterpriseConfig, req, settings.GRPC, c.logger, "DeleteGitHubEnterpriseConfig")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*cloudbuild.DeleteGitHubEnterpriseConfigOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
+	return &DeleteGitHubEnterpriseConfigOperation{
+		lro: lro,
+	}, nil
 }
 
 func (c *gRPCClient) CreateWorkerPool(ctx context.Context, req *cloudbuildpb.CreateWorkerPoolRequest, opts ...gax.CallOption) (*CreateWorkerPoolOperation, error) {
@@ -1690,11 +2620,54 @@ func (c *gRPCClient) GetDefaultServiceAccount(ctx context.Context, req *cloudbui
 	return resp, nil
 }
 
+func (c *gRPCClient) CancelOperation(ctx context.Context, req *longrunningpb.CancelOperationRequest, opts ...gax.CallOption) error {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/CancelOperation")
+	}
+	opts = append((*c.CallOptions).CancelOperation[0:len((*c.CallOptions).CancelOperation):len((*c.CallOptions).CancelOperation)], opts...)
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		_, err = executeRPC(ctx, c.operationsClient.CancelOperation, req, settings.GRPC, c.logger, "CancelOperation")
+		return err
+	}, opts...)
+	return err
+}
+
+func (c *gRPCClient) GetOperation(ctx context.Context, req *longrunningpb.GetOperationRequest, opts ...gax.CallOption) (*longrunningpb.Operation, error) {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/GetOperation")
+	}
+	opts = append((*c.CallOptions).GetOperation[0:len((*c.CallOptions).GetOperation):len((*c.CallOptions).GetOperation)], opts...)
+	var resp *longrunningpb.Operation
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.operationsClient.GetOperation, req, settings.GRPC, c.logger, "GetOperation")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return resp, nil
+}
+
 // CreateBuild starts a build with the specified configuration.
 //
 // This method returns a long-running Operation, which includes the build
 // ID. Pass the build ID to GetBuild to determine the build status (such as
 // SUCCESS or FAILURE).
+//
+// Note: This method only creates builds in the “global” region when using the
+// legacy resource path projects/{project_id}/builds. For all regions,
+// use the regional resource path:
+// projects/{project_id}/locations/{location}/builds.
 func (c *restClient) CreateBuild(ctx context.Context, req *cloudbuildpb.CreateBuildRequest, opts ...gax.CallOption) (*CreateBuildOperation, error) {
 	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
 	body := req.GetBuild()
@@ -1783,6 +2756,12 @@ func (c *restClient) CreateBuild(ctx context.Context, req *cloudbuildpb.CreateBu
 //
 // The Build that is returned includes its status (such as SUCCESS,
 // FAILURE, or WORKING), and timing information.
+//
+// Note: This method only gets builds in the “global” region when using
+// the legacy resource path projects/{project_id}/builds/{id}. For all
+// regions,
+// use the regional resource path:
+// projects/{project_id}/locations/{location}/builds/{id}.
 func (c *restClient) GetBuild(ctx context.Context, req *cloudbuildpb.GetBuildRequest, opts ...gax.CallOption) (*cloudbuildpb.Build, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
@@ -1858,6 +2837,11 @@ func (c *restClient) GetBuild(ctx context.Context, req *cloudbuildpb.GetBuildReq
 //
 // Previously requested builds may still be in-progress, or may have finished
 // successfully or unsuccessfully.
+//
+// Note: This method only lists builds in the “global” region when using the
+// legacy resource path projects/{project_id}/builds. For all regions,
+// use the regional resource path:
+// projects/{project_id}/locations/{location}/builds.
 func (c *restClient) ListBuilds(ctx context.Context, req *cloudbuildpb.ListBuildsRequest, opts ...gax.CallOption) *BuildIterator {
 	it := &BuildIterator{}
 	req = proto.CloneOf(req)
@@ -1947,6 +2931,11 @@ func (c *restClient) ListBuilds(ctx context.Context, req *cloudbuildpb.ListBuild
 }
 
 // CancelBuild cancels a build in progress.
+//
+// Note: This method only cancels builds in the “global” region when using the
+// legacy resource path projects/{project_id}/builds/{id}:cancel. For all
+// regions, use the regional resource path:
+// projects/{project_id}/locations/{location}/builds/{id}:cancel.
 func (c *restClient) CancelBuild(ctx context.Context, req *cloudbuildpb.CancelBuildRequest, opts ...gax.CallOption) (*cloudbuildpb.Build, error) {
 	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
 	jsonReq, err := m.Marshal(req)
@@ -2022,6 +3011,11 @@ func (c *restClient) CancelBuild(ctx context.Context, req *cloudbuildpb.CancelBu
 }
 
 // RetryBuild creates a new build based on the specified build.
+//
+// Note: This method only creates builds in the “global” region when using the
+// legacy resource path projects/{project_id}/builds/{id}:retry. For all
+// regions, use the regional resource path:
+// projects/{project_id}/locations/{location}/builds/{id}:retry.
 //
 // This method creates a new build using the original build request, which may
 // or may not result in an identical build.
@@ -2137,6 +3131,12 @@ func (c *restClient) RetryBuild(ctx context.Context, req *cloudbuildpb.RetryBuil
 // the LRO returned from a CreateBuild call.
 //
 // If rejected, the returned LRO will be immediately done.
+//
+// Note: This method only approves or rejects builds in the “global” region
+// when using the legacy resource path
+// projects/{project_id}/builds/{id}:approve. For all regions, use the
+// regional resource path:
+// projects/{project_id}/locations/{location}/builds/{id}:approve.
 func (c *restClient) ApproveBuild(ctx context.Context, req *cloudbuildpb.ApproveBuildRequest, opts ...gax.CallOption) (*ApproveBuildOperation, error) {
 	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
 	jsonReq, err := m.Marshal(req)
@@ -2218,6 +3218,11 @@ func (c *restClient) ApproveBuild(ctx context.Context, req *cloudbuildpb.Approve
 }
 
 // CreateBuildTrigger creates a new BuildTrigger.
+//
+// Note: This method only creates triggers in the “global” region when using
+// the legacy resource path projects/{project_id}/triggers. For all regions,
+// use the regional resource path:
+// projects/{project_id}/locations/{location}/triggers.
 func (c *restClient) CreateBuildTrigger(ctx context.Context, req *cloudbuildpb.CreateBuildTriggerRequest, opts ...gax.CallOption) (*cloudbuildpb.BuildTrigger, error) {
 	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
 	body := req.GetTrigger()
@@ -2296,6 +3301,11 @@ func (c *restClient) CreateBuildTrigger(ctx context.Context, req *cloudbuildpb.C
 }
 
 // GetBuildTrigger returns information about a BuildTrigger.
+//
+// Note: This method only gets triggers in the “global” region when using the
+// legacy resource path projects/{project_id}/triggers/{trigger_id}. For all
+// regions, use the regional resource path:
+// projects/{project_id}/locations/{location}/triggers/{trigger_id}.
 func (c *restClient) GetBuildTrigger(ctx context.Context, req *cloudbuildpb.GetBuildTriggerRequest, opts ...gax.CallOption) (*cloudbuildpb.BuildTrigger, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
@@ -2368,6 +3378,11 @@ func (c *restClient) GetBuildTrigger(ctx context.Context, req *cloudbuildpb.GetB
 }
 
 // ListBuildTriggers lists existing BuildTriggers.
+//
+// Note: This method only lists triggers in the “global” region when using the
+// legacy resource path projects/{project_id}/triggers. For all regions,
+// use the regional resource path:
+// projects/{project_id}/locations/{location}/triggers.
 func (c *restClient) ListBuildTriggers(ctx context.Context, req *cloudbuildpb.ListBuildTriggersRequest, opts ...gax.CallOption) *BuildTriggerIterator {
 	it := &BuildTriggerIterator{}
 	req = proto.CloneOf(req)
@@ -2454,6 +3469,11 @@ func (c *restClient) ListBuildTriggers(ctx context.Context, req *cloudbuildpb.Li
 }
 
 // DeleteBuildTrigger deletes a BuildTrigger by its project ID and trigger ID.
+//
+// Note: This method only deletes triggers in the “global” region when using
+// the legacy resource path projects/{project_id}/triggers/{trigger_id}. For
+// all regions, use the regional resource path:
+// projects/{project_id}/locations/{location}/triggers/{trigger_id}.
 func (c *restClient) DeleteBuildTrigger(ctx context.Context, req *cloudbuildpb.DeleteBuildTriggerRequest, opts ...gax.CallOption) error {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
@@ -2511,6 +3531,11 @@ func (c *restClient) DeleteBuildTrigger(ctx context.Context, req *cloudbuildpb.D
 }
 
 // UpdateBuildTrigger updates a BuildTrigger by its project ID and trigger ID.
+//
+// Note: This method only updates triggers in the “global” region when using
+// the legacy resource path projects/{project_id}/triggers/{trigger_id}. For
+// all regions, use the regional resource path:
+// projects/{project_id}/locations/{location}/triggers/{trigger_id}.
 func (c *restClient) UpdateBuildTrigger(ctx context.Context, req *cloudbuildpb.UpdateBuildTriggerRequest, opts ...gax.CallOption) (*cloudbuildpb.BuildTrigger, error) {
 	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
 	body := req.GetTrigger()
@@ -2685,6 +3710,154 @@ func (c *restClient) RunBuildTrigger(ctx context.Context, req *cloudbuildpb.RunB
 	}, nil
 }
 
+// ReceiveGitHubDotComWebhook receiveGitHubDotComWebhook is called when the API receives a github.com (at http://github.com)
+// webhook.
+func (c *restClient) ReceiveGitHubDotComWebhook(ctx context.Context, req *cloudbuildpb.WebhookRequest, opts ...gax.CallOption) error {
+	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
+	body := req.GetBody()
+	jsonReq, err := m.Marshal(body)
+	if err != nil {
+		return err
+	}
+
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1/githubDotComWebhook:receive")
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+	if req.GetWebhookKey() != "" {
+		params.Add("webhookKey", fmt.Sprintf("%v", req.GetWebhookKey()))
+	}
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.devtools.cloudbuild.v1.CloudBuild/ReceiveGitHubDotComWebhook")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/githubDotComWebhook:receive")
+	}
+	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("POST", baseUrl.String(), bytes.NewReader(jsonReq))
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		_, err = executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, jsonReq, "ReceiveGitHubDotComWebhook")
+		return err
+	}, opts...)
+}
+
+// ReceiveRegionalWebhook receiveRegionalWebhook is called when the API receives a regional GitHub
+// webhook.
+func (c *restClient) ReceiveRegionalWebhook(ctx context.Context, req *cloudbuildpb.RegionalWebhookRequest, opts ...gax.CallOption) error {
+	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
+	body := req.GetBody()
+	jsonReq, err := m.Marshal(body)
+	if err != nil {
+		return err
+	}
+
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetLocation(),
+	); err != nil {
+		return err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1/%v/regionalWebhook", req.GetLocation())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+	if req.GetWebhookKey() != "" {
+		params.Add("webhookKey", fmt.Sprintf("%v", req.GetWebhookKey()))
+	}
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "location", url.QueryEscape(req.GetLocation()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.devtools.cloudbuild.v1.CloudBuild/ReceiveRegionalWebhook")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{location=locations/*}/regionalWebhook")
+	}
+	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("POST", baseUrl.String(), bytes.NewReader(jsonReq))
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		_, err = executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, jsonReq, "ReceiveRegionalWebhook")
+		return err
+	}, opts...)
+}
+
+// ReceiveWebhook receiveWebhook is called when the API receives a GitHub webhook.
+func (c *restClient) ReceiveWebhook(ctx context.Context, req *cloudbuildpb.WebhookRequest, opts ...gax.CallOption) error {
+	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
+	body := req.GetBody()
+	jsonReq, err := m.Marshal(body)
+	if err != nil {
+		return err
+	}
+
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1/webhook")
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+	if req.GetWebhookKey() != "" {
+		params.Add("webhookKey", fmt.Sprintf("%v", req.GetWebhookKey()))
+	}
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.devtools.cloudbuild.v1.CloudBuild/ReceiveWebhook")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/webhook")
+	}
+	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("POST", baseUrl.String(), bytes.NewReader(jsonReq))
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		_, err = executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, jsonReq, "ReceiveWebhook")
+		return err
+	}, opts...)
+}
+
 // ReceiveTriggerWebhook receiveTriggerWebhook [Experimental] is called when the API receives a
 // webhook request targeted at a specific trigger.
 func (c *restClient) ReceiveTriggerWebhook(ctx context.Context, req *cloudbuildpb.ReceiveTriggerWebhookRequest, opts ...gax.CallOption) (*cloudbuildpb.ReceiveTriggerWebhookResponse, error) {
@@ -2757,6 +3930,1047 @@ func (c *restClient) ReceiveTriggerWebhook(ctx context.Context, req *cloudbuildp
 		return nil, e
 	}
 	return resp, nil
+}
+
+// CreateBitbucketServerConfig creates a new BitbucketServerConfig.
+//
+// This API is experimental.
+func (c *restClient) CreateBitbucketServerConfig(ctx context.Context, req *cloudbuildpb.CreateBitbucketServerConfigRequest, opts ...gax.CallOption) (*CreateBitbucketServerConfigOperation, error) {
+	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
+	body := req.GetBitbucketServerConfig()
+	jsonReq, err := m.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1/%v/bitbucketServerConfigs", req.GetParent())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+	if req.GetBitbucketServerConfigId() != "" {
+		params.Add("bitbucketServerConfigId", fmt.Sprintf("%v", req.GetBitbucketServerConfigId()))
+	}
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	routingHeaders := ""
+	routingHeadersMap := make(map[string]string)
+	if reg := regexp.MustCompile("projects/[^/]+/locations/(?P<location>[^/]+)"); reg.MatchString(req.GetParent()) && len(url.QueryEscape(reg.FindStringSubmatch(req.GetParent())[1])) > 0 {
+		routingHeadersMap["location"] = url.QueryEscape(reg.FindStringSubmatch(req.GetParent())[1])
+	}
+	for headerName, headerValue := range routingHeadersMap {
+		routingHeaders = fmt.Sprintf("%s%s=%s&", routingHeaders, headerName, headerValue)
+	}
+	routingHeaders = strings.TrimSuffix(routingHeaders, "&")
+	hds := []string{"x-goog-request-params", routingHeaders}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.devtools.cloudbuild.v1.CloudBuild/CreateBitbucketServerConfig")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/bitbucketServerConfigs")
+	}
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &longrunningpb.Operation{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("POST", baseUrl.String(), bytes.NewReader(jsonReq))
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, jsonReq, "CreateBitbucketServerConfig")
+		if err != nil {
+			return err
+		}
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+
+	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*cloudbuild.CreateBitbucketServerConfigOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
+	return &CreateBitbucketServerConfigOperation{
+		lro:      lro,
+		pollPath: override,
+	}, nil
+}
+
+// UpdateBitbucketServerConfig updates an existing BitbucketServerConfig.
+//
+// This API is experimental.
+func (c *restClient) UpdateBitbucketServerConfig(ctx context.Context, req *cloudbuildpb.UpdateBitbucketServerConfigRequest, opts ...gax.CallOption) (*UpdateBitbucketServerConfigOperation, error) {
+	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
+	body := req.GetBitbucketServerConfig()
+	jsonReq, err := m.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetBitbucketServerConfig().GetName(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetBitbucketServerConfig().GetName())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+	if req.GetUpdateMask() != nil {
+		field, err := protojson.Marshal(req.GetUpdateMask())
+		if err != nil {
+			return nil, err
+		}
+		params.Add("updateMask", string(field[1:len(field)-1]))
+	}
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	routingHeaders := ""
+	routingHeadersMap := make(map[string]string)
+	if reg := regexp.MustCompile("projects/[^/]+/locations/(?P<location>[^/]+)/bitbucketServerConfigs/[^/]+"); reg.MatchString(req.GetBitbucketServerConfig().GetName()) && len(url.QueryEscape(reg.FindStringSubmatch(req.GetBitbucketServerConfig().GetName())[1])) > 0 {
+		routingHeadersMap["location"] = url.QueryEscape(reg.FindStringSubmatch(req.GetBitbucketServerConfig().GetName())[1])
+	}
+	for headerName, headerValue := range routingHeadersMap {
+		routingHeaders = fmt.Sprintf("%s%s=%s&", routingHeaders, headerName, headerValue)
+	}
+	routingHeaders = strings.TrimSuffix(routingHeaders, "&")
+	hds := []string{"x-goog-request-params", routingHeaders}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.devtools.cloudbuild.v1.CloudBuild/UpdateBitbucketServerConfig")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{bitbucket_server_config.name=projects/*/locations/*/bitbucketServerConfigs/*}")
+	}
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &longrunningpb.Operation{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("PATCH", baseUrl.String(), bytes.NewReader(jsonReq))
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, jsonReq, "UpdateBitbucketServerConfig")
+		if err != nil {
+			return err
+		}
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+
+	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*cloudbuild.UpdateBitbucketServerConfigOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
+	return &UpdateBitbucketServerConfigOperation{
+		lro:      lro,
+		pollPath: override,
+	}, nil
+}
+
+// GetBitbucketServerConfig retrieve a BitbucketServerConfig.
+//
+// This API is experimental.
+func (c *restClient) GetBitbucketServerConfig(ctx context.Context, req *cloudbuildpb.GetBitbucketServerConfigRequest, opts ...gax.CallOption) (*cloudbuildpb.BitbucketServerConfig, error) {
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	routingHeaders := ""
+	routingHeadersMap := make(map[string]string)
+	if reg := regexp.MustCompile("projects/[^/]+/locations/(?P<location>[^/]+)/bitbucketServerConfigs/[^/]+"); reg.MatchString(req.GetName()) && len(url.QueryEscape(reg.FindStringSubmatch(req.GetName())[1])) > 0 {
+		routingHeadersMap["location"] = url.QueryEscape(reg.FindStringSubmatch(req.GetName())[1])
+	}
+	for headerName, headerValue := range routingHeadersMap {
+		routingHeaders = fmt.Sprintf("%s%s=%s&", routingHeaders, headerName, headerValue)
+	}
+	routingHeaders = strings.TrimSuffix(routingHeaders, "&")
+	hds := []string{"x-goog-request-params", routingHeaders}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.devtools.cloudbuild.v1.CloudBuild/GetBitbucketServerConfig")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/bitbucketServerConfigs/*}")
+	}
+	opts = append((*c.CallOptions).GetBitbucketServerConfig[0:len((*c.CallOptions).GetBitbucketServerConfig):len((*c.CallOptions).GetBitbucketServerConfig)], opts...)
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &cloudbuildpb.BitbucketServerConfig{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("GET", baseUrl.String(), nil)
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "GetBitbucketServerConfig")
+		if err != nil {
+			return err
+		}
+
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+	return resp, nil
+}
+
+// ListBitbucketServerConfigs list all BitbucketServerConfigs for a given project.
+//
+// This API is experimental.
+func (c *restClient) ListBitbucketServerConfigs(ctx context.Context, req *cloudbuildpb.ListBitbucketServerConfigsRequest, opts ...gax.CallOption) *BitbucketServerConfigIterator {
+	it := &BitbucketServerConfigIterator{}
+	req = proto.CloneOf(req)
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	it.InternalFetch = func(pageSize int, pageToken string) ([]*cloudbuildpb.BitbucketServerConfig, string, error) {
+		resp := &cloudbuildpb.ListBitbucketServerConfigsResponse{}
+		if pageToken != "" {
+			req.PageToken = pageToken
+		}
+		if pageSize > math.MaxInt32 {
+			req.PageSize = math.MaxInt32
+		} else if pageSize != 0 {
+			req.PageSize = int32(pageSize)
+		}
+		baseUrl, err := url.Parse(c.endpoint)
+		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
+		baseUrl.Path += fmt.Sprintf("/v1/%v/bitbucketServerConfigs", req.GetParent())
+
+		params := url.Values{}
+		params.Add("$alt", "json;enum-encoding=int")
+		if req.GetPageSize() != 0 {
+			params.Add("pageSize", fmt.Sprintf("%v", req.GetPageSize()))
+		}
+		if req.GetPageToken() != "" {
+			params.Add("pageToken", fmt.Sprintf("%v", req.GetPageToken()))
+		}
+
+		baseUrl.RawQuery = params.Encode()
+
+		// Build HTTP headers from client and context metadata.
+		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		headers := gax.BuildHeaders(ctx, hds...)
+		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+			if settings.Path != "" {
+				baseUrl.Path = settings.Path
+			}
+			httpReq, err := http.NewRequest("GET", baseUrl.String(), nil)
+			if err != nil {
+				return err
+			}
+			httpReq.Header = headers
+
+			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListBitbucketServerConfigs")
+			if err != nil {
+				return err
+			}
+			if err := unm.Unmarshal(buf, resp); err != nil {
+				return err
+			}
+
+			return nil
+		}, opts...)
+		if e != nil {
+			return nil, "", e
+		}
+		it.Response = resp
+		return resp.GetBitbucketServerConfigs(), resp.GetNextPageToken(), nil
+	}
+
+	fetch := func(pageSize int, pageToken string) (string, error) {
+		items, nextPageToken, err := it.InternalFetch(pageSize, pageToken)
+		if err != nil {
+			return "", err
+		}
+		it.items = append(it.items, items...)
+		return nextPageToken, nil
+	}
+
+	it.pageInfo, it.nextFunc = iterator.NewPageInfo(fetch, it.bufLen, it.takeBuf)
+	it.pageInfo.MaxSize = int(req.GetPageSize())
+	it.pageInfo.Token = req.GetPageToken()
+
+	return it
+}
+
+// DeleteBitbucketServerConfig delete a BitbucketServerConfig.
+//
+// This API is experimental.
+func (c *restClient) DeleteBitbucketServerConfig(ctx context.Context, req *cloudbuildpb.DeleteBitbucketServerConfigRequest, opts ...gax.CallOption) (*DeleteBitbucketServerConfigOperation, error) {
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	routingHeaders := ""
+	routingHeadersMap := make(map[string]string)
+	if reg := regexp.MustCompile("projects/[^/]+/locations/(?P<location>[^/]+)/bitbucketServerConfigs/[^/]+"); reg.MatchString(req.GetName()) && len(url.QueryEscape(reg.FindStringSubmatch(req.GetName())[1])) > 0 {
+		routingHeadersMap["location"] = url.QueryEscape(reg.FindStringSubmatch(req.GetName())[1])
+	}
+	for headerName, headerValue := range routingHeadersMap {
+		routingHeaders = fmt.Sprintf("%s%s=%s&", routingHeaders, headerName, headerValue)
+	}
+	routingHeaders = strings.TrimSuffix(routingHeaders, "&")
+	hds := []string{"x-goog-request-params", routingHeaders}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.devtools.cloudbuild.v1.CloudBuild/DeleteBitbucketServerConfig")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/bitbucketServerConfigs/*}")
+	}
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &longrunningpb.Operation{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("DELETE", baseUrl.String(), nil)
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "DeleteBitbucketServerConfig")
+		if err != nil {
+			return err
+		}
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+
+	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*cloudbuild.DeleteBitbucketServerConfigOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
+	return &DeleteBitbucketServerConfigOperation{
+		lro:      lro,
+		pollPath: override,
+	}, nil
+}
+
+// ListBitbucketServerRepositories list all repositories for a given BitbucketServerConfig.
+//
+// This API is experimental.
+func (c *restClient) ListBitbucketServerRepositories(ctx context.Context, req *cloudbuildpb.ListBitbucketServerRepositoriesRequest, opts ...gax.CallOption) *BitbucketServerRepositoryIterator {
+	it := &BitbucketServerRepositoryIterator{}
+	req = proto.CloneOf(req)
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	it.InternalFetch = func(pageSize int, pageToken string) ([]*cloudbuildpb.BitbucketServerRepository, string, error) {
+		resp := &cloudbuildpb.ListBitbucketServerRepositoriesResponse{}
+		if pageToken != "" {
+			req.PageToken = pageToken
+		}
+		if pageSize > math.MaxInt32 {
+			req.PageSize = math.MaxInt32
+		} else if pageSize != 0 {
+			req.PageSize = int32(pageSize)
+		}
+		baseUrl, err := url.Parse(c.endpoint)
+		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
+		baseUrl.Path += fmt.Sprintf("/v1/%v/repos", req.GetParent())
+
+		params := url.Values{}
+		params.Add("$alt", "json;enum-encoding=int")
+		if req.GetPageSize() != 0 {
+			params.Add("pageSize", fmt.Sprintf("%v", req.GetPageSize()))
+		}
+		if req.GetPageToken() != "" {
+			params.Add("pageToken", fmt.Sprintf("%v", req.GetPageToken()))
+		}
+
+		baseUrl.RawQuery = params.Encode()
+
+		// Build HTTP headers from client and context metadata.
+		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		headers := gax.BuildHeaders(ctx, hds...)
+		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+			if settings.Path != "" {
+				baseUrl.Path = settings.Path
+			}
+			httpReq, err := http.NewRequest("GET", baseUrl.String(), nil)
+			if err != nil {
+				return err
+			}
+			httpReq.Header = headers
+
+			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListBitbucketServerRepositories")
+			if err != nil {
+				return err
+			}
+			if err := unm.Unmarshal(buf, resp); err != nil {
+				return err
+			}
+
+			return nil
+		}, opts...)
+		if e != nil {
+			return nil, "", e
+		}
+		it.Response = resp
+		return resp.GetBitbucketServerRepositories(), resp.GetNextPageToken(), nil
+	}
+
+	fetch := func(pageSize int, pageToken string) (string, error) {
+		items, nextPageToken, err := it.InternalFetch(pageSize, pageToken)
+		if err != nil {
+			return "", err
+		}
+		it.items = append(it.items, items...)
+		return nextPageToken, nil
+	}
+
+	it.pageInfo, it.nextFunc = iterator.NewPageInfo(fetch, it.bufLen, it.takeBuf)
+	it.pageInfo.MaxSize = int(req.GetPageSize())
+	it.pageInfo.Token = req.GetPageToken()
+
+	return it
+}
+
+// RemoveBitbucketServerConnectedRepository remove a Bitbucket Server repository from a given
+// BitbucketServerConfig’s connected repositories.
+//
+// This API is experimental.
+func (c *restClient) RemoveBitbucketServerConnectedRepository(ctx context.Context, req *cloudbuildpb.RemoveBitbucketServerConnectedRepositoryRequest, opts ...gax.CallOption) error {
+	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
+	jsonReq, err := m.Marshal(req)
+	if err != nil {
+		return err
+	}
+
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetConfig(),
+	); err != nil {
+		return err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1/%v:removeBitbucketServerConnectedRepository", req.GetConfig())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	routingHeaders := ""
+	routingHeadersMap := make(map[string]string)
+	if reg := regexp.MustCompile("projects/[^/]+/locations/(?P<location>[^/]+)/bitbucketServerConfigs/[^/]+"); reg.MatchString(req.GetConfig()) && len(url.QueryEscape(reg.FindStringSubmatch(req.GetConfig())[1])) > 0 {
+		routingHeadersMap["location"] = url.QueryEscape(reg.FindStringSubmatch(req.GetConfig())[1])
+	}
+	for headerName, headerValue := range routingHeadersMap {
+		routingHeaders = fmt.Sprintf("%s%s=%s&", routingHeaders, headerName, headerValue)
+	}
+	routingHeaders = strings.TrimSuffix(routingHeaders, "&")
+	hds := []string{"x-goog-request-params", routingHeaders}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.devtools.cloudbuild.v1.CloudBuild/RemoveBitbucketServerConnectedRepository")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{config=projects/*/locations/*/bitbucketServerConfigs/*}:removeBitbucketServerConnectedRepository")
+	}
+	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("POST", baseUrl.String(), bytes.NewReader(jsonReq))
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		_, err = executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, jsonReq, "RemoveBitbucketServerConnectedRepository")
+		return err
+	}, opts...)
+}
+
+// BatchCreateBitbucketServerConnectedRepositories batch connecting Bitbucket Server repositories to Cloud Build.
+func (c *restClient) BatchCreateBitbucketServerConnectedRepositories(ctx context.Context, req *cloudbuildpb.BatchCreateBitbucketServerConnectedRepositoriesRequest, opts ...gax.CallOption) (*BatchCreateBitbucketServerConnectedRepositoriesOperation, error) {
+	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
+	jsonReq, err := m.Marshal(req)
+	if err != nil {
+		return nil, err
+	}
+
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1/%v/connectedRepositories:batchCreate", req.GetParent())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	routingHeaders := ""
+	routingHeadersMap := make(map[string]string)
+	if reg := regexp.MustCompile("projects/[^/]+/locations/(?P<location>[^/]+)/bitbucketServerConfigs/[^/]+"); reg.MatchString(req.GetParent()) && len(url.QueryEscape(reg.FindStringSubmatch(req.GetParent())[1])) > 0 {
+		routingHeadersMap["location"] = url.QueryEscape(reg.FindStringSubmatch(req.GetParent())[1])
+	}
+	for headerName, headerValue := range routingHeadersMap {
+		routingHeaders = fmt.Sprintf("%s%s=%s&", routingHeaders, headerName, headerValue)
+	}
+	routingHeaders = strings.TrimSuffix(routingHeaders, "&")
+	hds := []string{"x-goog-request-params", routingHeaders}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.devtools.cloudbuild.v1.CloudBuild/BatchCreateBitbucketServerConnectedRepositories")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/bitbucketServerConfigs/*}/connectedRepositories:batchCreate")
+	}
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &longrunningpb.Operation{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("POST", baseUrl.String(), bytes.NewReader(jsonReq))
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, jsonReq, "BatchCreateBitbucketServerConnectedRepositories")
+		if err != nil {
+			return err
+		}
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+
+	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*cloudbuild.BatchCreateBitbucketServerConnectedRepositoriesOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
+	return &BatchCreateBitbucketServerConnectedRepositoriesOperation{
+		lro:      lro,
+		pollPath: override,
+	}, nil
+}
+
+// CreateGitHubEnterpriseConfig create an association between a GCP project and a GitHub Enterprise server.
+func (c *restClient) CreateGitHubEnterpriseConfig(ctx context.Context, req *cloudbuildpb.CreateGitHubEnterpriseConfigRequest, opts ...gax.CallOption) (*CreateGitHubEnterpriseConfigOperation, error) {
+	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
+	body := req.GetConfig()
+	jsonReq, err := m.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1/%v/githubEnterpriseConfigs", req.GetParent())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+	if req.GetGheConfigId() != "" {
+		params.Add("gheConfigId", fmt.Sprintf("%v", req.GetGheConfigId()))
+	}
+	if req.GetProjectId() != "" {
+		params.Add("projectId", fmt.Sprintf("%v", req.GetProjectId()))
+	}
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	routingHeaders := ""
+	routingHeadersMap := make(map[string]string)
+	if reg := regexp.MustCompile("projects/[^/]+/locations/(?P<location>[^/]+)"); reg.MatchString(req.GetParent()) && len(url.QueryEscape(reg.FindStringSubmatch(req.GetParent())[1])) > 0 {
+		routingHeadersMap["location"] = url.QueryEscape(reg.FindStringSubmatch(req.GetParent())[1])
+	}
+	for headerName, headerValue := range routingHeadersMap {
+		routingHeaders = fmt.Sprintf("%s%s=%s&", routingHeaders, headerName, headerValue)
+	}
+	routingHeaders = strings.TrimSuffix(routingHeaders, "&")
+	hds := []string{"x-goog-request-params", routingHeaders}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.devtools.cloudbuild.v1.CloudBuild/CreateGitHubEnterpriseConfig")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*}/githubEnterpriseConfigs")
+	}
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &longrunningpb.Operation{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("POST", baseUrl.String(), bytes.NewReader(jsonReq))
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, jsonReq, "CreateGitHubEnterpriseConfig")
+		if err != nil {
+			return err
+		}
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+
+	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*cloudbuild.CreateGitHubEnterpriseConfigOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
+	return &CreateGitHubEnterpriseConfigOperation{
+		lro:      lro,
+		pollPath: override,
+	}, nil
+}
+
+// UpdateGitHubEnterpriseConfig update an association between a GCP project and a GitHub Enterprise server.
+func (c *restClient) UpdateGitHubEnterpriseConfig(ctx context.Context, req *cloudbuildpb.UpdateGitHubEnterpriseConfigRequest, opts ...gax.CallOption) (*UpdateGitHubEnterpriseConfigOperation, error) {
+	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
+	body := req.GetGithubEnterpriseConfig()
+	jsonReq, err := m.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetGithubEnterpriseConfig().GetName(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetGithubEnterpriseConfig().GetName())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+	if req.GetUpdateMask() != nil {
+		field, err := protojson.Marshal(req.GetUpdateMask())
+		if err != nil {
+			return nil, err
+		}
+		params.Add("updateMask", string(field[1:len(field)-1]))
+	}
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	routingHeaders := ""
+	routingHeadersMap := make(map[string]string)
+	if reg := regexp.MustCompile("projects/[^/]+/locations/(?P<location>[^/]+)/githubEnterpriseConfigs/[^/]+"); reg.MatchString(req.GetGithubEnterpriseConfig().GetName()) && len(url.QueryEscape(reg.FindStringSubmatch(req.GetGithubEnterpriseConfig().GetName())[1])) > 0 {
+		routingHeadersMap["location"] = url.QueryEscape(reg.FindStringSubmatch(req.GetGithubEnterpriseConfig().GetName())[1])
+	}
+	for headerName, headerValue := range routingHeadersMap {
+		routingHeaders = fmt.Sprintf("%s%s=%s&", routingHeaders, headerName, headerValue)
+	}
+	routingHeaders = strings.TrimSuffix(routingHeaders, "&")
+	hds := []string{"x-goog-request-params", routingHeaders}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.devtools.cloudbuild.v1.CloudBuild/UpdateGitHubEnterpriseConfig")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{github_enterprise_config.name=projects/*/githubEnterpriseConfigs/*}")
+	}
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &longrunningpb.Operation{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("PATCH", baseUrl.String(), bytes.NewReader(jsonReq))
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, jsonReq, "UpdateGitHubEnterpriseConfig")
+		if err != nil {
+			return err
+		}
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+
+	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*cloudbuild.UpdateGitHubEnterpriseConfigOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
+	return &UpdateGitHubEnterpriseConfigOperation{
+		lro:      lro,
+		pollPath: override,
+	}, nil
+}
+
+// GetGitHubEnterpriseConfig retrieve a GitHubEnterpriseConfig.
+func (c *restClient) GetGitHubEnterpriseConfig(ctx context.Context, req *cloudbuildpb.GetGitHubEnterpriseConfigRequest, opts ...gax.CallOption) (*cloudbuildpb.GitHubEnterpriseConfig, error) {
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+	if req.GetConfigId() != "" {
+		params.Add("configId", fmt.Sprintf("%v", req.GetConfigId()))
+	}
+	if req.GetProjectId() != "" {
+		params.Add("projectId", fmt.Sprintf("%v", req.GetProjectId()))
+	}
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	routingHeaders := ""
+	routingHeadersMap := make(map[string]string)
+	if reg := regexp.MustCompile("projects/[^/]+/locations/(?P<location>[^/]+)/githubEnterpriseConfigs/[^/]+"); reg.MatchString(req.GetName()) && len(url.QueryEscape(reg.FindStringSubmatch(req.GetName())[1])) > 0 {
+		routingHeadersMap["location"] = url.QueryEscape(reg.FindStringSubmatch(req.GetName())[1])
+	}
+	for headerName, headerValue := range routingHeadersMap {
+		routingHeaders = fmt.Sprintf("%s%s=%s&", routingHeaders, headerName, headerValue)
+	}
+	routingHeaders = strings.TrimSuffix(routingHeaders, "&")
+	hds := []string{"x-goog-request-params", routingHeaders}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.devtools.cloudbuild.v1.CloudBuild/GetGitHubEnterpriseConfig")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/githubEnterpriseConfigs/*}")
+	}
+	opts = append((*c.CallOptions).GetGitHubEnterpriseConfig[0:len((*c.CallOptions).GetGitHubEnterpriseConfig):len((*c.CallOptions).GetGitHubEnterpriseConfig)], opts...)
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &cloudbuildpb.GitHubEnterpriseConfig{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("GET", baseUrl.String(), nil)
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "GetGitHubEnterpriseConfig")
+		if err != nil {
+			return err
+		}
+
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+	return resp, nil
+}
+
+// ListGitHubEnterpriseConfigs list all GitHubEnterpriseConfigs for a given project.
+func (c *restClient) ListGitHubEnterpriseConfigs(ctx context.Context, req *cloudbuildpb.ListGithubEnterpriseConfigsRequest, opts ...gax.CallOption) (*cloudbuildpb.ListGithubEnterpriseConfigsResponse, error) {
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1/%v/githubEnterpriseConfigs", req.GetParent())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+	if req.GetProjectId() != "" {
+		params.Add("projectId", fmt.Sprintf("%v", req.GetProjectId()))
+	}
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	routingHeaders := ""
+	routingHeadersMap := make(map[string]string)
+	if reg := regexp.MustCompile("projects/[^/]+/locations/(?P<location>[^/]+)"); reg.MatchString(req.GetParent()) && len(url.QueryEscape(reg.FindStringSubmatch(req.GetParent())[1])) > 0 {
+		routingHeadersMap["location"] = url.QueryEscape(reg.FindStringSubmatch(req.GetParent())[1])
+	}
+	for headerName, headerValue := range routingHeadersMap {
+		routingHeaders = fmt.Sprintf("%s%s=%s&", routingHeaders, headerName, headerValue)
+	}
+	routingHeaders = strings.TrimSuffix(routingHeaders, "&")
+	hds := []string{"x-goog-request-params", routingHeaders}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.devtools.cloudbuild.v1.CloudBuild/ListGitHubEnterpriseConfigs")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*}/githubEnterpriseConfigs")
+	}
+	opts = append((*c.CallOptions).ListGitHubEnterpriseConfigs[0:len((*c.CallOptions).ListGitHubEnterpriseConfigs):len((*c.CallOptions).ListGitHubEnterpriseConfigs)], opts...)
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &cloudbuildpb.ListGithubEnterpriseConfigsResponse{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("GET", baseUrl.String(), nil)
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListGitHubEnterpriseConfigs")
+		if err != nil {
+			return err
+		}
+
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+	return resp, nil
+}
+
+// DeleteGitHubEnterpriseConfig delete an association between a GCP project and a GitHub Enterprise server.
+func (c *restClient) DeleteGitHubEnterpriseConfig(ctx context.Context, req *cloudbuildpb.DeleteGitHubEnterpriseConfigRequest, opts ...gax.CallOption) (*DeleteGitHubEnterpriseConfigOperation, error) {
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+	if req.GetConfigId() != "" {
+		params.Add("configId", fmt.Sprintf("%v", req.GetConfigId()))
+	}
+	if req.GetProjectId() != "" {
+		params.Add("projectId", fmt.Sprintf("%v", req.GetProjectId()))
+	}
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	routingHeaders := ""
+	routingHeadersMap := make(map[string]string)
+	if reg := regexp.MustCompile("projects/[^/]+/locations/(?P<location>[^/]+)/githubEnterpriseConfigs/[^/]+"); reg.MatchString(req.GetName()) && len(url.QueryEscape(reg.FindStringSubmatch(req.GetName())[1])) > 0 {
+		routingHeadersMap["location"] = url.QueryEscape(reg.FindStringSubmatch(req.GetName())[1])
+	}
+	for headerName, headerValue := range routingHeadersMap {
+		routingHeaders = fmt.Sprintf("%s%s=%s&", routingHeaders, headerName, headerValue)
+	}
+	routingHeaders = strings.TrimSuffix(routingHeaders, "&")
+	hds := []string{"x-goog-request-params", routingHeaders}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.devtools.cloudbuild.v1.CloudBuild/DeleteGitHubEnterpriseConfig")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/githubEnterpriseConfigs/*}")
+	}
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &longrunningpb.Operation{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("DELETE", baseUrl.String(), nil)
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "DeleteGitHubEnterpriseConfig")
+		if err != nil {
+			return err
+		}
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+
+	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*cloudbuild.DeleteGitHubEnterpriseConfigOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
+	return &DeleteGitHubEnterpriseConfigOperation{
+		lro:      lro,
+		pollPath: override,
+	}, nil
 }
 
 // CreateWorkerPool creates a WorkerPool.
@@ -3240,6 +5454,115 @@ func (c *restClient) GetDefaultServiceAccount(ctx context.Context, req *cloudbui
 	return resp, nil
 }
 
+// CancelOperation is a utility method from google.longrunning.Operations.
+func (c *restClient) CancelOperation(ctx context.Context, req *longrunningpb.CancelOperationRequest, opts ...gax.CallOption) error {
+	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
+	jsonReq, err := m.Marshal(req)
+	if err != nil {
+		return err
+	}
+
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1/%v:cancel", req.GetName())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/CancelOperation")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=operations/**}:cancel")
+	}
+	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("POST", baseUrl.String(), bytes.NewReader(jsonReq))
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		_, err = executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, jsonReq, "CancelOperation")
+		return err
+	}, opts...)
+}
+
+// GetOperation is a utility method from google.longrunning.Operations.
+func (c *restClient) GetOperation(ctx context.Context, req *longrunningpb.GetOperationRequest, opts ...gax.CallOption) (*longrunningpb.Operation, error) {
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/GetOperation")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=operations/**}")
+	}
+	opts = append((*c.CallOptions).GetOperation[0:len((*c.CallOptions).GetOperation):len((*c.CallOptions).GetOperation)], opts...)
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &longrunningpb.Operation{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("GET", baseUrl.String(), nil)
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "GetOperation")
+		if err != nil {
+			return err
+		}
+
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+	return resp, nil
+}
+
 // ApproveBuildOperation returns a new ApproveBuildOperation from a given name.
 // The name must be that of a previously created ApproveBuildOperation, possibly from a different process.
 func (c *gRPCClient) ApproveBuildOperation(name string) *ApproveBuildOperation {
@@ -3254,6 +5577,42 @@ func (c *restClient) ApproveBuildOperation(name string) *ApproveBuildOperation {
 	override := fmt.Sprintf("/v1/%s", name)
 	return &ApproveBuildOperation{
 		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*cloudbuild.ApproveBuildOperation"),
+		pollPath: override,
+	}
+}
+
+// BatchCreateBitbucketServerConnectedRepositoriesOperation returns a new BatchCreateBitbucketServerConnectedRepositoriesOperation from a given name.
+// The name must be that of a previously created BatchCreateBitbucketServerConnectedRepositoriesOperation, possibly from a different process.
+func (c *gRPCClient) BatchCreateBitbucketServerConnectedRepositoriesOperation(name string) *BatchCreateBitbucketServerConnectedRepositoriesOperation {
+	return &BatchCreateBitbucketServerConnectedRepositoriesOperation{
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*cloudbuild.BatchCreateBitbucketServerConnectedRepositoriesOperation"),
+	}
+}
+
+// BatchCreateBitbucketServerConnectedRepositoriesOperation returns a new BatchCreateBitbucketServerConnectedRepositoriesOperation from a given name.
+// The name must be that of a previously created BatchCreateBitbucketServerConnectedRepositoriesOperation, possibly from a different process.
+func (c *restClient) BatchCreateBitbucketServerConnectedRepositoriesOperation(name string) *BatchCreateBitbucketServerConnectedRepositoriesOperation {
+	override := fmt.Sprintf("/v1/%s", name)
+	return &BatchCreateBitbucketServerConnectedRepositoriesOperation{
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*cloudbuild.BatchCreateBitbucketServerConnectedRepositoriesOperation"),
+		pollPath: override,
+	}
+}
+
+// CreateBitbucketServerConfigOperation returns a new CreateBitbucketServerConfigOperation from a given name.
+// The name must be that of a previously created CreateBitbucketServerConfigOperation, possibly from a different process.
+func (c *gRPCClient) CreateBitbucketServerConfigOperation(name string) *CreateBitbucketServerConfigOperation {
+	return &CreateBitbucketServerConfigOperation{
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*cloudbuild.CreateBitbucketServerConfigOperation"),
+	}
+}
+
+// CreateBitbucketServerConfigOperation returns a new CreateBitbucketServerConfigOperation from a given name.
+// The name must be that of a previously created CreateBitbucketServerConfigOperation, possibly from a different process.
+func (c *restClient) CreateBitbucketServerConfigOperation(name string) *CreateBitbucketServerConfigOperation {
+	override := fmt.Sprintf("/v1/%s", name)
+	return &CreateBitbucketServerConfigOperation{
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*cloudbuild.CreateBitbucketServerConfigOperation"),
 		pollPath: override,
 	}
 }
@@ -3276,6 +5635,24 @@ func (c *restClient) CreateBuildOperation(name string) *CreateBuildOperation {
 	}
 }
 
+// CreateGitHubEnterpriseConfigOperation returns a new CreateGitHubEnterpriseConfigOperation from a given name.
+// The name must be that of a previously created CreateGitHubEnterpriseConfigOperation, possibly from a different process.
+func (c *gRPCClient) CreateGitHubEnterpriseConfigOperation(name string) *CreateGitHubEnterpriseConfigOperation {
+	return &CreateGitHubEnterpriseConfigOperation{
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*cloudbuild.CreateGitHubEnterpriseConfigOperation"),
+	}
+}
+
+// CreateGitHubEnterpriseConfigOperation returns a new CreateGitHubEnterpriseConfigOperation from a given name.
+// The name must be that of a previously created CreateGitHubEnterpriseConfigOperation, possibly from a different process.
+func (c *restClient) CreateGitHubEnterpriseConfigOperation(name string) *CreateGitHubEnterpriseConfigOperation {
+	override := fmt.Sprintf("/v1/%s", name)
+	return &CreateGitHubEnterpriseConfigOperation{
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*cloudbuild.CreateGitHubEnterpriseConfigOperation"),
+		pollPath: override,
+	}
+}
+
 // CreateWorkerPoolOperation returns a new CreateWorkerPoolOperation from a given name.
 // The name must be that of a previously created CreateWorkerPoolOperation, possibly from a different process.
 func (c *gRPCClient) CreateWorkerPoolOperation(name string) *CreateWorkerPoolOperation {
@@ -3290,6 +5667,42 @@ func (c *restClient) CreateWorkerPoolOperation(name string) *CreateWorkerPoolOpe
 	override := fmt.Sprintf("/v1/%s", name)
 	return &CreateWorkerPoolOperation{
 		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*cloudbuild.CreateWorkerPoolOperation"),
+		pollPath: override,
+	}
+}
+
+// DeleteBitbucketServerConfigOperation returns a new DeleteBitbucketServerConfigOperation from a given name.
+// The name must be that of a previously created DeleteBitbucketServerConfigOperation, possibly from a different process.
+func (c *gRPCClient) DeleteBitbucketServerConfigOperation(name string) *DeleteBitbucketServerConfigOperation {
+	return &DeleteBitbucketServerConfigOperation{
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*cloudbuild.DeleteBitbucketServerConfigOperation"),
+	}
+}
+
+// DeleteBitbucketServerConfigOperation returns a new DeleteBitbucketServerConfigOperation from a given name.
+// The name must be that of a previously created DeleteBitbucketServerConfigOperation, possibly from a different process.
+func (c *restClient) DeleteBitbucketServerConfigOperation(name string) *DeleteBitbucketServerConfigOperation {
+	override := fmt.Sprintf("/v1/%s", name)
+	return &DeleteBitbucketServerConfigOperation{
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*cloudbuild.DeleteBitbucketServerConfigOperation"),
+		pollPath: override,
+	}
+}
+
+// DeleteGitHubEnterpriseConfigOperation returns a new DeleteGitHubEnterpriseConfigOperation from a given name.
+// The name must be that of a previously created DeleteGitHubEnterpriseConfigOperation, possibly from a different process.
+func (c *gRPCClient) DeleteGitHubEnterpriseConfigOperation(name string) *DeleteGitHubEnterpriseConfigOperation {
+	return &DeleteGitHubEnterpriseConfigOperation{
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*cloudbuild.DeleteGitHubEnterpriseConfigOperation"),
+	}
+}
+
+// DeleteGitHubEnterpriseConfigOperation returns a new DeleteGitHubEnterpriseConfigOperation from a given name.
+// The name must be that of a previously created DeleteGitHubEnterpriseConfigOperation, possibly from a different process.
+func (c *restClient) DeleteGitHubEnterpriseConfigOperation(name string) *DeleteGitHubEnterpriseConfigOperation {
+	override := fmt.Sprintf("/v1/%s", name)
+	return &DeleteGitHubEnterpriseConfigOperation{
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*cloudbuild.DeleteGitHubEnterpriseConfigOperation"),
 		pollPath: override,
 	}
 }
@@ -3344,6 +5757,42 @@ func (c *restClient) RunBuildTriggerOperation(name string) *RunBuildTriggerOpera
 	override := fmt.Sprintf("/v1/%s", name)
 	return &RunBuildTriggerOperation{
 		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*cloudbuild.RunBuildTriggerOperation"),
+		pollPath: override,
+	}
+}
+
+// UpdateBitbucketServerConfigOperation returns a new UpdateBitbucketServerConfigOperation from a given name.
+// The name must be that of a previously created UpdateBitbucketServerConfigOperation, possibly from a different process.
+func (c *gRPCClient) UpdateBitbucketServerConfigOperation(name string) *UpdateBitbucketServerConfigOperation {
+	return &UpdateBitbucketServerConfigOperation{
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*cloudbuild.UpdateBitbucketServerConfigOperation"),
+	}
+}
+
+// UpdateBitbucketServerConfigOperation returns a new UpdateBitbucketServerConfigOperation from a given name.
+// The name must be that of a previously created UpdateBitbucketServerConfigOperation, possibly from a different process.
+func (c *restClient) UpdateBitbucketServerConfigOperation(name string) *UpdateBitbucketServerConfigOperation {
+	override := fmt.Sprintf("/v1/%s", name)
+	return &UpdateBitbucketServerConfigOperation{
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*cloudbuild.UpdateBitbucketServerConfigOperation"),
+		pollPath: override,
+	}
+}
+
+// UpdateGitHubEnterpriseConfigOperation returns a new UpdateGitHubEnterpriseConfigOperation from a given name.
+// The name must be that of a previously created UpdateGitHubEnterpriseConfigOperation, possibly from a different process.
+func (c *gRPCClient) UpdateGitHubEnterpriseConfigOperation(name string) *UpdateGitHubEnterpriseConfigOperation {
+	return &UpdateGitHubEnterpriseConfigOperation{
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*cloudbuild.UpdateGitHubEnterpriseConfigOperation"),
+	}
+}
+
+// UpdateGitHubEnterpriseConfigOperation returns a new UpdateGitHubEnterpriseConfigOperation from a given name.
+// The name must be that of a previously created UpdateGitHubEnterpriseConfigOperation, possibly from a different process.
+func (c *restClient) UpdateGitHubEnterpriseConfigOperation(name string) *UpdateGitHubEnterpriseConfigOperation {
+	override := fmt.Sprintf("/v1/%s", name)
+	return &UpdateGitHubEnterpriseConfigOperation{
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*cloudbuild.UpdateGitHubEnterpriseConfigOperation"),
 		pollPath: override,
 	}
 }

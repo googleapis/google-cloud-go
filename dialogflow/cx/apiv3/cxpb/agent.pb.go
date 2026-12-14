@@ -532,9 +532,8 @@ type Agent_StartPlaybook struct {
 	// Format:
 	// `projects/<ProjectID>/locations/<LocationID>/agents/<AgentID>/playbooks/<PlaybookID>`.
 	// Currently only the
-	//
-	//	default playbook with id
-	//	"00000000-0000-0000-0000-000000000000" is allowed.
+	//  default playbook with id
+	//  "00000000-0000-0000-0000-000000000000" is allowed.
 	StartPlaybook string `protobuf:"bytes,39,opt,name=start_playbook,json=startPlaybook,proto3,oneof"`
 }
 

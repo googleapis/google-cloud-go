@@ -90,24 +90,24 @@ type DatabaseAdminClient interface {
 	//
 	// While the operation is pending:
 	//
-	//   - The database's
+	//   * The database's
 	//     [reconciling][google.spanner.admin.database.v1.Database.reconciling]
 	//     field is set to true.
-	//   - Cancelling the operation is best-effort. If the cancellation succeeds,
+	//   * Cancelling the operation is best-effort. If the cancellation succeeds,
 	//     the operation metadata's
 	//     [cancel_time][google.spanner.admin.database.v1.UpdateDatabaseMetadata.cancel_time]
 	//     is set, the updates are reverted, and the operation terminates with a
 	//     `CANCELLED` status.
-	//   - New UpdateDatabase requests will return a `FAILED_PRECONDITION` error
+	//   * New UpdateDatabase requests will return a `FAILED_PRECONDITION` error
 	//     until the pending operation is done (returns successfully or with
 	//     error).
-	//   - Reading the database via the API continues to give the pre-request
+	//   * Reading the database via the API continues to give the pre-request
 	//     values.
 	//
 	// Upon completion of the returned operation:
 	//
-	//   - The new values are in effect and readable via the API.
-	//   - The database's
+	//   * The new values are in effect and readable via the API.
+	//   * The database's
 	//     [reconciling][google.spanner.admin.database.v1.Database.reconciling]
 	//     field becomes false.
 	//
@@ -539,24 +539,24 @@ type DatabaseAdminServer interface {
 	//
 	// While the operation is pending:
 	//
-	//   - The database's
+	//   * The database's
 	//     [reconciling][google.spanner.admin.database.v1.Database.reconciling]
 	//     field is set to true.
-	//   - Cancelling the operation is best-effort. If the cancellation succeeds,
+	//   * Cancelling the operation is best-effort. If the cancellation succeeds,
 	//     the operation metadata's
 	//     [cancel_time][google.spanner.admin.database.v1.UpdateDatabaseMetadata.cancel_time]
 	//     is set, the updates are reverted, and the operation terminates with a
 	//     `CANCELLED` status.
-	//   - New UpdateDatabase requests will return a `FAILED_PRECONDITION` error
+	//   * New UpdateDatabase requests will return a `FAILED_PRECONDITION` error
 	//     until the pending operation is done (returns successfully or with
 	//     error).
-	//   - Reading the database via the API continues to give the pre-request
+	//   * Reading the database via the API continues to give the pre-request
 	//     values.
 	//
 	// Upon completion of the returned operation:
 	//
-	//   - The new values are in effect and readable via the API.
-	//   - The database's
+	//   * The new values are in effect and readable via the API.
+	//   * The database's
 	//     [reconciling][google.spanner.admin.database.v1.Database.reconciling]
 	//     field becomes false.
 	//

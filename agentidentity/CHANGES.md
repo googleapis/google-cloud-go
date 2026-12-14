@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/googleapis/google-cloud-go/compare/agentidentity/v0.3.1...agentidentity/v0.4.0) (2026-12-03)
+
+
+### Features
+
+* Update API sources and regenerate ([#21069](https://github.com/googleapis/google-cloud-go/issues/21069)) ([fa8f493](https://github.com/googleapis/google-cloud-go/commit/fa8f4939cab028493cc37c49b24c49044a6439eb))
+
 ## [0.3.1](https://github.com/googleapis/google-cloud-go/compare/agentidentity/v0.3.0...agentidentity/v0.3.1) (2026-10-28)
 
 

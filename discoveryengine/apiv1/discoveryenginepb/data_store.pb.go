@@ -367,9 +367,9 @@ type DataStore struct {
 	// The solutions that the data store enrolls. Available solutions for each
 	// [industry_vertical][google.cloud.discoveryengine.v1.DataStore.industry_vertical]:
 	//
-	//   - `MEDIA`: `SOLUTION_TYPE_RECOMMENDATION` and `SOLUTION_TYPE_SEARCH`.
-	//   - `SITE_SEARCH`: `SOLUTION_TYPE_SEARCH` is automatically enrolled. Other
-	//     solutions cannot be enrolled.
+	// * `MEDIA`: `SOLUTION_TYPE_RECOMMENDATION` and `SOLUTION_TYPE_SEARCH`.
+	// * `SITE_SEARCH`: `SOLUTION_TYPE_SEARCH` is automatically enrolled. Other
+	//   solutions cannot be enrolled.
 	SolutionTypes []SolutionType `protobuf:"varint,5,rep,packed,name=solution_types,json=solutionTypes,proto3,enum=google.cloud.discoveryengine.v1.SolutionType" json:"solution_types,omitempty"`
 	// Output only. The id of the default
 	// [Schema][google.cloud.discoveryengine.v1.Schema] associated to this data
@@ -1561,8 +1561,8 @@ func file_google_cloud_discoveryengine_v1_data_store_proto_rawDescGZIP() []byte 
 var file_google_cloud_discoveryengine_v1_data_store_proto_enumTypes = make([]protoimpl.EnumInfo, 5)
 var file_google_cloud_discoveryengine_v1_data_store_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
 var file_google_cloud_discoveryengine_v1_data_store_proto_goTypes = []any{
-	(DataStore_ContentConfig)(0),                                                         // 0: google.cloud.discoveryengine.v1.DataStore.ContentConfig
-	(DataStore_ConfigurableBillingApproach)(0),                                           // 1: google.cloud.discoveryengine.v1.DataStore.ConfigurableBillingApproach
+	(DataStore_ContentConfig)(0),               // 0: google.cloud.discoveryengine.v1.DataStore.ContentConfig
+	(DataStore_ConfigurableBillingApproach)(0), // 1: google.cloud.discoveryengine.v1.DataStore.ConfigurableBillingApproach
 	(DataStore_FederatedSearchConfig_AlloyDbConfig_AlloyDbConnectionConfig_AuthMode)(0),  // 2: google.cloud.discoveryengine.v1.DataStore.FederatedSearchConfig.AlloyDbConfig.AlloyDbConnectionConfig.AuthMode
 	(NaturalLanguageQueryUnderstandingConfig_Mode)(0),                                    // 3: google.cloud.discoveryengine.v1.NaturalLanguageQueryUnderstandingConfig.Mode
 	(WorkspaceConfig_Type)(0),                                                            // 4: google.cloud.discoveryengine.v1.WorkspaceConfig.Type

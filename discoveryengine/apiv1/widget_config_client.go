@@ -662,7 +662,7 @@ func (c *widgetConfigRESTClient) GetWidgetConfig(ctx context.Context, req *disco
 		params.Add("languageCode", fmt.Sprintf("%v", req.GetLanguageCode()))
 	}
 	if req.GetModelInfoView() != 0 {
-		params.Add("modelInfoView", fmt.Sprintf("%v", req.GetModelInfoView()))
+		params.Add("modelInfoView", fmt.Sprintf("%v", int32(req.GetModelInfoView())))
 	}
 
 	baseUrl.RawQuery = params.Encode()

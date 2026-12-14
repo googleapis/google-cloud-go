@@ -274,9 +274,8 @@ type WorkstationCluster struct {
 	Conditions []*status.Status `protobuf:"bytes,14,rep,name=conditions,proto3" json:"conditions,omitempty"`
 	// Optional. Input only. Immutable. Tag keys/values directly bound to this
 	// resource. For example:
-	//
-	//	"123/environment": "production",
-	//	"123/costCenter": "marketing"
+	//   "123/environment": "production",
+	//   "123/costCenter": "marketing"
 	Tags map[string]string `protobuf:"bytes,20,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// Optional. Configuration options for Cluster HTTP Gateway.
 	GatewayConfig *WorkstationCluster_GatewayConfig `protobuf:"bytes,21,opt,name=gateway_config,json=gatewayConfig,proto3" json:"gateway_config,omitempty"`
@@ -626,8 +625,8 @@ type WorkstationConfig struct {
 	// Operating system audit logs are available in the
 	// [Cloud Logging](https://cloud.google.com/logging/docs) console by querying:
 	//
-	//	resource.type="gce_instance"
-	//	log_name:"/logs/linux-auditd"
+	//     resource.type="gce_instance"
+	//     log_name:"/logs/linux-auditd"
 	EnableAuditAgent bool `protobuf:"varint,20,opt,name=enable_audit_agent,json=enableAuditAgent,proto3" json:"enable_audit_agent,omitempty"`
 	// Optional. Disables support for plain TCP connections in the workstation.
 	// By default the service supports TCP connections through a websocket relay.

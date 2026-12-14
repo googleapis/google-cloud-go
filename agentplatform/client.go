@@ -23,6 +23,7 @@ import (
 	"context"
 	"fmt"
 	"net/http"
+	"os"
 
 	"cloud.google.com/go/agentplatform/internal"
 	"google.golang.org/genai"
@@ -83,6 +84,11 @@ func NewClient(ctx context.Context, cc *genai.ClientConfig) (*Client, error) {
 	if ac.ClientConfig().Backend != genai.BackendVertexAI {
 		return nil, fmt.Errorf("only Vertex AI backend is supported")
 	}
+	if universeDomain := os.Getenv("GOOGLE_CLOUD_UNIVERSE_DOMAIN"); universeDomain != "" && universeDomain != "googleapis.com" {
+		if config.HTTPOptions.BaseURL == vertexBaseURL(config.Location, config.APIKey, "googleapis.com") {
+			config.HTTPOptions.BaseURL = vertexBaseURL(config.Location, config.APIKey, universeDomain)
+		}
+	}
 	return &Client{
 		AgentEngines: &clientAgentEngines{
 			AgentEngines: AgentEngines{apiClient: ac},
@@ -104,4 +110,14 @@ func NewClient(ctx context.Context, cc *genai.ClientConfig) (*Client, error) {
 			},
 		},
 	}, nil
+}
+
+func vertexBaseURL(location, apiKey, universeDomain string) string {
+	if location == "global" || apiKey != "" {
+		return fmt.Sprintf("https://aiplatform.%s/", universeDomain)
+	}
+	if location == "us" || location == "eu" {
+		return fmt.Sprintf("https://aiplatform.%s.rep.%s/", location, universeDomain)
+	}
+	return fmt.Sprintf("https://%s-aiplatform.%s/", location, universeDomain)
 }

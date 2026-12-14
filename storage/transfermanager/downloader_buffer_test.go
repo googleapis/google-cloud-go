@@ -18,6 +18,7 @@ import (
 	"bytes"
 	crand "crypto/rand"
 	"io"
+	"math"
 	"math/rand"
 	"sync"
 	"testing"
@@ -143,5 +144,91 @@ func TestDownloadBufferParallel(t *testing.T) {
 
 	if diff := cmp.Diff(b.Bytes(), want); diff != "" {
 		t.Errorf("diff got(-) vs. want(+): %v", diff)
+	}
+}
+
+func TestDownloadBufferParallelGrow(t *testing.T) {
+	t.Parallel()
+
+	size := 500
+	buf := &bytes.Buffer{}
+	if _, err := io.CopyN(buf, crand.Reader, int64(size)); err != nil {
+		t.Fatalf("io.CopyN: %v", err)
+	}
+	want := buf.Bytes()
+
+	// Start with an empty buffer so concurrent goroutines all race to grow it.
+	b := NewDownloadBuffer(nil)
+
+	var wg sync.WaitGroup
+	step := 10
+	for i := 0; i < size; i += step {
+		i := i
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			n, err := b.WriteAt(want[i:i+step], int64(i))
+			if err != nil {
+				t.Errorf("b.WriteAt(%d): %v", i, err)
+			}
+			if n != step {
+				t.Errorf("b.WriteAt(%d) = %d, want %d", i, n, step)
+			}
+		}()
+	}
+	wg.Wait()
+
+	if diff := cmp.Diff(b.Bytes(), want); diff != "" {
+		t.Errorf("diff got(-) vs. want(+): %v", diff)
+	}
+}
+
+func TestDownloadBufferInvalidOffset(t *testing.T) {
+	t.Parallel()
+
+	for _, tc := range []struct {
+		name string
+		off  int64
+	}{
+		{name: "negative", off: -1},
+		{name: "max_int", off: math.MaxInt},
+		{name: "max_int64", off: math.MaxInt64},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			b := NewDownloadBuffer(nil)
+			data := []byte("abc")
+			n, err := b.WriteAt(data, tc.off)
+			if err == nil {
+				t.Errorf("b.WriteAt(%q, %d): got nil error, want error", data, tc.off)
+			}
+			if n != 0 {
+				t.Errorf("b.WriteAt(%q, %d) = %d, want 0", data, tc.off, n)
+			}
+		})
+	}
+}
+
+func TestDownloadBufferResliceWithinCapacity(t *testing.T) {
+	t.Parallel()
+
+	b := NewDownloadBuffer(make([]byte, 0, 16))
+	data := []byte("hello")
+	n, err := b.WriteAt(data, 4)
+	if err != nil {
+		t.Fatalf("b.WriteAt(%q, 4): %v", data, err)
+	}
+	if n != len(data) {
+		t.Errorf("b.WriteAt(%q, 4) = %d, want %d", data, n, len(data))
+	}
+
+	want := []byte{0, 0, 0, 0, 'h', 'e', 'l', 'l', 'o'}
+	got := b.Bytes()
+	if diff := cmp.Diff(got, want); diff != "" {
+		t.Errorf("b.Bytes() diff got(-) vs. want(+): %v", diff)
+	}
+	if cap(got) != 16 {
+		t.Errorf("cap(b.Bytes()) = %d, want 16", cap(got))
 	}
 }

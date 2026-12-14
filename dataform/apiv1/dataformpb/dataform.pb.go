@@ -218,6 +218,71 @@ func (ComputeRepositoryAccessTokenStatusResponse_TokenStatus) EnumDescriptor() (
 	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{22, 0}
 }
 
+// State of the LRO.
+type CreateWorkspaceMetadata_State int32
+
+const (
+	// The state is unspecified.
+	CreateWorkspaceMetadata_STATE_UNSPECIFIED CreateWorkspaceMetadata_State = 0
+	// The LRO has been created.
+	CreateWorkspaceMetadata_CREATED CreateWorkspaceMetadata_State = 1
+	// The LRO is in progress.
+	CreateWorkspaceMetadata_RUNNING CreateWorkspaceMetadata_State = 2
+	// The RPC call has finished.
+	CreateWorkspaceMetadata_FINISHED CreateWorkspaceMetadata_State = 3
+	// The LRO has succeeded.
+	CreateWorkspaceMetadata_SUCCEEDED CreateWorkspaceMetadata_State = 4
+	// The LRO has failed.
+	CreateWorkspaceMetadata_FAILED CreateWorkspaceMetadata_State = 5
+)
+
+// Enum value maps for CreateWorkspaceMetadata_State.
+var (
+	CreateWorkspaceMetadata_State_name = map[int32]string{
+		0: "STATE_UNSPECIFIED",
+		1: "CREATED",
+		2: "RUNNING",
+		3: "FINISHED",
+		4: "SUCCEEDED",
+		5: "FAILED",
+	}
+	CreateWorkspaceMetadata_State_value = map[string]int32{
+		"STATE_UNSPECIFIED": 0,
+		"CREATED":           1,
+		"RUNNING":           2,
+		"FINISHED":          3,
+		"SUCCEEDED":         4,
+		"FAILED":            5,
+	}
+)
+
+func (x CreateWorkspaceMetadata_State) Enum() *CreateWorkspaceMetadata_State {
+	p := new(CreateWorkspaceMetadata_State)
+	*p = x
+	return p
+}
+
+func (x CreateWorkspaceMetadata_State) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (CreateWorkspaceMetadata_State) Descriptor() protoreflect.EnumDescriptor {
+	return file_google_cloud_dataform_v1_dataform_proto_enumTypes[3].Descriptor()
+}
+
+func (CreateWorkspaceMetadata_State) Type() protoreflect.EnumType {
+	return &file_google_cloud_dataform_v1_dataform_proto_enumTypes[3]
+}
+
+func (x CreateWorkspaceMetadata_State) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use CreateWorkspaceMetadata_State.Descriptor instead.
+func (CreateWorkspaceMetadata_State) EnumDescriptor() ([]byte, []int) {
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{30, 0}
+}
+
 // Indicates the status of an uncommitted file change.
 type FetchFileGitStatusesResponse_UncommittedFileChange_State int32
 
@@ -263,11 +328,11 @@ func (x FetchFileGitStatusesResponse_UncommittedFileChange_State) String() strin
 }
 
 func (FetchFileGitStatusesResponse_UncommittedFileChange_State) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_dataform_v1_dataform_proto_enumTypes[3].Descriptor()
+	return file_google_cloud_dataform_v1_dataform_proto_enumTypes[4].Descriptor()
 }
 
 func (FetchFileGitStatusesResponse_UncommittedFileChange_State) Type() protoreflect.EnumType {
-	return &file_google_cloud_dataform_v1_dataform_proto_enumTypes[3]
+	return &file_google_cloud_dataform_v1_dataform_proto_enumTypes[4]
 }
 
 func (x FetchFileGitStatusesResponse_UncommittedFileChange_State) Number() protoreflect.EnumNumber {
@@ -276,7 +341,7 @@ func (x FetchFileGitStatusesResponse_UncommittedFileChange_State) Number() proto
 
 // Deprecated: Use FetchFileGitStatusesResponse_UncommittedFileChange_State.Descriptor instead.
 func (FetchFileGitStatusesResponse_UncommittedFileChange_State) EnumDescriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{37, 0, 0}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{38, 0, 0}
 }
 
 // The type of the pipeline. This may be extended in the future.
@@ -321,11 +386,11 @@ func (x PipelineConfig_PipelineType) String() string {
 }
 
 func (PipelineConfig_PipelineType) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_dataform_v1_dataform_proto_enumTypes[4].Descriptor()
+	return file_google_cloud_dataform_v1_dataform_proto_enumTypes[5].Descriptor()
 }
 
 func (PipelineConfig_PipelineType) Type() protoreflect.EnumType {
-	return &file_google_cloud_dataform_v1_dataform_proto_enumTypes[4]
+	return &file_google_cloud_dataform_v1_dataform_proto_enumTypes[5]
 }
 
 func (x PipelineConfig_PipelineType) Number() protoreflect.EnumNumber {
@@ -334,7 +399,7 @@ func (x PipelineConfig_PipelineType) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use PipelineConfig_PipelineType.Descriptor instead.
 func (PipelineConfig_PipelineType) EnumDescriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{83, 0}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{84, 0}
 }
 
 // State of the LRO.
@@ -386,11 +451,11 @@ func (x CreateCompilationResultMetadata_State) String() string {
 }
 
 func (CreateCompilationResultMetadata_State) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_dataform_v1_dataform_proto_enumTypes[5].Descriptor()
+	return file_google_cloud_dataform_v1_dataform_proto_enumTypes[6].Descriptor()
 }
 
 func (CreateCompilationResultMetadata_State) Type() protoreflect.EnumType {
-	return &file_google_cloud_dataform_v1_dataform_proto_enumTypes[5]
+	return &file_google_cloud_dataform_v1_dataform_proto_enumTypes[6]
 }
 
 func (x CreateCompilationResultMetadata_State) Number() protoreflect.EnumNumber {
@@ -399,7 +464,7 @@ func (x CreateCompilationResultMetadata_State) Number() protoreflect.EnumNumber 
 
 // Deprecated: Use CreateCompilationResultMetadata_State.Descriptor instead.
 func (CreateCompilationResultMetadata_State) EnumDescriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{88, 0}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{89, 0}
 }
 
 // Indicates the type of this relation.
@@ -447,11 +512,11 @@ func (x CompilationResultAction_Relation_RelationType) String() string {
 }
 
 func (CompilationResultAction_Relation_RelationType) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_dataform_v1_dataform_proto_enumTypes[6].Descriptor()
+	return file_google_cloud_dataform_v1_dataform_proto_enumTypes[7].Descriptor()
 }
 
 func (CompilationResultAction_Relation_RelationType) Type() protoreflect.EnumType {
-	return &file_google_cloud_dataform_v1_dataform_proto_enumTypes[6]
+	return &file_google_cloud_dataform_v1_dataform_proto_enumTypes[7]
 }
 
 func (x CompilationResultAction_Relation_RelationType) Number() protoreflect.EnumNumber {
@@ -460,7 +525,7 @@ func (x CompilationResultAction_Relation_RelationType) Number() protoreflect.Enu
 
 // Deprecated: Use CompilationResultAction_Relation_RelationType.Descriptor instead.
 func (CompilationResultAction_Relation_RelationType) EnumDescriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{91, 0, 0}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{92, 0, 0}
 }
 
 // Supported table formats for BigQuery tables.
@@ -496,11 +561,11 @@ func (x CompilationResultAction_Relation_TableFormat) String() string {
 }
 
 func (CompilationResultAction_Relation_TableFormat) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_dataform_v1_dataform_proto_enumTypes[7].Descriptor()
+	return file_google_cloud_dataform_v1_dataform_proto_enumTypes[8].Descriptor()
 }
 
 func (CompilationResultAction_Relation_TableFormat) Type() protoreflect.EnumType {
-	return &file_google_cloud_dataform_v1_dataform_proto_enumTypes[7]
+	return &file_google_cloud_dataform_v1_dataform_proto_enumTypes[8]
 }
 
 func (x CompilationResultAction_Relation_TableFormat) Number() protoreflect.EnumNumber {
@@ -509,7 +574,7 @@ func (x CompilationResultAction_Relation_TableFormat) Number() protoreflect.Enum
 
 // Deprecated: Use CompilationResultAction_Relation_TableFormat.Descriptor instead.
 func (CompilationResultAction_Relation_TableFormat) EnumDescriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{91, 0, 1}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{92, 0, 1}
 }
 
 // Supported file formats for BigQuery tables.
@@ -545,11 +610,11 @@ func (x CompilationResultAction_Relation_FileFormat) String() string {
 }
 
 func (CompilationResultAction_Relation_FileFormat) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_dataform_v1_dataform_proto_enumTypes[8].Descriptor()
+	return file_google_cloud_dataform_v1_dataform_proto_enumTypes[9].Descriptor()
 }
 
 func (CompilationResultAction_Relation_FileFormat) Type() protoreflect.EnumType {
-	return &file_google_cloud_dataform_v1_dataform_proto_enumTypes[8]
+	return &file_google_cloud_dataform_v1_dataform_proto_enumTypes[9]
 }
 
 func (x CompilationResultAction_Relation_FileFormat) Number() protoreflect.EnumNumber {
@@ -558,7 +623,7 @@ func (x CompilationResultAction_Relation_FileFormat) Number() protoreflect.EnumN
 
 // Deprecated: Use CompilationResultAction_Relation_FileFormat.Descriptor instead.
 func (CompilationResultAction_Relation_FileFormat) EnumDescriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{91, 0, 2}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{92, 0, 2}
 }
 
 // Types of priority for query execution in BigQuery.
@@ -602,11 +667,11 @@ func (x InvocationConfig_QueryPriority) String() string {
 }
 
 func (InvocationConfig_QueryPriority) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_dataform_v1_dataform_proto_enumTypes[9].Descriptor()
+	return file_google_cloud_dataform_v1_dataform_proto_enumTypes[10].Descriptor()
 }
 
 func (InvocationConfig_QueryPriority) Type() protoreflect.EnumType {
-	return &file_google_cloud_dataform_v1_dataform_proto_enumTypes[9]
+	return &file_google_cloud_dataform_v1_dataform_proto_enumTypes[10]
 }
 
 func (x InvocationConfig_QueryPriority) Number() protoreflect.EnumNumber {
@@ -615,7 +680,7 @@ func (x InvocationConfig_QueryPriority) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use InvocationConfig_QueryPriority.Descriptor instead.
 func (InvocationConfig_QueryPriority) EnumDescriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{95, 0}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{96, 0}
 }
 
 // Execution mode for the workflow invocation.
@@ -661,11 +726,11 @@ func (x InvocationConfig_ExecutionMode) String() string {
 }
 
 func (InvocationConfig_ExecutionMode) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_dataform_v1_dataform_proto_enumTypes[10].Descriptor()
+	return file_google_cloud_dataform_v1_dataform_proto_enumTypes[11].Descriptor()
 }
 
 func (InvocationConfig_ExecutionMode) Type() protoreflect.EnumType {
-	return &file_google_cloud_dataform_v1_dataform_proto_enumTypes[10]
+	return &file_google_cloud_dataform_v1_dataform_proto_enumTypes[11]
 }
 
 func (x InvocationConfig_ExecutionMode) Number() protoreflect.EnumNumber {
@@ -674,7 +739,7 @@ func (x InvocationConfig_ExecutionMode) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use InvocationConfig_ExecutionMode.Descriptor instead.
 func (InvocationConfig_ExecutionMode) EnumDescriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{95, 1}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{96, 1}
 }
 
 // Represents the current state of a workflow invocation.
@@ -727,11 +792,11 @@ func (x WorkflowInvocation_State) String() string {
 }
 
 func (WorkflowInvocation_State) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_dataform_v1_dataform_proto_enumTypes[11].Descriptor()
+	return file_google_cloud_dataform_v1_dataform_proto_enumTypes[12].Descriptor()
 }
 
 func (WorkflowInvocation_State) Type() protoreflect.EnumType {
-	return &file_google_cloud_dataform_v1_dataform_proto_enumTypes[11]
+	return &file_google_cloud_dataform_v1_dataform_proto_enumTypes[12]
 }
 
 func (x WorkflowInvocation_State) Number() protoreflect.EnumNumber {
@@ -740,7 +805,7 @@ func (x WorkflowInvocation_State) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use WorkflowInvocation_State.Descriptor instead.
 func (WorkflowInvocation_State) EnumDescriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{102, 0}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{103, 0}
 }
 
 // Represents the current state of a workflow invocation action.
@@ -803,11 +868,11 @@ func (x WorkflowInvocationAction_State) String() string {
 }
 
 func (WorkflowInvocationAction_State) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_dataform_v1_dataform_proto_enumTypes[12].Descriptor()
+	return file_google_cloud_dataform_v1_dataform_proto_enumTypes[13].Descriptor()
 }
 
 func (WorkflowInvocationAction_State) Type() protoreflect.EnumType {
-	return &file_google_cloud_dataform_v1_dataform_proto_enumTypes[12]
+	return &file_google_cloud_dataform_v1_dataform_proto_enumTypes[13]
 }
 
 func (x WorkflowInvocationAction_State) Number() protoreflect.EnumNumber {
@@ -816,7 +881,7 @@ func (x WorkflowInvocationAction_State) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use WorkflowInvocationAction_State.Descriptor instead.
 func (WorkflowInvocationAction_State) EnumDescriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{110, 0}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{111, 0}
 }
 
 // Different states of the DeleteFolderTree operation.
@@ -865,11 +930,11 @@ func (x DeleteFolderTreeMetadata_State) String() string {
 }
 
 func (DeleteFolderTreeMetadata_State) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_dataform_v1_dataform_proto_enumTypes[13].Descriptor()
+	return file_google_cloud_dataform_v1_dataform_proto_enumTypes[14].Descriptor()
 }
 
 func (DeleteFolderTreeMetadata_State) Type() protoreflect.EnumType {
-	return &file_google_cloud_dataform_v1_dataform_proto_enumTypes[13]
+	return &file_google_cloud_dataform_v1_dataform_proto_enumTypes[14]
 }
 
 func (x DeleteFolderTreeMetadata_State) Number() protoreflect.EnumNumber {
@@ -878,7 +943,7 @@ func (x DeleteFolderTreeMetadata_State) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use DeleteFolderTreeMetadata_State.Descriptor instead.
 func (DeleteFolderTreeMetadata_State) EnumDescriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{124, 0}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{125, 0}
 }
 
 // Different states of the move.
@@ -926,11 +991,11 @@ func (x MoveFolderMetadata_State) String() string {
 }
 
 func (MoveFolderMetadata_State) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_dataform_v1_dataform_proto_enumTypes[14].Descriptor()
+	return file_google_cloud_dataform_v1_dataform_proto_enumTypes[15].Descriptor()
 }
 
 func (MoveFolderMetadata_State) Type() protoreflect.EnumType {
-	return &file_google_cloud_dataform_v1_dataform_proto_enumTypes[14]
+	return &file_google_cloud_dataform_v1_dataform_proto_enumTypes[15]
 }
 
 func (x MoveFolderMetadata_State) Number() protoreflect.EnumNumber {
@@ -939,7 +1004,7 @@ func (x MoveFolderMetadata_State) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use MoveFolderMetadata_State.Descriptor instead.
 func (MoveFolderMetadata_State) EnumDescriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{138, 0}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{139, 0}
 }
 
 // Different states of the move.
@@ -987,11 +1052,11 @@ func (x MoveRepositoryMetadata_State) String() string {
 }
 
 func (MoveRepositoryMetadata_State) Descriptor() protoreflect.EnumDescriptor {
-	return file_google_cloud_dataform_v1_dataform_proto_enumTypes[15].Descriptor()
+	return file_google_cloud_dataform_v1_dataform_proto_enumTypes[16].Descriptor()
 }
 
 func (MoveRepositoryMetadata_State) Type() protoreflect.EnumType {
-	return &file_google_cloud_dataform_v1_dataform_proto_enumTypes[15]
+	return &file_google_cloud_dataform_v1_dataform_proto_enumTypes[16]
 }
 
 func (x MoveRepositoryMetadata_State) Number() protoreflect.EnumNumber {
@@ -1000,7 +1065,7 @@ func (x MoveRepositoryMetadata_State) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use MoveRepositoryMetadata_State.Descriptor instead.
 func (MoveRepositoryMetadata_State) EnumDescriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{139, 0}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{140, 0}
 }
 
 // Describes encryption state of a resource.
@@ -2967,6 +3032,103 @@ func (x *CreateWorkspaceRequest) GetWorkspaceId() string {
 	return ""
 }
 
+// Represents the metadata of the `CreateWorkspaceLongRunning` operation.
+type CreateWorkspaceMetadata struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The unwrapped request.
+	//
+	// Types that are valid to be assigned to Request:
+	//
+	//	*CreateWorkspaceMetadata_CreateWorkspaceRequest
+	Request isCreateWorkspaceMetadata_Request `protobuf_oneof:"request"`
+	// Output only. The ID of the LRO.
+	Id string `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	// Output only. Server-defined resource path for the target of the operation.
+	Target string `protobuf:"bytes,2,opt,name=target,proto3" json:"target,omitempty"`
+	// Output only. The state of the LRO.
+	State         CreateWorkspaceMetadata_State `protobuf:"varint,3,opt,name=state,proto3,enum=google.cloud.dataform.v1.CreateWorkspaceMetadata_State" json:"state,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateWorkspaceMetadata) Reset() {
+	*x = CreateWorkspaceMetadata{}
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[30]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateWorkspaceMetadata) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateWorkspaceMetadata) ProtoMessage() {}
+
+func (x *CreateWorkspaceMetadata) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[30]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateWorkspaceMetadata.ProtoReflect.Descriptor instead.
+func (*CreateWorkspaceMetadata) Descriptor() ([]byte, []int) {
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{30}
+}
+
+func (x *CreateWorkspaceMetadata) GetRequest() isCreateWorkspaceMetadata_Request {
+	if x != nil {
+		return x.Request
+	}
+	return nil
+}
+
+func (x *CreateWorkspaceMetadata) GetCreateWorkspaceRequest() *CreateWorkspaceRequest {
+	if x != nil {
+		if x, ok := x.Request.(*CreateWorkspaceMetadata_CreateWorkspaceRequest); ok {
+			return x.CreateWorkspaceRequest
+		}
+	}
+	return nil
+}
+
+func (x *CreateWorkspaceMetadata) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *CreateWorkspaceMetadata) GetTarget() string {
+	if x != nil {
+		return x.Target
+	}
+	return ""
+}
+
+func (x *CreateWorkspaceMetadata) GetState() CreateWorkspaceMetadata_State {
+	if x != nil {
+		return x.State
+	}
+	return CreateWorkspaceMetadata_STATE_UNSPECIFIED
+}
+
+type isCreateWorkspaceMetadata_Request interface {
+	isCreateWorkspaceMetadata_Request()
+}
+
+type CreateWorkspaceMetadata_CreateWorkspaceRequest struct {
+	// Output only. The CreateWorkspace requested.
+	CreateWorkspaceRequest *CreateWorkspaceRequest `protobuf:"bytes,4,opt,name=create_workspace_request,json=createWorkspaceRequest,proto3,oneof"`
+}
+
+func (*CreateWorkspaceMetadata_CreateWorkspaceRequest) isCreateWorkspaceMetadata_Request() {}
+
 // `DeleteWorkspace` request message.
 type DeleteWorkspaceRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -2978,7 +3140,7 @@ type DeleteWorkspaceRequest struct {
 
 func (x *DeleteWorkspaceRequest) Reset() {
 	*x = DeleteWorkspaceRequest{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[30]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2990,7 +3152,7 @@ func (x *DeleteWorkspaceRequest) String() string {
 func (*DeleteWorkspaceRequest) ProtoMessage() {}
 
 func (x *DeleteWorkspaceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[30]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3003,7 +3165,7 @@ func (x *DeleteWorkspaceRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteWorkspaceRequest.ProtoReflect.Descriptor instead.
 func (*DeleteWorkspaceRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{30}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *DeleteWorkspaceRequest) GetName() string {
@@ -3026,7 +3188,7 @@ type CommitAuthor struct {
 
 func (x *CommitAuthor) Reset() {
 	*x = CommitAuthor{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[31]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3038,7 +3200,7 @@ func (x *CommitAuthor) String() string {
 func (*CommitAuthor) ProtoMessage() {}
 
 func (x *CommitAuthor) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[31]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3051,7 +3213,7 @@ func (x *CommitAuthor) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CommitAuthor.ProtoReflect.Descriptor instead.
 func (*CommitAuthor) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{31}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *CommitAuthor) GetName() string {
@@ -3085,7 +3247,7 @@ type PullGitCommitsRequest struct {
 
 func (x *PullGitCommitsRequest) Reset() {
 	*x = PullGitCommitsRequest{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[32]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3097,7 +3259,7 @@ func (x *PullGitCommitsRequest) String() string {
 func (*PullGitCommitsRequest) ProtoMessage() {}
 
 func (x *PullGitCommitsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[32]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3110,7 +3272,7 @@ func (x *PullGitCommitsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PullGitCommitsRequest.ProtoReflect.Descriptor instead.
 func (*PullGitCommitsRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{32}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *PullGitCommitsRequest) GetName() string {
@@ -3143,7 +3305,7 @@ type PullGitCommitsResponse struct {
 
 func (x *PullGitCommitsResponse) Reset() {
 	*x = PullGitCommitsResponse{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[33]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3155,7 +3317,7 @@ func (x *PullGitCommitsResponse) String() string {
 func (*PullGitCommitsResponse) ProtoMessage() {}
 
 func (x *PullGitCommitsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[33]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3168,7 +3330,7 @@ func (x *PullGitCommitsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PullGitCommitsResponse.ProtoReflect.Descriptor instead.
 func (*PullGitCommitsResponse) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{33}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{34}
 }
 
 // `PushGitCommits` request message.
@@ -3186,7 +3348,7 @@ type PushGitCommitsRequest struct {
 
 func (x *PushGitCommitsRequest) Reset() {
 	*x = PushGitCommitsRequest{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[34]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3198,7 +3360,7 @@ func (x *PushGitCommitsRequest) String() string {
 func (*PushGitCommitsRequest) ProtoMessage() {}
 
 func (x *PushGitCommitsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[34]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3211,7 +3373,7 @@ func (x *PushGitCommitsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PushGitCommitsRequest.ProtoReflect.Descriptor instead.
 func (*PushGitCommitsRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{34}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *PushGitCommitsRequest) GetName() string {
@@ -3237,7 +3399,7 @@ type PushGitCommitsResponse struct {
 
 func (x *PushGitCommitsResponse) Reset() {
 	*x = PushGitCommitsResponse{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[35]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3249,7 +3411,7 @@ func (x *PushGitCommitsResponse) String() string {
 func (*PushGitCommitsResponse) ProtoMessage() {}
 
 func (x *PushGitCommitsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[35]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3262,7 +3424,7 @@ func (x *PushGitCommitsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PushGitCommitsResponse.ProtoReflect.Descriptor instead.
 func (*PushGitCommitsResponse) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{35}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{36}
 }
 
 // `FetchFileGitStatuses` request message.
@@ -3276,7 +3438,7 @@ type FetchFileGitStatusesRequest struct {
 
 func (x *FetchFileGitStatusesRequest) Reset() {
 	*x = FetchFileGitStatusesRequest{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[36]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3288,7 +3450,7 @@ func (x *FetchFileGitStatusesRequest) String() string {
 func (*FetchFileGitStatusesRequest) ProtoMessage() {}
 
 func (x *FetchFileGitStatusesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[36]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3301,7 +3463,7 @@ func (x *FetchFileGitStatusesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FetchFileGitStatusesRequest.ProtoReflect.Descriptor instead.
 func (*FetchFileGitStatusesRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{36}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *FetchFileGitStatusesRequest) GetName() string {
@@ -3323,7 +3485,7 @@ type FetchFileGitStatusesResponse struct {
 
 func (x *FetchFileGitStatusesResponse) Reset() {
 	*x = FetchFileGitStatusesResponse{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[37]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3335,7 +3497,7 @@ func (x *FetchFileGitStatusesResponse) String() string {
 func (*FetchFileGitStatusesResponse) ProtoMessage() {}
 
 func (x *FetchFileGitStatusesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[37]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3348,7 +3510,7 @@ func (x *FetchFileGitStatusesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FetchFileGitStatusesResponse.ProtoReflect.Descriptor instead.
 func (*FetchFileGitStatusesResponse) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{37}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *FetchFileGitStatusesResponse) GetUncommittedFileChanges() []*FetchFileGitStatusesResponse_UncommittedFileChange {
@@ -3373,7 +3535,7 @@ type FetchGitAheadBehindRequest struct {
 
 func (x *FetchGitAheadBehindRequest) Reset() {
 	*x = FetchGitAheadBehindRequest{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[38]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3385,7 +3547,7 @@ func (x *FetchGitAheadBehindRequest) String() string {
 func (*FetchGitAheadBehindRequest) ProtoMessage() {}
 
 func (x *FetchGitAheadBehindRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[38]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3398,7 +3560,7 @@ func (x *FetchGitAheadBehindRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FetchGitAheadBehindRequest.ProtoReflect.Descriptor instead.
 func (*FetchGitAheadBehindRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{38}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *FetchGitAheadBehindRequest) GetName() string {
@@ -3428,7 +3590,7 @@ type FetchGitAheadBehindResponse struct {
 
 func (x *FetchGitAheadBehindResponse) Reset() {
 	*x = FetchGitAheadBehindResponse{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[39]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3440,7 +3602,7 @@ func (x *FetchGitAheadBehindResponse) String() string {
 func (*FetchGitAheadBehindResponse) ProtoMessage() {}
 
 func (x *FetchGitAheadBehindResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[39]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3453,7 +3615,7 @@ func (x *FetchGitAheadBehindResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FetchGitAheadBehindResponse.ProtoReflect.Descriptor instead.
 func (*FetchGitAheadBehindResponse) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{39}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *FetchGitAheadBehindResponse) GetCommitsAhead() int32 {
@@ -3488,7 +3650,7 @@ type CommitWorkspaceChangesRequest struct {
 
 func (x *CommitWorkspaceChangesRequest) Reset() {
 	*x = CommitWorkspaceChangesRequest{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[40]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3500,7 +3662,7 @@ func (x *CommitWorkspaceChangesRequest) String() string {
 func (*CommitWorkspaceChangesRequest) ProtoMessage() {}
 
 func (x *CommitWorkspaceChangesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[40]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3513,7 +3675,7 @@ func (x *CommitWorkspaceChangesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CommitWorkspaceChangesRequest.ProtoReflect.Descriptor instead.
 func (*CommitWorkspaceChangesRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{40}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *CommitWorkspaceChangesRequest) GetName() string {
@@ -3553,7 +3715,7 @@ type CommitWorkspaceChangesResponse struct {
 
 func (x *CommitWorkspaceChangesResponse) Reset() {
 	*x = CommitWorkspaceChangesResponse{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[41]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3565,7 +3727,7 @@ func (x *CommitWorkspaceChangesResponse) String() string {
 func (*CommitWorkspaceChangesResponse) ProtoMessage() {}
 
 func (x *CommitWorkspaceChangesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[41]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3578,7 +3740,7 @@ func (x *CommitWorkspaceChangesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CommitWorkspaceChangesResponse.ProtoReflect.Descriptor instead.
 func (*CommitWorkspaceChangesResponse) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{41}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{42}
 }
 
 // `ResetWorkspaceChanges` request message.
@@ -3597,7 +3759,7 @@ type ResetWorkspaceChangesRequest struct {
 
 func (x *ResetWorkspaceChangesRequest) Reset() {
 	*x = ResetWorkspaceChangesRequest{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[42]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3609,7 +3771,7 @@ func (x *ResetWorkspaceChangesRequest) String() string {
 func (*ResetWorkspaceChangesRequest) ProtoMessage() {}
 
 func (x *ResetWorkspaceChangesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[42]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3622,7 +3784,7 @@ func (x *ResetWorkspaceChangesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResetWorkspaceChangesRequest.ProtoReflect.Descriptor instead.
 func (*ResetWorkspaceChangesRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{42}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{43}
 }
 
 func (x *ResetWorkspaceChangesRequest) GetName() string {
@@ -3655,7 +3817,7 @@ type ResetWorkspaceChangesResponse struct {
 
 func (x *ResetWorkspaceChangesResponse) Reset() {
 	*x = ResetWorkspaceChangesResponse{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[43]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3667,7 +3829,7 @@ func (x *ResetWorkspaceChangesResponse) String() string {
 func (*ResetWorkspaceChangesResponse) ProtoMessage() {}
 
 func (x *ResetWorkspaceChangesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[43]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3680,7 +3842,7 @@ func (x *ResetWorkspaceChangesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResetWorkspaceChangesResponse.ProtoReflect.Descriptor instead.
 func (*ResetWorkspaceChangesResponse) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{43}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{44}
 }
 
 // `FetchFileDiff` request message.
@@ -3697,7 +3859,7 @@ type FetchFileDiffRequest struct {
 
 func (x *FetchFileDiffRequest) Reset() {
 	*x = FetchFileDiffRequest{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[44]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3709,7 +3871,7 @@ func (x *FetchFileDiffRequest) String() string {
 func (*FetchFileDiffRequest) ProtoMessage() {}
 
 func (x *FetchFileDiffRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[44]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3722,7 +3884,7 @@ func (x *FetchFileDiffRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FetchFileDiffRequest.ProtoReflect.Descriptor instead.
 func (*FetchFileDiffRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{44}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{45}
 }
 
 func (x *FetchFileDiffRequest) GetWorkspace() string {
@@ -3750,7 +3912,7 @@ type FetchFileDiffResponse struct {
 
 func (x *FetchFileDiffResponse) Reset() {
 	*x = FetchFileDiffResponse{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[45]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3762,7 +3924,7 @@ func (x *FetchFileDiffResponse) String() string {
 func (*FetchFileDiffResponse) ProtoMessage() {}
 
 func (x *FetchFileDiffResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[45]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3775,7 +3937,7 @@ func (x *FetchFileDiffResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FetchFileDiffResponse.ProtoReflect.Descriptor instead.
 func (*FetchFileDiffResponse) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{45}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{46}
 }
 
 func (x *FetchFileDiffResponse) GetFormattedDiff() string {
@@ -3815,7 +3977,7 @@ type QueryDirectoryContentsRequest struct {
 
 func (x *QueryDirectoryContentsRequest) Reset() {
 	*x = QueryDirectoryContentsRequest{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[46]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3827,7 +3989,7 @@ func (x *QueryDirectoryContentsRequest) String() string {
 func (*QueryDirectoryContentsRequest) ProtoMessage() {}
 
 func (x *QueryDirectoryContentsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[46]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3840,7 +4002,7 @@ func (x *QueryDirectoryContentsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use QueryDirectoryContentsRequest.ProtoReflect.Descriptor instead.
 func (*QueryDirectoryContentsRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{46}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{47}
 }
 
 func (x *QueryDirectoryContentsRequest) GetWorkspace() string {
@@ -3892,7 +4054,7 @@ type QueryDirectoryContentsResponse struct {
 
 func (x *QueryDirectoryContentsResponse) Reset() {
 	*x = QueryDirectoryContentsResponse{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[47]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3904,7 +4066,7 @@ func (x *QueryDirectoryContentsResponse) String() string {
 func (*QueryDirectoryContentsResponse) ProtoMessage() {}
 
 func (x *QueryDirectoryContentsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[47]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3917,7 +4079,7 @@ func (x *QueryDirectoryContentsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use QueryDirectoryContentsResponse.ProtoReflect.Descriptor instead.
 func (*QueryDirectoryContentsResponse) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{47}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{48}
 }
 
 func (x *QueryDirectoryContentsResponse) GetDirectoryEntries() []*DirectoryEntry {
@@ -3952,7 +4114,7 @@ type DirectoryEntry struct {
 
 func (x *DirectoryEntry) Reset() {
 	*x = DirectoryEntry{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[48]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3964,7 +4126,7 @@ func (x *DirectoryEntry) String() string {
 func (*DirectoryEntry) ProtoMessage() {}
 
 func (x *DirectoryEntry) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[48]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3977,7 +4139,7 @@ func (x *DirectoryEntry) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DirectoryEntry.ProtoReflect.Descriptor instead.
 func (*DirectoryEntry) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{48}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{49}
 }
 
 func (x *DirectoryEntry) GetEntry() isDirectoryEntry_Entry {
@@ -4046,7 +4208,7 @@ type FilesystemEntryMetadata struct {
 
 func (x *FilesystemEntryMetadata) Reset() {
 	*x = FilesystemEntryMetadata{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[49]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[50]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4058,7 +4220,7 @@ func (x *FilesystemEntryMetadata) String() string {
 func (*FilesystemEntryMetadata) ProtoMessage() {}
 
 func (x *FilesystemEntryMetadata) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[49]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[50]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4071,7 +4233,7 @@ func (x *FilesystemEntryMetadata) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FilesystemEntryMetadata.ProtoReflect.Descriptor instead.
 func (*FilesystemEntryMetadata) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{49}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{50}
 }
 
 func (x *FilesystemEntryMetadata) GetSizeBytes() int64 {
@@ -4114,7 +4276,7 @@ type SearchFilesRequest struct {
 
 func (x *SearchFilesRequest) Reset() {
 	*x = SearchFilesRequest{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[50]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[51]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4126,7 +4288,7 @@ func (x *SearchFilesRequest) String() string {
 func (*SearchFilesRequest) ProtoMessage() {}
 
 func (x *SearchFilesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[50]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[51]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4139,7 +4301,7 @@ func (x *SearchFilesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SearchFilesRequest.ProtoReflect.Descriptor instead.
 func (*SearchFilesRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{50}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{51}
 }
 
 func (x *SearchFilesRequest) GetWorkspace() string {
@@ -4184,7 +4346,7 @@ type SearchFilesResponse struct {
 
 func (x *SearchFilesResponse) Reset() {
 	*x = SearchFilesResponse{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[51]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[52]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4196,7 +4358,7 @@ func (x *SearchFilesResponse) String() string {
 func (*SearchFilesResponse) ProtoMessage() {}
 
 func (x *SearchFilesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[51]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[52]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4209,7 +4371,7 @@ func (x *SearchFilesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SearchFilesResponse.ProtoReflect.Descriptor instead.
 func (*SearchFilesResponse) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{51}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{52}
 }
 
 func (x *SearchFilesResponse) GetSearchResults() []*SearchResult {
@@ -4242,7 +4404,7 @@ type SearchResult struct {
 
 func (x *SearchResult) Reset() {
 	*x = SearchResult{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[52]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[53]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4254,7 +4416,7 @@ func (x *SearchResult) String() string {
 func (*SearchResult) ProtoMessage() {}
 
 func (x *SearchResult) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[52]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[53]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4267,7 +4429,7 @@ func (x *SearchResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SearchResult.ProtoReflect.Descriptor instead.
 func (*SearchResult) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{52}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{53}
 }
 
 func (x *SearchResult) GetEntry() isSearchResult_Entry {
@@ -4324,7 +4486,7 @@ type FileSearchResult struct {
 
 func (x *FileSearchResult) Reset() {
 	*x = FileSearchResult{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[53]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[54]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4336,7 +4498,7 @@ func (x *FileSearchResult) String() string {
 func (*FileSearchResult) ProtoMessage() {}
 
 func (x *FileSearchResult) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[53]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[54]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4349,7 +4511,7 @@ func (x *FileSearchResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FileSearchResult.ProtoReflect.Descriptor instead.
 func (*FileSearchResult) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{53}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{54}
 }
 
 func (x *FileSearchResult) GetPath() string {
@@ -4370,7 +4532,7 @@ type DirectorySearchResult struct {
 
 func (x *DirectorySearchResult) Reset() {
 	*x = DirectorySearchResult{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[54]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[55]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4382,7 +4544,7 @@ func (x *DirectorySearchResult) String() string {
 func (*DirectorySearchResult) ProtoMessage() {}
 
 func (x *DirectorySearchResult) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[54]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[55]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4395,7 +4557,7 @@ func (x *DirectorySearchResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DirectorySearchResult.ProtoReflect.Descriptor instead.
 func (*DirectorySearchResult) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{54}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{55}
 }
 
 func (x *DirectorySearchResult) GetPath() string {
@@ -4419,7 +4581,7 @@ type MakeDirectoryRequest struct {
 
 func (x *MakeDirectoryRequest) Reset() {
 	*x = MakeDirectoryRequest{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[55]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[56]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4431,7 +4593,7 @@ func (x *MakeDirectoryRequest) String() string {
 func (*MakeDirectoryRequest) ProtoMessage() {}
 
 func (x *MakeDirectoryRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[55]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[56]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4444,7 +4606,7 @@ func (x *MakeDirectoryRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MakeDirectoryRequest.ProtoReflect.Descriptor instead.
 func (*MakeDirectoryRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{55}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{56}
 }
 
 func (x *MakeDirectoryRequest) GetWorkspace() string {
@@ -4470,7 +4632,7 @@ type MakeDirectoryResponse struct {
 
 func (x *MakeDirectoryResponse) Reset() {
 	*x = MakeDirectoryResponse{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[56]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[57]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4482,7 +4644,7 @@ func (x *MakeDirectoryResponse) String() string {
 func (*MakeDirectoryResponse) ProtoMessage() {}
 
 func (x *MakeDirectoryResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[56]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[57]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4495,7 +4657,7 @@ func (x *MakeDirectoryResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MakeDirectoryResponse.ProtoReflect.Descriptor instead.
 func (*MakeDirectoryResponse) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{56}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{57}
 }
 
 // `RemoveDirectory` request message.
@@ -4512,7 +4674,7 @@ type RemoveDirectoryRequest struct {
 
 func (x *RemoveDirectoryRequest) Reset() {
 	*x = RemoveDirectoryRequest{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[57]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[58]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4524,7 +4686,7 @@ func (x *RemoveDirectoryRequest) String() string {
 func (*RemoveDirectoryRequest) ProtoMessage() {}
 
 func (x *RemoveDirectoryRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[57]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[58]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4537,7 +4699,7 @@ func (x *RemoveDirectoryRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RemoveDirectoryRequest.ProtoReflect.Descriptor instead.
 func (*RemoveDirectoryRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{57}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{58}
 }
 
 func (x *RemoveDirectoryRequest) GetWorkspace() string {
@@ -4563,7 +4725,7 @@ type RemoveDirectoryResponse struct {
 
 func (x *RemoveDirectoryResponse) Reset() {
 	*x = RemoveDirectoryResponse{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[58]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[59]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4575,7 +4737,7 @@ func (x *RemoveDirectoryResponse) String() string {
 func (*RemoveDirectoryResponse) ProtoMessage() {}
 
 func (x *RemoveDirectoryResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[58]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[59]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4588,7 +4750,7 @@ func (x *RemoveDirectoryResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RemoveDirectoryResponse.ProtoReflect.Descriptor instead.
 func (*RemoveDirectoryResponse) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{58}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{59}
 }
 
 // `MoveDirectory` request message.
@@ -4608,7 +4770,7 @@ type MoveDirectoryRequest struct {
 
 func (x *MoveDirectoryRequest) Reset() {
 	*x = MoveDirectoryRequest{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[59]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[60]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4620,7 +4782,7 @@ func (x *MoveDirectoryRequest) String() string {
 func (*MoveDirectoryRequest) ProtoMessage() {}
 
 func (x *MoveDirectoryRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[59]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[60]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4633,7 +4795,7 @@ func (x *MoveDirectoryRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MoveDirectoryRequest.ProtoReflect.Descriptor instead.
 func (*MoveDirectoryRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{59}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{60}
 }
 
 func (x *MoveDirectoryRequest) GetWorkspace() string {
@@ -4666,7 +4828,7 @@ type MoveDirectoryResponse struct {
 
 func (x *MoveDirectoryResponse) Reset() {
 	*x = MoveDirectoryResponse{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[60]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[61]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4678,7 +4840,7 @@ func (x *MoveDirectoryResponse) String() string {
 func (*MoveDirectoryResponse) ProtoMessage() {}
 
 func (x *MoveDirectoryResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[60]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[61]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4691,7 +4853,7 @@ func (x *MoveDirectoryResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MoveDirectoryResponse.ProtoReflect.Descriptor instead.
 func (*MoveDirectoryResponse) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{60}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{61}
 }
 
 // `ReadFile` request message.
@@ -4711,7 +4873,7 @@ type ReadFileRequest struct {
 
 func (x *ReadFileRequest) Reset() {
 	*x = ReadFileRequest{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[61]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[62]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4723,7 +4885,7 @@ func (x *ReadFileRequest) String() string {
 func (*ReadFileRequest) ProtoMessage() {}
 
 func (x *ReadFileRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[61]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[62]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4736,7 +4898,7 @@ func (x *ReadFileRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReadFileRequest.ProtoReflect.Descriptor instead.
 func (*ReadFileRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{61}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{62}
 }
 
 func (x *ReadFileRequest) GetWorkspace() string {
@@ -4771,7 +4933,7 @@ type ReadFileResponse struct {
 
 func (x *ReadFileResponse) Reset() {
 	*x = ReadFileResponse{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[62]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[63]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4783,7 +4945,7 @@ func (x *ReadFileResponse) String() string {
 func (*ReadFileResponse) ProtoMessage() {}
 
 func (x *ReadFileResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[62]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[63]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4796,7 +4958,7 @@ func (x *ReadFileResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReadFileResponse.ProtoReflect.Descriptor instead.
 func (*ReadFileResponse) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{62}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{63}
 }
 
 func (x *ReadFileResponse) GetFileContents() []byte {
@@ -4820,7 +4982,7 @@ type RemoveFileRequest struct {
 
 func (x *RemoveFileRequest) Reset() {
 	*x = RemoveFileRequest{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[63]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[64]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4832,7 +4994,7 @@ func (x *RemoveFileRequest) String() string {
 func (*RemoveFileRequest) ProtoMessage() {}
 
 func (x *RemoveFileRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[63]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[64]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4845,7 +5007,7 @@ func (x *RemoveFileRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RemoveFileRequest.ProtoReflect.Descriptor instead.
 func (*RemoveFileRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{63}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{64}
 }
 
 func (x *RemoveFileRequest) GetWorkspace() string {
@@ -4871,7 +5033,7 @@ type RemoveFileResponse struct {
 
 func (x *RemoveFileResponse) Reset() {
 	*x = RemoveFileResponse{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[64]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[65]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4883,7 +5045,7 @@ func (x *RemoveFileResponse) String() string {
 func (*RemoveFileResponse) ProtoMessage() {}
 
 func (x *RemoveFileResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[64]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[65]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4896,7 +5058,7 @@ func (x *RemoveFileResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RemoveFileResponse.ProtoReflect.Descriptor instead.
 func (*RemoveFileResponse) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{64}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{65}
 }
 
 // `MoveFile` request message.
@@ -4916,7 +5078,7 @@ type MoveFileRequest struct {
 
 func (x *MoveFileRequest) Reset() {
 	*x = MoveFileRequest{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[65]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[66]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4928,7 +5090,7 @@ func (x *MoveFileRequest) String() string {
 func (*MoveFileRequest) ProtoMessage() {}
 
 func (x *MoveFileRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[65]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[66]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4941,7 +5103,7 @@ func (x *MoveFileRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MoveFileRequest.ProtoReflect.Descriptor instead.
 func (*MoveFileRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{65}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{66}
 }
 
 func (x *MoveFileRequest) GetWorkspace() string {
@@ -4974,7 +5136,7 @@ type MoveFileResponse struct {
 
 func (x *MoveFileResponse) Reset() {
 	*x = MoveFileResponse{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[66]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[67]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4986,7 +5148,7 @@ func (x *MoveFileResponse) String() string {
 func (*MoveFileResponse) ProtoMessage() {}
 
 func (x *MoveFileResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[66]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[67]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4999,7 +5161,7 @@ func (x *MoveFileResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MoveFileResponse.ProtoReflect.Descriptor instead.
 func (*MoveFileResponse) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{66}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{67}
 }
 
 // `WriteFile` request message.
@@ -5017,7 +5179,7 @@ type WriteFileRequest struct {
 
 func (x *WriteFileRequest) Reset() {
 	*x = WriteFileRequest{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[67]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[68]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5029,7 +5191,7 @@ func (x *WriteFileRequest) String() string {
 func (*WriteFileRequest) ProtoMessage() {}
 
 func (x *WriteFileRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[67]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[68]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5042,7 +5204,7 @@ func (x *WriteFileRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WriteFileRequest.ProtoReflect.Descriptor instead.
 func (*WriteFileRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{67}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{68}
 }
 
 func (x *WriteFileRequest) GetWorkspace() string {
@@ -5075,7 +5237,7 @@ type WriteFileResponse struct {
 
 func (x *WriteFileResponse) Reset() {
 	*x = WriteFileResponse{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[68]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[69]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5087,7 +5249,7 @@ func (x *WriteFileResponse) String() string {
 func (*WriteFileResponse) ProtoMessage() {}
 
 func (x *WriteFileResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[68]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[69]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5100,7 +5262,7 @@ func (x *WriteFileResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WriteFileResponse.ProtoReflect.Descriptor instead.
 func (*WriteFileResponse) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{68}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{69}
 }
 
 // `InstallNpmPackages` request message.
@@ -5117,7 +5279,7 @@ type InstallNpmPackagesRequest struct {
 
 func (x *InstallNpmPackagesRequest) Reset() {
 	*x = InstallNpmPackagesRequest{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[69]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[70]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5129,7 +5291,7 @@ func (x *InstallNpmPackagesRequest) String() string {
 func (*InstallNpmPackagesRequest) ProtoMessage() {}
 
 func (x *InstallNpmPackagesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[69]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[70]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5142,7 +5304,7 @@ func (x *InstallNpmPackagesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use InstallNpmPackagesRequest.ProtoReflect.Descriptor instead.
 func (*InstallNpmPackagesRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{69}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{70}
 }
 
 func (x *InstallNpmPackagesRequest) GetWorkspace() string {
@@ -5168,7 +5330,7 @@ type InstallNpmPackagesResponse struct {
 
 func (x *InstallNpmPackagesResponse) Reset() {
 	*x = InstallNpmPackagesResponse{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[70]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[71]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5180,7 +5342,7 @@ func (x *InstallNpmPackagesResponse) String() string {
 func (*InstallNpmPackagesResponse) ProtoMessage() {}
 
 func (x *InstallNpmPackagesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[70]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[71]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5193,7 +5355,7 @@ func (x *InstallNpmPackagesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use InstallNpmPackagesResponse.ProtoReflect.Descriptor instead.
 func (*InstallNpmPackagesResponse) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{70}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{71}
 }
 
 // Represents a Dataform release configuration.
@@ -5242,7 +5404,7 @@ type ReleaseConfig struct {
 
 func (x *ReleaseConfig) Reset() {
 	*x = ReleaseConfig{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[71]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[72]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5254,7 +5416,7 @@ func (x *ReleaseConfig) String() string {
 func (*ReleaseConfig) ProtoMessage() {}
 
 func (x *ReleaseConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[71]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[72]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5267,7 +5429,7 @@ func (x *ReleaseConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReleaseConfig.ProtoReflect.Descriptor instead.
 func (*ReleaseConfig) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{71}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{72}
 }
 
 func (x *ReleaseConfig) GetName() string {
@@ -5356,7 +5518,7 @@ type ListReleaseConfigsRequest struct {
 
 func (x *ListReleaseConfigsRequest) Reset() {
 	*x = ListReleaseConfigsRequest{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[72]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[73]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5368,7 +5530,7 @@ func (x *ListReleaseConfigsRequest) String() string {
 func (*ListReleaseConfigsRequest) ProtoMessage() {}
 
 func (x *ListReleaseConfigsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[72]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[73]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5381,7 +5543,7 @@ func (x *ListReleaseConfigsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListReleaseConfigsRequest.ProtoReflect.Descriptor instead.
 func (*ListReleaseConfigsRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{72}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{73}
 }
 
 func (x *ListReleaseConfigsRequest) GetParent() string {
@@ -5421,7 +5583,7 @@ type ListReleaseConfigsResponse struct {
 
 func (x *ListReleaseConfigsResponse) Reset() {
 	*x = ListReleaseConfigsResponse{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[73]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[74]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5433,7 +5595,7 @@ func (x *ListReleaseConfigsResponse) String() string {
 func (*ListReleaseConfigsResponse) ProtoMessage() {}
 
 func (x *ListReleaseConfigsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[73]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[74]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5446,7 +5608,7 @@ func (x *ListReleaseConfigsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListReleaseConfigsResponse.ProtoReflect.Descriptor instead.
 func (*ListReleaseConfigsResponse) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{73}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{74}
 }
 
 func (x *ListReleaseConfigsResponse) GetReleaseConfigs() []*ReleaseConfig {
@@ -5481,7 +5643,7 @@ type GetReleaseConfigRequest struct {
 
 func (x *GetReleaseConfigRequest) Reset() {
 	*x = GetReleaseConfigRequest{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[74]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[75]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5493,7 +5655,7 @@ func (x *GetReleaseConfigRequest) String() string {
 func (*GetReleaseConfigRequest) ProtoMessage() {}
 
 func (x *GetReleaseConfigRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[74]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[75]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5506,7 +5668,7 @@ func (x *GetReleaseConfigRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetReleaseConfigRequest.ProtoReflect.Descriptor instead.
 func (*GetReleaseConfigRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{74}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{75}
 }
 
 func (x *GetReleaseConfigRequest) GetName() string {
@@ -5533,7 +5695,7 @@ type CreateReleaseConfigRequest struct {
 
 func (x *CreateReleaseConfigRequest) Reset() {
 	*x = CreateReleaseConfigRequest{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[75]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[76]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5545,7 +5707,7 @@ func (x *CreateReleaseConfigRequest) String() string {
 func (*CreateReleaseConfigRequest) ProtoMessage() {}
 
 func (x *CreateReleaseConfigRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[75]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[76]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5558,7 +5720,7 @@ func (x *CreateReleaseConfigRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateReleaseConfigRequest.ProtoReflect.Descriptor instead.
 func (*CreateReleaseConfigRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{75}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{76}
 }
 
 func (x *CreateReleaseConfigRequest) GetParent() string {
@@ -5596,7 +5758,7 @@ type UpdateReleaseConfigRequest struct {
 
 func (x *UpdateReleaseConfigRequest) Reset() {
 	*x = UpdateReleaseConfigRequest{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[76]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[77]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5608,7 +5770,7 @@ func (x *UpdateReleaseConfigRequest) String() string {
 func (*UpdateReleaseConfigRequest) ProtoMessage() {}
 
 func (x *UpdateReleaseConfigRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[76]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[77]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5621,7 +5783,7 @@ func (x *UpdateReleaseConfigRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateReleaseConfigRequest.ProtoReflect.Descriptor instead.
 func (*UpdateReleaseConfigRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{76}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{77}
 }
 
 func (x *UpdateReleaseConfigRequest) GetUpdateMask() *fieldmaskpb.FieldMask {
@@ -5649,7 +5811,7 @@ type DeleteReleaseConfigRequest struct {
 
 func (x *DeleteReleaseConfigRequest) Reset() {
 	*x = DeleteReleaseConfigRequest{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[77]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[78]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5661,7 +5823,7 @@ func (x *DeleteReleaseConfigRequest) String() string {
 func (*DeleteReleaseConfigRequest) ProtoMessage() {}
 
 func (x *DeleteReleaseConfigRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[77]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[78]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5674,7 +5836,7 @@ func (x *DeleteReleaseConfigRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteReleaseConfigRequest.ProtoReflect.Descriptor instead.
 func (*DeleteReleaseConfigRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{77}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{78}
 }
 
 func (x *DeleteReleaseConfigRequest) GetName() string {
@@ -5728,7 +5890,7 @@ type CompilationResult struct {
 
 func (x *CompilationResult) Reset() {
 	*x = CompilationResult{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[78]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[79]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5740,7 +5902,7 @@ func (x *CompilationResult) String() string {
 func (*CompilationResult) ProtoMessage() {}
 
 func (x *CompilationResult) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[78]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[79]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5753,7 +5915,7 @@ func (x *CompilationResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CompilationResult.ProtoReflect.Descriptor instead.
 func (*CompilationResult) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{78}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{79}
 }
 
 func (x *CompilationResult) GetSource() isCompilationResult_Source {
@@ -5932,7 +6094,7 @@ type CodeCompilationConfig struct {
 
 func (x *CodeCompilationConfig) Reset() {
 	*x = CodeCompilationConfig{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[79]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[80]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5944,7 +6106,7 @@ func (x *CodeCompilationConfig) String() string {
 func (*CodeCompilationConfig) ProtoMessage() {}
 
 func (x *CodeCompilationConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[79]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[80]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5957,7 +6119,7 @@ func (x *CodeCompilationConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CodeCompilationConfig.ProtoReflect.Descriptor instead.
 func (*CodeCompilationConfig) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{79}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{80}
 }
 
 func (x *CodeCompilationConfig) GetDefaultDatabase() string {
@@ -6061,7 +6223,7 @@ type GcsRepositorySnapshotMetadata struct {
 
 func (x *GcsRepositorySnapshotMetadata) Reset() {
 	*x = GcsRepositorySnapshotMetadata{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[80]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[81]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6073,7 +6235,7 @@ func (x *GcsRepositorySnapshotMetadata) String() string {
 func (*GcsRepositorySnapshotMetadata) ProtoMessage() {}
 
 func (x *GcsRepositorySnapshotMetadata) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[80]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[81]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6086,7 +6248,7 @@ func (x *GcsRepositorySnapshotMetadata) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GcsRepositorySnapshotMetadata.ProtoReflect.Descriptor instead.
 func (*GcsRepositorySnapshotMetadata) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{80}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{81}
 }
 
 func (x *GcsRepositorySnapshotMetadata) GetRepositorySnapshotUri() string {
@@ -6122,7 +6284,7 @@ type GcsRepositorySnapshotDestination struct {
 
 func (x *GcsRepositorySnapshotDestination) Reset() {
 	*x = GcsRepositorySnapshotDestination{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[81]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[82]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6134,7 +6296,7 @@ func (x *GcsRepositorySnapshotDestination) String() string {
 func (*GcsRepositorySnapshotDestination) ProtoMessage() {}
 
 func (x *GcsRepositorySnapshotDestination) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[81]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[82]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6147,7 +6309,7 @@ func (x *GcsRepositorySnapshotDestination) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GcsRepositorySnapshotDestination.ProtoReflect.Descriptor instead.
 func (*GcsRepositorySnapshotDestination) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{81}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{82}
 }
 
 func (x *GcsRepositorySnapshotDestination) GetRepositorySnapshotUri() string {
@@ -6184,7 +6346,7 @@ type NotebookRuntimeOptions struct {
 
 func (x *NotebookRuntimeOptions) Reset() {
 	*x = NotebookRuntimeOptions{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[82]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[83]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6196,7 +6358,7 @@ func (x *NotebookRuntimeOptions) String() string {
 func (*NotebookRuntimeOptions) ProtoMessage() {}
 
 func (x *NotebookRuntimeOptions) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[82]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[83]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6209,7 +6371,7 @@ func (x *NotebookRuntimeOptions) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NotebookRuntimeOptions.ProtoReflect.Descriptor instead.
 func (*NotebookRuntimeOptions) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{82}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{83}
 }
 
 func (x *NotebookRuntimeOptions) GetExecutionSink() isNotebookRuntimeOptions_ExecutionSink {
@@ -6292,7 +6454,7 @@ type PipelineConfig struct {
 
 func (x *PipelineConfig) Reset() {
 	*x = PipelineConfig{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[83]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[84]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6304,7 +6466,7 @@ func (x *PipelineConfig) String() string {
 func (*PipelineConfig) ProtoMessage() {}
 
 func (x *PipelineConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[83]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[84]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6317,7 +6479,7 @@ func (x *PipelineConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PipelineConfig.ProtoReflect.Descriptor instead.
 func (*PipelineConfig) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{83}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{84}
 }
 
 func (x *PipelineConfig) GetPipelineType() PipelineConfig_PipelineType {
@@ -6363,7 +6525,7 @@ type ListCompilationResultsRequest struct {
 
 func (x *ListCompilationResultsRequest) Reset() {
 	*x = ListCompilationResultsRequest{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[84]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[85]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6375,7 +6537,7 @@ func (x *ListCompilationResultsRequest) String() string {
 func (*ListCompilationResultsRequest) ProtoMessage() {}
 
 func (x *ListCompilationResultsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[84]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[85]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6388,7 +6550,7 @@ func (x *ListCompilationResultsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListCompilationResultsRequest.ProtoReflect.Descriptor instead.
 func (*ListCompilationResultsRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{84}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{85}
 }
 
 func (x *ListCompilationResultsRequest) GetParent() string {
@@ -6442,7 +6604,7 @@ type ListCompilationResultsResponse struct {
 
 func (x *ListCompilationResultsResponse) Reset() {
 	*x = ListCompilationResultsResponse{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[85]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[86]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6454,7 +6616,7 @@ func (x *ListCompilationResultsResponse) String() string {
 func (*ListCompilationResultsResponse) ProtoMessage() {}
 
 func (x *ListCompilationResultsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[85]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[86]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6467,7 +6629,7 @@ func (x *ListCompilationResultsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListCompilationResultsResponse.ProtoReflect.Descriptor instead.
 func (*ListCompilationResultsResponse) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{85}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{86}
 }
 
 func (x *ListCompilationResultsResponse) GetCompilationResults() []*CompilationResult {
@@ -6502,7 +6664,7 @@ type GetCompilationResultRequest struct {
 
 func (x *GetCompilationResultRequest) Reset() {
 	*x = GetCompilationResultRequest{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[86]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[87]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6514,7 +6676,7 @@ func (x *GetCompilationResultRequest) String() string {
 func (*GetCompilationResultRequest) ProtoMessage() {}
 
 func (x *GetCompilationResultRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[86]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[87]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6527,7 +6689,7 @@ func (x *GetCompilationResultRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetCompilationResultRequest.ProtoReflect.Descriptor instead.
 func (*GetCompilationResultRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{86}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{87}
 }
 
 func (x *GetCompilationResultRequest) GetName() string {
@@ -6551,7 +6713,7 @@ type CreateCompilationResultRequest struct {
 
 func (x *CreateCompilationResultRequest) Reset() {
 	*x = CreateCompilationResultRequest{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[87]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[88]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6563,7 +6725,7 @@ func (x *CreateCompilationResultRequest) String() string {
 func (*CreateCompilationResultRequest) ProtoMessage() {}
 
 func (x *CreateCompilationResultRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[87]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[88]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6576,7 +6738,7 @@ func (x *CreateCompilationResultRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateCompilationResultRequest.ProtoReflect.Descriptor instead.
 func (*CreateCompilationResultRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{87}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{88}
 }
 
 func (x *CreateCompilationResultRequest) GetParent() string {
@@ -6611,7 +6773,7 @@ type CreateCompilationResultMetadata struct {
 
 func (x *CreateCompilationResultMetadata) Reset() {
 	*x = CreateCompilationResultMetadata{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[88]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[89]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6623,7 +6785,7 @@ func (x *CreateCompilationResultMetadata) String() string {
 func (*CreateCompilationResultMetadata) ProtoMessage() {}
 
 func (x *CreateCompilationResultMetadata) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[88]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[89]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6636,7 +6798,7 @@ func (x *CreateCompilationResultMetadata) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateCompilationResultMetadata.ProtoReflect.Descriptor instead.
 func (*CreateCompilationResultMetadata) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{88}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{89}
 }
 
 func (x *CreateCompilationResultMetadata) GetId() string {
@@ -6683,7 +6845,7 @@ type Target struct {
 
 func (x *Target) Reset() {
 	*x = Target{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[89]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[90]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6695,7 +6857,7 @@ func (x *Target) String() string {
 func (*Target) ProtoMessage() {}
 
 func (x *Target) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[89]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[90]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6708,7 +6870,7 @@ func (x *Target) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Target.ProtoReflect.Descriptor instead.
 func (*Target) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{89}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{90}
 }
 
 func (x *Target) GetDatabase() string {
@@ -6747,7 +6909,7 @@ type RelationDescriptor struct {
 
 func (x *RelationDescriptor) Reset() {
 	*x = RelationDescriptor{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[90]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[91]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6759,7 +6921,7 @@ func (x *RelationDescriptor) String() string {
 func (*RelationDescriptor) ProtoMessage() {}
 
 func (x *RelationDescriptor) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[90]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[91]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6772,7 +6934,7 @@ func (x *RelationDescriptor) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RelationDescriptor.ProtoReflect.Descriptor instead.
 func (*RelationDescriptor) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{90}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{91}
 }
 
 func (x *RelationDescriptor) GetDescription() string {
@@ -6829,7 +6991,7 @@ type CompilationResultAction struct {
 
 func (x *CompilationResultAction) Reset() {
 	*x = CompilationResultAction{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[91]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[92]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6841,7 +7003,7 @@ func (x *CompilationResultAction) String() string {
 func (*CompilationResultAction) ProtoMessage() {}
 
 func (x *CompilationResultAction) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[91]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[92]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6854,7 +7016,7 @@ func (x *CompilationResultAction) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CompilationResultAction.ProtoReflect.Descriptor instead.
 func (*CompilationResultAction) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{91}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{92}
 }
 
 func (x *CompilationResultAction) GetCompiledObject() isCompilationResultAction_CompiledObject {
@@ -7034,7 +7196,7 @@ type QueryCompilationResultActionsRequest struct {
 
 func (x *QueryCompilationResultActionsRequest) Reset() {
 	*x = QueryCompilationResultActionsRequest{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[92]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[93]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7046,7 +7208,7 @@ func (x *QueryCompilationResultActionsRequest) String() string {
 func (*QueryCompilationResultActionsRequest) ProtoMessage() {}
 
 func (x *QueryCompilationResultActionsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[92]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[93]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7059,7 +7221,7 @@ func (x *QueryCompilationResultActionsRequest) ProtoReflect() protoreflect.Messa
 
 // Deprecated: Use QueryCompilationResultActionsRequest.ProtoReflect.Descriptor instead.
 func (*QueryCompilationResultActionsRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{92}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{93}
 }
 
 func (x *QueryCompilationResultActionsRequest) GetName() string {
@@ -7104,7 +7266,7 @@ type QueryCompilationResultActionsResponse struct {
 
 func (x *QueryCompilationResultActionsResponse) Reset() {
 	*x = QueryCompilationResultActionsResponse{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[93]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[94]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7116,7 +7278,7 @@ func (x *QueryCompilationResultActionsResponse) String() string {
 func (*QueryCompilationResultActionsResponse) ProtoMessage() {}
 
 func (x *QueryCompilationResultActionsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[93]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[94]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7129,7 +7291,7 @@ func (x *QueryCompilationResultActionsResponse) ProtoReflect() protoreflect.Mess
 
 // Deprecated: Use QueryCompilationResultActionsResponse.ProtoReflect.Descriptor instead.
 func (*QueryCompilationResultActionsResponse) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{93}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{94}
 }
 
 func (x *QueryCompilationResultActionsResponse) GetCompilationResultActions() []*CompilationResultAction {
@@ -7185,7 +7347,7 @@ type WorkflowConfig struct {
 
 func (x *WorkflowConfig) Reset() {
 	*x = WorkflowConfig{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[94]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[95]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7197,7 +7359,7 @@ func (x *WorkflowConfig) String() string {
 func (*WorkflowConfig) ProtoMessage() {}
 
 func (x *WorkflowConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[94]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[95]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7210,7 +7372,7 @@ func (x *WorkflowConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkflowConfig.ProtoReflect.Descriptor instead.
 func (*WorkflowConfig) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{94}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{95}
 }
 
 func (x *WorkflowConfig) GetName() string {
@@ -7319,7 +7481,7 @@ type InvocationConfig struct {
 
 func (x *InvocationConfig) Reset() {
 	*x = InvocationConfig{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[95]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[96]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7331,7 +7493,7 @@ func (x *InvocationConfig) String() string {
 func (*InvocationConfig) ProtoMessage() {}
 
 func (x *InvocationConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[95]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[96]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7344,7 +7506,7 @@ func (x *InvocationConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use InvocationConfig.ProtoReflect.Descriptor instead.
 func (*InvocationConfig) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{95}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{96}
 }
 
 func (x *InvocationConfig) GetIncludedTargets() []*Target {
@@ -7440,7 +7602,7 @@ type ListWorkflowConfigsRequest struct {
 
 func (x *ListWorkflowConfigsRequest) Reset() {
 	*x = ListWorkflowConfigsRequest{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[96]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[97]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7452,7 +7614,7 @@ func (x *ListWorkflowConfigsRequest) String() string {
 func (*ListWorkflowConfigsRequest) ProtoMessage() {}
 
 func (x *ListWorkflowConfigsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[96]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[97]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7465,7 +7627,7 @@ func (x *ListWorkflowConfigsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListWorkflowConfigsRequest.ProtoReflect.Descriptor instead.
 func (*ListWorkflowConfigsRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{96}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{97}
 }
 
 func (x *ListWorkflowConfigsRequest) GetParent() string {
@@ -7505,7 +7667,7 @@ type ListWorkflowConfigsResponse struct {
 
 func (x *ListWorkflowConfigsResponse) Reset() {
 	*x = ListWorkflowConfigsResponse{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[97]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[98]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7517,7 +7679,7 @@ func (x *ListWorkflowConfigsResponse) String() string {
 func (*ListWorkflowConfigsResponse) ProtoMessage() {}
 
 func (x *ListWorkflowConfigsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[97]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[98]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7530,7 +7692,7 @@ func (x *ListWorkflowConfigsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListWorkflowConfigsResponse.ProtoReflect.Descriptor instead.
 func (*ListWorkflowConfigsResponse) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{97}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{98}
 }
 
 func (x *ListWorkflowConfigsResponse) GetWorkflowConfigs() []*WorkflowConfig {
@@ -7565,7 +7727,7 @@ type GetWorkflowConfigRequest struct {
 
 func (x *GetWorkflowConfigRequest) Reset() {
 	*x = GetWorkflowConfigRequest{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[98]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[99]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7577,7 +7739,7 @@ func (x *GetWorkflowConfigRequest) String() string {
 func (*GetWorkflowConfigRequest) ProtoMessage() {}
 
 func (x *GetWorkflowConfigRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[98]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[99]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7590,7 +7752,7 @@ func (x *GetWorkflowConfigRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetWorkflowConfigRequest.ProtoReflect.Descriptor instead.
 func (*GetWorkflowConfigRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{98}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{99}
 }
 
 func (x *GetWorkflowConfigRequest) GetName() string {
@@ -7617,7 +7779,7 @@ type CreateWorkflowConfigRequest struct {
 
 func (x *CreateWorkflowConfigRequest) Reset() {
 	*x = CreateWorkflowConfigRequest{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[99]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[100]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7629,7 +7791,7 @@ func (x *CreateWorkflowConfigRequest) String() string {
 func (*CreateWorkflowConfigRequest) ProtoMessage() {}
 
 func (x *CreateWorkflowConfigRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[99]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[100]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7642,7 +7804,7 @@ func (x *CreateWorkflowConfigRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateWorkflowConfigRequest.ProtoReflect.Descriptor instead.
 func (*CreateWorkflowConfigRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{99}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{100}
 }
 
 func (x *CreateWorkflowConfigRequest) GetParent() string {
@@ -7680,7 +7842,7 @@ type UpdateWorkflowConfigRequest struct {
 
 func (x *UpdateWorkflowConfigRequest) Reset() {
 	*x = UpdateWorkflowConfigRequest{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[100]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[101]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7692,7 +7854,7 @@ func (x *UpdateWorkflowConfigRequest) String() string {
 func (*UpdateWorkflowConfigRequest) ProtoMessage() {}
 
 func (x *UpdateWorkflowConfigRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[100]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[101]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7705,7 +7867,7 @@ func (x *UpdateWorkflowConfigRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateWorkflowConfigRequest.ProtoReflect.Descriptor instead.
 func (*UpdateWorkflowConfigRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{100}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{101}
 }
 
 func (x *UpdateWorkflowConfigRequest) GetUpdateMask() *fieldmaskpb.FieldMask {
@@ -7733,7 +7895,7 @@ type DeleteWorkflowConfigRequest struct {
 
 func (x *DeleteWorkflowConfigRequest) Reset() {
 	*x = DeleteWorkflowConfigRequest{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[101]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[102]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7745,7 +7907,7 @@ func (x *DeleteWorkflowConfigRequest) String() string {
 func (*DeleteWorkflowConfigRequest) ProtoMessage() {}
 
 func (x *DeleteWorkflowConfigRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[101]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[102]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7758,7 +7920,7 @@ func (x *DeleteWorkflowConfigRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteWorkflowConfigRequest.ProtoReflect.Descriptor instead.
 func (*DeleteWorkflowConfigRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{101}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{102}
 }
 
 func (x *DeleteWorkflowConfigRequest) GetName() string {
@@ -7809,7 +7971,7 @@ type WorkflowInvocation struct {
 
 func (x *WorkflowInvocation) Reset() {
 	*x = WorkflowInvocation{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[102]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[103]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7821,7 +7983,7 @@ func (x *WorkflowInvocation) String() string {
 func (*WorkflowInvocation) ProtoMessage() {}
 
 func (x *WorkflowInvocation) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[102]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[103]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7834,7 +7996,7 @@ func (x *WorkflowInvocation) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkflowInvocation.ProtoReflect.Descriptor instead.
 func (*WorkflowInvocation) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{102}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{103}
 }
 
 func (x *WorkflowInvocation) GetCompilationSource() isWorkflowInvocation_CompilationSource {
@@ -7975,7 +8137,7 @@ type ListWorkflowInvocationsRequest struct {
 
 func (x *ListWorkflowInvocationsRequest) Reset() {
 	*x = ListWorkflowInvocationsRequest{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[103]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[104]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7987,7 +8149,7 @@ func (x *ListWorkflowInvocationsRequest) String() string {
 func (*ListWorkflowInvocationsRequest) ProtoMessage() {}
 
 func (x *ListWorkflowInvocationsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[103]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[104]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8000,7 +8162,7 @@ func (x *ListWorkflowInvocationsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListWorkflowInvocationsRequest.ProtoReflect.Descriptor instead.
 func (*ListWorkflowInvocationsRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{103}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{104}
 }
 
 func (x *ListWorkflowInvocationsRequest) GetParent() string {
@@ -8054,7 +8216,7 @@ type ListWorkflowInvocationsResponse struct {
 
 func (x *ListWorkflowInvocationsResponse) Reset() {
 	*x = ListWorkflowInvocationsResponse{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[104]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[105]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8066,7 +8228,7 @@ func (x *ListWorkflowInvocationsResponse) String() string {
 func (*ListWorkflowInvocationsResponse) ProtoMessage() {}
 
 func (x *ListWorkflowInvocationsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[104]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[105]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8079,7 +8241,7 @@ func (x *ListWorkflowInvocationsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListWorkflowInvocationsResponse.ProtoReflect.Descriptor instead.
 func (*ListWorkflowInvocationsResponse) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{104}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{105}
 }
 
 func (x *ListWorkflowInvocationsResponse) GetWorkflowInvocations() []*WorkflowInvocation {
@@ -8114,7 +8276,7 @@ type GetWorkflowInvocationRequest struct {
 
 func (x *GetWorkflowInvocationRequest) Reset() {
 	*x = GetWorkflowInvocationRequest{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[105]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[106]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8126,7 +8288,7 @@ func (x *GetWorkflowInvocationRequest) String() string {
 func (*GetWorkflowInvocationRequest) ProtoMessage() {}
 
 func (x *GetWorkflowInvocationRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[105]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[106]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8139,7 +8301,7 @@ func (x *GetWorkflowInvocationRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetWorkflowInvocationRequest.ProtoReflect.Descriptor instead.
 func (*GetWorkflowInvocationRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{105}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{106}
 }
 
 func (x *GetWorkflowInvocationRequest) GetName() string {
@@ -8163,7 +8325,7 @@ type CreateWorkflowInvocationRequest struct {
 
 func (x *CreateWorkflowInvocationRequest) Reset() {
 	*x = CreateWorkflowInvocationRequest{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[106]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[107]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8175,7 +8337,7 @@ func (x *CreateWorkflowInvocationRequest) String() string {
 func (*CreateWorkflowInvocationRequest) ProtoMessage() {}
 
 func (x *CreateWorkflowInvocationRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[106]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[107]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8188,7 +8350,7 @@ func (x *CreateWorkflowInvocationRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateWorkflowInvocationRequest.ProtoReflect.Descriptor instead.
 func (*CreateWorkflowInvocationRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{106}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{107}
 }
 
 func (x *CreateWorkflowInvocationRequest) GetParent() string {
@@ -8216,7 +8378,7 @@ type DeleteWorkflowInvocationRequest struct {
 
 func (x *DeleteWorkflowInvocationRequest) Reset() {
 	*x = DeleteWorkflowInvocationRequest{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[107]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[108]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8228,7 +8390,7 @@ func (x *DeleteWorkflowInvocationRequest) String() string {
 func (*DeleteWorkflowInvocationRequest) ProtoMessage() {}
 
 func (x *DeleteWorkflowInvocationRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[107]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[108]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8241,7 +8403,7 @@ func (x *DeleteWorkflowInvocationRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteWorkflowInvocationRequest.ProtoReflect.Descriptor instead.
 func (*DeleteWorkflowInvocationRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{107}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{108}
 }
 
 func (x *DeleteWorkflowInvocationRequest) GetName() string {
@@ -8262,7 +8424,7 @@ type CancelWorkflowInvocationRequest struct {
 
 func (x *CancelWorkflowInvocationRequest) Reset() {
 	*x = CancelWorkflowInvocationRequest{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[108]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[109]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8274,7 +8436,7 @@ func (x *CancelWorkflowInvocationRequest) String() string {
 func (*CancelWorkflowInvocationRequest) ProtoMessage() {}
 
 func (x *CancelWorkflowInvocationRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[108]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[109]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8287,7 +8449,7 @@ func (x *CancelWorkflowInvocationRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CancelWorkflowInvocationRequest.ProtoReflect.Descriptor instead.
 func (*CancelWorkflowInvocationRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{108}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{109}
 }
 
 func (x *CancelWorkflowInvocationRequest) GetName() string {
@@ -8306,7 +8468,7 @@ type CancelWorkflowInvocationResponse struct {
 
 func (x *CancelWorkflowInvocationResponse) Reset() {
 	*x = CancelWorkflowInvocationResponse{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[109]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[110]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8318,7 +8480,7 @@ func (x *CancelWorkflowInvocationResponse) String() string {
 func (*CancelWorkflowInvocationResponse) ProtoMessage() {}
 
 func (x *CancelWorkflowInvocationResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[109]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[110]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8331,7 +8493,7 @@ func (x *CancelWorkflowInvocationResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CancelWorkflowInvocationResponse.ProtoReflect.Descriptor instead.
 func (*CancelWorkflowInvocationResponse) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{109}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{110}
 }
 
 // Represents a single action in a workflow invocation.
@@ -8373,7 +8535,7 @@ type WorkflowInvocationAction struct {
 
 func (x *WorkflowInvocationAction) Reset() {
 	*x = WorkflowInvocationAction{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[110]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[111]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8385,7 +8547,7 @@ func (x *WorkflowInvocationAction) String() string {
 func (*WorkflowInvocationAction) ProtoMessage() {}
 
 func (x *WorkflowInvocationAction) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[110]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[111]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8398,7 +8560,7 @@ func (x *WorkflowInvocationAction) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkflowInvocationAction.ProtoReflect.Descriptor instead.
 func (*WorkflowInvocationAction) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{110}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{111}
 }
 
 func (x *WorkflowInvocationAction) GetAction() isWorkflowInvocationAction_Action {
@@ -8541,7 +8703,7 @@ type QueryWorkflowInvocationActionsRequest struct {
 
 func (x *QueryWorkflowInvocationActionsRequest) Reset() {
 	*x = QueryWorkflowInvocationActionsRequest{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[111]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[112]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8553,7 +8715,7 @@ func (x *QueryWorkflowInvocationActionsRequest) String() string {
 func (*QueryWorkflowInvocationActionsRequest) ProtoMessage() {}
 
 func (x *QueryWorkflowInvocationActionsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[111]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[112]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8566,7 +8728,7 @@ func (x *QueryWorkflowInvocationActionsRequest) ProtoReflect() protoreflect.Mess
 
 // Deprecated: Use QueryWorkflowInvocationActionsRequest.ProtoReflect.Descriptor instead.
 func (*QueryWorkflowInvocationActionsRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{111}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{112}
 }
 
 func (x *QueryWorkflowInvocationActionsRequest) GetName() string {
@@ -8604,7 +8766,7 @@ type QueryWorkflowInvocationActionsResponse struct {
 
 func (x *QueryWorkflowInvocationActionsResponse) Reset() {
 	*x = QueryWorkflowInvocationActionsResponse{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[112]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[113]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8616,7 +8778,7 @@ func (x *QueryWorkflowInvocationActionsResponse) String() string {
 func (*QueryWorkflowInvocationActionsResponse) ProtoMessage() {}
 
 func (x *QueryWorkflowInvocationActionsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[112]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[113]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8629,7 +8791,7 @@ func (x *QueryWorkflowInvocationActionsResponse) ProtoReflect() protoreflect.Mes
 
 // Deprecated: Use QueryWorkflowInvocationActionsResponse.ProtoReflect.Descriptor instead.
 func (*QueryWorkflowInvocationActionsResponse) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{112}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{113}
 }
 
 func (x *QueryWorkflowInvocationActionsResponse) GetWorkflowInvocationActions() []*WorkflowInvocationAction {
@@ -8664,7 +8826,7 @@ type Config struct {
 
 func (x *Config) Reset() {
 	*x = Config{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[113]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[114]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8676,7 +8838,7 @@ func (x *Config) String() string {
 func (*Config) ProtoMessage() {}
 
 func (x *Config) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[113]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[114]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8689,7 +8851,7 @@ func (x *Config) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Config.ProtoReflect.Descriptor instead.
 func (*Config) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{113}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{114}
 }
 
 func (x *Config) GetName() string {
@@ -8724,7 +8886,7 @@ type GetConfigRequest struct {
 
 func (x *GetConfigRequest) Reset() {
 	*x = GetConfigRequest{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[114]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[115]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8736,7 +8898,7 @@ func (x *GetConfigRequest) String() string {
 func (*GetConfigRequest) ProtoMessage() {}
 
 func (x *GetConfigRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[114]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[115]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8749,7 +8911,7 @@ func (x *GetConfigRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetConfigRequest.ProtoReflect.Descriptor instead.
 func (*GetConfigRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{114}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{115}
 }
 
 func (x *GetConfigRequest) GetName() string {
@@ -8772,7 +8934,7 @@ type UpdateConfigRequest struct {
 
 func (x *UpdateConfigRequest) Reset() {
 	*x = UpdateConfigRequest{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[115]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[116]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8784,7 +8946,7 @@ func (x *UpdateConfigRequest) String() string {
 func (*UpdateConfigRequest) ProtoMessage() {}
 
 func (x *UpdateConfigRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[115]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[116]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8797,7 +8959,7 @@ func (x *UpdateConfigRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateConfigRequest.ProtoReflect.Descriptor instead.
 func (*UpdateConfigRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{115}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{116}
 }
 
 func (x *UpdateConfigRequest) GetConfig() *Config {
@@ -8850,7 +9012,7 @@ type Folder struct {
 
 func (x *Folder) Reset() {
 	*x = Folder{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[116]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[117]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8862,7 +9024,7 @@ func (x *Folder) String() string {
 func (*Folder) ProtoMessage() {}
 
 func (x *Folder) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[116]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[117]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8875,7 +9037,7 @@ func (x *Folder) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Folder.ProtoReflect.Descriptor instead.
 func (*Folder) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{116}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{117}
 }
 
 func (x *Folder) GetName() string {
@@ -8948,7 +9110,7 @@ type CreateFolderRequest struct {
 
 func (x *CreateFolderRequest) Reset() {
 	*x = CreateFolderRequest{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[117]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[118]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8960,7 +9122,7 @@ func (x *CreateFolderRequest) String() string {
 func (*CreateFolderRequest) ProtoMessage() {}
 
 func (x *CreateFolderRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[117]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[118]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8973,7 +9135,7 @@ func (x *CreateFolderRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateFolderRequest.ProtoReflect.Descriptor instead.
 func (*CreateFolderRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{117}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{118}
 }
 
 func (x *CreateFolderRequest) GetParent() string {
@@ -9005,7 +9167,7 @@ type MoveFolderRequest struct {
 
 func (x *MoveFolderRequest) Reset() {
 	*x = MoveFolderRequest{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[118]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[119]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9017,7 +9179,7 @@ func (x *MoveFolderRequest) String() string {
 func (*MoveFolderRequest) ProtoMessage() {}
 
 func (x *MoveFolderRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[118]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[119]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9030,7 +9192,7 @@ func (x *MoveFolderRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MoveFolderRequest.ProtoReflect.Descriptor instead.
 func (*MoveFolderRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{118}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{119}
 }
 
 func (x *MoveFolderRequest) GetName() string {
@@ -9058,7 +9220,7 @@ type GetFolderRequest struct {
 
 func (x *GetFolderRequest) Reset() {
 	*x = GetFolderRequest{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[119]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[120]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9070,7 +9232,7 @@ func (x *GetFolderRequest) String() string {
 func (*GetFolderRequest) ProtoMessage() {}
 
 func (x *GetFolderRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[119]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[120]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9083,7 +9245,7 @@ func (x *GetFolderRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetFolderRequest.ProtoReflect.Descriptor instead.
 func (*GetFolderRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{119}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{120}
 }
 
 func (x *GetFolderRequest) GetName() string {
@@ -9109,7 +9271,7 @@ type UpdateFolderRequest struct {
 
 func (x *UpdateFolderRequest) Reset() {
 	*x = UpdateFolderRequest{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[120]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[121]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9121,7 +9283,7 @@ func (x *UpdateFolderRequest) String() string {
 func (*UpdateFolderRequest) ProtoMessage() {}
 
 func (x *UpdateFolderRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[120]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[121]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9134,7 +9296,7 @@ func (x *UpdateFolderRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateFolderRequest.ProtoReflect.Descriptor instead.
 func (*UpdateFolderRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{120}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{121}
 }
 
 func (x *UpdateFolderRequest) GetUpdateMask() *fieldmaskpb.FieldMask {
@@ -9162,7 +9324,7 @@ type DeleteFolderRequest struct {
 
 func (x *DeleteFolderRequest) Reset() {
 	*x = DeleteFolderRequest{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[121]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[122]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9174,7 +9336,7 @@ func (x *DeleteFolderRequest) String() string {
 func (*DeleteFolderRequest) ProtoMessage() {}
 
 func (x *DeleteFolderRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[121]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[122]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9187,7 +9349,7 @@ func (x *DeleteFolderRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteFolderRequest.ProtoReflect.Descriptor instead.
 func (*DeleteFolderRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{121}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{122}
 }
 
 func (x *DeleteFolderRequest) GetName() string {
@@ -9217,7 +9379,7 @@ type DeleteFolderTreeRequest struct {
 
 func (x *DeleteFolderTreeRequest) Reset() {
 	*x = DeleteFolderTreeRequest{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[122]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[123]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9229,7 +9391,7 @@ func (x *DeleteFolderTreeRequest) String() string {
 func (*DeleteFolderTreeRequest) ProtoMessage() {}
 
 func (x *DeleteFolderTreeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[122]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[123]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9242,7 +9404,7 @@ func (x *DeleteFolderTreeRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteFolderTreeRequest.ProtoReflect.Descriptor instead.
 func (*DeleteFolderTreeRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{122}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{123}
 }
 
 func (x *DeleteFolderTreeRequest) GetName() string {
@@ -9279,7 +9441,7 @@ type DeleteTeamFolderTreeRequest struct {
 
 func (x *DeleteTeamFolderTreeRequest) Reset() {
 	*x = DeleteTeamFolderTreeRequest{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[123]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[124]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9291,7 +9453,7 @@ func (x *DeleteTeamFolderTreeRequest) String() string {
 func (*DeleteTeamFolderTreeRequest) ProtoMessage() {}
 
 func (x *DeleteTeamFolderTreeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[123]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[124]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9304,7 +9466,7 @@ func (x *DeleteTeamFolderTreeRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteTeamFolderTreeRequest.ProtoReflect.Descriptor instead.
 func (*DeleteTeamFolderTreeRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{123}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{124}
 }
 
 func (x *DeleteTeamFolderTreeRequest) GetName() string {
@@ -9343,7 +9505,7 @@ type DeleteFolderTreeMetadata struct {
 
 func (x *DeleteFolderTreeMetadata) Reset() {
 	*x = DeleteFolderTreeMetadata{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[124]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[125]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9355,7 +9517,7 @@ func (x *DeleteFolderTreeMetadata) String() string {
 func (*DeleteFolderTreeMetadata) ProtoMessage() {}
 
 func (x *DeleteFolderTreeMetadata) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[124]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[125]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9368,7 +9530,7 @@ func (x *DeleteFolderTreeMetadata) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteFolderTreeMetadata.ProtoReflect.Descriptor instead.
 func (*DeleteFolderTreeMetadata) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{124}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{125}
 }
 
 func (x *DeleteFolderTreeMetadata) GetCreateTime() *timestamppb.Timestamp {
@@ -9445,7 +9607,7 @@ type QueryFolderContentsRequest struct {
 
 func (x *QueryFolderContentsRequest) Reset() {
 	*x = QueryFolderContentsRequest{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[125]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[126]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9457,7 +9619,7 @@ func (x *QueryFolderContentsRequest) String() string {
 func (*QueryFolderContentsRequest) ProtoMessage() {}
 
 func (x *QueryFolderContentsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[125]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[126]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9470,7 +9632,7 @@ func (x *QueryFolderContentsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use QueryFolderContentsRequest.ProtoReflect.Descriptor instead.
 func (*QueryFolderContentsRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{125}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{126}
 }
 
 func (x *QueryFolderContentsRequest) GetFolder() string {
@@ -9522,7 +9684,7 @@ type QueryFolderContentsResponse struct {
 
 func (x *QueryFolderContentsResponse) Reset() {
 	*x = QueryFolderContentsResponse{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[126]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[127]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9534,7 +9696,7 @@ func (x *QueryFolderContentsResponse) String() string {
 func (*QueryFolderContentsResponse) ProtoMessage() {}
 
 func (x *QueryFolderContentsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[126]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[127]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9547,7 +9709,7 @@ func (x *QueryFolderContentsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use QueryFolderContentsResponse.ProtoReflect.Descriptor instead.
 func (*QueryFolderContentsResponse) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{126}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{127}
 }
 
 func (x *QueryFolderContentsResponse) GetEntries() []*QueryFolderContentsResponse_FolderContentsEntry {
@@ -9602,7 +9764,7 @@ type QueryUserRootContentsRequest struct {
 
 func (x *QueryUserRootContentsRequest) Reset() {
 	*x = QueryUserRootContentsRequest{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[127]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[128]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9614,7 +9776,7 @@ func (x *QueryUserRootContentsRequest) String() string {
 func (*QueryUserRootContentsRequest) ProtoMessage() {}
 
 func (x *QueryUserRootContentsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[127]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[128]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9627,7 +9789,7 @@ func (x *QueryUserRootContentsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use QueryUserRootContentsRequest.ProtoReflect.Descriptor instead.
 func (*QueryUserRootContentsRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{127}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{128}
 }
 
 func (x *QueryUserRootContentsRequest) GetLocation() string {
@@ -9679,7 +9841,7 @@ type QueryUserRootContentsResponse struct {
 
 func (x *QueryUserRootContentsResponse) Reset() {
 	*x = QueryUserRootContentsResponse{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[128]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[129]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9691,7 +9853,7 @@ func (x *QueryUserRootContentsResponse) String() string {
 func (*QueryUserRootContentsResponse) ProtoMessage() {}
 
 func (x *QueryUserRootContentsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[128]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[129]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9704,7 +9866,7 @@ func (x *QueryUserRootContentsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use QueryUserRootContentsResponse.ProtoReflect.Descriptor instead.
 func (*QueryUserRootContentsResponse) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{128}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{129}
 }
 
 func (x *QueryUserRootContentsResponse) GetEntries() []*QueryUserRootContentsResponse_RootContentsEntry {
@@ -9746,7 +9908,7 @@ type TeamFolder struct {
 
 func (x *TeamFolder) Reset() {
 	*x = TeamFolder{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[129]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[130]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9758,7 +9920,7 @@ func (x *TeamFolder) String() string {
 func (*TeamFolder) ProtoMessage() {}
 
 func (x *TeamFolder) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[129]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[130]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9771,7 +9933,7 @@ func (x *TeamFolder) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TeamFolder.ProtoReflect.Descriptor instead.
 func (*TeamFolder) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{129}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{130}
 }
 
 func (x *TeamFolder) GetName() string {
@@ -9830,7 +9992,7 @@ type CreateTeamFolderRequest struct {
 
 func (x *CreateTeamFolderRequest) Reset() {
 	*x = CreateTeamFolderRequest{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[130]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[131]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9842,7 +10004,7 @@ func (x *CreateTeamFolderRequest) String() string {
 func (*CreateTeamFolderRequest) ProtoMessage() {}
 
 func (x *CreateTeamFolderRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[130]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[131]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9855,7 +10017,7 @@ func (x *CreateTeamFolderRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateTeamFolderRequest.ProtoReflect.Descriptor instead.
 func (*CreateTeamFolderRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{130}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{131}
 }
 
 func (x *CreateTeamFolderRequest) GetParent() string {
@@ -9883,7 +10045,7 @@ type GetTeamFolderRequest struct {
 
 func (x *GetTeamFolderRequest) Reset() {
 	*x = GetTeamFolderRequest{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[131]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[132]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9895,7 +10057,7 @@ func (x *GetTeamFolderRequest) String() string {
 func (*GetTeamFolderRequest) ProtoMessage() {}
 
 func (x *GetTeamFolderRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[131]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[132]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9908,7 +10070,7 @@ func (x *GetTeamFolderRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetTeamFolderRequest.ProtoReflect.Descriptor instead.
 func (*GetTeamFolderRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{131}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{132}
 }
 
 func (x *GetTeamFolderRequest) GetName() string {
@@ -9932,7 +10094,7 @@ type UpdateTeamFolderRequest struct {
 
 func (x *UpdateTeamFolderRequest) Reset() {
 	*x = UpdateTeamFolderRequest{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[132]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[133]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9944,7 +10106,7 @@ func (x *UpdateTeamFolderRequest) String() string {
 func (*UpdateTeamFolderRequest) ProtoMessage() {}
 
 func (x *UpdateTeamFolderRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[132]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[133]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9957,7 +10119,7 @@ func (x *UpdateTeamFolderRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateTeamFolderRequest.ProtoReflect.Descriptor instead.
 func (*UpdateTeamFolderRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{132}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{133}
 }
 
 func (x *UpdateTeamFolderRequest) GetUpdateMask() *fieldmaskpb.FieldMask {
@@ -9985,7 +10147,7 @@ type DeleteTeamFolderRequest struct {
 
 func (x *DeleteTeamFolderRequest) Reset() {
 	*x = DeleteTeamFolderRequest{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[133]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[134]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9997,7 +10159,7 @@ func (x *DeleteTeamFolderRequest) String() string {
 func (*DeleteTeamFolderRequest) ProtoMessage() {}
 
 func (x *DeleteTeamFolderRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[133]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[134]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10010,7 +10172,7 @@ func (x *DeleteTeamFolderRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteTeamFolderRequest.ProtoReflect.Descriptor instead.
 func (*DeleteTeamFolderRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{133}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{134}
 }
 
 func (x *DeleteTeamFolderRequest) GetName() string {
@@ -10059,7 +10221,7 @@ type QueryTeamFolderContentsRequest struct {
 
 func (x *QueryTeamFolderContentsRequest) Reset() {
 	*x = QueryTeamFolderContentsRequest{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[134]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[135]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10071,7 +10233,7 @@ func (x *QueryTeamFolderContentsRequest) String() string {
 func (*QueryTeamFolderContentsRequest) ProtoMessage() {}
 
 func (x *QueryTeamFolderContentsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[134]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[135]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10084,7 +10246,7 @@ func (x *QueryTeamFolderContentsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use QueryTeamFolderContentsRequest.ProtoReflect.Descriptor instead.
 func (*QueryTeamFolderContentsRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{134}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{135}
 }
 
 func (x *QueryTeamFolderContentsRequest) GetTeamFolder() string {
@@ -10136,7 +10298,7 @@ type QueryTeamFolderContentsResponse struct {
 
 func (x *QueryTeamFolderContentsResponse) Reset() {
 	*x = QueryTeamFolderContentsResponse{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[135]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[136]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10148,7 +10310,7 @@ func (x *QueryTeamFolderContentsResponse) String() string {
 func (*QueryTeamFolderContentsResponse) ProtoMessage() {}
 
 func (x *QueryTeamFolderContentsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[135]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[136]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10161,7 +10323,7 @@ func (x *QueryTeamFolderContentsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use QueryTeamFolderContentsResponse.ProtoReflect.Descriptor instead.
 func (*QueryTeamFolderContentsResponse) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{135}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{136}
 }
 
 func (x *QueryTeamFolderContentsResponse) GetEntries() []*QueryTeamFolderContentsResponse_TeamFolderContentsEntry {
@@ -10215,7 +10377,7 @@ type SearchTeamFoldersRequest struct {
 
 func (x *SearchTeamFoldersRequest) Reset() {
 	*x = SearchTeamFoldersRequest{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[136]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[137]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10227,7 +10389,7 @@ func (x *SearchTeamFoldersRequest) String() string {
 func (*SearchTeamFoldersRequest) ProtoMessage() {}
 
 func (x *SearchTeamFoldersRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[136]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[137]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10240,7 +10402,7 @@ func (x *SearchTeamFoldersRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SearchTeamFoldersRequest.ProtoReflect.Descriptor instead.
 func (*SearchTeamFoldersRequest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{136}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{137}
 }
 
 func (x *SearchTeamFoldersRequest) GetLocation() string {
@@ -10292,7 +10454,7 @@ type SearchTeamFoldersResponse struct {
 
 func (x *SearchTeamFoldersResponse) Reset() {
 	*x = SearchTeamFoldersResponse{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[137]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[138]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10304,7 +10466,7 @@ func (x *SearchTeamFoldersResponse) String() string {
 func (*SearchTeamFoldersResponse) ProtoMessage() {}
 
 func (x *SearchTeamFoldersResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[137]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[138]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10317,7 +10479,7 @@ func (x *SearchTeamFoldersResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SearchTeamFoldersResponse.ProtoReflect.Descriptor instead.
 func (*SearchTeamFoldersResponse) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{137}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{138}
 }
 
 func (x *SearchTeamFoldersResponse) GetResults() []*SearchTeamFoldersResponse_TeamFolderSearchResult {
@@ -10354,7 +10516,7 @@ type MoveFolderMetadata struct {
 
 func (x *MoveFolderMetadata) Reset() {
 	*x = MoveFolderMetadata{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[138]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[139]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10366,7 +10528,7 @@ func (x *MoveFolderMetadata) String() string {
 func (*MoveFolderMetadata) ProtoMessage() {}
 
 func (x *MoveFolderMetadata) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[138]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[139]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10379,7 +10541,7 @@ func (x *MoveFolderMetadata) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MoveFolderMetadata.ProtoReflect.Descriptor instead.
 func (*MoveFolderMetadata) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{138}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{139}
 }
 
 func (x *MoveFolderMetadata) GetCreateTime() *timestamppb.Timestamp {
@@ -10437,7 +10599,7 @@ type MoveRepositoryMetadata struct {
 
 func (x *MoveRepositoryMetadata) Reset() {
 	*x = MoveRepositoryMetadata{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[139]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[140]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10449,7 +10611,7 @@ func (x *MoveRepositoryMetadata) String() string {
 func (*MoveRepositoryMetadata) ProtoMessage() {}
 
 func (x *MoveRepositoryMetadata) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[139]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[140]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10462,7 +10624,7 @@ func (x *MoveRepositoryMetadata) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MoveRepositoryMetadata.ProtoReflect.Descriptor instead.
 func (*MoveRepositoryMetadata) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{139}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{140}
 }
 
 func (x *MoveRepositoryMetadata) GetCreateTime() *timestamppb.Timestamp {
@@ -10533,7 +10695,7 @@ type Repository_GitRemoteSettings struct {
 
 func (x *Repository_GitRemoteSettings) Reset() {
 	*x = Repository_GitRemoteSettings{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[140]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[141]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10545,7 +10707,7 @@ func (x *Repository_GitRemoteSettings) String() string {
 func (*Repository_GitRemoteSettings) ProtoMessage() {}
 
 func (x *Repository_GitRemoteSettings) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[140]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[141]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10627,7 +10789,7 @@ type Repository_WorkspaceCompilationOverrides struct {
 
 func (x *Repository_WorkspaceCompilationOverrides) Reset() {
 	*x = Repository_WorkspaceCompilationOverrides{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[141]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[142]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10639,7 +10801,7 @@ func (x *Repository_WorkspaceCompilationOverrides) String() string {
 func (*Repository_WorkspaceCompilationOverrides) ProtoMessage() {}
 
 func (x *Repository_WorkspaceCompilationOverrides) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[141]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[142]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10687,7 +10849,7 @@ type Repository_EndUserAuthConfig struct {
 
 func (x *Repository_EndUserAuthConfig) Reset() {
 	*x = Repository_EndUserAuthConfig{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[142]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[143]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10699,7 +10861,7 @@ func (x *Repository_EndUserAuthConfig) String() string {
 func (*Repository_EndUserAuthConfig) ProtoMessage() {}
 
 func (x *Repository_EndUserAuthConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[142]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[143]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10738,7 +10900,7 @@ type Repository_GitRemoteSettings_SshAuthenticationConfig struct {
 
 func (x *Repository_GitRemoteSettings_SshAuthenticationConfig) Reset() {
 	*x = Repository_GitRemoteSettings_SshAuthenticationConfig{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[144]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[145]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10750,7 +10912,7 @@ func (x *Repository_GitRemoteSettings_SshAuthenticationConfig) String() string {
 func (*Repository_GitRemoteSettings_SshAuthenticationConfig) ProtoMessage() {}
 
 func (x *Repository_GitRemoteSettings_SshAuthenticationConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[144]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[145]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10796,7 +10958,7 @@ type CommitRepositoryChangesRequest_FileOperation struct {
 
 func (x *CommitRepositoryChangesRequest_FileOperation) Reset() {
 	*x = CommitRepositoryChangesRequest_FileOperation{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[145]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[146]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10808,7 +10970,7 @@ func (x *CommitRepositoryChangesRequest_FileOperation) String() string {
 func (*CommitRepositoryChangesRequest_FileOperation) ProtoMessage() {}
 
 func (x *CommitRepositoryChangesRequest_FileOperation) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[145]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[146]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10880,7 +11042,7 @@ type CommitRepositoryChangesRequest_FileOperation_WriteFile struct {
 
 func (x *CommitRepositoryChangesRequest_FileOperation_WriteFile) Reset() {
 	*x = CommitRepositoryChangesRequest_FileOperation_WriteFile{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[147]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[148]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10892,7 +11054,7 @@ func (x *CommitRepositoryChangesRequest_FileOperation_WriteFile) String() string
 func (*CommitRepositoryChangesRequest_FileOperation_WriteFile) ProtoMessage() {}
 
 func (x *CommitRepositoryChangesRequest_FileOperation_WriteFile) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[147]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[148]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10924,7 +11086,7 @@ type CommitRepositoryChangesRequest_FileOperation_DeleteFile struct {
 
 func (x *CommitRepositoryChangesRequest_FileOperation_DeleteFile) Reset() {
 	*x = CommitRepositoryChangesRequest_FileOperation_DeleteFile{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[148]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[149]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10936,7 +11098,7 @@ func (x *CommitRepositoryChangesRequest_FileOperation_DeleteFile) String() strin
 func (*CommitRepositoryChangesRequest_FileOperation_DeleteFile) ProtoMessage() {}
 
 func (x *CommitRepositoryChangesRequest_FileOperation_DeleteFile) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[148]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[149]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10965,7 +11127,7 @@ type FetchFileGitStatusesResponse_UncommittedFileChange struct {
 
 func (x *FetchFileGitStatusesResponse_UncommittedFileChange) Reset() {
 	*x = FetchFileGitStatusesResponse_UncommittedFileChange{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[149]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[150]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10977,7 +11139,7 @@ func (x *FetchFileGitStatusesResponse_UncommittedFileChange) String() string {
 func (*FetchFileGitStatusesResponse_UncommittedFileChange) ProtoMessage() {}
 
 func (x *FetchFileGitStatusesResponse_UncommittedFileChange) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[149]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[150]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10990,7 +11152,7 @@ func (x *FetchFileGitStatusesResponse_UncommittedFileChange) ProtoReflect() prot
 
 // Deprecated: Use FetchFileGitStatusesResponse_UncommittedFileChange.ProtoReflect.Descriptor instead.
 func (*FetchFileGitStatusesResponse_UncommittedFileChange) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{37, 0}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{38, 0}
 }
 
 func (x *FetchFileGitStatusesResponse_UncommittedFileChange) GetPath() string {
@@ -11026,7 +11188,7 @@ type ReleaseConfig_ScheduledReleaseRecord struct {
 
 func (x *ReleaseConfig_ScheduledReleaseRecord) Reset() {
 	*x = ReleaseConfig_ScheduledReleaseRecord{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[150]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[151]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11038,7 +11200,7 @@ func (x *ReleaseConfig_ScheduledReleaseRecord) String() string {
 func (*ReleaseConfig_ScheduledReleaseRecord) ProtoMessage() {}
 
 func (x *ReleaseConfig_ScheduledReleaseRecord) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[150]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[151]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11051,7 +11213,7 @@ func (x *ReleaseConfig_ScheduledReleaseRecord) ProtoReflect() protoreflect.Messa
 
 // Deprecated: Use ReleaseConfig_ScheduledReleaseRecord.ProtoReflect.Descriptor instead.
 func (*ReleaseConfig_ScheduledReleaseRecord) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{71, 0}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{72, 0}
 }
 
 func (x *ReleaseConfig_ScheduledReleaseRecord) GetResult() isReleaseConfig_ScheduledReleaseRecord_Result {
@@ -11128,7 +11290,7 @@ type CompilationResult_CompilationError struct {
 
 func (x *CompilationResult_CompilationError) Reset() {
 	*x = CompilationResult_CompilationError{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[151]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[152]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11140,7 +11302,7 @@ func (x *CompilationResult_CompilationError) String() string {
 func (*CompilationResult_CompilationError) ProtoMessage() {}
 
 func (x *CompilationResult_CompilationError) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[151]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[152]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11153,7 +11315,7 @@ func (x *CompilationResult_CompilationError) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use CompilationResult_CompilationError.ProtoReflect.Descriptor instead.
 func (*CompilationResult_CompilationError) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{78, 0}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{79, 0}
 }
 
 func (x *CompilationResult_CompilationError) GetMessage() string {
@@ -11200,7 +11362,7 @@ type RelationDescriptor_ColumnDescriptor struct {
 
 func (x *RelationDescriptor_ColumnDescriptor) Reset() {
 	*x = RelationDescriptor_ColumnDescriptor{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[153]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[154]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11212,7 +11374,7 @@ func (x *RelationDescriptor_ColumnDescriptor) String() string {
 func (*RelationDescriptor_ColumnDescriptor) ProtoMessage() {}
 
 func (x *RelationDescriptor_ColumnDescriptor) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[153]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[154]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11225,7 +11387,7 @@ func (x *RelationDescriptor_ColumnDescriptor) ProtoReflect() protoreflect.Messag
 
 // Deprecated: Use RelationDescriptor_ColumnDescriptor.ProtoReflect.Descriptor instead.
 func (*RelationDescriptor_ColumnDescriptor) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{90, 0}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{91, 0}
 }
 
 func (x *RelationDescriptor_ColumnDescriptor) GetPath() []string {
@@ -11305,7 +11467,7 @@ type CompilationResultAction_Relation struct {
 
 func (x *CompilationResultAction_Relation) Reset() {
 	*x = CompilationResultAction_Relation{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[155]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[156]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11317,7 +11479,7 @@ func (x *CompilationResultAction_Relation) String() string {
 func (*CompilationResultAction_Relation) ProtoMessage() {}
 
 func (x *CompilationResultAction_Relation) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[155]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[156]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11330,7 +11492,7 @@ func (x *CompilationResultAction_Relation) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CompilationResultAction_Relation.ProtoReflect.Descriptor instead.
 func (*CompilationResultAction_Relation) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{91, 0}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{92, 0}
 }
 
 func (x *CompilationResultAction_Relation) GetDependencyTargets() []*Target {
@@ -11482,7 +11644,7 @@ type CompilationResultAction_Operations struct {
 
 func (x *CompilationResultAction_Operations) Reset() {
 	*x = CompilationResultAction_Operations{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[156]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[157]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11494,7 +11656,7 @@ func (x *CompilationResultAction_Operations) String() string {
 func (*CompilationResultAction_Operations) ProtoMessage() {}
 
 func (x *CompilationResultAction_Operations) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[156]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[157]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11507,7 +11669,7 @@ func (x *CompilationResultAction_Operations) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use CompilationResultAction_Operations.ProtoReflect.Descriptor instead.
 func (*CompilationResultAction_Operations) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{91, 1}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{92, 1}
 }
 
 func (x *CompilationResultAction_Operations) GetDependencyTargets() []*Target {
@@ -11577,7 +11739,7 @@ type CompilationResultAction_Assertion struct {
 
 func (x *CompilationResultAction_Assertion) Reset() {
 	*x = CompilationResultAction_Assertion{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[157]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[158]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11589,7 +11751,7 @@ func (x *CompilationResultAction_Assertion) String() string {
 func (*CompilationResultAction_Assertion) ProtoMessage() {}
 
 func (x *CompilationResultAction_Assertion) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[157]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[158]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11602,7 +11764,7 @@ func (x *CompilationResultAction_Assertion) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use CompilationResultAction_Assertion.ProtoReflect.Descriptor instead.
 func (*CompilationResultAction_Assertion) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{91, 2}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{92, 2}
 }
 
 func (x *CompilationResultAction_Assertion) GetDependencyTargets() []*Target {
@@ -11660,7 +11822,7 @@ type CompilationResultAction_Declaration struct {
 
 func (x *CompilationResultAction_Declaration) Reset() {
 	*x = CompilationResultAction_Declaration{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[158]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[159]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11672,7 +11834,7 @@ func (x *CompilationResultAction_Declaration) String() string {
 func (*CompilationResultAction_Declaration) ProtoMessage() {}
 
 func (x *CompilationResultAction_Declaration) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[158]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[159]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11685,7 +11847,7 @@ func (x *CompilationResultAction_Declaration) ProtoReflect() protoreflect.Messag
 
 // Deprecated: Use CompilationResultAction_Declaration.ProtoReflect.Descriptor instead.
 func (*CompilationResultAction_Declaration) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{91, 3}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{92, 3}
 }
 
 func (x *CompilationResultAction_Declaration) GetRelationDescriptor() *RelationDescriptor {
@@ -11712,7 +11874,7 @@ type CompilationResultAction_Notebook struct {
 
 func (x *CompilationResultAction_Notebook) Reset() {
 	*x = CompilationResultAction_Notebook{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[159]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[160]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11724,7 +11886,7 @@ func (x *CompilationResultAction_Notebook) String() string {
 func (*CompilationResultAction_Notebook) ProtoMessage() {}
 
 func (x *CompilationResultAction_Notebook) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[159]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[160]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11737,7 +11899,7 @@ func (x *CompilationResultAction_Notebook) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CompilationResultAction_Notebook.ProtoReflect.Descriptor instead.
 func (*CompilationResultAction_Notebook) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{91, 4}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{92, 4}
 }
 
 func (x *CompilationResultAction_Notebook) GetDependencyTargets() []*Target {
@@ -11790,7 +11952,7 @@ type CompilationResultAction_DataPreparation struct {
 
 func (x *CompilationResultAction_DataPreparation) Reset() {
 	*x = CompilationResultAction_DataPreparation{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[160]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[161]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11802,7 +11964,7 @@ func (x *CompilationResultAction_DataPreparation) String() string {
 func (*CompilationResultAction_DataPreparation) ProtoMessage() {}
 
 func (x *CompilationResultAction_DataPreparation) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[160]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[161]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11815,7 +11977,7 @@ func (x *CompilationResultAction_DataPreparation) ProtoReflect() protoreflect.Me
 
 // Deprecated: Use CompilationResultAction_DataPreparation.ProtoReflect.Descriptor instead.
 func (*CompilationResultAction_DataPreparation) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{91, 5}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{92, 5}
 }
 
 func (x *CompilationResultAction_DataPreparation) GetDefinition() isCompilationResultAction_DataPreparation_Definition {
@@ -11906,7 +12068,7 @@ type CompilationResultAction_BigQueryUnitTest struct {
 
 func (x *CompilationResultAction_BigQueryUnitTest) Reset() {
 	*x = CompilationResultAction_BigQueryUnitTest{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[161]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[162]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11918,7 +12080,7 @@ func (x *CompilationResultAction_BigQueryUnitTest) String() string {
 func (*CompilationResultAction_BigQueryUnitTest) ProtoMessage() {}
 
 func (x *CompilationResultAction_BigQueryUnitTest) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[161]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[162]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11931,7 +12093,7 @@ func (x *CompilationResultAction_BigQueryUnitTest) ProtoReflect() protoreflect.M
 
 // Deprecated: Use CompilationResultAction_BigQueryUnitTest.ProtoReflect.Descriptor instead.
 func (*CompilationResultAction_BigQueryUnitTest) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{91, 6}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{92, 6}
 }
 
 func (x *CompilationResultAction_BigQueryUnitTest) GetDependencyTargets() []*Target {
@@ -11994,7 +12156,7 @@ type CompilationResultAction_LoadConfig struct {
 
 func (x *CompilationResultAction_LoadConfig) Reset() {
 	*x = CompilationResultAction_LoadConfig{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[162]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[163]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12006,7 +12168,7 @@ func (x *CompilationResultAction_LoadConfig) String() string {
 func (*CompilationResultAction_LoadConfig) ProtoMessage() {}
 
 func (x *CompilationResultAction_LoadConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[162]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[163]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12019,7 +12181,7 @@ func (x *CompilationResultAction_LoadConfig) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use CompilationResultAction_LoadConfig.ProtoReflect.Descriptor instead.
 func (*CompilationResultAction_LoadConfig) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{91, 7}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{92, 7}
 }
 
 func (x *CompilationResultAction_LoadConfig) GetMode() isCompilationResultAction_LoadConfig_Mode {
@@ -12108,7 +12270,7 @@ type CompilationResultAction_SimpleLoadMode struct {
 
 func (x *CompilationResultAction_SimpleLoadMode) Reset() {
 	*x = CompilationResultAction_SimpleLoadMode{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[163]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[164]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12120,7 +12282,7 @@ func (x *CompilationResultAction_SimpleLoadMode) String() string {
 func (*CompilationResultAction_SimpleLoadMode) ProtoMessage() {}
 
 func (x *CompilationResultAction_SimpleLoadMode) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[163]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[164]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12133,7 +12295,7 @@ func (x *CompilationResultAction_SimpleLoadMode) ProtoReflect() protoreflect.Mes
 
 // Deprecated: Use CompilationResultAction_SimpleLoadMode.ProtoReflect.Descriptor instead.
 func (*CompilationResultAction_SimpleLoadMode) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{91, 8}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{92, 8}
 }
 
 // Load definition for incremental load modes
@@ -12147,7 +12309,7 @@ type CompilationResultAction_IncrementalLoadMode struct {
 
 func (x *CompilationResultAction_IncrementalLoadMode) Reset() {
 	*x = CompilationResultAction_IncrementalLoadMode{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[164]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[165]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12159,7 +12321,7 @@ func (x *CompilationResultAction_IncrementalLoadMode) String() string {
 func (*CompilationResultAction_IncrementalLoadMode) ProtoMessage() {}
 
 func (x *CompilationResultAction_IncrementalLoadMode) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[164]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[165]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12172,7 +12334,7 @@ func (x *CompilationResultAction_IncrementalLoadMode) ProtoReflect() protoreflec
 
 // Deprecated: Use CompilationResultAction_IncrementalLoadMode.ProtoReflect.Descriptor instead.
 func (*CompilationResultAction_IncrementalLoadMode) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{91, 9}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{92, 9}
 }
 
 func (x *CompilationResultAction_IncrementalLoadMode) GetColumn() string {
@@ -12211,7 +12373,7 @@ type CompilationResultAction_Relation_IncrementalTableConfig struct {
 
 func (x *CompilationResultAction_Relation_IncrementalTableConfig) Reset() {
 	*x = CompilationResultAction_Relation_IncrementalTableConfig{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[165]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[166]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12223,7 +12385,7 @@ func (x *CompilationResultAction_Relation_IncrementalTableConfig) String() strin
 func (*CompilationResultAction_Relation_IncrementalTableConfig) ProtoMessage() {}
 
 func (x *CompilationResultAction_Relation_IncrementalTableConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[165]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[166]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12236,7 +12398,7 @@ func (x *CompilationResultAction_Relation_IncrementalTableConfig) ProtoReflect()
 
 // Deprecated: Use CompilationResultAction_Relation_IncrementalTableConfig.ProtoReflect.Descriptor instead.
 func (*CompilationResultAction_Relation_IncrementalTableConfig) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{91, 0, 0}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{92, 0, 0}
 }
 
 func (x *CompilationResultAction_Relation_IncrementalTableConfig) GetIncrementalSelectQuery() string {
@@ -12297,7 +12459,7 @@ type CompilationResultAction_DataPreparation_SqlDefinition struct {
 
 func (x *CompilationResultAction_DataPreparation_SqlDefinition) Reset() {
 	*x = CompilationResultAction_DataPreparation_SqlDefinition{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[167]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[168]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12309,7 +12471,7 @@ func (x *CompilationResultAction_DataPreparation_SqlDefinition) String() string 
 func (*CompilationResultAction_DataPreparation_SqlDefinition) ProtoMessage() {}
 
 func (x *CompilationResultAction_DataPreparation_SqlDefinition) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[167]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[168]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12322,7 +12484,7 @@ func (x *CompilationResultAction_DataPreparation_SqlDefinition) ProtoReflect() p
 
 // Deprecated: Use CompilationResultAction_DataPreparation_SqlDefinition.ProtoReflect.Descriptor instead.
 func (*CompilationResultAction_DataPreparation_SqlDefinition) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{91, 5, 0}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{92, 5, 0}
 }
 
 func (x *CompilationResultAction_DataPreparation_SqlDefinition) GetQuery() string {
@@ -12361,7 +12523,7 @@ type CompilationResultAction_DataPreparation_ErrorTable struct {
 
 func (x *CompilationResultAction_DataPreparation_ErrorTable) Reset() {
 	*x = CompilationResultAction_DataPreparation_ErrorTable{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[168]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[169]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12373,7 +12535,7 @@ func (x *CompilationResultAction_DataPreparation_ErrorTable) String() string {
 func (*CompilationResultAction_DataPreparation_ErrorTable) ProtoMessage() {}
 
 func (x *CompilationResultAction_DataPreparation_ErrorTable) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[168]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[169]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12386,7 +12548,7 @@ func (x *CompilationResultAction_DataPreparation_ErrorTable) ProtoReflect() prot
 
 // Deprecated: Use CompilationResultAction_DataPreparation_ErrorTable.ProtoReflect.Descriptor instead.
 func (*CompilationResultAction_DataPreparation_ErrorTable) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{91, 5, 1}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{92, 5, 1}
 }
 
 func (x *CompilationResultAction_DataPreparation_ErrorTable) GetTarget() *Target {
@@ -12422,7 +12584,7 @@ type WorkflowConfig_ScheduledExecutionRecord struct {
 
 func (x *WorkflowConfig_ScheduledExecutionRecord) Reset() {
 	*x = WorkflowConfig_ScheduledExecutionRecord{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[169]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[170]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12434,7 +12596,7 @@ func (x *WorkflowConfig_ScheduledExecutionRecord) String() string {
 func (*WorkflowConfig_ScheduledExecutionRecord) ProtoMessage() {}
 
 func (x *WorkflowConfig_ScheduledExecutionRecord) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[169]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[170]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12447,7 +12609,7 @@ func (x *WorkflowConfig_ScheduledExecutionRecord) ProtoReflect() protoreflect.Me
 
 // Deprecated: Use WorkflowConfig_ScheduledExecutionRecord.ProtoReflect.Descriptor instead.
 func (*WorkflowConfig_ScheduledExecutionRecord) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{94, 0}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{95, 0}
 }
 
 func (x *WorkflowConfig_ScheduledExecutionRecord) GetResult() isWorkflowConfig_ScheduledExecutionRecord_Result {
@@ -12518,7 +12680,7 @@ type InvocationConfig_EndUserAuthenticationConfig struct {
 
 func (x *InvocationConfig_EndUserAuthenticationConfig) Reset() {
 	*x = InvocationConfig_EndUserAuthenticationConfig{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[170]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[171]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12530,7 +12692,7 @@ func (x *InvocationConfig_EndUserAuthenticationConfig) String() string {
 func (*InvocationConfig_EndUserAuthenticationConfig) ProtoMessage() {}
 
 func (x *InvocationConfig_EndUserAuthenticationConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[170]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[171]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12543,7 +12705,7 @@ func (x *InvocationConfig_EndUserAuthenticationConfig) ProtoReflect() protorefle
 
 // Deprecated: Use InvocationConfig_EndUserAuthenticationConfig.ProtoReflect.Descriptor instead.
 func (*InvocationConfig_EndUserAuthenticationConfig) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{95, 0}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{96, 0}
 }
 
 func (x *InvocationConfig_EndUserAuthenticationConfig) GetUserEmail() string {
@@ -12574,7 +12736,7 @@ type WorkflowInvocationAction_BigQueryAction struct {
 
 func (x *WorkflowInvocationAction_BigQueryAction) Reset() {
 	*x = WorkflowInvocationAction_BigQueryAction{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[171]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[172]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12586,7 +12748,7 @@ func (x *WorkflowInvocationAction_BigQueryAction) String() string {
 func (*WorkflowInvocationAction_BigQueryAction) ProtoMessage() {}
 
 func (x *WorkflowInvocationAction_BigQueryAction) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[171]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[172]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12599,7 +12761,7 @@ func (x *WorkflowInvocationAction_BigQueryAction) ProtoReflect() protoreflect.Me
 
 // Deprecated: Use WorkflowInvocationAction_BigQueryAction.ProtoReflect.Descriptor instead.
 func (*WorkflowInvocationAction_BigQueryAction) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{110, 0}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{111, 0}
 }
 
 func (x *WorkflowInvocationAction_BigQueryAction) GetSqlScript() string {
@@ -12634,7 +12796,7 @@ type WorkflowInvocationAction_NotebookAction struct {
 
 func (x *WorkflowInvocationAction_NotebookAction) Reset() {
 	*x = WorkflowInvocationAction_NotebookAction{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[172]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[173]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12646,7 +12808,7 @@ func (x *WorkflowInvocationAction_NotebookAction) String() string {
 func (*WorkflowInvocationAction_NotebookAction) ProtoMessage() {}
 
 func (x *WorkflowInvocationAction_NotebookAction) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[172]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[173]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12659,7 +12821,7 @@ func (x *WorkflowInvocationAction_NotebookAction) ProtoReflect() protoreflect.Me
 
 // Deprecated: Use WorkflowInvocationAction_NotebookAction.ProtoReflect.Descriptor instead.
 func (*WorkflowInvocationAction_NotebookAction) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{110, 1}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{111, 1}
 }
 
 func (x *WorkflowInvocationAction_NotebookAction) GetContents() string {
@@ -12705,7 +12867,7 @@ type WorkflowInvocationAction_DataPreparationAction struct {
 
 func (x *WorkflowInvocationAction_DataPreparationAction) Reset() {
 	*x = WorkflowInvocationAction_DataPreparationAction{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[173]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[174]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12717,7 +12879,7 @@ func (x *WorkflowInvocationAction_DataPreparationAction) String() string {
 func (*WorkflowInvocationAction_DataPreparationAction) ProtoMessage() {}
 
 func (x *WorkflowInvocationAction_DataPreparationAction) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[173]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[174]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12730,7 +12892,7 @@ func (x *WorkflowInvocationAction_DataPreparationAction) ProtoReflect() protoref
 
 // Deprecated: Use WorkflowInvocationAction_DataPreparationAction.ProtoReflect.Descriptor instead.
 func (*WorkflowInvocationAction_DataPreparationAction) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{110, 2}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{111, 2}
 }
 
 func (x *WorkflowInvocationAction_DataPreparationAction) GetDefinition() isWorkflowInvocationAction_DataPreparationAction_Definition {
@@ -12817,7 +12979,7 @@ type WorkflowInvocationAction_BigQueryUnitTestAction struct {
 
 func (x *WorkflowInvocationAction_BigQueryUnitTestAction) Reset() {
 	*x = WorkflowInvocationAction_BigQueryUnitTestAction{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[174]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[175]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12829,7 +12991,7 @@ func (x *WorkflowInvocationAction_BigQueryUnitTestAction) String() string {
 func (*WorkflowInvocationAction_BigQueryUnitTestAction) ProtoMessage() {}
 
 func (x *WorkflowInvocationAction_BigQueryUnitTestAction) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[174]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[175]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12842,7 +13004,7 @@ func (x *WorkflowInvocationAction_BigQueryUnitTestAction) ProtoReflect() protore
 
 // Deprecated: Use WorkflowInvocationAction_BigQueryUnitTestAction.ProtoReflect.Descriptor instead.
 func (*WorkflowInvocationAction_BigQueryUnitTestAction) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{110, 3}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{111, 3}
 }
 
 func (x *WorkflowInvocationAction_BigQueryUnitTestAction) GetActualResultsJobId() string {
@@ -12903,7 +13065,7 @@ type WorkflowInvocationAction_DataPreparationAction_ActionSqlDefinition struct {
 
 func (x *WorkflowInvocationAction_DataPreparationAction_ActionSqlDefinition) Reset() {
 	*x = WorkflowInvocationAction_DataPreparationAction_ActionSqlDefinition{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[175]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[176]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12915,7 +13077,7 @@ func (x *WorkflowInvocationAction_DataPreparationAction_ActionSqlDefinition) Str
 func (*WorkflowInvocationAction_DataPreparationAction_ActionSqlDefinition) ProtoMessage() {}
 
 func (x *WorkflowInvocationAction_DataPreparationAction_ActionSqlDefinition) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[175]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[176]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12928,7 +13090,7 @@ func (x *WorkflowInvocationAction_DataPreparationAction_ActionSqlDefinition) Pro
 
 // Deprecated: Use WorkflowInvocationAction_DataPreparationAction_ActionSqlDefinition.ProtoReflect.Descriptor instead.
 func (*WorkflowInvocationAction_DataPreparationAction_ActionSqlDefinition) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{110, 2, 0}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{111, 2, 0}
 }
 
 func (x *WorkflowInvocationAction_DataPreparationAction_ActionSqlDefinition) GetQuery() string {
@@ -12967,7 +13129,7 @@ type WorkflowInvocationAction_DataPreparationAction_ActionErrorTable struct {
 
 func (x *WorkflowInvocationAction_DataPreparationAction_ActionErrorTable) Reset() {
 	*x = WorkflowInvocationAction_DataPreparationAction_ActionErrorTable{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[176]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[177]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12979,7 +13141,7 @@ func (x *WorkflowInvocationAction_DataPreparationAction_ActionErrorTable) String
 func (*WorkflowInvocationAction_DataPreparationAction_ActionErrorTable) ProtoMessage() {}
 
 func (x *WorkflowInvocationAction_DataPreparationAction_ActionErrorTable) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[176]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[177]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12992,7 +13154,7 @@ func (x *WorkflowInvocationAction_DataPreparationAction_ActionErrorTable) ProtoR
 
 // Deprecated: Use WorkflowInvocationAction_DataPreparationAction_ActionErrorTable.ProtoReflect.Descriptor instead.
 func (*WorkflowInvocationAction_DataPreparationAction_ActionErrorTable) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{110, 2, 1}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{111, 2, 1}
 }
 
 func (x *WorkflowInvocationAction_DataPreparationAction_ActionErrorTable) GetTarget() *Target {
@@ -13027,7 +13189,7 @@ type WorkflowInvocationAction_DataPreparationAction_ActionLoadConfig struct {
 
 func (x *WorkflowInvocationAction_DataPreparationAction_ActionLoadConfig) Reset() {
 	*x = WorkflowInvocationAction_DataPreparationAction_ActionLoadConfig{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[177]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[178]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13039,7 +13201,7 @@ func (x *WorkflowInvocationAction_DataPreparationAction_ActionLoadConfig) String
 func (*WorkflowInvocationAction_DataPreparationAction_ActionLoadConfig) ProtoMessage() {}
 
 func (x *WorkflowInvocationAction_DataPreparationAction_ActionLoadConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[177]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[178]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13052,7 +13214,7 @@ func (x *WorkflowInvocationAction_DataPreparationAction_ActionLoadConfig) ProtoR
 
 // Deprecated: Use WorkflowInvocationAction_DataPreparationAction_ActionLoadConfig.ProtoReflect.Descriptor instead.
 func (*WorkflowInvocationAction_DataPreparationAction_ActionLoadConfig) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{110, 2, 2}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{111, 2, 2}
 }
 
 func (x *WorkflowInvocationAction_DataPreparationAction_ActionLoadConfig) GetMode() isWorkflowInvocationAction_DataPreparationAction_ActionLoadConfig_Mode {
@@ -13145,7 +13307,7 @@ type WorkflowInvocationAction_DataPreparationAction_ActionSimpleLoadMode struct 
 
 func (x *WorkflowInvocationAction_DataPreparationAction_ActionSimpleLoadMode) Reset() {
 	*x = WorkflowInvocationAction_DataPreparationAction_ActionSimpleLoadMode{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[178]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[179]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13157,7 +13319,7 @@ func (x *WorkflowInvocationAction_DataPreparationAction_ActionSimpleLoadMode) St
 func (*WorkflowInvocationAction_DataPreparationAction_ActionSimpleLoadMode) ProtoMessage() {}
 
 func (x *WorkflowInvocationAction_DataPreparationAction_ActionSimpleLoadMode) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[178]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[179]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13170,7 +13332,7 @@ func (x *WorkflowInvocationAction_DataPreparationAction_ActionSimpleLoadMode) Pr
 
 // Deprecated: Use WorkflowInvocationAction_DataPreparationAction_ActionSimpleLoadMode.ProtoReflect.Descriptor instead.
 func (*WorkflowInvocationAction_DataPreparationAction_ActionSimpleLoadMode) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{110, 2, 3}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{111, 2, 3}
 }
 
 // Load definition for incremental load modes
@@ -13184,7 +13346,7 @@ type WorkflowInvocationAction_DataPreparationAction_ActionIncrementalLoadMode st
 
 func (x *WorkflowInvocationAction_DataPreparationAction_ActionIncrementalLoadMode) Reset() {
 	*x = WorkflowInvocationAction_DataPreparationAction_ActionIncrementalLoadMode{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[179]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[180]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13196,7 +13358,7 @@ func (x *WorkflowInvocationAction_DataPreparationAction_ActionIncrementalLoadMod
 func (*WorkflowInvocationAction_DataPreparationAction_ActionIncrementalLoadMode) ProtoMessage() {}
 
 func (x *WorkflowInvocationAction_DataPreparationAction_ActionIncrementalLoadMode) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[179]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[180]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13209,7 +13371,7 @@ func (x *WorkflowInvocationAction_DataPreparationAction_ActionIncrementalLoadMod
 
 // Deprecated: Use WorkflowInvocationAction_DataPreparationAction_ActionIncrementalLoadMode.ProtoReflect.Descriptor instead.
 func (*WorkflowInvocationAction_DataPreparationAction_ActionIncrementalLoadMode) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{110, 2, 4}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{111, 2, 4}
 }
 
 func (x *WorkflowInvocationAction_DataPreparationAction_ActionIncrementalLoadMode) GetColumn() string {
@@ -13235,7 +13397,7 @@ type QueryFolderContentsResponse_FolderContentsEntry struct {
 
 func (x *QueryFolderContentsResponse_FolderContentsEntry) Reset() {
 	*x = QueryFolderContentsResponse_FolderContentsEntry{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[180]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[181]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13247,7 +13409,7 @@ func (x *QueryFolderContentsResponse_FolderContentsEntry) String() string {
 func (*QueryFolderContentsResponse_FolderContentsEntry) ProtoMessage() {}
 
 func (x *QueryFolderContentsResponse_FolderContentsEntry) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[180]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[181]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13260,7 +13422,7 @@ func (x *QueryFolderContentsResponse_FolderContentsEntry) ProtoReflect() protore
 
 // Deprecated: Use QueryFolderContentsResponse_FolderContentsEntry.ProtoReflect.Descriptor instead.
 func (*QueryFolderContentsResponse_FolderContentsEntry) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{126, 0}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{127, 0}
 }
 
 func (x *QueryFolderContentsResponse_FolderContentsEntry) GetEntry() isQueryFolderContentsResponse_FolderContentsEntry_Entry {
@@ -13324,7 +13486,7 @@ type QueryUserRootContentsResponse_RootContentsEntry struct {
 
 func (x *QueryUserRootContentsResponse_RootContentsEntry) Reset() {
 	*x = QueryUserRootContentsResponse_RootContentsEntry{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[181]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[182]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13336,7 +13498,7 @@ func (x *QueryUserRootContentsResponse_RootContentsEntry) String() string {
 func (*QueryUserRootContentsResponse_RootContentsEntry) ProtoMessage() {}
 
 func (x *QueryUserRootContentsResponse_RootContentsEntry) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[181]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[182]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13349,7 +13511,7 @@ func (x *QueryUserRootContentsResponse_RootContentsEntry) ProtoReflect() protore
 
 // Deprecated: Use QueryUserRootContentsResponse_RootContentsEntry.ProtoReflect.Descriptor instead.
 func (*QueryUserRootContentsResponse_RootContentsEntry) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{128, 0}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{129, 0}
 }
 
 func (x *QueryUserRootContentsResponse_RootContentsEntry) GetEntry() isQueryUserRootContentsResponse_RootContentsEntry_Entry {
@@ -13413,7 +13575,7 @@ type QueryTeamFolderContentsResponse_TeamFolderContentsEntry struct {
 
 func (x *QueryTeamFolderContentsResponse_TeamFolderContentsEntry) Reset() {
 	*x = QueryTeamFolderContentsResponse_TeamFolderContentsEntry{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[182]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[183]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13425,7 +13587,7 @@ func (x *QueryTeamFolderContentsResponse_TeamFolderContentsEntry) String() strin
 func (*QueryTeamFolderContentsResponse_TeamFolderContentsEntry) ProtoMessage() {}
 
 func (x *QueryTeamFolderContentsResponse_TeamFolderContentsEntry) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[182]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[183]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13438,7 +13600,7 @@ func (x *QueryTeamFolderContentsResponse_TeamFolderContentsEntry) ProtoReflect()
 
 // Deprecated: Use QueryTeamFolderContentsResponse_TeamFolderContentsEntry.ProtoReflect.Descriptor instead.
 func (*QueryTeamFolderContentsResponse_TeamFolderContentsEntry) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{135, 0}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{136, 0}
 }
 
 func (x *QueryTeamFolderContentsResponse_TeamFolderContentsEntry) GetEntry() isQueryTeamFolderContentsResponse_TeamFolderContentsEntry_Entry {
@@ -13501,7 +13663,7 @@ type SearchTeamFoldersResponse_TeamFolderSearchResult struct {
 
 func (x *SearchTeamFoldersResponse_TeamFolderSearchResult) Reset() {
 	*x = SearchTeamFoldersResponse_TeamFolderSearchResult{}
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[183]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[184]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13513,7 +13675,7 @@ func (x *SearchTeamFoldersResponse_TeamFolderSearchResult) String() string {
 func (*SearchTeamFoldersResponse_TeamFolderSearchResult) ProtoMessage() {}
 
 func (x *SearchTeamFoldersResponse_TeamFolderSearchResult) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[183]
+	mi := &file_google_cloud_dataform_v1_dataform_proto_msgTypes[184]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13526,7 +13688,7 @@ func (x *SearchTeamFoldersResponse_TeamFolderSearchResult) ProtoReflect() protor
 
 // Deprecated: Use SearchTeamFoldersResponse_TeamFolderSearchResult.ProtoReflect.Descriptor instead.
 func (*SearchTeamFoldersResponse_TeamFolderSearchResult) Descriptor() ([]byte, []int) {
-	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{137, 0}
+	return file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP(), []int{138, 0}
 }
 
 func (x *SearchTeamFoldersResponse_TeamFolderSearchResult) GetEntry() isSearchTeamFoldersResponse_TeamFolderSearchResult_Entry {
@@ -13773,7 +13935,21 @@ const file_google_cloud_dataform_v1_dataform_proto_rawDesc = "" +
 	"\x06parent\x18\x01 \x01(\tB+\xe2A\x01\x02\xfaA$\n" +
 	"\"dataform.googleapis.com/RepositoryR\x06parent\x12G\n" +
 	"\tworkspace\x18\x02 \x01(\v2#.google.cloud.dataform.v1.WorkspaceB\x04\xe2A\x01\x02R\tworkspace\x12'\n" +
-	"\fworkspace_id\x18\x03 \x01(\tB\x04\xe2A\x01\x02R\vworkspaceId\"X\n" +
+	"\fworkspace_id\x18\x03 \x01(\tB\x04\xe2A\x01\x02R\vworkspaceId\"\x84\x03\n" +
+	"\x17CreateWorkspaceMetadata\x12r\n" +
+	"\x18create_workspace_request\x18\x04 \x01(\v20.google.cloud.dataform.v1.CreateWorkspaceRequestB\x04\xe2A\x01\x03H\x00R\x16createWorkspaceRequest\x12\x14\n" +
+	"\x02id\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\x02id\x12\x1c\n" +
+	"\x06target\x18\x02 \x01(\tB\x04\xe2A\x01\x03R\x06target\x12S\n" +
+	"\x05state\x18\x03 \x01(\x0e27.google.cloud.dataform.v1.CreateWorkspaceMetadata.StateB\x04\xe2A\x01\x03R\x05state\"a\n" +
+	"\x05State\x12\x15\n" +
+	"\x11STATE_UNSPECIFIED\x10\x00\x12\v\n" +
+	"\aCREATED\x10\x01\x12\v\n" +
+	"\aRUNNING\x10\x02\x12\f\n" +
+	"\bFINISHED\x10\x03\x12\r\n" +
+	"\tSUCCEEDED\x10\x04\x12\n" +
+	"\n" +
+	"\x06FAILED\x10\x05B\t\n" +
+	"\arequest\"X\n" +
 	"\x16DeleteWorkspaceRequest\x12>\n" +
 	"\x04name\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
 	"!dataform.googleapis.com/WorkspaceR\x04name\"S\n" +
@@ -14606,7 +14782,7 @@ const file_google_cloud_dataform_v1_dataform_proto_rawDesc = "" +
 	"\x15DirectoryContentsView\x12'\n" +
 	"#DIRECTORY_CONTENTS_VIEW_UNSPECIFIED\x10\x00\x12!\n" +
 	"\x1dDIRECTORY_CONTENTS_VIEW_BASIC\x10\x01\x12$\n" +
-	" DIRECTORY_CONTENTS_VIEW_METADATA\x10\x022\xac\x80\x01\n" +
+	" DIRECTORY_CONTENTS_VIEW_METADATA\x10\x022Ȃ\x01\n" +
 	"\bDataform\x12\xa5\x01\n" +
 	"\rGetTeamFolder\x12..google.cloud.dataform.v1.GetTeamFolderRequest\x1a$.google.cloud.dataform.v1.TeamFolder\">\xdaA\x04name\x82\xd3\xe4\x93\x021\x12//v1/{name=projects/*/locations/*/teamFolders/*}\x12\xc6\x01\n" +
 	"\x10CreateTeamFolder\x121.google.cloud.dataform.v1.CreateTeamFolderRequest\x1a$.google.cloud.dataform.v1.TeamFolder\"Y\xdaA\x12parent,team_folder\x82\xd3\xe4\x93\x02>:\vteam_folder\"//v1/{parent=projects/*/locations/*}/teamFolders\x12\xd7\x01\n" +
@@ -14646,7 +14822,9 @@ const file_google_cloud_dataform_v1_dataform_proto_rawDesc = "" +
 	"\x13FetchRemoteBranches\x124.google.cloud.dataform.v1.FetchRemoteBranchesRequest\x1a5.google.cloud.dataform.v1.FetchRemoteBranchesResponse\"L\x82\xd3\xe4\x93\x02F\x12D/v1/{name=projects/*/locations/*/repositories/*}:fetchRemoteBranches\x12\xc3\x01\n" +
 	"\x0eListWorkspaces\x12/.google.cloud.dataform.v1.ListWorkspacesRequest\x1a0.google.cloud.dataform.v1.ListWorkspacesResponse\"N\xdaA\x06parent\x82\xd3\xe4\x93\x02?\x12=/v1/{parent=projects/*/locations/*/repositories/*}/workspaces\x12\xb0\x01\n" +
 	"\fGetWorkspace\x12-.google.cloud.dataform.v1.GetWorkspaceRequest\x1a#.google.cloud.dataform.v1.Workspace\"L\xdaA\x04name\x82\xd3\xe4\x93\x02?\x12=/v1/{name=projects/*/locations/*/repositories/*/workspaces/*}\x12\xda\x01\n" +
-	"\x0fCreateWorkspace\x120.google.cloud.dataform.v1.CreateWorkspaceRequest\x1a#.google.cloud.dataform.v1.Workspace\"p\xdaA\x1dparent,workspace,workspace_id\x82\xd3\xe4\x93\x02J:\tworkspace\"=/v1/{parent=projects/*/locations/*/repositories/*}/workspaces\x12\xa9\x01\n" +
+	"\x0fCreateWorkspace\x120.google.cloud.dataform.v1.CreateWorkspaceRequest\x1a#.google.cloud.dataform.v1.Workspace\"p\xdaA\x1dparent,workspace,workspace_id\x82\xd3\xe4\x93\x02J:\tworkspace\"=/v1/{parent=projects/*/locations/*/repositories/*}/workspaces\x12\x99\x02\n" +
+	"\x1aCreateWorkspaceLongRunning\x120.google.cloud.dataform.v1.CreateWorkspaceRequest\x1a\x1d.google.longrunning.Operation\"\xa9\x01\xcaA$\n" +
+	"\tWorkspace\x12\x17CreateWorkspaceMetadata\xdaA\x1dparent,workspace,workspace_id\x82\xd3\xe4\x93\x02\\:\tworkspace\"O/v1/{parent=projects/*/locations/*/repositories/*}/workspaces:createLongRunning\x12\xa9\x01\n" +
 	"\x0fDeleteWorkspace\x120.google.cloud.dataform.v1.DeleteWorkspaceRequest\x1a\x16.google.protobuf.Empty\"L\xdaA\x04name\x82\xd3\xe4\x93\x02?*=/v1/{name=projects/*/locations/*/repositories/*/workspaces/*}\x12\xe1\x01\n" +
 	"\x12InstallNpmPackages\x123.google.cloud.dataform.v1.InstallNpmPackagesRequest\x1a4.google.cloud.dataform.v1.InstallNpmPackagesResponse\"`\x82\xd3\xe4\x93\x02Z:\x01*\"U/v1/{workspace=projects/*/locations/*/repositories/*/workspaces/*}:installNpmPackages\x12\xc2\x01\n" +
 	"\x0ePullGitCommits\x12/.google.cloud.dataform.v1.PullGitCommitsRequest\x1a0.google.cloud.dataform.v1.PullGitCommitsResponse\"M\x82\xd3\xe4\x93\x02G:\x01*\"B/v1/{name=projects/*/locations/*/repositories/*/workspaces/*}:pull\x12\xc2\x01\n" +
@@ -14714,548 +14892,554 @@ func file_google_cloud_dataform_v1_dataform_proto_rawDescGZIP() []byte {
 	return file_google_cloud_dataform_v1_dataform_proto_rawDescData
 }
 
-var file_google_cloud_dataform_v1_dataform_proto_enumTypes = make([]protoimpl.EnumInfo, 16)
-var file_google_cloud_dataform_v1_dataform_proto_msgTypes = make([]protoimpl.MessageInfo, 184)
+var file_google_cloud_dataform_v1_dataform_proto_enumTypes = make([]protoimpl.EnumInfo, 17)
+var file_google_cloud_dataform_v1_dataform_proto_msgTypes = make([]protoimpl.MessageInfo, 185)
 var file_google_cloud_dataform_v1_dataform_proto_goTypes = []any{
 	(DirectoryContentsView)(0),                                    // 0: google.cloud.dataform.v1.DirectoryContentsView
 	(Repository_GitRemoteSettings_TokenStatus)(0),                 // 1: google.cloud.dataform.v1.Repository.GitRemoteSettings.TokenStatus
 	(ComputeRepositoryAccessTokenStatusResponse_TokenStatus)(0),   // 2: google.cloud.dataform.v1.ComputeRepositoryAccessTokenStatusResponse.TokenStatus
-	(FetchFileGitStatusesResponse_UncommittedFileChange_State)(0), // 3: google.cloud.dataform.v1.FetchFileGitStatusesResponse.UncommittedFileChange.State
-	(PipelineConfig_PipelineType)(0),                              // 4: google.cloud.dataform.v1.PipelineConfig.PipelineType
-	(CreateCompilationResultMetadata_State)(0),                    // 5: google.cloud.dataform.v1.CreateCompilationResultMetadata.State
-	(CompilationResultAction_Relation_RelationType)(0),            // 6: google.cloud.dataform.v1.CompilationResultAction.Relation.RelationType
-	(CompilationResultAction_Relation_TableFormat)(0),             // 7: google.cloud.dataform.v1.CompilationResultAction.Relation.TableFormat
-	(CompilationResultAction_Relation_FileFormat)(0),              // 8: google.cloud.dataform.v1.CompilationResultAction.Relation.FileFormat
-	(InvocationConfig_QueryPriority)(0),                           // 9: google.cloud.dataform.v1.InvocationConfig.QueryPriority
-	(InvocationConfig_ExecutionMode)(0),                           // 10: google.cloud.dataform.v1.InvocationConfig.ExecutionMode
-	(WorkflowInvocation_State)(0),                                 // 11: google.cloud.dataform.v1.WorkflowInvocation.State
-	(WorkflowInvocationAction_State)(0),                           // 12: google.cloud.dataform.v1.WorkflowInvocationAction.State
-	(DeleteFolderTreeMetadata_State)(0),                           // 13: google.cloud.dataform.v1.DeleteFolderTreeMetadata.State
-	(MoveFolderMetadata_State)(0),                                 // 14: google.cloud.dataform.v1.MoveFolderMetadata.State
-	(MoveRepositoryMetadata_State)(0),                             // 15: google.cloud.dataform.v1.MoveRepositoryMetadata.State
-	(*DataEncryptionState)(nil),                                   // 16: google.cloud.dataform.v1.DataEncryptionState
-	(*Repository)(nil),                                            // 17: google.cloud.dataform.v1.Repository
-	(*OAuthConfig)(nil),                                           // 18: google.cloud.dataform.v1.OAuthConfig
-	(*PrivateResourceMetadata)(nil),                               // 19: google.cloud.dataform.v1.PrivateResourceMetadata
-	(*ListRepositoriesRequest)(nil),                               // 20: google.cloud.dataform.v1.ListRepositoriesRequest
-	(*ListRepositoriesResponse)(nil),                              // 21: google.cloud.dataform.v1.ListRepositoriesResponse
-	(*MoveRepositoryRequest)(nil),                                 // 22: google.cloud.dataform.v1.MoveRepositoryRequest
-	(*GetRepositoryRequest)(nil),                                  // 23: google.cloud.dataform.v1.GetRepositoryRequest
-	(*CreateRepositoryRequest)(nil),                               // 24: google.cloud.dataform.v1.CreateRepositoryRequest
-	(*UpdateRepositoryRequest)(nil),                               // 25: google.cloud.dataform.v1.UpdateRepositoryRequest
-	(*DeleteRepositoryRequest)(nil),                               // 26: google.cloud.dataform.v1.DeleteRepositoryRequest
-	(*CommitRepositoryChangesRequest)(nil),                        // 27: google.cloud.dataform.v1.CommitRepositoryChangesRequest
-	(*CommitRepositoryChangesResponse)(nil),                       // 28: google.cloud.dataform.v1.CommitRepositoryChangesResponse
-	(*ReadRepositoryFileRequest)(nil),                             // 29: google.cloud.dataform.v1.ReadRepositoryFileRequest
-	(*ReadRepositoryFileResponse)(nil),                            // 30: google.cloud.dataform.v1.ReadRepositoryFileResponse
-	(*QueryRepositoryDirectoryContentsRequest)(nil),               // 31: google.cloud.dataform.v1.QueryRepositoryDirectoryContentsRequest
-	(*QueryRepositoryDirectoryContentsResponse)(nil),              // 32: google.cloud.dataform.v1.QueryRepositoryDirectoryContentsResponse
-	(*FetchRepositoryHistoryRequest)(nil),                         // 33: google.cloud.dataform.v1.FetchRepositoryHistoryRequest
-	(*FetchRepositoryHistoryResponse)(nil),                        // 34: google.cloud.dataform.v1.FetchRepositoryHistoryResponse
-	(*CommitLogEntry)(nil),                                        // 35: google.cloud.dataform.v1.CommitLogEntry
-	(*CommitMetadata)(nil),                                        // 36: google.cloud.dataform.v1.CommitMetadata
-	(*ComputeRepositoryAccessTokenStatusRequest)(nil),             // 37: google.cloud.dataform.v1.ComputeRepositoryAccessTokenStatusRequest
-	(*ComputeRepositoryAccessTokenStatusResponse)(nil),            // 38: google.cloud.dataform.v1.ComputeRepositoryAccessTokenStatusResponse
-	(*FetchRemoteBranchesRequest)(nil),                            // 39: google.cloud.dataform.v1.FetchRemoteBranchesRequest
-	(*FetchRemoteBranchesResponse)(nil),                           // 40: google.cloud.dataform.v1.FetchRemoteBranchesResponse
-	(*Workspace)(nil),                                             // 41: google.cloud.dataform.v1.Workspace
-	(*ListWorkspacesRequest)(nil),                                 // 42: google.cloud.dataform.v1.ListWorkspacesRequest
-	(*ListWorkspacesResponse)(nil),                                // 43: google.cloud.dataform.v1.ListWorkspacesResponse
-	(*GetWorkspaceRequest)(nil),                                   // 44: google.cloud.dataform.v1.GetWorkspaceRequest
-	(*CreateWorkspaceRequest)(nil),                                // 45: google.cloud.dataform.v1.CreateWorkspaceRequest
-	(*DeleteWorkspaceRequest)(nil),                                // 46: google.cloud.dataform.v1.DeleteWorkspaceRequest
-	(*CommitAuthor)(nil),                                          // 47: google.cloud.dataform.v1.CommitAuthor
-	(*PullGitCommitsRequest)(nil),                                 // 48: google.cloud.dataform.v1.PullGitCommitsRequest
-	(*PullGitCommitsResponse)(nil),                                // 49: google.cloud.dataform.v1.PullGitCommitsResponse
-	(*PushGitCommitsRequest)(nil),                                 // 50: google.cloud.dataform.v1.PushGitCommitsRequest
-	(*PushGitCommitsResponse)(nil),                                // 51: google.cloud.dataform.v1.PushGitCommitsResponse
-	(*FetchFileGitStatusesRequest)(nil),                           // 52: google.cloud.dataform.v1.FetchFileGitStatusesRequest
-	(*FetchFileGitStatusesResponse)(nil),                          // 53: google.cloud.dataform.v1.FetchFileGitStatusesResponse
-	(*FetchGitAheadBehindRequest)(nil),                            // 54: google.cloud.dataform.v1.FetchGitAheadBehindRequest
-	(*FetchGitAheadBehindResponse)(nil),                           // 55: google.cloud.dataform.v1.FetchGitAheadBehindResponse
-	(*CommitWorkspaceChangesRequest)(nil),                         // 56: google.cloud.dataform.v1.CommitWorkspaceChangesRequest
-	(*CommitWorkspaceChangesResponse)(nil),                        // 57: google.cloud.dataform.v1.CommitWorkspaceChangesResponse
-	(*ResetWorkspaceChangesRequest)(nil),                          // 58: google.cloud.dataform.v1.ResetWorkspaceChangesRequest
-	(*ResetWorkspaceChangesResponse)(nil),                         // 59: google.cloud.dataform.v1.ResetWorkspaceChangesResponse
-	(*FetchFileDiffRequest)(nil),                                  // 60: google.cloud.dataform.v1.FetchFileDiffRequest
-	(*FetchFileDiffResponse)(nil),                                 // 61: google.cloud.dataform.v1.FetchFileDiffResponse
-	(*QueryDirectoryContentsRequest)(nil),                         // 62: google.cloud.dataform.v1.QueryDirectoryContentsRequest
-	(*QueryDirectoryContentsResponse)(nil),                        // 63: google.cloud.dataform.v1.QueryDirectoryContentsResponse
-	(*DirectoryEntry)(nil),                                        // 64: google.cloud.dataform.v1.DirectoryEntry
-	(*FilesystemEntryMetadata)(nil),                               // 65: google.cloud.dataform.v1.FilesystemEntryMetadata
-	(*SearchFilesRequest)(nil),                                    // 66: google.cloud.dataform.v1.SearchFilesRequest
-	(*SearchFilesResponse)(nil),                                   // 67: google.cloud.dataform.v1.SearchFilesResponse
-	(*SearchResult)(nil),                                          // 68: google.cloud.dataform.v1.SearchResult
-	(*FileSearchResult)(nil),                                      // 69: google.cloud.dataform.v1.FileSearchResult
-	(*DirectorySearchResult)(nil),                                 // 70: google.cloud.dataform.v1.DirectorySearchResult
-	(*MakeDirectoryRequest)(nil),                                  // 71: google.cloud.dataform.v1.MakeDirectoryRequest
-	(*MakeDirectoryResponse)(nil),                                 // 72: google.cloud.dataform.v1.MakeDirectoryResponse
-	(*RemoveDirectoryRequest)(nil),                                // 73: google.cloud.dataform.v1.RemoveDirectoryRequest
-	(*RemoveDirectoryResponse)(nil),                               // 74: google.cloud.dataform.v1.RemoveDirectoryResponse
-	(*MoveDirectoryRequest)(nil),                                  // 75: google.cloud.dataform.v1.MoveDirectoryRequest
-	(*MoveDirectoryResponse)(nil),                                 // 76: google.cloud.dataform.v1.MoveDirectoryResponse
-	(*ReadFileRequest)(nil),                                       // 77: google.cloud.dataform.v1.ReadFileRequest
-	(*ReadFileResponse)(nil),                                      // 78: google.cloud.dataform.v1.ReadFileResponse
-	(*RemoveFileRequest)(nil),                                     // 79: google.cloud.dataform.v1.RemoveFileRequest
-	(*RemoveFileResponse)(nil),                                    // 80: google.cloud.dataform.v1.RemoveFileResponse
-	(*MoveFileRequest)(nil),                                       // 81: google.cloud.dataform.v1.MoveFileRequest
-	(*MoveFileResponse)(nil),                                      // 82: google.cloud.dataform.v1.MoveFileResponse
-	(*WriteFileRequest)(nil),                                      // 83: google.cloud.dataform.v1.WriteFileRequest
-	(*WriteFileResponse)(nil),                                     // 84: google.cloud.dataform.v1.WriteFileResponse
-	(*InstallNpmPackagesRequest)(nil),                             // 85: google.cloud.dataform.v1.InstallNpmPackagesRequest
-	(*InstallNpmPackagesResponse)(nil),                            // 86: google.cloud.dataform.v1.InstallNpmPackagesResponse
-	(*ReleaseConfig)(nil),                                         // 87: google.cloud.dataform.v1.ReleaseConfig
-	(*ListReleaseConfigsRequest)(nil),                             // 88: google.cloud.dataform.v1.ListReleaseConfigsRequest
-	(*ListReleaseConfigsResponse)(nil),                            // 89: google.cloud.dataform.v1.ListReleaseConfigsResponse
-	(*GetReleaseConfigRequest)(nil),                               // 90: google.cloud.dataform.v1.GetReleaseConfigRequest
-	(*CreateReleaseConfigRequest)(nil),                            // 91: google.cloud.dataform.v1.CreateReleaseConfigRequest
-	(*UpdateReleaseConfigRequest)(nil),                            // 92: google.cloud.dataform.v1.UpdateReleaseConfigRequest
-	(*DeleteReleaseConfigRequest)(nil),                            // 93: google.cloud.dataform.v1.DeleteReleaseConfigRequest
-	(*CompilationResult)(nil),                                     // 94: google.cloud.dataform.v1.CompilationResult
-	(*CodeCompilationConfig)(nil),                                 // 95: google.cloud.dataform.v1.CodeCompilationConfig
-	(*GcsRepositorySnapshotMetadata)(nil),                         // 96: google.cloud.dataform.v1.GcsRepositorySnapshotMetadata
-	(*GcsRepositorySnapshotDestination)(nil),                      // 97: google.cloud.dataform.v1.GcsRepositorySnapshotDestination
-	(*NotebookRuntimeOptions)(nil),                                // 98: google.cloud.dataform.v1.NotebookRuntimeOptions
-	(*PipelineConfig)(nil),                                        // 99: google.cloud.dataform.v1.PipelineConfig
-	(*ListCompilationResultsRequest)(nil),                         // 100: google.cloud.dataform.v1.ListCompilationResultsRequest
-	(*ListCompilationResultsResponse)(nil),                        // 101: google.cloud.dataform.v1.ListCompilationResultsResponse
-	(*GetCompilationResultRequest)(nil),                           // 102: google.cloud.dataform.v1.GetCompilationResultRequest
-	(*CreateCompilationResultRequest)(nil),                        // 103: google.cloud.dataform.v1.CreateCompilationResultRequest
-	(*CreateCompilationResultMetadata)(nil),                       // 104: google.cloud.dataform.v1.CreateCompilationResultMetadata
-	(*Target)(nil),                                                // 105: google.cloud.dataform.v1.Target
-	(*RelationDescriptor)(nil),                                    // 106: google.cloud.dataform.v1.RelationDescriptor
-	(*CompilationResultAction)(nil),                               // 107: google.cloud.dataform.v1.CompilationResultAction
-	(*QueryCompilationResultActionsRequest)(nil),                  // 108: google.cloud.dataform.v1.QueryCompilationResultActionsRequest
-	(*QueryCompilationResultActionsResponse)(nil),                 // 109: google.cloud.dataform.v1.QueryCompilationResultActionsResponse
-	(*WorkflowConfig)(nil),                                        // 110: google.cloud.dataform.v1.WorkflowConfig
-	(*InvocationConfig)(nil),                                      // 111: google.cloud.dataform.v1.InvocationConfig
-	(*ListWorkflowConfigsRequest)(nil),                            // 112: google.cloud.dataform.v1.ListWorkflowConfigsRequest
-	(*ListWorkflowConfigsResponse)(nil),                           // 113: google.cloud.dataform.v1.ListWorkflowConfigsResponse
-	(*GetWorkflowConfigRequest)(nil),                              // 114: google.cloud.dataform.v1.GetWorkflowConfigRequest
-	(*CreateWorkflowConfigRequest)(nil),                           // 115: google.cloud.dataform.v1.CreateWorkflowConfigRequest
-	(*UpdateWorkflowConfigRequest)(nil),                           // 116: google.cloud.dataform.v1.UpdateWorkflowConfigRequest
-	(*DeleteWorkflowConfigRequest)(nil),                           // 117: google.cloud.dataform.v1.DeleteWorkflowConfigRequest
-	(*WorkflowInvocation)(nil),                                    // 118: google.cloud.dataform.v1.WorkflowInvocation
-	(*ListWorkflowInvocationsRequest)(nil),                        // 119: google.cloud.dataform.v1.ListWorkflowInvocationsRequest
-	(*ListWorkflowInvocationsResponse)(nil),                       // 120: google.cloud.dataform.v1.ListWorkflowInvocationsResponse
-	(*GetWorkflowInvocationRequest)(nil),                          // 121: google.cloud.dataform.v1.GetWorkflowInvocationRequest
-	(*CreateWorkflowInvocationRequest)(nil),                       // 122: google.cloud.dataform.v1.CreateWorkflowInvocationRequest
-	(*DeleteWorkflowInvocationRequest)(nil),                       // 123: google.cloud.dataform.v1.DeleteWorkflowInvocationRequest
-	(*CancelWorkflowInvocationRequest)(nil),                       // 124: google.cloud.dataform.v1.CancelWorkflowInvocationRequest
-	(*CancelWorkflowInvocationResponse)(nil),                      // 125: google.cloud.dataform.v1.CancelWorkflowInvocationResponse
-	(*WorkflowInvocationAction)(nil),                              // 126: google.cloud.dataform.v1.WorkflowInvocationAction
-	(*QueryWorkflowInvocationActionsRequest)(nil),                 // 127: google.cloud.dataform.v1.QueryWorkflowInvocationActionsRequest
-	(*QueryWorkflowInvocationActionsResponse)(nil),                // 128: google.cloud.dataform.v1.QueryWorkflowInvocationActionsResponse
-	(*Config)(nil),                                                // 129: google.cloud.dataform.v1.Config
-	(*GetConfigRequest)(nil),                                      // 130: google.cloud.dataform.v1.GetConfigRequest
-	(*UpdateConfigRequest)(nil),                                   // 131: google.cloud.dataform.v1.UpdateConfigRequest
-	(*Folder)(nil),                                                // 132: google.cloud.dataform.v1.Folder
-	(*CreateFolderRequest)(nil),                                   // 133: google.cloud.dataform.v1.CreateFolderRequest
-	(*MoveFolderRequest)(nil),                                     // 134: google.cloud.dataform.v1.MoveFolderRequest
-	(*GetFolderRequest)(nil),                                      // 135: google.cloud.dataform.v1.GetFolderRequest
-	(*UpdateFolderRequest)(nil),                                   // 136: google.cloud.dataform.v1.UpdateFolderRequest
-	(*DeleteFolderRequest)(nil),                                   // 137: google.cloud.dataform.v1.DeleteFolderRequest
-	(*DeleteFolderTreeRequest)(nil),                               // 138: google.cloud.dataform.v1.DeleteFolderTreeRequest
-	(*DeleteTeamFolderTreeRequest)(nil),                           // 139: google.cloud.dataform.v1.DeleteTeamFolderTreeRequest
-	(*DeleteFolderTreeMetadata)(nil),                              // 140: google.cloud.dataform.v1.DeleteFolderTreeMetadata
-	(*QueryFolderContentsRequest)(nil),                            // 141: google.cloud.dataform.v1.QueryFolderContentsRequest
-	(*QueryFolderContentsResponse)(nil),                           // 142: google.cloud.dataform.v1.QueryFolderContentsResponse
-	(*QueryUserRootContentsRequest)(nil),                          // 143: google.cloud.dataform.v1.QueryUserRootContentsRequest
-	(*QueryUserRootContentsResponse)(nil),                         // 144: google.cloud.dataform.v1.QueryUserRootContentsResponse
-	(*TeamFolder)(nil),                                            // 145: google.cloud.dataform.v1.TeamFolder
-	(*CreateTeamFolderRequest)(nil),                               // 146: google.cloud.dataform.v1.CreateTeamFolderRequest
-	(*GetTeamFolderRequest)(nil),                                  // 147: google.cloud.dataform.v1.GetTeamFolderRequest
-	(*UpdateTeamFolderRequest)(nil),                               // 148: google.cloud.dataform.v1.UpdateTeamFolderRequest
-	(*DeleteTeamFolderRequest)(nil),                               // 149: google.cloud.dataform.v1.DeleteTeamFolderRequest
-	(*QueryTeamFolderContentsRequest)(nil),                        // 150: google.cloud.dataform.v1.QueryTeamFolderContentsRequest
-	(*QueryTeamFolderContentsResponse)(nil),                       // 151: google.cloud.dataform.v1.QueryTeamFolderContentsResponse
-	(*SearchTeamFoldersRequest)(nil),                              // 152: google.cloud.dataform.v1.SearchTeamFoldersRequest
-	(*SearchTeamFoldersResponse)(nil),                             // 153: google.cloud.dataform.v1.SearchTeamFoldersResponse
-	(*MoveFolderMetadata)(nil),                                    // 154: google.cloud.dataform.v1.MoveFolderMetadata
-	(*MoveRepositoryMetadata)(nil),                                // 155: google.cloud.dataform.v1.MoveRepositoryMetadata
-	(*Repository_GitRemoteSettings)(nil),                          // 156: google.cloud.dataform.v1.Repository.GitRemoteSettings
-	(*Repository_WorkspaceCompilationOverrides)(nil),              // 157: google.cloud.dataform.v1.Repository.WorkspaceCompilationOverrides
-	(*Repository_EndUserAuthConfig)(nil),                          // 158: google.cloud.dataform.v1.Repository.EndUserAuthConfig
-	nil,                                                           // 159: google.cloud.dataform.v1.Repository.LabelsEntry
-	(*Repository_GitRemoteSettings_SshAuthenticationConfig)(nil),  // 160: google.cloud.dataform.v1.Repository.GitRemoteSettings.SshAuthenticationConfig
-	(*CommitRepositoryChangesRequest_FileOperation)(nil),          // 161: google.cloud.dataform.v1.CommitRepositoryChangesRequest.FileOperation
-	nil, // 162: google.cloud.dataform.v1.CommitRepositoryChangesRequest.FileOperationsEntry
-	(*CommitRepositoryChangesRequest_FileOperation_WriteFile)(nil),  // 163: google.cloud.dataform.v1.CommitRepositoryChangesRequest.FileOperation.WriteFile
-	(*CommitRepositoryChangesRequest_FileOperation_DeleteFile)(nil), // 164: google.cloud.dataform.v1.CommitRepositoryChangesRequest.FileOperation.DeleteFile
-	(*FetchFileGitStatusesResponse_UncommittedFileChange)(nil),      // 165: google.cloud.dataform.v1.FetchFileGitStatusesResponse.UncommittedFileChange
-	(*ReleaseConfig_ScheduledReleaseRecord)(nil),                    // 166: google.cloud.dataform.v1.ReleaseConfig.ScheduledReleaseRecord
-	(*CompilationResult_CompilationError)(nil),                      // 167: google.cloud.dataform.v1.CompilationResult.CompilationError
-	nil, // 168: google.cloud.dataform.v1.CodeCompilationConfig.VarsEntry
-	(*RelationDescriptor_ColumnDescriptor)(nil), // 169: google.cloud.dataform.v1.RelationDescriptor.ColumnDescriptor
-	nil,                                      // 170: google.cloud.dataform.v1.RelationDescriptor.BigqueryLabelsEntry
-	(*CompilationResultAction_Relation)(nil), // 171: google.cloud.dataform.v1.CompilationResultAction.Relation
-	(*CompilationResultAction_Operations)(nil),                      // 172: google.cloud.dataform.v1.CompilationResultAction.Operations
-	(*CompilationResultAction_Assertion)(nil),                       // 173: google.cloud.dataform.v1.CompilationResultAction.Assertion
-	(*CompilationResultAction_Declaration)(nil),                     // 174: google.cloud.dataform.v1.CompilationResultAction.Declaration
-	(*CompilationResultAction_Notebook)(nil),                        // 175: google.cloud.dataform.v1.CompilationResultAction.Notebook
-	(*CompilationResultAction_DataPreparation)(nil),                 // 176: google.cloud.dataform.v1.CompilationResultAction.DataPreparation
-	(*CompilationResultAction_BigQueryUnitTest)(nil),                // 177: google.cloud.dataform.v1.CompilationResultAction.BigQueryUnitTest
-	(*CompilationResultAction_LoadConfig)(nil),                      // 178: google.cloud.dataform.v1.CompilationResultAction.LoadConfig
-	(*CompilationResultAction_SimpleLoadMode)(nil),                  // 179: google.cloud.dataform.v1.CompilationResultAction.SimpleLoadMode
-	(*CompilationResultAction_IncrementalLoadMode)(nil),             // 180: google.cloud.dataform.v1.CompilationResultAction.IncrementalLoadMode
-	(*CompilationResultAction_Relation_IncrementalTableConfig)(nil), // 181: google.cloud.dataform.v1.CompilationResultAction.Relation.IncrementalTableConfig
-	nil, // 182: google.cloud.dataform.v1.CompilationResultAction.Relation.AdditionalOptionsEntry
-	(*CompilationResultAction_DataPreparation_SqlDefinition)(nil),                    // 183: google.cloud.dataform.v1.CompilationResultAction.DataPreparation.SqlDefinition
-	(*CompilationResultAction_DataPreparation_ErrorTable)(nil),                       // 184: google.cloud.dataform.v1.CompilationResultAction.DataPreparation.ErrorTable
-	(*WorkflowConfig_ScheduledExecutionRecord)(nil),                                  // 185: google.cloud.dataform.v1.WorkflowConfig.ScheduledExecutionRecord
-	(*InvocationConfig_EndUserAuthenticationConfig)(nil),                             // 186: google.cloud.dataform.v1.InvocationConfig.EndUserAuthenticationConfig
-	(*WorkflowInvocationAction_BigQueryAction)(nil),                                  // 187: google.cloud.dataform.v1.WorkflowInvocationAction.BigQueryAction
-	(*WorkflowInvocationAction_NotebookAction)(nil),                                  // 188: google.cloud.dataform.v1.WorkflowInvocationAction.NotebookAction
-	(*WorkflowInvocationAction_DataPreparationAction)(nil),                           // 189: google.cloud.dataform.v1.WorkflowInvocationAction.DataPreparationAction
-	(*WorkflowInvocationAction_BigQueryUnitTestAction)(nil),                          // 190: google.cloud.dataform.v1.WorkflowInvocationAction.BigQueryUnitTestAction
-	(*WorkflowInvocationAction_DataPreparationAction_ActionSqlDefinition)(nil),       // 191: google.cloud.dataform.v1.WorkflowInvocationAction.DataPreparationAction.ActionSqlDefinition
-	(*WorkflowInvocationAction_DataPreparationAction_ActionErrorTable)(nil),          // 192: google.cloud.dataform.v1.WorkflowInvocationAction.DataPreparationAction.ActionErrorTable
-	(*WorkflowInvocationAction_DataPreparationAction_ActionLoadConfig)(nil),          // 193: google.cloud.dataform.v1.WorkflowInvocationAction.DataPreparationAction.ActionLoadConfig
-	(*WorkflowInvocationAction_DataPreparationAction_ActionSimpleLoadMode)(nil),      // 194: google.cloud.dataform.v1.WorkflowInvocationAction.DataPreparationAction.ActionSimpleLoadMode
-	(*WorkflowInvocationAction_DataPreparationAction_ActionIncrementalLoadMode)(nil), // 195: google.cloud.dataform.v1.WorkflowInvocationAction.DataPreparationAction.ActionIncrementalLoadMode
-	(*QueryFolderContentsResponse_FolderContentsEntry)(nil),                          // 196: google.cloud.dataform.v1.QueryFolderContentsResponse.FolderContentsEntry
-	(*QueryUserRootContentsResponse_RootContentsEntry)(nil),                          // 197: google.cloud.dataform.v1.QueryUserRootContentsResponse.RootContentsEntry
-	(*QueryTeamFolderContentsResponse_TeamFolderContentsEntry)(nil),                  // 198: google.cloud.dataform.v1.QueryTeamFolderContentsResponse.TeamFolderContentsEntry
-	(*SearchTeamFoldersResponse_TeamFolderSearchResult)(nil),                         // 199: google.cloud.dataform.v1.SearchTeamFoldersResponse.TeamFolderSearchResult
-	(*timestamppb.Timestamp)(nil),                                                    // 200: google.protobuf.Timestamp
-	(*fieldmaskpb.FieldMask)(nil),                                                    // 201: google.protobuf.FieldMask
-	(*interval.Interval)(nil),                                                        // 202: google.type.Interval
-	(*status.Status)(nil),                                                            // 203: google.rpc.Status
-	(*iampb.GetIamPolicyRequest)(nil),                                                // 204: google.iam.v1.GetIamPolicyRequest
-	(*iampb.SetIamPolicyRequest)(nil),                                                // 205: google.iam.v1.SetIamPolicyRequest
-	(*iampb.TestIamPermissionsRequest)(nil),                                          // 206: google.iam.v1.TestIamPermissionsRequest
-	(*emptypb.Empty)(nil),                                                            // 207: google.protobuf.Empty
-	(*longrunningpb.Operation)(nil),                                                  // 208: google.longrunning.Operation
-	(*iampb.Policy)(nil),                                                             // 209: google.iam.v1.Policy
-	(*iampb.TestIamPermissionsResponse)(nil),                                         // 210: google.iam.v1.TestIamPermissionsResponse
+	(CreateWorkspaceMetadata_State)(0),                            // 3: google.cloud.dataform.v1.CreateWorkspaceMetadata.State
+	(FetchFileGitStatusesResponse_UncommittedFileChange_State)(0), // 4: google.cloud.dataform.v1.FetchFileGitStatusesResponse.UncommittedFileChange.State
+	(PipelineConfig_PipelineType)(0),                              // 5: google.cloud.dataform.v1.PipelineConfig.PipelineType
+	(CreateCompilationResultMetadata_State)(0),                    // 6: google.cloud.dataform.v1.CreateCompilationResultMetadata.State
+	(CompilationResultAction_Relation_RelationType)(0),            // 7: google.cloud.dataform.v1.CompilationResultAction.Relation.RelationType
+	(CompilationResultAction_Relation_TableFormat)(0),             // 8: google.cloud.dataform.v1.CompilationResultAction.Relation.TableFormat
+	(CompilationResultAction_Relation_FileFormat)(0),              // 9: google.cloud.dataform.v1.CompilationResultAction.Relation.FileFormat
+	(InvocationConfig_QueryPriority)(0),                           // 10: google.cloud.dataform.v1.InvocationConfig.QueryPriority
+	(InvocationConfig_ExecutionMode)(0),                           // 11: google.cloud.dataform.v1.InvocationConfig.ExecutionMode
+	(WorkflowInvocation_State)(0),                                 // 12: google.cloud.dataform.v1.WorkflowInvocation.State
+	(WorkflowInvocationAction_State)(0),                           // 13: google.cloud.dataform.v1.WorkflowInvocationAction.State
+	(DeleteFolderTreeMetadata_State)(0),                           // 14: google.cloud.dataform.v1.DeleteFolderTreeMetadata.State
+	(MoveFolderMetadata_State)(0),                                 // 15: google.cloud.dataform.v1.MoveFolderMetadata.State
+	(MoveRepositoryMetadata_State)(0),                             // 16: google.cloud.dataform.v1.MoveRepositoryMetadata.State
+	(*DataEncryptionState)(nil),                                   // 17: google.cloud.dataform.v1.DataEncryptionState
+	(*Repository)(nil),                                            // 18: google.cloud.dataform.v1.Repository
+	(*OAuthConfig)(nil),                                           // 19: google.cloud.dataform.v1.OAuthConfig
+	(*PrivateResourceMetadata)(nil),                               // 20: google.cloud.dataform.v1.PrivateResourceMetadata
+	(*ListRepositoriesRequest)(nil),                               // 21: google.cloud.dataform.v1.ListRepositoriesRequest
+	(*ListRepositoriesResponse)(nil),                              // 22: google.cloud.dataform.v1.ListRepositoriesResponse
+	(*MoveRepositoryRequest)(nil),                                 // 23: google.cloud.dataform.v1.MoveRepositoryRequest
+	(*GetRepositoryRequest)(nil),                                  // 24: google.cloud.dataform.v1.GetRepositoryRequest
+	(*CreateRepositoryRequest)(nil),                               // 25: google.cloud.dataform.v1.CreateRepositoryRequest
+	(*UpdateRepositoryRequest)(nil),                               // 26: google.cloud.dataform.v1.UpdateRepositoryRequest
+	(*DeleteRepositoryRequest)(nil),                               // 27: google.cloud.dataform.v1.DeleteRepositoryRequest
+	(*CommitRepositoryChangesRequest)(nil),                        // 28: google.cloud.dataform.v1.CommitRepositoryChangesRequest
+	(*CommitRepositoryChangesResponse)(nil),                       // 29: google.cloud.dataform.v1.CommitRepositoryChangesResponse
+	(*ReadRepositoryFileRequest)(nil),                             // 30: google.cloud.dataform.v1.ReadRepositoryFileRequest
+	(*ReadRepositoryFileResponse)(nil),                            // 31: google.cloud.dataform.v1.ReadRepositoryFileResponse
+	(*QueryRepositoryDirectoryContentsRequest)(nil),               // 32: google.cloud.dataform.v1.QueryRepositoryDirectoryContentsRequest
+	(*QueryRepositoryDirectoryContentsResponse)(nil),              // 33: google.cloud.dataform.v1.QueryRepositoryDirectoryContentsResponse
+	(*FetchRepositoryHistoryRequest)(nil),                         // 34: google.cloud.dataform.v1.FetchRepositoryHistoryRequest
+	(*FetchRepositoryHistoryResponse)(nil),                        // 35: google.cloud.dataform.v1.FetchRepositoryHistoryResponse
+	(*CommitLogEntry)(nil),                                        // 36: google.cloud.dataform.v1.CommitLogEntry
+	(*CommitMetadata)(nil),                                        // 37: google.cloud.dataform.v1.CommitMetadata
+	(*ComputeRepositoryAccessTokenStatusRequest)(nil),             // 38: google.cloud.dataform.v1.ComputeRepositoryAccessTokenStatusRequest
+	(*ComputeRepositoryAccessTokenStatusResponse)(nil),            // 39: google.cloud.dataform.v1.ComputeRepositoryAccessTokenStatusResponse
+	(*FetchRemoteBranchesRequest)(nil),                            // 40: google.cloud.dataform.v1.FetchRemoteBranchesRequest
+	(*FetchRemoteBranchesResponse)(nil),                           // 41: google.cloud.dataform.v1.FetchRemoteBranchesResponse
+	(*Workspace)(nil),                                             // 42: google.cloud.dataform.v1.Workspace
+	(*ListWorkspacesRequest)(nil),                                 // 43: google.cloud.dataform.v1.ListWorkspacesRequest
+	(*ListWorkspacesResponse)(nil),                                // 44: google.cloud.dataform.v1.ListWorkspacesResponse
+	(*GetWorkspaceRequest)(nil),                                   // 45: google.cloud.dataform.v1.GetWorkspaceRequest
+	(*CreateWorkspaceRequest)(nil),                                // 46: google.cloud.dataform.v1.CreateWorkspaceRequest
+	(*CreateWorkspaceMetadata)(nil),                               // 47: google.cloud.dataform.v1.CreateWorkspaceMetadata
+	(*DeleteWorkspaceRequest)(nil),                                // 48: google.cloud.dataform.v1.DeleteWorkspaceRequest
+	(*CommitAuthor)(nil),                                          // 49: google.cloud.dataform.v1.CommitAuthor
+	(*PullGitCommitsRequest)(nil),                                 // 50: google.cloud.dataform.v1.PullGitCommitsRequest
+	(*PullGitCommitsResponse)(nil),                                // 51: google.cloud.dataform.v1.PullGitCommitsResponse
+	(*PushGitCommitsRequest)(nil),                                 // 52: google.cloud.dataform.v1.PushGitCommitsRequest
+	(*PushGitCommitsResponse)(nil),                                // 53: google.cloud.dataform.v1.PushGitCommitsResponse
+	(*FetchFileGitStatusesRequest)(nil),                           // 54: google.cloud.dataform.v1.FetchFileGitStatusesRequest
+	(*FetchFileGitStatusesResponse)(nil),                          // 55: google.cloud.dataform.v1.FetchFileGitStatusesResponse
+	(*FetchGitAheadBehindRequest)(nil),                            // 56: google.cloud.dataform.v1.FetchGitAheadBehindRequest
+	(*FetchGitAheadBehindResponse)(nil),                           // 57: google.cloud.dataform.v1.FetchGitAheadBehindResponse
+	(*CommitWorkspaceChangesRequest)(nil),                         // 58: google.cloud.dataform.v1.CommitWorkspaceChangesRequest
+	(*CommitWorkspaceChangesResponse)(nil),                        // 59: google.cloud.dataform.v1.CommitWorkspaceChangesResponse
+	(*ResetWorkspaceChangesRequest)(nil),                          // 60: google.cloud.dataform.v1.ResetWorkspaceChangesRequest
+	(*ResetWorkspaceChangesResponse)(nil),                         // 61: google.cloud.dataform.v1.ResetWorkspaceChangesResponse
+	(*FetchFileDiffRequest)(nil),                                  // 62: google.cloud.dataform.v1.FetchFileDiffRequest
+	(*FetchFileDiffResponse)(nil),                                 // 63: google.cloud.dataform.v1.FetchFileDiffResponse
+	(*QueryDirectoryContentsRequest)(nil),                         // 64: google.cloud.dataform.v1.QueryDirectoryContentsRequest
+	(*QueryDirectoryContentsResponse)(nil),                        // 65: google.cloud.dataform.v1.QueryDirectoryContentsResponse
+	(*DirectoryEntry)(nil),                                        // 66: google.cloud.dataform.v1.DirectoryEntry
+	(*FilesystemEntryMetadata)(nil),                               // 67: google.cloud.dataform.v1.FilesystemEntryMetadata
+	(*SearchFilesRequest)(nil),                                    // 68: google.cloud.dataform.v1.SearchFilesRequest
+	(*SearchFilesResponse)(nil),                                   // 69: google.cloud.dataform.v1.SearchFilesResponse
+	(*SearchResult)(nil),                                          // 70: google.cloud.dataform.v1.SearchResult
+	(*FileSearchResult)(nil),                                      // 71: google.cloud.dataform.v1.FileSearchResult
+	(*DirectorySearchResult)(nil),                                 // 72: google.cloud.dataform.v1.DirectorySearchResult
+	(*MakeDirectoryRequest)(nil),                                  // 73: google.cloud.dataform.v1.MakeDirectoryRequest
+	(*MakeDirectoryResponse)(nil),                                 // 74: google.cloud.dataform.v1.MakeDirectoryResponse
+	(*RemoveDirectoryRequest)(nil),                                // 75: google.cloud.dataform.v1.RemoveDirectoryRequest
+	(*RemoveDirectoryResponse)(nil),                               // 76: google.cloud.dataform.v1.RemoveDirectoryResponse
+	(*MoveDirectoryRequest)(nil),                                  // 77: google.cloud.dataform.v1.MoveDirectoryRequest
+	(*MoveDirectoryResponse)(nil),                                 // 78: google.cloud.dataform.v1.MoveDirectoryResponse
+	(*ReadFileRequest)(nil),                                       // 79: google.cloud.dataform.v1.ReadFileRequest
+	(*ReadFileResponse)(nil),                                      // 80: google.cloud.dataform.v1.ReadFileResponse
+	(*RemoveFileRequest)(nil),                                     // 81: google.cloud.dataform.v1.RemoveFileRequest
+	(*RemoveFileResponse)(nil),                                    // 82: google.cloud.dataform.v1.RemoveFileResponse
+	(*MoveFileRequest)(nil),                                       // 83: google.cloud.dataform.v1.MoveFileRequest
+	(*MoveFileResponse)(nil),                                      // 84: google.cloud.dataform.v1.MoveFileResponse
+	(*WriteFileRequest)(nil),                                      // 85: google.cloud.dataform.v1.WriteFileRequest
+	(*WriteFileResponse)(nil),                                     // 86: google.cloud.dataform.v1.WriteFileResponse
+	(*InstallNpmPackagesRequest)(nil),                             // 87: google.cloud.dataform.v1.InstallNpmPackagesRequest
+	(*InstallNpmPackagesResponse)(nil),                            // 88: google.cloud.dataform.v1.InstallNpmPackagesResponse
+	(*ReleaseConfig)(nil),                                         // 89: google.cloud.dataform.v1.ReleaseConfig
+	(*ListReleaseConfigsRequest)(nil),                             // 90: google.cloud.dataform.v1.ListReleaseConfigsRequest
+	(*ListReleaseConfigsResponse)(nil),                            // 91: google.cloud.dataform.v1.ListReleaseConfigsResponse
+	(*GetReleaseConfigRequest)(nil),                               // 92: google.cloud.dataform.v1.GetReleaseConfigRequest
+	(*CreateReleaseConfigRequest)(nil),                            // 93: google.cloud.dataform.v1.CreateReleaseConfigRequest
+	(*UpdateReleaseConfigRequest)(nil),                            // 94: google.cloud.dataform.v1.UpdateReleaseConfigRequest
+	(*DeleteReleaseConfigRequest)(nil),                            // 95: google.cloud.dataform.v1.DeleteReleaseConfigRequest
+	(*CompilationResult)(nil),                                     // 96: google.cloud.dataform.v1.CompilationResult
+	(*CodeCompilationConfig)(nil),                                 // 97: google.cloud.dataform.v1.CodeCompilationConfig
+	(*GcsRepositorySnapshotMetadata)(nil),                         // 98: google.cloud.dataform.v1.GcsRepositorySnapshotMetadata
+	(*GcsRepositorySnapshotDestination)(nil),                      // 99: google.cloud.dataform.v1.GcsRepositorySnapshotDestination
+	(*NotebookRuntimeOptions)(nil),                                // 100: google.cloud.dataform.v1.NotebookRuntimeOptions
+	(*PipelineConfig)(nil),                                        // 101: google.cloud.dataform.v1.PipelineConfig
+	(*ListCompilationResultsRequest)(nil),                         // 102: google.cloud.dataform.v1.ListCompilationResultsRequest
+	(*ListCompilationResultsResponse)(nil),                        // 103: google.cloud.dataform.v1.ListCompilationResultsResponse
+	(*GetCompilationResultRequest)(nil),                           // 104: google.cloud.dataform.v1.GetCompilationResultRequest
+	(*CreateCompilationResultRequest)(nil),                        // 105: google.cloud.dataform.v1.CreateCompilationResultRequest
+	(*CreateCompilationResultMetadata)(nil),                       // 106: google.cloud.dataform.v1.CreateCompilationResultMetadata
+	(*Target)(nil),                                                // 107: google.cloud.dataform.v1.Target
+	(*RelationDescriptor)(nil),                                    // 108: google.cloud.dataform.v1.RelationDescriptor
+	(*CompilationResultAction)(nil),                               // 109: google.cloud.dataform.v1.CompilationResultAction
+	(*QueryCompilationResultActionsRequest)(nil),                  // 110: google.cloud.dataform.v1.QueryCompilationResultActionsRequest
+	(*QueryCompilationResultActionsResponse)(nil),                 // 111: google.cloud.dataform.v1.QueryCompilationResultActionsResponse
+	(*WorkflowConfig)(nil),                                        // 112: google.cloud.dataform.v1.WorkflowConfig
+	(*InvocationConfig)(nil),                                      // 113: google.cloud.dataform.v1.InvocationConfig
+	(*ListWorkflowConfigsRequest)(nil),                            // 114: google.cloud.dataform.v1.ListWorkflowConfigsRequest
+	(*ListWorkflowConfigsResponse)(nil),                           // 115: google.cloud.dataform.v1.ListWorkflowConfigsResponse
+	(*GetWorkflowConfigRequest)(nil),                              // 116: google.cloud.dataform.v1.GetWorkflowConfigRequest
+	(*CreateWorkflowConfigRequest)(nil),                           // 117: google.cloud.dataform.v1.CreateWorkflowConfigRequest
+	(*UpdateWorkflowConfigRequest)(nil),                           // 118: google.cloud.dataform.v1.UpdateWorkflowConfigRequest
+	(*DeleteWorkflowConfigRequest)(nil),                           // 119: google.cloud.dataform.v1.DeleteWorkflowConfigRequest
+	(*WorkflowInvocation)(nil),                                    // 120: google.cloud.dataform.v1.WorkflowInvocation
+	(*ListWorkflowInvocationsRequest)(nil),                        // 121: google.cloud.dataform.v1.ListWorkflowInvocationsRequest
+	(*ListWorkflowInvocationsResponse)(nil),                       // 122: google.cloud.dataform.v1.ListWorkflowInvocationsResponse
+	(*GetWorkflowInvocationRequest)(nil),                          // 123: google.cloud.dataform.v1.GetWorkflowInvocationRequest
+	(*CreateWorkflowInvocationRequest)(nil),                       // 124: google.cloud.dataform.v1.CreateWorkflowInvocationRequest
+	(*DeleteWorkflowInvocationRequest)(nil),                       // 125: google.cloud.dataform.v1.DeleteWorkflowInvocationRequest
+	(*CancelWorkflowInvocationRequest)(nil),                       // 126: google.cloud.dataform.v1.CancelWorkflowInvocationRequest
+	(*CancelWorkflowInvocationResponse)(nil),                      // 127: google.cloud.dataform.v1.CancelWorkflowInvocationResponse
+	(*WorkflowInvocationAction)(nil),                              // 128: google.cloud.dataform.v1.WorkflowInvocationAction
+	(*QueryWorkflowInvocationActionsRequest)(nil),                 // 129: google.cloud.dataform.v1.QueryWorkflowInvocationActionsRequest
+	(*QueryWorkflowInvocationActionsResponse)(nil),                // 130: google.cloud.dataform.v1.QueryWorkflowInvocationActionsResponse
+	(*Config)(nil),                                                // 131: google.cloud.dataform.v1.Config
+	(*GetConfigRequest)(nil),                                      // 132: google.cloud.dataform.v1.GetConfigRequest
+	(*UpdateConfigRequest)(nil),                                   // 133: google.cloud.dataform.v1.UpdateConfigRequest
+	(*Folder)(nil),                                                // 134: google.cloud.dataform.v1.Folder
+	(*CreateFolderRequest)(nil),                                   // 135: google.cloud.dataform.v1.CreateFolderRequest
+	(*MoveFolderRequest)(nil),                                     // 136: google.cloud.dataform.v1.MoveFolderRequest
+	(*GetFolderRequest)(nil),                                      // 137: google.cloud.dataform.v1.GetFolderRequest
+	(*UpdateFolderRequest)(nil),                                   // 138: google.cloud.dataform.v1.UpdateFolderRequest
+	(*DeleteFolderRequest)(nil),                                   // 139: google.cloud.dataform.v1.DeleteFolderRequest
+	(*DeleteFolderTreeRequest)(nil),                               // 140: google.cloud.dataform.v1.DeleteFolderTreeRequest
+	(*DeleteTeamFolderTreeRequest)(nil),                           // 141: google.cloud.dataform.v1.DeleteTeamFolderTreeRequest
+	(*DeleteFolderTreeMetadata)(nil),                              // 142: google.cloud.dataform.v1.DeleteFolderTreeMetadata
+	(*QueryFolderContentsRequest)(nil),                            // 143: google.cloud.dataform.v1.QueryFolderContentsRequest
+	(*QueryFolderContentsResponse)(nil),                           // 144: google.cloud.dataform.v1.QueryFolderContentsResponse
+	(*QueryUserRootContentsRequest)(nil),                          // 145: google.cloud.dataform.v1.QueryUserRootContentsRequest
+	(*QueryUserRootContentsResponse)(nil),                         // 146: google.cloud.dataform.v1.QueryUserRootContentsResponse
+	(*TeamFolder)(nil),                                            // 147: google.cloud.dataform.v1.TeamFolder
+	(*CreateTeamFolderRequest)(nil),                               // 148: google.cloud.dataform.v1.CreateTeamFolderRequest
+	(*GetTeamFolderRequest)(nil),                                  // 149: google.cloud.dataform.v1.GetTeamFolderRequest
+	(*UpdateTeamFolderRequest)(nil),                               // 150: google.cloud.dataform.v1.UpdateTeamFolderRequest
+	(*DeleteTeamFolderRequest)(nil),                               // 151: google.cloud.dataform.v1.DeleteTeamFolderRequest
+	(*QueryTeamFolderContentsRequest)(nil),                        // 152: google.cloud.dataform.v1.QueryTeamFolderContentsRequest
+	(*QueryTeamFolderContentsResponse)(nil),                       // 153: google.cloud.dataform.v1.QueryTeamFolderContentsResponse
+	(*SearchTeamFoldersRequest)(nil),                              // 154: google.cloud.dataform.v1.SearchTeamFoldersRequest
+	(*SearchTeamFoldersResponse)(nil),                             // 155: google.cloud.dataform.v1.SearchTeamFoldersResponse
+	(*MoveFolderMetadata)(nil),                                    // 156: google.cloud.dataform.v1.MoveFolderMetadata
+	(*MoveRepositoryMetadata)(nil),                                // 157: google.cloud.dataform.v1.MoveRepositoryMetadata
+	(*Repository_GitRemoteSettings)(nil),                          // 158: google.cloud.dataform.v1.Repository.GitRemoteSettings
+	(*Repository_WorkspaceCompilationOverrides)(nil),              // 159: google.cloud.dataform.v1.Repository.WorkspaceCompilationOverrides
+	(*Repository_EndUserAuthConfig)(nil),                          // 160: google.cloud.dataform.v1.Repository.EndUserAuthConfig
+	nil,                                                           // 161: google.cloud.dataform.v1.Repository.LabelsEntry
+	(*Repository_GitRemoteSettings_SshAuthenticationConfig)(nil),  // 162: google.cloud.dataform.v1.Repository.GitRemoteSettings.SshAuthenticationConfig
+	(*CommitRepositoryChangesRequest_FileOperation)(nil),          // 163: google.cloud.dataform.v1.CommitRepositoryChangesRequest.FileOperation
+	nil, // 164: google.cloud.dataform.v1.CommitRepositoryChangesRequest.FileOperationsEntry
+	(*CommitRepositoryChangesRequest_FileOperation_WriteFile)(nil),  // 165: google.cloud.dataform.v1.CommitRepositoryChangesRequest.FileOperation.WriteFile
+	(*CommitRepositoryChangesRequest_FileOperation_DeleteFile)(nil), // 166: google.cloud.dataform.v1.CommitRepositoryChangesRequest.FileOperation.DeleteFile
+	(*FetchFileGitStatusesResponse_UncommittedFileChange)(nil),      // 167: google.cloud.dataform.v1.FetchFileGitStatusesResponse.UncommittedFileChange
+	(*ReleaseConfig_ScheduledReleaseRecord)(nil),                    // 168: google.cloud.dataform.v1.ReleaseConfig.ScheduledReleaseRecord
+	(*CompilationResult_CompilationError)(nil),                      // 169: google.cloud.dataform.v1.CompilationResult.CompilationError
+	nil, // 170: google.cloud.dataform.v1.CodeCompilationConfig.VarsEntry
+	(*RelationDescriptor_ColumnDescriptor)(nil), // 171: google.cloud.dataform.v1.RelationDescriptor.ColumnDescriptor
+	nil,                                      // 172: google.cloud.dataform.v1.RelationDescriptor.BigqueryLabelsEntry
+	(*CompilationResultAction_Relation)(nil), // 173: google.cloud.dataform.v1.CompilationResultAction.Relation
+	(*CompilationResultAction_Operations)(nil),                      // 174: google.cloud.dataform.v1.CompilationResultAction.Operations
+	(*CompilationResultAction_Assertion)(nil),                       // 175: google.cloud.dataform.v1.CompilationResultAction.Assertion
+	(*CompilationResultAction_Declaration)(nil),                     // 176: google.cloud.dataform.v1.CompilationResultAction.Declaration
+	(*CompilationResultAction_Notebook)(nil),                        // 177: google.cloud.dataform.v1.CompilationResultAction.Notebook
+	(*CompilationResultAction_DataPreparation)(nil),                 // 178: google.cloud.dataform.v1.CompilationResultAction.DataPreparation
+	(*CompilationResultAction_BigQueryUnitTest)(nil),                // 179: google.cloud.dataform.v1.CompilationResultAction.BigQueryUnitTest
+	(*CompilationResultAction_LoadConfig)(nil),                      // 180: google.cloud.dataform.v1.CompilationResultAction.LoadConfig
+	(*CompilationResultAction_SimpleLoadMode)(nil),                  // 181: google.cloud.dataform.v1.CompilationResultAction.SimpleLoadMode
+	(*CompilationResultAction_IncrementalLoadMode)(nil),             // 182: google.cloud.dataform.v1.CompilationResultAction.IncrementalLoadMode
+	(*CompilationResultAction_Relation_IncrementalTableConfig)(nil), // 183: google.cloud.dataform.v1.CompilationResultAction.Relation.IncrementalTableConfig
+	nil, // 184: google.cloud.dataform.v1.CompilationResultAction.Relation.AdditionalOptionsEntry
+	(*CompilationResultAction_DataPreparation_SqlDefinition)(nil),                    // 185: google.cloud.dataform.v1.CompilationResultAction.DataPreparation.SqlDefinition
+	(*CompilationResultAction_DataPreparation_ErrorTable)(nil),                       // 186: google.cloud.dataform.v1.CompilationResultAction.DataPreparation.ErrorTable
+	(*WorkflowConfig_ScheduledExecutionRecord)(nil),                                  // 187: google.cloud.dataform.v1.WorkflowConfig.ScheduledExecutionRecord
+	(*InvocationConfig_EndUserAuthenticationConfig)(nil),                             // 188: google.cloud.dataform.v1.InvocationConfig.EndUserAuthenticationConfig
+	(*WorkflowInvocationAction_BigQueryAction)(nil),                                  // 189: google.cloud.dataform.v1.WorkflowInvocationAction.BigQueryAction
+	(*WorkflowInvocationAction_NotebookAction)(nil),                                  // 190: google.cloud.dataform.v1.WorkflowInvocationAction.NotebookAction
+	(*WorkflowInvocationAction_DataPreparationAction)(nil),                           // 191: google.cloud.dataform.v1.WorkflowInvocationAction.DataPreparationAction
+	(*WorkflowInvocationAction_BigQueryUnitTestAction)(nil),                          // 192: google.cloud.dataform.v1.WorkflowInvocationAction.BigQueryUnitTestAction
+	(*WorkflowInvocationAction_DataPreparationAction_ActionSqlDefinition)(nil),       // 193: google.cloud.dataform.v1.WorkflowInvocationAction.DataPreparationAction.ActionSqlDefinition
+	(*WorkflowInvocationAction_DataPreparationAction_ActionErrorTable)(nil),          // 194: google.cloud.dataform.v1.WorkflowInvocationAction.DataPreparationAction.ActionErrorTable
+	(*WorkflowInvocationAction_DataPreparationAction_ActionLoadConfig)(nil),          // 195: google.cloud.dataform.v1.WorkflowInvocationAction.DataPreparationAction.ActionLoadConfig
+	(*WorkflowInvocationAction_DataPreparationAction_ActionSimpleLoadMode)(nil),      // 196: google.cloud.dataform.v1.WorkflowInvocationAction.DataPreparationAction.ActionSimpleLoadMode
+	(*WorkflowInvocationAction_DataPreparationAction_ActionIncrementalLoadMode)(nil), // 197: google.cloud.dataform.v1.WorkflowInvocationAction.DataPreparationAction.ActionIncrementalLoadMode
+	(*QueryFolderContentsResponse_FolderContentsEntry)(nil),                          // 198: google.cloud.dataform.v1.QueryFolderContentsResponse.FolderContentsEntry
+	(*QueryUserRootContentsResponse_RootContentsEntry)(nil),                          // 199: google.cloud.dataform.v1.QueryUserRootContentsResponse.RootContentsEntry
+	(*QueryTeamFolderContentsResponse_TeamFolderContentsEntry)(nil),                  // 200: google.cloud.dataform.v1.QueryTeamFolderContentsResponse.TeamFolderContentsEntry
+	(*SearchTeamFoldersResponse_TeamFolderSearchResult)(nil),                         // 201: google.cloud.dataform.v1.SearchTeamFoldersResponse.TeamFolderSearchResult
+	(*timestamppb.Timestamp)(nil),                                                    // 202: google.protobuf.Timestamp
+	(*fieldmaskpb.FieldMask)(nil),                                                    // 203: google.protobuf.FieldMask
+	(*interval.Interval)(nil),                                                        // 204: google.type.Interval
+	(*status.Status)(nil),                                                            // 205: google.rpc.Status
+	(*iampb.GetIamPolicyRequest)(nil),                                                // 206: google.iam.v1.GetIamPolicyRequest
+	(*iampb.SetIamPolicyRequest)(nil),                                                // 207: google.iam.v1.SetIamPolicyRequest
+	(*iampb.TestIamPermissionsRequest)(nil),                                          // 208: google.iam.v1.TestIamPermissionsRequest
+	(*emptypb.Empty)(nil),                                                            // 209: google.protobuf.Empty
+	(*longrunningpb.Operation)(nil),                                                  // 210: google.longrunning.Operation
+	(*iampb.Policy)(nil),                                                             // 211: google.iam.v1.Policy
+	(*iampb.TestIamPermissionsResponse)(nil),                                         // 212: google.iam.v1.TestIamPermissionsResponse
 }
 var file_google_cloud_dataform_v1_dataform_proto_depIdxs = []int32{
-	200, // 0: google.cloud.dataform.v1.Repository.create_time:type_name -> google.protobuf.Timestamp
-	156, // 1: google.cloud.dataform.v1.Repository.git_remote_settings:type_name -> google.cloud.dataform.v1.Repository.GitRemoteSettings
-	157, // 2: google.cloud.dataform.v1.Repository.workspace_compilation_overrides:type_name -> google.cloud.dataform.v1.Repository.WorkspaceCompilationOverrides
-	159, // 3: google.cloud.dataform.v1.Repository.labels:type_name -> google.cloud.dataform.v1.Repository.LabelsEntry
-	16,  // 4: google.cloud.dataform.v1.Repository.data_encryption_state:type_name -> google.cloud.dataform.v1.DataEncryptionState
-	158, // 5: google.cloud.dataform.v1.Repository.end_user_auth_config:type_name -> google.cloud.dataform.v1.Repository.EndUserAuthConfig
-	17,  // 6: google.cloud.dataform.v1.ListRepositoriesResponse.repositories:type_name -> google.cloud.dataform.v1.Repository
-	17,  // 7: google.cloud.dataform.v1.CreateRepositoryRequest.repository:type_name -> google.cloud.dataform.v1.Repository
-	201, // 8: google.cloud.dataform.v1.UpdateRepositoryRequest.update_mask:type_name -> google.protobuf.FieldMask
-	17,  // 9: google.cloud.dataform.v1.UpdateRepositoryRequest.repository:type_name -> google.cloud.dataform.v1.Repository
-	36,  // 10: google.cloud.dataform.v1.CommitRepositoryChangesRequest.commit_metadata:type_name -> google.cloud.dataform.v1.CommitMetadata
-	162, // 11: google.cloud.dataform.v1.CommitRepositoryChangesRequest.file_operations:type_name -> google.cloud.dataform.v1.CommitRepositoryChangesRequest.FileOperationsEntry
-	64,  // 12: google.cloud.dataform.v1.QueryRepositoryDirectoryContentsResponse.directory_entries:type_name -> google.cloud.dataform.v1.DirectoryEntry
-	35,  // 13: google.cloud.dataform.v1.FetchRepositoryHistoryResponse.commits:type_name -> google.cloud.dataform.v1.CommitLogEntry
-	200, // 14: google.cloud.dataform.v1.CommitLogEntry.commit_time:type_name -> google.protobuf.Timestamp
-	47,  // 15: google.cloud.dataform.v1.CommitLogEntry.author:type_name -> google.cloud.dataform.v1.CommitAuthor
-	47,  // 16: google.cloud.dataform.v1.CommitMetadata.author:type_name -> google.cloud.dataform.v1.CommitAuthor
+	202, // 0: google.cloud.dataform.v1.Repository.create_time:type_name -> google.protobuf.Timestamp
+	158, // 1: google.cloud.dataform.v1.Repository.git_remote_settings:type_name -> google.cloud.dataform.v1.Repository.GitRemoteSettings
+	159, // 2: google.cloud.dataform.v1.Repository.workspace_compilation_overrides:type_name -> google.cloud.dataform.v1.Repository.WorkspaceCompilationOverrides
+	161, // 3: google.cloud.dataform.v1.Repository.labels:type_name -> google.cloud.dataform.v1.Repository.LabelsEntry
+	17,  // 4: google.cloud.dataform.v1.Repository.data_encryption_state:type_name -> google.cloud.dataform.v1.DataEncryptionState
+	160, // 5: google.cloud.dataform.v1.Repository.end_user_auth_config:type_name -> google.cloud.dataform.v1.Repository.EndUserAuthConfig
+	18,  // 6: google.cloud.dataform.v1.ListRepositoriesResponse.repositories:type_name -> google.cloud.dataform.v1.Repository
+	18,  // 7: google.cloud.dataform.v1.CreateRepositoryRequest.repository:type_name -> google.cloud.dataform.v1.Repository
+	203, // 8: google.cloud.dataform.v1.UpdateRepositoryRequest.update_mask:type_name -> google.protobuf.FieldMask
+	18,  // 9: google.cloud.dataform.v1.UpdateRepositoryRequest.repository:type_name -> google.cloud.dataform.v1.Repository
+	37,  // 10: google.cloud.dataform.v1.CommitRepositoryChangesRequest.commit_metadata:type_name -> google.cloud.dataform.v1.CommitMetadata
+	164, // 11: google.cloud.dataform.v1.CommitRepositoryChangesRequest.file_operations:type_name -> google.cloud.dataform.v1.CommitRepositoryChangesRequest.FileOperationsEntry
+	66,  // 12: google.cloud.dataform.v1.QueryRepositoryDirectoryContentsResponse.directory_entries:type_name -> google.cloud.dataform.v1.DirectoryEntry
+	36,  // 13: google.cloud.dataform.v1.FetchRepositoryHistoryResponse.commits:type_name -> google.cloud.dataform.v1.CommitLogEntry
+	202, // 14: google.cloud.dataform.v1.CommitLogEntry.commit_time:type_name -> google.protobuf.Timestamp
+	49,  // 15: google.cloud.dataform.v1.CommitLogEntry.author:type_name -> google.cloud.dataform.v1.CommitAuthor
+	49,  // 16: google.cloud.dataform.v1.CommitMetadata.author:type_name -> google.cloud.dataform.v1.CommitAuthor
 	2,   // 17: google.cloud.dataform.v1.ComputeRepositoryAccessTokenStatusResponse.token_status:type_name -> google.cloud.dataform.v1.ComputeRepositoryAccessTokenStatusResponse.TokenStatus
-	200, // 18: google.cloud.dataform.v1.Workspace.create_time:type_name -> google.protobuf.Timestamp
-	16,  // 19: google.cloud.dataform.v1.Workspace.data_encryption_state:type_name -> google.cloud.dataform.v1.DataEncryptionState
-	19,  // 20: google.cloud.dataform.v1.Workspace.private_resource_metadata:type_name -> google.cloud.dataform.v1.PrivateResourceMetadata
-	41,  // 21: google.cloud.dataform.v1.ListWorkspacesResponse.workspaces:type_name -> google.cloud.dataform.v1.Workspace
-	41,  // 22: google.cloud.dataform.v1.CreateWorkspaceRequest.workspace:type_name -> google.cloud.dataform.v1.Workspace
-	47,  // 23: google.cloud.dataform.v1.PullGitCommitsRequest.author:type_name -> google.cloud.dataform.v1.CommitAuthor
-	165, // 24: google.cloud.dataform.v1.FetchFileGitStatusesResponse.uncommitted_file_changes:type_name -> google.cloud.dataform.v1.FetchFileGitStatusesResponse.UncommittedFileChange
-	47,  // 25: google.cloud.dataform.v1.CommitWorkspaceChangesRequest.author:type_name -> google.cloud.dataform.v1.CommitAuthor
-	0,   // 26: google.cloud.dataform.v1.QueryDirectoryContentsRequest.view:type_name -> google.cloud.dataform.v1.DirectoryContentsView
-	64,  // 27: google.cloud.dataform.v1.QueryDirectoryContentsResponse.directory_entries:type_name -> google.cloud.dataform.v1.DirectoryEntry
-	65,  // 28: google.cloud.dataform.v1.DirectoryEntry.metadata:type_name -> google.cloud.dataform.v1.FilesystemEntryMetadata
-	200, // 29: google.cloud.dataform.v1.FilesystemEntryMetadata.update_time:type_name -> google.protobuf.Timestamp
-	68,  // 30: google.cloud.dataform.v1.SearchFilesResponse.search_results:type_name -> google.cloud.dataform.v1.SearchResult
-	69,  // 31: google.cloud.dataform.v1.SearchResult.file:type_name -> google.cloud.dataform.v1.FileSearchResult
-	70,  // 32: google.cloud.dataform.v1.SearchResult.directory:type_name -> google.cloud.dataform.v1.DirectorySearchResult
-	99,  // 33: google.cloud.dataform.v1.InstallNpmPackagesRequest.pipeline_config:type_name -> google.cloud.dataform.v1.PipelineConfig
-	95,  // 34: google.cloud.dataform.v1.ReleaseConfig.code_compilation_config:type_name -> google.cloud.dataform.v1.CodeCompilationConfig
-	166, // 35: google.cloud.dataform.v1.ReleaseConfig.recent_scheduled_release_records:type_name -> google.cloud.dataform.v1.ReleaseConfig.ScheduledReleaseRecord
-	87,  // 36: google.cloud.dataform.v1.ListReleaseConfigsResponse.release_configs:type_name -> google.cloud.dataform.v1.ReleaseConfig
-	87,  // 37: google.cloud.dataform.v1.CreateReleaseConfigRequest.release_config:type_name -> google.cloud.dataform.v1.ReleaseConfig
-	201, // 38: google.cloud.dataform.v1.UpdateReleaseConfigRequest.update_mask:type_name -> google.protobuf.FieldMask
-	87,  // 39: google.cloud.dataform.v1.UpdateReleaseConfigRequest.release_config:type_name -> google.cloud.dataform.v1.ReleaseConfig
-	95,  // 40: google.cloud.dataform.v1.CompilationResult.code_compilation_config:type_name -> google.cloud.dataform.v1.CodeCompilationConfig
-	167, // 41: google.cloud.dataform.v1.CompilationResult.compilation_errors:type_name -> google.cloud.dataform.v1.CompilationResult.CompilationError
-	16,  // 42: google.cloud.dataform.v1.CompilationResult.data_encryption_state:type_name -> google.cloud.dataform.v1.DataEncryptionState
-	200, // 43: google.cloud.dataform.v1.CompilationResult.create_time:type_name -> google.protobuf.Timestamp
-	19,  // 44: google.cloud.dataform.v1.CompilationResult.private_resource_metadata:type_name -> google.cloud.dataform.v1.PrivateResourceMetadata
-	96,  // 45: google.cloud.dataform.v1.CompilationResult.gcs_repository_snapshot_metadata:type_name -> google.cloud.dataform.v1.GcsRepositorySnapshotMetadata
-	168, // 46: google.cloud.dataform.v1.CodeCompilationConfig.vars:type_name -> google.cloud.dataform.v1.CodeCompilationConfig.VarsEntry
-	98,  // 47: google.cloud.dataform.v1.CodeCompilationConfig.default_notebook_runtime_options:type_name -> google.cloud.dataform.v1.NotebookRuntimeOptions
-	99,  // 48: google.cloud.dataform.v1.CodeCompilationConfig.pipeline_config:type_name -> google.cloud.dataform.v1.PipelineConfig
-	97,  // 49: google.cloud.dataform.v1.NotebookRuntimeOptions.gcs_repository_snapshot_destination:type_name -> google.cloud.dataform.v1.GcsRepositorySnapshotDestination
-	4,   // 50: google.cloud.dataform.v1.PipelineConfig.pipeline_type:type_name -> google.cloud.dataform.v1.PipelineConfig.PipelineType
-	94,  // 51: google.cloud.dataform.v1.ListCompilationResultsResponse.compilation_results:type_name -> google.cloud.dataform.v1.CompilationResult
-	94,  // 52: google.cloud.dataform.v1.CreateCompilationResultRequest.compilation_result:type_name -> google.cloud.dataform.v1.CompilationResult
-	5,   // 53: google.cloud.dataform.v1.CreateCompilationResultMetadata.state:type_name -> google.cloud.dataform.v1.CreateCompilationResultMetadata.State
-	103, // 54: google.cloud.dataform.v1.CreateCompilationResultMetadata.create_compilation_result_request:type_name -> google.cloud.dataform.v1.CreateCompilationResultRequest
-	169, // 55: google.cloud.dataform.v1.RelationDescriptor.columns:type_name -> google.cloud.dataform.v1.RelationDescriptor.ColumnDescriptor
-	170, // 56: google.cloud.dataform.v1.RelationDescriptor.bigquery_labels:type_name -> google.cloud.dataform.v1.RelationDescriptor.BigqueryLabelsEntry
-	171, // 57: google.cloud.dataform.v1.CompilationResultAction.relation:type_name -> google.cloud.dataform.v1.CompilationResultAction.Relation
-	172, // 58: google.cloud.dataform.v1.CompilationResultAction.operations:type_name -> google.cloud.dataform.v1.CompilationResultAction.Operations
-	173, // 59: google.cloud.dataform.v1.CompilationResultAction.assertion:type_name -> google.cloud.dataform.v1.CompilationResultAction.Assertion
-	174, // 60: google.cloud.dataform.v1.CompilationResultAction.declaration:type_name -> google.cloud.dataform.v1.CompilationResultAction.Declaration
-	175, // 61: google.cloud.dataform.v1.CompilationResultAction.notebook:type_name -> google.cloud.dataform.v1.CompilationResultAction.Notebook
-	176, // 62: google.cloud.dataform.v1.CompilationResultAction.data_preparation:type_name -> google.cloud.dataform.v1.CompilationResultAction.DataPreparation
-	177, // 63: google.cloud.dataform.v1.CompilationResultAction.bigquery_unit_test:type_name -> google.cloud.dataform.v1.CompilationResultAction.BigQueryUnitTest
-	105, // 64: google.cloud.dataform.v1.CompilationResultAction.target:type_name -> google.cloud.dataform.v1.Target
-	105, // 65: google.cloud.dataform.v1.CompilationResultAction.canonical_target:type_name -> google.cloud.dataform.v1.Target
-	107, // 66: google.cloud.dataform.v1.QueryCompilationResultActionsResponse.compilation_result_actions:type_name -> google.cloud.dataform.v1.CompilationResultAction
-	111, // 67: google.cloud.dataform.v1.WorkflowConfig.invocation_config:type_name -> google.cloud.dataform.v1.InvocationConfig
-	185, // 68: google.cloud.dataform.v1.WorkflowConfig.recent_scheduled_execution_records:type_name -> google.cloud.dataform.v1.WorkflowConfig.ScheduledExecutionRecord
-	200, // 69: google.cloud.dataform.v1.WorkflowConfig.create_time:type_name -> google.protobuf.Timestamp
-	200, // 70: google.cloud.dataform.v1.WorkflowConfig.update_time:type_name -> google.protobuf.Timestamp
-	105, // 71: google.cloud.dataform.v1.InvocationConfig.included_targets:type_name -> google.cloud.dataform.v1.Target
-	186, // 72: google.cloud.dataform.v1.InvocationConfig.end_user_auth_config:type_name -> google.cloud.dataform.v1.InvocationConfig.EndUserAuthenticationConfig
-	9,   // 73: google.cloud.dataform.v1.InvocationConfig.query_priority:type_name -> google.cloud.dataform.v1.InvocationConfig.QueryPriority
-	10,  // 74: google.cloud.dataform.v1.InvocationConfig.execution_mode:type_name -> google.cloud.dataform.v1.InvocationConfig.ExecutionMode
-	110, // 75: google.cloud.dataform.v1.ListWorkflowConfigsResponse.workflow_configs:type_name -> google.cloud.dataform.v1.WorkflowConfig
-	110, // 76: google.cloud.dataform.v1.CreateWorkflowConfigRequest.workflow_config:type_name -> google.cloud.dataform.v1.WorkflowConfig
-	201, // 77: google.cloud.dataform.v1.UpdateWorkflowConfigRequest.update_mask:type_name -> google.protobuf.FieldMask
-	110, // 78: google.cloud.dataform.v1.UpdateWorkflowConfigRequest.workflow_config:type_name -> google.cloud.dataform.v1.WorkflowConfig
-	111, // 79: google.cloud.dataform.v1.WorkflowInvocation.invocation_config:type_name -> google.cloud.dataform.v1.InvocationConfig
-	11,  // 80: google.cloud.dataform.v1.WorkflowInvocation.state:type_name -> google.cloud.dataform.v1.WorkflowInvocation.State
-	202, // 81: google.cloud.dataform.v1.WorkflowInvocation.invocation_timing:type_name -> google.type.Interval
-	16,  // 82: google.cloud.dataform.v1.WorkflowInvocation.data_encryption_state:type_name -> google.cloud.dataform.v1.DataEncryptionState
-	19,  // 83: google.cloud.dataform.v1.WorkflowInvocation.private_resource_metadata:type_name -> google.cloud.dataform.v1.PrivateResourceMetadata
-	99,  // 84: google.cloud.dataform.v1.WorkflowInvocation.pipeline_config:type_name -> google.cloud.dataform.v1.PipelineConfig
-	118, // 85: google.cloud.dataform.v1.ListWorkflowInvocationsResponse.workflow_invocations:type_name -> google.cloud.dataform.v1.WorkflowInvocation
-	118, // 86: google.cloud.dataform.v1.CreateWorkflowInvocationRequest.workflow_invocation:type_name -> google.cloud.dataform.v1.WorkflowInvocation
-	187, // 87: google.cloud.dataform.v1.WorkflowInvocationAction.bigquery_action:type_name -> google.cloud.dataform.v1.WorkflowInvocationAction.BigQueryAction
-	188, // 88: google.cloud.dataform.v1.WorkflowInvocationAction.notebook_action:type_name -> google.cloud.dataform.v1.WorkflowInvocationAction.NotebookAction
-	189, // 89: google.cloud.dataform.v1.WorkflowInvocationAction.data_preparation_action:type_name -> google.cloud.dataform.v1.WorkflowInvocationAction.DataPreparationAction
-	190, // 90: google.cloud.dataform.v1.WorkflowInvocationAction.bigquery_unit_test_action:type_name -> google.cloud.dataform.v1.WorkflowInvocationAction.BigQueryUnitTestAction
-	105, // 91: google.cloud.dataform.v1.WorkflowInvocationAction.target:type_name -> google.cloud.dataform.v1.Target
-	105, // 92: google.cloud.dataform.v1.WorkflowInvocationAction.canonical_target:type_name -> google.cloud.dataform.v1.Target
-	12,  // 93: google.cloud.dataform.v1.WorkflowInvocationAction.state:type_name -> google.cloud.dataform.v1.WorkflowInvocationAction.State
-	202, // 94: google.cloud.dataform.v1.WorkflowInvocationAction.invocation_timing:type_name -> google.type.Interval
-	126, // 95: google.cloud.dataform.v1.QueryWorkflowInvocationActionsResponse.workflow_invocation_actions:type_name -> google.cloud.dataform.v1.WorkflowInvocationAction
-	129, // 96: google.cloud.dataform.v1.UpdateConfigRequest.config:type_name -> google.cloud.dataform.v1.Config
-	201, // 97: google.cloud.dataform.v1.UpdateConfigRequest.update_mask:type_name -> google.protobuf.FieldMask
-	200, // 98: google.cloud.dataform.v1.Folder.create_time:type_name -> google.protobuf.Timestamp
-	200, // 99: google.cloud.dataform.v1.Folder.update_time:type_name -> google.protobuf.Timestamp
-	132, // 100: google.cloud.dataform.v1.CreateFolderRequest.folder:type_name -> google.cloud.dataform.v1.Folder
-	201, // 101: google.cloud.dataform.v1.UpdateFolderRequest.update_mask:type_name -> google.protobuf.FieldMask
-	132, // 102: google.cloud.dataform.v1.UpdateFolderRequest.folder:type_name -> google.cloud.dataform.v1.Folder
-	200, // 103: google.cloud.dataform.v1.DeleteFolderTreeMetadata.create_time:type_name -> google.protobuf.Timestamp
-	200, // 104: google.cloud.dataform.v1.DeleteFolderTreeMetadata.end_time:type_name -> google.protobuf.Timestamp
-	13,  // 105: google.cloud.dataform.v1.DeleteFolderTreeMetadata.state:type_name -> google.cloud.dataform.v1.DeleteFolderTreeMetadata.State
-	196, // 106: google.cloud.dataform.v1.QueryFolderContentsResponse.entries:type_name -> google.cloud.dataform.v1.QueryFolderContentsResponse.FolderContentsEntry
-	197, // 107: google.cloud.dataform.v1.QueryUserRootContentsResponse.entries:type_name -> google.cloud.dataform.v1.QueryUserRootContentsResponse.RootContentsEntry
-	200, // 108: google.cloud.dataform.v1.TeamFolder.create_time:type_name -> google.protobuf.Timestamp
-	200, // 109: google.cloud.dataform.v1.TeamFolder.update_time:type_name -> google.protobuf.Timestamp
-	145, // 110: google.cloud.dataform.v1.CreateTeamFolderRequest.team_folder:type_name -> google.cloud.dataform.v1.TeamFolder
-	201, // 111: google.cloud.dataform.v1.UpdateTeamFolderRequest.update_mask:type_name -> google.protobuf.FieldMask
-	145, // 112: google.cloud.dataform.v1.UpdateTeamFolderRequest.team_folder:type_name -> google.cloud.dataform.v1.TeamFolder
-	198, // 113: google.cloud.dataform.v1.QueryTeamFolderContentsResponse.entries:type_name -> google.cloud.dataform.v1.QueryTeamFolderContentsResponse.TeamFolderContentsEntry
-	199, // 114: google.cloud.dataform.v1.SearchTeamFoldersResponse.results:type_name -> google.cloud.dataform.v1.SearchTeamFoldersResponse.TeamFolderSearchResult
-	200, // 115: google.cloud.dataform.v1.MoveFolderMetadata.create_time:type_name -> google.protobuf.Timestamp
-	200, // 116: google.cloud.dataform.v1.MoveFolderMetadata.end_time:type_name -> google.protobuf.Timestamp
-	14,  // 117: google.cloud.dataform.v1.MoveFolderMetadata.state:type_name -> google.cloud.dataform.v1.MoveFolderMetadata.State
-	200, // 118: google.cloud.dataform.v1.MoveRepositoryMetadata.create_time:type_name -> google.protobuf.Timestamp
-	200, // 119: google.cloud.dataform.v1.MoveRepositoryMetadata.end_time:type_name -> google.protobuf.Timestamp
-	15,  // 120: google.cloud.dataform.v1.MoveRepositoryMetadata.state:type_name -> google.cloud.dataform.v1.MoveRepositoryMetadata.State
-	160, // 121: google.cloud.dataform.v1.Repository.GitRemoteSettings.ssh_authentication_config:type_name -> google.cloud.dataform.v1.Repository.GitRemoteSettings.SshAuthenticationConfig
-	1,   // 122: google.cloud.dataform.v1.Repository.GitRemoteSettings.token_status:type_name -> google.cloud.dataform.v1.Repository.GitRemoteSettings.TokenStatus
-	18,  // 123: google.cloud.dataform.v1.Repository.EndUserAuthConfig.oauth_config:type_name -> google.cloud.dataform.v1.OAuthConfig
-	163, // 124: google.cloud.dataform.v1.CommitRepositoryChangesRequest.FileOperation.write_file:type_name -> google.cloud.dataform.v1.CommitRepositoryChangesRequest.FileOperation.WriteFile
-	164, // 125: google.cloud.dataform.v1.CommitRepositoryChangesRequest.FileOperation.delete_file:type_name -> google.cloud.dataform.v1.CommitRepositoryChangesRequest.FileOperation.DeleteFile
-	161, // 126: google.cloud.dataform.v1.CommitRepositoryChangesRequest.FileOperationsEntry.value:type_name -> google.cloud.dataform.v1.CommitRepositoryChangesRequest.FileOperation
-	3,   // 127: google.cloud.dataform.v1.FetchFileGitStatusesResponse.UncommittedFileChange.state:type_name -> google.cloud.dataform.v1.FetchFileGitStatusesResponse.UncommittedFileChange.State
-	203, // 128: google.cloud.dataform.v1.ReleaseConfig.ScheduledReleaseRecord.error_status:type_name -> google.rpc.Status
-	200, // 129: google.cloud.dataform.v1.ReleaseConfig.ScheduledReleaseRecord.release_time:type_name -> google.protobuf.Timestamp
-	105, // 130: google.cloud.dataform.v1.CompilationResult.CompilationError.action_target:type_name -> google.cloud.dataform.v1.Target
-	105, // 131: google.cloud.dataform.v1.CompilationResultAction.Relation.dependency_targets:type_name -> google.cloud.dataform.v1.Target
-	106, // 132: google.cloud.dataform.v1.CompilationResultAction.Relation.relation_descriptor:type_name -> google.cloud.dataform.v1.RelationDescriptor
-	6,   // 133: google.cloud.dataform.v1.CompilationResultAction.Relation.relation_type:type_name -> google.cloud.dataform.v1.CompilationResultAction.Relation.RelationType
-	181, // 134: google.cloud.dataform.v1.CompilationResultAction.Relation.incremental_table_config:type_name -> google.cloud.dataform.v1.CompilationResultAction.Relation.IncrementalTableConfig
-	182, // 135: google.cloud.dataform.v1.CompilationResultAction.Relation.additional_options:type_name -> google.cloud.dataform.v1.CompilationResultAction.Relation.AdditionalOptionsEntry
-	7,   // 136: google.cloud.dataform.v1.CompilationResultAction.Relation.table_format:type_name -> google.cloud.dataform.v1.CompilationResultAction.Relation.TableFormat
-	8,   // 137: google.cloud.dataform.v1.CompilationResultAction.Relation.file_format:type_name -> google.cloud.dataform.v1.CompilationResultAction.Relation.FileFormat
-	105, // 138: google.cloud.dataform.v1.CompilationResultAction.Operations.dependency_targets:type_name -> google.cloud.dataform.v1.Target
-	106, // 139: google.cloud.dataform.v1.CompilationResultAction.Operations.relation_descriptor:type_name -> google.cloud.dataform.v1.RelationDescriptor
-	105, // 140: google.cloud.dataform.v1.CompilationResultAction.Assertion.dependency_targets:type_name -> google.cloud.dataform.v1.Target
-	105, // 141: google.cloud.dataform.v1.CompilationResultAction.Assertion.parent_action:type_name -> google.cloud.dataform.v1.Target
-	106, // 142: google.cloud.dataform.v1.CompilationResultAction.Assertion.relation_descriptor:type_name -> google.cloud.dataform.v1.RelationDescriptor
-	106, // 143: google.cloud.dataform.v1.CompilationResultAction.Declaration.relation_descriptor:type_name -> google.cloud.dataform.v1.RelationDescriptor
-	105, // 144: google.cloud.dataform.v1.CompilationResultAction.Notebook.dependency_targets:type_name -> google.cloud.dataform.v1.Target
-	183, // 145: google.cloud.dataform.v1.CompilationResultAction.DataPreparation.contents_sql:type_name -> google.cloud.dataform.v1.CompilationResultAction.DataPreparation.SqlDefinition
-	105, // 146: google.cloud.dataform.v1.CompilationResultAction.DataPreparation.dependency_targets:type_name -> google.cloud.dataform.v1.Target
-	105, // 147: google.cloud.dataform.v1.CompilationResultAction.BigQueryUnitTest.dependency_targets:type_name -> google.cloud.dataform.v1.Target
-	179, // 148: google.cloud.dataform.v1.CompilationResultAction.LoadConfig.replace:type_name -> google.cloud.dataform.v1.CompilationResultAction.SimpleLoadMode
-	179, // 149: google.cloud.dataform.v1.CompilationResultAction.LoadConfig.append:type_name -> google.cloud.dataform.v1.CompilationResultAction.SimpleLoadMode
-	180, // 150: google.cloud.dataform.v1.CompilationResultAction.LoadConfig.maximum:type_name -> google.cloud.dataform.v1.CompilationResultAction.IncrementalLoadMode
-	180, // 151: google.cloud.dataform.v1.CompilationResultAction.LoadConfig.unique:type_name -> google.cloud.dataform.v1.CompilationResultAction.IncrementalLoadMode
-	184, // 152: google.cloud.dataform.v1.CompilationResultAction.DataPreparation.SqlDefinition.error_table:type_name -> google.cloud.dataform.v1.CompilationResultAction.DataPreparation.ErrorTable
-	178, // 153: google.cloud.dataform.v1.CompilationResultAction.DataPreparation.SqlDefinition.load:type_name -> google.cloud.dataform.v1.CompilationResultAction.LoadConfig
-	105, // 154: google.cloud.dataform.v1.CompilationResultAction.DataPreparation.ErrorTable.target:type_name -> google.cloud.dataform.v1.Target
-	203, // 155: google.cloud.dataform.v1.WorkflowConfig.ScheduledExecutionRecord.error_status:type_name -> google.rpc.Status
-	200, // 156: google.cloud.dataform.v1.WorkflowConfig.ScheduledExecutionRecord.execution_time:type_name -> google.protobuf.Timestamp
-	18,  // 157: google.cloud.dataform.v1.InvocationConfig.EndUserAuthenticationConfig.oauth_config:type_name -> google.cloud.dataform.v1.OAuthConfig
-	191, // 158: google.cloud.dataform.v1.WorkflowInvocationAction.DataPreparationAction.contents_sql:type_name -> google.cloud.dataform.v1.WorkflowInvocationAction.DataPreparationAction.ActionSqlDefinition
-	192, // 159: google.cloud.dataform.v1.WorkflowInvocationAction.DataPreparationAction.ActionSqlDefinition.error_table:type_name -> google.cloud.dataform.v1.WorkflowInvocationAction.DataPreparationAction.ActionErrorTable
-	193, // 160: google.cloud.dataform.v1.WorkflowInvocationAction.DataPreparationAction.ActionSqlDefinition.load_config:type_name -> google.cloud.dataform.v1.WorkflowInvocationAction.DataPreparationAction.ActionLoadConfig
-	105, // 161: google.cloud.dataform.v1.WorkflowInvocationAction.DataPreparationAction.ActionErrorTable.target:type_name -> google.cloud.dataform.v1.Target
-	194, // 162: google.cloud.dataform.v1.WorkflowInvocationAction.DataPreparationAction.ActionLoadConfig.replace:type_name -> google.cloud.dataform.v1.WorkflowInvocationAction.DataPreparationAction.ActionSimpleLoadMode
-	194, // 163: google.cloud.dataform.v1.WorkflowInvocationAction.DataPreparationAction.ActionLoadConfig.append:type_name -> google.cloud.dataform.v1.WorkflowInvocationAction.DataPreparationAction.ActionSimpleLoadMode
-	195, // 164: google.cloud.dataform.v1.WorkflowInvocationAction.DataPreparationAction.ActionLoadConfig.maximum:type_name -> google.cloud.dataform.v1.WorkflowInvocationAction.DataPreparationAction.ActionIncrementalLoadMode
-	195, // 165: google.cloud.dataform.v1.WorkflowInvocationAction.DataPreparationAction.ActionLoadConfig.unique:type_name -> google.cloud.dataform.v1.WorkflowInvocationAction.DataPreparationAction.ActionIncrementalLoadMode
-	132, // 166: google.cloud.dataform.v1.QueryFolderContentsResponse.FolderContentsEntry.folder:type_name -> google.cloud.dataform.v1.Folder
-	17,  // 167: google.cloud.dataform.v1.QueryFolderContentsResponse.FolderContentsEntry.repository:type_name -> google.cloud.dataform.v1.Repository
-	132, // 168: google.cloud.dataform.v1.QueryUserRootContentsResponse.RootContentsEntry.folder:type_name -> google.cloud.dataform.v1.Folder
-	17,  // 169: google.cloud.dataform.v1.QueryUserRootContentsResponse.RootContentsEntry.repository:type_name -> google.cloud.dataform.v1.Repository
-	132, // 170: google.cloud.dataform.v1.QueryTeamFolderContentsResponse.TeamFolderContentsEntry.folder:type_name -> google.cloud.dataform.v1.Folder
-	17,  // 171: google.cloud.dataform.v1.QueryTeamFolderContentsResponse.TeamFolderContentsEntry.repository:type_name -> google.cloud.dataform.v1.Repository
-	145, // 172: google.cloud.dataform.v1.SearchTeamFoldersResponse.TeamFolderSearchResult.team_folder:type_name -> google.cloud.dataform.v1.TeamFolder
-	147, // 173: google.cloud.dataform.v1.Dataform.GetTeamFolder:input_type -> google.cloud.dataform.v1.GetTeamFolderRequest
-	146, // 174: google.cloud.dataform.v1.Dataform.CreateTeamFolder:input_type -> google.cloud.dataform.v1.CreateTeamFolderRequest
-	148, // 175: google.cloud.dataform.v1.Dataform.UpdateTeamFolder:input_type -> google.cloud.dataform.v1.UpdateTeamFolderRequest
-	149, // 176: google.cloud.dataform.v1.Dataform.DeleteTeamFolder:input_type -> google.cloud.dataform.v1.DeleteTeamFolderRequest
-	139, // 177: google.cloud.dataform.v1.Dataform.DeleteTeamFolderTree:input_type -> google.cloud.dataform.v1.DeleteTeamFolderTreeRequest
-	150, // 178: google.cloud.dataform.v1.Dataform.QueryTeamFolderContents:input_type -> google.cloud.dataform.v1.QueryTeamFolderContentsRequest
-	152, // 179: google.cloud.dataform.v1.Dataform.SearchTeamFolders:input_type -> google.cloud.dataform.v1.SearchTeamFoldersRequest
-	135, // 180: google.cloud.dataform.v1.Dataform.GetFolder:input_type -> google.cloud.dataform.v1.GetFolderRequest
-	133, // 181: google.cloud.dataform.v1.Dataform.CreateFolder:input_type -> google.cloud.dataform.v1.CreateFolderRequest
-	136, // 182: google.cloud.dataform.v1.Dataform.UpdateFolder:input_type -> google.cloud.dataform.v1.UpdateFolderRequest
-	137, // 183: google.cloud.dataform.v1.Dataform.DeleteFolder:input_type -> google.cloud.dataform.v1.DeleteFolderRequest
-	138, // 184: google.cloud.dataform.v1.Dataform.DeleteFolderTree:input_type -> google.cloud.dataform.v1.DeleteFolderTreeRequest
-	141, // 185: google.cloud.dataform.v1.Dataform.QueryFolderContents:input_type -> google.cloud.dataform.v1.QueryFolderContentsRequest
-	143, // 186: google.cloud.dataform.v1.Dataform.QueryUserRootContents:input_type -> google.cloud.dataform.v1.QueryUserRootContentsRequest
-	134, // 187: google.cloud.dataform.v1.Dataform.MoveFolder:input_type -> google.cloud.dataform.v1.MoveFolderRequest
-	20,  // 188: google.cloud.dataform.v1.Dataform.ListRepositories:input_type -> google.cloud.dataform.v1.ListRepositoriesRequest
-	23,  // 189: google.cloud.dataform.v1.Dataform.GetRepository:input_type -> google.cloud.dataform.v1.GetRepositoryRequest
-	24,  // 190: google.cloud.dataform.v1.Dataform.CreateRepository:input_type -> google.cloud.dataform.v1.CreateRepositoryRequest
-	25,  // 191: google.cloud.dataform.v1.Dataform.UpdateRepository:input_type -> google.cloud.dataform.v1.UpdateRepositoryRequest
-	26,  // 192: google.cloud.dataform.v1.Dataform.DeleteRepository:input_type -> google.cloud.dataform.v1.DeleteRepositoryRequest
-	22,  // 193: google.cloud.dataform.v1.Dataform.MoveRepository:input_type -> google.cloud.dataform.v1.MoveRepositoryRequest
-	27,  // 194: google.cloud.dataform.v1.Dataform.CommitRepositoryChanges:input_type -> google.cloud.dataform.v1.CommitRepositoryChangesRequest
-	29,  // 195: google.cloud.dataform.v1.Dataform.ReadRepositoryFile:input_type -> google.cloud.dataform.v1.ReadRepositoryFileRequest
-	31,  // 196: google.cloud.dataform.v1.Dataform.QueryRepositoryDirectoryContents:input_type -> google.cloud.dataform.v1.QueryRepositoryDirectoryContentsRequest
-	33,  // 197: google.cloud.dataform.v1.Dataform.FetchRepositoryHistory:input_type -> google.cloud.dataform.v1.FetchRepositoryHistoryRequest
-	37,  // 198: google.cloud.dataform.v1.Dataform.ComputeRepositoryAccessTokenStatus:input_type -> google.cloud.dataform.v1.ComputeRepositoryAccessTokenStatusRequest
-	39,  // 199: google.cloud.dataform.v1.Dataform.FetchRemoteBranches:input_type -> google.cloud.dataform.v1.FetchRemoteBranchesRequest
-	42,  // 200: google.cloud.dataform.v1.Dataform.ListWorkspaces:input_type -> google.cloud.dataform.v1.ListWorkspacesRequest
-	44,  // 201: google.cloud.dataform.v1.Dataform.GetWorkspace:input_type -> google.cloud.dataform.v1.GetWorkspaceRequest
-	45,  // 202: google.cloud.dataform.v1.Dataform.CreateWorkspace:input_type -> google.cloud.dataform.v1.CreateWorkspaceRequest
-	46,  // 203: google.cloud.dataform.v1.Dataform.DeleteWorkspace:input_type -> google.cloud.dataform.v1.DeleteWorkspaceRequest
-	85,  // 204: google.cloud.dataform.v1.Dataform.InstallNpmPackages:input_type -> google.cloud.dataform.v1.InstallNpmPackagesRequest
-	48,  // 205: google.cloud.dataform.v1.Dataform.PullGitCommits:input_type -> google.cloud.dataform.v1.PullGitCommitsRequest
-	50,  // 206: google.cloud.dataform.v1.Dataform.PushGitCommits:input_type -> google.cloud.dataform.v1.PushGitCommitsRequest
-	52,  // 207: google.cloud.dataform.v1.Dataform.FetchFileGitStatuses:input_type -> google.cloud.dataform.v1.FetchFileGitStatusesRequest
-	54,  // 208: google.cloud.dataform.v1.Dataform.FetchGitAheadBehind:input_type -> google.cloud.dataform.v1.FetchGitAheadBehindRequest
-	56,  // 209: google.cloud.dataform.v1.Dataform.CommitWorkspaceChanges:input_type -> google.cloud.dataform.v1.CommitWorkspaceChangesRequest
-	58,  // 210: google.cloud.dataform.v1.Dataform.ResetWorkspaceChanges:input_type -> google.cloud.dataform.v1.ResetWorkspaceChangesRequest
-	60,  // 211: google.cloud.dataform.v1.Dataform.FetchFileDiff:input_type -> google.cloud.dataform.v1.FetchFileDiffRequest
-	62,  // 212: google.cloud.dataform.v1.Dataform.QueryDirectoryContents:input_type -> google.cloud.dataform.v1.QueryDirectoryContentsRequest
-	66,  // 213: google.cloud.dataform.v1.Dataform.SearchFiles:input_type -> google.cloud.dataform.v1.SearchFilesRequest
-	71,  // 214: google.cloud.dataform.v1.Dataform.MakeDirectory:input_type -> google.cloud.dataform.v1.MakeDirectoryRequest
-	73,  // 215: google.cloud.dataform.v1.Dataform.RemoveDirectory:input_type -> google.cloud.dataform.v1.RemoveDirectoryRequest
-	75,  // 216: google.cloud.dataform.v1.Dataform.MoveDirectory:input_type -> google.cloud.dataform.v1.MoveDirectoryRequest
-	77,  // 217: google.cloud.dataform.v1.Dataform.ReadFile:input_type -> google.cloud.dataform.v1.ReadFileRequest
-	79,  // 218: google.cloud.dataform.v1.Dataform.RemoveFile:input_type -> google.cloud.dataform.v1.RemoveFileRequest
-	81,  // 219: google.cloud.dataform.v1.Dataform.MoveFile:input_type -> google.cloud.dataform.v1.MoveFileRequest
-	83,  // 220: google.cloud.dataform.v1.Dataform.WriteFile:input_type -> google.cloud.dataform.v1.WriteFileRequest
-	88,  // 221: google.cloud.dataform.v1.Dataform.ListReleaseConfigs:input_type -> google.cloud.dataform.v1.ListReleaseConfigsRequest
-	90,  // 222: google.cloud.dataform.v1.Dataform.GetReleaseConfig:input_type -> google.cloud.dataform.v1.GetReleaseConfigRequest
-	91,  // 223: google.cloud.dataform.v1.Dataform.CreateReleaseConfig:input_type -> google.cloud.dataform.v1.CreateReleaseConfigRequest
-	92,  // 224: google.cloud.dataform.v1.Dataform.UpdateReleaseConfig:input_type -> google.cloud.dataform.v1.UpdateReleaseConfigRequest
-	93,  // 225: google.cloud.dataform.v1.Dataform.DeleteReleaseConfig:input_type -> google.cloud.dataform.v1.DeleteReleaseConfigRequest
-	100, // 226: google.cloud.dataform.v1.Dataform.ListCompilationResults:input_type -> google.cloud.dataform.v1.ListCompilationResultsRequest
-	102, // 227: google.cloud.dataform.v1.Dataform.GetCompilationResult:input_type -> google.cloud.dataform.v1.GetCompilationResultRequest
-	103, // 228: google.cloud.dataform.v1.Dataform.CreateCompilationResult:input_type -> google.cloud.dataform.v1.CreateCompilationResultRequest
-	103, // 229: google.cloud.dataform.v1.Dataform.CreateCompilationResultLongRunning:input_type -> google.cloud.dataform.v1.CreateCompilationResultRequest
-	108, // 230: google.cloud.dataform.v1.Dataform.QueryCompilationResultActions:input_type -> google.cloud.dataform.v1.QueryCompilationResultActionsRequest
-	112, // 231: google.cloud.dataform.v1.Dataform.ListWorkflowConfigs:input_type -> google.cloud.dataform.v1.ListWorkflowConfigsRequest
-	114, // 232: google.cloud.dataform.v1.Dataform.GetWorkflowConfig:input_type -> google.cloud.dataform.v1.GetWorkflowConfigRequest
-	115, // 233: google.cloud.dataform.v1.Dataform.CreateWorkflowConfig:input_type -> google.cloud.dataform.v1.CreateWorkflowConfigRequest
-	116, // 234: google.cloud.dataform.v1.Dataform.UpdateWorkflowConfig:input_type -> google.cloud.dataform.v1.UpdateWorkflowConfigRequest
-	117, // 235: google.cloud.dataform.v1.Dataform.DeleteWorkflowConfig:input_type -> google.cloud.dataform.v1.DeleteWorkflowConfigRequest
-	119, // 236: google.cloud.dataform.v1.Dataform.ListWorkflowInvocations:input_type -> google.cloud.dataform.v1.ListWorkflowInvocationsRequest
-	121, // 237: google.cloud.dataform.v1.Dataform.GetWorkflowInvocation:input_type -> google.cloud.dataform.v1.GetWorkflowInvocationRequest
-	122, // 238: google.cloud.dataform.v1.Dataform.CreateWorkflowInvocation:input_type -> google.cloud.dataform.v1.CreateWorkflowInvocationRequest
-	123, // 239: google.cloud.dataform.v1.Dataform.DeleteWorkflowInvocation:input_type -> google.cloud.dataform.v1.DeleteWorkflowInvocationRequest
-	124, // 240: google.cloud.dataform.v1.Dataform.CancelWorkflowInvocation:input_type -> google.cloud.dataform.v1.CancelWorkflowInvocationRequest
-	127, // 241: google.cloud.dataform.v1.Dataform.QueryWorkflowInvocationActions:input_type -> google.cloud.dataform.v1.QueryWorkflowInvocationActionsRequest
-	130, // 242: google.cloud.dataform.v1.Dataform.GetConfig:input_type -> google.cloud.dataform.v1.GetConfigRequest
-	131, // 243: google.cloud.dataform.v1.Dataform.UpdateConfig:input_type -> google.cloud.dataform.v1.UpdateConfigRequest
-	204, // 244: google.cloud.dataform.v1.Dataform.GetIamPolicy:input_type -> google.iam.v1.GetIamPolicyRequest
-	205, // 245: google.cloud.dataform.v1.Dataform.SetIamPolicy:input_type -> google.iam.v1.SetIamPolicyRequest
-	206, // 246: google.cloud.dataform.v1.Dataform.TestIamPermissions:input_type -> google.iam.v1.TestIamPermissionsRequest
-	145, // 247: google.cloud.dataform.v1.Dataform.GetTeamFolder:output_type -> google.cloud.dataform.v1.TeamFolder
-	145, // 248: google.cloud.dataform.v1.Dataform.CreateTeamFolder:output_type -> google.cloud.dataform.v1.TeamFolder
-	145, // 249: google.cloud.dataform.v1.Dataform.UpdateTeamFolder:output_type -> google.cloud.dataform.v1.TeamFolder
-	207, // 250: google.cloud.dataform.v1.Dataform.DeleteTeamFolder:output_type -> google.protobuf.Empty
-	208, // 251: google.cloud.dataform.v1.Dataform.DeleteTeamFolderTree:output_type -> google.longrunning.Operation
-	151, // 252: google.cloud.dataform.v1.Dataform.QueryTeamFolderContents:output_type -> google.cloud.dataform.v1.QueryTeamFolderContentsResponse
-	153, // 253: google.cloud.dataform.v1.Dataform.SearchTeamFolders:output_type -> google.cloud.dataform.v1.SearchTeamFoldersResponse
-	132, // 254: google.cloud.dataform.v1.Dataform.GetFolder:output_type -> google.cloud.dataform.v1.Folder
-	132, // 255: google.cloud.dataform.v1.Dataform.CreateFolder:output_type -> google.cloud.dataform.v1.Folder
-	132, // 256: google.cloud.dataform.v1.Dataform.UpdateFolder:output_type -> google.cloud.dataform.v1.Folder
-	207, // 257: google.cloud.dataform.v1.Dataform.DeleteFolder:output_type -> google.protobuf.Empty
-	208, // 258: google.cloud.dataform.v1.Dataform.DeleteFolderTree:output_type -> google.longrunning.Operation
-	142, // 259: google.cloud.dataform.v1.Dataform.QueryFolderContents:output_type -> google.cloud.dataform.v1.QueryFolderContentsResponse
-	144, // 260: google.cloud.dataform.v1.Dataform.QueryUserRootContents:output_type -> google.cloud.dataform.v1.QueryUserRootContentsResponse
-	208, // 261: google.cloud.dataform.v1.Dataform.MoveFolder:output_type -> google.longrunning.Operation
-	21,  // 262: google.cloud.dataform.v1.Dataform.ListRepositories:output_type -> google.cloud.dataform.v1.ListRepositoriesResponse
-	17,  // 263: google.cloud.dataform.v1.Dataform.GetRepository:output_type -> google.cloud.dataform.v1.Repository
-	17,  // 264: google.cloud.dataform.v1.Dataform.CreateRepository:output_type -> google.cloud.dataform.v1.Repository
-	17,  // 265: google.cloud.dataform.v1.Dataform.UpdateRepository:output_type -> google.cloud.dataform.v1.Repository
-	207, // 266: google.cloud.dataform.v1.Dataform.DeleteRepository:output_type -> google.protobuf.Empty
-	208, // 267: google.cloud.dataform.v1.Dataform.MoveRepository:output_type -> google.longrunning.Operation
-	28,  // 268: google.cloud.dataform.v1.Dataform.CommitRepositoryChanges:output_type -> google.cloud.dataform.v1.CommitRepositoryChangesResponse
-	30,  // 269: google.cloud.dataform.v1.Dataform.ReadRepositoryFile:output_type -> google.cloud.dataform.v1.ReadRepositoryFileResponse
-	32,  // 270: google.cloud.dataform.v1.Dataform.QueryRepositoryDirectoryContents:output_type -> google.cloud.dataform.v1.QueryRepositoryDirectoryContentsResponse
-	34,  // 271: google.cloud.dataform.v1.Dataform.FetchRepositoryHistory:output_type -> google.cloud.dataform.v1.FetchRepositoryHistoryResponse
-	38,  // 272: google.cloud.dataform.v1.Dataform.ComputeRepositoryAccessTokenStatus:output_type -> google.cloud.dataform.v1.ComputeRepositoryAccessTokenStatusResponse
-	40,  // 273: google.cloud.dataform.v1.Dataform.FetchRemoteBranches:output_type -> google.cloud.dataform.v1.FetchRemoteBranchesResponse
-	43,  // 274: google.cloud.dataform.v1.Dataform.ListWorkspaces:output_type -> google.cloud.dataform.v1.ListWorkspacesResponse
-	41,  // 275: google.cloud.dataform.v1.Dataform.GetWorkspace:output_type -> google.cloud.dataform.v1.Workspace
-	41,  // 276: google.cloud.dataform.v1.Dataform.CreateWorkspace:output_type -> google.cloud.dataform.v1.Workspace
-	207, // 277: google.cloud.dataform.v1.Dataform.DeleteWorkspace:output_type -> google.protobuf.Empty
-	86,  // 278: google.cloud.dataform.v1.Dataform.InstallNpmPackages:output_type -> google.cloud.dataform.v1.InstallNpmPackagesResponse
-	49,  // 279: google.cloud.dataform.v1.Dataform.PullGitCommits:output_type -> google.cloud.dataform.v1.PullGitCommitsResponse
-	51,  // 280: google.cloud.dataform.v1.Dataform.PushGitCommits:output_type -> google.cloud.dataform.v1.PushGitCommitsResponse
-	53,  // 281: google.cloud.dataform.v1.Dataform.FetchFileGitStatuses:output_type -> google.cloud.dataform.v1.FetchFileGitStatusesResponse
-	55,  // 282: google.cloud.dataform.v1.Dataform.FetchGitAheadBehind:output_type -> google.cloud.dataform.v1.FetchGitAheadBehindResponse
-	57,  // 283: google.cloud.dataform.v1.Dataform.CommitWorkspaceChanges:output_type -> google.cloud.dataform.v1.CommitWorkspaceChangesResponse
-	59,  // 284: google.cloud.dataform.v1.Dataform.ResetWorkspaceChanges:output_type -> google.cloud.dataform.v1.ResetWorkspaceChangesResponse
-	61,  // 285: google.cloud.dataform.v1.Dataform.FetchFileDiff:output_type -> google.cloud.dataform.v1.FetchFileDiffResponse
-	63,  // 286: google.cloud.dataform.v1.Dataform.QueryDirectoryContents:output_type -> google.cloud.dataform.v1.QueryDirectoryContentsResponse
-	67,  // 287: google.cloud.dataform.v1.Dataform.SearchFiles:output_type -> google.cloud.dataform.v1.SearchFilesResponse
-	72,  // 288: google.cloud.dataform.v1.Dataform.MakeDirectory:output_type -> google.cloud.dataform.v1.MakeDirectoryResponse
-	74,  // 289: google.cloud.dataform.v1.Dataform.RemoveDirectory:output_type -> google.cloud.dataform.v1.RemoveDirectoryResponse
-	76,  // 290: google.cloud.dataform.v1.Dataform.MoveDirectory:output_type -> google.cloud.dataform.v1.MoveDirectoryResponse
-	78,  // 291: google.cloud.dataform.v1.Dataform.ReadFile:output_type -> google.cloud.dataform.v1.ReadFileResponse
-	80,  // 292: google.cloud.dataform.v1.Dataform.RemoveFile:output_type -> google.cloud.dataform.v1.RemoveFileResponse
-	82,  // 293: google.cloud.dataform.v1.Dataform.MoveFile:output_type -> google.cloud.dataform.v1.MoveFileResponse
-	84,  // 294: google.cloud.dataform.v1.Dataform.WriteFile:output_type -> google.cloud.dataform.v1.WriteFileResponse
-	89,  // 295: google.cloud.dataform.v1.Dataform.ListReleaseConfigs:output_type -> google.cloud.dataform.v1.ListReleaseConfigsResponse
-	87,  // 296: google.cloud.dataform.v1.Dataform.GetReleaseConfig:output_type -> google.cloud.dataform.v1.ReleaseConfig
-	87,  // 297: google.cloud.dataform.v1.Dataform.CreateReleaseConfig:output_type -> google.cloud.dataform.v1.ReleaseConfig
-	87,  // 298: google.cloud.dataform.v1.Dataform.UpdateReleaseConfig:output_type -> google.cloud.dataform.v1.ReleaseConfig
-	207, // 299: google.cloud.dataform.v1.Dataform.DeleteReleaseConfig:output_type -> google.protobuf.Empty
-	101, // 300: google.cloud.dataform.v1.Dataform.ListCompilationResults:output_type -> google.cloud.dataform.v1.ListCompilationResultsResponse
-	94,  // 301: google.cloud.dataform.v1.Dataform.GetCompilationResult:output_type -> google.cloud.dataform.v1.CompilationResult
-	94,  // 302: google.cloud.dataform.v1.Dataform.CreateCompilationResult:output_type -> google.cloud.dataform.v1.CompilationResult
-	208, // 303: google.cloud.dataform.v1.Dataform.CreateCompilationResultLongRunning:output_type -> google.longrunning.Operation
-	109, // 304: google.cloud.dataform.v1.Dataform.QueryCompilationResultActions:output_type -> google.cloud.dataform.v1.QueryCompilationResultActionsResponse
-	113, // 305: google.cloud.dataform.v1.Dataform.ListWorkflowConfigs:output_type -> google.cloud.dataform.v1.ListWorkflowConfigsResponse
-	110, // 306: google.cloud.dataform.v1.Dataform.GetWorkflowConfig:output_type -> google.cloud.dataform.v1.WorkflowConfig
-	110, // 307: google.cloud.dataform.v1.Dataform.CreateWorkflowConfig:output_type -> google.cloud.dataform.v1.WorkflowConfig
-	110, // 308: google.cloud.dataform.v1.Dataform.UpdateWorkflowConfig:output_type -> google.cloud.dataform.v1.WorkflowConfig
-	207, // 309: google.cloud.dataform.v1.Dataform.DeleteWorkflowConfig:output_type -> google.protobuf.Empty
-	120, // 310: google.cloud.dataform.v1.Dataform.ListWorkflowInvocations:output_type -> google.cloud.dataform.v1.ListWorkflowInvocationsResponse
-	118, // 311: google.cloud.dataform.v1.Dataform.GetWorkflowInvocation:output_type -> google.cloud.dataform.v1.WorkflowInvocation
-	118, // 312: google.cloud.dataform.v1.Dataform.CreateWorkflowInvocation:output_type -> google.cloud.dataform.v1.WorkflowInvocation
-	207, // 313: google.cloud.dataform.v1.Dataform.DeleteWorkflowInvocation:output_type -> google.protobuf.Empty
-	125, // 314: google.cloud.dataform.v1.Dataform.CancelWorkflowInvocation:output_type -> google.cloud.dataform.v1.CancelWorkflowInvocationResponse
-	128, // 315: google.cloud.dataform.v1.Dataform.QueryWorkflowInvocationActions:output_type -> google.cloud.dataform.v1.QueryWorkflowInvocationActionsResponse
-	129, // 316: google.cloud.dataform.v1.Dataform.GetConfig:output_type -> google.cloud.dataform.v1.Config
-	129, // 317: google.cloud.dataform.v1.Dataform.UpdateConfig:output_type -> google.cloud.dataform.v1.Config
-	209, // 318: google.cloud.dataform.v1.Dataform.GetIamPolicy:output_type -> google.iam.v1.Policy
-	209, // 319: google.cloud.dataform.v1.Dataform.SetIamPolicy:output_type -> google.iam.v1.Policy
-	210, // 320: google.cloud.dataform.v1.Dataform.TestIamPermissions:output_type -> google.iam.v1.TestIamPermissionsResponse
-	247, // [247:321] is the sub-list for method output_type
-	173, // [173:247] is the sub-list for method input_type
-	173, // [173:173] is the sub-list for extension type_name
-	173, // [173:173] is the sub-list for extension extendee
-	0,   // [0:173] is the sub-list for field type_name
+	202, // 18: google.cloud.dataform.v1.Workspace.create_time:type_name -> google.protobuf.Timestamp
+	17,  // 19: google.cloud.dataform.v1.Workspace.data_encryption_state:type_name -> google.cloud.dataform.v1.DataEncryptionState
+	20,  // 20: google.cloud.dataform.v1.Workspace.private_resource_metadata:type_name -> google.cloud.dataform.v1.PrivateResourceMetadata
+	42,  // 21: google.cloud.dataform.v1.ListWorkspacesResponse.workspaces:type_name -> google.cloud.dataform.v1.Workspace
+	42,  // 22: google.cloud.dataform.v1.CreateWorkspaceRequest.workspace:type_name -> google.cloud.dataform.v1.Workspace
+	46,  // 23: google.cloud.dataform.v1.CreateWorkspaceMetadata.create_workspace_request:type_name -> google.cloud.dataform.v1.CreateWorkspaceRequest
+	3,   // 24: google.cloud.dataform.v1.CreateWorkspaceMetadata.state:type_name -> google.cloud.dataform.v1.CreateWorkspaceMetadata.State
+	49,  // 25: google.cloud.dataform.v1.PullGitCommitsRequest.author:type_name -> google.cloud.dataform.v1.CommitAuthor
+	167, // 26: google.cloud.dataform.v1.FetchFileGitStatusesResponse.uncommitted_file_changes:type_name -> google.cloud.dataform.v1.FetchFileGitStatusesResponse.UncommittedFileChange
+	49,  // 27: google.cloud.dataform.v1.CommitWorkspaceChangesRequest.author:type_name -> google.cloud.dataform.v1.CommitAuthor
+	0,   // 28: google.cloud.dataform.v1.QueryDirectoryContentsRequest.view:type_name -> google.cloud.dataform.v1.DirectoryContentsView
+	66,  // 29: google.cloud.dataform.v1.QueryDirectoryContentsResponse.directory_entries:type_name -> google.cloud.dataform.v1.DirectoryEntry
+	67,  // 30: google.cloud.dataform.v1.DirectoryEntry.metadata:type_name -> google.cloud.dataform.v1.FilesystemEntryMetadata
+	202, // 31: google.cloud.dataform.v1.FilesystemEntryMetadata.update_time:type_name -> google.protobuf.Timestamp
+	70,  // 32: google.cloud.dataform.v1.SearchFilesResponse.search_results:type_name -> google.cloud.dataform.v1.SearchResult
+	71,  // 33: google.cloud.dataform.v1.SearchResult.file:type_name -> google.cloud.dataform.v1.FileSearchResult
+	72,  // 34: google.cloud.dataform.v1.SearchResult.directory:type_name -> google.cloud.dataform.v1.DirectorySearchResult
+	101, // 35: google.cloud.dataform.v1.InstallNpmPackagesRequest.pipeline_config:type_name -> google.cloud.dataform.v1.PipelineConfig
+	97,  // 36: google.cloud.dataform.v1.ReleaseConfig.code_compilation_config:type_name -> google.cloud.dataform.v1.CodeCompilationConfig
+	168, // 37: google.cloud.dataform.v1.ReleaseConfig.recent_scheduled_release_records:type_name -> google.cloud.dataform.v1.ReleaseConfig.ScheduledReleaseRecord
+	89,  // 38: google.cloud.dataform.v1.ListReleaseConfigsResponse.release_configs:type_name -> google.cloud.dataform.v1.ReleaseConfig
+	89,  // 39: google.cloud.dataform.v1.CreateReleaseConfigRequest.release_config:type_name -> google.cloud.dataform.v1.ReleaseConfig
+	203, // 40: google.cloud.dataform.v1.UpdateReleaseConfigRequest.update_mask:type_name -> google.protobuf.FieldMask
+	89,  // 41: google.cloud.dataform.v1.UpdateReleaseConfigRequest.release_config:type_name -> google.cloud.dataform.v1.ReleaseConfig
+	97,  // 42: google.cloud.dataform.v1.CompilationResult.code_compilation_config:type_name -> google.cloud.dataform.v1.CodeCompilationConfig
+	169, // 43: google.cloud.dataform.v1.CompilationResult.compilation_errors:type_name -> google.cloud.dataform.v1.CompilationResult.CompilationError
+	17,  // 44: google.cloud.dataform.v1.CompilationResult.data_encryption_state:type_name -> google.cloud.dataform.v1.DataEncryptionState
+	202, // 45: google.cloud.dataform.v1.CompilationResult.create_time:type_name -> google.protobuf.Timestamp
+	20,  // 46: google.cloud.dataform.v1.CompilationResult.private_resource_metadata:type_name -> google.cloud.dataform.v1.PrivateResourceMetadata
+	98,  // 47: google.cloud.dataform.v1.CompilationResult.gcs_repository_snapshot_metadata:type_name -> google.cloud.dataform.v1.GcsRepositorySnapshotMetadata
+	170, // 48: google.cloud.dataform.v1.CodeCompilationConfig.vars:type_name -> google.cloud.dataform.v1.CodeCompilationConfig.VarsEntry
+	100, // 49: google.cloud.dataform.v1.CodeCompilationConfig.default_notebook_runtime_options:type_name -> google.cloud.dataform.v1.NotebookRuntimeOptions
+	101, // 50: google.cloud.dataform.v1.CodeCompilationConfig.pipeline_config:type_name -> google.cloud.dataform.v1.PipelineConfig
+	99,  // 51: google.cloud.dataform.v1.NotebookRuntimeOptions.gcs_repository_snapshot_destination:type_name -> google.cloud.dataform.v1.GcsRepositorySnapshotDestination
+	5,   // 52: google.cloud.dataform.v1.PipelineConfig.pipeline_type:type_name -> google.cloud.dataform.v1.PipelineConfig.PipelineType
+	96,  // 53: google.cloud.dataform.v1.ListCompilationResultsResponse.compilation_results:type_name -> google.cloud.dataform.v1.CompilationResult
+	96,  // 54: google.cloud.dataform.v1.CreateCompilationResultRequest.compilation_result:type_name -> google.cloud.dataform.v1.CompilationResult
+	6,   // 55: google.cloud.dataform.v1.CreateCompilationResultMetadata.state:type_name -> google.cloud.dataform.v1.CreateCompilationResultMetadata.State
+	105, // 56: google.cloud.dataform.v1.CreateCompilationResultMetadata.create_compilation_result_request:type_name -> google.cloud.dataform.v1.CreateCompilationResultRequest
+	171, // 57: google.cloud.dataform.v1.RelationDescriptor.columns:type_name -> google.cloud.dataform.v1.RelationDescriptor.ColumnDescriptor
+	172, // 58: google.cloud.dataform.v1.RelationDescriptor.bigquery_labels:type_name -> google.cloud.dataform.v1.RelationDescriptor.BigqueryLabelsEntry
+	173, // 59: google.cloud.dataform.v1.CompilationResultAction.relation:type_name -> google.cloud.dataform.v1.CompilationResultAction.Relation
+	174, // 60: google.cloud.dataform.v1.CompilationResultAction.operations:type_name -> google.cloud.dataform.v1.CompilationResultAction.Operations
+	175, // 61: google.cloud.dataform.v1.CompilationResultAction.assertion:type_name -> google.cloud.dataform.v1.CompilationResultAction.Assertion
+	176, // 62: google.cloud.dataform.v1.CompilationResultAction.declaration:type_name -> google.cloud.dataform.v1.CompilationResultAction.Declaration
+	177, // 63: google.cloud.dataform.v1.CompilationResultAction.notebook:type_name -> google.cloud.dataform.v1.CompilationResultAction.Notebook
+	178, // 64: google.cloud.dataform.v1.CompilationResultAction.data_preparation:type_name -> google.cloud.dataform.v1.CompilationResultAction.DataPreparation
+	179, // 65: google.cloud.dataform.v1.CompilationResultAction.bigquery_unit_test:type_name -> google.cloud.dataform.v1.CompilationResultAction.BigQueryUnitTest
+	107, // 66: google.cloud.dataform.v1.CompilationResultAction.target:type_name -> google.cloud.dataform.v1.Target
+	107, // 67: google.cloud.dataform.v1.CompilationResultAction.canonical_target:type_name -> google.cloud.dataform.v1.Target
+	109, // 68: google.cloud.dataform.v1.QueryCompilationResultActionsResponse.compilation_result_actions:type_name -> google.cloud.dataform.v1.CompilationResultAction
+	113, // 69: google.cloud.dataform.v1.WorkflowConfig.invocation_config:type_name -> google.cloud.dataform.v1.InvocationConfig
+	187, // 70: google.cloud.dataform.v1.WorkflowConfig.recent_scheduled_execution_records:type_name -> google.cloud.dataform.v1.WorkflowConfig.ScheduledExecutionRecord
+	202, // 71: google.cloud.dataform.v1.WorkflowConfig.create_time:type_name -> google.protobuf.Timestamp
+	202, // 72: google.cloud.dataform.v1.WorkflowConfig.update_time:type_name -> google.protobuf.Timestamp
+	107, // 73: google.cloud.dataform.v1.InvocationConfig.included_targets:type_name -> google.cloud.dataform.v1.Target
+	188, // 74: google.cloud.dataform.v1.InvocationConfig.end_user_auth_config:type_name -> google.cloud.dataform.v1.InvocationConfig.EndUserAuthenticationConfig
+	10,  // 75: google.cloud.dataform.v1.InvocationConfig.query_priority:type_name -> google.cloud.dataform.v1.InvocationConfig.QueryPriority
+	11,  // 76: google.cloud.dataform.v1.InvocationConfig.execution_mode:type_name -> google.cloud.dataform.v1.InvocationConfig.ExecutionMode
+	112, // 77: google.cloud.dataform.v1.ListWorkflowConfigsResponse.workflow_configs:type_name -> google.cloud.dataform.v1.WorkflowConfig
+	112, // 78: google.cloud.dataform.v1.CreateWorkflowConfigRequest.workflow_config:type_name -> google.cloud.dataform.v1.WorkflowConfig
+	203, // 79: google.cloud.dataform.v1.UpdateWorkflowConfigRequest.update_mask:type_name -> google.protobuf.FieldMask
+	112, // 80: google.cloud.dataform.v1.UpdateWorkflowConfigRequest.workflow_config:type_name -> google.cloud.dataform.v1.WorkflowConfig
+	113, // 81: google.cloud.dataform.v1.WorkflowInvocation.invocation_config:type_name -> google.cloud.dataform.v1.InvocationConfig
+	12,  // 82: google.cloud.dataform.v1.WorkflowInvocation.state:type_name -> google.cloud.dataform.v1.WorkflowInvocation.State
+	204, // 83: google.cloud.dataform.v1.WorkflowInvocation.invocation_timing:type_name -> google.type.Interval
+	17,  // 84: google.cloud.dataform.v1.WorkflowInvocation.data_encryption_state:type_name -> google.cloud.dataform.v1.DataEncryptionState
+	20,  // 85: google.cloud.dataform.v1.WorkflowInvocation.private_resource_metadata:type_name -> google.cloud.dataform.v1.PrivateResourceMetadata
+	101, // 86: google.cloud.dataform.v1.WorkflowInvocation.pipeline_config:type_name -> google.cloud.dataform.v1.PipelineConfig
+	120, // 87: google.cloud.dataform.v1.ListWorkflowInvocationsResponse.workflow_invocations:type_name -> google.cloud.dataform.v1.WorkflowInvocation
+	120, // 88: google.cloud.dataform.v1.CreateWorkflowInvocationRequest.workflow_invocation:type_name -> google.cloud.dataform.v1.WorkflowInvocation
+	189, // 89: google.cloud.dataform.v1.WorkflowInvocationAction.bigquery_action:type_name -> google.cloud.dataform.v1.WorkflowInvocationAction.BigQueryAction
+	190, // 90: google.cloud.dataform.v1.WorkflowInvocationAction.notebook_action:type_name -> google.cloud.dataform.v1.WorkflowInvocationAction.NotebookAction
+	191, // 91: google.cloud.dataform.v1.WorkflowInvocationAction.data_preparation_action:type_name -> google.cloud.dataform.v1.WorkflowInvocationAction.DataPreparationAction
+	192, // 92: google.cloud.dataform.v1.WorkflowInvocationAction.bigquery_unit_test_action:type_name -> google.cloud.dataform.v1.WorkflowInvocationAction.BigQueryUnitTestAction
+	107, // 93: google.cloud.dataform.v1.WorkflowInvocationAction.target:type_name -> google.cloud.dataform.v1.Target
+	107, // 94: google.cloud.dataform.v1.WorkflowInvocationAction.canonical_target:type_name -> google.cloud.dataform.v1.Target
+	13,  // 95: google.cloud.dataform.v1.WorkflowInvocationAction.state:type_name -> google.cloud.dataform.v1.WorkflowInvocationAction.State
+	204, // 96: google.cloud.dataform.v1.WorkflowInvocationAction.invocation_timing:type_name -> google.type.Interval
+	128, // 97: google.cloud.dataform.v1.QueryWorkflowInvocationActionsResponse.workflow_invocation_actions:type_name -> google.cloud.dataform.v1.WorkflowInvocationAction
+	131, // 98: google.cloud.dataform.v1.UpdateConfigRequest.config:type_name -> google.cloud.dataform.v1.Config
+	203, // 99: google.cloud.dataform.v1.UpdateConfigRequest.update_mask:type_name -> google.protobuf.FieldMask
+	202, // 100: google.cloud.dataform.v1.Folder.create_time:type_name -> google.protobuf.Timestamp
+	202, // 101: google.cloud.dataform.v1.Folder.update_time:type_name -> google.protobuf.Timestamp
+	134, // 102: google.cloud.dataform.v1.CreateFolderRequest.folder:type_name -> google.cloud.dataform.v1.Folder
+	203, // 103: google.cloud.dataform.v1.UpdateFolderRequest.update_mask:type_name -> google.protobuf.FieldMask
+	134, // 104: google.cloud.dataform.v1.UpdateFolderRequest.folder:type_name -> google.cloud.dataform.v1.Folder
+	202, // 105: google.cloud.dataform.v1.DeleteFolderTreeMetadata.create_time:type_name -> google.protobuf.Timestamp
+	202, // 106: google.cloud.dataform.v1.DeleteFolderTreeMetadata.end_time:type_name -> google.protobuf.Timestamp
+	14,  // 107: google.cloud.dataform.v1.DeleteFolderTreeMetadata.state:type_name -> google.cloud.dataform.v1.DeleteFolderTreeMetadata.State
+	198, // 108: google.cloud.dataform.v1.QueryFolderContentsResponse.entries:type_name -> google.cloud.dataform.v1.QueryFolderContentsResponse.FolderContentsEntry
+	199, // 109: google.cloud.dataform.v1.QueryUserRootContentsResponse.entries:type_name -> google.cloud.dataform.v1.QueryUserRootContentsResponse.RootContentsEntry
+	202, // 110: google.cloud.dataform.v1.TeamFolder.create_time:type_name -> google.protobuf.Timestamp
+	202, // 111: google.cloud.dataform.v1.TeamFolder.update_time:type_name -> google.protobuf.Timestamp
+	147, // 112: google.cloud.dataform.v1.CreateTeamFolderRequest.team_folder:type_name -> google.cloud.dataform.v1.TeamFolder
+	203, // 113: google.cloud.dataform.v1.UpdateTeamFolderRequest.update_mask:type_name -> google.protobuf.FieldMask
+	147, // 114: google.cloud.dataform.v1.UpdateTeamFolderRequest.team_folder:type_name -> google.cloud.dataform.v1.TeamFolder
+	200, // 115: google.cloud.dataform.v1.QueryTeamFolderContentsResponse.entries:type_name -> google.cloud.dataform.v1.QueryTeamFolderContentsResponse.TeamFolderContentsEntry
+	201, // 116: google.cloud.dataform.v1.SearchTeamFoldersResponse.results:type_name -> google.cloud.dataform.v1.SearchTeamFoldersResponse.TeamFolderSearchResult
+	202, // 117: google.cloud.dataform.v1.MoveFolderMetadata.create_time:type_name -> google.protobuf.Timestamp
+	202, // 118: google.cloud.dataform.v1.MoveFolderMetadata.end_time:type_name -> google.protobuf.Timestamp
+	15,  // 119: google.cloud.dataform.v1.MoveFolderMetadata.state:type_name -> google.cloud.dataform.v1.MoveFolderMetadata.State
+	202, // 120: google.cloud.dataform.v1.MoveRepositoryMetadata.create_time:type_name -> google.protobuf.Timestamp
+	202, // 121: google.cloud.dataform.v1.MoveRepositoryMetadata.end_time:type_name -> google.protobuf.Timestamp
+	16,  // 122: google.cloud.dataform.v1.MoveRepositoryMetadata.state:type_name -> google.cloud.dataform.v1.MoveRepositoryMetadata.State
+	162, // 123: google.cloud.dataform.v1.Repository.GitRemoteSettings.ssh_authentication_config:type_name -> google.cloud.dataform.v1.Repository.GitRemoteSettings.SshAuthenticationConfig
+	1,   // 124: google.cloud.dataform.v1.Repository.GitRemoteSettings.token_status:type_name -> google.cloud.dataform.v1.Repository.GitRemoteSettings.TokenStatus
+	19,  // 125: google.cloud.dataform.v1.Repository.EndUserAuthConfig.oauth_config:type_name -> google.cloud.dataform.v1.OAuthConfig
+	165, // 126: google.cloud.dataform.v1.CommitRepositoryChangesRequest.FileOperation.write_file:type_name -> google.cloud.dataform.v1.CommitRepositoryChangesRequest.FileOperation.WriteFile
+	166, // 127: google.cloud.dataform.v1.CommitRepositoryChangesRequest.FileOperation.delete_file:type_name -> google.cloud.dataform.v1.CommitRepositoryChangesRequest.FileOperation.DeleteFile
+	163, // 128: google.cloud.dataform.v1.CommitRepositoryChangesRequest.FileOperationsEntry.value:type_name -> google.cloud.dataform.v1.CommitRepositoryChangesRequest.FileOperation
+	4,   // 129: google.cloud.dataform.v1.FetchFileGitStatusesResponse.UncommittedFileChange.state:type_name -> google.cloud.dataform.v1.FetchFileGitStatusesResponse.UncommittedFileChange.State
+	205, // 130: google.cloud.dataform.v1.ReleaseConfig.ScheduledReleaseRecord.error_status:type_name -> google.rpc.Status
+	202, // 131: google.cloud.dataform.v1.ReleaseConfig.ScheduledReleaseRecord.release_time:type_name -> google.protobuf.Timestamp
+	107, // 132: google.cloud.dataform.v1.CompilationResult.CompilationError.action_target:type_name -> google.cloud.dataform.v1.Target
+	107, // 133: google.cloud.dataform.v1.CompilationResultAction.Relation.dependency_targets:type_name -> google.cloud.dataform.v1.Target
+	108, // 134: google.cloud.dataform.v1.CompilationResultAction.Relation.relation_descriptor:type_name -> google.cloud.dataform.v1.RelationDescriptor
+	7,   // 135: google.cloud.dataform.v1.CompilationResultAction.Relation.relation_type:type_name -> google.cloud.dataform.v1.CompilationResultAction.Relation.RelationType
+	183, // 136: google.cloud.dataform.v1.CompilationResultAction.Relation.incremental_table_config:type_name -> google.cloud.dataform.v1.CompilationResultAction.Relation.IncrementalTableConfig
+	184, // 137: google.cloud.dataform.v1.CompilationResultAction.Relation.additional_options:type_name -> google.cloud.dataform.v1.CompilationResultAction.Relation.AdditionalOptionsEntry
+	8,   // 138: google.cloud.dataform.v1.CompilationResultAction.Relation.table_format:type_name -> google.cloud.dataform.v1.CompilationResultAction.Relation.TableFormat
+	9,   // 139: google.cloud.dataform.v1.CompilationResultAction.Relation.file_format:type_name -> google.cloud.dataform.v1.CompilationResultAction.Relation.FileFormat
+	107, // 140: google.cloud.dataform.v1.CompilationResultAction.Operations.dependency_targets:type_name -> google.cloud.dataform.v1.Target
+	108, // 141: google.cloud.dataform.v1.CompilationResultAction.Operations.relation_descriptor:type_name -> google.cloud.dataform.v1.RelationDescriptor
+	107, // 142: google.cloud.dataform.v1.CompilationResultAction.Assertion.dependency_targets:type_name -> google.cloud.dataform.v1.Target
+	107, // 143: google.cloud.dataform.v1.CompilationResultAction.Assertion.parent_action:type_name -> google.cloud.dataform.v1.Target
+	108, // 144: google.cloud.dataform.v1.CompilationResultAction.Assertion.relation_descriptor:type_name -> google.cloud.dataform.v1.RelationDescriptor
+	108, // 145: google.cloud.dataform.v1.CompilationResultAction.Declaration.relation_descriptor:type_name -> google.cloud.dataform.v1.RelationDescriptor
+	107, // 146: google.cloud.dataform.v1.CompilationResultAction.Notebook.dependency_targets:type_name -> google.cloud.dataform.v1.Target
+	185, // 147: google.cloud.dataform.v1.CompilationResultAction.DataPreparation.contents_sql:type_name -> google.cloud.dataform.v1.CompilationResultAction.DataPreparation.SqlDefinition
+	107, // 148: google.cloud.dataform.v1.CompilationResultAction.DataPreparation.dependency_targets:type_name -> google.cloud.dataform.v1.Target
+	107, // 149: google.cloud.dataform.v1.CompilationResultAction.BigQueryUnitTest.dependency_targets:type_name -> google.cloud.dataform.v1.Target
+	181, // 150: google.cloud.dataform.v1.CompilationResultAction.LoadConfig.replace:type_name -> google.cloud.dataform.v1.CompilationResultAction.SimpleLoadMode
+	181, // 151: google.cloud.dataform.v1.CompilationResultAction.LoadConfig.append:type_name -> google.cloud.dataform.v1.CompilationResultAction.SimpleLoadMode
+	182, // 152: google.cloud.dataform.v1.CompilationResultAction.LoadConfig.maximum:type_name -> google.cloud.dataform.v1.CompilationResultAction.IncrementalLoadMode
+	182, // 153: google.cloud.dataform.v1.CompilationResultAction.LoadConfig.unique:type_name -> google.cloud.dataform.v1.CompilationResultAction.IncrementalLoadMode
+	186, // 154: google.cloud.dataform.v1.CompilationResultAction.DataPreparation.SqlDefinition.error_table:type_name -> google.cloud.dataform.v1.CompilationResultAction.DataPreparation.ErrorTable
+	180, // 155: google.cloud.dataform.v1.CompilationResultAction.DataPreparation.SqlDefinition.load:type_name -> google.cloud.dataform.v1.CompilationResultAction.LoadConfig
+	107, // 156: google.cloud.dataform.v1.CompilationResultAction.DataPreparation.ErrorTable.target:type_name -> google.cloud.dataform.v1.Target
+	205, // 157: google.cloud.dataform.v1.WorkflowConfig.ScheduledExecutionRecord.error_status:type_name -> google.rpc.Status
+	202, // 158: google.cloud.dataform.v1.WorkflowConfig.ScheduledExecutionRecord.execution_time:type_name -> google.protobuf.Timestamp
+	19,  // 159: google.cloud.dataform.v1.InvocationConfig.EndUserAuthenticationConfig.oauth_config:type_name -> google.cloud.dataform.v1.OAuthConfig
+	193, // 160: google.cloud.dataform.v1.WorkflowInvocationAction.DataPreparationAction.contents_sql:type_name -> google.cloud.dataform.v1.WorkflowInvocationAction.DataPreparationAction.ActionSqlDefinition
+	194, // 161: google.cloud.dataform.v1.WorkflowInvocationAction.DataPreparationAction.ActionSqlDefinition.error_table:type_name -> google.cloud.dataform.v1.WorkflowInvocationAction.DataPreparationAction.ActionErrorTable
+	195, // 162: google.cloud.dataform.v1.WorkflowInvocationAction.DataPreparationAction.ActionSqlDefinition.load_config:type_name -> google.cloud.dataform.v1.WorkflowInvocationAction.DataPreparationAction.ActionLoadConfig
+	107, // 163: google.cloud.dataform.v1.WorkflowInvocationAction.DataPreparationAction.ActionErrorTable.target:type_name -> google.cloud.dataform.v1.Target
+	196, // 164: google.cloud.dataform.v1.WorkflowInvocationAction.DataPreparationAction.ActionLoadConfig.replace:type_name -> google.cloud.dataform.v1.WorkflowInvocationAction.DataPreparationAction.ActionSimpleLoadMode
+	196, // 165: google.cloud.dataform.v1.WorkflowInvocationAction.DataPreparationAction.ActionLoadConfig.append:type_name -> google.cloud.dataform.v1.WorkflowInvocationAction.DataPreparationAction.ActionSimpleLoadMode
+	197, // 166: google.cloud.dataform.v1.WorkflowInvocationAction.DataPreparationAction.ActionLoadConfig.maximum:type_name -> google.cloud.dataform.v1.WorkflowInvocationAction.DataPreparationAction.ActionIncrementalLoadMode
+	197, // 167: google.cloud.dataform.v1.WorkflowInvocationAction.DataPreparationAction.ActionLoadConfig.unique:type_name -> google.cloud.dataform.v1.WorkflowInvocationAction.DataPreparationAction.ActionIncrementalLoadMode
+	134, // 168: google.cloud.dataform.v1.QueryFolderContentsResponse.FolderContentsEntry.folder:type_name -> google.cloud.dataform.v1.Folder
+	18,  // 169: google.cloud.dataform.v1.QueryFolderContentsResponse.FolderContentsEntry.repository:type_name -> google.cloud.dataform.v1.Repository
+	134, // 170: google.cloud.dataform.v1.QueryUserRootContentsResponse.RootContentsEntry.folder:type_name -> google.cloud.dataform.v1.Folder
+	18,  // 171: google.cloud.dataform.v1.QueryUserRootContentsResponse.RootContentsEntry.repository:type_name -> google.cloud.dataform.v1.Repository
+	134, // 172: google.cloud.dataform.v1.QueryTeamFolderContentsResponse.TeamFolderContentsEntry.folder:type_name -> google.cloud.dataform.v1.Folder
+	18,  // 173: google.cloud.dataform.v1.QueryTeamFolderContentsResponse.TeamFolderContentsEntry.repository:type_name -> google.cloud.dataform.v1.Repository
+	147, // 174: google.cloud.dataform.v1.SearchTeamFoldersResponse.TeamFolderSearchResult.team_folder:type_name -> google.cloud.dataform.v1.TeamFolder
+	149, // 175: google.cloud.dataform.v1.Dataform.GetTeamFolder:input_type -> google.cloud.dataform.v1.GetTeamFolderRequest
+	148, // 176: google.cloud.dataform.v1.Dataform.CreateTeamFolder:input_type -> google.cloud.dataform.v1.CreateTeamFolderRequest
+	150, // 177: google.cloud.dataform.v1.Dataform.UpdateTeamFolder:input_type -> google.cloud.dataform.v1.UpdateTeamFolderRequest
+	151, // 178: google.cloud.dataform.v1.Dataform.DeleteTeamFolder:input_type -> google.cloud.dataform.v1.DeleteTeamFolderRequest
+	141, // 179: google.cloud.dataform.v1.Dataform.DeleteTeamFolderTree:input_type -> google.cloud.dataform.v1.DeleteTeamFolderTreeRequest
+	152, // 180: google.cloud.dataform.v1.Dataform.QueryTeamFolderContents:input_type -> google.cloud.dataform.v1.QueryTeamFolderContentsRequest
+	154, // 181: google.cloud.dataform.v1.Dataform.SearchTeamFolders:input_type -> google.cloud.dataform.v1.SearchTeamFoldersRequest
+	137, // 182: google.cloud.dataform.v1.Dataform.GetFolder:input_type -> google.cloud.dataform.v1.GetFolderRequest
+	135, // 183: google.cloud.dataform.v1.Dataform.CreateFolder:input_type -> google.cloud.dataform.v1.CreateFolderRequest
+	138, // 184: google.cloud.dataform.v1.Dataform.UpdateFolder:input_type -> google.cloud.dataform.v1.UpdateFolderRequest
+	139, // 185: google.cloud.dataform.v1.Dataform.DeleteFolder:input_type -> google.cloud.dataform.v1.DeleteFolderRequest
+	140, // 186: google.cloud.dataform.v1.Dataform.DeleteFolderTree:input_type -> google.cloud.dataform.v1.DeleteFolderTreeRequest
+	143, // 187: google.cloud.dataform.v1.Dataform.QueryFolderContents:input_type -> google.cloud.dataform.v1.QueryFolderContentsRequest
+	145, // 188: google.cloud.dataform.v1.Dataform.QueryUserRootContents:input_type -> google.cloud.dataform.v1.QueryUserRootContentsRequest
+	136, // 189: google.cloud.dataform.v1.Dataform.MoveFolder:input_type -> google.cloud.dataform.v1.MoveFolderRequest
+	21,  // 190: google.cloud.dataform.v1.Dataform.ListRepositories:input_type -> google.cloud.dataform.v1.ListRepositoriesRequest
+	24,  // 191: google.cloud.dataform.v1.Dataform.GetRepository:input_type -> google.cloud.dataform.v1.GetRepositoryRequest
+	25,  // 192: google.cloud.dataform.v1.Dataform.CreateRepository:input_type -> google.cloud.dataform.v1.CreateRepositoryRequest
+	26,  // 193: google.cloud.dataform.v1.Dataform.UpdateRepository:input_type -> google.cloud.dataform.v1.UpdateRepositoryRequest
+	27,  // 194: google.cloud.dataform.v1.Dataform.DeleteRepository:input_type -> google.cloud.dataform.v1.DeleteRepositoryRequest
+	23,  // 195: google.cloud.dataform.v1.Dataform.MoveRepository:input_type -> google.cloud.dataform.v1.MoveRepositoryRequest
+	28,  // 196: google.cloud.dataform.v1.Dataform.CommitRepositoryChanges:input_type -> google.cloud.dataform.v1.CommitRepositoryChangesRequest
+	30,  // 197: google.cloud.dataform.v1.Dataform.ReadRepositoryFile:input_type -> google.cloud.dataform.v1.ReadRepositoryFileRequest
+	32,  // 198: google.cloud.dataform.v1.Dataform.QueryRepositoryDirectoryContents:input_type -> google.cloud.dataform.v1.QueryRepositoryDirectoryContentsRequest
+	34,  // 199: google.cloud.dataform.v1.Dataform.FetchRepositoryHistory:input_type -> google.cloud.dataform.v1.FetchRepositoryHistoryRequest
+	38,  // 200: google.cloud.dataform.v1.Dataform.ComputeRepositoryAccessTokenStatus:input_type -> google.cloud.dataform.v1.ComputeRepositoryAccessTokenStatusRequest
+	40,  // 201: google.cloud.dataform.v1.Dataform.FetchRemoteBranches:input_type -> google.cloud.dataform.v1.FetchRemoteBranchesRequest
+	43,  // 202: google.cloud.dataform.v1.Dataform.ListWorkspaces:input_type -> google.cloud.dataform.v1.ListWorkspacesRequest
+	45,  // 203: google.cloud.dataform.v1.Dataform.GetWorkspace:input_type -> google.cloud.dataform.v1.GetWorkspaceRequest
+	46,  // 204: google.cloud.dataform.v1.Dataform.CreateWorkspace:input_type -> google.cloud.dataform.v1.CreateWorkspaceRequest
+	46,  // 205: google.cloud.dataform.v1.Dataform.CreateWorkspaceLongRunning:input_type -> google.cloud.dataform.v1.CreateWorkspaceRequest
+	48,  // 206: google.cloud.dataform.v1.Dataform.DeleteWorkspace:input_type -> google.cloud.dataform.v1.DeleteWorkspaceRequest
+	87,  // 207: google.cloud.dataform.v1.Dataform.InstallNpmPackages:input_type -> google.cloud.dataform.v1.InstallNpmPackagesRequest
+	50,  // 208: google.cloud.dataform.v1.Dataform.PullGitCommits:input_type -> google.cloud.dataform.v1.PullGitCommitsRequest
+	52,  // 209: google.cloud.dataform.v1.Dataform.PushGitCommits:input_type -> google.cloud.dataform.v1.PushGitCommitsRequest
+	54,  // 210: google.cloud.dataform.v1.Dataform.FetchFileGitStatuses:input_type -> google.cloud.dataform.v1.FetchFileGitStatusesRequest
+	56,  // 211: google.cloud.dataform.v1.Dataform.FetchGitAheadBehind:input_type -> google.cloud.dataform.v1.FetchGitAheadBehindRequest
+	58,  // 212: google.cloud.dataform.v1.Dataform.CommitWorkspaceChanges:input_type -> google.cloud.dataform.v1.CommitWorkspaceChangesRequest
+	60,  // 213: google.cloud.dataform.v1.Dataform.ResetWorkspaceChanges:input_type -> google.cloud.dataform.v1.ResetWorkspaceChangesRequest
+	62,  // 214: google.cloud.dataform.v1.Dataform.FetchFileDiff:input_type -> google.cloud.dataform.v1.FetchFileDiffRequest
+	64,  // 215: google.cloud.dataform.v1.Dataform.QueryDirectoryContents:input_type -> google.cloud.dataform.v1.QueryDirectoryContentsRequest
+	68,  // 216: google.cloud.dataform.v1.Dataform.SearchFiles:input_type -> google.cloud.dataform.v1.SearchFilesRequest
+	73,  // 217: google.cloud.dataform.v1.Dataform.MakeDirectory:input_type -> google.cloud.dataform.v1.MakeDirectoryRequest
+	75,  // 218: google.cloud.dataform.v1.Dataform.RemoveDirectory:input_type -> google.cloud.dataform.v1.RemoveDirectoryRequest
+	77,  // 219: google.cloud.dataform.v1.Dataform.MoveDirectory:input_type -> google.cloud.dataform.v1.MoveDirectoryRequest
+	79,  // 220: google.cloud.dataform.v1.Dataform.ReadFile:input_type -> google.cloud.dataform.v1.ReadFileRequest
+	81,  // 221: google.cloud.dataform.v1.Dataform.RemoveFile:input_type -> google.cloud.dataform.v1.RemoveFileRequest
+	83,  // 222: google.cloud.dataform.v1.Dataform.MoveFile:input_type -> google.cloud.dataform.v1.MoveFileRequest
+	85,  // 223: google.cloud.dataform.v1.Dataform.WriteFile:input_type -> google.cloud.dataform.v1.WriteFileRequest
+	90,  // 224: google.cloud.dataform.v1.Dataform.ListReleaseConfigs:input_type -> google.cloud.dataform.v1.ListReleaseConfigsRequest
+	92,  // 225: google.cloud.dataform.v1.Dataform.GetReleaseConfig:input_type -> google.cloud.dataform.v1.GetReleaseConfigRequest
+	93,  // 226: google.cloud.dataform.v1.Dataform.CreateReleaseConfig:input_type -> google.cloud.dataform.v1.CreateReleaseConfigRequest
+	94,  // 227: google.cloud.dataform.v1.Dataform.UpdateReleaseConfig:input_type -> google.cloud.dataform.v1.UpdateReleaseConfigRequest
+	95,  // 228: google.cloud.dataform.v1.Dataform.DeleteReleaseConfig:input_type -> google.cloud.dataform.v1.DeleteReleaseConfigRequest
+	102, // 229: google.cloud.dataform.v1.Dataform.ListCompilationResults:input_type -> google.cloud.dataform.v1.ListCompilationResultsRequest
+	104, // 230: google.cloud.dataform.v1.Dataform.GetCompilationResult:input_type -> google.cloud.dataform.v1.GetCompilationResultRequest
+	105, // 231: google.cloud.dataform.v1.Dataform.CreateCompilationResult:input_type -> google.cloud.dataform.v1.CreateCompilationResultRequest
+	105, // 232: google.cloud.dataform.v1.Dataform.CreateCompilationResultLongRunning:input_type -> google.cloud.dataform.v1.CreateCompilationResultRequest
+	110, // 233: google.cloud.dataform.v1.Dataform.QueryCompilationResultActions:input_type -> google.cloud.dataform.v1.QueryCompilationResultActionsRequest
+	114, // 234: google.cloud.dataform.v1.Dataform.ListWorkflowConfigs:input_type -> google.cloud.dataform.v1.ListWorkflowConfigsRequest
+	116, // 235: google.cloud.dataform.v1.Dataform.GetWorkflowConfig:input_type -> google.cloud.dataform.v1.GetWorkflowConfigRequest
+	117, // 236: google.cloud.dataform.v1.Dataform.CreateWorkflowConfig:input_type -> google.cloud.dataform.v1.CreateWorkflowConfigRequest
+	118, // 237: google.cloud.dataform.v1.Dataform.UpdateWorkflowConfig:input_type -> google.cloud.dataform.v1.UpdateWorkflowConfigRequest
+	119, // 238: google.cloud.dataform.v1.Dataform.DeleteWorkflowConfig:input_type -> google.cloud.dataform.v1.DeleteWorkflowConfigRequest
+	121, // 239: google.cloud.dataform.v1.Dataform.ListWorkflowInvocations:input_type -> google.cloud.dataform.v1.ListWorkflowInvocationsRequest
+	123, // 240: google.cloud.dataform.v1.Dataform.GetWorkflowInvocation:input_type -> google.cloud.dataform.v1.GetWorkflowInvocationRequest
+	124, // 241: google.cloud.dataform.v1.Dataform.CreateWorkflowInvocation:input_type -> google.cloud.dataform.v1.CreateWorkflowInvocationRequest
+	125, // 242: google.cloud.dataform.v1.Dataform.DeleteWorkflowInvocation:input_type -> google.cloud.dataform.v1.DeleteWorkflowInvocationRequest
+	126, // 243: google.cloud.dataform.v1.Dataform.CancelWorkflowInvocation:input_type -> google.cloud.dataform.v1.CancelWorkflowInvocationRequest
+	129, // 244: google.cloud.dataform.v1.Dataform.QueryWorkflowInvocationActions:input_type -> google.cloud.dataform.v1.QueryWorkflowInvocationActionsRequest
+	132, // 245: google.cloud.dataform.v1.Dataform.GetConfig:input_type -> google.cloud.dataform.v1.GetConfigRequest
+	133, // 246: google.cloud.dataform.v1.Dataform.UpdateConfig:input_type -> google.cloud.dataform.v1.UpdateConfigRequest
+	206, // 247: google.cloud.dataform.v1.Dataform.GetIamPolicy:input_type -> google.iam.v1.GetIamPolicyRequest
+	207, // 248: google.cloud.dataform.v1.Dataform.SetIamPolicy:input_type -> google.iam.v1.SetIamPolicyRequest
+	208, // 249: google.cloud.dataform.v1.Dataform.TestIamPermissions:input_type -> google.iam.v1.TestIamPermissionsRequest
+	147, // 250: google.cloud.dataform.v1.Dataform.GetTeamFolder:output_type -> google.cloud.dataform.v1.TeamFolder
+	147, // 251: google.cloud.dataform.v1.Dataform.CreateTeamFolder:output_type -> google.cloud.dataform.v1.TeamFolder
+	147, // 252: google.cloud.dataform.v1.Dataform.UpdateTeamFolder:output_type -> google.cloud.dataform.v1.TeamFolder
+	209, // 253: google.cloud.dataform.v1.Dataform.DeleteTeamFolder:output_type -> google.protobuf.Empty
+	210, // 254: google.cloud.dataform.v1.Dataform.DeleteTeamFolderTree:output_type -> google.longrunning.Operation
+	153, // 255: google.cloud.dataform.v1.Dataform.QueryTeamFolderContents:output_type -> google.cloud.dataform.v1.QueryTeamFolderContentsResponse
+	155, // 256: google.cloud.dataform.v1.Dataform.SearchTeamFolders:output_type -> google.cloud.dataform.v1.SearchTeamFoldersResponse
+	134, // 257: google.cloud.dataform.v1.Dataform.GetFolder:output_type -> google.cloud.dataform.v1.Folder
+	134, // 258: google.cloud.dataform.v1.Dataform.CreateFolder:output_type -> google.cloud.dataform.v1.Folder
+	134, // 259: google.cloud.dataform.v1.Dataform.UpdateFolder:output_type -> google.cloud.dataform.v1.Folder
+	209, // 260: google.cloud.dataform.v1.Dataform.DeleteFolder:output_type -> google.protobuf.Empty
+	210, // 261: google.cloud.dataform.v1.Dataform.DeleteFolderTree:output_type -> google.longrunning.Operation
+	144, // 262: google.cloud.dataform.v1.Dataform.QueryFolderContents:output_type -> google.cloud.dataform.v1.QueryFolderContentsResponse
+	146, // 263: google.cloud.dataform.v1.Dataform.QueryUserRootContents:output_type -> google.cloud.dataform.v1.QueryUserRootContentsResponse
+	210, // 264: google.cloud.dataform.v1.Dataform.MoveFolder:output_type -> google.longrunning.Operation
+	22,  // 265: google.cloud.dataform.v1.Dataform.ListRepositories:output_type -> google.cloud.dataform.v1.ListRepositoriesResponse
+	18,  // 266: google.cloud.dataform.v1.Dataform.GetRepository:output_type -> google.cloud.dataform.v1.Repository
+	18,  // 267: google.cloud.dataform.v1.Dataform.CreateRepository:output_type -> google.cloud.dataform.v1.Repository
+	18,  // 268: google.cloud.dataform.v1.Dataform.UpdateRepository:output_type -> google.cloud.dataform.v1.Repository
+	209, // 269: google.cloud.dataform.v1.Dataform.DeleteRepository:output_type -> google.protobuf.Empty
+	210, // 270: google.cloud.dataform.v1.Dataform.MoveRepository:output_type -> google.longrunning.Operation
+	29,  // 271: google.cloud.dataform.v1.Dataform.CommitRepositoryChanges:output_type -> google.cloud.dataform.v1.CommitRepositoryChangesResponse
+	31,  // 272: google.cloud.dataform.v1.Dataform.ReadRepositoryFile:output_type -> google.cloud.dataform.v1.ReadRepositoryFileResponse
+	33,  // 273: google.cloud.dataform.v1.Dataform.QueryRepositoryDirectoryContents:output_type -> google.cloud.dataform.v1.QueryRepositoryDirectoryContentsResponse
+	35,  // 274: google.cloud.dataform.v1.Dataform.FetchRepositoryHistory:output_type -> google.cloud.dataform.v1.FetchRepositoryHistoryResponse
+	39,  // 275: google.cloud.dataform.v1.Dataform.ComputeRepositoryAccessTokenStatus:output_type -> google.cloud.dataform.v1.ComputeRepositoryAccessTokenStatusResponse
+	41,  // 276: google.cloud.dataform.v1.Dataform.FetchRemoteBranches:output_type -> google.cloud.dataform.v1.FetchRemoteBranchesResponse
+	44,  // 277: google.cloud.dataform.v1.Dataform.ListWorkspaces:output_type -> google.cloud.dataform.v1.ListWorkspacesResponse
+	42,  // 278: google.cloud.dataform.v1.Dataform.GetWorkspace:output_type -> google.cloud.dataform.v1.Workspace
+	42,  // 279: google.cloud.dataform.v1.Dataform.CreateWorkspace:output_type -> google.cloud.dataform.v1.Workspace
+	210, // 280: google.cloud.dataform.v1.Dataform.CreateWorkspaceLongRunning:output_type -> google.longrunning.Operation
+	209, // 281: google.cloud.dataform.v1.Dataform.DeleteWorkspace:output_type -> google.protobuf.Empty
+	88,  // 282: google.cloud.dataform.v1.Dataform.InstallNpmPackages:output_type -> google.cloud.dataform.v1.InstallNpmPackagesResponse
+	51,  // 283: google.cloud.dataform.v1.Dataform.PullGitCommits:output_type -> google.cloud.dataform.v1.PullGitCommitsResponse
+	53,  // 284: google.cloud.dataform.v1.Dataform.PushGitCommits:output_type -> google.cloud.dataform.v1.PushGitCommitsResponse
+	55,  // 285: google.cloud.dataform.v1.Dataform.FetchFileGitStatuses:output_type -> google.cloud.dataform.v1.FetchFileGitStatusesResponse
+	57,  // 286: google.cloud.dataform.v1.Dataform.FetchGitAheadBehind:output_type -> google.cloud.dataform.v1.FetchGitAheadBehindResponse
+	59,  // 287: google.cloud.dataform.v1.Dataform.CommitWorkspaceChanges:output_type -> google.cloud.dataform.v1.CommitWorkspaceChangesResponse
+	61,  // 288: google.cloud.dataform.v1.Dataform.ResetWorkspaceChanges:output_type -> google.cloud.dataform.v1.ResetWorkspaceChangesResponse
+	63,  // 289: google.cloud.dataform.v1.Dataform.FetchFileDiff:output_type -> google.cloud.dataform.v1.FetchFileDiffResponse
+	65,  // 290: google.cloud.dataform.v1.Dataform.QueryDirectoryContents:output_type -> google.cloud.dataform.v1.QueryDirectoryContentsResponse
+	69,  // 291: google.cloud.dataform.v1.Dataform.SearchFiles:output_type -> google.cloud.dataform.v1.SearchFilesResponse
+	74,  // 292: google.cloud.dataform.v1.Dataform.MakeDirectory:output_type -> google.cloud.dataform.v1.MakeDirectoryResponse
+	76,  // 293: google.cloud.dataform.v1.Dataform.RemoveDirectory:output_type -> google.cloud.dataform.v1.RemoveDirectoryResponse
+	78,  // 294: google.cloud.dataform.v1.Dataform.MoveDirectory:output_type -> google.cloud.dataform.v1.MoveDirectoryResponse
+	80,  // 295: google.cloud.dataform.v1.Dataform.ReadFile:output_type -> google.cloud.dataform.v1.ReadFileResponse
+	82,  // 296: google.cloud.dataform.v1.Dataform.RemoveFile:output_type -> google.cloud.dataform.v1.RemoveFileResponse
+	84,  // 297: google.cloud.dataform.v1.Dataform.MoveFile:output_type -> google.cloud.dataform.v1.MoveFileResponse
+	86,  // 298: google.cloud.dataform.v1.Dataform.WriteFile:output_type -> google.cloud.dataform.v1.WriteFileResponse
+	91,  // 299: google.cloud.dataform.v1.Dataform.ListReleaseConfigs:output_type -> google.cloud.dataform.v1.ListReleaseConfigsResponse
+	89,  // 300: google.cloud.dataform.v1.Dataform.GetReleaseConfig:output_type -> google.cloud.dataform.v1.ReleaseConfig
+	89,  // 301: google.cloud.dataform.v1.Dataform.CreateReleaseConfig:output_type -> google.cloud.dataform.v1.ReleaseConfig
+	89,  // 302: google.cloud.dataform.v1.Dataform.UpdateReleaseConfig:output_type -> google.cloud.dataform.v1.ReleaseConfig
+	209, // 303: google.cloud.dataform.v1.Dataform.DeleteReleaseConfig:output_type -> google.protobuf.Empty
+	103, // 304: google.cloud.dataform.v1.Dataform.ListCompilationResults:output_type -> google.cloud.dataform.v1.ListCompilationResultsResponse
+	96,  // 305: google.cloud.dataform.v1.Dataform.GetCompilationResult:output_type -> google.cloud.dataform.v1.CompilationResult
+	96,  // 306: google.cloud.dataform.v1.Dataform.CreateCompilationResult:output_type -> google.cloud.dataform.v1.CompilationResult
+	210, // 307: google.cloud.dataform.v1.Dataform.CreateCompilationResultLongRunning:output_type -> google.longrunning.Operation
+	111, // 308: google.cloud.dataform.v1.Dataform.QueryCompilationResultActions:output_type -> google.cloud.dataform.v1.QueryCompilationResultActionsResponse
+	115, // 309: google.cloud.dataform.v1.Dataform.ListWorkflowConfigs:output_type -> google.cloud.dataform.v1.ListWorkflowConfigsResponse
+	112, // 310: google.cloud.dataform.v1.Dataform.GetWorkflowConfig:output_type -> google.cloud.dataform.v1.WorkflowConfig
+	112, // 311: google.cloud.dataform.v1.Dataform.CreateWorkflowConfig:output_type -> google.cloud.dataform.v1.WorkflowConfig
+	112, // 312: google.cloud.dataform.v1.Dataform.UpdateWorkflowConfig:output_type -> google.cloud.dataform.v1.WorkflowConfig
+	209, // 313: google.cloud.dataform.v1.Dataform.DeleteWorkflowConfig:output_type -> google.protobuf.Empty
+	122, // 314: google.cloud.dataform.v1.Dataform.ListWorkflowInvocations:output_type -> google.cloud.dataform.v1.ListWorkflowInvocationsResponse
+	120, // 315: google.cloud.dataform.v1.Dataform.GetWorkflowInvocation:output_type -> google.cloud.dataform.v1.WorkflowInvocation
+	120, // 316: google.cloud.dataform.v1.Dataform.CreateWorkflowInvocation:output_type -> google.cloud.dataform.v1.WorkflowInvocation
+	209, // 317: google.cloud.dataform.v1.Dataform.DeleteWorkflowInvocation:output_type -> google.protobuf.Empty
+	127, // 318: google.cloud.dataform.v1.Dataform.CancelWorkflowInvocation:output_type -> google.cloud.dataform.v1.CancelWorkflowInvocationResponse
+	130, // 319: google.cloud.dataform.v1.Dataform.QueryWorkflowInvocationActions:output_type -> google.cloud.dataform.v1.QueryWorkflowInvocationActionsResponse
+	131, // 320: google.cloud.dataform.v1.Dataform.GetConfig:output_type -> google.cloud.dataform.v1.Config
+	131, // 321: google.cloud.dataform.v1.Dataform.UpdateConfig:output_type -> google.cloud.dataform.v1.Config
+	211, // 322: google.cloud.dataform.v1.Dataform.GetIamPolicy:output_type -> google.iam.v1.Policy
+	211, // 323: google.cloud.dataform.v1.Dataform.SetIamPolicy:output_type -> google.iam.v1.Policy
+	212, // 324: google.cloud.dataform.v1.Dataform.TestIamPermissions:output_type -> google.iam.v1.TestIamPermissionsResponse
+	250, // [250:325] is the sub-list for method output_type
+	175, // [175:250] is the sub-list for method input_type
+	175, // [175:175] is the sub-list for extension type_name
+	175, // [175:175] is the sub-list for extension extendee
+	0,   // [0:175] is the sub-list for field type_name
 }
 
 func init() { file_google_cloud_dataform_v1_dataform_proto_init() }
@@ -15266,26 +15450,29 @@ func file_google_cloud_dataform_v1_dataform_proto_init() {
 	file_google_cloud_dataform_v1_dataform_proto_msgTypes[1].OneofWrappers = []any{}
 	file_google_cloud_dataform_v1_dataform_proto_msgTypes[6].OneofWrappers = []any{}
 	file_google_cloud_dataform_v1_dataform_proto_msgTypes[25].OneofWrappers = []any{}
-	file_google_cloud_dataform_v1_dataform_proto_msgTypes[48].OneofWrappers = []any{
+	file_google_cloud_dataform_v1_dataform_proto_msgTypes[30].OneofWrappers = []any{
+		(*CreateWorkspaceMetadata_CreateWorkspaceRequest)(nil),
+	}
+	file_google_cloud_dataform_v1_dataform_proto_msgTypes[49].OneofWrappers = []any{
 		(*DirectoryEntry_File)(nil),
 		(*DirectoryEntry_Directory)(nil),
 	}
-	file_google_cloud_dataform_v1_dataform_proto_msgTypes[52].OneofWrappers = []any{
+	file_google_cloud_dataform_v1_dataform_proto_msgTypes[53].OneofWrappers = []any{
 		(*SearchResult_File)(nil),
 		(*SearchResult_Directory)(nil),
 	}
-	file_google_cloud_dataform_v1_dataform_proto_msgTypes[71].OneofWrappers = []any{}
-	file_google_cloud_dataform_v1_dataform_proto_msgTypes[78].OneofWrappers = []any{
+	file_google_cloud_dataform_v1_dataform_proto_msgTypes[72].OneofWrappers = []any{}
+	file_google_cloud_dataform_v1_dataform_proto_msgTypes[79].OneofWrappers = []any{
 		(*CompilationResult_GitCommitish)(nil),
 		(*CompilationResult_Workspace)(nil),
 		(*CompilationResult_ReleaseConfig)(nil),
 	}
-	file_google_cloud_dataform_v1_dataform_proto_msgTypes[79].OneofWrappers = []any{}
-	file_google_cloud_dataform_v1_dataform_proto_msgTypes[82].OneofWrappers = []any{
+	file_google_cloud_dataform_v1_dataform_proto_msgTypes[80].OneofWrappers = []any{}
+	file_google_cloud_dataform_v1_dataform_proto_msgTypes[83].OneofWrappers = []any{
 		(*NotebookRuntimeOptions_GcsOutputBucket)(nil),
 		(*NotebookRuntimeOptions_GcsRepositorySnapshotDestination)(nil),
 	}
-	file_google_cloud_dataform_v1_dataform_proto_msgTypes[91].OneofWrappers = []any{
+	file_google_cloud_dataform_v1_dataform_proto_msgTypes[92].OneofWrappers = []any{
 		(*CompilationResultAction_Relation_)(nil),
 		(*CompilationResultAction_Operations_)(nil),
 		(*CompilationResultAction_Assertion_)(nil),
@@ -15294,68 +15481,68 @@ func file_google_cloud_dataform_v1_dataform_proto_init() {
 		(*CompilationResultAction_DataPreparation_)(nil),
 		(*CompilationResultAction_BigqueryUnitTest)(nil),
 	}
-	file_google_cloud_dataform_v1_dataform_proto_msgTypes[94].OneofWrappers = []any{}
 	file_google_cloud_dataform_v1_dataform_proto_msgTypes[95].OneofWrappers = []any{}
-	file_google_cloud_dataform_v1_dataform_proto_msgTypes[102].OneofWrappers = []any{
+	file_google_cloud_dataform_v1_dataform_proto_msgTypes[96].OneofWrappers = []any{}
+	file_google_cloud_dataform_v1_dataform_proto_msgTypes[103].OneofWrappers = []any{
 		(*WorkflowInvocation_CompilationResult)(nil),
 		(*WorkflowInvocation_WorkflowConfig)(nil),
 	}
-	file_google_cloud_dataform_v1_dataform_proto_msgTypes[110].OneofWrappers = []any{
+	file_google_cloud_dataform_v1_dataform_proto_msgTypes[111].OneofWrappers = []any{
 		(*WorkflowInvocationAction_BigqueryAction)(nil),
 		(*WorkflowInvocationAction_NotebookAction_)(nil),
 		(*WorkflowInvocationAction_DataPreparationAction_)(nil),
 		(*WorkflowInvocationAction_BigqueryUnitTestAction)(nil),
 	}
-	file_google_cloud_dataform_v1_dataform_proto_msgTypes[113].OneofWrappers = []any{}
-	file_google_cloud_dataform_v1_dataform_proto_msgTypes[116].OneofWrappers = []any{}
-	file_google_cloud_dataform_v1_dataform_proto_msgTypes[118].OneofWrappers = []any{}
-	file_google_cloud_dataform_v1_dataform_proto_msgTypes[129].OneofWrappers = []any{}
-	file_google_cloud_dataform_v1_dataform_proto_msgTypes[140].OneofWrappers = []any{}
-	file_google_cloud_dataform_v1_dataform_proto_msgTypes[145].OneofWrappers = []any{
+	file_google_cloud_dataform_v1_dataform_proto_msgTypes[114].OneofWrappers = []any{}
+	file_google_cloud_dataform_v1_dataform_proto_msgTypes[117].OneofWrappers = []any{}
+	file_google_cloud_dataform_v1_dataform_proto_msgTypes[119].OneofWrappers = []any{}
+	file_google_cloud_dataform_v1_dataform_proto_msgTypes[130].OneofWrappers = []any{}
+	file_google_cloud_dataform_v1_dataform_proto_msgTypes[141].OneofWrappers = []any{}
+	file_google_cloud_dataform_v1_dataform_proto_msgTypes[146].OneofWrappers = []any{
 		(*CommitRepositoryChangesRequest_FileOperation_WriteFile_)(nil),
 		(*CommitRepositoryChangesRequest_FileOperation_DeleteFile_)(nil),
 	}
-	file_google_cloud_dataform_v1_dataform_proto_msgTypes[150].OneofWrappers = []any{
+	file_google_cloud_dataform_v1_dataform_proto_msgTypes[151].OneofWrappers = []any{
 		(*ReleaseConfig_ScheduledReleaseRecord_CompilationResult)(nil),
 		(*ReleaseConfig_ScheduledReleaseRecord_ErrorStatus)(nil),
 	}
-	file_google_cloud_dataform_v1_dataform_proto_msgTypes[160].OneofWrappers = []any{
+	file_google_cloud_dataform_v1_dataform_proto_msgTypes[161].OneofWrappers = []any{
 		(*CompilationResultAction_DataPreparation_ContentsYaml)(nil),
 		(*CompilationResultAction_DataPreparation_ContentsSql)(nil),
 	}
-	file_google_cloud_dataform_v1_dataform_proto_msgTypes[162].OneofWrappers = []any{
+	file_google_cloud_dataform_v1_dataform_proto_msgTypes[163].OneofWrappers = []any{
 		(*CompilationResultAction_LoadConfig_Replace)(nil),
 		(*CompilationResultAction_LoadConfig_Append)(nil),
 		(*CompilationResultAction_LoadConfig_Maximum)(nil),
 		(*CompilationResultAction_LoadConfig_Unique)(nil),
 	}
-	file_google_cloud_dataform_v1_dataform_proto_msgTypes[169].OneofWrappers = []any{
+	file_google_cloud_dataform_v1_dataform_proto_msgTypes[170].OneofWrappers = []any{
 		(*WorkflowConfig_ScheduledExecutionRecord_WorkflowInvocation)(nil),
 		(*WorkflowConfig_ScheduledExecutionRecord_ErrorStatus)(nil),
 	}
-	file_google_cloud_dataform_v1_dataform_proto_msgTypes[173].OneofWrappers = []any{
+	file_google_cloud_dataform_v1_dataform_proto_msgTypes[174].OneofWrappers = []any{
 		(*WorkflowInvocationAction_DataPreparationAction_ContentsYaml)(nil),
 		(*WorkflowInvocationAction_DataPreparationAction_ContentsSql)(nil),
 	}
-	file_google_cloud_dataform_v1_dataform_proto_msgTypes[177].OneofWrappers = []any{
+	file_google_cloud_dataform_v1_dataform_proto_msgTypes[178].OneofWrappers = []any{
 		(*WorkflowInvocationAction_DataPreparationAction_ActionLoadConfig_Replace)(nil),
 		(*WorkflowInvocationAction_DataPreparationAction_ActionLoadConfig_Append)(nil),
 		(*WorkflowInvocationAction_DataPreparationAction_ActionLoadConfig_Maximum)(nil),
 		(*WorkflowInvocationAction_DataPreparationAction_ActionLoadConfig_Unique)(nil),
 	}
-	file_google_cloud_dataform_v1_dataform_proto_msgTypes[180].OneofWrappers = []any{
+	file_google_cloud_dataform_v1_dataform_proto_msgTypes[181].OneofWrappers = []any{
 		(*QueryFolderContentsResponse_FolderContentsEntry_Folder)(nil),
 		(*QueryFolderContentsResponse_FolderContentsEntry_Repository)(nil),
 	}
-	file_google_cloud_dataform_v1_dataform_proto_msgTypes[181].OneofWrappers = []any{
+	file_google_cloud_dataform_v1_dataform_proto_msgTypes[182].OneofWrappers = []any{
 		(*QueryUserRootContentsResponse_RootContentsEntry_Folder)(nil),
 		(*QueryUserRootContentsResponse_RootContentsEntry_Repository)(nil),
 	}
-	file_google_cloud_dataform_v1_dataform_proto_msgTypes[182].OneofWrappers = []any{
+	file_google_cloud_dataform_v1_dataform_proto_msgTypes[183].OneofWrappers = []any{
 		(*QueryTeamFolderContentsResponse_TeamFolderContentsEntry_Folder)(nil),
 		(*QueryTeamFolderContentsResponse_TeamFolderContentsEntry_Repository)(nil),
 	}
-	file_google_cloud_dataform_v1_dataform_proto_msgTypes[183].OneofWrappers = []any{
+	file_google_cloud_dataform_v1_dataform_proto_msgTypes[184].OneofWrappers = []any{
 		(*SearchTeamFoldersResponse_TeamFolderSearchResult_TeamFolder)(nil),
 	}
 	type x struct{}
@@ -15363,8 +15550,8 @@ func file_google_cloud_dataform_v1_dataform_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_google_cloud_dataform_v1_dataform_proto_rawDesc), len(file_google_cloud_dataform_v1_dataform_proto_rawDesc)),
-			NumEnums:      16,
-			NumMessages:   184,
+			NumEnums:      17,
+			NumMessages:   185,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

@@ -1675,7 +1675,7 @@ type ImportProductSetsGcsSource struct {
 	// The `labels` column (optional) is a line containing a list of
 	// comma-separated key-value pairs, in the following format:
 	//
-	//	"key_1=value_1,key_2=value_2,...,key_n=value_n"
+	//     "key_1=value_1,key_2=value_2,...,key_n=value_n"
 	//
 	// The `bounding-poly` column (optional) identifies one region of
 	// interest from the image in the same manner as `CreateReferenceImage`. If
