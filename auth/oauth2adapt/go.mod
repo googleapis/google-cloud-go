@@ -3,7 +3,7 @@ module cloud.google.com/go/auth/oauth2adapt
 go 1.26.0
 
 require (
-	cloud.google.com/go/auth v0.24.5
+	cloud.google.com/go/auth v0.24.7
 	github.com/google/go-cmp v0.7.0
 	golang.org/x/oauth2 v0.38.0
 )
