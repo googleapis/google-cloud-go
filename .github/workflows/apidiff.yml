@@ -23,11 +23,28 @@ jobs:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       with:
         persist-credentials: false
+    - name: Check librarian.yaml changes
+      id: librarian
+      # Bypass apidiff when top-level version or sources changes in librarian.yaml.
+      run: |
+        changed=$(git diff --name-only origin/main -- librarian.yaml)
+        if [ -n "$changed" ] && git cat-file -e origin/main:librarian.yaml 2>/dev/null && [ -f librarian.yaml ]; then
+          base_cfg=$(git show origin/main:librarian.yaml | yq -o=json -I=0 'pick(["version", "sources"]) | sort_keys(..)' -)
+          head_cfg=$(yq -o=json -I=0 'pick(["version", "sources"]) | sort_keys(..)' librarian.yaml)
+          if [ "$base_cfg" != "$head_cfg" ]; then
+            echo "updated=true" >> "$GITHUB_OUTPUT"
+            echo "librarian.yaml modified top-level version or sources; bypassing apidiff."
+            exit 0
+          fi
+        fi
+        echo "updated=false" >> "$GITHUB_OUTPUT"
     - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+      if: ${{ steps.librarian.outputs.updated != 'true' }}
       with:
         go-version: '1.27.x'
     - name: Get changed directories
       id: changed_dirs
+      if: ${{ steps.librarian.outputs.updated != 'true' }}
       # Ignore changes to the internal and root directories.
       # Ignore added files with --diff-filter=a.
       # Only consider .go files (.md, .mod, .sum, etc. changes are ignored).
@@ -45,12 +62,14 @@ jobs:
     outputs:
       changed_dirs: ${{ steps.changed_dirs.outputs.changed }}
       skip: ${{ steps.changed_dirs.outputs.skip }}
+      librarian_updated: ${{ steps.librarian.outputs.updated }}
   apidiff:
     needs: scan_changes
     runs-on: ubuntu-latest
-    # This job runs if there are changed directories and the PR is not explicitly
-    # marked as allowing breaking changes.
-    if: ${{ !needs.scan_changes.outputs.skip && !contains(github.event.pull_request.labels.*.name, 'breaking change allowed') }}
+    # This job runs if there are changed directories, librarian.yaml did not
+    # modify top-level version or sources, and the PR is not explicitly marked
+    # as allowing breaking changes.
+    if: ${{ !needs.scan_changes.outputs.skip && needs.scan_changes.outputs.librarian_updated != 'true' && !contains(github.event.pull_request.labels.*.name, 'breaking change allowed') }}
     permissions:
       pull-requests: write
     strategy:
