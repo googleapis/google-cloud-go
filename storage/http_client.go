@@ -356,8 +356,8 @@ func (c *httpStorageClient) ListBuckets(ctx context.Context, project string, opt
 	}
 
 	fetch := func(pageSize int, pageToken string) (token string, err error) {
-		ctx, record := startMetricsOp(it.ctx, "ListBuckets", true)
-		defer func() { record(err) }()
+		ctx, state := startMetricsOp(it.ctx, "ListBuckets", true)
+		defer func() { state.recordOp(ctx, err) }()
 		req := c.raw.Buckets.List(it.projectID)
 		req.Projection("full")
 		req.Prefix(it.Prefix)
@@ -485,10 +485,10 @@ func (c *httpStorageClient) ListObjects(ctx context.Context, bucket string, q *Q
 	}
 	fetch := func(pageSize int, pageToken string) (string, error) {
 		var err error
-		ctx, record := startMetricsOp(it.ctx, "ListObjects", true)
-		defer func() { record(err) }()
+		opCtx, state := startMetricsOp(it.ctx, "ListObjects", true)
+		defer func() { state.recordOp(opCtx, err) }()
 		// Add trace span around List API call within the fetch.
-		ctx, _ = startObjectsListCallSpan(ctx, bucket, "httpStorageClient.ObjectsListCall", rpcSystemHTTPOpt)
+		ctx, _ := startObjectsListCallSpan(opCtx, bucket, "httpStorageClient.ObjectsListCall", rpcSystemHTTPOpt)
 		defer func() { endSpan(ctx, err) }()
 		req := c.raw.Objects.List(bucket)
 		if it.query.SoftDeleted {
@@ -1395,8 +1395,8 @@ func (c *httpStorageClient) ListHMACKeys(ctx context.Context, project, serviceAc
 		retry:     s.retry,
 	}
 	fetch := func(pageSize int, pageToken string) (token string, err error) {
-		ctx, record := startMetricsOp(it.ctx, "ListHMACKeys", true)
-		defer func() { record(err) }()
+		ctx, state := startMetricsOp(it.ctx, "ListHMACKeys", true)
+		defer func() { state.recordOp(ctx, err) }()
 		call := c.raw.Projects.HmacKeys.List(project)
 		if pageToken != "" {
 			call = call.PageToken(pageToken)
