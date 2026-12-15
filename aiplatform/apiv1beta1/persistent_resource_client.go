@@ -549,11 +549,11 @@ func NewPersistentResourceRESTClient(ctx context.Context, opts ...option.ClientO
 		return nil, err
 	}
 
-	callOpts := defaultPersistentResourceRESTCallOptions()
+	client := PersistentResourceClient{CallOptions: defaultPersistentResourceRESTCallOptions()}
 	c := &persistentResourceRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -570,22 +570,22 @@ func NewPersistentResourceRESTClient(ctx context.Context, opts ...option.ClientO
 			}),
 		)
 
-		callOpts.CreatePersistentResource = append(callOpts.CreatePersistentResource, gax.WithClientMetrics(metrics))
-		callOpts.GetPersistentResource = append(callOpts.GetPersistentResource, gax.WithClientMetrics(metrics))
-		callOpts.ListPersistentResources = append(callOpts.ListPersistentResources, gax.WithClientMetrics(metrics))
-		callOpts.DeletePersistentResource = append(callOpts.DeletePersistentResource, gax.WithClientMetrics(metrics))
-		callOpts.UpdatePersistentResource = append(callOpts.UpdatePersistentResource, gax.WithClientMetrics(metrics))
-		callOpts.RebootPersistentResource = append(callOpts.RebootPersistentResource, gax.WithClientMetrics(metrics))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientMetrics(metrics))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientMetrics(metrics))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientMetrics(metrics))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientMetrics(metrics))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
-		callOpts.WaitOperation = append(callOpts.WaitOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreatePersistentResource = append(client.CallOptions.CreatePersistentResource, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetPersistentResource = append(client.CallOptions.GetPersistentResource, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListPersistentResources = append(client.CallOptions.ListPersistentResources, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeletePersistentResource = append(client.CallOptions.DeletePersistentResource, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdatePersistentResource = append(client.CallOptions.UpdatePersistentResource, gax.WithClientMetrics(metrics))
+		client.CallOptions.RebootPersistentResource = append(client.CallOptions.RebootPersistentResource, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.WaitOperation = append(client.CallOptions.WaitOperation, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -598,22 +598,22 @@ func NewPersistentResourceRESTClient(ctx context.Context, opts ...option.ClientO
 			}),
 		)
 
-		callOpts.CreatePersistentResource = append(callOpts.CreatePersistentResource, gax.WithClientTracing(tracing))
-		callOpts.GetPersistentResource = append(callOpts.GetPersistentResource, gax.WithClientTracing(tracing))
-		callOpts.ListPersistentResources = append(callOpts.ListPersistentResources, gax.WithClientTracing(tracing))
-		callOpts.DeletePersistentResource = append(callOpts.DeletePersistentResource, gax.WithClientTracing(tracing))
-		callOpts.UpdatePersistentResource = append(callOpts.UpdatePersistentResource, gax.WithClientTracing(tracing))
-		callOpts.RebootPersistentResource = append(callOpts.RebootPersistentResource, gax.WithClientTracing(tracing))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientTracing(tracing))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientTracing(tracing))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientTracing(tracing))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientTracing(tracing))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
-		callOpts.WaitOperation = append(callOpts.WaitOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.CreatePersistentResource = append(client.CallOptions.CreatePersistentResource, gax.WithClientTracing(tracing))
+		client.CallOptions.GetPersistentResource = append(client.CallOptions.GetPersistentResource, gax.WithClientTracing(tracing))
+		client.CallOptions.ListPersistentResources = append(client.CallOptions.ListPersistentResources, gax.WithClientTracing(tracing))
+		client.CallOptions.DeletePersistentResource = append(client.CallOptions.DeletePersistentResource, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdatePersistentResource = append(client.CallOptions.UpdatePersistentResource, gax.WithClientTracing(tracing))
+		client.CallOptions.RebootPersistentResource = append(client.CallOptions.RebootPersistentResource, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.WaitOperation = append(client.CallOptions.WaitOperation, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -627,22 +627,22 @@ func NewPersistentResourceRESTClient(ctx context.Context, opts ...option.ClientO
 			}),
 		)
 
-		callOpts.CreatePersistentResource = append(callOpts.CreatePersistentResource, gax.WithClientLogging(logging))
-		callOpts.GetPersistentResource = append(callOpts.GetPersistentResource, gax.WithClientLogging(logging))
-		callOpts.ListPersistentResources = append(callOpts.ListPersistentResources, gax.WithClientLogging(logging))
-		callOpts.DeletePersistentResource = append(callOpts.DeletePersistentResource, gax.WithClientLogging(logging))
-		callOpts.UpdatePersistentResource = append(callOpts.UpdatePersistentResource, gax.WithClientLogging(logging))
-		callOpts.RebootPersistentResource = append(callOpts.RebootPersistentResource, gax.WithClientLogging(logging))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientLogging(logging))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientLogging(logging))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientLogging(logging))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientLogging(logging))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
-		callOpts.WaitOperation = append(callOpts.WaitOperation, gax.WithClientLogging(logging))
+		client.CallOptions.CreatePersistentResource = append(client.CallOptions.CreatePersistentResource, gax.WithClientLogging(logging))
+		client.CallOptions.GetPersistentResource = append(client.CallOptions.GetPersistentResource, gax.WithClientLogging(logging))
+		client.CallOptions.ListPersistentResources = append(client.CallOptions.ListPersistentResources, gax.WithClientLogging(logging))
+		client.CallOptions.DeletePersistentResource = append(client.CallOptions.DeletePersistentResource, gax.WithClientLogging(logging))
+		client.CallOptions.UpdatePersistentResource = append(client.CallOptions.UpdatePersistentResource, gax.WithClientLogging(logging))
+		client.CallOptions.RebootPersistentResource = append(client.CallOptions.RebootPersistentResource, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
+		client.CallOptions.WaitOperation = append(client.CallOptions.WaitOperation, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
@@ -656,7 +656,8 @@ func NewPersistentResourceRESTClient(ctx context.Context, opts ...option.ClientO
 	}
 	c.LROClient = &opClient
 
-	return &PersistentResourceClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultPersistentResourceRESTClientOptions() []option.ClientOption {
@@ -1168,6 +1169,7 @@ func (c *persistentResourceRESTClient) CreatePersistentResource(ctx context.Cont
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.PersistentResourceService/CreatePersistentResource")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*}/persistentResources")
 	}
+	opts = append((*c.CallOptions).CreatePersistentResource[0:len((*c.CallOptions).CreatePersistentResource):len((*c.CallOptions).CreatePersistentResource)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1267,6 +1269,11 @@ func (c *persistentResourceRESTClient) GetPersistentResource(ctx context.Context
 
 // ListPersistentResources lists PersistentResources in a Location.
 func (c *persistentResourceRESTClient) ListPersistentResources(ctx context.Context, req *aiplatformpb.ListPersistentResourcesRequest, opts ...gax.CallOption) *PersistentResourceIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.PersistentResourceService/ListPersistentResources")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*}/persistentResources")
+	}
+	opts = append((*c.CallOptions).ListPersistentResources[0:len((*c.CallOptions).ListPersistentResources):len((*c.CallOptions).ListPersistentResources)], opts...)
 	it := &PersistentResourceIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1303,7 +1310,10 @@ func (c *persistentResourceRESTClient) ListPersistentResources(ctx context.Conte
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1313,6 +1323,7 @@ func (c *persistentResourceRESTClient) ListPersistentResources(ctx context.Conte
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListPersistentResources")
@@ -1376,6 +1387,7 @@ func (c *persistentResourceRESTClient) DeletePersistentResource(ctx context.Cont
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.PersistentResourceService/DeletePersistentResource")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/persistentResources/*}")
 	}
+	opts = append((*c.CallOptions).DeletePersistentResource[0:len((*c.CallOptions).DeletePersistentResource):len((*c.CallOptions).DeletePersistentResource)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1456,6 +1468,7 @@ func (c *persistentResourceRESTClient) UpdatePersistentResource(ctx context.Cont
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.PersistentResourceService/UpdatePersistentResource")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{persistent_resource.name=projects/*/locations/*/persistentResources/*}")
 	}
+	opts = append((*c.CallOptions).UpdatePersistentResource[0:len((*c.CallOptions).UpdatePersistentResource):len((*c.CallOptions).UpdatePersistentResource)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1528,6 +1541,7 @@ func (c *persistentResourceRESTClient) RebootPersistentResource(ctx context.Cont
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.PersistentResourceService/RebootPersistentResource")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/persistentResources/*}:reboot")
 	}
+	opts = append((*c.CallOptions).RebootPersistentResource[0:len((*c.CallOptions).RebootPersistentResource):len((*c.CallOptions).RebootPersistentResource)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1627,6 +1641,11 @@ func (c *persistentResourceRESTClient) GetLocation(ctx context.Context, req *loc
 
 // ListLocations lists information about the supported locations for this service.
 func (c *persistentResourceRESTClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.location.Locations/ListLocations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/ui/{name=projects/*}/locations")
+	}
+	opts = append((*c.CallOptions).ListLocations[0:len((*c.CallOptions).ListLocations):len((*c.CallOptions).ListLocations)], opts...)
 	it := &LocationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1666,7 +1685,10 @@ func (c *persistentResourceRESTClient) ListLocations(ctx context.Context, req *l
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1676,6 +1698,7 @@ func (c *persistentResourceRESTClient) ListLocations(ctx context.Context, req *l
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListLocations")
@@ -1945,6 +1968,7 @@ func (c *persistentResourceRESTClient) CancelOperation(ctx context.Context, req 
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/CancelOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/ui/{name=projects/*/locations/*/operations/*}:cancel")
 	}
+	opts = append((*c.CallOptions).CancelOperation[0:len((*c.CallOptions).CancelOperation):len((*c.CallOptions).CancelOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1989,6 +2013,7 @@ func (c *persistentResourceRESTClient) DeleteOperation(ctx context.Context, req 
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/DeleteOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/ui/{name=projects/*/locations/*/operations/*}")
 	}
+	opts = append((*c.CallOptions).DeleteOperation[0:len((*c.CallOptions).DeleteOperation):len((*c.CallOptions).DeleteOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2066,6 +2091,11 @@ func (c *persistentResourceRESTClient) GetOperation(ctx context.Context, req *lo
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *persistentResourceRESTClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/ui/{name=projects/*/locations/*}/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2108,7 +2138,10 @@ func (c *persistentResourceRESTClient) ListOperations(ctx context.Context, req *
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2118,6 +2151,7 @@ func (c *persistentResourceRESTClient) ListOperations(ctx context.Context, req *
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

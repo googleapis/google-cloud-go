@@ -409,11 +409,11 @@ func NewMerchantCenterAccountLinkRESTClient(ctx context.Context, opts ...option.
 		return nil, err
 	}
 
-	callOpts := defaultMerchantCenterAccountLinkRESTCallOptions()
+	client := MerchantCenterAccountLinkClient{CallOptions: defaultMerchantCenterAccountLinkRESTCallOptions()}
 	c := &merchantCenterAccountLinkRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -430,11 +430,11 @@ func NewMerchantCenterAccountLinkRESTClient(ctx context.Context, opts ...option.
 			}),
 		)
 
-		callOpts.ListMerchantCenterAccountLinks = append(callOpts.ListMerchantCenterAccountLinks, gax.WithClientMetrics(metrics))
-		callOpts.CreateMerchantCenterAccountLink = append(callOpts.CreateMerchantCenterAccountLink, gax.WithClientMetrics(metrics))
-		callOpts.DeleteMerchantCenterAccountLink = append(callOpts.DeleteMerchantCenterAccountLink, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListMerchantCenterAccountLinks = append(client.CallOptions.ListMerchantCenterAccountLinks, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateMerchantCenterAccountLink = append(client.CallOptions.CreateMerchantCenterAccountLink, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteMerchantCenterAccountLink = append(client.CallOptions.DeleteMerchantCenterAccountLink, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -447,11 +447,11 @@ func NewMerchantCenterAccountLinkRESTClient(ctx context.Context, opts ...option.
 			}),
 		)
 
-		callOpts.ListMerchantCenterAccountLinks = append(callOpts.ListMerchantCenterAccountLinks, gax.WithClientTracing(tracing))
-		callOpts.CreateMerchantCenterAccountLink = append(callOpts.CreateMerchantCenterAccountLink, gax.WithClientTracing(tracing))
-		callOpts.DeleteMerchantCenterAccountLink = append(callOpts.DeleteMerchantCenterAccountLink, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.ListMerchantCenterAccountLinks = append(client.CallOptions.ListMerchantCenterAccountLinks, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateMerchantCenterAccountLink = append(client.CallOptions.CreateMerchantCenterAccountLink, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteMerchantCenterAccountLink = append(client.CallOptions.DeleteMerchantCenterAccountLink, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -465,11 +465,11 @@ func NewMerchantCenterAccountLinkRESTClient(ctx context.Context, opts ...option.
 			}),
 		)
 
-		callOpts.ListMerchantCenterAccountLinks = append(callOpts.ListMerchantCenterAccountLinks, gax.WithClientLogging(logging))
-		callOpts.CreateMerchantCenterAccountLink = append(callOpts.CreateMerchantCenterAccountLink, gax.WithClientLogging(logging))
-		callOpts.DeleteMerchantCenterAccountLink = append(callOpts.DeleteMerchantCenterAccountLink, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
+		client.CallOptions.ListMerchantCenterAccountLinks = append(client.CallOptions.ListMerchantCenterAccountLinks, gax.WithClientLogging(logging))
+		client.CallOptions.CreateMerchantCenterAccountLink = append(client.CallOptions.CreateMerchantCenterAccountLink, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteMerchantCenterAccountLink = append(client.CallOptions.DeleteMerchantCenterAccountLink, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
@@ -483,7 +483,8 @@ func NewMerchantCenterAccountLinkRESTClient(ctx context.Context, opts ...option.
 	}
 	c.LROClient = &opClient
 
-	return &MerchantCenterAccountLinkClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultMerchantCenterAccountLinkRESTClientOptions() []option.ClientOption {
@@ -755,6 +756,7 @@ func (c *merchantCenterAccountLinkRESTClient) CreateMerchantCenterAccountLink(ct
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.retail.v2alpha.MerchantCenterAccountLinkService/CreateMerchantCenterAccountLink")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2alpha/{parent=projects/*/locations/*/catalogs/*}/merchantCenterAccountLinks")
 	}
+	opts = append((*c.CallOptions).CreateMerchantCenterAccountLink[0:len((*c.CallOptions).CreateMerchantCenterAccountLink):len((*c.CallOptions).CreateMerchantCenterAccountLink)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -825,6 +827,7 @@ func (c *merchantCenterAccountLinkRESTClient) DeleteMerchantCenterAccountLink(ct
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.retail.v2alpha.MerchantCenterAccountLinkService/DeleteMerchantCenterAccountLink")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2alpha/{name=projects/*/locations/*/catalogs/*/merchantCenterAccountLinks/*}")
 	}
+	opts = append((*c.CallOptions).DeleteMerchantCenterAccountLink[0:len((*c.CallOptions).DeleteMerchantCenterAccountLink):len((*c.CallOptions).DeleteMerchantCenterAccountLink)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -902,6 +905,11 @@ func (c *merchantCenterAccountLinkRESTClient) GetOperation(ctx context.Context, 
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *merchantCenterAccountLinkRESTClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2alpha/{name=projects/*/locations/*/catalogs/*}/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -944,7 +952,10 @@ func (c *merchantCenterAccountLinkRESTClient) ListOperations(ctx context.Context
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -954,6 +965,7 @@ func (c *merchantCenterAccountLinkRESTClient) ListOperations(ctx context.Context
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

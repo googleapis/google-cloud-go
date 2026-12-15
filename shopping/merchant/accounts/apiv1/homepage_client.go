@@ -413,11 +413,11 @@ func NewHomepageRESTClient(ctx context.Context, opts ...option.ClientOption) (*H
 		return nil, err
 	}
 
-	callOpts := defaultHomepageRESTCallOptions()
+	client := HomepageClient{CallOptions: defaultHomepageRESTCallOptions()}
 	c := &homepageRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -434,10 +434,10 @@ func NewHomepageRESTClient(ctx context.Context, opts ...option.ClientOption) (*H
 			}),
 		)
 
-		callOpts.GetHomepage = append(callOpts.GetHomepage, gax.WithClientMetrics(metrics))
-		callOpts.UpdateHomepage = append(callOpts.UpdateHomepage, gax.WithClientMetrics(metrics))
-		callOpts.ClaimHomepage = append(callOpts.ClaimHomepage, gax.WithClientMetrics(metrics))
-		callOpts.UnclaimHomepage = append(callOpts.UnclaimHomepage, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetHomepage = append(client.CallOptions.GetHomepage, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateHomepage = append(client.CallOptions.UpdateHomepage, gax.WithClientMetrics(metrics))
+		client.CallOptions.ClaimHomepage = append(client.CallOptions.ClaimHomepage, gax.WithClientMetrics(metrics))
+		client.CallOptions.UnclaimHomepage = append(client.CallOptions.UnclaimHomepage, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -450,10 +450,10 @@ func NewHomepageRESTClient(ctx context.Context, opts ...option.ClientOption) (*H
 			}),
 		)
 
-		callOpts.GetHomepage = append(callOpts.GetHomepage, gax.WithClientTracing(tracing))
-		callOpts.UpdateHomepage = append(callOpts.UpdateHomepage, gax.WithClientTracing(tracing))
-		callOpts.ClaimHomepage = append(callOpts.ClaimHomepage, gax.WithClientTracing(tracing))
-		callOpts.UnclaimHomepage = append(callOpts.UnclaimHomepage, gax.WithClientTracing(tracing))
+		client.CallOptions.GetHomepage = append(client.CallOptions.GetHomepage, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateHomepage = append(client.CallOptions.UpdateHomepage, gax.WithClientTracing(tracing))
+		client.CallOptions.ClaimHomepage = append(client.CallOptions.ClaimHomepage, gax.WithClientTracing(tracing))
+		client.CallOptions.UnclaimHomepage = append(client.CallOptions.UnclaimHomepage, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -467,13 +467,14 @@ func NewHomepageRESTClient(ctx context.Context, opts ...option.ClientOption) (*H
 			}),
 		)
 
-		callOpts.GetHomepage = append(callOpts.GetHomepage, gax.WithClientLogging(logging))
-		callOpts.UpdateHomepage = append(callOpts.UpdateHomepage, gax.WithClientLogging(logging))
-		callOpts.ClaimHomepage = append(callOpts.ClaimHomepage, gax.WithClientLogging(logging))
-		callOpts.UnclaimHomepage = append(callOpts.UnclaimHomepage, gax.WithClientLogging(logging))
+		client.CallOptions.GetHomepage = append(client.CallOptions.GetHomepage, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateHomepage = append(client.CallOptions.UpdateHomepage, gax.WithClientLogging(logging))
+		client.CallOptions.ClaimHomepage = append(client.CallOptions.ClaimHomepage, gax.WithClientLogging(logging))
+		client.CallOptions.UnclaimHomepage = append(client.CallOptions.UnclaimHomepage, gax.WithClientLogging(logging))
 	}
 
-	return &HomepageClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultHomepageRESTClientOptions() []option.ClientOption {

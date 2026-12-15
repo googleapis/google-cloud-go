@@ -342,11 +342,11 @@ func NewAutofeedSettingsRESTClient(ctx context.Context, opts ...option.ClientOpt
 		return nil, err
 	}
 
-	callOpts := defaultAutofeedSettingsRESTCallOptions()
+	client := AutofeedSettingsClient{CallOptions: defaultAutofeedSettingsRESTCallOptions()}
 	c := &autofeedSettingsRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -363,8 +363,8 @@ func NewAutofeedSettingsRESTClient(ctx context.Context, opts ...option.ClientOpt
 			}),
 		)
 
-		callOpts.GetAutofeedSettings = append(callOpts.GetAutofeedSettings, gax.WithClientMetrics(metrics))
-		callOpts.UpdateAutofeedSettings = append(callOpts.UpdateAutofeedSettings, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetAutofeedSettings = append(client.CallOptions.GetAutofeedSettings, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateAutofeedSettings = append(client.CallOptions.UpdateAutofeedSettings, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -377,8 +377,8 @@ func NewAutofeedSettingsRESTClient(ctx context.Context, opts ...option.ClientOpt
 			}),
 		)
 
-		callOpts.GetAutofeedSettings = append(callOpts.GetAutofeedSettings, gax.WithClientTracing(tracing))
-		callOpts.UpdateAutofeedSettings = append(callOpts.UpdateAutofeedSettings, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAutofeedSettings = append(client.CallOptions.GetAutofeedSettings, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateAutofeedSettings = append(client.CallOptions.UpdateAutofeedSettings, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -392,11 +392,12 @@ func NewAutofeedSettingsRESTClient(ctx context.Context, opts ...option.ClientOpt
 			}),
 		)
 
-		callOpts.GetAutofeedSettings = append(callOpts.GetAutofeedSettings, gax.WithClientLogging(logging))
-		callOpts.UpdateAutofeedSettings = append(callOpts.UpdateAutofeedSettings, gax.WithClientLogging(logging))
+		client.CallOptions.GetAutofeedSettings = append(client.CallOptions.GetAutofeedSettings, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateAutofeedSettings = append(client.CallOptions.UpdateAutofeedSettings, gax.WithClientLogging(logging))
 	}
 
-	return &AutofeedSettingsClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultAutofeedSettingsRESTClientOptions() []option.ClientOption {

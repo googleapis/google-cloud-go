@@ -354,11 +354,11 @@ func NewEmailPreferencesRESTClient(ctx context.Context, opts ...option.ClientOpt
 		return nil, err
 	}
 
-	callOpts := defaultEmailPreferencesRESTCallOptions()
+	client := EmailPreferencesClient{CallOptions: defaultEmailPreferencesRESTCallOptions()}
 	c := &emailPreferencesRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -375,8 +375,8 @@ func NewEmailPreferencesRESTClient(ctx context.Context, opts ...option.ClientOpt
 			}),
 		)
 
-		callOpts.GetEmailPreferences = append(callOpts.GetEmailPreferences, gax.WithClientMetrics(metrics))
-		callOpts.UpdateEmailPreferences = append(callOpts.UpdateEmailPreferences, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetEmailPreferences = append(client.CallOptions.GetEmailPreferences, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateEmailPreferences = append(client.CallOptions.UpdateEmailPreferences, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -389,8 +389,8 @@ func NewEmailPreferencesRESTClient(ctx context.Context, opts ...option.ClientOpt
 			}),
 		)
 
-		callOpts.GetEmailPreferences = append(callOpts.GetEmailPreferences, gax.WithClientTracing(tracing))
-		callOpts.UpdateEmailPreferences = append(callOpts.UpdateEmailPreferences, gax.WithClientTracing(tracing))
+		client.CallOptions.GetEmailPreferences = append(client.CallOptions.GetEmailPreferences, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateEmailPreferences = append(client.CallOptions.UpdateEmailPreferences, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -404,11 +404,12 @@ func NewEmailPreferencesRESTClient(ctx context.Context, opts ...option.ClientOpt
 			}),
 		)
 
-		callOpts.GetEmailPreferences = append(callOpts.GetEmailPreferences, gax.WithClientLogging(logging))
-		callOpts.UpdateEmailPreferences = append(callOpts.UpdateEmailPreferences, gax.WithClientLogging(logging))
+		client.CallOptions.GetEmailPreferences = append(client.CallOptions.GetEmailPreferences, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateEmailPreferences = append(client.CallOptions.UpdateEmailPreferences, gax.WithClientLogging(logging))
 	}
 
-	return &EmailPreferencesClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultEmailPreferencesRESTClientOptions() []option.ClientOption {

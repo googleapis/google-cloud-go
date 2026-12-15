@@ -312,11 +312,11 @@ func NewLfpSaleRESTClient(ctx context.Context, opts ...option.ClientOption) (*Lf
 		return nil, err
 	}
 
-	callOpts := defaultLfpSaleRESTCallOptions()
+	client := LfpSaleClient{CallOptions: defaultLfpSaleRESTCallOptions()}
 	c := &lfpSaleRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -333,7 +333,7 @@ func NewLfpSaleRESTClient(ctx context.Context, opts ...option.ClientOption) (*Lf
 			}),
 		)
 
-		callOpts.InsertLfpSale = append(callOpts.InsertLfpSale, gax.WithClientMetrics(metrics))
+		client.CallOptions.InsertLfpSale = append(client.CallOptions.InsertLfpSale, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -346,7 +346,7 @@ func NewLfpSaleRESTClient(ctx context.Context, opts ...option.ClientOption) (*Lf
 			}),
 		)
 
-		callOpts.InsertLfpSale = append(callOpts.InsertLfpSale, gax.WithClientTracing(tracing))
+		client.CallOptions.InsertLfpSale = append(client.CallOptions.InsertLfpSale, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -360,10 +360,11 @@ func NewLfpSaleRESTClient(ctx context.Context, opts ...option.ClientOption) (*Lf
 			}),
 		)
 
-		callOpts.InsertLfpSale = append(callOpts.InsertLfpSale, gax.WithClientLogging(logging))
+		client.CallOptions.InsertLfpSale = append(client.CallOptions.InsertLfpSale, gax.WithClientLogging(logging))
 	}
 
-	return &LfpSaleClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultLfpSaleRESTClientOptions() []option.ClientOption {

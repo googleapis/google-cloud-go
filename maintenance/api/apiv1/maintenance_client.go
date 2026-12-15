@@ -336,11 +336,11 @@ func NewMaintenanceRESTClient(ctx context.Context, opts ...option.ClientOption) 
 		return nil, err
 	}
 
-	callOpts := defaultMaintenanceRESTCallOptions()
+	client := MaintenanceClient{CallOptions: defaultMaintenanceRESTCallOptions()}
 	c := &maintenanceRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -357,11 +357,11 @@ func NewMaintenanceRESTClient(ctx context.Context, opts ...option.ClientOption) 
 			}),
 		)
 
-		callOpts.SummarizeMaintenances = append(callOpts.SummarizeMaintenances, gax.WithClientMetrics(metrics))
-		callOpts.ListResourceMaintenances = append(callOpts.ListResourceMaintenances, gax.WithClientMetrics(metrics))
-		callOpts.GetResourceMaintenance = append(callOpts.GetResourceMaintenance, gax.WithClientMetrics(metrics))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientMetrics(metrics))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientMetrics(metrics))
+		client.CallOptions.SummarizeMaintenances = append(client.CallOptions.SummarizeMaintenances, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListResourceMaintenances = append(client.CallOptions.ListResourceMaintenances, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetResourceMaintenance = append(client.CallOptions.GetResourceMaintenance, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -374,11 +374,11 @@ func NewMaintenanceRESTClient(ctx context.Context, opts ...option.ClientOption) 
 			}),
 		)
 
-		callOpts.SummarizeMaintenances = append(callOpts.SummarizeMaintenances, gax.WithClientTracing(tracing))
-		callOpts.ListResourceMaintenances = append(callOpts.ListResourceMaintenances, gax.WithClientTracing(tracing))
-		callOpts.GetResourceMaintenance = append(callOpts.GetResourceMaintenance, gax.WithClientTracing(tracing))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientTracing(tracing))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.SummarizeMaintenances = append(client.CallOptions.SummarizeMaintenances, gax.WithClientTracing(tracing))
+		client.CallOptions.ListResourceMaintenances = append(client.CallOptions.ListResourceMaintenances, gax.WithClientTracing(tracing))
+		client.CallOptions.GetResourceMaintenance = append(client.CallOptions.GetResourceMaintenance, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -392,14 +392,15 @@ func NewMaintenanceRESTClient(ctx context.Context, opts ...option.ClientOption) 
 			}),
 		)
 
-		callOpts.SummarizeMaintenances = append(callOpts.SummarizeMaintenances, gax.WithClientLogging(logging))
-		callOpts.ListResourceMaintenances = append(callOpts.ListResourceMaintenances, gax.WithClientLogging(logging))
-		callOpts.GetResourceMaintenance = append(callOpts.GetResourceMaintenance, gax.WithClientLogging(logging))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientLogging(logging))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.SummarizeMaintenances = append(client.CallOptions.SummarizeMaintenances, gax.WithClientLogging(logging))
+		client.CallOptions.ListResourceMaintenances = append(client.CallOptions.ListResourceMaintenances, gax.WithClientLogging(logging))
+		client.CallOptions.GetResourceMaintenance = append(client.CallOptions.GetResourceMaintenance, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
 	}
 
-	return &MaintenanceClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultMaintenanceRESTClientOptions() []option.ClientOption {
@@ -630,6 +631,11 @@ func (c *maintenanceGRPCClient) ListLocations(ctx context.Context, req *location
 
 // SummarizeMaintenances retrieves the statistics of a specific maintenance.
 func (c *maintenanceRESTClient) SummarizeMaintenances(ctx context.Context, req *apipb.SummarizeMaintenancesRequest, opts ...gax.CallOption) *MaintenanceSummaryIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.maintenance.api.v1.Maintenance/SummarizeMaintenances")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/resourceMaintenances:summarize")
+	}
+	opts = append((*c.CallOptions).SummarizeMaintenances[0:len((*c.CallOptions).SummarizeMaintenances):len((*c.CallOptions).SummarizeMaintenances)], opts...)
 	it := &MaintenanceSummaryIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -672,7 +678,10 @@ func (c *maintenanceRESTClient) SummarizeMaintenances(ctx context.Context, req *
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -682,6 +691,7 @@ func (c *maintenanceRESTClient) SummarizeMaintenances(ctx context.Context, req *
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "SummarizeMaintenances")
@@ -719,6 +729,11 @@ func (c *maintenanceRESTClient) SummarizeMaintenances(ctx context.Context, req *
 
 // ListResourceMaintenances retrieve a collection of resource maintenances.
 func (c *maintenanceRESTClient) ListResourceMaintenances(ctx context.Context, req *apipb.ListResourceMaintenancesRequest, opts ...gax.CallOption) *ResourceMaintenanceIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.maintenance.api.v1.Maintenance/ListResourceMaintenances")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/resourceMaintenances")
+	}
+	opts = append((*c.CallOptions).ListResourceMaintenances[0:len((*c.CallOptions).ListResourceMaintenances):len((*c.CallOptions).ListResourceMaintenances)], opts...)
 	it := &ResourceMaintenanceIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -761,7 +776,10 @@ func (c *maintenanceRESTClient) ListResourceMaintenances(ctx context.Context, re
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -771,6 +789,7 @@ func (c *maintenanceRESTClient) ListResourceMaintenances(ctx context.Context, re
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListResourceMaintenances")
@@ -926,6 +945,11 @@ func (c *maintenanceRESTClient) GetLocation(ctx context.Context, req *locationpb
 
 // ListLocations lists information about the supported locations for this service.
 func (c *maintenanceRESTClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.location.Locations/ListLocations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*}/locations")
+	}
+	opts = append((*c.CallOptions).ListLocations[0:len((*c.CallOptions).ListLocations):len((*c.CallOptions).ListLocations)], opts...)
 	it := &LocationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -965,7 +989,10 @@ func (c *maintenanceRESTClient) ListLocations(ctx context.Context, req *location
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -975,6 +1002,7 @@ func (c *maintenanceRESTClient) ListLocations(ctx context.Context, req *location
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListLocations")

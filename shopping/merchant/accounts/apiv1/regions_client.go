@@ -557,11 +557,11 @@ func NewRegionsRESTClient(ctx context.Context, opts ...option.ClientOption) (*Re
 		return nil, err
 	}
 
-	callOpts := defaultRegionsRESTCallOptions()
+	client := RegionsClient{CallOptions: defaultRegionsRESTCallOptions()}
 	c := &regionsRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -578,14 +578,14 @@ func NewRegionsRESTClient(ctx context.Context, opts ...option.ClientOption) (*Re
 			}),
 		)
 
-		callOpts.GetRegion = append(callOpts.GetRegion, gax.WithClientMetrics(metrics))
-		callOpts.CreateRegion = append(callOpts.CreateRegion, gax.WithClientMetrics(metrics))
-		callOpts.BatchCreateRegions = append(callOpts.BatchCreateRegions, gax.WithClientMetrics(metrics))
-		callOpts.UpdateRegion = append(callOpts.UpdateRegion, gax.WithClientMetrics(metrics))
-		callOpts.BatchUpdateRegions = append(callOpts.BatchUpdateRegions, gax.WithClientMetrics(metrics))
-		callOpts.DeleteRegion = append(callOpts.DeleteRegion, gax.WithClientMetrics(metrics))
-		callOpts.BatchDeleteRegions = append(callOpts.BatchDeleteRegions, gax.WithClientMetrics(metrics))
-		callOpts.ListRegions = append(callOpts.ListRegions, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetRegion = append(client.CallOptions.GetRegion, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateRegion = append(client.CallOptions.CreateRegion, gax.WithClientMetrics(metrics))
+		client.CallOptions.BatchCreateRegions = append(client.CallOptions.BatchCreateRegions, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateRegion = append(client.CallOptions.UpdateRegion, gax.WithClientMetrics(metrics))
+		client.CallOptions.BatchUpdateRegions = append(client.CallOptions.BatchUpdateRegions, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteRegion = append(client.CallOptions.DeleteRegion, gax.WithClientMetrics(metrics))
+		client.CallOptions.BatchDeleteRegions = append(client.CallOptions.BatchDeleteRegions, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListRegions = append(client.CallOptions.ListRegions, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -598,14 +598,14 @@ func NewRegionsRESTClient(ctx context.Context, opts ...option.ClientOption) (*Re
 			}),
 		)
 
-		callOpts.GetRegion = append(callOpts.GetRegion, gax.WithClientTracing(tracing))
-		callOpts.CreateRegion = append(callOpts.CreateRegion, gax.WithClientTracing(tracing))
-		callOpts.BatchCreateRegions = append(callOpts.BatchCreateRegions, gax.WithClientTracing(tracing))
-		callOpts.UpdateRegion = append(callOpts.UpdateRegion, gax.WithClientTracing(tracing))
-		callOpts.BatchUpdateRegions = append(callOpts.BatchUpdateRegions, gax.WithClientTracing(tracing))
-		callOpts.DeleteRegion = append(callOpts.DeleteRegion, gax.WithClientTracing(tracing))
-		callOpts.BatchDeleteRegions = append(callOpts.BatchDeleteRegions, gax.WithClientTracing(tracing))
-		callOpts.ListRegions = append(callOpts.ListRegions, gax.WithClientTracing(tracing))
+		client.CallOptions.GetRegion = append(client.CallOptions.GetRegion, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateRegion = append(client.CallOptions.CreateRegion, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchCreateRegions = append(client.CallOptions.BatchCreateRegions, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateRegion = append(client.CallOptions.UpdateRegion, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchUpdateRegions = append(client.CallOptions.BatchUpdateRegions, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteRegion = append(client.CallOptions.DeleteRegion, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchDeleteRegions = append(client.CallOptions.BatchDeleteRegions, gax.WithClientTracing(tracing))
+		client.CallOptions.ListRegions = append(client.CallOptions.ListRegions, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -619,17 +619,18 @@ func NewRegionsRESTClient(ctx context.Context, opts ...option.ClientOption) (*Re
 			}),
 		)
 
-		callOpts.GetRegion = append(callOpts.GetRegion, gax.WithClientLogging(logging))
-		callOpts.CreateRegion = append(callOpts.CreateRegion, gax.WithClientLogging(logging))
-		callOpts.BatchCreateRegions = append(callOpts.BatchCreateRegions, gax.WithClientLogging(logging))
-		callOpts.UpdateRegion = append(callOpts.UpdateRegion, gax.WithClientLogging(logging))
-		callOpts.BatchUpdateRegions = append(callOpts.BatchUpdateRegions, gax.WithClientLogging(logging))
-		callOpts.DeleteRegion = append(callOpts.DeleteRegion, gax.WithClientLogging(logging))
-		callOpts.BatchDeleteRegions = append(callOpts.BatchDeleteRegions, gax.WithClientLogging(logging))
-		callOpts.ListRegions = append(callOpts.ListRegions, gax.WithClientLogging(logging))
+		client.CallOptions.GetRegion = append(client.CallOptions.GetRegion, gax.WithClientLogging(logging))
+		client.CallOptions.CreateRegion = append(client.CallOptions.CreateRegion, gax.WithClientLogging(logging))
+		client.CallOptions.BatchCreateRegions = append(client.CallOptions.BatchCreateRegions, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateRegion = append(client.CallOptions.UpdateRegion, gax.WithClientLogging(logging))
+		client.CallOptions.BatchUpdateRegions = append(client.CallOptions.BatchUpdateRegions, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteRegion = append(client.CallOptions.DeleteRegion, gax.WithClientLogging(logging))
+		client.CallOptions.BatchDeleteRegions = append(client.CallOptions.BatchDeleteRegions, gax.WithClientLogging(logging))
+		client.CallOptions.ListRegions = append(client.CallOptions.ListRegions, gax.WithClientLogging(logging))
 	}
 
-	return &RegionsClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRegionsRESTClientOptions() []option.ClientOption {
@@ -1219,6 +1220,7 @@ func (c *regionsRESTClient) DeleteRegion(ctx context.Context, req *accountspb.De
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.shopping.merchant.accounts.v1.RegionsService/DeleteRegion")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/accounts/v1/{name=accounts/*/regions/*}")
 	}
+	opts = append((*c.CallOptions).DeleteRegion[0:len((*c.CallOptions).DeleteRegion):len((*c.CallOptions).DeleteRegion)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1270,6 +1272,7 @@ func (c *regionsRESTClient) BatchDeleteRegions(ctx context.Context, req *account
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.shopping.merchant.accounts.v1.RegionsService/BatchDeleteRegions")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/accounts/v1/{parent=accounts/*}/regions:batchDelete")
 	}
+	opts = append((*c.CallOptions).BatchDeleteRegions[0:len((*c.CallOptions).BatchDeleteRegions):len((*c.CallOptions).BatchDeleteRegions)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1288,6 +1291,11 @@ func (c *regionsRESTClient) BatchDeleteRegions(ctx context.Context, req *account
 
 // ListRegions lists the regions in your Merchant Center account.
 func (c *regionsRESTClient) ListRegions(ctx context.Context, req *accountspb.ListRegionsRequest, opts ...gax.CallOption) *RegionIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.shopping.merchant.accounts.v1.RegionsService/ListRegions")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/accounts/v1/{parent=accounts/*}/regions")
+	}
+	opts = append((*c.CallOptions).ListRegions[0:len((*c.CallOptions).ListRegions):len((*c.CallOptions).ListRegions)], opts...)
 	it := &RegionIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1324,7 +1332,10 @@ func (c *regionsRESTClient) ListRegions(ctx context.Context, req *accountspb.Lis
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1334,6 +1345,7 @@ func (c *regionsRESTClient) ListRegions(ctx context.Context, req *accountspb.Lis
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListRegions")

@@ -522,11 +522,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -543,13 +543,13 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.SubmitTransaction = append(callOpts.SubmitTransaction, gax.WithClientMetrics(metrics))
-		callOpts.ListEndpoints = append(callOpts.ListEndpoints, gax.WithClientMetrics(metrics))
-		callOpts.GetEndpoint = append(callOpts.GetEndpoint, gax.WithClientMetrics(metrics))
-		callOpts.SubmitOperationalTransaction = append(callOpts.SubmitOperationalTransaction, gax.WithClientMetrics(metrics))
-		callOpts.QueryTransactionState = append(callOpts.QueryTransactionState, gax.WithClientMetrics(metrics))
-		callOpts.QueryAccount = append(callOpts.QueryAccount, gax.WithClientMetrics(metrics))
-		callOpts.QueryData = append(callOpts.QueryData, gax.WithClientMetrics(metrics))
+		client.CallOptions.SubmitTransaction = append(client.CallOptions.SubmitTransaction, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListEndpoints = append(client.CallOptions.ListEndpoints, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetEndpoint = append(client.CallOptions.GetEndpoint, gax.WithClientMetrics(metrics))
+		client.CallOptions.SubmitOperationalTransaction = append(client.CallOptions.SubmitOperationalTransaction, gax.WithClientMetrics(metrics))
+		client.CallOptions.QueryTransactionState = append(client.CallOptions.QueryTransactionState, gax.WithClientMetrics(metrics))
+		client.CallOptions.QueryAccount = append(client.CallOptions.QueryAccount, gax.WithClientMetrics(metrics))
+		client.CallOptions.QueryData = append(client.CallOptions.QueryData, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -562,13 +562,13 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.SubmitTransaction = append(callOpts.SubmitTransaction, gax.WithClientTracing(tracing))
-		callOpts.ListEndpoints = append(callOpts.ListEndpoints, gax.WithClientTracing(tracing))
-		callOpts.GetEndpoint = append(callOpts.GetEndpoint, gax.WithClientTracing(tracing))
-		callOpts.SubmitOperationalTransaction = append(callOpts.SubmitOperationalTransaction, gax.WithClientTracing(tracing))
-		callOpts.QueryTransactionState = append(callOpts.QueryTransactionState, gax.WithClientTracing(tracing))
-		callOpts.QueryAccount = append(callOpts.QueryAccount, gax.WithClientTracing(tracing))
-		callOpts.QueryData = append(callOpts.QueryData, gax.WithClientTracing(tracing))
+		client.CallOptions.SubmitTransaction = append(client.CallOptions.SubmitTransaction, gax.WithClientTracing(tracing))
+		client.CallOptions.ListEndpoints = append(client.CallOptions.ListEndpoints, gax.WithClientTracing(tracing))
+		client.CallOptions.GetEndpoint = append(client.CallOptions.GetEndpoint, gax.WithClientTracing(tracing))
+		client.CallOptions.SubmitOperationalTransaction = append(client.CallOptions.SubmitOperationalTransaction, gax.WithClientTracing(tracing))
+		client.CallOptions.QueryTransactionState = append(client.CallOptions.QueryTransactionState, gax.WithClientTracing(tracing))
+		client.CallOptions.QueryAccount = append(client.CallOptions.QueryAccount, gax.WithClientTracing(tracing))
+		client.CallOptions.QueryData = append(client.CallOptions.QueryData, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -582,16 +582,17 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.SubmitTransaction = append(callOpts.SubmitTransaction, gax.WithClientLogging(logging))
-		callOpts.ListEndpoints = append(callOpts.ListEndpoints, gax.WithClientLogging(logging))
-		callOpts.GetEndpoint = append(callOpts.GetEndpoint, gax.WithClientLogging(logging))
-		callOpts.SubmitOperationalTransaction = append(callOpts.SubmitOperationalTransaction, gax.WithClientLogging(logging))
-		callOpts.QueryTransactionState = append(callOpts.QueryTransactionState, gax.WithClientLogging(logging))
-		callOpts.QueryAccount = append(callOpts.QueryAccount, gax.WithClientLogging(logging))
-		callOpts.QueryData = append(callOpts.QueryData, gax.WithClientLogging(logging))
+		client.CallOptions.SubmitTransaction = append(client.CallOptions.SubmitTransaction, gax.WithClientLogging(logging))
+		client.CallOptions.ListEndpoints = append(client.CallOptions.ListEndpoints, gax.WithClientLogging(logging))
+		client.CallOptions.GetEndpoint = append(client.CallOptions.GetEndpoint, gax.WithClientLogging(logging))
+		client.CallOptions.SubmitOperationalTransaction = append(client.CallOptions.SubmitOperationalTransaction, gax.WithClientLogging(logging))
+		client.CallOptions.QueryTransactionState = append(client.CallOptions.QueryTransactionState, gax.WithClientLogging(logging))
+		client.CallOptions.QueryAccount = append(client.CallOptions.QueryAccount, gax.WithClientLogging(logging))
+		client.CallOptions.QueryData = append(client.CallOptions.QueryData, gax.WithClientLogging(logging))
 	}
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRESTClientOptions() []option.ClientOption {
@@ -878,6 +879,11 @@ func (c *restClient) SubmitTransaction(ctx context.Context, req *universalledger
 
 // ListEndpoints lists all endpoints for a given project and location.
 func (c *restClient) ListEndpoints(ctx context.Context, req *universalledgerpb.ListEndpointsRequest, opts ...gax.CallOption) *EndpointIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.universalledger.v1.UniversalLedger/ListEndpoints")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/endpoints")
+	}
+	opts = append((*c.CallOptions).ListEndpoints[0:len((*c.CallOptions).ListEndpoints):len((*c.CallOptions).ListEndpoints)], opts...)
 	it := &EndpointIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -914,7 +920,10 @@ func (c *restClient) ListEndpoints(ctx context.Context, req *universalledgerpb.L
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -924,6 +933,7 @@ func (c *restClient) ListEndpoints(ctx context.Context, req *universalledgerpb.L
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListEndpoints")

@@ -614,11 +614,11 @@ func NewOrganizationSecurityProfileGroupRESTClient(ctx context.Context, opts ...
 		return nil, err
 	}
 
-	callOpts := defaultOrganizationSecurityProfileGroupRESTCallOptions()
+	client := OrganizationSecurityProfileGroupClient{CallOptions: defaultOrganizationSecurityProfileGroupRESTCallOptions()}
 	c := &organizationSecurityProfileGroupRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -635,25 +635,25 @@ func NewOrganizationSecurityProfileGroupRESTClient(ctx context.Context, opts ...
 			}),
 		)
 
-		callOpts.ListSecurityProfileGroups = append(callOpts.ListSecurityProfileGroups, gax.WithClientMetrics(metrics))
-		callOpts.GetSecurityProfileGroup = append(callOpts.GetSecurityProfileGroup, gax.WithClientMetrics(metrics))
-		callOpts.CreateSecurityProfileGroup = append(callOpts.CreateSecurityProfileGroup, gax.WithClientMetrics(metrics))
-		callOpts.UpdateSecurityProfileGroup = append(callOpts.UpdateSecurityProfileGroup, gax.WithClientMetrics(metrics))
-		callOpts.DeleteSecurityProfileGroup = append(callOpts.DeleteSecurityProfileGroup, gax.WithClientMetrics(metrics))
-		callOpts.ListSecurityProfiles = append(callOpts.ListSecurityProfiles, gax.WithClientMetrics(metrics))
-		callOpts.GetSecurityProfile = append(callOpts.GetSecurityProfile, gax.WithClientMetrics(metrics))
-		callOpts.CreateSecurityProfile = append(callOpts.CreateSecurityProfile, gax.WithClientMetrics(metrics))
-		callOpts.UpdateSecurityProfile = append(callOpts.UpdateSecurityProfile, gax.WithClientMetrics(metrics))
-		callOpts.DeleteSecurityProfile = append(callOpts.DeleteSecurityProfile, gax.WithClientMetrics(metrics))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientMetrics(metrics))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientMetrics(metrics))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientMetrics(metrics))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientMetrics(metrics))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListSecurityProfileGroups = append(client.CallOptions.ListSecurityProfileGroups, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetSecurityProfileGroup = append(client.CallOptions.GetSecurityProfileGroup, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateSecurityProfileGroup = append(client.CallOptions.CreateSecurityProfileGroup, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateSecurityProfileGroup = append(client.CallOptions.UpdateSecurityProfileGroup, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteSecurityProfileGroup = append(client.CallOptions.DeleteSecurityProfileGroup, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListSecurityProfiles = append(client.CallOptions.ListSecurityProfiles, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetSecurityProfile = append(client.CallOptions.GetSecurityProfile, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateSecurityProfile = append(client.CallOptions.CreateSecurityProfile, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateSecurityProfile = append(client.CallOptions.UpdateSecurityProfile, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteSecurityProfile = append(client.CallOptions.DeleteSecurityProfile, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -666,25 +666,25 @@ func NewOrganizationSecurityProfileGroupRESTClient(ctx context.Context, opts ...
 			}),
 		)
 
-		callOpts.ListSecurityProfileGroups = append(callOpts.ListSecurityProfileGroups, gax.WithClientTracing(tracing))
-		callOpts.GetSecurityProfileGroup = append(callOpts.GetSecurityProfileGroup, gax.WithClientTracing(tracing))
-		callOpts.CreateSecurityProfileGroup = append(callOpts.CreateSecurityProfileGroup, gax.WithClientTracing(tracing))
-		callOpts.UpdateSecurityProfileGroup = append(callOpts.UpdateSecurityProfileGroup, gax.WithClientTracing(tracing))
-		callOpts.DeleteSecurityProfileGroup = append(callOpts.DeleteSecurityProfileGroup, gax.WithClientTracing(tracing))
-		callOpts.ListSecurityProfiles = append(callOpts.ListSecurityProfiles, gax.WithClientTracing(tracing))
-		callOpts.GetSecurityProfile = append(callOpts.GetSecurityProfile, gax.WithClientTracing(tracing))
-		callOpts.CreateSecurityProfile = append(callOpts.CreateSecurityProfile, gax.WithClientTracing(tracing))
-		callOpts.UpdateSecurityProfile = append(callOpts.UpdateSecurityProfile, gax.WithClientTracing(tracing))
-		callOpts.DeleteSecurityProfile = append(callOpts.DeleteSecurityProfile, gax.WithClientTracing(tracing))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientTracing(tracing))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientTracing(tracing))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientTracing(tracing))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientTracing(tracing))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.ListSecurityProfileGroups = append(client.CallOptions.ListSecurityProfileGroups, gax.WithClientTracing(tracing))
+		client.CallOptions.GetSecurityProfileGroup = append(client.CallOptions.GetSecurityProfileGroup, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateSecurityProfileGroup = append(client.CallOptions.CreateSecurityProfileGroup, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateSecurityProfileGroup = append(client.CallOptions.UpdateSecurityProfileGroup, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteSecurityProfileGroup = append(client.CallOptions.DeleteSecurityProfileGroup, gax.WithClientTracing(tracing))
+		client.CallOptions.ListSecurityProfiles = append(client.CallOptions.ListSecurityProfiles, gax.WithClientTracing(tracing))
+		client.CallOptions.GetSecurityProfile = append(client.CallOptions.GetSecurityProfile, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateSecurityProfile = append(client.CallOptions.CreateSecurityProfile, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateSecurityProfile = append(client.CallOptions.UpdateSecurityProfile, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteSecurityProfile = append(client.CallOptions.DeleteSecurityProfile, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -698,25 +698,25 @@ func NewOrganizationSecurityProfileGroupRESTClient(ctx context.Context, opts ...
 			}),
 		)
 
-		callOpts.ListSecurityProfileGroups = append(callOpts.ListSecurityProfileGroups, gax.WithClientLogging(logging))
-		callOpts.GetSecurityProfileGroup = append(callOpts.GetSecurityProfileGroup, gax.WithClientLogging(logging))
-		callOpts.CreateSecurityProfileGroup = append(callOpts.CreateSecurityProfileGroup, gax.WithClientLogging(logging))
-		callOpts.UpdateSecurityProfileGroup = append(callOpts.UpdateSecurityProfileGroup, gax.WithClientLogging(logging))
-		callOpts.DeleteSecurityProfileGroup = append(callOpts.DeleteSecurityProfileGroup, gax.WithClientLogging(logging))
-		callOpts.ListSecurityProfiles = append(callOpts.ListSecurityProfiles, gax.WithClientLogging(logging))
-		callOpts.GetSecurityProfile = append(callOpts.GetSecurityProfile, gax.WithClientLogging(logging))
-		callOpts.CreateSecurityProfile = append(callOpts.CreateSecurityProfile, gax.WithClientLogging(logging))
-		callOpts.UpdateSecurityProfile = append(callOpts.UpdateSecurityProfile, gax.WithClientLogging(logging))
-		callOpts.DeleteSecurityProfile = append(callOpts.DeleteSecurityProfile, gax.WithClientLogging(logging))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientLogging(logging))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientLogging(logging))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientLogging(logging))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientLogging(logging))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
+		client.CallOptions.ListSecurityProfileGroups = append(client.CallOptions.ListSecurityProfileGroups, gax.WithClientLogging(logging))
+		client.CallOptions.GetSecurityProfileGroup = append(client.CallOptions.GetSecurityProfileGroup, gax.WithClientLogging(logging))
+		client.CallOptions.CreateSecurityProfileGroup = append(client.CallOptions.CreateSecurityProfileGroup, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateSecurityProfileGroup = append(client.CallOptions.UpdateSecurityProfileGroup, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteSecurityProfileGroup = append(client.CallOptions.DeleteSecurityProfileGroup, gax.WithClientLogging(logging))
+		client.CallOptions.ListSecurityProfiles = append(client.CallOptions.ListSecurityProfiles, gax.WithClientLogging(logging))
+		client.CallOptions.GetSecurityProfile = append(client.CallOptions.GetSecurityProfile, gax.WithClientLogging(logging))
+		client.CallOptions.CreateSecurityProfile = append(client.CallOptions.CreateSecurityProfile, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateSecurityProfile = append(client.CallOptions.UpdateSecurityProfile, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteSecurityProfile = append(client.CallOptions.DeleteSecurityProfile, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
@@ -730,7 +730,8 @@ func NewOrganizationSecurityProfileGroupRESTClient(ctx context.Context, opts ...
 	}
 	c.LROClient = &opClient
 
-	return &OrganizationSecurityProfileGroupClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultOrganizationSecurityProfileGroupRESTClientOptions() []option.ClientOption {
@@ -1311,6 +1312,11 @@ func (c *organizationSecurityProfileGroupGRPCClient) ListOperations(ctx context.
 
 // ListSecurityProfileGroups lists SecurityProfileGroups in a given organization and location.
 func (c *organizationSecurityProfileGroupRESTClient) ListSecurityProfileGroups(ctx context.Context, req *networksecuritypb.ListSecurityProfileGroupsRequest, opts ...gax.CallOption) *SecurityProfileGroupIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.OrganizationSecurityProfileGroupService/ListSecurityProfileGroups")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=organizations/*/locations/*}/securityProfileGroups")
+	}
+	opts = append((*c.CallOptions).ListSecurityProfileGroups[0:len((*c.CallOptions).ListSecurityProfileGroups):len((*c.CallOptions).ListSecurityProfileGroups)], opts...)
 	it := &SecurityProfileGroupIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1347,7 +1353,10 @@ func (c *organizationSecurityProfileGroupRESTClient) ListSecurityProfileGroups(c
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1357,6 +1366,7 @@ func (c *organizationSecurityProfileGroupRESTClient) ListSecurityProfileGroups(c
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListSecurityProfileGroups")
@@ -1487,6 +1497,7 @@ func (c *organizationSecurityProfileGroupRESTClient) CreateSecurityProfileGroup(
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.OrganizationSecurityProfileGroupService/CreateSecurityProfileGroup")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=organizations/*/locations/*}/securityProfileGroups")
 	}
+	opts = append((*c.CallOptions).CreateSecurityProfileGroup[0:len((*c.CallOptions).CreateSecurityProfileGroup):len((*c.CallOptions).CreateSecurityProfileGroup)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1567,6 +1578,7 @@ func (c *organizationSecurityProfileGroupRESTClient) UpdateSecurityProfileGroup(
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.OrganizationSecurityProfileGroupService/UpdateSecurityProfileGroup")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{security_profile_group.name=organizations/*/locations/*/securityProfileGroups/*}")
 	}
+	opts = append((*c.CallOptions).UpdateSecurityProfileGroup[0:len((*c.CallOptions).UpdateSecurityProfileGroup):len((*c.CallOptions).UpdateSecurityProfileGroup)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1636,6 +1648,7 @@ func (c *organizationSecurityProfileGroupRESTClient) DeleteSecurityProfileGroup(
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.OrganizationSecurityProfileGroupService/DeleteSecurityProfileGroup")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=organizations/*/locations/*/securityProfileGroups/*}")
 	}
+	opts = append((*c.CallOptions).DeleteSecurityProfileGroup[0:len((*c.CallOptions).DeleteSecurityProfileGroup):len((*c.CallOptions).DeleteSecurityProfileGroup)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1676,6 +1689,11 @@ func (c *organizationSecurityProfileGroupRESTClient) DeleteSecurityProfileGroup(
 
 // ListSecurityProfiles lists SecurityProfiles in a given organization and location.
 func (c *organizationSecurityProfileGroupRESTClient) ListSecurityProfiles(ctx context.Context, req *networksecuritypb.ListSecurityProfilesRequest, opts ...gax.CallOption) *SecurityProfileIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.OrganizationSecurityProfileGroupService/ListSecurityProfiles")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=organizations/*/locations/*}/securityProfiles")
+	}
+	opts = append((*c.CallOptions).ListSecurityProfiles[0:len((*c.CallOptions).ListSecurityProfiles):len((*c.CallOptions).ListSecurityProfiles)], opts...)
 	it := &SecurityProfileIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1712,7 +1730,10 @@ func (c *organizationSecurityProfileGroupRESTClient) ListSecurityProfiles(ctx co
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1722,6 +1743,7 @@ func (c *organizationSecurityProfileGroupRESTClient) ListSecurityProfiles(ctx co
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListSecurityProfiles")
@@ -1852,6 +1874,7 @@ func (c *organizationSecurityProfileGroupRESTClient) CreateSecurityProfile(ctx c
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.OrganizationSecurityProfileGroupService/CreateSecurityProfile")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=organizations/*/locations/*}/securityProfiles")
 	}
+	opts = append((*c.CallOptions).CreateSecurityProfile[0:len((*c.CallOptions).CreateSecurityProfile):len((*c.CallOptions).CreateSecurityProfile)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1932,6 +1955,7 @@ func (c *organizationSecurityProfileGroupRESTClient) UpdateSecurityProfile(ctx c
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.OrganizationSecurityProfileGroupService/UpdateSecurityProfile")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{security_profile.name=organizations/*/locations/*/securityProfiles/*}")
 	}
+	opts = append((*c.CallOptions).UpdateSecurityProfile[0:len((*c.CallOptions).UpdateSecurityProfile):len((*c.CallOptions).UpdateSecurityProfile)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2001,6 +2025,7 @@ func (c *organizationSecurityProfileGroupRESTClient) DeleteSecurityProfile(ctx c
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.OrganizationSecurityProfileGroupService/DeleteSecurityProfile")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=organizations/*/locations/*/securityProfiles/*}")
 	}
+	opts = append((*c.CallOptions).DeleteSecurityProfile[0:len((*c.CallOptions).DeleteSecurityProfile):len((*c.CallOptions).DeleteSecurityProfile)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2115,6 +2140,11 @@ func (c *organizationSecurityProfileGroupRESTClient) GetLocation(ctx context.Con
 // incorporated into the request path based on the specific service
 // implementation and version.
 func (c *organizationSecurityProfileGroupRESTClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.location.Locations/ListLocations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*}/locations")
+	}
+	opts = append((*c.CallOptions).ListLocations[0:len((*c.CallOptions).ListLocations):len((*c.CallOptions).ListLocations)], opts...)
 	it := &LocationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2154,7 +2184,10 @@ func (c *organizationSecurityProfileGroupRESTClient) ListLocations(ctx context.C
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2164,6 +2197,7 @@ func (c *organizationSecurityProfileGroupRESTClient) ListLocations(ctx context.C
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListLocations")
@@ -2436,6 +2470,7 @@ func (c *organizationSecurityProfileGroupRESTClient) CancelOperation(ctx context
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/CancelOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/operations/*}:cancel")
 	}
+	opts = append((*c.CallOptions).CancelOperation[0:len((*c.CallOptions).CancelOperation):len((*c.CallOptions).CancelOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2480,6 +2515,7 @@ func (c *organizationSecurityProfileGroupRESTClient) DeleteOperation(ctx context
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/DeleteOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/operations/*}")
 	}
+	opts = append((*c.CallOptions).DeleteOperation[0:len((*c.CallOptions).DeleteOperation):len((*c.CallOptions).DeleteOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2557,6 +2593,11 @@ func (c *organizationSecurityProfileGroupRESTClient) GetOperation(ctx context.Co
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *organizationSecurityProfileGroupRESTClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*}/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2599,7 +2640,10 @@ func (c *organizationSecurityProfileGroupRESTClient) ListOperations(ctx context.
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2609,6 +2653,7 @@ func (c *organizationSecurityProfileGroupRESTClient) ListOperations(ctx context.
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

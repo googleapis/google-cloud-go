@@ -473,11 +473,11 @@ func NewRoutineRESTClient(ctx context.Context, opts ...option.ClientOption) (*Ro
 		return nil, err
 	}
 
-	callOpts := defaultRoutineRESTCallOptions()
+	client := RoutineClient{CallOptions: defaultRoutineRESTCallOptions()}
 	c := &routineRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -494,11 +494,11 @@ func NewRoutineRESTClient(ctx context.Context, opts ...option.ClientOption) (*Ro
 			}),
 		)
 
-		callOpts.GetRoutine = append(callOpts.GetRoutine, gax.WithClientMetrics(metrics))
-		callOpts.InsertRoutine = append(callOpts.InsertRoutine, gax.WithClientMetrics(metrics))
-		callOpts.UpdateRoutine = append(callOpts.UpdateRoutine, gax.WithClientMetrics(metrics))
-		callOpts.DeleteRoutine = append(callOpts.DeleteRoutine, gax.WithClientMetrics(metrics))
-		callOpts.ListRoutines = append(callOpts.ListRoutines, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetRoutine = append(client.CallOptions.GetRoutine, gax.WithClientMetrics(metrics))
+		client.CallOptions.InsertRoutine = append(client.CallOptions.InsertRoutine, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateRoutine = append(client.CallOptions.UpdateRoutine, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteRoutine = append(client.CallOptions.DeleteRoutine, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListRoutines = append(client.CallOptions.ListRoutines, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -511,11 +511,11 @@ func NewRoutineRESTClient(ctx context.Context, opts ...option.ClientOption) (*Ro
 			}),
 		)
 
-		callOpts.GetRoutine = append(callOpts.GetRoutine, gax.WithClientTracing(tracing))
-		callOpts.InsertRoutine = append(callOpts.InsertRoutine, gax.WithClientTracing(tracing))
-		callOpts.UpdateRoutine = append(callOpts.UpdateRoutine, gax.WithClientTracing(tracing))
-		callOpts.DeleteRoutine = append(callOpts.DeleteRoutine, gax.WithClientTracing(tracing))
-		callOpts.ListRoutines = append(callOpts.ListRoutines, gax.WithClientTracing(tracing))
+		client.CallOptions.GetRoutine = append(client.CallOptions.GetRoutine, gax.WithClientTracing(tracing))
+		client.CallOptions.InsertRoutine = append(client.CallOptions.InsertRoutine, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateRoutine = append(client.CallOptions.UpdateRoutine, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteRoutine = append(client.CallOptions.DeleteRoutine, gax.WithClientTracing(tracing))
+		client.CallOptions.ListRoutines = append(client.CallOptions.ListRoutines, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -529,14 +529,15 @@ func NewRoutineRESTClient(ctx context.Context, opts ...option.ClientOption) (*Ro
 			}),
 		)
 
-		callOpts.GetRoutine = append(callOpts.GetRoutine, gax.WithClientLogging(logging))
-		callOpts.InsertRoutine = append(callOpts.InsertRoutine, gax.WithClientLogging(logging))
-		callOpts.UpdateRoutine = append(callOpts.UpdateRoutine, gax.WithClientLogging(logging))
-		callOpts.DeleteRoutine = append(callOpts.DeleteRoutine, gax.WithClientLogging(logging))
-		callOpts.ListRoutines = append(callOpts.ListRoutines, gax.WithClientLogging(logging))
+		client.CallOptions.GetRoutine = append(client.CallOptions.GetRoutine, gax.WithClientLogging(logging))
+		client.CallOptions.InsertRoutine = append(client.CallOptions.InsertRoutine, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateRoutine = append(client.CallOptions.UpdateRoutine, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteRoutine = append(client.CallOptions.DeleteRoutine, gax.WithClientLogging(logging))
+		client.CallOptions.ListRoutines = append(client.CallOptions.ListRoutines, gax.WithClientLogging(logging))
 	}
 
-	return &RoutineClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRoutineRESTClientOptions() []option.ClientOption {
@@ -922,6 +923,7 @@ func (c *routineRESTClient) DeleteRoutine(ctx context.Context, req *bigquerypb.D
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.v2.RoutineService/DeleteRoutine")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/bigquery/v2/projects/{project_id=*}/datasets/{dataset_id=*}/routines/{routine_id=*}")
 	}
+	opts = append((*c.CallOptions).DeleteRoutine[0:len((*c.CallOptions).DeleteRoutine):len((*c.CallOptions).DeleteRoutine)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -943,6 +945,11 @@ func (c *routineRESTClient) DeleteRoutine(ctx context.Context, req *bigquerypb.D
 //
 // IAM PermissionsRequires the bigquery.routines.list permission on the dataset.
 func (c *routineRESTClient) ListRoutines(ctx context.Context, req *bigquerypb.ListRoutinesRequest, opts ...gax.CallOption) *RoutineIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.v2.RoutineService/ListRoutines")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/bigquery/v2/projects/{project_id=*}/datasets/{dataset_id=*}/routines")
+	}
+	opts = append((*c.CallOptions).ListRoutines[0:len((*c.CallOptions).ListRoutines):len((*c.CallOptions).ListRoutines)], opts...)
 	it := &RoutineIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -986,7 +993,10 @@ func (c *routineRESTClient) ListRoutines(ctx context.Context, req *bigquerypb.Li
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v&%s=%v", "project_id", url.QueryEscape(req.GetProjectId()), "dataset_id", url.QueryEscape(req.GetDatasetId()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -996,6 +1006,7 @@ func (c *routineRESTClient) ListRoutines(ctx context.Context, req *bigquerypb.Li
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListRoutines")

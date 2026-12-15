@@ -407,11 +407,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -428,9 +428,9 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.ListTraces = append(callOpts.ListTraces, gax.WithClientMetrics(metrics))
-		callOpts.GetTrace = append(callOpts.GetTrace, gax.WithClientMetrics(metrics))
-		callOpts.PatchTraces = append(callOpts.PatchTraces, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListTraces = append(client.CallOptions.ListTraces, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetTrace = append(client.CallOptions.GetTrace, gax.WithClientMetrics(metrics))
+		client.CallOptions.PatchTraces = append(client.CallOptions.PatchTraces, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -443,9 +443,9 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.ListTraces = append(callOpts.ListTraces, gax.WithClientTracing(tracing))
-		callOpts.GetTrace = append(callOpts.GetTrace, gax.WithClientTracing(tracing))
-		callOpts.PatchTraces = append(callOpts.PatchTraces, gax.WithClientTracing(tracing))
+		client.CallOptions.ListTraces = append(client.CallOptions.ListTraces, gax.WithClientTracing(tracing))
+		client.CallOptions.GetTrace = append(client.CallOptions.GetTrace, gax.WithClientTracing(tracing))
+		client.CallOptions.PatchTraces = append(client.CallOptions.PatchTraces, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -459,12 +459,13 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.ListTraces = append(callOpts.ListTraces, gax.WithClientLogging(logging))
-		callOpts.GetTrace = append(callOpts.GetTrace, gax.WithClientLogging(logging))
-		callOpts.PatchTraces = append(callOpts.PatchTraces, gax.WithClientLogging(logging))
+		client.CallOptions.ListTraces = append(client.CallOptions.ListTraces, gax.WithClientLogging(logging))
+		client.CallOptions.GetTrace = append(client.CallOptions.GetTrace, gax.WithClientLogging(logging))
+		client.CallOptions.PatchTraces = append(client.CallOptions.PatchTraces, gax.WithClientLogging(logging))
 	}
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRESTClientOptions() []option.ClientOption {
@@ -593,6 +594,11 @@ func (c *gRPCClient) PatchTraces(ctx context.Context, req *tracepb.PatchTracesRe
 
 // ListTraces returns of a list of traces that match the specified filter conditions.
 func (c *restClient) ListTraces(ctx context.Context, req *tracepb.ListTracesRequest, opts ...gax.CallOption) *TraceIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.devtools.cloudtrace.v1.TraceService/ListTraces")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/projects/{project_id}/traces")
+	}
+	opts = append((*c.CallOptions).ListTraces[0:len((*c.CallOptions).ListTraces):len((*c.CallOptions).ListTraces)], opts...)
 	it := &TraceIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -652,7 +658,10 @@ func (c *restClient) ListTraces(ctx context.Context, req *tracepb.ListTracesRequ
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "project_id", url.QueryEscape(req.GetProjectId()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -662,6 +671,7 @@ func (c *restClient) ListTraces(ctx context.Context, req *tracepb.ListTracesRequ
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListTraces")
@@ -796,6 +806,7 @@ func (c *restClient) PatchTraces(ctx context.Context, req *tracepb.PatchTracesRe
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.devtools.cloudtrace.v1.TraceService/PatchTraces")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/projects/{project_id}/traces")
 	}
+	opts = append((*c.CallOptions).PatchTraces[0:len((*c.CallOptions).PatchTraces):len((*c.CallOptions).PatchTraces)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path

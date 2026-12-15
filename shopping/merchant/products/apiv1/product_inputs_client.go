@@ -392,11 +392,11 @@ func NewProductInputsRESTClient(ctx context.Context, opts ...option.ClientOption
 		return nil, err
 	}
 
-	callOpts := defaultProductInputsRESTCallOptions()
+	client := ProductInputsClient{CallOptions: defaultProductInputsRESTCallOptions()}
 	c := &productInputsRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -413,9 +413,9 @@ func NewProductInputsRESTClient(ctx context.Context, opts ...option.ClientOption
 			}),
 		)
 
-		callOpts.InsertProductInput = append(callOpts.InsertProductInput, gax.WithClientMetrics(metrics))
-		callOpts.UpdateProductInput = append(callOpts.UpdateProductInput, gax.WithClientMetrics(metrics))
-		callOpts.DeleteProductInput = append(callOpts.DeleteProductInput, gax.WithClientMetrics(metrics))
+		client.CallOptions.InsertProductInput = append(client.CallOptions.InsertProductInput, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateProductInput = append(client.CallOptions.UpdateProductInput, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteProductInput = append(client.CallOptions.DeleteProductInput, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -428,9 +428,9 @@ func NewProductInputsRESTClient(ctx context.Context, opts ...option.ClientOption
 			}),
 		)
 
-		callOpts.InsertProductInput = append(callOpts.InsertProductInput, gax.WithClientTracing(tracing))
-		callOpts.UpdateProductInput = append(callOpts.UpdateProductInput, gax.WithClientTracing(tracing))
-		callOpts.DeleteProductInput = append(callOpts.DeleteProductInput, gax.WithClientTracing(tracing))
+		client.CallOptions.InsertProductInput = append(client.CallOptions.InsertProductInput, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateProductInput = append(client.CallOptions.UpdateProductInput, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteProductInput = append(client.CallOptions.DeleteProductInput, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -444,12 +444,13 @@ func NewProductInputsRESTClient(ctx context.Context, opts ...option.ClientOption
 			}),
 		)
 
-		callOpts.InsertProductInput = append(callOpts.InsertProductInput, gax.WithClientLogging(logging))
-		callOpts.UpdateProductInput = append(callOpts.UpdateProductInput, gax.WithClientLogging(logging))
-		callOpts.DeleteProductInput = append(callOpts.DeleteProductInput, gax.WithClientLogging(logging))
+		client.CallOptions.InsertProductInput = append(client.CallOptions.InsertProductInput, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateProductInput = append(client.CallOptions.UpdateProductInput, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteProductInput = append(client.CallOptions.DeleteProductInput, gax.WithClientLogging(logging))
 	}
 
-	return &ProductInputsClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultProductInputsRESTClientOptions() []option.ClientOption {
@@ -738,6 +739,7 @@ func (c *productInputsRESTClient) DeleteProductInput(ctx context.Context, req *p
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.shopping.merchant.products.v1.ProductInputsService/DeleteProductInput")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/products/v1/{name=accounts/*/productInputs/*}")
 	}
+	opts = append((*c.CallOptions).DeleteProductInput[0:len((*c.CallOptions).DeleteProductInput):len((*c.CallOptions).DeleteProductInput)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path

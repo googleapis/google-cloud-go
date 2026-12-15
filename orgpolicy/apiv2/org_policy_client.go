@@ -796,11 +796,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -817,18 +817,18 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.ListConstraints = append(callOpts.ListConstraints, gax.WithClientMetrics(metrics))
-		callOpts.ListPolicies = append(callOpts.ListPolicies, gax.WithClientMetrics(metrics))
-		callOpts.GetPolicy = append(callOpts.GetPolicy, gax.WithClientMetrics(metrics))
-		callOpts.GetEffectivePolicy = append(callOpts.GetEffectivePolicy, gax.WithClientMetrics(metrics))
-		callOpts.CreatePolicy = append(callOpts.CreatePolicy, gax.WithClientMetrics(metrics))
-		callOpts.UpdatePolicy = append(callOpts.UpdatePolicy, gax.WithClientMetrics(metrics))
-		callOpts.DeletePolicy = append(callOpts.DeletePolicy, gax.WithClientMetrics(metrics))
-		callOpts.CreateCustomConstraint = append(callOpts.CreateCustomConstraint, gax.WithClientMetrics(metrics))
-		callOpts.UpdateCustomConstraint = append(callOpts.UpdateCustomConstraint, gax.WithClientMetrics(metrics))
-		callOpts.GetCustomConstraint = append(callOpts.GetCustomConstraint, gax.WithClientMetrics(metrics))
-		callOpts.ListCustomConstraints = append(callOpts.ListCustomConstraints, gax.WithClientMetrics(metrics))
-		callOpts.DeleteCustomConstraint = append(callOpts.DeleteCustomConstraint, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListConstraints = append(client.CallOptions.ListConstraints, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListPolicies = append(client.CallOptions.ListPolicies, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetPolicy = append(client.CallOptions.GetPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetEffectivePolicy = append(client.CallOptions.GetEffectivePolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreatePolicy = append(client.CallOptions.CreatePolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdatePolicy = append(client.CallOptions.UpdatePolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeletePolicy = append(client.CallOptions.DeletePolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateCustomConstraint = append(client.CallOptions.CreateCustomConstraint, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateCustomConstraint = append(client.CallOptions.UpdateCustomConstraint, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetCustomConstraint = append(client.CallOptions.GetCustomConstraint, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListCustomConstraints = append(client.CallOptions.ListCustomConstraints, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteCustomConstraint = append(client.CallOptions.DeleteCustomConstraint, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -841,18 +841,18 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.ListConstraints = append(callOpts.ListConstraints, gax.WithClientTracing(tracing))
-		callOpts.ListPolicies = append(callOpts.ListPolicies, gax.WithClientTracing(tracing))
-		callOpts.GetPolicy = append(callOpts.GetPolicy, gax.WithClientTracing(tracing))
-		callOpts.GetEffectivePolicy = append(callOpts.GetEffectivePolicy, gax.WithClientTracing(tracing))
-		callOpts.CreatePolicy = append(callOpts.CreatePolicy, gax.WithClientTracing(tracing))
-		callOpts.UpdatePolicy = append(callOpts.UpdatePolicy, gax.WithClientTracing(tracing))
-		callOpts.DeletePolicy = append(callOpts.DeletePolicy, gax.WithClientTracing(tracing))
-		callOpts.CreateCustomConstraint = append(callOpts.CreateCustomConstraint, gax.WithClientTracing(tracing))
-		callOpts.UpdateCustomConstraint = append(callOpts.UpdateCustomConstraint, gax.WithClientTracing(tracing))
-		callOpts.GetCustomConstraint = append(callOpts.GetCustomConstraint, gax.WithClientTracing(tracing))
-		callOpts.ListCustomConstraints = append(callOpts.ListCustomConstraints, gax.WithClientTracing(tracing))
-		callOpts.DeleteCustomConstraint = append(callOpts.DeleteCustomConstraint, gax.WithClientTracing(tracing))
+		client.CallOptions.ListConstraints = append(client.CallOptions.ListConstraints, gax.WithClientTracing(tracing))
+		client.CallOptions.ListPolicies = append(client.CallOptions.ListPolicies, gax.WithClientTracing(tracing))
+		client.CallOptions.GetPolicy = append(client.CallOptions.GetPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.GetEffectivePolicy = append(client.CallOptions.GetEffectivePolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.CreatePolicy = append(client.CallOptions.CreatePolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdatePolicy = append(client.CallOptions.UpdatePolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.DeletePolicy = append(client.CallOptions.DeletePolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateCustomConstraint = append(client.CallOptions.CreateCustomConstraint, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateCustomConstraint = append(client.CallOptions.UpdateCustomConstraint, gax.WithClientTracing(tracing))
+		client.CallOptions.GetCustomConstraint = append(client.CallOptions.GetCustomConstraint, gax.WithClientTracing(tracing))
+		client.CallOptions.ListCustomConstraints = append(client.CallOptions.ListCustomConstraints, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteCustomConstraint = append(client.CallOptions.DeleteCustomConstraint, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -866,21 +866,22 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.ListConstraints = append(callOpts.ListConstraints, gax.WithClientLogging(logging))
-		callOpts.ListPolicies = append(callOpts.ListPolicies, gax.WithClientLogging(logging))
-		callOpts.GetPolicy = append(callOpts.GetPolicy, gax.WithClientLogging(logging))
-		callOpts.GetEffectivePolicy = append(callOpts.GetEffectivePolicy, gax.WithClientLogging(logging))
-		callOpts.CreatePolicy = append(callOpts.CreatePolicy, gax.WithClientLogging(logging))
-		callOpts.UpdatePolicy = append(callOpts.UpdatePolicy, gax.WithClientLogging(logging))
-		callOpts.DeletePolicy = append(callOpts.DeletePolicy, gax.WithClientLogging(logging))
-		callOpts.CreateCustomConstraint = append(callOpts.CreateCustomConstraint, gax.WithClientLogging(logging))
-		callOpts.UpdateCustomConstraint = append(callOpts.UpdateCustomConstraint, gax.WithClientLogging(logging))
-		callOpts.GetCustomConstraint = append(callOpts.GetCustomConstraint, gax.WithClientLogging(logging))
-		callOpts.ListCustomConstraints = append(callOpts.ListCustomConstraints, gax.WithClientLogging(logging))
-		callOpts.DeleteCustomConstraint = append(callOpts.DeleteCustomConstraint, gax.WithClientLogging(logging))
+		client.CallOptions.ListConstraints = append(client.CallOptions.ListConstraints, gax.WithClientLogging(logging))
+		client.CallOptions.ListPolicies = append(client.CallOptions.ListPolicies, gax.WithClientLogging(logging))
+		client.CallOptions.GetPolicy = append(client.CallOptions.GetPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.GetEffectivePolicy = append(client.CallOptions.GetEffectivePolicy, gax.WithClientLogging(logging))
+		client.CallOptions.CreatePolicy = append(client.CallOptions.CreatePolicy, gax.WithClientLogging(logging))
+		client.CallOptions.UpdatePolicy = append(client.CallOptions.UpdatePolicy, gax.WithClientLogging(logging))
+		client.CallOptions.DeletePolicy = append(client.CallOptions.DeletePolicy, gax.WithClientLogging(logging))
+		client.CallOptions.CreateCustomConstraint = append(client.CallOptions.CreateCustomConstraint, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateCustomConstraint = append(client.CallOptions.UpdateCustomConstraint, gax.WithClientLogging(logging))
+		client.CallOptions.GetCustomConstraint = append(client.CallOptions.GetCustomConstraint, gax.WithClientLogging(logging))
+		client.CallOptions.ListCustomConstraints = append(client.CallOptions.ListCustomConstraints, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteCustomConstraint = append(client.CallOptions.DeleteCustomConstraint, gax.WithClientLogging(logging))
 	}
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRESTClientOptions() []option.ClientOption {
@@ -1250,6 +1251,11 @@ func (c *gRPCClient) DeleteCustomConstraint(ctx context.Context, req *orgpolicyp
 
 // ListConstraints lists constraints that could be applied on the specified resource.
 func (c *restClient) ListConstraints(ctx context.Context, req *orgpolicypb.ListConstraintsRequest, opts ...gax.CallOption) *ConstraintIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.orgpolicy.v2.OrgPolicy/ListConstraints")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{parent=projects/*}/constraints")
+	}
+	opts = append((*c.CallOptions).ListConstraints[0:len((*c.CallOptions).ListConstraints):len((*c.CallOptions).ListConstraints)], opts...)
 	it := &ConstraintIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1286,7 +1292,10 @@ func (c *restClient) ListConstraints(ctx context.Context, req *orgpolicypb.ListC
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1296,6 +1305,7 @@ func (c *restClient) ListConstraints(ctx context.Context, req *orgpolicypb.ListC
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListConstraints")
@@ -1333,6 +1343,11 @@ func (c *restClient) ListConstraints(ctx context.Context, req *orgpolicypb.ListC
 
 // ListPolicies retrieves all of the policies that exist on a particular resource.
 func (c *restClient) ListPolicies(ctx context.Context, req *orgpolicypb.ListPoliciesRequest, opts ...gax.CallOption) *PolicyIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.orgpolicy.v2.OrgPolicy/ListPolicies")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{parent=projects/*}/policies")
+	}
+	opts = append((*c.CallOptions).ListPolicies[0:len((*c.CallOptions).ListPolicies):len((*c.CallOptions).ListPolicies)], opts...)
 	it := &PolicyIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1369,7 +1384,10 @@ func (c *restClient) ListPolicies(ctx context.Context, req *orgpolicypb.ListPoli
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1379,6 +1397,7 @@ func (c *restClient) ListPolicies(ctx context.Context, req *orgpolicypb.ListPoli
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListPolicies")
@@ -1727,6 +1746,7 @@ func (c *restClient) DeletePolicy(ctx context.Context, req *orgpolicypb.DeletePo
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.orgpolicy.v2.OrgPolicy/DeletePolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=projects/*/policies/*}")
 	}
+	opts = append((*c.CallOptions).DeletePolicy[0:len((*c.CallOptions).DeletePolicy):len((*c.CallOptions).DeletePolicy)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1951,6 +1971,11 @@ func (c *restClient) GetCustomConstraint(ctx context.Context, req *orgpolicypb.G
 // ListCustomConstraints retrieves all of the custom constraints that exist on a particular
 // organization resource.
 func (c *restClient) ListCustomConstraints(ctx context.Context, req *orgpolicypb.ListCustomConstraintsRequest, opts ...gax.CallOption) *CustomConstraintIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.orgpolicy.v2.OrgPolicy/ListCustomConstraints")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{parent=organizations/*}/customConstraints")
+	}
+	opts = append((*c.CallOptions).ListCustomConstraints[0:len((*c.CallOptions).ListCustomConstraints):len((*c.CallOptions).ListCustomConstraints)], opts...)
 	it := &CustomConstraintIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1987,7 +2012,10 @@ func (c *restClient) ListCustomConstraints(ctx context.Context, req *orgpolicypb
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1997,6 +2025,7 @@ func (c *restClient) ListCustomConstraints(ctx context.Context, req *orgpolicypb
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListCustomConstraints")
@@ -2063,6 +2092,7 @@ func (c *restClient) DeleteCustomConstraint(ctx context.Context, req *orgpolicyp
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.orgpolicy.v2.OrgPolicy/DeleteCustomConstraint")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=organizations/*/customConstraints/*}")
 	}
+	opts = append((*c.CallOptions).DeleteCustomConstraint[0:len((*c.CallOptions).DeleteCustomConstraint):len((*c.CallOptions).DeleteCustomConstraint)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path

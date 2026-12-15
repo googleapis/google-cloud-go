@@ -450,11 +450,11 @@ func NewBudgetRESTClient(ctx context.Context, opts ...option.ClientOption) (*Bud
 		return nil, err
 	}
 
-	callOpts := defaultBudgetRESTCallOptions()
+	client := BudgetClient{CallOptions: defaultBudgetRESTCallOptions()}
 	c := &budgetRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -471,11 +471,11 @@ func NewBudgetRESTClient(ctx context.Context, opts ...option.ClientOption) (*Bud
 			}),
 		)
 
-		callOpts.CreateBudget = append(callOpts.CreateBudget, gax.WithClientMetrics(metrics))
-		callOpts.UpdateBudget = append(callOpts.UpdateBudget, gax.WithClientMetrics(metrics))
-		callOpts.GetBudget = append(callOpts.GetBudget, gax.WithClientMetrics(metrics))
-		callOpts.ListBudgets = append(callOpts.ListBudgets, gax.WithClientMetrics(metrics))
-		callOpts.DeleteBudget = append(callOpts.DeleteBudget, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateBudget = append(client.CallOptions.CreateBudget, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateBudget = append(client.CallOptions.UpdateBudget, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetBudget = append(client.CallOptions.GetBudget, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListBudgets = append(client.CallOptions.ListBudgets, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteBudget = append(client.CallOptions.DeleteBudget, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -488,11 +488,11 @@ func NewBudgetRESTClient(ctx context.Context, opts ...option.ClientOption) (*Bud
 			}),
 		)
 
-		callOpts.CreateBudget = append(callOpts.CreateBudget, gax.WithClientTracing(tracing))
-		callOpts.UpdateBudget = append(callOpts.UpdateBudget, gax.WithClientTracing(tracing))
-		callOpts.GetBudget = append(callOpts.GetBudget, gax.WithClientTracing(tracing))
-		callOpts.ListBudgets = append(callOpts.ListBudgets, gax.WithClientTracing(tracing))
-		callOpts.DeleteBudget = append(callOpts.DeleteBudget, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateBudget = append(client.CallOptions.CreateBudget, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateBudget = append(client.CallOptions.UpdateBudget, gax.WithClientTracing(tracing))
+		client.CallOptions.GetBudget = append(client.CallOptions.GetBudget, gax.WithClientTracing(tracing))
+		client.CallOptions.ListBudgets = append(client.CallOptions.ListBudgets, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteBudget = append(client.CallOptions.DeleteBudget, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -506,14 +506,15 @@ func NewBudgetRESTClient(ctx context.Context, opts ...option.ClientOption) (*Bud
 			}),
 		)
 
-		callOpts.CreateBudget = append(callOpts.CreateBudget, gax.WithClientLogging(logging))
-		callOpts.UpdateBudget = append(callOpts.UpdateBudget, gax.WithClientLogging(logging))
-		callOpts.GetBudget = append(callOpts.GetBudget, gax.WithClientLogging(logging))
-		callOpts.ListBudgets = append(callOpts.ListBudgets, gax.WithClientLogging(logging))
-		callOpts.DeleteBudget = append(callOpts.DeleteBudget, gax.WithClientLogging(logging))
+		client.CallOptions.CreateBudget = append(client.CallOptions.CreateBudget, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateBudget = append(client.CallOptions.UpdateBudget, gax.WithClientLogging(logging))
+		client.CallOptions.GetBudget = append(client.CallOptions.GetBudget, gax.WithClientLogging(logging))
+		client.CallOptions.ListBudgets = append(client.CallOptions.ListBudgets, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteBudget = append(client.CallOptions.DeleteBudget, gax.WithClientLogging(logging))
 	}
 
-	return &BudgetClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultBudgetRESTClientOptions() []option.ClientOption {
@@ -898,6 +899,11 @@ func (c *budgetRESTClient) GetBudget(ctx context.Context, req *budgetspb.GetBudg
 // see these fields in the return value, though they may have been set
 // in the Cloud Console.
 func (c *budgetRESTClient) ListBudgets(ctx context.Context, req *budgetspb.ListBudgetsRequest, opts ...gax.CallOption) *BudgetIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.billing.budgets.v1.BudgetService/ListBudgets")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=billingAccounts/*}/budgets")
+	}
+	opts = append((*c.CallOptions).ListBudgets[0:len((*c.CallOptions).ListBudgets):len((*c.CallOptions).ListBudgets)], opts...)
 	it := &BudgetIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -937,7 +943,10 @@ func (c *budgetRESTClient) ListBudgets(ctx context.Context, req *budgetspb.ListB
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -947,6 +956,7 @@ func (c *budgetRESTClient) ListBudgets(ctx context.Context, req *budgetspb.ListB
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListBudgets")
@@ -1010,6 +1020,7 @@ func (c *budgetRESTClient) DeleteBudget(ctx context.Context, req *budgetspb.Dele
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.billing.budgets.v1.BudgetService/DeleteBudget")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=billingAccounts/*/budgets/*}")
 	}
+	opts = append((*c.CallOptions).DeleteBudget[0:len((*c.CallOptions).DeleteBudget):len((*c.CallOptions).DeleteBudget)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path

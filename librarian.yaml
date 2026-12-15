@@ -24,7 +24,7 @@ sources:
 tools:
   go:
     - name: github.com/googleapis/gapic-generator-go/cmd/protoc-gen-go_gapic
-      version: v0.67.0
+      version: v0.67.1
     - name: github.com/planetscale/vtprotobuf/cmd/protoc-gen-go-vtproto
       version: v0.6.1-0.20240319094008-0393e58bdf10
     - name: golang.org/x/tools/cmd/goimports
@@ -384,7 +384,7 @@ libraries:
       - README.md
     skip_release: true
   - name: bigtable
-    version: 1.60.0
+    version: 1.60.1
     apis:
       - path: google/bigtable/v2
         go:
@@ -1079,11 +1079,6 @@ libraries:
         go:
           import_path: oslogin/common
           proto_only: true
-  - name: parallelstore
-    version: 1.3.1
-    apis:
-      - path: google/cloud/parallelstore/v1
-      - path: google/cloud/parallelstore/v1beta
   - name: parametermanager
     version: 1.2.1
     apis:

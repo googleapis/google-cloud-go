@@ -619,11 +619,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -640,17 +640,17 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.GetAuthorization = append(callOpts.GetAuthorization, gax.WithClientMetrics(metrics))
-		callOpts.CreateDeployment = append(callOpts.CreateDeployment, gax.WithClientMetrics(metrics))
-		callOpts.ReplaceDeployment = append(callOpts.ReplaceDeployment, gax.WithClientMetrics(metrics))
-		callOpts.GetDeployment = append(callOpts.GetDeployment, gax.WithClientMetrics(metrics))
-		callOpts.ListDeployments = append(callOpts.ListDeployments, gax.WithClientMetrics(metrics))
-		callOpts.DeleteDeployment = append(callOpts.DeleteDeployment, gax.WithClientMetrics(metrics))
-		callOpts.InstallDeployment = append(callOpts.InstallDeployment, gax.WithClientMetrics(metrics))
-		callOpts.UninstallDeployment = append(callOpts.UninstallDeployment, gax.WithClientMetrics(metrics))
-		callOpts.GetInstallStatus = append(callOpts.GetInstallStatus, gax.WithClientMetrics(metrics))
-		callOpts.GetChatAppConfig = append(callOpts.GetChatAppConfig, gax.WithClientMetrics(metrics))
-		callOpts.UpdateChatAppConfig = append(callOpts.UpdateChatAppConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetAuthorization = append(client.CallOptions.GetAuthorization, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateDeployment = append(client.CallOptions.CreateDeployment, gax.WithClientMetrics(metrics))
+		client.CallOptions.ReplaceDeployment = append(client.CallOptions.ReplaceDeployment, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetDeployment = append(client.CallOptions.GetDeployment, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListDeployments = append(client.CallOptions.ListDeployments, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteDeployment = append(client.CallOptions.DeleteDeployment, gax.WithClientMetrics(metrics))
+		client.CallOptions.InstallDeployment = append(client.CallOptions.InstallDeployment, gax.WithClientMetrics(metrics))
+		client.CallOptions.UninstallDeployment = append(client.CallOptions.UninstallDeployment, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetInstallStatus = append(client.CallOptions.GetInstallStatus, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetChatAppConfig = append(client.CallOptions.GetChatAppConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateChatAppConfig = append(client.CallOptions.UpdateChatAppConfig, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -663,17 +663,17 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.GetAuthorization = append(callOpts.GetAuthorization, gax.WithClientTracing(tracing))
-		callOpts.CreateDeployment = append(callOpts.CreateDeployment, gax.WithClientTracing(tracing))
-		callOpts.ReplaceDeployment = append(callOpts.ReplaceDeployment, gax.WithClientTracing(tracing))
-		callOpts.GetDeployment = append(callOpts.GetDeployment, gax.WithClientTracing(tracing))
-		callOpts.ListDeployments = append(callOpts.ListDeployments, gax.WithClientTracing(tracing))
-		callOpts.DeleteDeployment = append(callOpts.DeleteDeployment, gax.WithClientTracing(tracing))
-		callOpts.InstallDeployment = append(callOpts.InstallDeployment, gax.WithClientTracing(tracing))
-		callOpts.UninstallDeployment = append(callOpts.UninstallDeployment, gax.WithClientTracing(tracing))
-		callOpts.GetInstallStatus = append(callOpts.GetInstallStatus, gax.WithClientTracing(tracing))
-		callOpts.GetChatAppConfig = append(callOpts.GetChatAppConfig, gax.WithClientTracing(tracing))
-		callOpts.UpdateChatAppConfig = append(callOpts.UpdateChatAppConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAuthorization = append(client.CallOptions.GetAuthorization, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateDeployment = append(client.CallOptions.CreateDeployment, gax.WithClientTracing(tracing))
+		client.CallOptions.ReplaceDeployment = append(client.CallOptions.ReplaceDeployment, gax.WithClientTracing(tracing))
+		client.CallOptions.GetDeployment = append(client.CallOptions.GetDeployment, gax.WithClientTracing(tracing))
+		client.CallOptions.ListDeployments = append(client.CallOptions.ListDeployments, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteDeployment = append(client.CallOptions.DeleteDeployment, gax.WithClientTracing(tracing))
+		client.CallOptions.InstallDeployment = append(client.CallOptions.InstallDeployment, gax.WithClientTracing(tracing))
+		client.CallOptions.UninstallDeployment = append(client.CallOptions.UninstallDeployment, gax.WithClientTracing(tracing))
+		client.CallOptions.GetInstallStatus = append(client.CallOptions.GetInstallStatus, gax.WithClientTracing(tracing))
+		client.CallOptions.GetChatAppConfig = append(client.CallOptions.GetChatAppConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateChatAppConfig = append(client.CallOptions.UpdateChatAppConfig, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -687,20 +687,21 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.GetAuthorization = append(callOpts.GetAuthorization, gax.WithClientLogging(logging))
-		callOpts.CreateDeployment = append(callOpts.CreateDeployment, gax.WithClientLogging(logging))
-		callOpts.ReplaceDeployment = append(callOpts.ReplaceDeployment, gax.WithClientLogging(logging))
-		callOpts.GetDeployment = append(callOpts.GetDeployment, gax.WithClientLogging(logging))
-		callOpts.ListDeployments = append(callOpts.ListDeployments, gax.WithClientLogging(logging))
-		callOpts.DeleteDeployment = append(callOpts.DeleteDeployment, gax.WithClientLogging(logging))
-		callOpts.InstallDeployment = append(callOpts.InstallDeployment, gax.WithClientLogging(logging))
-		callOpts.UninstallDeployment = append(callOpts.UninstallDeployment, gax.WithClientLogging(logging))
-		callOpts.GetInstallStatus = append(callOpts.GetInstallStatus, gax.WithClientLogging(logging))
-		callOpts.GetChatAppConfig = append(callOpts.GetChatAppConfig, gax.WithClientLogging(logging))
-		callOpts.UpdateChatAppConfig = append(callOpts.UpdateChatAppConfig, gax.WithClientLogging(logging))
+		client.CallOptions.GetAuthorization = append(client.CallOptions.GetAuthorization, gax.WithClientLogging(logging))
+		client.CallOptions.CreateDeployment = append(client.CallOptions.CreateDeployment, gax.WithClientLogging(logging))
+		client.CallOptions.ReplaceDeployment = append(client.CallOptions.ReplaceDeployment, gax.WithClientLogging(logging))
+		client.CallOptions.GetDeployment = append(client.CallOptions.GetDeployment, gax.WithClientLogging(logging))
+		client.CallOptions.ListDeployments = append(client.CallOptions.ListDeployments, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteDeployment = append(client.CallOptions.DeleteDeployment, gax.WithClientLogging(logging))
+		client.CallOptions.InstallDeployment = append(client.CallOptions.InstallDeployment, gax.WithClientLogging(logging))
+		client.CallOptions.UninstallDeployment = append(client.CallOptions.UninstallDeployment, gax.WithClientLogging(logging))
+		client.CallOptions.GetInstallStatus = append(client.CallOptions.GetInstallStatus, gax.WithClientLogging(logging))
+		client.CallOptions.GetChatAppConfig = append(client.CallOptions.GetChatAppConfig, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateChatAppConfig = append(client.CallOptions.UpdateChatAppConfig, gax.WithClientLogging(logging))
 	}
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRESTClientOptions() []option.ClientOption {
@@ -1240,6 +1241,11 @@ func (c *restClient) GetDeployment(ctx context.Context, req *gsuiteaddonspb.GetD
 
 // ListDeployments lists all deployments in a particular project.
 func (c *restClient) ListDeployments(ctx context.Context, req *gsuiteaddonspb.ListDeploymentsRequest, opts ...gax.CallOption) *DeploymentIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gsuiteaddons.v1.GSuiteAddOns/ListDeployments")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*}/deployments")
+	}
+	opts = append((*c.CallOptions).ListDeployments[0:len((*c.CallOptions).ListDeployments):len((*c.CallOptions).ListDeployments)], opts...)
 	it := &DeploymentIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1276,7 +1282,10 @@ func (c *restClient) ListDeployments(ctx context.Context, req *gsuiteaddonspb.Li
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1286,6 +1295,7 @@ func (c *restClient) ListDeployments(ctx context.Context, req *gsuiteaddonspb.Li
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListDeployments")
@@ -1352,6 +1362,7 @@ func (c *restClient) DeleteDeployment(ctx context.Context, req *gsuiteaddonspb.D
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gsuiteaddons.v1.GSuiteAddOns/DeleteDeployment")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/deployments/*}")
 	}
+	opts = append((*c.CallOptions).DeleteDeployment[0:len((*c.CallOptions).DeleteDeployment):len((*c.CallOptions).DeleteDeployment)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1404,6 +1415,7 @@ func (c *restClient) InstallDeployment(ctx context.Context, req *gsuiteaddonspb.
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gsuiteaddons.v1.GSuiteAddOns/InstallDeployment")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/deployments/*}:install")
 	}
+	opts = append((*c.CallOptions).InstallDeployment[0:len((*c.CallOptions).InstallDeployment):len((*c.CallOptions).InstallDeployment)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1456,6 +1468,7 @@ func (c *restClient) UninstallDeployment(ctx context.Context, req *gsuiteaddonsp
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gsuiteaddons.v1.GSuiteAddOns/UninstallDeployment")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/deployments/*}:uninstall")
 	}
+	opts = append((*c.CallOptions).UninstallDeployment[0:len((*c.CallOptions).UninstallDeployment):len((*c.CallOptions).UninstallDeployment)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path

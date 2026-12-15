@@ -1083,11 +1083,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -1104,30 +1104,30 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.CreateDataset = append(callOpts.CreateDataset, gax.WithClientMetrics(metrics))
-		callOpts.GetDataset = append(callOpts.GetDataset, gax.WithClientMetrics(metrics))
-		callOpts.ListDatasets = append(callOpts.ListDatasets, gax.WithClientMetrics(metrics))
-		callOpts.UpdateDataset = append(callOpts.UpdateDataset, gax.WithClientMetrics(metrics))
-		callOpts.DeleteDataset = append(callOpts.DeleteDataset, gax.WithClientMetrics(metrics))
-		callOpts.ImportData = append(callOpts.ImportData, gax.WithClientMetrics(metrics))
-		callOpts.ExportData = append(callOpts.ExportData, gax.WithClientMetrics(metrics))
-		callOpts.GetAnnotationSpec = append(callOpts.GetAnnotationSpec, gax.WithClientMetrics(metrics))
-		callOpts.GetTableSpec = append(callOpts.GetTableSpec, gax.WithClientMetrics(metrics))
-		callOpts.ListTableSpecs = append(callOpts.ListTableSpecs, gax.WithClientMetrics(metrics))
-		callOpts.UpdateTableSpec = append(callOpts.UpdateTableSpec, gax.WithClientMetrics(metrics))
-		callOpts.GetColumnSpec = append(callOpts.GetColumnSpec, gax.WithClientMetrics(metrics))
-		callOpts.ListColumnSpecs = append(callOpts.ListColumnSpecs, gax.WithClientMetrics(metrics))
-		callOpts.UpdateColumnSpec = append(callOpts.UpdateColumnSpec, gax.WithClientMetrics(metrics))
-		callOpts.CreateModel = append(callOpts.CreateModel, gax.WithClientMetrics(metrics))
-		callOpts.GetModel = append(callOpts.GetModel, gax.WithClientMetrics(metrics))
-		callOpts.ListModels = append(callOpts.ListModels, gax.WithClientMetrics(metrics))
-		callOpts.DeleteModel = append(callOpts.DeleteModel, gax.WithClientMetrics(metrics))
-		callOpts.DeployModel = append(callOpts.DeployModel, gax.WithClientMetrics(metrics))
-		callOpts.UndeployModel = append(callOpts.UndeployModel, gax.WithClientMetrics(metrics))
-		callOpts.ExportModel = append(callOpts.ExportModel, gax.WithClientMetrics(metrics))
-		callOpts.ExportEvaluatedExamples = append(callOpts.ExportEvaluatedExamples, gax.WithClientMetrics(metrics))
-		callOpts.GetModelEvaluation = append(callOpts.GetModelEvaluation, gax.WithClientMetrics(metrics))
-		callOpts.ListModelEvaluations = append(callOpts.ListModelEvaluations, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateDataset = append(client.CallOptions.CreateDataset, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetDataset = append(client.CallOptions.GetDataset, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListDatasets = append(client.CallOptions.ListDatasets, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateDataset = append(client.CallOptions.UpdateDataset, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteDataset = append(client.CallOptions.DeleteDataset, gax.WithClientMetrics(metrics))
+		client.CallOptions.ImportData = append(client.CallOptions.ImportData, gax.WithClientMetrics(metrics))
+		client.CallOptions.ExportData = append(client.CallOptions.ExportData, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetAnnotationSpec = append(client.CallOptions.GetAnnotationSpec, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetTableSpec = append(client.CallOptions.GetTableSpec, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListTableSpecs = append(client.CallOptions.ListTableSpecs, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateTableSpec = append(client.CallOptions.UpdateTableSpec, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetColumnSpec = append(client.CallOptions.GetColumnSpec, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListColumnSpecs = append(client.CallOptions.ListColumnSpecs, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateColumnSpec = append(client.CallOptions.UpdateColumnSpec, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateModel = append(client.CallOptions.CreateModel, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetModel = append(client.CallOptions.GetModel, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListModels = append(client.CallOptions.ListModels, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteModel = append(client.CallOptions.DeleteModel, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeployModel = append(client.CallOptions.DeployModel, gax.WithClientMetrics(metrics))
+		client.CallOptions.UndeployModel = append(client.CallOptions.UndeployModel, gax.WithClientMetrics(metrics))
+		client.CallOptions.ExportModel = append(client.CallOptions.ExportModel, gax.WithClientMetrics(metrics))
+		client.CallOptions.ExportEvaluatedExamples = append(client.CallOptions.ExportEvaluatedExamples, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetModelEvaluation = append(client.CallOptions.GetModelEvaluation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListModelEvaluations = append(client.CallOptions.ListModelEvaluations, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -1140,30 +1140,30 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.CreateDataset = append(callOpts.CreateDataset, gax.WithClientTracing(tracing))
-		callOpts.GetDataset = append(callOpts.GetDataset, gax.WithClientTracing(tracing))
-		callOpts.ListDatasets = append(callOpts.ListDatasets, gax.WithClientTracing(tracing))
-		callOpts.UpdateDataset = append(callOpts.UpdateDataset, gax.WithClientTracing(tracing))
-		callOpts.DeleteDataset = append(callOpts.DeleteDataset, gax.WithClientTracing(tracing))
-		callOpts.ImportData = append(callOpts.ImportData, gax.WithClientTracing(tracing))
-		callOpts.ExportData = append(callOpts.ExportData, gax.WithClientTracing(tracing))
-		callOpts.GetAnnotationSpec = append(callOpts.GetAnnotationSpec, gax.WithClientTracing(tracing))
-		callOpts.GetTableSpec = append(callOpts.GetTableSpec, gax.WithClientTracing(tracing))
-		callOpts.ListTableSpecs = append(callOpts.ListTableSpecs, gax.WithClientTracing(tracing))
-		callOpts.UpdateTableSpec = append(callOpts.UpdateTableSpec, gax.WithClientTracing(tracing))
-		callOpts.GetColumnSpec = append(callOpts.GetColumnSpec, gax.WithClientTracing(tracing))
-		callOpts.ListColumnSpecs = append(callOpts.ListColumnSpecs, gax.WithClientTracing(tracing))
-		callOpts.UpdateColumnSpec = append(callOpts.UpdateColumnSpec, gax.WithClientTracing(tracing))
-		callOpts.CreateModel = append(callOpts.CreateModel, gax.WithClientTracing(tracing))
-		callOpts.GetModel = append(callOpts.GetModel, gax.WithClientTracing(tracing))
-		callOpts.ListModels = append(callOpts.ListModels, gax.WithClientTracing(tracing))
-		callOpts.DeleteModel = append(callOpts.DeleteModel, gax.WithClientTracing(tracing))
-		callOpts.DeployModel = append(callOpts.DeployModel, gax.WithClientTracing(tracing))
-		callOpts.UndeployModel = append(callOpts.UndeployModel, gax.WithClientTracing(tracing))
-		callOpts.ExportModel = append(callOpts.ExportModel, gax.WithClientTracing(tracing))
-		callOpts.ExportEvaluatedExamples = append(callOpts.ExportEvaluatedExamples, gax.WithClientTracing(tracing))
-		callOpts.GetModelEvaluation = append(callOpts.GetModelEvaluation, gax.WithClientTracing(tracing))
-		callOpts.ListModelEvaluations = append(callOpts.ListModelEvaluations, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateDataset = append(client.CallOptions.CreateDataset, gax.WithClientTracing(tracing))
+		client.CallOptions.GetDataset = append(client.CallOptions.GetDataset, gax.WithClientTracing(tracing))
+		client.CallOptions.ListDatasets = append(client.CallOptions.ListDatasets, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateDataset = append(client.CallOptions.UpdateDataset, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteDataset = append(client.CallOptions.DeleteDataset, gax.WithClientTracing(tracing))
+		client.CallOptions.ImportData = append(client.CallOptions.ImportData, gax.WithClientTracing(tracing))
+		client.CallOptions.ExportData = append(client.CallOptions.ExportData, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAnnotationSpec = append(client.CallOptions.GetAnnotationSpec, gax.WithClientTracing(tracing))
+		client.CallOptions.GetTableSpec = append(client.CallOptions.GetTableSpec, gax.WithClientTracing(tracing))
+		client.CallOptions.ListTableSpecs = append(client.CallOptions.ListTableSpecs, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateTableSpec = append(client.CallOptions.UpdateTableSpec, gax.WithClientTracing(tracing))
+		client.CallOptions.GetColumnSpec = append(client.CallOptions.GetColumnSpec, gax.WithClientTracing(tracing))
+		client.CallOptions.ListColumnSpecs = append(client.CallOptions.ListColumnSpecs, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateColumnSpec = append(client.CallOptions.UpdateColumnSpec, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateModel = append(client.CallOptions.CreateModel, gax.WithClientTracing(tracing))
+		client.CallOptions.GetModel = append(client.CallOptions.GetModel, gax.WithClientTracing(tracing))
+		client.CallOptions.ListModels = append(client.CallOptions.ListModels, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteModel = append(client.CallOptions.DeleteModel, gax.WithClientTracing(tracing))
+		client.CallOptions.DeployModel = append(client.CallOptions.DeployModel, gax.WithClientTracing(tracing))
+		client.CallOptions.UndeployModel = append(client.CallOptions.UndeployModel, gax.WithClientTracing(tracing))
+		client.CallOptions.ExportModel = append(client.CallOptions.ExportModel, gax.WithClientTracing(tracing))
+		client.CallOptions.ExportEvaluatedExamples = append(client.CallOptions.ExportEvaluatedExamples, gax.WithClientTracing(tracing))
+		client.CallOptions.GetModelEvaluation = append(client.CallOptions.GetModelEvaluation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListModelEvaluations = append(client.CallOptions.ListModelEvaluations, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -1177,30 +1177,30 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.CreateDataset = append(callOpts.CreateDataset, gax.WithClientLogging(logging))
-		callOpts.GetDataset = append(callOpts.GetDataset, gax.WithClientLogging(logging))
-		callOpts.ListDatasets = append(callOpts.ListDatasets, gax.WithClientLogging(logging))
-		callOpts.UpdateDataset = append(callOpts.UpdateDataset, gax.WithClientLogging(logging))
-		callOpts.DeleteDataset = append(callOpts.DeleteDataset, gax.WithClientLogging(logging))
-		callOpts.ImportData = append(callOpts.ImportData, gax.WithClientLogging(logging))
-		callOpts.ExportData = append(callOpts.ExportData, gax.WithClientLogging(logging))
-		callOpts.GetAnnotationSpec = append(callOpts.GetAnnotationSpec, gax.WithClientLogging(logging))
-		callOpts.GetTableSpec = append(callOpts.GetTableSpec, gax.WithClientLogging(logging))
-		callOpts.ListTableSpecs = append(callOpts.ListTableSpecs, gax.WithClientLogging(logging))
-		callOpts.UpdateTableSpec = append(callOpts.UpdateTableSpec, gax.WithClientLogging(logging))
-		callOpts.GetColumnSpec = append(callOpts.GetColumnSpec, gax.WithClientLogging(logging))
-		callOpts.ListColumnSpecs = append(callOpts.ListColumnSpecs, gax.WithClientLogging(logging))
-		callOpts.UpdateColumnSpec = append(callOpts.UpdateColumnSpec, gax.WithClientLogging(logging))
-		callOpts.CreateModel = append(callOpts.CreateModel, gax.WithClientLogging(logging))
-		callOpts.GetModel = append(callOpts.GetModel, gax.WithClientLogging(logging))
-		callOpts.ListModels = append(callOpts.ListModels, gax.WithClientLogging(logging))
-		callOpts.DeleteModel = append(callOpts.DeleteModel, gax.WithClientLogging(logging))
-		callOpts.DeployModel = append(callOpts.DeployModel, gax.WithClientLogging(logging))
-		callOpts.UndeployModel = append(callOpts.UndeployModel, gax.WithClientLogging(logging))
-		callOpts.ExportModel = append(callOpts.ExportModel, gax.WithClientLogging(logging))
-		callOpts.ExportEvaluatedExamples = append(callOpts.ExportEvaluatedExamples, gax.WithClientLogging(logging))
-		callOpts.GetModelEvaluation = append(callOpts.GetModelEvaluation, gax.WithClientLogging(logging))
-		callOpts.ListModelEvaluations = append(callOpts.ListModelEvaluations, gax.WithClientLogging(logging))
+		client.CallOptions.CreateDataset = append(client.CallOptions.CreateDataset, gax.WithClientLogging(logging))
+		client.CallOptions.GetDataset = append(client.CallOptions.GetDataset, gax.WithClientLogging(logging))
+		client.CallOptions.ListDatasets = append(client.CallOptions.ListDatasets, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateDataset = append(client.CallOptions.UpdateDataset, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteDataset = append(client.CallOptions.DeleteDataset, gax.WithClientLogging(logging))
+		client.CallOptions.ImportData = append(client.CallOptions.ImportData, gax.WithClientLogging(logging))
+		client.CallOptions.ExportData = append(client.CallOptions.ExportData, gax.WithClientLogging(logging))
+		client.CallOptions.GetAnnotationSpec = append(client.CallOptions.GetAnnotationSpec, gax.WithClientLogging(logging))
+		client.CallOptions.GetTableSpec = append(client.CallOptions.GetTableSpec, gax.WithClientLogging(logging))
+		client.CallOptions.ListTableSpecs = append(client.CallOptions.ListTableSpecs, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateTableSpec = append(client.CallOptions.UpdateTableSpec, gax.WithClientLogging(logging))
+		client.CallOptions.GetColumnSpec = append(client.CallOptions.GetColumnSpec, gax.WithClientLogging(logging))
+		client.CallOptions.ListColumnSpecs = append(client.CallOptions.ListColumnSpecs, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateColumnSpec = append(client.CallOptions.UpdateColumnSpec, gax.WithClientLogging(logging))
+		client.CallOptions.CreateModel = append(client.CallOptions.CreateModel, gax.WithClientLogging(logging))
+		client.CallOptions.GetModel = append(client.CallOptions.GetModel, gax.WithClientLogging(logging))
+		client.CallOptions.ListModels = append(client.CallOptions.ListModels, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteModel = append(client.CallOptions.DeleteModel, gax.WithClientLogging(logging))
+		client.CallOptions.DeployModel = append(client.CallOptions.DeployModel, gax.WithClientLogging(logging))
+		client.CallOptions.UndeployModel = append(client.CallOptions.UndeployModel, gax.WithClientLogging(logging))
+		client.CallOptions.ExportModel = append(client.CallOptions.ExportModel, gax.WithClientLogging(logging))
+		client.CallOptions.ExportEvaluatedExamples = append(client.CallOptions.ExportEvaluatedExamples, gax.WithClientLogging(logging))
+		client.CallOptions.GetModelEvaluation = append(client.CallOptions.GetModelEvaluation, gax.WithClientLogging(logging))
+		client.CallOptions.ListModelEvaluations = append(client.CallOptions.ListModelEvaluations, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
@@ -1214,7 +1214,8 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 	}
 	c.LROClient = &opClient
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRESTClientOptions() []option.ClientOption {
@@ -2079,6 +2080,11 @@ func (c *restClient) GetDataset(ctx context.Context, req *automlpb.GetDatasetReq
 
 // ListDatasets lists datasets in a project.
 func (c *restClient) ListDatasets(ctx context.Context, req *automlpb.ListDatasetsRequest, opts ...gax.CallOption) *DatasetIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.automl.v1beta1.AutoMl/ListDatasets")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*}/datasets")
+	}
+	opts = append((*c.CallOptions).ListDatasets[0:len((*c.CallOptions).ListDatasets):len((*c.CallOptions).ListDatasets)], opts...)
 	it := &DatasetIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2118,7 +2124,10 @@ func (c *restClient) ListDatasets(ctx context.Context, req *automlpb.ListDataset
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2128,6 +2137,7 @@ func (c *restClient) ListDatasets(ctx context.Context, req *automlpb.ListDataset
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListDatasets")
@@ -2268,6 +2278,7 @@ func (c *restClient) DeleteDataset(ctx context.Context, req *automlpb.DeleteData
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.automl.v1beta1.AutoMl/DeleteDataset")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/datasets/*}")
 	}
+	opts = append((*c.CallOptions).DeleteDataset[0:len((*c.CallOptions).DeleteDataset):len((*c.CallOptions).DeleteDataset)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2349,6 +2360,7 @@ func (c *restClient) ImportData(ctx context.Context, req *automlpb.ImportDataReq
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.automl.v1beta1.AutoMl/ImportData")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/datasets/*}:importData")
 	}
+	opts = append((*c.CallOptions).ImportData[0:len((*c.CallOptions).ImportData):len((*c.CallOptions).ImportData)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2423,6 +2435,7 @@ func (c *restClient) ExportData(ctx context.Context, req *automlpb.ExportDataReq
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.automl.v1beta1.AutoMl/ExportData")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/datasets/*}:exportData")
 	}
+	opts = append((*c.CallOptions).ExportData[0:len((*c.CallOptions).ExportData):len((*c.CallOptions).ExportData)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2588,6 +2601,11 @@ func (c *restClient) GetTableSpec(ctx context.Context, req *automlpb.GetTableSpe
 
 // ListTableSpecs lists table specs in a dataset.
 func (c *restClient) ListTableSpecs(ctx context.Context, req *automlpb.ListTableSpecsRequest, opts ...gax.CallOption) *TableSpecIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.automl.v1beta1.AutoMl/ListTableSpecs")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*/datasets/*}/tableSpecs")
+	}
+	opts = append((*c.CallOptions).ListTableSpecs[0:len((*c.CallOptions).ListTableSpecs):len((*c.CallOptions).ListTableSpecs)], opts...)
 	it := &TableSpecIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2634,7 +2652,10 @@ func (c *restClient) ListTableSpecs(ctx context.Context, req *automlpb.ListTable
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2644,6 +2665,7 @@ func (c *restClient) ListTableSpecs(ctx context.Context, req *automlpb.ListTable
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListTableSpecs")
@@ -2820,6 +2842,11 @@ func (c *restClient) GetColumnSpec(ctx context.Context, req *automlpb.GetColumnS
 
 // ListColumnSpecs lists column specs in a table spec.
 func (c *restClient) ListColumnSpecs(ctx context.Context, req *automlpb.ListColumnSpecsRequest, opts ...gax.CallOption) *ColumnSpecIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.automl.v1beta1.AutoMl/ListColumnSpecs")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*/datasets/*/tableSpecs/*}/columnSpecs")
+	}
+	opts = append((*c.CallOptions).ListColumnSpecs[0:len((*c.CallOptions).ListColumnSpecs):len((*c.CallOptions).ListColumnSpecs)], opts...)
 	it := &ColumnSpecIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2866,7 +2893,10 @@ func (c *restClient) ListColumnSpecs(ctx context.Context, req *automlpb.ListColu
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2876,6 +2906,7 @@ func (c *restClient) ListColumnSpecs(ctx context.Context, req *automlpb.ListColu
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListColumnSpecs")
@@ -3023,6 +3054,7 @@ func (c *restClient) CreateModel(ctx context.Context, req *automlpb.CreateModelR
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.automl.v1beta1.AutoMl/CreateModel")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*}/models")
 	}
+	opts = append((*c.CallOptions).CreateModel[0:len((*c.CallOptions).CreateModel):len((*c.CallOptions).CreateModel)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3122,6 +3154,11 @@ func (c *restClient) GetModel(ctx context.Context, req *automlpb.GetModelRequest
 
 // ListModels lists models.
 func (c *restClient) ListModels(ctx context.Context, req *automlpb.ListModelsRequest, opts ...gax.CallOption) *ModelIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.automl.v1beta1.AutoMl/ListModels")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*}/models")
+	}
+	opts = append((*c.CallOptions).ListModels[0:len((*c.CallOptions).ListModels):len((*c.CallOptions).ListModels)], opts...)
 	it := &ModelIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3161,7 +3198,10 @@ func (c *restClient) ListModels(ctx context.Context, req *automlpb.ListModelsReq
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3171,6 +3211,7 @@ func (c *restClient) ListModels(ctx context.Context, req *automlpb.ListModelsReq
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListModels")
@@ -3238,6 +3279,7 @@ func (c *restClient) DeleteModel(ctx context.Context, req *automlpb.DeleteModelR
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.automl.v1beta1.AutoMl/DeleteModel")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/models/*}")
 	}
+	opts = append((*c.CallOptions).DeleteModel[0:len((*c.CallOptions).DeleteModel):len((*c.CallOptions).DeleteModel)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3321,6 +3363,7 @@ func (c *restClient) DeployModel(ctx context.Context, req *automlpb.DeployModelR
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.automl.v1beta1.AutoMl/DeployModel")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/models/*}:deploy")
 	}
+	opts = append((*c.CallOptions).DeployModel[0:len((*c.CallOptions).DeployModel):len((*c.CallOptions).DeployModel)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3399,6 +3442,7 @@ func (c *restClient) UndeployModel(ctx context.Context, req *automlpb.UndeployMo
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.automl.v1beta1.AutoMl/UndeployModel")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/models/*}:undeploy")
 	}
+	opts = append((*c.CallOptions).UndeployModel[0:len((*c.CallOptions).UndeployModel):len((*c.CallOptions).UndeployModel)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3478,6 +3522,7 @@ func (c *restClient) ExportModel(ctx context.Context, req *automlpb.ExportModelR
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.automl.v1beta1.AutoMl/ExportModel")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/models/*}:export")
 	}
+	opts = append((*c.CallOptions).ExportModel[0:len((*c.CallOptions).ExportModel):len((*c.CallOptions).ExportModel)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3563,6 +3608,7 @@ func (c *restClient) ExportEvaluatedExamples(ctx context.Context, req *automlpb.
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.automl.v1beta1.AutoMl/ExportEvaluatedExamples")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/models/*}:exportEvaluatedExamples")
 	}
+	opts = append((*c.CallOptions).ExportEvaluatedExamples[0:len((*c.CallOptions).ExportEvaluatedExamples):len((*c.CallOptions).ExportEvaluatedExamples)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3662,6 +3708,11 @@ func (c *restClient) GetModelEvaluation(ctx context.Context, req *automlpb.GetMo
 
 // ListModelEvaluations lists model evaluations.
 func (c *restClient) ListModelEvaluations(ctx context.Context, req *automlpb.ListModelEvaluationsRequest, opts ...gax.CallOption) *ModelEvaluationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.automl.v1beta1.AutoMl/ListModelEvaluations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*/models/*}/modelEvaluations")
+	}
+	opts = append((*c.CallOptions).ListModelEvaluations[0:len((*c.CallOptions).ListModelEvaluations):len((*c.CallOptions).ListModelEvaluations)], opts...)
 	it := &ModelEvaluationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3701,7 +3752,10 @@ func (c *restClient) ListModelEvaluations(ctx context.Context, req *automlpb.Lis
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3711,6 +3765,7 @@ func (c *restClient) ListModelEvaluations(ctx context.Context, req *automlpb.Lis
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListModelEvaluations")

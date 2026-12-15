@@ -1831,11 +1831,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -1852,53 +1852,53 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.ListDeployments = append(callOpts.ListDeployments, gax.WithClientMetrics(metrics))
-		callOpts.GetDeployment = append(callOpts.GetDeployment, gax.WithClientMetrics(metrics))
-		callOpts.CreateDeployment = append(callOpts.CreateDeployment, gax.WithClientMetrics(metrics))
-		callOpts.UpdateDeployment = append(callOpts.UpdateDeployment, gax.WithClientMetrics(metrics))
-		callOpts.DeleteDeployment = append(callOpts.DeleteDeployment, gax.WithClientMetrics(metrics))
-		callOpts.ListRevisions = append(callOpts.ListRevisions, gax.WithClientMetrics(metrics))
-		callOpts.GetRevision = append(callOpts.GetRevision, gax.WithClientMetrics(metrics))
-		callOpts.GetResource = append(callOpts.GetResource, gax.WithClientMetrics(metrics))
-		callOpts.ListResources = append(callOpts.ListResources, gax.WithClientMetrics(metrics))
-		callOpts.ExportDeploymentStatefile = append(callOpts.ExportDeploymentStatefile, gax.WithClientMetrics(metrics))
-		callOpts.ExportRevisionStatefile = append(callOpts.ExportRevisionStatefile, gax.WithClientMetrics(metrics))
-		callOpts.ImportStatefile = append(callOpts.ImportStatefile, gax.WithClientMetrics(metrics))
-		callOpts.DeleteStatefile = append(callOpts.DeleteStatefile, gax.WithClientMetrics(metrics))
-		callOpts.LockDeployment = append(callOpts.LockDeployment, gax.WithClientMetrics(metrics))
-		callOpts.UnlockDeployment = append(callOpts.UnlockDeployment, gax.WithClientMetrics(metrics))
-		callOpts.ExportLockInfo = append(callOpts.ExportLockInfo, gax.WithClientMetrics(metrics))
-		callOpts.CreatePreview = append(callOpts.CreatePreview, gax.WithClientMetrics(metrics))
-		callOpts.GetPreview = append(callOpts.GetPreview, gax.WithClientMetrics(metrics))
-		callOpts.ListPreviews = append(callOpts.ListPreviews, gax.WithClientMetrics(metrics))
-		callOpts.DeletePreview = append(callOpts.DeletePreview, gax.WithClientMetrics(metrics))
-		callOpts.ExportPreviewResult = append(callOpts.ExportPreviewResult, gax.WithClientMetrics(metrics))
-		callOpts.ListTerraformVersions = append(callOpts.ListTerraformVersions, gax.WithClientMetrics(metrics))
-		callOpts.GetTerraformVersion = append(callOpts.GetTerraformVersion, gax.WithClientMetrics(metrics))
-		callOpts.ListResourceChanges = append(callOpts.ListResourceChanges, gax.WithClientMetrics(metrics))
-		callOpts.GetResourceChange = append(callOpts.GetResourceChange, gax.WithClientMetrics(metrics))
-		callOpts.ListResourceDrifts = append(callOpts.ListResourceDrifts, gax.WithClientMetrics(metrics))
-		callOpts.GetResourceDrift = append(callOpts.GetResourceDrift, gax.WithClientMetrics(metrics))
-		callOpts.GetAutoMigrationConfig = append(callOpts.GetAutoMigrationConfig, gax.WithClientMetrics(metrics))
-		callOpts.UpdateAutoMigrationConfig = append(callOpts.UpdateAutoMigrationConfig, gax.WithClientMetrics(metrics))
-		callOpts.GetDeploymentGroup = append(callOpts.GetDeploymentGroup, gax.WithClientMetrics(metrics))
-		callOpts.CreateDeploymentGroup = append(callOpts.CreateDeploymentGroup, gax.WithClientMetrics(metrics))
-		callOpts.UpdateDeploymentGroup = append(callOpts.UpdateDeploymentGroup, gax.WithClientMetrics(metrics))
-		callOpts.DeleteDeploymentGroup = append(callOpts.DeleteDeploymentGroup, gax.WithClientMetrics(metrics))
-		callOpts.ListDeploymentGroups = append(callOpts.ListDeploymentGroups, gax.WithClientMetrics(metrics))
-		callOpts.ProvisionDeploymentGroup = append(callOpts.ProvisionDeploymentGroup, gax.WithClientMetrics(metrics))
-		callOpts.DeprovisionDeploymentGroup = append(callOpts.DeprovisionDeploymentGroup, gax.WithClientMetrics(metrics))
-		callOpts.GetDeploymentGroupRevision = append(callOpts.GetDeploymentGroupRevision, gax.WithClientMetrics(metrics))
-		callOpts.ListDeploymentGroupRevisions = append(callOpts.ListDeploymentGroupRevisions, gax.WithClientMetrics(metrics))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientMetrics(metrics))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientMetrics(metrics))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientMetrics(metrics))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientMetrics(metrics))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListDeployments = append(client.CallOptions.ListDeployments, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetDeployment = append(client.CallOptions.GetDeployment, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateDeployment = append(client.CallOptions.CreateDeployment, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateDeployment = append(client.CallOptions.UpdateDeployment, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteDeployment = append(client.CallOptions.DeleteDeployment, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListRevisions = append(client.CallOptions.ListRevisions, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetRevision = append(client.CallOptions.GetRevision, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetResource = append(client.CallOptions.GetResource, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListResources = append(client.CallOptions.ListResources, gax.WithClientMetrics(metrics))
+		client.CallOptions.ExportDeploymentStatefile = append(client.CallOptions.ExportDeploymentStatefile, gax.WithClientMetrics(metrics))
+		client.CallOptions.ExportRevisionStatefile = append(client.CallOptions.ExportRevisionStatefile, gax.WithClientMetrics(metrics))
+		client.CallOptions.ImportStatefile = append(client.CallOptions.ImportStatefile, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteStatefile = append(client.CallOptions.DeleteStatefile, gax.WithClientMetrics(metrics))
+		client.CallOptions.LockDeployment = append(client.CallOptions.LockDeployment, gax.WithClientMetrics(metrics))
+		client.CallOptions.UnlockDeployment = append(client.CallOptions.UnlockDeployment, gax.WithClientMetrics(metrics))
+		client.CallOptions.ExportLockInfo = append(client.CallOptions.ExportLockInfo, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreatePreview = append(client.CallOptions.CreatePreview, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetPreview = append(client.CallOptions.GetPreview, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListPreviews = append(client.CallOptions.ListPreviews, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeletePreview = append(client.CallOptions.DeletePreview, gax.WithClientMetrics(metrics))
+		client.CallOptions.ExportPreviewResult = append(client.CallOptions.ExportPreviewResult, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListTerraformVersions = append(client.CallOptions.ListTerraformVersions, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetTerraformVersion = append(client.CallOptions.GetTerraformVersion, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListResourceChanges = append(client.CallOptions.ListResourceChanges, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetResourceChange = append(client.CallOptions.GetResourceChange, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListResourceDrifts = append(client.CallOptions.ListResourceDrifts, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetResourceDrift = append(client.CallOptions.GetResourceDrift, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetAutoMigrationConfig = append(client.CallOptions.GetAutoMigrationConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateAutoMigrationConfig = append(client.CallOptions.UpdateAutoMigrationConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetDeploymentGroup = append(client.CallOptions.GetDeploymentGroup, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateDeploymentGroup = append(client.CallOptions.CreateDeploymentGroup, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateDeploymentGroup = append(client.CallOptions.UpdateDeploymentGroup, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteDeploymentGroup = append(client.CallOptions.DeleteDeploymentGroup, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListDeploymentGroups = append(client.CallOptions.ListDeploymentGroups, gax.WithClientMetrics(metrics))
+		client.CallOptions.ProvisionDeploymentGroup = append(client.CallOptions.ProvisionDeploymentGroup, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeprovisionDeploymentGroup = append(client.CallOptions.DeprovisionDeploymentGroup, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetDeploymentGroupRevision = append(client.CallOptions.GetDeploymentGroupRevision, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListDeploymentGroupRevisions = append(client.CallOptions.ListDeploymentGroupRevisions, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -1911,53 +1911,53 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.ListDeployments = append(callOpts.ListDeployments, gax.WithClientTracing(tracing))
-		callOpts.GetDeployment = append(callOpts.GetDeployment, gax.WithClientTracing(tracing))
-		callOpts.CreateDeployment = append(callOpts.CreateDeployment, gax.WithClientTracing(tracing))
-		callOpts.UpdateDeployment = append(callOpts.UpdateDeployment, gax.WithClientTracing(tracing))
-		callOpts.DeleteDeployment = append(callOpts.DeleteDeployment, gax.WithClientTracing(tracing))
-		callOpts.ListRevisions = append(callOpts.ListRevisions, gax.WithClientTracing(tracing))
-		callOpts.GetRevision = append(callOpts.GetRevision, gax.WithClientTracing(tracing))
-		callOpts.GetResource = append(callOpts.GetResource, gax.WithClientTracing(tracing))
-		callOpts.ListResources = append(callOpts.ListResources, gax.WithClientTracing(tracing))
-		callOpts.ExportDeploymentStatefile = append(callOpts.ExportDeploymentStatefile, gax.WithClientTracing(tracing))
-		callOpts.ExportRevisionStatefile = append(callOpts.ExportRevisionStatefile, gax.WithClientTracing(tracing))
-		callOpts.ImportStatefile = append(callOpts.ImportStatefile, gax.WithClientTracing(tracing))
-		callOpts.DeleteStatefile = append(callOpts.DeleteStatefile, gax.WithClientTracing(tracing))
-		callOpts.LockDeployment = append(callOpts.LockDeployment, gax.WithClientTracing(tracing))
-		callOpts.UnlockDeployment = append(callOpts.UnlockDeployment, gax.WithClientTracing(tracing))
-		callOpts.ExportLockInfo = append(callOpts.ExportLockInfo, gax.WithClientTracing(tracing))
-		callOpts.CreatePreview = append(callOpts.CreatePreview, gax.WithClientTracing(tracing))
-		callOpts.GetPreview = append(callOpts.GetPreview, gax.WithClientTracing(tracing))
-		callOpts.ListPreviews = append(callOpts.ListPreviews, gax.WithClientTracing(tracing))
-		callOpts.DeletePreview = append(callOpts.DeletePreview, gax.WithClientTracing(tracing))
-		callOpts.ExportPreviewResult = append(callOpts.ExportPreviewResult, gax.WithClientTracing(tracing))
-		callOpts.ListTerraformVersions = append(callOpts.ListTerraformVersions, gax.WithClientTracing(tracing))
-		callOpts.GetTerraformVersion = append(callOpts.GetTerraformVersion, gax.WithClientTracing(tracing))
-		callOpts.ListResourceChanges = append(callOpts.ListResourceChanges, gax.WithClientTracing(tracing))
-		callOpts.GetResourceChange = append(callOpts.GetResourceChange, gax.WithClientTracing(tracing))
-		callOpts.ListResourceDrifts = append(callOpts.ListResourceDrifts, gax.WithClientTracing(tracing))
-		callOpts.GetResourceDrift = append(callOpts.GetResourceDrift, gax.WithClientTracing(tracing))
-		callOpts.GetAutoMigrationConfig = append(callOpts.GetAutoMigrationConfig, gax.WithClientTracing(tracing))
-		callOpts.UpdateAutoMigrationConfig = append(callOpts.UpdateAutoMigrationConfig, gax.WithClientTracing(tracing))
-		callOpts.GetDeploymentGroup = append(callOpts.GetDeploymentGroup, gax.WithClientTracing(tracing))
-		callOpts.CreateDeploymentGroup = append(callOpts.CreateDeploymentGroup, gax.WithClientTracing(tracing))
-		callOpts.UpdateDeploymentGroup = append(callOpts.UpdateDeploymentGroup, gax.WithClientTracing(tracing))
-		callOpts.DeleteDeploymentGroup = append(callOpts.DeleteDeploymentGroup, gax.WithClientTracing(tracing))
-		callOpts.ListDeploymentGroups = append(callOpts.ListDeploymentGroups, gax.WithClientTracing(tracing))
-		callOpts.ProvisionDeploymentGroup = append(callOpts.ProvisionDeploymentGroup, gax.WithClientTracing(tracing))
-		callOpts.DeprovisionDeploymentGroup = append(callOpts.DeprovisionDeploymentGroup, gax.WithClientTracing(tracing))
-		callOpts.GetDeploymentGroupRevision = append(callOpts.GetDeploymentGroupRevision, gax.WithClientTracing(tracing))
-		callOpts.ListDeploymentGroupRevisions = append(callOpts.ListDeploymentGroupRevisions, gax.WithClientTracing(tracing))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientTracing(tracing))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientTracing(tracing))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientTracing(tracing))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientTracing(tracing))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.ListDeployments = append(client.CallOptions.ListDeployments, gax.WithClientTracing(tracing))
+		client.CallOptions.GetDeployment = append(client.CallOptions.GetDeployment, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateDeployment = append(client.CallOptions.CreateDeployment, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateDeployment = append(client.CallOptions.UpdateDeployment, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteDeployment = append(client.CallOptions.DeleteDeployment, gax.WithClientTracing(tracing))
+		client.CallOptions.ListRevisions = append(client.CallOptions.ListRevisions, gax.WithClientTracing(tracing))
+		client.CallOptions.GetRevision = append(client.CallOptions.GetRevision, gax.WithClientTracing(tracing))
+		client.CallOptions.GetResource = append(client.CallOptions.GetResource, gax.WithClientTracing(tracing))
+		client.CallOptions.ListResources = append(client.CallOptions.ListResources, gax.WithClientTracing(tracing))
+		client.CallOptions.ExportDeploymentStatefile = append(client.CallOptions.ExportDeploymentStatefile, gax.WithClientTracing(tracing))
+		client.CallOptions.ExportRevisionStatefile = append(client.CallOptions.ExportRevisionStatefile, gax.WithClientTracing(tracing))
+		client.CallOptions.ImportStatefile = append(client.CallOptions.ImportStatefile, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteStatefile = append(client.CallOptions.DeleteStatefile, gax.WithClientTracing(tracing))
+		client.CallOptions.LockDeployment = append(client.CallOptions.LockDeployment, gax.WithClientTracing(tracing))
+		client.CallOptions.UnlockDeployment = append(client.CallOptions.UnlockDeployment, gax.WithClientTracing(tracing))
+		client.CallOptions.ExportLockInfo = append(client.CallOptions.ExportLockInfo, gax.WithClientTracing(tracing))
+		client.CallOptions.CreatePreview = append(client.CallOptions.CreatePreview, gax.WithClientTracing(tracing))
+		client.CallOptions.GetPreview = append(client.CallOptions.GetPreview, gax.WithClientTracing(tracing))
+		client.CallOptions.ListPreviews = append(client.CallOptions.ListPreviews, gax.WithClientTracing(tracing))
+		client.CallOptions.DeletePreview = append(client.CallOptions.DeletePreview, gax.WithClientTracing(tracing))
+		client.CallOptions.ExportPreviewResult = append(client.CallOptions.ExportPreviewResult, gax.WithClientTracing(tracing))
+		client.CallOptions.ListTerraformVersions = append(client.CallOptions.ListTerraformVersions, gax.WithClientTracing(tracing))
+		client.CallOptions.GetTerraformVersion = append(client.CallOptions.GetTerraformVersion, gax.WithClientTracing(tracing))
+		client.CallOptions.ListResourceChanges = append(client.CallOptions.ListResourceChanges, gax.WithClientTracing(tracing))
+		client.CallOptions.GetResourceChange = append(client.CallOptions.GetResourceChange, gax.WithClientTracing(tracing))
+		client.CallOptions.ListResourceDrifts = append(client.CallOptions.ListResourceDrifts, gax.WithClientTracing(tracing))
+		client.CallOptions.GetResourceDrift = append(client.CallOptions.GetResourceDrift, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAutoMigrationConfig = append(client.CallOptions.GetAutoMigrationConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateAutoMigrationConfig = append(client.CallOptions.UpdateAutoMigrationConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.GetDeploymentGroup = append(client.CallOptions.GetDeploymentGroup, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateDeploymentGroup = append(client.CallOptions.CreateDeploymentGroup, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateDeploymentGroup = append(client.CallOptions.UpdateDeploymentGroup, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteDeploymentGroup = append(client.CallOptions.DeleteDeploymentGroup, gax.WithClientTracing(tracing))
+		client.CallOptions.ListDeploymentGroups = append(client.CallOptions.ListDeploymentGroups, gax.WithClientTracing(tracing))
+		client.CallOptions.ProvisionDeploymentGroup = append(client.CallOptions.ProvisionDeploymentGroup, gax.WithClientTracing(tracing))
+		client.CallOptions.DeprovisionDeploymentGroup = append(client.CallOptions.DeprovisionDeploymentGroup, gax.WithClientTracing(tracing))
+		client.CallOptions.GetDeploymentGroupRevision = append(client.CallOptions.GetDeploymentGroupRevision, gax.WithClientTracing(tracing))
+		client.CallOptions.ListDeploymentGroupRevisions = append(client.CallOptions.ListDeploymentGroupRevisions, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -1971,53 +1971,53 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.ListDeployments = append(callOpts.ListDeployments, gax.WithClientLogging(logging))
-		callOpts.GetDeployment = append(callOpts.GetDeployment, gax.WithClientLogging(logging))
-		callOpts.CreateDeployment = append(callOpts.CreateDeployment, gax.WithClientLogging(logging))
-		callOpts.UpdateDeployment = append(callOpts.UpdateDeployment, gax.WithClientLogging(logging))
-		callOpts.DeleteDeployment = append(callOpts.DeleteDeployment, gax.WithClientLogging(logging))
-		callOpts.ListRevisions = append(callOpts.ListRevisions, gax.WithClientLogging(logging))
-		callOpts.GetRevision = append(callOpts.GetRevision, gax.WithClientLogging(logging))
-		callOpts.GetResource = append(callOpts.GetResource, gax.WithClientLogging(logging))
-		callOpts.ListResources = append(callOpts.ListResources, gax.WithClientLogging(logging))
-		callOpts.ExportDeploymentStatefile = append(callOpts.ExportDeploymentStatefile, gax.WithClientLogging(logging))
-		callOpts.ExportRevisionStatefile = append(callOpts.ExportRevisionStatefile, gax.WithClientLogging(logging))
-		callOpts.ImportStatefile = append(callOpts.ImportStatefile, gax.WithClientLogging(logging))
-		callOpts.DeleteStatefile = append(callOpts.DeleteStatefile, gax.WithClientLogging(logging))
-		callOpts.LockDeployment = append(callOpts.LockDeployment, gax.WithClientLogging(logging))
-		callOpts.UnlockDeployment = append(callOpts.UnlockDeployment, gax.WithClientLogging(logging))
-		callOpts.ExportLockInfo = append(callOpts.ExportLockInfo, gax.WithClientLogging(logging))
-		callOpts.CreatePreview = append(callOpts.CreatePreview, gax.WithClientLogging(logging))
-		callOpts.GetPreview = append(callOpts.GetPreview, gax.WithClientLogging(logging))
-		callOpts.ListPreviews = append(callOpts.ListPreviews, gax.WithClientLogging(logging))
-		callOpts.DeletePreview = append(callOpts.DeletePreview, gax.WithClientLogging(logging))
-		callOpts.ExportPreviewResult = append(callOpts.ExportPreviewResult, gax.WithClientLogging(logging))
-		callOpts.ListTerraformVersions = append(callOpts.ListTerraformVersions, gax.WithClientLogging(logging))
-		callOpts.GetTerraformVersion = append(callOpts.GetTerraformVersion, gax.WithClientLogging(logging))
-		callOpts.ListResourceChanges = append(callOpts.ListResourceChanges, gax.WithClientLogging(logging))
-		callOpts.GetResourceChange = append(callOpts.GetResourceChange, gax.WithClientLogging(logging))
-		callOpts.ListResourceDrifts = append(callOpts.ListResourceDrifts, gax.WithClientLogging(logging))
-		callOpts.GetResourceDrift = append(callOpts.GetResourceDrift, gax.WithClientLogging(logging))
-		callOpts.GetAutoMigrationConfig = append(callOpts.GetAutoMigrationConfig, gax.WithClientLogging(logging))
-		callOpts.UpdateAutoMigrationConfig = append(callOpts.UpdateAutoMigrationConfig, gax.WithClientLogging(logging))
-		callOpts.GetDeploymentGroup = append(callOpts.GetDeploymentGroup, gax.WithClientLogging(logging))
-		callOpts.CreateDeploymentGroup = append(callOpts.CreateDeploymentGroup, gax.WithClientLogging(logging))
-		callOpts.UpdateDeploymentGroup = append(callOpts.UpdateDeploymentGroup, gax.WithClientLogging(logging))
-		callOpts.DeleteDeploymentGroup = append(callOpts.DeleteDeploymentGroup, gax.WithClientLogging(logging))
-		callOpts.ListDeploymentGroups = append(callOpts.ListDeploymentGroups, gax.WithClientLogging(logging))
-		callOpts.ProvisionDeploymentGroup = append(callOpts.ProvisionDeploymentGroup, gax.WithClientLogging(logging))
-		callOpts.DeprovisionDeploymentGroup = append(callOpts.DeprovisionDeploymentGroup, gax.WithClientLogging(logging))
-		callOpts.GetDeploymentGroupRevision = append(callOpts.GetDeploymentGroupRevision, gax.WithClientLogging(logging))
-		callOpts.ListDeploymentGroupRevisions = append(callOpts.ListDeploymentGroupRevisions, gax.WithClientLogging(logging))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientLogging(logging))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientLogging(logging))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientLogging(logging))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientLogging(logging))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
+		client.CallOptions.ListDeployments = append(client.CallOptions.ListDeployments, gax.WithClientLogging(logging))
+		client.CallOptions.GetDeployment = append(client.CallOptions.GetDeployment, gax.WithClientLogging(logging))
+		client.CallOptions.CreateDeployment = append(client.CallOptions.CreateDeployment, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateDeployment = append(client.CallOptions.UpdateDeployment, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteDeployment = append(client.CallOptions.DeleteDeployment, gax.WithClientLogging(logging))
+		client.CallOptions.ListRevisions = append(client.CallOptions.ListRevisions, gax.WithClientLogging(logging))
+		client.CallOptions.GetRevision = append(client.CallOptions.GetRevision, gax.WithClientLogging(logging))
+		client.CallOptions.GetResource = append(client.CallOptions.GetResource, gax.WithClientLogging(logging))
+		client.CallOptions.ListResources = append(client.CallOptions.ListResources, gax.WithClientLogging(logging))
+		client.CallOptions.ExportDeploymentStatefile = append(client.CallOptions.ExportDeploymentStatefile, gax.WithClientLogging(logging))
+		client.CallOptions.ExportRevisionStatefile = append(client.CallOptions.ExportRevisionStatefile, gax.WithClientLogging(logging))
+		client.CallOptions.ImportStatefile = append(client.CallOptions.ImportStatefile, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteStatefile = append(client.CallOptions.DeleteStatefile, gax.WithClientLogging(logging))
+		client.CallOptions.LockDeployment = append(client.CallOptions.LockDeployment, gax.WithClientLogging(logging))
+		client.CallOptions.UnlockDeployment = append(client.CallOptions.UnlockDeployment, gax.WithClientLogging(logging))
+		client.CallOptions.ExportLockInfo = append(client.CallOptions.ExportLockInfo, gax.WithClientLogging(logging))
+		client.CallOptions.CreatePreview = append(client.CallOptions.CreatePreview, gax.WithClientLogging(logging))
+		client.CallOptions.GetPreview = append(client.CallOptions.GetPreview, gax.WithClientLogging(logging))
+		client.CallOptions.ListPreviews = append(client.CallOptions.ListPreviews, gax.WithClientLogging(logging))
+		client.CallOptions.DeletePreview = append(client.CallOptions.DeletePreview, gax.WithClientLogging(logging))
+		client.CallOptions.ExportPreviewResult = append(client.CallOptions.ExportPreviewResult, gax.WithClientLogging(logging))
+		client.CallOptions.ListTerraformVersions = append(client.CallOptions.ListTerraformVersions, gax.WithClientLogging(logging))
+		client.CallOptions.GetTerraformVersion = append(client.CallOptions.GetTerraformVersion, gax.WithClientLogging(logging))
+		client.CallOptions.ListResourceChanges = append(client.CallOptions.ListResourceChanges, gax.WithClientLogging(logging))
+		client.CallOptions.GetResourceChange = append(client.CallOptions.GetResourceChange, gax.WithClientLogging(logging))
+		client.CallOptions.ListResourceDrifts = append(client.CallOptions.ListResourceDrifts, gax.WithClientLogging(logging))
+		client.CallOptions.GetResourceDrift = append(client.CallOptions.GetResourceDrift, gax.WithClientLogging(logging))
+		client.CallOptions.GetAutoMigrationConfig = append(client.CallOptions.GetAutoMigrationConfig, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateAutoMigrationConfig = append(client.CallOptions.UpdateAutoMigrationConfig, gax.WithClientLogging(logging))
+		client.CallOptions.GetDeploymentGroup = append(client.CallOptions.GetDeploymentGroup, gax.WithClientLogging(logging))
+		client.CallOptions.CreateDeploymentGroup = append(client.CallOptions.CreateDeploymentGroup, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateDeploymentGroup = append(client.CallOptions.UpdateDeploymentGroup, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteDeploymentGroup = append(client.CallOptions.DeleteDeploymentGroup, gax.WithClientLogging(logging))
+		client.CallOptions.ListDeploymentGroups = append(client.CallOptions.ListDeploymentGroups, gax.WithClientLogging(logging))
+		client.CallOptions.ProvisionDeploymentGroup = append(client.CallOptions.ProvisionDeploymentGroup, gax.WithClientLogging(logging))
+		client.CallOptions.DeprovisionDeploymentGroup = append(client.CallOptions.DeprovisionDeploymentGroup, gax.WithClientLogging(logging))
+		client.CallOptions.GetDeploymentGroupRevision = append(client.CallOptions.GetDeploymentGroupRevision, gax.WithClientLogging(logging))
+		client.CallOptions.ListDeploymentGroupRevisions = append(client.CallOptions.ListDeploymentGroupRevisions, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
@@ -2031,7 +2031,8 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 	}
 	c.LROClient = &opClient
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRESTClientOptions() []option.ClientOption {
@@ -3435,6 +3436,11 @@ func (c *gRPCClient) ListOperations(ctx context.Context, req *longrunningpb.List
 // ListDeployments lists Deployments in a given project
 // and location.
 func (c *restClient) ListDeployments(ctx context.Context, req *configpb.ListDeploymentsRequest, opts ...gax.CallOption) *DeploymentIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.config.v1.Config/ListDeployments")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/deployments")
+	}
+	opts = append((*c.CallOptions).ListDeployments[0:len((*c.CallOptions).ListDeployments):len((*c.CallOptions).ListDeployments)], opts...)
 	it := &DeploymentIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3477,7 +3483,10 @@ func (c *restClient) ListDeployments(ctx context.Context, req *configpb.ListDepl
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3487,6 +3496,7 @@ func (c *restClient) ListDeployments(ctx context.Context, req *configpb.ListDepl
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListDeployments")
@@ -3620,6 +3630,7 @@ func (c *restClient) CreateDeployment(ctx context.Context, req *configpb.CreateD
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.config.v1.Config/CreateDeployment")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/deployments")
 	}
+	opts = append((*c.CallOptions).CreateDeployment[0:len((*c.CallOptions).CreateDeployment):len((*c.CallOptions).CreateDeployment)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3703,6 +3714,7 @@ func (c *restClient) UpdateDeployment(ctx context.Context, req *configpb.UpdateD
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.config.v1.Config/UpdateDeployment")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{deployment.name=projects/*/locations/*/deployments/*}")
 	}
+	opts = append((*c.CallOptions).UpdateDeployment[0:len((*c.CallOptions).UpdateDeployment):len((*c.CallOptions).UpdateDeployment)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3778,6 +3790,7 @@ func (c *restClient) DeleteDeployment(ctx context.Context, req *configpb.DeleteD
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.config.v1.Config/DeleteDeployment")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/deployments/*}")
 	}
+	opts = append((*c.CallOptions).DeleteDeployment[0:len((*c.CallOptions).DeleteDeployment):len((*c.CallOptions).DeleteDeployment)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3818,6 +3831,11 @@ func (c *restClient) DeleteDeployment(ctx context.Context, req *configpb.DeleteD
 
 // ListRevisions lists Revisions of a deployment.
 func (c *restClient) ListRevisions(ctx context.Context, req *configpb.ListRevisionsRequest, opts ...gax.CallOption) *RevisionIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.config.v1.Config/ListRevisions")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/deployments/*}/revisions")
+	}
+	opts = append((*c.CallOptions).ListRevisions[0:len((*c.CallOptions).ListRevisions):len((*c.CallOptions).ListRevisions)], opts...)
 	it := &RevisionIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3860,7 +3878,10 @@ func (c *restClient) ListRevisions(ctx context.Context, req *configpb.ListRevisi
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3870,6 +3891,7 @@ func (c *restClient) ListRevisions(ctx context.Context, req *configpb.ListRevisi
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListRevisions")
@@ -4026,6 +4048,11 @@ func (c *restClient) GetResource(ctx context.Context, req *configpb.GetResourceR
 
 // ListResources lists Resources in a given revision.
 func (c *restClient) ListResources(ctx context.Context, req *configpb.ListResourcesRequest, opts ...gax.CallOption) *ResourceIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.config.v1.Config/ListResources")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/deployments/*/revisions/*}/resources")
+	}
+	opts = append((*c.CallOptions).ListResources[0:len((*c.CallOptions).ListResources):len((*c.CallOptions).ListResources)], opts...)
 	it := &ResourceIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -4068,7 +4095,10 @@ func (c *restClient) ListResources(ctx context.Context, req *configpb.ListResour
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -4078,6 +4108,7 @@ func (c *restClient) ListResources(ctx context.Context, req *configpb.ListResour
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListResources")
@@ -4343,6 +4374,7 @@ func (c *restClient) DeleteStatefile(ctx context.Context, req *configpb.DeleteSt
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.config.v1.Config/DeleteStatefile")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/deployments/*}:deleteState")
 	}
+	opts = append((*c.CallOptions).DeleteStatefile[0:len((*c.CallOptions).DeleteStatefile):len((*c.CallOptions).DeleteStatefile)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -4393,6 +4425,7 @@ func (c *restClient) LockDeployment(ctx context.Context, req *configpb.LockDeplo
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.config.v1.Config/LockDeployment")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/deployments/*}:lock")
 	}
+	opts = append((*c.CallOptions).LockDeployment[0:len((*c.CallOptions).LockDeployment):len((*c.CallOptions).LockDeployment)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -4465,6 +4498,7 @@ func (c *restClient) UnlockDeployment(ctx context.Context, req *configpb.UnlockD
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.config.v1.Config/UnlockDeployment")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/deployments/*}:unlock")
 	}
+	opts = append((*c.CallOptions).UnlockDeployment[0:len((*c.CallOptions).UnlockDeployment):len((*c.CallOptions).UnlockDeployment)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -4603,6 +4637,7 @@ func (c *restClient) CreatePreview(ctx context.Context, req *configpb.CreatePrev
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.config.v1.Config/CreatePreview")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/previews")
 	}
+	opts = append((*c.CallOptions).CreatePreview[0:len((*c.CallOptions).CreatePreview):len((*c.CallOptions).CreatePreview)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -4703,6 +4738,11 @@ func (c *restClient) GetPreview(ctx context.Context, req *configpb.GetPreviewReq
 // ListPreviews lists Previews in a given project and
 // location.
 func (c *restClient) ListPreviews(ctx context.Context, req *configpb.ListPreviewsRequest, opts ...gax.CallOption) *PreviewIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.config.v1.Config/ListPreviews")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/previews")
+	}
+	opts = append((*c.CallOptions).ListPreviews[0:len((*c.CallOptions).ListPreviews):len((*c.CallOptions).ListPreviews)], opts...)
 	it := &PreviewIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -4745,7 +4785,10 @@ func (c *restClient) ListPreviews(ctx context.Context, req *configpb.ListPreview
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -4755,6 +4798,7 @@ func (c *restClient) ListPreviews(ctx context.Context, req *configpb.ListPreview
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListPreviews")
@@ -4821,6 +4865,7 @@ func (c *restClient) DeletePreview(ctx context.Context, req *configpb.DeletePrev
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.config.v1.Config/DeletePreview")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/previews/*}")
 	}
+	opts = append((*c.CallOptions).DeletePreview[0:len((*c.CallOptions).DeletePreview):len((*c.CallOptions).DeletePreview)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -4927,6 +4972,11 @@ func (c *restClient) ExportPreviewResult(ctx context.Context, req *configpb.Expo
 // ListTerraformVersions lists TerraformVersions in a
 // given project and location.
 func (c *restClient) ListTerraformVersions(ctx context.Context, req *configpb.ListTerraformVersionsRequest, opts ...gax.CallOption) *TerraformVersionIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.config.v1.Config/ListTerraformVersions")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/terraformVersions")
+	}
+	opts = append((*c.CallOptions).ListTerraformVersions[0:len((*c.CallOptions).ListTerraformVersions):len((*c.CallOptions).ListTerraformVersions)], opts...)
 	it := &TerraformVersionIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -4969,7 +5019,10 @@ func (c *restClient) ListTerraformVersions(ctx context.Context, req *configpb.Li
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -4979,6 +5032,7 @@ func (c *restClient) ListTerraformVersions(ctx context.Context, req *configpb.Li
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListTerraformVersions")
@@ -5076,6 +5130,11 @@ func (c *restClient) GetTerraformVersion(ctx context.Context, req *configpb.GetT
 
 // ListResourceChanges lists ResourceChanges for a given preview.
 func (c *restClient) ListResourceChanges(ctx context.Context, req *configpb.ListResourceChangesRequest, opts ...gax.CallOption) *ResourceChangeIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.config.v1.Config/ListResourceChanges")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/previews/*}/resourceChanges")
+	}
+	opts = append((*c.CallOptions).ListResourceChanges[0:len((*c.CallOptions).ListResourceChanges):len((*c.CallOptions).ListResourceChanges)], opts...)
 	it := &ResourceChangeIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -5118,7 +5177,10 @@ func (c *restClient) ListResourceChanges(ctx context.Context, req *configpb.List
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -5128,6 +5190,7 @@ func (c *restClient) ListResourceChanges(ctx context.Context, req *configpb.List
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListResourceChanges")
@@ -5224,6 +5287,11 @@ func (c *restClient) GetResourceChange(ctx context.Context, req *configpb.GetRes
 
 // ListResourceDrifts list ResourceDrifts for a given preview.
 func (c *restClient) ListResourceDrifts(ctx context.Context, req *configpb.ListResourceDriftsRequest, opts ...gax.CallOption) *ResourceDriftIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.config.v1.Config/ListResourceDrifts")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/previews/*}/resourceDrifts")
+	}
+	opts = append((*c.CallOptions).ListResourceDrifts[0:len((*c.CallOptions).ListResourceDrifts):len((*c.CallOptions).ListResourceDrifts)], opts...)
 	it := &ResourceDriftIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -5266,7 +5334,10 @@ func (c *restClient) ListResourceDrifts(ctx context.Context, req *configpb.ListR
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -5276,6 +5347,7 @@ func (c *restClient) ListResourceDrifts(ctx context.Context, req *configpb.ListR
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListResourceDrifts")
@@ -5471,6 +5543,7 @@ func (c *restClient) UpdateAutoMigrationConfig(ctx context.Context, req *configp
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.config.v1.Config/UpdateAutoMigrationConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{auto_migration_config.name=projects/*/locations/*/autoMigrationConfig}")
 	}
+	opts = append((*c.CallOptions).UpdateAutoMigrationConfig[0:len((*c.CallOptions).UpdateAutoMigrationConfig):len((*c.CallOptions).UpdateAutoMigrationConfig)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -5609,6 +5682,7 @@ func (c *restClient) CreateDeploymentGroup(ctx context.Context, req *configpb.Cr
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.config.v1.Config/CreateDeploymentGroup")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/deploymentGroups")
 	}
+	opts = append((*c.CallOptions).CreateDeploymentGroup[0:len((*c.CallOptions).CreateDeploymentGroup):len((*c.CallOptions).CreateDeploymentGroup)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -5692,6 +5766,7 @@ func (c *restClient) UpdateDeploymentGroup(ctx context.Context, req *configpb.Up
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.config.v1.Config/UpdateDeploymentGroup")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{deployment_group.name=projects/*/locations/*/deploymentGroups/*}")
 	}
+	opts = append((*c.CallOptions).UpdateDeploymentGroup[0:len((*c.CallOptions).UpdateDeploymentGroup):len((*c.CallOptions).UpdateDeploymentGroup)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -5767,6 +5842,7 @@ func (c *restClient) DeleteDeploymentGroup(ctx context.Context, req *configpb.De
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.config.v1.Config/DeleteDeploymentGroup")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/deploymentGroups/*}")
 	}
+	opts = append((*c.CallOptions).DeleteDeploymentGroup[0:len((*c.CallOptions).DeleteDeploymentGroup):len((*c.CallOptions).DeleteDeploymentGroup)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -5807,6 +5883,11 @@ func (c *restClient) DeleteDeploymentGroup(ctx context.Context, req *configpb.De
 
 // ListDeploymentGroups list DeploymentGroups for a given project and location.
 func (c *restClient) ListDeploymentGroups(ctx context.Context, req *configpb.ListDeploymentGroupsRequest, opts ...gax.CallOption) *DeploymentGroupIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.config.v1.Config/ListDeploymentGroups")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/deploymentGroups")
+	}
+	opts = append((*c.CallOptions).ListDeploymentGroups[0:len((*c.CallOptions).ListDeploymentGroups):len((*c.CallOptions).ListDeploymentGroups)], opts...)
 	it := &DeploymentGroupIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -5849,7 +5930,10 @@ func (c *restClient) ListDeploymentGroups(ctx context.Context, req *configpb.Lis
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -5859,6 +5943,7 @@ func (c *restClient) ListDeploymentGroups(ctx context.Context, req *configpb.Lis
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListDeploymentGroups")
@@ -5937,6 +6022,7 @@ func (c *restClient) ProvisionDeploymentGroup(ctx context.Context, req *configpb
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.config.v1.Config/ProvisionDeploymentGroup")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/deploymentGroups/*}:provision")
 	}
+	opts = append((*c.CallOptions).ProvisionDeploymentGroup[0:len((*c.CallOptions).ProvisionDeploymentGroup):len((*c.CallOptions).ProvisionDeploymentGroup)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -6018,6 +6104,7 @@ func (c *restClient) DeprovisionDeploymentGroup(ctx context.Context, req *config
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.config.v1.Config/DeprovisionDeploymentGroup")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/deploymentGroups/*}:deprovision")
 	}
+	opts = append((*c.CallOptions).DeprovisionDeploymentGroup[0:len((*c.CallOptions).DeprovisionDeploymentGroup):len((*c.CallOptions).DeprovisionDeploymentGroup)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -6120,6 +6207,11 @@ func (c *restClient) GetDeploymentGroupRevision(ctx context.Context, req *config
 // DeploymentGroupRevisions
 // in a given DeploymentGroup.
 func (c *restClient) ListDeploymentGroupRevisions(ctx context.Context, req *configpb.ListDeploymentGroupRevisionsRequest, opts ...gax.CallOption) *DeploymentGroupRevisionIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.config.v1.Config/ListDeploymentGroupRevisions")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/deploymentGroups/*}/revisions")
+	}
+	opts = append((*c.CallOptions).ListDeploymentGroupRevisions[0:len((*c.CallOptions).ListDeploymentGroupRevisions):len((*c.CallOptions).ListDeploymentGroupRevisions)], opts...)
 	it := &DeploymentGroupRevisionIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -6156,7 +6248,10 @@ func (c *restClient) ListDeploymentGroupRevisions(ctx context.Context, req *conf
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -6166,6 +6261,7 @@ func (c *restClient) ListDeploymentGroupRevisions(ctx context.Context, req *conf
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListDeploymentGroupRevisions")
@@ -6277,6 +6373,11 @@ func (c *restClient) GetLocation(ctx context.Context, req *locationpb.GetLocatio
 // incorporated into the request path based on the specific service
 // implementation and version.
 func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.location.Locations/ListLocations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*}/locations")
+	}
+	opts = append((*c.CallOptions).ListLocations[0:len((*c.CallOptions).ListLocations):len((*c.CallOptions).ListLocations)], opts...)
 	it := &LocationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -6316,7 +6417,10 @@ func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLoca
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -6326,6 +6430,7 @@ func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLoca
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListLocations")
@@ -6598,6 +6703,7 @@ func (c *restClient) CancelOperation(ctx context.Context, req *longrunningpb.Can
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/CancelOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/operations/*}:cancel")
 	}
+	opts = append((*c.CallOptions).CancelOperation[0:len((*c.CallOptions).CancelOperation):len((*c.CallOptions).CancelOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -6642,6 +6748,7 @@ func (c *restClient) DeleteOperation(ctx context.Context, req *longrunningpb.Del
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/DeleteOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/operations/*}")
 	}
+	opts = append((*c.CallOptions).DeleteOperation[0:len((*c.CallOptions).DeleteOperation):len((*c.CallOptions).DeleteOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -6719,6 +6826,11 @@ func (c *restClient) GetOperation(ctx context.Context, req *longrunningpb.GetOpe
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*}/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -6761,7 +6873,10 @@ func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.List
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -6771,6 +6886,7 @@ func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.List
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

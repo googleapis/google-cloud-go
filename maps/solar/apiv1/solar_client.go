@@ -376,11 +376,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -397,9 +397,9 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.FindClosestBuildingInsights = append(callOpts.FindClosestBuildingInsights, gax.WithClientMetrics(metrics))
-		callOpts.GetDataLayers = append(callOpts.GetDataLayers, gax.WithClientMetrics(metrics))
-		callOpts.GetGeoTiff = append(callOpts.GetGeoTiff, gax.WithClientMetrics(metrics))
+		client.CallOptions.FindClosestBuildingInsights = append(client.CallOptions.FindClosestBuildingInsights, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetDataLayers = append(client.CallOptions.GetDataLayers, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetGeoTiff = append(client.CallOptions.GetGeoTiff, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -412,9 +412,9 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.FindClosestBuildingInsights = append(callOpts.FindClosestBuildingInsights, gax.WithClientTracing(tracing))
-		callOpts.GetDataLayers = append(callOpts.GetDataLayers, gax.WithClientTracing(tracing))
-		callOpts.GetGeoTiff = append(callOpts.GetGeoTiff, gax.WithClientTracing(tracing))
+		client.CallOptions.FindClosestBuildingInsights = append(client.CallOptions.FindClosestBuildingInsights, gax.WithClientTracing(tracing))
+		client.CallOptions.GetDataLayers = append(client.CallOptions.GetDataLayers, gax.WithClientTracing(tracing))
+		client.CallOptions.GetGeoTiff = append(client.CallOptions.GetGeoTiff, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -428,12 +428,13 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.FindClosestBuildingInsights = append(callOpts.FindClosestBuildingInsights, gax.WithClientLogging(logging))
-		callOpts.GetDataLayers = append(callOpts.GetDataLayers, gax.WithClientLogging(logging))
-		callOpts.GetGeoTiff = append(callOpts.GetGeoTiff, gax.WithClientLogging(logging))
+		client.CallOptions.FindClosestBuildingInsights = append(client.CallOptions.FindClosestBuildingInsights, gax.WithClientLogging(logging))
+		client.CallOptions.GetDataLayers = append(client.CallOptions.GetDataLayers, gax.WithClientLogging(logging))
+		client.CallOptions.GetGeoTiff = append(client.CallOptions.GetGeoTiff, gax.WithClientLogging(logging))
 	}
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRESTClientOptions() []option.ClientOption {

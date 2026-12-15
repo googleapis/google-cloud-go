@@ -320,11 +320,11 @@ func NewLfpMerchantStateRESTClient(ctx context.Context, opts ...option.ClientOpt
 		return nil, err
 	}
 
-	callOpts := defaultLfpMerchantStateRESTCallOptions()
+	client := LfpMerchantStateClient{CallOptions: defaultLfpMerchantStateRESTCallOptions()}
 	c := &lfpMerchantStateRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -341,7 +341,7 @@ func NewLfpMerchantStateRESTClient(ctx context.Context, opts ...option.ClientOpt
 			}),
 		)
 
-		callOpts.GetLfpMerchantState = append(callOpts.GetLfpMerchantState, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLfpMerchantState = append(client.CallOptions.GetLfpMerchantState, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -354,7 +354,7 @@ func NewLfpMerchantStateRESTClient(ctx context.Context, opts ...option.ClientOpt
 			}),
 		)
 
-		callOpts.GetLfpMerchantState = append(callOpts.GetLfpMerchantState, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLfpMerchantState = append(client.CallOptions.GetLfpMerchantState, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -368,10 +368,11 @@ func NewLfpMerchantStateRESTClient(ctx context.Context, opts ...option.ClientOpt
 			}),
 		)
 
-		callOpts.GetLfpMerchantState = append(callOpts.GetLfpMerchantState, gax.WithClientLogging(logging))
+		client.CallOptions.GetLfpMerchantState = append(client.CallOptions.GetLfpMerchantState, gax.WithClientLogging(logging))
 	}
 
-	return &LfpMerchantStateClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultLfpMerchantStateRESTClientOptions() []option.ClientOption {

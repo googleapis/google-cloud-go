@@ -1,5 +1,17 @@
 # Changes
 
+## [1.60.1](https://github.com/googleapis/google-cloud-go/compare/bigtable/v1.60.0...bigtable/v1.60.1) (2026-12-15)
+
+
+### Features
+
+* Update API sources and regenerate ([#21163](https://github.com/googleapis/google-cloud-go/issues/21163)) ([f88ab3e](https://github.com/googleapis/google-cloud-go/commit/f88ab3e71cc034f2c8ec2bab62f3827cafc01ad0))
+
+
+### Miscellaneous Chores
+
+* **bigtable:** Release 1.60.1 ([4825f76](https://github.com/googleapis/google-cloud-go/commit/4825f762134b4aa92fa8983295b296cd255f21df))
+
 ## [1.60.0](https://github.com/googleapis/google-cloud-go/compare/bigtable/v1.59.0...bigtable/v1.60.0) (2026-12-09)
 
 

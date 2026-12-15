@@ -435,9 +435,7 @@ func (r *Reader) Close() error {
 
 	if r.metricsState != nil {
 		r.metricsState.recordResponseBodySize(r.ctx, "ReadObject", atomic.LoadInt64(&r.bytesRead), err)
-		if r.metricsState.record != nil {
-			r.metricsState.record(err)
-		}
+		r.metricsState.recordOp(r.ctx, err)
 	}
 	endSpan(r.ctx, err)
 	return err
@@ -607,9 +605,7 @@ func (mrd *MultiRangeDownloader) Close() error {
 	spanCtx := mrd.impl.getSpanCtx()
 	if state := metricsStateFromContext(spanCtx); state != nil {
 		state.recordResponseBodySize(spanCtx, "ReadObject", mrd.impl.getBytesRead(), err)
-		if state.record != nil {
-			state.record(err)
-		}
+		state.recordOp(spanCtx, err)
 	}
 	endSpan(spanCtx, err)
 	return err

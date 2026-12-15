@@ -489,11 +489,11 @@ func NewPolicyTagManagerRESTClient(ctx context.Context, opts ...option.ClientOpt
 		return nil, err
 	}
 
-	callOpts := defaultPolicyTagManagerRESTCallOptions()
+	client := PolicyTagManagerClient{CallOptions: defaultPolicyTagManagerRESTCallOptions()}
 	c := &policyTagManagerRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -510,19 +510,19 @@ func NewPolicyTagManagerRESTClient(ctx context.Context, opts ...option.ClientOpt
 			}),
 		)
 
-		callOpts.CreateTaxonomy = append(callOpts.CreateTaxonomy, gax.WithClientMetrics(metrics))
-		callOpts.DeleteTaxonomy = append(callOpts.DeleteTaxonomy, gax.WithClientMetrics(metrics))
-		callOpts.UpdateTaxonomy = append(callOpts.UpdateTaxonomy, gax.WithClientMetrics(metrics))
-		callOpts.ListTaxonomies = append(callOpts.ListTaxonomies, gax.WithClientMetrics(metrics))
-		callOpts.GetTaxonomy = append(callOpts.GetTaxonomy, gax.WithClientMetrics(metrics))
-		callOpts.CreatePolicyTag = append(callOpts.CreatePolicyTag, gax.WithClientMetrics(metrics))
-		callOpts.DeletePolicyTag = append(callOpts.DeletePolicyTag, gax.WithClientMetrics(metrics))
-		callOpts.UpdatePolicyTag = append(callOpts.UpdatePolicyTag, gax.WithClientMetrics(metrics))
-		callOpts.ListPolicyTags = append(callOpts.ListPolicyTags, gax.WithClientMetrics(metrics))
-		callOpts.GetPolicyTag = append(callOpts.GetPolicyTag, gax.WithClientMetrics(metrics))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateTaxonomy = append(client.CallOptions.CreateTaxonomy, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteTaxonomy = append(client.CallOptions.DeleteTaxonomy, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateTaxonomy = append(client.CallOptions.UpdateTaxonomy, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListTaxonomies = append(client.CallOptions.ListTaxonomies, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetTaxonomy = append(client.CallOptions.GetTaxonomy, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreatePolicyTag = append(client.CallOptions.CreatePolicyTag, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeletePolicyTag = append(client.CallOptions.DeletePolicyTag, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdatePolicyTag = append(client.CallOptions.UpdatePolicyTag, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListPolicyTags = append(client.CallOptions.ListPolicyTags, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetPolicyTag = append(client.CallOptions.GetPolicyTag, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -535,19 +535,19 @@ func NewPolicyTagManagerRESTClient(ctx context.Context, opts ...option.ClientOpt
 			}),
 		)
 
-		callOpts.CreateTaxonomy = append(callOpts.CreateTaxonomy, gax.WithClientTracing(tracing))
-		callOpts.DeleteTaxonomy = append(callOpts.DeleteTaxonomy, gax.WithClientTracing(tracing))
-		callOpts.UpdateTaxonomy = append(callOpts.UpdateTaxonomy, gax.WithClientTracing(tracing))
-		callOpts.ListTaxonomies = append(callOpts.ListTaxonomies, gax.WithClientTracing(tracing))
-		callOpts.GetTaxonomy = append(callOpts.GetTaxonomy, gax.WithClientTracing(tracing))
-		callOpts.CreatePolicyTag = append(callOpts.CreatePolicyTag, gax.WithClientTracing(tracing))
-		callOpts.DeletePolicyTag = append(callOpts.DeletePolicyTag, gax.WithClientTracing(tracing))
-		callOpts.UpdatePolicyTag = append(callOpts.UpdatePolicyTag, gax.WithClientTracing(tracing))
-		callOpts.ListPolicyTags = append(callOpts.ListPolicyTags, gax.WithClientTracing(tracing))
-		callOpts.GetPolicyTag = append(callOpts.GetPolicyTag, gax.WithClientTracing(tracing))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateTaxonomy = append(client.CallOptions.CreateTaxonomy, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteTaxonomy = append(client.CallOptions.DeleteTaxonomy, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateTaxonomy = append(client.CallOptions.UpdateTaxonomy, gax.WithClientTracing(tracing))
+		client.CallOptions.ListTaxonomies = append(client.CallOptions.ListTaxonomies, gax.WithClientTracing(tracing))
+		client.CallOptions.GetTaxonomy = append(client.CallOptions.GetTaxonomy, gax.WithClientTracing(tracing))
+		client.CallOptions.CreatePolicyTag = append(client.CallOptions.CreatePolicyTag, gax.WithClientTracing(tracing))
+		client.CallOptions.DeletePolicyTag = append(client.CallOptions.DeletePolicyTag, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdatePolicyTag = append(client.CallOptions.UpdatePolicyTag, gax.WithClientTracing(tracing))
+		client.CallOptions.ListPolicyTags = append(client.CallOptions.ListPolicyTags, gax.WithClientTracing(tracing))
+		client.CallOptions.GetPolicyTag = append(client.CallOptions.GetPolicyTag, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -561,22 +561,23 @@ func NewPolicyTagManagerRESTClient(ctx context.Context, opts ...option.ClientOpt
 			}),
 		)
 
-		callOpts.CreateTaxonomy = append(callOpts.CreateTaxonomy, gax.WithClientLogging(logging))
-		callOpts.DeleteTaxonomy = append(callOpts.DeleteTaxonomy, gax.WithClientLogging(logging))
-		callOpts.UpdateTaxonomy = append(callOpts.UpdateTaxonomy, gax.WithClientLogging(logging))
-		callOpts.ListTaxonomies = append(callOpts.ListTaxonomies, gax.WithClientLogging(logging))
-		callOpts.GetTaxonomy = append(callOpts.GetTaxonomy, gax.WithClientLogging(logging))
-		callOpts.CreatePolicyTag = append(callOpts.CreatePolicyTag, gax.WithClientLogging(logging))
-		callOpts.DeletePolicyTag = append(callOpts.DeletePolicyTag, gax.WithClientLogging(logging))
-		callOpts.UpdatePolicyTag = append(callOpts.UpdatePolicyTag, gax.WithClientLogging(logging))
-		callOpts.ListPolicyTags = append(callOpts.ListPolicyTags, gax.WithClientLogging(logging))
-		callOpts.GetPolicyTag = append(callOpts.GetPolicyTag, gax.WithClientLogging(logging))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientLogging(logging))
+		client.CallOptions.CreateTaxonomy = append(client.CallOptions.CreateTaxonomy, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteTaxonomy = append(client.CallOptions.DeleteTaxonomy, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateTaxonomy = append(client.CallOptions.UpdateTaxonomy, gax.WithClientLogging(logging))
+		client.CallOptions.ListTaxonomies = append(client.CallOptions.ListTaxonomies, gax.WithClientLogging(logging))
+		client.CallOptions.GetTaxonomy = append(client.CallOptions.GetTaxonomy, gax.WithClientLogging(logging))
+		client.CallOptions.CreatePolicyTag = append(client.CallOptions.CreatePolicyTag, gax.WithClientLogging(logging))
+		client.CallOptions.DeletePolicyTag = append(client.CallOptions.DeletePolicyTag, gax.WithClientLogging(logging))
+		client.CallOptions.UpdatePolicyTag = append(client.CallOptions.UpdatePolicyTag, gax.WithClientLogging(logging))
+		client.CallOptions.ListPolicyTags = append(client.CallOptions.ListPolicyTags, gax.WithClientLogging(logging))
+		client.CallOptions.GetPolicyTag = append(client.CallOptions.GetPolicyTag, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
 	}
 
-	return &PolicyTagManagerClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultPolicyTagManagerRESTClientOptions() []option.ClientOption {
@@ -1022,6 +1023,7 @@ func (c *policyTagManagerRESTClient) DeleteTaxonomy(ctx context.Context, req *da
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.datacatalog.v1beta1.PolicyTagManager/DeleteTaxonomy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/taxonomies/*}")
 	}
+	opts = append((*c.CallOptions).DeleteTaxonomy[0:len((*c.CallOptions).DeleteTaxonomy):len((*c.CallOptions).DeleteTaxonomy)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1113,6 +1115,11 @@ func (c *policyTagManagerRESTClient) UpdateTaxonomy(ctx context.Context, req *da
 // ListTaxonomies lists all taxonomies in a project in a particular location that the caller
 // has permission to view.
 func (c *policyTagManagerRESTClient) ListTaxonomies(ctx context.Context, req *datacatalogpb.ListTaxonomiesRequest, opts ...gax.CallOption) *TaxonomyIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.datacatalog.v1beta1.PolicyTagManager/ListTaxonomies")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*}/taxonomies")
+	}
+	opts = append((*c.CallOptions).ListTaxonomies[0:len((*c.CallOptions).ListTaxonomies):len((*c.CallOptions).ListTaxonomies)], opts...)
 	it := &TaxonomyIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1151,7 +1158,10 @@ func (c *policyTagManagerRESTClient) ListTaxonomies(ctx context.Context, req *da
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1161,6 +1171,7 @@ func (c *policyTagManagerRESTClient) ListTaxonomies(ctx context.Context, req *da
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListTaxonomies")
@@ -1334,6 +1345,7 @@ func (c *policyTagManagerRESTClient) DeletePolicyTag(ctx context.Context, req *d
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.datacatalog.v1beta1.PolicyTagManager/DeletePolicyTag")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/taxonomies/*/policyTags/*}")
 	}
+	opts = append((*c.CallOptions).DeletePolicyTag[0:len((*c.CallOptions).DeletePolicyTag):len((*c.CallOptions).DeletePolicyTag)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1424,6 +1436,11 @@ func (c *policyTagManagerRESTClient) UpdatePolicyTag(ctx context.Context, req *d
 
 // ListPolicyTags lists all policy tags in a taxonomy.
 func (c *policyTagManagerRESTClient) ListPolicyTags(ctx context.Context, req *datacatalogpb.ListPolicyTagsRequest, opts ...gax.CallOption) *PolicyTagIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.datacatalog.v1beta1.PolicyTagManager/ListPolicyTags")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*/taxonomies/*}/policyTags")
+	}
+	opts = append((*c.CallOptions).ListPolicyTags[0:len((*c.CallOptions).ListPolicyTags):len((*c.CallOptions).ListPolicyTags)], opts...)
 	it := &PolicyTagIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1459,7 +1476,10 @@ func (c *policyTagManagerRESTClient) ListPolicyTags(ctx context.Context, req *da
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1469,6 +1489,7 @@ func (c *policyTagManagerRESTClient) ListPolicyTags(ctx context.Context, req *da
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListPolicyTags")

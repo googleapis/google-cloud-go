@@ -485,11 +485,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -506,12 +506,12 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.GetDataSource = append(callOpts.GetDataSource, gax.WithClientMetrics(metrics))
-		callOpts.ListDataSources = append(callOpts.ListDataSources, gax.WithClientMetrics(metrics))
-		callOpts.CreateDataSource = append(callOpts.CreateDataSource, gax.WithClientMetrics(metrics))
-		callOpts.UpdateDataSource = append(callOpts.UpdateDataSource, gax.WithClientMetrics(metrics))
-		callOpts.DeleteDataSource = append(callOpts.DeleteDataSource, gax.WithClientMetrics(metrics))
-		callOpts.FetchDataSource = append(callOpts.FetchDataSource, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetDataSource = append(client.CallOptions.GetDataSource, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListDataSources = append(client.CallOptions.ListDataSources, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateDataSource = append(client.CallOptions.CreateDataSource, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateDataSource = append(client.CallOptions.UpdateDataSource, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteDataSource = append(client.CallOptions.DeleteDataSource, gax.WithClientMetrics(metrics))
+		client.CallOptions.FetchDataSource = append(client.CallOptions.FetchDataSource, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -524,12 +524,12 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.GetDataSource = append(callOpts.GetDataSource, gax.WithClientTracing(tracing))
-		callOpts.ListDataSources = append(callOpts.ListDataSources, gax.WithClientTracing(tracing))
-		callOpts.CreateDataSource = append(callOpts.CreateDataSource, gax.WithClientTracing(tracing))
-		callOpts.UpdateDataSource = append(callOpts.UpdateDataSource, gax.WithClientTracing(tracing))
-		callOpts.DeleteDataSource = append(callOpts.DeleteDataSource, gax.WithClientTracing(tracing))
-		callOpts.FetchDataSource = append(callOpts.FetchDataSource, gax.WithClientTracing(tracing))
+		client.CallOptions.GetDataSource = append(client.CallOptions.GetDataSource, gax.WithClientTracing(tracing))
+		client.CallOptions.ListDataSources = append(client.CallOptions.ListDataSources, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateDataSource = append(client.CallOptions.CreateDataSource, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateDataSource = append(client.CallOptions.UpdateDataSource, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteDataSource = append(client.CallOptions.DeleteDataSource, gax.WithClientTracing(tracing))
+		client.CallOptions.FetchDataSource = append(client.CallOptions.FetchDataSource, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -543,15 +543,16 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.GetDataSource = append(callOpts.GetDataSource, gax.WithClientLogging(logging))
-		callOpts.ListDataSources = append(callOpts.ListDataSources, gax.WithClientLogging(logging))
-		callOpts.CreateDataSource = append(callOpts.CreateDataSource, gax.WithClientLogging(logging))
-		callOpts.UpdateDataSource = append(callOpts.UpdateDataSource, gax.WithClientLogging(logging))
-		callOpts.DeleteDataSource = append(callOpts.DeleteDataSource, gax.WithClientLogging(logging))
-		callOpts.FetchDataSource = append(callOpts.FetchDataSource, gax.WithClientLogging(logging))
+		client.CallOptions.GetDataSource = append(client.CallOptions.GetDataSource, gax.WithClientLogging(logging))
+		client.CallOptions.ListDataSources = append(client.CallOptions.ListDataSources, gax.WithClientLogging(logging))
+		client.CallOptions.CreateDataSource = append(client.CallOptions.CreateDataSource, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateDataSource = append(client.CallOptions.UpdateDataSource, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteDataSource = append(client.CallOptions.DeleteDataSource, gax.WithClientLogging(logging))
+		client.CallOptions.FetchDataSource = append(client.CallOptions.FetchDataSource, gax.WithClientLogging(logging))
 	}
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRESTClientOptions() []option.ClientOption {
@@ -798,6 +799,11 @@ func (c *restClient) GetDataSource(ctx context.Context, req *datasourcespb.GetDa
 
 // ListDataSources lists the configurations for data sources for the given account.
 func (c *restClient) ListDataSources(ctx context.Context, req *datasourcespb.ListDataSourcesRequest, opts ...gax.CallOption) *DataSourceIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.shopping.merchant.datasources.v1.DataSourcesService/ListDataSources")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/datasources/v1/{parent=accounts/*}/dataSources")
+	}
+	opts = append((*c.CallOptions).ListDataSources[0:len((*c.CallOptions).ListDataSources):len((*c.CallOptions).ListDataSources)], opts...)
 	it := &DataSourceIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -834,7 +840,10 @@ func (c *restClient) ListDataSources(ctx context.Context, req *datasourcespb.Lis
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -844,6 +853,7 @@ func (c *restClient) ListDataSources(ctx context.Context, req *datasourcespb.Lis
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListDataSources")
@@ -1048,6 +1058,7 @@ func (c *restClient) DeleteDataSource(ctx context.Context, req *datasourcespb.De
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.shopping.merchant.datasources.v1.DataSourcesService/DeleteDataSource")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/datasources/v1/{name=accounts/*/dataSources/*}")
 	}
+	opts = append((*c.CallOptions).DeleteDataSource[0:len((*c.CallOptions).DeleteDataSource):len((*c.CallOptions).DeleteDataSource)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1102,6 +1113,7 @@ func (c *restClient) FetchDataSource(ctx context.Context, req *datasourcespb.Fet
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.shopping.merchant.datasources.v1.DataSourcesService/FetchDataSource")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/datasources/v1/{name=accounts/*/dataSources/*}:fetch")
 	}
+	opts = append((*c.CallOptions).FetchDataSource[0:len((*c.CallOptions).FetchDataSource):len((*c.CallOptions).FetchDataSource)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path

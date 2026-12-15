@@ -121,7 +121,6 @@ func defaultBigQueryReadRESTCallOptions() *BigQueryReadCallOptions {
 			}),
 		},
 		ReadRows: []gax.CallOption{
-			gax.WithTimeout(86400000 * time.Millisecond),
 			gax.WithRetry(func() gax.Retryer {
 				return gax.OnHTTPCodes(gax.Backoff{
 					Initial:    100 * time.Millisecond,
@@ -427,11 +426,11 @@ func NewBigQueryReadRESTClient(ctx context.Context, opts ...option.ClientOption)
 		return nil, err
 	}
 
-	callOpts := defaultBigQueryReadRESTCallOptions()
+	client := BigQueryReadClient{CallOptions: defaultBigQueryReadRESTCallOptions()}
 	c := &bigQueryReadRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -448,9 +447,9 @@ func NewBigQueryReadRESTClient(ctx context.Context, opts ...option.ClientOption)
 			}),
 		)
 
-		callOpts.CreateReadSession = append(callOpts.CreateReadSession, gax.WithClientMetrics(metrics))
-		callOpts.ReadRows = append(callOpts.ReadRows, gax.WithClientMetrics(metrics))
-		callOpts.SplitReadStream = append(callOpts.SplitReadStream, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateReadSession = append(client.CallOptions.CreateReadSession, gax.WithClientMetrics(metrics))
+		client.CallOptions.ReadRows = append(client.CallOptions.ReadRows, gax.WithClientMetrics(metrics))
+		client.CallOptions.SplitReadStream = append(client.CallOptions.SplitReadStream, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -463,9 +462,9 @@ func NewBigQueryReadRESTClient(ctx context.Context, opts ...option.ClientOption)
 			}),
 		)
 
-		callOpts.CreateReadSession = append(callOpts.CreateReadSession, gax.WithClientTracing(tracing))
-		callOpts.ReadRows = append(callOpts.ReadRows, gax.WithClientTracing(tracing))
-		callOpts.SplitReadStream = append(callOpts.SplitReadStream, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateReadSession = append(client.CallOptions.CreateReadSession, gax.WithClientTracing(tracing))
+		client.CallOptions.ReadRows = append(client.CallOptions.ReadRows, gax.WithClientTracing(tracing))
+		client.CallOptions.SplitReadStream = append(client.CallOptions.SplitReadStream, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -479,12 +478,13 @@ func NewBigQueryReadRESTClient(ctx context.Context, opts ...option.ClientOption)
 			}),
 		)
 
-		callOpts.CreateReadSession = append(callOpts.CreateReadSession, gax.WithClientLogging(logging))
-		callOpts.ReadRows = append(callOpts.ReadRows, gax.WithClientLogging(logging))
-		callOpts.SplitReadStream = append(callOpts.SplitReadStream, gax.WithClientLogging(logging))
+		client.CallOptions.CreateReadSession = append(client.CallOptions.CreateReadSession, gax.WithClientLogging(logging))
+		client.CallOptions.ReadRows = append(client.CallOptions.ReadRows, gax.WithClientLogging(logging))
+		client.CallOptions.SplitReadStream = append(client.CallOptions.SplitReadStream, gax.WithClientLogging(logging))
 	}
 
-	return &BigQueryReadClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultBigQueryReadRESTClientOptions() []option.ClientOption {
@@ -703,6 +703,7 @@ func (c *bigQueryReadRESTClient) ReadRows(ctx context.Context, req *storagepb.Re
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.storage.v1beta2.BigQueryRead/ReadRows")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta2/{read_stream=projects/*/locations/*/sessions/*/streams/*}")
 	}
+	opts = append((*c.CallOptions).ReadRows[0:len((*c.CallOptions).ReadRows):len((*c.CallOptions).ReadRows)], opts...)
 	var streamClient *readRowsRESTStreamClient
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {

@@ -862,11 +862,11 @@ func NewManagedSchemaRegistryRESTClient(ctx context.Context, opts ...option.Clie
 		return nil, err
 	}
 
-	callOpts := defaultManagedSchemaRegistryRESTCallOptions()
+	client := ManagedSchemaRegistryClient{CallOptions: defaultManagedSchemaRegistryRESTCallOptions()}
 	c := &managedSchemaRegistryRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -883,39 +883,39 @@ func NewManagedSchemaRegistryRESTClient(ctx context.Context, opts ...option.Clie
 			}),
 		)
 
-		callOpts.GetSchemaRegistry = append(callOpts.GetSchemaRegistry, gax.WithClientMetrics(metrics))
-		callOpts.ListSchemaRegistries = append(callOpts.ListSchemaRegistries, gax.WithClientMetrics(metrics))
-		callOpts.CreateSchemaRegistry = append(callOpts.CreateSchemaRegistry, gax.WithClientMetrics(metrics))
-		callOpts.DeleteSchemaRegistry = append(callOpts.DeleteSchemaRegistry, gax.WithClientMetrics(metrics))
-		callOpts.GetContext = append(callOpts.GetContext, gax.WithClientMetrics(metrics))
-		callOpts.ListContexts = append(callOpts.ListContexts, gax.WithClientMetrics(metrics))
-		callOpts.GetSchema = append(callOpts.GetSchema, gax.WithClientMetrics(metrics))
-		callOpts.GetRawSchema = append(callOpts.GetRawSchema, gax.WithClientMetrics(metrics))
-		callOpts.ListSchemaVersions = append(callOpts.ListSchemaVersions, gax.WithClientMetrics(metrics))
-		callOpts.ListSchemaTypes = append(callOpts.ListSchemaTypes, gax.WithClientMetrics(metrics))
-		callOpts.ListSubjects = append(callOpts.ListSubjects, gax.WithClientMetrics(metrics))
-		callOpts.ListSubjectsBySchemaId = append(callOpts.ListSubjectsBySchemaId, gax.WithClientMetrics(metrics))
-		callOpts.DeleteSubject = append(callOpts.DeleteSubject, gax.WithClientMetrics(metrics))
-		callOpts.LookupVersion = append(callOpts.LookupVersion, gax.WithClientMetrics(metrics))
-		callOpts.GetVersion = append(callOpts.GetVersion, gax.WithClientMetrics(metrics))
-		callOpts.GetRawSchemaVersion = append(callOpts.GetRawSchemaVersion, gax.WithClientMetrics(metrics))
-		callOpts.ListVersions = append(callOpts.ListVersions, gax.WithClientMetrics(metrics))
-		callOpts.CreateVersion = append(callOpts.CreateVersion, gax.WithClientMetrics(metrics))
-		callOpts.DeleteVersion = append(callOpts.DeleteVersion, gax.WithClientMetrics(metrics))
-		callOpts.ListReferencedSchemas = append(callOpts.ListReferencedSchemas, gax.WithClientMetrics(metrics))
-		callOpts.CheckCompatibility = append(callOpts.CheckCompatibility, gax.WithClientMetrics(metrics))
-		callOpts.GetSchemaConfig = append(callOpts.GetSchemaConfig, gax.WithClientMetrics(metrics))
-		callOpts.UpdateSchemaConfig = append(callOpts.UpdateSchemaConfig, gax.WithClientMetrics(metrics))
-		callOpts.DeleteSchemaConfig = append(callOpts.DeleteSchemaConfig, gax.WithClientMetrics(metrics))
-		callOpts.GetSchemaMode = append(callOpts.GetSchemaMode, gax.WithClientMetrics(metrics))
-		callOpts.UpdateSchemaMode = append(callOpts.UpdateSchemaMode, gax.WithClientMetrics(metrics))
-		callOpts.DeleteSchemaMode = append(callOpts.DeleteSchemaMode, gax.WithClientMetrics(metrics))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientMetrics(metrics))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientMetrics(metrics))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientMetrics(metrics))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetSchemaRegistry = append(client.CallOptions.GetSchemaRegistry, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListSchemaRegistries = append(client.CallOptions.ListSchemaRegistries, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateSchemaRegistry = append(client.CallOptions.CreateSchemaRegistry, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteSchemaRegistry = append(client.CallOptions.DeleteSchemaRegistry, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetContext = append(client.CallOptions.GetContext, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListContexts = append(client.CallOptions.ListContexts, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetSchema = append(client.CallOptions.GetSchema, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetRawSchema = append(client.CallOptions.GetRawSchema, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListSchemaVersions = append(client.CallOptions.ListSchemaVersions, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListSchemaTypes = append(client.CallOptions.ListSchemaTypes, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListSubjects = append(client.CallOptions.ListSubjects, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListSubjectsBySchemaId = append(client.CallOptions.ListSubjectsBySchemaId, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteSubject = append(client.CallOptions.DeleteSubject, gax.WithClientMetrics(metrics))
+		client.CallOptions.LookupVersion = append(client.CallOptions.LookupVersion, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetVersion = append(client.CallOptions.GetVersion, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetRawSchemaVersion = append(client.CallOptions.GetRawSchemaVersion, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListVersions = append(client.CallOptions.ListVersions, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateVersion = append(client.CallOptions.CreateVersion, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteVersion = append(client.CallOptions.DeleteVersion, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListReferencedSchemas = append(client.CallOptions.ListReferencedSchemas, gax.WithClientMetrics(metrics))
+		client.CallOptions.CheckCompatibility = append(client.CallOptions.CheckCompatibility, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetSchemaConfig = append(client.CallOptions.GetSchemaConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateSchemaConfig = append(client.CallOptions.UpdateSchemaConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteSchemaConfig = append(client.CallOptions.DeleteSchemaConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetSchemaMode = append(client.CallOptions.GetSchemaMode, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateSchemaMode = append(client.CallOptions.UpdateSchemaMode, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteSchemaMode = append(client.CallOptions.DeleteSchemaMode, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -928,39 +928,39 @@ func NewManagedSchemaRegistryRESTClient(ctx context.Context, opts ...option.Clie
 			}),
 		)
 
-		callOpts.GetSchemaRegistry = append(callOpts.GetSchemaRegistry, gax.WithClientTracing(tracing))
-		callOpts.ListSchemaRegistries = append(callOpts.ListSchemaRegistries, gax.WithClientTracing(tracing))
-		callOpts.CreateSchemaRegistry = append(callOpts.CreateSchemaRegistry, gax.WithClientTracing(tracing))
-		callOpts.DeleteSchemaRegistry = append(callOpts.DeleteSchemaRegistry, gax.WithClientTracing(tracing))
-		callOpts.GetContext = append(callOpts.GetContext, gax.WithClientTracing(tracing))
-		callOpts.ListContexts = append(callOpts.ListContexts, gax.WithClientTracing(tracing))
-		callOpts.GetSchema = append(callOpts.GetSchema, gax.WithClientTracing(tracing))
-		callOpts.GetRawSchema = append(callOpts.GetRawSchema, gax.WithClientTracing(tracing))
-		callOpts.ListSchemaVersions = append(callOpts.ListSchemaVersions, gax.WithClientTracing(tracing))
-		callOpts.ListSchemaTypes = append(callOpts.ListSchemaTypes, gax.WithClientTracing(tracing))
-		callOpts.ListSubjects = append(callOpts.ListSubjects, gax.WithClientTracing(tracing))
-		callOpts.ListSubjectsBySchemaId = append(callOpts.ListSubjectsBySchemaId, gax.WithClientTracing(tracing))
-		callOpts.DeleteSubject = append(callOpts.DeleteSubject, gax.WithClientTracing(tracing))
-		callOpts.LookupVersion = append(callOpts.LookupVersion, gax.WithClientTracing(tracing))
-		callOpts.GetVersion = append(callOpts.GetVersion, gax.WithClientTracing(tracing))
-		callOpts.GetRawSchemaVersion = append(callOpts.GetRawSchemaVersion, gax.WithClientTracing(tracing))
-		callOpts.ListVersions = append(callOpts.ListVersions, gax.WithClientTracing(tracing))
-		callOpts.CreateVersion = append(callOpts.CreateVersion, gax.WithClientTracing(tracing))
-		callOpts.DeleteVersion = append(callOpts.DeleteVersion, gax.WithClientTracing(tracing))
-		callOpts.ListReferencedSchemas = append(callOpts.ListReferencedSchemas, gax.WithClientTracing(tracing))
-		callOpts.CheckCompatibility = append(callOpts.CheckCompatibility, gax.WithClientTracing(tracing))
-		callOpts.GetSchemaConfig = append(callOpts.GetSchemaConfig, gax.WithClientTracing(tracing))
-		callOpts.UpdateSchemaConfig = append(callOpts.UpdateSchemaConfig, gax.WithClientTracing(tracing))
-		callOpts.DeleteSchemaConfig = append(callOpts.DeleteSchemaConfig, gax.WithClientTracing(tracing))
-		callOpts.GetSchemaMode = append(callOpts.GetSchemaMode, gax.WithClientTracing(tracing))
-		callOpts.UpdateSchemaMode = append(callOpts.UpdateSchemaMode, gax.WithClientTracing(tracing))
-		callOpts.DeleteSchemaMode = append(callOpts.DeleteSchemaMode, gax.WithClientTracing(tracing))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientTracing(tracing))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientTracing(tracing))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientTracing(tracing))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.GetSchemaRegistry = append(client.CallOptions.GetSchemaRegistry, gax.WithClientTracing(tracing))
+		client.CallOptions.ListSchemaRegistries = append(client.CallOptions.ListSchemaRegistries, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateSchemaRegistry = append(client.CallOptions.CreateSchemaRegistry, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteSchemaRegistry = append(client.CallOptions.DeleteSchemaRegistry, gax.WithClientTracing(tracing))
+		client.CallOptions.GetContext = append(client.CallOptions.GetContext, gax.WithClientTracing(tracing))
+		client.CallOptions.ListContexts = append(client.CallOptions.ListContexts, gax.WithClientTracing(tracing))
+		client.CallOptions.GetSchema = append(client.CallOptions.GetSchema, gax.WithClientTracing(tracing))
+		client.CallOptions.GetRawSchema = append(client.CallOptions.GetRawSchema, gax.WithClientTracing(tracing))
+		client.CallOptions.ListSchemaVersions = append(client.CallOptions.ListSchemaVersions, gax.WithClientTracing(tracing))
+		client.CallOptions.ListSchemaTypes = append(client.CallOptions.ListSchemaTypes, gax.WithClientTracing(tracing))
+		client.CallOptions.ListSubjects = append(client.CallOptions.ListSubjects, gax.WithClientTracing(tracing))
+		client.CallOptions.ListSubjectsBySchemaId = append(client.CallOptions.ListSubjectsBySchemaId, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteSubject = append(client.CallOptions.DeleteSubject, gax.WithClientTracing(tracing))
+		client.CallOptions.LookupVersion = append(client.CallOptions.LookupVersion, gax.WithClientTracing(tracing))
+		client.CallOptions.GetVersion = append(client.CallOptions.GetVersion, gax.WithClientTracing(tracing))
+		client.CallOptions.GetRawSchemaVersion = append(client.CallOptions.GetRawSchemaVersion, gax.WithClientTracing(tracing))
+		client.CallOptions.ListVersions = append(client.CallOptions.ListVersions, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateVersion = append(client.CallOptions.CreateVersion, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteVersion = append(client.CallOptions.DeleteVersion, gax.WithClientTracing(tracing))
+		client.CallOptions.ListReferencedSchemas = append(client.CallOptions.ListReferencedSchemas, gax.WithClientTracing(tracing))
+		client.CallOptions.CheckCompatibility = append(client.CallOptions.CheckCompatibility, gax.WithClientTracing(tracing))
+		client.CallOptions.GetSchemaConfig = append(client.CallOptions.GetSchemaConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateSchemaConfig = append(client.CallOptions.UpdateSchemaConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteSchemaConfig = append(client.CallOptions.DeleteSchemaConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.GetSchemaMode = append(client.CallOptions.GetSchemaMode, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateSchemaMode = append(client.CallOptions.UpdateSchemaMode, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteSchemaMode = append(client.CallOptions.DeleteSchemaMode, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -974,42 +974,43 @@ func NewManagedSchemaRegistryRESTClient(ctx context.Context, opts ...option.Clie
 			}),
 		)
 
-		callOpts.GetSchemaRegistry = append(callOpts.GetSchemaRegistry, gax.WithClientLogging(logging))
-		callOpts.ListSchemaRegistries = append(callOpts.ListSchemaRegistries, gax.WithClientLogging(logging))
-		callOpts.CreateSchemaRegistry = append(callOpts.CreateSchemaRegistry, gax.WithClientLogging(logging))
-		callOpts.DeleteSchemaRegistry = append(callOpts.DeleteSchemaRegistry, gax.WithClientLogging(logging))
-		callOpts.GetContext = append(callOpts.GetContext, gax.WithClientLogging(logging))
-		callOpts.ListContexts = append(callOpts.ListContexts, gax.WithClientLogging(logging))
-		callOpts.GetSchema = append(callOpts.GetSchema, gax.WithClientLogging(logging))
-		callOpts.GetRawSchema = append(callOpts.GetRawSchema, gax.WithClientLogging(logging))
-		callOpts.ListSchemaVersions = append(callOpts.ListSchemaVersions, gax.WithClientLogging(logging))
-		callOpts.ListSchemaTypes = append(callOpts.ListSchemaTypes, gax.WithClientLogging(logging))
-		callOpts.ListSubjects = append(callOpts.ListSubjects, gax.WithClientLogging(logging))
-		callOpts.ListSubjectsBySchemaId = append(callOpts.ListSubjectsBySchemaId, gax.WithClientLogging(logging))
-		callOpts.DeleteSubject = append(callOpts.DeleteSubject, gax.WithClientLogging(logging))
-		callOpts.LookupVersion = append(callOpts.LookupVersion, gax.WithClientLogging(logging))
-		callOpts.GetVersion = append(callOpts.GetVersion, gax.WithClientLogging(logging))
-		callOpts.GetRawSchemaVersion = append(callOpts.GetRawSchemaVersion, gax.WithClientLogging(logging))
-		callOpts.ListVersions = append(callOpts.ListVersions, gax.WithClientLogging(logging))
-		callOpts.CreateVersion = append(callOpts.CreateVersion, gax.WithClientLogging(logging))
-		callOpts.DeleteVersion = append(callOpts.DeleteVersion, gax.WithClientLogging(logging))
-		callOpts.ListReferencedSchemas = append(callOpts.ListReferencedSchemas, gax.WithClientLogging(logging))
-		callOpts.CheckCompatibility = append(callOpts.CheckCompatibility, gax.WithClientLogging(logging))
-		callOpts.GetSchemaConfig = append(callOpts.GetSchemaConfig, gax.WithClientLogging(logging))
-		callOpts.UpdateSchemaConfig = append(callOpts.UpdateSchemaConfig, gax.WithClientLogging(logging))
-		callOpts.DeleteSchemaConfig = append(callOpts.DeleteSchemaConfig, gax.WithClientLogging(logging))
-		callOpts.GetSchemaMode = append(callOpts.GetSchemaMode, gax.WithClientLogging(logging))
-		callOpts.UpdateSchemaMode = append(callOpts.UpdateSchemaMode, gax.WithClientLogging(logging))
-		callOpts.DeleteSchemaMode = append(callOpts.DeleteSchemaMode, gax.WithClientLogging(logging))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientLogging(logging))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientLogging(logging))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientLogging(logging))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
+		client.CallOptions.GetSchemaRegistry = append(client.CallOptions.GetSchemaRegistry, gax.WithClientLogging(logging))
+		client.CallOptions.ListSchemaRegistries = append(client.CallOptions.ListSchemaRegistries, gax.WithClientLogging(logging))
+		client.CallOptions.CreateSchemaRegistry = append(client.CallOptions.CreateSchemaRegistry, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteSchemaRegistry = append(client.CallOptions.DeleteSchemaRegistry, gax.WithClientLogging(logging))
+		client.CallOptions.GetContext = append(client.CallOptions.GetContext, gax.WithClientLogging(logging))
+		client.CallOptions.ListContexts = append(client.CallOptions.ListContexts, gax.WithClientLogging(logging))
+		client.CallOptions.GetSchema = append(client.CallOptions.GetSchema, gax.WithClientLogging(logging))
+		client.CallOptions.GetRawSchema = append(client.CallOptions.GetRawSchema, gax.WithClientLogging(logging))
+		client.CallOptions.ListSchemaVersions = append(client.CallOptions.ListSchemaVersions, gax.WithClientLogging(logging))
+		client.CallOptions.ListSchemaTypes = append(client.CallOptions.ListSchemaTypes, gax.WithClientLogging(logging))
+		client.CallOptions.ListSubjects = append(client.CallOptions.ListSubjects, gax.WithClientLogging(logging))
+		client.CallOptions.ListSubjectsBySchemaId = append(client.CallOptions.ListSubjectsBySchemaId, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteSubject = append(client.CallOptions.DeleteSubject, gax.WithClientLogging(logging))
+		client.CallOptions.LookupVersion = append(client.CallOptions.LookupVersion, gax.WithClientLogging(logging))
+		client.CallOptions.GetVersion = append(client.CallOptions.GetVersion, gax.WithClientLogging(logging))
+		client.CallOptions.GetRawSchemaVersion = append(client.CallOptions.GetRawSchemaVersion, gax.WithClientLogging(logging))
+		client.CallOptions.ListVersions = append(client.CallOptions.ListVersions, gax.WithClientLogging(logging))
+		client.CallOptions.CreateVersion = append(client.CallOptions.CreateVersion, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteVersion = append(client.CallOptions.DeleteVersion, gax.WithClientLogging(logging))
+		client.CallOptions.ListReferencedSchemas = append(client.CallOptions.ListReferencedSchemas, gax.WithClientLogging(logging))
+		client.CallOptions.CheckCompatibility = append(client.CallOptions.CheckCompatibility, gax.WithClientLogging(logging))
+		client.CallOptions.GetSchemaConfig = append(client.CallOptions.GetSchemaConfig, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateSchemaConfig = append(client.CallOptions.UpdateSchemaConfig, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteSchemaConfig = append(client.CallOptions.DeleteSchemaConfig, gax.WithClientLogging(logging))
+		client.CallOptions.GetSchemaMode = append(client.CallOptions.GetSchemaMode, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateSchemaMode = append(client.CallOptions.UpdateSchemaMode, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteSchemaMode = append(client.CallOptions.DeleteSchemaMode, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
-	return &ManagedSchemaRegistryClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultManagedSchemaRegistryRESTClientOptions() []option.ClientOption {
@@ -1997,6 +1998,7 @@ func (c *managedSchemaRegistryRESTClient) DeleteSchemaRegistry(ctx context.Conte
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.managedkafka.schemaregistry.v1.ManagedSchemaRegistry/DeleteSchemaRegistry")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/schemaRegistries/*}")
 	}
+	opts = append((*c.CallOptions).DeleteSchemaRegistry[0:len((*c.CallOptions).DeleteSchemaRegistry):len((*c.CallOptions).DeleteSchemaRegistry)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -3516,6 +3518,11 @@ func (c *managedSchemaRegistryRESTClient) GetLocation(ctx context.Context, req *
 
 // ListLocations lists information about the supported locations for this service.
 func (c *managedSchemaRegistryRESTClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.location.Locations/ListLocations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*}/locations")
+	}
+	opts = append((*c.CallOptions).ListLocations[0:len((*c.CallOptions).ListLocations):len((*c.CallOptions).ListLocations)], opts...)
 	it := &LocationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3555,7 +3562,10 @@ func (c *managedSchemaRegistryRESTClient) ListLocations(ctx context.Context, req
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3565,6 +3575,7 @@ func (c *managedSchemaRegistryRESTClient) ListLocations(ctx context.Context, req
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListLocations")
@@ -3634,6 +3645,7 @@ func (c *managedSchemaRegistryRESTClient) CancelOperation(ctx context.Context, r
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/CancelOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/operations/*}:cancel")
 	}
+	opts = append((*c.CallOptions).CancelOperation[0:len((*c.CallOptions).CancelOperation):len((*c.CallOptions).CancelOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -3678,6 +3690,7 @@ func (c *managedSchemaRegistryRESTClient) DeleteOperation(ctx context.Context, r
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/DeleteOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/operations/*}")
 	}
+	opts = append((*c.CallOptions).DeleteOperation[0:len((*c.CallOptions).DeleteOperation):len((*c.CallOptions).DeleteOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -3755,6 +3768,11 @@ func (c *managedSchemaRegistryRESTClient) GetOperation(ctx context.Context, req 
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *managedSchemaRegistryRESTClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*}/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3797,7 +3815,10 @@ func (c *managedSchemaRegistryRESTClient) ListOperations(ctx context.Context, re
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3807,6 +3828,7 @@ func (c *managedSchemaRegistryRESTClient) ListOperations(ctx context.Context, re
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

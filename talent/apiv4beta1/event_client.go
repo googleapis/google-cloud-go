@@ -310,11 +310,11 @@ func NewEventRESTClient(ctx context.Context, opts ...option.ClientOption) (*Even
 		return nil, err
 	}
 
-	callOpts := defaultEventRESTCallOptions()
+	client := EventClient{CallOptions: defaultEventRESTCallOptions()}
 	c := &eventRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -331,8 +331,8 @@ func NewEventRESTClient(ctx context.Context, opts ...option.ClientOption) (*Even
 			}),
 		)
 
-		callOpts.CreateClientEvent = append(callOpts.CreateClientEvent, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateClientEvent = append(client.CallOptions.CreateClientEvent, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -345,8 +345,8 @@ func NewEventRESTClient(ctx context.Context, opts ...option.ClientOption) (*Even
 			}),
 		)
 
-		callOpts.CreateClientEvent = append(callOpts.CreateClientEvent, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateClientEvent = append(client.CallOptions.CreateClientEvent, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -360,11 +360,12 @@ func NewEventRESTClient(ctx context.Context, opts ...option.ClientOption) (*Even
 			}),
 		)
 
-		callOpts.CreateClientEvent = append(callOpts.CreateClientEvent, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.CreateClientEvent = append(client.CallOptions.CreateClientEvent, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
 	}
 
-	return &EventClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultEventRESTClientOptions() []option.ClientOption {

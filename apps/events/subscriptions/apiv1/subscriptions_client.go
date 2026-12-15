@@ -519,11 +519,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -540,13 +540,13 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.CreateSubscription = append(callOpts.CreateSubscription, gax.WithClientMetrics(metrics))
-		callOpts.DeleteSubscription = append(callOpts.DeleteSubscription, gax.WithClientMetrics(metrics))
-		callOpts.GetSubscription = append(callOpts.GetSubscription, gax.WithClientMetrics(metrics))
-		callOpts.ListSubscriptions = append(callOpts.ListSubscriptions, gax.WithClientMetrics(metrics))
-		callOpts.UpdateSubscription = append(callOpts.UpdateSubscription, gax.WithClientMetrics(metrics))
-		callOpts.ReactivateSubscription = append(callOpts.ReactivateSubscription, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateSubscription = append(client.CallOptions.CreateSubscription, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteSubscription = append(client.CallOptions.DeleteSubscription, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetSubscription = append(client.CallOptions.GetSubscription, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListSubscriptions = append(client.CallOptions.ListSubscriptions, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateSubscription = append(client.CallOptions.UpdateSubscription, gax.WithClientMetrics(metrics))
+		client.CallOptions.ReactivateSubscription = append(client.CallOptions.ReactivateSubscription, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -559,13 +559,13 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.CreateSubscription = append(callOpts.CreateSubscription, gax.WithClientTracing(tracing))
-		callOpts.DeleteSubscription = append(callOpts.DeleteSubscription, gax.WithClientTracing(tracing))
-		callOpts.GetSubscription = append(callOpts.GetSubscription, gax.WithClientTracing(tracing))
-		callOpts.ListSubscriptions = append(callOpts.ListSubscriptions, gax.WithClientTracing(tracing))
-		callOpts.UpdateSubscription = append(callOpts.UpdateSubscription, gax.WithClientTracing(tracing))
-		callOpts.ReactivateSubscription = append(callOpts.ReactivateSubscription, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateSubscription = append(client.CallOptions.CreateSubscription, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteSubscription = append(client.CallOptions.DeleteSubscription, gax.WithClientTracing(tracing))
+		client.CallOptions.GetSubscription = append(client.CallOptions.GetSubscription, gax.WithClientTracing(tracing))
+		client.CallOptions.ListSubscriptions = append(client.CallOptions.ListSubscriptions, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateSubscription = append(client.CallOptions.UpdateSubscription, gax.WithClientTracing(tracing))
+		client.CallOptions.ReactivateSubscription = append(client.CallOptions.ReactivateSubscription, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -579,13 +579,13 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.CreateSubscription = append(callOpts.CreateSubscription, gax.WithClientLogging(logging))
-		callOpts.DeleteSubscription = append(callOpts.DeleteSubscription, gax.WithClientLogging(logging))
-		callOpts.GetSubscription = append(callOpts.GetSubscription, gax.WithClientLogging(logging))
-		callOpts.ListSubscriptions = append(callOpts.ListSubscriptions, gax.WithClientLogging(logging))
-		callOpts.UpdateSubscription = append(callOpts.UpdateSubscription, gax.WithClientLogging(logging))
-		callOpts.ReactivateSubscription = append(callOpts.ReactivateSubscription, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.CreateSubscription = append(client.CallOptions.CreateSubscription, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteSubscription = append(client.CallOptions.DeleteSubscription, gax.WithClientLogging(logging))
+		client.CallOptions.GetSubscription = append(client.CallOptions.GetSubscription, gax.WithClientLogging(logging))
+		client.CallOptions.ListSubscriptions = append(client.CallOptions.ListSubscriptions, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateSubscription = append(client.CallOptions.UpdateSubscription, gax.WithClientLogging(logging))
+		client.CallOptions.ReactivateSubscription = append(client.CallOptions.ReactivateSubscription, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
@@ -599,7 +599,8 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 	}
 	c.LROClient = &opClient
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRESTClientOptions() []option.ClientOption {
@@ -864,6 +865,7 @@ func (c *restClient) CreateSubscription(ctx context.Context, req *subscriptionsp
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.apps.events.subscriptions.v1.SubscriptionsService/CreateSubscription")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/subscriptions")
 	}
+	opts = append((*c.CallOptions).CreateSubscription[0:len((*c.CallOptions).CreateSubscription):len((*c.CallOptions).CreateSubscription)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -941,6 +943,7 @@ func (c *restClient) DeleteSubscription(ctx context.Context, req *subscriptionsp
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.apps.events.subscriptions.v1.SubscriptionsService/DeleteSubscription")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=subscriptions/*}")
 	}
+	opts = append((*c.CallOptions).DeleteSubscription[0:len((*c.CallOptions).DeleteSubscription):len((*c.CallOptions).DeleteSubscription)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1044,6 +1047,11 @@ func (c *restClient) GetSubscription(ctx context.Context, req *subscriptionspb.G
 // List Google Workspace
 // subscriptions (at https://developers.google.com/workspace/events/guides/list-subscriptions).
 func (c *restClient) ListSubscriptions(ctx context.Context, req *subscriptionspb.ListSubscriptionsRequest, opts ...gax.CallOption) *SubscriptionIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.apps.events.subscriptions.v1.SubscriptionsService/ListSubscriptions")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/subscriptions")
+	}
+	opts = append((*c.CallOptions).ListSubscriptions[0:len((*c.CallOptions).ListSubscriptions):len((*c.CallOptions).ListSubscriptions)], opts...)
 	it := &SubscriptionIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1086,6 +1094,7 @@ func (c *restClient) ListSubscriptions(ctx context.Context, req *subscriptionspb
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListSubscriptions")
@@ -1168,6 +1177,7 @@ func (c *restClient) UpdateSubscription(ctx context.Context, req *subscriptionsp
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.apps.events.subscriptions.v1.SubscriptionsService/UpdateSubscription")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{subscription.name=subscriptions/*}")
 	}
+	opts = append((*c.CallOptions).UpdateSubscription[0:len((*c.CallOptions).UpdateSubscription):len((*c.CallOptions).UpdateSubscription)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1246,6 +1256,7 @@ func (c *restClient) ReactivateSubscription(ctx context.Context, req *subscripti
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.apps.events.subscriptions.v1.SubscriptionsService/ReactivateSubscription")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=subscriptions/*}:reactivate")
 	}
+	opts = append((*c.CallOptions).ReactivateSubscription[0:len((*c.CallOptions).ReactivateSubscription):len((*c.CallOptions).ReactivateSubscription)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {

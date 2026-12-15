@@ -704,11 +704,11 @@ func NewManagedKafkaConnectRESTClient(ctx context.Context, opts ...option.Client
 		return nil, err
 	}
 
-	callOpts := defaultManagedKafkaConnectRESTCallOptions()
+	client := ManagedKafkaConnectClient{CallOptions: defaultManagedKafkaConnectRESTCallOptions()}
 	c := &managedKafkaConnectRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -725,26 +725,26 @@ func NewManagedKafkaConnectRESTClient(ctx context.Context, opts ...option.Client
 			}),
 		)
 
-		callOpts.ListConnectClusters = append(callOpts.ListConnectClusters, gax.WithClientMetrics(metrics))
-		callOpts.GetConnectCluster = append(callOpts.GetConnectCluster, gax.WithClientMetrics(metrics))
-		callOpts.CreateConnectCluster = append(callOpts.CreateConnectCluster, gax.WithClientMetrics(metrics))
-		callOpts.UpdateConnectCluster = append(callOpts.UpdateConnectCluster, gax.WithClientMetrics(metrics))
-		callOpts.DeleteConnectCluster = append(callOpts.DeleteConnectCluster, gax.WithClientMetrics(metrics))
-		callOpts.ListConnectors = append(callOpts.ListConnectors, gax.WithClientMetrics(metrics))
-		callOpts.GetConnector = append(callOpts.GetConnector, gax.WithClientMetrics(metrics))
-		callOpts.CreateConnector = append(callOpts.CreateConnector, gax.WithClientMetrics(metrics))
-		callOpts.UpdateConnector = append(callOpts.UpdateConnector, gax.WithClientMetrics(metrics))
-		callOpts.DeleteConnector = append(callOpts.DeleteConnector, gax.WithClientMetrics(metrics))
-		callOpts.PauseConnector = append(callOpts.PauseConnector, gax.WithClientMetrics(metrics))
-		callOpts.ResumeConnector = append(callOpts.ResumeConnector, gax.WithClientMetrics(metrics))
-		callOpts.RestartConnector = append(callOpts.RestartConnector, gax.WithClientMetrics(metrics))
-		callOpts.StopConnector = append(callOpts.StopConnector, gax.WithClientMetrics(metrics))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientMetrics(metrics))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientMetrics(metrics))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientMetrics(metrics))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListConnectClusters = append(client.CallOptions.ListConnectClusters, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetConnectCluster = append(client.CallOptions.GetConnectCluster, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateConnectCluster = append(client.CallOptions.CreateConnectCluster, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateConnectCluster = append(client.CallOptions.UpdateConnectCluster, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteConnectCluster = append(client.CallOptions.DeleteConnectCluster, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListConnectors = append(client.CallOptions.ListConnectors, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetConnector = append(client.CallOptions.GetConnector, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateConnector = append(client.CallOptions.CreateConnector, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateConnector = append(client.CallOptions.UpdateConnector, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteConnector = append(client.CallOptions.DeleteConnector, gax.WithClientMetrics(metrics))
+		client.CallOptions.PauseConnector = append(client.CallOptions.PauseConnector, gax.WithClientMetrics(metrics))
+		client.CallOptions.ResumeConnector = append(client.CallOptions.ResumeConnector, gax.WithClientMetrics(metrics))
+		client.CallOptions.RestartConnector = append(client.CallOptions.RestartConnector, gax.WithClientMetrics(metrics))
+		client.CallOptions.StopConnector = append(client.CallOptions.StopConnector, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -757,26 +757,26 @@ func NewManagedKafkaConnectRESTClient(ctx context.Context, opts ...option.Client
 			}),
 		)
 
-		callOpts.ListConnectClusters = append(callOpts.ListConnectClusters, gax.WithClientTracing(tracing))
-		callOpts.GetConnectCluster = append(callOpts.GetConnectCluster, gax.WithClientTracing(tracing))
-		callOpts.CreateConnectCluster = append(callOpts.CreateConnectCluster, gax.WithClientTracing(tracing))
-		callOpts.UpdateConnectCluster = append(callOpts.UpdateConnectCluster, gax.WithClientTracing(tracing))
-		callOpts.DeleteConnectCluster = append(callOpts.DeleteConnectCluster, gax.WithClientTracing(tracing))
-		callOpts.ListConnectors = append(callOpts.ListConnectors, gax.WithClientTracing(tracing))
-		callOpts.GetConnector = append(callOpts.GetConnector, gax.WithClientTracing(tracing))
-		callOpts.CreateConnector = append(callOpts.CreateConnector, gax.WithClientTracing(tracing))
-		callOpts.UpdateConnector = append(callOpts.UpdateConnector, gax.WithClientTracing(tracing))
-		callOpts.DeleteConnector = append(callOpts.DeleteConnector, gax.WithClientTracing(tracing))
-		callOpts.PauseConnector = append(callOpts.PauseConnector, gax.WithClientTracing(tracing))
-		callOpts.ResumeConnector = append(callOpts.ResumeConnector, gax.WithClientTracing(tracing))
-		callOpts.RestartConnector = append(callOpts.RestartConnector, gax.WithClientTracing(tracing))
-		callOpts.StopConnector = append(callOpts.StopConnector, gax.WithClientTracing(tracing))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientTracing(tracing))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientTracing(tracing))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientTracing(tracing))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.ListConnectClusters = append(client.CallOptions.ListConnectClusters, gax.WithClientTracing(tracing))
+		client.CallOptions.GetConnectCluster = append(client.CallOptions.GetConnectCluster, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateConnectCluster = append(client.CallOptions.CreateConnectCluster, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateConnectCluster = append(client.CallOptions.UpdateConnectCluster, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteConnectCluster = append(client.CallOptions.DeleteConnectCluster, gax.WithClientTracing(tracing))
+		client.CallOptions.ListConnectors = append(client.CallOptions.ListConnectors, gax.WithClientTracing(tracing))
+		client.CallOptions.GetConnector = append(client.CallOptions.GetConnector, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateConnector = append(client.CallOptions.CreateConnector, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateConnector = append(client.CallOptions.UpdateConnector, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteConnector = append(client.CallOptions.DeleteConnector, gax.WithClientTracing(tracing))
+		client.CallOptions.PauseConnector = append(client.CallOptions.PauseConnector, gax.WithClientTracing(tracing))
+		client.CallOptions.ResumeConnector = append(client.CallOptions.ResumeConnector, gax.WithClientTracing(tracing))
+		client.CallOptions.RestartConnector = append(client.CallOptions.RestartConnector, gax.WithClientTracing(tracing))
+		client.CallOptions.StopConnector = append(client.CallOptions.StopConnector, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -790,26 +790,26 @@ func NewManagedKafkaConnectRESTClient(ctx context.Context, opts ...option.Client
 			}),
 		)
 
-		callOpts.ListConnectClusters = append(callOpts.ListConnectClusters, gax.WithClientLogging(logging))
-		callOpts.GetConnectCluster = append(callOpts.GetConnectCluster, gax.WithClientLogging(logging))
-		callOpts.CreateConnectCluster = append(callOpts.CreateConnectCluster, gax.WithClientLogging(logging))
-		callOpts.UpdateConnectCluster = append(callOpts.UpdateConnectCluster, gax.WithClientLogging(logging))
-		callOpts.DeleteConnectCluster = append(callOpts.DeleteConnectCluster, gax.WithClientLogging(logging))
-		callOpts.ListConnectors = append(callOpts.ListConnectors, gax.WithClientLogging(logging))
-		callOpts.GetConnector = append(callOpts.GetConnector, gax.WithClientLogging(logging))
-		callOpts.CreateConnector = append(callOpts.CreateConnector, gax.WithClientLogging(logging))
-		callOpts.UpdateConnector = append(callOpts.UpdateConnector, gax.WithClientLogging(logging))
-		callOpts.DeleteConnector = append(callOpts.DeleteConnector, gax.WithClientLogging(logging))
-		callOpts.PauseConnector = append(callOpts.PauseConnector, gax.WithClientLogging(logging))
-		callOpts.ResumeConnector = append(callOpts.ResumeConnector, gax.WithClientLogging(logging))
-		callOpts.RestartConnector = append(callOpts.RestartConnector, gax.WithClientLogging(logging))
-		callOpts.StopConnector = append(callOpts.StopConnector, gax.WithClientLogging(logging))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientLogging(logging))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientLogging(logging))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientLogging(logging))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
+		client.CallOptions.ListConnectClusters = append(client.CallOptions.ListConnectClusters, gax.WithClientLogging(logging))
+		client.CallOptions.GetConnectCluster = append(client.CallOptions.GetConnectCluster, gax.WithClientLogging(logging))
+		client.CallOptions.CreateConnectCluster = append(client.CallOptions.CreateConnectCluster, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateConnectCluster = append(client.CallOptions.UpdateConnectCluster, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteConnectCluster = append(client.CallOptions.DeleteConnectCluster, gax.WithClientLogging(logging))
+		client.CallOptions.ListConnectors = append(client.CallOptions.ListConnectors, gax.WithClientLogging(logging))
+		client.CallOptions.GetConnector = append(client.CallOptions.GetConnector, gax.WithClientLogging(logging))
+		client.CallOptions.CreateConnector = append(client.CallOptions.CreateConnector, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateConnector = append(client.CallOptions.UpdateConnector, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteConnector = append(client.CallOptions.DeleteConnector, gax.WithClientLogging(logging))
+		client.CallOptions.PauseConnector = append(client.CallOptions.PauseConnector, gax.WithClientLogging(logging))
+		client.CallOptions.ResumeConnector = append(client.CallOptions.ResumeConnector, gax.WithClientLogging(logging))
+		client.CallOptions.RestartConnector = append(client.CallOptions.RestartConnector, gax.WithClientLogging(logging))
+		client.CallOptions.StopConnector = append(client.CallOptions.StopConnector, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
@@ -823,7 +823,8 @@ func NewManagedKafkaConnectRESTClient(ctx context.Context, opts ...option.Client
 	}
 	c.LROClient = &opClient
 
-	return &ManagedKafkaConnectClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultManagedKafkaConnectRESTClientOptions() []option.ClientOption {
@@ -1403,6 +1404,11 @@ func (c *managedKafkaConnectGRPCClient) ListOperations(ctx context.Context, req 
 
 // ListConnectClusters lists the Kafka Connect clusters in a given project and location.
 func (c *managedKafkaConnectRESTClient) ListConnectClusters(ctx context.Context, req *managedkafkapb.ListConnectClustersRequest, opts ...gax.CallOption) *ConnectClusterIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.managedkafka.v1.ManagedKafkaConnect/ListConnectClusters")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/connectClusters")
+	}
+	opts = append((*c.CallOptions).ListConnectClusters[0:len((*c.CallOptions).ListConnectClusters):len((*c.CallOptions).ListConnectClusters)], opts...)
 	it := &ConnectClusterIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1445,7 +1451,10 @@ func (c *managedKafkaConnectRESTClient) ListConnectClusters(ctx context.Context,
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1455,6 +1464,7 @@ func (c *managedKafkaConnectRESTClient) ListConnectClusters(ctx context.Context,
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListConnectClusters")
@@ -1588,6 +1598,7 @@ func (c *managedKafkaConnectRESTClient) CreateConnectCluster(ctx context.Context
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.managedkafka.v1.ManagedKafkaConnect/CreateConnectCluster")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/connectClusters")
 	}
+	opts = append((*c.CallOptions).CreateConnectCluster[0:len((*c.CallOptions).CreateConnectCluster):len((*c.CallOptions).CreateConnectCluster)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1671,6 +1682,7 @@ func (c *managedKafkaConnectRESTClient) UpdateConnectCluster(ctx context.Context
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.managedkafka.v1.ManagedKafkaConnect/UpdateConnectCluster")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{connect_cluster.name=projects/*/locations/*/connectClusters/*}")
 	}
+	opts = append((*c.CallOptions).UpdateConnectCluster[0:len((*c.CallOptions).UpdateConnectCluster):len((*c.CallOptions).UpdateConnectCluster)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1740,6 +1752,7 @@ func (c *managedKafkaConnectRESTClient) DeleteConnectCluster(ctx context.Context
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.managedkafka.v1.ManagedKafkaConnect/DeleteConnectCluster")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/connectClusters/*}")
 	}
+	opts = append((*c.CallOptions).DeleteConnectCluster[0:len((*c.CallOptions).DeleteConnectCluster):len((*c.CallOptions).DeleteConnectCluster)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1780,6 +1793,11 @@ func (c *managedKafkaConnectRESTClient) DeleteConnectCluster(ctx context.Context
 
 // ListConnectors lists the connectors in a given Connect cluster.
 func (c *managedKafkaConnectRESTClient) ListConnectors(ctx context.Context, req *managedkafkapb.ListConnectorsRequest, opts ...gax.CallOption) *ConnectorIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.managedkafka.v1.ManagedKafkaConnect/ListConnectors")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/connectClusters/*}/connectors")
+	}
+	opts = append((*c.CallOptions).ListConnectors[0:len((*c.CallOptions).ListConnectors):len((*c.CallOptions).ListConnectors)], opts...)
 	it := &ConnectorIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1816,7 +1834,10 @@ func (c *managedKafkaConnectRESTClient) ListConnectors(ctx context.Context, req 
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1826,6 +1847,7 @@ func (c *managedKafkaConnectRESTClient) ListConnectors(ctx context.Context, req 
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListConnectors")
@@ -2088,6 +2110,7 @@ func (c *managedKafkaConnectRESTClient) DeleteConnector(ctx context.Context, req
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.managedkafka.v1.ManagedKafkaConnect/DeleteConnector")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/connectClusters/*/connectors/*}")
 	}
+	opts = append((*c.CallOptions).DeleteConnector[0:len((*c.CallOptions).DeleteConnector):len((*c.CallOptions).DeleteConnector)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2425,6 +2448,11 @@ func (c *managedKafkaConnectRESTClient) GetLocation(ctx context.Context, req *lo
 
 // ListLocations lists information about the supported locations for this service.
 func (c *managedKafkaConnectRESTClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.location.Locations/ListLocations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*}/locations")
+	}
+	opts = append((*c.CallOptions).ListLocations[0:len((*c.CallOptions).ListLocations):len((*c.CallOptions).ListLocations)], opts...)
 	it := &LocationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2464,7 +2492,10 @@ func (c *managedKafkaConnectRESTClient) ListLocations(ctx context.Context, req *
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2474,6 +2505,7 @@ func (c *managedKafkaConnectRESTClient) ListLocations(ctx context.Context, req *
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListLocations")
@@ -2543,6 +2575,7 @@ func (c *managedKafkaConnectRESTClient) CancelOperation(ctx context.Context, req
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/CancelOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/operations/*}:cancel")
 	}
+	opts = append((*c.CallOptions).CancelOperation[0:len((*c.CallOptions).CancelOperation):len((*c.CallOptions).CancelOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2587,6 +2620,7 @@ func (c *managedKafkaConnectRESTClient) DeleteOperation(ctx context.Context, req
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/DeleteOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/operations/*}")
 	}
+	opts = append((*c.CallOptions).DeleteOperation[0:len((*c.CallOptions).DeleteOperation):len((*c.CallOptions).DeleteOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2664,6 +2698,11 @@ func (c *managedKafkaConnectRESTClient) GetOperation(ctx context.Context, req *l
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *managedKafkaConnectRESTClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*}/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2706,7 +2745,10 @@ func (c *managedKafkaConnectRESTClient) ListOperations(ctx context.Context, req 
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2716,6 +2758,7 @@ func (c *managedKafkaConnectRESTClient) ListOperations(ctx context.Context, req 
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

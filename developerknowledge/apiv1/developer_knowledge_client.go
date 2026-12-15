@@ -451,11 +451,11 @@ func NewDeveloperKnowledgeRESTClient(ctx context.Context, opts ...option.ClientO
 		return nil, err
 	}
 
-	callOpts := defaultDeveloperKnowledgeRESTCallOptions()
+	client := DeveloperKnowledgeClient{CallOptions: defaultDeveloperKnowledgeRESTCallOptions()}
 	c := &developerKnowledgeRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -472,10 +472,10 @@ func NewDeveloperKnowledgeRESTClient(ctx context.Context, opts ...option.ClientO
 			}),
 		)
 
-		callOpts.SearchDocumentChunks = append(callOpts.SearchDocumentChunks, gax.WithClientMetrics(metrics))
-		callOpts.GetDocument = append(callOpts.GetDocument, gax.WithClientMetrics(metrics))
-		callOpts.BatchGetDocuments = append(callOpts.BatchGetDocuments, gax.WithClientMetrics(metrics))
-		callOpts.AnswerQuery = append(callOpts.AnswerQuery, gax.WithClientMetrics(metrics))
+		client.CallOptions.SearchDocumentChunks = append(client.CallOptions.SearchDocumentChunks, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetDocument = append(client.CallOptions.GetDocument, gax.WithClientMetrics(metrics))
+		client.CallOptions.BatchGetDocuments = append(client.CallOptions.BatchGetDocuments, gax.WithClientMetrics(metrics))
+		client.CallOptions.AnswerQuery = append(client.CallOptions.AnswerQuery, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -488,10 +488,10 @@ func NewDeveloperKnowledgeRESTClient(ctx context.Context, opts ...option.ClientO
 			}),
 		)
 
-		callOpts.SearchDocumentChunks = append(callOpts.SearchDocumentChunks, gax.WithClientTracing(tracing))
-		callOpts.GetDocument = append(callOpts.GetDocument, gax.WithClientTracing(tracing))
-		callOpts.BatchGetDocuments = append(callOpts.BatchGetDocuments, gax.WithClientTracing(tracing))
-		callOpts.AnswerQuery = append(callOpts.AnswerQuery, gax.WithClientTracing(tracing))
+		client.CallOptions.SearchDocumentChunks = append(client.CallOptions.SearchDocumentChunks, gax.WithClientTracing(tracing))
+		client.CallOptions.GetDocument = append(client.CallOptions.GetDocument, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchGetDocuments = append(client.CallOptions.BatchGetDocuments, gax.WithClientTracing(tracing))
+		client.CallOptions.AnswerQuery = append(client.CallOptions.AnswerQuery, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -505,13 +505,14 @@ func NewDeveloperKnowledgeRESTClient(ctx context.Context, opts ...option.ClientO
 			}),
 		)
 
-		callOpts.SearchDocumentChunks = append(callOpts.SearchDocumentChunks, gax.WithClientLogging(logging))
-		callOpts.GetDocument = append(callOpts.GetDocument, gax.WithClientLogging(logging))
-		callOpts.BatchGetDocuments = append(callOpts.BatchGetDocuments, gax.WithClientLogging(logging))
-		callOpts.AnswerQuery = append(callOpts.AnswerQuery, gax.WithClientLogging(logging))
+		client.CallOptions.SearchDocumentChunks = append(client.CallOptions.SearchDocumentChunks, gax.WithClientLogging(logging))
+		client.CallOptions.GetDocument = append(client.CallOptions.GetDocument, gax.WithClientLogging(logging))
+		client.CallOptions.BatchGetDocuments = append(client.CallOptions.BatchGetDocuments, gax.WithClientLogging(logging))
+		client.CallOptions.AnswerQuery = append(client.CallOptions.AnswerQuery, gax.WithClientLogging(logging))
 	}
 
-	return &DeveloperKnowledgeClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultDeveloperKnowledgeRESTClientOptions() []option.ClientOption {
@@ -667,6 +668,11 @@ func (c *developerKnowledgeGRPCClient) AnswerQuery(ctx context.Context, req *dev
 // returned in the
 // SearchDocumentChunksResponse.results.
 func (c *developerKnowledgeRESTClient) SearchDocumentChunks(ctx context.Context, req *developerknowledgepb.SearchDocumentChunksRequest, opts ...gax.CallOption) *DocumentChunkIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.developers.knowledge.v1.DeveloperKnowledge/SearchDocumentChunks")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/documents:searchDocumentChunks")
+	}
+	opts = append((*c.CallOptions).SearchDocumentChunks[0:len((*c.CallOptions).SearchDocumentChunks):len((*c.CallOptions).SearchDocumentChunks)], opts...)
 	it := &DocumentChunkIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -712,6 +718,7 @@ func (c *developerKnowledgeRESTClient) SearchDocumentChunks(ctx context.Context,
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "SearchDocumentChunks")

@@ -463,11 +463,11 @@ func NewIdentityAwareProxyAdminRESTClient(ctx context.Context, opts ...option.Cl
 		return nil, err
 	}
 
-	callOpts := defaultIdentityAwareProxyAdminRESTCallOptions()
+	client := IdentityAwareProxyAdminClient{CallOptions: defaultIdentityAwareProxyAdminRESTCallOptions()}
 	c := &identityAwareProxyAdminRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -484,17 +484,17 @@ func NewIdentityAwareProxyAdminRESTClient(ctx context.Context, opts ...option.Cl
 			}),
 		)
 
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientMetrics(metrics))
-		callOpts.GetIapSettings = append(callOpts.GetIapSettings, gax.WithClientMetrics(metrics))
-		callOpts.UpdateIapSettings = append(callOpts.UpdateIapSettings, gax.WithClientMetrics(metrics))
-		callOpts.ValidateIapAttributeExpression = append(callOpts.ValidateIapAttributeExpression, gax.WithClientMetrics(metrics))
-		callOpts.ListTunnelDestGroups = append(callOpts.ListTunnelDestGroups, gax.WithClientMetrics(metrics))
-		callOpts.CreateTunnelDestGroup = append(callOpts.CreateTunnelDestGroup, gax.WithClientMetrics(metrics))
-		callOpts.GetTunnelDestGroup = append(callOpts.GetTunnelDestGroup, gax.WithClientMetrics(metrics))
-		callOpts.DeleteTunnelDestGroup = append(callOpts.DeleteTunnelDestGroup, gax.WithClientMetrics(metrics))
-		callOpts.UpdateTunnelDestGroup = append(callOpts.UpdateTunnelDestGroup, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetIapSettings = append(client.CallOptions.GetIapSettings, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateIapSettings = append(client.CallOptions.UpdateIapSettings, gax.WithClientMetrics(metrics))
+		client.CallOptions.ValidateIapAttributeExpression = append(client.CallOptions.ValidateIapAttributeExpression, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListTunnelDestGroups = append(client.CallOptions.ListTunnelDestGroups, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateTunnelDestGroup = append(client.CallOptions.CreateTunnelDestGroup, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetTunnelDestGroup = append(client.CallOptions.GetTunnelDestGroup, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteTunnelDestGroup = append(client.CallOptions.DeleteTunnelDestGroup, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateTunnelDestGroup = append(client.CallOptions.UpdateTunnelDestGroup, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -507,17 +507,17 @@ func NewIdentityAwareProxyAdminRESTClient(ctx context.Context, opts ...option.Cl
 			}),
 		)
 
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientTracing(tracing))
-		callOpts.GetIapSettings = append(callOpts.GetIapSettings, gax.WithClientTracing(tracing))
-		callOpts.UpdateIapSettings = append(callOpts.UpdateIapSettings, gax.WithClientTracing(tracing))
-		callOpts.ValidateIapAttributeExpression = append(callOpts.ValidateIapAttributeExpression, gax.WithClientTracing(tracing))
-		callOpts.ListTunnelDestGroups = append(callOpts.ListTunnelDestGroups, gax.WithClientTracing(tracing))
-		callOpts.CreateTunnelDestGroup = append(callOpts.CreateTunnelDestGroup, gax.WithClientTracing(tracing))
-		callOpts.GetTunnelDestGroup = append(callOpts.GetTunnelDestGroup, gax.WithClientTracing(tracing))
-		callOpts.DeleteTunnelDestGroup = append(callOpts.DeleteTunnelDestGroup, gax.WithClientTracing(tracing))
-		callOpts.UpdateTunnelDestGroup = append(callOpts.UpdateTunnelDestGroup, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIapSettings = append(client.CallOptions.GetIapSettings, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateIapSettings = append(client.CallOptions.UpdateIapSettings, gax.WithClientTracing(tracing))
+		client.CallOptions.ValidateIapAttributeExpression = append(client.CallOptions.ValidateIapAttributeExpression, gax.WithClientTracing(tracing))
+		client.CallOptions.ListTunnelDestGroups = append(client.CallOptions.ListTunnelDestGroups, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateTunnelDestGroup = append(client.CallOptions.CreateTunnelDestGroup, gax.WithClientTracing(tracing))
+		client.CallOptions.GetTunnelDestGroup = append(client.CallOptions.GetTunnelDestGroup, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteTunnelDestGroup = append(client.CallOptions.DeleteTunnelDestGroup, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateTunnelDestGroup = append(client.CallOptions.UpdateTunnelDestGroup, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -531,20 +531,21 @@ func NewIdentityAwareProxyAdminRESTClient(ctx context.Context, opts ...option.Cl
 			}),
 		)
 
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientLogging(logging))
-		callOpts.GetIapSettings = append(callOpts.GetIapSettings, gax.WithClientLogging(logging))
-		callOpts.UpdateIapSettings = append(callOpts.UpdateIapSettings, gax.WithClientLogging(logging))
-		callOpts.ValidateIapAttributeExpression = append(callOpts.ValidateIapAttributeExpression, gax.WithClientLogging(logging))
-		callOpts.ListTunnelDestGroups = append(callOpts.ListTunnelDestGroups, gax.WithClientLogging(logging))
-		callOpts.CreateTunnelDestGroup = append(callOpts.CreateTunnelDestGroup, gax.WithClientLogging(logging))
-		callOpts.GetTunnelDestGroup = append(callOpts.GetTunnelDestGroup, gax.WithClientLogging(logging))
-		callOpts.DeleteTunnelDestGroup = append(callOpts.DeleteTunnelDestGroup, gax.WithClientLogging(logging))
-		callOpts.UpdateTunnelDestGroup = append(callOpts.UpdateTunnelDestGroup, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
+		client.CallOptions.GetIapSettings = append(client.CallOptions.GetIapSettings, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateIapSettings = append(client.CallOptions.UpdateIapSettings, gax.WithClientLogging(logging))
+		client.CallOptions.ValidateIapAttributeExpression = append(client.CallOptions.ValidateIapAttributeExpression, gax.WithClientLogging(logging))
+		client.CallOptions.ListTunnelDestGroups = append(client.CallOptions.ListTunnelDestGroups, gax.WithClientLogging(logging))
+		client.CallOptions.CreateTunnelDestGroup = append(client.CallOptions.CreateTunnelDestGroup, gax.WithClientLogging(logging))
+		client.CallOptions.GetTunnelDestGroup = append(client.CallOptions.GetTunnelDestGroup, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteTunnelDestGroup = append(client.CallOptions.DeleteTunnelDestGroup, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateTunnelDestGroup = append(client.CallOptions.UpdateTunnelDestGroup, gax.WithClientLogging(logging))
 	}
 
-	return &IdentityAwareProxyAdminClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultIdentityAwareProxyAdminRESTClientOptions() []option.ClientOption {
@@ -1240,6 +1241,11 @@ func (c *identityAwareProxyAdminRESTClient) ValidateIapAttributeExpression(ctx c
 // - as the location ID. For example:
 // /v1/projects/123/iap_tunnel/locations/-/destGroups
 func (c *identityAwareProxyAdminRESTClient) ListTunnelDestGroups(ctx context.Context, req *iappb.ListTunnelDestGroupsRequest, opts ...gax.CallOption) *TunnelDestGroupIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.iap.v1.IdentityAwareProxyAdminService/ListTunnelDestGroups")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/iap_tunnel/locations/*}/destGroups")
+	}
+	opts = append((*c.CallOptions).ListTunnelDestGroups[0:len((*c.CallOptions).ListTunnelDestGroups):len((*c.CallOptions).ListTunnelDestGroups)], opts...)
 	it := &TunnelDestGroupIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1276,7 +1282,10 @@ func (c *identityAwareProxyAdminRESTClient) ListTunnelDestGroups(ctx context.Con
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1286,6 +1295,7 @@ func (c *identityAwareProxyAdminRESTClient) ListTunnelDestGroups(ctx context.Con
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListTunnelDestGroups")
@@ -1475,6 +1485,7 @@ func (c *identityAwareProxyAdminRESTClient) DeleteTunnelDestGroup(ctx context.Co
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.iap.v1.IdentityAwareProxyAdminService/DeleteTunnelDestGroup")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/iap_tunnel/locations/*/destGroups/*}")
 	}
+	opts = append((*c.CallOptions).DeleteTunnelDestGroup[0:len((*c.CallOptions).DeleteTunnelDestGroup):len((*c.CallOptions).DeleteTunnelDestGroup)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path

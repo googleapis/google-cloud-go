@@ -345,11 +345,11 @@ func NewAutomaticImprovementsRESTClient(ctx context.Context, opts ...option.Clie
 		return nil, err
 	}
 
-	callOpts := defaultAutomaticImprovementsRESTCallOptions()
+	client := AutomaticImprovementsClient{CallOptions: defaultAutomaticImprovementsRESTCallOptions()}
 	c := &automaticImprovementsRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -366,8 +366,8 @@ func NewAutomaticImprovementsRESTClient(ctx context.Context, opts ...option.Clie
 			}),
 		)
 
-		callOpts.GetAutomaticImprovements = append(callOpts.GetAutomaticImprovements, gax.WithClientMetrics(metrics))
-		callOpts.UpdateAutomaticImprovements = append(callOpts.UpdateAutomaticImprovements, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetAutomaticImprovements = append(client.CallOptions.GetAutomaticImprovements, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateAutomaticImprovements = append(client.CallOptions.UpdateAutomaticImprovements, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -380,8 +380,8 @@ func NewAutomaticImprovementsRESTClient(ctx context.Context, opts ...option.Clie
 			}),
 		)
 
-		callOpts.GetAutomaticImprovements = append(callOpts.GetAutomaticImprovements, gax.WithClientTracing(tracing))
-		callOpts.UpdateAutomaticImprovements = append(callOpts.UpdateAutomaticImprovements, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAutomaticImprovements = append(client.CallOptions.GetAutomaticImprovements, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateAutomaticImprovements = append(client.CallOptions.UpdateAutomaticImprovements, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -395,11 +395,12 @@ func NewAutomaticImprovementsRESTClient(ctx context.Context, opts ...option.Clie
 			}),
 		)
 
-		callOpts.GetAutomaticImprovements = append(callOpts.GetAutomaticImprovements, gax.WithClientLogging(logging))
-		callOpts.UpdateAutomaticImprovements = append(callOpts.UpdateAutomaticImprovements, gax.WithClientLogging(logging))
+		client.CallOptions.GetAutomaticImprovements = append(client.CallOptions.GetAutomaticImprovements, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateAutomaticImprovements = append(client.CallOptions.UpdateAutomaticImprovements, gax.WithClientLogging(logging))
 	}
 
-	return &AutomaticImprovementsClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultAutomaticImprovementsRESTClientOptions() []option.ClientOption {

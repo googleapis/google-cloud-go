@@ -578,11 +578,11 @@ func NewExampleStoreRESTClient(ctx context.Context, opts ...option.ClientOption)
 		return nil, err
 	}
 
-	callOpts := defaultExampleStoreRESTCallOptions()
+	client := ExampleStoreClient{CallOptions: defaultExampleStoreRESTCallOptions()}
 	c := &exampleStoreRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -599,25 +599,25 @@ func NewExampleStoreRESTClient(ctx context.Context, opts ...option.ClientOption)
 			}),
 		)
 
-		callOpts.CreateExampleStore = append(callOpts.CreateExampleStore, gax.WithClientMetrics(metrics))
-		callOpts.GetExampleStore = append(callOpts.GetExampleStore, gax.WithClientMetrics(metrics))
-		callOpts.UpdateExampleStore = append(callOpts.UpdateExampleStore, gax.WithClientMetrics(metrics))
-		callOpts.DeleteExampleStore = append(callOpts.DeleteExampleStore, gax.WithClientMetrics(metrics))
-		callOpts.ListExampleStores = append(callOpts.ListExampleStores, gax.WithClientMetrics(metrics))
-		callOpts.UpsertExamples = append(callOpts.UpsertExamples, gax.WithClientMetrics(metrics))
-		callOpts.RemoveExamples = append(callOpts.RemoveExamples, gax.WithClientMetrics(metrics))
-		callOpts.SearchExamples = append(callOpts.SearchExamples, gax.WithClientMetrics(metrics))
-		callOpts.FetchExamples = append(callOpts.FetchExamples, gax.WithClientMetrics(metrics))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientMetrics(metrics))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientMetrics(metrics))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientMetrics(metrics))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientMetrics(metrics))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
-		callOpts.WaitOperation = append(callOpts.WaitOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateExampleStore = append(client.CallOptions.CreateExampleStore, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetExampleStore = append(client.CallOptions.GetExampleStore, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateExampleStore = append(client.CallOptions.UpdateExampleStore, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteExampleStore = append(client.CallOptions.DeleteExampleStore, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListExampleStores = append(client.CallOptions.ListExampleStores, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpsertExamples = append(client.CallOptions.UpsertExamples, gax.WithClientMetrics(metrics))
+		client.CallOptions.RemoveExamples = append(client.CallOptions.RemoveExamples, gax.WithClientMetrics(metrics))
+		client.CallOptions.SearchExamples = append(client.CallOptions.SearchExamples, gax.WithClientMetrics(metrics))
+		client.CallOptions.FetchExamples = append(client.CallOptions.FetchExamples, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.WaitOperation = append(client.CallOptions.WaitOperation, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -630,25 +630,25 @@ func NewExampleStoreRESTClient(ctx context.Context, opts ...option.ClientOption)
 			}),
 		)
 
-		callOpts.CreateExampleStore = append(callOpts.CreateExampleStore, gax.WithClientTracing(tracing))
-		callOpts.GetExampleStore = append(callOpts.GetExampleStore, gax.WithClientTracing(tracing))
-		callOpts.UpdateExampleStore = append(callOpts.UpdateExampleStore, gax.WithClientTracing(tracing))
-		callOpts.DeleteExampleStore = append(callOpts.DeleteExampleStore, gax.WithClientTracing(tracing))
-		callOpts.ListExampleStores = append(callOpts.ListExampleStores, gax.WithClientTracing(tracing))
-		callOpts.UpsertExamples = append(callOpts.UpsertExamples, gax.WithClientTracing(tracing))
-		callOpts.RemoveExamples = append(callOpts.RemoveExamples, gax.WithClientTracing(tracing))
-		callOpts.SearchExamples = append(callOpts.SearchExamples, gax.WithClientTracing(tracing))
-		callOpts.FetchExamples = append(callOpts.FetchExamples, gax.WithClientTracing(tracing))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientTracing(tracing))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientTracing(tracing))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientTracing(tracing))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientTracing(tracing))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
-		callOpts.WaitOperation = append(callOpts.WaitOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateExampleStore = append(client.CallOptions.CreateExampleStore, gax.WithClientTracing(tracing))
+		client.CallOptions.GetExampleStore = append(client.CallOptions.GetExampleStore, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateExampleStore = append(client.CallOptions.UpdateExampleStore, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteExampleStore = append(client.CallOptions.DeleteExampleStore, gax.WithClientTracing(tracing))
+		client.CallOptions.ListExampleStores = append(client.CallOptions.ListExampleStores, gax.WithClientTracing(tracing))
+		client.CallOptions.UpsertExamples = append(client.CallOptions.UpsertExamples, gax.WithClientTracing(tracing))
+		client.CallOptions.RemoveExamples = append(client.CallOptions.RemoveExamples, gax.WithClientTracing(tracing))
+		client.CallOptions.SearchExamples = append(client.CallOptions.SearchExamples, gax.WithClientTracing(tracing))
+		client.CallOptions.FetchExamples = append(client.CallOptions.FetchExamples, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.WaitOperation = append(client.CallOptions.WaitOperation, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -662,25 +662,25 @@ func NewExampleStoreRESTClient(ctx context.Context, opts ...option.ClientOption)
 			}),
 		)
 
-		callOpts.CreateExampleStore = append(callOpts.CreateExampleStore, gax.WithClientLogging(logging))
-		callOpts.GetExampleStore = append(callOpts.GetExampleStore, gax.WithClientLogging(logging))
-		callOpts.UpdateExampleStore = append(callOpts.UpdateExampleStore, gax.WithClientLogging(logging))
-		callOpts.DeleteExampleStore = append(callOpts.DeleteExampleStore, gax.WithClientLogging(logging))
-		callOpts.ListExampleStores = append(callOpts.ListExampleStores, gax.WithClientLogging(logging))
-		callOpts.UpsertExamples = append(callOpts.UpsertExamples, gax.WithClientLogging(logging))
-		callOpts.RemoveExamples = append(callOpts.RemoveExamples, gax.WithClientLogging(logging))
-		callOpts.SearchExamples = append(callOpts.SearchExamples, gax.WithClientLogging(logging))
-		callOpts.FetchExamples = append(callOpts.FetchExamples, gax.WithClientLogging(logging))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientLogging(logging))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientLogging(logging))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientLogging(logging))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientLogging(logging))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
-		callOpts.WaitOperation = append(callOpts.WaitOperation, gax.WithClientLogging(logging))
+		client.CallOptions.CreateExampleStore = append(client.CallOptions.CreateExampleStore, gax.WithClientLogging(logging))
+		client.CallOptions.GetExampleStore = append(client.CallOptions.GetExampleStore, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateExampleStore = append(client.CallOptions.UpdateExampleStore, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteExampleStore = append(client.CallOptions.DeleteExampleStore, gax.WithClientLogging(logging))
+		client.CallOptions.ListExampleStores = append(client.CallOptions.ListExampleStores, gax.WithClientLogging(logging))
+		client.CallOptions.UpsertExamples = append(client.CallOptions.UpsertExamples, gax.WithClientLogging(logging))
+		client.CallOptions.RemoveExamples = append(client.CallOptions.RemoveExamples, gax.WithClientLogging(logging))
+		client.CallOptions.SearchExamples = append(client.CallOptions.SearchExamples, gax.WithClientLogging(logging))
+		client.CallOptions.FetchExamples = append(client.CallOptions.FetchExamples, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
+		client.CallOptions.WaitOperation = append(client.CallOptions.WaitOperation, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
@@ -694,7 +694,8 @@ func NewExampleStoreRESTClient(ctx context.Context, opts ...option.ClientOption)
 	}
 	c.LROClient = &opClient
 
-	return &ExampleStoreClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultExampleStoreRESTClientOptions() []option.ClientOption {
@@ -1290,6 +1291,7 @@ func (c *exampleStoreRESTClient) CreateExampleStore(ctx context.Context, req *ai
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.ExampleStoreService/CreateExampleStore")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*}/exampleStores")
 	}
+	opts = append((*c.CallOptions).CreateExampleStore[0:len((*c.CallOptions).CreateExampleStore):len((*c.CallOptions).CreateExampleStore)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1429,6 +1431,7 @@ func (c *exampleStoreRESTClient) UpdateExampleStore(ctx context.Context, req *ai
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.ExampleStoreService/UpdateExampleStore")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{example_store.name=projects/*/locations/*/exampleStores/*}")
 	}
+	opts = append((*c.CallOptions).UpdateExampleStore[0:len((*c.CallOptions).UpdateExampleStore):len((*c.CallOptions).UpdateExampleStore)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1495,6 +1498,7 @@ func (c *exampleStoreRESTClient) DeleteExampleStore(ctx context.Context, req *ai
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.ExampleStoreService/DeleteExampleStore")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/exampleStores/*}")
 	}
+	opts = append((*c.CallOptions).DeleteExampleStore[0:len((*c.CallOptions).DeleteExampleStore):len((*c.CallOptions).DeleteExampleStore)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1535,6 +1539,11 @@ func (c *exampleStoreRESTClient) DeleteExampleStore(ctx context.Context, req *ai
 
 // ListExampleStores list ExampleStores in a Location.
 func (c *exampleStoreRESTClient) ListExampleStores(ctx context.Context, req *aiplatformpb.ListExampleStoresRequest, opts ...gax.CallOption) *ExampleStoreIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.ExampleStoreService/ListExampleStores")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*}/exampleStores")
+	}
+	opts = append((*c.CallOptions).ListExampleStores[0:len((*c.CallOptions).ListExampleStores):len((*c.CallOptions).ListExampleStores)], opts...)
 	it := &ExampleStoreIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1574,7 +1583,10 @@ func (c *exampleStoreRESTClient) ListExampleStores(ctx context.Context, req *aip
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1584,6 +1596,7 @@ func (c *exampleStoreRESTClient) ListExampleStores(ctx context.Context, req *aip
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListExampleStores")
@@ -1816,6 +1829,11 @@ func (c *exampleStoreRESTClient) SearchExamples(ctx context.Context, req *aiplat
 
 // FetchExamples get Examples from the Example Store.
 func (c *exampleStoreRESTClient) FetchExamples(ctx context.Context, req *aiplatformpb.FetchExamplesRequest, opts ...gax.CallOption) *ExampleIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.ExampleStoreService/FetchExamples")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{example_store=projects/*/locations/*/exampleStores/*}:fetchExamples")
+	}
+	opts = append((*c.CallOptions).FetchExamples[0:len((*c.CallOptions).FetchExamples):len((*c.CallOptions).FetchExamples)], opts...)
 	it := &ExampleIterator{}
 	req = proto.CloneOf(req)
 	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
@@ -1852,7 +1870,10 @@ func (c *exampleStoreRESTClient) FetchExamples(ctx context.Context, req *aiplatf
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "example_store", url.QueryEscape(req.GetExampleStore()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1862,6 +1883,7 @@ func (c *exampleStoreRESTClient) FetchExamples(ctx context.Context, req *aiplatf
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, jsonReq, "FetchExamples")
@@ -1958,6 +1980,11 @@ func (c *exampleStoreRESTClient) GetLocation(ctx context.Context, req *locationp
 
 // ListLocations lists information about the supported locations for this service.
 func (c *exampleStoreRESTClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.location.Locations/ListLocations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/ui/{name=projects/*}/locations")
+	}
+	opts = append((*c.CallOptions).ListLocations[0:len((*c.CallOptions).ListLocations):len((*c.CallOptions).ListLocations)], opts...)
 	it := &LocationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1997,7 +2024,10 @@ func (c *exampleStoreRESTClient) ListLocations(ctx context.Context, req *locatio
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2007,6 +2037,7 @@ func (c *exampleStoreRESTClient) ListLocations(ctx context.Context, req *locatio
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListLocations")
@@ -2276,6 +2307,7 @@ func (c *exampleStoreRESTClient) CancelOperation(ctx context.Context, req *longr
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/CancelOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/ui/{name=projects/*/locations/*/operations/*}:cancel")
 	}
+	opts = append((*c.CallOptions).CancelOperation[0:len((*c.CallOptions).CancelOperation):len((*c.CallOptions).CancelOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2320,6 +2352,7 @@ func (c *exampleStoreRESTClient) DeleteOperation(ctx context.Context, req *longr
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/DeleteOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/ui/{name=projects/*/locations/*/operations/*}")
 	}
+	opts = append((*c.CallOptions).DeleteOperation[0:len((*c.CallOptions).DeleteOperation):len((*c.CallOptions).DeleteOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2397,6 +2430,11 @@ func (c *exampleStoreRESTClient) GetOperation(ctx context.Context, req *longrunn
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *exampleStoreRESTClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/ui/{name=projects/*/locations/*}/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2439,7 +2477,10 @@ func (c *exampleStoreRESTClient) ListOperations(ctx context.Context, req *longru
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2449,6 +2490,7 @@ func (c *exampleStoreRESTClient) ListOperations(ctx context.Context, req *longru
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

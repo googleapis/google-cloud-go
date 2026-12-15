@@ -373,11 +373,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -394,9 +394,9 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.GeocodeAddress = append(callOpts.GeocodeAddress, gax.WithClientMetrics(metrics))
-		callOpts.GeocodeLocation = append(callOpts.GeocodeLocation, gax.WithClientMetrics(metrics))
-		callOpts.GeocodePlace = append(callOpts.GeocodePlace, gax.WithClientMetrics(metrics))
+		client.CallOptions.GeocodeAddress = append(client.CallOptions.GeocodeAddress, gax.WithClientMetrics(metrics))
+		client.CallOptions.GeocodeLocation = append(client.CallOptions.GeocodeLocation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GeocodePlace = append(client.CallOptions.GeocodePlace, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -409,9 +409,9 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.GeocodeAddress = append(callOpts.GeocodeAddress, gax.WithClientTracing(tracing))
-		callOpts.GeocodeLocation = append(callOpts.GeocodeLocation, gax.WithClientTracing(tracing))
-		callOpts.GeocodePlace = append(callOpts.GeocodePlace, gax.WithClientTracing(tracing))
+		client.CallOptions.GeocodeAddress = append(client.CallOptions.GeocodeAddress, gax.WithClientTracing(tracing))
+		client.CallOptions.GeocodeLocation = append(client.CallOptions.GeocodeLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.GeocodePlace = append(client.CallOptions.GeocodePlace, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -425,12 +425,13 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.GeocodeAddress = append(callOpts.GeocodeAddress, gax.WithClientLogging(logging))
-		callOpts.GeocodeLocation = append(callOpts.GeocodeLocation, gax.WithClientLogging(logging))
-		callOpts.GeocodePlace = append(callOpts.GeocodePlace, gax.WithClientLogging(logging))
+		client.CallOptions.GeocodeAddress = append(client.CallOptions.GeocodeAddress, gax.WithClientLogging(logging))
+		client.CallOptions.GeocodeLocation = append(client.CallOptions.GeocodeLocation, gax.WithClientLogging(logging))
+		client.CallOptions.GeocodePlace = append(client.CallOptions.GeocodePlace, gax.WithClientLogging(logging))
 	}
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRESTClientOptions() []option.ClientOption {

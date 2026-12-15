@@ -143,11 +143,11 @@ func NewGatewayControlRESTClient(ctx context.Context, opts ...option.ClientOptio
 		return nil, err
 	}
 
-	callOpts := defaultGatewayControlRESTCallOptions()
+	client := GatewayControlClient{CallOptions: defaultGatewayControlRESTCallOptions()}
 	c := &gatewayControlRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -164,7 +164,7 @@ func NewGatewayControlRESTClient(ctx context.Context, opts ...option.ClientOptio
 			}),
 		)
 
-		callOpts.GenerateCredentials = append(callOpts.GenerateCredentials, gax.WithClientMetrics(metrics))
+		client.CallOptions.GenerateCredentials = append(client.CallOptions.GenerateCredentials, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -177,7 +177,7 @@ func NewGatewayControlRESTClient(ctx context.Context, opts ...option.ClientOptio
 			}),
 		)
 
-		callOpts.GenerateCredentials = append(callOpts.GenerateCredentials, gax.WithClientTracing(tracing))
+		client.CallOptions.GenerateCredentials = append(client.CallOptions.GenerateCredentials, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -191,10 +191,11 @@ func NewGatewayControlRESTClient(ctx context.Context, opts ...option.ClientOptio
 			}),
 		)
 
-		callOpts.GenerateCredentials = append(callOpts.GenerateCredentials, gax.WithClientLogging(logging))
+		client.CallOptions.GenerateCredentials = append(client.CallOptions.GenerateCredentials, gax.WithClientLogging(logging))
 	}
 
-	return &GatewayControlClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultGatewayControlRESTClientOptions() []option.ClientOption {

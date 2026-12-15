@@ -389,11 +389,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -410,9 +410,9 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.RenderAccountIssues = append(callOpts.RenderAccountIssues, gax.WithClientMetrics(metrics))
-		callOpts.RenderProductIssues = append(callOpts.RenderProductIssues, gax.WithClientMetrics(metrics))
-		callOpts.TriggerAction = append(callOpts.TriggerAction, gax.WithClientMetrics(metrics))
+		client.CallOptions.RenderAccountIssues = append(client.CallOptions.RenderAccountIssues, gax.WithClientMetrics(metrics))
+		client.CallOptions.RenderProductIssues = append(client.CallOptions.RenderProductIssues, gax.WithClientMetrics(metrics))
+		client.CallOptions.TriggerAction = append(client.CallOptions.TriggerAction, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -425,9 +425,9 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.RenderAccountIssues = append(callOpts.RenderAccountIssues, gax.WithClientTracing(tracing))
-		callOpts.RenderProductIssues = append(callOpts.RenderProductIssues, gax.WithClientTracing(tracing))
-		callOpts.TriggerAction = append(callOpts.TriggerAction, gax.WithClientTracing(tracing))
+		client.CallOptions.RenderAccountIssues = append(client.CallOptions.RenderAccountIssues, gax.WithClientTracing(tracing))
+		client.CallOptions.RenderProductIssues = append(client.CallOptions.RenderProductIssues, gax.WithClientTracing(tracing))
+		client.CallOptions.TriggerAction = append(client.CallOptions.TriggerAction, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -441,12 +441,13 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.RenderAccountIssues = append(callOpts.RenderAccountIssues, gax.WithClientLogging(logging))
-		callOpts.RenderProductIssues = append(callOpts.RenderProductIssues, gax.WithClientLogging(logging))
-		callOpts.TriggerAction = append(callOpts.TriggerAction, gax.WithClientLogging(logging))
+		client.CallOptions.RenderAccountIssues = append(client.CallOptions.RenderAccountIssues, gax.WithClientLogging(logging))
+		client.CallOptions.RenderProductIssues = append(client.CallOptions.RenderProductIssues, gax.WithClientLogging(logging))
+		client.CallOptions.TriggerAction = append(client.CallOptions.TriggerAction, gax.WithClientLogging(logging))
 	}
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRESTClientOptions() []option.ClientOption {
