@@ -4,6 +4,13 @@
 
 * update API sources and regenerate (#14537) ([07fe29b](https://github.com/googleapis/google-cloud-go/commit/07fe29ba4c5069d27d4149d8fa5f8814eb8789d7))
 
+## [0.8.0](https://github.com/googleapis/google-cloud-go/compare/appoptimize/v0.7.1...appoptimize/v0.8.0) (2026-12-15)
+
+
+### Features
+
+* **all:** Bump gapic-generator-go to v0.67.1 ([#21174](https://github.com/googleapis/google-cloud-go/issues/21174)) ([1d5c1dd](https://github.com/googleapis/google-cloud-go/commit/1d5c1ddf7ddb3443c14500a552f1cd6c83256a97))
+
 ## [0.7.1](https://github.com/googleapis/google-cloud-go/compare/appoptimize/v0.7.0...appoptimize/v0.7.1) (2026-10-28)
 
 
