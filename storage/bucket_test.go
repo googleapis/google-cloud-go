@@ -819,6 +819,16 @@ func TestNewBucketFromProto(t *testing.T) {
 						AgeDays: proto.Int32(int32(10)),
 					},
 				},
+				{
+					Action: &storagepb.Bucket_Lifecycle_Rule_Action{
+						Type:         SetStorageClassAction,
+						StorageClass: standardEnterpriseClass,
+					},
+					Condition: &storagepb.Bucket_Lifecycle_Rule_Condition{
+						AgeDays:             proto.Int32(int32(20)),
+						MatchesStorageClass: []string{"STANDARD", standardEnterpriseClass},
+					},
+				},
 			},
 		},
 		Owner: &storagepb.Owner{Entity: "project-owner-projectId"},
@@ -862,14 +872,26 @@ func TestNewBucketFromProto(t *testing.T) {
 			Enabled: true,
 		},
 		Lifecycle: Lifecycle{
-			Rules: []LifecycleRule{{
-				Action: LifecycleAction{
-					Type: DeleteAction,
+			Rules: []LifecycleRule{
+				{
+					Action: LifecycleAction{
+						Type: DeleteAction,
+					},
+					Condition: LifecycleCondition{
+						AgeInDays: 10,
+					},
 				},
-				Condition: LifecycleCondition{
-					AgeInDays: 10,
+				{
+					Action: LifecycleAction{
+						Type:         SetStorageClassAction,
+						StorageClass: standardEnterpriseClass,
+					},
+					Condition: LifecycleCondition{
+						AgeInDays:             20,
+						MatchesStorageClasses: []string{"STANDARD", standardEnterpriseClass},
+					},
 				},
-			}},
+			},
 		},
 		OwnerEntity: "project-owner-projectId",
 	}
@@ -913,14 +935,26 @@ func TestBucketAttrsToProtoBucket(t *testing.T) {
 		SoftDeletePolicy:      &SoftDeletePolicy{RetentionDuration: time.Hour * 2},
 		HierarchicalNamespace: &HierarchicalNamespace{Enabled: true},
 		Lifecycle: Lifecycle{
-			Rules: []LifecycleRule{{
-				Action: LifecycleAction{
-					Type: DeleteAction,
+			Rules: []LifecycleRule{
+				{
+					Action: LifecycleAction{
+						Type: DeleteAction,
+					},
+					Condition: LifecycleCondition{
+						AgeInDays: 10,
+					},
 				},
-				Condition: LifecycleCondition{
-					AgeInDays: 10,
+				{
+					Action: LifecycleAction{
+						Type:         SetStorageClassAction,
+						StorageClass: standardEnterpriseClass,
+					},
+					Condition: LifecycleCondition{
+						AgeInDays:             20,
+						MatchesStorageClasses: []string{"STANDARD", standardEnterpriseClass},
+					},
 				},
-			}},
+			},
 		},
 		// Below fields should be ignored.
 		MetaGeneration: 39,
@@ -970,6 +1004,19 @@ func TestBucketAttrsToProtoBucket(t *testing.T) {
 					Action: &storagepb.Bucket_Lifecycle_Rule_Action{Type: "Delete"},
 					Condition: &storagepb.Bucket_Lifecycle_Rule_Condition{
 						AgeDays:                 proto.Int32(int32(10)),
+						NumNewerVersions:        proto.Int32(int32(0)),
+						DaysSinceCustomTime:     proto.Int32(int32(0)),
+						DaysSinceNoncurrentTime: proto.Int32(int32(0)),
+					},
+				},
+				{
+					Action: &storagepb.Bucket_Lifecycle_Rule_Action{
+						Type:         SetStorageClassAction,
+						StorageClass: standardEnterpriseClass,
+					},
+					Condition: &storagepb.Bucket_Lifecycle_Rule_Condition{
+						AgeDays:                 proto.Int32(int32(20)),
+						MatchesStorageClass:     []string{"STANDARD", standardEnterpriseClass},
 						NumNewerVersions:        proto.Int32(int32(0)),
 						DaysSinceCustomTime:     proto.Int32(int32(0)),
 						DaysSinceNoncurrentTime: proto.Int32(int32(0)),

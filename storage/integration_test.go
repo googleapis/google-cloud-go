@@ -9879,3 +9879,181 @@ func TestIntegration_ClientTracing(t *testing.T) {
 		})
 	}
 }
+
+const (
+	enterpriseTestEnvVar              = "GCLOUD_TESTS_GOLANG_ENABLE_ENTERPRISE"
+	standardEnterpriseClass           = "STANDARD_ENTERPRISE"
+	lrStandardEnterpriseClass         = "LR_STANDARD_ENTERPRISE"
+	standardFlexbackupEnterpriseClass = "STANDARD_FLEXBACKUP_ENTERPRISE"
+	enterpriseRegionalLocation        = "us-central1"
+	enterpriseMultiRegionLocation     = "us"
+	enterpriseTestPayload             = "enterprise storage class end-to-end verification payload"
+)
+
+// TestIntegration_EnterpriseStorageClass_BucketAndObject verifies Enterprise
+// storage classes across HTTP and gRPC transports: bucket creation, inherited
+// and explicit object storage classes, a rewrite, a bucket default update, and
+// lifecycle rules.
+func TestIntegration_EnterpriseStorageClass_BucketAndObject(t *testing.T) {
+	skipUnlessEnterpriseEnabled(t)
+	tests := []struct {
+		name         string
+		location     string
+		storageClass string
+	}{
+		{
+			name:         "standard_enterprise",
+			location:     enterpriseRegionalLocation,
+			storageClass: standardEnterpriseClass,
+		},
+		{
+			name:         "lr_standard_enterprise",
+			location:     enterpriseRegionalLocation,
+			storageClass: lrStandardEnterpriseClass,
+		},
+		{
+			name:         "standard_flexbackup_enterprise",
+			location:     enterpriseMultiRegionLocation,
+			storageClass: standardFlexbackupEnterpriseClass,
+		},
+	}
+
+	wantLifecycle := Lifecycle{
+		Rules: []LifecycleRule{
+			{
+				Action: LifecycleAction{
+					Type:         SetStorageClassAction,
+					StorageClass: standardEnterpriseClass,
+				},
+				Condition: LifecycleCondition{
+					AgeInDays:             10,
+					MatchesStorageClasses: []string{"STANDARD"},
+				},
+			},
+			{
+				Action: LifecycleAction{
+					Type:         SetStorageClassAction,
+					StorageClass: lrStandardEnterpriseClass,
+				},
+				Condition: LifecycleCondition{
+					AgeInDays:             20,
+					MatchesStorageClasses: []string{"STANDARD", standardEnterpriseClass},
+				},
+			},
+			{
+				Action: LifecycleAction{Type: DeleteAction},
+				Condition: LifecycleCondition{
+					AgeInDays:             30,
+					MatchesStorageClasses: []string{standardEnterpriseClass, lrStandardEnterpriseClass},
+				},
+			},
+		},
+	}
+
+	ctx := skipExtraReadAPIs(skipZonalBucket(t.Context(), "enterprise storage classes are not zonal"), "does not test extra read APIs")
+	multiTransportTest(ctx, t, func(t *testing.T, _ context.Context, _ string, prefix string, client *Client) {
+		for _, tc := range tests {
+			t.Run(tc.name, func(t *testing.T) {
+				subCtx, cancel := context.WithTimeout(t.Context(), 5*time.Minute)
+				defer cancel()
+				h := testHelper{t}
+
+				bktName := prefix + uidSpace.New()
+				bkt := client.Bucket(bktName)
+				createAttrs := &BucketAttrs{
+					Location:     tc.location,
+					StorageClass: tc.storageClass,
+				}
+				if tc.storageClass == standardEnterpriseClass {
+					createAttrs.Lifecycle = wantLifecycle
+				}
+				h.mustCreate(bkt, testutil.ProjID(), createAttrs)
+				t.Cleanup(func() {
+					cleanupCtx, cancel := context.WithTimeout(context.Background(), time.Minute)
+					defer cancel()
+					if err := killBucket(cleanupCtx, client, bktName); err != nil {
+						t.Logf("cleanup bucket %q: %v", bktName, err)
+					}
+				})
+
+				bktAttrs := h.mustBucketAttrs(bkt)
+				if bktAttrs.StorageClass != tc.storageClass {
+					t.Errorf("Bucket(%q).Attrs().StorageClass = %q, want %q", bktName, bktAttrs.StorageClass, tc.storageClass)
+				}
+				if !strings.EqualFold(bktAttrs.Location, tc.location) {
+					t.Errorf("Bucket(%q).Attrs().Location = %q, want %q (case-insensitive)", bktName, bktAttrs.Location, tc.location)
+				}
+				if tc.storageClass == standardEnterpriseClass {
+					if diff := cmp.Diff(wantLifecycle, bktAttrs.Lifecycle); diff != "" {
+						t.Errorf("Bucket(%q).Attrs().Lifecycle diff (-want +got):\n%s", bktName, diff)
+					}
+				}
+
+				obj := bkt.Object("inherited-" + uidSpaceObjects.New())
+				writtenAttrs := writeEnterpriseObject(subCtx, t, obj, "", tc.storageClass)
+				if got := h.mustObjectAttrs(obj.Generation(writtenAttrs.Generation)).StorageClass; got != tc.storageClass {
+					t.Errorf("Object(%q).Attrs().StorageClass = %q, want %q", obj.ObjectName(), got, tc.storageClass)
+				}
+				if gotBytes := h.mustRead(obj.Generation(writtenAttrs.Generation)); !bytes.Equal(gotBytes, []byte(enterpriseTestPayload)) {
+					t.Errorf("readObject(%q) = %q, want %q", obj.ObjectName(), string(gotBytes), enterpriseTestPayload)
+				}
+
+				if tc.storageClass == standardEnterpriseClass {
+					// Verify explicit per-object override, one rewrite, and one bucket update on the same bucket.
+					explicitObj := bkt.Object("explicit-lr-" + uidSpaceObjects.New())
+					writeEnterpriseObject(subCtx, t, explicitObj, lrStandardEnterpriseClass, lrStandardEnterpriseClass)
+
+					copier := obj.If(Conditions{GenerationMatch: writtenAttrs.Generation}).CopierFrom(obj)
+					copier.StorageClass = lrStandardEnterpriseClass
+					rewritten, err := copier.Run(subCtx)
+					if err != nil {
+						t.Fatalf("Copier.Run(%q -> %q) error = %v", obj.ObjectName(), lrStandardEnterpriseClass, err)
+					}
+					if rewritten.StorageClass != lrStandardEnterpriseClass {
+						t.Errorf("Copier.Run(%q -> %q).StorageClass = %q, want %q", obj.ObjectName(), lrStandardEnterpriseClass, rewritten.StorageClass, lrStandardEnterpriseClass)
+					}
+
+					updated := h.mustUpdateBucket(bkt, BucketAttrsToUpdate{StorageClass: lrStandardEnterpriseClass}, bktAttrs.MetaGeneration)
+					if updated.StorageClass != lrStandardEnterpriseClass {
+						t.Errorf("Bucket(%q).Update(%q).StorageClass = %q, want %q", bktName, lrStandardEnterpriseClass, updated.StorageClass, lrStandardEnterpriseClass)
+					}
+				}
+			})
+		}
+	})
+}
+
+func skipUnlessEnterpriseEnabled(t *testing.T) {
+	t.Helper()
+	if testing.Short() {
+		t.Skip("Integration tests skipped in short mode")
+	}
+	raw := strings.TrimSpace(os.Getenv(enterpriseTestEnvVar))
+	if raw == "" {
+		t.Skipf("Skipping Enterprise storage class integration tests; set %s=true on an allowlisted project to enable.", enterpriseTestEnvVar)
+	}
+	enabled, err := strconv.ParseBool(raw)
+	if err != nil {
+		t.Fatalf("invalid %s value %q: %v", enterpriseTestEnvVar, raw, err)
+	}
+	if !enabled {
+		t.Skipf("Skipping Enterprise storage class integration tests (%s=%q).", enterpriseTestEnvVar, raw)
+	}
+}
+
+func writeEnterpriseObject(ctx context.Context, t *testing.T, obj *ObjectHandle, explicitClass, wantClass string) *ObjectAttrs {
+	t.Helper()
+	w := obj.If(Conditions{DoesNotExist: true}).NewWriter(ctx)
+	w.ContentType = "text/plain"
+	if explicitClass != "" {
+		w.StorageClass = explicitClass
+	}
+	if err := writeContents(w, []byte(enterpriseTestPayload)); err != nil {
+		t.Fatalf("Writer.Close(%q) error = %v", obj.ObjectName(), err)
+	}
+	attrs := w.Attrs()
+	if attrs.StorageClass != wantClass {
+		t.Errorf("Writer.Attrs(%q).StorageClass = %q, want %q", obj.ObjectName(), attrs.StorageClass, wantClass)
+	}
+	return attrs
+}

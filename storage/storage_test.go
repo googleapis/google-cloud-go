@@ -2261,6 +2261,7 @@ func TestRawObjectToObjectAttrs(t *testing.T) {
 				Name:                    "foo.mp4",
 				RetentionExpirationTime: "2019-03-31T19:33:36Z",
 				Size:                    1 << 20,
+				StorageClass:            standardEnterpriseClass,
 				TimeCreated:             "2019-03-31T19:32:10Z",
 				TimeFinalized:           "2019-03-31T19:32:10Z",
 				TimeDeleted:             "2019-03-31T19:33:39Z",
@@ -2282,6 +2283,7 @@ func TestRawObjectToObjectAttrs(t *testing.T) {
 				Name:                    "foo.mp4",
 				RetentionExpirationTime: time.Date(2019, 3, 31, 19, 33, 36, 0, time.UTC),
 				Size:                    1 << 20,
+				StorageClass:            standardEnterpriseClass,
 				TemporaryHold:           true,
 				ComponentCount:          2,
 			},
@@ -2313,6 +2315,7 @@ func TestObjectAttrsToRawObject(t *testing.T) {
 		Name:                    "foo.mp4",
 		RetentionExpirationTime: time.Date(2019, 3, 31, 19, 33, 36, 0, time.UTC),
 		Size:                    1 << 20,
+		StorageClass:            standardEnterpriseClass,
 		TemporaryHold:           true,
 	}
 	want := &raw.Object{
@@ -2322,6 +2325,7 @@ func TestObjectAttrsToRawObject(t *testing.T) {
 		EventBasedHold:          false,
 		Name:                    "foo.mp4",
 		RetentionExpirationTime: "2019-03-31T19:33:36Z",
+		StorageClass:            standardEnterpriseClass,
 		TemporaryHold:           true,
 	}
 	got := in.toRawObject(bucketName)
@@ -2352,6 +2356,7 @@ func TestProtoObjectToObjectAttrs(t *testing.T) {
 				Name:                "foo.mp4",
 				RetentionExpireTime: timestamppb.New(now),
 				Size:                1 << 20,
+				StorageClass:        standardEnterpriseClass,
 				CreateTime:          timestamppb.New(now),
 				FinalizeTime:        timestamppb.New(now),
 				DeleteTime:          timestamppb.New(now),
@@ -2372,6 +2377,7 @@ func TestProtoObjectToObjectAttrs(t *testing.T) {
 				Name:                    "foo.mp4",
 				RetentionExpirationTime: now,
 				Size:                    1 << 20,
+				StorageClass:            standardEnterpriseClass,
 				TemporaryHold:           true,
 				ComponentCount:          2,
 			},
@@ -2401,6 +2407,7 @@ func TestObjectAttrsToProtoObject(t *testing.T) {
 		Name:                "foo.mp4",
 		RetentionExpireTime: timestamppb.New(now),
 		Size:                1 << 20,
+		StorageClass:        standardEnterpriseClass,
 		CreateTime:          timestamppb.New(now),
 		FinalizeTime:        timestamppb.New(now),
 		DeleteTime:          timestamppb.New(now),
@@ -2418,6 +2425,7 @@ func TestObjectAttrsToProtoObject(t *testing.T) {
 		Name:                    "foo.mp4",
 		RetentionExpirationTime: now,
 		Size:                    1 << 20,
+		StorageClass:            standardEnterpriseClass,
 		TemporaryHold:           true,
 	}
 
