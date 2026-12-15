@@ -276,13 +276,11 @@ const (
 	// is `true`, then the manifest contains fields similar to the following:
 	// ```xml
 	// <Initialization sourceURL="my-hd-stream-init.m4s"/>
-	//
-	//	<SegmentList presentationTimeOffset="0" duration="1000"
-	//	timescale="10000">
-	//	  <SegmentURL media="hd-stream0000000000.m4s"/>
-	//	  <SegmentURL media="hd-stream0000000001.m4s"/>
-	//	  ...
-	//
+	//   <SegmentList presentationTimeOffset="0" duration="1000"
+	//   timescale="10000">
+	//     <SegmentURL media="hd-stream0000000000.m4s"/>
+	//     <SegmentURL media="hd-stream0000000001.m4s"/>
+	//     ...
 	// ```
 	Manifest_DashConfig_SEGMENT_LIST Manifest_DashConfig_SegmentReferenceScheme = 1
 	// [SegmentSettings.individual_segments][google.cloud.video.transcoder.v1.SegmentSettings.individual_segments]
@@ -292,11 +290,9 @@ const (
 	// segment. For example:
 	// ```xml
 	// <SegmentTemplate presentationTimeOffset="0" timescale="10000"
-	//
-	//	    initialization="my-hd-stream-init.m4s"
-	//	    media="hd-stream$Number%010d$.m4s" startNumber="0">
-	//	...
-	//
+	//       initialization="my-hd-stream-init.m4s"
+	//       media="hd-stream$Number%010d$.m4s" startNumber="0">
+	//   ...
 	// ```
 	Manifest_DashConfig_SEGMENT_TEMPLATE_NUMBER Manifest_DashConfig_SegmentReferenceScheme = 2
 )
@@ -3325,14 +3321,14 @@ type PreprocessingConfig_Audio struct {
 	// Specify audio loudness normalization in loudness units relative to full
 	// scale (LUFS). Enter a value between -24 and 0 (the default), where:
 	//
-	//   - -24 is the Advanced Television Systems Committee (ATSC A/85) standard
-	//   - -23 is the EU R128 broadcast standard
-	//   - -19 is the prior standard for online mono audio
-	//   - -18 is the ReplayGain standard
-	//   - -16 is the prior standard for stereo audio
-	//   - -14 is the new online audio standard recommended by Spotify, as well
+	// *   -24 is the Advanced Television Systems Committee (ATSC A/85) standard
+	// *   -23 is the EU R128 broadcast standard
+	// *   -19 is the prior standard for online mono audio
+	// *   -18 is the ReplayGain standard
+	// *   -16 is the prior standard for stereo audio
+	// *   -14 is the new online audio standard recommended by Spotify, as well
 	//     as Amazon Echo
-	//   - 0 disables normalization
+	// *   0 disables normalization
 	Lufs float64 `protobuf:"fixed64,1,opt,name=lufs,proto3" json:"lufs,omitempty"`
 	// Enable boosting high frequency components. The default is `false`.
 	//
@@ -4458,25 +4454,23 @@ type VideoStream_H265CodecSettings struct {
 	// supported:
 	//
 	// *   8-bit profiles
-	//   - `main` (default)
-	//   - `main-intra`
-	//   - `mainstillpicture`
-	//
+	//     *   `main` (default)
+	//     *   `main-intra`
+	//     *   `mainstillpicture`
 	// *   10-bit profiles
-	//   - `main10` (default)
-	//   - `main10-intra`
-	//   - `main422-10`
-	//   - `main422-10-intra`
-	//   - `main444-10`
-	//   - `main444-10-intra`
-	//
+	//     *   `main10` (default)
+	//     *   `main10-intra`
+	//     *   `main422-10`
+	//     *   `main422-10-intra`
+	//     *   `main444-10`
+	//     *   `main444-10-intra`
 	// *   12-bit profiles
-	//   - `main12` (default)
-	//   - `main12-intra`
-	//   - `main422-12`
-	//   - `main422-12-intra`
-	//   - `main444-12`
-	//   - `main444-12-intra`
+	//     *   `main12` (default)
+	//     *   `main12-intra`
+	//     *   `main422-12`
+	//     *   `main422-12-intra`
+	//     *   `main444-12`
+	//     *   `main444-12-intra`
 	//
 	// The available options are
 	// [FFmpeg-compatible](https://x265.readthedocs.io/).
@@ -6108,44 +6102,44 @@ var file_google_cloud_video_transcoder_v1_resources_proto_goTypes = []any{
 	(Manifest_DashConfig_SegmentReferenceScheme)(0), // 4: google.cloud.video.transcoder.v1.Manifest.DashConfig.SegmentReferenceScheme
 	(Overlay_FadeType)(0),                           // 5: google.cloud.video.transcoder.v1.Overlay.FadeType
 	(VideoStream_FrameRateConversionStrategy)(0),    // 6: google.cloud.video.transcoder.v1.VideoStream.FrameRateConversionStrategy
-	(*Job)(nil),                             // 7: google.cloud.video.transcoder.v1.Job
-	(*JobTemplate)(nil),                     // 8: google.cloud.video.transcoder.v1.JobTemplate
-	(*JobConfig)(nil),                       // 9: google.cloud.video.transcoder.v1.JobConfig
-	(*Input)(nil),                           // 10: google.cloud.video.transcoder.v1.Input
-	(*Output)(nil),                          // 11: google.cloud.video.transcoder.v1.Output
-	(*EditAtom)(nil),                        // 12: google.cloud.video.transcoder.v1.EditAtom
-	(*AdBreak)(nil),                         // 13: google.cloud.video.transcoder.v1.AdBreak
-	(*ElementaryStream)(nil),                // 14: google.cloud.video.transcoder.v1.ElementaryStream
-	(*MuxStream)(nil),                       // 15: google.cloud.video.transcoder.v1.MuxStream
-	(*Manifest)(nil),                        // 16: google.cloud.video.transcoder.v1.Manifest
-	(*PubsubDestination)(nil),               // 17: google.cloud.video.transcoder.v1.PubsubDestination
-	(*SpriteSheet)(nil),                     // 18: google.cloud.video.transcoder.v1.SpriteSheet
-	(*Overlay)(nil),                         // 19: google.cloud.video.transcoder.v1.Overlay
-	(*PreprocessingConfig)(nil),             // 20: google.cloud.video.transcoder.v1.PreprocessingConfig
-	(*TrackDefinition)(nil),                 // 21: google.cloud.video.transcoder.v1.TrackDefinition
-	(*InputAttributes)(nil),                 // 22: google.cloud.video.transcoder.v1.InputAttributes
-	(*VideoStream)(nil),                     // 23: google.cloud.video.transcoder.v1.VideoStream
-	(*AudioStream)(nil),                     // 24: google.cloud.video.transcoder.v1.AudioStream
-	(*TextStream)(nil),                      // 25: google.cloud.video.transcoder.v1.TextStream
-	(*SegmentSettings)(nil),                 // 26: google.cloud.video.transcoder.v1.SegmentSettings
-	(*Encryption)(nil),                      // 27: google.cloud.video.transcoder.v1.Encryption
-	nil,                                     // 28: google.cloud.video.transcoder.v1.Job.LabelsEntry
-	nil,                                     // 29: google.cloud.video.transcoder.v1.JobTemplate.LabelsEntry
-	(*MuxStream_Fmp4Config)(nil),            // 30: google.cloud.video.transcoder.v1.MuxStream.Fmp4Config
-	(*Manifest_DashConfig)(nil),             // 31: google.cloud.video.transcoder.v1.Manifest.DashConfig
-	(*Overlay_NormalizedCoordinate)(nil),    // 32: google.cloud.video.transcoder.v1.Overlay.NormalizedCoordinate
-	(*Overlay_Image)(nil),                   // 33: google.cloud.video.transcoder.v1.Overlay.Image
-	(*Overlay_AnimationStatic)(nil),         // 34: google.cloud.video.transcoder.v1.Overlay.AnimationStatic
-	(*Overlay_AnimationFade)(nil),           // 35: google.cloud.video.transcoder.v1.Overlay.AnimationFade
-	(*Overlay_AnimationEnd)(nil),            // 36: google.cloud.video.transcoder.v1.Overlay.AnimationEnd
-	(*Overlay_Animation)(nil),               // 37: google.cloud.video.transcoder.v1.Overlay.Animation
-	(*PreprocessingConfig_Color)(nil),       // 38: google.cloud.video.transcoder.v1.PreprocessingConfig.Color
-	(*PreprocessingConfig_Denoise)(nil),     // 39: google.cloud.video.transcoder.v1.PreprocessingConfig.Denoise
-	(*PreprocessingConfig_Deblock)(nil),     // 40: google.cloud.video.transcoder.v1.PreprocessingConfig.Deblock
-	(*PreprocessingConfig_Audio)(nil),       // 41: google.cloud.video.transcoder.v1.PreprocessingConfig.Audio
-	(*PreprocessingConfig_Crop)(nil),        // 42: google.cloud.video.transcoder.v1.PreprocessingConfig.Crop
-	(*PreprocessingConfig_Pad)(nil),         // 43: google.cloud.video.transcoder.v1.PreprocessingConfig.Pad
-	(*PreprocessingConfig_Deinterlace)(nil), // 44: google.cloud.video.transcoder.v1.PreprocessingConfig.Deinterlace
+	(*Job)(nil),                                         // 7: google.cloud.video.transcoder.v1.Job
+	(*JobTemplate)(nil),                                 // 8: google.cloud.video.transcoder.v1.JobTemplate
+	(*JobConfig)(nil),                                   // 9: google.cloud.video.transcoder.v1.JobConfig
+	(*Input)(nil),                                       // 10: google.cloud.video.transcoder.v1.Input
+	(*Output)(nil),                                      // 11: google.cloud.video.transcoder.v1.Output
+	(*EditAtom)(nil),                                    // 12: google.cloud.video.transcoder.v1.EditAtom
+	(*AdBreak)(nil),                                     // 13: google.cloud.video.transcoder.v1.AdBreak
+	(*ElementaryStream)(nil),                            // 14: google.cloud.video.transcoder.v1.ElementaryStream
+	(*MuxStream)(nil),                                   // 15: google.cloud.video.transcoder.v1.MuxStream
+	(*Manifest)(nil),                                    // 16: google.cloud.video.transcoder.v1.Manifest
+	(*PubsubDestination)(nil),                           // 17: google.cloud.video.transcoder.v1.PubsubDestination
+	(*SpriteSheet)(nil),                                 // 18: google.cloud.video.transcoder.v1.SpriteSheet
+	(*Overlay)(nil),                                     // 19: google.cloud.video.transcoder.v1.Overlay
+	(*PreprocessingConfig)(nil),                         // 20: google.cloud.video.transcoder.v1.PreprocessingConfig
+	(*TrackDefinition)(nil),                             // 21: google.cloud.video.transcoder.v1.TrackDefinition
+	(*InputAttributes)(nil),                             // 22: google.cloud.video.transcoder.v1.InputAttributes
+	(*VideoStream)(nil),                                 // 23: google.cloud.video.transcoder.v1.VideoStream
+	(*AudioStream)(nil),                                 // 24: google.cloud.video.transcoder.v1.AudioStream
+	(*TextStream)(nil),                                  // 25: google.cloud.video.transcoder.v1.TextStream
+	(*SegmentSettings)(nil),                             // 26: google.cloud.video.transcoder.v1.SegmentSettings
+	(*Encryption)(nil),                                  // 27: google.cloud.video.transcoder.v1.Encryption
+	nil,                                                 // 28: google.cloud.video.transcoder.v1.Job.LabelsEntry
+	nil,                                                 // 29: google.cloud.video.transcoder.v1.JobTemplate.LabelsEntry
+	(*MuxStream_Fmp4Config)(nil),                        // 30: google.cloud.video.transcoder.v1.MuxStream.Fmp4Config
+	(*Manifest_DashConfig)(nil),                         // 31: google.cloud.video.transcoder.v1.Manifest.DashConfig
+	(*Overlay_NormalizedCoordinate)(nil),                // 32: google.cloud.video.transcoder.v1.Overlay.NormalizedCoordinate
+	(*Overlay_Image)(nil),                               // 33: google.cloud.video.transcoder.v1.Overlay.Image
+	(*Overlay_AnimationStatic)(nil),                     // 34: google.cloud.video.transcoder.v1.Overlay.AnimationStatic
+	(*Overlay_AnimationFade)(nil),                       // 35: google.cloud.video.transcoder.v1.Overlay.AnimationFade
+	(*Overlay_AnimationEnd)(nil),                        // 36: google.cloud.video.transcoder.v1.Overlay.AnimationEnd
+	(*Overlay_Animation)(nil),                           // 37: google.cloud.video.transcoder.v1.Overlay.Animation
+	(*PreprocessingConfig_Color)(nil),                   // 38: google.cloud.video.transcoder.v1.PreprocessingConfig.Color
+	(*PreprocessingConfig_Denoise)(nil),                 // 39: google.cloud.video.transcoder.v1.PreprocessingConfig.Denoise
+	(*PreprocessingConfig_Deblock)(nil),                 // 40: google.cloud.video.transcoder.v1.PreprocessingConfig.Deblock
+	(*PreprocessingConfig_Audio)(nil),                   // 41: google.cloud.video.transcoder.v1.PreprocessingConfig.Audio
+	(*PreprocessingConfig_Crop)(nil),                    // 42: google.cloud.video.transcoder.v1.PreprocessingConfig.Crop
+	(*PreprocessingConfig_Pad)(nil),                     // 43: google.cloud.video.transcoder.v1.PreprocessingConfig.Pad
+	(*PreprocessingConfig_Deinterlace)(nil),             // 44: google.cloud.video.transcoder.v1.PreprocessingConfig.Deinterlace
 	(*PreprocessingConfig_Deinterlace_YadifConfig)(nil), // 45: google.cloud.video.transcoder.v1.PreprocessingConfig.Deinterlace.YadifConfig
 	(*PreprocessingConfig_Deinterlace_BwdifConfig)(nil), // 46: google.cloud.video.transcoder.v1.PreprocessingConfig.Deinterlace.BwdifConfig
 	(*VideoStream_H264ColorFormatSDR)(nil),              // 47: google.cloud.video.transcoder.v1.VideoStream.H264ColorFormatSDR

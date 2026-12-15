@@ -188,12 +188,12 @@ type ListHostProjectRegistrationsRequest struct {
 	// The following fields in the `HostProjectRegistration` are eligible for
 	// filtering:
 	//
-	//   - `name` - The name of the HostProjectRegistration.
-	//   - `create_time` - The time at which the HostProjectRegistration was
-	//     created. The value should be in the
-	//     (RFC3339)[https://tools.ietf.org/html/rfc3339] format.
-	//   - `gcp_project` - The Google cloud project associated with the
-	//     HostProjectRegistration.
+	//   * `name` - The name of the HostProjectRegistration.
+	//   * `create_time` - The time at which the HostProjectRegistration was
+	//   created. The value should be in the
+	//   (RFC3339)[https://tools.ietf.org/html/rfc3339] format.
+	//   * `gcp_project` - The Google cloud project associated with the
+	//   HostProjectRegistration.
 	Filter string `protobuf:"bytes,4,opt,name=filter,proto3" json:"filter,omitempty"`
 	// Optional. Hint for how to order the results.
 	OrderBy       string `protobuf:"bytes,5,opt,name=order_by,json=orderBy,proto3" json:"order_by,omitempty"`

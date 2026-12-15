@@ -521,7 +521,7 @@ type TagTemplate struct {
 	// [ListTags][google.cloud.datacatalog.v1.DataCatalog.ListTags] API response.
 	//
 	// Additionally, you can search for a public tag by value with a
-	// simple search query in addition to using a “tag:“ predicate.
+	// simple search query in addition to using a ``tag:`` predicate.
 	IsPubliclyReadable bool `protobuf:"varint,5,opt,name=is_publicly_readable,json=isPubliclyReadable,proto3" json:"is_publicly_readable,omitempty"`
 	// Required. Map of tag template field IDs to the settings for the field.
 	// This map is an exhaustive list of the allowed fields. The map must contain
@@ -530,10 +530,10 @@ type TagTemplate struct {
 	// The keys to this map are tag template field IDs. The IDs have the
 	// following limitations:
 	//
-	//   - Can contain uppercase and lowercase letters, numbers (0-9) and
-	//     underscores (_).
-	//   - Must be at least 1 character and at most 64 characters long.
-	//   - Must start with a letter or underscore.
+	// * Can contain uppercase and lowercase letters, numbers (0-9) and
+	//   underscores (_).
+	// * Must be at least 1 character and at most 64 characters long.
+	// * Must start with a letter or underscore.
 	Fields map[string]*TagTemplateField `protobuf:"bytes,3,rep,name=fields,proto3" json:"fields,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// Optional. Transfer status of the TagTemplate
 	DataplexTransferStatus TagTemplate_DataplexTransferStatus `protobuf:"varint,7,opt,name=dataplex_transfer_status,json=dataplexTransferStatus,proto3,enum=google.cloud.datacatalog.v1.TagTemplate_DataplexTransferStatus" json:"dataplex_transfer_status,omitempty"`

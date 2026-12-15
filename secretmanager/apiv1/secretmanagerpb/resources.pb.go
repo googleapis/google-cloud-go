@@ -385,9 +385,8 @@ type Secret struct {
 	CustomerManagedEncryption *CustomerManagedEncryption `protobuf:"bytes,15,opt,name=customer_managed_encryption,json=customerManagedEncryption,proto3" json:"customer_managed_encryption,omitempty"`
 	// Optional. Input only. Immutable. Mapping of Tag keys/values directly bound
 	// to this resource. For example:
-	//
-	//	"123/environment": "production",
-	//	"123/costCenter": "marketing"
+	//   "123/environment": "production",
+	//   "123/costCenter": "marketing"
 	//
 	// Tags are used to organize and group resources.
 	//

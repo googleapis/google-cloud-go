@@ -336,6 +336,7 @@ type ListOrdersRequest struct {
 	//
 	// * `display_name`
 	//
+	//
 	// If the query contains special characters other than letters,
 	// underscore, or digits, the phrase must be quoted with double quotes. For
 	// example, `display_name="foo:bar"`, where the display name needs to be

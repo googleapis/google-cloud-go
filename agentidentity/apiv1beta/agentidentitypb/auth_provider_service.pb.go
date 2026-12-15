@@ -682,8 +682,7 @@ type ListAuthProvidersRequest struct {
 	// Optional. Deleted auth_providers will be kept with a soft-delete for 30
 	// days before being purged. If this field is set to true, deleted
 	// auth_providers will also
-	//
-	//	be returned.
+	//  be returned.
 	ShowDeleted   bool `protobuf:"varint,6,opt,name=show_deleted,json=showDeleted,proto3" json:"show_deleted,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

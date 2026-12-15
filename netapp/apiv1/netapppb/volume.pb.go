@@ -3419,10 +3419,10 @@ type BlockDevice struct {
 	// Optional. User-defined name for the block device, unique within the volume.
 	// In case no user input is provided, name will be auto-generated in the
 	// backend. The name must meet the following requirements:
-	//   - Be between 1 and 255 characters long.
-	//   - Contain only uppercase or lowercase letters (A-Z, a-z), numbers (0-9),
+	// *   Be between 1 and 255 characters long.
+	// *   Contain only uppercase or lowercase letters (A-Z, a-z), numbers (0-9),
 	//     and the following special characters: "-", "_", "}", "{", ".".
-	//   - Spaces are not allowed.
+	// *   Spaces are not allowed.
 	Name *string `protobuf:"bytes,1,opt,name=name,proto3,oneof" json:"name,omitempty"`
 	// Optional. A list of host groups that identify hosts that can mount the
 	// block volume. Format:

@@ -700,9 +700,9 @@ type SignedTransaction struct {
 	// For a transaction chain, the bytes to be signed are computed as the
 	// concatenation of:
 	//
-	//   - A digest of the serialized client transaction of the entire chain.
-	//   - A digest of the serialized signed transaction of each unit in the chain,
-	//     in the order they appear in the chain.
+	// - A digest of the serialized client transaction of the entire chain.
+	// - A digest of the serialized signed transaction of each unit in the chain,
+	//   in the order they appear in the chain.
 	//
 	// The digests are computed using SHA-256.
 	SenderSignature []byte `protobuf:"bytes,3,opt,name=sender_signature,json=senderSignature,proto3" json:"sender_signature,omitempty"`
@@ -1387,13 +1387,13 @@ type ProofOfInclusion struct {
 	// built with eight leaf digests `[t0, t1, t2, t3, t4, t5, t6, t7]`, having
 	// the following structure:
 	//
-	//	       _____root_digest____
-	//	      |                    |
-	//	   __ h20__             __h21__
-	//	  |        |           |       |
-	//	 h10     h11          h12     h13
-	//	 | |     | |          | |     | |
-	//	t0 t1   t2 t3        t4 t5   t6 t7
+	//            _____root_digest____
+	//           |                    |
+	//        __ h20__             __h21__
+	//       |        |           |       |
+	//      h10     h11          h12     h13
+	//      | |     | |          | |     | |
+	//     t0 t1   t2 t3        t4 t5   t6 t7
 	//
 	// In here, `path_to_round_root` for `t0` will contain:
 	// `[(t0, t1), (h10, h11), (h20, h21)]`.

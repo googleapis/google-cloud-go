@@ -57,32 +57,32 @@ type VpcFlowLogsServiceClient interface {
 	// ID is different), the creation fails.
 	// Notes:
 	//
-	//  1. Creating a configuration with `state=DISABLED` will fail
-	//  2. The following fields are not considered as settings for the purpose
-	//     of the check mentioned above, therefore - creating another configuration
-	//     with the same fields but different values for the following fields will
-	//     fail as well:
-	//     * name
-	//     * create_time
-	//     * update_time
-	//     * labels
-	//     * description
+	//   1. Creating a configuration with `state=DISABLED` will fail
+	//   2. The following fields are not considered as settings for the purpose
+	//   of the check mentioned above, therefore - creating another configuration
+	//   with the same fields but different values for the following fields will
+	//   fail as well:
+	//       * name
+	//       * create_time
+	//       * update_time
+	//       * labels
+	//       * description
 	CreateVpcFlowLogsConfig(ctx context.Context, in *CreateVpcFlowLogsConfigRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
 	// Updates an existing `VpcFlowLogsConfig`.
 	// If a configuration with the exact same settings already exists (even if the
 	// ID is different), the creation fails.
 	// Notes:
 	//
-	//  1. Updating a configuration with `state=DISABLED` will fail.
-	//  2. The following fields are not considered as settings for the purpose
-	//     of the check mentioned above, therefore - updating another configuration
-	//     with the same fields but different values for the following fields will
-	//     fail as well:
-	//     * name
-	//     * create_time
-	//     * update_time
-	//     * labels
-	//     * description
+	//   1. Updating a configuration with `state=DISABLED` will fail.
+	//   2. The following fields are not considered as settings for the purpose
+	//   of the check mentioned above, therefore - updating another configuration
+	//   with the same fields but different values for the following fields will
+	//   fail as well:
+	//       * name
+	//       * create_time
+	//       * update_time
+	//       * labels
+	//       * description
 	UpdateVpcFlowLogsConfig(ctx context.Context, in *UpdateVpcFlowLogsConfigRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
 	// Deletes a specific `VpcFlowLogsConfig`.
 	DeleteVpcFlowLogsConfig(ctx context.Context, in *DeleteVpcFlowLogsConfigRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
@@ -178,32 +178,32 @@ type VpcFlowLogsServiceServer interface {
 	// ID is different), the creation fails.
 	// Notes:
 	//
-	//  1. Creating a configuration with `state=DISABLED` will fail
-	//  2. The following fields are not considered as settings for the purpose
-	//     of the check mentioned above, therefore - creating another configuration
-	//     with the same fields but different values for the following fields will
-	//     fail as well:
-	//     * name
-	//     * create_time
-	//     * update_time
-	//     * labels
-	//     * description
+	//   1. Creating a configuration with `state=DISABLED` will fail
+	//   2. The following fields are not considered as settings for the purpose
+	//   of the check mentioned above, therefore - creating another configuration
+	//   with the same fields but different values for the following fields will
+	//   fail as well:
+	//       * name
+	//       * create_time
+	//       * update_time
+	//       * labels
+	//       * description
 	CreateVpcFlowLogsConfig(context.Context, *CreateVpcFlowLogsConfigRequest) (*longrunningpb.Operation, error)
 	// Updates an existing `VpcFlowLogsConfig`.
 	// If a configuration with the exact same settings already exists (even if the
 	// ID is different), the creation fails.
 	// Notes:
 	//
-	//  1. Updating a configuration with `state=DISABLED` will fail.
-	//  2. The following fields are not considered as settings for the purpose
-	//     of the check mentioned above, therefore - updating another configuration
-	//     with the same fields but different values for the following fields will
-	//     fail as well:
-	//     * name
-	//     * create_time
-	//     * update_time
-	//     * labels
-	//     * description
+	//   1. Updating a configuration with `state=DISABLED` will fail.
+	//   2. The following fields are not considered as settings for the purpose
+	//   of the check mentioned above, therefore - updating another configuration
+	//   with the same fields but different values for the following fields will
+	//   fail as well:
+	//       * name
+	//       * create_time
+	//       * update_time
+	//       * labels
+	//       * description
 	UpdateVpcFlowLogsConfig(context.Context, *UpdateVpcFlowLogsConfigRequest) (*longrunningpb.Operation, error)
 	// Deletes a specific `VpcFlowLogsConfig`.
 	DeleteVpcFlowLogsConfig(context.Context, *DeleteVpcFlowLogsConfigRequest) (*longrunningpb.Operation, error)
@@ -439,32 +439,32 @@ type OrganizationVpcFlowLogsServiceClient interface {
 	// ID is different), the creation fails.
 	// Notes:
 	//
-	//  1. Creating a configuration with `state=DISABLED` will fail
-	//  2. The following fields are not considered as settings for the purpose
-	//     of the check mentioned above, therefore - creating another configuration
-	//     with the same fields but different values for the following fields will
-	//     fail as well:
-	//     * name
-	//     * create_time
-	//     * update_time
-	//     * labels
-	//     * description
+	//   1. Creating a configuration with `state=DISABLED` will fail
+	//   2. The following fields are not considered as settings for the purpose
+	//   of the check mentioned above, therefore - creating another configuration
+	//   with the same fields but different values for the following fields will
+	//   fail as well:
+	//       * name
+	//       * create_time
+	//       * update_time
+	//       * labels
+	//       * description
 	CreateVpcFlowLogsConfig(ctx context.Context, in *CreateVpcFlowLogsConfigRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
 	// Updates an existing `VpcFlowLogsConfig`.
 	// If a configuration with the exact same settings already exists (even if the
 	// ID is different), the creation fails.
 	// Notes:
 	//
-	//  1. Updating a configuration with `state=DISABLED` will fail
-	//  2. The following fields are not considered as settings for the purpose
-	//     of the check mentioned above, therefore - updating another configuration
-	//     with the same fields but different values for the following fields will
-	//     fail as well:
-	//     * name
-	//     * create_time
-	//     * update_time
-	//     * labels
-	//     * description
+	//   1. Updating a configuration with `state=DISABLED` will fail
+	//   2. The following fields are not considered as settings for the purpose
+	//   of the check mentioned above, therefore - updating another configuration
+	//   with the same fields but different values for the following fields will
+	//   fail as well:
+	//       * name
+	//       * create_time
+	//       * update_time
+	//       * labels
+	//       * description
 	UpdateVpcFlowLogsConfig(ctx context.Context, in *UpdateVpcFlowLogsConfigRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
 	// Deletes a specific `VpcFlowLogsConfig`.
 	DeleteVpcFlowLogsConfig(ctx context.Context, in *DeleteVpcFlowLogsConfigRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
@@ -536,32 +536,32 @@ type OrganizationVpcFlowLogsServiceServer interface {
 	// ID is different), the creation fails.
 	// Notes:
 	//
-	//  1. Creating a configuration with `state=DISABLED` will fail
-	//  2. The following fields are not considered as settings for the purpose
-	//     of the check mentioned above, therefore - creating another configuration
-	//     with the same fields but different values for the following fields will
-	//     fail as well:
-	//     * name
-	//     * create_time
-	//     * update_time
-	//     * labels
-	//     * description
+	//   1. Creating a configuration with `state=DISABLED` will fail
+	//   2. The following fields are not considered as settings for the purpose
+	//   of the check mentioned above, therefore - creating another configuration
+	//   with the same fields but different values for the following fields will
+	//   fail as well:
+	//       * name
+	//       * create_time
+	//       * update_time
+	//       * labels
+	//       * description
 	CreateVpcFlowLogsConfig(context.Context, *CreateVpcFlowLogsConfigRequest) (*longrunningpb.Operation, error)
 	// Updates an existing `VpcFlowLogsConfig`.
 	// If a configuration with the exact same settings already exists (even if the
 	// ID is different), the creation fails.
 	// Notes:
 	//
-	//  1. Updating a configuration with `state=DISABLED` will fail
-	//  2. The following fields are not considered as settings for the purpose
-	//     of the check mentioned above, therefore - updating another configuration
-	//     with the same fields but different values for the following fields will
-	//     fail as well:
-	//     * name
-	//     * create_time
-	//     * update_time
-	//     * labels
-	//     * description
+	//   1. Updating a configuration with `state=DISABLED` will fail
+	//   2. The following fields are not considered as settings for the purpose
+	//   of the check mentioned above, therefore - updating another configuration
+	//   with the same fields but different values for the following fields will
+	//   fail as well:
+	//       * name
+	//       * create_time
+	//       * update_time
+	//       * labels
+	//       * description
 	UpdateVpcFlowLogsConfig(context.Context, *UpdateVpcFlowLogsConfigRequest) (*longrunningpb.Operation, error)
 	// Deletes a specific `VpcFlowLogsConfig`.
 	DeleteVpcFlowLogsConfig(context.Context, *DeleteVpcFlowLogsConfigRequest) (*longrunningpb.Operation, error)

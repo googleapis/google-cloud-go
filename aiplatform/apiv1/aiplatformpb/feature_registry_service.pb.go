@@ -173,22 +173,18 @@ type ListFeatureGroupsRequest struct {
 	//
 	// * `create_time`: Supports `=`, `!=`, `<`, `>`, `<=`, and `>=` comparisons.
 	// Values must be
-	//
-	//	in RFC 3339 format.
-	//
+	//   in RFC 3339 format.
 	// * `update_time`: Supports `=`, `!=`, `<`, `>`, `<=`, and `>=` comparisons.
 	// Values must be
-	//
-	//	in RFC 3339 format.
-	//
+	//   in RFC 3339 format.
 	// * `labels`: Supports key-value equality and key presence.
 	//
 	// Examples:
 	//
-	//   - `create_time > "2020-01-01" OR update_time > "2020-01-01"`
-	//     FeatureGroups created or updated after 2020-01-01.
-	//   - `labels.env = "prod"`
-	//     FeatureGroups with label "env" set to "prod".
+	// * `create_time > "2020-01-01" OR update_time > "2020-01-01"`
+	//    FeatureGroups created or updated after 2020-01-01.
+	// * `labels.env = "prod"`
+	//    FeatureGroups with label "env" set to "prod".
 	Filter string `protobuf:"bytes,2,opt,name=filter,proto3" json:"filter,omitempty"`
 	// The maximum number of FeatureGroups to return. The service may return
 	// fewer than this value. If unspecified, at most 100 FeatureGroups will
@@ -207,8 +203,8 @@ type ListFeatureGroupsRequest struct {
 	// Use "desc" after a field name for descending.
 	// Supported Fields:
 	//
-	//   - `create_time`
-	//   - `update_time`
+	//   * `create_time`
+	//   * `update_time`
 	OrderBy       string `protobuf:"bytes,5,opt,name=order_by,json=orderBy,proto3" json:"order_by,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -356,10 +352,10 @@ type UpdateFeatureGroupRequest struct {
 	//
 	// Updatable fields:
 	//
-	//   - `labels`
-	//   - `description`
-	//   - `big_query`
-	//   - `big_query.entity_id_columns`
+	//   * `labels`
+	//   * `description`
+	//   * `big_query`
+	//   * `big_query.entity_id_columns`
 	UpdateMask    *fieldmaskpb.FieldMask `protobuf:"bytes,2,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -657,16 +653,16 @@ var File_google_cloud_aiplatform_v1_feature_registry_service_proto protoreflect.
 
 const file_google_cloud_aiplatform_v1_feature_registry_service_proto_rawDesc = "" +
 	"\n" +
-	"9google/cloud/aiplatform/v1/feature_registry_service.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a(google/cloud/aiplatform/v1/feature.proto\x1a.google/cloud/aiplatform/v1/feature_group.proto\x1a5google/cloud/aiplatform/v1/featurestore_service.proto\x1a*google/cloud/aiplatform/v1/operation.proto\x1a#google/longrunning/operations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\"\xe6\x01\n" +
-	"\x19CreateFeatureGroupRequest\x12F\n" +
-	"\x06parent\x18\x01 \x01(\tB.\xe0A\x02\xfaA(\x12&aiplatform.googleapis.com/FeatureGroupR\x06parent\x12R\n" +
-	"\rfeature_group\x18\x02 \x01(\v2(.google.cloud.aiplatform.v1.FeatureGroupB\x03\xe0A\x02R\ffeatureGroup\x12-\n" +
-	"\x10feature_group_id\x18\x03 \x01(\tB\x03\xe0A\x02R\x0efeatureGroupId\"\\\n" +
-	"\x16GetFeatureGroupRequest\x12B\n" +
-	"\x04name\x18\x01 \x01(\tB.\xe0A\x02\xfaA(\n" +
-	"&aiplatform.googleapis.com/FeatureGroupR\x04name\"\xd1\x01\n" +
-	"\x18ListFeatureGroupsRequest\x12F\n" +
-	"\x06parent\x18\x01 \x01(\tB.\xe0A\x02\xfaA(\x12&aiplatform.googleapis.com/FeatureGroupR\x06parent\x12\x16\n" +
+	"9google/cloud/aiplatform/v1/feature_registry_service.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a(google/cloud/aiplatform/v1/feature.proto\x1a.google/cloud/aiplatform/v1/feature_group.proto\x1a5google/cloud/aiplatform/v1/featurestore_service.proto\x1a*google/cloud/aiplatform/v1/operation.proto\x1a#google/longrunning/operations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\"\xe9\x01\n" +
+	"\x19CreateFeatureGroupRequest\x12G\n" +
+	"\x06parent\x18\x01 \x01(\tB/\xe2A\x01\x02\xfaA(\x12&aiplatform.googleapis.com/FeatureGroupR\x06parent\x12S\n" +
+	"\rfeature_group\x18\x02 \x01(\v2(.google.cloud.aiplatform.v1.FeatureGroupB\x04\xe2A\x01\x02R\ffeatureGroup\x12.\n" +
+	"\x10feature_group_id\x18\x03 \x01(\tB\x04\xe2A\x01\x02R\x0efeatureGroupId\"]\n" +
+	"\x16GetFeatureGroupRequest\x12C\n" +
+	"\x04name\x18\x01 \x01(\tB/\xe2A\x01\x02\xfaA(\n" +
+	"&aiplatform.googleapis.com/FeatureGroupR\x04name\"\xd2\x01\n" +
+	"\x18ListFeatureGroupsRequest\x12G\n" +
+	"\x06parent\x18\x01 \x01(\tB/\xe2A\x01\x02\xfaA(\x12&aiplatform.googleapis.com/FeatureGroupR\x06parent\x12\x16\n" +
 	"\x06filter\x18\x02 \x01(\tR\x06filter\x12\x1b\n" +
 	"\tpage_size\x18\x03 \x01(\x05R\bpageSize\x12\x1d\n" +
 	"\n" +
@@ -674,13 +670,13 @@ const file_google_cloud_aiplatform_v1_feature_registry_service_proto_rawDesc = "
 	"\border_by\x18\x05 \x01(\tR\aorderBy\"\x94\x01\n" +
 	"\x19ListFeatureGroupsResponse\x12O\n" +
 	"\x0efeature_groups\x18\x01 \x03(\v2(.google.cloud.aiplatform.v1.FeatureGroupR\rfeatureGroups\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xac\x01\n" +
-	"\x19UpdateFeatureGroupRequest\x12R\n" +
-	"\rfeature_group\x18\x01 \x01(\v2(.google.cloud.aiplatform.v1.FeatureGroupB\x03\xe0A\x02R\ffeatureGroup\x12;\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xad\x01\n" +
+	"\x19UpdateFeatureGroupRequest\x12S\n" +
+	"\rfeature_group\x18\x01 \x01(\v2(.google.cloud.aiplatform.v1.FeatureGroupB\x04\xe2A\x01\x02R\ffeatureGroup\x12;\n" +
 	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskR\n" +
-	"updateMask\"u\n" +
-	"\x19DeleteFeatureGroupRequest\x12B\n" +
-	"\x04name\x18\x01 \x01(\tB.\xe0A\x02\xfaA(\n" +
+	"updateMask\"v\n" +
+	"\x19DeleteFeatureGroupRequest\x12C\n" +
+	"\x04name\x18\x01 \x01(\tB/\xe2A\x01\x02\xfaA(\n" +
 	"&aiplatform.googleapis.com/FeatureGroupR\x04name\x12\x14\n" +
 	"\x05force\x18\x02 \x01(\bR\x05force\"\x86\x01\n" +
 	"#CreateFeatureGroupOperationMetadata\x12_\n" +

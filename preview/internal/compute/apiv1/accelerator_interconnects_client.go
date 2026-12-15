@@ -269,6 +269,7 @@ func NewAcceleratorInterconnectsRESTClient(ctx context.Context, opts ...option.C
 	o := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opC, err := NewZoneOperationsRESTClient(ctx, o...)
 	if err != nil {

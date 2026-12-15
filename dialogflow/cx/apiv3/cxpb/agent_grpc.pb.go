@@ -77,10 +77,9 @@ type AgentsClient interface {
 	// operation](https://cloud.google.com/dialogflow/cx/docs/how/long-running-operation).
 	// The returned `Operation` type has the following method-specific fields:
 	//
-	//   - `metadata`: An empty [Struct
-	//     message](https://developers.google.com/protocol-buffers/docs/reference/google.protobuf#struct)
-	//   - `response`:
-	//
+	// - `metadata`: An empty [Struct
+	//   message](https://developers.google.com/protocol-buffers/docs/reference/google.protobuf#struct)
+	// - `response`:
 	// [ExportAgentResponse][google.cloud.dialogflow.cx.v3.ExportAgentResponse]
 	ExportAgent(ctx context.Context, in *ExportAgentRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
 	// Restores the specified agent from a binary file.
@@ -92,10 +91,10 @@ type AgentsClient interface {
 	// operation](https://cloud.google.com/dialogflow/cx/docs/how/long-running-operation).
 	// The returned `Operation` type has the following method-specific fields:
 	//
-	//   - `metadata`: An empty [Struct
-	//     message](https://developers.google.com/protocol-buffers/docs/reference/google.protobuf#struct)
-	//   - `response`: An [Empty
-	//     message](https://developers.google.com/protocol-buffers/docs/reference/google.protobuf#empty)
+	// - `metadata`: An empty [Struct
+	//   message](https://developers.google.com/protocol-buffers/docs/reference/google.protobuf#struct)
+	// - `response`: An [Empty
+	//   message](https://developers.google.com/protocol-buffers/docs/reference/google.protobuf#empty)
 	//
 	// Note: You should always train flows prior to sending them queries. See the
 	// [training
@@ -249,10 +248,9 @@ type AgentsServer interface {
 	// operation](https://cloud.google.com/dialogflow/cx/docs/how/long-running-operation).
 	// The returned `Operation` type has the following method-specific fields:
 	//
-	//   - `metadata`: An empty [Struct
-	//     message](https://developers.google.com/protocol-buffers/docs/reference/google.protobuf#struct)
-	//   - `response`:
-	//
+	// - `metadata`: An empty [Struct
+	//   message](https://developers.google.com/protocol-buffers/docs/reference/google.protobuf#struct)
+	// - `response`:
 	// [ExportAgentResponse][google.cloud.dialogflow.cx.v3.ExportAgentResponse]
 	ExportAgent(context.Context, *ExportAgentRequest) (*longrunningpb.Operation, error)
 	// Restores the specified agent from a binary file.
@@ -264,10 +262,10 @@ type AgentsServer interface {
 	// operation](https://cloud.google.com/dialogflow/cx/docs/how/long-running-operation).
 	// The returned `Operation` type has the following method-specific fields:
 	//
-	//   - `metadata`: An empty [Struct
-	//     message](https://developers.google.com/protocol-buffers/docs/reference/google.protobuf#struct)
-	//   - `response`: An [Empty
-	//     message](https://developers.google.com/protocol-buffers/docs/reference/google.protobuf#empty)
+	// - `metadata`: An empty [Struct
+	//   message](https://developers.google.com/protocol-buffers/docs/reference/google.protobuf#struct)
+	// - `response`: An [Empty
+	//   message](https://developers.google.com/protocol-buffers/docs/reference/google.protobuf#empty)
 	//
 	// Note: You should always train flows prior to sending them queries. See the
 	// [training

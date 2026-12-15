@@ -2175,11 +2175,11 @@ func (c *restClient) ListTransferRuns(ctx context.Context, req *datatransferpb.L
 			params.Add("pageToken", fmt.Sprintf("%v", req.GetPageToken()))
 		}
 		if req.GetRunAttempt() != 0 {
-			params.Add("runAttempt", fmt.Sprintf("%v", req.GetRunAttempt()))
+			params.Add("runAttempt", fmt.Sprintf("%v", int32(req.GetRunAttempt())))
 		}
 		if items := req.GetStates(); len(items) > 0 {
 			for _, item := range items {
-				params.Add("states", fmt.Sprintf("%v", item))
+				params.Add("states", fmt.Sprintf("%v", int32(item)))
 			}
 		}
 
@@ -2261,7 +2261,7 @@ func (c *restClient) ListTransferLogs(ctx context.Context, req *datatransferpb.L
 		params.Add("$alt", "json;enum-encoding=int")
 		if items := req.GetMessageTypes(); len(items) > 0 {
 			for _, item := range items {
-				params.Add("messageTypes", fmt.Sprintf("%v", item))
+				params.Add("messageTypes", fmt.Sprintf("%v", int32(item)))
 			}
 		}
 		if req.GetPageSize() != 0 {

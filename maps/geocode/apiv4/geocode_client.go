@@ -659,7 +659,7 @@ func (c *restClient) GeocodeLocation(ctx context.Context, req *geocodepb.Geocode
 	params.Add("$alt", "json;enum-encoding=int")
 	if items := req.GetGranularity(); len(items) > 0 {
 		for _, item := range items {
-			params.Add("granularity", fmt.Sprintf("%v", item))
+			params.Add("granularity", fmt.Sprintf("%v", int32(item)))
 		}
 	}
 	if req.GetLanguageCode() != "" {

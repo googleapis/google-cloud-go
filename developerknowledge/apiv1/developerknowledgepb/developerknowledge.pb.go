@@ -270,23 +270,39 @@ type SearchDocumentChunksRequest struct {
 	//
 	// Supported fields for filtering:
 	//
-	//   - `content_length_bytes` (INTEGER): The length of the `Document.content`
-	//     field in bytes.
-	//   - `data_source` (STRING): The source of the document, e.g.
-	//     `docs.cloud.google.com`. See
-	//     https://developers.google.com/knowledge/reference/corpus-reference for
-	//     the complete list of data sources in the corpus.
-	//   - `update_time` (TIMESTAMP): The timestamp of when the document was last
-	//     meaningfully updated. A meaningful update is one that changes document's
-	//     markdown content or metadata.
-	//   - `uri` (STRING): The document URI, e.g.
-	//     `https://docs.cloud.google.com/bigquery/docs/tables`.
+	// * `content_length_bytes` (INTEGER): The length of the `Document.content`
+	//   field in bytes.
+	// * `data_source` (STRING): The source of the document, e.g.
+	//   `docs.cloud.google.com`. See
+	//   https://developers.google.com/knowledge/reference/corpus-reference for
+	//   the complete list of data sources in the corpus.
+	// * `update_time` (TIMESTAMP): The timestamp of when the document was last
+	//   meaningfully updated. A meaningful update is one that changes document's
+	//   markdown content or metadata.
+	// * `uri` (STRING): The document URI, e.g.
+	//   `https://docs.cloud.google.com/bigquery/docs/tables` or
+	//   `https://docs.cloud.google.com/bigquery/*`.
 	//
 	// INTEGER fields support `=`, `<`, `<=`, `>`, and `>=` operators.
 	//
 	// STRING fields support `=` (equals) and `!=` (not equals) operators for
-	// **exact match** on the whole string. Partial match, prefix match, and
-	// regexp match are not supported.
+	// **exact match** on the whole string. The `uri` field also supports `*`
+	// wildcards, as described below:
+	//
+	// * Each dot-separated label in the hostname can be either a literal or a
+	//   single `*` (e.g. `uri = "https://*.google.com/bigquery/*"` or
+	//   `uri = "https://*/bigquery/*"`), where `*` matches zero or more labels.
+	//   Prefix wildcards are not supported for hostnames.
+	// * Each path segment can be either a literal, a single `*`, or a prefix
+	//   followed by a `*`, to a limit of 12 prefix characters (e.g.
+	//   `uri = "https://docs.cloud.google.com/bigquery/*"` or
+	//   `uri = "https://docs.cloud.google.com/*/*/reference/*"` or
+	//   `uri = "https://docs.cloud.google.com/*/docs/release-notes"` or
+	//   `uri = "https://docs.cloud.google.com/big*/*"`), where `/*/` matches a
+	//   single path segment at that position and a trailing `/*` matches zero or
+	//   more additional path segments.
+	// * Wildcard `uri` filters support up to five path segments before a trailing
+	//   `/*`, or four without a trailing `/*`.
 	//
 	// TIMESTAMP fields support `=`, `<`, `<=`, `>`, and `>=` operators.
 	// Timestamps must be in RFC-3339 format, e.g., `"2025-01-01T00:00:00Z"`.
@@ -301,15 +317,19 @@ type SearchDocumentChunksRequest struct {
 	//
 	// Examples:
 	//
-	//   - Filter by `Document.content_length_bytes`:
-	//     `content_length_bytes < 50000`
-	//   - `data_source = "docs.cloud.google.com" OR data_source =
-	//     "firebase.google.com"`
-	//   - `data_source != "firebase.google.com"`
-	//   - `update_time < "2024-01-01T00:00:00Z"`
-	//   - `update_time >= "2025-01-22T00:00:00Z" AND (data_source =
-	//     "developer.chrome.com" OR data_source = "web.dev")`
-	//   - `uri = "https://docs.cloud.google.com/release-notes"`
+	// * Filter by `Document.content_length_bytes`:
+	//   `content_length_bytes < 50000`
+	// * `data_source = "docs.cloud.google.com" OR data_source =
+	//   "firebase.google.com"`
+	// * `data_source != "firebase.google.com"`
+	// * `update_time < "2024-01-01T00:00:00Z"`
+	// * `update_time >= "2025-01-22T00:00:00Z" AND (data_source =
+	//   "developer.chrome.com" OR data_source = "web.dev")`
+	// * `uri = "https://docs.cloud.google.com/release-notes"`
+	// * `uri = "https://docs.cloud.google.com/bigquery/*"`
+	// * `uri != "https://docs.cloud.google.com/bigquery/*"`
+	// * `uri = "https://docs.cloud.google.com/*/*/reference/*"`
+	// * `uri = "https://*.google.com/big*/*"`
 	//
 	// The `filter` string must not exceed 500 characters; values longer than 500
 	// characters will result in an `INVALID_ARGUMENT` error.
@@ -520,6 +540,7 @@ type BatchGetDocumentsRequest struct {
 	//
 	// Each name must not exceed 500 characters; values longer than 500 characters
 	// will result in an `INVALID_ARGUMENT` error.
+	//
 	Names []string `protobuf:"bytes,1,rep,name=names,proto3" json:"names,omitempty"`
 	// Optional. Specifies the
 	// [DocumentView][google.developers.knowledge.v1.DocumentView] of the
@@ -626,7 +647,9 @@ func (x *BatchGetDocumentsResponse) GetDocuments() []*Document {
 // [DeveloperKnowledge.AnswerQuery][google.developers.knowledge.v1.DeveloperKnowledge.AnswerQuery].
 type AnswerQueryRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Required. The query to answer.
+	// Required. The query to answer. The query must not exceed 2,000 Unicode
+	// characters; values longer than 2,000 Unicode characters will result in an
+	// `INVALID_ARGUMENT` error.
 	Query string `protobuf:"bytes,1,opt,name=query,proto3" json:"query,omitempty"`
 	// Optional. Applies a strict filter to the search results used to ground the
 	// answer. The expression supports a subset of the syntax described at
@@ -634,23 +657,39 @@ type AnswerQueryRequest struct {
 	//
 	// Supported fields for filtering:
 	//
-	//   - `content_length_bytes` (INTEGER): The length of the `Document.content`
-	//     field in bytes.
-	//   - `data_source` (STRING): The source of the document, e.g.
-	//     `docs.cloud.google.com`. See
-	//     https://developers.google.com/knowledge/reference/corpus-reference for
-	//     the complete list of data sources in the corpus.
-	//   - `update_time` (TIMESTAMP): The timestamp of when the document was last
-	//     meaningfully updated. A meaningful update is one that changes document's
-	//     markdown content or metadata.
-	//   - `uri` (STRING): The document URI, e.g.
-	//     `https://docs.cloud.google.com/bigquery/docs/tables`.
+	// * `content_length_bytes` (INTEGER): The length of the `Document.content`
+	//   field in bytes.
+	// * `data_source` (STRING): The source of the document, e.g.
+	//   `docs.cloud.google.com`. See
+	//   https://developers.google.com/knowledge/reference/corpus-reference for
+	//   the complete list of data sources in the corpus.
+	// * `update_time` (TIMESTAMP): The timestamp of when the document was last
+	//   meaningfully updated. A meaningful update is one that changes document's
+	//   markdown content or metadata.
+	// * `uri` (STRING): The document URI, e.g.
+	//   `https://docs.cloud.google.com/bigquery/docs/tables` or
+	//   `https://docs.cloud.google.com/bigquery/*`.
 	//
 	// INTEGER fields support `=`, `<`, `<=`, `>`, and `>=` operators.
 	//
 	// STRING fields support `=` (equals) and `!=` (not equals) operators for
-	// **exact match** on the whole string. Partial match, prefix match, and
-	// regexp match are not supported.
+	// **exact match** on the whole string. The `uri` field also supports `*`
+	// wildcards, as described below:
+	//
+	// * Each dot-separated label in the hostname can be either a literal or a
+	//   single `*` (e.g. `uri = "https://*.google.com/bigquery/*"` or
+	//   `uri = "https://*/bigquery/*"`), where `*` matches zero or more labels.
+	//   Prefix wildcards are not supported for hostnames.
+	// * Each path segment can be either a literal, a single `*`, or a prefix
+	//   followed by a `*`, to a limit of 12 prefix characters (e.g.
+	//   `uri = "https://docs.cloud.google.com/bigquery/*"` or
+	//   `uri = "https://docs.cloud.google.com/*/*/reference/*"` or
+	//   `uri = "https://docs.cloud.google.com/*/docs/release-notes"` or
+	//   `uri = "https://docs.cloud.google.com/big*/*"`), where `/*/` matches a
+	//   single path segment at that position and a trailing `/*` matches zero or
+	//   more additional path segments.
+	// * Wildcard `uri` filters support up to five path segments before a trailing
+	//   `/*`, or four without a trailing `/*`.
 	//
 	// TIMESTAMP fields support `=`, `<`, `<=`, `>`, and `>=` operators.
 	// Timestamps must be in RFC-3339 format, e.g., `"2025-01-01T00:00:00Z"`.
@@ -661,15 +700,19 @@ type AnswerQueryRequest struct {
 	//
 	// Examples:
 	//
-	//   - Filter by `Document.content_length_bytes`:
-	//     `content_length_bytes < 50000`
-	//   - `data_source = "docs.cloud.google.com" OR data_source =
-	//     "firebase.google.com"`
-	//   - `data_source != "firebase.google.com"`
-	//   - `update_time < "2024-01-01T00:00:00Z"`
-	//   - `update_time >= "2025-01-22T00:00:00Z" AND (data_source =
-	//     "developer.chrome.com" OR data_source = "web.dev")`
-	//   - `uri = "https://docs.cloud.google.com/release-notes"`
+	// * Filter by `Document.content_length_bytes`:
+	//   `content_length_bytes < 50000`
+	// * `data_source = "docs.cloud.google.com" OR data_source =
+	//   "firebase.google.com"`
+	// * `data_source != "firebase.google.com"`
+	// * `update_time < "2024-01-01T00:00:00Z"`
+	// * `update_time >= "2025-01-22T00:00:00Z" AND (data_source =
+	//   "developer.chrome.com" OR data_source = "web.dev")`
+	// * `uri = "https://docs.cloud.google.com/release-notes"`
+	// * `uri = "https://docs.cloud.google.com/bigquery/*"`
+	// * `uri != "https://docs.cloud.google.com/bigquery/*"`
+	// * `uri = "https://docs.cloud.google.com/*/*/reference/*"`
+	// * `uri = "https://*.google.com/big*/*"`
 	//
 	// The `filter` string must not exceed 500 characters; values longer than 500
 	// characters will result in an `INVALID_ARGUMENT` error.

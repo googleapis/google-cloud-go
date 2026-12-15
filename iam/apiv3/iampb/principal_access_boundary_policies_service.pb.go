@@ -47,8 +47,7 @@ type CreatePrincipalAccessBoundaryPolicyRequest struct {
 	// will be created. Only organizations are supported.
 	//
 	// Format:
-	//
-	//	`organizations/{organization_id}/locations/{location}`
+	//   `organizations/{organization_id}/locations/{location}`
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Required. The ID to use for the principal access boundary policy, which
 	// will become the final component of the principal access boundary policy's
@@ -131,8 +130,7 @@ type GetPrincipalAccessBoundaryPolicyRequest struct {
 	// Required. The name of the principal access boundary policy to retrieve.
 	//
 	// Format:
-	//
-	//	`organizations/{organization_id}/locations/{location}/principalAccessBoundaryPolicies/{principal_access_boundary_policy_id}`
+	//   `organizations/{organization_id}/locations/{location}/principalAccessBoundaryPolicies/{principal_access_boundary_policy_id}`
 	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -249,8 +247,7 @@ type DeletePrincipalAccessBoundaryPolicyRequest struct {
 	// Required. The name of the principal access boundary policy to delete.
 	//
 	// Format:
-	//
-	//	`organizations/{organization_id}/locations/{location}/principalAccessBoundaryPolicies/{principal_access_boundary_policy_id}`
+	//   `organizations/{organization_id}/locations/{location}/principalAccessBoundaryPolicies/{principal_access_boundary_policy_id}`
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Optional. The etag of the principal access boundary policy.
 	// If this is provided, it must match the server's etag.
@@ -330,8 +327,7 @@ type ListPrincipalAccessBoundaryPoliciesRequest struct {
 	// access boundary policies.
 	//
 	// Format:
-	//
-	//	`organizations/{organization_id}/locations/{location}`
+	//   `organizations/{organization_id}/locations/{location}`
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Optional. The maximum number of principal access boundary policies to
 	// return. The service may return fewer than this value.
@@ -464,8 +460,7 @@ type SearchPrincipalAccessBoundaryPolicyBindingsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The name of the principal access boundary policy.
 	// Format:
-	//
-	//	`organizations/{organization_id}/locations/{location}/principalAccessBoundaryPolicies/{principal_access_boundary_policy_id}`
+	//  `organizations/{organization_id}/locations/{location}/principalAccessBoundaryPolicies/{principal_access_boundary_policy_id}`
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Optional. The maximum number of policy bindings to return. The service may
 	// return fewer than this value.

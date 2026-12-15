@@ -254,6 +254,7 @@ func NewFolderRolloutPlansRESTClient(ctx context.Context, opts ...option.ClientO
 	o := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opC, err := NewGlobalFolderOperationsRESTClient(ctx, o...)
 	if err != nil {

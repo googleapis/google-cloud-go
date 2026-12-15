@@ -377,7 +377,7 @@ func TestNewRangeReaderXML_EscapesBucketName(t *testing.T) {
 		Body:       bodyReader("hello"),
 	}, nil)
 	hc := &httpStorageClient{
-		hc:      &http.Client{Transport: mock},
+		hc:      &http.Client{Transport: mock, CheckRedirect: TestCheckRedirectFn},
 		scheme:  "https",
 		xmlHost: "storage.googleapis.com",
 		config:  &storageConfig{},

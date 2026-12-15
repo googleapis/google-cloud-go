@@ -356,9 +356,10 @@ func (m mockOtherAuthInfo) AuthType() string { return "other" }
 
 func TestSetDirectPathUsed(t *testing.T) {
 	tests := []struct {
-		name string
-		peer *peer.Peer
-		want bool
+		name    string
+		peer    *peer.Peer
+		withCtx bool
+		want    bool
 	}{
 		{
 			name: "ALTS AuthInfo",
@@ -384,13 +385,19 @@ func TestSetDirectPathUsed(t *testing.T) {
 			peer: nil,
 			want: false,
 		},
+		{
+			name:    "Nil Peer Pointer",
+			peer:    nil,
+			withCtx: true,
+			want:    false,
+		},
 	}
 
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			tracer := &attemptTracer{}
 			ctx := context.Background()
-			if tc.peer != nil {
+			if tc.peer != nil || tc.withCtx {
 				ctx = peer.NewContext(ctx, tc.peer)
 			}
 			tracer.setDirectPathUsed(ctx)

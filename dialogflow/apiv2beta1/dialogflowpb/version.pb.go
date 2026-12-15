@@ -119,9 +119,9 @@ type Version struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Output only. The unique identifier of this agent version.
 	// Supported formats:
-	//   - `projects/<Project ID>/agent/versions/<Version ID>`
-	//   - `projects/<Project ID>/locations/<Location ID>/agent/versions/<Version
-	//     ID>`
+	// - `projects/<Project ID>/agent/versions/<Version ID>`
+	// - `projects/<Project ID>/locations/<Location ID>/agent/versions/<Version
+	//   ID>`
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Optional. The developer-provided description of this version.
 	Description string `protobuf:"bytes,2,opt,name=description,proto3" json:"description,omitempty"`
@@ -336,9 +336,9 @@ type GetVersionRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The name of the version.
 	// Supported formats:
-	//   - `projects/<Project ID>/agent/versions/<Version ID>`
-	//   - `projects/<Project ID>/locations/<Location ID>/agent/versions/<Version
-	//     ID>`
+	// - `projects/<Project ID>/agent/versions/<Version ID>`
+	// - `projects/<Project ID>/locations/<Location ID>/agent/versions/<Version
+	//   ID>`
 	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -446,9 +446,9 @@ type UpdateVersionRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The version to update.
 	// Supported formats:
-	//   - `projects/<Project ID>/agent/versions/<Version ID>`
-	//   - `projects/<Project ID>/locations/<Location ID>/agent/versions/<Version
-	//     ID>`
+	// - `projects/<Project ID>/agent/versions/<Version ID>`
+	// - `projects/<Project ID>/locations/<Location ID>/agent/versions/<Version
+	//   ID>`
 	Version *Version `protobuf:"bytes,1,opt,name=version,proto3" json:"version,omitempty"`
 	// Required. The mask to control which fields get updated.
 	UpdateMask    *fieldmaskpb.FieldMask `protobuf:"bytes,2,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
@@ -506,9 +506,9 @@ type DeleteVersionRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The name of the version to delete.
 	// Supported formats:
-	//   - `projects/<Project ID>/agent/versions/<Version ID>`
-	//   - `projects/<Project ID>/locations/<Location ID>/agent/versions/<Version
-	//     ID>`
+	// - `projects/<Project ID>/agent/versions/<Version ID>`
+	// - `projects/<Project ID>/locations/<Location ID>/agent/versions/<Version
+	//   ID>`
 	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

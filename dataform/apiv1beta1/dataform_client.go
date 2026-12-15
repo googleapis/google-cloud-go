@@ -1397,7 +1397,11 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -1794,6 +1798,7 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -6784,7 +6789,7 @@ func (c *restClient) FetchWorkspaceBranches(ctx context.Context, req *dataformpb
 		params := url.Values{}
 		params.Add("$alt", "json;enum-encoding=int")
 		if req.GetFilter() != 0 {
-			params.Add("filter", fmt.Sprintf("%v", req.GetFilter()))
+			params.Add("filter", fmt.Sprintf("%v", int32(req.GetFilter())))
 		}
 		if req.GetPageSize() != 0 {
 			params.Add("pageSize", fmt.Sprintf("%v", req.GetPageSize()))
@@ -7512,7 +7517,7 @@ func (c *restClient) QueryDirectoryContents(ctx context.Context, req *dataformpb
 			params.Add("path", fmt.Sprintf("%v", req.GetPath()))
 		}
 		if req.GetView() != 0 {
-			params.Add("view", fmt.Sprintf("%v", req.GetView()))
+			params.Add("view", fmt.Sprintf("%v", int32(req.GetView())))
 		}
 
 		baseUrl.RawQuery = params.Encode()

@@ -73,10 +73,10 @@ type AuditManagerClient interface {
 	//
 	// The report includes the following:
 	//
-	//   - The technical attributes and constraints that Audit Manager uses to
-	//     verify your compliance with a framework.
-	//   - A list of Google Cloud services and resources that are within the
-	//     scope of the framework.
+	// * The technical attributes and constraints that Audit Manager uses to
+	//   verify your compliance with a framework.
+	// * A list of Google Cloud services and resources that are within the
+	//   scope of the framework.
 	GenerateAuditScopeReport(ctx context.Context, in *GenerateAuditScopeReportRequest, opts ...grpc.CallOption) (*AuditScopeReport, error)
 	// Registers audit report generation requests. This method returns the
 	// operation identifier that you can use to track the report generation
@@ -237,10 +237,10 @@ type AuditManagerServer interface {
 	//
 	// The report includes the following:
 	//
-	//   - The technical attributes and constraints that Audit Manager uses to
-	//     verify your compliance with a framework.
-	//   - A list of Google Cloud services and resources that are within the
-	//     scope of the framework.
+	// * The technical attributes and constraints that Audit Manager uses to
+	//   verify your compliance with a framework.
+	// * A list of Google Cloud services and resources that are within the
+	//   scope of the framework.
 	GenerateAuditScopeReport(context.Context, *GenerateAuditScopeReportRequest) (*AuditScopeReport, error)
 	// Registers audit report generation requests. This method returns the
 	// operation identifier that you can use to track the report generation

@@ -184,11 +184,11 @@ const (
 	ReachabilityDetails_RESULT_UNSPECIFIED ReachabilityDetails_Result = 0
 	// Possible scenarios are:
 	//
-	//   - The configuration analysis determined that a packet originating from
-	//     the source is expected to reach the destination.
-	//   - The analysis didn't complete because the user lacks permission for
-	//     some of the resources in the trace. However, at the time the user's
-	//     permission became insufficient, the trace had been successful so far.
+	// * The configuration analysis determined that a packet originating from
+	//   the source is expected to reach the destination.
+	// * The analysis didn't complete because the user lacks permission for
+	//   some of the resources in the trace. However, at the time the user's
+	//   permission became insufficient, the trace had been successful so far.
 	ReachabilityDetails_REACHABLE ReachabilityDetails_Result = 1
 	// A packet originating from the source is expected to be dropped before
 	// reaching the destination.
@@ -202,11 +202,11 @@ const (
 	ReachabilityDetails_AMBIGUOUS ReachabilityDetails_Result = 4
 	// The configuration analysis did not complete. Possible reasons are:
 	//
-	//   - A permissions error occurred--for example, the user might not have
-	//     read permission for all of the resources named in the test.
-	//   - An internal error occurred.
-	//   - The analyzer received an invalid or unsupported argument or was unable
-	//     to identify a known endpoint.
+	// * A permissions error occurred--for example, the user might not have
+	//   read permission for all of the resources named in the test.
+	// * An internal error occurred.
+	// * The analyzer received an invalid or unsupported argument or was unable
+	//   to identify a known endpoint.
 	ReachabilityDetails_UNDETERMINED ReachabilityDetails_Result = 5
 )
 
@@ -268,10 +268,10 @@ const (
 	// Less than 95% of packets reached the destination.
 	ProbingDetails_REACHABILITY_INCONSISTENT ProbingDetails_ProbingResult = 3
 	// Reachability could not be determined. Possible reasons are:
-	//   - The user lacks permission to access some of the network resources
-	//     required to run the test.
-	//   - No valid source endpoint could be derived from the request.
-	//   - An internal error occurred.
+	// * The user lacks permission to access some of the network resources
+	//   required to run the test.
+	// * No valid source endpoint could be derived from the request.
+	// * An internal error occurred.
 	ProbingDetails_UNDETERMINED ProbingDetails_ProbingResult = 4
 )
 
@@ -378,8 +378,7 @@ func (ProbingDetails_ProbingAbortCause) EnumDescriptor() ([]byte, []int) {
 type ConnectivityTest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Identifier. Unique name of the resource using the form:
-	//
-	//	`projects/{project_id}/locations/global/connectivityTests/{test_id}`
+	//     `projects/{project_id}/locations/global/connectivityTests/{test_id}`
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// The user-supplied description of the Connectivity Test.
 	// Maximum of 512 characters.

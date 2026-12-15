@@ -56,10 +56,10 @@ type SecurityMarks struct {
 	// Mutable user specified security marks belonging to the parent resource.
 	// Constraints are as follows:
 	//
-	//   - Keys and values are treated as case insensitive
-	//   - Keys must be between 1 - 256 characters (inclusive)
-	//   - Keys must be letters, numbers, underscores, or dashes
-	//   - Values have leading and trailing whitespace trimmed, remaining
+	//   * Keys and values are treated as case insensitive
+	//   * Keys must be between 1 - 256 characters (inclusive)
+	//   * Keys must be letters, numbers, underscores, or dashes
+	//   * Values have leading and trailing whitespace trimmed, remaining
 	//     characters must be between 1 - 4096 characters (inclusive)
 	Marks map[string]string `protobuf:"bytes,2,rep,name=marks,proto3" json:"marks,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// The canonical name of the marks. The following list shows some examples:

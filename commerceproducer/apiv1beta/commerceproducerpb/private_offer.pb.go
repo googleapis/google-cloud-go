@@ -269,11 +269,11 @@ const (
 	// 05/06/24, then it will still end on 07/15/24. Assuming the current
 	// offer renews 3 times, then the terms on the current offer will be:
 	//
-	//  1. 05/06/24 - 07/15/24 (First term, ends on 07/15 to coterm with the
-	//     amended offer)
-	//  2. 07/15/24 - 01/15/25 (First renewal term)
-	//  3. 01/15/25 - 07/15/25 (Second renewal term)
-	//  4. 07/15/25 - 01/15/26 (Third renewal term)
+	// 1. 05/06/24 - 07/15/24 (First term, ends on 07/15 to coterm with the
+	//    amended offer)
+	// 2. 07/15/24 - 01/15/25 (First renewal term)
+	// 3. 01/15/25 - 07/15/25 (Second renewal term)
+	// 4. 07/15/25 - 01/15/26 (Third renewal term)
 	//
 	// As a contrast, if the current offer does not coterm with the amended
 	// offer (such as when `end_policy` is `AFTER_DURATION`), then the
@@ -286,16 +286,16 @@ const (
 	//
 	// If this is set, then the following conditions must be met:
 	//
-	//   - `single_product_offer.amended_private_offer` must be set, and the
-	//     amended private offer must not be ended.
-	//   - The proration policy must not change (e.g., you cannot switch
-	//     between `MONTHLY_PRORATED` and `MONTHLY_NOT_PRORATED`).
-	//   - The current offer must not have custom intervals (where
-	//     `custom_interval_price` is set).
-	//   - `term.duration_months` must match the amended private offer's
-	//     duration.
-	//   - The amended private offer must not have a standard interval
-	//     of `MONTHLY_POSTPAY`.
+	// * `single_product_offer.amended_private_offer` must be set, and the
+	//   amended private offer must not be ended.
+	// * The proration policy must not change (e.g., you cannot switch
+	//   between `MONTHLY_PRORATED` and `MONTHLY_NOT_PRORATED`).
+	// * The current offer must not have custom intervals (where
+	//   `custom_interval_price` is set).
+	// * `term.duration_months` must match the amended private offer's
+	//   duration.
+	// * The amended private offer must not have a standard interval
+	//   of `MONTHLY_POSTPAY`.
 	//
 	// This is currently not supported.
 	PrivateOffer_Term_MATCH_AMENDED_OFFER PrivateOffer_Term_EndPolicy = 3
@@ -658,20 +658,20 @@ type PrivateOffer struct {
 	//
 	// The deadline must also be:
 	//
-	//   - Before or equal to the scheduled start time of this offer (if
-	//     `term.scheduled_start_time` is set and the term's start policy is
-	//     `SCHEDULED_START_TIME`).
-	//   - Before or equal to the scheduled end time of this offer, if
-	//     `term.scheduled_end_time` is set and the term's end policy is
-	//     `SCHEDULED_END_TIME`.
-	//   - Before or equal to the upcoming installment start times on this offer.
-	//   - Before or equal to the amended offer's end time, if the offer amends
-	//     another private or standard offer.
-	//   - Before or equal to the start time of the next pending installment of the
-	//     amended offer, if amending a private offer with custom installments. For
-	//     example, if the amended offer has installments on 01/01, 02/01, 03/01,
-	//     04/01, and today is 02/15, then this offer's `accept_deadline_time`
-	//     must be at or before 03/01.
+	// * Before or equal to the scheduled start time of this offer (if
+	//   `term.scheduled_start_time` is set and the term's start policy is
+	//   `SCHEDULED_START_TIME`).
+	// * Before or equal to the scheduled end time of this offer, if
+	//   `term.scheduled_end_time` is set and the term's end policy is
+	//   `SCHEDULED_END_TIME`.
+	// * Before or equal to the upcoming installment start times on this offer.
+	// * Before or equal to the amended offer's end time, if the offer amends
+	//   another private or standard offer.
+	// * Before or equal to the start time of the next pending installment of the
+	//   amended offer, if amending a private offer with custom installments. For
+	//   example, if the amended offer has installments on 01/01, 02/01, 03/01,
+	//   04/01, and today is 02/15, then this offer's `accept_deadline_time`
+	//   must be at or before 03/01.
 	//
 	// In addition, if the offer amends another private offer, but there is
 	// already an accepted upcoming amendment against that private offer, then
@@ -1211,11 +1211,11 @@ type PrivateOffer_Customer struct {
 	//
 	// To publish this private offer:
 	//
-	//   - The billing account must exist.
-	//   - The billing account must not be in a free trial.
-	//   - The billing account must comply with Marketplace Reselling Policies.
-	//   - Reseller parent billing accounts are prohibited. Reseller subaccounts
-	//     are prohibited unless the service is enabled for reselling.
+	// * The billing account must exist.
+	// * The billing account must not be in a free trial.
+	// * The billing account must comply with Marketplace Reselling Policies.
+	// * Reseller parent billing accounts are prohibited. Reseller subaccounts
+	//   are prohibited unless the service is enabled for reselling.
 	//
 	// Format: billingAccounts/012345-567890-ABCDEF
 	TargetBillingAccount string `protobuf:"bytes,5,opt,name=target_billing_account,json=targetBillingAccount,proto3" json:"target_billing_account,omitempty"`
@@ -1322,14 +1322,14 @@ type PrivateOffer_Term struct {
 	// If the offer amends another private or standard offer, then the
 	// scheduled start time must be:
 	//
-	//   - Before or equal to the amended offer's end time if the offer's
-	//     end policy is not MATCH_AMENDED_OFFER. Otherwise, it has to be
-	//     strictly before the amended offer's end time.
-	//   - Before or equal to the start time of the next pending installment of
-	//     the amended offer, if amending a private offer with custom
-	//     installments. For example, if the amended offer has installments on
-	//     01/01, 02/01, 03/01, 04/01, and today is 02/15, then the new offer's
-	//     `scheduled_start_time` must be at or before 03/01.
+	// * Before or equal to the amended offer's end time if the offer's
+	//   end policy is not MATCH_AMENDED_OFFER. Otherwise, it has to be
+	//   strictly before the amended offer's end time.
+	// * Before or equal to the start time of the next pending installment of
+	//   the amended offer, if amending a private offer with custom
+	//   installments. For example, if the amended offer has installments on
+	//   01/01, 02/01, 03/01, 04/01, and today is 02/15, then the new offer's
+	//   `scheduled_start_time` must be at or before 03/01.
 	ScheduledStartTime *datetime.DateTime `protobuf:"bytes,2,opt,name=scheduled_start_time,json=scheduledStartTime,proto3" json:"scheduled_start_time,omitempty"`
 	// Optional. Defines when an offer should end.
 	// Must be set when publishing the offer.
@@ -1355,10 +1355,10 @@ type PrivateOffer_Term struct {
 	// For offers that have not started, this field is set when one of the
 	// following conditions is true.
 	//
-	//   - The offer sets `term.scheduled_end_time`.
-	//   - The offer sets `term.scheduled_start_time` and `term.duration_months`,
-	//     the offer's `term.end_policy` is not `MATCH_AMENDED_OFFER`, and the
-	//     offer does not have standard_interval set to `MONTHLY_POSTPAY`.
+	// * The offer sets `term.scheduled_end_time`.
+	// * The offer sets `term.scheduled_start_time` and `term.duration_months`,
+	//   the offer's `term.end_policy` is not `MATCH_AMENDED_OFFER`, and the
+	//   offer does not have standard_interval set to `MONTHLY_POSTPAY`.
 	EffectiveTermEndTime *datetime.DateTime `protobuf:"bytes,8,opt,name=effective_term_end_time,json=effectiveTermEndTime,proto3" json:"effective_term_end_time,omitempty"`
 	unknownFields        protoimpl.UnknownFields
 	sizeCache            protoimpl.SizeCache
@@ -1755,13 +1755,13 @@ type PrivateOffer_SingleProductOffer_AmendedPrivateOffer struct {
 	//
 	// Amendments generally fall into one of two scenarios:
 	//
-	//  1. **Active Order / Ended Offer**: The term of the amended offer has
-	//     ended but it is still associated with an active order. The new
-	//     offer must amend the ended private offer.
-	//  2. **Active Order / Active Offer**: The term of the amended offer is
-	//     still active and the associated order is active. Similar to above,
-	//     the new offer must amend the currently active offer (unless
-	//     "multiple active orders" are supported).
+	// 1. **Active Order / Ended Offer**: The term of the amended offer has
+	//    ended but it is still associated with an active order. The new
+	//    offer must amend the ended private offer.
+	// 2. **Active Order / Active Offer**: The term of the amended offer is
+	//    still active and the associated order is active. Similar to above,
+	//    the new offer must amend the currently active offer (unless
+	//    "multiple active orders" are supported).
 	//
 	// If this is set, then the `base_standard_offer` parent service must
 	// match the parent service of the `base_standard_offer` in the
@@ -1772,26 +1772,26 @@ type PrivateOffer_SingleProductOffer_AmendedPrivateOffer struct {
 	// following compatibility rules apply:
 	//
 	// * **Price Model Compatibility**:
-	//   - Flat Fee (with or without usage) offers can amend Flat Fee
-	//     offers.
-	//   - Usage-only or CUD offers can amend usage-only offers.
-	//   - Commitment-based offers must amend offers of the same price
-	//     model subtype (e.g., "additional usage at list price" vs "all
-	//     usage discounted").
-	//   - **Billing Frequency Compatibility**: Determined by
-	//     `standard_interval` or `custom_interval_price`.
-	//   - If the amended offer has a custom billing frequency, the new
-	//     offer must also have a custom frequency.
-	//   - If the amended offer has a standard frequency (Monthly,
-	//     Quarterly, or Yearly), the new offer must maintain the same
-	//     frequency or transition to a custom frequency.
-	//   - Switching between different standard frequencies (e.g., Monthly
-	//     to Quarterly) is not supported.
-	//   - For Monthly frequency, switching between `MONTHLY_PRORATED`
-	//     and `MONTHLY_NOT_PRORATED` is supported, unless the offer's
-	//     `term.end_policy` is `MATCH_AMENDED_OFFER`.
-	//   - For usage-only offers, there are no billing frequency
-	//     restrictions.
+	//     * Flat Fee (with or without usage) offers can amend Flat Fee
+	//       offers.
+	//     * Usage-only or CUD offers can amend usage-only offers.
+	//     * Commitment-based offers must amend offers of the same price
+	//       model subtype (e.g., "additional usage at list price" vs "all
+	//       usage discounted").
+	// * **Billing Frequency Compatibility**: Determined by
+	//   `standard_interval` or `custom_interval_price`.
+	//     * If the amended offer has a custom billing frequency, the new
+	//       offer must also have a custom frequency.
+	//     * If the amended offer has a standard frequency (Monthly,
+	//       Quarterly, or Yearly), the new offer must maintain the same
+	//       frequency or transition to a custom frequency.
+	//     * Switching between different standard frequencies (e.g., Monthly
+	//       to Quarterly) is not supported.
+	//     * For Monthly frequency, switching between `MONTHLY_PRORATED`
+	//       and `MONTHLY_NOT_PRORATED` is supported, unless the offer's
+	//       `term.end_policy` is `MATCH_AMENDED_OFFER`.
+	//     * For usage-only offers, there are no billing frequency
+	//       restrictions.
 	//
 	// Other criteria for offer amendment are detailed elsewhere.
 	AmendedPrivateOffer string `protobuf:"bytes,3,opt,name=amended_private_offer,json=amendedPrivateOffer,proto3,oneof"`
@@ -1809,10 +1809,10 @@ type PrivateOffer_SingleProductOffer_AmendedStandardOffer struct {
 	// The price model of this offer must be compatible with the price model
 	// of the `amended_standard_offer`:
 	//
-	//   - Flat Fee, or Flat Fee with usage offers can amend Flat Fee or Flat
-	//     Fee with usage standard offers.
-	//   - Usage-only offers, or CUD offers can amend usage-only standard
-	//     offers.
+	// * Flat Fee, or Flat Fee with usage offers can amend Flat Fee or Flat
+	//   Fee with usage standard offers.
+	// * Usage-only offers, or CUD offers can amend usage-only standard
+	//   offers.
 	//
 	// Other criteria for offer amendment are detailed elsewhere.
 	AmendedStandardOffer string `protobuf:"bytes,4,opt,name=amended_standard_offer,json=amendedStandardOffer,proto3,oneof"`
@@ -2386,15 +2386,15 @@ type PrivateOffer_SingleProductOffer_AdditionalContractValue struct {
 	//
 	// For example:
 	//
-	//   - Initial Offer: 3 installments of $15 (total $45 billed by Google)
-	//     plus an `additional_contract_value` of $100 (billed by Partner, with
-	//     true-ups happening at the end of the offer's term).
-	//     The overall total contract value of the offer is $145 ($45 + $100).
-	//   - Amended Offer: 6 installments of $15 (total $90 billed by Google)
-	//     plus an `additional_contract_value` of $70 (billed by Partner, with
-	//     true-ups happening at the end of the offer's term).
-	//     The overall total contract value of the amended offer is $160
-	//     ($90 + $70).
+	// * Initial Offer: 3 installments of $15 (total $45 billed by Google)
+	//   plus an `additional_contract_value` of $100 (billed by Partner, with
+	//   true-ups happening at the end of the offer's term).
+	//   The overall total contract value of the offer is $145 ($45 + $100).
+	// * Amended Offer: 6 installments of $15 (total $90 billed by Google)
+	//   plus an `additional_contract_value` of $70 (billed by Partner, with
+	//   true-ups happening at the end of the offer's term).
+	//   The overall total contract value of the amended offer is $160
+	//   ($90 + $70).
 	//
 	// Must be non-negative. The maximum allowed value is 1,000,000,000 USD.
 	ContractValue *money.Money `protobuf:"bytes,1,opt,name=contract_value,json=contractValue,proto3" json:"contract_value,omitempty"`

@@ -1103,7 +1103,7 @@ func (c *restClient) CreateQuotaPreference(ctx context.Context, req *cloudquotas
 	params.Add("$alt", "json;enum-encoding=int")
 	if items := req.GetIgnoreSafetyChecks(); len(items) > 0 {
 		for _, item := range items {
-			params.Add("ignoreSafetyChecks", fmt.Sprintf("%v", item))
+			params.Add("ignoreSafetyChecks", fmt.Sprintf("%v", int32(item)))
 		}
 	}
 	if req.GetQuotaPreferenceId() != "" {
@@ -1181,7 +1181,7 @@ func (c *restClient) UpdateQuotaPreference(ctx context.Context, req *cloudquotas
 	}
 	if items := req.GetIgnoreSafetyChecks(); len(items) > 0 {
 		for _, item := range items {
-			params.Add("ignoreSafetyChecks", fmt.Sprintf("%v", item))
+			params.Add("ignoreSafetyChecks", fmt.Sprintf("%v", int32(item)))
 		}
 	}
 	if req.GetUpdateMask() != nil {

@@ -187,8 +187,7 @@ type EngineConfig struct {
 	// Optional. The origin of hyperparameters for the created EngineConfig. The
 	// default is `TUNING`. In this case, the hyperparameters are selected as a
 	// result of a
-	//
-	//	tuning run.
+	//  tuning run.
 	HyperparameterSourceType EngineConfig_HyperparameterSourceType `protobuf:"varint,15,opt,name=hyperparameter_source_type,json=hyperparameterSourceType,proto3,enum=google.cloud.financialservices.v1.EngineConfig_HyperparameterSourceType" json:"hyperparameter_source_type,omitempty"`
 	// Optional. Configuration of hyperparameters source EngineConfig.
 	HyperparameterSource *EngineConfig_HyperparameterSource `protobuf:"bytes,16,opt,name=hyperparameter_source,json=hyperparameterSource,proto3" json:"hyperparameter_source,omitempty"`

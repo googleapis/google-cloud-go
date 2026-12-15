@@ -2601,11 +2601,11 @@ var (
 		408601302: "PREFER_IPV6",
 	}
 	BackendService_IpAddressSelectionPolicy_value = map[string]int32{
-		"UNDEFINED_IP_ADDRESS_SELECTION_POLICY":   0,
-		"IPV4_ONLY":                               22373798,
-		"IPV6_ONLY":                               79632100,
+		"UNDEFINED_IP_ADDRESS_SELECTION_POLICY": 0,
+		"IPV4_ONLY":                             22373798,
+		"IPV6_ONLY":                             79632100,
 		"IP_ADDRESS_SELECTION_POLICY_UNSPECIFIED": 36210144,
-		"PREFER_IPV6":                             408601302,
+		"PREFER_IPV6": 408601302,
 	}
 )
 
@@ -6100,12 +6100,9 @@ const (
 	// with each other, the following two types of setup on your on-premises
 	// side would have this type of redundancy:
 	// (1) Two separate on-premises gateways, each with one public IP address,
-	//
-	//	the two on-premises gateways are redundant with each other.
-	//
+	//     the two on-premises gateways are redundant with each other.
 	// (2) A single on-premise gateway with two public IP addresses that are
-	//
-	//	redundant with eatch other.
+	//     redundant with eatch other.
 	ExternalVpnGateway_TWO_IPS_REDUNDANCY ExternalVpnGateway_RedundancyType = 367049635
 )
 
@@ -23783,91 +23780,91 @@ var (
 		95191981:  "XPN_SERVICE_PROJECTS",
 	}
 	Quota_Metric_value = map[string]int32{
-		"UNDEFINED_METRIC":                          0,
-		"A2_CPUS":                                   153206585,
-		"AFFINITY_GROUPS":                           108303563,
-		"AUTOSCALERS":                               471248988,
-		"BACKEND_BUCKETS":                           137626846,
-		"BACKEND_SERVICES":                          269623753,
-		"C2D_CPUS":                                  508182517,
-		"C2_CPUS":                                   317601211,
-		"C3_CPUS":                                   346230362,
-		"COMMITMENTS":                               456141790,
-		"COMMITTED_A2_CPUS":                         59330902,
-		"COMMITTED_C2D_CPUS":                        282390904,
-		"COMMITTED_C2_CPUS":                         223725528,
-		"COMMITTED_C3_CPUS":                         252354679,
-		"COMMITTED_CPUS":                            292394702,
-		"COMMITTED_E2_CPUS":                         388120154,
-		"COMMITTED_LICENSES":                        357606869,
-		"COMMITTED_LOCAL_SSD_TOTAL_GB":              308393480,
-		"COMMITTED_M3_CPUS":                         585985,
-		"COMMITTED_MEMORY_OPTIMIZED_CPUS":           489057886,
-		"COMMITTED_N2A_CPUS":                        40064304,
-		"COMMITTED_N2D_CPUS":                        125951757,
-		"COMMITTED_N2_CPUS":                         322589603,
-		"COMMITTED_NVIDIA_A100_80GB_GPUS":           464326565,
-		"COMMITTED_NVIDIA_A100_GPUS":                375799445,
-		"COMMITTED_NVIDIA_H100_GPUS":                71649180,
-		"COMMITTED_NVIDIA_K80_GPUS":                 3857188,
-		"COMMITTED_NVIDIA_L4_GPUS":                  19163645,
-		"COMMITTED_NVIDIA_P100_GPUS":                107528100,
-		"COMMITTED_NVIDIA_P4_GPUS":                  347952897,
-		"COMMITTED_NVIDIA_T4_GPUS":                  139871237,
-		"COMMITTED_NVIDIA_V100_GPUS":                219562,
-		"COMMITTED_T2A_CPUS":                        296378986,
-		"COMMITTED_T2D_CPUS":                        382266439,
-		"COMMITTED_Z3_CPUS":                         263844686,
-		"CPUS":                                      2075595,
-		"CPUS_ALL_REGIONS":                          470911149,
-		"DISKS_TOTAL_GB":                            353520543,
-		"E2_CPUS":                                   481995837,
-		"EXTERNAL_MANAGED_FORWARDING_RULES":         150790089,
-		"EXTERNAL_NETWORK_LB_FORWARDING_RULES":      374298265,
-		"EXTERNAL_PROTOCOL_FORWARDING_RULES":        63478888,
-		"EXTERNAL_VPN_GATEWAYS":                     272457134,
-		"FIREWALLS":                                 374485843,
-		"FORWARDING_RULES":                          432668949,
-		"GLOBAL_EXTERNAL_MANAGED_BACKEND_SERVICES":  164566753,
-		"GLOBAL_EXTERNAL_MANAGED_FORWARDING_RULES":  327611949,
-		"GLOBAL_EXTERNAL_PROXY_LB_BACKEND_SERVICES": 400256169,
-		"GLOBAL_INTERNAL_ADDRESSES":                 42738332,
-		"GLOBAL_INTERNAL_MANAGED_BACKEND_SERVICES":  256608303,
+		"UNDEFINED_METRIC":                                  0,
+		"A2_CPUS":                                           153206585,
+		"AFFINITY_GROUPS":                                   108303563,
+		"AUTOSCALERS":                                       471248988,
+		"BACKEND_BUCKETS":                                   137626846,
+		"BACKEND_SERVICES":                                  269623753,
+		"C2D_CPUS":                                          508182517,
+		"C2_CPUS":                                           317601211,
+		"C3_CPUS":                                           346230362,
+		"COMMITMENTS":                                       456141790,
+		"COMMITTED_A2_CPUS":                                 59330902,
+		"COMMITTED_C2D_CPUS":                                282390904,
+		"COMMITTED_C2_CPUS":                                 223725528,
+		"COMMITTED_C3_CPUS":                                 252354679,
+		"COMMITTED_CPUS":                                    292394702,
+		"COMMITTED_E2_CPUS":                                 388120154,
+		"COMMITTED_LICENSES":                                357606869,
+		"COMMITTED_LOCAL_SSD_TOTAL_GB":                      308393480,
+		"COMMITTED_M3_CPUS":                                 585985,
+		"COMMITTED_MEMORY_OPTIMIZED_CPUS":                   489057886,
+		"COMMITTED_N2A_CPUS":                                40064304,
+		"COMMITTED_N2D_CPUS":                                125951757,
+		"COMMITTED_N2_CPUS":                                 322589603,
+		"COMMITTED_NVIDIA_A100_80GB_GPUS":                   464326565,
+		"COMMITTED_NVIDIA_A100_GPUS":                        375799445,
+		"COMMITTED_NVIDIA_H100_GPUS":                        71649180,
+		"COMMITTED_NVIDIA_K80_GPUS":                         3857188,
+		"COMMITTED_NVIDIA_L4_GPUS":                          19163645,
+		"COMMITTED_NVIDIA_P100_GPUS":                        107528100,
+		"COMMITTED_NVIDIA_P4_GPUS":                          347952897,
+		"COMMITTED_NVIDIA_T4_GPUS":                          139871237,
+		"COMMITTED_NVIDIA_V100_GPUS":                        219562,
+		"COMMITTED_T2A_CPUS":                                296378986,
+		"COMMITTED_T2D_CPUS":                                382266439,
+		"COMMITTED_Z3_CPUS":                                 263844686,
+		"CPUS":                                              2075595,
+		"CPUS_ALL_REGIONS":                                  470911149,
+		"DISKS_TOTAL_GB":                                    353520543,
+		"E2_CPUS":                                           481995837,
+		"EXTERNAL_MANAGED_FORWARDING_RULES":                 150790089,
+		"EXTERNAL_NETWORK_LB_FORWARDING_RULES":              374298265,
+		"EXTERNAL_PROTOCOL_FORWARDING_RULES":                63478888,
+		"EXTERNAL_VPN_GATEWAYS":                             272457134,
+		"FIREWALLS":                                         374485843,
+		"FORWARDING_RULES":                                  432668949,
+		"GLOBAL_EXTERNAL_MANAGED_BACKEND_SERVICES":          164566753,
+		"GLOBAL_EXTERNAL_MANAGED_FORWARDING_RULES":          327611949,
+		"GLOBAL_EXTERNAL_PROXY_LB_BACKEND_SERVICES":         400256169,
+		"GLOBAL_INTERNAL_ADDRESSES":                         42738332,
+		"GLOBAL_INTERNAL_MANAGED_BACKEND_SERVICES":          256608303,
 		"GLOBAL_INTERNAL_TRAFFIC_DIRECTOR_BACKEND_SERVICES": 323514196,
-		"GPUS_ALL_REGIONS":                           39387177,
-		"HDB_TOTAL_GB":                               319316271,
-		"HDB_TOTAL_IOPS":                             309720317,
-		"HDB_TOTAL_THROUGHPUT":                       20981374,
-		"HEALTH_CHECKS":                              289347502,
-		"IMAGES":                                     15562360,
-		"INSTANCES":                                  131337822,
-		"INSTANCE_GROUPS":                            355919038,
-		"INSTANCE_GROUP_MANAGERS":                    101798192,
-		"INSTANCE_TEMPLATES":                         226188271,
-		"INTERCONNECTS":                              415204741,
-		"INTERCONNECT_ATTACHMENTS_PER_REGION":        159968086,
-		"INTERCONNECT_ATTACHMENTS_TOTAL_MBPS":        425090419,
-		"INTERCONNECT_TOTAL_GBPS":                    285341866,
-		"INTERNAL_ADDRESSES":                         197899392,
-		"INTERNAL_TRAFFIC_DIRECTOR_FORWARDING_RULES": 266433668,
-		"IN_PLACE_SNAPSHOTS":                         151359133,
-		"IN_USE_ADDRESSES":                           402125072,
-		"IN_USE_BACKUP_SCHEDULES":                    32786705,
-		"IN_USE_SNAPSHOT_SCHEDULES":                  462104083,
-		"LOCAL_SSD_TOTAL_GB":                         330878021,
-		"M1_CPUS":                                    37203366,
-		"M2_CPUS":                                    65832517,
-		"M3_CPUS":                                    94461668,
-		"MACHINE_IMAGES":                             446986640,
-		"N2A_CPUS":                                   265855917,
-		"N2D_CPUS":                                   351743370,
-		"N2_CPUS":                                    416465286,
-		"NETWORKS":                                   485481477,
-		"NETWORK_ATTACHMENTS":                        149028575,
-		"NETWORK_ENDPOINT_GROUPS":                    102144909,
-		"NETWORK_FIREWALL_POLICIES":                  101117374,
-		"NET_LB_SECURITY_POLICIES_PER_REGION":        157892269,
-		"NET_LB_SECURITY_POLICY_RULES_PER_REGION":    356090931,
+		"GPUS_ALL_REGIONS":                                  39387177,
+		"HDB_TOTAL_GB":                                      319316271,
+		"HDB_TOTAL_IOPS":                                    309720317,
+		"HDB_TOTAL_THROUGHPUT":                              20981374,
+		"HEALTH_CHECKS":                                     289347502,
+		"IMAGES":                                            15562360,
+		"INSTANCES":                                         131337822,
+		"INSTANCE_GROUPS":                                   355919038,
+		"INSTANCE_GROUP_MANAGERS":                           101798192,
+		"INSTANCE_TEMPLATES":                                226188271,
+		"INTERCONNECTS":                                     415204741,
+		"INTERCONNECT_ATTACHMENTS_PER_REGION":               159968086,
+		"INTERCONNECT_ATTACHMENTS_TOTAL_MBPS":               425090419,
+		"INTERCONNECT_TOTAL_GBPS":                           285341866,
+		"INTERNAL_ADDRESSES":                                197899392,
+		"INTERNAL_TRAFFIC_DIRECTOR_FORWARDING_RULES":        266433668,
+		"IN_PLACE_SNAPSHOTS":                                151359133,
+		"IN_USE_ADDRESSES":                                  402125072,
+		"IN_USE_BACKUP_SCHEDULES":                           32786705,
+		"IN_USE_SNAPSHOT_SCHEDULES":                         462104083,
+		"LOCAL_SSD_TOTAL_GB":                                330878021,
+		"M1_CPUS":                                           37203366,
+		"M2_CPUS":                                           65832517,
+		"M3_CPUS":                                           94461668,
+		"MACHINE_IMAGES":                                    446986640,
+		"N2A_CPUS":                                          265855917,
+		"N2D_CPUS":                                          351743370,
+		"N2_CPUS":                                           416465286,
+		"NETWORKS":                                          485481477,
+		"NETWORK_ATTACHMENTS":                               149028575,
+		"NETWORK_ENDPOINT_GROUPS":                           102144909,
+		"NETWORK_FIREWALL_POLICIES":                         101117374,
+		"NET_LB_SECURITY_POLICIES_PER_REGION":               157892269,
+		"NET_LB_SECURITY_POLICY_RULES_PER_REGION":           356090931,
 		"NET_LB_SECURITY_POLICY_RULE_ATTRIBUTES_PER_REGION": 311243888,
 		"NODE_GROUPS":                                            24624817,
 		"NODE_TEMPLATES":                                         474896668,
@@ -27019,9 +27016,7 @@ const (
 	// This route is processed and active.
 	Route_ACTIVE Route_RouteStatus = 314733318
 	// The route is dropped due to the VPC exceeding the dynamic route limit.
-	//
-	//	For dynamic route limit, please refer to the
-	//
+	//  For dynamic route limit, please refer to the
 	// Learned route example
 	Route_DROPPED Route_RouteStatus = 496235424
 	// This route is processed but inactive due to failure from the backend. The
@@ -32248,11 +32243,11 @@ const (
 	//
 	// For Internal HTTP(S) load balancing, the number of backends per backend
 	// group (the subset size) is dynamically adjusted in two cases:
-	//   - As the number of proxy instances participating in Internal HTTP(S) load
-	//     balancing increases, the subset size decreases.
-	//   - When the total number of backends in a network exceeds the capacity of
-	//     a single proxy instance, subset sizes are reduced automatically for
-	//     each service that has backend subsetting enabled.
+	// - As the number of proxy instances participating in Internal HTTP(S) load
+	//   balancing increases, the subset size decreases.
+	// - When the total number of backends in a network exceeds the capacity of
+	//   a single proxy instance, subset sizes are reduced automatically for
+	//   each service that has backend subsetting enabled.
 	Subsetting_CONSISTENT_HASH_SUBSETTING Subsetting_Policy = 108989492
 	// No Subsetting.
 	//
@@ -35871,14 +35866,14 @@ type AccessConfig struct {
 	// Use one of the following formats to specify a PDP when allocating an
 	// external IPv4 address using BYOIP.
 	//
-	//	-
-	//	Full resource URL, as inhttps://www.googleapis.com/compute/v1/projects/projectId/regions/region/publicDelegatedPrefixes/pdp-name
-	//	-
-	//	Partial URL, as in
+	//    -
+	//    Full resource URL, as inhttps://www.googleapis.com/compute/v1/projects/projectId/regions/region/publicDelegatedPrefixes/pdp-name
+	//    -
+	//    Partial URL, as in
 	//
 	//
-	//	       - projects/projectId/regions/region/publicDelegatedPrefixes/pdp-name
-	//	       - regions/region/publicDelegatedPrefixes/pdp-name
+	//           - projects/projectId/regions/region/publicDelegatedPrefixes/pdp-name
+	//           - regions/region/publicDelegatedPrefixes/pdp-name
 	IpCollection *string `protobuf:"bytes,176818358,opt,name=ip_collection,json=ipCollection,proto3,oneof" json:"ip_collection,omitempty"`
 	// Output only. [Output Only] Type of the resource. Alwayscompute#accessConfig for access configs.
 	Kind *string `protobuf:"bytes,3292052,opt,name=kind,proto3,oneof" json:"kind,omitempty"`
@@ -38196,28 +38191,32 @@ type Address struct {
 	//
 	// It supports the following cases:
 	//
-	//	-
-	//	  Case 1: PublicDelegatedPrefix (PDP) for BYOIP external
-	//	  addresses. If an IPv4 PDP is used, the PDP must support enhanced IPv4
-	//	  allocations. If an IPv6 PDP is used, the PDP must be in
-	//	  EXTERNAL_IPV6_FORWARDING_RULE_CREATION mode.
-	//	-
-	//	  Case 2: Internal Range for global internal addresses.
+	//    -
+	//      Case 1: PublicDelegatedPrefix (PDP) for BYOIP external
+	//      addresses. If an IPv4 PDP is used, the PDP must support enhanced IPv4
+	//      allocations. If an IPv6 PDP is used, the PDP must be in
+	//      EXTERNAL_IPV6_FORWARDING_RULE_CREATION mode.
+	//    -
+	//      Case 2: Internal Range for global internal addresses.
+	//
+	//
 	//
 	// Use one of the following formats to specify the resource:
 	//
 	// For a Public Delegated Prefix:
 	//
-	//	-
-	//	Full resource URL:https://www.googleapis.com/compute/v1/projects/projectId/regions/region/publicDelegatedPrefixes/pdp
-	//	- Partial URL:
-	//	   - projects/projectId/regions/region/publicDelegatedPrefixes/pdp-name
-	//	   - regions/region/publicDelegatedPrefixes/pdp-name
+	//    -
+	//    Full resource URL:https://www.googleapis.com/compute/v1/projects/projectId/regions/region/publicDelegatedPrefixes/pdp
+	//    - Partial URL:
+	//       - projects/projectId/regions/region/publicDelegatedPrefixes/pdp-name
+	//       - regions/region/publicDelegatedPrefixes/pdp-name
+	//
+	//
 	//
 	// For an Internal Range:
 	//
-	//   - Full URL:https://networkconnectivity.googleapis.com/v1/projects/project/locations/global/internalRanges/internal-range
-	//   - Partial URL:projects/project/locations/global/internalRanges/internal-range
+	//    - Full URL:https://networkconnectivity.googleapis.com/v1/projects/project/locations/global/internalRanges/internal-range
+	//    - Partial URL:projects/project/locations/global/internalRanges/internal-range
 	IpCollection *string `protobuf:"bytes,176818358,opt,name=ip_collection,json=ipCollection,proto3,oneof" json:"ip_collection,omitempty"`
 	// The IP version that will be used by this address. Valid options areIPV4 or IPV6.
 	// Check the IpVersion enum for the list of possible values.
@@ -38270,43 +38269,35 @@ type Address struct {
 	PrefixLength *int32 `protobuf:"varint,453565747,opt,name=prefix_length,json=prefixLength,proto3,oneof" json:"prefix_length,omitempty"`
 	// The purpose of this resource, which can be one of the following values:
 	//
-	//   - GCE_ENDPOINT for addresses that are used by VM
-	//     instances, alias IP ranges, load balancers, and similar resources.
 	//
-	//   - DNS_RESOLVER for a DNS resolver address in a subnetwork
-	//     for a Cloud DNS  inbound
-	//     forwarder IP addresses (regional internal IP address in a subnet of
-	//     a VPC network)
+	//      - GCE_ENDPOINT for addresses that are used by VM
+	//      instances, alias IP ranges, load balancers, and similar resources.
+	//      - DNS_RESOLVER for a DNS resolver address in a subnetwork
+	//        for a Cloud DNS  inbound
+	//        forwarder IP addresses (regional internal IP address in a subnet of
+	//        a VPC network)
+	//      - VPC_PEERING for global internal IP addresses used for
 	//
-	//   - VPC_PEERING for global internal IP addresses used for
+	//           private services access allocated ranges.
+	//      - NAT_AUTO for the regional external IP addresses used by
+	//           Cloud NAT when allocating addresses using
 	//
-	//     private services access allocated ranges.
-	//
-	//   - NAT_AUTO for the regional external IP addresses used by
-	//     Cloud NAT when allocating addresses using
-	//
-	//     automatic NAT IP address allocation.
-	//
-	//   - IPSEC_INTERCONNECT for addresses created from a private
-	//     IP range that are reserved for a VLAN attachment in an
-	//     *HA VPN over Cloud Interconnect* configuration. These addresses
-	//     are regional resources.
-	//
-	//   - `SHARED_LOADBALANCER_VIP` for an internal IP address that is assigned
-	//     to multiple internal forwarding rules.
-	//
-	//   - `PRIVATE_SERVICE_CONNECT` for a private network address that is
-	//     used to configure Private Service Connect. Only global internal addresses
-	//     can use this purpose.
-	//
-	//   - `PASSTHROUGH_LOAD_BALANCER_AVAILABILITY_GROUP0` for addresses
-	//     that can only be assigned to global external Passthrough Network Load
-	//     Balancer forwarding rules, as an Availability Group 0 address.
-	//
-	//   - `PASSTHROUGH_LOAD_BALANCER_AVAILABILITY_GROUP1` for addresses that
-	//     can only be assigned to global external Passthrough Network Load Balancer
-	//     forwarding rules, as an Availability Group 1 address.
-	//
+	//           automatic NAT IP address allocation.
+	//      - IPSEC_INTERCONNECT for addresses created from a private
+	//      IP range that are reserved for a VLAN attachment in an
+	//      *HA VPN over Cloud Interconnect* configuration. These addresses
+	//      are regional resources.
+	//      - `SHARED_LOADBALANCER_VIP` for an internal IP address that is assigned
+	//      to multiple internal forwarding rules.
+	//      - `PRIVATE_SERVICE_CONNECT` for a private network address that is
+	//      used to configure Private Service Connect. Only global internal addresses
+	//      can use this purpose.
+	//      - `PASSTHROUGH_LOAD_BALANCER_AVAILABILITY_GROUP0` for addresses
+	//      that can only be assigned to global external Passthrough Network Load
+	//      Balancer forwarding rules, as an Availability Group 0 address.
+	//      - `PASSTHROUGH_LOAD_BALANCER_AVAILABILITY_GROUP1` for addresses that
+	//      can only be assigned to global external Passthrough Network Load Balancer
+	//      forwarding rules, as an Availability Group 1 address.
 	// Check the Purpose enum for the list of possible values.
 	Purpose *string `protobuf:"bytes,316407070,opt,name=purpose,proto3,oneof" json:"purpose,omitempty"`
 	// Output only. [Output Only] The URL of the region where a regional address resides.
@@ -46816,9 +46807,8 @@ type AggregatedListSubnetworksRequest struct {
 	// Defines the extra views returned back in the subnetwork resource.
 	// Supported values:
 	//
-	//   - WITH_UTILIZATION: Utilization data is included in the
-	//     response.
-	//
+	//    - WITH_UTILIZATION: Utilization data is included in the
+	//    response.
 	// Check the Views enum for the list of possible values.
 	Views         *string `protobuf:"bytes,112204398,opt,name=views,proto3,oneof" json:"views,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -49172,9 +49162,10 @@ type AllocationSpecificSKUReservation struct {
 	// This field is optional, and it can be a full or partial URL. For example,
 	// the following are all valid URLs to an instance template:
 	//
-	//   - https://www.googleapis.com/compute/v1/projects/project/global/instanceTemplates/instanceTemplate
-	//   - projects/project/global/instanceTemplates/instanceTemplate
-	//   - global/instanceTemplates/instanceTemplate
+	//
+	//       - https://www.googleapis.com/compute/v1/projects/project/global/instanceTemplates/instanceTemplate
+	//       - projects/project/global/instanceTemplates/instanceTemplate
+	//       - global/instanceTemplates/instanceTemplate
 	SourceInstanceTemplate *string `protobuf:"bytes,332423616,opt,name=source_instance_template,json=sourceInstanceTemplate,proto3,oneof" json:"source_instance_template,omitempty"`
 	unknownFields          protoimpl.UnknownFields
 	sizeCache              protoimpl.SizeCache
@@ -50305,9 +50296,12 @@ type AttachedDiskInitializeParams struct {
 	// partial URL of the disk type. For example, the following values are
 	// valid:
 	//
-	//   - https://www.googleapis.com/compute/v1/projects/project/zones/zone/diskTypes/diskType
-	//   - projects/project/zones/zone/diskTypes/diskType
-	//   - zones/zone/diskTypes/diskType
+	//
+	//      - https://www.googleapis.com/compute/v1/projects/project/zones/zone/diskTypes/diskType
+	//      - projects/project/zones/zone/diskTypes/diskType
+	//      - zones/zone/diskTypes/diskType
+	//
+	//
 	//
 	// When creating an instance template, instance flexibility policy, or when
 	// creating or updating an all-instances configuration, you specify the
@@ -50316,17 +50310,20 @@ type AttachedDiskInitializeParams struct {
 	// If you omit this field for a disk, the default disk type depends on
 	// the instance's machine series, as follows.
 	//
-	//   - For first- and second-generation machine series like N1, N2, T2, and
+	//
+	//     - For first- and second-generation machine series like N1, N2, T2, and
 	//     M1, the
-	//     default disk type is Standard Persistent Disk
-	//     (pd-standard).
-	//   - For C3, C3D, and M3 the default is Balanced Persistent Disk
+	//        default disk type is Standard Persistent Disk
+	//        (pd-standard).
+	//     - For C3, C3D, and M3 the default is Balanced Persistent Disk
 	//     (pd-balanced).
-	//   - For other third-generation machine
+	//    - For other third-generation machine
 	//     series like A3, H3, Z3, all
-	//     fourth-generation types like C4, N4, M4, and newer machine series,
-	//     the default is Hyperdisk Balanced
-	//     (hyperdisk-balanced).
+	//         fourth-generation types like C4, N4, M4, and newer machine series,
+	//         the default is Hyperdisk Balanced
+	//         (hyperdisk-balanced).
+	//
+	//
 	//
 	// The disk type you specify must be compatible with the instance's machine
 	// series. For a list of machine series that support Persistent Disk, see Machine
@@ -50381,20 +50378,24 @@ type AttachedDiskInitializeParams struct {
 	//
 	// projects/debian-cloud/global/images/family/debian-9
 	//
+	//
 	// Alternatively, use a specific version of a public operating system image:
 	//
 	// projects/debian-cloud/global/images/debian-9-stretch-vYYYYMMDD
+	//
 	//
 	// To create a disk with a custom image that you created, specify the
 	// image name in the following format:
 	//
 	// global/images/my-custom-image
 	//
+	//
 	// You can also specify a custom image by its image family, which returns
 	// the latest version of the image in that family. Replace the image name
 	// with family/family-name:
 	//
 	// global/images/family/my-image-family
+	//
 	//
 	// If the source image is deleted later, this field will not be set.
 	SourceImage *string `protobuf:"bytes,50443319,opt,name=source_image,json=sourceImage,proto3,oneof" json:"source_image,omitempty"`
@@ -50415,6 +50416,7 @@ type AttachedDiskInitializeParams struct {
 	//
 	// global/snapshots/my-backup
 	//
+	//
 	// If the source snapshot is deleted later, this field will not be set.
 	//
 	// Note: You cannot create VMs in bulk using a snapshot as the source. Use
@@ -50429,9 +50431,10 @@ type AttachedDiskInitializeParams struct {
 	// this as a partial or full URL to the resource. For example, the following
 	// are valid values:
 	//
-	//   - https://www.googleapis.com/compute/v1/projects/project/zones/zone/storagePools/storagePool
-	//   - projects/project/zones/zone/storagePools/storagePool
-	//   - zones/zone/storagePools/storagePool
+	//
+	//      - https://www.googleapis.com/compute/v1/projects/project/zones/zone/storagePools/storagePool
+	//      - projects/project/zones/zone/storagePools/storagePool
+	//    - zones/zone/storagePools/storagePool
 	StoragePool   *string `protobuf:"bytes,360473440,opt,name=storage_pool,json=storagePool,proto3,oneof" json:"storage_pool,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -50842,16 +50845,17 @@ type Autoscaler struct {
 	// [Output Only] The status of the autoscaler configuration. Current set of
 	// possible values:
 	//
-	//   - PENDING:
-	//     Autoscaler backend hasn't read new/updated configuration.
-	//   - DELETING:
-	//     Configuration is being deleted.
-	//   - ACTIVE:
-	//     Configuration is acknowledged to be effective. Some warnings might
-	//     be present in the statusDetails field.
-	//   - ERROR:
-	//     Configuration has errors. Actionable for users. Details are present in
-	//     the statusDetails field.
+	//    - PENDING:
+	//      Autoscaler backend hasn't read new/updated configuration.
+	//    - DELETING:
+	//      Configuration is being deleted.
+	//    - ACTIVE:
+	//      Configuration is acknowledged to be effective. Some warnings might
+	//      be present in the statusDetails field.
+	//    - ERROR:
+	//      Configuration has errors. Actionable for users. Details are present in
+	//      the statusDetails field.
+	//
 	//
 	// New values might be added in the future.
 	// Check the Status enum for the list of possible values.
@@ -51207,53 +51211,54 @@ type AutoscalerStatusDetails struct {
 	// The type of error, warning, or notice returned. Current set of possible
 	// values:
 	//
-	//   - ALL_INSTANCES_UNHEALTHY (WARNING):
-	//     All instances in the instance group are unhealthy (not in RUNNING
-	//     state).
-	//   - BACKEND_SERVICE_DOES_NOT_EXIST (ERROR):
-	//     There is no backend service attached to the instance group.
-	//   - CAPPED_AT_MAX_NUM_REPLICAS (WARNING):
-	//     Autoscaler recommends a size greater than maxNumReplicas.
-	//   - CUSTOM_METRIC_DATA_POINTS_TOO_SPARSE (WARNING):
-	//     The custom metric samples are not exported often enough to be
-	//     a credible base for autoscaling.
-	//   - CUSTOM_METRIC_INVALID (ERROR):
-	//     The custom metric that was specified does not exist or does not have
-	//     the necessary labels.
-	//   - MIN_EQUALS_MAX (WARNING):
-	//     The minNumReplicas is equal to maxNumReplicas. This means the
-	//     autoscaler cannot add or remove instances from the instance group.
-	//   - MISSING_CUSTOM_METRIC_DATA_POINTS (WARNING):
-	//     The autoscaler did not receive any data from the custom metric
-	//     configured for autoscaling.
-	//   - MISSING_LOAD_BALANCING_DATA_POINTS (WARNING):
-	//     The autoscaler is configured to scale based on a load balancing signal
-	//     but the instance group has not received any requests from the load
-	//     balancer.
-	//   - MODE_OFF (WARNING):
-	//     Autoscaling is turned off. The number of instances in the group won't
-	//     change automatically. The autoscaling configuration is preserved.
-	//   - MODE_ONLY_UP (WARNING):
-	//     Autoscaling is in the "Autoscale only out" mode. The autoscaler can add
-	//     instances but not remove any.
-	//   - MORE_THAN_ONE_BACKEND_SERVICE (ERROR):
-	//     The instance group cannot be autoscaled because it has more than one
-	//     backend service attached to it.
-	//   - NOT_ENOUGH_QUOTA_AVAILABLE (ERROR):
-	//     There is insufficient quota for the necessary resources, such as CPU or
-	//     number of instances.
-	//   - REGION_RESOURCE_STOCKOUT (ERROR):
-	//     Shown only for regional autoscalers: there is a resource stockout in
-	//     the chosen region.
-	//   - SCALING_TARGET_DOES_NOT_EXIST (ERROR):
-	//     The target to be scaled does not exist.
-	//   - UNSUPPORTED_MAX_RATE_LOAD_BALANCING_CONFIGURATION
-	//     (ERROR): Autoscaling does not work with an HTTP/S load balancer that
-	//     has been configured for maxRate.
-	//   - ZONE_RESOURCE_STOCKOUT (ERROR):
-	//     For zonal autoscalers: there is a resource stockout in the chosen zone.
-	//     For regional autoscalers: in at least one of the zones you're using
-	//     there is a resource stockout.
+	//    - ALL_INSTANCES_UNHEALTHY (WARNING):
+	//      All instances in the instance group are unhealthy (not in RUNNING
+	//      state).
+	//    - BACKEND_SERVICE_DOES_NOT_EXIST (ERROR):
+	//      There is no backend service attached to the instance group.
+	//    - CAPPED_AT_MAX_NUM_REPLICAS (WARNING):
+	//      Autoscaler recommends a size greater than maxNumReplicas.
+	//    - CUSTOM_METRIC_DATA_POINTS_TOO_SPARSE (WARNING):
+	//      The custom metric samples are not exported often enough to be
+	//      a credible base for autoscaling.
+	//    - CUSTOM_METRIC_INVALID (ERROR):
+	//      The custom metric that was specified does not exist or does not have
+	//      the necessary labels.
+	//    - MIN_EQUALS_MAX (WARNING):
+	//      The minNumReplicas is equal to maxNumReplicas. This means the
+	//      autoscaler cannot add or remove instances from the instance group.
+	//    - MISSING_CUSTOM_METRIC_DATA_POINTS (WARNING):
+	//      The autoscaler did not receive any data from the custom metric
+	//      configured for autoscaling.
+	//    - MISSING_LOAD_BALANCING_DATA_POINTS (WARNING):
+	//      The autoscaler is configured to scale based on a load balancing signal
+	//      but the instance group has not received any requests from the load
+	//      balancer.
+	//    - MODE_OFF (WARNING):
+	//      Autoscaling is turned off. The number of instances in the group won't
+	//      change automatically. The autoscaling configuration is preserved.
+	//    - MODE_ONLY_UP (WARNING):
+	//      Autoscaling is in the "Autoscale only out" mode. The autoscaler can add
+	//      instances but not remove any.
+	//    - MORE_THAN_ONE_BACKEND_SERVICE (ERROR):
+	//      The instance group cannot be autoscaled because it has more than one
+	//      backend service attached to it.
+	//    - NOT_ENOUGH_QUOTA_AVAILABLE (ERROR):
+	//      There is insufficient quota for the necessary resources, such as CPU or
+	//      number of instances.
+	//    - REGION_RESOURCE_STOCKOUT (ERROR):
+	//      Shown only for regional autoscalers: there is a resource stockout in
+	//      the chosen region.
+	//    - SCALING_TARGET_DOES_NOT_EXIST (ERROR):
+	//      The target to be scaled does not exist.
+	//    - UNSUPPORTED_MAX_RATE_LOAD_BALANCING_CONFIGURATION
+	//      (ERROR): Autoscaling does not work with an HTTP/S load balancer that
+	//      has been configured for maxRate.
+	//    - ZONE_RESOURCE_STOCKOUT (ERROR):
+	//      For zonal autoscalers: there is a resource stockout in the chosen zone.
+	//      For regional autoscalers: in at least one of the zones you're using
+	//      there is a resource stockout.
+	//
 	//
 	// New values might be added in the future. Some of the values might not be
 	// available in all API versions.
@@ -51397,12 +51402,13 @@ type AutoscalingPolicy struct {
 	// Defines the operating mode for this policy.
 	// The following modes are available:
 	//
-	//   - OFF: Disables the autoscaler but maintains its
-	//     configuration.
-	//   - ONLY_SCALE_OUT: Restricts the autoscaler to add
-	//     VM instances only.
-	//   - ON: Enables all autoscaler activities according to its
-	//     policy.
+	//    - OFF: Disables the autoscaler but maintains its
+	//    configuration.
+	//    - ONLY_SCALE_OUT: Restricts the autoscaler to add
+	//    VM instances only.
+	//    - ON: Enables all autoscaler activities according to its
+	//    policy.
+	//
 	//
 	// For more information, see
 	// "Turning off or restricting an autoscaler"
@@ -51612,30 +51618,31 @@ type AutoscalingPolicyCustomMetricUtilization struct {
 	// For the filter to be valid for autoscaling purposes, the following rules
 	// apply:
 	//
-	//   - You can only use the AND operator for joining
-	//     selectors.
 	//
-	//   - You can only use direct equality comparison operator
-	//     (=) without any functions for each selector.
+	//     - You can only use the AND operator for joining
+	//        selectors.
+	//     - You can only use direct equality comparison operator
+	//        (=) without any functions for each selector.
+	//     - You can specify the metric in both the filter string and in the
+	//        metric field. However, if specified in both places, the metric must
+	//        be identical.
+	//     - The monitored resource type
+	//        determines what kind of values are expected for the metric. If it is
+	//        a gce_instance, the autoscaler expects the metric to
+	//        include a separate TimeSeries for each instance in a group. In such a
+	//        case, you cannot filter on resource labels.
 	//
-	//   - You can specify the metric in both the filter string and in the
-	//     metric field. However, if specified in both places, the metric must
-	//     be identical.
 	//
-	//   - The monitored resource type
-	//     determines what kind of values are expected for the metric. If it is
-	//     a gce_instance, the autoscaler expects the metric to
-	//     include a separate TimeSeries for each instance in a group. In such a
-	//     case, you cannot filter on resource labels.
+	//    If the resource type is any other value, the autoscaler expects
+	//        this metric to contain values that apply to the entire autoscaled
+	//        instance group and resource label filtering can be performed to
+	//        point autoscaler at the correct TimeSeries to scale upon. This is
+	//        called a *per-group metric* for the purpose of autoscaling.
 	//
-	//     If the resource type is any other value, the autoscaler expects
-	//     this metric to contain values that apply to the entire autoscaled
-	//     instance group and resource label filtering can be performed to
-	//     point autoscaler at the correct TimeSeries to scale upon. This is
-	//     called a *per-group metric* for the purpose of autoscaling.
+	//        If not specified, the type defaults to
+	//        gce_instance.
 	//
-	//     If not specified, the type defaults to
-	//     gce_instance.
+	//
 	//
 	// Try to provide a filter that is selective enough to pick just one
 	// TimeSeries for the autoscaled group or for each of the instances (if you
@@ -52081,22 +52088,24 @@ type Backend struct {
 	// sending traffic to backends with default preference. The possible values
 	// are:
 	//
-	//   - PREFERRED: Backends with this preference level will be
-	//     filled up to their capacity limits first, based on RTT.
-	//   - DEFAULT:  If preferred backends don't have enough
-	//     capacity, backends in this layer would be used and traffic would be
-	//     assigned based on the load balancing algorithm you use. This is the
-	//     default
+	//    - PREFERRED: Backends with this preference level will be
+	//    filled up to their capacity limits first, based on RTT.
+	//    - DEFAULT:  If preferred backends don't have enough
+	//    capacity, backends in this layer would be used and traffic would be
+	//    assigned based on the load balancing algorithm you use. This is the
+	//    default
+	//
+	//
 	//
 	// For global external Passthrough Network Load Balancers, the following
 	// restrictions apply:
 	//
-	//   - At most one backend can be marked as PREFERRED.
-	//   - PREFERRED and DEFAULT backends cannot reside
-	//     in the same Cloud region.
-	//
+	//    - At most one backend can be marked as PREFERRED.
+	//    - PREFERRED and DEFAULT backends cannot reside
+	//    in the same Cloud region.
 	// Check the Preference enum for the list of possible values.
 	Preference *string `protobuf:"bytes,150781147,opt,name=preference,proto3,oneof" json:"preference,omitempty"`
+	//
 	// Check the TrafficDuration enum for the list of possible values.
 	TrafficDuration *string `protobuf:"bytes,11618710,opt,name=traffic_duration,json=trafficDuration,proto3,oneof" json:"traffic_duration,omitempty"`
 	unknownFields   protoimpl.UnknownFields
@@ -53218,8 +53227,8 @@ type BackendBucketParams struct {
 	// * {"tagKeys/333" : "tagValues/444", "tagKeys/123" : "tagValues/456"}
 	// * {"123/environment" : "production", "345/abc" : "xyz"}
 	// Note:
-	//   - Invalid combinations of ID & namespaced format is not supported. For
-	//     instance: {"123/environment" : "tagValues/444"} is invalid.
+	// * Invalid combinations of ID & namespaced format is not supported. For
+	//   instance: {"123/environment" : "tagValues/444"} is invalid.
 	ResourceManagerTags map[string]string `protobuf:"bytes,377671164,rep,name=resource_manager_tags,json=resourceManagerTags,proto3" json:"resource_manager_tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields       protoimpl.UnknownFields
 	sizeCache           protoimpl.SizeCache
@@ -53495,11 +53504,11 @@ type BackendService struct {
 	//
 	// This field is applicable to either:
 	//
-	//   - A regional backend service with the service protocol set to HTTP,
-	//     HTTPS, HTTP2 or H2C, and load_balancing_scheme set to
-	//     INTERNAL_MANAGED.
-	//   - A global backend service with the
-	//     load_balancing_scheme set to INTERNAL_SELF_MANAGED.
+	//    - A regional backend service with the service protocol set to HTTP,
+	//    HTTPS, HTTP2 or H2C, and load_balancing_scheme set to
+	//    INTERNAL_MANAGED.
+	//    - A global backend service with the
+	//    load_balancing_scheme set to INTERNAL_SELF_MANAGED.
 	ConsistentHash *ConsistentHashLoadBalancerSettings `protobuf:"bytes,905883,opt,name=consistent_hash,json=consistentHash,proto3,oneof" json:"consistent_hash,omitempty"`
 	// Output only. [Output Only] Creation timestamp inRFC3339
 	// text format.
@@ -53627,33 +53636,34 @@ type BackendService struct {
 	// from the client to the backend for proxyless gRPC).
 	// The possible values are:
 	//
-	//   - IPV4_ONLY: Only send IPv4 traffic to the backends of the
-	//     backend service (Instance Group, Managed Instance Group, Network Endpoint
-	//     Group), regardless of traffic from the client to the proxy. Only IPv4
-	//     health checks are used to check the health of the backends. This is the
-	//     default setting.
-	//   - PREFER_IPV6: Prioritize the connection to the endpoint's
-	//     IPv6 address over its IPv4 address (provided there is a healthy IPv6
-	//     address).
-	//   - IPV6_ONLY: Only send IPv6 traffic to the backends of the
-	//     backend service (Instance Group, Managed Instance Group, Network Endpoint
-	//     Group), regardless of traffic from the client to the proxy. Only IPv6
-	//     health checks are used to check the health of the backends.
+	//    - IPV4_ONLY: Only send IPv4 traffic to the backends of the
+	//    backend service (Instance Group, Managed Instance Group, Network Endpoint
+	//    Group), regardless of traffic from the client to the proxy. Only IPv4
+	//    health checks are used to check the health of the backends. This is the
+	//    default setting.
+	//    - PREFER_IPV6: Prioritize the connection to the endpoint's
+	//    IPv6 address over its IPv4 address (provided there is a healthy IPv6
+	//    address).
+	//    - IPV6_ONLY: Only send IPv6 traffic to the backends of the
+	//    backend service (Instance Group, Managed Instance Group, Network Endpoint
+	//    Group), regardless of traffic from the client to the proxy. Only IPv6
+	//    health checks are used to check the health of the backends.
+	//
+	//
 	//
 	// This field is applicable to either:
 	//
-	//   - Advanced global external Application Load Balancer (load balancing
-	//     scheme EXTERNAL_MANAGED),
-	//   - Regional external Application Load
-	//     Balancer,
-	//   - Internal proxy Network Load Balancer (load balancing
-	//     scheme INTERNAL_MANAGED),
-	//   - Regional internal Application Load
-	//     Balancer (load balancing scheme INTERNAL_MANAGED),
-	//   - Traffic
-	//     Director with Envoy proxies and proxyless gRPC (load balancing scheme
-	//     INTERNAL_SELF_MANAGED).
-	//
+	//    -  Advanced global external Application Load Balancer (load balancing
+	//    scheme EXTERNAL_MANAGED),
+	//    -  Regional external Application Load
+	//    Balancer,
+	//    -  Internal proxy Network Load Balancer (load balancing
+	//    scheme INTERNAL_MANAGED),
+	//    -  Regional internal Application Load
+	//    Balancer (load balancing scheme INTERNAL_MANAGED),
+	//    -  Traffic
+	//    Director with Envoy proxies and proxyless gRPC (load balancing scheme
+	//    INTERNAL_SELF_MANAGED).
 	// Check the IpAddressSelectionPolicy enum for the list of possible values.
 	IpAddressSelectionPolicy *string `protobuf:"bytes,77600840,opt,name=ip_address_selection_policy,json=ipAddressSelectionPolicy,proto3,oneof" json:"ip_address_selection_policy,omitempty"`
 	// Output only. [Output Only] Type of resource. Always compute#backendService
@@ -53681,48 +53691,52 @@ type BackendService struct {
 	// The load balancing algorithm used within the scope of the locality. The
 	// possible values are:
 	//
-	//   - ROUND_ROBIN: This is a simple policy in which each healthy
-	//     backend is selected in round robin order. This is the default.
-	//   - LEAST_REQUEST: An O(1) algorithm which
-	//     selects two random healthy hosts and picks the host which has fewer active
-	//     requests.
-	//   - RING_HASH: The ring/modulo hash load balancer implements
-	//     consistent hashing to backends. The algorithm has the property that the
-	//     addition/removal of a host from a set of N hosts only affects 1/N of the
-	//     requests.
-	//   - RANDOM: The load balancer selects a random healthy
-	//     host.
-	//   - ORIGINAL_DESTINATION: Backend host is selected
-	//     based on the client connection metadata, i.e., connections are opened to
-	//     the same address as the destination address of the incoming connection
-	//     before the connection was redirected to the load balancer.
-	//   - MAGLEV: used as a drop in replacement for the ring hash
-	//     load balancer. Maglev is not as stable as ring hash but has faster table
-	//     lookup build times and host selection times. For more information about
-	//     Maglev, see Maglev:
-	//     A Fast and Reliable Software Network Load Balancer.
-	//   - WEIGHTED_ROUND_ROBIN: Per-endpoint Weighted Round Robin
-	//     Load Balancing using weights computed from Backend reported Custom Metrics.
-	//     If set, the Backend Service responses are expected to contain non-standard
-	//     HTTP response header field Endpoint-Load-Metrics. The reported
-	//     metrics to use for computing the weights are specified via thecustomMetrics field.
-	//   - WEIGHTED_MAGLEV: Per-endpoint weighted load balancing via
-	//     health check reported weights. If set, the backend service must configure
-	//     an HTTP-based Health Check, and health check replies are expected to
-	//     contain the non-standard HTTP response header fieldX-Load-Balancing-Endpoint-Weight to specify the per-endpoint
-	//     weights. If set, load balancing is weighted based on the per-endpoint
-	//     weights reported in the last processed health check replies, as long as
-	//     every instance either reported a valid weight or had UNAVAILABLE_WEIGHT.
-	//     Otherwise, load balancing remains equal-weight.
+	//    - ROUND_ROBIN: This is a simple policy in which each healthy
+	//    backend is selected in round robin order. This is the default.
+	//    - LEAST_REQUEST: An O(1) algorithm which
+	//    selects two random healthy hosts and picks the host which has fewer active
+	//    requests.
+	//    - RING_HASH: The ring/modulo hash load balancer implements
+	//    consistent hashing to backends. The algorithm has the property that the
+	//    addition/removal of a host from a set of N hosts only affects 1/N of the
+	//    requests.
+	//    - RANDOM: The load balancer selects a random healthy
+	//    host.
+	//    - ORIGINAL_DESTINATION: Backend host is selected
+	//    based on the client connection metadata, i.e., connections are opened to
+	//    the same address as the destination address of the incoming connection
+	//    before the connection was redirected to the load balancer.
+	//    - MAGLEV: used as a drop in replacement for the ring hash
+	//    load balancer. Maglev is not as stable as ring hash but has faster table
+	//    lookup build times and host selection times. For more information about
+	//    Maglev, see Maglev:
+	//    A Fast and Reliable Software Network Load Balancer.
+	//    - WEIGHTED_ROUND_ROBIN: Per-endpoint Weighted Round Robin
+	//    Load Balancing using weights computed from Backend reported Custom Metrics.
+	//    If set, the Backend Service responses are expected to contain non-standard
+	//    HTTP response header field Endpoint-Load-Metrics. The reported
+	//    metrics to use for computing the weights are specified via thecustomMetrics field.
+	//    - WEIGHTED_MAGLEV: Per-endpoint weighted load balancing via
+	//    health check reported weights. If set, the backend service must configure
+	//    an HTTP-based Health Check, and health check replies are expected to
+	//    contain the non-standard HTTP response header fieldX-Load-Balancing-Endpoint-Weight to specify the per-endpoint
+	//    weights. If set, load balancing is weighted based on the per-endpoint
+	//    weights reported in the last processed health check replies, as long as
+	//    every instance either reported a valid weight or had UNAVAILABLE_WEIGHT.
+	//    Otherwise, load balancing remains equal-weight.
+	//
+	//
 	//
 	// This field is applicable to either:
 	//
-	//   - A regional backend service with the service protocol set to HTTP,
-	//     HTTPS, HTTP2 or H2C, and load_balancing_scheme set to
-	//     INTERNAL_MANAGED.
-	//   - A global backend service with the
-	//     load_balancing_scheme set to INTERNAL_SELF_MANAGED, INTERNAL_MANAGED, or
-	//     EXTERNAL_MANAGED.
+	//    - A regional backend service with the service protocol set to HTTP,
+	//    HTTPS, HTTP2 or H2C, and load_balancing_scheme set to
+	//    INTERNAL_MANAGED.
+	//    - A global backend service with the
+	//    load_balancing_scheme set to INTERNAL_SELF_MANAGED, INTERNAL_MANAGED, or
+	//    EXTERNAL_MANAGED.
+	//
+	//
 	//
 	// If sessionAffinity is not configured—that is, if session
 	// affinity remains at the default value of NONE—then the
@@ -53798,23 +53812,27 @@ type BackendService struct {
 	//
 	// Applicable backend endpoints can be:
 	//
-	//   - VM instances in an Instance Group
-	//   - Endpoints in a Zonal NEG (GCE_VM_IP, GCE_VM_IP_PORT)
-	//   - Endpoints in a Hybrid Connectivity NEG (NON_GCP_PRIVATE_IP_PORT)
-	//   - Serverless NEGs, that resolve to Cloud Run, App Engine, or Cloud
-	//     Functions Services
-	//   - Private Service Connect NEGs, that resolve to
-	//     Google-managed regional API endpoints or managed services published using
-	//     Private Service Connect
+	//    - VM instances in an Instance Group
+	//    - Endpoints in a Zonal NEG (GCE_VM_IP, GCE_VM_IP_PORT)
+	//    - Endpoints in a Hybrid Connectivity NEG (NON_GCP_PRIVATE_IP_PORT)
+	//    - Serverless NEGs, that resolve to Cloud Run, App Engine, or Cloud
+	//    Functions Services
+	//    - Private Service Connect NEGs, that resolve to
+	//    Google-managed regional API endpoints or managed services published using
+	//    Private Service Connect
+	//
+	//
 	//
 	// Applicable backend service types can be:
 	//
-	//   - A global backend service with the loadBalancingScheme set to
-	//     INTERNAL_SELF_MANAGED or EXTERNAL_MANAGED.
-	//   - A regional backend
-	//     service with the service protocol set to HTTP, HTTPS, HTTP2 or H2C, and
-	//     loadBalancingScheme set to INTERNAL_MANAGED or EXTERNAL_MANAGED. Not
-	//     supported for Serverless NEGs.
+	//    - A global backend service with the loadBalancingScheme set to
+	//    INTERNAL_SELF_MANAGED or EXTERNAL_MANAGED.
+	//    - A regional backend
+	//    service with the service protocol set to HTTP, HTTPS, HTTP2 or H2C, and
+	//    loadBalancingScheme set to INTERNAL_MANAGED or EXTERNAL_MANAGED. Not
+	//    supported for Serverless NEGs.
+	//
+	//
 	//
 	// Not supported when the backend service is referenced by a URL map that is
 	// bound to target gRPC proxy that has validateForProxyless field set to true.
@@ -54801,10 +54819,12 @@ type BackendServiceConnectionTrackingPolicy struct {
 	//
 	// For internal passthrough Network Load Balancers:
 	//
-	//   - The minimum (default) is 10 minutes and the maximum is 16 hours.
-	//   - It can be set only if Connection Tracking is less than 5-tuple
-	//     (i.e. Session Affinity is CLIENT_IP_NO_DESTINATION,CLIENT_IP or CLIENT_IP_PROTO, and Tracking
-	//     Mode is PER_SESSION).
+	//    - The minimum (default) is 10 minutes and the maximum is 16 hours.
+	//    - It can be set only if Connection Tracking is less than 5-tuple
+	//    (i.e. Session Affinity is CLIENT_IP_NO_DESTINATION,CLIENT_IP or CLIENT_IP_PROTO, and Tracking
+	//    Mode is PER_SESSION).
+	//
+	//
 	//
 	// For external passthrough Network Load Balancers the default is 60
 	// seconds. This option is not available publicly.
@@ -54812,12 +54832,14 @@ type BackendServiceConnectionTrackingPolicy struct {
 	// Specifies the key used for connection tracking. There are two
 	// options:
 	//
-	//   - PER_CONNECTION: This is the default mode. The Connection
-	//     Tracking is performed as per the Connection Key (default Hash Method) for
-	//     the specific protocol.
-	//   - PER_SESSION: The Connection Tracking is performed as per
-	//     the configured Session Affinity. It matches the configured Session
-	//     Affinity.
+	//    - PER_CONNECTION: This is the default mode. The Connection
+	//    Tracking is performed as per the Connection Key (default Hash Method) for
+	//    the specific protocol.
+	//    - PER_SESSION: The Connection Tracking is performed as per
+	//    the configured Session Affinity. It matches the configured Session
+	//    Affinity.
+	//
+	//
 	//
 	// For more details, see [Tracking Mode for Network Load
 	// Balancing](https://cloud.google.com/load-balancing/docs/network/networklb-backend-service#tracking-mode)
@@ -55134,9 +55156,7 @@ type BackendServiceFailoverPolicy struct {
 	// load balancer are dropped when all primary and all backup backend VMs are
 	// unhealthy.If set to false, connections are distributed
 	// among all primary VMs when all primary and all backup backend VMs are
-	//
-	//	unhealthy.
-	//
+	//  unhealthy.
 	// For load balancers that have configurable
 	// failover:
 	// [Internal passthrough
@@ -55285,66 +55305,71 @@ type BackendServiceHAPolicy struct {
 	//
 	// Supported values are:
 	//
-	//   - DISABLED: Fast IP Move is disabled. You can only use the
-	//     haPolicy.leader API to update the leader.
-	//   - >GARP_RA: Provides a method to very quickly define a new network
-	//     endpoint as the leader. This method is faster than updating the leader
-	//     using the haPolicy.leader API. Fast IP move works as follows: The VM
-	//     hosting the network endpoint that should become the new leader sends
-	//     either a Gratuitous ARP (GARP) packet (IPv4) or an ICMPv6 Router
-	//     Advertisement(RA) packet (IPv6).  Google Cloud immediately but
-	//     temporarily associates the forwarding rule IP address with that VM, and
-	//     both new and in-flight packets are quickly delivered to that VM.
+	//    - DISABLED: Fast IP Move is disabled. You can only use the
+	//    haPolicy.leader API to update the leader.
+	//    - >GARP_RA: Provides a method to very quickly define a new network
+	//    endpoint as the leader. This method is faster than updating the leader
+	//    using the haPolicy.leader API. Fast IP move works as follows: The VM
+	//    hosting the network endpoint that should become the new leader sends
+	//    either a Gratuitous ARP (GARP) packet (IPv4) or an ICMPv6 Router
+	//    Advertisement(RA) packet (IPv6).  Google Cloud immediately but
+	//    temporarily associates the forwarding rule IP address with that VM, and
+	//    both new and in-flight packets are quickly delivered to that VM.
+	//
+	//
 	//
 	// Note the important properties of the Fast IP Move functionality:
 	//
-	//   - The GARP/RA-initiated re-routing stays active for approximately 20
-	//     minutes. After triggering fast failover, you must also
-	//     appropriately set the haPolicy.leader.
-	//   - The new leader instance should continue to send GARP/RA packets
-	//     periodically every 10 seconds until at least 10 minutes after updating
-	//     the haPolicy.leader (but stop immediately if it is no longer the leader).
-	//   - After triggering a fast failover, we recommend that you wait at least
-	//     3 seconds before sending another GARP/RA packet from a different VM
-	//     instance to avoid race conditions.
-	//   - Don't send GARP/RA packets from different VM
-	//     instances at the same time. If multiple instances continue to send
-	//     GARP/RA packets, traffic might be routed to different destinations in an
-	//     alternating order. This condition ceases when a single instance
-	//     issues a GARP/RA packet.
-	//   - The GARP/RA request always takes priority over the leader API.
-	//     Using the haPolicy.leader API to change the leader to a different
-	//     instance will have no effect until the GARP/RA request becomes
-	//     inactive.
-	//   - The GARP/RA packets should follow the GARP/RA
-	//     Packet Specifications..
-	//   - When multiple forwarding rules refer to a regional backend service,
-	//     you need only send a GARP or RA packet for a single forwarding rule
-	//     virtual IP. The virtual IPs for all forwarding rules targeting the same
-	//     backend service will also be moved to the sender of the GARP or RA
-	//     packet.
+	//    - The GARP/RA-initiated re-routing stays active for approximately 20
+	//    minutes. After triggering fast failover, you must also
+	//    appropriately set the haPolicy.leader.
+	//    -  The new leader instance should continue to send GARP/RA packets
+	//    periodically every 10 seconds until at least 10 minutes after updating
+	//    the haPolicy.leader (but stop immediately if it is no longer the leader).
+	//    - After triggering a fast failover, we recommend that you wait at least
+	//    3 seconds before sending another GARP/RA packet from a different VM
+	//    instance to avoid race conditions.
+	//    - Don't send GARP/RA packets from different VM
+	//    instances at the same time. If multiple instances continue to send
+	//    GARP/RA packets, traffic might be routed to different destinations in an
+	//    alternating order. This condition ceases when a single instance
+	//    issues a GARP/RA packet.
+	//    - The GARP/RA request always takes priority over the leader API.
+	//    Using the haPolicy.leader API to change the leader to a different
+	//    instance will have no effect until the GARP/RA request becomes
+	//    inactive.
+	//    - The GARP/RA packets should follow the GARP/RA
+	//    Packet Specifications..
+	//    -  When multiple forwarding rules refer to a regional backend service,
+	//    you need only send a GARP or RA packet for a single forwarding rule
+	//    virtual IP. The virtual IPs for all forwarding rules targeting the same
+	//    backend service will also be moved to the sender of the GARP or RA
+	//    packet.
+	//
+	//
 	//
 	// The following are the Fast IP Move limitations (that is, when fastIPMove
 	// is not DISABLED):
 	//
-	//   - Multiple forwarding rules cannot use the same IP address if one of
-	//     them refers to a regional backend service with fastIPMove.
-	//   - The regional backend service must set the network field, and all
-	//     NEGs must belong to that network. However, individual
-	//     NEGs can belong to different subnetworks of that network.
-	//   - The maximum number of network endpoints across all backends of a
-	//     backend service with fastIPMove is 32.
-	//   - The maximum number of backend services with fastIPMove that can have
-	//     the same network endpoint attached to one of its backends is 64.
-	//   - The maximum number of backend services with fastIPMove in a VPC in a
-	//     region is 64.
-	//   - The network endpoints that are attached to a backend of a backend
-	//     service with fastIPMove cannot resolve to Gen3+ machines for IPv6.
-	//   - Traffic directed to the leader by a static route next hop will not be
-	//     redirected to a new leader by fast failover. Such traffic will only be
-	//     redirected once an haPolicy.leader update has taken effect. Only traffic
-	//     to the forwarding rule's virtual IP will be redirected to a new leader by
-	//     fast failover.
+	//    - Multiple forwarding rules cannot use the same IP address if one of
+	//    them refers to a regional backend service with fastIPMove.
+	//    - The regional backend service must set the network field, and all
+	//    NEGs must belong to that network. However, individual
+	//    NEGs can belong to different subnetworks of that network.
+	//    - The maximum number of network endpoints across all backends of a
+	//    backend service with fastIPMove is 32.
+	//    - The maximum number of backend services with fastIPMove that can have
+	//    the same network endpoint attached to one of its backends is 64.
+	//    - The maximum number of backend services with fastIPMove in a VPC in a
+	//    region is 64.
+	//    - The network endpoints that are attached to a backend of a backend
+	//    service with fastIPMove cannot resolve to Gen3+ machines for IPv6.
+	//    - Traffic directed to the leader by a static route next hop will not be
+	//    redirected to a new leader by fast failover. Such traffic will only be
+	//    redirected once an haPolicy.leader update has taken effect. Only traffic
+	//    to the forwarding rule's virtual IP will be redirected to a new leader by
+	//    fast failover.
+	//
 	//
 	// haPolicy.fastIPMove can be set only at backend service creation time.
 	// Once set, it cannot be updated.
@@ -56239,21 +56264,20 @@ type BackendServiceNetworkPassThroughLbTrafficPolicyZonalAffinity struct {
 	// This field indicates whether zonal affinity is enabled or not. The
 	// possible values are:
 	//
-	//   - ZONAL_AFFINITY_DISABLED: Default Value. Zonal Affinity
-	//     is disabled. The load balancer distributes new connections to all
-	//     healthy backend endpoints across all zones.
-	//   - ZONAL_AFFINITY_STAY_WITHIN_ZONE: Zonal Affinity is
-	//     enabled. The load balancer distributes new connections to all healthy
-	//     backend endpoints in the local zone only. If there are no healthy
-	//     backend endpoints in the local zone, the load balancer distributes
-	//     new connections to all backend endpoints in the local zone.
-	//   - ZONAL_AFFINITY_SPILL_CROSS_ZONE: Zonal Affinity is
-	//     enabled. The load balancer distributes new connections to all healthy
-	//     backend endpoints in the local zone only. If there aren't enough
-	//     healthy backend endpoints in the local zone, the load balancer
-	//     distributes new connections to all healthy backend endpoints across all
-	//     zones.
-	//
+	//    - ZONAL_AFFINITY_DISABLED: Default Value. Zonal Affinity
+	//    is disabled. The load balancer distributes new connections to all
+	//    healthy backend endpoints across all zones.
+	//    - ZONAL_AFFINITY_STAY_WITHIN_ZONE: Zonal Affinity is
+	//    enabled. The load balancer distributes new connections to all healthy
+	//    backend endpoints in the local zone only. If there are no healthy
+	//    backend endpoints in the local zone, the load balancer distributes
+	//    new connections to all backend endpoints in the local zone.
+	//    - ZONAL_AFFINITY_SPILL_CROSS_ZONE: Zonal Affinity is
+	//    enabled. The load balancer distributes new connections to all healthy
+	//    backend endpoints in the local zone only. If there aren't enough
+	//    healthy backend endpoints in the local zone, the load balancer
+	//    distributes new connections to all healthy backend endpoints across all
+	//    zones.
 	// Check the Spillover enum for the list of possible values.
 	Spillover *string `protobuf:"bytes,505501440,opt,name=spillover,proto3,oneof" json:"spillover,omitempty"`
 	// The value of the field must be in [0, 1]. When the ratio of the count
@@ -56374,8 +56398,8 @@ type BackendServiceParams struct {
 	// * {"tagKeys/333" : "tagValues/444", "tagKeys/123" : "tagValues/456"}
 	// * {"123/environment" : "production", "345/abc" : "xyz"}
 	// Note:
-	//   - Invalid combinations of ID & namespaced format is not supported. For
-	//     instance: {"123/environment" : "tagValues/444"} is invalid.
+	// * Invalid combinations of ID & namespaced format is not supported. For
+	//   instance: {"123/environment" : "tagValues/444"} is invalid.
 	ResourceManagerTags map[string]string `protobuf:"bytes,377671164,rep,name=resource_manager_tags,json=resourceManagerTags,proto3" json:"resource_manager_tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields       protoimpl.UnknownFields
 	sizeCache           protoimpl.SizeCache
@@ -56471,41 +56495,42 @@ type BackendServiceTlsSettings struct {
 	AuthenticationConfig *string `protobuf:"bytes,408053481,opt,name=authentication_config,json=authenticationConfig,proto3,oneof" json:"authentication_config,omitempty"`
 	// Assigns the Managed Identity for the BackendService Workload.
 	//
+	//
 	// Use this property to configure the load balancer back-end to use
 	// certificates and roots of trust provisioned by the Managed Workload
 	// Identity system.
 	//
-	//	The `identity` property is the
-	//
+	//  The `identity` property is the
 	// fully-specified SPIFFE ID to use in the SVID presented by the Load
 	// Balancer Workload.
 	//
-	//	The SPIFFE ID must be a resource starting with the
-	//
+	//  The SPIFFE ID must be a resource starting with the
 	// `trustDomain` property value, followed by the path to the Managed
 	// Workload Identity.
 	//
-	//	Supported SPIFFE ID format:
+	//  Supported SPIFFE ID format:
 	//
-	//	  - //<trust_domain>/ns/<namespace>/sa/<subject>
+	//    - //<trust_domain>/ns/<namespace>/sa/<subject>
+	//
 	//
 	// The Trust Domain within the Managed Identity must refer to a valid
 	// Workload Identity Pool. The TrustConfig and CertificateIssuanceConfig
 	// will be inherited from the Workload Identity Pool.
 	//
-	//	Restrictions:
+	//  Restrictions:
 	//
-	//	  - If you set the `identity` property, you cannot manually set
-	//	  the following fields:
-	//	      - tlsSettings.sni
-	//	     - tlsSettings.subjectAltNames
-	//	     - tlsSettings.authenticationConfig
+	//    - If you set the `identity` property, you cannot manually set
+	//    the following fields:
+	//        - tlsSettings.sni
+	//       - tlsSettings.subjectAltNames
+	//       - tlsSettings.authenticationConfig
+	//
 	//
 	// When defining a `identity` for a RegionBackendServices, the
 	// corresponding Workload Identity Pool must have a ca_pool
 	// configured in the same region.
 	//
-	//	The system will set up a read-onlytlsSettings.authenticationConfig for the Managed Identity.
+	//  The system will set up a read-onlytlsSettings.authenticationConfig for the Managed Identity.
 	Identity *string `protobuf:"bytes,401109182,opt,name=identity,proto3,oneof" json:"identity,omitempty"`
 	// Server Name Indication - see RFC3546 section 3.1. If set, the load
 	// balancer sends this string as the SNI hostname in the TLS connection to
@@ -57380,80 +57405,85 @@ type Binding struct {
 	// Specifies the principals requesting access for a Google Cloud resource.
 	// `members` can have the following values:
 	//
-	//   - `allUsers`: A special identifier that represents anyone who is
-	//     on the internet; with or without a Google account.
+	// * `allUsers`: A special identifier that represents anyone who is
+	//    on the internet; with or without a Google account.
 	//
-	//   - `allAuthenticatedUsers`: A special identifier that represents anyone
-	//     who is authenticated with a Google account or a service account.
-	//     Does not include identities that come from external identity providers
-	//     (IdPs) through identity federation.
+	// * `allAuthenticatedUsers`: A special identifier that represents anyone
+	//    who is authenticated with a Google account or a service account.
+	//    Does not include identities that come from external identity providers
+	//    (IdPs) through identity federation.
 	//
-	//   - `user:{emailid}`: An email address that represents a specific Google
-	//     account. For example, `alice@example.com` .
+	// * `user:{emailid}`: An email address that represents a specific Google
+	//    account. For example, `alice@example.com` .
 	//
-	//   - `serviceAccount:{emailid}`: An email address that represents a Google
-	//     service account. For example,
-	//     `my-other-app@appspot.gserviceaccount.com`.
 	//
-	//   - `serviceAccount:{projectid}.svc.id.goog[{namespace}/{kubernetes-sa}]`: An
-	//     identifier for a
-	//     [Kubernetes service
-	//     account](https://cloud.google.com/kubernetes-engine/docs/how-to/kubernetes-service-accounts).
-	//     For example, `my-project.svc.id.goog[my-namespace/my-kubernetes-sa]`.
+	// * `serviceAccount:{emailid}`: An email address that represents a Google
+	//    service account. For example,
+	//    `my-other-app@appspot.gserviceaccount.com`.
 	//
-	//   - `group:{emailid}`: An email address that represents a Google group.
-	//     For example, `admins@example.com`.
+	// * `serviceAccount:{projectid}.svc.id.goog[{namespace}/{kubernetes-sa}]`: An
+	//    identifier for a
+	//    [Kubernetes service
+	//    account](https://cloud.google.com/kubernetes-engine/docs/how-to/kubernetes-service-accounts).
+	//    For example, `my-project.svc.id.goog[my-namespace/my-kubernetes-sa]`.
 	//
-	//   - `domain:{domain}`: The G Suite domain (primary) that represents all the
-	//     users of that domain. For example, `google.com` or `example.com`.
+	// * `group:{emailid}`: An email address that represents a Google group.
+	//    For example, `admins@example.com`.
 	//
-	//   - `principal://iam.googleapis.com/locations/global/workforcePools/{pool_id}/subject/{subject_attribute_value}`:
-	//     A single identity in a workforce identity pool.
 	//
-	//   - `principalSet://iam.googleapis.com/locations/global/workforcePools/{pool_id}/group/{group_id}`:
-	//     All workforce identities in a group.
+	// * `domain:{domain}`: The G Suite domain (primary) that represents all the
+	//    users of that domain. For example, `google.com` or `example.com`.
 	//
-	//   - `principalSet://iam.googleapis.com/locations/global/workforcePools/{pool_id}/attribute.{attribute_name}/{attribute_value}`:
-	//     All workforce identities with a specific attribute value.
 	//
-	//   - `principalSet://iam.googleapis.com/locations/global/workforcePools/{pool_id}/*`:
-	//     All identities in a workforce identity pool.
 	//
-	//   - `principal://iam.googleapis.com/projects/{project_number}/locations/global/workloadIdentityPools/{pool_id}/subject/{subject_attribute_value}`:
-	//     A single identity in a workload identity pool.
 	//
-	//   - `principalSet://iam.googleapis.com/projects/{project_number}/locations/global/workloadIdentityPools/{pool_id}/group/{group_id}`:
-	//     A workload identity pool group.
+	// * `principal://iam.googleapis.com/locations/global/workforcePools/{pool_id}/subject/{subject_attribute_value}`:
+	//   A single identity in a workforce identity pool.
 	//
-	//   - `principalSet://iam.googleapis.com/projects/{project_number}/locations/global/workloadIdentityPools/{pool_id}/attribute.{attribute_name}/{attribute_value}`:
-	//     All identities in a workload identity pool with a certain attribute.
+	// * `principalSet://iam.googleapis.com/locations/global/workforcePools/{pool_id}/group/{group_id}`:
+	//   All workforce identities in a group.
 	//
-	//   - `principalSet://iam.googleapis.com/projects/{project_number}/locations/global/workloadIdentityPools/{pool_id}/*`:
-	//     All identities in a workload identity pool.
+	// * `principalSet://iam.googleapis.com/locations/global/workforcePools/{pool_id}/attribute.{attribute_name}/{attribute_value}`:
+	//   All workforce identities with a specific attribute value.
 	//
-	//   - `deleted:user:{emailid}?uid={uniqueid}`: An email address (plus unique
-	//     identifier) representing a user that has been recently deleted. For
-	//     example, `alice@example.com?uid=123456789012345678901`. If the user is
-	//     recovered, this value reverts to `user:{emailid}` and the recovered user
-	//     retains the role in the binding.
+	// * `principalSet://iam.googleapis.com/locations/global/workforcePools/{pool_id}/*`:
+	//   All identities in a workforce identity pool.
 	//
-	//   - `deleted:serviceAccount:{emailid}?uid={uniqueid}`: An email address (plus
-	//     unique identifier) representing a service account that has been recently
-	//     deleted. For example,
-	//     `my-other-app@appspot.gserviceaccount.com?uid=123456789012345678901`.
-	//     If the service account is undeleted, this value reverts to
-	//     `serviceAccount:{emailid}` and the undeleted service account retains the
-	//     role in the binding.
+	// * `principal://iam.googleapis.com/projects/{project_number}/locations/global/workloadIdentityPools/{pool_id}/subject/{subject_attribute_value}`:
+	//   A single identity in a workload identity pool.
 	//
-	//   - `deleted:group:{emailid}?uid={uniqueid}`: An email address (plus unique
-	//     identifier) representing a Google group that has been recently
-	//     deleted. For example, `admins@example.com?uid=123456789012345678901`. If
-	//     the group is recovered, this value reverts to `group:{emailid}` and the
-	//     recovered group retains the role in the binding.
+	// * `principalSet://iam.googleapis.com/projects/{project_number}/locations/global/workloadIdentityPools/{pool_id}/group/{group_id}`:
+	//   A workload identity pool group.
 	//
-	//   - `deleted:principal://iam.googleapis.com/locations/global/workforcePools/{pool_id}/subject/{subject_attribute_value}`:
-	//     Deleted single identity in a workforce identity pool. For example,
-	//     `deleted:principal://iam.googleapis.com/locations/global/workforcePools/my-pool-id/subject/my-subject-attribute-value`.
+	// * `principalSet://iam.googleapis.com/projects/{project_number}/locations/global/workloadIdentityPools/{pool_id}/attribute.{attribute_name}/{attribute_value}`:
+	//   All identities in a workload identity pool with a certain attribute.
+	//
+	// * `principalSet://iam.googleapis.com/projects/{project_number}/locations/global/workloadIdentityPools/{pool_id}/*`:
+	//   All identities in a workload identity pool.
+	//
+	// * `deleted:user:{emailid}?uid={uniqueid}`: An email address (plus unique
+	//    identifier) representing a user that has been recently deleted. For
+	//    example, `alice@example.com?uid=123456789012345678901`. If the user is
+	//    recovered, this value reverts to `user:{emailid}` and the recovered user
+	//    retains the role in the binding.
+	//
+	// * `deleted:serviceAccount:{emailid}?uid={uniqueid}`: An email address (plus
+	//    unique identifier) representing a service account that has been recently
+	//    deleted. For example,
+	//    `my-other-app@appspot.gserviceaccount.com?uid=123456789012345678901`.
+	//    If the service account is undeleted, this value reverts to
+	//    `serviceAccount:{emailid}` and the undeleted service account retains the
+	//    role in the binding.
+	//
+	// * `deleted:group:{emailid}?uid={uniqueid}`: An email address (plus unique
+	//    identifier) representing a Google group that has been recently
+	//    deleted. For example, `admins@example.com?uid=123456789012345678901`. If
+	//    the group is recovered, this value reverts to `group:{emailid}` and the
+	//    recovered group retains the role in the binding.
+	//
+	// * `deleted:principal://iam.googleapis.com/locations/global/workforcePools/{pool_id}/subject/{subject_attribute_value}`:
+	//   Deleted single identity in a workforce identity pool. For example,
+	//   `deleted:principal://iam.googleapis.com/locations/global/workforcePools/my-pool-id/subject/my-subject-attribute-value`.
 	Members []string `protobuf:"bytes,412010777,rep,name=members,proto3" json:"members,omitempty"`
 	// Role that is assigned to the list of `members`, or principals.
 	// For example, `roles/viewer`, `roles/editor`, or `roles/owner`.
@@ -57616,14 +57646,15 @@ type BulkInsertDiskResource struct {
 	// The URL of the DiskConsistencyGroupPolicy for the group of disks to clone.
 	// This may be a full or partial URL, such as:
 	//
-	//	-
-	//	  https://www.googleapis.com/compute/v1/projects/project/regions/region/resourcePolicies/resourcePolicy
 	//
-	//	-
-	//	  projects/project/regions/region/resourcePolicies/resourcePolicy
+	//      -
+	//        https://www.googleapis.com/compute/v1/projects/project/regions/region/resourcePolicies/resourcePolicy
 	//
-	//	-
-	//	  regions/region/resourcePolicies/resourcePolicy
+	//      -
+	//        projects/project/regions/region/resourcePolicies/resourcePolicy
+	//
+	//      -
+	//        regions/region/resourcePolicies/resourcePolicy
 	SourceConsistencyGroupPolicy *string `protobuf:"bytes,19616093,opt,name=source_consistency_group_policy,json=sourceConsistencyGroupPolicy,proto3,oneof" json:"source_consistency_group_policy,omitempty"`
 	unknownFields                protoimpl.UnknownFields
 	sizeCache                    protoimpl.SizeCache
@@ -57813,9 +57844,12 @@ type BulkInsertInstanceResource struct {
 	// It can be a full or partial URL. For example, the following are
 	// all valid URLs to an instance template:
 	//
-	//   - https://www.googleapis.com/compute/v1/projects/project/global/instanceTemplates/instanceTemplate
-	//   - projects/project/global/instanceTemplates/instanceTemplate
-	//   - global/instanceTemplates/instanceTemplate
+	//
+	//       - https://www.googleapis.com/compute/v1/projects/project/global/instanceTemplates/instanceTemplate
+	//       - projects/project/global/instanceTemplates/instanceTemplate
+	//       - global/instanceTemplates/instanceTemplate
+	//
+	//
 	//
 	// This field is optional.
 	SourceInstanceTemplate *string `protobuf:"bytes,332423616,opt,name=source_instance_template,json=sourceInstanceTemplate,proto3,oneof" json:"source_instance_template,omitempty"`
@@ -58482,12 +58516,14 @@ type CacheInvalidationRule struct {
 	BackendService *string `protobuf:"bytes,306946058,opt,name=backend_service,json=backendService,proto3,oneof" json:"backend_service,omitempty"`
 	// A list of cache tags used to identify cached objects.
 	//
-	//   - Cache tags are specified when the response is first cached, by setting
-	//     the `Cache-Tag` response header at the origin.
-	//   - Multiple cache tags in the same invalidation request are treated as
-	//     Boolean `OR` - for example, `tag1 OR tag2 OR tag3`.
-	//   - If other fields are also specified, these are treated as Boolean `AND`
-	//     with any tags.
+	//
+	//    - Cache tags are specified when the response is first cached, by setting
+	//    the `Cache-Tag` response header at the origin.
+	//    - Multiple cache tags in the same invalidation request are treated as
+	//    Boolean `OR` - for example, `tag1 OR tag2 OR tag3`.
+	//    - If other fields are also specified, these are treated as Boolean `AND`
+	//    with any tags.
+	//
 	//
 	// Up to 10 tags can be specified in a single invalidation request.
 	CacheTags []string `protobuf:"bytes,29073078,rep,name=cache_tags,json=cacheTags,proto3" json:"cache_tags,omitempty"`
@@ -59894,9 +59930,10 @@ type CapacityAdviceRequestDistributionPolicyZoneConfiguration struct {
 	// The URL of the zone. It can be a
 	// partial or full URL. For example, the following are valid values:
 	//
-	//   - https://www.googleapis.com/compute/v1/projects/project/zones/zone
-	//   - projects/project/zones/zone
-	//   - zones/zone
+	//
+	//      - https://www.googleapis.com/compute/v1/projects/project/zones/zone
+	//    - projects/project/zones/zone
+	//    - zones/zone
 	Zone          *string `protobuf:"bytes,3744684,opt,name=zone,proto3,oneof" json:"zone,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -60811,9 +60848,12 @@ type CapacityHistoryRequestLocationPolicy struct {
 	// It can be a partial or full URL. For example, the following are valid
 	// values:
 	//
-	//   - https://www.googleapis.com/compute/v1/projects/project/zones/zone
-	//   - projects/project/zones/zone
-	//   - zones/zone
+	//
+	//      - https://www.googleapis.com/compute/v1/projects/project/zones/zone
+	//    - projects/project/zones/zone
+	//    - zones/zone
+	//
+	//
 	//
 	// This field is optional.
 	Location      *string `protobuf:"bytes,290430901,opt,name=location,proto3,oneof" json:"location,omitempty"`
@@ -61513,9 +61553,8 @@ type Commitment struct {
 	// The choice of machine series affects the discount rate and the eligible
 	// resource types.
 	//
-	//	The type must be one of the following:ACCELERATOR_OPTIMIZED, ACCELERATOR_OPTIMIZED_A3,ACCELERATOR_OPTIMIZED_A3_MEGA,COMPUTE_OPTIMIZED, COMPUTE_OPTIMIZED_C2D,
-	//	COMPUTE_OPTIMIZED_C3, COMPUTE_OPTIMIZED_C3D,COMPUTE_OPTIMIZED_H3, GENERAL_PURPOSE,GENERAL_PURPOSE_C4, GENERAL_PURPOSE_E2,GENERAL_PURPOSE_N2, GENERAL_PURPOSE_N2D,GENERAL_PURPOSE_N4, GENERAL_PURPOSE_T2D,GRAPHICS_OPTIMIZED, GRAPHICS_OPTIMIZED_G4,GRAPHICS_OPTIMIZED_G4_VGPU,MEMORY_OPTIMIZED, MEMORY_OPTIMIZED_M3,MEMORY_OPTIMIZED_X4, STORAGE_OPTIMIZED_Z3,STORAGE_OPTIMIZED_Z4DS, STORAGE_OPTIMIZED_Z4DH,STORAGE_OPTIMIZED_Z4D4T,STORAGE_OPTIMIZED_Z4M. For
-	//
+	//  The type must be one of the following:ACCELERATOR_OPTIMIZED, ACCELERATOR_OPTIMIZED_A3,ACCELERATOR_OPTIMIZED_A3_MEGA,COMPUTE_OPTIMIZED, COMPUTE_OPTIMIZED_C2D,
+	//  COMPUTE_OPTIMIZED_C3, COMPUTE_OPTIMIZED_C3D,COMPUTE_OPTIMIZED_H3, GENERAL_PURPOSE,GENERAL_PURPOSE_C4, GENERAL_PURPOSE_E2,GENERAL_PURPOSE_N2, GENERAL_PURPOSE_N2D,GENERAL_PURPOSE_N4, GENERAL_PURPOSE_T2D,GRAPHICS_OPTIMIZED, GRAPHICS_OPTIMIZED_G4,GRAPHICS_OPTIMIZED_G4_VGPU,MEMORY_OPTIMIZED, MEMORY_OPTIMIZED_M3,MEMORY_OPTIMIZED_X4, STORAGE_OPTIMIZED_Z3,STORAGE_OPTIMIZED_Z4DS, STORAGE_OPTIMIZED_Z4DH,STORAGE_OPTIMIZED_Z4D4T,STORAGE_OPTIMIZED_Z4M. For
 	// example, type MEMORY_OPTIMIZED specifies a commitment that
 	// applies only to eligible resources of memory optimized M1 and M2 machine
 	// series. Type GENERAL_PURPOSE specifies a commitment that
@@ -63820,9 +63859,10 @@ type CustomErrorResponsePolicy struct {
 	// The full or partial URL to the BackendBucket resource that
 	// contains the custom error content. Examples are:
 	//
-	//   - https://www.googleapis.com/compute/v1/projects/project/global/backendBuckets/myBackendBucket
-	//   - compute/v1/projects/project/global/backendBuckets/myBackendBucket
-	//   - global/backendBuckets/myBackendBucket
+	//
+	//      - https://www.googleapis.com/compute/v1/projects/project/global/backendBuckets/myBackendBucket
+	//      - compute/v1/projects/project/global/backendBuckets/myBackendBucket
+	//      - global/backendBuckets/myBackendBucket
 	//
 	// If errorService is not specified at lower levels likepathMatcher, pathRule and routeRule,
 	// an errorService specified at a higher level in theUrlMap will be used. IfUrlMap.defaultCustomErrorResponsePolicy contains one or moreerrorResponseRules[], it must specifyerrorService.
@@ -63888,16 +63928,17 @@ type CustomErrorResponsePolicyCustomErrorResponseRule struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Valid values include:
 	//
-	//   - A number between 400 and 599: For example
-	//     401 or 503, in which case the load balancer
-	//     applies the policy if the error code exactly matches this value.
-	//   - 5xx: Load Balancer will apply the policy if the
-	//     backend service responds with any response code in the range of
-	//     500 to 599.
-	//   - 4xx: Load
-	//     Balancer will apply the policy if the backend service responds with any
-	//     response code in the range of 400 to
-	//     499.
+	//
+	//      - A number between 400 and 599: For example
+	//      401 or 503, in which case the load balancer
+	//      applies the policy if the error code exactly matches this value.
+	//      - 5xx: Load Balancer will apply the policy if the
+	//      backend service responds with any response code in the range of
+	//      500 to 599.
+	//    - 4xx: Load
+	//      Balancer will apply the policy if the backend service responds with any
+	//      response code in the range of 400 to
+	//      499.
 	//
 	// Values must be unique within matchResponseCodes and across allerrorResponseRules ofCustomErrorResponsePolicy.
 	MatchResponseCodes []string `protobuf:"bytes,104973410,rep,name=match_response_codes,json=matchResponseCodes,proto3" json:"match_response_codes,omitempty"`
@@ -64017,12 +64058,13 @@ type CustomerEncryptionKey struct {
 	// The key must meet the following requirements before you can provide it to
 	// Compute Engine:
 	//
-	//  1. The key is wrapped using a RSA public key certificate provided by
-	//     Google.
-	//  2. After being wrapped, the key must be encoded in RFC 4648 base64
-	//     encoding.
+	//    1. The key is wrapped using a RSA public key certificate provided by
+	//    Google.
+	//    2. After being wrapped, the key must be encoded in RFC 4648 base64
+	//    encoding.
 	//
 	// Gets the RSA public key certificate provided by Google at:
+	//
 	//
 	// https://cloud-certs.storage.googleapis.com/google-cloud-csek-ingress.pem
 	RsaEncryptedKey *string `protobuf:"bytes,335487397,opt,name=rsa_encrypted_key,json=rsaEncryptedKey,proto3,oneof" json:"rsa_encrypted_key,omitempty"`
@@ -74267,12 +74309,14 @@ type Disk struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The access mode of the disk.
 	//
-	//   - READ_WRITE_SINGLE: The default AccessMode, means the
-	//     disk can be attached to single instance in RW mode.
-	//   - READ_WRITE_MANY: The AccessMode means the disk can be
-	//     attached to multiple instances in RW mode.
-	//   - READ_ONLY_MANY: The AccessMode means the disk can be
-	//     attached to multiple instances in RO mode.
+	//
+	//      - READ_WRITE_SINGLE: The default AccessMode, means the
+	//      disk can be attached to single instance in RW mode.
+	//      - READ_WRITE_MANY: The AccessMode means the disk can be
+	//      attached to multiple instances in RW mode.
+	//      - READ_ONLY_MANY: The AccessMode means the disk can be
+	//      attached to multiple instances in RO mode.
+	//
 	//
 	// The AccessMode is only valid for Hyperdisk disk types.
 	// Check the AccessMode enum for the list of possible values.
@@ -74420,23 +74464,24 @@ type Disk struct {
 	// partial or full URL to the resource. For example, the following are valid
 	// values:
 	//
-	//	-
-	//	  https://www.googleapis.com/compute/v1/projects/project/zones/zone/disks/disk
 	//
-	//	-
-	//	  https://www.googleapis.com/compute/v1/projects/project/regions/region/disks/disk
+	//      -
+	//        https://www.googleapis.com/compute/v1/projects/project/zones/zone/disks/disk
 	//
-	//	-
-	//	  projects/project/zones/zone/disks/disk
+	//      -
+	//        https://www.googleapis.com/compute/v1/projects/project/regions/region/disks/disk
 	//
-	//	-
-	//	  projects/project/regions/region/disks/disk
+	//      -
+	//        projects/project/zones/zone/disks/disk
 	//
-	//	-
-	//	  zones/zone/disks/disk
+	//      -
+	//        projects/project/regions/region/disks/disk
 	//
-	//	-
-	//	  regions/region/disks/disk
+	//      -
+	//        zones/zone/disks/disk
+	//
+	//      -
+	//        regions/region/disks/disk
 	SourceDisk *string `protobuf:"bytes,451753793,opt,name=source_disk,json=sourceDisk,proto3,oneof" json:"source_disk,omitempty"`
 	// Output only. [Output Only] The unique ID of the disk used to create this disk. This
 	// value identifies the exact disk that was used to create this persistent
@@ -74452,14 +74497,17 @@ type Disk struct {
 	//
 	// projects/debian-cloud/global/images/family/debian-9
 	//
+	//
 	// Alternatively, use a specific version of a public operating system image:
 	//
 	// projects/debian-cloud/global/images/debian-9-stretch-vYYYYMMDD
+	//
 	//
 	// To create a disk with a custom image that you created, specify the
 	// image name in the following format:
 	//
 	// global/images/my-custom-image
+	//
 	//
 	// You can also specify a custom image by its image family, which returns
 	// the latest version of the image in that family. Replace the image name
@@ -74481,9 +74529,10 @@ type Disk struct {
 	// this as a partial or full URL to the resource. For example, the following
 	// are valid values:
 	//
-	//   - https://www.googleapis.com/compute/v1/projects/project/zones/zone/instantSnapshots/instantSnapshot
-	//   - projects/project/zones/zone/instantSnapshots/instantSnapshot
-	//   - zones/zone/instantSnapshots/instantSnapshot
+	//
+	//      - https://www.googleapis.com/compute/v1/projects/project/zones/zone/instantSnapshots/instantSnapshot
+	//      - projects/project/zones/zone/instantSnapshots/instantSnapshot
+	//    - zones/zone/instantSnapshots/instantSnapshot
 	SourceInstantSnapshot *string `protobuf:"bytes,219202054,opt,name=source_instant_snapshot,json=sourceInstantSnapshot,proto3,oneof" json:"source_instant_snapshot,omitempty"`
 	// Output only. [Output Only] The unique ID of the instant snapshot used to create this
 	// disk. This value identifies the exact instant snapshot that was used to
@@ -74496,9 +74545,10 @@ type Disk struct {
 	// partial or full URL to the resource. For example, the following are valid
 	// values:
 	//
-	//   - https://www.googleapis.com/compute/v1/projects/project/global/machineImages/machineImage
-	//   - projects/project/global/machineImages/machineImage
-	//   - global/machineImages/machineImage
+	//
+	//      - https://www.googleapis.com/compute/v1/projects/project/global/machineImages/machineImage
+	//    - projects/project/global/machineImages/machineImage
+	//      - global/machineImages/machineImage
 	SourceMachineImage *string `protobuf:"bytes,21769791,opt,name=source_machine_image,json=sourceMachineImage,proto3,oneof" json:"source_machine_image,omitempty"`
 	// The device name of a disk within a given machine image. The
 	// source_machine_image must be specified.
@@ -74518,9 +74568,10 @@ type Disk struct {
 	// partial or full URL to the resource. For example, the following are valid
 	// values:
 	//
-	//   - https://www.googleapis.com/compute/v1/projects/project/global/snapshots/snapshot
-	//   - projects/project/global/snapshots/snapshot
-	//   - global/snapshots/snapshot
+	//
+	//      - https://www.googleapis.com/compute/v1/projects/project/global/snapshots/snapshot
+	//    - projects/project/global/snapshots/snapshot
+	//      - global/snapshots/snapshot
 	SourceSnapshot *string `protobuf:"bytes,126061928,opt,name=source_snapshot,json=sourceSnapshot,proto3,oneof" json:"source_snapshot,omitempty"`
 	// Thecustomer-supplied
 	// encryption key of the source snapshot. Required if the source snapshot
@@ -74542,22 +74593,23 @@ type Disk struct {
 	SourceStorageObject *string `protobuf:"bytes,233052711,opt,name=source_storage_object,json=sourceStorageObject,proto3,oneof" json:"source_storage_object,omitempty"`
 	// Output only. [Output Only] The status of disk creation.
 	//
-	//   - CREATING: Disk is provisioning.
-	//   - RESTORING: Source data is being copied into the
-	//     disk.
-	//   - FAILED: Disk creation failed.
-	//   - READY: Disk is ready for use.
-	//   - DELETING: Disk is deleting.
 	//
+	//      - CREATING: Disk is provisioning.
+	//      - RESTORING: Source data is being copied into the
+	//      disk.
+	//      - FAILED: Disk creation failed.
+	//      - READY: Disk is ready for use.
+	//      - DELETING: Disk is deleting.
 	// Check the Status enum for the list of possible values.
 	Status *string `protobuf:"bytes,181260274,opt,name=status,proto3,oneof" json:"status,omitempty"`
 	// The storage pool in which the new disk is created. You can provide
 	// this as a partial or full URL to the resource. For example, the following
 	// are valid values:
 	//
-	//   - https://www.googleapis.com/compute/v1/projects/project/zones/zone/storagePools/storagePool
-	//   - projects/project/zones/zone/storagePools/storagePool
-	//   - zones/zone/storagePools/storagePool
+	//
+	//      - https://www.googleapis.com/compute/v1/projects/project/zones/zone/storagePools/storagePool
+	//      - projects/project/zones/zone/storagePools/storagePool
+	//    - zones/zone/storagePools/storagePool
 	StoragePool *string `protobuf:"bytes,360473440,opt,name=storage_pool,json=storagePool,proto3,oneof" json:"storage_pool,omitempty"`
 	// URL of the disk type resource describing which disk type to use to create
 	// the disk. Provide this when creating the disk. For example:projects/project/zones/zone/diskTypes/pd-ssd. See Persistent disk
@@ -75098,9 +75150,10 @@ type DiskAsyncReplication struct {
 	// You can provide this as a partial or full URL to the resource.
 	// For example, the following are valid values:
 	//
-	//   - https://www.googleapis.com/compute/v1/projects/project/zones/zone/disks/disk
-	//   - projects/project/zones/zone/disks/disk
-	//   - zones/zone/disks/disk
+	//
+	//      - https://www.googleapis.com/compute/v1/projects/project/zones/zone/disks/disk
+	//    - projects/project/zones/zone/disks/disk
+	//    - zones/zone/disks/disk
 	Disk *string `protobuf:"bytes,3083677,opt,name=disk,proto3,oneof" json:"disk,omitempty"`
 	// Output only. [Output Only] The unique ID of the other disk asynchronously replicated
 	// to or from the current disk. This value identifies the exact disk that
@@ -75230,21 +75283,21 @@ type DiskInstantiationConfig struct {
 	// Specifies whether to include the disk and what image to use. Possible
 	// values are:
 	//
-	//   - source-image: to use the same image that was used to
-	//     create the source instance's corresponding disk. Applicable to the boot
-	//     disk and additional read-write disks.
-	//   - source-image-family: to use the same image family that
-	//     was used to create the source instance's corresponding disk. Applicable
-	//     to the boot disk and additional read-write disks.
-	//   - custom-image: to use a user-provided image url for disk
-	//     creation. Applicable to the boot disk and additional read-write
-	//     disks.
-	//   - attach-read-only: to attach a read-only
-	//     disk. Applicable to read-only disks.
-	//   - do-not-include: to exclude a disk from the template.
-	//     Applicable to additional read-write disks, local SSDs, and read-only
-	//     disks.
 	//
+	//      - source-image: to use the same image that was used to
+	//      create the source instance's corresponding disk. Applicable to the boot
+	//      disk and additional read-write disks.
+	//      - source-image-family: to use the same image family that
+	//      was used to create the source instance's corresponding disk. Applicable
+	//      to the boot disk and additional read-write disks.
+	//      - custom-image: to use a user-provided image url for disk
+	//      creation. Applicable to the boot disk and additional read-write
+	//      disks.
+	//    - attach-read-only: to attach a read-only
+	//      disk. Applicable to read-only disks.
+	//      - do-not-include: to exclude a disk from the template.
+	//      Applicable to additional read-write disks, local SSDs, and read-only
+	//      disks.
 	// Check the InstantiateFrom enum for the list of possible values.
 	InstantiateFrom *string `protobuf:"bytes,393383903,opt,name=instantiate_from,json=instantiateFrom,proto3,oneof" json:"instantiate_from,omitempty"`
 	unknownFields   protoimpl.UnknownFields
@@ -75410,16 +75463,16 @@ type DiskMoveRequest struct {
 	// The URL of the destination zone to move the disk. This can be a full or
 	// partial URL. For example, the following are all valid URLs to a zone:
 	//
-	//   - https://www.googleapis.com/compute/v1/projects/project/zones/zone
-	//   - projects/project/zones/zone
-	//   - zones/zone
+	//    - https://www.googleapis.com/compute/v1/projects/project/zones/zone
+	//    - projects/project/zones/zone
+	//    - zones/zone
 	DestinationZone *string `protobuf:"bytes,131854653,opt,name=destination_zone,json=destinationZone,proto3,oneof" json:"destination_zone,omitempty"`
 	// The URL of the target disk to move. This can be a full or partial URL.
 	// For example, the following are all valid URLs to a disk:
 	//
-	//   - https://www.googleapis.com/compute/v1/projects/project/zones/zone/disks/disk
-	//   - projects/project/zones/zone/disks/disk
-	//   - zones/zone/disks/disk
+	//    - https://www.googleapis.com/compute/v1/projects/project/zones/zone/disks/disk
+	//    - projects/project/zones/zone/disks/disk
+	//    - zones/zone/disks/disk
 	TargetDisk    *string `protobuf:"bytes,62433163,opt,name=target_disk,json=targetDisk,proto3,oneof" json:"target_disk,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -75576,6 +75629,7 @@ func (x *DiskResourceStatus) GetAsyncSecondaryDisks() map[string]*DiskResourceSt
 
 type DiskResourceStatusAsyncReplicationStatus struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
+	//
 	// Check the State enum for the list of possible values.
 	State         *string `protobuf:"bytes,109757585,opt,name=state,proto3,oneof" json:"state,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -76041,7 +76095,9 @@ type DiskUpdateKmsKeyRequest struct {
 	//
 	// The KMS key can be provided in the following formats:
 	//
-	//   - projects/project_id/locations/location/keyRings/key_ring/cryptoKeys/key
+	//
+	//      - projects/project_id/locations/location/keyRings/key_ring/cryptoKeys/key
+	//
 	//
 	// Where project is the project ID or
 	// project number.
@@ -76284,23 +76340,24 @@ type DisksStartAsyncReplicationRequest struct {
 	// You can provide this as a partial or full URL to the resource. For example,
 	// the following are valid values:
 	//
-	//	-
-	//	  https://www.googleapis.com/compute/v1/projects/project/zones/zone/disks/disk
 	//
-	//	-
-	//	  https://www.googleapis.com/compute/v1/projects/project/regions/region/disks/disk
+	//      -
+	//        https://www.googleapis.com/compute/v1/projects/project/zones/zone/disks/disk
 	//
-	//	-
-	//	  projects/project/zones/zone/disks/disk
+	//      -
+	//        https://www.googleapis.com/compute/v1/projects/project/regions/region/disks/disk
 	//
-	//	-
-	//	  projects/project/regions/region/disks/disk
+	//      -
+	//        projects/project/zones/zone/disks/disk
 	//
-	//	-
-	//	  zones/zone/disks/disk
+	//      -
+	//        projects/project/regions/region/disks/disk
 	//
-	//	-
-	//	  regions/region/disks/disk
+	//      -
+	//        zones/zone/disks/disk
+	//
+	//      -
+	//        regions/region/disks/disk
 	AsyncSecondaryDisk *string `protobuf:"bytes,131645867,opt,name=async_secondary_disk,json=asyncSecondaryDisk,proto3,oneof" json:"async_secondary_disk,omitempty"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
@@ -76351,14 +76408,15 @@ type DisksStopGroupAsyncReplicationResource struct {
 	// The URL of the DiskConsistencyGroupPolicy for the group of disks to stop.
 	// This may be a full or partial URL, such as:
 	//
-	//	-
-	//	  https://www.googleapis.com/compute/v1/projects/project/regions/region/resourcePolicies/resourcePolicy
 	//
-	//	-
-	//	  projects/project/regions/region/resourcePolicies/resourcePolicy
+	//      -
+	//        https://www.googleapis.com/compute/v1/projects/project/regions/region/resourcePolicies/resourcePolicy
 	//
-	//	-
-	//	  regions/region/resourcePolicies/resourcePolicy
+	//      -
+	//        projects/project/regions/region/resourcePolicies/resourcePolicy
+	//
+	//      -
+	//        regions/region/resourcePolicies/resourcePolicy
 	ResourcePolicy *string `protobuf:"bytes,159240835,opt,name=resource_policy,json=resourcePolicy,proto3,oneof" json:"resource_policy,omitempty"`
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
@@ -77675,9 +77733,9 @@ type ExternalVpnGatewayInterface struct {
 	// The allowed input values for this id for different redundancy types of
 	// external VPN gateway:
 	//
-	//   - SINGLE_IP_INTERNALLY_REDUNDANT - 0
-	//   - TWO_IPS_REDUNDANCY - 0, 1
-	//   - FOUR_IPS_REDUNDANCY - 0, 1, 2, 3
+	//    - SINGLE_IP_INTERNALLY_REDUNDANT - 0
+	//    - TWO_IPS_REDUNDANCY - 0, 1
+	//    - FOUR_IPS_REDUNDANCY - 0, 1, 2, 3
 	Id *uint32 `protobuf:"varint,3355,opt,name=id,proto3,oneof" json:"id,omitempty"`
 	// IP address of the interface in the external VPN gateway. Only IPv4 is
 	// supported. This IP address can be either from your on-premise gateway or
@@ -77861,10 +77919,10 @@ type ExternalVpnGatewayParams struct {
 	// * {"tagKeys/333" : "tagValues/444", "tagKeys/123" : "tagValues/456"}
 	// * {"123/environment" : "production", "345/abc" : "xyz"}
 	// Note:
-	//   - Invalid combinations of ID & namespaced format is not supported. For
-	//     instance: {"123/environment" : "tagValues/444"} is invalid.
-	//   - Inconsistent format is not supported. For instance:
-	//     {"tagKeys/333" : "tagValues/444", "123/env" : "prod"} is invalid.
+	// * Invalid combinations of ID & namespaced format is not supported. For
+	//   instance: {"123/environment" : "tagValues/444"} is invalid.
+	// * Inconsistent format is not supported. For instance:
+	//   {"tagKeys/333" : "tagValues/444", "123/env" : "prod"} is invalid.
 	ResourceManagerTags map[string]string `protobuf:"bytes,377671164,rep,name=resource_manager_tags,json=resourceManagerTags,proto3" json:"resource_manager_tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields       protoimpl.UnknownFields
 	sizeCache           protoimpl.SizeCache
@@ -78019,10 +78077,10 @@ type Firewall struct {
 	// If you choose to specify this field, you can specify the network as a full
 	// or partial URL. For example, the following are all valid URLs:
 	//
-	//	-
-	//	https://www.googleapis.com/compute/v1/projects/myproject/global/networks/my-network
-	//	- projects/myproject/global/networks/my-network
-	//	- global/networks/default
+	//    -
+	//    https://www.googleapis.com/compute/v1/projects/myproject/global/networks/my-network
+	//    - projects/myproject/global/networks/my-network
+	//    - global/networks/default
 	Network *string `protobuf:"bytes,232872494,opt,name=network,proto3,oneof" json:"network,omitempty"`
 	// Input only. [Input Only] Additional params passed with the request, but not persisted
 	// as part of resource payload.
@@ -78427,8 +78485,8 @@ type FirewallParams struct {
 	// * {"tagKeys/333" : "tagValues/444", "tagKeys/123" : "tagValues/456"}
 	// * {"123/environment" : "production", "345/abc" : "xyz"}
 	// Note:
-	//   - Invalid combinations of ID & namespaced format is not supported. For
-	//     instance: {"123/environment" : "tagValues/444"} is invalid.
+	// * Invalid combinations of ID & namespaced format is not supported. For
+	//   instance: {"123/environment" : "tagValues/444"} is invalid.
 	ResourceManagerTags map[string]string `protobuf:"bytes,377671164,rep,name=resource_manager_tags,json=resourceManagerTags,proto3" json:"resource_manager_tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields       protoimpl.UnknownFields
 	sizeCache           protoimpl.SizeCache
@@ -79069,12 +79127,13 @@ type FirewallPolicyRule struct {
 	// This field allows you to control which load balancers get this rule.
 	// For example, the following are valid values:
 	//
-	//   - https://www.googleapis.com/compute/v1/projects/project/global/forwardingRules/forwardingRule
-	//   - https://www.googleapis.com/compute/v1/projects/project/regions/region/forwardingRules/forwardingRule
-	//   - projects/project/global/
-	//     forwardingRules/forwardingRule
-	//   - projects/project/regions/region/forwardingRules/
-	//     forwardingRule
+	//
+	//      - https://www.googleapis.com/compute/v1/projects/project/global/forwardingRules/forwardingRule
+	//      - https://www.googleapis.com/compute/v1/projects/project/regions/region/forwardingRules/forwardingRule
+	//      - projects/project/global/
+	//      forwardingRules/forwardingRule
+	//      - projects/project/regions/region/forwardingRules/
+	//      forwardingRule
 	TargetForwardingRules []string `protobuf:"bytes,495923747,rep,name=target_forwarding_rules,json=targetForwardingRules,proto3" json:"target_forwarding_rules,omitempty"`
 	// A list of network resource URLs to which this rule applies.  This field
 	// allows you to control which network's VMs get this rule.  If this field
@@ -79269,18 +79328,18 @@ type FirewallPolicyRuleMatcher struct {
 	DestIpRanges []string `protobuf:"bytes,337357713,rep,name=dest_ip_ranges,json=destIpRanges,proto3" json:"dest_ip_ranges,omitempty"`
 	// Network context of the traffic destination. Allowed values are:
 	//
-	//   - UNSPECIFIED
-	//   - INTERNET
-	//   - NON_INTERNET
 	//
+	//      - UNSPECIFIED
+	//      - INTERNET
+	//      - NON_INTERNET
 	// Check the DestNetworkContext enum for the list of possible values.
 	DestNetworkContext *string `protobuf:"bytes,76347649,opt,name=dest_network_context,json=destNetworkContext,proto3,oneof" json:"dest_network_context,omitempty"`
 	// Network type of the traffic destination. Allowed values are:
 	//
-	//   - UNSPECIFIED
-	//   - INTERNET
-	//   - NON_INTERNET
 	//
+	//      - UNSPECIFIED
+	//      - INTERNET
+	//      - NON_INTERNET
 	// Check the DestNetworkType enum for the list of possible values.
 	DestNetworkType *string `protobuf:"bytes,409853224,opt,name=dest_network_type,json=destNetworkType,proto3,oneof" json:"dest_network_type,omitempty"`
 	// Region codes whose IP addresses will be used to match for destination
@@ -79305,22 +79364,22 @@ type FirewallPolicyRuleMatcher struct {
 	SrcIpRanges []string `protobuf:"bytes,432128083,rep,name=src_ip_ranges,json=srcIpRanges,proto3" json:"src_ip_ranges,omitempty"`
 	// Network context of the traffic source. Allowed values are:
 	//
-	//   - UNSPECIFIED
-	//   - INTERNET
-	//   - INTRA_VPC
-	//   - NON_INTERNET
-	//   - VPC_NETWORKS
 	//
+	//      - UNSPECIFIED
+	//      - INTERNET
+	//      - INTRA_VPC
+	//      - NON_INTERNET
+	//      - VPC_NETWORKS
 	// Check the SrcNetworkContext enum for the list of possible values.
 	SrcNetworkContext *string `protobuf:"bytes,147649603,opt,name=src_network_context,json=srcNetworkContext,proto3,oneof" json:"src_network_context,omitempty"`
 	// Network type of the traffic source. Allowed values are:
 	//
-	//   - UNSPECIFIED
-	//   - INTERNET
-	//   - INTRA_VPC
-	//   - NON_INTERNET
-	//   - VPC_NETWORKS
 	//
+	//      - UNSPECIFIED
+	//      - INTERNET
+	//      - INTRA_VPC
+	//      - NON_INTERNET
+	//      - VPC_NETWORKS
 	// Check the SrcNetworkType enum for the list of possible values.
 	SrcNetworkType *string `protobuf:"bytes,309819686,opt,name=src_network_type,json=srcNetworkType,proto3,oneof" json:"src_network_type,omitempty"`
 	// Networks of the traffic source. It can be either a full or partial url.
@@ -79616,14 +79675,16 @@ type FixedOrPercent struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Output only. Absolute value of VM instances calculated based on the specific mode.
 	//
-	//   - If the value is fixed, then the calculated
-	//     value is equal to the fixed value.
-	//   - If the value is a percent, then the
+	//
+	//
+	//     - If the value is fixed, then the calculated
+	//      value is equal to the fixed value.
+	//     - If the value is a percent, then the
 	//     calculated
-	//     value is percent/100 * targetSize. For example,
-	//     the calculated value of a 80% of a managed instance group
-	//     with 150 instances would be (80/100 * 150) = 120 VM instances. If there
-	//     is a remainder, the number is rounded.
+	//      value is percent/100 * targetSize. For example,
+	//      the calculated value of a 80% of a managed instance group
+	//      with 150 instances would be (80/100 * 150) = 120 VM instances. If there
+	//      is a remainder, the number is rounded.
 	Calculated *int32 `protobuf:"varint,472082878,opt,name=calculated,proto3,oneof" json:"calculated,omitempty"`
 	// Specifies a fixed number of VM instances. This must be a positive integer.
 	Fixed *int32 `protobuf:"varint,97445748,opt,name=fixed,proto3,oneof" json:"fixed,omitempty"`
@@ -79781,9 +79842,11 @@ type ForwardingRule struct {
 	// While creating a forwarding rule, specifying an IPAddress is
 	// required under the following circumstances:
 	//
-	//   - When the target is set to targetGrpcProxy andvalidateForProxyless is set to true, theIPAddress should be set to 0.0.0.0.
-	//   - When the target is a Private Service Connect Google APIs
-	//     bundle, you must specify an IPAddress.
+	//
+	//    - When the target is set to targetGrpcProxy andvalidateForProxyless is set to true, theIPAddress should be set to 0.0.0.0.
+	//    - When the target is a Private Service Connect Google APIs
+	//    bundle, you must specify an IPAddress.
+	//
 	//
 	// Otherwise, you can optionally specify an IP address that references an
 	// existing static (reserved) IP address resource. When omitted, Google Cloud
@@ -79797,10 +79860,12 @@ type ForwardingRule struct {
 	// * Full resource URL, as inhttps://www.googleapis.com/compute/v1/projects/project_id/regions/region/addresses/address-name
 	// * Partial URL or by name, as in:
 	//
-	//   - projects/project_id/regions/region/addresses/address-name
-	//   - regions/region/addresses/address-name
-	//   - global/addresses/address-name
-	//   - address-name
+	//    - projects/project_id/regions/region/addresses/address-name
+	//    - regions/region/addresses/address-name
+	//    - global/addresses/address-name
+	//    - address-name
+	//
+	//
 	//
 	// The IP address can only be set at creation. Once set, it cannot be updated.
 	//
@@ -79830,20 +79895,24 @@ type ForwardingRule struct {
 	// from global IP pools that belong to two distinct Availability
 	// Groups, represented by the purposePASSTHROUGH_LOAD_BALANCER_AVAILABILITY_GROUP0 andPASSTHROUGH_LOAD_BALANCER_AVAILABILITY_GROUP1. TheIPAddresses field specifies zero, one, or two IP addresses:
 	//
-	//   - If omitted, Google Cloud assigns two ephemeral IP addresses, one from
-	//     each Availability Group.
-	//   - If you specify one IP address that references an existing static IP
-	//     address resource from one Availability Group, Google Cloud assigns an
-	//     ephemeral IP address from the other Availability Group.
-	//   - If you specify two IP addresses that reference existing static IP
-	//     address resources, they are required to be from different Availability
-	//     Groups.
+	//    - If omitted, Google Cloud assigns two ephemeral IP addresses, one from
+	//    each Availability Group.
+	//    - If you specify one IP address that references an existing static IP
+	//    address resource from one Availability Group, Google Cloud assigns an
+	//    ephemeral IP address from the other Availability Group.
+	//    - If you specify two IP addresses that reference existing static IP
+	//    address resources, they are required to be from different Availability
+	//    Groups.
+	//
+	//
 	//
 	// For global external Passthrough Network Load Balancer, each IP address can be one of the following:
 	//
-	//   - A static or ephemeral IPv4 address from a Google-owned IP pool.
-	//   - A static IPv4 address from a global public delegated prefix.
-	//   - A static or ephemeral IPv6 /96 prefix from a Google-owned IP pool.
+	//    - A static or ephemeral IPv4 address from a Google-owned IP pool.
+	//    - A static IPv4 address from a global public delegated prefix.
+	//    - A static or ephemeral IPv6 /96 prefix from a Google-owned IP pool.
+	//
+	//
 	//
 	// For global external Passthrough Network Load Balancer, the two IP addresses
 	// can be of different types. One IP address can be from a BYOIP prefix while
@@ -79864,10 +79933,10 @@ type ForwardingRule struct {
 	// traffic, the backend stack types must be compatible with the forwarding
 	// rule IP version:
 	//
-	//   - If the forwarding rule IP version is IPv4, backends should be
-	//     configured as dual-stack or IPv4-only.
-	//   - If the forwarding rule IP version is IPv6, backends should be
-	//     configured as dual-stack or IPv6-only.
+	//    - If the forwarding rule IP version is IPv4, backends should be
+	//    configured as dual-stack or IPv4-only.
+	//    - If the forwarding rule IP version is IPv6, backends should be
+	//    configured as dual-stack or IPv6-only.
 	IPAddresses []string `protobuf:"bytes,498656157,rep,name=I_p_addresses,json=IPAddresses,proto3" json:"I_p_addresses,omitempty"`
 	// The IP protocol to which this rule applies.
 	//
@@ -79886,15 +79955,15 @@ type ForwardingRule struct {
 	//
 	// The allPorts field has the following limitations:
 	//
-	//   - It requires that the forwarding rule IPProtocol be TCP,
-	//     UDP, SCTP, or L3_DEFAULT.
-	//   - It's applicable only to the following products: internal passthrough
-	//     Network Load Balancers, backend service-based external passthrough Network
-	//     Load Balancers, and internal and external protocol forwarding.
-	//   - Set this field to true to allow packets addressed to any port or
-	//     packets lacking destination port information (for example, UDP fragments
-	//     after the first fragment) to be forwarded to the backends configured with
-	//     this forwarding rule. The L3_DEFAULT protocol requiresallPorts be set to true.
+	//    - It requires that the forwarding rule IPProtocol be TCP,
+	//    UDP, SCTP, or L3_DEFAULT.
+	//    - It's applicable only to the following products: internal passthrough
+	//    Network Load Balancers, backend service-based external passthrough Network
+	//    Load Balancers, and internal and external protocol forwarding.
+	//    - Set this field to true to allow packets addressed to any port or
+	//    packets lacking destination port information (for example, UDP fragments
+	//    after the first fragment) to be forwarded to the backends configured with
+	//    this forwarding rule. The L3_DEFAULT protocol requiresallPorts be set to true.
 	AllPorts *bool `protobuf:"varint,445175796,opt,name=all_ports,json=allPorts,proto3,oneof" json:"all_ports,omitempty"`
 	// If set to true, clients can access the internal passthrough Network Load
 	// Balancers, the regional internal Application Load Balancer, and the
@@ -79916,17 +79985,19 @@ type ForwardingRule struct {
 	// balancing scheme EXTERNAL_PASSTHROUGH) and is set for the
 	// child forwarding rules only. The possible values are:
 	//
-	//   - AVAILABILITY_GROUP0: Set for the child forwarding rule
-	//     that is programmed on the AVAILABILITY_GROUP0 load balancing
-	//     stack. The child forwarding rule has the same IP protocol, port, and
-	//     backend service settings as the parent forwarding rule, but has only one of
-	//     the two IP addresses of the parent forwarding rule, the one with the
-	//     purpose PASSTHROUGH_LOAD_BALANCER_AVAILABILITY_GROUP0.
-	//   - AVAILABILITY_GROUP1: Set for the child forwarding rule
-	//     that is programmed on the AVAILABILITY_GROUP1 load balancing
-	//     stack. The child forwarding rule has the same IP protocol, port and backend
-	//     service settings as the parent forwarding rule, but has only one of the two
-	//     IP addresses of the parent forwarding rule, the one with the purposePASSTHROUGH_LOAD_BALANCER_AVAILABILITY_GROUP1.
+	//    - AVAILABILITY_GROUP0: Set for the child forwarding rule
+	//    that is programmed on the AVAILABILITY_GROUP0 load balancing
+	//    stack. The child forwarding rule has the same IP protocol, port, and
+	//    backend service settings as the parent forwarding rule, but has only one of
+	//    the two IP addresses of the parent forwarding rule, the one with the
+	//    purpose PASSTHROUGH_LOAD_BALANCER_AVAILABILITY_GROUP0.
+	//    - AVAILABILITY_GROUP1: Set for the child forwarding rule
+	//    that is programmed on the AVAILABILITY_GROUP1 load balancing
+	//    stack. The child forwarding rule has the same IP protocol, port and backend
+	//    service settings as the parent forwarding rule, but has only one of the two
+	//    IP addresses of the parent forwarding rule, the one with the purposePASSTHROUGH_LOAD_BALANCER_AVAILABILITY_GROUP1.
+	//
+	//
 	//
 	// For each global external Passthrough Network Load Balancer forwarding rule
 	// (a parent forwarding rule) that you create, Google Cloud generates two
@@ -79937,10 +80008,12 @@ type ForwardingRule struct {
 	//
 	// It is a required field for the following load balancers:
 	//
-	//   - Internal passthrough Network Load Balancers
-	//   - Backend service-based regional external passthrough Network Load
-	//     Balancers
-	//   - Global external passthrough Network Load Balancers
+	//    - Internal passthrough Network Load Balancers
+	//    - Backend service-based regional external passthrough Network Load
+	//    Balancers
+	//    - Global external passthrough Network Load Balancers
+	//
+	//
 	//
 	// It cannot be set by other load balancer types and protocol forwarding
 	// rules.
@@ -80014,8 +80087,8 @@ type ForwardingRule struct {
 	// Full resource URL, as inhttps://www.googleapis.com/compute/v1/projects/project_id/regions/region/publicDelegatedPrefixes/sub-pdp-name
 	// Partial URL, as in:
 	//
-	//   - projects/project_id/regions/region/publicDelegatedPrefixes/sub-pdp-name
-	//   - regions/region/publicDelegatedPrefixes/sub-pdp-name
+	//    - projects/project_id/regions/region/publicDelegatedPrefixes/sub-pdp-name
+	//    - regions/region/publicDelegatedPrefixes/sub-pdp-name
 	IpCollection *string `protobuf:"bytes,176818358,opt,name=ip_collection,json=ipCollection,proto3,oneof" json:"ip_collection,omitempty"`
 	// The IP Version that will be used by this forwarding rule.  Valid options
 	// are IPV4 or IPV6.
@@ -80126,14 +80199,16 @@ type ForwardingRule struct {
 	//
 	// The portRange field has the following limitations:
 	//
-	//   - It requires that the forwarding rule IPProtocol be TCP,
-	//     UDP, or SCTP, and
-	//   - It's applicable only to the following products: external passthrough
-	//     Network Load Balancers, internal and external proxy Network Load Balancers,
-	//     internal and external Application Load Balancers, external protocol
-	//     forwarding, and Classic VPN.
-	//   - Some products have restrictions on what ports can be used. See
-	//     port specifications for details.
+	//    - It requires that the forwarding rule IPProtocol be TCP,
+	//    UDP, or SCTP, and
+	//    - It's applicable only to the following products: external passthrough
+	//    Network Load Balancers, internal and external proxy Network Load Balancers,
+	//    internal and external Application Load Balancers, external protocol
+	//    forwarding, and Classic VPN.
+	//    - Some products have restrictions on what ports can be used. See
+	//    port specifications for details.
+	//
+	//
 	//
 	// For external forwarding rules, two or more forwarding rules cannot use the
 	// same [IPAddress, IPProtocol] pair (specified inIPAddress, IPAddresses, IPProtocol
@@ -80152,13 +80227,15 @@ type ForwardingRule struct {
 	//
 	// The ports field has the following limitations:
 	//
-	//   - It requires that the forwarding rule IPProtocol be TCP,
-	//     UDP, or SCTP, and
-	//   - It's applicable only to the following products: internal passthrough
-	//     Network Load Balancers, backend service-based external passthrough Network
-	//     Load Balancers, and internal protocol forwarding.
-	//   - You can specify a list of up to five ports by number, separated by
-	//     commas. The ports can be contiguous or discontiguous.
+	//    - It requires that the forwarding rule IPProtocol be TCP,
+	//    UDP, or SCTP, and
+	//    - It's applicable only to the following products: internal passthrough
+	//    Network Load Balancers, backend service-based external passthrough Network
+	//    Load Balancers, and internal protocol forwarding.
+	//    - You can specify a list of up to five ports by number, separated by
+	//    commas. The ports can be contiguous or discontiguous.
+	//
+	//
 	//
 	// For external forwarding rules, two or more forwarding rules cannot use the
 	// same [IPAddress, IPProtocol] pair (specified inIPAddress, IPAddresses, IPProtocol
@@ -80172,6 +80249,7 @@ type ForwardingRule struct {
 	Ports []string `protobuf:"bytes,106854418,rep,name=ports,proto3" json:"ports,omitempty"`
 	// [Output Only] The PSC connection id of the PSC forwarding rule.
 	PscConnectionId *uint64 `protobuf:"varint,292082397,opt,name=psc_connection_id,json=pscConnectionId,proto3,oneof" json:"psc_connection_id,omitempty"`
+	//
 	// Check the PscConnectionStatus enum for the list of possible values.
 	PscConnectionStatus *string `protobuf:"bytes,184149172,opt,name=psc_connection_status,json=pscConnectionStatus,proto3,oneof" json:"psc_connection_status,omitempty"`
 	// Output only. [Output Only] URL of the region where the regional forwarding rule resides.
@@ -80226,22 +80304,25 @@ type ForwardingRule struct {
 	//
 	// The forwarded traffic must be of a type appropriate to the target object.
 	//
-	//   - For load balancers, see the "Target" column in [Port specifications](https://cloud.google.com/load-balancing/docs/forwarding-rule-concepts#ip_address_specifications).
 	//
-	//   - For Private Service Connect forwarding rules that forward traffic to Google APIs, provide the name of a supported Google API bundle:
+	//      -  For load balancers, see the "Target" column in [Port specifications](https://cloud.google.com/load-balancing/docs/forwarding-rule-concepts#ip_address_specifications).
+	//      -  For Private Service Connect forwarding rules that forward traffic to Google APIs, provide the name of a supported Google API bundle:
 	//
-	//   - vpc-sc -  APIs that support VPC Service Controls.
 	//
-	//   - all-apis - All supported Google APIs.
+	//             -  vpc-sc -  APIs that support VPC Service Controls.
+	//             -  all-apis - All supported Google APIs.
 	//
-	//   - For Private Service Connect forwarding rules that forward traffic to managed services, the target must be a service attachment. The target is not mutable once set as a service attachment.
+	//
+	//      -  For Private Service Connect forwarding rules that forward traffic to managed services, the target must be a service attachment. The target is not mutable once set as a service attachment.
+	//
+	//
 	//
 	// The following load balancers cannot set the target field (they should set the backendService field instead):
 	//
-	//   - Internal passthrough Network Load Balancers
-	//   - Backend service-based regional external passthrough Network Load
-	//     Balancers
-	//   - Global external passthrough Network Load Balancers
+	//    - Internal passthrough Network Load Balancers
+	//    - Backend service-based regional external passthrough Network Load
+	//    Balancers
+	//    - Global external passthrough Network Load Balancers
 	Target        *string `protobuf:"bytes,192835985,opt,name=target,proto3,oneof" json:"target,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -81020,6 +81101,7 @@ type FutureReservation struct {
 	// If not present, then FR will not deliver a new commitment or update an
 	// existing commitment.
 	CommitmentInfo *FutureReservationCommitmentInfo `protobuf:"bytes,164362136,opt,name=commitment_info,json=commitmentInfo,proto3,oneof" json:"commitment_info,omitempty"`
+	//
 	// Check the ConfidentialComputeType enum for the list of possible values.
 	ConfidentialComputeType *string `protobuf:"bytes,386447257,opt,name=confidential_compute_type,json=confidentialComputeType,proto3,oneof" json:"confidential_compute_type,omitempty"`
 	// Output only. [Output Only] The creation timestamp for this future reservation inRFC3339
@@ -83018,9 +83100,7 @@ type GRPCHealthCheck struct {
 	// health checked. For example, GCE_VM_IP network endpoint
 	// groups, GCE_VM_IP_PORT network endpoint groups, and instance
 	// group backends.
-	//
-	//	USE_NAMED_PORT: Not supported.
-	//
+	//  USE_NAMED_PORT: Not supported.
 	// USE_SERVING_PORT: Provides an indirect method of specifying
 	// the health check port by referring to the backend service. Only supported
 	// by backend services for proxy load balancers. Not supported by target
@@ -83122,9 +83202,7 @@ type GRPCTLSHealthCheck struct {
 	// health checked. For example, GCE_VM_IP network endpoint
 	// groups, GCE_VM_IP_PORT network endpoint groups, and instance
 	// group backends.
-	//
-	//	USE_NAMED_PORT: Not supported.
-	//
+	//  USE_NAMED_PORT: Not supported.
 	// USE_SERVING_PORT: Provides an indirect method of specifying
 	// the health check port by referring to the backend service. Only supported
 	// by backend services for proxy load balancers. Not supported by target
@@ -84430,6 +84508,7 @@ type GetForwardingRuleRequest struct {
 	Project string `protobuf:"bytes,227560217,opt,name=project,proto3" json:"project,omitempty"`
 	// Name of the region scoping this request.
 	Region string `protobuf:"bytes,138946292,opt,name=region,proto3" json:"region,omitempty"`
+	//
 	// Check the View enum for the list of possible values.
 	View          *string `protobuf:"bytes,3619493,opt,name=view,proto3,oneof" json:"view,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -84676,6 +84755,7 @@ type GetGlobalForwardingRuleRequest struct {
 	ForwardingRule string `protobuf:"bytes,269964030,opt,name=forwarding_rule,json=forwardingRule,proto3" json:"forwarding_rule,omitempty"`
 	// Project ID for this request.
 	Project string `protobuf:"bytes,227560217,opt,name=project,proto3" json:"project,omitempty"`
+	//
 	// Check the View enum for the list of possible values.
 	View          *string `protobuf:"bytes,3619493,opt,name=view,proto3,oneof" json:"view,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -95015,9 +95095,8 @@ type GetSubnetworkRequest struct {
 	// Defines the extra views returned back in the subnetwork resource.
 	// Supported values:
 	//
-	//   - WITH_UTILIZATION: Utilization data is included in the
-	//     response.
-	//
+	//    - WITH_UTILIZATION: Utilization data is included in the
+	//    response.
 	// Check the Views enum for the list of possible values.
 	Views         *string `protobuf:"bytes,112204398,opt,name=views,proto3,oneof" json:"views,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -96594,8 +96673,9 @@ type GlobalAddressesMoveRequest struct {
 	// The URL of the destination address to move to. This can be a full or
 	// partial URL. For example, the following are all valid URLs to a address:
 	//
-	//   - https://www.googleapis.com/compute/v1/projects/project/global/addresses/address
-	//   - projects/project/global/addresses/address
+	//    - https://www.googleapis.com/compute/v1/projects/project/global/addresses/address
+	//    - projects/project/global/addresses/address
+	//
 	//
 	// Note that destination project must be different from the source project. So/global/addresses/address is not valid partial url.
 	DestinationAddress *string `protobuf:"bytes,371693763,opt,name=destination_address,json=destinationAddress,proto3,oneof" json:"destination_address,omitempty"`
@@ -97586,17 +97666,17 @@ type GlobalVmExtensionPolicyRolloutOperationRolloutInput struct {
 	//
 	// A conflict occurs in the following cases:
 	//
-	//   - `insert` method: If the zonal policy already exists when the insert
-	//     happens.
-	//   - `update` method: If the zonal policy was modified by a zonal API call
-	//     outside of this rollout.
+	// * `insert` method: If the zonal policy already exists when the insert
+	//   happens.
+	// * `update` method: If the zonal policy was modified by a zonal API call
+	//   outside of this rollout.
 	//
 	// Possible values are the following:
 	//
-	//   - `""` (empty string): If a conflict occurs, the local value is not
-	//     overwritten. This is the default behavior.
-	//   - `"overwrite"`: If a conflict occurs, the local value is overwritten
-	//     with the rollout value.
+	// * `""` (empty string): If a conflict occurs, the local value is not
+	//   overwritten. This is the default behavior.
+	// * `"overwrite"`: If a conflict occurs, the local value is overwritten
+	//   with the rollout value.
 	ConflictBehavior *string `protobuf:"bytes,115729439,opt,name=conflict_behavior,json=conflictBehavior,proto3,oneof" json:"conflict_behavior,omitempty"`
 	// Optional. The name of the rollout plan.
 	// Ex.
@@ -97884,10 +97964,9 @@ type GroupMaintenanceInfo struct {
 	// Domains). Not all VM Families will support this field.
 	SubblockInfraMaintenanceOngoingCount *int32 `protobuf:"varint,366161790,opt,name=subblock_infra_maintenance_ongoing_count,json=subblockInfraMaintenanceOngoingCount,proto3,oneof" json:"subblock_infra_maintenance_ongoing_count,omitempty"`
 	// Describes number of subblock Infrastructure that has pending maintenance.
-	//
-	//	Here, Subblock Infrastructure Maintenance pertains to upstream hardware
-	//	contained in the Subblock that is necessary for a VM Family (e.g. NVLink
-	//	Domains). Not all VM Families will support this field.
+	//  Here, Subblock Infrastructure Maintenance pertains to upstream hardware
+	//  contained in the Subblock that is necessary for a VM Family (e.g. NVLink
+	//  Domains). Not all VM Families will support this field.
 	SubblockInfraMaintenancePendingCount *int32 `protobuf:"varint,305163418,opt,name=subblock_infra_maintenance_pending_count,json=subblockInfraMaintenancePendingCount,proto3,oneof" json:"subblock_infra_maintenance_pending_count,omitempty"`
 	// Maintenance information on this group of VMs.
 	UpcomingGroupMaintenance *UpcomingMaintenance `protobuf:"bytes,393438448,opt,name=upcoming_group_maintenance,json=upcomingGroupMaintenance,proto3,oneof" json:"upcoming_group_maintenance,omitempty"`
@@ -97986,7 +98065,7 @@ type GuestAttributes struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Output only. [Output Only] Type of the resource. Alwayscompute#guestAttributes for guest attributes entry.
 	Kind *string `protobuf:"bytes,3292052,opt,name=kind,proto3,oneof" json:"kind,omitempty"`
-	// The path to be queried. This can be the default namespace (”) or a
+	// The path to be queried. This can be the default namespace ('') or a
 	// nested namespace ('\/') or a specified key
 	// ('\/\').
 	QueryPath *string `protobuf:"bytes,368591164,opt,name=query_path,json=queryPath,proto3,oneof" json:"query_path,omitempty"`
@@ -98189,20 +98268,21 @@ type GuestOsFeature struct {
 	// The ID of a supported feature. To add multiple values, use commas to
 	// separate values. Set to one or more of the following values:
 	//
-	//   - VIRTIO_SCSI_MULTIQUEUE
-	//   - WINDOWS
-	//   - MULTI_IP_SUBNET
-	//   - UEFI_COMPATIBLE
-	//   - GVNIC
-	//   - SEV_CAPABLE
-	//   - SUSPEND_RESUME_COMPATIBLE
-	//   - SEV_LIVE_MIGRATABLE_V2
-	//   - SEV_SNP_CAPABLE
-	//   - TDX_CAPABLE
-	//   - IDPF
-	//   - SNP_SVSM_CAPABLE
-	//   - CCA_CAPABLE
-	//   - SUSPEND_SAFE_FPR
+	//    - VIRTIO_SCSI_MULTIQUEUE
+	//    - WINDOWS
+	//    - MULTI_IP_SUBNET
+	//    - UEFI_COMPATIBLE
+	//    - GVNIC
+	//    - SEV_CAPABLE
+	//    - SUSPEND_RESUME_COMPATIBLE
+	//    - SEV_LIVE_MIGRATABLE_V2
+	//    - SEV_SNP_CAPABLE
+	//    - TDX_CAPABLE
+	//    - IDPF
+	//    - SNP_SVSM_CAPABLE
+	//    - CCA_CAPABLE
+	//    - SUSPEND_SAFE_FPR
+	//
 	//
 	// For more information, see
 	// Enabling guest operating system features.
@@ -98271,9 +98351,7 @@ type HTTP2HealthCheck struct {
 	// health checked. For example, GCE_VM_IP network endpoint
 	// groups, GCE_VM_IP_PORT network endpoint groups, and instance
 	// group backends.
-	//
-	//	USE_NAMED_PORT: Not supported.
-	//
+	//  USE_NAMED_PORT: Not supported.
 	// USE_SERVING_PORT: Provides an indirect method of specifying
 	// the health check port by referring to the backend service. Only supported
 	// by backend services for proxy load balancers. Not supported by target
@@ -98538,9 +98616,7 @@ type HTTPSHealthCheck struct {
 	// health checked. For example, GCE_VM_IP network endpoint
 	// groups, GCE_VM_IP_PORT network endpoint groups, and instance
 	// group backends.
-	//
-	//	USE_NAMED_PORT: Not supported.
-	//
+	//  USE_NAMED_PORT: Not supported.
 	// USE_SERVING_PORT: Provides an indirect method of specifying
 	// the health check port by referring to the backend service. Only supported
 	// by backend services for proxy load balancers. Not supported by target
@@ -99168,13 +99244,13 @@ type HealthCheck struct {
 	// on what other health check fields are supported and what other resources
 	// can use this health check:
 	//
-	//   - SSL, HTTP2, GRPC, and GRPC_WITH_TLS protocols are not supported.
-	//   - The TCP request field is not supported.
-	//   - The proxyHeader field for HTTP, HTTPS, and TCP is not
-	//     supported.
-	//   - The checkIntervalSec field must be at least 30.
-	//   - The health check cannot be used with BackendService nor with managed
-	//     instance group auto-healing.
+	//    - SSL, HTTP2, GRPC, and GRPC_WITH_TLS protocols are not supported.
+	//    - The TCP request field is not supported.
+	//    - The proxyHeader field for HTTP, HTTPS, and TCP is not
+	//    supported.
+	//    - The checkIntervalSec field must be at least 30.
+	//    - The health check cannot be used with BackendService nor with managed
+	//    instance group auto-healing.
 	SourceRegions  []string        `protobuf:"bytes,405568475,rep,name=source_regions,json=sourceRegions,proto3" json:"source_regions,omitempty"`
 	SslHealthCheck *SSLHealthCheck `protobuf:"bytes,280032440,opt,name=ssl_health_check,json=sslHealthCheck,proto3,oneof" json:"ssl_health_check,omitempty"`
 	TcpHealthCheck *TCPHealthCheck `protobuf:"bytes,469980419,opt,name=tcp_health_check,json=tcpHealthCheck,proto3,oneof" json:"tcp_health_check,omitempty"`
@@ -99593,10 +99669,10 @@ type HealthCheckService struct {
 	// for the same endpoint are aggregated. Defaults to NO_AGGREGATION
 	// if unspecified.
 	//
-	//   - NO_AGGREGATION. An EndpointHealth message is
-	//     returned for each  pair in the health check
-	//     service.
-	//   - AND. If any health check of an endpoint reportsUNHEALTHY, then UNHEALTHY is theHealthState of the endpoint. If all health checks reportHEALTHY, the HealthState of the endpoint isHEALTHY.
+	//    - NO_AGGREGATION. An EndpointHealth message is
+	//    returned for each  pair in the health check
+	//    service.
+	//    - AND. If any health check of an endpoint reportsUNHEALTHY, then UNHEALTHY is theHealthState of the endpoint. If all health checks reportHEALTHY, the HealthState of the endpoint isHEALTHY.
 	//
 	// .
 	// This is only allowed with regional HealthCheckService.
@@ -100864,6 +100940,7 @@ type HealthStatus struct {
 	// health-checked.
 	Port   *int32  `protobuf:"varint,3446913,opt,name=port,proto3,oneof" json:"port,omitempty"`
 	Weight *string `protobuf:"bytes,282149496,opt,name=weight,proto3,oneof" json:"weight,omitempty"`
+	//
 	// Check the WeightError enum for the list of possible values.
 	WeightError   *string `protobuf:"bytes,522501505,opt,name=weight_error,json=weightError,proto3,oneof" json:"weight_error,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -101992,10 +102069,11 @@ type HttpHeaderMatch struct {
 	//
 	// For example for a range [-5, 0]
 	//
-	//   - -3 will match.
-	//   - 0 will not match.
-	//   - 0.25 will not match.
-	//   - -3someString will not match.
+	//
+	//       - -3 will match.
+	//       - 0 will not match.
+	//       - 0.25 will not match.
+	//       - -3someString will not match.
 	//
 	// Only one of exactMatch, prefixMatch,suffixMatch, regexMatch,presentMatch or rangeMatch must be set.
 	//
@@ -102309,15 +102387,14 @@ type HttpRedirectAction struct {
 	//
 	// Supported values are:
 	//
-	//   - MOVED_PERMANENTLY_DEFAULT, which is the default value and corresponds
-	//     to 301.
-	//   - FOUND, which corresponds to 302.
-	//   - SEE_OTHER which corresponds to 303.
-	//   - TEMPORARY_REDIRECT, which corresponds to 307. In this case, the request
-	//     method is retained.
-	//   - PERMANENT_REDIRECT, which corresponds to 308. In this case, the request
-	//     method is retained.
-	//
+	//    - MOVED_PERMANENTLY_DEFAULT, which is the default value and corresponds
+	//    to 301.
+	//    - FOUND, which corresponds to 302.
+	//    - SEE_OTHER which corresponds to 303.
+	//    - TEMPORARY_REDIRECT, which corresponds to 307. In this case, the request
+	//    method is retained.
+	//    - PERMANENT_REDIRECT, which corresponds to 308. In this case, the request
+	//    method is retained.
 	// Check the RedirectResponseCode enum for the list of possible values.
 	RedirectResponseCode *string `protobuf:"bytes,436710408,opt,name=redirect_response_code,json=redirectResponseCode,proto3,oneof" json:"redirect_response_code,omitempty"`
 	// If set to true, any accompanying query portion of the original
@@ -102422,40 +102499,40 @@ type HttpRetryPolicy struct {
 	// Specifies one or more conditions when this retry policy applies. Valid
 	// values are:
 	//
-	//   - 5xx: retry is attempted if the instance or endpoint
-	//     responds with any 5xx response code, or if the instance or
-	//     endpoint does not respond at all. For example, disconnects, reset, read
-	//     timeout, connection failure, and refused streams.
-	//   - gateway-error: Similar to 5xx, but only
-	//     applies to response codes 502, 503 or504.
-	//   - connect-failure: a retry is attempted on failures
-	//     connecting to the instance or endpoint. For example, connection
-	//     timeouts.
-	//   - retriable-4xx: a retry is attempted if the instance
-	//     or endpoint responds with a 4xx response code.
-	//     The only error that you can retry is error code 409.
-	//   - refused-stream: a retry is attempted if the instance
-	//     or endpoint resets the stream with a REFUSED_STREAM error
-	//     code. This reset type indicates that it is safe to retry.
-	//   - cancelled: a retry is attempted if the gRPC status
-	//     code in the response header is set to cancelled.
-	//   - deadline-exceeded: a retry is attempted if the gRPC
-	//     status code in the response header is set todeadline-exceeded.
-	//   - internal: a retry is attempted if the gRPC
-	//     status code in the response header is set tointernal.
-	//   - resource-exhausted: a retry is attempted if the gRPC
-	//     status code in the response header is set toresource-exhausted.
-	//   - unavailable: a retry is attempted if the gRPC
-	//     status code in the response header is set tounavailable.
+	//    - 5xx: retry is attempted if the instance or endpoint
+	//    responds with any 5xx response code, or if the instance or
+	//    endpoint does not respond at all. For example, disconnects, reset, read
+	//    timeout, connection failure, and refused streams.
+	//    - gateway-error: Similar to 5xx, but only
+	//    applies to response codes 502, 503 or504.
+	//    - connect-failure: a retry is attempted on failures
+	//    connecting to the instance or endpoint. For example, connection
+	//    timeouts.
+	//    - retriable-4xx: a retry is attempted if the instance
+	//    or endpoint responds with a 4xx response code.
+	//    The only error that you can retry is error code 409.
+	//    - refused-stream: a retry is attempted if the instance
+	//    or endpoint resets the stream with a REFUSED_STREAM error
+	//    code. This reset type indicates that it is safe to retry.
+	//    - cancelled: a retry is attempted if the gRPC status
+	//    code in the response header is set to cancelled.
+	//    - deadline-exceeded: a retry is attempted if the gRPC
+	//    status code in the response header is set todeadline-exceeded.
+	//    - internal: a retry is attempted if the gRPC
+	//    status code in the response header is set tointernal.
+	//    - resource-exhausted: a retry is attempted if the gRPC
+	//    status code in the response header is set toresource-exhausted.
+	//    - unavailable: a retry is attempted if the gRPC
+	//    status code in the response header is set tounavailable.
 	//
 	// Only the following codes are supported when the URL map is bound to
 	// target gRPC proxy that has validateForProxyless field set to true.
 	//
-	//   - cancelled
-	//   - deadline-exceeded
-	//   - internal
-	//   - resource-exhausted
-	//   - unavailable
+	//    - cancelled
+	//    - deadline-exceeded
+	//    - internal
+	//    - resource-exhausted
+	//    - unavailable
 	RetryConditions []string `protobuf:"bytes,28815535,rep,name=retry_conditions,json=retryConditions,proto3" json:"retry_conditions,omitempty"`
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache
@@ -102585,8 +102662,7 @@ type HttpRouteAction struct {
 	// The spec to modify the URL of the request, before forwarding the request
 	// to the matched service.
 	//
-	//	urlRewrite is the only action supported in UrlMaps
-	//
+	//  urlRewrite is the only action supported in UrlMaps
 	// for classic Application Load Balancers.
 	//
 	// Not supported when the URL map is bound to a target gRPC proxy that
@@ -102730,10 +102806,11 @@ type HttpRouteRule struct {
 	//
 	// For example, consider a UrlMap with the following configuration:
 	//
-	//   - UrlMap.defaultCustomErrorResponsePolicy are configured
-	//     with policies for 5xx and 4xx errors
-	//   - A RouteRule for /coming_soon/ is configured for the
-	//     error code 404.
+	//
+	//      - UrlMap.defaultCustomErrorResponsePolicy are configured
+	//      with policies for 5xx and 4xx errors
+	//      - A RouteRule for /coming_soon/ is configured for the
+	//      error code 404.
 	//
 	// If the request is for www.myotherdomain.com and a404 is encountered, the policy underUrlMap.defaultCustomErrorResponsePolicy takes effect. If a404 response is encountered for the requestwww.example.com/current_events/, the pathMatcher's policy
 	// takes effect. If however, the request forwww.example.com/coming_soon/ encounters a 404,
@@ -102752,6 +102829,7 @@ type HttpRouteRule struct {
 	// global external Application Load Balancers.
 	CustomErrorResponsePolicy *CustomErrorResponsePolicy `protobuf:"bytes,202816619,opt,name=custom_error_response_policy,json=customErrorResponsePolicy,proto3,oneof" json:"custom_error_response_policy,omitempty"`
 	// The short description conveying the intent of this routeRule.
+	//
 	//
 	// The description can have a maximum length of 1024 characters.
 	Description *string `protobuf:"bytes,422937596,opt,name=description,proto3,oneof" json:"description,omitempty"`
@@ -102780,9 +102858,11 @@ type HttpRouteRule struct {
 	// rule decreases as its number increases (1, 2, 3, N+1). The first rule
 	// that matches the request is applied.
 	//
+	//
 	// You cannot configure two or more routeRules with the same priority.
 	// Priority for each rule must be set to a number from 0 to 2147483647
 	// inclusive.
+	//
 	//
 	// Priority numbers can have gaps, which enable you to add or remove rules
 	// in the future without affecting the rest of the rules. For example, 1, 2,
@@ -102794,7 +102874,9 @@ type HttpRouteRule struct {
 	// performs advanced routing actions, such as URL rewrites and header
 	// transformations, before forwarding the request to the selected backend.
 	//
+	//
 	// Only one of urlRedirect, service orrouteAction.weightedBackendService can be set.
+	//
 	//
 	// URL maps for classic Application Load Balancers only support
 	// the urlRewrite action within a route rule'srouteAction.
@@ -102804,12 +102886,15 @@ type HttpRouteRule struct {
 	// also specified, advanced routing actions, such as URL rewrites,
 	// take effect before sending the request to the backend.
 	//
+	//
 	// Only one of urlRedirect, service orrouteAction.weightedBackendService can be set.
 	Service *string `protobuf:"bytes,373540533,opt,name=service,proto3,oneof" json:"service,omitempty"`
 	// When this rule is matched, the request is redirected to a URL
 	// specified by urlRedirect.
 	//
+	//
 	// Only one of urlRedirect, service orrouteAction.weightedBackendService can be set.
+	//
 	//
 	// Not supported when the URL map is bound to a target gRPC proxy.
 	UrlRedirect   *HttpRedirectAction `protobuf:"bytes,405147820,opt,name=url_redirect,json=urlRedirect,proto3,oneof" json:"url_redirect,omitempty"`
@@ -102959,10 +103044,11 @@ type HttpRouteRuleMatch struct {
 	// matches a single path segment, and ** that matches zero or
 	// more path segments. The pattern must follow these rules:
 	//
-	//   - The value must be between 1 and 1024 characters.
-	//   - The pattern must start with a leading slash ("/").
-	//   - No more than 5 operators (variables or wildcards) may appear in
-	//     the pattern.
+	//
+	//       - The value must be between 1 and 1024 characters.
+	//       - The pattern must start with a leading slash ("/").
+	//       - No more than 5 operators (variables or wildcards) may appear in
+	//       the pattern.
 	//
 	// Precisely one ofprefixMatch, fullPathMatch,regexMatch, or pathTemplateMatch must be
 	// set.
@@ -103185,17 +103271,19 @@ type Image struct {
 	// URL of the source disk used to create this image.
 	// For example, the following are valid values:
 	//
-	//   - https://www.googleapis.com/compute/v1/projects/project/zones/zone/disks/disk
-	//   - projects/project/zones/zone/disks/disk
-	//   - zones/zone/disks/disk
+	//    - https://www.googleapis.com/compute/v1/projects/project/zones/zone/disks/disk
+	//    - projects/project/zones/zone/disks/disk
+	//    - zones/zone/disks/disk
+	//
+	//
 	//
 	// In order to create an image, you must provide the full or partial URL of
 	// one of the following:
 	//
-	//   - The rawDisk.source URL
-	//   - The sourceDisk URL
-	//   - The sourceImage URL
-	//   - The sourceSnapshot URL
+	//    - The rawDisk.source URL
+	//    - The sourceDisk URL
+	//    - The sourceImage URL
+	//    - The sourceSnapshot URL
 	SourceDisk *string `protobuf:"bytes,451753793,opt,name=source_disk,json=sourceDisk,proto3,oneof" json:"source_disk,omitempty"`
 	// Thecustomer-supplied
 	// encryption key of the source disk. Required if the source disk is
@@ -103209,17 +103297,19 @@ type Image struct {
 	// URL of the source image used to create this image.
 	// The following are valid formats for the URL:
 	//
-	//   - https://www.googleapis.com/compute/v1/projects/project_id/global/
-	//     images/image_name
-	//   - projects/project_id/global/images/image_name
+	//    - https://www.googleapis.com/compute/v1/projects/project_id/global/
+	//    images/image_name
+	//    - projects/project_id/global/images/image_name
+	//
+	//
 	//
 	// In order to create an image, you must provide the full or partial URL of
 	// one of the following:
 	//
-	//   - The rawDisk.source URL
-	//   - The sourceDisk URL
-	//   - The sourceImage URL
-	//   - The sourceSnapshot URL
+	//    - The rawDisk.source URL
+	//    - The sourceDisk URL
+	//    - The sourceImage URL
+	//    - The sourceSnapshot URL
 	SourceImage *string `protobuf:"bytes,50443319,opt,name=source_image,json=sourceImage,proto3,oneof" json:"source_image,omitempty"`
 	// The customer-supplied encryption key of the source image. Required if the
 	// source image is protected by a customer-supplied encryption key.
@@ -103232,17 +103322,19 @@ type Image struct {
 	// URL of the source snapshot used to create this image.
 	// The following are valid formats for the URL:
 	//
-	//   - https://www.googleapis.com/compute/v1/projects/project_id/global/
-	//     snapshots/snapshot_name
-	//   - projects/project_id/global/snapshots/snapshot_name
+	//    - https://www.googleapis.com/compute/v1/projects/project_id/global/
+	//    snapshots/snapshot_name
+	//    - projects/project_id/global/snapshots/snapshot_name
+	//
+	//
 	//
 	// In order to create an image, you must provide the full or partial URL of
 	// one of the following:
 	//
-	//   - The rawDisk.source URL
-	//   - The sourceDisk URL
-	//   - The sourceImage URL
-	//   - The sourceSnapshot URL
+	//    - The rawDisk.source URL
+	//    - The sourceDisk URL
+	//    - The sourceImage URL
+	//    - The sourceSnapshot URL
 	SourceSnapshot *string `protobuf:"bytes,126061928,opt,name=source_snapshot,json=sourceSnapshot,proto3,oneof" json:"source_snapshot,omitempty"`
 	// The customer-supplied encryption key of the source snapshot. Required if
 	// the source snapshot is protected by a customer-supplied encryption key.
@@ -105755,18 +105847,20 @@ type InsertInstanceRequest struct {
 	// This field is optional. It can be a full or partial URL. For example, the
 	// following are all valid URLs to an instance template:
 	//
-	//   - https://www.googleapis.com/compute/v1/projects/project/global/instanceTemplates/instanceTemplate
-	//   - projects/project/global/instanceTemplates/instanceTemplate
-	//   - global/instanceTemplates/instanceTemplate
+	//
+	//       - https://www.googleapis.com/compute/v1/projects/project/global/instanceTemplates/instanceTemplate
+	//       - projects/project/global/instanceTemplates/instanceTemplate
+	//       - global/instanceTemplates/instanceTemplate
 	SourceInstanceTemplate *string `protobuf:"bytes,332423616,opt,name=source_instance_template,json=sourceInstanceTemplate,proto3,oneof" json:"source_instance_template,omitempty"`
 	// Specifies the machine image to use to create the instance.
 	//
 	// This field is optional. It can be a full or partial URL. For example, the
 	// following are all valid URLs to a machine image:
 	//
-	//   - https://www.googleapis.com/compute/v1/projects/project/global/global/machineImages/machineImage
-	//   - projects/project/global/global/machineImages/machineImage
-	//   - global/machineImages/machineImage
+	//
+	//       - https://www.googleapis.com/compute/v1/projects/project/global/global/machineImages/machineImage
+	//       - projects/project/global/global/machineImages/machineImage
+	//       - global/machineImages/machineImage
 	SourceMachineImage *string `protobuf:"bytes,21769791,opt,name=source_machine_image,json=sourceMachineImage,proto3,oneof" json:"source_machine_image,omitempty"`
 	// The name of the zone for this request.
 	Zone          string `protobuf:"bytes,3744684,opt,name=zone,proto3" json:"zone,omitempty"`
@@ -111875,6 +111969,7 @@ type Instance struct {
 	//
 	// zones/us-central1-f/machineTypes/n1-standard-1
 	//
+	//
 	// To create acustom
 	// machine type, provide a URL to a machine type in the following format,
 	// where CPUS is 1 or an even number up to 32 (2,
@@ -111883,6 +111978,7 @@ type Instance struct {
 	// be supplied in MB (e.g. 5 GB of memory is 5120 MB):
 	//
 	// zones/zone/machineTypes/custom-CPUS-MEMORY
+	//
 	//
 	// For example: zones/us-central1-f/machineTypes/custom-4-5120
 	//
@@ -113211,20 +113307,20 @@ type InstanceGroupManager struct {
 	// The target number of stopped instances for this managed instance group.
 	// This number changes when you:
 	//
-	//   - Stop instance using the stopInstances
-	//     method or start instances using the startInstances
-	//     method.
-	//   - Manually change the targetStoppedSize using the update
-	//     method.
+	//    - Stop instance using the stopInstances
+	//    method or start instances using the startInstances
+	//    method.
+	//    - Manually change the targetStoppedSize using the update
+	//    method.
 	TargetStoppedSize *int32 `protobuf:"varint,2419489,opt,name=target_stopped_size,json=targetStoppedSize,proto3,oneof" json:"target_stopped_size,omitempty"`
 	// The target number of suspended instances for this managed instance group.
 	// This number changes when you:
 	//
-	//   - Suspend instance using the suspendInstances
-	//     method or resume instances using the resumeInstances
-	//     method.
-	//   - Manually change the targetSuspendedSize using the update
-	//     method.
+	//    - Suspend instance using the suspendInstances
+	//    method or resume instances using the resumeInstances
+	//    method.
+	//    - Manually change the targetSuspendedSize using the update
+	//    method.
 	TargetSuspendedSize *int32 `protobuf:"varint,308085843,opt,name=target_suspended_size,json=targetSuspendedSize,proto3,oneof" json:"target_suspended_size,omitempty"`
 	// The update policy for this managed instance group.
 	UpdatePolicy *InstanceGroupManagerUpdatePolicy `protobuf:"bytes,175809896,opt,name=update_policy,json=updatePolicy,proto3,oneof" json:"update_policy,omitempty"`
@@ -114032,37 +114128,36 @@ type InstanceGroupManagerInstanceLifecyclePolicy struct {
 	// applies to the VMs on which your application fails a health check.
 	// Valid values are
 	//
-	//   - REPAIR (default): MIG automatically repairs a failed VM
-	//     by recreating it. For more information, see About
-	//     repairing VMs in a MIG.
-	//   - DO_NOTHING: MIG does not repair a failed VM.
-	//
+	//    - REPAIR (default): MIG automatically repairs a failed VM
+	//    by recreating it. For more information, see About
+	//    repairing VMs in a MIG.
+	//    - DO_NOTHING: MIG does not repair a failed VM.
 	// Check the DefaultActionOnFailure enum for the list of possible values.
 	DefaultActionOnFailure *string `protobuf:"bytes,61383253,opt,name=default_action_on_failure,json=defaultActionOnFailure,proto3,oneof" json:"default_action_on_failure,omitempty"`
 	// A bit indicating whether to forcefully apply the group's latest
 	// configuration when repairing a VM. Valid options are:
 	//
-	//   - NO (default): If configuration updates are available, they are not
-	//     forcefully applied during repair. Instead, configuration updates are
-	//     applied according to the group's update policy.
 	//
-	//   - YES: If configuration updates are available, they are applied
-	//     during repair.
 	//
+	//      -  NO (default): If configuration updates are available, they are not
+	//      forcefully applied during repair. Instead, configuration updates are
+	//      applied according to the group's update policy.
+	//
+	//      -  YES: If configuration updates are available, they are applied
+	//      during repair.
 	// Check the ForceUpdateOnRepair enum for the list of possible values.
 	ForceUpdateOnRepair *string `protobuf:"bytes,356302027,opt,name=force_update_on_repair,json=forceUpdateOnRepair,proto3,oneof" json:"force_update_on_repair,omitempty"`
 	// The action that a MIG performs on an unhealthy VM. A VM is marked as
 	// unhealthy when the application running on that VM fails a health check.
 	// Valid values are:
 	//
-	//   - DEFAULT_ACTION (default): MIG uses the same action
-	//     configured for instanceLifecyclePolicy.defaultActionOnFailure field.
-	//   - REPAIR: MIG automatically repairs an unhealthy VM by
-	//     recreating it.
-	//   - DO_NOTHING: MIG doesn't repair an unhealthy VM.
-	//     For more information, see
-	//     About repairing VMs in a MIG.
-	//
+	//    - DEFAULT_ACTION (default): MIG uses the same action
+	//    configured for instanceLifecyclePolicy.defaultActionOnFailure field.
+	//    - REPAIR: MIG automatically repairs an unhealthy VM by
+	//    recreating it.
+	//    - DO_NOTHING: MIG doesn't repair an unhealthy VM.
+	//    For more information, see
+	//    About repairing VMs in a MIG.
 	// Check the OnFailedHealthCheck enum for the list of possible values.
 	OnFailedHealthCheck *string `protobuf:"bytes,39807943,opt,name=on_failed_health_check,json=onFailedHealthCheck,proto3,oneof" json:"on_failed_health_check,omitempty"`
 	// Configuration for VM repairs in the MIG.
@@ -114135,11 +114230,10 @@ type InstanceGroupManagerInstanceLifecyclePolicyOnRepair struct {
 	// Specifies whether the MIG can change a VM's zone during a repair.
 	// Valid values are:
 	//
-	//   - NO (default): MIG cannot change a VM's zone during a
-	//     repair.
-	//   - YES: MIG can select a different zone for the VM during
-	//     a repair.
-	//
+	//    - NO (default): MIG cannot change a VM's zone during a
+	//    repair.
+	//    - YES: MIG can select a different zone for the VM during
+	//    a repair.
 	// Check the AllowChangingZone enum for the list of possible values.
 	AllowChangingZone *string `protobuf:"bytes,426055112,opt,name=allow_changing_zone,json=allowChangingZone,proto3,oneof" json:"allow_changing_zone,omitempty"`
 	unknownFields     protoimpl.UnknownFields
@@ -114671,9 +114765,10 @@ type InstanceGroupManagerResourcePolicies struct {
 	// It can be a full or partial URL. For example, the following are
 	// all valid URLs to a workload policy:
 	//
-	//   - https://www.googleapis.com/compute/v1/projects/project/regions/region/resourcePolicies/resourcePolicy
-	//   - projects/project/regions/region/resourcePolicies/resourcePolicy
-	//   - regions/region/resourcePolicies/resourcePolicy
+	//
+	//       - https://www.googleapis.com/compute/v1/projects/project/regions/region/resourcePolicies/resourcePolicy
+	//       - projects/project/regions/region/resourcePolicies/resourcePolicy
+	//       - regions/region/resourcePolicies/resourcePolicy
 	WorkloadPolicy *string `protobuf:"bytes,114721530,opt,name=workload_policy,json=workloadPolicy,proto3,oneof" json:"workload_policy,omitempty"`
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
@@ -115567,11 +115662,10 @@ type InstanceGroupManagerUpdatePolicy struct {
 	// instance redistribution policy for regional managed instance groups.
 	// Valid values are:
 	//
-	//   - PROACTIVE (default): The group attempts to maintain an
-	//     even distribution of VM instances across zones in the region.
-	//   - NONE: For non-autoscaled groups, proactive
-	//     redistribution is disabled.
-	//
+	//    - PROACTIVE (default): The group attempts to maintain an
+	//    even distribution of VM instances across zones in the region.
+	//    - NONE: For non-autoscaled groups, proactive
+	//    redistribution is disabled.
 	// Check the InstanceRedistributionType enum for the list of possible values.
 	InstanceRedistributionType *string `protobuf:"bytes,292630424,opt,name=instance_redistribution_type,json=instanceRedistributionType,proto3,oneof" json:"instance_redistribution_type,omitempty"`
 	// The maximum number of instances that can be created above the specifiedtargetSize during the update process. This value can be
@@ -115587,13 +115681,16 @@ type InstanceGroupManagerUpdatePolicy struct {
 	// process. An instance is considered available if all of the following
 	// conditions are satisfied:
 	//
-	//   - The instance's status is
-	//     RUNNING.
-	//   - If there is a health
-	//     check on the instance group, the instance's health check status
-	//     must be HEALTHY at least once. If there is no health check
-	//     on the group, then the instance only needs to have a status of
-	//     RUNNING to be considered available.
+	//
+	//
+	//      - The instance's status is
+	//      RUNNING.
+	//    - If there is a health
+	//      check on the instance group, the instance's health check status
+	//      must be HEALTHY at least once. If there is no health check
+	//      on the group, then the instance only needs to have a status of
+	//      RUNNING to be considered available.
+	//
 	//
 	// This value can be either a fixed number or, if the group has 10 or more
 	// instances, a percentage. If you set a percentage, the number of instances
@@ -115606,15 +115703,14 @@ type InstanceGroupManagerUpdatePolicy struct {
 	// disruption as much as possible or to apply a more disruptive action than
 	// is necessary.
 	//
-	//   - To limit disruption as much as possible, set the minimal action toREFRESH. If your update requires a more disruptive action,
-	//     Compute Engine performs the necessary action to execute the update.
-	//   - To apply a more disruptive action than is strictly necessary, set the
-	//     minimal action to RESTART or REPLACE. For
-	//     example, Compute Engine does not need to restart a VM to change its
-	//     metadata. But if your application reads instance metadata only when a VM
-	//     is restarted, you can set the minimal action to RESTART in
-	//     order to pick up metadata changes.
-	//
+	//    - To limit disruption as much as possible, set the minimal action toREFRESH. If your update requires a more disruptive action,
+	//    Compute Engine performs the necessary action to execute the update.
+	//    - To apply a more disruptive action than is strictly necessary, set the
+	//    minimal action to RESTART or REPLACE. For
+	//    example, Compute Engine does not need to restart a VM to change its
+	//    metadata. But if your application reads instance metadata only when a VM
+	//    is restarted, you can set the minimal action to RESTART in
+	//    order to pick up metadata changes.
 	// Check the MinimalAction enum for the list of possible values.
 	MinimalAction *string `protobuf:"bytes,270567060,opt,name=minimal_action,json=minimalAction,proto3,oneof" json:"minimal_action,omitempty"`
 	// Most disruptive action that is allowed to be taken on an instance.
@@ -115735,17 +115831,16 @@ type InstanceGroupManagerVersion struct {
 	// Specifies the intended number of instances to be created from theinstanceTemplate. The final number of instances created
 	// from the template will be equal to:
 	//
-	//   - If expressed as a fixed number, the minimum of either
-	//     targetSize.fixed or
-	//     instanceGroupManager.targetSize is used.
 	//
-	//   - if expressed as a percent, the targetSize
-	//     would be (targetSize.percent/100 *
-	//     InstanceGroupManager.targetSize) If there is a remainder, the
-	//     number is rounded.
+	//      - If expressed as a fixed number, the minimum of either
+	//       targetSize.fixed or
+	//       instanceGroupManager.targetSize is used.
+	//      - if expressed as a percent, the targetSize
+	//      would be (targetSize.percent/100 *
+	//      InstanceGroupManager.targetSize) If there is a remainder, the
+	//      number is rounded.
 	//
-	//     If unset, this version will update any remaining instances not
-	//
+	//  If unset, this version will update any remaining instances not
 	// updated by another version. ReadStarting
 	// a canary update for more information.
 	TargetSize    *FixedOrPercent `protobuf:"bytes,62880239,opt,name=target_size,json=targetSize,proto3,oneof" json:"target_size,omitempty"`
@@ -115863,14 +115958,16 @@ type InstanceGroupManagersApplyUpdatesRequest struct {
 	// The minimal action that you want to perform on each instance during the
 	// update:
 	//
-	//   - REPLACE: At minimum, delete the instance and create it
-	//     again.
-	//   - RESTART: Stop the instance and start it
-	//     again.
-	//   - REFRESH: Do not stop the instance and limit
-	//     disruption as much as possible.
-	//   - NONE: Do not
-	//     disrupt the instance at all.
+	//
+	//      - REPLACE: At minimum, delete the instance and create it
+	//      again.
+	//    - RESTART: Stop the instance and start it
+	//      again.
+	//    - REFRESH: Do not stop the instance and limit
+	//      disruption as much as possible.
+	//    - NONE: Do not
+	//      disrupt the instance at all.
+	//
 	//
 	// By default, the minimum action is NONE. If your update
 	// requires a more disruptive action than you set with this flag, the
@@ -115880,12 +115977,14 @@ type InstanceGroupManagersApplyUpdatesRequest struct {
 	// The most disruptive action that you want to perform on each instance during
 	// the update:
 	//
-	//   - REPLACE: Delete the instance and create it again.
-	//   - RESTART: Stop the instance and start it again.
-	//   - REFRESH: Do not stop the instance and limit disruption
-	//     as much as possible.
-	//   - NONE: Do not disrupt the
-	//     instance at all.
+	//
+	//      - REPLACE: Delete the instance and create it again.
+	//      - RESTART: Stop the instance and start it again.
+	//      - REFRESH: Do not stop the instance and limit disruption
+	//      as much as possible.
+	//    - NONE: Do not disrupt the
+	//      instance at all.
+	//
 	//
 	// By default, the most disruptive allowed action is REPLACE. If
 	// your update requires a more disruptive action than you set with this flag,
@@ -117536,16 +117635,16 @@ type InstanceMoveRequest struct {
 	// The URL of the destination zone to move the instance. This can be a full or
 	// partial URL. For example, the following are all valid URLs to a zone:
 	//
-	//   - https://www.googleapis.com/compute/v1/projects/project/zones/zone
-	//   - projects/project/zones/zone
-	//   - zones/zone
+	//    - https://www.googleapis.com/compute/v1/projects/project/zones/zone
+	//    - projects/project/zones/zone
+	//    - zones/zone
 	DestinationZone *string `protobuf:"bytes,131854653,opt,name=destination_zone,json=destinationZone,proto3,oneof" json:"destination_zone,omitempty"`
 	// The URL of the target instance to move. This can be a full or partial URL.
 	// For example, the following are all valid URLs to an instance:
 	//
-	//   - https://www.googleapis.com/compute/v1/projects/project/zones/zone/instances/instance
-	//   - projects/project/zones/zone/instances/instance
-	//   - zones/zone/instances/instance
+	//    - https://www.googleapis.com/compute/v1/projects/project/zones/zone/instances/instance
+	//    - projects/project/zones/zone/instances/instance
+	//    - zones/zone/instances/instance
 	TargetInstance *string `protobuf:"bytes,289769347,opt,name=target_instance,json=targetInstance,proto3,oneof" json:"target_instance,omitempty"`
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
@@ -118248,8 +118347,9 @@ type InstanceTemplate struct {
 	// partial or full URL to the resource. For example, the following are valid
 	// values:
 	//
-	//   - https://www.googleapis.com/compute/v1/projects/project/zones/zone/instances/instance
-	//   - projects/project/zones/zone/instances/instance
+	//
+	//      - https://www.googleapis.com/compute/v1/projects/project/zones/zone/instances/instance
+	//    - projects/project/zones/zone/instances/instance
 	SourceInstance *string `protobuf:"bytes,396315705,opt,name=source_instance,json=sourceInstance,proto3,oneof" json:"source_instance,omitempty"`
 	// The source instance params to use to create this instance template.
 	SourceInstanceParams *SourceInstanceParams `protobuf:"bytes,135342156,opt,name=source_instance_params,json=sourceInstanceParams,proto3,oneof" json:"source_instance_params,omitempty"`
@@ -119019,6 +119119,7 @@ func (x *InstancesReportHostAsFaultyRequest) GetFaultReasons() []*InstancesRepor
 
 type InstancesReportHostAsFaultyRequestFaultReason struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
+	//
 	// Check the Behavior enum for the list of possible values.
 	Behavior      *string `protobuf:"bytes,437170770,opt,name=behavior,proto3,oneof" json:"behavior,omitempty"`
 	Description   *string `protobuf:"bytes,422937596,opt,name=description,proto3,oneof" json:"description,omitempty"`
@@ -119601,23 +119702,24 @@ type InstantSnapshot struct {
 	// instant snapshot to be created. This can be a full or valid partial URL.
 	// For example, the following are valid values:
 	//
-	//	-
-	//	  https://www.googleapis.com/compute/v1/projects/project/zones/zone/disks/disk
 	//
-	//	-
-	//	  https://www.googleapis.com/compute/v1/projects/project/regions/region/disks/disk
+	//      -
+	//        https://www.googleapis.com/compute/v1/projects/project/zones/zone/disks/disk
 	//
-	//	-
-	//	  projects/project/zones/zone/disks/disk
+	//      -
+	//        https://www.googleapis.com/compute/v1/projects/project/regions/region/disks/disk
 	//
-	//	-
-	//	  projects/project/regions/region/disks/disk
+	//      -
+	//        projects/project/zones/zone/disks/disk
 	//
-	//	-
-	//	  zones/zone/disks/disk
+	//      -
+	//        projects/project/regions/region/disks/disk
 	//
-	//	-
-	//	  regions/region/disks/disk
+	//      -
+	//        zones/zone/disks/disk
+	//
+	//      -
+	//        regions/region/disks/disk
 	SourceDisk *string `protobuf:"bytes,451753793,opt,name=source_disk,json=sourceDisk,proto3,oneof" json:"source_disk,omitempty"`
 	// Output only. [Output Only] The ID value of the disk used to create this InstantSnapshot.
 	// This value may be used to determine whether the InstantSnapshot
@@ -120098,9 +120200,10 @@ type InstantSnapshotGroupParameters struct {
 	// this as a partial or full URL to the resource. For example, the following
 	// are valid values:
 	//
-	//   - https://www.googleapis.com/compute/v1/projects/project/zones/zone/instantSnapshotGroups/instantSnapshotGroup
-	//   - projects/project/zones/zone/instantSnapshotGroups/instantSnapshotGroup
-	//   - zones/zone/instantSnapshotGroups/instantSnapshotGroup
+	//
+	//      - https://www.googleapis.com/compute/v1/projects/project/zones/zone/instantSnapshotGroups/instantSnapshotGroup
+	//      - projects/project/zones/zone/instantSnapshotGroups/instantSnapshotGroup
+	//      - zones/zone/instantSnapshotGroups/instantSnapshotGroup
 	SourceInstantSnapshotGroup *string `protobuf:"bytes,525991686,opt,name=source_instant_snapshot_group,json=sourceInstantSnapshotGroup,proto3,oneof" json:"source_instant_snapshot_group,omitempty"`
 	unknownFields              protoimpl.UnknownFields
 	sizeCache                  protoimpl.SizeCache
@@ -120573,16 +120676,15 @@ type Interconnect struct {
 	// [Output only] List of features available for this Interconnect connection,
 	// which can take one of the following values:
 	//
-	//   - IF_MACSEC: If present, then the Interconnect connection is
-	//     provisioned on MACsec capable hardware ports. If not present, then the
-	//     Interconnect connection is provisioned on non-MACsec capable ports. Any
-	//     attempt to enable MACsec will fail.
-	//   - IF_CROSS_SITE_NETWORK: If present, then the Interconnect connection is
-	//     provisioned exclusively for Cross-Site Networking. Any attempt to configure
-	//     VLAN attachments will fail. If not present, then the Interconnect
-	//     connection is not provisioned for Cross-Site Networking. Any attempt to use
-	//     it for Cross-Site Networking will fail.
-	//
+	//    - IF_MACSEC: If present, then the Interconnect connection is
+	//    provisioned on MACsec capable hardware ports. If not present, then the
+	//    Interconnect connection is provisioned on non-MACsec capable ports. Any
+	//    attempt to enable MACsec will fail.
+	//    - IF_CROSS_SITE_NETWORK: If present, then the Interconnect connection is
+	//    provisioned exclusively for Cross-Site Networking. Any attempt to configure
+	//    VLAN attachments will fail. If not present, then the Interconnect
+	//    connection is not provisioned for Cross-Site Networking. Any attempt to use
+	//    it for Cross-Site Networking will fail.
 	// Check the AvailableFeatures enum for the list of possible values.
 	AvailableFeatures []string `protobuf:"bytes,496344307,rep,name=available_features,json=availableFeatures,proto3" json:"available_features,omitempty"`
 	// Output only. [Output Only] A list of CircuitInfo objects, that describe the individual
@@ -120620,10 +120722,11 @@ type Interconnect struct {
 	InterconnectGroups []string `protobuf:"bytes,237049509,rep,name=interconnect_groups,json=interconnectGroups,proto3" json:"interconnect_groups,omitempty"`
 	// Type of interconnect, which can take one of the following values:
 	//
-	//   - PARTNER: A partner-managed interconnection shared between customers
-	//     though a partner.
-	//   - DEDICATED: A dedicated physical interconnection with the
-	//     customer.
+	//    - PARTNER: A partner-managed interconnection shared between customers
+	//    though a partner.
+	//    - DEDICATED: A dedicated physical interconnection with the
+	//    customer.
+	//
 	//
 	// Note that a value IT_PRIVATE has been deprecated in favor of DEDICATED.
 	// Check the InterconnectType enum for the list of possible values.
@@ -120645,14 +120748,12 @@ type Interconnect struct {
 	Labels map[string]string `protobuf:"bytes,500195327,rep,name=labels,proto3" json:"labels,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// Type of link requested, which can take one of the following values:
 	//
-	//   - LINK_TYPE_ETHERNET_10G_LR: A 10G Ethernet with LR optics
+	//    - LINK_TYPE_ETHERNET_10G_LR: A 10G Ethernet with LR optics
+	//    - LINK_TYPE_ETHERNET_100G_LR: A 100G Ethernet with LR optics.
+	//    - LINK_TYPE_ETHERNET_400G_LR4: A 400G Ethernet with LR4 optics.
 	//
-	//   - LINK_TYPE_ETHERNET_100G_LR: A 100G Ethernet with LR optics.
 	//
-	//   - LINK_TYPE_ETHERNET_400G_LR4: A 400G Ethernet with LR4 optics.
-	//
-	//     Note that this field indicates the speed of each of
-	//
+	//  Note that this field indicates the speed of each of
 	// the links in the bundle, not the speed of the entire bundle.
 	// Check the LinkType enum for the list of possible values.
 	LinkType *string `protobuf:"bytes,523207775,opt,name=link_type,json=linkType,proto3,oneof" json:"link_type,omitempty"`
@@ -120683,8 +120784,8 @@ type Interconnect struct {
 	// Output only. [Output Only] The current status of this Interconnect's functionality,
 	// which can take one of the following values:
 	//
-	//   - OS_ACTIVE: A valid Interconnect, which is turned up and is ready to
-	//     use. Attachments may be provisioned on this Interconnect.
+	//    - OS_ACTIVE: A valid Interconnect, which is turned up and is ready to
+	//    use. Attachments may be provisioned on this Interconnect.
 	//
 	// - OS_UNPROVISIONED: An Interconnect that has not completed turnup. No
 	// attachments may be provisioned on this Interconnect.
@@ -120709,13 +120810,12 @@ type Interconnect struct {
 	// isn't valid for Interconnect PATCH. List of features requested for this
 	// Interconnect connection, which can take one of the following values:
 	//
-	//   - IF_MACSEC: If specified, then the connection is created on MACsec
-	//     capable hardware ports. If not specified, non-MACsec capable ports will
-	//     also be considered.
-	//   - IF_CROSS_SITE_NETWORK: If specified, then the connection is created
-	//     exclusively for Cross-Site Networking. The connection can not be used for
-	//     Cross-Site Networking unless this feature is specified.
-	//
+	//    - IF_MACSEC: If specified, then the connection is created on MACsec
+	//    capable hardware ports. If not specified, non-MACsec capable ports will
+	//    also be considered.
+	//    - IF_CROSS_SITE_NETWORK: If specified, then the connection is created
+	//    exclusively for Cross-Site Networking. The connection can not be used for
+	//    Cross-Site Networking unless this feature is specified.
 	// Check the RequestedFeatures enum for the list of possible values.
 	RequestedFeatures []string `protobuf:"bytes,461240814,rep,name=requested_features,json=requestedFeatures,proto3" json:"requested_features,omitempty"`
 	// Target number of physical links in the link bundle, as requested by the
@@ -120730,14 +120830,13 @@ type Interconnect struct {
 	// Output only. [Output Only] The current state of Interconnect functionality, which can
 	// take one of the following values:
 	//
-	//   - ACTIVE: The Interconnect is valid, turned up and ready to use.
-	//     Attachments may be provisioned on this Interconnect.
-	//   - UNPROVISIONED: The Interconnect has not completed turnup. No
-	//     attachments may be provisioned on this Interconnect.
-	//   - UNDER_MAINTENANCE: The Interconnect is undergoing internal maintenance.
-	//     No attachments may be provisioned or updated on this
-	//     Interconnect.
-	//
+	//    - ACTIVE: The Interconnect is valid, turned up and ready to use.
+	//    Attachments may be provisioned on this Interconnect.
+	//    - UNPROVISIONED: The Interconnect has not completed turnup. No
+	//    attachments may be provisioned on this Interconnect.
+	//    - UNDER_MAINTENANCE: The Interconnect is undergoing internal maintenance.
+	//    No attachments may be provisioned or updated on this
+	//    Interconnect.
 	// Check the State enum for the list of possible values.
 	State *string `protobuf:"bytes,109757585,opt,name=state,proto3,oneof" json:"state,omitempty"`
 	// To be deprecated.
@@ -121283,42 +121382,41 @@ type InterconnectAttachment struct {
 	// Output only for PARTNER type, mutable for PARTNER_PROVIDER and DEDICATED,
 	// and can take one of the following values:
 	//
-	//   - BPS_50M: 50 Mbit/s
-	//   - BPS_100M: 100 Mbit/s
-	//   - BPS_200M: 200 Mbit/s
-	//   - BPS_300M: 300 Mbit/s
-	//   - BPS_400M: 400 Mbit/s
-	//   - BPS_500M: 500 Mbit/s
-	//   - BPS_1G: 1 Gbit/s
-	//   - BPS_2G: 2 Gbit/s
-	//   - BPS_5G: 5 Gbit/s
-	//   - BPS_10G: 10 Gbit/s
-	//   - BPS_20G: 20 Gbit/s
-	//   - BPS_50G: 50 Gbit/s
-	//   - BPS_100G: 100 Gbit/s
-	//   - BPS_400G: 400 Gbit/s
-	//
+	//    - BPS_50M: 50 Mbit/s
+	//    - BPS_100M: 100 Mbit/s
+	//    - BPS_200M: 200 Mbit/s
+	//    - BPS_300M: 300 Mbit/s
+	//    - BPS_400M: 400 Mbit/s
+	//    - BPS_500M: 500 Mbit/s
+	//    - BPS_1G: 1 Gbit/s
+	//    - BPS_2G: 2 Gbit/s
+	//    - BPS_5G: 5 Gbit/s
+	//    - BPS_10G: 10 Gbit/s
+	//    - BPS_20G: 20 Gbit/s
+	//    - BPS_50G: 50 Gbit/s
+	//    - BPS_100G: 100 Gbit/s
+	//    - BPS_400G: 400 Gbit/s
 	// Check the Bandwidth enum for the list of possible values.
 	Bandwidth *string `protobuf:"bytes,181715121,opt,name=bandwidth,proto3,oneof" json:"bandwidth,omitempty"`
 	// Single IPv4 address + prefix length to be configured on the cloud router
 	// interface for this interconnect attachment.
 	//
-	//   - Both candidate_cloud_router_ip_address and
-	//     candidate_customer_router_ip_address fields must be set or both must be
-	//     unset.
-	//   - Prefix length of both candidate_cloud_router_ip_address and
-	//     candidate_customer_router_ip_address must be the same.
-	//   - Max prefix length is 31.
+	//    - Both candidate_cloud_router_ip_address and
+	//    candidate_customer_router_ip_address fields must be set or both must be
+	//    unset.
+	//    - Prefix length of both candidate_cloud_router_ip_address and
+	//    candidate_customer_router_ip_address must be the same.
+	//    - Max prefix length is 31.
 	CandidateCloudRouterIpAddress *string `protobuf:"bytes,311379276,opt,name=candidate_cloud_router_ip_address,json=candidateCloudRouterIpAddress,proto3,oneof" json:"candidate_cloud_router_ip_address,omitempty"`
 	// Single IPv6 address + prefix length to be configured on the cloud router
 	// interface for this interconnect attachment.
 	//
-	//   - Both candidate_cloud_router_ipv6_address and
-	//     candidate_customer_router_ipv6_address fields must be set or both must be
-	//     unset.
-	//   - Prefix length of both candidate_cloud_router_ipv6_address and
-	//     candidate_customer_router_ipv6_address must be the same.
-	//   - Max prefix length is 126.
+	//    - Both candidate_cloud_router_ipv6_address and
+	//    candidate_customer_router_ipv6_address fields must be set or both must be
+	//    unset.
+	//    - Prefix length of both candidate_cloud_router_ipv6_address and
+	//    candidate_customer_router_ipv6_address must be the same.
+	//    - Max prefix length is 126.
 	CandidateCloudRouterIpv6Address *string `protobuf:"bytes,417499660,opt,name=candidate_cloud_router_ipv6_address,json=candidateCloudRouterIpv6Address,proto3,oneof" json:"candidate_cloud_router_ipv6_address,omitempty"`
 	// Single IPv4 address + prefix length to be configured on the customer router
 	// interface for this interconnect attachment.
@@ -121367,9 +121465,10 @@ type InterconnectAttachment struct {
 	// Input only. Desired availability domain for the attachment. Only available for type
 	// PARTNER, at creation time, and can take one of the following values:
 	//
-	//   - AVAILABILITY_DOMAIN_ANY
-	//   - AVAILABILITY_DOMAIN_1
-	//   - AVAILABILITY_DOMAIN_2
+	//    - AVAILABILITY_DOMAIN_ANY
+	//    - AVAILABILITY_DOMAIN_1
+	//    - AVAILABILITY_DOMAIN_2
+	//
 	//
 	// For improved reliability, customers should configure a pair of attachments,
 	// one per availability domain. The selected availability domain will be
@@ -121383,16 +121482,15 @@ type InterconnectAttachment struct {
 	// for PARTNER or DEDICATED attachments.
 	// Possible values are:
 	//
-	//   - NONE - This is the default value, which means that the
-	//     VLAN attachment carries unencrypted traffic. VMs are able to send
-	//     traffic to, or receive traffic from, such a VLAN attachment.
-	//   - IPSEC - The VLAN attachment carries only encrypted
-	//     traffic that is encrypted by an IPsec device, such as an HA VPN gateway or
-	//     third-party IPsec VPN. VMs cannot directly send traffic to, or receive
-	//     traffic from, such a VLAN attachment. To use *HA VPN over Cloud
-	//     Interconnect*, the VLAN attachment must be created with this
-	//     option.
-	//
+	//    - NONE - This is the default value, which means that the
+	//    VLAN attachment carries unencrypted traffic. VMs are able to send
+	//    traffic to, or receive traffic from, such a VLAN attachment.
+	//    - IPSEC - The VLAN attachment carries only encrypted
+	//    traffic that is encrypted by an IPsec device, such as an HA VPN gateway or
+	//    third-party IPsec VPN. VMs cannot directly send traffic to, or receive
+	//    traffic from, such a VLAN attachment. To use *HA VPN over Cloud
+	//    Interconnect*, the VLAN attachment must be created with this
+	//    option.
 	// Check the Encryption enum for the list of possible values.
 	Encryption *string `protobuf:"bytes,97980291,opt,name=encryption,proto3,oneof" json:"encryption,omitempty"`
 	// Output only. [Output Only] Google reference ID, to be used when raising support tickets
@@ -121459,11 +121557,10 @@ type InterconnectAttachment struct {
 	// Output only. [Output Only] The current status of whether or not this interconnect
 	// attachment is functional, which can take one of the following values:
 	//
-	//   - OS_ACTIVE: The attachment has been turned up and is ready to
-	//     use.
-	//   - OS_UNPROVISIONED: The attachment is not ready to use yet,
-	//     because turnup is not complete.
-	//
+	//    - OS_ACTIVE: The attachment has been turned up and is ready to
+	//    use.
+	//    - OS_UNPROVISIONED: The attachment is not ready to use yet,
+	//    because turnup is not complete.
 	// Check the OperationalStatus enum for the list of possible values.
 	OperationalStatus *string `protobuf:"bytes,201070847,opt,name=operational_status,json=operationalStatus,proto3,oneof" json:"operational_status,omitempty"`
 	// [Output only for type PARTNER. Input only for PARTNER_PROVIDER. Not
@@ -121527,28 +121624,28 @@ type InterconnectAttachment struct {
 	// for only PARTNER and PARTNER_PROVIDER interconnect attachments.
 	// This state can take one of the following values:
 	//
-	//   - ACTIVE: The attachment has been turned up and is ready to use.
-	//   - UNPROVISIONED: The attachment is not ready to use yet, because turnup
-	//     is not complete.
-	//   - PENDING_PARTNER: A newly-created PARTNER attachment that has not yet
-	//     been configured on the Partner side.
-	//   - PARTNER_REQUEST_RECEIVED: A PARTNER attachment is in the process of
-	//     provisioning after a PARTNER_PROVIDER attachment was created that
-	//     references it.
-	//   - PENDING_CUSTOMER: A PARTNER or PARTNER_PROVIDER
-	//     attachment that is waiting for a customer to activate it.
-	//   - DEFUNCT:
-	//     The attachment was deleted externally and is no longer functional. This
-	//     could be because the associated Interconnect was removed, or because the
-	//     other side of a Partner attachment was deleted.
-	//
+	//    - ACTIVE: The attachment has been turned up and is ready to use.
+	//    - UNPROVISIONED: The attachment is not ready to use yet, because turnup
+	//    is not complete.
+	//    - PENDING_PARTNER: A newly-created PARTNER attachment that has not yet
+	//    been configured on the Partner side.
+	//    - PARTNER_REQUEST_RECEIVED: A PARTNER attachment is in the process of
+	//    provisioning after a PARTNER_PROVIDER attachment was created that
+	//    references it.
+	//    - PENDING_CUSTOMER: A PARTNER or PARTNER_PROVIDER
+	//    attachment that is waiting for a customer to activate it.
+	//    - DEFUNCT:
+	//    The attachment was deleted externally and is no longer functional. This
+	//    could be because the associated Interconnect was removed, or because the
+	//    other side of a Partner attachment was deleted.
 	// Check the State enum for the list of possible values.
 	State *string `protobuf:"bytes,109757585,opt,name=state,proto3,oneof" json:"state,omitempty"`
 	// Input only. Length of the IPv4 subnet mask.
 	// Allowed values:
 	//
-	//   - 29 (default)
-	//   - 30
+	//
+	//     - 29 (default)
+	//     - 30
 	//
 	// The default value is 29, except for Cross-Cloud Interconnect
 	// connections that use an InterconnectRemoteLocation with a
@@ -121563,11 +121660,11 @@ type InterconnectAttachment struct {
 	// The type of interconnect attachment this is, which can take one of the
 	// following values:
 	//
-	//   - DEDICATED: an attachment to a Dedicated Interconnect.
-	//   - PARTNER: an attachment to a Partner Interconnect, created by the
-	//     customer.
-	//   - PARTNER_PROVIDER: an attachment to a Partner Interconnect, created by
-	//     the partner.
+	//    - DEDICATED: an attachment to a Dedicated Interconnect.
+	//    - PARTNER: an attachment to a Partner Interconnect, created by the
+	//    customer.
+	//    - PARTNER_PROVIDER: an attachment to a Partner Interconnect, created by
+	//    the partner.
 	//
 	// - L2_DEDICATED: a L2 attachment to a Dedicated Interconnect.
 	// Check the Type enum for the list of possible values.
@@ -122423,6 +122520,7 @@ func (x *InterconnectAttachmentGroupConfigured) GetAvailabilitySla() *Interconne
 // group does or does not meet that SLA's requirements.
 type InterconnectAttachmentGroupConfiguredAvailabilitySLA struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
+	//
 	// Check the EffectiveSla enum for the list of possible values.
 	EffectiveSla        *string                                                                    `protobuf:"bytes,144173712,opt,name=effective_sla,json=effectiveSla,proto3,oneof" json:"effective_sla,omitempty"`
 	IntendedSlaBlockers []*InterconnectAttachmentGroupConfiguredAvailabilitySLAIntendedSlaBlockers `protobuf:"bytes,448370308,rep,name=intended_sla_blockers,json=intendedSlaBlockers,proto3" json:"intended_sla_blockers,omitempty"`
@@ -122482,6 +122580,7 @@ type InterconnectAttachmentGroupConfiguredAvailabilitySLAIntendedSlaBlockers str
 	// Output only. [Output Only] URLs of any particular Attachments to explain this
 	// blocker in more detail.
 	Attachments []string `protobuf:"bytes,334744496,rep,name=attachments,proto3" json:"attachments,omitempty"`
+	//
 	// Check the BlockerType enum for the list of possible values.
 	BlockerType *string `protobuf:"bytes,381194847,opt,name=blocker_type,json=blockerType,proto3,oneof" json:"blocker_type,omitempty"`
 	// Output only. [Output Only] The url of Google Cloud public documentation explaining
@@ -122591,6 +122690,7 @@ func (x *InterconnectAttachmentGroupConfiguredAvailabilitySLAIntendedSlaBlockers
 // besides the name that must be specified on group creation.
 type InterconnectAttachmentGroupIntent struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
+	//
 	// Check the AvailabilitySla enum for the list of possible values.
 	AvailabilitySla *string `protobuf:"bytes,472702020,opt,name=availability_sla,json=availabilitySla,proto3,oneof" json:"availability_sla,omitempty"`
 	unknownFields   protoimpl.UnknownFields
@@ -123623,10 +123723,10 @@ type InterconnectAttachmentParams struct {
 	// * {"tagKeys/333" : "tagValues/444", "tagKeys/123" : "tagValues/456"}
 	// * {"123/environment" : "production", "345/abc" : "xyz"}
 	// Note:
-	//   - Invalid combinations of ID & namespaced format is not supported. For
-	//     instance: {"123/environment" : "tagValues/444"} is invalid.
-	//   - Inconsistent format is not supported. For instance:
-	//     {"tagKeys/333" : "tagValues/444", "123/env" : "prod"} is invalid.
+	// * Invalid combinations of ID & namespaced format is not supported. For
+	//   instance: {"123/environment" : "tagValues/444"} is invalid.
+	// * Inconsistent format is not supported. For instance:
+	//   {"tagKeys/333" : "tagValues/444", "123/env" : "prod"} is invalid.
 	ResourceManagerTags map[string]string `protobuf:"bytes,377671164,rep,name=resource_manager_tags,json=resourceManagerTags,proto3" json:"resource_manager_tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields       protoimpl.UnknownFields
 	sizeCache           protoimpl.SizeCache
@@ -124062,10 +124162,9 @@ type InterconnectDiagnosticsLinkLACPStatus struct {
 	NeighborSystemId *string `protobuf:"bytes,343821342,opt,name=neighbor_system_id,json=neighborSystemId,proto3,oneof" json:"neighbor_system_id,omitempty"`
 	// The state of a LACP link, which can take one of the following values:
 	//
-	//   - ACTIVE: The link is configured and active within the bundle.
-	//   - DETACHED: The link is not configured within the bundle. This means
-	//     that the rest of the object should be empty.
-	//
+	//    - ACTIVE: The link is configured and active within the bundle.
+	//    - DETACHED: The link is not configured within the bundle. This means
+	//    that the rest of the object should be empty.
 	// Check the State enum for the list of possible values.
 	State         *string `protobuf:"bytes,109757585,opt,name=state,proto3,oneof" json:"state,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -124129,16 +124228,16 @@ type InterconnectDiagnosticsLinkOpticalPower struct {
 	// levels for the receiving or transmitting transceiver. Possible states
 	// include:
 	//
-	//   - OK: The value has not crossed a warning threshold.
-	//   - LOW_WARNING: The value has crossed below the low
-	//     warning threshold.
-	//   - HIGH_WARNING: The value has
-	//     crossed above the high warning threshold.
-	//   - LOW_ALARM: The value has crossed below the low alarm
-	//     threshold.
-	//   - HIGH_ALARM: The value has crossed above the high alarm
-	//     threshold.
 	//
+	//     - OK: The value has not crossed a warning threshold.
+	//     - LOW_WARNING: The value has crossed below the low
+	//     warning threshold.
+	//    - HIGH_WARNING: The value has
+	//     crossed above the high warning threshold.
+	//     - LOW_ALARM: The value has crossed below the low alarm
+	//     threshold.
+	//     - HIGH_ALARM: The value has crossed above the high alarm
+	//     threshold.
 	// Check the State enum for the list of possible values.
 	State *string `protobuf:"bytes,109757585,opt,name=state,proto3,oneof" json:"state,omitempty"`
 	// Value of the current receiving or transmitting optical power, read in
@@ -124567,6 +124666,7 @@ func (x *InterconnectGroupConfigured) GetTopologyCapability() *InterconnectGroup
 type InterconnectGroupConfiguredTopologyCapability struct {
 	state                      protoimpl.MessageState                                                     `protogen:"open.v1"`
 	IntendedCapabilityBlockers []*InterconnectGroupConfiguredTopologyCapabilityIntendedCapabilityBlockers `protobuf:"bytes,531644140,rep,name=intended_capability_blockers,json=intendedCapabilityBlockers,proto3" json:"intended_capability_blockers,omitempty"`
+	//
 	// Check the SupportedSla enum for the list of possible values.
 	SupportedSla  *string `protobuf:"bytes,59292183,opt,name=supported_sla,json=supportedSla,proto3,oneof" json:"supported_sla,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -124622,6 +124722,7 @@ func (x *InterconnectGroupConfiguredTopologyCapability) GetSupportedSla() string
 // are the same.
 type InterconnectGroupConfiguredTopologyCapabilityIntendedCapabilityBlockers struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
+	//
 	// Check the BlockerType enum for the list of possible values.
 	BlockerType *string `protobuf:"bytes,381194847,opt,name=blocker_type,json=blockerType,proto3,oneof" json:"blocker_type,omitempty"`
 	// Output only. [Output Only] The url of Google Cloud public documentation explaining
@@ -124732,6 +124833,7 @@ func (x *InterconnectGroupConfiguredTopologyCapabilityIntendedCapabilityBlockers
 // the name that must be specified on group creation.
 type InterconnectGroupIntent struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
+	//
 	// Check the TopologyCapability enum for the list of possible values.
 	TopologyCapability *string `protobuf:"bytes,144190696,opt,name=topology_capability,json=topologyCapability,proto3,oneof" json:"topology_capability,omitempty"`
 	unknownFields      protoimpl.UnknownFields
@@ -125123,28 +125225,23 @@ type InterconnectGroupsCreateMembersInterconnectInput struct {
 	Facility *string `protobuf:"bytes,501116579,opt,name=facility,proto3,oneof" json:"facility,omitempty"`
 	// Type of interconnect, which can take one of the following values:
 	//
-	//   - PARTNER: A partner-managed interconnection shared between
-	//     customers though a partner.
+	//    - PARTNER: A partner-managed interconnection shared between
+	//    customers though a partner.
+	//    - DEDICATED: A dedicated physical
+	//    interconnection with the customer.
 	//
-	//   - DEDICATED: A dedicated physical
-	//     interconnection with the customer.
-	//
-	//     Note that a value IT_PRIVATE
-	//
+	//  Note that a value IT_PRIVATE
 	// has been deprecated in favor of DEDICATED.
 	// Check the InterconnectType enum for the list of possible values.
 	InterconnectType *string `protobuf:"bytes,515165259,opt,name=interconnect_type,json=interconnectType,proto3,oneof" json:"interconnect_type,omitempty"`
 	// Type of link requested, which can take one of the following values:
 	//
-	//   - LINK_TYPE_ETHERNET_10G_LR: A 10G Ethernet with LR optics
+	//    - LINK_TYPE_ETHERNET_10G_LR: A 10G Ethernet with LR optics
+	//    - LINK_TYPE_ETHERNET_100G_LR: A 100G Ethernet with LR optics.
+	//    - LINK_TYPE_ETHERNET_400G_LR4: A 400G Ethernet with LR4
+	//    optics.
 	//
-	//   - LINK_TYPE_ETHERNET_100G_LR: A 100G Ethernet with LR optics.
-	//
-	//   - LINK_TYPE_ETHERNET_400G_LR4: A 400G Ethernet with LR4
-	//     optics.
-	//
-	//     Note that this field indicates the speed of each of the
-	//
+	//  Note that this field indicates the speed of each of the
 	// links in the bundle, not the speed of the entire bundle.
 	// Check the LinkType enum for the list of possible values.
 	LinkType *string `protobuf:"bytes,523207775,opt,name=link_type,json=linkType,proto3,oneof" json:"link_type,omitempty"`
@@ -125171,13 +125268,12 @@ type InterconnectGroupsCreateMembersInterconnectInput struct {
 	// Optional. List of features requested for this Interconnect connection,
 	// which can take one of the following values:
 	//
-	//   - IF_MACSEC: If specified, then the connection is created on MACsec
-	//     capable hardware ports. If not specified, non-MACsec capable ports will
-	//     also be considered.
-	//   - IF_CROSS_SITE_NETWORK: If specified, then the connection is created
-	//     exclusively for Cross-Site Networking. The connection can not be used for
-	//     Cross-Site Networking unless this feature is specified.
-	//
+	//    - IF_MACSEC: If specified, then the connection is created on MACsec
+	//    capable hardware ports. If not specified, non-MACsec capable ports will
+	//    also be considered.
+	//    - IF_CROSS_SITE_NETWORK: If specified, then the connection is created
+	//    exclusively for Cross-Site Networking. The connection can not be used for
+	//    Cross-Site Networking unless this feature is specified.
 	// Check the RequestedFeatures enum for the list of possible values.
 	RequestedFeatures []string `protobuf:"bytes,461240814,rep,name=requested_features,json=requestedFeatures,proto3" json:"requested_features,omitempty"`
 	// Target number of physical links in the link bundle, as requested by the
@@ -125772,18 +125868,16 @@ type InterconnectLocation struct {
 	// [Output only] List of features available at this InterconnectLocation,
 	// which can take one of the following values:
 	//
-	//   - IF_MACSEC
-	//   - IF_CROSS_SITE_NETWORK
-	//
+	//    - IF_MACSEC
+	//    - IF_CROSS_SITE_NETWORK
 	// Check the AvailableFeatures enum for the list of possible values.
 	AvailableFeatures []string `protobuf:"bytes,496344307,rep,name=available_features,json=availableFeatures,proto3" json:"available_features,omitempty"`
 	// [Output only] List of link types available at this InterconnectLocation,
 	// which can take one of the following values:
 	//
-	//   - LINK_TYPE_ETHERNET_10G_LR
-	//   - LINK_TYPE_ETHERNET_100G_LR
-	//   - LINK_TYPE_ETHERNET_400G_LR4
-	//
+	//    - LINK_TYPE_ETHERNET_10G_LR
+	//    - LINK_TYPE_ETHERNET_100G_LR
+	//    - LINK_TYPE_ETHERNET_400G_LR4
 	// Check the AvailableLinkTypes enum for the list of possible values.
 	AvailableLinkTypes []string `protobuf:"bytes,509504298,rep,name=available_link_types,json=availableLinkTypes,proto3" json:"available_link_types,omitempty"`
 	// [Output Only] Metropolitan area designator that indicates which city an
@@ -125793,12 +125887,11 @@ type InterconnectLocation struct {
 	// [Output Only] Continent for this location, which can take one of the
 	// following values:
 	//
-	//   - AFRICA
-	//   - ASIA_PAC
-	//   - EUROPE
-	//   - NORTH_AMERICA
-	//   - SOUTH_AMERICA
-	//
+	//    - AFRICA
+	//    - ASIA_PAC
+	//    - EUROPE
+	//    - NORTH_AMERICA
+	//    - SOUTH_AMERICA
 	// Check the Continent enum for the list of possible values.
 	Continent *string `protobuf:"bytes,133442996,opt,name=continent,proto3,oneof" json:"continent,omitempty"`
 	// Output only. [Output Only] Creation timestamp inRFC3339
@@ -125839,11 +125932,10 @@ type InterconnectLocation struct {
 	// [Output Only] The status of this InterconnectLocation, which can take one
 	// of the following values:
 	//
-	//   - CLOSED: The InterconnectLocation is closed and is unavailable for
-	//     provisioning new Interconnects.
-	//   - AVAILABLE: The InterconnectLocation is available for provisioning new
-	//     Interconnects.
-	//
+	//    - CLOSED: The InterconnectLocation is closed and is unavailable for
+	//    provisioning new Interconnects.
+	//    - AVAILABLE: The InterconnectLocation is available for provisioning new
+	//    Interconnects.
 	// Check the Status enum for the list of possible values.
 	Status *string `protobuf:"bytes,181260274,opt,name=status,proto3,oneof" json:"status,omitempty"`
 	// Output only. [Output Only] Reserved for future use.
@@ -126535,10 +126627,11 @@ type InterconnectOutageNotification struct {
 	// Form this outage is expected to take, which can take one of the following
 	// values:
 	//
-	//   - OUTAGE: The Interconnect may be completely out of service for
-	//     some or all of the specified window.
-	//   - PARTIAL_OUTAGE: Some circuits comprising the Interconnect as a whole
-	//     should remain up, but with reduced bandwidth.
+	//    - OUTAGE: The Interconnect may be completely out of service for
+	//    some or all of the specified window.
+	//    - PARTIAL_OUTAGE: Some circuits comprising the Interconnect as a whole
+	//    should remain up, but with reduced bandwidth.
+	//
 	//
 	// Note that the versions of this enum prefixed with "IT_" have been
 	// deprecated in favor of the unprefixed values.
@@ -126549,7 +126642,8 @@ type InterconnectOutageNotification struct {
 	// The party that generated this notification, which can take the following
 	// value:
 	//
-	//   - GOOGLE: this notification as generated by Google.
+	//    - GOOGLE: this notification as generated by Google.
+	//
 	//
 	// Note that the value of NSRC_GOOGLE has been deprecated in favor of
 	// GOOGLE.
@@ -126560,12 +126654,13 @@ type InterconnectOutageNotification struct {
 	StartTime *int64 `protobuf:"varint,37467274,opt,name=start_time,json=startTime,proto3,oneof" json:"start_time,omitempty"`
 	// State of this notification, which can take one of the following values:
 	//
-	//   - ACTIVE: This outage notification is active. The event could be in
-	//     the past, present, or future. See start_time and end_time for
-	//     scheduling.
-	//   - CANCELLED: The outage associated with this notification was cancelled
-	//     before the outage was due to start.
-	//   - COMPLETED: The outage associated with this notification is complete.
+	//    - ACTIVE: This outage notification is active. The event could be in
+	//    the past, present, or future. See start_time and end_time for
+	//    scheduling.
+	//    - CANCELLED: The outage associated with this notification was cancelled
+	//    before the outage was due to start.
+	//    - COMPLETED: The outage associated with this notification is complete.
+	//
 	//
 	// Note that the versions of this enum prefixed with "NS_" have been
 	// deprecated in favor of the unprefixed values.
@@ -126674,10 +126769,10 @@ type InterconnectParams struct {
 	// * {"tagKeys/333" : "tagValues/444", "tagKeys/123" : "tagValues/456"}
 	// * {"123/environment" : "production", "345/abc" : "xyz"}
 	// Note:
-	//   - Invalid combinations of ID & namespaced format is not supported. For
-	//     instance: {"123/environment" : "tagValues/444"} is invalid.
-	//   - Inconsistent format is not supported. For instance:
-	//     {"tagKeys/333" : "tagValues/444", "123/env" : "prod"} is invalid.
+	// * Invalid combinations of ID & namespaced format is not supported. For
+	//   instance: {"123/environment" : "tagValues/444"} is invalid.
+	// * Inconsistent format is not supported. For instance:
+	//   {"tagKeys/333" : "tagValues/444", "123/env" : "prod"} is invalid.
 	ResourceManagerTags map[string]string `protobuf:"bytes,377671164,rep,name=resource_manager_tags,json=resourceManagerTags,proto3" json:"resource_manager_tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields       protoimpl.UnknownFields
 	sizeCache           protoimpl.SizeCache
@@ -126743,12 +126838,11 @@ type InterconnectRemoteLocation struct {
 	// Output only. [Output Only] Continent for this location, which can take one of the
 	// following values:
 	//
-	//   - AFRICA
-	//   - ASIA_PAC
-	//   - EUROPE
-	//   - NORTH_AMERICA
-	//   - SOUTH_AMERICA
-	//
+	//    - AFRICA
+	//    - ASIA_PAC
+	//    - EUROPE
+	//    - NORTH_AMERICA
+	//    - SOUTH_AMERICA
 	// Check the Continent enum for the list of possible values.
 	Continent *string `protobuf:"bytes,133442996,opt,name=continent,proto3,oneof" json:"continent,omitempty"`
 	// Output only. [Output Only] Creation timestamp inRFC3339
@@ -126801,12 +126895,11 @@ type InterconnectRemoteLocation struct {
 	// Output only. [Output Only] The status of this InterconnectRemoteLocation, which can take
 	// one of the following values:
 	//
-	//   - CLOSED: The InterconnectRemoteLocation is closed and is unavailable
-	//     for provisioning new Cross-Cloud Interconnects.
-	//   - AVAILABLE: The
-	//     InterconnectRemoteLocation is available for provisioning new
-	//     Cross-Cloud Interconnects.
-	//
+	//    - CLOSED: The InterconnectRemoteLocation is closed and is unavailable
+	//    for provisioning new Cross-Cloud Interconnects.
+	//    - AVAILABLE: The
+	//    InterconnectRemoteLocation is available for provisioning new
+	//    Cross-Cloud Interconnects.
 	// Check the Status enum for the list of possible values.
 	Status        *string `protobuf:"bytes,181260274,opt,name=status,proto3,oneof" json:"status,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -127016,8 +127109,7 @@ type InterconnectRemoteLocationConstraints struct {
 	// The minimum and maximum value (inclusive) for the IPv4 subnet
 	// length.
 	//
-	//	For example, an  interconnectRemoteLocation for Azure has {min: 30,
-	//
+	//  For example, an  interconnectRemoteLocation for Azure has {min: 30,
 	// max:
 	// 30} because Azure requires /30 subnets.
 	//
@@ -149060,9 +149152,8 @@ type ListSubnetworksRequest struct {
 	// Defines the extra views returned back in the subnetwork resource.
 	// Supported values:
 	//
-	//   - WITH_UTILIZATION: Utilization data is included in the
-	//     response.
-	//
+	//    - WITH_UTILIZATION: Utilization data is included in the
+	//    response.
 	// Check the Views enum for the list of possible values.
 	Views         *string `protobuf:"bytes,112204398,opt,name=views,proto3,oneof" json:"views,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -152944,8 +153035,9 @@ type MachineImage struct {
 	// as a partial or full URL to the resource. For example, the following are
 	// valid values:
 	//
-	//   - https://www.googleapis.com/compute/v1/projects/project/zones/zone/instances/instance
-	//   - projects/project/zones/zone/instances/instance
+	//
+	//      - https://www.googleapis.com/compute/v1/projects/project/zones/zone/instances/instance
+	//    - projects/project/zones/zone/instances/instance
 	SourceInstance *string `protobuf:"bytes,396315705,opt,name=source_instance,json=sourceInstance,proto3,oneof" json:"source_instance,omitempty"`
 	// Output only. [Output Only] DEPRECATED: Please use instance_properties
 	// instead for source instance related properties. New properties will not be
@@ -153771,30 +153863,29 @@ type ManagedInstance struct {
 	// Output only. [Output Only] The current action that the managed instance group has
 	// scheduled for the instance. Possible values:
 	//
-	//   - NONE The instance is running, and the managed
-	//     instance group does not have any scheduled actions for this instance.
-	//   - CREATING The managed instance group is creating this
-	//     instance. If the group fails to create this instance, it will try again
-	//     until it is successful.
-	//   - CREATING_WITHOUT_RETRIES The managed instance group
-	//     is attempting to create this instance only once. If the group fails
-	//     to create this instance, it does not try again and the group'stargetSize value is decreased instead.
-	//   - RECREATING The managed instance group is recreating
-	//     this instance.
-	//   - DELETING The managed instance group is permanently
-	//     deleting this instance.
-	//   - ABANDONING The managed instance group is abandoning
-	//     this instance. The instance will be removed from the instance group
-	//     and from any target pools that are associated with this group.
-	//   - RESTARTING The managed instance group is restarting
-	//     the instance.
-	//   - REFRESHING The managed instance group is applying
-	//     configuration changes to the instance without stopping it. For example,
-	//     the group can update the target pool list for an instance without
-	//     stopping that instance.
-	//   - VERIFYING The managed instance group has created the
-	//     instance and it is in the process of being verified.
-	//
+	//    - NONE The instance is running, and the managed
+	//    instance group does not have any scheduled actions for this instance.
+	//    - CREATING The managed instance group is creating this
+	//    instance. If the group fails to create this instance, it will try again
+	//    until it is successful.
+	//    - CREATING_WITHOUT_RETRIES The managed instance group
+	//    is attempting to create this instance only once. If the group fails
+	//    to create this instance, it does not try again and the group'stargetSize value is decreased instead.
+	//    - RECREATING The managed instance group is recreating
+	//    this instance.
+	//    - DELETING The managed instance group is permanently
+	//    deleting this instance.
+	//    - ABANDONING The managed instance group is abandoning
+	//    this instance. The instance will be removed from the instance group
+	//    and from any target pools that are associated with this group.
+	//    - RESTARTING The managed instance group is restarting
+	//    the instance.
+	//    - REFRESHING The managed instance group is applying
+	//    configuration changes to the instance without stopping it. For example,
+	//    the group can update the target pool list for an instance without
+	//    stopping that instance.
+	//    - VERIFYING The managed instance group has created the
+	//    instance and it is in the process of being verified.
 	// Check the CurrentAction enum for the list of possible values.
 	CurrentAction *string `protobuf:"bytes,178475964,opt,name=current_action,json=currentAction,proto3,oneof" json:"current_action,omitempty"`
 	// Output only. [Output only] The unique identifier for this resource. This field is empty
@@ -154644,13 +154735,12 @@ type MetadataFilter struct {
 	// within the list of filterLabels and contributes toward the
 	// overall metadataFilter match.
 	//
-	//	Supported values are:
+	//  Supported values are:
 	//
-	//	  - MATCH_ANY: at least one of the filterLabels
-	//	  must have a matching label in the provided metadata.
-	//	  - MATCH_ALL: all filterLabels must have
-	//	  matching labels in the provided metadata.
-	//
+	//    - MATCH_ANY: at least one of the filterLabels
+	//    must have a matching label in the provided metadata.
+	//    - MATCH_ALL: all filterLabels must have
+	//    matching labels in the provided metadata.
 	// Check the FilterMatchCriteria enum for the list of possible values.
 	FilterMatchCriteria *string `protobuf:"bytes,239970368,opt,name=filter_match_criteria,json=filterMatchCriteria,proto3,oneof" json:"filter_match_criteria,omitempty"`
 	unknownFields       protoimpl.UnknownFields
@@ -154707,8 +154797,7 @@ type MetadataFilterLabelMatch struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Name of metadata label.
 	//
-	//	The name can have a maximum length of 1024 characters and must be at
-	//
+	//  The name can have a maximum length of 1024 characters and must be at
 	// least 1 character long.
 	Name *string `protobuf:"bytes,3373707,opt,name=name,proto3,oneof" json:"name,omitempty"`
 	// The value of the label must match the specified value.
@@ -155710,8 +155799,8 @@ type Network struct {
 	// This field can be set only at resource creation time. For example, the
 	// following are valid URLs:
 	//
-	//   - https://www.googleapis.com/compute/{api_version}/projects/{project_id}/global/networkProfiles/{network_profile_name}
-	//   - projects/{project_id}/global/networkProfiles/{network_profile_name}
+	//    - https://www.googleapis.com/compute/{api_version}/projects/{project_id}/global/networkProfiles/{network_profile_name}
+	//    - projects/{project_id}/global/networkProfiles/{network_profile_name}
 	NetworkProfile *string `protobuf:"bytes,173112472,opt,name=network_profile,json=networkProfile,proto3,oneof" json:"network_profile,omitempty"`
 	// Input only. [Input Only] Additional params passed with the request, but not persisted
 	// as part of resource payload.
@@ -155916,6 +156005,7 @@ type NetworkAttachment struct {
 	// Output only. [Output Only] An array of connections for all the producers connected
 	// to this network attachment.
 	ConnectionEndpoints []*NetworkAttachmentConnectedEndpoint `protobuf:"bytes,326078813,rep,name=connection_endpoints,json=connectionEndpoints,proto3" json:"connection_endpoints,omitempty"`
+	//
 	// Check the ConnectionPreference enum for the list of possible values.
 	ConnectionPreference *string `protobuf:"bytes,285818076,opt,name=connection_preference,json=connectionPreference,proto3,oneof" json:"connection_preference,omitempty"`
 	// Output only. [Output Only] Creation timestamp inRFC3339
@@ -158191,9 +158281,10 @@ type NetworkInterface struct {
 	// If you specify this property, you can specify the network as
 	// a full or partial URL. For example, the following are all valid URLs:
 	//
-	//   - https://www.googleapis.com/compute/v1/projects/project/global/networks/network
-	//   - projects/project/global/networks/network
-	//   - global/networks/default
+	//
+	//       - https://www.googleapis.com/compute/v1/projects/project/global/networks/network
+	//       - projects/project/global/networks/network
+	//       - global/networks/default
 	Network *string `protobuf:"bytes,232872494,opt,name=network,proto3,oneof" json:"network,omitempty"`
 	// The URL of the network attachment that this interface should connect
 	// to in the following format:
@@ -158233,8 +158324,9 @@ type NetworkInterface struct {
 	// field, you can specify the subnetwork as a full or partial URL. For
 	// example, the following are all valid URLs:
 	//
-	//   - https://www.googleapis.com/compute/v1/projects/project/regions/region/subnetworks/subnetwork
-	//   - regions/region/subnetworks/subnetwork
+	//
+	//       - https://www.googleapis.com/compute/v1/projects/project/regions/region/subnetworks/subnetwork
+	//    - regions/region/subnetworks/subnetwork
 	Subnetwork *string `protobuf:"bytes,307827694,opt,name=subnetwork,proto3,oneof" json:"subnetwork,omitempty"`
 	// VLAN tag of a dynamic network interface, must be  an integer in the range
 	// from 2 to 255 inclusively.
@@ -158536,8 +158628,8 @@ type NetworkParams struct {
 	// * {"tagKeys/333" : "tagValues/444", "tagKeys/123" : "tagValues/456"}
 	// * {"123/environment" : "production", "345/abc" : "xyz"}
 	// Note:
-	//   - Invalid combinations of ID & namespaced format is not supported. For
-	//     instance: {"123/environment" : "tagValues/444"} is invalid.
+	// * Invalid combinations of ID & namespaced format is not supported. For
+	//   instance: {"123/environment" : "tagValues/444"} is invalid.
 	ResourceManagerTags map[string]string `protobuf:"bytes,377671164,rep,name=resource_manager_tags,json=resourceManagerTags,proto3" json:"resource_manager_tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields       protoimpl.UnknownFields
 	sizeCache           protoimpl.SizeCache
@@ -158992,6 +159084,7 @@ func (x *NetworkPeeringConnectionStatusTrafficConfiguration) GetStackType() stri
 
 type NetworkPerformanceConfig struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
+	//
 	// Check the TotalEgressBandwidthTier enum for the list of possible values.
 	TotalEgressBandwidthTier *string `protobuf:"bytes,130109439,opt,name=total_egress_bandwidth_tier,json=totalEgressBandwidthTier,proto3,oneof" json:"total_egress_bandwidth_tier,omitempty"`
 	unknownFields            protoimpl.UnknownFields
@@ -159167,6 +159260,7 @@ func (x *NetworkProfile) GetSelfLinkWithId() string {
 type NetworkProfileLocation struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Name  *string                `protobuf:"bytes,3373707,opt,name=name,proto3,oneof" json:"name,omitempty"`
+	//
 	// Check the Scope enum for the list of possible values.
 	Scope         *string `protobuf:"bytes,109264468,opt,name=scope,proto3,oneof" json:"scope,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -159306,6 +159400,7 @@ type NetworkProfileNetworkFeatures struct {
 	// Specifies whether VPN creation is allowed.
 	// Check the AllowVpn enum for the list of possible values.
 	AllowVpn *string `protobuf:"bytes,372363006,opt,name=allow_vpn,json=allowVpn,proto3,oneof" json:"allow_vpn,omitempty"`
+	//
 	// Check the FirewallPolicyTypes enum for the list of possible values.
 	FirewallPolicyTypes []string `protobuf:"bytes,390742027,rep,name=firewall_policy_types,json=firewallPolicyTypes,proto3" json:"firewall_policy_types,omitempty"`
 	// If set, limits the interface types that the network supports. If
@@ -159690,12 +159785,16 @@ func (x *NetworkProfileNetworkFeaturesPredefinedSubnetworkRange) GetNamePrefix()
 
 type NetworkProfileProfileType struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
+	//
 	// Check the NetworkType enum for the list of possible values.
 	NetworkType *string `protobuf:"bytes,517413547,opt,name=network_type,json=networkType,proto3,oneof" json:"network_type,omitempty"`
+	//
 	// Check the RdmaSubtype enum for the list of possible values.
 	RdmaSubtype *string `protobuf:"bytes,82019713,opt,name=rdma_subtype,json=rdmaSubtype,proto3,oneof" json:"rdma_subtype,omitempty"`
+	//
 	// Check the UllSubtype enum for the list of possible values.
 	UllSubtype *string `protobuf:"bytes,94311408,opt,name=ull_subtype,json=ullSubtype,proto3,oneof" json:"ull_subtype,omitempty"`
+	//
 	// Check the VpcSubtype enum for the list of possible values.
 	VpcSubtype    *string `protobuf:"bytes,356623396,opt,name=vpc_subtype,json=vpcSubtype,proto3,oneof" json:"vpc_subtype,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -160463,6 +160562,7 @@ type NodeGroup struct {
 	ShareSettings *ShareSettings `protobuf:"bytes,266668163,opt,name=share_settings,json=shareSettings,proto3,oneof" json:"share_settings,omitempty"`
 	// Output only. [Output Only] The total number of nodes in the node group.
 	Size *int32 `protobuf:"varint,3530753,opt,name=size,proto3,oneof" json:"size,omitempty"`
+	//
 	// Check the Status enum for the list of possible values.
 	Status *string `protobuf:"bytes,181260274,opt,name=status,proto3,oneof" json:"status,omitempty"`
 	// Output only. [Output Only] The name of the zone where the node group resides,
@@ -160972,6 +161072,7 @@ type NodeGroupNode struct {
 	ServerBinding *ServerBinding `protobuf:"bytes,208179593,opt,name=server_binding,json=serverBinding,proto3,oneof" json:"server_binding,omitempty"`
 	// Server ID associated with this node.
 	ServerId *string `protobuf:"bytes,339433367,opt,name=server_id,json=serverId,proto3,oneof" json:"server_id,omitempty"`
+	//
 	// Check the Status enum for the list of possible values.
 	Status *string `protobuf:"bytes,181260274,opt,name=status,proto3,oneof" json:"status,omitempty"`
 	// Output only. Total amount of available resources on the node.
@@ -161540,11 +161641,13 @@ type NodeTemplate struct {
 	SelfLink *string `protobuf:"bytes,456214797,opt,name=self_link,json=selfLink,proto3,oneof" json:"self_link,omitempty"`
 	// Sets the binding properties for the physical server. Valid values include:
 	//
-	//   - *[Default]* RESTART_NODE_ON_ANY_SERVER:
-	//     Restarts VMs on any available
-	//     physical server
-	//   - RESTART_NODE_ON_MINIMAL_SERVER: Restarts VMs on the same
-	//     physical server whenever possible
+	//    - *[Default]* RESTART_NODE_ON_ANY_SERVER:
+	//    Restarts VMs on any available
+	//    physical server
+	//    - RESTART_NODE_ON_MINIMAL_SERVER: Restarts VMs on the same
+	//    physical server whenever possible
+	//
+	//
 	//
 	// See Sole-tenant
 	// node options for more information.
@@ -170169,11 +170272,11 @@ type PatchSubnetworkRequest struct {
 	// time allowed to drain connections from the current ACTIVE subnetwork
 	// to the current BACKUP subnetwork. The drain timeout is only applicable
 	// when the following conditions are true:
-	//   - the subnetwork being patched has purpose = INTERNAL_HTTPS_LOAD_BALANCER
-	//   - the subnetwork being patched has role = BACKUP
-	//   - the patch request is setting the role to ACTIVE. Note that after this
-	//     patch operation the roles of the ACTIVE and BACKUP subnetworks will be
-	//     swapped.
+	//  - the subnetwork being patched has purpose = INTERNAL_HTTPS_LOAD_BALANCER
+	//  - the subnetwork being patched has role = BACKUP
+	//  - the patch request is setting the role to ACTIVE. Note that after this
+	//    patch operation the roles of the ACTIVE and BACKUP subnetworks will be
+	//    swapped.
 	DrainTimeoutSeconds *int32 `protobuf:"varint,357707098,opt,name=drain_timeout_seconds,json=drainTimeoutSeconds,proto3,oneof" json:"drain_timeout_seconds,omitempty"`
 	// Project ID for this request.
 	Project string `protobuf:"bytes,227560217,opt,name=project,proto3" json:"project,omitempty"`
@@ -170743,10 +170846,11 @@ type PathMatcher struct {
 	// For example, consider a UrlMap with the following
 	// configuration:
 	//
-	//   - UrlMap.defaultCustomErrorResponsePolicy is configured
-	//     with policies for 5xx and 4xx errors
-	//   - A RouteRule for /coming_soon/ is configured for the
-	//     error code 404.
+	//
+	//      - UrlMap.defaultCustomErrorResponsePolicy is configured
+	//      with policies for 5xx and 4xx errors
+	//      - A RouteRule for /coming_soon/ is configured for the
+	//      error code 404.
 	//
 	// If the request is for www.myotherdomain.com and a404 is encountered, the policy underUrlMap.defaultCustomErrorResponsePolicy takes effect. If a404 response is encountered for the requestwww.example.com/current_events/, the pathMatcher's policy
 	// takes effect. If however, the request forwww.example.com/coming_soon/ encounters a 404,
@@ -170770,8 +170874,10 @@ type PathMatcher struct {
 	// header transformations, before forwarding the request to the
 	// selected backend.
 	//
+	//
 	// Only one of defaultUrlRedirect, defaultService
 	// or defaultRouteAction.weightedBackendService can be set.
+	//
 	//
 	// URL maps for classic Application Load Balancers only support
 	// the urlRewrite action within a path matcher'sdefaultRouteAction.
@@ -170781,28 +170887,35 @@ type PathMatcher struct {
 	// matched. For example, the
 	// following are all valid URLs to a BackendService resource:
 	//
-	//   - https://www.googleapis.com/compute/v1/projects/project/global/backendServices/backendService
-	//   - compute/v1/projects/project/global/backendServices/backendService
-	//   - global/backendServices/backendService
+	//
+	//      - https://www.googleapis.com/compute/v1/projects/project/global/backendServices/backendService
+	//      - compute/v1/projects/project/global/backendServices/backendService
+	//      - global/backendServices/backendService
+	//
 	//
 	// If defaultRouteAction is also specified, advanced
 	// routing actions, such as URL rewrites, take effect before sending the
 	// request to the backend.
 	//
+	//
 	// Only one of defaultUrlRedirect, defaultService
 	// or defaultRouteAction.weightedBackendService can be set.
+	//
 	//
 	// Authorization requires one or more of the following Google IAM permissions on the
 	// specified resource default_service:
 	//
-	//   - compute.backendBuckets.use
-	//   - compute.backendServices.use
+	//
+	//       - compute.backendBuckets.use
+	//       - compute.backendServices.use
 	DefaultService *string `protobuf:"bytes,370242231,opt,name=default_service,json=defaultService,proto3,oneof" json:"default_service,omitempty"`
 	// When none of the specified pathRules orrouteRules match, the request is redirected to a URL specified
 	// by defaultUrlRedirect.
 	//
+	//
 	// Only one of defaultUrlRedirect, defaultService
 	// or defaultRouteAction.weightedBackendService can be set.
+	//
 	//
 	// Not supported when the URL map is bound to a target gRPC proxy.
 	DefaultUrlRedirect *HttpRedirectAction `protobuf:"bytes,359503338,opt,name=default_url_redirect,json=defaultUrlRedirect,proto3,oneof" json:"default_url_redirect,omitempty"`
@@ -170812,7 +170925,7 @@ type PathMatcher struct {
 	// Specifies changes to request and response headers that need to take effect
 	// for the selected backend service.
 	//
-	// # HeaderAction specified here are applied after the matchingHttpRouteRule HeaderAction and before theHeaderAction in the UrlMap
+	// HeaderAction specified here are applied after the matchingHttpRouteRule HeaderAction and before theHeaderAction in the UrlMap
 	//
 	// HeaderAction is not supported for load balancers
 	// that have
@@ -170955,10 +171068,11 @@ type PathRule struct {
 	//
 	// For example, consider a UrlMap with the following configuration:
 	//
-	//   - UrlMap.defaultCustomErrorResponsePolicy are configured
-	//     with policies for 5xx and 4xx errors
-	//   - A PathRule for /coming_soon/ is configured for the error
-	//     code 404.
+	//
+	//      - UrlMap.defaultCustomErrorResponsePolicy are configured
+	//      with policies for 5xx and 4xx errors
+	//      - A PathRule for /coming_soon/ is configured for the error
+	//      code 404.
 	//
 	// If the request is for www.myotherdomain.com and a404 is encountered, the policy underUrlMap.defaultCustomErrorResponsePolicy takes effect. If a404 response is encountered for the requestwww.example.com/current_events/, the pathMatcher's policy
 	// takes effect. If however, the request forwww.example.com/coming_soon/ encounters a 404,
@@ -170980,7 +171094,9 @@ type PathRule struct {
 	// transformations, before forwarding the request to the selected
 	// backend.
 	//
+	//
 	// Only one of urlRedirect, service orrouteAction.weightedBackendService can be set.
+	//
 	//
 	// URL maps for classic Application Load Balancers only support
 	// the urlRewrite action within a path rule'srouteAction.
@@ -170990,12 +171106,15 @@ type PathRule struct {
 	// also specified, advanced routing actions, such as URL rewrites,
 	// take effect before sending the request to the backend.
 	//
+	//
 	// Only one of urlRedirect, service orrouteAction.weightedBackendService can be set.
 	Service *string `protobuf:"bytes,373540533,opt,name=service,proto3,oneof" json:"service,omitempty"`
 	// When a path pattern is matched, the request is redirected to a URL
 	// specified by urlRedirect.
 	//
+	//
 	// Only one of urlRedirect, service orrouteAction.weightedBackendService can be set.
+	//
 	//
 	// Not supported when the URL map is bound to a target gRPC proxy.
 	UrlRedirect   *HttpRedirectAction `protobuf:"bytes,405147820,opt,name=url_redirect,json=urlRedirect,proto3,oneof" json:"url_redirect,omitempty"`
@@ -171725,6 +171844,7 @@ type PeriodicPartialMaintenanceSchedule struct {
 	// The target resource that the maintenance window is for.
 	// For example, "projects/my-project/zones/us-central1-a".
 	TargetResource *string `protobuf:"bytes,467318524,opt,name=target_resource,json=targetResource,proto3,oneof" json:"target_resource,omitempty"`
+	//
 	// Check the Type enum for the list of possible values.
 	Type *string `protobuf:"bytes,3575610,opt,name=type,proto3,oneof" json:"type,omitempty"`
 	// The end civil timestamp of the window (not inclusive).
@@ -171912,11 +172032,11 @@ type Policy struct {
 	// Any operation that affects conditional role bindings must specify version
 	// `3`. This requirement applies to the following operations:
 	//
-	//   - Getting a policy that includes a conditional role binding
-	//   - Adding a conditional role binding to a policy
-	//   - Changing a conditional role binding in a policy
-	//   - Removing any role binding, with or without a condition, from a policy
-	//     that includes conditions
+	// * Getting a policy that includes a conditional role binding
+	// * Adding a conditional role binding to a policy
+	// * Changing a conditional role binding in a policy
+	// * Removing any role binding, with or without a condition, from a policy
+	//   that includes conditions
 	//
 	// **Important:** If you use IAM Conditions, you must include the `etag` field
 	// whenever you call `setIamPolicy`. If you omit this field, then IAM allows
@@ -173418,14 +173538,14 @@ type PublicAdvertisedPrefix struct {
 	// Specifies how child public delegated prefix will be scoped. It could
 	// be one of following values:
 	//
-	//   - `REGIONAL`: The public delegated prefix is regional only. The
-	//     provisioning will take a few minutes.
-	//   - `GLOBAL`: The public delegated prefix is global only. The
-	//     provisioning will take ~4 weeks.
-	//   - `GLOBAL_AND_REGIONAL` [output only]: The public delegated prefixes is
-	//     BYOIP V1 legacy prefix. This is output only value and no longer
-	//     supported in BYOIP V2.
 	//
+	//      - `REGIONAL`: The public delegated prefix is regional only. The
+	//      provisioning will take a few minutes.
+	//      - `GLOBAL`: The public delegated prefix is global only. The
+	//      provisioning will take ~4 weeks.
+	//      - `GLOBAL_AND_REGIONAL` [output only]: The public delegated prefixes is
+	//       BYOIP V1 legacy prefix. This is output only value and no longer
+	//       supported in BYOIP V2.
 	// Check the PdpScope enum for the list of possible values.
 	PdpScope *string `protobuf:"bytes,524264785,opt,name=pdp_scope,json=pdpScope,proto3,oneof" json:"pdp_scope,omitempty"`
 	// Output only. [Output Only] The list of public delegated prefixes that exist for this
@@ -173437,15 +173557,15 @@ type PublicAdvertisedPrefix struct {
 	SharedSecret *string `protobuf:"bytes,381932490,opt,name=shared_secret,json=sharedSecret,proto3,oneof" json:"shared_secret,omitempty"`
 	// The status of the public advertised prefix. Possible values include:
 	//
-	//   - `INITIAL`: RPKI validation is complete.
-	//   - `PTR_CONFIGURED`: User has configured the PTR.
-	//   - `VALIDATED`: Reverse DNS lookup is successful.
-	//   - `REVERSE_DNS_LOOKUP_FAILED`: Reverse DNS lookup failed.
-	//   - `PREFIX_CONFIGURATION_IN_PROGRESS`: The prefix is being
-	//     configured.
-	//   - `PREFIX_CONFIGURATION_COMPLETE`: The prefix is fully configured.
-	//   - `PREFIX_REMOVAL_IN_PROGRESS`: The prefix is being removed.
 	//
+	//      - `INITIAL`: RPKI validation is complete.
+	//      - `PTR_CONFIGURED`: User has configured the PTR.
+	//      - `VALIDATED`: Reverse DNS lookup is successful.
+	//      - `REVERSE_DNS_LOOKUP_FAILED`: Reverse DNS lookup failed.
+	//      - `PREFIX_CONFIGURATION_IN_PROGRESS`: The prefix is being
+	//      configured.
+	//      - `PREFIX_CONFIGURATION_COMPLETE`: The prefix is fully configured.
+	//      - `PREFIX_REMOVAL_IN_PROGRESS`: The prefix is being removed.
 	// Check the Status enum for the list of possible values.
 	Status        *string `protobuf:"bytes,181260274,opt,name=status,proto3,oneof" json:"status,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -173694,10 +173814,9 @@ type PublicAdvertisedPrefixPublicDelegatedPrefix struct {
 	// the prefix is global.
 	Region *string `protobuf:"bytes,138946292,opt,name=region,proto3,oneof" json:"region,omitempty"`
 	// The status of the public delegated prefix. Possible values are:
-	//
-	//	INITIALIZING: The public delegated prefix is being initialized and
-	//	  addresses cannot be created yet.
-	//	ANNOUNCED: The public delegated prefix is active.
+	//   INITIALIZING: The public delegated prefix is being initialized and
+	//     addresses cannot be created yet.
+	//   ANNOUNCED: The public delegated prefix is active.
 	Status        *string `protobuf:"bytes,181260274,opt,name=status,proto3,oneof" json:"status,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -173842,19 +173961,19 @@ type PublicDelegatedPrefix struct {
 	//
 	// The supported values are:
 	//
-	//   - APPLICATION_AND_PROXY_LOAD_BALANCERS: The global public
-	//     delegated prefix can only be used by Global External Application and
-	//     Proxy Load Balancers to allocate addresses for forwarding rules. This is
-	//     the default value.
-	//   - PASSTHROUGH_LOAD_BALANCER_AVAILABILITY_GROUP0: The
-	//     global public delegated prefix can only be used by Global External
-	//     Passthrough Network Load Balancers to allocate Availability Group 0
-	//     addresses for forwarding rules.
-	//   - PASSTHROUGH_LOAD_BALANCER_AVAILABILITY_GROUP1: The
-	//     global public delegated prefix can only be used by Global External
-	//     Passthrough Network Load Balancers to allocate Availability Group 1
-	//     addresses for forwarding rules.
 	//
+	//      - APPLICATION_AND_PROXY_LOAD_BALANCERS: The global public
+	//      delegated prefix can only be used by Global External Application and
+	//      Proxy Load Balancers to allocate addresses for forwarding rules. This is
+	//      the default value.
+	//      - PASSTHROUGH_LOAD_BALANCER_AVAILABILITY_GROUP0: The
+	//      global public delegated prefix can only be used by Global External
+	//      Passthrough Network Load Balancers to allocate Availability Group 0
+	//      addresses for forwarding rules.
+	//      - PASSTHROUGH_LOAD_BALANCER_AVAILABILITY_GROUP1: The
+	//      global public delegated prefix can only be used by Global External
+	//      Passthrough Network Load Balancers to allocate Availability Group 1
+	//      addresses for forwarding rules.
 	// Check the Purpose enum for the list of possible values.
 	Purpose *string `protobuf:"bytes,316407070,opt,name=purpose,proto3,oneof" json:"purpose,omitempty"`
 	// Output only. [Output Only] URL of the region where the public delegated prefix resides.
@@ -173867,15 +173986,15 @@ type PublicDelegatedPrefix struct {
 	// [Output Only] The status of the public delegated prefix, which can be one
 	// of following values:
 	//
-	//   - `INITIALIZING` The public delegated prefix is being initialized and
-	//     addresses cannot be created yet.
-	//   - `READY_TO_ANNOUNCE` The public delegated prefix is a live migration
-	//     prefix and is active.
-	//   - `ANNOUNCED` The public delegated prefix is announced and ready to
-	//     use.
-	//   - `DELETING` The public delegated prefix is being deprovsioned.
-	//   - `ACTIVE` The public delegated prefix is ready to use.
 	//
+	//      - `INITIALIZING` The public delegated prefix is being initialized and
+	//      addresses cannot be created yet.
+	//      - `READY_TO_ANNOUNCE` The public delegated prefix is a live migration
+	//      prefix and is active.
+	//      - `ANNOUNCED` The public delegated prefix is announced and ready to
+	//      use.
+	//      - `DELETING` The public delegated prefix is being deprovsioned.
+	//      - `ACTIVE` The public delegated prefix is ready to use.
 	// Check the Status enum for the list of possible values.
 	Status        *string `protobuf:"bytes,181260274,opt,name=status,proto3,oneof" json:"status,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -174536,8 +174655,7 @@ type QuotaExceededInfo struct {
 	// The map holding related quota dimensions.
 	Dimensions map[string]string `protobuf:"bytes,414334925,rep,name=dimensions,proto3" json:"dimensions,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// Future quota limit being rolled out. The limit's unit depends on the quota
-	//
-	//	type or metric.
+	//  type or metric.
 	FutureLimit *float64 `protobuf:"fixed64,456564287,opt,name=future_limit,json=futureLimit,proto3,oneof" json:"future_limit,omitempty"`
 	// Current effective quota limit. The limit's unit depends on the quota type
 	// or metric.
@@ -174638,11 +174756,10 @@ type QuotaStatusWarning struct {
 	// value format. For example:
 	//
 	// "data": [
-	//
-	//	{
-	//	 "key": "scope",
-	//	 "value": "zones/us-east1-d"
-	//	}]
+	//   {
+	//    "key": "scope",
+	//    "value": "zones/us-east1-d"
+	//   }]
 	Data []*Data `protobuf:"bytes,3076010,rep,name=data,proto3" json:"data,omitempty"`
 	// [Output Only] A human-readable description of the warning code.
 	Message       *string `protobuf:"bytes,418054151,opt,name=message,proto3,oneof" json:"message,omitempty"`
@@ -174716,18 +174833,20 @@ type RawDisk struct {
 	// disk image archive is stored.
 	// The following are valid formats:
 	//
-	//   - https://storage.googleapis.com/bucket_name/image_archive_name
-	//   - https://storage.googleapis.com/bucket_name/folder_name/image_archive_name
-	//   - projects/project/locations/location/repositories/repo/packages/package/versions/version_id
-	//   - projects/project/locations/location/repositories/repo/packages/package/versions/version_id@dirsum_sha256:hex_value
+	//    - https://storage.googleapis.com/bucket_name/image_archive_name
+	//    - https://storage.googleapis.com/bucket_name/folder_name/image_archive_name
+	//    - projects/project/locations/location/repositories/repo/packages/package/versions/version_id
+	//    - projects/project/locations/location/repositories/repo/packages/package/versions/version_id@dirsum_sha256:hex_value
+	//
+	//
 	//
 	// In order to create an image, you must provide the full or partial URL of
 	// one of the following:
 	//
-	//   - The rawDisk.source URL
-	//   - The sourceDisk URL
-	//   - The sourceImage URL
-	//   - The sourceSnapshot URL
+	//    - The rawDisk.source URL
+	//    - The sourceDisk URL
+	//    - The sourceImage URL
+	//    - The sourceSnapshot URL
 	Source        *string `protobuf:"bytes,177235995,opt,name=source,proto3,oneof" json:"source,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -175002,7 +175121,8 @@ type Reference struct {
 	// A description of the reference type with no implied semantics. Possible
 	// values include:
 	//
-	//  1. MEMBER_OF
+	//
+	//     1. MEMBER_OF
 	ReferenceType *string `protobuf:"bytes,247521198,opt,name=reference_type,json=referenceType,proto3,oneof" json:"reference_type,omitempty"`
 	// URL of the resource which refers to the target.
 	Referrer *string `protobuf:"bytes,351173663,opt,name=referrer,proto3,oneof" json:"referrer,omitempty"`
@@ -175076,31 +175196,27 @@ type RegexRewrite struct {
 	// Required. The regular expression used to match against the URL path.
 	// It uses RE2 syntax with the following constraints:
 	//
-	//   - Any single character operators
 	//
-	//   - Groups are allowed to have only submatch operator inside
+	//      - Any single character operators
+	//      - Groups are allowed to have only submatch operator inside
+	//      - Groups are allowed only without any char repetition, e.g.
+	//      .*
+	//      - Any char repetition, e.g. .*, is
+	//      only allowed to be used in a single regex together with:
 	//
-	//   - Groups are allowed only without any char repetition, e.g.
-	//     .*
 	//
-	//   - Any char repetition, e.g. .*, is
-	//     only allowed to be used in a single regex together with:
+	//             - Empty string operators
+	//             - Other repetitions
+	//             - Ranges
+	//             - Repetitions of ranges
 	//
-	//   - Empty string operators
 	//
-	//   - Other repetitions
+	//      - Ranges are only allowed to have:
 	//
-	//   - Ranges
 	//
-	//   - Repetitions of ranges
-	//
-	//   - Ranges are only allowed to have:
-	//
-	//   - Character range
-	//
-	//   - Digits range
-	//
-	//   - Symbols listed in characters allowed for ranges
+	//             - Character range
+	//             - Digits range
+	//             - Symbols listed in characters allowed for ranges
 	PathPattern *string `protobuf:"bytes,316473718,opt,name=path_pattern,json=pathPattern,proto3,oneof" json:"path_pattern,omitempty"`
 	// Required. Required when path pattern is specified. Used to rewrite matching parts of
 	// the path.
@@ -175316,8 +175432,9 @@ type RegionAddressesMoveRequest struct {
 	// The URL of the destination address to move to. This can be a full or
 	// partial URL. For example, the following are all valid URLs to a address:
 	//
-	//   - https://www.googleapis.com/compute/v1/projects/project/regions/region/addresses/address
-	//   - projects/project/regions/region/addresses/address
+	//    - https://www.googleapis.com/compute/v1/projects/project/regions/region/addresses/address
+	//    - projects/project/regions/region/addresses/address
+	//
 	//
 	// Note that destination project must be different from the source project. So/regions/region/addresses/address is not valid partial url.
 	DestinationAddress *string `protobuf:"bytes,371693763,opt,name=destination_address,json=destinationAddress,proto3,oneof" json:"destination_address,omitempty"`
@@ -175566,7 +175683,9 @@ type RegionDiskUpdateKmsKeyRequest struct {
 	//
 	// The KMS key can be provided in the following formats:
 	//
-	//   - projects/project_id/locations/location/keyRings/key_ring/cryptoKeys/key
+	//
+	//      - projects/project_id/locations/location/keyRings/key_ring/cryptoKeys/key
+	//
 	//
 	// Where project is the project ID or
 	// project number.
@@ -175753,23 +175872,24 @@ type RegionDisksStartAsyncReplicationRequest struct {
 	// You can provide this as a partial or full URL to the resource. For example,
 	// the following are valid values:
 	//
-	//	-
-	//	  https://www.googleapis.com/compute/v1/projects/project/zones/zone/disks/disk
 	//
-	//	-
-	//	  https://www.googleapis.com/compute/v1/projects/project/regions/region/disks/disk
+	//      -
+	//        https://www.googleapis.com/compute/v1/projects/project/zones/zone/disks/disk
 	//
-	//	-
-	//	  projects/project/zones/zone/disks/disk
+	//      -
+	//        https://www.googleapis.com/compute/v1/projects/project/regions/region/disks/disk
 	//
-	//	-
-	//	  projects/project/regions/region/disks/disk
+	//      -
+	//        projects/project/zones/zone/disks/disk
 	//
-	//	-
-	//	  zones/zone/disks/disk
+	//      -
+	//        projects/project/regions/region/disks/disk
 	//
-	//	-
-	//	  regions/region/disks/disk
+	//      -
+	//        zones/zone/disks/disk
+	//
+	//      -
+	//        regions/region/disks/disk
 	AsyncSecondaryDisk *string `protobuf:"bytes,131645867,opt,name=async_secondary_disk,json=asyncSecondaryDisk,proto3,oneof" json:"async_secondary_disk,omitempty"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
@@ -176316,14 +176436,16 @@ type RegionInstanceGroupManagersApplyUpdatesRequest struct {
 	// The minimal action that you want to perform on each instance during the
 	// update:
 	//
-	//   - REPLACE: At minimum, delete the instance and create it
-	//     again.
-	//   - RESTART: Stop the instance and start it
-	//     again.
-	//   - REFRESH: Do not stop the instance and limit
-	//     disruption as much as possible.
-	//   - NONE: Do not
-	//     disrupt the instance at all.
+	//
+	//      - REPLACE: At minimum, delete the instance and create it
+	//      again.
+	//    - RESTART: Stop the instance and start it
+	//      again.
+	//    - REFRESH: Do not stop the instance and limit
+	//      disruption as much as possible.
+	//    - NONE: Do not
+	//      disrupt the instance at all.
+	//
 	//
 	// By default, the minimum action is NONE. If your update
 	// requires a more disruptive action than you set with this flag, the
@@ -176333,12 +176455,14 @@ type RegionInstanceGroupManagersApplyUpdatesRequest struct {
 	// The most disruptive action that you want to perform on each instance during
 	// the update:
 	//
-	//   - REPLACE: Delete the instance and create it again.
-	//   - RESTART: Stop the instance and start it again.
-	//   - REFRESH: Do not stop the instance and limit disruption
-	//     as much as possible.
-	//   - NONE: Do not disrupt the
-	//     instance at all.
+	//
+	//      - REPLACE: Delete the instance and create it again.
+	//      - RESTART: Stop the instance and start it again.
+	//      - REFRESH: Do not stop the instance and limit disruption
+	//      as much as possible.
+	//    - NONE: Do not disrupt the
+	//      instance at all.
+	//
 	//
 	// By default, the most disruptive allowed action is REPLACE. If
 	// your update requires a more disruptive action than you set with this flag,
@@ -177733,7 +177857,8 @@ type RegionSnapshotUpdateKmsKeyRequest struct {
 	//
 	// The KMS key can be provided in the following formats:
 	//
-	//   - projects/project_id/locations/region/keyRings/region/cryptoKeys/key
+	//
+	//      - projects/project_id/locations/region/keyRings/region/cryptoKeys/key
 	KmsKeyName    *string `protobuf:"bytes,484373913,opt,name=kms_key_name,json=kmsKeyName,proto3,oneof" json:"kms_key_name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -179994,6 +180119,7 @@ type Reservation struct {
 	// Output only. [Output Only] Full or partial URL to a parent commitment. This field
 	// displays for reservations that are tied to a commitment.
 	Commitment *string `protobuf:"bytes,482134805,opt,name=commitment,proto3,oneof" json:"commitment,omitempty"`
+	//
 	// Check the ConfidentialComputeType enum for the list of possible values.
 	ConfidentialComputeType *string `protobuf:"bytes,386447257,opt,name=confidential_compute_type,json=confidentialComputeType,proto3,oneof" json:"confidential_compute_type,omitempty"`
 	// Output only. [Output Only] Creation timestamp inRFC3339
@@ -180003,8 +180129,7 @@ type Reservation struct {
 	// automatically delete this resource.
 	DeleteAfterDuration *Duration `protobuf:"bytes,323997099,opt,name=delete_after_duration,json=deleteAfterDuration,proto3,oneof" json:"delete_after_duration,omitempty"`
 	// Absolute time in future when the reservation will be
-	//
-	//	auto-deleted by Compute Engine. Timestamp is represented inRFC3339 text format.
+	//  auto-deleted by Compute Engine. Timestamp is represented inRFC3339 text format.
 	DeleteAtTime *string `protobuf:"bytes,83294405,opt,name=delete_at_time,json=deleteAtTime,proto3,oneof" json:"delete_at_time,omitempty"`
 	// Specifies the deployment strategy for this reservation.
 	// Check the DeploymentType enum for the list of possible values.
@@ -180080,13 +180205,13 @@ type Reservation struct {
 	SpecificReservationRequired *bool `protobuf:"varint,226550687,opt,name=specific_reservation_required,json=specificReservationRequired,proto3,oneof" json:"specific_reservation_required,omitempty"`
 	// Output only. [Output Only] The status of the reservation.
 	//
-	//   - CREATING: Reservation resources are being
-	//     allocated.
-	//   - READY: Reservation resources have been allocated,
-	//     and the reservation is ready for use.
-	//   - DELETING: Reservation deletion is in progress.
-	//   - UPDATING: Reservation update is in progress.
 	//
+	//      - CREATING: Reservation resources are being
+	//        allocated.
+	//      - READY: Reservation resources have been allocated,
+	//        and the reservation is ready for use.
+	//      - DELETING: Reservation deletion is in progress.
+	//      - UPDATING: Reservation update is in progress.
 	// Check the Status enum for the list of possible values.
 	Status *string `protobuf:"bytes,181260274,opt,name=status,proto3,oneof" json:"status,omitempty"`
 	// Zone in which the reservation resides. A zone must be provided if the
@@ -183134,21 +183259,23 @@ type ResourceCommitment struct {
 	// The quantity of the hardware resource that you want to commit to purchasing
 	// (in a type-dependent unit).
 	//
-	//   - For vCPUs, you must specify an integer value.
-	//   - For memory, you specify the amount of MB that you want. The value you
-	//     specify must be a multiple of 256 MB, with up to 6.5 GB of
-	//     memory per every vCPU.
-	//   - For GPUs, you must specify an integer value.
-	//   - For Local SSD disks, you must specify the amount in GB. The size of a
-	//     single Local SSD disk is 375 GB.
+	//    - For vCPUs, you must specify an integer value.
+	//    - For memory, you specify the amount of MB that you want. The value you
+	//    specify must be a multiple of 256 MB, with up to 6.5 GB of
+	//    memory per every vCPU.
+	//    - For GPUs, you must specify an integer value.
+	//    - For Local SSD disks, you must specify the amount in GB. The size of a
+	//    single Local SSD disk is 375 GB.
 	Amount *int64 `protobuf:"varint,196759640,opt,name=amount,proto3,oneof" json:"amount,omitempty"`
 	// The type of hardware resource that you want to specify.
 	// You can specify any of the following values:
 	//
-	//   - VCPU
-	//   - MEMORY
-	//   - LOCAL_SSD
-	//   - ACCELERATOR
+	//    - VCPU
+	//    - MEMORY
+	//    - LOCAL_SSD
+	//    - ACCELERATOR
+	//
+	//
 	//
 	// Specify as a separate entry in the list for each
 	// individual resource type.
@@ -186619,11 +186746,10 @@ type RolloutPlanWaveValidation struct {
 	// a metadata object, the appropriate metadata field mapping to the
 	// validation type must be provided in the validation message. Possible
 	// values are in quotes below alongside an explanation:
-	//
-	//	"manual": The system waits for an end-user approval API before
-	//	  progressing to the next wave.
-	//	"time": The system waits for a user specified duration before
-	//	  progressing to the next wave. TimeBasedValidation must be provided.
+	//   "manual": The system waits for an end-user approval API before
+	//     progressing to the next wave.
+	//   "time": The system waits for a user specified duration before
+	//     progressing to the next wave. TimeBasedValidation must be provided.
 	Type          *string `protobuf:"bytes,3575610,opt,name=type,proto3,oneof" json:"type,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -187311,16 +187437,20 @@ type Route struct {
 	// packets or the IP address of the forwarding Rule.
 	// For example, the following are all valid URLs:
 	//
-	//   - https://www.googleapis.com/compute/v1/projects/project/regions/region/forwardingRules/forwardingRule
-	//   - regions/region/forwardingRules/forwardingRule
+	//
+	//       - https://www.googleapis.com/compute/v1/projects/project/regions/region/forwardingRules/forwardingRule
+	//    - regions/region/forwardingRules/forwardingRule
+	//
 	//
 	// If an IP address is provided, must specify an IPv4 address in dot-decimal
 	// notation or an IPv6 address in RFC 4291 format. For example, the following
 	// are all valid IP addresses:
 	//
-	//   - 10.128.0.56
-	//   - 2001:db8::2d9:51:0:0
-	//   - 2001:db8:0:0:2d9:51:0:0
+	//
+	//       - 10.128.0.56
+	//       - 2001:db8::2d9:51:0:0
+	//       - 2001:db8:0:0:2d9:51:0:0
+	//
 	//
 	// IPv6 addresses will be displayed using RFC 5952 compressed format (e.g.
 	// 2001:db8::2d9:51:0:0). Should never be an IPv4-mapped IPv6 address.
@@ -187790,8 +187920,8 @@ type RouteParams struct {
 	// * {"tagKeys/333" : "tagValues/444", "tagKeys/123" : "tagValues/456"}
 	// * {"123/environment" : "production", "345/abc" : "xyz"}
 	// Note:
-	//   - Invalid combinations of ID & namespaced format is not supported. For
-	//     instance: {"123/environment" : "tagValues/444"} is invalid.
+	// * Invalid combinations of ID & namespaced format is not supported. For
+	//   instance: {"123/environment" : "tagValues/444"} is invalid.
 	ResourceManagerTags map[string]string `protobuf:"bytes,377671164,rep,name=resource_manager_tags,json=resourceManagerTags,proto3" json:"resource_manager_tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields       protoimpl.UnknownFields
 	sizeCache           protoimpl.SizeCache
@@ -187855,6 +187985,7 @@ type RoutePolicy struct {
 	// in order of priority). Order of policies is not retained and might change
 	// when getting policy later.
 	Terms []*RoutePolicyPolicyTerm `protobuf:"bytes,110250375,rep,name=terms,proto3" json:"terms,omitempty"`
+	//
 	// Check the Type enum for the list of possible values.
 	Type          *string `protobuf:"bytes,3575610,opt,name=type,proto3,oneof" json:"type,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -188020,9 +188151,10 @@ type Router struct {
 	// To create a BGP peer that uses a router interface,
 	// the interface must have one of the following fields specified:
 	//
-	//   - linkedVpnTunnel
-	//   - linkedInterconnectAttachment
-	//   - subnetwork
+	//    - linkedVpnTunnel
+	//    - linkedInterconnectAttachment
+	//    - subnetwork
+	//
 	//
 	// You can create a router interface without any of these fields specified.
 	// However, you cannot create a BGP peer that uses that interface.
@@ -188389,19 +188521,23 @@ type RouterBgp struct {
 	// least /30, even if the BGP sessions are over IPv6. It must not overlap
 	// with any IPv4 BGP session ranges.
 	//
+	//
 	// Other vendors commonly call this "router ID".
 	IdentifierRange *string `protobuf:"bytes,501573159,opt,name=identifier_range,json=identifierRange,proto3,oneof" json:"identifier_range,omitempty"`
 	// The interval in seconds between BGP keepalive messages that are
 	// sent to the peer.
+	//
 	//
 	// Hold time is three times the interval at which keepalive messages are
 	// sent, and the hold time is the maximum number of seconds allowed to
 	// elapse between successive keepalive messages that BGP receives from a
 	// peer.
 	//
+	//
 	// BGP will use the smaller of either the local hold time value or the
 	// peer's hold time value as the hold time for the BGP connection between
 	// the two peers.
+	//
 	//
 	// If set, this value must be between 20 and 60. The default is 20.
 	KeepaliveInterval *uint32 `protobuf:"varint,276771516,opt,name=keepalive_interval,json=keepaliveInterval,proto3,oneof" json:"keepalive_interval,omitempty"`
@@ -188489,9 +188625,10 @@ type RouterBgpPeer struct {
 	// User-specified list of prefix groups to advertise in custom mode,
 	// which currently supports the following option:
 	//
-	//   - ALL_SUBNETS: Advertises all of the router's own VPC subnets. This
-	//     excludes any routes learned for subnets that use
-	//     VPC Network Peering.
+	//    - ALL_SUBNETS: Advertises all of the router's own VPC subnets. This
+	//    excludes any routes learned for subnets that use
+	//    VPC Network Peering.
+	//
 	//
 	// Note that this field can only be populated if advertise_mode is CUSTOM
 	// and overrides the list defined for the router (in the "bgp" message).
@@ -188520,6 +188657,7 @@ type RouterBgpPeer struct {
 	// value, Google Cloud assigns a priority of `100` to the ranges.
 	CustomLearnedRoutePriority *int32 `protobuf:"varint,330412356,opt,name=custom_learned_route_priority,json=customLearnedRoutePriority,proto3,oneof" json:"custom_learned_route_priority,omitempty"`
 	// The status of the BGP peer connection.
+	//
 	//
 	// If set to FALSE, any active session with the peer is terminated and
 	// all associated routing information is removed. If set to TRUE, the
@@ -188551,14 +188689,13 @@ type RouterBgpPeer struct {
 	Ipv6NexthopAddress *string `protobuf:"bytes,27968211,opt,name=ipv6_nexthop_address,json=ipv6NexthopAddress,proto3,oneof" json:"ipv6_nexthop_address,omitempty"`
 	// Output only. [Output Only] The resource that configures and manages this BGP peer.
 	//
-	//   - MANAGED_BY_USER is the default value and can be managed by you
-	//     or other users
-	//   - MANAGED_BY_ATTACHMENT is a BGP peer that is configured and managed
-	//     by Cloud Interconnect, specifically by an InterconnectAttachment of type
-	//     PARTNER. Google automatically creates, updates, and deletes this type of
-	//     BGP peer when the PARTNER InterconnectAttachment is created, updated,
-	//     or deleted.
-	//
+	//    -  MANAGED_BY_USER is the default value and can be managed by you
+	//    or other users
+	//    - MANAGED_BY_ATTACHMENT is a BGP peer that is configured and managed
+	//    by Cloud Interconnect, specifically by an InterconnectAttachment of type
+	//    PARTNER. Google automatically creates, updates, and deletes this type of
+	//    BGP peer when the PARTNER InterconnectAttachment is created, updated,
+	//    or deleted.
 	// Check the ManagementType enum for the list of possible values.
 	ManagementType *string `protobuf:"bytes,173703606,opt,name=management_type,json=managementType,proto3,oneof" json:"management_type,omitempty"`
 	// Present if MD5 authentication is enabled for the peering. Must be the
@@ -188796,7 +188933,9 @@ type RouterBgpPeerBfd struct {
 	// the two routers and is equal to the greater of this value and the
 	// transmit interval of the other router.
 	//
+	//
 	// If set, this value must be between 1000 and 30000.
+	//
 	//
 	// The default is 1000.
 	MinReceiveInterval *uint32 `protobuf:"varint,186981614,opt,name=min_receive_interval,json=minReceiveInterval,proto3,oneof" json:"min_receive_interval,omitempty"`
@@ -188805,18 +188944,23 @@ type RouterBgpPeerBfd struct {
 	// the two routers and is equal to the greater of this value and the
 	// corresponding receive interval of the other router.
 	//
+	//
 	// If set, this value must be between 1000 and 30000.
+	//
 	//
 	// The default is 1000.
 	MinTransmitInterval *uint32 `protobuf:"varint,523282631,opt,name=min_transmit_interval,json=minTransmitInterval,proto3,oneof" json:"min_transmit_interval,omitempty"`
 	// The number of consecutive BFD packets that must be missed
 	// before BFD declares that a peer is unavailable.
 	//
+	//
 	// If set, the value must be a value between 5 and 16.
+	//
 	//
 	// The default is 5.
 	Multiplier *uint32 `protobuf:"varint,191331777,opt,name=multiplier,proto3,oneof" json:"multiplier,omitempty"`
 	// The BFD session initialization mode for this BGP peer.
+	//
 	//
 	// If set to ACTIVE, the Cloud Router will initiate the BFD session for
 	// this BGP peer. If set to PASSIVE, the Cloud Router will wait for the
@@ -188938,16 +189082,16 @@ type RouterInterface struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// IP address and range of the interface.
 	//
-	//   - For Internet Protocol version 4 (IPv4), the IP range must be in theRFC3927 link-local IP address space. The value must
-	//     be a CIDR-formatted string, for example, 169.254.0.1/30.
-	//     Note: Do not truncate the IP address, as it represents the IP address of
-	//     the interface.
-	//   - For Internet Protocol version 6 (IPv6), the value
-	//     must be a unique local address (ULA) range from fdff:1::/64
-	//     with a mask length of 126 or less. This value should be a CIDR-formatted
-	//     string, for example, fdff:1::1/112. Within the router's
-	//     VPC, this IPv6 prefix will be reserved exclusively for this connection
-	//     and cannot be used for any other purpose.
+	//    - For Internet Protocol version 4 (IPv4), the IP range must be in theRFC3927 link-local IP address space. The value must
+	//    be a CIDR-formatted string, for example, 169.254.0.1/30.
+	//    Note: Do not truncate the IP address, as it represents the IP address of
+	//    the interface.
+	//    - For Internet Protocol version 6 (IPv6), the value
+	//    must be a unique local address (ULA) range from fdff:1::/64
+	//    with a mask length of 126 or less. This value should be a CIDR-formatted
+	//    string, for example, fdff:1::1/112. Within the router's
+	//    VPC, this IPv6 prefix will be reserved exclusively for this connection
+	//    and cannot be used for any other purpose.
 	IpRange *string `protobuf:"bytes,145092645,opt,name=ip_range,json=ipRange,proto3,oneof" json:"ip_range,omitempty"`
 	// IP version of this interface.
 	// Check the IpVersion enum for the list of possible values.
@@ -188962,14 +189106,13 @@ type RouterInterface struct {
 	LinkedVpnTunnel *string `protobuf:"bytes,352296953,opt,name=linked_vpn_tunnel,json=linkedVpnTunnel,proto3,oneof" json:"linked_vpn_tunnel,omitempty"`
 	// Output only. [Output Only] The resource that configures and manages this interface.
 	//
-	//   - MANAGED_BY_USER is the default value and can be managed directly
-	//     by users.
-	//   - MANAGED_BY_ATTACHMENT is an interface that is configured and
-	//     managed by Cloud Interconnect, specifically, by an InterconnectAttachment
-	//     of type PARTNER. Google automatically creates, updates, and deletes
-	//     this type of interface when the PARTNER InterconnectAttachment is
-	//     created, updated, or deleted.
-	//
+	//    - MANAGED_BY_USER is the default value and can be managed directly
+	//    by users.
+	//    - MANAGED_BY_ATTACHMENT is an interface that is configured and
+	//    managed by Cloud Interconnect, specifically, by an InterconnectAttachment
+	//    of type PARTNER. Google automatically creates, updates, and deletes
+	//    this type of interface when the PARTNER InterconnectAttachment is
+	//    created, updated, or deleted.
 	// Check the ManagementType enum for the list of possible values.
 	ManagementType *string `protobuf:"bytes,173703606,opt,name=management_type,json=managementType,proto3,oneof" json:"management_type,omitempty"`
 	// Name of this interface entry.
@@ -189280,17 +189423,19 @@ type RouterNat struct {
 	EffectiveTcpTimeWaitTimeoutSec *int32 `protobuf:"varint,248089957,opt,name=effective_tcp_time_wait_timeout_sec,json=effectiveTcpTimeWaitTimeoutSec,proto3,oneof" json:"effective_tcp_time_wait_timeout_sec,omitempty"`
 	// Enable Dynamic Port Allocation.
 	//
+	//
 	// If not specified, it is disabled by default.
+	//
 	//
 	// If set to true,
 	//
-	//   - Dynamic Port Allocation will be enabled on this NAT
-	//     config.
-	//   - enableEndpointIndependentMapping cannot be set to true.
-	//   - If minPorts is set, minPortsPerVm must be set to a
-	//     power of two greater than or equal to 32. If minPortsPerVm is not set, a
-	//     minimum of 32 ports will be allocated to a VM from this NAT
-	//     config.
+	//    - Dynamic Port Allocation will be enabled on this NAT
+	//    config.
+	//    - enableEndpointIndependentMapping cannot be set to true.
+	//    - If minPorts is set, minPortsPerVm must be set to a
+	//    power of two greater than or equal to 32. If minPortsPerVm is not set, a
+	//    minimum of 32 ports will be allocated to a VM from this NAT
+	//    config.
 	EnableDynamicPortAllocation      *bool `protobuf:"varint,532106402,opt,name=enable_dynamic_port_allocation,json=enableDynamicPortAllocation,proto3,oneof" json:"enable_dynamic_port_allocation,omitempty"`
 	EnableEndpointIndependentMapping *bool `protobuf:"varint,259441819,opt,name=enable_endpoint_independent_mapping,json=enableEndpointIndependentMapping,proto3,oneof" json:"enable_endpoint_independent_mapping,omitempty"`
 	// List of NAT-ted endpoint types supported by the Nat Gateway. If the list
@@ -189304,11 +189449,14 @@ type RouterNat struct {
 	// Maximum number of ports allocated to a VM from this NAT config when
 	// Dynamic Port Allocation is enabled.
 	//
+	//
 	// If Dynamic Port Allocation is not enabled, this field has no effect.
+	//
 	//
 	// If Dynamic Port Allocation is enabled, and this field is set, it must be
 	// set to a power of two greater than minPortsPerVm, or 64 if minPortsPerVm
 	// is not set.
+	//
 	//
 	// If Dynamic Port Allocation is enabled and this field is not set,
 	// a maximum of 65536 ports will be allocated to a VM from this NAT
@@ -189329,13 +189477,12 @@ type RouterNat struct {
 	// Specify the NatIpAllocateOption, which can take one of the following
 	// values:
 	//
-	//   - MANUAL_ONLY: Uses only Nat IP addresses provided by
-	//     customers. When there are not enough specified Nat IPs, the Nat service
-	//     fails for new VMs.
-	//   - AUTO_ONLY: Nat IPs are allocated by Google Cloud Platform; customers
-	//     can't specify any Nat IPs. When choosing AUTO_ONLY, then nat_ip should
-	//     be empty.
-	//
+	//    - MANUAL_ONLY: Uses only Nat IP addresses provided by
+	//    customers. When there are not enough specified Nat IPs, the Nat service
+	//    fails for new VMs.
+	//    - AUTO_ONLY: Nat IPs are allocated by Google Cloud Platform; customers
+	//    can't specify any Nat IPs. When choosing AUTO_ONLY, then nat_ip should
+	//    be empty.
 	// Check the NatIpAllocateOption enum for the list of possible values.
 	NatIpAllocateOption *string `protobuf:"bytes,429726845,opt,name=nat_ip_allocate_option,json=natIpAllocateOption,proto3,oneof" json:"nat_ip_allocate_option,omitempty"`
 	// A list of URLs of the IP resources used for this Nat service. These IP
@@ -189346,12 +189493,13 @@ type RouterNat struct {
 	Rules []*RouterNatRule `protobuf:"bytes,108873975,rep,name=rules,proto3" json:"rules,omitempty"`
 	// Specify the Nat option, which can take one of the following values:
 	//
-	//   - ALL_SUBNETWORKS_ALL_IP_RANGES: All of the IP ranges in every
-	//     Subnetwork are allowed to Nat.
-	//   - ALL_SUBNETWORKS_ALL_PRIMARY_IP_RANGES: All of the primary IP ranges
-	//     in every Subnetwork are allowed to Nat.
-	//   - LIST_OF_SUBNETWORKS: A list of Subnetworks are allowed to Nat
-	//     (specified in the field subnetwork below)
+	//    - ALL_SUBNETWORKS_ALL_IP_RANGES: All of the IP ranges in every
+	//    Subnetwork are allowed to Nat.
+	//    - ALL_SUBNETWORKS_ALL_PRIMARY_IP_RANGES: All of the primary IP ranges
+	//    in every Subnetwork are allowed to Nat.
+	//    - LIST_OF_SUBNETWORKS: A list of Subnetworks are allowed to Nat
+	//    (specified in the field subnetwork below)
+	//
 	//
 	// The default is SUBNETWORK_IP_RANGE_TO_NAT_OPTION_UNSPECIFIED.
 	// Note that if this field contains ALL_SUBNETWORKS_ALL_IP_RANGES then there
@@ -189362,10 +189510,11 @@ type RouterNat struct {
 	// Specify the Nat option for NAT64, which can take one of the following
 	// values:
 	//
-	//   - ALL_IPV6_SUBNETWORKS: All of the IP ranges in
-	//     every Subnetwork are allowed to Nat.
-	//   - LIST_OF_IPV6_SUBNETWORKS: A list of Subnetworks are allowed to Nat
-	//     (specified in the field nat64_subnetwork below)
+	//    - ALL_IPV6_SUBNETWORKS: All of the IP ranges in
+	//    every Subnetwork are allowed to Nat.
+	//    - LIST_OF_IPV6_SUBNETWORKS: A list of Subnetworks are allowed to Nat
+	//    (specified in the field nat64_subnetwork below)
+	//
 	//
 	// The default is NAT64_OPTION_UNSPECIFIED.
 	// Note that if this field contains NAT64_ALL_V6_SUBNETWORKS no other
@@ -189597,12 +189746,11 @@ type RouterNatLogConfig struct {
 	// logs are exported for all connections handled by this NAT.
 	// This option can take one of the following values:
 	//
-	//   - ERRORS_ONLY: Export logs only for connection failures.
-	//   - TRANSLATIONS_ONLY: Export logs only for successful
-	//     connections.
-	//   - ALL: Export logs for all connections, successful and
-	//     unsuccessful.
-	//
+	//    - ERRORS_ONLY: Export logs only for connection failures.
+	//    - TRANSLATIONS_ONLY: Export logs only for successful
+	//    connections.
+	//    - ALL: Export logs for all connections, successful and
+	//    unsuccessful.
 	// Check the Filter enum for the list of possible values.
 	Filter        *string `protobuf:"bytes,336120696,opt,name=filter,proto3,oneof" json:"filter,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -189666,8 +189814,7 @@ type RouterNatRule struct {
 	// The following examples are valid match expressions for public NAT:
 	//
 	// `inIpRange(destination.ip, '1.1.0.0/16') || inIpRange(destination.ip,
-	//
-	//	'2.2.0.0/16')`
+	//      '2.2.0.0/16')`
 	//
 	// `destination.ip == '1.1.0.1' || destination.ip == '8.8.8.8'`
 	//
@@ -189962,10 +190109,10 @@ type RouterParams struct {
 	// * {"tagKeys/333" : "tagValues/444", "tagKeys/123" : "tagValues/456"}
 	// * {"123/environment" : "production", "345/abc" : "xyz"}
 	// Note:
-	//   - Invalid combinations of ID & namespaced format is not supported. For
-	//     instance: {"123/environment" : "tagValues/444"} is invalid.
-	//   - Inconsistent format is not supported. For instance:
-	//     {"tagKeys/333" : "tagValues/444", "123/env" : "prod"} is invalid.
+	// * Invalid combinations of ID & namespaced format is not supported. For
+	//   instance: {"123/environment" : "tagValues/444"} is invalid.
+	// * Inconsistent format is not supported. For instance:
+	//   {"tagKeys/333" : "tagValues/444", "123/env" : "prod"} is invalid.
 	ResourceManagerTags map[string]string `protobuf:"bytes,377671164,rep,name=resource_manager_tags,json=resourceManagerTags,proto3" json:"resource_manager_tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields       protoimpl.UnknownFields
 	sizeCache           protoimpl.SizeCache
@@ -190157,13 +190304,11 @@ type RouterStatusBgpPeerStatus struct {
 	StatusReason *string `protobuf:"bytes,342706993,opt,name=status_reason,json=statusReason,proto3,oneof" json:"status_reason,omitempty"`
 	// Output only. Time this session has been up.
 	// Format:
-	//
-	//	14 years, 51 weeks, 6 days, 23 hours, 59 minutes, 59 seconds
+	//  14 years, 51 weeks, 6 days, 23 hours, 59 minutes, 59 seconds
 	Uptime *string `protobuf:"bytes,235379688,opt,name=uptime,proto3,oneof" json:"uptime,omitempty"`
 	// Output only. Time this session has been up, in seconds.
 	// Format:
-	//
-	//	145
+	//  145
 	UptimeSeconds *string `protobuf:"bytes,104736040,opt,name=uptime_seconds,json=uptimeSeconds,proto3,oneof" json:"uptime_seconds,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -191159,9 +191304,7 @@ type SSLHealthCheck struct {
 	// health checked. For example, GCE_VM_IP network endpoint
 	// groups, GCE_VM_IP_PORT network endpoint groups, and instance
 	// group backends.
-	//
-	//	USE_NAMED_PORT: Not supported.
-	//
+	//  USE_NAMED_PORT: Not supported.
 	// USE_SERVING_PORT: Provides an indirect method of specifying
 	// the health check port by referring to the backend service. Only supported
 	// by backend services for proxy load balancers. Not supported by target
@@ -191678,10 +191821,8 @@ type Scheduling struct {
 	// the default behavior is MIGRATE. Forpreemptible instances,
 	// the default and only possible behavior is TERMINATE. For more
 	// information, see
-	//
-	//	Set
-	//	VM host maintenance policy.
-	//
+	//  Set
+	//  VM host maintenance policy.
 	// Check the OnHostMaintenance enum for the list of possible values.
 	OnHostMaintenance    *string                         `protobuf:"bytes,64616796,opt,name=on_host_maintenance,json=onHostMaintenance,proto3,oneof" json:"on_host_maintenance,omitempty"`
 	OnInstanceStopAction *SchedulingOnInstanceStopAction `protobuf:"bytes,529876681,opt,name=on_instance_stop_action,json=onInstanceStopAction,proto3,oneof" json:"on_instance_stop_action,omitempty"`
@@ -192443,23 +192584,24 @@ type SecurityPolicy struct {
 	ShortName *string `protobuf:"bytes,492051566,opt,name=short_name,json=shortName,proto3,oneof" json:"short_name,omitempty"`
 	// The type indicates the intended use of the security policy.
 	//
-	//   - CLOUD_ARMOR: Cloud Armor backend security policies can
-	//     be configured to filter incoming HTTP requests targeting backend services.
-	//     They filter requests before they hit the origin servers.
-	//   - CLOUD_ARMOR_EDGE: Cloud Armor edge security policies can
-	//     be configured to filter incoming HTTP requests targeting backend services
-	//     (including Cloud CDN-enabled) as well as backend buckets (Cloud Storage).
-	//     They filter requests before the request is served from Google's cache.
-	//   - CLOUD_ARMOR_INTERNAL_SERVICE (preview only): Cloud Armor
-	//     internal service policies can be configured to filter HTTP requests
-	//     targeting services managed by Traffic Director in a service mesh. They
-	//     filter requests before the request is served from the application.
+	//    - CLOUD_ARMOR: Cloud Armor backend security policies can
+	//    be configured to filter incoming HTTP requests targeting backend services.
+	//    They filter requests before they hit the origin servers.
+	//    - CLOUD_ARMOR_EDGE: Cloud Armor edge security policies can
+	//    be configured to filter incoming HTTP requests targeting backend services
+	//    (including Cloud CDN-enabled) as well as backend buckets (Cloud Storage).
+	//    They filter requests before the request is served from Google's cache.
+	//    - CLOUD_ARMOR_INTERNAL_SERVICE (preview only): Cloud Armor
+	//    internal service policies can be configured to filter HTTP requests
+	//    targeting services managed by Traffic Director in a service mesh. They
+	//    filter requests before the request is served from the application.
 	//
 	// - CLOUD_ARMOR_NETWORK: Cloud Armor network policies
 	// can be configured to filter packets targeting network load balancing
 	// resources such as backend services, target pools, target instances, and
 	// instances with external IPs. They filter requests before the request is
 	// served from the application.
+	//
 	//
 	// This field can be set only at resource creation time.
 	// Check the Type enum for the list of possible values.
@@ -192472,12 +192614,12 @@ type SecurityPolicy struct {
 	//
 	// Example:
 	//
-	//	userDefinedFields:
-	//	- name: "ipv4_fragment_offset"
-	//	  base: IPV4
-	//	  offset: 6
-	//	  size: 2
-	//	  mask: "0x1fff"
+	//  userDefinedFields:
+	//  - name: "ipv4_fragment_offset"
+	//    base: IPV4
+	//    offset: 6
+	//    size: 2
+	//    mask: "0x1fff"
 	UserDefinedFields []*SecurityPolicyUserDefinedField `protobuf:"bytes,28312739,rep,name=user_defined_fields,json=userDefinedFields,proto3" json:"user_defined_fields,omitempty"`
 	unknownFields     protoimpl.UnknownFields
 	sizeCache         protoimpl.SizeCache
@@ -192959,8 +193101,10 @@ type SecurityPolicyAdvancedOptionsConfig struct {
 	// Custom configuration to apply the JSON parsing. Only applicable when
 	// json_parsing is set to STANDARD.
 	JsonCustomConfig *SecurityPolicyAdvancedOptionsConfigJsonCustomConfig `protobuf:"bytes,111570105,opt,name=json_custom_config,json=jsonCustomConfig,proto3,oneof" json:"json_custom_config,omitempty"`
+	//
 	// Check the JsonParsing enum for the list of possible values.
 	JsonParsing *string `protobuf:"bytes,282493529,opt,name=json_parsing,json=jsonParsing,proto3,oneof" json:"json_parsing,omitempty"`
+	//
 	// Check the LogLevel enum for the list of possible values.
 	LogLevel *string `protobuf:"bytes,140582601,opt,name=log_level,json=logLevel,proto3,oneof" json:"log_level,omitempty"`
 	// The maximum request size chosen by the customer with Waf enabled.
@@ -193193,6 +193337,7 @@ func (x *SecurityPolicyAssociation) GetShortName() string {
 
 type SecurityPolicyDdosProtectionConfig struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
+	//
 	// Check the DdosAdaptiveProtection enum for the list of possible values.
 	DdosAdaptiveProtection *string `protobuf:"bytes,96895463,opt,name=ddos_adaptive_protection,json=ddosAdaptiveProtection,proto3,oneof" json:"ddos_adaptive_protection,omitempty"`
 	// DDoS Protection for Network Load Balancers (and VMs with public IPs)
@@ -193211,6 +193356,7 @@ type SecurityPolicyDdosProtectionConfig struct {
 	// rule cannot be found, the system falls back to either no mitigation for
 	// smaller attacks or broader network throttles for larger ones.
 	DdosImpactedBaselineThreshold *float32 `protobuf:"fixed32,192689584,opt,name=ddos_impacted_baseline_threshold,json=ddosImpactedBaselineThreshold,proto3,oneof" json:"ddos_impacted_baseline_threshold,omitempty"`
+	//
 	// Check the DdosProtection enum for the list of possible values.
 	DdosProtection *string `protobuf:"bytes,275173268,opt,name=ddos_protection,json=ddosProtection,proto3,oneof" json:"ddos_protection,omitempty"`
 	unknownFields  protoimpl.UnknownFields
@@ -193455,27 +193601,27 @@ type SecurityPolicyRule struct {
 	// The Action to perform when the rule is matched.
 	// The following are the valid actions:
 	//
-	//   - allow: allow access to target.
-	//   - deny(STATUS): deny access to target, returns the
-	//     HTTP response code specified. Valid values for `STATUS`
-	//     are 403, 404, and 502.
-	//   - rate_based_ban: limit client traffic to the configured
-	//     threshold and ban the client if the traffic exceeds the threshold.
-	//     Configure parameters for this action in RateLimitOptions. Requires
-	//     rate_limit_options to be set.
-	//   - redirect: redirect to a different target. This can
-	//     either be an internal reCAPTCHA redirect, or an external URL-based
-	//     redirect via a 302 response. Parameters for this action can be configured
-	//     via redirectOptions. This action is only supported in Global Security
-	//     Policies of type CLOUD_ARMOR.
-	//   - throttle: limit
-	//     client traffic to the configured threshold. Configure parameters for this
-	//     action in rateLimitOptions. Requires rate_limit_options to be set for
-	//     this.
-	//   - fairshare (preview only): when traffic reaches the
-	//     threshold limit, requests from the clients matching this rule begin to be
-	//     rate-limited using the Fair Share algorithm. This action is only allowed
-	//     in security policies of type `CLOUD_ARMOR_INTERNAL_SERVICE`.
+	//    - allow: allow access to target.
+	//    - deny(STATUS): deny access to target, returns the
+	//    HTTP response code specified. Valid values for `STATUS`
+	//    are 403, 404, and 502.
+	//    - rate_based_ban: limit client traffic to the configured
+	//    threshold and ban the client if the traffic exceeds the threshold.
+	//    Configure parameters for this action in RateLimitOptions. Requires
+	//    rate_limit_options to be set.
+	//    - redirect: redirect to a different target. This can
+	//    either be an internal reCAPTCHA redirect, or an external URL-based
+	//    redirect via a 302 response. Parameters for this action can be configured
+	//    via redirectOptions. This action is only supported in Global Security
+	//    Policies of type CLOUD_ARMOR.
+	//    - throttle: limit
+	//    client traffic to the configured threshold. Configure parameters for this
+	//    action in rateLimitOptions. Requires rate_limit_options to be set for
+	//    this.
+	//    - fairshare (preview only): when traffic reaches the
+	//    threshold limit, requests from the clients matching this rule begin to be
+	//    rate-limited using the Fair Share algorithm. This action is only allowed
+	//    in security policies of type `CLOUD_ARMOR_INTERNAL_SERVICE`.
 	Action *string `protobuf:"bytes,187661878,opt,name=action,proto3,oneof" json:"action,omitempty"`
 	// An optional description of this resource. Provide this property when you
 	// create the resource.
@@ -193515,14 +193661,13 @@ type SecurityPolicyRule struct {
 	// Example:
 	//
 	// networkMatch:
-	//
-	//	srcIpRanges:
-	//	- "192.0.2.0/24"
-	//	- "198.51.100.0/24"
-	//	userDefinedFields:
-	//	- name: "ipv4_fragment_offset"
-	//	  values:
-	//	  - "1-0x1fff"
+	//   srcIpRanges:
+	//   - "192.0.2.0/24"
+	//   - "198.51.100.0/24"
+	//   userDefinedFields:
+	//   - name: "ipv4_fragment_offset"
+	//     values:
+	//     - "1-0x1fff"
 	//
 	// The above match condition matches packets with a source IP in
 	// 192.0.2.0/24 or 198.51.100.0/24 and a user-defined field named
@@ -194400,44 +194545,45 @@ type SecurityPolicyRuleRateLimitOptions struct {
 	// Determines the key to enforce the rate_limit_threshold on. Possible
 	// values are:
 	//
-	//   - ALL: A single rate limit threshold is applied to all
-	//     the requests matching this rule. This is the default value if
-	//     "enforceOnKey" is not configured.
-	//   - IP: The source IP address of
-	//     the request is the key. Each IP has this limit enforced
-	//     separately.
-	//   - HTTP_HEADER: The value of the HTTP
-	//     header whose name is configured under "enforceOnKeyName". The key
-	//     value is truncated to the first 128 bytes of the header value. If no
-	//     such header is present in the request, the key type defaults toALL.
-	//   - XFF_IP: The first IP address (i.e. the
-	//     originating client IP address) specified in the list of IPs under
-	//     X-Forwarded-For HTTP header. If no such header is present or the value
-	//     is not a valid IP, the key defaults to the source IP address of
-	//     the request i.e. key type IP.
-	//   - HTTP_COOKIE: The value of the HTTP
-	//     cookie whose name is configured under "enforceOnKeyName". The key
-	//     value is truncated to the first 128 bytes of the cookie value. If no
-	//     such cookie is present in the request, the key type defaults toALL.
-	//   - HTTP_PATH: The URL path of the HTTP request. The key
-	//     value is truncated to the first 128 bytes.
-	//   - SNI: Server name indication in the TLS session of the
-	//     HTTPS request. The key value is truncated to the first 128 bytes. The
-	//     key type defaults to ALL on a HTTP session.
-	//   - REGION_CODE: The country/region from which the request
-	//     originates.
-	//   - TLS_JA3_FINGERPRINT: JA3 TLS/SSL fingerprint if the
-	//     client connects using HTTPS, HTTP/2 or HTTP/3. If not available, the
-	//     key type defaults to ALL.
-	//   - USER_IP: The IP address of the originating client,
-	//     which is resolved based on "userIpRequestHeaders" configured with the
-	//     security policy. If there is no "userIpRequestHeaders" configuration or
-	//     an IP address cannot be resolved from it, the key type defaults toIP.
-	//   - ASN: The autonomous system number of the originating
-	//     client. If not available, the key type defaults toALL.
-	//   - TLS_JA4_FINGERPRINT: JA4 TLS/SSL fingerprint if the
-	//     client connects using HTTPS, HTTP/2 or HTTP/3. If not available, the
-	//     key type defaults to ALL.
+	//    - ALL: A single rate limit threshold is applied to all
+	//    the requests matching this rule. This is the default value if
+	//    "enforceOnKey" is not configured.
+	//    - IP: The source IP address of
+	//    the request is the key. Each IP has this limit enforced
+	//    separately.
+	//    - HTTP_HEADER: The value of the HTTP
+	//    header whose name is configured under "enforceOnKeyName". The key
+	//    value is truncated to the first 128 bytes of the header value. If no
+	//    such header is present in the request, the key type defaults toALL.
+	//    - XFF_IP: The first IP address (i.e. the
+	//    originating client IP address) specified in the list of IPs under
+	//    X-Forwarded-For HTTP header. If no such header is present or the value
+	//    is not a valid IP, the key defaults to the source IP address of
+	//    the request i.e. key type IP.
+	//    - HTTP_COOKIE: The value of the HTTP
+	//    cookie whose name is configured under "enforceOnKeyName". The key
+	//    value is truncated to the first 128 bytes of the cookie value. If no
+	//    such cookie is present in the request, the key type defaults toALL.
+	//    - HTTP_PATH: The URL path of the HTTP request. The key
+	//    value is truncated to the first 128 bytes.
+	//    - SNI: Server name indication in the TLS session of the
+	//    HTTPS request. The key value is truncated to the first 128 bytes. The
+	//    key type defaults to ALL on a HTTP session.
+	//    - REGION_CODE: The country/region from which the request
+	//    originates.
+	//    - TLS_JA3_FINGERPRINT: JA3 TLS/SSL fingerprint if the
+	//    client connects using HTTPS, HTTP/2 or HTTP/3. If not available, the
+	//    key type defaults to ALL.
+	//    - USER_IP: The IP address of the originating client,
+	//    which is resolved based on "userIpRequestHeaders" configured with the
+	//    security policy. If there is no "userIpRequestHeaders" configuration or
+	//    an IP address cannot be resolved from it, the key type defaults toIP.
+	//    - ASN: The autonomous system number of the originating
+	//    client. If not available, the key type defaults toALL.
+	//    - TLS_JA4_FINGERPRINT: JA4 TLS/SSL fingerprint if the
+	//    client connects using HTTPS, HTTP/2 or HTTP/3. If not available, the
+	//    key type defaults to ALL.
+	//
 	//
 	// For "fairshare" action, this value is limited to ALL i.e. a single rate
 	// limit threshold is enforced for all the requests matching the rule.
@@ -194579,45 +194725,44 @@ type SecurityPolicyRuleRateLimitOptionsEnforceOnKeyConfig struct {
 	// Determines the key to enforce the rate_limit_threshold on. Possible
 	// values are:
 	//
-	//   - ALL: A single rate limit threshold is applied to all
-	//     the requests matching this rule. This is the default value if
-	//     "enforceOnKeyConfigs" is not configured.
-	//   - IP: The source IP address of
-	//     the request is the key. Each IP has this limit enforced
-	//     separately.
-	//   - HTTP_HEADER: The value of the HTTP
-	//     header whose name is configured under "enforceOnKeyName". The key
-	//     value is truncated to the first 128 bytes of the header value. If no
-	//     such header is present in the request, the key type defaults toALL.
-	//   - XFF_IP: The first IP address (i.e. the
-	//     originating client IP address) specified in the list of IPs under
-	//     X-Forwarded-For HTTP header. If no such header is present or the
-	//     value is not a valid IP, the key defaults to the source IP address of
-	//     the request i.e. key type IP.
-	//   - HTTP_COOKIE: The value of the HTTP
-	//     cookie whose name is configured under "enforceOnKeyName". The key
-	//     value is truncated to the first 128 bytes of the cookie value. If no
-	//     such cookie is present in the request, the key type defaults toALL.
-	//   - HTTP_PATH: The URL path of the HTTP request. The key
-	//     value is truncated to the first 128 bytes.
-	//   - SNI: Server name indication in the TLS session of
-	//     the HTTPS request. The key value is truncated to the first 128 bytes.
-	//     The key type defaults to ALL on a HTTP session.
-	//   - REGION_CODE: The country/region from which the
-	//     request originates.
-	//   - TLS_JA3_FINGERPRINT: JA3 TLS/SSL fingerprint if the
-	//     client connects using HTTPS, HTTP/2 or HTTP/3. If not available, the
-	//     key type defaults to ALL.
-	//   - USER_IP: The IP address of the originating client,
-	//     which is resolved based on "userIpRequestHeaders" configured with the
-	//     security policy. If there is no "userIpRequestHeaders" configuration
-	//     or an IP address cannot be resolved from it, the key type defaults toIP.
-	//   - ASN: The autonomous system number of the originating
-	//     client. If not available, the key type defaults toALL.
-	//   - TLS_JA4_FINGERPRINT: JA4 TLS/SSL fingerprint if the
-	//     client connects using HTTPS, HTTP/2 or HTTP/3. If not available, the
-	//     key type defaults to ALL.
-	//
+	//    - ALL: A single rate limit threshold is applied to all
+	//    the requests matching this rule. This is the default value if
+	//    "enforceOnKeyConfigs" is not configured.
+	//    - IP: The source IP address of
+	//    the request is the key. Each IP has this limit enforced
+	//    separately.
+	//    - HTTP_HEADER: The value of the HTTP
+	//    header whose name is configured under "enforceOnKeyName". The key
+	//    value is truncated to the first 128 bytes of the header value. If no
+	//    such header is present in the request, the key type defaults toALL.
+	//    - XFF_IP: The first IP address (i.e. the
+	//    originating client IP address) specified in the list of IPs under
+	//    X-Forwarded-For HTTP header. If no such header is present or the
+	//    value is not a valid IP, the key defaults to the source IP address of
+	//    the request i.e. key type IP.
+	//    - HTTP_COOKIE: The value of the HTTP
+	//    cookie whose name is configured under "enforceOnKeyName". The key
+	//    value is truncated to the first 128 bytes of the cookie value. If no
+	//    such cookie is present in the request, the key type defaults toALL.
+	//    - HTTP_PATH: The URL path of the HTTP request. The key
+	//    value is truncated to the first 128 bytes.
+	//    - SNI: Server name indication in the TLS session of
+	//    the HTTPS request. The key value is truncated to the first 128 bytes.
+	//    The key type defaults to ALL on a HTTP session.
+	//    - REGION_CODE: The country/region from which the
+	//    request originates.
+	//    - TLS_JA3_FINGERPRINT: JA3 TLS/SSL fingerprint if the
+	//    client connects using HTTPS, HTTP/2 or HTTP/3. If not available, the
+	//    key type defaults to ALL.
+	//    - USER_IP: The IP address of the originating client,
+	//    which is resolved based on "userIpRequestHeaders" configured with the
+	//    security policy. If there is no "userIpRequestHeaders" configuration
+	//    or an IP address cannot be resolved from it, the key type defaults toIP.
+	//    - ASN: The autonomous system number of the originating
+	//    client. If not available, the key type defaults toALL.
+	//    - TLS_JA4_FINGERPRINT: JA4 TLS/SSL fingerprint if the
+	//    client connects using HTTPS, HTTP/2 or HTTP/3. If not available, the
+	//    key type defaults to ALL.
 	// Check the EnforceOnKeyType enum for the list of possible values.
 	EnforceOnKeyType *string `protobuf:"bytes,132757149,opt,name=enforce_on_key_type,json=enforceOnKeyType,proto3,oneof" json:"enforce_on_key_type,omitempty"`
 	unknownFields    protoimpl.UnknownFields
@@ -194729,11 +194874,10 @@ type SecurityPolicyRuleRedirectOptions struct {
 	Target *string `protobuf:"bytes,192835985,opt,name=target,proto3,oneof" json:"target,omitempty"`
 	// Type of the redirect action. Possible values are:
 	//
-	//   - GOOGLE_RECAPTCHA: redirect to reCAPTCHA for manual
-	//     challenge assessment.
-	//   - EXTERNAL_302: redirect to a different URL via a 302
-	//     response.
-	//
+	//    - GOOGLE_RECAPTCHA: redirect to reCAPTCHA for manual
+	//    challenge assessment.
+	//    - EXTERNAL_302: redirect to a different URL via a 302
+	//    response.
 	// Check the Type enum for the list of possible values.
 	Type          *string `protobuf:"bytes,3575610,opt,name=type,proto3,oneof" json:"type,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -194788,14 +194932,15 @@ type SecurityPolicyUserDefinedField struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The base relative to which 'offset' is measured. Possible values are:
 	//
-	//   - IPV4: Points to the beginning of the IPv4 header.
-	//   - IPV6: Points to the beginning of the IPv6 header.
-	//   - TCP: Points to the beginning of the TCP header, skipping
-	//     over any IPv4 options or IPv6 extension headers. Not present for
-	//     non-first fragments.
-	//   - UDP: Points to the beginning of the UDP header, skipping
-	//     over any IPv4 options or IPv6 extension headers. Not present for
-	//     non-first fragments.
+	//    - IPV4: Points to the beginning of the IPv4 header.
+	//    - IPV6: Points to the beginning of the IPv6 header.
+	//    - TCP: Points to the beginning of the TCP header, skipping
+	//    over any IPv4 options or IPv6 extension headers. Not present for
+	//    non-first fragments.
+	//    - UDP: Points to the beginning of the UDP header, skipping
+	//    over any IPv4 options or IPv6 extension headers. Not present for
+	//    non-first fragments.
+	//
 	//
 	// required
 	// Check the Base enum for the list of possible values.
@@ -194892,11 +195037,10 @@ type SecuritySettings struct {
 	// that describes how clients should authenticate with this service's
 	// backends.
 	//
-	//	clientTlsPolicy only applies to a globalBackendService with the loadBalancingScheme set
-	//
+	//  clientTlsPolicy only applies to a globalBackendService with the loadBalancingScheme set
 	// to INTERNAL_SELF_MANAGED.
 	//
-	//	If left blank, communications are not encrypted.
+	//  If left blank, communications are not encrypted.
 	ClientTlsPolicy *string `protobuf:"bytes,462325226,opt,name=client_tls_policy,json=clientTlsPolicy,proto3,oneof" json:"client_tls_policy,omitempty"`
 	// Optional. A list of Subject Alternative Names (SANs) that the client
 	// verifies during a mutual TLS handshake with an server/endpoint for thisBackendService. When the server presents its X.509 certificate
@@ -194905,13 +195049,11 @@ type SecuritySettings struct {
 	// additional check enables the client to verify that the server is authorized
 	// to run the requested service.
 	//
-	//	Note that the contents of the server
-	//
+	//  Note that the contents of the server
 	// certificate's subjectAltName field are configured by the
 	// Public Key Infrastructure which provisions server identities.
 	//
-	//	Only applies to a global BackendService withloadBalancingScheme set to INTERNAL_SELF_MANAGED.
-	//
+	//  Only applies to a global BackendService withloadBalancingScheme set to INTERNAL_SELF_MANAGED.
 	// Only applies when BackendService has an attachedclientTlsPolicy with clientCertificate (mTLS
 	// mode).
 	SubjectAltNames []string `protobuf:"bytes,330029535,rep,name=subject_alt_names,json=subjectAltNames,proto3" json:"subject_alt_names,omitempty"`
@@ -195163,6 +195305,7 @@ func (x *SerialPortOutput) GetStart() int64 {
 
 type ServerBinding struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
+	//
 	// Check the Type enum for the list of possible values.
 	Type          *string `protobuf:"bytes,3575610,opt,name=type,proto3,oneof" json:"type,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -195358,13 +195501,15 @@ type ServiceAttachment struct {
 	// This flag determines whether a consumer accept/reject list change can
 	// reconcile the statuses of existing ACCEPTED or REJECTED PSC endpoints.
 	//
-	//   - If false, connection policy update will only affect existing PENDING
+	//
+	//     -  If false, connection policy update will only affect existing PENDING
 	//     PSC endpoints. Existing ACCEPTED/REJECTED endpoints will remain untouched
 	//     regardless how the connection policy is modified .
-	//   - If true,
+	//    -  If true,
 	//     update will affect both PENDING and ACCEPTED/REJECTED PSC endpoints. For
 	//     example, an ACCEPTED PSC endpoint will be moved to REJECTED if its project
 	//     is added to the reject list.
+	//
 	//
 	// For newly created service attachment, this boolean defaults to false.
 	ReconcileConnections *bool `protobuf:"varint,125493732,opt,name=reconcile_connections,json=reconcileConnections,proto3,oneof" json:"reconcile_connections,omitempty"`
@@ -205543,9 +205688,10 @@ type Snapshot struct {
 	// this as a partial or full URL to the resource. For example, the following
 	// are valid values:
 	//
-	//   - https://www.googleapis.com/compute/v1/projects/project/zones/zone/instantSnapshots/instantSnapshot
-	//   - projects/project/zones/zone/instantSnapshots/instantSnapshot
-	//   - zones/zone/instantSnapshots/instantSnapshot
+	//
+	//      - https://www.googleapis.com/compute/v1/projects/project/zones/zone/instantSnapshots/instantSnapshot
+	//      - projects/project/zones/zone/instantSnapshots/instantSnapshot
+	//    - zones/zone/instantSnapshots/instantSnapshot
 	SourceInstantSnapshot *string `protobuf:"bytes,219202054,opt,name=source_instant_snapshot,json=sourceInstantSnapshot,proto3,oneof" json:"source_instant_snapshot,omitempty"`
 	// Customer provided encryption key when creating Snapshot from Instant
 	// Snapshot.
@@ -205912,9 +206058,10 @@ type SnapshotGroupParameters struct {
 	// partial or full URL to the resource. For example, the following are valid
 	// values:
 	//
-	//   - https://www.googleapis.com/compute/v1/projects/project/global/snapshotGroups/snapshotGroup
-	//   - projects/project/global/snapshotGroups/snapshotGroup
-	//   - global/snapshotGroups/snapshotGroup
+	//
+	//      - https://www.googleapis.com/compute/v1/projects/project/global/snapshotGroups/snapshotGroup
+	//    - projects/project/global/snapshotGroups/snapshotGroup
+	//      - global/snapshotGroups/snapshotGroup
 	SourceSnapshotGroup *string `protobuf:"bytes,225130728,opt,name=source_snapshot_group,json=sourceSnapshotGroup,proto3,oneof" json:"source_snapshot_group,omitempty"`
 	// URL of the disk type resource describing which disk type to use to create
 	// disks. Provide this when creating the disk. For example:projects/project/zones/zone/diskTypes/pd-ssd. See Persistent disk
@@ -206181,8 +206328,7 @@ func (x *SnapshotSettings) GetStorageLocation() *SnapshotSettingsStorageLocation
 type SnapshotSettingsAccessLocation struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// List of regions that can restore a regional
-	//
-	//	snapshot from the current region
+	//  snapshot from the current region
 	Locations map[string]*SnapshotSettingsAccessLocationAccessLocationPreference `protobuf:"bytes,413423454,rep,name=locations,proto3" json:"locations,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// Policy of which location is allowed to access snapshot.
 	// Check the Policy enum for the list of possible values.
@@ -206393,7 +206539,8 @@ type SnapshotUpdateKmsKeyRequest struct {
 	//
 	// The KMS key can be provided in the following formats:
 	//
-	//   - projects/project_id/locations/region/keyRings/key_ring/cryptoKeys/key
+	//
+	//      - projects/project_id/locations/region/keyRings/key_ring/cryptoKeys/key
 	KmsKeyName    *string `protobuf:"bytes,484373913,opt,name=kms_key_name,json=kmsKeyName,proto3,oneof" json:"kms_key_name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -206445,9 +206592,10 @@ type SourceDiskEncryptionKey struct {
 	// URL of the disk attached to the source instance. This can be a full or
 	// valid partial URL. For example, the following are valid values:
 	//
-	//   - https://www.googleapis.com/compute/v1/projects/project/zones/zone/disks/disk
-	//   - projects/project/zones/zone/disks/disk
-	//   - zones/zone/disks/disk
+	//
+	//      - https://www.googleapis.com/compute/v1/projects/project/zones/zone/disks/disk
+	//    - projects/project/zones/zone/disks/disk
+	//    - zones/zone/disks/disk
 	SourceDisk    *string `protobuf:"bytes,451753793,opt,name=source_disk,json=sourceDisk,proto3,oneof" json:"source_disk,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -207652,9 +207800,7 @@ type SslPolicy struct {
 	// text format.
 	CreationTimestamp *string `protobuf:"bytes,30525366,opt,name=creation_timestamp,json=creationTimestamp,proto3,oneof" json:"creation_timestamp,omitempty"`
 	// A list of features enabled when the selected profile is CUSTOM. The
-	//
-	//	method returns the set of features that can be
-	//
+	//  method returns the set of features that can be
 	// specified in this list. This field must be empty if the profile is notCUSTOM.
 	CustomFeatures []string `protobuf:"bytes,34789707,rep,name=custom_features,json=customFeatures,proto3" json:"custom_features,omitempty"`
 	// An optional description of this resource. Provide this property when you
@@ -209454,12 +209600,12 @@ type StoragePool struct {
 	ShareSettings *StoragePoolShareSettings `protobuf:"bytes,266668163,opt,name=share_settings,json=shareSettings,proto3,oneof" json:"share_settings,omitempty"`
 	// Output only. [Output Only] The status of storage pool creation.
 	//
-	//   - CREATING: Storage pool is provisioning.
-	//     storagePool.
-	//   - FAILED: Storage pool creation failed.
-	//   - READY: Storage pool is ready for use.
-	//   - DELETING: Storage pool is deleting.
 	//
+	//      - CREATING: Storage pool is provisioning.
+	//      storagePool.
+	//      - FAILED: Storage pool creation failed.
+	//      - READY: Storage pool is ready for use.
+	//      - DELETING: Storage pool is deleting.
 	// Check the State enum for the list of possible values.
 	State *string `protobuf:"bytes,109757585,opt,name=state,proto3,oneof" json:"state,omitempty"`
 	// Output only. [Output Only] Status information for the storage pool resource.
@@ -211088,14 +211234,14 @@ type Subnetwork struct {
 	// Use one of the following formats to specify a sub-PDP when creating a dual
 	// stack or IPv6-only subnetwork with external access using BYOIP:
 	//
-	//	-
-	//	Full resource URL, as inhttps://www.googleapis.com/compute/v1/projects/projectId/regions/region/publicDelegatedPrefixes/sub-pdp-name
-	//	-
-	//	Partial URL, as in
+	//    -
+	//    Full resource URL, as inhttps://www.googleapis.com/compute/v1/projects/projectId/regions/region/publicDelegatedPrefixes/sub-pdp-name
+	//    -
+	//    Partial URL, as in
 	//
 	//
-	//	       - projects/projectId/regions/region/publicDelegatedPrefixes/sub-pdp-name
-	//	       - regions/region/publicDelegatedPrefixes/sub-pdp-name
+	//           - projects/projectId/regions/region/publicDelegatedPrefixes/sub-pdp-name
+	//           - regions/region/publicDelegatedPrefixes/sub-pdp-name
 	IpCollection *string `protobuf:"bytes,176818358,opt,name=ip_collection,json=ipCollection,proto3,oneof" json:"ip_collection,omitempty"`
 	// The access type of IPv6 address this subnet holds. It's immutable and can
 	// only be specified during creation or the first time the subnet is updated
@@ -211107,14 +211253,13 @@ type Subnetwork struct {
 	// Output only. [Output Only] Possible endpoints of this subnetwork. It can be one of the
 	// following:
 	//
-	//   - VM_ONLY: The subnetwork can be used for creating instances and
-	//     IPv6 addresses with VM endpoint type. Such a subnetwork gets external IPv6
-	//     ranges from a public delegated prefix and cannot be used to create NetLb.
-	//   - VM_AND_FR: The subnetwork can be used for creating both VM
-	//     instances and Forwarding Rules. It can also be used to reserve IPv6
-	//     addresses with both VM and FR endpoint types. Such a subnetwork gets its
-	//     IPv6 range from Google IP Pool directly.
-	//
+	//    - VM_ONLY: The subnetwork can be used for creating instances and
+	//    IPv6 addresses with VM endpoint type. Such a subnetwork gets external IPv6
+	//    ranges from a public delegated prefix and cannot be used to create NetLb.
+	//    - VM_AND_FR: The subnetwork can be used for creating both VM
+	//    instances and Forwarding Rules. It can also be used to reserve IPv6
+	//    addresses with both VM and FR endpoint types. Such a subnetwork gets its
+	//    IPv6 range from Google IP Pool directly.
 	// Check the Ipv6GceEndpoint enum for the list of possible values.
 	Ipv6GceEndpoint *string `protobuf:"bytes,320382307,opt,name=ipv6_gce_endpoint,json=ipv6GceEndpoint,proto3,oneof" json:"ipv6_gce_endpoint,omitempty"`
 	// Output only. [Output Only] Type of the resource. Always compute#subnetwork
@@ -211147,6 +211292,7 @@ type Subnetwork struct {
 	// This field can be both set at resource creation time and updated usingpatch.
 	// Check the PrivateIpv6GoogleAccess enum for the list of possible values.
 	PrivateIpv6GoogleAccess *string `protobuf:"bytes,48277006,opt,name=private_ipv6_google_access,json=privateIpv6GoogleAccess,proto3,oneof" json:"private_ipv6_google_access,omitempty"`
+	//
 	// Check the Purpose enum for the list of possible values.
 	Purpose *string `protobuf:"bytes,316407070,opt,name=purpose,proto3,oneof" json:"purpose,omitempty"`
 	// URL of the region where the Subnetwork resides. This
@@ -211784,8 +211930,8 @@ type SubnetworkParams struct {
 	// * {"tagKeys/333" : "tagValues/444", "tagKeys/123" : "tagValues/456"}
 	// * {"123/environment" : "production", "345/abc" : "xyz"}
 	// Note:
-	//   - Invalid combinations of ID & namespaced format is not supported. For
-	//     instance: {"123/environment" : "tagValues/444"} is invalid.
+	// * Invalid combinations of ID & namespaced format is not supported. For
+	//   instance: {"123/environment" : "tagValues/444"} is invalid.
 	ResourceManagerTags map[string]string `protobuf:"bytes,377671164,rep,name=resource_manager_tags,json=resourceManagerTags,proto3" json:"resource_manager_tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields       protoimpl.UnknownFields
 	sizeCache           protoimpl.SizeCache
@@ -211859,6 +212005,7 @@ type SubnetworkSecondaryRange struct {
 	// When specified without the ip_cidr_range, the range is auto-allocated
 	// from the PDP referenced by the `ipCollection` field.
 	IpCollection *string `protobuf:"bytes,176818358,opt,name=ip_collection,json=ipCollection,proto3,oneof" json:"ip_collection,omitempty"`
+	//
 	// Check the IpVersion enum for the list of possible values.
 	IpVersion *string `protobuf:"bytes,294959552,opt,name=ip_version,json=ipVersion,proto3,oneof" json:"ip_version,omitempty"`
 	// The name associated with this subnetwork secondary range, used when adding
@@ -212333,6 +212480,7 @@ func (x *SubnetworksSetPrivateIpGoogleAccessRequest) GetPrivateIpGoogleAccess() 
 // Internal HTTP(S) load balancing and Traffic Director.
 type Subsetting struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
+	//
 	// Check the Policy enum for the list of possible values.
 	Policy        *string `protobuf:"bytes,91071794,opt,name=policy,proto3,oneof" json:"policy,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -213668,7 +213816,7 @@ type TargetHttpsProxiesSetCertificateMapRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// URL of the Certificate Map to associate with this TargetHttpsProxy.
 	//
-	//	Accepted format is//certificatemanager.googleapis.com/projects/{project}/locations/{location}/certificateMaps/{resourceName}.
+	//  Accepted format is//certificatemanager.googleapis.com/projects/{project}/locations/{location}/certificateMaps/{resourceName}.
 	CertificateMap *string `protobuf:"bytes,156463796,opt,name=certificate_map,json=certificateMap,proto3,oneof" json:"certificate_map,omitempty"`
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
@@ -213830,13 +213978,12 @@ type TargetHttpsProxy struct {
 	// that describes how the proxy should authorize inbound traffic. If left
 	// blank, access will not be restricted by an authorization policy.
 	//
-	//	Refer to the AuthorizationPolicy resource for additional
-	//
+	//  Refer to the AuthorizationPolicy resource for additional
 	// details.
 	//
-	//	authorizationPolicy only applies to a globalTargetHttpsProxy attached toglobalForwardingRules with theloadBalancingScheme set to INTERNAL_SELF_MANAGED.
+	//  authorizationPolicy only applies to a globalTargetHttpsProxy attached toglobalForwardingRules with theloadBalancingScheme set to INTERNAL_SELF_MANAGED.
 	//
-	//	Note: This field currently has no impact.
+	//  Note: This field currently has no impact.
 	AuthorizationPolicy *string `protobuf:"bytes,33945528,opt,name=authorization_policy,json=authorizationPolicy,proto3,oneof" json:"authorization_policy,omitempty"`
 	// URL of a certificate map that identifies a certificate map associated with
 	// the given target proxy.
@@ -213846,7 +213993,7 @@ type TargetHttpsProxy struct {
 	//
 	// If set, sslCertificates will be ignored.
 	//
-	//	Accepted format is//certificatemanager.googleapis.com/projects/{project}/locations/{location}/certificateMaps/{resourceName}.
+	//  Accepted format is//certificatemanager.googleapis.com/projects/{project}/locations/{location}/certificateMaps/{resourceName}.
 	CertificateMap *string `protobuf:"bytes,156463796,opt,name=certificate_map,json=certificateMap,proto3,oneof" json:"certificate_map,omitempty"`
 	// Output only. [Output Only] Creation timestamp inRFC3339
 	// text format.
@@ -213901,14 +214048,13 @@ type TargetHttpsProxy struct {
 	// with clients.
 	// You can specify NONE, ENABLE, orDISABLE.
 	//
-	//   - When quic-override is set to NONE,
-	//     Google manages whether QUIC is used.
-	//   - When quic-override is set to ENABLE, the
-	//     load balancer uses QUIC when possible.
-	//   - When quic-override is set to DISABLE, the
-	//     load balancer doesn't use QUIC.
-	//   - If the quic-override flag is not specified,NONE is implied.
-	//
+	//    - When quic-override is set to NONE,
+	//    Google manages whether QUIC is used.
+	//    - When quic-override is set to ENABLE, the
+	//    load balancer uses QUIC when possible.
+	//    - When quic-override is set to DISABLE, the
+	//    load balancer doesn't use QUIC.
+	//    - If the quic-override flag is not specified,NONE is implied.
 	// Check the QuicOverride enum for the list of possible values.
 	QuicOverride *string `protobuf:"bytes,456577197,opt,name=quic_override,json=quicOverride,proto3,oneof" json:"quic_override,omitempty"`
 	// Output only. [Output Only] URL of the region where the regional TargetHttpsProxy
@@ -213919,14 +214065,13 @@ type TargetHttpsProxy struct {
 	// Optional. A URL referring to a networksecurity.ServerTlsPolicy resource
 	// that describes how the proxy should authenticate inbound traffic.
 	//
-	//	serverTlsPolicy only applies to a globalTargetHttpsProxy attached toglobalForwardingRules with theloadBalancingScheme set to INTERNAL_SELF_MANAGED
-	//
+	//  serverTlsPolicy only applies to a globalTargetHttpsProxy attached toglobalForwardingRules with theloadBalancingScheme set to INTERNAL_SELF_MANAGED
 	// or EXTERNAL orEXTERNAL_MANAGED or INTERNAL_MANAGED.
 	// It also applies to a regional TargetHttpsProxy attached to
 	// regional forwardingRules with theloadBalancingScheme set to EXTERNAL_MANAGED orINTERNAL_MANAGED. For details whichServerTlsPolicy resources are accepted withINTERNAL_SELF_MANAGED and which with EXTERNAL,INTERNAL_MANAGED, EXTERNAL_MANAGEDloadBalancingScheme consult ServerTlsPolicy
 	// documentation.
 	//
-	//	If left blank, communications are not encrypted.
+	//   If left blank, communications are not encrypted.
 	ServerTlsPolicy *string `protobuf:"bytes,295825266,opt,name=server_tls_policy,json=serverTlsPolicy,proto3,oneof" json:"server_tls_policy,omitempty"`
 	// URLs to SslCertificate resources that are used to authenticate
 	// connections between users and the load balancer. At least one SSL
@@ -213946,8 +214091,8 @@ type TargetHttpsProxy struct {
 	//
 	// Certificate Manager Certificates accepted formats are:
 	//
-	//   - //certificatemanager.googleapis.com/projects/{project}/locations/{location}/certificates/{resourceName}.
-	//   - https://certificatemanager.{universeDomain}/v1alpha1/projects/{project}/locations/{location}/certificates/{resourceName}.
+	//    - //certificatemanager.googleapis.com/projects/{project}/locations/{location}/certificates/{resourceName}.
+	//    - https://certificatemanager.{universeDomain}/v1alpha1/projects/{project}/locations/{location}/certificates/{resourceName}.
 	SslCertificates []string `protobuf:"bytes,366006543,rep,name=ssl_certificates,json=sslCertificates,proto3" json:"ssl_certificates,omitempty"`
 	// URL of SslPolicy resource that will be associated with the TargetHttpsProxy
 	// resource. If not set, the TargetHttpsProxy resource has no
@@ -213959,12 +214104,15 @@ type TargetHttpsProxy struct {
 	// reducing the effective round trips to "zero". This applies to TLS 1.3
 	// connections over TCP (HTTP/2) as well as over UDP (QUIC/h3).
 	//
+	//
 	// This can improve application performance, especially on networks where
 	// interruptions may be common, such as on mobile.
+	//
 	//
 	// Requests with Early Data will have the "Early-Data" HTTP header set on
 	// the request, with a value of "1", to allow the backend to determine whether
 	// Early Data was included.
+	//
 	//
 	// Note: TLS Early Data may allow requests to be replayed, as the data is
 	// sent to the backend before the handshake has fully completed. Applications
@@ -213974,6 +214122,7 @@ type TargetHttpsProxy struct {
 	// returning a HTTP 425 (Too Early) status code, in order to remain RFC
 	// compliant.
 	//
+	//
 	// The default value is DISABLED.
 	// Check the TlsEarlyData enum for the list of possible values.
 	TlsEarlyData *string `protobuf:"bytes,61108426,opt,name=tls_early_data,json=tlsEarlyData,proto3,oneof" json:"tls_early_data,omitempty"`
@@ -213981,9 +214130,9 @@ type TargetHttpsProxy struct {
 	// the mapping from URL to the BackendService. For example, the following are
 	// all valid URLs for specifying a URL map:
 	//
-	//   - https://www.googleapis.compute/v1/projects/project/global/urlMaps/url-map
-	//   - projects/project/global/urlMaps/url-map
-	//   - global/urlMaps/url-map
+	//    - https://www.googleapis.compute/v1/projects/project/global/urlMaps/url-map
+	//    - projects/project/global/urlMaps/url-map
+	//    - global/urlMaps/url-map
 	UrlMap        *string `protobuf:"bytes,367020684,opt,name=url_map,json=urlMap,proto3,oneof" json:"url_map,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -214368,9 +214517,9 @@ type TargetInstance struct {
 	// fully-qualified URL or a valid partial URL to the desired virtual machine.
 	// For example, the following are all valid URLs:
 	//
-	//   - https://www.googleapis.com/compute/v1/projects/project/zones/zone/instances/instance
-	//   - projects/project/zones/zone/instances/instance
-	//   - zones/zone/instances/instance
+	//    - https://www.googleapis.com/compute/v1/projects/project/zones/zone/instances/instance
+	//    - projects/project/zones/zone/instances/instance
+	//    - zones/zone/instances/instance
 	Instance *string `protobuf:"bytes,18257045,opt,name=instance,proto3,oneof" json:"instance,omitempty"`
 	// Output only. [Output Only] The type of the resource. Alwayscompute#targetInstance for target instances.
 	Kind *string `protobuf:"bytes,3292052,opt,name=kind,proto3,oneof" json:"kind,omitempty"`
@@ -214840,19 +214989,13 @@ type TargetPool struct {
 	SelfLink *string `protobuf:"bytes,456214797,opt,name=self_link,json=selfLink,proto3,oneof" json:"self_link,omitempty"`
 	// Session affinity option, must be one of the following values:
 	// NONE: Connections from the same client IP may go to any
-	//
-	//	instance in the pool.
-	//
+	//     instance in the pool.
 	// CLIENT_IP: Connections from the same client IP will go
-	//
-	//	to the same instance in
-	//	the pool while that instance remains healthy.
-	//
+	//     to the same instance in
+	//     the pool while that instance remains healthy.
 	// CLIENT_IP_PROTO: Connections from the same client IP
-	//
-	//	with the same IP protocol will go to the same instance in the
-	//	pool while that instance remains healthy.
-	//
+	//     with the same IP protocol will go to the same instance in the
+	//     pool while that instance remains healthy.
 	// Check the SessionAffinity enum for the list of possible values.
 	SessionAffinity *string `protobuf:"bytes,463888561,opt,name=session_affinity,json=sessionAffinity,proto3,oneof" json:"session_affinity,omitempty"`
 	unknownFields   protoimpl.UnknownFields
@@ -215284,9 +215427,9 @@ type TargetPoolsAddInstanceRequest struct {
 	// A full or partial URL to an instance to add to this target pool. This can
 	// be a full or partial URL. For example, the following are valid URLs:
 	//
-	//   - https://www.googleapis.com/compute/v1/projects/project-id/zones/zone/instances/instance-name
-	//   - projects/project-id/zones/zone/instances/instance-name
-	//   - zones/zone/instances/instance-name
+	//    - https://www.googleapis.com/compute/v1/projects/project-id/zones/zone/instances/instance-name
+	//    - projects/project-id/zones/zone/instances/instance-name
+	//    - zones/zone/instances/instance-name
 	Instances     []*InstanceReference `protobuf:"bytes,29097598,rep,name=instances,proto3" json:"instances,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -215334,9 +215477,9 @@ type TargetPoolsRemoveHealthCheckRequest struct {
 	// Health check URL to be removed. This can be a full or valid partial URL.
 	// For example, the following are valid URLs:
 	//
-	//   - https://www.googleapis.com/compute/beta/projects/project/global/httpHealthChecks/health-check
-	//   - projects/project/global/httpHealthChecks/health-check
-	//   - global/httpHealthChecks/health-check
+	//    - https://www.googleapis.com/compute/beta/projects/project/global/httpHealthChecks/health-check
+	//    - projects/project/global/httpHealthChecks/health-check
+	//    - global/httpHealthChecks/health-check
 	HealthChecks  []*HealthCheckReference `protobuf:"bytes,448370606,rep,name=health_checks,json=healthChecks,proto3" json:"health_checks,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -215572,7 +215715,7 @@ type TargetSslProxiesSetCertificateMapRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// URL of the Certificate Map to associate with this TargetSslProxy.
 	//
-	//	Accepted format is//certificatemanager.googleapis.com/projects/{project}/locations/{location}/certificateMaps/{resourceName}.
+	//  Accepted format is//certificatemanager.googleapis.com/projects/{project}/locations/{location}/certificateMaps/{resourceName}.
 	CertificateMap *string `protobuf:"bytes,156463796,opt,name=certificate_map,json=certificateMap,proto3,oneof" json:"certificate_map,omitempty"`
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
@@ -215722,7 +215865,7 @@ type TargetSslProxy struct {
 	// This field can only be set for global target proxies.
 	// If set, sslCertificates will be ignored.
 	//
-	//	Accepted format is//certificatemanager.googleapis.com/projects/{project}/locations/{location}/certificateMaps/{resourceName}.
+	//  Accepted format is//certificatemanager.googleapis.com/projects/{project}/locations/{location}/certificateMaps/{resourceName}.
 	CertificateMap *string `protobuf:"bytes,156463796,opt,name=certificate_map,json=certificateMap,proto3,oneof" json:"certificate_map,omitempty"`
 	// Output only. [Output Only] Creation timestamp inRFC3339
 	// text format.
@@ -216884,10 +217027,10 @@ type TargetVpnGatewayParams struct {
 	// * {"tagKeys/333" : "tagValues/444", "tagKeys/123" : "tagValues/456"}
 	// * {"123/environment" : "production", "345/abc" : "xyz"}
 	// Note:
-	//   - Invalid combinations of ID & namespaced format is not supported. For
-	//     instance: {"123/environment" : "tagValues/444"} is invalid.
-	//   - Inconsistent format is not supported. For instance:
-	//     {"tagKeys/333" : "tagValues/444", "123/env" : "prod"} is invalid.
+	// * Invalid combinations of ID & namespaced format is not supported. For
+	//   instance: {"123/environment" : "tagValues/444"} is invalid.
+	// * Inconsistent format is not supported. For instance:
+	//   {"tagKeys/333" : "tagValues/444", "123/env" : "prod"} is invalid.
 	ResourceManagerTags map[string]string `protobuf:"bytes,377671164,rep,name=resource_manager_tags,json=resourceManagerTags,proto3" json:"resource_manager_tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields       protoimpl.UnknownFields
 	sizeCache           protoimpl.SizeCache
@@ -221448,6 +221591,7 @@ type UpcomingMaintenance struct {
 	// The reasons for the maintenance. Only valid for vms.
 	// Check the MaintenanceReasons enum for the list of possible values.
 	MaintenanceReasons []string `protobuf:"bytes,140283267,rep,name=maintenance_reasons,json=maintenanceReasons,proto3" json:"maintenance_reasons,omitempty"`
+	//
 	// Check the MaintenanceStatus enum for the list of possible values.
 	MaintenanceStatus *string `protobuf:"bytes,81645214,opt,name=maintenance_status,json=maintenanceStatus,proto3,oneof" json:"maintenance_status,omitempty"`
 	// Defines the type of maintenance.
@@ -225030,10 +225174,11 @@ type UrlMap struct {
 	// For example, consider a UrlMap with the
 	// following configuration:
 	//
-	//   - defaultCustomErrorResponsePolicy containing policies for
-	//     responding to 5xx and 4xx errors
-	//   - A PathMatcher configured for *.example.com has
-	//     defaultCustomErrorResponsePolicy for 4xx.
+	//
+	//      - defaultCustomErrorResponsePolicy containing policies for
+	//      responding to 5xx and 4xx errors
+	//      - A PathMatcher configured for *.example.com has
+	//      defaultCustomErrorResponsePolicy for 4xx.
 	//
 	// If a request for http://www.example.com/ encounters a404, the policy inpathMatcher.defaultCustomErrorResponsePolicy will be enforced.
 	// When the request for http://www.example.com/ encounters a502, the policy inUrlMap.defaultCustomErrorResponsePolicy will be enforced. When
@@ -225055,12 +225200,14 @@ type UrlMap struct {
 	// actions, such as URL rewrites and header transformations, before forwarding
 	// the request to the selected backend.
 	//
+	//
 	// Only one of defaultUrlRedirect, defaultService
 	// or defaultRouteAction.weightedBackendService can be set.
 	//
-	//	URL maps for classic Application Load Balancers only support
 	//
+	//  URL maps for classic Application Load Balancers only support
 	// the urlRewrite action within defaultRouteAction.
+	//
 	//
 	// defaultRouteAction has no effect when the URL map is bound
 	// to a target gRPC proxy that has the validateForProxyless field
@@ -225072,8 +225219,10 @@ type UrlMap struct {
 	// routing actions, such as URL rewrites, take effect before sending the
 	// request to the backend.
 	//
+	//
 	// Only one of defaultUrlRedirect, defaultService
 	// or defaultRouteAction.weightedBackendService can be set.
+	//
 	//
 	// defaultService has no effect when the URL map is bound
 	// to a target gRPC proxy that has the validateForProxyless field
@@ -225082,8 +225231,10 @@ type UrlMap struct {
 	// When none of the specified hostRules match, the request
 	// is redirected to a URL specified by defaultUrlRedirect.
 	//
+	//
 	// Only one of defaultUrlRedirect, defaultService
 	// or defaultRouteAction.weightedBackendService can be set.
+	//
 	//
 	// Not supported when the URL map is bound to a target gRPC proxy.
 	DefaultUrlRedirect *HttpRedirectAction `protobuf:"bytes,359503338,opt,name=default_url_redirect,json=defaultUrlRedirect,proto3,oneof" json:"default_url_redirect,omitempty"`
@@ -226088,12 +226239,13 @@ type UrlRewrite struct {
 	// path_template_match must be specified. Any template variables must exist in
 	// the path_template_match field.
 	//
-	//   - -At least one variable must be specified in the path_template_match
-	//     field
-	//   - You can omit variables from the rewritten URL
-	//   - The * and ** operators cannot be matched
-	//     unless they have a corresponding variable name - e.g.
-	//     {format=*} or {var=**}.
+	//
+	//       - -At least one variable must be specified in the path_template_match
+	//       field
+	//    - You can omit variables from the rewritten URL
+	//       - The * and ** operators cannot be matched
+	//       unless they have a corresponding variable name - e.g.
+	//       {format=*} or {var=**}.
 	//
 	// For example, a path_template_match of /static/{format=**}
 	// could be rewritten as /static/content/{format} to prefix/content to the URL. Variables can also be re-ordered in a
@@ -226188,6 +226340,7 @@ type UsableSubnetwork struct {
 	Ipv6AccessType *string `protobuf:"bytes,504658653,opt,name=ipv6_access_type,json=ipv6AccessType,proto3,oneof" json:"ipv6_access_type,omitempty"`
 	// Network URL.
 	Network *string `protobuf:"bytes,232872494,opt,name=network,proto3,oneof" json:"network,omitempty"`
+	//
 	// Check the Purpose enum for the list of possible values.
 	Purpose *string `protobuf:"bytes,316407070,opt,name=purpose,proto3,oneof" json:"purpose,omitempty"`
 	// The role of subnetwork. Currently, this field is only used when
@@ -228077,10 +228230,10 @@ type VpnGatewayParams struct {
 	// * {"tagKeys/333" : "tagValues/444", "tagKeys/123" : "tagValues/456"}
 	// * {"123/environment" : "production", "345/abc" : "xyz"}
 	// Note:
-	//   - Invalid combinations of ID & namespaced format is not supported. For
-	//     instance: {"123/environment" : "tagValues/444"} is invalid.
-	//   - Inconsistent format is not supported. For instance:
-	//     {"tagKeys/333" : "tagValues/444", "123/env" : "prod"} is invalid.
+	// * Invalid combinations of ID & namespaced format is not supported. For
+	//   instance: {"123/environment" : "tagValues/444"} is invalid.
+	// * Inconsistent format is not supported. For instance:
+	//   {"tagKeys/333" : "tagValues/444", "123/env" : "prod"} is invalid.
 	ResourceManagerTags map[string]string `protobuf:"bytes,377671164,rep,name=resource_manager_tags,json=resourceManagerTags,proto3" json:"resource_manager_tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields       protoimpl.UnknownFields
 	sizeCache           protoimpl.SizeCache
@@ -228663,36 +228816,35 @@ type VpnTunnel struct {
 	// [Output Only] The status of the VPN tunnel, which can be one of the
 	// following:
 	//
-	//   - PROVISIONING: Resource is being allocated for the VPN tunnel.
-	//   - WAITING_FOR_FULL_CONFIG: Waiting to receive all VPN-related configs
-	//     from
-	//     the user. Network, TargetVpnGateway, VpnTunnel, ForwardingRule, and Route
-	//     resources are needed to setup the VPN tunnel.
-	//   - FIRST_HANDSHAKE: Successful first handshake with the peer VPN.
-	//   - ESTABLISHED: Secure session is successfully established with the peer
-	//     VPN.
-	//   - NETWORK_ERROR: Deprecated, replaced by
-	//     NO_INCOMING_PACKETS
-	//   - AUTHORIZATION_ERROR: Auth error (for example,
-	//     bad shared secret).
-	//   - NEGOTIATION_FAILURE: Handshake failed.
-	//   - DEPROVISIONING: Resources are being deallocated for the VPN
-	//     tunnel.
-	//   - FAILED: Tunnel creation has failed and the tunnel is not
-	//     ready to be used.
-	//   - NO_INCOMING_PACKETS: No incoming packets from
-	//     peer.
-	//   - REJECTED: Tunnel configuration was rejected, can be result
-	//     of being denied access.
-	//   - ALLOCATING_RESOURCES: Cloud VPN is in the
-	//     process of allocating all required resources.
-	//   - STOPPED: Tunnel is stopped due to its Forwarding Rules being deleted
-	//     for Classic VPN tunnels or the project is in frozen state.
-	//   - PEER_IDENTITY_MISMATCH: Peer identity does not match peer IP,
-	//     probably behind NAT.
-	//   - TS_NARROWING_NOT_ALLOWED: Traffic selector
-	//     narrowing not allowed for an HA-VPN tunnel.
-	//
+	//    - PROVISIONING: Resource is being allocated for the VPN tunnel.
+	//    - WAITING_FOR_FULL_CONFIG: Waiting to receive all VPN-related configs
+	//    from
+	//      the user. Network, TargetVpnGateway, VpnTunnel, ForwardingRule, and Route
+	//      resources are needed to setup the VPN tunnel.
+	//    - FIRST_HANDSHAKE: Successful first handshake with the peer VPN.
+	//    - ESTABLISHED: Secure session is successfully established with the peer
+	//    VPN.
+	//    - NETWORK_ERROR: Deprecated, replaced by
+	//    NO_INCOMING_PACKETS
+	//    - AUTHORIZATION_ERROR: Auth error (for example,
+	//    bad shared secret).
+	//    - NEGOTIATION_FAILURE: Handshake failed.
+	//    - DEPROVISIONING: Resources are being deallocated for the VPN
+	//    tunnel.
+	//    - FAILED: Tunnel creation has failed and the tunnel is not
+	//    ready to be used.
+	//    - NO_INCOMING_PACKETS: No incoming packets from
+	//    peer.
+	//    - REJECTED: Tunnel configuration was rejected, can be result
+	//    of being denied access.
+	//    - ALLOCATING_RESOURCES: Cloud VPN is in the
+	//    process of allocating all required resources.
+	//    - STOPPED: Tunnel is stopped due to its Forwarding Rules being deleted
+	//    for Classic VPN tunnels or the project is in frozen state.
+	//    - PEER_IDENTITY_MISMATCH: Peer identity does not match peer IP,
+	//    probably behind NAT.
+	//    - TS_NARROWING_NOT_ALLOWED: Traffic selector
+	//    narrowing not allowed for an HA-VPN tunnel.
 	// Check the Status enum for the list of possible values.
 	Status *string `protobuf:"bytes,181260274,opt,name=status,proto3,oneof" json:"status,omitempty"`
 	// URL of the Target VPN gateway with which this VPN tunnel is associated.
@@ -229190,10 +229342,10 @@ type VpnTunnelParams struct {
 	// * {"tagKeys/333" : "tagValues/444", "tagKeys/123" : "tagValues/456"}
 	// * {"123/environment" : "production", "345/abc" : "xyz"}
 	// Note:
-	//   - Invalid combinations of ID & namespaced format is not supported. For
-	//     instance: {"123/environment" : "tagValues/444"} is invalid.
-	//   - Inconsistent format is not supported. For instance:
-	//     {"tagKeys/333" : "tagValues/444", "123/env" : "prod"} is invalid.
+	// * Invalid combinations of ID & namespaced format is not supported. For
+	//   instance: {"123/environment" : "tagValues/444"} is invalid.
+	// * Inconsistent format is not supported. For instance:
+	//   {"tagKeys/333" : "tagValues/444", "123/env" : "prod"} is invalid.
 	ResourceManagerTags map[string]string `protobuf:"bytes,377671164,rep,name=resource_manager_tags,json=resourceManagerTags,proto3" json:"resource_manager_tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields       protoimpl.UnknownFields
 	sizeCache           protoimpl.SizeCache
@@ -229755,11 +229907,10 @@ type Warning struct {
 	// value format. For example:
 	//
 	// "data": [
-	//
-	//	{
-	//	 "key": "scope",
-	//	 "value": "zones/us-east1-d"
-	//	}]
+	//   {
+	//    "key": "scope",
+	//    "value": "zones/us-east1-d"
+	//   }]
 	Data []*Data `protobuf:"bytes,3076010,rep,name=data,proto3" json:"data,omitempty"`
 	// [Output Only] A human-readable description of the warning code.
 	Message       *string `protobuf:"bytes,418054151,opt,name=message,proto3,oneof" json:"message,omitempty"`
@@ -229829,11 +229980,10 @@ type Warnings struct {
 	// value format. For example:
 	//
 	// "data": [
-	//
-	//	{
-	//	 "key": "scope",
-	//	 "value": "zones/us-east1-d"
-	//	}]
+	//   {
+	//    "key": "scope",
+	//    "value": "zones/us-east1-d"
+	//   }]
 	Data []*Data `protobuf:"bytes,3076010,rep,name=data,proto3" json:"data,omitempty"`
 	// [Output Only] A human-readable description of the warning code.
 	Message       *string `protobuf:"bytes,418054151,opt,name=message,proto3,oneof" json:"message,omitempty"`
@@ -229997,12 +230147,12 @@ type Wire struct {
 	// connections used by this wire in alphabetical order as follows:
 	// `ENDPOINT_A+CONNECTION_A1,ENDPOINT_B+CONNECTION_B1`, where:
 	//
-	//   - ENDPOINT_A and ENDPOINT_B: are the labels
-	//     that you entered as map keys when you specified the wire group endpoint
-	//     objects.
-	//   - CONNECTION_A1 and CONNECTION_B1: are the
-	//     labels that you entered as map keys when you specified the wire group
-	//     Interconnect objects.
+	//    - ENDPOINT_A and ENDPOINT_B: are the labels
+	//    that you entered as map keys when you specified the wire group endpoint
+	//    objects.
+	//    - CONNECTION_A1 and CONNECTION_B1: are the
+	//    labels that you entered as map keys when you specified the wire group
+	//    Interconnect objects.
 	Label *string `protobuf:"bytes,102727412,opt,name=label,proto3,oneof" json:"label,omitempty"`
 	// Output only. [Output Only] Properties of the wire.
 	WireProperties *WireProperties `protobuf:"bytes,303111469,opt,name=wire_properties,json=wireProperties,proto3,oneof" json:"wire_properties,omitempty"`
@@ -230137,8 +230287,8 @@ type WireGroup struct {
 	// A map that contains the logical endpoints of the wire group. Specify
 	// key-value pairs for the map as follows:
 	//
-	//   - Key: an RFC1035 user-specified label.
-	//   - Value: an Endpoint object.
+	//    - Key: an RFC1035 user-specified label.
+	//    - Value: an Endpoint object.
 	Endpoints map[string]*WireGroupEndpoint `protobuf:"bytes,287085950,rep,name=endpoints,proto3" json:"endpoints,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// Output only. [Output Only] The unique identifier for the resource type. The server
 	// generates this identifier.
@@ -230289,8 +230439,8 @@ type WireGroupEndpoint struct {
 	// A map that contains the redundant Interconnect connections. Specify
 	// key-value pairs for the map as follows:
 	//
-	//   - Key: an RFC1035 user-specified label.
-	//   - Value: an Interconnect object.
+	//    - Key: an RFC1035 user-specified label.
+	//    - Value: an Interconnect object.
 	Interconnects map[string]*WireGroupEndpointInterconnect `protobuf:"bytes,520187301,rep,name=interconnects,proto3" json:"interconnects,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -230341,29 +230491,31 @@ type WireGroupEndpointInterconnect struct {
 	// the cross-site network, use a format that specifies the project. See
 	// the following examples of partial and full URLs:
 	//
-	//	  global/interconnects/NAME
 	//
 	//
-	//	   projects/PROJECT_ID/global/interconnects/NAME
+	//       global/interconnects/NAME
 	//
-	//	-
-	//	  https://compute.googleapis.com/compute/projects/PROJECT_ID/global/interconnects/NAME
+	//
+	//        projects/PROJECT_ID/global/interconnects/NAME
+	//
+	//     -
+	//       https://compute.googleapis.com/compute/projects/PROJECT_ID/global/interconnects/NAME
 	Interconnect *string `protobuf:"bytes,224601230,opt,name=interconnect,proto3,oneof" json:"interconnect,omitempty"`
 	// Required. To configure the wire group for VLAN mode, enter a VLAN tag,
 	// which is a number from `2` to `4093`. You can autoallocate a tag by
 	// entering `0`. To configure the wire group for port mode, enter `-1`.
 	// Review the following guidelines:
 	//
-	//   - A VLAN tag must be unique for an Interconnect connection across all
-	//     attachments and wire groups.
-	//   - Both endpoints of a wire must use the same VLAN tag value.
-	//   - Single wire and redundant type wire groups must have only one
-	//     VLAN tag.
-	//   - Port mode pseudowires must have a single VLAN tag with a value of
-	//     `-1` for both endpoints.
-	//   - Box and cross type wire groups must have two VLAN tags. The first
-	//     is for the same-zone pseudowire, and the second is for the cross-zone
-	//     pseudowire.
+	//    - A VLAN tag must be unique for an Interconnect connection across all
+	//    attachments and wire groups.
+	//    - Both endpoints of a wire must use the same VLAN tag value.
+	//    - Single wire and redundant type wire groups must have only one
+	//    VLAN tag.
+	//    - Port mode pseudowires must have a single VLAN tag with a value of
+	//    `-1` for both endpoints.
+	//    - Box and cross type wire groups must have two VLAN tags. The first
+	//    is for the same-zone pseudowire, and the second is for the cross-zone
+	//    pseudowire.
 	VlanTags      []int32 `protobuf:"varint,384601461,rep,packed,name=vlan_tags,json=vlanTags,proto3" json:"vlan_tags,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -230633,14 +230785,13 @@ type WireProperties struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The configuration of the bandwidth allocation, one of the following:
 	//
-	//   - ALLOCATE_PER_WIRE: configures a separate unmetered bandwidth allocation
-	//     (and associated charges) for each wire in the group.
-	//   - SHARED_WITH_WIRE_GROUP: this is the default behavior, which configures
-	//     one unmetered bandwidth allocation for the wire group. The unmetered
-	//     bandwidth is divided equally across each wire in the group, but dynamic
-	//     throttling reallocates unused unmetered bandwidth from unused or underused
-	//     wires to other wires in the group.
-	//
+	//    - ALLOCATE_PER_WIRE: configures a separate unmetered bandwidth allocation
+	//    (and associated charges) for each wire in the group.
+	//    - SHARED_WITH_WIRE_GROUP: this is the default behavior, which configures
+	//    one unmetered bandwidth allocation for the wire group. The unmetered
+	//    bandwidth is divided equally across each wire in the group, but dynamic
+	//    throttling reallocates unused unmetered bandwidth from unused or underused
+	//    wires to other wires in the group.
 	// Check the BandwidthAllocation enum for the list of possible values.
 	BandwidthAllocation *string `protobuf:"bytes,90651950,opt,name=bandwidth_allocation,json=bandwidthAllocation,proto3,oneof" json:"bandwidth_allocation,omitempty"`
 	// The unmetered bandwidth in Gigabits per second, using decimal units. `10`
@@ -230648,11 +230799,10 @@ type WireProperties struct {
 	BandwidthUnmetered *int64 `protobuf:"varint,272650017,opt,name=bandwidth_unmetered,json=bandwidthUnmetered,proto3,oneof" json:"bandwidth_unmetered,omitempty"`
 	// Response when a fault is detected in a pseudowire:
 	//
-	//   - NONE: default.
-	//   - DISABLE_PORT: set the port line protocol down when inline probes
-	//     detect a fault. This setting is only permitted on port mode
-	//     pseudowires.
-	//
+	//    - NONE: default.
+	//    - DISABLE_PORT: set the port line protocol down when inline probes
+	//    detect a fault. This setting is only permitted on port mode
+	//    pseudowires.
 	// Check the FaultResponse enum for the list of possible values.
 	FaultResponse *string `protobuf:"bytes,353587646,opt,name=fault_response,json=faultResponse,proto3,oneof" json:"fault_response,omitempty"`
 	// The flow management configuration for the wire.
@@ -230886,6 +231036,7 @@ type WorkloadIdentityConfig struct {
 	state                      protoimpl.MessageState `protogen:"open.v1"`
 	Identity                   *string                `protobuf:"bytes,401109182,opt,name=identity,proto3,oneof" json:"identity,omitempty"`
 	IdentityCertificateEnabled *bool                  `protobuf:"varint,342892440,opt,name=identity_certificate_enabled,json=identityCertificateEnabled,proto3,oneof" json:"identity_certificate_enabled,omitempty"`
+	//
 	// Check the IdentityType enum for the list of possible values.
 	IdentityType  *string `protobuf:"bytes,25665051,opt,name=identity_type,json=identityType,proto3,oneof" json:"identity_type,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -258531,41 +258682,41 @@ var file_google_cloud_compute_v1_compute_proto_goTypes = []any{
 	(*PerformMaintenanceReservationRequest)(nil),                                          // 1936: google.cloud.compute.v1.PerformMaintenanceReservationRequest
 	(*PerformMaintenanceReservationSubBlockRequest)(nil),                                  // 1937: google.cloud.compute.v1.PerformMaintenanceReservationSubBlockRequest
 	(*PeriodicPartialMaintenanceSchedule)(nil),                                            // 1938: google.cloud.compute.v1.PeriodicPartialMaintenanceSchedule
-	(*Policy)(nil),                                        // 1939: google.cloud.compute.v1.Policy
-	(*PreconfiguredWafSet)(nil),                           // 1940: google.cloud.compute.v1.PreconfiguredWafSet
-	(*PreservedState)(nil),                                // 1941: google.cloud.compute.v1.PreservedState
-	(*PreservedStatePreservedDisk)(nil),                   // 1942: google.cloud.compute.v1.PreservedStatePreservedDisk
-	(*PreservedStatePreservedNetworkIp)(nil),              // 1943: google.cloud.compute.v1.PreservedStatePreservedNetworkIp
-	(*PreservedStatePreservedNetworkIpIpAddress)(nil),     // 1944: google.cloud.compute.v1.PreservedStatePreservedNetworkIpIpAddress
-	(*PreviewFeature)(nil),                                // 1945: google.cloud.compute.v1.PreviewFeature
-	(*PreviewFeatureList)(nil),                            // 1946: google.cloud.compute.v1.PreviewFeatureList
-	(*PreviewFeatureRolloutOperation)(nil),                // 1947: google.cloud.compute.v1.PreviewFeatureRolloutOperation
-	(*PreviewFeatureRolloutOperationRolloutInput)(nil),    // 1948: google.cloud.compute.v1.PreviewFeatureRolloutOperationRolloutInput
-	(*PreviewFeatureStatus)(nil),                          // 1949: google.cloud.compute.v1.PreviewFeatureStatus
-	(*PreviewFeatureStatusReleaseStatus)(nil),             // 1950: google.cloud.compute.v1.PreviewFeatureStatusReleaseStatus
-	(*PreviewRouterRequest)(nil),                          // 1951: google.cloud.compute.v1.PreviewRouterRequest
-	(*Project)(nil),                                       // 1952: google.cloud.compute.v1.Project
-	(*ProjectView)(nil),                                   // 1953: google.cloud.compute.v1.ProjectView
-	(*ProjectsDisableXpnResourceRequest)(nil),             // 1954: google.cloud.compute.v1.ProjectsDisableXpnResourceRequest
-	(*ProjectsEnableXpnResourceRequest)(nil),              // 1955: google.cloud.compute.v1.ProjectsEnableXpnResourceRequest
-	(*ProjectsGetXpnResources)(nil),                       // 1956: google.cloud.compute.v1.ProjectsGetXpnResources
-	(*ProjectsListXpnHostsRequest)(nil),                   // 1957: google.cloud.compute.v1.ProjectsListXpnHostsRequest
-	(*ProjectsSetCloudArmorTierRequest)(nil),              // 1958: google.cloud.compute.v1.ProjectsSetCloudArmorTierRequest
-	(*ProjectsSetDefaultNetworkTierRequest)(nil),          // 1959: google.cloud.compute.v1.ProjectsSetDefaultNetworkTierRequest
-	(*PublicAdvertisedPrefix)(nil),                        // 1960: google.cloud.compute.v1.PublicAdvertisedPrefix
-	(*PublicAdvertisedPrefixList)(nil),                    // 1961: google.cloud.compute.v1.PublicAdvertisedPrefixList
-	(*PublicAdvertisedPrefixPublicDelegatedPrefix)(nil),   // 1962: google.cloud.compute.v1.PublicAdvertisedPrefixPublicDelegatedPrefix
-	(*PublicDelegatedPrefix)(nil),                         // 1963: google.cloud.compute.v1.PublicDelegatedPrefix
-	(*PublicDelegatedPrefixAggregatedList)(nil),           // 1964: google.cloud.compute.v1.PublicDelegatedPrefixAggregatedList
-	(*PublicDelegatedPrefixList)(nil),                     // 1965: google.cloud.compute.v1.PublicDelegatedPrefixList
-	(*PublicDelegatedPrefixPublicDelegatedSubPrefix)(nil), // 1966: google.cloud.compute.v1.PublicDelegatedPrefixPublicDelegatedSubPrefix
-	(*PublicDelegatedPrefixesScopedList)(nil),             // 1967: google.cloud.compute.v1.PublicDelegatedPrefixesScopedList
-	(*Quota)(nil),              // 1968: google.cloud.compute.v1.Quota
-	(*QuotaExceededInfo)(nil),  // 1969: google.cloud.compute.v1.QuotaExceededInfo
-	(*QuotaStatusWarning)(nil), // 1970: google.cloud.compute.v1.QuotaStatusWarning
-	(*RawDisk)(nil),            // 1971: google.cloud.compute.v1.RawDisk
-	(*RecreateInstancesInstanceGroupManagerRequest)(nil),       // 1972: google.cloud.compute.v1.RecreateInstancesInstanceGroupManagerRequest
-	(*RecreateInstancesRegionInstanceGroupManagerRequest)(nil), // 1973: google.cloud.compute.v1.RecreateInstancesRegionInstanceGroupManagerRequest
+	(*Policy)(nil),                                                                            // 1939: google.cloud.compute.v1.Policy
+	(*PreconfiguredWafSet)(nil),                                                               // 1940: google.cloud.compute.v1.PreconfiguredWafSet
+	(*PreservedState)(nil),                                                                    // 1941: google.cloud.compute.v1.PreservedState
+	(*PreservedStatePreservedDisk)(nil),                                                       // 1942: google.cloud.compute.v1.PreservedStatePreservedDisk
+	(*PreservedStatePreservedNetworkIp)(nil),                                                  // 1943: google.cloud.compute.v1.PreservedStatePreservedNetworkIp
+	(*PreservedStatePreservedNetworkIpIpAddress)(nil),                                         // 1944: google.cloud.compute.v1.PreservedStatePreservedNetworkIpIpAddress
+	(*PreviewFeature)(nil),                                                                    // 1945: google.cloud.compute.v1.PreviewFeature
+	(*PreviewFeatureList)(nil),                                                                // 1946: google.cloud.compute.v1.PreviewFeatureList
+	(*PreviewFeatureRolloutOperation)(nil),                                                    // 1947: google.cloud.compute.v1.PreviewFeatureRolloutOperation
+	(*PreviewFeatureRolloutOperationRolloutInput)(nil),                                        // 1948: google.cloud.compute.v1.PreviewFeatureRolloutOperationRolloutInput
+	(*PreviewFeatureStatus)(nil),                                                              // 1949: google.cloud.compute.v1.PreviewFeatureStatus
+	(*PreviewFeatureStatusReleaseStatus)(nil),                                                 // 1950: google.cloud.compute.v1.PreviewFeatureStatusReleaseStatus
+	(*PreviewRouterRequest)(nil),                                                              // 1951: google.cloud.compute.v1.PreviewRouterRequest
+	(*Project)(nil),                                                                           // 1952: google.cloud.compute.v1.Project
+	(*ProjectView)(nil),                                                                       // 1953: google.cloud.compute.v1.ProjectView
+	(*ProjectsDisableXpnResourceRequest)(nil),                                                 // 1954: google.cloud.compute.v1.ProjectsDisableXpnResourceRequest
+	(*ProjectsEnableXpnResourceRequest)(nil),                                                  // 1955: google.cloud.compute.v1.ProjectsEnableXpnResourceRequest
+	(*ProjectsGetXpnResources)(nil),                                                           // 1956: google.cloud.compute.v1.ProjectsGetXpnResources
+	(*ProjectsListXpnHostsRequest)(nil),                                                       // 1957: google.cloud.compute.v1.ProjectsListXpnHostsRequest
+	(*ProjectsSetCloudArmorTierRequest)(nil),                                                  // 1958: google.cloud.compute.v1.ProjectsSetCloudArmorTierRequest
+	(*ProjectsSetDefaultNetworkTierRequest)(nil),                                              // 1959: google.cloud.compute.v1.ProjectsSetDefaultNetworkTierRequest
+	(*PublicAdvertisedPrefix)(nil),                                                            // 1960: google.cloud.compute.v1.PublicAdvertisedPrefix
+	(*PublicAdvertisedPrefixList)(nil),                                                        // 1961: google.cloud.compute.v1.PublicAdvertisedPrefixList
+	(*PublicAdvertisedPrefixPublicDelegatedPrefix)(nil),                                       // 1962: google.cloud.compute.v1.PublicAdvertisedPrefixPublicDelegatedPrefix
+	(*PublicDelegatedPrefix)(nil),                                                             // 1963: google.cloud.compute.v1.PublicDelegatedPrefix
+	(*PublicDelegatedPrefixAggregatedList)(nil),                                               // 1964: google.cloud.compute.v1.PublicDelegatedPrefixAggregatedList
+	(*PublicDelegatedPrefixList)(nil),                                                         // 1965: google.cloud.compute.v1.PublicDelegatedPrefixList
+	(*PublicDelegatedPrefixPublicDelegatedSubPrefix)(nil),                                     // 1966: google.cloud.compute.v1.PublicDelegatedPrefixPublicDelegatedSubPrefix
+	(*PublicDelegatedPrefixesScopedList)(nil),                                                 // 1967: google.cloud.compute.v1.PublicDelegatedPrefixesScopedList
+	(*Quota)(nil),                                                                             // 1968: google.cloud.compute.v1.Quota
+	(*QuotaExceededInfo)(nil),                                                                 // 1969: google.cloud.compute.v1.QuotaExceededInfo
+	(*QuotaStatusWarning)(nil),                                                                // 1970: google.cloud.compute.v1.QuotaStatusWarning
+	(*RawDisk)(nil),                                                                           // 1971: google.cloud.compute.v1.RawDisk
+	(*RecreateInstancesInstanceGroupManagerRequest)(nil),                                      // 1972: google.cloud.compute.v1.RecreateInstancesInstanceGroupManagerRequest
+	(*RecreateInstancesRegionInstanceGroupManagerRequest)(nil),                                // 1973: google.cloud.compute.v1.RecreateInstancesRegionInstanceGroupManagerRequest
 	(*Reference)(nil),                                                                         // 1974: google.cloud.compute.v1.Reference
 	(*RegexRewrite)(nil),                                                                      // 1975: google.cloud.compute.v1.RegexRewrite
 	(*Region)(nil),                                                                            // 1976: google.cloud.compute.v1.Region

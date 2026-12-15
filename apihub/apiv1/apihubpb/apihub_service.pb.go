@@ -344,67 +344,67 @@ type ListApisRequest struct {
 	//
 	// The following fields in the `ApiResource` are eligible for filtering:
 	//
-	//   - `owner.email` - The email of the team which owns the ApiResource.
-	//     Allowed comparison operators: `=`.
-	//   - `create_time` - The time at which the ApiResource was created. The
-	//     value should be in the (RFC3339)[https://tools.ietf.org/html/rfc3339]
-	//     format. Allowed comparison operators: `>` and `<`.
-	//   - `display_name` - The display name of the ApiResource. Allowed
-	//     comparison operators: `=`.
-	//   - `target_user.enum_values.values.id` - The allowed value id of the
-	//     target users attribute associated with the ApiResource. Allowed
-	//     comparison operator is `:`.
-	//   - `target_user.enum_values.values.display_name` - The allowed value
-	//     display name of the target users attribute associated with the
-	//     ApiResource. Allowed comparison operator is `:`.
-	//   - `team.enum_values.values.id` - The allowed value id of the team
-	//     attribute associated with the ApiResource. Allowed comparison operator is
-	//     `:`.
-	//   - `team.enum_values.values.display_name` - The allowed value display name
-	//     of the team attribute associated with the ApiResource. Allowed comparison
-	//     operator is `:`.
-	//   - `business_unit.enum_values.values.id` - The allowed value id of the
-	//     business unit attribute associated with the ApiResource. Allowed
-	//     comparison operator is `:`.
-	//   - `business_unit.enum_values.values.display_name` - The allowed value
-	//     display name of the business unit attribute associated with the
-	//     ApiResource. Allowed comparison operator is `:`.
-	//   - `maturity_level.enum_values.values.id` - The allowed value id of the
-	//     maturity level attribute associated with the ApiResource. Allowed
-	//     comparison operator is `:`.
-	//   - `maturity_level.enum_values.values.display_name` - The allowed value
-	//     display name of the maturity level attribute associated with the
-	//     ApiResource. Allowed comparison operator is `:`.
-	//   - `api_style.enum_values.values.id` - The allowed value id of the
-	//     api style attribute associated with the ApiResource. Allowed
-	//     comparison operator is `:`.
-	//   - `api_style.enum_values.values.display_name` - The allowed value display
-	//     name of the api style attribute associated with the ApiResource. Allowed
-	//     comparison operator is `:`.
-	//   - `attributes.projects/test-project-id/locations/test-location-id/
-	//     attributes/user-defined-attribute-id.enum_values.values.id` - The
-	//     allowed value id of the user defined enum attribute associated with the
-	//     Resource. Allowed comparison operator is `:`. Here
-	//     user-defined-attribute-enum-id is a placeholder that can be replaced with
-	//     any user defined enum attribute name.
-	//   - `attributes.projects/test-project-id/locations/test-location-id/
-	//     attributes/user-defined-attribute-id.enum_values.values.display_name`
+	//   * `owner.email` - The email of the team which owns the ApiResource.
+	//   Allowed comparison operators: `=`.
+	//   * `create_time` - The time at which the ApiResource was created. The
+	//   value should be in the (RFC3339)[https://tools.ietf.org/html/rfc3339]
+	//   format. Allowed comparison operators: `>` and `<`.
+	//   * `display_name` - The display name of the ApiResource. Allowed
+	//   comparison operators: `=`.
+	//   * `target_user.enum_values.values.id` - The allowed value id of the
+	//   target users attribute associated with the ApiResource. Allowed
+	//   comparison operator is `:`.
+	//   * `target_user.enum_values.values.display_name` - The allowed value
+	//   display name of the target users attribute associated with the
+	//   ApiResource. Allowed comparison operator is `:`.
+	//   * `team.enum_values.values.id` - The allowed value id of the team
+	//   attribute associated with the ApiResource. Allowed comparison operator is
+	//   `:`.
+	//   * `team.enum_values.values.display_name` - The allowed value display name
+	//   of the team attribute associated with the ApiResource. Allowed comparison
+	//   operator is `:`.
+	//   * `business_unit.enum_values.values.id` - The allowed value id of the
+	//   business unit attribute associated with the ApiResource. Allowed
+	//   comparison operator is `:`.
+	//   * `business_unit.enum_values.values.display_name` - The allowed value
+	//   display name of the business unit attribute associated with the
+	//   ApiResource. Allowed comparison operator is `:`.
+	//   * `maturity_level.enum_values.values.id` - The allowed value id of the
+	//   maturity level attribute associated with the ApiResource. Allowed
+	//   comparison operator is `:`.
+	//   * `maturity_level.enum_values.values.display_name` - The allowed value
+	//   display name of the maturity level attribute associated with the
+	//   ApiResource. Allowed comparison operator is `:`.
+	//   * `api_style.enum_values.values.id` - The allowed value id of the
+	//   api style attribute associated with the ApiResource. Allowed
+	//   comparison operator is `:`.
+	//   * `api_style.enum_values.values.display_name` - The allowed value display
+	//   name of the api style attribute associated with the ApiResource. Allowed
+	//   comparison operator is `:`.
+	//   * `attributes.projects/test-project-id/locations/test-location-id/
+	//   attributes/user-defined-attribute-id.enum_values.values.id` - The
+	//   allowed value id of the user defined enum attribute associated with the
+	//   Resource. Allowed comparison operator is `:`. Here
+	//   user-defined-attribute-enum-id is a placeholder that can be replaced with
+	//   any user defined enum attribute name.
+	//   * `attributes.projects/test-project-id/locations/test-location-id/
+	//   attributes/user-defined-attribute-id.enum_values.values.display_name`
 	//   - The allowed value display name of the user defined enum attribute
-	//     associated with the Resource. Allowed comparison operator is `:`. Here
-	//     user-defined-attribute-enum-display-name is a placeholder that can be
-	//     replaced with any user defined enum attribute enum name.
-	//   - `attributes.projects/test-project-id/locations/test-location-id/
-	//     attributes/user-defined-attribute-id.string_values.values` - The
-	//     allowed value of the user defined string attribute associated with the
-	//     Resource. Allowed comparison operator is `:`. Here
-	//     user-defined-attribute-string is a placeholder that can be replaced with
-	//     any user defined string attribute name.
-	//   - `attributes.projects/test-project-id/locations/test-location-id/
-	//     attributes/user-defined-attribute-id.json_values.values` - The
-	//     allowed value of the user defined JSON attribute associated with the
-	//     Resource. Allowed comparison operator is `:`. Here
-	//     user-defined-attribute-json is a placeholder that can be replaced with
-	//     any user defined JSON attribute name.
+	//   associated with the Resource. Allowed comparison operator is `:`. Here
+	//   user-defined-attribute-enum-display-name is a placeholder that can be
+	//   replaced with any user defined enum attribute enum name.
+	//   * `attributes.projects/test-project-id/locations/test-location-id/
+	//   attributes/user-defined-attribute-id.string_values.values` - The
+	//   allowed value of the user defined string attribute associated with the
+	//   Resource. Allowed comparison operator is `:`. Here
+	//   user-defined-attribute-string is a placeholder that can be replaced with
+	//   any user defined string attribute name.
+	//   * `attributes.projects/test-project-id/locations/test-location-id/
+	//   attributes/user-defined-attribute-id.json_values.values` - The
+	//   allowed value of the user defined JSON attribute associated with the
+	//   Resource. Allowed comparison operator is `:`. Here
+	//   user-defined-attribute-json is a placeholder that can be replaced with
+	//   any user defined JSON attribute name.
 	//
 	// A filter function is also supported in the filter string. The filter
 	// function is `id(name)`. The `id(name)` function returns the id of the
@@ -428,31 +428,31 @@ type ListApisRequest struct {
 	//
 	// Here are a few examples:
 	//
-	//   - `owner.email = \"apihub@google.com\"` -  - The owner team email is
-	//     _apihub@google.com_.
-	//   - `owner.email = \"apihub@google.com\" AND create_time <
-	//     \"2021-08-15T14:50:00Z\" AND create_time > \"2021-08-10T12:00:00Z\"` -
-	//     The owner team email is _apihub@google.com_ and the api was created
-	//     before _2021-08-15 14:50:00 UTC_ and after _2021-08-10 12:00:00 UTC_.
-	//   - `owner.email = \"apihub@google.com\" OR team.enum_values.values.id:
-	//     apihub-team-id` - The filter string specifies the APIs where the owner
-	//     team email is _apihub@google.com_ or the id of the allowed value
-	//     associated with the team attribute is _apihub-team-id_.
-	//   - `owner.email = \"apihub@google.com\" OR
-	//     team.enum_values.values.display_name: ApiHub Team` - The filter string
-	//     specifies the APIs where the owner team email is _apihub@google.com_ or
-	//     the display name of the allowed value associated with the team attribute
-	//     is `ApiHub Team`.
-	//   - `owner.email = \"apihub@google.com\" AND
-	//     attributes.projects/test-project-id/locations/test-location-id/
-	//     attributes/17650f90-4a29-4971-b3c0-d5532da3764b.enum_values.values.id:
-	//     test_enum_id AND
-	//     attributes.projects/test-project-id/locations/test-location-id/
-	//     attributes/1765\0f90-4a29-5431-b3d0-d5532da3764c.string_values.values:
-	//     test_string_value`  - The filter string specifies the APIs where the
-	//     owner team email is _apihub@google.com_ and the id of the allowed value
-	//     associated with the user defined attribute of type enum is _test_enum_id_
-	//     and the value of the user defined attribute of type string is _test_..
+	//   * `owner.email = \"apihub@google.com\"` -  - The owner team email is
+	//   _apihub@google.com_.
+	//   * `owner.email = \"apihub@google.com\" AND create_time <
+	//   \"2021-08-15T14:50:00Z\" AND create_time > \"2021-08-10T12:00:00Z\"` -
+	//   The owner team email is _apihub@google.com_ and the api was created
+	//   before _2021-08-15 14:50:00 UTC_ and after _2021-08-10 12:00:00 UTC_.
+	//   * `owner.email = \"apihub@google.com\" OR team.enum_values.values.id:
+	//   apihub-team-id` - The filter string specifies the APIs where the owner
+	//   team email is _apihub@google.com_ or the id of the allowed value
+	//   associated with the team attribute is _apihub-team-id_.
+	//   * `owner.email = \"apihub@google.com\" OR
+	//   team.enum_values.values.display_name: ApiHub Team` - The filter string
+	//   specifies the APIs where the owner team email is _apihub@google.com_ or
+	//   the display name of the allowed value associated with the team attribute
+	//   is `ApiHub Team`.
+	//   * `owner.email = \"apihub@google.com\" AND
+	//   attributes.projects/test-project-id/locations/test-location-id/
+	//   attributes/17650f90-4a29-4971-b3c0-d5532da3764b.enum_values.values.id:
+	//   test_enum_id AND
+	//   attributes.projects/test-project-id/locations/test-location-id/
+	//   attributes/1765\0f90-4a29-5431-b3d0-d5532da3764c.string_values.values:
+	//   test_string_value`  - The filter string specifies the APIs where the
+	//   owner team email is _apihub@google.com_ and the id of the allowed value
+	//   associated with the user defined attribute of type enum is _test_enum_id_
+	//   and the value of the user defined attribute of type string is _test_..
 	Filter string `protobuf:"bytes,2,opt,name=filter,proto3" json:"filter,omitempty"`
 	// Optional. The maximum number of API resources to return. The service may
 	// return fewer than this value. If unspecified, at most 50 Apis will be
@@ -843,53 +843,53 @@ type ListVersionsRequest struct {
 	//
 	// The following fields in the `Version` are eligible for filtering:
 	//
-	//   - `display_name` - The display name of the Version. Allowed
-	//     comparison operators: `=`.
-	//   - `create_time` - The time at which the Version was created. The
-	//     value should be in the (RFC3339)[https://tools.ietf.org/html/rfc3339]
-	//     format. Allowed comparison operators: `>` and `<`.
-	//   - `lifecycle.enum_values.values.id` - The allowed value id of the
-	//     lifecycle attribute associated with the Version. Allowed comparison
-	//     operators: `:`.
-	//   - `lifecycle.enum_values.values.display_name` - The allowed value display
-	//     name of the lifecycle attribute associated with the Version. Allowed
-	//     comparison operators: `:`.
-	//   - `compliance.enum_values.values.id` -  The allowed value id of the
-	//     compliances attribute associated with the Version. Allowed comparison
-	//     operators: `:`.
-	//   - `compliance.enum_values.values.display_name` -  The allowed value
-	//     display name of the compliances attribute associated with the Version.
-	//     Allowed comparison operators: `:`.
-	//   - `accreditation.enum_values.values.id` - The allowed value id of the
-	//     accreditations attribute associated with the Version. Allowed
-	//     comparison operators: `:`.
-	//   - `accreditation.enum_values.values.display_name` - The allowed value
-	//     display name of the accreditations attribute associated with the Version.
-	//     Allowed comparison operators: `:`.
-	//   - `attributes.projects/test-project-id/locations/test-location-id/
-	//     attributes/user-defined-attribute-id.enum_values.values.id` - The
-	//     allowed value id of the user defined enum attribute associated with the
-	//     Resource. Allowed comparison operator is `:`. Here
-	//     user-defined-attribute-enum-id is a placeholder that can be replaced with
-	//     any user defined enum attribute name.
-	//   - `attributes.projects/test-project-id/locations/test-location-id/
-	//     attributes/user-defined-attribute-id.enum_values.values.display_name`
+	//   * `display_name` - The display name of the Version. Allowed
+	//   comparison operators: `=`.
+	//   * `create_time` - The time at which the Version was created. The
+	//   value should be in the (RFC3339)[https://tools.ietf.org/html/rfc3339]
+	//   format. Allowed comparison operators: `>` and `<`.
+	//   * `lifecycle.enum_values.values.id` - The allowed value id of the
+	//   lifecycle attribute associated with the Version. Allowed comparison
+	//   operators: `:`.
+	//   * `lifecycle.enum_values.values.display_name` - The allowed value display
+	//   name of the lifecycle attribute associated with the Version. Allowed
+	//   comparison operators: `:`.
+	//   * `compliance.enum_values.values.id` -  The allowed value id of the
+	//   compliances attribute associated with the Version. Allowed comparison
+	//   operators: `:`.
+	//   * `compliance.enum_values.values.display_name` -  The allowed value
+	//   display name of the compliances attribute associated with the Version.
+	//   Allowed comparison operators: `:`.
+	//   * `accreditation.enum_values.values.id` - The allowed value id of the
+	//   accreditations attribute associated with the Version. Allowed
+	//   comparison operators: `:`.
+	//   * `accreditation.enum_values.values.display_name` - The allowed value
+	//   display name of the accreditations attribute associated with the Version.
+	//   Allowed comparison operators: `:`.
+	//   * `attributes.projects/test-project-id/locations/test-location-id/
+	//   attributes/user-defined-attribute-id.enum_values.values.id` - The
+	//   allowed value id of the user defined enum attribute associated with the
+	//   Resource. Allowed comparison operator is `:`. Here
+	//   user-defined-attribute-enum-id is a placeholder that can be replaced with
+	//   any user defined enum attribute name.
+	//   * `attributes.projects/test-project-id/locations/test-location-id/
+	//   attributes/user-defined-attribute-id.enum_values.values.display_name`
 	//   - The allowed value display name of the user defined enum attribute
-	//     associated with the Resource. Allowed comparison operator is `:`. Here
-	//     user-defined-attribute-enum-display-name is a placeholder that can be
-	//     replaced with any user defined enum attribute enum name.
-	//   - `attributes.projects/test-project-id/locations/test-location-id/
-	//     attributes/user-defined-attribute-id.string_values.values` - The
-	//     allowed value of the user defined string attribute associated with the
-	//     Resource. Allowed comparison operator is `:`. Here
-	//     user-defined-attribute-string is a placeholder that can be replaced with
-	//     any user defined string attribute name.
-	//   - `attributes.projects/test-project-id/locations/test-location-id/
-	//     attributes/user-defined-attribute-id.json_values.values` - The
-	//     allowed value of the user defined JSON attribute associated with the
-	//     Resource. Allowed comparison operator is `:`. Here
-	//     user-defined-attribute-json is a placeholder that can be replaced with
-	//     any user defined JSON attribute name.
+	//   associated with the Resource. Allowed comparison operator is `:`. Here
+	//   user-defined-attribute-enum-display-name is a placeholder that can be
+	//   replaced with any user defined enum attribute enum name.
+	//   * `attributes.projects/test-project-id/locations/test-location-id/
+	//   attributes/user-defined-attribute-id.string_values.values` - The
+	//   allowed value of the user defined string attribute associated with the
+	//   Resource. Allowed comparison operator is `:`. Here
+	//   user-defined-attribute-string is a placeholder that can be replaced with
+	//   any user defined string attribute name.
+	//   * `attributes.projects/test-project-id/locations/test-location-id/
+	//   attributes/user-defined-attribute-id.json_values.values` - The
+	//   allowed value of the user defined JSON attribute associated with the
+	//   Resource. Allowed comparison operator is `:`. Here
+	//   user-defined-attribute-json is a placeholder that can be replaced with
+	//   any user defined JSON attribute name.
 	//
 	// Expressions are combined with either `AND` logic operator or `OR` logical
 	// operator but not both of them together i.e. only one of the `AND` or `OR`
@@ -901,28 +901,28 @@ type ListVersionsRequest struct {
 	//
 	// Here are a few examples:
 	//
-	//   - `lifecycle.enum_values.values.id: preview-id` - The filter string
-	//     specifies that the id of the allowed value associated with the lifecycle
-	//     attribute of the Version is _preview-id_.
-	//   - `lifecycle.enum_values.values.display_name: \"Preview Display Name\"` -
-	//     The filter string specifies that the display name of the allowed value
-	//     associated with the lifecycle attribute of the Version is `Preview
-	//     Display Name`.
-	//   - `lifecycle.enum_values.values.id: preview-id AND create_time <
-	//     \"2021-08-15T14:50:00Z\" AND create_time > \"2021-08-10T12:00:00Z\"` -
-	//     The id of the allowed value associated with the lifecycle attribute of
-	//     the Version is _preview-id_ and it was created before _2021-08-15
-	//     14:50:00 UTC_ and after _2021-08-10 12:00:00 UTC_.
-	//   - `compliance.enum_values.values.id: gdpr-id OR
-	//     compliance.enum_values.values.id: pci-dss-id`
+	//   * `lifecycle.enum_values.values.id: preview-id` - The filter string
+	//   specifies that the id of the allowed value associated with the lifecycle
+	//   attribute of the Version is _preview-id_.
+	//   * `lifecycle.enum_values.values.display_name: \"Preview Display Name\"` -
+	//   The filter string specifies that the display name of the allowed value
+	//   associated with the lifecycle attribute of the Version is `Preview
+	//   Display Name`.
+	//   * `lifecycle.enum_values.values.id: preview-id AND create_time <
+	//   \"2021-08-15T14:50:00Z\" AND create_time > \"2021-08-10T12:00:00Z\"` -
+	//   The id of the allowed value associated with the lifecycle attribute of
+	//   the Version is _preview-id_ and it was created before _2021-08-15
+	//   14:50:00 UTC_ and after _2021-08-10 12:00:00 UTC_.
+	//   * `compliance.enum_values.values.id: gdpr-id OR
+	//   compliance.enum_values.values.id: pci-dss-id`
 	//   - The id of the allowed value associated with the compliance attribute is
-	//     _gdpr-id_ or _pci-dss-id_.
-	//   - `lifecycle.enum_values.values.id: preview-id AND
-	//     attributes.projects/test-project-id/locations/test-location-id/
-	//     attributes/17650f90-4a29-4971-b3c0-d5532da3764b.string_values.values:
-	//     test`  - The filter string specifies that the id of the allowed value
-	//     associated with the lifecycle attribute of the Version is _preview-id_
-	//     and the value of the user defined attribute of type string is _test_.
+	//   _gdpr-id_ or _pci-dss-id_.
+	//   * `lifecycle.enum_values.values.id: preview-id AND
+	//   attributes.projects/test-project-id/locations/test-location-id/
+	//   attributes/17650f90-4a29-4971-b3c0-d5532da3764b.string_values.values:
+	//   test`  - The filter string specifies that the id of the allowed value
+	//   associated with the lifecycle attribute of the Version is _preview-id_
+	//   and the value of the user defined attribute of type string is _test_.
 	Filter string `protobuf:"bytes,2,opt,name=filter,proto3" json:"filter,omitempty"`
 	// Optional. The maximum number of versions to return. The service may return
 	// fewer than this value. If unspecified, at most 50 versions will be
@@ -1303,46 +1303,46 @@ type ListSpecsRequest struct {
 	//
 	// The following fields in the `Spec` are eligible for filtering:
 	//
-	//   - `display_name` - The display name of the Spec. Allowed comparison
-	//     operators: `=`.
-	//   - `create_time` - The time at which the Spec was created. The
-	//     value should be in the (RFC3339)[https://tools.ietf.org/html/rfc3339]
-	//     format. Allowed comparison operators: `>` and `<`.
-	//   - `spec_type.enum_values.values.id` - The allowed value id of the
-	//     spec_type attribute associated with the Spec. Allowed comparison
-	//     operators: `:`.
-	//   - `spec_type.enum_values.values.display_name` - The allowed value display
-	//     name of the spec_type attribute associated with the Spec. Allowed
-	//     comparison operators: `:`.
-	//   - `lint_response.json_values.values` - The json value of the
-	//     lint_response attribute associated with the Spec. Allowed comparison
-	//     operators: `:`.
-	//   - `mime_type` - The MIME type of the Spec. Allowed comparison
-	//     operators: `=`.
-	//   - `attributes.projects/test-project-id/locations/test-location-id/
-	//     attributes/user-defined-attribute-id.enum_values.values.id` - The
-	//     allowed value id of the user defined enum attribute associated with the
-	//     Resource. Allowed comparison operator is `:`. Here
-	//     user-defined-attribute-enum-id is a placeholder that can be replaced with
-	//     any user defined enum attribute name.
-	//   - `attributes.projects/test-project-id/locations/test-location-id/
-	//     attributes/user-defined-attribute-id.enum_values.values.display_name`
+	//   * `display_name` - The display name of the Spec. Allowed comparison
+	//   operators: `=`.
+	//   * `create_time` - The time at which the Spec was created. The
+	//   value should be in the (RFC3339)[https://tools.ietf.org/html/rfc3339]
+	//   format. Allowed comparison operators: `>` and `<`.
+	//   * `spec_type.enum_values.values.id` - The allowed value id of the
+	//   spec_type attribute associated with the Spec. Allowed comparison
+	//   operators: `:`.
+	//   * `spec_type.enum_values.values.display_name` - The allowed value display
+	//   name of the spec_type attribute associated with the Spec. Allowed
+	//   comparison operators: `:`.
+	//   * `lint_response.json_values.values` - The json value of the
+	//   lint_response attribute associated with the Spec. Allowed comparison
+	//   operators: `:`.
+	//   * `mime_type` - The MIME type of the Spec. Allowed comparison
+	//   operators: `=`.
+	//   * `attributes.projects/test-project-id/locations/test-location-id/
+	//   attributes/user-defined-attribute-id.enum_values.values.id` - The
+	//   allowed value id of the user defined enum attribute associated with the
+	//   Resource. Allowed comparison operator is `:`. Here
+	//   user-defined-attribute-enum-id is a placeholder that can be replaced with
+	//   any user defined enum attribute name.
+	//   * `attributes.projects/test-project-id/locations/test-location-id/
+	//   attributes/user-defined-attribute-id.enum_values.values.display_name`
 	//   - The allowed value display name of the user defined enum attribute
-	//     associated with the Resource. Allowed comparison operator is `:`. Here
-	//     user-defined-attribute-enum-display-name is a placeholder that can be
-	//     replaced with any user defined enum attribute enum name.
-	//   - `attributes.projects/test-project-id/locations/test-location-id/
-	//     attributes/user-defined-attribute-id.string_values.values` - The
-	//     allowed value of the user defined string attribute associated with the
-	//     Resource. Allowed comparison operator is `:`. Here
-	//     user-defined-attribute-string is a placeholder that can be replaced with
-	//     any user defined string attribute name.
-	//   - `attributes.projects/test-project-id/locations/test-location-id/
-	//     attributes/user-defined-attribute-id.json_values.values` - The
-	//     allowed value of the user defined JSON attribute associated with the
-	//     Resource. Allowed comparison operator is `:`. Here
-	//     user-defined-attribute-json is a placeholder that can be replaced with
-	//     any user defined JSON attribute name.
+	//   associated with the Resource. Allowed comparison operator is `:`. Here
+	//   user-defined-attribute-enum-display-name is a placeholder that can be
+	//   replaced with any user defined enum attribute enum name.
+	//   * `attributes.projects/test-project-id/locations/test-location-id/
+	//   attributes/user-defined-attribute-id.string_values.values` - The
+	//   allowed value of the user defined string attribute associated with the
+	//   Resource. Allowed comparison operator is `:`. Here
+	//   user-defined-attribute-string is a placeholder that can be replaced with
+	//   any user defined string attribute name.
+	//   * `attributes.projects/test-project-id/locations/test-location-id/
+	//   attributes/user-defined-attribute-id.json_values.values` - The
+	//   allowed value of the user defined JSON attribute associated with the
+	//   Resource. Allowed comparison operator is `:`. Here
+	//   user-defined-attribute-json is a placeholder that can be replaced with
+	//   any user defined JSON attribute name.
 	//
 	// Expressions are combined with either `AND` logic operator or `OR` logical
 	// operator but not both of them together i.e. only one of the `AND` or `OR`
@@ -1354,28 +1354,28 @@ type ListSpecsRequest struct {
 	//
 	// Here are a few examples:
 	//
-	//   - `spec_type.enum_values.values.id: rest-id` -  The filter
-	//     string specifies that the id of the allowed value associated with the
-	//     spec_type attribute is _rest-id_.
-	//   - `spec_type.enum_values.values.display_name: \"Rest Display Name\"` -
-	//     The filter string specifies that the display name of the allowed value
-	//     associated with the spec_type attribute is `Rest Display Name`.
-	//   - `spec_type.enum_values.values.id: grpc-id AND create_time <
-	//     \"2021-08-15T14:50:00Z\" AND create_time > \"2021-08-10T12:00:00Z\"` -
-	//     The id of the allowed value associated with the spec_type attribute is
-	//     _grpc-id_ and the spec was created before _2021-08-15 14:50:00 UTC_ and
-	//     after _2021-08-10 12:00:00 UTC_.
-	//   - `spec_type.enum_values.values.id: rest-id OR
-	//     spec_type.enum_values.values.id: grpc-id`
+	//   * `spec_type.enum_values.values.id: rest-id` -  The filter
+	//   string specifies that the id of the allowed value associated with the
+	//   spec_type attribute is _rest-id_.
+	//   * `spec_type.enum_values.values.display_name: \"Rest Display Name\"` -
+	//   The filter string specifies that the display name of the allowed value
+	//   associated with the spec_type attribute is `Rest Display Name`.
+	//   * `spec_type.enum_values.values.id: grpc-id AND create_time <
+	//   \"2021-08-15T14:50:00Z\" AND create_time > \"2021-08-10T12:00:00Z\"` -
+	//   The id of the allowed value associated with the spec_type attribute is
+	//   _grpc-id_ and the spec was created before _2021-08-15 14:50:00 UTC_ and
+	//   after _2021-08-10 12:00:00 UTC_.
+	//   * `spec_type.enum_values.values.id: rest-id OR
+	//   spec_type.enum_values.values.id: grpc-id`
 	//   - The id of the allowed value associated with the spec_type attribute is
-	//     _rest-id_ or _grpc-id_.
-	//   - `spec_type.enum_values.values.id: rest-id AND
-	//     attributes.projects/test-project-id/locations/test-location-id/
-	//     attributes/17650f90-4a29-4971-b3c0-d5532da3764b.enum_values.values.id:
-	//     test`  - The filter string specifies that the id of the allowed value
-	//     associated with the spec_type attribute is _rest-id_ and the id of the
-	//     allowed value associated with the user defined attribute of type enum is
-	//     _test_.
+	//   _rest-id_ or _grpc-id_.
+	//   * `spec_type.enum_values.values.id: rest-id AND
+	//   attributes.projects/test-project-id/locations/test-location-id/
+	//   attributes/17650f90-4a29-4971-b3c0-d5532da3764b.enum_values.values.id:
+	//   test`  - The filter string specifies that the id of the allowed value
+	//   associated with the spec_type attribute is _rest-id_ and the id of the
+	//   allowed value associated with the user defined attribute of type enum is
+	//   _test_.
 	Filter string `protobuf:"bytes,2,opt,name=filter,proto3" json:"filter,omitempty"`
 	// Optional. The maximum number of specs to return. The service may return
 	// fewer than this value. If unspecified, at most 50 specs will be
@@ -1916,43 +1916,43 @@ type ListApiOperationsRequest struct {
 	// `=`. Filters are not case sensitive.
 	//
 	// The following fields in the `ApiOperation` are eligible for filtering:
-	//   - `name` - The ApiOperation resource name. Allowed comparison
-	//     operators:
-	//     `=`.
-	//   - `details.http_operation.path.path` - The http operation's complete path
-	//     relative to server endpoint. Allowed comparison operators: `=`.
-	//   - `details.http_operation.method` - The http operation method type.
-	//     Allowed comparison operators: `=`.
-	//   - `details.deprecated` - Indicates if the ApiOperation is deprecated.
-	//     Allowed values are True / False indicating the deprycation status of the
-	//     ApiOperation. Allowed comparison operators: `=`.
-	//   - `create_time` - The time at which the ApiOperation was created. The
-	//     value should be in the (RFC3339)[https://tools.ietf.org/html/rfc3339]
-	//     format. Allowed comparison operators: `>` and `<`.
-	//   - `attributes.projects/test-project-id/locations/test-location-id/
-	//     attributes/user-defined-attribute-id.enum_values.values.id` - The
-	//     allowed value id of the user defined enum attribute associated with the
-	//     Resource. Allowed comparison operator is `:`. Here
-	//     user-defined-attribute-enum-id is a placeholder that can be replaced with
-	//     any user defined enum attribute name.
-	//   - `attributes.projects/test-project-id/locations/test-location-id/
-	//     attributes/user-defined-attribute-id.enum_values.values.display_name`
+	//   * `name` - The ApiOperation resource name. Allowed comparison
+	//   operators:
+	//   `=`.
+	//   * `details.http_operation.path.path` - The http operation's complete path
+	//   relative to server endpoint. Allowed comparison operators: `=`.
+	//   * `details.http_operation.method` - The http operation method type.
+	//   Allowed comparison operators: `=`.
+	//   * `details.deprecated` - Indicates if the ApiOperation is deprecated.
+	//   Allowed values are True / False indicating the deprycation status of the
+	//   ApiOperation. Allowed comparison operators: `=`.
+	//   * `create_time` - The time at which the ApiOperation was created. The
+	//   value should be in the (RFC3339)[https://tools.ietf.org/html/rfc3339]
+	//   format. Allowed comparison operators: `>` and `<`.
+	//   * `attributes.projects/test-project-id/locations/test-location-id/
+	//   attributes/user-defined-attribute-id.enum_values.values.id` - The
+	//   allowed value id of the user defined enum attribute associated with the
+	//   Resource. Allowed comparison operator is `:`. Here
+	//   user-defined-attribute-enum-id is a placeholder that can be replaced with
+	//   any user defined enum attribute name.
+	//   * `attributes.projects/test-project-id/locations/test-location-id/
+	//   attributes/user-defined-attribute-id.enum_values.values.display_name`
 	//   - The allowed value display name of the user defined enum attribute
-	//     associated with the Resource. Allowed comparison operator is `:`. Here
-	//     user-defined-attribute-enum-display-name is a placeholder that can be
-	//     replaced with any user defined enum attribute enum name.
-	//   - `attributes.projects/test-project-id/locations/test-location-id/
-	//     attributes/user-defined-attribute-id.string_values.values` - The
-	//     allowed value of the user defined string attribute associated with the
-	//     Resource. Allowed comparison operator is `:`. Here
-	//     user-defined-attribute-string is a placeholder that can be replaced with
-	//     any user defined string attribute name.
-	//   - `attributes.projects/test-project-id/locations/test-location-id/
-	//     attributes/user-defined-attribute-id.json_values.values` - The
-	//     allowed value of the user defined JSON attribute associated with the
-	//     Resource. Allowed comparison operator is `:`. Here
-	//     user-defined-attribute-json is a placeholder that can be replaced with
-	//     any user defined JSON attribute name.
+	//   associated with the Resource. Allowed comparison operator is `:`. Here
+	//   user-defined-attribute-enum-display-name is a placeholder that can be
+	//   replaced with any user defined enum attribute enum name.
+	//   * `attributes.projects/test-project-id/locations/test-location-id/
+	//   attributes/user-defined-attribute-id.string_values.values` - The
+	//   allowed value of the user defined string attribute associated with the
+	//   Resource. Allowed comparison operator is `:`. Here
+	//   user-defined-attribute-string is a placeholder that can be replaced with
+	//   any user defined string attribute name.
+	//   * `attributes.projects/test-project-id/locations/test-location-id/
+	//   attributes/user-defined-attribute-id.json_values.values` - The
+	//   allowed value of the user defined JSON attribute associated with the
+	//   Resource. Allowed comparison operator is `:`. Here
+	//   user-defined-attribute-json is a placeholder that can be replaced with
+	//   any user defined JSON attribute name.
 	//
 	// Expressions are combined with either `AND` logic operator or `OR` logical
 	// operator but not both of them together i.e. only one of the `AND` or `OR`
@@ -1963,20 +1963,20 @@ type ListApiOperationsRequest struct {
 	//
 	// Here are a few examples:
 	//
-	//   - `details.deprecated = True` -  The ApiOperation is deprecated.
-	//   - `details.http_operation.method = GET AND create_time <
-	//     \"2021-08-15T14:50:00Z\" AND create_time > \"2021-08-10T12:00:00Z\"` -
-	//     The method of the http operation of the ApiOperation is _GET_ and the
-	//     spec was created before _2021-08-15 14:50:00 UTC_ and after _2021-08-10
-	//     12:00:00 UTC_.
-	//   - `details.http_operation.method = GET OR details.http_operation.method =
-	//     POST`. - The http operation of the method of ApiOperation is _GET_ or
-	//     _POST_.
-	//   - `details.deprecated = True AND
-	//     attributes.projects/test-project-id/locations/test-location-id/
-	//     attributes/17650f90-4a29-4971-b3c0-d5532da3764b.string_values.values:
-	//     test`  - The filter string specifies that the ApiOperation is deprecated
-	//     and the value of the user defined attribute of type string is _test_.
+	//   * `details.deprecated = True` -  The ApiOperation is deprecated.
+	//   * `details.http_operation.method = GET AND create_time <
+	//   \"2021-08-15T14:50:00Z\" AND create_time > \"2021-08-10T12:00:00Z\"` -
+	//   The method of the http operation of the ApiOperation is _GET_ and the
+	//   spec was created before _2021-08-15 14:50:00 UTC_ and after _2021-08-10
+	//   12:00:00 UTC_.
+	//   * `details.http_operation.method = GET OR details.http_operation.method =
+	//   POST`. - The http operation of the method of ApiOperation is _GET_ or
+	//   _POST_.
+	//   * `details.deprecated = True AND
+	//   attributes.projects/test-project-id/locations/test-location-id/
+	//   attributes/17650f90-4a29-4971-b3c0-d5532da3764b.string_values.values:
+	//   test`  - The filter string specifies that the ApiOperation is deprecated
+	//   and the value of the user defined attribute of type string is _test_.
 	Filter string `protobuf:"bytes,2,opt,name=filter,proto3" json:"filter,omitempty"`
 	// Optional. The maximum number of operations to return. The service may
 	// return fewer than this value. If unspecified, at most 50 operations will be
@@ -2404,58 +2404,58 @@ type ListDeploymentsRequest struct {
 	//
 	// The following fields in the `Deployments` are eligible for filtering:
 	//
-	//   - `display_name` - The display name of the Deployment. Allowed
-	//     comparison operators: `=`.
-	//   - `create_time` - The time at which the Deployment was created. The
-	//     value should be in the (RFC3339)[https://tools.ietf.org/html/rfc3339]
-	//     format. Allowed comparison operators: `>` and `<`.
-	//   - `resource_uri` - A URI to the deployment resource. Allowed
-	//     comparison operators: `=`.
-	//   - `api_versions` - The API versions linked to this deployment. Allowed
-	//     comparison operators: `:`.
-	//   - `source_project` - The project/organization at source for the
-	//     deployment. Allowed comparison operators: `=`.
-	//   - `source_environment` - The environment at source for the
-	//     deployment. Allowed comparison operators: `=`.
-	//   - `deployment_type.enum_values.values.id` - The allowed value id of the
-	//     deployment_type attribute associated with the Deployment. Allowed
-	//     comparison operators: `:`.
-	//   - `deployment_type.enum_values.values.display_name` - The allowed value
-	//     display name of the deployment_type attribute associated with the
-	//     Deployment. Allowed comparison operators: `:`.
-	//   - `slo.string_values.values` -The allowed string value of the slo
-	//     attribute associated with the deployment. Allowed comparison
-	//     operators: `:`.
-	//   - `environment.enum_values.values.id` - The allowed value id of the
-	//     environment attribute associated with the deployment. Allowed
-	//     comparison operators: `:`.
-	//   - `environment.enum_values.values.display_name` - The allowed value
-	//     display name of the environment attribute associated with the deployment.
-	//     Allowed comparison operators: `:`.
-	//   - `attributes.projects/test-project-id/locations/test-location-id/
-	//     attributes/user-defined-attribute-id.enum_values.values.id` - The
-	//     allowed value id of the user defined enum attribute associated with the
-	//     Resource. Allowed comparison operator is `:`. Here
-	//     user-defined-attribute-enum-id is a placeholder that can be replaced with
-	//     any user defined enum attribute name.
-	//   - `attributes.projects/test-project-id/locations/test-location-id/
-	//     attributes/user-defined-attribute-id.enum_values.values.display_name`
+	//   * `display_name` - The display name of the Deployment. Allowed
+	//   comparison operators: `=`.
+	//   * `create_time` - The time at which the Deployment was created. The
+	//   value should be in the (RFC3339)[https://tools.ietf.org/html/rfc3339]
+	//   format. Allowed comparison operators: `>` and `<`.
+	//   * `resource_uri` - A URI to the deployment resource. Allowed
+	//   comparison operators: `=`.
+	//   * `api_versions` - The API versions linked to this deployment. Allowed
+	//   comparison operators: `:`.
+	//   * `source_project` - The project/organization at source for the
+	//   deployment. Allowed comparison operators: `=`.
+	//   * `source_environment` - The environment at source for the
+	//   deployment. Allowed comparison operators: `=`.
+	//   * `deployment_type.enum_values.values.id` - The allowed value id of the
+	//   deployment_type attribute associated with the Deployment. Allowed
+	//   comparison operators: `:`.
+	//   * `deployment_type.enum_values.values.display_name` - The allowed value
+	//   display name of the deployment_type attribute associated with the
+	//   Deployment. Allowed comparison operators: `:`.
+	//   * `slo.string_values.values` -The allowed string value of the slo
+	//   attribute associated with the deployment. Allowed comparison
+	//   operators: `:`.
+	//   * `environment.enum_values.values.id` - The allowed value id of the
+	//   environment attribute associated with the deployment. Allowed
+	//   comparison operators: `:`.
+	//   * `environment.enum_values.values.display_name` - The allowed value
+	//   display name of the environment attribute associated with the deployment.
+	//   Allowed comparison operators: `:`.
+	//   * `attributes.projects/test-project-id/locations/test-location-id/
+	//   attributes/user-defined-attribute-id.enum_values.values.id` - The
+	//   allowed value id of the user defined enum attribute associated with the
+	//   Resource. Allowed comparison operator is `:`. Here
+	//   user-defined-attribute-enum-id is a placeholder that can be replaced with
+	//   any user defined enum attribute name.
+	//   * `attributes.projects/test-project-id/locations/test-location-id/
+	//   attributes/user-defined-attribute-id.enum_values.values.display_name`
 	//   - The allowed value display name of the user defined enum attribute
-	//     associated with the Resource. Allowed comparison operator is `:`. Here
-	//     user-defined-attribute-enum-display-name is a placeholder that can be
-	//     replaced with any user defined enum attribute enum name.
-	//   - `attributes.projects/test-project-id/locations/test-location-id/
-	//     attributes/user-defined-attribute-id.string_values.values` - The
-	//     allowed value of the user defined string attribute associated with the
-	//     Resource. Allowed comparison operator is `:`. Here
-	//     user-defined-attribute-string is a placeholder that can be replaced with
-	//     any user defined string attribute name.
-	//   - `attributes.projects/test-project-id/locations/test-location-id/
-	//     attributes/user-defined-attribute-id.json_values.values` - The
-	//     allowed value of the user defined JSON attribute associated with the
-	//     Resource. Allowed comparison operator is `:`. Here
-	//     user-defined-attribute-json is a placeholder that can be replaced with
-	//     any user defined JSON attribute name.
+	//   associated with the Resource. Allowed comparison operator is `:`. Here
+	//   user-defined-attribute-enum-display-name is a placeholder that can be
+	//   replaced with any user defined enum attribute enum name.
+	//   * `attributes.projects/test-project-id/locations/test-location-id/
+	//   attributes/user-defined-attribute-id.string_values.values` - The
+	//   allowed value of the user defined string attribute associated with the
+	//   Resource. Allowed comparison operator is `:`. Here
+	//   user-defined-attribute-string is a placeholder that can be replaced with
+	//   any user defined string attribute name.
+	//   * `attributes.projects/test-project-id/locations/test-location-id/
+	//   attributes/user-defined-attribute-id.json_values.values` - The
+	//   allowed value of the user defined JSON attribute associated with the
+	//   Resource. Allowed comparison operator is `:`. Here
+	//   user-defined-attribute-json is a placeholder that can be replaced with
+	//   any user defined JSON attribute name.
 	//
 	// A filter function is also supported in the filter string. The filter
 	// function is `id(name)`. The `id(name)` function returns the id of the
@@ -2474,27 +2474,27 @@ type ListDeploymentsRequest struct {
 	//
 	// Here are a few examples:
 	//
-	//   - `environment.enum_values.values.id: staging-id` - The allowed value id
-	//     of the environment attribute associated with the Deployment is
-	//     _staging-id_.
-	//   - `environment.enum_values.values.display_name: \"Staging Deployment\"` -
-	//     The allowed value display name of the environment attribute associated
-	//     with the Deployment is `Staging Deployment`.
-	//   - `environment.enum_values.values.id: production-id AND create_time <
-	//     \"2021-08-15T14:50:00Z\" AND create_time > \"2021-08-10T12:00:00Z\"` -
-	//     The allowed value id of the environment attribute associated with the
-	//     Deployment is _production-id_ and Deployment was created before
-	//     _2021-08-15 14:50:00 UTC_ and after _2021-08-10 12:00:00 UTC_.
-	//   - `environment.enum_values.values.id: production-id OR
-	//     slo.string_values.values: \"99.99%\"`
+	//   * `environment.enum_values.values.id: staging-id` - The allowed value id
+	//   of the environment attribute associated with the Deployment is
+	//   _staging-id_.
+	//   * `environment.enum_values.values.display_name: \"Staging Deployment\"` -
+	//   The allowed value display name of the environment attribute associated
+	//   with the Deployment is `Staging Deployment`.
+	//   * `environment.enum_values.values.id: production-id AND create_time <
+	//   \"2021-08-15T14:50:00Z\" AND create_time > \"2021-08-10T12:00:00Z\"` -
+	//   The allowed value id of the environment attribute associated with the
+	//   Deployment is _production-id_ and Deployment was created before
+	//   _2021-08-15 14:50:00 UTC_ and after _2021-08-10 12:00:00 UTC_.
+	//   * `environment.enum_values.values.id: production-id OR
+	//   slo.string_values.values: \"99.99%\"`
 	//   - The allowed value id of the environment attribute Deployment is
-	//     _production-id_ or string value of the slo attribute is _99.99%_.
-	//   - `environment.enum_values.values.id: staging-id AND
-	//     attributes.projects/test-project-id/locations/test-location-id/
-	//     attributes/17650f90-4a29-4971-b3c0-d5532da3764b.string_values.values:
-	//     test`  - The filter string specifies that the allowed value id of the
-	//     environment attribute associated with the Deployment is _staging-id_ and
-	//     the value of the user defined attribute of type string is _test_.
+	//   _production-id_ or string value of the slo attribute is _99.99%_.
+	//   * `environment.enum_values.values.id: staging-id AND
+	//   attributes.projects/test-project-id/locations/test-location-id/
+	//   attributes/17650f90-4a29-4971-b3c0-d5532da3764b.string_values.values:
+	//   test`  - The filter string specifies that the allowed value id of the
+	//   environment attribute associated with the Deployment is _staging-id_ and
+	//   the value of the user defined attribute of type string is _test_.
 	Filter string `protobuf:"bytes,2,opt,name=filter,proto3" json:"filter,omitempty"`
 	// Optional. The maximum number of deployment resources to return. The service
 	// may return fewer than this value. If unspecified, at most 50 deployments
@@ -2875,19 +2875,19 @@ type ListAttributesRequest struct {
 	//
 	// The following fields in the `Attribute` are eligible for filtering:
 	//
-	//   - `display_name` - The display name of the Attribute. Allowed
-	//     comparison operators: `=`.
-	//   - `definition_type` - The definition type of the attribute. Allowed
-	//     comparison operators: `=`.
-	//   - `scope` - The scope of the attribute. Allowed comparison operators:
-	//     `=`.
-	//   - `data_type` - The type of the data of the attribute. Allowed
-	//     comparison operators: `=`.
-	//   - `mandatory` - Denotes whether the attribute is mandatory or not.
-	//     Allowed comparison operators: `=`.
-	//   - `create_time` - The time at which the Attribute was created. The
-	//     value should be in the (RFC3339)[https://tools.ietf.org/html/rfc3339]
-	//     format. Allowed comparison operators: `>` and `<`.
+	//   * `display_name` - The display name of the Attribute. Allowed
+	//   comparison operators: `=`.
+	//   * `definition_type` - The definition type of the attribute. Allowed
+	//   comparison operators: `=`.
+	//   * `scope` - The scope of the attribute. Allowed comparison operators:
+	//   `=`.
+	//   * `data_type` - The type of the data of the attribute. Allowed
+	//   comparison operators: `=`.
+	//   * `mandatory` - Denotes whether the attribute is mandatory or not.
+	//   Allowed comparison operators: `=`.
+	//   * `create_time` - The time at which the Attribute was created. The
+	//   value should be in the (RFC3339)[https://tools.ietf.org/html/rfc3339]
+	//   format. Allowed comparison operators: `>` and `<`.
 	//
 	// Expressions are combined with either `AND` logic operator or `OR` logical
 	// operator but not both of them together i.e. only one of the `AND` or `OR`
@@ -2899,16 +2899,16 @@ type ListAttributesRequest struct {
 	//
 	// Here are a few examples:
 	//
-	//   - `display_name = production` -  - The display name of the attribute is
-	//     _production_.
-	//   - `(display_name = production) AND (create_time <
-	//     \"2021-08-15T14:50:00Z\") AND (create_time > \"2021-08-10T12:00:00Z\")` -
-	//     The display name of the attribute is _production_ and the attribute was
-	//     created before _2021-08-15 14:50:00 UTC_ and after _2021-08-10 12:00:00
-	//     UTC_.
-	//   - `display_name = production OR scope = api` -
-	//     The attribute where the display name is _production_ or the scope is
-	//     _api_.
+	//   * `display_name = production` -  - The display name of the attribute is
+	//   _production_.
+	//   * `(display_name = production) AND (create_time <
+	//   \"2021-08-15T14:50:00Z\") AND (create_time > \"2021-08-10T12:00:00Z\")` -
+	//   The display name of the attribute is _production_ and the attribute was
+	//   created before _2021-08-15 14:50:00 UTC_ and after _2021-08-10 12:00:00
+	//   UTC_.
+	//   * `display_name = production OR scope = api` -
+	//   The attribute where the display name is _production_ or the scope is
+	//   _api_.
 	Filter string `protobuf:"bytes,2,opt,name=filter,proto3" json:"filter,omitempty"`
 	// Optional. The maximum number of attribute resources to return. The service
 	// may return fewer than this value. If unspecified, at most 50 attributes
@@ -3060,14 +3060,14 @@ type SearchResourcesRequest struct {
 	// sensitive.
 	//
 	// The following field names are eligible for filtering:
-	//   - `resource_type` - The type of resource in the search results.
-	//     Must be one of the following: `Api`, `ApiOperation`, `Deployment`,
-	//     `Definition`, `Spec` or `Version`. This field can only be specified once
-	//     in the filter.
+	//    * `resource_type` - The type of resource in the search results.
+	//    Must be one of the following: `Api`, `ApiOperation`, `Deployment`,
+	//    `Definition`, `Spec` or `Version`. This field can only be specified once
+	//    in the filter.
 	//
 	// Here are is an example:
 	//
-	//   - `resource_type = Api` - The resource_type is _Api_.
+	//   * `resource_type = Api` - The resource_type is _Api_.
 	Filter string `protobuf:"bytes,3,opt,name=filter,proto3" json:"filter,omitempty"`
 	// Optional. The maximum number of search results to return. The service may
 	// return fewer than this value. If unspecified at most 10 search results will
@@ -3673,18 +3673,18 @@ type ListDependenciesRequest struct {
 	//
 	// The following fields in the `Dependency` are eligible for filtering:
 	//
-	//   - `consumer.operation_resource_name` - The operation resource name for
-	//     the consumer entity involved in a dependency. Allowed comparison
-	//     operators: `=`.
-	//   - `consumer.external_api_resource_name` - The external api resource name
-	//     for the consumer entity involved in a dependency. Allowed comparison
-	//     operators: `=`.
-	//   - `supplier.operation_resource_name` - The operation resource name for
-	//     the supplier entity involved in a dependency. Allowed comparison
-	//     operators: `=`.
-	//   - `supplier.external_api_resource_name` - The external api resource name
-	//     for the supplier entity involved in a dependency. Allowed comparison
-	//     operators: `=`.
+	//   * `consumer.operation_resource_name` - The operation resource name for
+	//   the consumer entity involved in a dependency. Allowed comparison
+	//   operators: `=`.
+	//   * `consumer.external_api_resource_name` - The external api resource name
+	//   for the consumer entity involved in a dependency. Allowed comparison
+	//   operators: `=`.
+	//   * `supplier.operation_resource_name` - The operation resource name for
+	//   the supplier entity involved in a dependency. Allowed comparison
+	//   operators: `=`.
+	//   * `supplier.external_api_resource_name` - The external api resource name
+	//   for the supplier entity involved in a dependency. Allowed comparison
+	//   operators: `=`.
 	//
 	// Expressions are combined with either `AND` logic operator or `OR` logical
 	// operator but not both of them together i.e. only one of the `AND` or `OR`

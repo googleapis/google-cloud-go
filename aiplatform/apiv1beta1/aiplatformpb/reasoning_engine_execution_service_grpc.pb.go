@@ -36,9 +36,10 @@ import (
 const _ = grpc.SupportPackageIsVersion7
 
 const (
-	ReasoningEngineExecutionService_QueryReasoningEngine_FullMethodName       = "/google.cloud.aiplatform.v1beta1.ReasoningEngineExecutionService/QueryReasoningEngine"
-	ReasoningEngineExecutionService_StreamQueryReasoningEngine_FullMethodName = "/google.cloud.aiplatform.v1beta1.ReasoningEngineExecutionService/StreamQueryReasoningEngine"
-	ReasoningEngineExecutionService_AsyncQueryReasoningEngine_FullMethodName  = "/google.cloud.aiplatform.v1beta1.ReasoningEngineExecutionService/AsyncQueryReasoningEngine"
+	ReasoningEngineExecutionService_QueryReasoningEngine_FullMethodName            = "/google.cloud.aiplatform.v1beta1.ReasoningEngineExecutionService/QueryReasoningEngine"
+	ReasoningEngineExecutionService_StreamQueryReasoningEngine_FullMethodName      = "/google.cloud.aiplatform.v1beta1.ReasoningEngineExecutionService/StreamQueryReasoningEngine"
+	ReasoningEngineExecutionService_AsyncQueryReasoningEngine_FullMethodName       = "/google.cloud.aiplatform.v1beta1.ReasoningEngineExecutionService/AsyncQueryReasoningEngine"
+	ReasoningEngineExecutionService_CancelAsyncQueryReasoningEngine_FullMethodName = "/google.cloud.aiplatform.v1beta1.ReasoningEngineExecutionService/CancelAsyncQueryReasoningEngine"
 )
 
 // ReasoningEngineExecutionServiceClient is the client API for ReasoningEngineExecutionService service.
@@ -51,6 +52,8 @@ type ReasoningEngineExecutionServiceClient interface {
 	StreamQueryReasoningEngine(ctx context.Context, in *StreamQueryReasoningEngineRequest, opts ...grpc.CallOption) (ReasoningEngineExecutionService_StreamQueryReasoningEngineClient, error)
 	// Async query using a reasoning engine.
 	AsyncQueryReasoningEngine(ctx context.Context, in *AsyncQueryReasoningEngineRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
+	// Cancels an AsyncQueryReasoningEngine operation.
+	CancelAsyncQueryReasoningEngine(ctx context.Context, in *CancelAsyncQueryReasoningEngineRequest, opts ...grpc.CallOption) (*CancelAsyncQueryReasoningEngineResponse, error)
 }
 
 type reasoningEngineExecutionServiceClient struct {
@@ -111,6 +114,15 @@ func (c *reasoningEngineExecutionServiceClient) AsyncQueryReasoningEngine(ctx co
 	return out, nil
 }
 
+func (c *reasoningEngineExecutionServiceClient) CancelAsyncQueryReasoningEngine(ctx context.Context, in *CancelAsyncQueryReasoningEngineRequest, opts ...grpc.CallOption) (*CancelAsyncQueryReasoningEngineResponse, error) {
+	out := new(CancelAsyncQueryReasoningEngineResponse)
+	err := c.cc.Invoke(ctx, ReasoningEngineExecutionService_CancelAsyncQueryReasoningEngine_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // ReasoningEngineExecutionServiceServer is the server API for ReasoningEngineExecutionService service.
 // All implementations should embed UnimplementedReasoningEngineExecutionServiceServer
 // for forward compatibility
@@ -121,6 +133,8 @@ type ReasoningEngineExecutionServiceServer interface {
 	StreamQueryReasoningEngine(*StreamQueryReasoningEngineRequest, ReasoningEngineExecutionService_StreamQueryReasoningEngineServer) error
 	// Async query using a reasoning engine.
 	AsyncQueryReasoningEngine(context.Context, *AsyncQueryReasoningEngineRequest) (*longrunningpb.Operation, error)
+	// Cancels an AsyncQueryReasoningEngine operation.
+	CancelAsyncQueryReasoningEngine(context.Context, *CancelAsyncQueryReasoningEngineRequest) (*CancelAsyncQueryReasoningEngineResponse, error)
 }
 
 // UnimplementedReasoningEngineExecutionServiceServer should be embedded to have forward compatible implementations.
@@ -135,6 +149,9 @@ func (UnimplementedReasoningEngineExecutionServiceServer) StreamQueryReasoningEn
 }
 func (UnimplementedReasoningEngineExecutionServiceServer) AsyncQueryReasoningEngine(context.Context, *AsyncQueryReasoningEngineRequest) (*longrunningpb.Operation, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method AsyncQueryReasoningEngine not implemented")
+}
+func (UnimplementedReasoningEngineExecutionServiceServer) CancelAsyncQueryReasoningEngine(context.Context, *CancelAsyncQueryReasoningEngineRequest) (*CancelAsyncQueryReasoningEngineResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method CancelAsyncQueryReasoningEngine not implemented")
 }
 
 // UnsafeReasoningEngineExecutionServiceServer may be embedded to opt out of forward compatibility for this service.
@@ -205,6 +222,24 @@ func _ReasoningEngineExecutionService_AsyncQueryReasoningEngine_Handler(srv inte
 	return interceptor(ctx, in, info, handler)
 }
 
+func _ReasoningEngineExecutionService_CancelAsyncQueryReasoningEngine_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CancelAsyncQueryReasoningEngineRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ReasoningEngineExecutionServiceServer).CancelAsyncQueryReasoningEngine(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ReasoningEngineExecutionService_CancelAsyncQueryReasoningEngine_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ReasoningEngineExecutionServiceServer).CancelAsyncQueryReasoningEngine(ctx, req.(*CancelAsyncQueryReasoningEngineRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // ReasoningEngineExecutionService_ServiceDesc is the grpc.ServiceDesc for ReasoningEngineExecutionService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -219,6 +254,10 @@ var ReasoningEngineExecutionService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "AsyncQueryReasoningEngine",
 			Handler:    _ReasoningEngineExecutionService_AsyncQueryReasoningEngine_Handler,
+		},
+		{
+			MethodName: "CancelAsyncQueryReasoningEngine",
+			Handler:    _ReasoningEngineExecutionService_CancelAsyncQueryReasoningEngine_Handler,
 		},
 	},
 	Streams: []grpc.StreamDesc{

@@ -351,12 +351,12 @@ type ExploreSchemaRequest struct {
 	Depth int32 `protobuf:"varint,4,opt,name=depth,proto3" json:"depth,omitempty"`
 	// Optional. The maximum number of schema elements to return in a single page.
 	//
-	//   - The service might return fewer elements than this value if adding another
-	//     edge and its required endpoint nodes exceeds `page_size`.
-	//   - If omitted or set to 0, default (100) will be used.
-	//   - Minimum page_size is 3 to ensure at least one edge and its endpoint
-	//     nodes fit on a page; values below 3 (e.g. 1 or 2) are changed to 3.
-	//   - Maximum value is 500.
+	// - The service might return fewer elements than this value if adding another
+	//   edge and its required endpoint nodes exceeds `page_size`.
+	// - If omitted or set to 0, default (100) will be used.
+	// - Minimum page_size is 3 to ensure at least one edge and its endpoint
+	//   nodes fit on a page; values below 3 (e.g. 1 or 2) are changed to 3.
+	// - Maximum value is 500.
 	PageSize int32 `protobuf:"varint,5,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
 	// Optional. A page token received from a previous `ExploreSchema` call.
 	// Provide this to retrieve the subsequent page.

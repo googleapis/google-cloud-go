@@ -125,9 +125,9 @@ type HttpRoute struct {
 	// HTTP host header to select a HttpRoute to process the request. Hostname is
 	// the fully qualified domain name of a network host, as defined by RFC 1123
 	// with the exception that:
-	//   - IPs are not allowed.
-	//   - A hostname may be prefixed with a wildcard label (`*.`). The wildcard
-	//     label must appear by itself as the first label.
+	//  - IPs are not allowed.
+	//  - A hostname may be prefixed with a wildcard label (`*.`). The wildcard
+	//    label must appear by itself as the first label.
 	//
 	// Hostname can be "precise" which is a domain name without the terminating
 	// dot of a network host (e.g. `foo.example.com`) or "wildcard", which is a
@@ -1557,27 +1557,26 @@ type HttpRoute_RetryPolicy struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Specifies one or more conditions when this retry policy applies. Valid
 	// values are:
+	//   5xx: Proxy will attempt a retry if the destination service responds
+	//     with any 5xx response code, of if the destination service does not
+	//     respond at all, example: disconnect, reset, read timeout, connection
+	//     failure and refused streams.
 	//
-	//	5xx: Proxy will attempt a retry if the destination service responds
-	//	  with any 5xx response code, of if the destination service does not
-	//	  respond at all, example: disconnect, reset, read timeout, connection
-	//	  failure and refused streams.
+	//   gateway-error: Similar to 5xx, but only applies to response codes 502,
+	//     503, 504.
 	//
-	//	gateway-error: Similar to 5xx, but only applies to response codes 502,
-	//	  503, 504.
+	//   reset: Proxy will attempt a retry if the destination service does not
+	//     respond at all (disconnect/reset/read timeout)
 	//
-	//	reset: Proxy will attempt a retry if the destination service does not
-	//	  respond at all (disconnect/reset/read timeout)
+	//   connect-failure: Proxy will retry on failures connecting to destination
+	//     for example due to connection timeouts.
 	//
-	//	connect-failure: Proxy will retry on failures connecting to destination
-	//	  for example due to connection timeouts.
+	//   retriable-4xx: Proxy will retry fro retriable 4xx response codes.
+	//     Currently the only retriable error supported is 409.
 	//
-	//	retriable-4xx: Proxy will retry fro retriable 4xx response codes.
-	//	  Currently the only retriable error supported is 409.
-	//
-	//	refused-stream: Proxy will retry if the destination resets the stream
-	//	  with a REFUSED_STREAM error code. This reset type indicates that it
-	//	  is safe to retry.
+	//   refused-stream: Proxy will retry if the destination resets the stream
+	//     with a REFUSED_STREAM error code. This reset type indicates that it
+	//     is safe to retry.
 	RetryConditions []string `protobuf:"bytes,1,rep,name=retry_conditions,json=retryConditions,proto3" json:"retry_conditions,omitempty"`
 	// Specifies the allowed number of retries. This number must be > 0. If not
 	// specified, default to 1.

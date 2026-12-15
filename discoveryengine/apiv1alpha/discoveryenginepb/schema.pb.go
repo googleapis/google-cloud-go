@@ -772,9 +772,8 @@ type FieldConfig struct {
 	//
 	// Assuming a page with `<author, a>` in meta tag, and `<author, b>` in page
 	// map:
-	//
-	//	if this enum is set to METATAGS, we will only index `<author, a>`;
-	//	if this enum is not set, we will merge them and index `<author, [a, b]>`.
+	//  if this enum is set to METATAGS, we will only index `<author, a>`;
+	//  if this enum is not set, we will merge them and index `<author, [a, b]>`.
 	AdvancedSiteSearchDataSources []FieldConfig_AdvancedSiteSearchDataSource `protobuf:"varint,10,rep,packed,name=advanced_site_search_data_sources,json=advancedSiteSearchDataSources,proto3,enum=google.cloud.discoveryengine.v1alpha.FieldConfig_AdvancedSiteSearchDataSource" json:"advanced_site_search_data_sources,omitempty"`
 	// Field paths for indexing custom attribute from schema.org data. More
 	// details of schema.org and its defined types can be found at

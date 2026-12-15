@@ -242,9 +242,9 @@ const (
 	//
 	// Requires:
 	//
-	//   - That `value` is a non-empty `ArrayValue`, subject to disjunction
-	//     limits.
-	//   - No `NOT_IN` is in the same query.
+	// * That `value` is a non-empty `ArrayValue`, subject to disjunction
+	//   limits.
+	// * No `NOT_IN` is in the same query.
 	PropertyFilter_IN PropertyFilter_Operator = 6
 	// The given `property` is not equal to the given `value`.
 	//
@@ -1630,16 +1630,12 @@ type AggregationQuery_Aggregation struct {
 	//
 	// ```
 	// AGGREGATE
-	//
-	//	COUNT_UP_TO(1) AS count_up_to_1,
-	//	COUNT_UP_TO(2),
-	//	COUNT_UP_TO(3) AS count_up_to_3,
-	//	COUNT(*)
-	//
+	//   COUNT_UP_TO(1) AS count_up_to_1,
+	//   COUNT_UP_TO(2),
+	//   COUNT_UP_TO(3) AS count_up_to_3,
+	//   COUNT(*)
 	// OVER (
-	//
-	//	...
-	//
+	//   ...
 	// );
 	// ```
 	//
@@ -1647,16 +1643,12 @@ type AggregationQuery_Aggregation struct {
 	//
 	// ```
 	// AGGREGATE
-	//
-	//	COUNT_UP_TO(1) AS count_up_to_1,
-	//	COUNT_UP_TO(2) AS property_1,
-	//	COUNT_UP_TO(3) AS count_up_to_3,
-	//	COUNT(*) AS property_2
-	//
+	//   COUNT_UP_TO(1) AS count_up_to_1,
+	//   COUNT_UP_TO(2) AS property_1,
+	//   COUNT_UP_TO(3) AS count_up_to_3,
+	//   COUNT(*) AS property_2
 	// OVER (
-	//
-	//	...
-	//
+	//   ...
 	// );
 	// ```
 	//

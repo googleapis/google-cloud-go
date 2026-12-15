@@ -246,6 +246,7 @@ type SearchNearbyRequest struct {
 	// For more information, see
 	// https://www.unicode.org/cldr/charts/latest/supplemental/territory_language_information.html.
 	//
+	//
 	// Note that 3-digit region codes are not currently supported.
 	RegionCode string `protobuf:"bytes,2,opt,name=region_code,json=regionCode,proto3" json:"region_code,omitempty"`
 	// Included Place type (eg, "restaurant" or "gas_station") from
@@ -527,6 +528,7 @@ type SearchTextRequest struct {
 	//
 	// For more information, see
 	// https://www.unicode.org/cldr/charts/latest/supplemental/territory_language_information.html.
+	//
 	//
 	// Note that 3-digit region codes are not currently supported.
 	RegionCode string `protobuf:"bytes,3,opt,name=region_code,json=regionCode,proto3" json:"region_code,omitempty"`
@@ -990,6 +992,7 @@ type GetPlaceRequest struct {
 	// For more information, see
 	// https://www.unicode.org/cldr/charts/latest/supplemental/territory_language_information.html.
 	//
+	//
 	// Note that 3-digit region codes are not currently supported.
 	RegionCode string `protobuf:"bytes,3,opt,name=region_code,json=regionCode,proto3" json:"region_code,omitempty"`
 	// Optional. A string which identifies an Autocomplete session for billing
@@ -1009,15 +1012,15 @@ type GetPlaceRequest struct {
 	//
 	// We recommend the following guidelines:
 	//
-	//   - Use session tokens for all Place Autocomplete calls.
-	//   - Generate a fresh token for each session. Using a version 4 UUID is
-	//     recommended.
-	//   - Ensure that the credentials used for all Place Autocomplete, Place
-	//     Details, and Address Validation requests within a session belong to the
-	//     same Cloud Console project.
-	//   - Be sure to pass a unique session token for each new session. Using the
-	//     same token for more than one session will result in each request being
-	//     billed individually.
+	// * Use session tokens for all Place Autocomplete calls.
+	// * Generate a fresh token for each session. Using a version 4 UUID is
+	//   recommended.
+	// * Ensure that the credentials used for all Place Autocomplete, Place
+	//   Details, and Address Validation requests within a session belong to the
+	//   same Cloud Console project.
+	// * Be sure to pass a unique session token for each new session. Using the
+	//   same token for more than one session will result in each request being
+	//   billed individually.
 	SessionToken  string `protobuf:"bytes,4,opt,name=session_token,json=sessionToken,proto3" json:"session_token,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1152,15 +1155,15 @@ type AutocompletePlacesRequest struct {
 	//
 	// We recommend the following guidelines:
 	//
-	//   - Use session tokens for all Place Autocomplete calls.
-	//   - Generate a fresh token for each session. Using a version 4 UUID is
-	//     recommended.
-	//   - Ensure that the credentials used for all Place Autocomplete, Place
-	//     Details, and Address Validation requests within a session belong to the
-	//     same Cloud Console project.
-	//   - Be sure to pass a unique session token for each new session. Using the
-	//     same token for more than one session will result in each request being
-	//     billed individually.
+	// * Use session tokens for all Place Autocomplete calls.
+	// * Generate a fresh token for each session. Using a version 4 UUID is
+	//   recommended.
+	// * Ensure that the credentials used for all Place Autocomplete, Place
+	//   Details, and Address Validation requests within a session belong to the
+	//   same Cloud Console project.
+	// * Be sure to pass a unique session token for each new session. Using the
+	//   same token for more than one session will result in each request being
+	//   billed individually.
 	SessionToken string `protobuf:"bytes,11,opt,name=session_token,json=sessionToken,proto3" json:"session_token,omitempty"`
 	// Optional. Include pure service area businesses if the field is set to true.
 	// Pure service area business is a business that visits or delivers to

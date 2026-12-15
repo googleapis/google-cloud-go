@@ -330,10 +330,11 @@ func TestIntegration_DatasetUpdateAccess(t *testing.T) {
 			Entity:     "Joe@example.com",
 			EntityType: UserEmailEntity,
 		},
+		// We could also use IAMMemberEntity but BQ normalizes it so our roundtrip check will fail.
 		{
 			Role:       ReaderRole,
-			Entity:     "allUsers",
-			EntityType: IAMMemberEntity,
+			Entity:     "iam-testing-sa@dulcet-port-762.iam.gserviceaccount.com",
+			EntityType: UserEmailEntity,
 		},
 		{
 			EntityType: RoutineEntity,
@@ -447,7 +448,7 @@ func TestIntegration_DatasetConditions(t *testing.T) {
 
 	newAccess := append(origAccess, &AccessEntry{
 		Role:       ReaderRole,
-		Entity:     "allUsers",
+		Entity:     "serviceAccount:iam-testing-sa@dulcet-port-762.iam.gserviceaccount.com",
 		EntityType: IAMMemberEntity,
 	})
 

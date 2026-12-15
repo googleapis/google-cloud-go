@@ -1725,7 +1725,7 @@ func TestDefaultSignBlobRetry(t *testing.T) {
 	mt.addResult(&http.Response{StatusCode: 503, Body: bodyReader("")}, nil)
 	mt.addResult(&http.Response{StatusCode: 200, Body: bodyReader("{}")}, nil)
 
-	client, err := NewClient(ctx, option.WithHTTPClient(&http.Client{Transport: &mt}))
+	client, err := NewClient(ctx, option.WithHTTPClient(&http.Client{Transport: &mt, CheckRedirect: TestCheckRedirectFn}))
 	if err != nil {
 		t.Fatalf("NewClient: %v", err)
 	}
@@ -1835,6 +1835,7 @@ func TestDefaultSignBlob_UniverseDomain(t *testing.T) {
 						Body:       bodyReader(`{"signedBlob":"c2ln"}`),
 					}, nil
 				}),
+				CheckRedirect: TestCheckRedirectFn,
 			}
 
 			opts := append([]option.ClientOption{option.WithHTTPClient(hc)}, tc.clientOpts...)
@@ -1998,7 +1999,7 @@ func TestBucketIterator_PartialSuccess(t *testing.T) {
 				Header:     http.Header{"Content-Type": []string{"application/json"}},
 			}, nil)
 
-			client, err := NewClient(ctx, option.WithHTTPClient(&http.Client{Transport: &mt}))
+			client, err := NewClient(ctx, option.WithHTTPClient(&http.Client{Transport: &mt, CheckRedirect: TestCheckRedirectFn}))
 			if err != nil {
 				t.Fatalf("NewClient: %v", err)
 			}

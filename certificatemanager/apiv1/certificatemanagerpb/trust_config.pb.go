@@ -456,9 +456,8 @@ type TrustConfig struct {
 	AllowlistedCertificates []*TrustConfig_AllowlistedCertificate `protobuf:"bytes,9,rep,name=allowlisted_certificates,json=allowlistedCertificates,proto3" json:"allowlisted_certificates,omitempty"`
 	// Optional. Input only. Immutable. Tag keys/values directly bound to this
 	// resource. For example:
-	//
-	//	"123/environment": "production",
-	//	"123/costCenter": "marketing"
+	//   "123/environment": "production",
+	//   "123/costCenter": "marketing"
 	Tags          map[string]string `protobuf:"bytes,10,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

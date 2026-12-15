@@ -1214,6 +1214,7 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -2212,7 +2213,7 @@ func (c *restClient) FetchAdditionalSpecContent(ctx context.Context, req *apihub
 	params := url.Values{}
 	params.Add("$alt", "json;enum-encoding=int")
 	if req.GetSpecContentType() != 0 {
-		params.Add("specContentType", fmt.Sprintf("%v", req.GetSpecContentType()))
+		params.Add("specContentType", fmt.Sprintf("%v", int32(req.GetSpecContentType())))
 	}
 
 	baseUrl.RawQuery = params.Encode()
@@ -4131,7 +4132,7 @@ func (c *restClient) RetrieveApiViews(ctx context.Context, req *apihubpb.Retriev
 		if req.GetPageToken() != "" {
 			params.Add("pageToken", fmt.Sprintf("%v", req.GetPageToken()))
 		}
-		params.Add("view", fmt.Sprintf("%v", req.GetView()))
+		params.Add("view", fmt.Sprintf("%v", int32(req.GetView())))
 
 		baseUrl.RawQuery = params.Encode()
 

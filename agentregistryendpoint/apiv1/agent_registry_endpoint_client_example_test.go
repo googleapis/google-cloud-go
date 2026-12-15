@@ -145,6 +145,32 @@ func ExampleClient_ListAiApplicationAgents() {
 	}
 }
 
+func ExampleClient_ListAiApplicationAgents_all() {
+	ctx := context.Background()
+	// This snippet has been automatically generated and should be regarded as a code template only.
+	// It will require modifications to work:
+	// - It may require correct/in-range values for request initialization.
+	// - It may require specifying regional endpoints when creating the service client as shown in:
+	//   https://pkg.go.dev/cloud.google.com/go#hdr-Client_Options
+	c, err := agentregistryendpoint.NewClient(ctx)
+	if err != nil {
+		// TODO: Handle error.
+	}
+	defer c.Close()
+
+	req := &agentregistryendpointpb.ListAiApplicationAgentsRequest{
+		// TODO: Fill request struct fields.
+		// See https://pkg.go.dev/cloud.google.com/go/agentregistryendpoint/apiv1/agentregistryendpointpb#ListAiApplicationAgentsRequest.
+	}
+	for resp, err := range c.ListAiApplicationAgents(ctx, req).All() {
+		if err != nil {
+			// TODO: Handle error and break/return/continue. Iteration will stop after any error.
+		}
+		// TODO: Use resp.
+		_ = resp
+	}
+}
+
 func ExampleClient_ListAiApplicationEndpoints() {
 	ctx := context.Background()
 	// This snippet has been automatically generated and should be regarded as a code template only.
@@ -182,6 +208,32 @@ func ExampleClient_ListAiApplicationEndpoints() {
 	}
 }
 
+func ExampleClient_ListAiApplicationEndpoints_all() {
+	ctx := context.Background()
+	// This snippet has been automatically generated and should be regarded as a code template only.
+	// It will require modifications to work:
+	// - It may require correct/in-range values for request initialization.
+	// - It may require specifying regional endpoints when creating the service client as shown in:
+	//   https://pkg.go.dev/cloud.google.com/go#hdr-Client_Options
+	c, err := agentregistryendpoint.NewClient(ctx)
+	if err != nil {
+		// TODO: Handle error.
+	}
+	defer c.Close()
+
+	req := &agentregistryendpointpb.ListAiApplicationEndpointsRequest{
+		// TODO: Fill request struct fields.
+		// See https://pkg.go.dev/cloud.google.com/go/agentregistryendpoint/apiv1/agentregistryendpointpb#ListAiApplicationEndpointsRequest.
+	}
+	for resp, err := range c.ListAiApplicationEndpoints(ctx, req).All() {
+		if err != nil {
+			// TODO: Handle error and break/return/continue. Iteration will stop after any error.
+		}
+		// TODO: Use resp.
+		_ = resp
+	}
+}
+
 func ExampleClient_ListAiApplicationMcpServers() {
 	ctx := context.Background()
 	// This snippet has been automatically generated and should be regarded as a code template only.
@@ -216,5 +268,31 @@ func ExampleClient_ListAiApplicationMcpServers() {
 		// Otherwise, remove this line. Only populated after
 		// first call to Next(). Not safe for concurrent access.
 		_ = it.Response.(*agentregistryendpointpb.ListAiApplicationMcpServersResponse)
+	}
+}
+
+func ExampleClient_ListAiApplicationMcpServers_all() {
+	ctx := context.Background()
+	// This snippet has been automatically generated and should be regarded as a code template only.
+	// It will require modifications to work:
+	// - It may require correct/in-range values for request initialization.
+	// - It may require specifying regional endpoints when creating the service client as shown in:
+	//   https://pkg.go.dev/cloud.google.com/go#hdr-Client_Options
+	c, err := agentregistryendpoint.NewClient(ctx)
+	if err != nil {
+		// TODO: Handle error.
+	}
+	defer c.Close()
+
+	req := &agentregistryendpointpb.ListAiApplicationMcpServersRequest{
+		// TODO: Fill request struct fields.
+		// See https://pkg.go.dev/cloud.google.com/go/agentregistryendpoint/apiv1/agentregistryendpointpb#ListAiApplicationMcpServersRequest.
+	}
+	for resp, err := range c.ListAiApplicationMcpServers(ctx, req).All() {
+		if err != nil {
+			// TODO: Handle error and break/return/continue. Iteration will stop after any error.
+		}
+		// TODO: Use resp.
+		_ = resp
 	}
 }

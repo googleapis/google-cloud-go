@@ -266,8 +266,7 @@ type GlossaryEntry struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Identifier. The resource name of the entry.
 	// Format:
-	//
-	//	`projects/*/locations/*/glossaries/*/glossaryEntries/*`
+	//   `projects/*/locations/*/glossaries/*/glossaryEntries/*`
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// The different data for the glossary types (Unidirectional, Equivalent term
 	// sets).

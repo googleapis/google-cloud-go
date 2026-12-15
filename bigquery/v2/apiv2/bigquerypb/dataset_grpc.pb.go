@@ -69,8 +69,8 @@ type DatasetServiceClient interface {
 	//
 	// Requires the following IAM permission(s) to use this method:
 	//
-	//   - `bigquery.datasets.update` on the dataset.
-	//   - `bigquery.datasets.get` on the dataset.
+	//  - `bigquery.datasets.update` on the dataset.
+	//  - `bigquery.datasets.get` on the dataset.
 	PatchDataset(ctx context.Context, in *UpdateOrPatchDatasetRequest, opts ...grpc.CallOption) (*Dataset, error)
 	// Updates information in an existing dataset. The update method replaces the
 	// entire dataset resource, whereas the patch method only replaces fields that
@@ -106,8 +106,8 @@ type DatasetServiceClient interface {
 	//
 	// Requires the following IAM permission(s) to use this method:
 	//
-	//   - `bigquery.datasets.create` on the project.
-	//   - `bigquery.datasets.get` on the dataset.
+	//  - `bigquery.datasets.create` on the project.
+	//  - `bigquery.datasets.get` on the dataset.
 	UndeleteDataset(ctx context.Context, in *UndeleteDatasetRequest, opts ...grpc.CallOption) (*Dataset, error)
 }
 
@@ -207,8 +207,8 @@ type DatasetServiceServer interface {
 	//
 	// Requires the following IAM permission(s) to use this method:
 	//
-	//   - `bigquery.datasets.update` on the dataset.
-	//   - `bigquery.datasets.get` on the dataset.
+	//  - `bigquery.datasets.update` on the dataset.
+	//  - `bigquery.datasets.get` on the dataset.
 	PatchDataset(context.Context, *UpdateOrPatchDatasetRequest) (*Dataset, error)
 	// Updates information in an existing dataset. The update method replaces the
 	// entire dataset resource, whereas the patch method only replaces fields that
@@ -244,8 +244,8 @@ type DatasetServiceServer interface {
 	//
 	// Requires the following IAM permission(s) to use this method:
 	//
-	//   - `bigquery.datasets.create` on the project.
-	//   - `bigquery.datasets.get` on the dataset.
+	//  - `bigquery.datasets.create` on the project.
+	//  - `bigquery.datasets.get` on the dataset.
 	UndeleteDataset(context.Context, *UndeleteDatasetRequest) (*Dataset, error)
 }
 

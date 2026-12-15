@@ -1,5 +1,12 @@
 # Changes
 
+## [1.38.0](https://github.com/googleapis/google-cloud-go/compare/cloudbuild/v1.37.0...cloudbuild/v1.38.0) (2026-12-10)
+
+
+### Features
+
+* Update API sources and regenerate ([#21123](https://github.com/googleapis/google-cloud-go/issues/21123)) ([f29bf15](https://github.com/googleapis/google-cloud-go/commit/f29bf15bfd8482e3692f4cc5c837f89763fe1996))
+
 ## [1.37.0](https://github.com/googleapis/google-cloud-go/compare/cloudbuild/v1.36.1...cloudbuild/v1.37.0) (2026-11-05)
 
 

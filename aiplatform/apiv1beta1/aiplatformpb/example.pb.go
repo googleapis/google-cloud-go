@@ -326,17 +326,17 @@ var File_google_cloud_aiplatform_v1beta1_example_proto protoreflect.FileDescript
 
 const file_google_cloud_aiplatform_v1beta1_example_proto_rawDesc = "" +
 	"\n" +
-	"-google/cloud/aiplatform/v1beta1/example.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a-google/cloud/aiplatform/v1beta1/content.proto\"\xac\x02\n" +
-	"\x0fContentsExample\x12I\n" +
-	"\bcontents\x18\x01 \x03(\v2(.google.cloud.aiplatform.v1beta1.ContentB\x03\xe0A\x02R\bcontents\x12r\n" +
-	"\x11expected_contents\x18\x02 \x03(\v2@.google.cloud.aiplatform.v1beta1.ContentsExample.ExpectedContentB\x03\xe0A\x02R\x10expectedContents\x1aZ\n" +
-	"\x0fExpectedContent\x12G\n" +
-	"\acontent\x18\x01 \x01(\v2(.google.cloud.aiplatform.v1beta1.ContentB\x03\xe0A\x02R\acontent\"\xe8\x03\n" +
-	"\x15StoredContentsExample\x12\"\n" +
+	"-google/cloud/aiplatform/v1beta1/example.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a-google/cloud/aiplatform/v1beta1/content.proto\"\xaf\x02\n" +
+	"\x0fContentsExample\x12J\n" +
+	"\bcontents\x18\x01 \x03(\v2(.google.cloud.aiplatform.v1beta1.ContentB\x04\xe2A\x01\x02R\bcontents\x12s\n" +
+	"\x11expected_contents\x18\x02 \x03(\v2@.google.cloud.aiplatform.v1beta1.ContentsExample.ExpectedContentB\x04\xe2A\x01\x02R\x10expectedContents\x1a[\n" +
+	"\x0fExpectedContent\x12H\n" +
+	"\acontent\x18\x01 \x01(\v2(.google.cloud.aiplatform.v1beta1.ContentB\x04\xe2A\x01\x02R\acontent\"\xeb\x03\n" +
+	"\x15StoredContentsExample\x12#\n" +
 	"\n" +
-	"search_key\x18\x01 \x01(\tB\x03\xe0A\x01R\tsearchKey\x12`\n" +
-	"\x10contents_example\x18\x02 \x01(\v20.google.cloud.aiplatform.v1beta1.ContentsExampleB\x03\xe0A\x02R\x0fcontentsExample\x12\x96\x01\n" +
-	"\x1csearch_key_generation_method\x18\x03 \x01(\v2P.google.cloud.aiplatform.v1beta1.StoredContentsExample.SearchKeyGenerationMethodB\x03\xe0A\x01R\x19searchKeyGenerationMethod\x1a\xaf\x01\n" +
+	"search_key\x18\x01 \x01(\tB\x04\xe2A\x01\x01R\tsearchKey\x12a\n" +
+	"\x10contents_example\x18\x02 \x01(\v20.google.cloud.aiplatform.v1beta1.ContentsExampleB\x04\xe2A\x01\x02R\x0fcontentsExample\x12\x97\x01\n" +
+	"\x1csearch_key_generation_method\x18\x03 \x01(\v2P.google.cloud.aiplatform.v1beta1.StoredContentsExample.SearchKeyGenerationMethodB\x04\xe2A\x01\x01R\x19searchKeyGenerationMethod\x1a\xaf\x01\n" +
 	"\x19SearchKeyGenerationMethod\x12{\n" +
 	"\n" +
 	"last_entry\x18\x01 \x01(\v2Z.google.cloud.aiplatform.v1beta1.StoredContentsExample.SearchKeyGenerationMethod.LastEntryH\x00R\tlastEntry\x1a\v\n" +

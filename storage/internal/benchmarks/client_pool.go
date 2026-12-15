@@ -223,7 +223,12 @@ func initializeHTTPClient(ctx context.Context, config clientConfig) (*storage.Cl
 			return nil, err
 		}
 
-		opts = append(opts, option.WithHTTPClient(&http.Client{Transport: trans}))
+		opts = append(opts, option.WithHTTPClient(&http.Client{
+			Transport: trans,
+			CheckRedirect: func(req *http.Request, via []*http.Request) error {
+				return http.ErrUseLastResponse
+			},
+		}))
 	}
 
 	if config.useJSON {

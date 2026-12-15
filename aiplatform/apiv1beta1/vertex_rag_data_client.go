@@ -32,6 +32,7 @@ import (
 	longrunningpb "cloud.google.com/go/longrunning/autogen/longrunningpb"
 	gax "github.com/googleapis/gax-go/v2"
 	"github.com/googleapis/gax-go/v2/callctx"
+	trace "go.opentelemetry.io/otel/trace"
 	"google.golang.org/api/iterator"
 	"google.golang.org/api/option"
 	"google.golang.org/api/option/internaloption"
@@ -250,7 +251,7 @@ type VertexRagDataClient struct {
 
 // Wrapper methods routed to the internal client.
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *VertexRagDataClient) Close() error {
 	return c.internalClient.Close()
@@ -635,10 +636,109 @@ func NewVertexRagDataClient(ctx context.Context, opts ...option.ClientOption) (*
 		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 		client.CallOptions.WaitOperation = append(client.CallOptions.WaitOperation, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "aiplatform",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/aiplatform/apiv1beta1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "aiplatform.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateRagCorpus = append(client.CallOptions.CreateRagCorpus, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateRagCorpus = append(client.CallOptions.UpdateRagCorpus, gax.WithClientTracing(tracing))
+		client.CallOptions.GetRagCorpus = append(client.CallOptions.GetRagCorpus, gax.WithClientTracing(tracing))
+		client.CallOptions.ListRagCorpora = append(client.CallOptions.ListRagCorpora, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteRagCorpus = append(client.CallOptions.DeleteRagCorpus, gax.WithClientTracing(tracing))
+		client.CallOptions.UploadRagFile = append(client.CallOptions.UploadRagFile, gax.WithClientTracing(tracing))
+		client.CallOptions.ImportRagFiles = append(client.CallOptions.ImportRagFiles, gax.WithClientTracing(tracing))
+		client.CallOptions.GetRagFile = append(client.CallOptions.GetRagFile, gax.WithClientTracing(tracing))
+		client.CallOptions.ListRagFiles = append(client.CallOptions.ListRagFiles, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteRagFile = append(client.CallOptions.DeleteRagFile, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateRagEngineConfig = append(client.CallOptions.UpdateRagEngineConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.GetRagEngineConfig = append(client.CallOptions.GetRagEngineConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateRagDataSchema = append(client.CallOptions.CreateRagDataSchema, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchCreateRagDataSchemas = append(client.CallOptions.BatchCreateRagDataSchemas, gax.WithClientTracing(tracing))
+		client.CallOptions.GetRagDataSchema = append(client.CallOptions.GetRagDataSchema, gax.WithClientTracing(tracing))
+		client.CallOptions.ListRagDataSchemas = append(client.CallOptions.ListRagDataSchemas, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteRagDataSchema = append(client.CallOptions.DeleteRagDataSchema, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchDeleteRagDataSchemas = append(client.CallOptions.BatchDeleteRagDataSchemas, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateRagMetadata = append(client.CallOptions.CreateRagMetadata, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchCreateRagMetadata = append(client.CallOptions.BatchCreateRagMetadata, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateRagMetadata = append(client.CallOptions.UpdateRagMetadata, gax.WithClientTracing(tracing))
+		client.CallOptions.GetRagMetadata = append(client.CallOptions.GetRagMetadata, gax.WithClientTracing(tracing))
+		client.CallOptions.ListRagMetadata = append(client.CallOptions.ListRagMetadata, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteRagMetadata = append(client.CallOptions.DeleteRagMetadata, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchDeleteRagMetadata = append(client.CallOptions.BatchDeleteRagMetadata, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.WaitOperation = append(client.CallOptions.WaitOperation, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "aiplatform",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/aiplatform/apiv1beta1",
+				gax.RPCSystem:      "grpc",
+				gax.URLDomain:      "aiplatform.googleapis.com",
+			}),
+		)
+
+		client.CallOptions.CreateRagCorpus = append(client.CallOptions.CreateRagCorpus, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateRagCorpus = append(client.CallOptions.UpdateRagCorpus, gax.WithClientLogging(logging))
+		client.CallOptions.GetRagCorpus = append(client.CallOptions.GetRagCorpus, gax.WithClientLogging(logging))
+		client.CallOptions.ListRagCorpora = append(client.CallOptions.ListRagCorpora, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteRagCorpus = append(client.CallOptions.DeleteRagCorpus, gax.WithClientLogging(logging))
+		client.CallOptions.UploadRagFile = append(client.CallOptions.UploadRagFile, gax.WithClientLogging(logging))
+		client.CallOptions.ImportRagFiles = append(client.CallOptions.ImportRagFiles, gax.WithClientLogging(logging))
+		client.CallOptions.GetRagFile = append(client.CallOptions.GetRagFile, gax.WithClientLogging(logging))
+		client.CallOptions.ListRagFiles = append(client.CallOptions.ListRagFiles, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteRagFile = append(client.CallOptions.DeleteRagFile, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateRagEngineConfig = append(client.CallOptions.UpdateRagEngineConfig, gax.WithClientLogging(logging))
+		client.CallOptions.GetRagEngineConfig = append(client.CallOptions.GetRagEngineConfig, gax.WithClientLogging(logging))
+		client.CallOptions.CreateRagDataSchema = append(client.CallOptions.CreateRagDataSchema, gax.WithClientLogging(logging))
+		client.CallOptions.BatchCreateRagDataSchemas = append(client.CallOptions.BatchCreateRagDataSchemas, gax.WithClientLogging(logging))
+		client.CallOptions.GetRagDataSchema = append(client.CallOptions.GetRagDataSchema, gax.WithClientLogging(logging))
+		client.CallOptions.ListRagDataSchemas = append(client.CallOptions.ListRagDataSchemas, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteRagDataSchema = append(client.CallOptions.DeleteRagDataSchema, gax.WithClientLogging(logging))
+		client.CallOptions.BatchDeleteRagDataSchemas = append(client.CallOptions.BatchDeleteRagDataSchemas, gax.WithClientLogging(logging))
+		client.CallOptions.CreateRagMetadata = append(client.CallOptions.CreateRagMetadata, gax.WithClientLogging(logging))
+		client.CallOptions.BatchCreateRagMetadata = append(client.CallOptions.BatchCreateRagMetadata, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateRagMetadata = append(client.CallOptions.UpdateRagMetadata, gax.WithClientLogging(logging))
+		client.CallOptions.GetRagMetadata = append(client.CallOptions.GetRagMetadata, gax.WithClientLogging(logging))
+		client.CallOptions.ListRagMetadata = append(client.CallOptions.ListRagMetadata, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteRagMetadata = append(client.CallOptions.DeleteRagMetadata, gax.WithClientLogging(logging))
+		client.CallOptions.BatchDeleteRagMetadata = append(client.CallOptions.BatchDeleteRagMetadata, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
+		client.CallOptions.WaitOperation = append(client.CallOptions.WaitOperation, gax.WithClientLogging(logging))
+	}
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -671,7 +771,7 @@ func (c *vertexRagDataGRPCClient) setGoogleClientInfo(keyval ...string) {
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *vertexRagDataGRPCClient) Close() error {
 	return c.connPool.Close()
@@ -776,10 +876,106 @@ func NewVertexRagDataRESTClient(ctx context.Context, opts ...option.ClientOption
 		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
 		callOpts.WaitOperation = append(callOpts.WaitOperation, gax.WithClientMetrics(metrics))
 	}
+	if gax.IsFeatureEnabled("TRACING") {
+		tracing := gax.NewClientTracing(
+			gax.WithTracingAttributes(map[string]string{
+				gax.ClientService:  "aiplatform",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/aiplatform/apiv1beta1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "aiplatform.googleapis.com",
+			}),
+		)
+
+		callOpts.CreateRagCorpus = append(callOpts.CreateRagCorpus, gax.WithClientTracing(tracing))
+		callOpts.UpdateRagCorpus = append(callOpts.UpdateRagCorpus, gax.WithClientTracing(tracing))
+		callOpts.GetRagCorpus = append(callOpts.GetRagCorpus, gax.WithClientTracing(tracing))
+		callOpts.ListRagCorpora = append(callOpts.ListRagCorpora, gax.WithClientTracing(tracing))
+		callOpts.DeleteRagCorpus = append(callOpts.DeleteRagCorpus, gax.WithClientTracing(tracing))
+		callOpts.UploadRagFile = append(callOpts.UploadRagFile, gax.WithClientTracing(tracing))
+		callOpts.ImportRagFiles = append(callOpts.ImportRagFiles, gax.WithClientTracing(tracing))
+		callOpts.GetRagFile = append(callOpts.GetRagFile, gax.WithClientTracing(tracing))
+		callOpts.ListRagFiles = append(callOpts.ListRagFiles, gax.WithClientTracing(tracing))
+		callOpts.DeleteRagFile = append(callOpts.DeleteRagFile, gax.WithClientTracing(tracing))
+		callOpts.UpdateRagEngineConfig = append(callOpts.UpdateRagEngineConfig, gax.WithClientTracing(tracing))
+		callOpts.GetRagEngineConfig = append(callOpts.GetRagEngineConfig, gax.WithClientTracing(tracing))
+		callOpts.CreateRagDataSchema = append(callOpts.CreateRagDataSchema, gax.WithClientTracing(tracing))
+		callOpts.BatchCreateRagDataSchemas = append(callOpts.BatchCreateRagDataSchemas, gax.WithClientTracing(tracing))
+		callOpts.GetRagDataSchema = append(callOpts.GetRagDataSchema, gax.WithClientTracing(tracing))
+		callOpts.ListRagDataSchemas = append(callOpts.ListRagDataSchemas, gax.WithClientTracing(tracing))
+		callOpts.DeleteRagDataSchema = append(callOpts.DeleteRagDataSchema, gax.WithClientTracing(tracing))
+		callOpts.BatchDeleteRagDataSchemas = append(callOpts.BatchDeleteRagDataSchemas, gax.WithClientTracing(tracing))
+		callOpts.CreateRagMetadata = append(callOpts.CreateRagMetadata, gax.WithClientTracing(tracing))
+		callOpts.BatchCreateRagMetadata = append(callOpts.BatchCreateRagMetadata, gax.WithClientTracing(tracing))
+		callOpts.UpdateRagMetadata = append(callOpts.UpdateRagMetadata, gax.WithClientTracing(tracing))
+		callOpts.GetRagMetadata = append(callOpts.GetRagMetadata, gax.WithClientTracing(tracing))
+		callOpts.ListRagMetadata = append(callOpts.ListRagMetadata, gax.WithClientTracing(tracing))
+		callOpts.DeleteRagMetadata = append(callOpts.DeleteRagMetadata, gax.WithClientTracing(tracing))
+		callOpts.BatchDeleteRagMetadata = append(callOpts.BatchDeleteRagMetadata, gax.WithClientTracing(tracing))
+		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientTracing(tracing))
+		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientTracing(tracing))
+		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientTracing(tracing))
+		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientTracing(tracing))
+		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientTracing(tracing))
+		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientTracing(tracing))
+		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientTracing(tracing))
+		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
+		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
+		callOpts.WaitOperation = append(callOpts.WaitOperation, gax.WithClientTracing(tracing))
+	}
+	if gax.IsFeatureEnabled("LOGGING") {
+		logging := gax.NewClientLogging(
+			gax.WithLoggerProvider(c.logger),
+			gax.WithLoggingAttributes(map[string]string{
+				gax.ClientService:  "aiplatform",
+				gax.ClientVersion:  getVersionClient(),
+				gax.ClientArtifact: "cloud.google.com/go/aiplatform/apiv1beta1",
+				gax.RPCSystem:      "http",
+				gax.URLDomain:      "aiplatform.googleapis.com",
+			}),
+		)
+
+		callOpts.CreateRagCorpus = append(callOpts.CreateRagCorpus, gax.WithClientLogging(logging))
+		callOpts.UpdateRagCorpus = append(callOpts.UpdateRagCorpus, gax.WithClientLogging(logging))
+		callOpts.GetRagCorpus = append(callOpts.GetRagCorpus, gax.WithClientLogging(logging))
+		callOpts.ListRagCorpora = append(callOpts.ListRagCorpora, gax.WithClientLogging(logging))
+		callOpts.DeleteRagCorpus = append(callOpts.DeleteRagCorpus, gax.WithClientLogging(logging))
+		callOpts.UploadRagFile = append(callOpts.UploadRagFile, gax.WithClientLogging(logging))
+		callOpts.ImportRagFiles = append(callOpts.ImportRagFiles, gax.WithClientLogging(logging))
+		callOpts.GetRagFile = append(callOpts.GetRagFile, gax.WithClientLogging(logging))
+		callOpts.ListRagFiles = append(callOpts.ListRagFiles, gax.WithClientLogging(logging))
+		callOpts.DeleteRagFile = append(callOpts.DeleteRagFile, gax.WithClientLogging(logging))
+		callOpts.UpdateRagEngineConfig = append(callOpts.UpdateRagEngineConfig, gax.WithClientLogging(logging))
+		callOpts.GetRagEngineConfig = append(callOpts.GetRagEngineConfig, gax.WithClientLogging(logging))
+		callOpts.CreateRagDataSchema = append(callOpts.CreateRagDataSchema, gax.WithClientLogging(logging))
+		callOpts.BatchCreateRagDataSchemas = append(callOpts.BatchCreateRagDataSchemas, gax.WithClientLogging(logging))
+		callOpts.GetRagDataSchema = append(callOpts.GetRagDataSchema, gax.WithClientLogging(logging))
+		callOpts.ListRagDataSchemas = append(callOpts.ListRagDataSchemas, gax.WithClientLogging(logging))
+		callOpts.DeleteRagDataSchema = append(callOpts.DeleteRagDataSchema, gax.WithClientLogging(logging))
+		callOpts.BatchDeleteRagDataSchemas = append(callOpts.BatchDeleteRagDataSchemas, gax.WithClientLogging(logging))
+		callOpts.CreateRagMetadata = append(callOpts.CreateRagMetadata, gax.WithClientLogging(logging))
+		callOpts.BatchCreateRagMetadata = append(callOpts.BatchCreateRagMetadata, gax.WithClientLogging(logging))
+		callOpts.UpdateRagMetadata = append(callOpts.UpdateRagMetadata, gax.WithClientLogging(logging))
+		callOpts.GetRagMetadata = append(callOpts.GetRagMetadata, gax.WithClientLogging(logging))
+		callOpts.ListRagMetadata = append(callOpts.ListRagMetadata, gax.WithClientLogging(logging))
+		callOpts.DeleteRagMetadata = append(callOpts.DeleteRagMetadata, gax.WithClientLogging(logging))
+		callOpts.BatchDeleteRagMetadata = append(callOpts.BatchDeleteRagMetadata, gax.WithClientLogging(logging))
+		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientLogging(logging))
+		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientLogging(logging))
+		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientLogging(logging))
+		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientLogging(logging))
+		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientLogging(logging))
+		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientLogging(logging))
+		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientLogging(logging))
+		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
+		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
+		callOpts.WaitOperation = append(callOpts.WaitOperation, gax.WithClientLogging(logging))
+	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -813,7 +1009,7 @@ func (c *vertexRagDataRESTClient) setGoogleClientInfo(keyval ...string) {
 	}
 }
 
-// Close closes the connection to the API service. The user should invoke this when
+// Close closes the connection to the API service. **Always** call Close() when
 // the client is no longer required.
 func (c *vertexRagDataRESTClient) Close() error {
 	// Replace httpClient with nil to force cleanup.
@@ -832,9 +1028,6 @@ func (c *vertexRagDataGRPCClient) CreateRagCorpus(ctx context.Context, req *aipl
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.VertexRagDataService/CreateRagCorpus")
 	}
@@ -848,8 +1041,12 @@ func (c *vertexRagDataGRPCClient) CreateRagCorpus(ctx context.Context, req *aipl
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*aiplatform.CreateRagCorpusOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateRagCorpusOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -871,8 +1068,12 @@ func (c *vertexRagDataGRPCClient) UpdateRagCorpus(ctx context.Context, req *aipl
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*aiplatform.UpdateRagCorpusOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateRagCorpusOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -881,9 +1082,6 @@ func (c *vertexRagDataGRPCClient) GetRagCorpus(ctx context.Context, req *aiplatf
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.VertexRagDataService/GetRagCorpus")
 	}
@@ -905,15 +1103,12 @@ func (c *vertexRagDataGRPCClient) ListRagCorpora(ctx context.Context, req *aipla
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.VertexRagDataService/ListRagCorpora")
 	}
 	opts = append((*c.CallOptions).ListRagCorpora[0:len((*c.CallOptions).ListRagCorpora):len((*c.CallOptions).ListRagCorpora)], opts...)
 	it := &RagCorpusIterator{}
-	req = proto.Clone(req).(*aiplatformpb.ListRagCorporaRequest)
+	req = proto.CloneOf(req)
 	it.InternalFetch = func(pageSize int, pageToken string) ([]*aiplatformpb.RagCorpus, string, error) {
 		resp := &aiplatformpb.ListRagCorporaResponse{}
 		if pageToken != "" {
@@ -957,9 +1152,6 @@ func (c *vertexRagDataGRPCClient) DeleteRagCorpus(ctx context.Context, req *aipl
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.VertexRagDataService/DeleteRagCorpus")
 	}
@@ -973,8 +1165,12 @@ func (c *vertexRagDataGRPCClient) DeleteRagCorpus(ctx context.Context, req *aipl
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*aiplatform.DeleteRagCorpusOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteRagCorpusOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -983,9 +1179,6 @@ func (c *vertexRagDataGRPCClient) UploadRagFile(ctx context.Context, req *aiplat
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.VertexRagDataService/UploadRagFile")
 	}
@@ -1007,9 +1200,6 @@ func (c *vertexRagDataGRPCClient) ImportRagFiles(ctx context.Context, req *aipla
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.VertexRagDataService/ImportRagFiles")
 	}
@@ -1023,8 +1213,12 @@ func (c *vertexRagDataGRPCClient) ImportRagFiles(ctx context.Context, req *aipla
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*aiplatform.ImportRagFilesOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &ImportRagFilesOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1033,9 +1227,6 @@ func (c *vertexRagDataGRPCClient) GetRagFile(ctx context.Context, req *aiplatfor
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.VertexRagDataService/GetRagFile")
 	}
@@ -1057,15 +1248,12 @@ func (c *vertexRagDataGRPCClient) ListRagFiles(ctx context.Context, req *aiplatf
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.VertexRagDataService/ListRagFiles")
 	}
 	opts = append((*c.CallOptions).ListRagFiles[0:len((*c.CallOptions).ListRagFiles):len((*c.CallOptions).ListRagFiles)], opts...)
 	it := &RagFileIterator{}
-	req = proto.Clone(req).(*aiplatformpb.ListRagFilesRequest)
+	req = proto.CloneOf(req)
 	it.InternalFetch = func(pageSize int, pageToken string) ([]*aiplatformpb.RagFile, string, error) {
 		resp := &aiplatformpb.ListRagFilesResponse{}
 		if pageToken != "" {
@@ -1109,9 +1297,6 @@ func (c *vertexRagDataGRPCClient) DeleteRagFile(ctx context.Context, req *aiplat
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.VertexRagDataService/DeleteRagFile")
 	}
@@ -1125,8 +1310,12 @@ func (c *vertexRagDataGRPCClient) DeleteRagFile(ctx context.Context, req *aiplat
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*aiplatform.DeleteRagFileOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteRagFileOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1148,8 +1337,12 @@ func (c *vertexRagDataGRPCClient) UpdateRagEngineConfig(ctx context.Context, req
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*aiplatform.UpdateRagEngineConfigOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateRagEngineConfigOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1158,9 +1351,6 @@ func (c *vertexRagDataGRPCClient) GetRagEngineConfig(ctx context.Context, req *a
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.VertexRagDataService/GetRagEngineConfig")
 	}
@@ -1182,9 +1372,6 @@ func (c *vertexRagDataGRPCClient) CreateRagDataSchema(ctx context.Context, req *
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.VertexRagDataService/CreateRagDataSchema")
 	}
@@ -1206,9 +1393,6 @@ func (c *vertexRagDataGRPCClient) BatchCreateRagDataSchemas(ctx context.Context,
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.VertexRagDataService/BatchCreateRagDataSchemas")
 	}
@@ -1222,8 +1406,12 @@ func (c *vertexRagDataGRPCClient) BatchCreateRagDataSchemas(ctx context.Context,
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*aiplatform.BatchCreateRagDataSchemasOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &BatchCreateRagDataSchemasOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1232,9 +1420,6 @@ func (c *vertexRagDataGRPCClient) GetRagDataSchema(ctx context.Context, req *aip
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.VertexRagDataService/GetRagDataSchema")
 	}
@@ -1256,15 +1441,12 @@ func (c *vertexRagDataGRPCClient) ListRagDataSchemas(ctx context.Context, req *a
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.VertexRagDataService/ListRagDataSchemas")
 	}
 	opts = append((*c.CallOptions).ListRagDataSchemas[0:len((*c.CallOptions).ListRagDataSchemas):len((*c.CallOptions).ListRagDataSchemas)], opts...)
 	it := &RagDataSchemaIterator{}
-	req = proto.Clone(req).(*aiplatformpb.ListRagDataSchemasRequest)
+	req = proto.CloneOf(req)
 	it.InternalFetch = func(pageSize int, pageToken string) ([]*aiplatformpb.RagDataSchema, string, error) {
 		resp := &aiplatformpb.ListRagDataSchemasResponse{}
 		if pageToken != "" {
@@ -1308,9 +1490,6 @@ func (c *vertexRagDataGRPCClient) DeleteRagDataSchema(ctx context.Context, req *
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.VertexRagDataService/DeleteRagDataSchema")
 	}
@@ -1328,9 +1507,6 @@ func (c *vertexRagDataGRPCClient) BatchDeleteRagDataSchemas(ctx context.Context,
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.VertexRagDataService/BatchDeleteRagDataSchemas")
 	}
@@ -1344,8 +1520,12 @@ func (c *vertexRagDataGRPCClient) BatchDeleteRagDataSchemas(ctx context.Context,
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*aiplatform.BatchDeleteRagDataSchemasOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &BatchDeleteRagDataSchemasOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1354,9 +1534,6 @@ func (c *vertexRagDataGRPCClient) CreateRagMetadata(ctx context.Context, req *ai
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.VertexRagDataService/CreateRagMetadata")
 	}
@@ -1378,9 +1555,6 @@ func (c *vertexRagDataGRPCClient) BatchCreateRagMetadata(ctx context.Context, re
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.VertexRagDataService/BatchCreateRagMetadata")
 	}
@@ -1394,8 +1568,12 @@ func (c *vertexRagDataGRPCClient) BatchCreateRagMetadata(ctx context.Context, re
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*aiplatform.BatchCreateRagMetadataOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &BatchCreateRagMetadataOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1425,9 +1603,6 @@ func (c *vertexRagDataGRPCClient) GetRagMetadata(ctx context.Context, req *aipla
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.VertexRagDataService/GetRagMetadata")
 	}
@@ -1449,15 +1624,12 @@ func (c *vertexRagDataGRPCClient) ListRagMetadata(ctx context.Context, req *aipl
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.VertexRagDataService/ListRagMetadata")
 	}
 	opts = append((*c.CallOptions).ListRagMetadata[0:len((*c.CallOptions).ListRagMetadata):len((*c.CallOptions).ListRagMetadata)], opts...)
 	it := &RagMetadataIterator{}
-	req = proto.Clone(req).(*aiplatformpb.ListRagMetadataRequest)
+	req = proto.CloneOf(req)
 	it.InternalFetch = func(pageSize int, pageToken string) ([]*aiplatformpb.RagMetadata, string, error) {
 		resp := &aiplatformpb.ListRagMetadataResponse{}
 		if pageToken != "" {
@@ -1501,9 +1673,6 @@ func (c *vertexRagDataGRPCClient) DeleteRagMetadata(ctx context.Context, req *ai
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.VertexRagDataService/DeleteRagMetadata")
 	}
@@ -1521,9 +1690,6 @@ func (c *vertexRagDataGRPCClient) BatchDeleteRagMetadata(ctx context.Context, re
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.VertexRagDataService/BatchDeleteRagMetadata")
 	}
@@ -1537,8 +1703,12 @@ func (c *vertexRagDataGRPCClient) BatchDeleteRagMetadata(ctx context.Context, re
 	if err != nil {
 		return nil, err
 	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*aiplatform.BatchDeleteRagMetadataOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &BatchDeleteRagMetadataOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro: lro,
 	}, nil
 }
 
@@ -1573,7 +1743,7 @@ func (c *vertexRagDataGRPCClient) ListLocations(ctx context.Context, req *locati
 	}
 	opts = append((*c.CallOptions).ListLocations[0:len((*c.CallOptions).ListLocations):len((*c.CallOptions).ListLocations)], opts...)
 	it := &LocationIterator{}
-	req = proto.Clone(req).(*locationpb.ListLocationsRequest)
+	req = proto.CloneOf(req)
 	it.InternalFetch = func(pageSize int, pageToken string) ([]*locationpb.Location, string, error) {
 		resp := &locationpb.ListLocationsResponse{}
 		if pageToken != "" {
@@ -1617,9 +1787,6 @@ func (c *vertexRagDataGRPCClient) GetIamPolicy(ctx context.Context, req *iampb.G
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/GetIamPolicy")
 	}
@@ -1641,9 +1808,6 @@ func (c *vertexRagDataGRPCClient) SetIamPolicy(ctx context.Context, req *iampb.S
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/SetIamPolicy")
 	}
@@ -1665,9 +1829,6 @@ func (c *vertexRagDataGRPCClient) TestIamPermissions(ctx context.Context, req *i
 
 	hds = append(c.xGoogHeaders, hds...)
 	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/TestIamPermissions")
 	}
@@ -1749,7 +1910,7 @@ func (c *vertexRagDataGRPCClient) ListOperations(ctx context.Context, req *longr
 	}
 	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
-	req = proto.Clone(req).(*longrunningpb.ListOperationsRequest)
+	req = proto.CloneOf(req)
 	it.InternalFetch = func(pageSize int, pageToken string) ([]*longrunningpb.Operation, string, error) {
 		resp := &longrunningpb.ListOperationsResponse{}
 		if pageToken != "" {
@@ -1822,6 +1983,11 @@ func (c *vertexRagDataRESTClient) CreateRagCorpus(ctx context.Context, req *aipl
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v/ragCorpora", req.GetParent())
 
 	params := url.Values{}
@@ -1835,9 +2001,6 @@ func (c *vertexRagDataRESTClient) CreateRagCorpus(ctx context.Context, req *aipl
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.VertexRagDataService/CreateRagCorpus")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*}/ragCorpora")
@@ -1870,8 +2033,12 @@ func (c *vertexRagDataRESTClient) CreateRagCorpus(ctx context.Context, req *aipl
 	}
 
 	override := fmt.Sprintf("/ui/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*aiplatform.CreateRagCorpusOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &CreateRagCorpusOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -1887,6 +2054,11 @@ func (c *vertexRagDataRESTClient) UpdateRagCorpus(ctx context.Context, req *aipl
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetRagCorpus().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v", req.GetRagCorpus().GetName())
@@ -1934,8 +2106,12 @@ func (c *vertexRagDataRESTClient) UpdateRagCorpus(ctx context.Context, req *aipl
 	}
 
 	override := fmt.Sprintf("/ui/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*aiplatform.UpdateRagCorpusOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateRagCorpusOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -1944,6 +2120,11 @@ func (c *vertexRagDataRESTClient) UpdateRagCorpus(ctx context.Context, req *aipl
 func (c *vertexRagDataRESTClient) GetRagCorpus(ctx context.Context, req *aiplatformpb.GetRagCorpusRequest, opts ...gax.CallOption) (*aiplatformpb.RagCorpus, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v", req.GetName())
@@ -1959,9 +2140,6 @@ func (c *vertexRagDataRESTClient) GetRagCorpus(ctx context.Context, req *aiplatf
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.VertexRagDataService/GetRagCorpus")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/ragCorpora/*}")
@@ -2000,7 +2178,7 @@ func (c *vertexRagDataRESTClient) GetRagCorpus(ctx context.Context, req *aiplatf
 // ListRagCorpora lists RagCorpora in a Location.
 func (c *vertexRagDataRESTClient) ListRagCorpora(ctx context.Context, req *aiplatformpb.ListRagCorporaRequest, opts ...gax.CallOption) *RagCorpusIterator {
 	it := &RagCorpusIterator{}
-	req = proto.Clone(req).(*aiplatformpb.ListRagCorporaRequest)
+	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	it.InternalFetch = func(pageSize int, pageToken string) ([]*aiplatformpb.RagCorpus, string, error) {
 		resp := &aiplatformpb.ListRagCorporaResponse{}
@@ -2014,6 +2192,11 @@ func (c *vertexRagDataRESTClient) ListRagCorpora(ctx context.Context, req *aipla
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1beta1/%v/ragCorpora", req.GetParent())
@@ -2081,6 +2264,11 @@ func (c *vertexRagDataRESTClient) DeleteRagCorpus(ctx context.Context, req *aipl
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v", req.GetName())
 
 	params := url.Values{}
@@ -2100,9 +2288,6 @@ func (c *vertexRagDataRESTClient) DeleteRagCorpus(ctx context.Context, req *aipl
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.VertexRagDataService/DeleteRagCorpus")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/ragCorpora/*}")
@@ -2135,8 +2320,12 @@ func (c *vertexRagDataRESTClient) DeleteRagCorpus(ctx context.Context, req *aipl
 	}
 
 	override := fmt.Sprintf("/ui/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*aiplatform.DeleteRagCorpusOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteRagCorpusOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -2153,6 +2342,11 @@ func (c *vertexRagDataRESTClient) UploadRagFile(ctx context.Context, req *aiplat
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v/ragFiles:upload", req.GetParent())
 
 	params := url.Values{}
@@ -2166,9 +2360,6 @@ func (c *vertexRagDataRESTClient) UploadRagFile(ctx context.Context, req *aiplat
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.VertexRagDataService/UploadRagFile")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*/ragCorpora/*}/ragFiles:upload")
@@ -2216,6 +2407,11 @@ func (c *vertexRagDataRESTClient) ImportRagFiles(ctx context.Context, req *aipla
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v/ragFiles:import", req.GetParent())
 
 	params := url.Values{}
@@ -2229,9 +2425,6 @@ func (c *vertexRagDataRESTClient) ImportRagFiles(ctx context.Context, req *aipla
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.VertexRagDataService/ImportRagFiles")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*/ragCorpora/*}/ragFiles:import")
@@ -2264,8 +2457,12 @@ func (c *vertexRagDataRESTClient) ImportRagFiles(ctx context.Context, req *aipla
 	}
 
 	override := fmt.Sprintf("/ui/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*aiplatform.ImportRagFilesOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &ImportRagFilesOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -2274,6 +2471,11 @@ func (c *vertexRagDataRESTClient) ImportRagFiles(ctx context.Context, req *aipla
 func (c *vertexRagDataRESTClient) GetRagFile(ctx context.Context, req *aiplatformpb.GetRagFileRequest, opts ...gax.CallOption) (*aiplatformpb.RagFile, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v", req.GetName())
@@ -2289,9 +2491,6 @@ func (c *vertexRagDataRESTClient) GetRagFile(ctx context.Context, req *aiplatfor
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.VertexRagDataService/GetRagFile")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/ragCorpora/*/ragFiles/*}")
@@ -2330,7 +2529,7 @@ func (c *vertexRagDataRESTClient) GetRagFile(ctx context.Context, req *aiplatfor
 // ListRagFiles lists RagFiles in a RagCorpus.
 func (c *vertexRagDataRESTClient) ListRagFiles(ctx context.Context, req *aiplatformpb.ListRagFilesRequest, opts ...gax.CallOption) *RagFileIterator {
 	it := &RagFileIterator{}
-	req = proto.Clone(req).(*aiplatformpb.ListRagFilesRequest)
+	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	it.InternalFetch = func(pageSize int, pageToken string) ([]*aiplatformpb.RagFile, string, error) {
 		resp := &aiplatformpb.ListRagFilesResponse{}
@@ -2344,6 +2543,11 @@ func (c *vertexRagDataRESTClient) ListRagFiles(ctx context.Context, req *aiplatf
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1beta1/%v/ragFiles", req.GetParent())
@@ -2411,6 +2615,11 @@ func (c *vertexRagDataRESTClient) DeleteRagFile(ctx context.Context, req *aiplat
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v", req.GetName())
 
 	params := url.Values{}
@@ -2427,9 +2636,6 @@ func (c *vertexRagDataRESTClient) DeleteRagFile(ctx context.Context, req *aiplat
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.VertexRagDataService/DeleteRagFile")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/ragCorpora/*/ragFiles/*}")
@@ -2462,8 +2668,12 @@ func (c *vertexRagDataRESTClient) DeleteRagFile(ctx context.Context, req *aiplat
 	}
 
 	override := fmt.Sprintf("/ui/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*aiplatform.DeleteRagFileOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &DeleteRagFileOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -2479,6 +2689,11 @@ func (c *vertexRagDataRESTClient) UpdateRagEngineConfig(ctx context.Context, req
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetRagEngineConfig().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v", req.GetRagEngineConfig().GetName())
@@ -2526,8 +2741,12 @@ func (c *vertexRagDataRESTClient) UpdateRagEngineConfig(ctx context.Context, req
 	}
 
 	override := fmt.Sprintf("/ui/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*aiplatform.UpdateRagEngineConfigOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &UpdateRagEngineConfigOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -2536,6 +2755,11 @@ func (c *vertexRagDataRESTClient) UpdateRagEngineConfig(ctx context.Context, req
 func (c *vertexRagDataRESTClient) GetRagEngineConfig(ctx context.Context, req *aiplatformpb.GetRagEngineConfigRequest, opts ...gax.CallOption) (*aiplatformpb.RagEngineConfig, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v", req.GetName())
@@ -2551,9 +2775,6 @@ func (c *vertexRagDataRESTClient) GetRagEngineConfig(ctx context.Context, req *a
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.VertexRagDataService/GetRagEngineConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/ragEngineConfig}")
@@ -2602,6 +2823,11 @@ func (c *vertexRagDataRESTClient) CreateRagDataSchema(ctx context.Context, req *
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v/ragDataSchemas", req.GetParent())
 
 	params := url.Values{}
@@ -2618,9 +2844,6 @@ func (c *vertexRagDataRESTClient) CreateRagDataSchema(ctx context.Context, req *
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.VertexRagDataService/CreateRagDataSchema")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*/ragCorpora/*}/ragDataSchemas")
@@ -2668,6 +2891,11 @@ func (c *vertexRagDataRESTClient) BatchCreateRagDataSchemas(ctx context.Context,
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v/ragDataSchemas:batchCreate", req.GetParent())
 
 	params := url.Values{}
@@ -2681,9 +2909,6 @@ func (c *vertexRagDataRESTClient) BatchCreateRagDataSchemas(ctx context.Context,
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.VertexRagDataService/BatchCreateRagDataSchemas")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*/ragCorpora/*}/ragDataSchemas:batchCreate")
@@ -2716,8 +2941,12 @@ func (c *vertexRagDataRESTClient) BatchCreateRagDataSchemas(ctx context.Context,
 	}
 
 	override := fmt.Sprintf("/ui/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*aiplatform.BatchCreateRagDataSchemasOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &BatchCreateRagDataSchemasOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -2726,6 +2955,11 @@ func (c *vertexRagDataRESTClient) BatchCreateRagDataSchemas(ctx context.Context,
 func (c *vertexRagDataRESTClient) GetRagDataSchema(ctx context.Context, req *aiplatformpb.GetRagDataSchemaRequest, opts ...gax.CallOption) (*aiplatformpb.RagDataSchema, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v", req.GetName())
@@ -2741,9 +2975,6 @@ func (c *vertexRagDataRESTClient) GetRagDataSchema(ctx context.Context, req *aip
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.VertexRagDataService/GetRagDataSchema")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/ragCorpora/*/ragDataSchemas/*}")
@@ -2782,7 +3013,7 @@ func (c *vertexRagDataRESTClient) GetRagDataSchema(ctx context.Context, req *aip
 // ListRagDataSchemas lists RagDataSchemas in a Location.
 func (c *vertexRagDataRESTClient) ListRagDataSchemas(ctx context.Context, req *aiplatformpb.ListRagDataSchemasRequest, opts ...gax.CallOption) *RagDataSchemaIterator {
 	it := &RagDataSchemaIterator{}
-	req = proto.Clone(req).(*aiplatformpb.ListRagDataSchemasRequest)
+	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	it.InternalFetch = func(pageSize int, pageToken string) ([]*aiplatformpb.RagDataSchema, string, error) {
 		resp := &aiplatformpb.ListRagDataSchemasResponse{}
@@ -2796,6 +3027,11 @@ func (c *vertexRagDataRESTClient) ListRagDataSchemas(ctx context.Context, req *a
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1beta1/%v/ragDataSchemas", req.GetParent())
@@ -2863,6 +3099,11 @@ func (c *vertexRagDataRESTClient) DeleteRagDataSchema(ctx context.Context, req *
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v", req.GetName())
 
 	params := url.Values{}
@@ -2876,9 +3117,6 @@ func (c *vertexRagDataRESTClient) DeleteRagDataSchema(ctx context.Context, req *
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.VertexRagDataService/DeleteRagDataSchema")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/ragCorpora/*/ragDataSchemas/*}")
@@ -2911,6 +3149,11 @@ func (c *vertexRagDataRESTClient) BatchDeleteRagDataSchemas(ctx context.Context,
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v/ragDataSchemas:batchDelete", req.GetParent())
 
 	params := url.Values{}
@@ -2924,9 +3167,6 @@ func (c *vertexRagDataRESTClient) BatchDeleteRagDataSchemas(ctx context.Context,
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.VertexRagDataService/BatchDeleteRagDataSchemas")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*/ragCorpora/*}/ragDataSchemas:batchDelete")
@@ -2959,8 +3199,12 @@ func (c *vertexRagDataRESTClient) BatchDeleteRagDataSchemas(ctx context.Context,
 	}
 
 	override := fmt.Sprintf("/ui/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*aiplatform.BatchDeleteRagDataSchemasOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &BatchDeleteRagDataSchemasOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -2976,6 +3220,11 @@ func (c *vertexRagDataRESTClient) CreateRagMetadata(ctx context.Context, req *ai
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v/ragMetadata", req.GetParent())
@@ -2994,9 +3243,6 @@ func (c *vertexRagDataRESTClient) CreateRagMetadata(ctx context.Context, req *ai
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.VertexRagDataService/CreateRagMetadata")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*/ragCorpora/*/ragFiles/*}/ragMetadata")
@@ -3044,6 +3290,11 @@ func (c *vertexRagDataRESTClient) BatchCreateRagMetadata(ctx context.Context, re
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v/ragMetadata:batchCreate", req.GetParent())
 
 	params := url.Values{}
@@ -3057,9 +3308,6 @@ func (c *vertexRagDataRESTClient) BatchCreateRagMetadata(ctx context.Context, re
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.VertexRagDataService/BatchCreateRagMetadata")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*/ragCorpora/*/ragFiles/*}/ragMetadata:batchCreate")
@@ -3092,8 +3340,12 @@ func (c *vertexRagDataRESTClient) BatchCreateRagMetadata(ctx context.Context, re
 	}
 
 	override := fmt.Sprintf("/ui/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*aiplatform.BatchCreateRagMetadataOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &BatchCreateRagMetadataOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -3109,6 +3361,11 @@ func (c *vertexRagDataRESTClient) UpdateRagMetadata(ctx context.Context, req *ai
 
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetRagMetadata().GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v", req.GetRagMetadata().GetName())
@@ -3165,6 +3422,11 @@ func (c *vertexRagDataRESTClient) GetRagMetadata(ctx context.Context, req *aipla
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v", req.GetName())
 
 	params := url.Values{}
@@ -3178,9 +3440,6 @@ func (c *vertexRagDataRESTClient) GetRagMetadata(ctx context.Context, req *aipla
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.VertexRagDataService/GetRagMetadata")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/ragCorpora/*/ragFiles/*/ragMetadata/*}")
@@ -3219,7 +3478,7 @@ func (c *vertexRagDataRESTClient) GetRagMetadata(ctx context.Context, req *aipla
 // ListRagMetadata lists RagMetadata in a RagFile.
 func (c *vertexRagDataRESTClient) ListRagMetadata(ctx context.Context, req *aiplatformpb.ListRagMetadataRequest, opts ...gax.CallOption) *RagMetadataIterator {
 	it := &RagMetadataIterator{}
-	req = proto.Clone(req).(*aiplatformpb.ListRagMetadataRequest)
+	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	it.InternalFetch = func(pageSize int, pageToken string) ([]*aiplatformpb.RagMetadata, string, error) {
 		resp := &aiplatformpb.ListRagMetadataResponse{}
@@ -3233,6 +3492,11 @@ func (c *vertexRagDataRESTClient) ListRagMetadata(ctx context.Context, req *aipl
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/v1beta1/%v/ragMetadata", req.GetParent())
@@ -3300,6 +3564,11 @@ func (c *vertexRagDataRESTClient) DeleteRagMetadata(ctx context.Context, req *ai
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v", req.GetName())
 
 	params := url.Values{}
@@ -3313,9 +3582,6 @@ func (c *vertexRagDataRESTClient) DeleteRagMetadata(ctx context.Context, req *ai
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetName()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.VertexRagDataService/DeleteRagMetadata")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/ragCorpora/*/ragFiles/*/ragMetadata/*}")
@@ -3348,6 +3614,11 @@ func (c *vertexRagDataRESTClient) BatchDeleteRagMetadata(ctx context.Context, re
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v/ragMetadata:batchDelete", req.GetParent())
 
 	params := url.Values{}
@@ -3361,9 +3632,6 @@ func (c *vertexRagDataRESTClient) BatchDeleteRagMetadata(ctx context.Context, re
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//aiplatform.googleapis.com/%v", req.GetParent()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.VertexRagDataService/BatchDeleteRagMetadata")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*/ragCorpora/*/ragFiles/*}/ragMetadata:batchDelete")
@@ -3396,8 +3664,12 @@ func (c *vertexRagDataRESTClient) BatchDeleteRagMetadata(ctx context.Context, re
 	}
 
 	override := fmt.Sprintf("/ui/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*aiplatform.BatchDeleteRagMetadataOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
 	return &BatchDeleteRagMetadataOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, resp),
+		lro:      lro,
 		pollPath: override,
 	}, nil
 }
@@ -3406,6 +3678,11 @@ func (c *vertexRagDataRESTClient) BatchDeleteRagMetadata(ctx context.Context, re
 func (c *vertexRagDataRESTClient) GetLocation(ctx context.Context, req *locationpb.GetLocationRequest, opts ...gax.CallOption) (*locationpb.Location, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/ui/%v", req.GetName())
@@ -3459,7 +3736,7 @@ func (c *vertexRagDataRESTClient) GetLocation(ctx context.Context, req *location
 // ListLocations lists information about the supported locations for this service.
 func (c *vertexRagDataRESTClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
 	it := &LocationIterator{}
-	req = proto.Clone(req).(*locationpb.ListLocationsRequest)
+	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	it.InternalFetch = func(pageSize int, pageToken string) ([]*locationpb.Location, string, error) {
 		resp := &locationpb.ListLocationsResponse{}
@@ -3473,6 +3750,11 @@ func (c *vertexRagDataRESTClient) ListLocations(ctx context.Context, req *locati
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetName(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/ui/%v/locations", req.GetName())
@@ -3550,6 +3832,11 @@ func (c *vertexRagDataRESTClient) GetIamPolicy(ctx context.Context, req *iampb.G
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetResource(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v:getIamPolicy", req.GetResource())
 
 	params := url.Values{}
@@ -3563,9 +3850,6 @@ func (c *vertexRagDataRESTClient) GetIamPolicy(ctx context.Context, req *iampb.G
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/GetIamPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{resource=projects/*/locations/*/featurestores/*}:getIamPolicy")
@@ -3617,6 +3901,11 @@ func (c *vertexRagDataRESTClient) SetIamPolicy(ctx context.Context, req *iampb.S
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetResource(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v:setIamPolicy", req.GetResource())
 
 	params := url.Values{}
@@ -3630,9 +3919,6 @@ func (c *vertexRagDataRESTClient) SetIamPolicy(ctx context.Context, req *iampb.S
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/SetIamPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{resource=projects/*/locations/*/featurestores/*}:setIamPolicy")
@@ -3686,6 +3972,11 @@ func (c *vertexRagDataRESTClient) TestIamPermissions(ctx context.Context, req *i
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetResource(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/v1beta1/%v:testIamPermissions", req.GetResource())
 
 	params := url.Values{}
@@ -3699,9 +3990,6 @@ func (c *vertexRagDataRESTClient) TestIamPermissions(ctx context.Context, req *i
 	hds = append(c.xGoogHeaders, hds...)
 	hds = append(hds, "Content-Type", "application/json")
 	headers := gax.BuildHeaders(ctx, hds...)
-	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
-		ctx = callctx.WithTelemetryContext(ctx, "resource_name", fmt.Sprintf("//iam-meta-api.googleapis.com/%v", req.GetResource()))
-	}
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v1.IAMPolicy/TestIamPermissions")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{resource=projects/*/locations/*/featurestores/*}:testIamPermissions")
@@ -3743,6 +4031,11 @@ func (c *vertexRagDataRESTClient) CancelOperation(ctx context.Context, req *long
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/ui/%v:cancel", req.GetName())
 
 	params := url.Values{}
@@ -3782,6 +4075,11 @@ func (c *vertexRagDataRESTClient) DeleteOperation(ctx context.Context, req *long
 	if err != nil {
 		return err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return err
+	}
 	baseUrl.Path += fmt.Sprintf("/ui/%v", req.GetName())
 
 	params := url.Values{}
@@ -3819,6 +4117,11 @@ func (c *vertexRagDataRESTClient) DeleteOperation(ctx context.Context, req *long
 func (c *vertexRagDataRESTClient) GetOperation(ctx context.Context, req *longrunningpb.GetOperationRequest, opts ...gax.CallOption) (*longrunningpb.Operation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
 	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
 		return nil, err
 	}
 	baseUrl.Path += fmt.Sprintf("/ui/%v", req.GetName())
@@ -3872,7 +4175,7 @@ func (c *vertexRagDataRESTClient) GetOperation(ctx context.Context, req *longrun
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *vertexRagDataRESTClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
 	it := &OperationIterator{}
-	req = proto.Clone(req).(*longrunningpb.ListOperationsRequest)
+	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	it.InternalFetch = func(pageSize int, pageToken string) ([]*longrunningpb.Operation, string, error) {
 		resp := &longrunningpb.ListOperationsResponse{}
@@ -3886,6 +4189,11 @@ func (c *vertexRagDataRESTClient) ListOperations(ctx context.Context, req *longr
 		}
 		baseUrl, err := url.Parse(c.endpoint)
 		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetName(),
+		); err != nil {
 			return nil, "", err
 		}
 		baseUrl.Path += fmt.Sprintf("/ui/%v/operations", req.GetName())
@@ -3959,6 +4267,11 @@ func (c *vertexRagDataRESTClient) WaitOperation(ctx context.Context, req *longru
 	if err != nil {
 		return nil, err
 	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
 	baseUrl.Path += fmt.Sprintf("/ui/%v:wait", req.GetName())
 
 	params := url.Values{}
@@ -4018,7 +4331,7 @@ func (c *vertexRagDataRESTClient) WaitOperation(ctx context.Context, req *longru
 // The name must be that of a previously created BatchCreateRagDataSchemasOperation, possibly from a different process.
 func (c *vertexRagDataGRPCClient) BatchCreateRagDataSchemasOperation(name string) *BatchCreateRagDataSchemasOperation {
 	return &BatchCreateRagDataSchemasOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*aiplatform.BatchCreateRagDataSchemasOperation"),
 	}
 }
 
@@ -4027,7 +4340,7 @@ func (c *vertexRagDataGRPCClient) BatchCreateRagDataSchemasOperation(name string
 func (c *vertexRagDataRESTClient) BatchCreateRagDataSchemasOperation(name string) *BatchCreateRagDataSchemasOperation {
 	override := fmt.Sprintf("/ui/%s", name)
 	return &BatchCreateRagDataSchemasOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*aiplatform.BatchCreateRagDataSchemasOperation"),
 		pollPath: override,
 	}
 }
@@ -4036,7 +4349,7 @@ func (c *vertexRagDataRESTClient) BatchCreateRagDataSchemasOperation(name string
 // The name must be that of a previously created BatchCreateRagMetadataOperation, possibly from a different process.
 func (c *vertexRagDataGRPCClient) BatchCreateRagMetadataOperation(name string) *BatchCreateRagMetadataOperation {
 	return &BatchCreateRagMetadataOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*aiplatform.BatchCreateRagMetadataOperation"),
 	}
 }
 
@@ -4045,7 +4358,7 @@ func (c *vertexRagDataGRPCClient) BatchCreateRagMetadataOperation(name string) *
 func (c *vertexRagDataRESTClient) BatchCreateRagMetadataOperation(name string) *BatchCreateRagMetadataOperation {
 	override := fmt.Sprintf("/ui/%s", name)
 	return &BatchCreateRagMetadataOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*aiplatform.BatchCreateRagMetadataOperation"),
 		pollPath: override,
 	}
 }
@@ -4054,7 +4367,7 @@ func (c *vertexRagDataRESTClient) BatchCreateRagMetadataOperation(name string) *
 // The name must be that of a previously created BatchDeleteRagDataSchemasOperation, possibly from a different process.
 func (c *vertexRagDataGRPCClient) BatchDeleteRagDataSchemasOperation(name string) *BatchDeleteRagDataSchemasOperation {
 	return &BatchDeleteRagDataSchemasOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*aiplatform.BatchDeleteRagDataSchemasOperation"),
 	}
 }
 
@@ -4063,7 +4376,7 @@ func (c *vertexRagDataGRPCClient) BatchDeleteRagDataSchemasOperation(name string
 func (c *vertexRagDataRESTClient) BatchDeleteRagDataSchemasOperation(name string) *BatchDeleteRagDataSchemasOperation {
 	override := fmt.Sprintf("/ui/%s", name)
 	return &BatchDeleteRagDataSchemasOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*aiplatform.BatchDeleteRagDataSchemasOperation"),
 		pollPath: override,
 	}
 }
@@ -4072,7 +4385,7 @@ func (c *vertexRagDataRESTClient) BatchDeleteRagDataSchemasOperation(name string
 // The name must be that of a previously created BatchDeleteRagMetadataOperation, possibly from a different process.
 func (c *vertexRagDataGRPCClient) BatchDeleteRagMetadataOperation(name string) *BatchDeleteRagMetadataOperation {
 	return &BatchDeleteRagMetadataOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*aiplatform.BatchDeleteRagMetadataOperation"),
 	}
 }
 
@@ -4081,7 +4394,7 @@ func (c *vertexRagDataGRPCClient) BatchDeleteRagMetadataOperation(name string) *
 func (c *vertexRagDataRESTClient) BatchDeleteRagMetadataOperation(name string) *BatchDeleteRagMetadataOperation {
 	override := fmt.Sprintf("/ui/%s", name)
 	return &BatchDeleteRagMetadataOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*aiplatform.BatchDeleteRagMetadataOperation"),
 		pollPath: override,
 	}
 }
@@ -4090,7 +4403,7 @@ func (c *vertexRagDataRESTClient) BatchDeleteRagMetadataOperation(name string) *
 // The name must be that of a previously created CreateRagCorpusOperation, possibly from a different process.
 func (c *vertexRagDataGRPCClient) CreateRagCorpusOperation(name string) *CreateRagCorpusOperation {
 	return &CreateRagCorpusOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*aiplatform.CreateRagCorpusOperation"),
 	}
 }
 
@@ -4099,7 +4412,7 @@ func (c *vertexRagDataGRPCClient) CreateRagCorpusOperation(name string) *CreateR
 func (c *vertexRagDataRESTClient) CreateRagCorpusOperation(name string) *CreateRagCorpusOperation {
 	override := fmt.Sprintf("/ui/%s", name)
 	return &CreateRagCorpusOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*aiplatform.CreateRagCorpusOperation"),
 		pollPath: override,
 	}
 }
@@ -4108,7 +4421,7 @@ func (c *vertexRagDataRESTClient) CreateRagCorpusOperation(name string) *CreateR
 // The name must be that of a previously created DeleteRagCorpusOperation, possibly from a different process.
 func (c *vertexRagDataGRPCClient) DeleteRagCorpusOperation(name string) *DeleteRagCorpusOperation {
 	return &DeleteRagCorpusOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*aiplatform.DeleteRagCorpusOperation"),
 	}
 }
 
@@ -4117,7 +4430,7 @@ func (c *vertexRagDataGRPCClient) DeleteRagCorpusOperation(name string) *DeleteR
 func (c *vertexRagDataRESTClient) DeleteRagCorpusOperation(name string) *DeleteRagCorpusOperation {
 	override := fmt.Sprintf("/ui/%s", name)
 	return &DeleteRagCorpusOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*aiplatform.DeleteRagCorpusOperation"),
 		pollPath: override,
 	}
 }
@@ -4126,7 +4439,7 @@ func (c *vertexRagDataRESTClient) DeleteRagCorpusOperation(name string) *DeleteR
 // The name must be that of a previously created DeleteRagFileOperation, possibly from a different process.
 func (c *vertexRagDataGRPCClient) DeleteRagFileOperation(name string) *DeleteRagFileOperation {
 	return &DeleteRagFileOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*aiplatform.DeleteRagFileOperation"),
 	}
 }
 
@@ -4135,7 +4448,7 @@ func (c *vertexRagDataGRPCClient) DeleteRagFileOperation(name string) *DeleteRag
 func (c *vertexRagDataRESTClient) DeleteRagFileOperation(name string) *DeleteRagFileOperation {
 	override := fmt.Sprintf("/ui/%s", name)
 	return &DeleteRagFileOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*aiplatform.DeleteRagFileOperation"),
 		pollPath: override,
 	}
 }
@@ -4144,7 +4457,7 @@ func (c *vertexRagDataRESTClient) DeleteRagFileOperation(name string) *DeleteRag
 // The name must be that of a previously created ImportRagFilesOperation, possibly from a different process.
 func (c *vertexRagDataGRPCClient) ImportRagFilesOperation(name string) *ImportRagFilesOperation {
 	return &ImportRagFilesOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*aiplatform.ImportRagFilesOperation"),
 	}
 }
 
@@ -4153,7 +4466,7 @@ func (c *vertexRagDataGRPCClient) ImportRagFilesOperation(name string) *ImportRa
 func (c *vertexRagDataRESTClient) ImportRagFilesOperation(name string) *ImportRagFilesOperation {
 	override := fmt.Sprintf("/ui/%s", name)
 	return &ImportRagFilesOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*aiplatform.ImportRagFilesOperation"),
 		pollPath: override,
 	}
 }
@@ -4162,7 +4475,7 @@ func (c *vertexRagDataRESTClient) ImportRagFilesOperation(name string) *ImportRa
 // The name must be that of a previously created UpdateRagCorpusOperation, possibly from a different process.
 func (c *vertexRagDataGRPCClient) UpdateRagCorpusOperation(name string) *UpdateRagCorpusOperation {
 	return &UpdateRagCorpusOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*aiplatform.UpdateRagCorpusOperation"),
 	}
 }
 
@@ -4171,7 +4484,7 @@ func (c *vertexRagDataGRPCClient) UpdateRagCorpusOperation(name string) *UpdateR
 func (c *vertexRagDataRESTClient) UpdateRagCorpusOperation(name string) *UpdateRagCorpusOperation {
 	override := fmt.Sprintf("/ui/%s", name)
 	return &UpdateRagCorpusOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*aiplatform.UpdateRagCorpusOperation"),
 		pollPath: override,
 	}
 }
@@ -4180,7 +4493,7 @@ func (c *vertexRagDataRESTClient) UpdateRagCorpusOperation(name string) *UpdateR
 // The name must be that of a previously created UpdateRagEngineConfigOperation, possibly from a different process.
 func (c *vertexRagDataGRPCClient) UpdateRagEngineConfigOperation(name string) *UpdateRagEngineConfigOperation {
 	return &UpdateRagEngineConfigOperation{
-		lro: longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*aiplatform.UpdateRagEngineConfigOperation"),
 	}
 }
 
@@ -4189,7 +4502,7 @@ func (c *vertexRagDataGRPCClient) UpdateRagEngineConfigOperation(name string) *U
 func (c *vertexRagDataRESTClient) UpdateRagEngineConfigOperation(name string) *UpdateRagEngineConfigOperation {
 	override := fmt.Sprintf("/ui/%s", name)
 	return &UpdateRagEngineConfigOperation{
-		lro:      longrunning.InternalNewOperation(*c.LROClient, &longrunningpb.Operation{Name: name}),
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*aiplatform.UpdateRagEngineConfigOperation"),
 		pollPath: override,
 	}
 }

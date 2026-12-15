@@ -541,7 +541,7 @@ func (c *restClient) FindClosestBuildingInsights(ctx context.Context, req *solar
 	params.Add("$alt", "json;enum-encoding=int")
 	if items := req.GetAdditionalInsights(); len(items) > 0 {
 		for _, item := range items {
-			params.Add("additionalInsights", fmt.Sprintf("%v", item))
+			params.Add("additionalInsights", fmt.Sprintf("%v", int32(item)))
 		}
 	}
 	if req.GetExactQualityRequired() {
@@ -549,7 +549,7 @@ func (c *restClient) FindClosestBuildingInsights(ctx context.Context, req *solar
 	}
 	if items := req.GetExperiments(); len(items) > 0 {
 		for _, item := range items {
-			params.Add("experiments", fmt.Sprintf("%v", item))
+			params.Add("experiments", fmt.Sprintf("%v", int32(item)))
 		}
 	}
 	if req.GetLocation().GetLatitude() != 0 {
@@ -559,7 +559,7 @@ func (c *restClient) FindClosestBuildingInsights(ctx context.Context, req *solar
 		params.Add("location.longitude", fmt.Sprintf("%v", req.GetLocation().GetLongitude()))
 	}
 	if req.GetRequiredQuality() != 0 {
-		params.Add("requiredQuality", fmt.Sprintf("%v", req.GetRequiredQuality()))
+		params.Add("requiredQuality", fmt.Sprintf("%v", int32(req.GetRequiredQuality())))
 	}
 
 	baseUrl.RawQuery = params.Encode()
@@ -619,7 +619,7 @@ func (c *restClient) GetDataLayers(ctx context.Context, req *solarpb.GetDataLaye
 	}
 	if items := req.GetExperiments(); len(items) > 0 {
 		for _, item := range items {
-			params.Add("experiments", fmt.Sprintf("%v", item))
+			params.Add("experiments", fmt.Sprintf("%v", int32(item)))
 		}
 	}
 	if req.GetLocation().GetLatitude() != 0 {
@@ -633,10 +633,10 @@ func (c *restClient) GetDataLayers(ctx context.Context, req *solarpb.GetDataLaye
 	}
 	params.Add("radiusMeters", fmt.Sprintf("%v", req.GetRadiusMeters()))
 	if req.GetRequiredQuality() != 0 {
-		params.Add("requiredQuality", fmt.Sprintf("%v", req.GetRequiredQuality()))
+		params.Add("requiredQuality", fmt.Sprintf("%v", int32(req.GetRequiredQuality())))
 	}
 	if req.GetView() != 0 {
-		params.Add("view", fmt.Sprintf("%v", req.GetView()))
+		params.Add("view", fmt.Sprintf("%v", int32(req.GetView())))
 	}
 
 	baseUrl.RawQuery = params.Encode()

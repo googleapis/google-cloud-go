@@ -4012,7 +4012,6 @@ func docIDs(docs []*DocumentSnapshot) []string {
 
 func testIntegrationVerifyGRPCLimits(t *testing.T) {
 	skipIfEdition(t, "16MB Documents", editionStandard)
-	t.Skip("Temporarily skipped. Not yet in production.")
 	ctx := context.Background()
 	c := integrationClient(t)
 

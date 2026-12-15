@@ -1465,7 +1465,7 @@ func TestIntegration_ProtoNormalization(t *testing.T) {
 					Value: []string{"top"},
 				},
 				RangeType: &testdata.RangeTypeTimestamp{
-					End: new(time.Now().UnixNano()),
+					End: new(time.Now().UnixMicro()),
 				},
 				JsonType: &jsonData,
 			}

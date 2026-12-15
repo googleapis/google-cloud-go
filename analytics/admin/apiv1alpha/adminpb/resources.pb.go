@@ -2075,6 +2075,7 @@ type Property struct {
 	TimeZone string `protobuf:"bytes,7,opt,name=time_zone,json=timeZone,proto3" json:"time_zone,omitempty"`
 	// The currency type used in reports involving monetary values.
 	//
+	//
 	// Format: https://en.wikipedia.org/wiki/ISO_4217
 	// Examples: "USD", "EUR", "JPY"
 	CurrencyCode string `protobuf:"bytes,8,opt,name=currency_code,json=currencyCode,proto3" json:"currency_code,omitempty"`
@@ -4442,8 +4443,7 @@ type CalculatedMetric struct {
 	// (division), () (parenthesis). Any valid real numbers are acceptable that
 	// fit in a Long (64bit integer) or a Double (64 bit floating point number).
 	// Example formula:
-	//
-	//	"( customEvent:parameter_name + cartPurchaseQuantity ) / 2.0"
+	//   "( customEvent:parameter_name + cartPurchaseQuantity ) / 2.0"
 	Formula string `protobuf:"bytes,7,opt,name=formula,proto3" json:"formula,omitempty"`
 	// Output only. If true, this calculated metric has a invalid metric
 	// reference. Anything using a calculated metric with invalid_metric_reference

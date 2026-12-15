@@ -514,12 +514,11 @@ type RaySpec struct {
 	// prebuild Ray image if user need to use different images for different
 	// head/worker pools. This map needs to cover all the resource pool ids.
 	// Example:
-	//
-	//	{
-	//	  "ray_head_node_pool": "head image"
-	//	  "ray_worker_node_pool1": "worker image"
-	//	  "ray_worker_node_pool2": "another worker image"
-	//	}
+	// {
+	//   "ray_head_node_pool": "head image"
+	//   "ray_worker_node_pool1": "worker image"
+	//   "ray_worker_node_pool2": "another worker image"
+	// }
 	ResourcePoolImages map[string]string `protobuf:"bytes,6,rep,name=resource_pool_images,json=resourcePoolImages,proto3" json:"resource_pool_images,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// Optional. This will be used to indicate which resource pool will serve as
 	// the Ray head node(the first node within that pool). Will use the machine
@@ -611,18 +610,16 @@ type ResourceRuntime struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Output only. URIs for user to connect to the Cluster.
 	// Example:
-	//
-	//	{
-	//	  "RAY_HEAD_NODE_INTERNAL_IP": "head-node-IP:10001"
-	//	  "RAY_DASHBOARD_URI": "ray-dashboard-address:8888"
-	//	}
+	// {
+	//   "RAY_HEAD_NODE_INTERNAL_IP": "head-node-IP:10001"
+	//   "RAY_DASHBOARD_URI": "ray-dashboard-address:8888"
+	// }
 	AccessUris map[string]string `protobuf:"bytes,1,rep,name=access_uris,json=accessUris,proto3" json:"access_uris,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// Output only. The resource name of NotebookRuntimeTemplate for the RoV
 	// Persistent Cluster The NotebokRuntimeTemplate is created in the same VPC
 	// (if set), and with the same Ray and Python version as the Persistent
 	// Cluster. Example:
-	//
-	//	"projects/1000/locations/us-central1/notebookRuntimeTemplates/abc123"
+	//   "projects/1000/locations/us-central1/notebookRuntimeTemplates/abc123"
 	//
 	// Deprecated: Marked as deprecated in google/cloud/aiplatform/v1beta1/persistent_resource.proto.
 	NotebookRuntimeTemplate string `protobuf:"bytes,2,opt,name=notebook_runtime_template,json=notebookRuntimeTemplate,proto3" json:"notebook_runtime_template,omitempty"`
@@ -684,9 +681,9 @@ type ServiceAccountSpec struct {
 	// Agent](https://cloud.google.com/vertex-ai/docs/general/access-control#service-agents).
 	EnableCustomServiceAccount bool `protobuf:"varint,1,opt,name=enable_custom_service_account,json=enableCustomServiceAccount,proto3" json:"enable_custom_service_account,omitempty"`
 	// Optional. Required when all below conditions are met
-	//   - `enable_custom_service_account` is true;
-	//   - any runtime is specified via `ResourceRuntimeSpec` on creation time,
-	//     for example, Ray
+	//  * `enable_custom_service_account` is true;
+	//  * any runtime is specified via `ResourceRuntimeSpec` on creation time,
+	//    for example, Ray
 	//
 	// The users must have `iam.serviceAccounts.actAs` permission on this service
 	// account and then the specified runtime containers will run as it.
@@ -902,30 +899,30 @@ var File_google_cloud_aiplatform_v1beta1_persistent_resource_proto protoreflect.
 
 const file_google_cloud_aiplatform_v1beta1_persistent_resource_proto_rawDesc = "" +
 	"\n" +
-	"9google/cloud/aiplatform/v1beta1/persistent_resource.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a5google/cloud/aiplatform/v1beta1/encryption_spec.proto\x1a7google/cloud/aiplatform/v1beta1/machine_resources.proto\x1a8google/cloud/aiplatform/v1beta1/service_networking.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x17google/rpc/status.proto\"\xf4\v\n" +
-	"\x12PersistentResource\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\x05R\x04name\x12&\n" +
-	"\fdisplay_name\x18\x02 \x01(\tB\x03\xe0A\x01R\vdisplayName\x12Y\n" +
-	"\x0eresource_pools\x18\x04 \x03(\v2-.google.cloud.aiplatform.v1beta1.ResourcePoolB\x03\xe0A\x02R\rresourcePools\x12T\n" +
-	"\x05state\x18\x05 \x01(\x0e29.google.cloud.aiplatform.v1beta1.PersistentResource.StateB\x03\xe0A\x03R\x05state\x12-\n" +
-	"\x05error\x18\x06 \x01(\v2\x12.google.rpc.StatusB\x03\xe0A\x03R\x05error\x12@\n" +
-	"\vcreate_time\x18\a \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"createTime\x12>\n" +
+	"9google/cloud/aiplatform/v1beta1/persistent_resource.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a5google/cloud/aiplatform/v1beta1/encryption_spec.proto\x1a7google/cloud/aiplatform/v1beta1/machine_resources.proto\x1a8google/cloud/aiplatform/v1beta1/service_networking.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x17google/rpc/status.proto\"\x85\f\n" +
+	"\x12PersistentResource\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\x05R\x04name\x12'\n" +
+	"\fdisplay_name\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\vdisplayName\x12Z\n" +
+	"\x0eresource_pools\x18\x04 \x03(\v2-.google.cloud.aiplatform.v1beta1.ResourcePoolB\x04\xe2A\x01\x02R\rresourcePools\x12U\n" +
+	"\x05state\x18\x05 \x01(\x0e29.google.cloud.aiplatform.v1beta1.PersistentResource.StateB\x04\xe2A\x01\x03R\x05state\x12.\n" +
+	"\x05error\x18\x06 \x01(\v2\x12.google.rpc.StatusB\x04\xe2A\x01\x03R\x05error\x12A\n" +
+	"\vcreate_time\x18\a \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x12?\n" +
 	"\n" +
-	"start_time\x18\b \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\tstartTime\x12@\n" +
-	"\vupdate_time\x18\t \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"updateTime\x12\\\n" +
+	"start_time\x18\b \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\tstartTime\x12A\n" +
+	"\vupdate_time\x18\t \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"updateTime\x12]\n" +
 	"\x06labels\x18\n" +
-	" \x03(\v2?.google.cloud.aiplatform.v1beta1.PersistentResource.LabelsEntryB\x03\xe0A\x01R\x06labels\x12@\n" +
-	"\anetwork\x18\v \x01(\tB&\xe0A\x01\xfaA \n" +
-	"\x1ecompute.googleapis.com/NetworkR\anetwork\x12j\n" +
-	"\x14psc_interface_config\x18\x11 \x01(\v23.google.cloud.aiplatform.v1beta1.PscInterfaceConfigB\x03\xe0A\x01R\x12pscInterfaceConfig\x12]\n" +
-	"\x0fencryption_spec\x18\f \x01(\v2/.google.cloud.aiplatform.v1beta1.EncryptionSpecB\x03\xe0A\x01R\x0eencryptionSpec\x12m\n" +
-	"\x15resource_runtime_spec\x18\r \x01(\v24.google.cloud.aiplatform.v1beta1.ResourceRuntimeSpecB\x03\xe0A\x01R\x13resourceRuntimeSpec\x12`\n" +
-	"\x10resource_runtime\x18\x0e \x01(\v20.google.cloud.aiplatform.v1beta1.ResourceRuntimeB\x03\xe0A\x03R\x0fresourceRuntime\x121\n" +
-	"\x12reserved_ip_ranges\x18\x0f \x03(\tB\x03\xe0A\x01R\x10reservedIpRanges\x12(\n" +
-	"\rsatisfies_pzs\x18\x12 \x01(\bB\x03\xe0A\x03R\fsatisfiesPzs\x12(\n" +
-	"\rsatisfies_pzi\x18\x13 \x01(\bB\x03\xe0A\x03R\fsatisfiesPzi\x1a9\n" +
+	" \x03(\v2?.google.cloud.aiplatform.v1beta1.PersistentResource.LabelsEntryB\x04\xe2A\x01\x01R\x06labels\x12A\n" +
+	"\anetwork\x18\v \x01(\tB'\xe2A\x01\x01\xfaA \n" +
+	"\x1ecompute.googleapis.com/NetworkR\anetwork\x12k\n" +
+	"\x14psc_interface_config\x18\x11 \x01(\v23.google.cloud.aiplatform.v1beta1.PscInterfaceConfigB\x04\xe2A\x01\x01R\x12pscInterfaceConfig\x12^\n" +
+	"\x0fencryption_spec\x18\f \x01(\v2/.google.cloud.aiplatform.v1beta1.EncryptionSpecB\x04\xe2A\x01\x01R\x0eencryptionSpec\x12n\n" +
+	"\x15resource_runtime_spec\x18\r \x01(\v24.google.cloud.aiplatform.v1beta1.ResourceRuntimeSpecB\x04\xe2A\x01\x01R\x13resourceRuntimeSpec\x12a\n" +
+	"\x10resource_runtime\x18\x0e \x01(\v20.google.cloud.aiplatform.v1beta1.ResourceRuntimeB\x04\xe2A\x01\x03R\x0fresourceRuntime\x122\n" +
+	"\x12reserved_ip_ranges\x18\x0f \x03(\tB\x04\xe2A\x01\x01R\x10reservedIpRanges\x12)\n" +
+	"\rsatisfies_pzs\x18\x12 \x01(\bB\x04\xe2A\x01\x03R\fsatisfiesPzs\x12)\n" +
+	"\rsatisfies_pzi\x18\x13 \x01(\bB\x04\xe2A\x01\x03R\fsatisfiesPzi\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"s\n" +
@@ -937,50 +934,50 @@ const file_google_cloud_aiplatform_v1beta1_persistent_resource_proto_rawDesc = "
 	"\x05ERROR\x10\x05\x12\r\n" +
 	"\tREBOOTING\x10\x06\x12\f\n" +
 	"\bUPDATING\x10\a:\x85\x01\xeaA\x81\x01\n" +
-	",aiplatform.googleapis.com/PersistentResource\x12Qprojects/{project}/locations/{location}/persistentResources/{persistent_resource}\"\xd8\x04\n" +
-	"\fResourcePool\x12\x13\n" +
-	"\x02id\x18\x01 \x01(\tB\x03\xe0A\x05R\x02id\x12W\n" +
-	"\fmachine_spec\x18\x02 \x01(\v2,.google.cloud.aiplatform.v1beta1.MachineSpecB\x06\xe0A\x02\xe0A\x05R\vmachineSpec\x12-\n" +
-	"\rreplica_count\x18\x03 \x01(\x03B\x03\xe0A\x01H\x00R\freplicaCount\x88\x01\x01\x12K\n" +
-	"\tdisk_spec\x18\x04 \x01(\v2).google.cloud.aiplatform.v1beta1.DiskSpecB\x03\xe0A\x01R\bdiskSpec\x121\n" +
-	"\x12used_replica_count\x18\x06 \x01(\x03B\x03\xe0A\x03R\x10usedReplicaCount\x12m\n" +
-	"\x10autoscaling_spec\x18\a \x01(\v2=.google.cloud.aiplatform.v1beta1.ResourcePool.AutoscalingSpecB\x03\xe0A\x01R\x0fautoscalingSpec\x1a\xa9\x01\n" +
-	"\x0fAutoscalingSpec\x124\n" +
-	"\x11min_replica_count\x18\x01 \x01(\x03B\x03\xe0A\x01H\x00R\x0fminReplicaCount\x88\x01\x01\x124\n" +
-	"\x11max_replica_count\x18\x02 \x01(\x03B\x03\xe0A\x01H\x01R\x0fmaxReplicaCount\x88\x01\x01B\x14\n" +
+	",aiplatform.googleapis.com/PersistentResource\x12Qprojects/{project}/locations/{location}/persistentResources/{persistent_resource}\"\xde\x04\n" +
+	"\fResourcePool\x12\x14\n" +
+	"\x02id\x18\x01 \x01(\tB\x04\xe2A\x01\x05R\x02id\x12V\n" +
+	"\fmachine_spec\x18\x02 \x01(\v2,.google.cloud.aiplatform.v1beta1.MachineSpecB\x05\xe2A\x02\x02\x05R\vmachineSpec\x12.\n" +
+	"\rreplica_count\x18\x03 \x01(\x03B\x04\xe2A\x01\x01H\x00R\freplicaCount\x88\x01\x01\x12L\n" +
+	"\tdisk_spec\x18\x04 \x01(\v2).google.cloud.aiplatform.v1beta1.DiskSpecB\x04\xe2A\x01\x01R\bdiskSpec\x122\n" +
+	"\x12used_replica_count\x18\x06 \x01(\x03B\x04\xe2A\x01\x03R\x10usedReplicaCount\x12n\n" +
+	"\x10autoscaling_spec\x18\a \x01(\v2=.google.cloud.aiplatform.v1beta1.ResourcePool.AutoscalingSpecB\x04\xe2A\x01\x01R\x0fautoscalingSpec\x1a\xab\x01\n" +
+	"\x0fAutoscalingSpec\x125\n" +
+	"\x11min_replica_count\x18\x01 \x01(\x03B\x04\xe2A\x01\x01H\x00R\x0fminReplicaCount\x88\x01\x01\x125\n" +
+	"\x11max_replica_count\x18\x02 \x01(\x03B\x04\xe2A\x01\x01H\x01R\x0fmaxReplicaCount\x88\x01\x01B\x14\n" +
 	"\x12_min_replica_countB\x14\n" +
 	"\x12_max_replica_countB\x10\n" +
-	"\x0e_replica_count\"\xcb\x01\n" +
-	"\x13ResourceRuntimeSpec\x12j\n" +
-	"\x14service_account_spec\x18\x02 \x01(\v23.google.cloud.aiplatform.v1beta1.ServiceAccountSpecB\x03\xe0A\x01R\x12serviceAccountSpec\x12H\n" +
-	"\bray_spec\x18\x01 \x01(\v2(.google.cloud.aiplatform.v1beta1.RaySpecB\x03\xe0A\x01R\araySpec\"\xaf\x04\n" +
-	"\aRaySpec\x12 \n" +
-	"\timage_uri\x18\x01 \x01(\tB\x03\xe0A\x01R\bimageUri\x12M\n" +
+	"\x0e_replica_count\"\xcd\x01\n" +
+	"\x13ResourceRuntimeSpec\x12k\n" +
+	"\x14service_account_spec\x18\x02 \x01(\v23.google.cloud.aiplatform.v1beta1.ServiceAccountSpecB\x04\xe2A\x01\x01R\x12serviceAccountSpec\x12I\n" +
+	"\bray_spec\x18\x01 \x01(\v2(.google.cloud.aiplatform.v1beta1.RaySpecB\x04\xe2A\x01\x01R\araySpec\"\xb5\x04\n" +
+	"\aRaySpec\x12!\n" +
+	"\timage_uri\x18\x01 \x01(\tB\x04\xe2A\x01\x01R\bimageUri\x12N\n" +
 	"\n" +
-	"nfs_mounts\x18\v \x03(\v2).google.cloud.aiplatform.v1beta1.NfsMountB\x03\xe0A\x01R\tnfsMounts\x12w\n" +
-	"\x14resource_pool_images\x18\x06 \x03(\v2@.google.cloud.aiplatform.v1beta1.RaySpec.ResourcePoolImagesEntryB\x03\xe0A\x01R\x12resourcePoolImages\x12?\n" +
-	"\x1ahead_node_resource_pool_id\x18\a \x01(\tB\x03\xe0A\x01R\x16headNodeResourcePoolId\x12[\n" +
-	"\x0fray_metric_spec\x18\b \x01(\v2..google.cloud.aiplatform.v1beta1.RayMetricSpecB\x03\xe0A\x01R\rrayMetricSpec\x12U\n" +
+	"nfs_mounts\x18\v \x03(\v2).google.cloud.aiplatform.v1beta1.NfsMountB\x04\xe2A\x01\x01R\tnfsMounts\x12x\n" +
+	"\x14resource_pool_images\x18\x06 \x03(\v2@.google.cloud.aiplatform.v1beta1.RaySpec.ResourcePoolImagesEntryB\x04\xe2A\x01\x01R\x12resourcePoolImages\x12@\n" +
+	"\x1ahead_node_resource_pool_id\x18\a \x01(\tB\x04\xe2A\x01\x01R\x16headNodeResourcePoolId\x12\\\n" +
+	"\x0fray_metric_spec\x18\b \x01(\v2..google.cloud.aiplatform.v1beta1.RayMetricSpecB\x04\xe2A\x01\x01R\rrayMetricSpec\x12V\n" +
 	"\rray_logs_spec\x18\n" +
-	" \x01(\v2,.google.cloud.aiplatform.v1beta1.RayLogsSpecB\x03\xe0A\x01R\vrayLogsSpec\x1aE\n" +
+	" \x01(\v2,.google.cloud.aiplatform.v1beta1.RayLogsSpecB\x04\xe2A\x01\x01R\vrayLogsSpec\x1aE\n" +
 	"\x17ResourcePoolImagesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xb1\x02\n" +
-	"\x0fResourceRuntime\x12f\n" +
-	"\vaccess_uris\x18\x01 \x03(\v2@.google.cloud.aiplatform.v1beta1.ResourceRuntime.AccessUrisEntryB\x03\xe0A\x03R\n" +
-	"accessUris\x12w\n" +
-	"\x19notebook_runtime_template\x18\x02 \x01(\tB;\xe0A\x03\xfaA3\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xb3\x02\n" +
+	"\x0fResourceRuntime\x12g\n" +
+	"\vaccess_uris\x18\x01 \x03(\v2@.google.cloud.aiplatform.v1beta1.ResourceRuntime.AccessUrisEntryB\x04\xe2A\x01\x03R\n" +
+	"accessUris\x12x\n" +
+	"\x19notebook_runtime_template\x18\x02 \x01(\tB<\xe2A\x01\x03\xfaA3\n" +
 	"1aiplatform.googleapis.com/NotebookRuntimeTemplate\x18\x01R\x17notebookRuntimeTemplate\x1a=\n" +
 	"\x0fAccessUrisEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\x8a\x01\n" +
-	"\x12ServiceAccountSpec\x12F\n" +
-	"\x1denable_custom_service_account\x18\x01 \x01(\bB\x03\xe0A\x02R\x1aenableCustomServiceAccount\x12,\n" +
-	"\x0fservice_account\x18\x02 \x01(\tB\x03\xe0A\x01R\x0eserviceAccount\"0\n" +
-	"\rRayMetricSpec\x12\x1f\n" +
-	"\bdisabled\x18\x01 \x01(\bB\x03\xe0A\x01R\bdisabled\".\n" +
-	"\vRayLogsSpec\x12\x1f\n" +
-	"\bdisabled\x18\x01 \x01(\bB\x03\xe0A\x01R\bdisabledB\xee\x01\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\x8c\x01\n" +
+	"\x12ServiceAccountSpec\x12G\n" +
+	"\x1denable_custom_service_account\x18\x01 \x01(\bB\x04\xe2A\x01\x02R\x1aenableCustomServiceAccount\x12-\n" +
+	"\x0fservice_account\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\x0eserviceAccount\"1\n" +
+	"\rRayMetricSpec\x12 \n" +
+	"\bdisabled\x18\x01 \x01(\bB\x04\xe2A\x01\x01R\bdisabled\"/\n" +
+	"\vRayLogsSpec\x12 \n" +
+	"\bdisabled\x18\x01 \x01(\bB\x04\xe2A\x01\x01R\bdisabledB\xee\x01\n" +
 	"#com.google.cloud.aiplatform.v1beta1B\x17PersistentResourceProtoP\x01ZCcloud.google.com/go/aiplatform/apiv1beta1/aiplatformpb;aiplatformpb\xaa\x02\x1fGoogle.Cloud.AIPlatform.V1Beta1\xca\x02\x1fGoogle\\Cloud\\AIPlatform\\V1beta1\xea\x02\"Google::Cloud::AIPlatform::V1beta1b\x06proto3"
 
 var (

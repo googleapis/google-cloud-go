@@ -1802,8 +1802,8 @@ type LookupEntryRequest_LinkedResource struct {
 	//
 	// Full names are case-sensitive. For example:
 	//
-	//   - `//bigquery.googleapis.com/projects/{PROJECT_ID}/datasets/{DATASET_ID}/tables/{TABLE_ID}`
-	//   - `//pubsub.googleapis.com/projects/{PROJECT_ID}/topics/{TOPIC_ID}`
+	//  * `//bigquery.googleapis.com/projects/{PROJECT_ID}/datasets/{DATASET_ID}/tables/{TABLE_ID}`
+	//  * `//pubsub.googleapis.com/projects/{PROJECT_ID}/topics/{TOPIC_ID}`
 	LinkedResource string `protobuf:"bytes,1,opt,name=linked_resource,json=linkedResource,proto3,oneof"`
 }
 
@@ -1813,7 +1813,7 @@ type LookupEntryRequest_SqlResource struct {
 	// Examples:
 	//
 	// * `pubsub.topic.{PROJECT_ID}.{TOPIC_ID}`
-	// * `pubsub.topic.{PROJECT_ID}.`\“{TOPIC.ID.SEPARATED.WITH.DOTS}`\`
+	// * `pubsub.topic.{PROJECT_ID}.`\``{TOPIC.ID.SEPARATED.WITH.DOTS}`\`
 	// * `bigquery.table.{PROJECT_ID}.{DATASET_ID}.{TABLE_ID}`
 	// * `bigquery.dataset.{PROJECT_ID}.{DATASET_ID}`
 	// * `datacatalog.entry.{PROJECT_ID}.{LOCATION_ID}.{ENTRY_GROUP_ID}.{ENTRY_ID}`
@@ -1833,11 +1833,11 @@ type LookupEntryRequest_FullyQualifiedName struct {
 	//
 	// * For non-regionalized resources:
 	//
-	//	`{SYSTEM}:{PROJECT}.{PATH_TO_RESOURCE_SEPARATED_WITH_DOTS}`
+	//   `{SYSTEM}:{PROJECT}.{PATH_TO_RESOURCE_SEPARATED_WITH_DOTS}`
 	//
 	// * For regionalized resources:
 	//
-	//	`{SYSTEM}:{PROJECT}.{LOCATION_ID}.{PATH_TO_RESOURCE_SEPARATED_WITH_DOTS}`
+	//   `{SYSTEM}:{PROJECT}.{LOCATION_ID}.{PATH_TO_RESOURCE_SEPARATED_WITH_DOTS}`
 	//
 	// Example for a DPMS table:
 	//
@@ -1892,6 +1892,7 @@ type Entry struct {
 	// of the resource. Set automatically for entries representing resources from
 	// synced systems. Settable only during creation, and read-only later. Can
 	// be used for search and lookup of the entries.
+	//
 	FullyQualifiedName string `protobuf:"bytes,29,opt,name=fully_qualified_name,json=fullyQualifiedName,proto3" json:"fully_qualified_name,omitempty"`
 	// Required. Entry type.
 	//
@@ -2840,28 +2841,24 @@ func (*DatasetSpec_VertexDatasetSpec) isDatasetSpec_SystemSpec() {}
 type SqlDatabaseSystemSpec struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// SQL Database Engine.
-	//
-	//	enum SqlEngine {
-	//	 UNDEFINED = 0;
-	//	 MY_SQL = 1;
-	//	 POSTGRE_SQL = 2;
-	//	 SQL_SERVER = 3;
-	//	}
-	//
+	// enum SqlEngine {
+	//  UNDEFINED = 0;
+	//  MY_SQL = 1;
+	//  POSTGRE_SQL = 2;
+	//  SQL_SERVER = 3;
+	// }
 	// Engine of the enclosing database instance.
 	SqlEngine string `protobuf:"bytes,1,opt,name=sql_engine,json=sqlEngine,proto3" json:"sql_engine,omitempty"`
 	// Version of the database engine.
 	DatabaseVersion string `protobuf:"bytes,2,opt,name=database_version,json=databaseVersion,proto3" json:"database_version,omitempty"`
 	// Host of the SQL database
-	//
-	//	enum InstanceHost {
-	//	 UNDEFINED = 0;
-	//	 SELF_HOSTED = 1;
-	//	 CLOUD_SQL = 2;
-	//	 AMAZON_RDS = 3;
-	//	 AZURE_SQL = 4;
-	//	}
-	//
+	// enum InstanceHost {
+	//  UNDEFINED = 0;
+	//  SELF_HOSTED = 1;
+	//  CLOUD_SQL = 2;
+	//  AMAZON_RDS = 3;
+	//  AZURE_SQL = 4;
+	// }
 	// Host of the enclousing database instance.
 	InstanceHost  string `protobuf:"bytes,3,opt,name=instance_host,json=instanceHost,proto3" json:"instance_host,omitempty"`
 	unknownFields protoimpl.UnknownFields

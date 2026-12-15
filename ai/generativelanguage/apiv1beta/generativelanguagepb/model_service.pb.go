@@ -289,10 +289,9 @@ type ListTunedModelsRequest struct {
 	//   - readers:everyone
 	//
 	// Examples:
-	//
-	//	"owner:me" returns all tuned models to which caller has owner role
-	//	"readers:me" returns all tuned models to which caller has reader role
-	//	"readers:everyone" returns all tuned models that are shared with everyone
+	//   "owner:me" returns all tuned models to which caller has owner role
+	//   "readers:me" returns all tuned models to which caller has reader role
+	//   "readers:everyone" returns all tuned models that are shared with everyone
 	Filter        string `protobuf:"bytes,3,opt,name=filter,proto3" json:"filter,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

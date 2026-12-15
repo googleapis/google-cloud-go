@@ -805,15 +805,15 @@ type Table struct {
 	LastModifiedTime uint64 `protobuf:"fixed64,16,opt,name=last_modified_time,json=lastModifiedTime,proto3" json:"last_modified_time,omitempty"`
 	// Output only. Describes the table type. The following values are supported:
 	//
-	//   - `TABLE`: A normal BigQuery table.
-	//   - `VIEW`: A virtual table defined by a SQL query.
-	//   - `EXTERNAL`: A table that references data stored in an external storage
-	//     system, such as Google Cloud Storage.
-	//   - `MATERIALIZED_VIEW`: A precomputed view defined by a SQL query.
-	//   - `SNAPSHOT`: An immutable BigQuery table that preserves the contents of a
-	//     base table at a particular time. See additional information on
-	//     [table
-	//     snapshots](https://cloud.google.com/bigquery/docs/table-snapshots-intro).
+	// * `TABLE`: A normal BigQuery table.
+	// * `VIEW`: A virtual table defined by a SQL query.
+	// * `EXTERNAL`: A table that references data stored in an external storage
+	//   system, such as Google Cloud Storage.
+	// * `MATERIALIZED_VIEW`: A precomputed view defined by a SQL query.
+	// * `SNAPSHOT`: An immutable BigQuery table that preserves the contents of a
+	//   base table at a particular time. See additional information on
+	//   [table
+	//   snapshots](https://cloud.google.com/bigquery/docs/table-snapshots-intro).
 	//
 	// The default value is `TABLE`.
 	Type string `protobuf:"bytes,17,opt,name=type,proto3" json:"type,omitempty"`
@@ -853,7 +853,7 @@ type Table struct {
 	// The following values are supported:
 	//
 	// * 'und:ci': undetermined locale, case insensitive.
-	// * ”: empty string. Default to case-sensitive behavior.
+	// * '': empty string. Default to case-sensitive behavior.
 	DefaultCollation *wrapperspb.StringValue `protobuf:"bytes,30,opt,name=default_collation,json=defaultCollation,proto3" json:"default_collation,omitempty"`
 	// Optional. Defines the default rounding mode specification of new decimal
 	// fields (NUMERIC OR BIGNUMERIC) in the table. During table creation or

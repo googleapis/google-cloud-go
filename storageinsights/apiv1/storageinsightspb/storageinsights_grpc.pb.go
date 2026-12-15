@@ -1,4 +1,4 @@
-// Copyright 2025 Google LLC
+// Copyright 2026 Google LLC
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -56,19 +56,24 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type StorageInsightsClient interface {
-	// Lists ReportConfigs in a given project and location.
+	// Lists the inventory report configurations in a given project for a given
+	// location.
 	ListReportConfigs(ctx context.Context, in *ListReportConfigsRequest, opts ...grpc.CallOption) (*ListReportConfigsResponse, error)
-	// Gets details of a single ReportConfig.
+	// Gets the inventory report configuration in a given project for a given
+	// location.
 	GetReportConfig(ctx context.Context, in *GetReportConfigRequest, opts ...grpc.CallOption) (*ReportConfig, error)
-	// Creates a new ReportConfig in a given project and location.
+	// Creates a new inventory report configuration in a given project for a given
+	// location.
 	CreateReportConfig(ctx context.Context, in *CreateReportConfigRequest, opts ...grpc.CallOption) (*ReportConfig, error)
-	// Updates the parameters of a single ReportConfig.
+	// Updates an existing inventory report configuration in a given project for a
+	// given location.
 	UpdateReportConfig(ctx context.Context, in *UpdateReportConfigRequest, opts ...grpc.CallOption) (*ReportConfig, error)
-	// Deletes a single ReportConfig.
+	// Deletes an existing inventory report configuration in a given project for a
+	// given location.
 	DeleteReportConfig(ctx context.Context, in *DeleteReportConfigRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
-	// Lists ReportDetails in a given project and location.
+	// Lists the inventory reports in a given project for a given location.
 	ListReportDetails(ctx context.Context, in *ListReportDetailsRequest, opts ...grpc.CallOption) (*ListReportDetailsResponse, error)
-	// Gets details of a single ReportDetail.
+	// Gets an existing inventory report in a given project for a given location.
 	GetReportDetail(ctx context.Context, in *GetReportDetailRequest, opts ...grpc.CallOption) (*ReportDetail, error)
 	// Lists the dataset configurations in a given project for a given location.
 	ListDatasetConfigs(ctx context.Context, in *ListDatasetConfigsRequest, opts ...grpc.CallOption) (*ListDatasetConfigsResponse, error)
@@ -225,19 +230,24 @@ func (c *storageInsightsClient) UnlinkDataset(ctx context.Context, in *UnlinkDat
 // All implementations should embed UnimplementedStorageInsightsServer
 // for forward compatibility
 type StorageInsightsServer interface {
-	// Lists ReportConfigs in a given project and location.
+	// Lists the inventory report configurations in a given project for a given
+	// location.
 	ListReportConfigs(context.Context, *ListReportConfigsRequest) (*ListReportConfigsResponse, error)
-	// Gets details of a single ReportConfig.
+	// Gets the inventory report configuration in a given project for a given
+	// location.
 	GetReportConfig(context.Context, *GetReportConfigRequest) (*ReportConfig, error)
-	// Creates a new ReportConfig in a given project and location.
+	// Creates a new inventory report configuration in a given project for a given
+	// location.
 	CreateReportConfig(context.Context, *CreateReportConfigRequest) (*ReportConfig, error)
-	// Updates the parameters of a single ReportConfig.
+	// Updates an existing inventory report configuration in a given project for a
+	// given location.
 	UpdateReportConfig(context.Context, *UpdateReportConfigRequest) (*ReportConfig, error)
-	// Deletes a single ReportConfig.
+	// Deletes an existing inventory report configuration in a given project for a
+	// given location.
 	DeleteReportConfig(context.Context, *DeleteReportConfigRequest) (*emptypb.Empty, error)
-	// Lists ReportDetails in a given project and location.
+	// Lists the inventory reports in a given project for a given location.
 	ListReportDetails(context.Context, *ListReportDetailsRequest) (*ListReportDetailsResponse, error)
-	// Gets details of a single ReportDetail.
+	// Gets an existing inventory report in a given project for a given location.
 	GetReportDetail(context.Context, *GetReportDetailRequest) (*ReportDetail, error)
 	// Lists the dataset configurations in a given project for a given location.
 	ListDatasetConfigs(context.Context, *ListDatasetConfigsRequest) (*ListDatasetConfigsResponse, error)

@@ -111,6 +111,11 @@ func ConvertToGrpcStatusErr(err error) (codes.Code, error) {
 	return code, err
 }
 
+var (
+	errEmptyServerTiming       = errors.New(`strconv.ParseFloat: parsing "": invalid syntax`)
+	errLocationMetadataMissing = errors.New("failed to get location metadata")
+)
+
 // extractServerLatency returns the GFE server latency (in milliseconds)
 // carried by the server-timing header or trailer metadata, whichever is
 // populated. Returns the parse error when the header is present but
@@ -134,6 +139,10 @@ func extractServerLatency(headerMD metadata.MD, trailerMD metadata.MD) (float64,
 				serverTimingStr = trailerMDValues[0]
 			}
 		}
+	}
+
+	if len(serverTimingStr) == 0 {
+		return 0, errEmptyServerTiming
 	}
 
 	serverLatencyMillisStr := strings.TrimPrefix(serverTimingStr, serverTimingValPrefix)
@@ -166,7 +175,7 @@ func extractLocation(headerMD metadata.MD, trailerMD metadata.MD) (string, strin
 	}
 
 	if len(locationMetadata) < 1 {
-		return defaultCluster, defaultZone, errors.New("failed to get location metadata")
+		return defaultCluster, defaultZone, errLocationMetadataMissing
 	}
 
 	// Unmarshal binary location metadata

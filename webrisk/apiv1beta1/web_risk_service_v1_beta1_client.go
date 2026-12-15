@@ -553,10 +553,10 @@ func (c *webRiskServiceV1Beta1RESTClient) ComputeThreatListDiff(ctx context.Cont
 	}
 	if items := req.GetConstraints().GetSupportedCompressions(); len(items) > 0 {
 		for _, item := range items {
-			params.Add("constraints.supportedCompressions", fmt.Sprintf("%v", item))
+			params.Add("constraints.supportedCompressions", fmt.Sprintf("%v", int32(item)))
 		}
 	}
-	params.Add("threatType", fmt.Sprintf("%v", req.GetThreatType()))
+	params.Add("threatType", fmt.Sprintf("%v", int32(req.GetThreatType())))
 	if req.GetVersionToken() != nil {
 		params.Add("versionToken", fmt.Sprintf("%v", req.GetVersionToken()))
 	}
@@ -613,7 +613,7 @@ func (c *webRiskServiceV1Beta1RESTClient) SearchUris(ctx context.Context, req *w
 	params.Add("$alt", "json;enum-encoding=int")
 	if items := req.GetThreatTypes(); len(items) > 0 {
 		for _, item := range items {
-			params.Add("threatTypes", fmt.Sprintf("%v", item))
+			params.Add("threatTypes", fmt.Sprintf("%v", int32(item)))
 		}
 	}
 	params.Add("uri", fmt.Sprintf("%v", req.GetUri()))
@@ -677,7 +677,7 @@ func (c *webRiskServiceV1Beta1RESTClient) SearchHashes(ctx context.Context, req 
 	}
 	if items := req.GetThreatTypes(); len(items) > 0 {
 		for _, item := range items {
-			params.Add("threatTypes", fmt.Sprintf("%v", item))
+			params.Add("threatTypes", fmt.Sprintf("%v", int32(item)))
 		}
 	}
 

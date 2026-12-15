@@ -2015,7 +2015,7 @@ func (c *deviceManagerRESTClient) ListDevices(ctx context.Context, req *iotpb.Li
 			params.Add("gatewayListOptions.associationsGatewayId", fmt.Sprintf("%v", req.GetGatewayListOptions().GetAssociationsGatewayId()))
 		}
 		if req.GetGatewayListOptions().GetGatewayType() != 0 {
-			params.Add("gatewayListOptions.gatewayType", fmt.Sprintf("%v", req.GetGatewayListOptions().GetGatewayType()))
+			params.Add("gatewayListOptions.gatewayType", fmt.Sprintf("%v", int32(req.GetGatewayListOptions().GetGatewayType())))
 		}
 		if req.GetPageSize() != 0 {
 			params.Add("pageSize", fmt.Sprintf("%v", req.GetPageSize()))

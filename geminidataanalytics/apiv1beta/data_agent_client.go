@@ -904,7 +904,11 @@ func NewDataAgentClient(ctx context.Context, opts ...option.ClientOption) (*Data
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -1093,6 +1097,7 @@ func NewDataAgentRESTClient(ctx context.Context, opts ...option.ClientOption) (*
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -1692,7 +1697,7 @@ func (c *dataAgentRESTClient) ListDataAgents(ctx context.Context, req *geminidat
 		params := url.Values{}
 		params.Add("$alt", "json;enum-encoding=int")
 		if req.GetCreatorFilter() != 0 {
-			params.Add("creatorFilter", fmt.Sprintf("%v", req.GetCreatorFilter()))
+			params.Add("creatorFilter", fmt.Sprintf("%v", int32(req.GetCreatorFilter())))
 		}
 		if req.GetFilter() != "" {
 			params.Add("filter", fmt.Sprintf("%v", req.GetFilter()))
@@ -1788,7 +1793,7 @@ func (c *dataAgentRESTClient) ListAccessibleDataAgents(ctx context.Context, req 
 		params := url.Values{}
 		params.Add("$alt", "json;enum-encoding=int")
 		if req.GetCreatorFilter() != 0 {
-			params.Add("creatorFilter", fmt.Sprintf("%v", req.GetCreatorFilter()))
+			params.Add("creatorFilter", fmt.Sprintf("%v", int32(req.GetCreatorFilter())))
 		}
 		if req.GetFilter() != "" {
 			params.Add("filter", fmt.Sprintf("%v", req.GetFilter()))

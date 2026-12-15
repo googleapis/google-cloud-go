@@ -638,7 +638,7 @@ func (c *errorStatsRESTClient) ListGroupStats(ctx context.Context, req *errorrep
 		params := url.Values{}
 		params.Add("$alt", "json;enum-encoding=int")
 		if req.GetAlignment() != 0 {
-			params.Add("alignment", fmt.Sprintf("%v", req.GetAlignment()))
+			params.Add("alignment", fmt.Sprintf("%v", int32(req.GetAlignment())))
 		}
 		if req.GetAlignmentTime() != nil {
 			field, err := protojson.Marshal(req.GetAlignmentTime())
@@ -653,7 +653,7 @@ func (c *errorStatsRESTClient) ListGroupStats(ctx context.Context, req *errorrep
 			}
 		}
 		if req.GetOrder() != 0 {
-			params.Add("order", fmt.Sprintf("%v", req.GetOrder()))
+			params.Add("order", fmt.Sprintf("%v", int32(req.GetOrder())))
 		}
 		if req.GetPageSize() != 0 {
 			params.Add("pageSize", fmt.Sprintf("%v", req.GetPageSize()))
@@ -671,7 +671,7 @@ func (c *errorStatsRESTClient) ListGroupStats(ctx context.Context, req *errorrep
 			params.Add("serviceFilter.version", fmt.Sprintf("%v", req.GetServiceFilter().GetVersion()))
 		}
 		if req.GetTimeRange().GetPeriod() != 0 {
-			params.Add("timeRange.period", fmt.Sprintf("%v", req.GetTimeRange().GetPeriod()))
+			params.Add("timeRange.period", fmt.Sprintf("%v", int32(req.GetTimeRange().GetPeriod())))
 		}
 		if req.GetTimedCountDuration() != nil {
 			field, err := protojson.Marshal(req.GetTimedCountDuration())
@@ -774,7 +774,7 @@ func (c *errorStatsRESTClient) ListEvents(ctx context.Context, req *errorreporti
 			params.Add("serviceFilter.version", fmt.Sprintf("%v", req.GetServiceFilter().GetVersion()))
 		}
 		if req.GetTimeRange().GetPeriod() != 0 {
-			params.Add("timeRange.period", fmt.Sprintf("%v", req.GetTimeRange().GetPeriod()))
+			params.Add("timeRange.period", fmt.Sprintf("%v", int32(req.GetTimeRange().GetPeriod())))
 		}
 
 		baseUrl.RawQuery = params.Encode()

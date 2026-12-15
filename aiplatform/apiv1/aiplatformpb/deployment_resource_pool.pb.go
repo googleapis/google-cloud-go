@@ -169,17 +169,17 @@ var File_google_cloud_aiplatform_v1_deployment_resource_pool_proto protoreflect.
 
 const file_google_cloud_aiplatform_v1_deployment_resource_pool_proto_rawDesc = "" +
 	"\n" +
-	"9google/cloud/aiplatform/v1/deployment_resource_pool.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a0google/cloud/aiplatform/v1/encryption_spec.proto\x1a2google/cloud/aiplatform/v1/machine_resources.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xfc\x04\n" +
-	"\x16DeploymentResourcePool\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\x05R\x04name\x12d\n" +
-	"\x13dedicated_resources\x18\x02 \x01(\v2..google.cloud.aiplatform.v1.DedicatedResourcesB\x03\xe0A\x02R\x12dedicatedResources\x12S\n" +
+	"9google/cloud/aiplatform/v1/deployment_resource_pool.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a0google/cloud/aiplatform/v1/encryption_spec.proto\x1a2google/cloud/aiplatform/v1/machine_resources.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x81\x05\n" +
+	"\x16DeploymentResourcePool\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\x05R\x04name\x12e\n" +
+	"\x13dedicated_resources\x18\x02 \x01(\v2..google.cloud.aiplatform.v1.DedicatedResourcesB\x04\xe2A\x01\x02R\x12dedicatedResources\x12S\n" +
 	"\x0fencryption_spec\x18\x05 \x01(\v2*.google.cloud.aiplatform.v1.EncryptionSpecR\x0eencryptionSpec\x12'\n" +
 	"\x0fservice_account\x18\x06 \x01(\tR\x0eserviceAccount\x12:\n" +
-	"\x19disable_container_logging\x18\a \x01(\bR\x17disableContainerLogging\x12@\n" +
-	"\vcreate_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"createTime\x12(\n" +
-	"\rsatisfies_pzs\x18\b \x01(\bB\x03\xe0A\x03R\fsatisfiesPzs\x12(\n" +
-	"\rsatisfies_pzi\x18\t \x01(\bB\x03\xe0A\x03R\fsatisfiesPzi:\x92\x01\xeaA\x8e\x01\n" +
+	"\x19disable_container_logging\x18\a \x01(\bR\x17disableContainerLogging\x12A\n" +
+	"\vcreate_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x12)\n" +
+	"\rsatisfies_pzs\x18\b \x01(\bB\x04\xe2A\x01\x03R\fsatisfiesPzs\x12)\n" +
+	"\rsatisfies_pzi\x18\t \x01(\bB\x04\xe2A\x01\x03R\fsatisfiesPzi:\x92\x01\xeaA\x8e\x01\n" +
 	"0aiplatform.googleapis.com/DeploymentResourcePool\x12Zprojects/{project}/locations/{location}/deploymentResourcePools/{deployment_resource_pool}B\xd9\x01\n" +
 	"\x1ecom.google.cloud.aiplatform.v1B\x1bDeploymentResourcePoolProtoP\x01Z>cloud.google.com/go/aiplatform/apiv1/aiplatformpb;aiplatformpb\xaa\x02\x1aGoogle.Cloud.AIPlatform.V1\xca\x02\x1aGoogle\\Cloud\\AIPlatform\\V1\xea\x02\x1dGoogle::Cloud::AIPlatform::V1b\x06proto3"
 

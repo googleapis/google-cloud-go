@@ -204,22 +204,22 @@ type ListTrainingPipelinesRequest struct {
 	//
 	// Supported fields:
 	//
-	//   - `display_name` supports `=`, `!=` comparisons, and `:` wildcard.
-	//   - `state` supports `=`, `!=` comparisons.
-	//   - `training_task_definition` `=`, `!=` comparisons, and `:` wildcard.
-	//   - `create_time` supports `=`, `!=`,`<`, `<=`,`>`, `>=` comparisons.
+	//   * `display_name` supports `=`, `!=` comparisons, and `:` wildcard.
+	//   * `state` supports `=`, `!=` comparisons.
+	//   * `training_task_definition` `=`, `!=` comparisons, and `:` wildcard.
+	//   * `create_time` supports `=`, `!=`,`<`, `<=`,`>`, `>=` comparisons.
 	//     `create_time` must be in RFC 3339 format.
-	//   - `labels` supports general map functions that is:
+	//   * `labels` supports general map functions that is:
 	//     `labels.key=value` - key:value equality
 	//     `labels.key:* - key existence
 	//
 	// Some examples of using the filter are:
 	//
-	//   - `state="PIPELINE_STATE_SUCCEEDED" AND display_name:"my_pipeline_*"`
-	//   - `state!="PIPELINE_STATE_FAILED" OR display_name="my_pipeline"`
-	//   - `NOT display_name="my_pipeline"`
-	//   - `create_time>"2021-05-18T00:00:00Z"`
-	//   - `training_task_definition:"*automl_text_classification*"`
+	//   * `state="PIPELINE_STATE_SUCCEEDED" AND display_name:"my_pipeline_*"`
+	//   * `state!="PIPELINE_STATE_FAILED" OR display_name="my_pipeline"`
+	//   * `NOT display_name="my_pipeline"`
+	//   * `create_time>"2021-05-18T00:00:00Z"`
+	//   * `training_task_definition:"*automl_text_classification*"`
 	Filter string `protobuf:"bytes,2,opt,name=filter,proto3" json:"filter,omitempty"`
 	// The standard list page size.
 	PageSize int32 `protobuf:"varint,3,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
@@ -588,22 +588,22 @@ type ListPipelineJobsRequest struct {
 	// Lists the PipelineJobs that match the filter expression. The following
 	// fields are supported:
 	//
-	//   - `pipeline_name`: Supports `=` and `!=` comparisons.
-	//   - `display_name`: Supports `=`, `!=` comparisons, and `:` wildcard.
-	//   - `pipeline_job_user_id`: Supports `=`, `!=` comparisons, and `:` wildcard.
-	//     for example, can check if pipeline's display_name contains *step* by
-	//     doing display_name:\"*step*\"
-	//   - `state`: Supports `=` and `!=` comparisons.
-	//   - `create_time`: Supports `=`, `!=`, `<`, `>`, `<=`, and `>=` comparisons.
-	//     Values must be in RFC 3339 format.
-	//   - `update_time`: Supports `=`, `!=`, `<`, `>`, `<=`, and `>=` comparisons.
-	//     Values must be in RFC 3339 format.
-	//   - `end_time`: Supports `=`, `!=`, `<`, `>`, `<=`, and `>=` comparisons.
-	//     Values must be in RFC 3339 format.
-	//   - `labels`: Supports key-value equality and key presence.
-	//   - `template_uri`: Supports `=`, `!=` comparisons, and `:` wildcard.
-	//   - `template_metadata.version`: Supports `=`, `!=` comparisons, and `:`
-	//     wildcard.
+	// * `pipeline_name`: Supports `=` and `!=` comparisons.
+	// * `display_name`: Supports `=`, `!=` comparisons, and `:` wildcard.
+	// * `pipeline_job_user_id`: Supports `=`, `!=` comparisons, and `:` wildcard.
+	//   for example, can check if pipeline's display_name contains *step* by
+	//   doing display_name:\"*step*\"
+	// * `state`: Supports `=` and `!=` comparisons.
+	// * `create_time`: Supports `=`, `!=`, `<`, `>`, `<=`, and `>=` comparisons.
+	//   Values must be in RFC 3339 format.
+	// * `update_time`: Supports `=`, `!=`, `<`, `>`, `<=`, and `>=` comparisons.
+	//   Values must be in RFC 3339 format.
+	// * `end_time`: Supports `=`, `!=`, `<`, `>`, `<=`, and `>=` comparisons.
+	//   Values must be in RFC 3339 format.
+	// * `labels`: Supports key-value equality and key presence.
+	// * `template_uri`: Supports `=`, `!=` comparisons, and `:` wildcard.
+	// * `template_metadata.version`: Supports `=`, `!=` comparisons, and `:`
+	//   wildcard.
 	//
 	// Filter expressions can be combined together using logical operators
 	// (`AND` & `OR`).
@@ -614,11 +614,11 @@ type ListPipelineJobsRequest struct {
 	//
 	// Examples:
 	//
-	//   - `create_time>"2021-05-18T00:00:00Z" OR
-	//     update_time>"2020-05-18T00:00:00Z"` PipelineJobs created or updated
-	//     after 2020-05-18 00:00:00 UTC.
-	//   - `labels.env = "prod"`
-	//     PipelineJobs with label "env" set to "prod".
+	// * `create_time>"2021-05-18T00:00:00Z" OR
+	//   update_time>"2020-05-18T00:00:00Z"` PipelineJobs created or updated
+	//   after 2020-05-18 00:00:00 UTC.
+	// * `labels.env = "prod"`
+	//   PipelineJobs with label "env" set to "prod".
 	Filter string `protobuf:"bytes,2,opt,name=filter,proto3" json:"filter,omitempty"`
 	// The standard list page size.
 	PageSize int32 `protobuf:"varint,3,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
@@ -638,10 +638,10 @@ type ListPipelineJobsRequest struct {
 	// time in ascending order. if order_by is not specified, it will order by
 	// default order is create time in descending order. Supported fields:
 	//
-	//   - `create_time`
-	//   - `update_time`
-	//   - `end_time`
-	//   - `start_time`
+	//   * `create_time`
+	//   * `update_time`
+	//   * `end_time`
+	//   * `start_time`
 	OrderBy string `protobuf:"bytes,6,opt,name=order_by,json=orderBy,proto3" json:"order_by,omitempty"`
 	// Mask specifying which fields to read.
 	ReadMask      *fieldmaskpb.FieldMask `protobuf:"bytes,7,opt,name=read_mask,json=readMask,proto3" json:"read_mask,omitempty"`
@@ -1098,16 +1098,16 @@ const file_google_cloud_aiplatform_v1beta1_pipeline_service_proto_rawDesc = "" +
 	"\n" +
 	"6google/cloud/aiplatform/v1beta1/pipeline_service.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a/google/cloud/aiplatform/v1beta1/operation.proto\x1a2google/cloud/aiplatform/v1beta1/pipeline_job.proto\x1a7google/cloud/aiplatform/v1beta1/training_pipeline.proto\x1a#google/longrunning/operations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\"\x90\x01\n" +
 	"(BatchCancelPipelineJobsOperationMetadata\x12d\n" +
-	"\x10generic_metadata\x18\x01 \x01(\v29.google.cloud.aiplatform.v1beta1.GenericOperationMetadataR\x0fgenericMetadata\"\xc7\x01\n" +
-	"\x1dCreateTrainingPipelineRequest\x12A\n" +
-	"\x06parent\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
-	"!locations.googleapis.com/LocationR\x06parent\x12c\n" +
-	"\x11training_pipeline\x18\x02 \x01(\v21.google.cloud.aiplatform.v1beta1.TrainingPipelineB\x03\xe0A\x02R\x10trainingPipeline\"d\n" +
-	"\x1aGetTrainingPipelineRequest\x12F\n" +
-	"\x04name\x18\x01 \x01(\tB2\xe0A\x02\xfaA,\n" +
-	"*aiplatform.googleapis.com/TrainingPipelineR\x04name\"\xee\x01\n" +
-	"\x1cListTrainingPipelinesRequest\x12A\n" +
-	"\x06parent\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
+	"\x10generic_metadata\x18\x01 \x01(\v29.google.cloud.aiplatform.v1beta1.GenericOperationMetadataR\x0fgenericMetadata\"\xc9\x01\n" +
+	"\x1dCreateTrainingPipelineRequest\x12B\n" +
+	"\x06parent\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
+	"!locations.googleapis.com/LocationR\x06parent\x12d\n" +
+	"\x11training_pipeline\x18\x02 \x01(\v21.google.cloud.aiplatform.v1beta1.TrainingPipelineB\x04\xe2A\x01\x02R\x10trainingPipeline\"e\n" +
+	"\x1aGetTrainingPipelineRequest\x12G\n" +
+	"\x04name\x18\x01 \x01(\tB3\xe2A\x01\x02\xfaA,\n" +
+	"*aiplatform.googleapis.com/TrainingPipelineR\x04name\"\xef\x01\n" +
+	"\x1cListTrainingPipelinesRequest\x12B\n" +
+	"\x06parent\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
 	"!locations.googleapis.com/LocationR\x06parent\x12\x16\n" +
 	"\x06filter\x18\x02 \x01(\tR\x06filter\x12\x1b\n" +
 	"\tpage_size\x18\x03 \x01(\x05R\bpageSize\x12\x1d\n" +
@@ -1116,23 +1116,23 @@ const file_google_cloud_aiplatform_v1beta1_pipeline_service_proto_rawDesc = "" +
 	"\tread_mask\x18\x05 \x01(\v2\x1a.google.protobuf.FieldMaskR\breadMask\"\xa9\x01\n" +
 	"\x1dListTrainingPipelinesResponse\x12`\n" +
 	"\x12training_pipelines\x18\x01 \x03(\v21.google.cloud.aiplatform.v1beta1.TrainingPipelineR\x11trainingPipelines\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"g\n" +
-	"\x1dDeleteTrainingPipelineRequest\x12F\n" +
-	"\x04name\x18\x01 \x01(\tB2\xe0A\x02\xfaA,\n" +
-	"*aiplatform.googleapis.com/TrainingPipelineR\x04name\"g\n" +
-	"\x1dCancelTrainingPipelineRequest\x12F\n" +
-	"\x04name\x18\x01 \x01(\tB2\xe0A\x02\xfaA,\n" +
-	"*aiplatform.googleapis.com/TrainingPipelineR\x04name\"\xdb\x01\n" +
-	"\x18CreatePipelineJobRequest\x12A\n" +
-	"\x06parent\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
-	"!locations.googleapis.com/LocationR\x06parent\x12T\n" +
-	"\fpipeline_job\x18\x02 \x01(\v2,.google.cloud.aiplatform.v1beta1.PipelineJobB\x03\xe0A\x02R\vpipelineJob\x12&\n" +
-	"\x0fpipeline_job_id\x18\x03 \x01(\tR\rpipelineJobId\"Z\n" +
-	"\x15GetPipelineJobRequest\x12A\n" +
-	"\x04name\x18\x01 \x01(\tB-\xe0A\x02\xfaA'\n" +
-	"%aiplatform.googleapis.com/PipelineJobR\x04name\"\x84\x02\n" +
-	"\x17ListPipelineJobsRequest\x12A\n" +
-	"\x06parent\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"h\n" +
+	"\x1dDeleteTrainingPipelineRequest\x12G\n" +
+	"\x04name\x18\x01 \x01(\tB3\xe2A\x01\x02\xfaA,\n" +
+	"*aiplatform.googleapis.com/TrainingPipelineR\x04name\"h\n" +
+	"\x1dCancelTrainingPipelineRequest\x12G\n" +
+	"\x04name\x18\x01 \x01(\tB3\xe2A\x01\x02\xfaA,\n" +
+	"*aiplatform.googleapis.com/TrainingPipelineR\x04name\"\xdd\x01\n" +
+	"\x18CreatePipelineJobRequest\x12B\n" +
+	"\x06parent\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
+	"!locations.googleapis.com/LocationR\x06parent\x12U\n" +
+	"\fpipeline_job\x18\x02 \x01(\v2,.google.cloud.aiplatform.v1beta1.PipelineJobB\x04\xe2A\x01\x02R\vpipelineJob\x12&\n" +
+	"\x0fpipeline_job_id\x18\x03 \x01(\tR\rpipelineJobId\"[\n" +
+	"\x15GetPipelineJobRequest\x12B\n" +
+	"\x04name\x18\x01 \x01(\tB.\xe2A\x01\x02\xfaA'\n" +
+	"%aiplatform.googleapis.com/PipelineJobR\x04name\"\x85\x02\n" +
+	"\x17ListPipelineJobsRequest\x12B\n" +
+	"\x06parent\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
 	"!locations.googleapis.com/LocationR\x06parent\x12\x16\n" +
 	"\x06filter\x18\x02 \x01(\tR\x06filter\x12\x1b\n" +
 	"\tpage_size\x18\x03 \x01(\x05R\bpageSize\x12\x1d\n" +
@@ -1142,22 +1142,22 @@ const file_google_cloud_aiplatform_v1beta1_pipeline_service_proto_rawDesc = "" +
 	"\tread_mask\x18\a \x01(\v2\x1a.google.protobuf.FieldMaskR\breadMask\"\x95\x01\n" +
 	"\x18ListPipelineJobsResponse\x12Q\n" +
 	"\rpipeline_jobs\x18\x01 \x03(\v2,.google.cloud.aiplatform.v1beta1.PipelineJobR\fpipelineJobs\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"]\n" +
-	"\x18DeletePipelineJobRequest\x12A\n" +
-	"\x04name\x18\x01 \x01(\tB-\xe0A\x02\xfaA'\n" +
-	"%aiplatform.googleapis.com/PipelineJobR\x04name\"\xac\x01\n" +
-	"\x1eBatchDeletePipelineJobsRequest\x12E\n" +
-	"\x06parent\x18\x01 \x01(\tB-\xe0A\x02\xfaA'\x12%aiplatform.googleapis.com/PipelineJobR\x06parent\x12C\n" +
-	"\x05names\x18\x02 \x03(\tB-\xe0A\x02\xfaA'\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"^\n" +
+	"\x18DeletePipelineJobRequest\x12B\n" +
+	"\x04name\x18\x01 \x01(\tB.\xe2A\x01\x02\xfaA'\n" +
+	"%aiplatform.googleapis.com/PipelineJobR\x04name\"\xae\x01\n" +
+	"\x1eBatchDeletePipelineJobsRequest\x12F\n" +
+	"\x06parent\x18\x01 \x01(\tB.\xe2A\x01\x02\xfaA'\x12%aiplatform.googleapis.com/PipelineJobR\x06parent\x12D\n" +
+	"\x05names\x18\x02 \x03(\tB.\xe2A\x01\x02\xfaA'\n" +
 	"%aiplatform.googleapis.com/PipelineJobR\x05names\"t\n" +
 	"\x1fBatchDeletePipelineJobsResponse\x12Q\n" +
-	"\rpipeline_jobs\x18\x01 \x03(\v2,.google.cloud.aiplatform.v1beta1.PipelineJobR\fpipelineJobs\"]\n" +
-	"\x18CancelPipelineJobRequest\x12A\n" +
-	"\x04name\x18\x01 \x01(\tB-\xe0A\x02\xfaA'\n" +
-	"%aiplatform.googleapis.com/PipelineJobR\x04name\"\xac\x01\n" +
-	"\x1eBatchCancelPipelineJobsRequest\x12E\n" +
-	"\x06parent\x18\x01 \x01(\tB-\xe0A\x02\xfaA'\x12%aiplatform.googleapis.com/PipelineJobR\x06parent\x12C\n" +
-	"\x05names\x18\x02 \x03(\tB-\xe0A\x02\xfaA'\n" +
+	"\rpipeline_jobs\x18\x01 \x03(\v2,.google.cloud.aiplatform.v1beta1.PipelineJobR\fpipelineJobs\"^\n" +
+	"\x18CancelPipelineJobRequest\x12B\n" +
+	"\x04name\x18\x01 \x01(\tB.\xe2A\x01\x02\xfaA'\n" +
+	"%aiplatform.googleapis.com/PipelineJobR\x04name\"\xae\x01\n" +
+	"\x1eBatchCancelPipelineJobsRequest\x12F\n" +
+	"\x06parent\x18\x01 \x01(\tB.\xe2A\x01\x02\xfaA'\x12%aiplatform.googleapis.com/PipelineJobR\x06parent\x12D\n" +
+	"\x05names\x18\x02 \x03(\tB.\xe2A\x01\x02\xfaA'\n" +
 	"%aiplatform.googleapis.com/PipelineJobR\x05names\"t\n" +
 	"\x1fBatchCancelPipelineJobsResponse\x12Q\n" +
 	"\rpipeline_jobs\x18\x01 \x03(\v2,.google.cloud.aiplatform.v1beta1.PipelineJobR\fpipelineJobs2\xbd\x16\n" +

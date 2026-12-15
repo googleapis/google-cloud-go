@@ -164,27 +164,33 @@ func NewClientWithConfig(ctx context.Context, project, instance string, config C
 		return nil, err
 	}
 
-	o, err := btopt.DefaultClientOptions(prodAddr, mtlsProdAddr, Scope, clientUserAgent)
+	baseOpts, err := btopt.DefaultClientOptions(prodAddr, mtlsProdAddr, Scope, clientUserAgent)
 	if err != nil {
+		metricsTracerFactory.Shutdown()
 		return nil, err
 	}
 	// for otel metrics
 	if metricsTracerFactory.Enabled {
 		if len(metricsTracerFactory.ClientOpts) > 0 {
-			o = append(o, metricsTracerFactory.ClientOpts...)
+			baseOpts = append(baseOpts, metricsTracerFactory.ClientOpts...)
 		}
 	}
 
 	// Add gRPC client interceptors to supply Google client information. No external interceptors are passed.
-	o = append(o, btopt.ClientInterceptorOptions(nil, nil)...)
-	o = append(o, option.WithGRPCDialOption(grpc.WithStatsHandler(metrics.SharedStatsHandler)))
+	baseOpts = append(baseOpts, btopt.ClientInterceptorOptions(nil, nil)...)
+
+	msgSizeOpts := btopt.MessageSizeOptions()
+	tailOpts := make([]option.ClientOption, 0, 1+len(msgSizeOpts)+len(opts)+2)
 	// Default to a connection pool that can be overridden. Raised from 4 to
 	// defaultBigtableConnPoolSize to compensate for dynamic channel pool
 	// scaling being disabled by default
 	// (see https://github.com/googleapis/google-cloud-go/issues/14582).
-	o = append(o, option.WithGRPCConnectionPool(defaultBigtableConnPoolSize))
+	tailOpts = append(tailOpts, option.WithGRPCConnectionPool(defaultBigtableConnPoolSize))
 	// Set the max size to correspond to server-side limits.
-	o = append(o, btopt.MessageSizeOptions()...)
+	tailOpts = append(tailOpts, msgSizeOpts...)
+	tailOpts = append(tailOpts, opts...)
+	tailOpts = append(tailOpts, internaloption.EnableNewAuthLibrary())
+	tailOpts = append(tailOpts, internaloption.EnableJwtWithScope())
 
 	// DirectAccess opt-set is centralized in btopt so the classic
 	// client, the DirectAccess probe (direct_access_check.go), and the
@@ -192,9 +198,19 @@ func NewClientWithConfig(ctx context.Context, project, instance string, config C
 	// are applied to a DirectPath dial.
 	directAccessOptions := btopt.DirectAccessOptions()
 
-	o = append(o, opts...)
-	o = append(o, internaloption.EnableNewAuthLibrary())
-	o = append(o, internaloption.EnableJwtWithScope())
+	// SharedStatsHandler drives per-attempt metrics for classic unary/streaming
+	// RPCs only. Session vRPCs record per-attempt metrics directly in
+	// internal/session and run over long-lived bidi streams, so omit
+	// SharedStatsHandler from sessionOpts to avoid per-frame stats callbacks on
+	// session streams.
+	classicOpts := make([]option.ClientOption, 0, len(baseOpts)+1+len(tailOpts)+len(directAccessOptions))
+	classicOpts = append(classicOpts, baseOpts...)
+	classicOpts = append(classicOpts, option.WithGRPCDialOption(grpc.WithStatsHandler(metrics.SharedStatsHandler)))
+	classicOpts = append(classicOpts, tailOpts...)
+
+	sessionOpts := make([]option.ClientOption, 0, len(baseOpts)+len(tailOpts))
+	sessionOpts = append(sessionOpts, baseOpts...)
+	sessionOpts = append(sessionOpts, tailOpts...)
 
 	// RetryInfo is unconditionally on; retryer + on-wire flag agree via
 	// NewFeatureFlagsProto (feature_flags.go) and defaultRetryOption.
@@ -202,7 +218,7 @@ func NewClientWithConfig(ctx context.Context, project, instance string, config C
 	executeQueryRetryOption := defaultExecuteQueryRetryOption
 
 	// Build feature-flags proto + header MD ONCE. Both are threaded
-	// into session.NewClient below so classic and session ship
+	// into session.NewClientWithMetricsFactory below so classic and session ship
 	// byte-identical bigtable-features headers AND session's
 	// OpenSessionRequest.Flags reuses the same proto reference —
 	// zero drift by construction, no re-marshal in session.
@@ -225,7 +241,7 @@ func NewClientWithConfig(ctx context.Context, project, instance string, config C
 		// Use the regular ConnPool
 		// For regular ConnPool the Direct Access is off by default so we need to check the env var again.
 		if enabled, _ := strconv.ParseBool(os.Getenv(directAccessEnvVar)); enabled {
-			o = append(o, directAccessOptions...)
+			classicOpts = append(classicOpts, directAccessOptions...)
 		}
 	}
 
@@ -242,13 +258,14 @@ func NewClientWithConfig(ctx context.Context, project, instance string, config C
 		instance,
 		poolConfig,
 		metricsTracerFactory.OtelMeterProvider,
-		o,
+		classicOpts,
 		directAccessOptions,
 		directAccessMD,
 		clientCreationTimestamp,
 		enableBigtableConnPool,
 	)
 	if err != nil {
+		metricsTracerFactory.Shutdown()
 		return nil, err
 	}
 
@@ -297,7 +314,7 @@ func NewClientWithConfig(ctx context.Context, project, instance string, config C
 	// resolver target (fails with "passthrough: received empty target
 	// in Build()"), breaking every emulator-based test.
 	preDialed := false
-	if uResolver, resErr := internaloption.NewUnsafeResolver(o...); resErr == nil {
+	if uResolver, resErr := internaloption.NewUnsafeResolver(classicOpts...); resErr == nil {
 		preDialed = uResolver.ResolvedGRPCConnIsCustom()
 	}
 	// Skip session-client construction when either (a) caller pre-dialed
@@ -307,19 +324,18 @@ func NewClientWithConfig(ctx context.Context, project, instance string, config C
 	// (open.go's getOrCreateSession*, Client.Close) already nil-guards
 	// on that state.
 	if !preDialed && !config.DisableSession {
-		// Pass the fully-merged option list (o), not the raw caller
-		// opts. gtransport.Dial needs the DefaultClientOptions merged
-		// in (endpoint, scopes, user-agent, interceptors) — passing
-		// bare opts leaves the resolver target empty and the dial
-		// aborts with "passthrough: received empty target in Build()".
-		sc, sessionErr := session.NewClient(ctx, project, instance, config.AppProfile, "", metricsProvider, featureFlagsProto, opts, o...)
+		// Pass the fully-merged session option list (without SharedStatsHandler)
+		// and share this Client's metricsTracerFactory so we don't spin up a
+		// duplicate set of Cloud Monitoring exporters and OTel MeterProviders.
+		sc, sessionErr := session.NewClientWithMetricsFactory(ctx, project, instance, config.AppProfile, metricsTracerFactory, featureFlagsProto, sessionOpts...)
 		if sessionErr != nil {
-			// Best-effort cleanup of the classic pool since we won't
-			// return c to the caller. Go through the ManagedChannelPool
+			// Best-effort cleanup of the classic pool and metrics factory since
+			// we won't return c to the caller. Go through the ManagedChannelPool
 			// wrapper so any wrapper-owned cleanup — metrics reporter,
 			// connection recycler, dynamic scale monitor — winds down
 			// too. Matches (*Client).Close.
 			_ = mPool.Close()
+			metricsTracerFactory.Shutdown()
 			return nil, fmt.Errorf("bigtable: session.NewClient: %w", sessionErr)
 		}
 		sc.AddSessionDiversionListener(c.diverter.ApplySessionClientConfiguration)
@@ -339,9 +355,6 @@ func NewClientWithConfig(ctx context.Context, project, instance string, config C
 
 // Close closes the Client.
 func (c *Client) Close() error {
-	if c.metricsTracerFactory != nil {
-		c.metricsTracerFactory.Shutdown()
-	}
 	// Close the per-resource cache first so its sweeper goroutine
 	// stops and every cached handle sees Close() before we tear down
 	// the session client that owns their pools. sessionTables is nil
@@ -356,11 +369,18 @@ func (c *Client) Close() error {
 	if c.sessionImpl != nil {
 		sessionErr = c.sessionImpl.Close()
 	}
-	if err := c.mPool.Close(); err != nil {
+	classicErr := c.mPool.Close()
+	// Shut down the shared metrics factory AFTER session and classic teardown
+	// so final close metrics (e.g. session.durations) are flushed before the
+	// MeterProviders close.
+	if c.metricsTracerFactory != nil {
+		c.metricsTracerFactory.Shutdown()
+	}
+	if classicErr != nil {
 		if sessionErr != nil {
-			return fmt.Errorf("bigtable.Client.Close: classic pool: %w; session: %v", err, sessionErr)
+			return fmt.Errorf("bigtable.Client.Close: classic pool: %w; session: %v", classicErr, sessionErr)
 		}
-		return err
+		return classicErr
 	}
 	return sessionErr
 }

@@ -770,7 +770,7 @@ func (c *jobsV1Beta3RESTClient) CreateJob(ctx context.Context, req *dataflowpb.C
 		params.Add("replaceJobId", fmt.Sprintf("%v", req.GetReplaceJobId()))
 	}
 	if req.GetView() != 0 {
-		params.Add("view", fmt.Sprintf("%v", req.GetView()))
+		params.Add("view", fmt.Sprintf("%v", int32(req.GetView())))
 	}
 
 	baseUrl.RawQuery = params.Encode()
@@ -840,7 +840,7 @@ func (c *jobsV1Beta3RESTClient) GetJob(ctx context.Context, req *dataflowpb.GetJ
 	params := url.Values{}
 	params.Add("$alt", "json;enum-encoding=int")
 	if req.GetView() != 0 {
-		params.Add("view", fmt.Sprintf("%v", req.GetView()))
+		params.Add("view", fmt.Sprintf("%v", int32(req.GetView())))
 	}
 
 	baseUrl.RawQuery = params.Encode()
@@ -1008,7 +1008,7 @@ func (c *jobsV1Beta3RESTClient) ListJobs(ctx context.Context, req *dataflowpb.Li
 		params := url.Values{}
 		params.Add("$alt", "json;enum-encoding=int")
 		if req.GetFilter() != 0 {
-			params.Add("filter", fmt.Sprintf("%v", req.GetFilter()))
+			params.Add("filter", fmt.Sprintf("%v", int32(req.GetFilter())))
 		}
 		if req != nil && req.Name != nil {
 			params.Add("name", fmt.Sprintf("%v", req.GetName()))
@@ -1020,7 +1020,7 @@ func (c *jobsV1Beta3RESTClient) ListJobs(ctx context.Context, req *dataflowpb.Li
 			params.Add("pageToken", fmt.Sprintf("%v", req.GetPageToken()))
 		}
 		if req.GetView() != 0 {
-			params.Add("view", fmt.Sprintf("%v", req.GetView()))
+			params.Add("view", fmt.Sprintf("%v", int32(req.GetView())))
 		}
 
 		baseUrl.RawQuery = params.Encode()
@@ -1103,7 +1103,7 @@ func (c *jobsV1Beta3RESTClient) AggregatedListJobs(ctx context.Context, req *dat
 		params := url.Values{}
 		params.Add("$alt", "json;enum-encoding=int")
 		if req.GetFilter() != 0 {
-			params.Add("filter", fmt.Sprintf("%v", req.GetFilter()))
+			params.Add("filter", fmt.Sprintf("%v", int32(req.GetFilter())))
 		}
 		if req.GetLocation() != "" {
 			params.Add("location", fmt.Sprintf("%v", req.GetLocation()))
@@ -1118,7 +1118,7 @@ func (c *jobsV1Beta3RESTClient) AggregatedListJobs(ctx context.Context, req *dat
 			params.Add("pageToken", fmt.Sprintf("%v", req.GetPageToken()))
 		}
 		if req.GetView() != 0 {
-			params.Add("view", fmt.Sprintf("%v", req.GetView()))
+			params.Add("view", fmt.Sprintf("%v", int32(req.GetView())))
 		}
 
 		baseUrl.RawQuery = params.Encode()

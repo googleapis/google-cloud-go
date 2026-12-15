@@ -1850,8 +1850,8 @@ type ListPluginsRequest struct {
 	//
 	// The following fields in the `Plugins` are eligible for filtering:
 	//
-	//   - `plugin_category` - The category of the Plugin. Allowed
-	//     comparison operators: `=`.
+	//   * `plugin_category` - The category of the Plugin. Allowed
+	//   comparison operators: `=`.
 	//
 	// Expressions are combined with either `AND` logic operator or `OR` logical
 	// operator but not both of them together i.e. only one of the `AND` or `OR`
@@ -1862,8 +1862,8 @@ type ListPluginsRequest struct {
 	// returned by the API.
 	// Here are a few examples:
 	//
-	//   - `plugin_category = ON_RAMP` - The plugin is of category
-	//     on ramp.
+	//   * `plugin_category = ON_RAMP` - The plugin is of category
+	//   on ramp.
 	Filter string `protobuf:"bytes,2,opt,name=filter,proto3" json:"filter,omitempty"`
 	// Optional. The maximum number of hub plugins to return. The service may
 	// return fewer than this value. If unspecified, at most 50 hub plugins will
@@ -2285,10 +2285,10 @@ type ListPluginInstancesRequest struct {
 	//
 	// The following fields in the `PluginInstances` are eligible for filtering:
 	//
-	//   - `state` - The state of the Plugin Instance. Allowed
-	//     comparison operators: `=`.
-	//   - `source_project_id` - The source project id of the Plugin Instance.
-	//     Allowed comparison operators: `=`.
+	//   * `state` - The state of the Plugin Instance. Allowed
+	//   comparison operators: `=`.
+	//   * `source_project_id` - The source project id of the Plugin Instance.
+	//   Allowed comparison operators: `=`.
 	//
 	// A filter function is also supported in the filter string. The filter
 	// function is `id(name)`. The `id(name)` function returns the id of the
@@ -2307,7 +2307,7 @@ type ListPluginInstancesRequest struct {
 	// returned by the API.
 	// Here are a few examples:
 	//
-	//   - `state = ENABLED` - The plugin instance is in enabled state.
+	//   * `state = ENABLED` - The plugin instance is in enabled state.
 	Filter string `protobuf:"bytes,2,opt,name=filter,proto3" json:"filter,omitempty"`
 	// Optional. The maximum number of hub plugins to return. The service may
 	// return fewer than this value. If unspecified, at most 50 hub plugins will

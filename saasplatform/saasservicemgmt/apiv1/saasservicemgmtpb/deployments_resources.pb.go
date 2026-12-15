@@ -515,7 +515,7 @@ type Saas struct {
 	// Identifier. The resource name (full URI of the resource) following the
 	// standard naming scheme:
 	//
-	//	"projects/{project}/locations/{location}/saas/{saas}"
+	//   "projects/{project}/locations/{location}/saas/{saas}"
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Optional. List of locations that the service is available in. Rollout
 	// refers to the list to generate a rollout plan.
@@ -705,7 +705,7 @@ type Tenant struct {
 	// Identifier. The resource name (full URI of the resource) following the
 	// standard naming scheme:
 	//
-	//	"projects/{project}/locations/{location}/tenants/{tenant}"
+	//   "projects/{project}/locations/{location}/tenants/{tenant}"
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Optional. Immutable. A reference to the consumer resource this SaaS Tenant
 	// is representing.
@@ -849,7 +849,7 @@ type UnitKind struct {
 	// Identifier. The resource name (full URI of the resource) following the
 	// standard naming scheme:
 	//
-	//	"projects/{project}/locations/{location}/unitKinds/{unitKind}"
+	//   "projects/{project}/locations/{location}/unitKinds/{unitKind}"
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Optional. A reference to the Release object to use as default for creating
 	// new units of this UnitKind (optional).
@@ -1084,7 +1084,7 @@ type Unit struct {
 	// Identifier. The resource name (full URI of the resource) following the
 	// standard naming scheme:
 	//
-	//	"projects/{project}/locations/{location}/units/{unit}"
+	//   "projects/{project}/locations/{location}/units/{unit}"
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Optional. Reference to the UnitKind this Unit belongs to. Immutable once
 	// set.
@@ -1464,7 +1464,7 @@ type UnitOperation struct {
 	// Identifier. The resource name (full URI of the resource) following the
 	// standard naming scheme:
 	//
-	//	"projects/{project}/locations/{location}/unitOperations/{unitOperation}"
+	//  "projects/{project}/locations/{location}/unitOperations/{unitOperation}"
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Required. Immutable. The Unit a given UnitOperation will act upon.
 	Unit string `protobuf:"bytes,2,opt,name=unit,proto3" json:"unit,omitempty"`
@@ -1959,7 +1959,7 @@ type Release struct {
 	// Identifier. The resource name (full URI of the resource) following the
 	// standard naming scheme:
 	//
-	//	"projects/{project}/locations/{location}/releases/{release}"
+	//   "projects/{project}/locations/{location}/releases/{release}"
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Required. Immutable. Reference to the UnitKind this Release corresponds to
 	// (required and immutable once created).

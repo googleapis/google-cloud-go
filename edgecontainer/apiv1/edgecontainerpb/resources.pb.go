@@ -1348,8 +1348,7 @@ type Machine struct {
 	//
 	// For control plane nodes hosted on edge machines, this will return
 	// the following format:
-	//
-	//	"projects/{project}/locations/{location}/clusters/{cluster_id}/controlPlaneNodes/{node}".
+	//   "projects/{project}/locations/{location}/clusters/{cluster_id}/controlPlaneNodes/{node}".
 	HostedNode string `protobuf:"bytes,5,opt,name=hosted_node,json=hostedNode,proto3" json:"hosted_node,omitempty"`
 	// The Google Distributed Cloud Edge zone of this machine.
 	Zone string `protobuf:"bytes,6,opt,name=zone,proto3" json:"zone,omitempty"`

@@ -1255,11 +1255,11 @@ type UpdateIndexRequest struct {
 	// request with non-empty values will be overwritten.
 	//
 	// The following fields support update:
-	//   - `display_name`
-	//   - `description`
-	//   - `labels`
-	//   - `dedicated_infrastructure.autoscaling_spec.min_replica_count`
-	//   - `dedicated_infrastructure.autoscaling_spec.max_replica_count`
+	//   * `display_name`
+	//   * `description`
+	//   * `labels`
+	//   * `dedicated_infrastructure.autoscaling_spec.min_replica_count`
+	//   * `dedicated_infrastructure.autoscaling_spec.max_replica_count`
 	//
 	// If `*` is provided in the `update_mask`, full replacement of mutable fields
 	// will be performed.

@@ -552,8 +552,7 @@ type Routine struct {
 	// is absent for `Increment` (inferred as FLOAT64 at query time).
 	//
 	// Suppose the function `Add` is replaced by
-	//
-	//	`CREATE OR REPLACE FUNCTION Add(x INT64, y INT64) AS (x + y);`
+	//   `CREATE OR REPLACE FUNCTION Add(x INT64, y INT64) AS (x + y);`
 	//
 	// Then the inferred return type of `Increment` is automatically changed to
 	// INT64 at query time, while the return type of `Decrement` remains FLOAT64.
@@ -1020,8 +1019,7 @@ type SparkOptions struct {
 	ArchiveUris []string `protobuf:"bytes,9,rep,name=archive_uris,json=archiveUris,proto3" json:"archive_uris,omitempty"`
 	// The fully qualified name of a class in jar_uris, for example,
 	// com.example.wordcount. Exactly one of main_class and main_jar_uri field
-	//
-	//	should be set for Java/Scala language type.
+	//  should be set for Java/Scala language type.
 	MainClass     string `protobuf:"bytes,10,opt,name=main_class,json=mainClass,proto3" json:"main_class,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

@@ -131,19 +131,16 @@ const (
 	// file types in your storage scan.
 	FileType_BINARY_FILE FileType = 1
 	// Included file extensions:
-	//
-	//	asc,asp, aspx, brf, c, cc,cfm, cgi, cpp, csv, cxx, c++, cs, css, dart,
-	//	dat, dot, eml,, epbub, ged, go, h, hh, hpp, hxx, h++, hs, html, htm,
-	//	mkd, markdown, m, ml, mli, perl, pl, plist, pm, php, phtml, pht,
-	//	properties, py, pyw, rb, rbw, rs, rss,  rc, scala, sh, sql, swift, tex,
-	//	shtml, shtm, xhtml, lhs, ics, ini, java, js, json, jsonl, kix, kml,
-	//	ocaml, md, txt, text, tsv, vb, vcard, vcs, wml, xcodeproj, xml, xsl, xsd,
-	//	yml, yaml.
+	//   asc,asp, aspx, brf, c, cc,cfm, cgi, cpp, csv, cxx, c++, cs, css, dart,
+	//   dat, dot, eml,, epbub, ged, go, h, hh, hpp, hxx, h++, hs, html, htm,
+	//   mkd, markdown, m, ml, mli, perl, pl, plist, pm, php, phtml, pht,
+	//   properties, py, pyw, rb, rbw, rs, rss,  rc, scala, sh, sql, swift, tex,
+	//   shtml, shtm, xhtml, lhs, ics, ini, java, js, json, jsonl, kix, kml,
+	//   ocaml, md, txt, text, tsv, vb, vcard, vcs, wml, xcodeproj, xml, xsl, xsd,
+	//   yml, yaml.
 	FileType_TEXT_FILE FileType = 2
 	// Included file extensions:
-	//
-	//	bmp, gif, jpg, jpeg, jpe, png. Setting
-	//
+	//   bmp, gif, jpg, jpeg, jpe, png. Setting
 	// [bytes_limit_per_file][google.privacy.dlp.v2.CloudStorageOptions.bytes_limit_per_file]
 	// or
 	// [bytes_limit_per_file_percent][google.privacy.dlp.v2.CloudStorageOptions.bytes_limit_per_file]
@@ -152,40 +149,32 @@ const (
 	FileType_IMAGE FileType = 3
 	// Microsoft Word files larger than 30 MB will be scanned as binary files.
 	// Included file extensions:
-	//
-	//	docx, dotx, docm, dotm. Setting `bytes_limit_per_file` or
-	//	`bytes_limit_per_file_percent` has no effect on Word files.
+	//   docx, dotx, docm, dotm. Setting `bytes_limit_per_file` or
+	//   `bytes_limit_per_file_percent` has no effect on Word files.
 	FileType_WORD FileType = 5
 	// PDF files larger than 30 MB will be scanned as binary files.
 	// Included file extensions:
-	//
-	//	pdf. Setting `bytes_limit_per_file` or `bytes_limit_per_file_percent`
-	//
+	//   pdf. Setting `bytes_limit_per_file` or `bytes_limit_per_file_percent`
 	// has no effect on PDF files.
 	FileType_PDF FileType = 6
 	// Included file extensions:
-	//
-	//	avro
+	//   avro
 	FileType_AVRO FileType = 7
 	// Included file extensions:
-	//
-	//	csv
+	//   csv
 	FileType_CSV FileType = 8
 	// Included file extensions:
-	//
-	//	tsv
+	//   tsv
 	FileType_TSV FileType = 9
 	// Microsoft PowerPoint files larger than 30 MB will be scanned as binary
 	// files. Included file extensions:
-	//
-	//	pptx, pptm, potx, potm, pot. Setting `bytes_limit_per_file` or
-	//	`bytes_limit_per_file_percent` has no effect on PowerPoint files.
+	//   pptx, pptm, potx, potm, pot. Setting `bytes_limit_per_file` or
+	//   `bytes_limit_per_file_percent` has no effect on PowerPoint files.
 	FileType_POWERPOINT FileType = 11
 	// Microsoft Excel files larger than 30 MB will be scanned as binary files.
 	// Included file extensions:
-	//
-	//	xlsx, xlsm, xltx, xltm. Setting `bytes_limit_per_file` or
-	//	`bytes_limit_per_file_percent` has no effect on Excel files.
+	//   xlsx, xlsm, xltx, xltm. Setting `bytes_limit_per_file` or
+	//   `bytes_limit_per_file_percent` has no effect on Excel files.
 	FileType_EXCEL FileType = 12
 )
 

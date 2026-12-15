@@ -8069,7 +8069,7 @@ var file_google_cloud_apihub_v1_common_fields_proto_goTypes = []any{
 	nil,                                              // 74: google.cloud.apihub.v1.Definition.AttributesEntry
 	(*Attribute_AllowedValue)(nil),                   // 75: google.cloud.apihub.v1.Attribute.AllowedValue
 	nil,                                              // 76: google.cloud.apihub.v1.ToolAnnotations.AdditionalHintsEntry
-	(*AttributeValues_EnumAttributeValues)(nil),      // 77: google.cloud.apihub.v1.AttributeValues.EnumAttributeValues
+	(*AttributeValues_EnumAttributeValues)(nil),   // 77: google.cloud.apihub.v1.AttributeValues.EnumAttributeValues
 	(*AttributeValues_StringAttributeValues)(nil), // 78: google.cloud.apihub.v1.AttributeValues.StringAttributeValues
 	nil,                               // 79: google.cloud.apihub.v1.Dependency.AttributesEntry
 	(*LintResponse_SummaryEntry)(nil), // 80: google.cloud.apihub.v1.LintResponse.SummaryEntry

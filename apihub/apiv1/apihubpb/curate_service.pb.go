@@ -388,12 +388,12 @@ type ListCurationsRequest struct {
 	//
 	// The following fields in the `curation resource` are eligible for filtering:
 	//
-	//   - `create_time` - The time at which the curation was created.
-	//     The value should be in the (RFC3339)[https://tools.ietf.org/html/rfc3339]
-	//     format. Allowed comparison operators: `>` and `<`.
-	//   - `display_name` - The display name of the curation. Allowed
-	//     comparison operators: `=`.
-	//   - `state` - The state of the curation. Allowed comparison operators: `=`.
+	//   * `create_time` - The time at which the curation was created.
+	//   The value should be in the (RFC3339)[https://tools.ietf.org/html/rfc3339]
+	//   format. Allowed comparison operators: `>` and `<`.
+	//   * `display_name` - The display name of the curation. Allowed
+	//   comparison operators: `=`.
+	//   * `state` - The state of the curation. Allowed comparison operators: `=`.
 	//
 	// Expressions are combined with either `AND` logic operator or `OR` logical
 	// operator but not both of them together i.e. only one of the `AND` or `OR`
@@ -404,10 +404,10 @@ type ListCurationsRequest struct {
 	//
 	// Here are a few examples:
 	//
-	//   - `create_time < \"2021-08-15T14:50:00Z\" AND create_time >
-	//     \"2021-08-10T12:00:00Z\"` -
-	//     The curation resource was created before _2021-08-15 14:50:00 UTC_ and
-	//     after _2021-08-10 12:00:00 UTC_.
+	//   * `create_time < \"2021-08-15T14:50:00Z\" AND create_time >
+	//   \"2021-08-10T12:00:00Z\"` -
+	//   The curation resource was created before _2021-08-15 14:50:00 UTC_ and
+	//   after _2021-08-10 12:00:00 UTC_.
 	Filter string `protobuf:"bytes,2,opt,name=filter,proto3" json:"filter,omitempty"`
 	// Optional. The maximum number of curation resources to return. The service
 	// may return fewer than this value. If unspecified, at most 50 curations will

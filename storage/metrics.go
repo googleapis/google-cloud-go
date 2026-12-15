@@ -159,7 +159,7 @@ func formatClientMetricType(m metricdata.Metrics) string {
 }
 
 // isOtelMetricsEnabled checks if Otel metrics are enabled.
-// The environment variable GCP_STORAGE_GO_ENABLE_OTEL_METRICS takes precedence
+// The environment variable GOOGLE_CLOUD_GO_STORAGE_ENABLE_METRICS takes precedence
 // over the config option. Note that if metrics are completely disabled via
 // disableClientMetrics, this will always return false regardless of the environment variable.
 func isOtelMetricsEnabled(config *storageConfig) bool {
@@ -176,7 +176,7 @@ func isOtelMetricsEnabled(config *storageConfig) bool {
 }
 
 // isOtelDebugMetricsEnabled checks if debug Otel metrics are enabled.
-// The environment variable GCP_STORAGE_GO_ENABLE_OTEL_DEBUG_METRICS takes precedence
+// The environment variable GOOGLE_CLOUD_GO_STORAGE_ENABLE_DEBUG_METRICS takes precedence
 // over the config option. Note that if metrics are completely disabled via
 // disableClientMetrics, this will always return false regardless of the environment variable.
 func isOtelDebugMetricsEnabled(config *storageConfig) bool {

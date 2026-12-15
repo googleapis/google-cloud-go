@@ -12,19 +12,19 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 language: go
-version: v0.54.0
+version: v0.58.0
 repo: googleapis/google-cloud-go
 sources:
   discovery:
     commit: 1c6496fb0cf9fa04a35e24e8af871c58298ae37e
     sha256: c3cd1ca564a28485970bdf348cac9bcde65d45792a5c2df1c179654d3ad8b877
   googleapis:
-    commit: ad02046fb8ecad59334ba319a12ea454e6907483
-    sha256: 8085c9c4a6f17000d349ca16a700d77673fa7bcf6a98a4d33a8f624db13e8359
+    commit: b958589b4265234f5052c120077ca729f9e372e7
+    sha256: f8361ad8c43f598666b787784d5411d953b1002f13f70f9252a5c2dea53da748
 tools:
   go:
     - name: github.com/googleapis/gapic-generator-go/cmd/protoc-gen-go_gapic
-      version: v0.66.1
+      version: v0.67.0
     - name: github.com/planetscale/vtprotobuf/cmd/protoc-gen-go-vtproto
       version: v0.6.1-0.20240319094008-0393e58bdf10
     - name: golang.org/x/tools/cmd/goimports
@@ -95,7 +95,6 @@ libraries:
     apis:
       - path: google/cloud/aiplatform/v1
       - path: google/cloud/aiplatform/v1beta1
-    skip_generate: true
   - name: alloydb
     version: 1.33.1
     apis:
@@ -202,7 +201,7 @@ libraries:
     apis:
       - path: google/cloud/auditmanager/v1
   - name: auth
-    version: 0.24.5
+    version: 0.24.7
     keep:
       - README.md
       - internal/version.go
@@ -235,7 +234,7 @@ libraries:
     apis:
       - path: google/cloud/baremetalsolution/v2
   - name: batch
-    version: 1.25.0
+    version: 1.26.0
     apis:
       - path: google/cloud/batch/v1
     keep:
@@ -248,7 +247,7 @@ libraries:
       - path: google/cloud/biglake/hive/v1beta
     copyright_year: "2026"
   - name: bigquery
-    version: 1.86.4
+    version: 1.86.5
     apis:
       - path: google/cloud/bigquery/migration/v2
         go:
@@ -385,7 +384,7 @@ libraries:
       - README.md
     skip_release: true
   - name: bigtable
-    version: 1.58.0
+    version: 1.60.0
     apis:
       - path: google/bigtable/v2
         go:
@@ -437,7 +436,7 @@ libraries:
     apis:
       - path: google/cloud/chronicle/v1
   - name: cloudbuild
-    version: 1.37.0
+    version: 1.38.0
     apis:
       - path: google/devtools/cloudbuild/v2
         go:
@@ -509,7 +508,7 @@ libraries:
   - name: compute
     version: 1.76.0
     preview:
-      version: 1.75.0-preview.1
+      version: 1.77.0-preview.1
       apis:
         - path: google/cloud/compute/v1
     apis:
@@ -610,7 +609,7 @@ libraries:
     apis:
       - path: google/cloud/dataplex/v1
   - name: dataproc
-    version: 2.29.0
+    version: 2.30.0
     apis:
       - path: google/cloud/dataproc/v1
         go:
@@ -648,7 +647,7 @@ libraries:
     apis:
       - path: google/cloud/deploy/v1
   - name: designcenter
-    version: 0.1.0
+    version: 0.2.0
     apis:
       - path: google/cloud/designcenter/v1
     copyright_year: "2026"
@@ -1023,7 +1022,7 @@ libraries:
       - path: google/cloud/networkservices/v1
       - path: google/cloud/networkservices/v1beta1
   - name: notebooks
-    version: 1.20.1
+    version: 1.21.0
     apis:
       - path: google/cloud/notebooks/v2
       - path: google/cloud/notebooks/v1
@@ -1368,7 +1367,7 @@ libraries:
       - path: google/cloud/speech/v1
       - path: google/cloud/speech/v1p1beta1
   - name: sql
-    version: 0.7.0
+    version: 0.8.0
     apis:
       - path: google/cloud/sql/v1
       - path: google/cloud/sql/v1beta4
@@ -1450,7 +1449,7 @@ libraries:
         go:
           proto_package: google.cloud.translation.v3
   - name: universalledger
-    version: 0.1.0
+    version: 0.2.0
     apis:
       - path: google/cloud/universalledger/v1
     copyright_year: "2026"

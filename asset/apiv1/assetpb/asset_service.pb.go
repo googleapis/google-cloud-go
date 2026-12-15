@@ -2187,79 +2187,79 @@ type SearchAllResourcesRequest struct {
 	//
 	// Examples:
 	//
-	//   - `name:Important` to find Google Cloud resources whose name contains
-	//     `Important` as a word.
-	//   - `name=Important` to find the Google Cloud resource whose name is exactly
-	//     `Important`.
-	//   - `displayName:Impor*` to find Google Cloud resources whose display name
-	//     contains `Impor` as a prefix of any word in the field.
-	//   - `location:us-west*` to find Google Cloud resources whose location
-	//     contains both `us` and `west` as prefixes.
-	//   - `labels:prod` to find Google Cloud resources whose labels contain `prod`
-	//     as a key or value.
-	//   - `labels.env:prod` to find Google Cloud resources that have a label `env`
-	//     and its value is `prod`.
-	//   - `labels.env:*` to find Google Cloud resources that have a label `env`.
-	//   - `tagKeys:env` to find Google Cloud resources that have directly
-	//     attached tags where the
-	//     [`TagKey.namespacedName`](https://cloud.google.com/resource-manager/reference/rest/v3/tagKeys#resource:-tagkey)
-	//     contains `env`.
-	//   - `tagValues:prod*` to find Google Cloud resources that have directly
-	//     attached tags where the
-	//     [`TagValue.namespacedName`](https://cloud.google.com/resource-manager/reference/rest/v3/tagValues#resource:-tagvalue)
-	//     contains a word prefixed by `prod`.
-	//   - `tagValueIds=tagValues/123` to find Google Cloud resources that have
-	//     directly attached tags where the
-	//     [`TagValue.name`](https://cloud.google.com/resource-manager/reference/rest/v3/tagValues#resource:-tagvalue)
-	//     is exactly `tagValues/123`.
-	//   - `effectiveTagKeys:env` to find Google Cloud resources that have
-	//     directly attached or inherited tags where the
-	//     [`TagKey.namespacedName`](https://cloud.google.com/resource-manager/reference/rest/v3/tagKeys#resource:-tagkey)
-	//     contains `env`.
-	//   - `effectiveTagValues:prod*` to find Google Cloud resources that have
-	//     directly attached or inherited tags where the
-	//     [`TagValue.namespacedName`](https://cloud.google.com/resource-manager/reference/rest/v3/tagValues#resource:-tagvalue)
-	//     contains a word prefixed by `prod`.
-	//   - `effectiveTagValueIds=tagValues/123` to find Google Cloud resources that
-	//     have directly attached or inherited tags where the
-	//     [`TagValue.name`](https://cloud.google.com/resource-manager/reference/rest/v3/tagValues#resource:-tagvalue)
-	//     is exactly `tagValues/123`.
-	//   - `kmsKey:key` to find Google Cloud resources encrypted with a
-	//     customer-managed encryption key whose name contains `key` as a word. This
-	//     field is deprecated. Use the `kmsKeys` field to retrieve Cloud KMS
-	//     key information.
-	//   - `kmsKeys:key` to find Google Cloud resources encrypted with
-	//     customer-managed encryption keys whose name contains the word `key`.
-	//   - `relationships:instance-group-1` to find Google Cloud resources that have
-	//     relationships with `instance-group-1` in the related resource name.
-	//   - `relationships:INSTANCE_TO_INSTANCEGROUP` to find Compute Engine
-	//     instances that have relationships of type `INSTANCE_TO_INSTANCEGROUP`.
-	//   - `relationships.INSTANCE_TO_INSTANCEGROUP:instance-group-1` to find
-	//     Compute Engine instances that have relationships with `instance-group-1`
-	//     in the Compute Engine instance group resource name, for relationship type
-	//     `INSTANCE_TO_INSTANCEGROUP`.
-	//   - `sccSecurityMarks.key=value` to find Cloud resources that are attached
-	//     with security marks whose key is `key` and value is `value`.
-	//   - `sccSecurityMarks.key:*` to find Cloud resources that are attached with
-	//     security marks whose key is `key`.
-	//   - `state:ACTIVE` to find Google Cloud resources whose state contains
-	//     `ACTIVE` as a word.
-	//   - `NOT state:ACTIVE` to find Google Cloud resources whose state doesn't
-	//     contain `ACTIVE` as a word.
-	//   - `createTime<1609459200` to find Google Cloud resources that were created
-	//     before `2021-01-01 00:00:00 UTC`. `1609459200` is the epoch timestamp of
-	//     `2021-01-01 00:00:00 UTC` in seconds.
-	//   - `updateTime>1609459200` to find Google Cloud resources that were updated
-	//     after `2021-01-01 00:00:00 UTC`. `1609459200` is the epoch timestamp of
-	//     `2021-01-01 00:00:00 UTC` in seconds.
-	//   - `Important` to find Google Cloud resources that contain `Important` as a
-	//     word in any of the searchable fields.
-	//   - `Impor*` to find Google Cloud resources that contain `Impor` as a prefix
-	//     of any word in any of the searchable fields.
-	//   - `Important location:(us-west1 OR global)` to find Google Cloud
-	//     resources that contain `Important` as a word in any of the searchable
-	//     fields and are also located in the `us-west1` region or the `global`
-	//     location.
+	// * `name:Important` to find Google Cloud resources whose name contains
+	//   `Important` as a word.
+	// * `name=Important` to find the Google Cloud resource whose name is exactly
+	//   `Important`.
+	// * `displayName:Impor*` to find Google Cloud resources whose display name
+	//   contains `Impor` as a prefix of any word in the field.
+	// * `location:us-west*` to find Google Cloud resources whose location
+	//   contains both `us` and `west` as prefixes.
+	// * `labels:prod` to find Google Cloud resources whose labels contain `prod`
+	//   as a key or value.
+	// * `labels.env:prod` to find Google Cloud resources that have a label `env`
+	//   and its value is `prod`.
+	// * `labels.env:*` to find Google Cloud resources that have a label `env`.
+	// * `tagKeys:env` to find Google Cloud resources that have directly
+	//   attached tags where the
+	//   [`TagKey.namespacedName`](https://cloud.google.com/resource-manager/reference/rest/v3/tagKeys#resource:-tagkey)
+	//   contains `env`.
+	// * `tagValues:prod*` to find Google Cloud resources that have directly
+	//   attached tags where the
+	//   [`TagValue.namespacedName`](https://cloud.google.com/resource-manager/reference/rest/v3/tagValues#resource:-tagvalue)
+	//   contains a word prefixed by `prod`.
+	// * `tagValueIds=tagValues/123` to find Google Cloud resources that have
+	//   directly attached tags where the
+	//   [`TagValue.name`](https://cloud.google.com/resource-manager/reference/rest/v3/tagValues#resource:-tagvalue)
+	//   is exactly `tagValues/123`.
+	// * `effectiveTagKeys:env` to find Google Cloud resources that have
+	//   directly attached or inherited tags where the
+	//   [`TagKey.namespacedName`](https://cloud.google.com/resource-manager/reference/rest/v3/tagKeys#resource:-tagkey)
+	//   contains `env`.
+	// * `effectiveTagValues:prod*` to find Google Cloud resources that have
+	//   directly attached or inherited tags where the
+	//   [`TagValue.namespacedName`](https://cloud.google.com/resource-manager/reference/rest/v3/tagValues#resource:-tagvalue)
+	//   contains a word prefixed by `prod`.
+	// * `effectiveTagValueIds=tagValues/123` to find Google Cloud resources that
+	//    have directly attached or inherited tags where the
+	//   [`TagValue.name`](https://cloud.google.com/resource-manager/reference/rest/v3/tagValues#resource:-tagvalue)
+	//   is exactly `tagValues/123`.
+	// * `kmsKey:key` to find Google Cloud resources encrypted with a
+	//   customer-managed encryption key whose name contains `key` as a word. This
+	//   field is deprecated. Use the `kmsKeys` field to retrieve Cloud KMS
+	//   key information.
+	// * `kmsKeys:key` to find Google Cloud resources encrypted with
+	//   customer-managed encryption keys whose name contains the word `key`.
+	// * `relationships:instance-group-1` to find Google Cloud resources that have
+	//   relationships with `instance-group-1` in the related resource name.
+	// * `relationships:INSTANCE_TO_INSTANCEGROUP` to find Compute Engine
+	//   instances that have relationships of type `INSTANCE_TO_INSTANCEGROUP`.
+	// * `relationships.INSTANCE_TO_INSTANCEGROUP:instance-group-1` to find
+	//   Compute Engine instances that have relationships with `instance-group-1`
+	//   in the Compute Engine instance group resource name, for relationship type
+	//   `INSTANCE_TO_INSTANCEGROUP`.
+	// * `sccSecurityMarks.key=value` to find Cloud resources that are attached
+	//   with security marks whose key is `key` and value is `value`.
+	// * `sccSecurityMarks.key:*` to find Cloud resources that are attached with
+	//   security marks whose key is `key`.
+	// * `state:ACTIVE` to find Google Cloud resources whose state contains
+	//   `ACTIVE` as a word.
+	// * `NOT state:ACTIVE` to find Google Cloud resources whose state doesn't
+	//   contain `ACTIVE` as a word.
+	// * `createTime<1609459200` to find Google Cloud resources that were created
+	//   before `2021-01-01 00:00:00 UTC`. `1609459200` is the epoch timestamp of
+	//   `2021-01-01 00:00:00 UTC` in seconds.
+	// * `updateTime>1609459200` to find Google Cloud resources that were updated
+	//   after `2021-01-01 00:00:00 UTC`. `1609459200` is the epoch timestamp of
+	//   `2021-01-01 00:00:00 UTC` in seconds.
+	// * `Important` to find Google Cloud resources that contain `Important` as a
+	//   word in any of the searchable fields.
+	// * `Impor*` to find Google Cloud resources that contain `Impor` as a prefix
+	//   of any word in any of the searchable fields.
+	// * `Important location:(us-west1 OR global)` to find Google Cloud
+	//   resources that contain `Important` as a word in any of the searchable
+	//   fields and are also located in the `us-west1` region or the `global`
+	//   location.
 	Query string `protobuf:"bytes,2,opt,name=query,proto3" json:"query,omitempty"`
 	// Optional. A list of asset types that this request searches for. If empty,
 	// it will search all the asset types [supported by search
@@ -2293,40 +2293,40 @@ type SearchAllResourcesRequest struct {
 	// Example: "location DESC, name".
 	// Only the following fields in the response are sortable:
 	//
-	//   - name
-	//   - assetType
-	//   - project
-	//   - displayName
-	//   - description
-	//   - location
-	//   - createTime
-	//   - updateTime
-	//   - state
-	//   - parentFullResourceName
-	//   - parentAssetType
+	//   * name
+	//   * assetType
+	//   * project
+	//   * displayName
+	//   * description
+	//   * location
+	//   * createTime
+	//   * updateTime
+	//   * state
+	//   * parentFullResourceName
+	//   * parentAssetType
 	OrderBy string `protobuf:"bytes,6,opt,name=order_by,json=orderBy,proto3" json:"order_by,omitempty"`
 	// Optional. A comma-separated list of fields that you want returned in the
 	// results. The following fields are returned by default if not specified:
 	//
-	//   - `name`
-	//   - `assetType`
-	//   - `project`
-	//   - `folders`
-	//   - `organization`
-	//   - `displayName`
-	//   - `description`
-	//   - `location`
-	//   - `labels`
-	//   - `tags`
-	//   - `effectiveTags`
-	//   - `networkTags`
-	//   - `kmsKeys`
-	//   - `createTime`
-	//   - `updateTime`
-	//   - `state`
-	//   - `additionalAttributes`
-	//   - `parentFullResourceName`
-	//   - `parentAssetType`
+	//   * `name`
+	//   * `assetType`
+	//   * `project`
+	//   * `folders`
+	//   * `organization`
+	//   * `displayName`
+	//   * `description`
+	//   * `location`
+	//   * `labels`
+	//   * `tags`
+	//   * `effectiveTags`
+	//   * `networkTags`
+	//   * `kmsKeys`
+	//   * `createTime`
+	//   * `updateTime`
+	//   * `state`
+	//   * `additionalAttributes`
+	//   * `parentFullResourceName`
+	//   * `parentAssetType`
 	//
 	// Some fields of large size, such as `versionedResources`,
 	// `attachedResources`, `effectiveTags` etc., are not returned by default, but
@@ -2506,36 +2506,36 @@ type SearchAllIamPoliciesRequest struct {
 	//
 	// Examples:
 	//
-	//   - `policy:amy@gmail.com` to find IAM policy bindings that specify user
-	//     "amy@gmail.com".
-	//   - `policy:roles/compute.admin` to find IAM policy bindings that specify
-	//     the Compute Admin role.
-	//   - `policy:comp*` to find IAM policy bindings that contain "comp" as a
-	//     prefix of any word in the binding.
-	//   - `policy.role.permissions:storage.buckets.update` to find IAM policy
-	//     bindings that specify a role containing "storage.buckets.update"
-	//     permission. Note that if callers don't have `iam.roles.get` access to a
-	//     role's included permissions, policy bindings that specify this role will
-	//     be dropped from the search results.
-	//   - `policy.role.permissions:upd*` to find IAM policy bindings that specify a
-	//     role containing "upd" as a prefix of any word in the role permission.
-	//     Note that if callers don't have `iam.roles.get` access to a role's
-	//     included permissions, policy bindings that specify this role will be
-	//     dropped from the search results.
-	//   - `resource:organizations/123456` to find IAM policy bindings
-	//     that are set on "organizations/123456".
-	//   - `resource=//cloudresourcemanager.googleapis.com/projects/myproject` to
-	//     find IAM policy bindings that are set on the project named "myproject".
-	//   - `Important` to find IAM policy bindings that contain "Important" as a
-	//     word in any of the searchable fields (except for the included
-	//     permissions).
-	//   - `resource:(instance1 OR instance2) policy:amy` to find
-	//     IAM policy bindings that are set on resources "instance1" or
-	//     "instance2" and also specify user "amy".
-	//   - `roles:roles/compute.admin` to find IAM policy bindings that specify the
-	//     Compute Admin role.
-	//   - `memberTypes:user` to find IAM policy bindings that contain the
-	//     principal type "user".
+	// * `policy:amy@gmail.com` to find IAM policy bindings that specify user
+	//   "amy@gmail.com".
+	// * `policy:roles/compute.admin` to find IAM policy bindings that specify
+	//   the Compute Admin role.
+	// * `policy:comp*` to find IAM policy bindings that contain "comp" as a
+	//   prefix of any word in the binding.
+	// * `policy.role.permissions:storage.buckets.update` to find IAM policy
+	//   bindings that specify a role containing "storage.buckets.update"
+	//   permission. Note that if callers don't have `iam.roles.get` access to a
+	//   role's included permissions, policy bindings that specify this role will
+	//   be dropped from the search results.
+	// * `policy.role.permissions:upd*` to find IAM policy bindings that specify a
+	//   role containing "upd" as a prefix of any word in the role permission.
+	//   Note that if callers don't have `iam.roles.get` access to a role's
+	//   included permissions, policy bindings that specify this role will be
+	//   dropped from the search results.
+	// * `resource:organizations/123456` to find IAM policy bindings
+	//   that are set on "organizations/123456".
+	// * `resource=//cloudresourcemanager.googleapis.com/projects/myproject` to
+	//   find IAM policy bindings that are set on the project named "myproject".
+	// * `Important` to find IAM policy bindings that contain "Important" as a
+	//   word in any of the searchable fields (except for the included
+	//   permissions).
+	// * `resource:(instance1 OR instance2) policy:amy` to find
+	//   IAM policy bindings that are set on resources "instance1" or
+	//   "instance2" and also specify user "amy".
+	// * `roles:roles/compute.admin` to find IAM policy bindings that specify the
+	//   Compute Admin role.
+	// * `memberTypes:user` to find IAM policy bindings that contain the
+	//   principal type "user".
 	Query string `protobuf:"bytes,2,opt,name=query,proto3" json:"query,omitempty"`
 	// Optional. The page size for search result pagination. Page size is capped
 	// at 500 even if a larger value is given. If set to zero or a negative value,
@@ -2571,10 +2571,9 @@ type SearchAllIamPoliciesRequest struct {
 	// name to indicate descending order. Redundant space characters are ignored.
 	// Example: "assetType DESC, resource".
 	// Only singular primitive fields in the response are sortable:
-	//   - resource
-	//   - assetType
-	//   - project
-	//
+	//   * resource
+	//   * assetType
+	//   * project
 	// All the other fields such as repeated fields (e.g., `folders`) and
 	// non-primitive fields (e.g., `policy`) are not supported.
 	OrderBy       string `protobuf:"bytes,7,opt,name=order_by,json=orderBy,proto3" json:"order_by,omitempty"`
@@ -6006,10 +6005,9 @@ type IamPolicyAnalysisOutputConfig_BigQueryDestination struct {
 	// Required. The prefix of the BigQuery tables to which the analysis results
 	// will be written. Tables will be created based on this table_prefix if not
 	// exist:
-	//   - <table_prefix>_analysis table will contain export operation's metadata.
-	//   - <table_prefix>_analysis_result will contain all the
-	//     [IamPolicyAnalysisResult][google.cloud.asset.v1.IamPolicyAnalysisResult].
-	//
+	// * <table_prefix>_analysis table will contain export operation's metadata.
+	// * <table_prefix>_analysis_result will contain all the
+	//   [IamPolicyAnalysisResult][google.cloud.asset.v1.IamPolicyAnalysisResult].
 	// When [partition_key] is specified, both tables will be partitioned based
 	// on the [partition_key].
 	TablePrefix string `protobuf:"bytes,2,opt,name=table_prefix,json=tablePrefix,proto3" json:"table_prefix,omitempty"`
@@ -6400,14 +6398,14 @@ type AnalyzerOrgPolicy_Rule struct {
 	// * There is a
 	// [condition][google.cloud.asset.v1.AnalyzerOrgPolicy.Rule.condition]
 	// defined for this rule.
-	//   - This rule is within
-	//     [AnalyzeOrgPolicyGovernedContainersResponse.GovernedContainer.consolidated_policy][google.cloud.asset.v1.AnalyzeOrgPolicyGovernedContainersResponse.GovernedContainer.consolidated_policy],
-	//     or
-	//     [AnalyzeOrgPolicyGovernedAssetsResponse.GovernedAsset.consolidated_policy][google.cloud.asset.v1.AnalyzeOrgPolicyGovernedAssetsResponse.GovernedAsset.consolidated_policy]
-	//     when the
-	//     [AnalyzeOrgPolicyGovernedAssetsResponse.GovernedAsset][google.cloud.asset.v1.AnalyzeOrgPolicyGovernedAssetsResponse.GovernedAsset]
-	//     has
-	//     [AnalyzeOrgPolicyGovernedAssetsResponse.GovernedAsset.governed_resource][google.cloud.asset.v1.AnalyzeOrgPolicyGovernedAssetsResponse.GovernedAsset.governed_resource].
+	// * This rule is within
+	//   [AnalyzeOrgPolicyGovernedContainersResponse.GovernedContainer.consolidated_policy][google.cloud.asset.v1.AnalyzeOrgPolicyGovernedContainersResponse.GovernedContainer.consolidated_policy],
+	//   or
+	//   [AnalyzeOrgPolicyGovernedAssetsResponse.GovernedAsset.consolidated_policy][google.cloud.asset.v1.AnalyzeOrgPolicyGovernedAssetsResponse.GovernedAsset.consolidated_policy]
+	//   when the
+	//   [AnalyzeOrgPolicyGovernedAssetsResponse.GovernedAsset][google.cloud.asset.v1.AnalyzeOrgPolicyGovernedAssetsResponse.GovernedAsset]
+	//   has
+	//   [AnalyzeOrgPolicyGovernedAssetsResponse.GovernedAsset.governed_resource][google.cloud.asset.v1.AnalyzeOrgPolicyGovernedAssetsResponse.GovernedAsset.governed_resource].
 	ConditionEvaluation *ConditionEvaluation `protobuf:"bytes,8,opt,name=condition_evaluation,json=conditionEvaluation,proto3" json:"condition_evaluation,omitempty"`
 	unknownFields       protoimpl.UnknownFields
 	sizeCache           protoimpl.SizeCache
@@ -6735,7 +6733,7 @@ type AnalyzerOrgPolicyConstraint_CustomConstraint struct {
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// The Resource Instance type on which this policy applies to. Format will
 	// be of the form : "<canonical service name>/<type>" Example:
-	//   - `compute.googleapis.com/Instance`.
+	//  * `compute.googleapis.com/Instance`.
 	ResourceTypes []string `protobuf:"bytes,2,rep,name=resource_types,json=resourceTypes,proto3" json:"resource_types,omitempty"`
 	// All the operations being applied for this constraint.
 	MethodTypes []AnalyzerOrgPolicyConstraint_CustomConstraint_MethodType `protobuf:"varint,3,rep,packed,name=method_types,json=methodTypes,proto3,enum=google.cloud.asset.v1.AnalyzerOrgPolicyConstraint_CustomConstraint_MethodType" json:"method_types,omitempty"`

@@ -769,9 +769,9 @@ const (
 	// comparison (e.g., image containment). This matching type can only be
 	// used with the `ExcludeByImageFindings` rule.
 	//
-	//   - Exclude by image findings: The matching logic is defined within
-	//     `ExcludeByImageFindings` based on spatial relationships between bounding
-	//     boxes.
+	// - Exclude by image findings: The matching logic is defined within
+	//   `ExcludeByImageFindings` based on spatial relationships between bounding
+	//   boxes.
 	MatchingType_MATCHING_TYPE_RULE_SPECIFIC MatchingType = 4
 )
 
@@ -4141,18 +4141,17 @@ func (x *ExcludeByHotword) GetProximity() *CustomInfoType_DetectionRule_Proximit
 type ExcludeByImageFindings struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// A list of image-supported infoTypes—excluding [document
+	//  infoTypes](https://docs.cloud.google.com/sensitive-data-protection/docs/infotypes-reference#documents)—to
+	//  be used as context for the exclusion rule. A finding is excluded if
+	//  its bounding box has the specified spatial relationship (defined by
+	//  `image_containment_type`) with a finding of an infoType in this list.
 	//
-	//	infoTypes](https://docs.cloud.google.com/sensitive-data-protection/docs/infotypes-reference#documents)—to
-	//	be used as context for the exclusion rule. A finding is excluded if
-	//	its bounding box has the specified spatial relationship (defined by
-	//	`image_containment_type`) with a finding of an infoType in this list.
-	//
-	//	For example, if `InspectionRuleSet.info_types` includes
-	//	`OBJECT_TYPE/PERSON` and this `exclusion_rule` specifies `info_types` as
-	//	`OBJECT_TYPE/PERSON/PASSPORT` with `image_containment_type` set to
-	//	`encloses`, then `OBJECT_TYPE/PERSON` findings will be excluded if they
-	//	are fully contained within the bounding box of an
-	//	`OBJECT_TYPE/PERSON/PASSPORT` finding.
+	//  For example, if `InspectionRuleSet.info_types` includes
+	//  `OBJECT_TYPE/PERSON` and this `exclusion_rule` specifies `info_types` as
+	//  `OBJECT_TYPE/PERSON/PASSPORT` with `image_containment_type` set to
+	//  `encloses`, then `OBJECT_TYPE/PERSON` findings will be excluded if they
+	//  are fully contained within the bounding box of an
+	//  `OBJECT_TYPE/PERSON/PASSPORT` finding.
 	InfoTypes []*InfoType `protobuf:"bytes,1,rep,name=info_types,json=infoTypes,proto3" json:"info_types,omitempty"`
 	// Specifies the required spatial relationship between the bounding boxes
 	// of the target finding and the context infoType findings.
@@ -6435,8 +6434,8 @@ type KeyValueMetadataLabel struct {
 	//
 	// Example:
 	//
-	//   - `MSIP_Label_122709e3-8f6b-4860-985f-7f722a94f61e_Enabled` (a Microsoft
-	//     Purview Information Protection key example)
+	// - `MSIP_Label_122709e3-8f6b-4860-985f-7f722a94f61e_Enabled` (a Microsoft
+	//   Purview Information Protection key example)
 	Key           string `protobuf:"bytes,1,opt,name=key,proto3" json:"key,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -6658,18 +6657,18 @@ type Container struct {
 	// The root of the container.
 	// Examples:
 	//
-	//   - For BigQuery table `project_id:dataset_id.table_id`, the root is
-	//     `dataset_id`
-	//   - For Cloud Storage file `gs://bucket/folder/filename.txt`, the root
-	//     is `gs://bucket`
+	// - For BigQuery table `project_id:dataset_id.table_id`, the root is
+	//  `dataset_id`
+	// - For Cloud Storage file `gs://bucket/folder/filename.txt`, the root
+	//  is `gs://bucket`
 	RootPath string `protobuf:"bytes,4,opt,name=root_path,json=rootPath,proto3" json:"root_path,omitempty"`
 	// The rest of the path after the root.
 	// Examples:
 	//
-	//   - For BigQuery table `project_id:dataset_id.table_id`, the relative path is
-	//     `table_id`
-	//   - For Cloud Storage file `gs://bucket/folder/filename.txt`, the relative
-	//     path is `folder/filename.txt`
+	// - For BigQuery table `project_id:dataset_id.table_id`, the relative path is
+	//  `table_id`
+	// - For Cloud Storage file `gs://bucket/folder/filename.txt`, the relative
+	//  path is `folder/filename.txt`
 	RelativePath string `protobuf:"bytes,5,opt,name=relative_path,json=relativePath,proto3" json:"relative_path,omitempty"`
 	// Findings container modification timestamp, if applicable. For Cloud
 	// Storage, this field contains the last file modification timestamp. For a
@@ -6947,16 +6946,16 @@ type RedactImageRequest struct {
 	// processing
 	// location](https://docs.cloud.google.com/sensitive-data-protection/docs/specifying-location):
 	//
-	//   - Projects scope, location specified:
-	//     `projects/{project_id}/locations/{location_id}`
-	//   - Projects scope, no location specified (defaults to global):
-	//     `projects/{project_id}`
+	// + Projects scope, location specified:
+	//   `projects/{project_id}/locations/{location_id}`
+	// + Projects scope, no location specified (defaults to global):
+	//   `projects/{project_id}`
 	//
 	// The following example `parent` string specifies a parent project with the
 	// identifier `example-project`, and specifies the `europe-west3` location
 	// for processing data:
 	//
-	//	parent=projects/example-project/locations/europe-west3
+	//     parent=projects/example-project/locations/europe-west3
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Deprecated. This field has no effect.
 	LocationId string `protobuf:"bytes,8,opt,name=location_id,json=locationId,proto3" json:"location_id,omitempty"`
@@ -6976,9 +6975,9 @@ type RedactImageRequest struct {
 	// The merge behavior is as follows:
 	//
 	//   - Singular field: The main field's value replaces the value of the
-	//     corresponding field in the template.
+	//   corresponding field in the template.
 	//   - Repeated fields: The field values are appended to the list defined in
-	//     the template.
+	//   the template.
 	//   - Sub-messages and groups: The fields are recursively merged.
 	InspectTemplate string `protobuf:"bytes,9,opt,name=inspect_template,json=inspectTemplate,proto3" json:"inspect_template,omitempty"`
 	// The full resource name of the de-identification template to use. Settings
@@ -7215,16 +7214,16 @@ type DeidentifyContentRequest struct {
 	// processing
 	// location](https://docs.cloud.google.com/sensitive-data-protection/docs/specifying-location):
 	//
-	//   - Projects scope, location specified:
-	//     `projects/{project_id}/locations/{location_id}`
-	//   - Projects scope, no location specified (defaults to global):
-	//     `projects/{project_id}`
+	// + Projects scope, location specified:
+	//   `projects/{project_id}/locations/{location_id}`
+	// + Projects scope, no location specified (defaults to global):
+	//   `projects/{project_id}`
 	//
 	// The following example `parent` string specifies a parent project with the
 	// identifier `example-project`, and specifies the `europe-west3` location
 	// for processing data:
 	//
-	//	parent=projects/example-project/locations/europe-west3
+	//     parent=projects/example-project/locations/europe-west3
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Configuration for the de-identification of the content item.
 	// Items specified here will override the template referenced by the
@@ -7404,16 +7403,16 @@ type ReidentifyContentRequest struct {
 	// processing
 	// location](https://docs.cloud.google.com/sensitive-data-protection/docs/specifying-location):
 	//
-	//   - Projects scope, location specified:
-	//     `projects/{project_id}/locations/{location_id}`
-	//   - Projects scope, no location specified (defaults to global):
-	//     `projects/{project_id}`
+	// + Projects scope, location specified:
+	//   `projects/{project_id}/locations/{location_id}`
+	// + Projects scope, no location specified (defaults to global):
+	//   `projects/{project_id}`
 	//
 	// The following example `parent` string specifies a parent project with the
 	// identifier `example-project`, and specifies the `europe-west3` location
 	// for processing data:
 	//
-	//	parent=projects/example-project/locations/europe-west3
+	//     parent=projects/example-project/locations/europe-west3
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Configuration for the re-identification of the content item.
 	// This field shares the same proto message type that is used for
@@ -7423,8 +7422,8 @@ type ReidentifyContentRequest struct {
 	// reverse. This requires that only reversible transformations
 	// be provided here. The reversible transformations are:
 	//
-	//   - `CryptoDeterministicConfig`
-	//   - `CryptoReplaceFfxFpeConfig`
+	//  - `CryptoDeterministicConfig`
+	//  - `CryptoReplaceFfxFpeConfig`
 	ReidentifyConfig *DeidentifyConfig `protobuf:"bytes,2,opt,name=reidentify_config,json=reidentifyConfig,proto3" json:"reidentify_config,omitempty"`
 	// Configuration for the inspector.
 	InspectConfig *InspectConfig `protobuf:"bytes,3,opt,name=inspect_config,json=inspectConfig,proto3" json:"inspect_config,omitempty"`
@@ -7593,16 +7592,16 @@ type InspectContentRequest struct {
 	// processing
 	// location](https://docs.cloud.google.com/sensitive-data-protection/docs/specifying-location):
 	//
-	//   - Projects scope, location specified:
-	//     `projects/{project_id}/locations/{location_id}`
-	//   - Projects scope, no location specified (defaults to global):
-	//     `projects/{project_id}`
+	// + Projects scope, location specified:
+	//   `projects/{project_id}/locations/{location_id}`
+	// + Projects scope, no location specified (defaults to global):
+	//   `projects/{project_id}`
 	//
 	// The following example `parent` string specifies a parent project with the
 	// identifier `example-project`, and specifies the `europe-west3` location
 	// for processing data:
 	//
-	//	parent=projects/example-project/locations/europe-west3
+	//     parent=projects/example-project/locations/europe-west3
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Configuration for the inspector. What specified here will override
 	// the template referenced by the inspect_template_name argument.
@@ -8701,7 +8700,7 @@ type ListInfoTypesRequest struct {
 	//
 	// The format of this value is as follows:
 	//
-	//	`locations/{location_id}`
+	//     `locations/{location_id}`
 	Parent string `protobuf:"bytes,4,opt,name=parent,proto3" json:"parent,omitempty"`
 	// BCP-47 language code for localized infoType friendly
 	// names. If omitted, or if localized strings are not available,
@@ -11260,7 +11259,7 @@ type CryptoReplaceFfxFpeConfig_CustomAlphabet struct {
 	// This must be encoded as ASCII.
 	// The order of characters does not matter.
 	// The full list of allowed characters is:
-	// “0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz~`!@#$%^&*()_-+={[}]|\:;"'<,>.?/“
+	// ``0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz~`!@#$%^&*()_-+={[}]|\:;"'<,>.?/``
 	CustomAlphabet string `protobuf:"bytes,5,opt,name=custom_alphabet,json=customAlphabet,proto3,oneof"`
 }
 
@@ -12152,11 +12151,11 @@ type TransformationDescription struct {
 	// to determine whether or not to apply this transformation.
 	//
 	// Examples:
-	//   - (age_field > 85)
-	//   - (age_field <= 18)
-	//   - (zip_field exists)
-	//   - (zip_field == 01234) && (city_field != "Springville")
-	//   - (zip_field == 01234) && (age_field <= 18) && (city_field exists)
+	//     * (age_field > 85)
+	//     * (age_field <= 18)
+	//     * (zip_field exists)
+	//     * (zip_field == 01234) && (city_field != "Springville")
+	//     * (zip_field == 01234) && (age_field <= 18) && (city_field exists)
 	Condition string `protobuf:"bytes,3,opt,name=condition,proto3" json:"condition,omitempty"`
 	// Set if the transformation was limited to a specific `InfoType`.
 	InfoType      *InfoType `protobuf:"bytes,4,opt,name=info_type,json=infoType,proto3" json:"info_type,omitempty"`
@@ -13460,20 +13459,20 @@ type CreateInspectTemplateRequest struct {
 	// (project or organization) and whether you have [specified a processing
 	// location](https://docs.cloud.google.com/sensitive-data-protection/docs/specifying-location):
 	//
-	//   - Projects scope, location specified:
-	//     `projects/{project_id}/locations/{location_id}`
-	//   - Projects scope, no location specified (defaults to global):
-	//     `projects/{project_id}`
-	//   - Organizations scope, location specified:
-	//     `organizations/{org_id}/locations/{location_id}`
-	//   - Organizations scope, no location specified (defaults to global):
-	//     `organizations/{org_id}`
+	// + Projects scope, location specified:
+	//   `projects/{project_id}/locations/{location_id}`
+	// + Projects scope, no location specified (defaults to global):
+	//   `projects/{project_id}`
+	// + Organizations scope, location specified:
+	//   `organizations/{org_id}/locations/{location_id}`
+	// + Organizations scope, no location specified (defaults to global):
+	//   `organizations/{org_id}`
 	//
 	// The following example `parent` string specifies a parent project with the
 	// identifier `example-project`, and specifies the `europe-west3` location
 	// for processing data:
 	//
-	//	parent=projects/example-project/locations/europe-west3
+	//     parent=projects/example-project/locations/europe-west3
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Required. The InspectTemplate to create.
 	InspectTemplate *InspectTemplate `protobuf:"bytes,2,opt,name=inspect_template,json=inspectTemplate,proto3" json:"inspect_template,omitempty"`
@@ -13669,20 +13668,20 @@ type ListInspectTemplatesRequest struct {
 	// (project or organization) and whether you have [specified a processing
 	// location](https://docs.cloud.google.com/sensitive-data-protection/docs/specifying-location):
 	//
-	//   - Projects scope, location specified:
-	//     `projects/{project_id}/locations/{location_id}`
-	//   - Projects scope, no location specified (defaults to global):
-	//     `projects/{project_id}`
-	//   - Organizations scope, location specified:
-	//     `organizations/{org_id}/locations/{location_id}`
-	//   - Organizations scope, no location specified (defaults to global):
-	//     `organizations/{org_id}`
+	// + Projects scope, location specified:
+	//   `projects/{project_id}/locations/{location_id}`
+	// + Projects scope, no location specified (defaults to global):
+	//   `projects/{project_id}`
+	// + Organizations scope, location specified:
+	//   `organizations/{org_id}/locations/{location_id}`
+	// + Organizations scope, no location specified (defaults to global):
+	//   `organizations/{org_id}`
 	//
 	// The following example `parent` string specifies a parent project with the
 	// identifier `example-project`, and specifies the `europe-west3` location
 	// for processing data:
 	//
-	//	parent=projects/example-project/locations/europe-west3
+	//     parent=projects/example-project/locations/europe-west3
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Page token to continue retrieval. Comes from the previous call
 	// to `ListInspectTemplates`.
@@ -13888,16 +13887,16 @@ type CreateJobTriggerRequest struct {
 	// processing
 	// location](https://docs.cloud.google.com/sensitive-data-protection/docs/specifying-location):
 	//
-	//   - Projects scope, location specified:
-	//     `projects/{project_id}/locations/{location_id}`
-	//   - Projects scope, no location specified (defaults to global):
-	//     `projects/{project_id}`
+	// + Projects scope, location specified:
+	//   `projects/{project_id}/locations/{location_id}`
+	// + Projects scope, no location specified (defaults to global):
+	//   `projects/{project_id}`
 	//
 	// The following example `parent` string specifies a parent project with the
 	// identifier `example-project`, and specifies the `europe-west3` location
 	// for processing data:
 	//
-	//	parent=projects/example-project/locations/europe-west3
+	//     parent=projects/example-project/locations/europe-west3
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Required. The JobTrigger to create.
 	JobTrigger *JobTrigger `protobuf:"bytes,2,opt,name=job_trigger,json=jobTrigger,proto3" json:"job_trigger,omitempty"`
@@ -14137,16 +14136,16 @@ type CreateDiscoveryConfigRequest struct {
 	// The format of this value varies depending on the scope of the request
 	// (project or organization):
 	//
-	//   - Projects scope:
-	//     `projects/{project_id}/locations/{location_id}`
-	//   - Organizations scope:
-	//     `organizations/{org_id}/locations/{location_id}`
+	// + Projects scope:
+	//   `projects/{project_id}/locations/{location_id}`
+	// + Organizations scope:
+	//   `organizations/{org_id}/locations/{location_id}`
 	//
 	// The following example `parent` string specifies a parent project with the
 	// identifier `example-project`, and specifies the `europe-west3` location
 	// for processing data:
 	//
-	//	parent=projects/example-project/locations/europe-west3
+	//     parent=projects/example-project/locations/europe-west3
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Required. The DiscoveryConfig to create.
 	DiscoveryConfig *DiscoveryConfig `protobuf:"bytes,2,opt,name=discovery_config,json=discoveryConfig,proto3" json:"discovery_config,omitempty"`
@@ -14334,7 +14333,7 @@ type ListDiscoveryConfigsRequest struct {
 	// identifier `example-project`, and specifies the `europe-west3` location
 	// for processing data:
 	//
-	//	parent=projects/example-project/locations/europe-west3
+	//     parent=projects/example-project/locations/europe-west3
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Page token to continue retrieval. Comes from the previous call
 	// to ListDiscoveryConfigs. `order_by` field must not
@@ -14531,16 +14530,16 @@ type CreateDlpJobRequest struct {
 	// processing
 	// location](https://docs.cloud.google.com/sensitive-data-protection/docs/specifying-location):
 	//
-	//   - Projects scope, location specified:
-	//     `projects/{project_id}/locations/{location_id}`
-	//   - Projects scope, no location specified (defaults to global):
-	//     `projects/{project_id}`
+	// + Projects scope, location specified:
+	//   `projects/{project_id}/locations/{location_id}`
+	// + Projects scope, no location specified (defaults to global):
+	//   `projects/{project_id}`
 	//
 	// The following example `parent` string specifies a parent project with the
 	// identifier `example-project`, and specifies the `europe-west3` location
 	// for processing data:
 	//
-	//	parent=projects/example-project/locations/europe-west3
+	//     parent=projects/example-project/locations/europe-west3
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// The configuration details for the specific type of job to run.
 	//
@@ -14664,16 +14663,16 @@ type ListJobTriggersRequest struct {
 	// processing
 	// location](https://docs.cloud.google.com/sensitive-data-protection/docs/specifying-location):
 	//
-	//   - Projects scope, location specified:
-	//     `projects/{project_id}/locations/{location_id}`
-	//   - Projects scope, no location specified (defaults to global):
-	//     `projects/{project_id}`
+	// + Projects scope, location specified:
+	//   `projects/{project_id}/locations/{location_id}`
+	// + Projects scope, no location specified (defaults to global):
+	//   `projects/{project_id}`
 	//
 	// The following example `parent` string specifies a parent project with the
 	// identifier `example-project`, and specifies the `europe-west3` location
 	// for processing data:
 	//
-	//	parent=projects/example-project/locations/europe-west3
+	//     parent=projects/example-project/locations/europe-west3
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Page token to continue retrieval. Comes from the previous call
 	// to ListJobTriggers. `order_by` field must not
@@ -14706,12 +14705,11 @@ type ListJobTriggersRequest struct {
 	// sequence of restrictions implicitly uses `AND`.
 	// * A restriction has the form of `{field} {operator} {value}`.
 	// * Supported fields/values for inspect triggers:
-	//   - `status` - HEALTHY|PAUSED|CANCELLED
-	//   - `inspected_storage` - DATASTORE|CLOUD_STORAGE|BIGQUERY
-	//   - 'last_run_time` - RFC 3339 formatted timestamp, surrounded by
+	//     - `status` - HEALTHY|PAUSED|CANCELLED
+	//     - `inspected_storage` - DATASTORE|CLOUD_STORAGE|BIGQUERY
+	//     - 'last_run_time` - RFC 3339 formatted timestamp, surrounded by
 	//     quotation marks. Nanoseconds are ignored.
-	//   - 'error_count' - Number of errors that have occurred while running.
-	//
+	//     - 'error_count' - Number of errors that have occurred while running.
 	// * The operator must be `=` or `!=` for status and inspected_storage.
 	//
 	// The syntax is based on https://google.aip.dev/160.
@@ -17767,8 +17765,8 @@ type FileStoreCollection struct {
 	// Optional. To be included in the collection, a resource must meet all of the
 	// following requirements:
 	//
-	//   - If tag filters are provided, match all provided tag filters.
-	//   - If one or more patterns are specified, match at least one pattern.
+	//  - If tag filters are provided, match all provided tag filters.
+	//  - If one or more patterns are specified, match at least one pattern.
 	//
 	// For a resource to match the tag filters, the resource must have all of the
 	// provided tags attached. Tags refer to Resource Manager tags bound to the
@@ -20186,16 +20184,16 @@ type ListDlpJobsRequest struct {
 	// processing
 	// location](https://docs.cloud.google.com/sensitive-data-protection/docs/specifying-location):
 	//
-	//   - Projects scope, location specified:
-	//     `projects/{project_id}/locations/{location_id}`
-	//   - Projects scope, no location specified (defaults to global):
-	//     `projects/{project_id}`
+	// + Projects scope, location specified:
+	//   `projects/{project_id}/locations/{location_id}`
+	// + Projects scope, no location specified (defaults to global):
+	//   `projects/{project_id}`
 	//
 	// The following example `parent` string specifies a parent project with the
 	// identifier `example-project`, and specifies the `europe-west3` location
 	// for processing data:
 	//
-	//	parent=projects/example-project/locations/europe-west3
+	//     parent=projects/example-project/locations/europe-west3
 	Parent string `protobuf:"bytes,4,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Allows filtering.
 	//
@@ -20206,17 +20204,15 @@ type ListDlpJobsRequest struct {
 	// sequence of restrictions implicitly uses `AND`.
 	// * A restriction has the form of `{field} {operator} {value}`.
 	// * Supported fields/values for inspect jobs:
-	//   - `state` - PENDING|RUNNING|CANCELED|FINISHED|FAILED
-	//   - `inspected_storage` - DATASTORE|CLOUD_STORAGE|BIGQUERY
-	//   - `trigger_name` - The name of the trigger that created the job.
-	//   - 'end_time` - Corresponds to the time the job finished.
-	//   - 'start_time` - Corresponds to the time the job finished.
-	//
+	//     - `state` - PENDING|RUNNING|CANCELED|FINISHED|FAILED
+	//     - `inspected_storage` - DATASTORE|CLOUD_STORAGE|BIGQUERY
+	//     - `trigger_name` - The name of the trigger that created the job.
+	//     - 'end_time` - Corresponds to the time the job finished.
+	//     - 'start_time` - Corresponds to the time the job finished.
 	// * Supported fields for risk analysis jobs:
-	//   - `state` - RUNNING|CANCELED|FINISHED|FAILED
-	//   - 'end_time` - Corresponds to the time the job finished.
-	//   - 'start_time` - Corresponds to the time the job finished.
-	//
+	//     - `state` - RUNNING|CANCELED|FINISHED|FAILED
+	//     - 'end_time` - Corresponds to the time the job finished.
+	//     - 'start_time` - Corresponds to the time the job finished.
 	// * The operator must be `=` or `!=`.
 	//
 	// The syntax is based on https://google.aip.dev/160.
@@ -20537,20 +20533,20 @@ type CreateDeidentifyTemplateRequest struct {
 	// (project or organization) and whether you have [specified a processing
 	// location](https://docs.cloud.google.com/sensitive-data-protection/docs/specifying-location):
 	//
-	//   - Projects scope, location specified:
-	//     `projects/{project_id}/locations/{location_id}`
-	//   - Projects scope, no location specified (defaults to global):
-	//     `projects/{project_id}`
-	//   - Organizations scope, location specified:
-	//     `organizations/{org_id}/locations/{location_id}`
-	//   - Organizations scope, no location specified (defaults to global):
-	//     `organizations/{org_id}`
+	// + Projects scope, location specified:
+	//   `projects/{project_id}/locations/{location_id}`
+	// + Projects scope, no location specified (defaults to global):
+	//   `projects/{project_id}`
+	// + Organizations scope, location specified:
+	//   `organizations/{org_id}/locations/{location_id}`
+	// + Organizations scope, no location specified (defaults to global):
+	//   `organizations/{org_id}`
 	//
 	// The following example `parent` string specifies a parent project with the
 	// identifier `example-project`, and specifies the `europe-west3` location
 	// for processing data:
 	//
-	//	parent=projects/example-project/locations/europe-west3
+	//     parent=projects/example-project/locations/europe-west3
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Required. The DeidentifyTemplate to create.
 	DeidentifyTemplate *DeidentifyTemplate `protobuf:"bytes,2,opt,name=deidentify_template,json=deidentifyTemplate,proto3" json:"deidentify_template,omitempty"`
@@ -20747,20 +20743,20 @@ type ListDeidentifyTemplatesRequest struct {
 	// (project or organization) and whether you have [specified a processing
 	// location](https://docs.cloud.google.com/sensitive-data-protection/docs/specifying-location):
 	//
-	//   - Projects scope, location specified:
-	//     `projects/{project_id}/locations/{location_id}`
-	//   - Projects scope, no location specified (defaults to global):
-	//     `projects/{project_id}`
-	//   - Organizations scope, location specified:
-	//     `organizations/{org_id}/locations/{location_id}`
-	//   - Organizations scope, no location specified (defaults to global):
-	//     `organizations/{org_id}`
+	// + Projects scope, location specified:
+	//   `projects/{project_id}/locations/{location_id}`
+	// + Projects scope, no location specified (defaults to global):
+	//   `projects/{project_id}`
+	// + Organizations scope, location specified:
+	//   `organizations/{org_id}/locations/{location_id}`
+	// + Organizations scope, no location specified (defaults to global):
+	//   `organizations/{org_id}`
 	//
 	// The following example `parent` string specifies a parent project with the
 	// identifier `example-project`, and specifies the `europe-west3` location
 	// for processing data:
 	//
-	//	parent=projects/example-project/locations/europe-west3
+	//     parent=projects/example-project/locations/europe-west3
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Page token to continue retrieval. Comes from the previous call
 	// to `ListDeidentifyTemplates`.
@@ -21475,20 +21471,20 @@ type CreateStoredInfoTypeRequest struct {
 	// (project or organization) and whether you have [specified a processing
 	// location](https://docs.cloud.google.com/sensitive-data-protection/docs/specifying-location):
 	//
-	//   - Projects scope, location specified:
-	//     `projects/{project_id}/locations/{location_id}`
-	//   - Projects scope, no location specified (defaults to global):
-	//     `projects/{project_id}`
-	//   - Organizations scope, location specified:
-	//     `organizations/{org_id}/locations/{location_id}`
-	//   - Organizations scope, no location specified (defaults to global):
-	//     `organizations/{org_id}`
+	// + Projects scope, location specified:
+	//   `projects/{project_id}/locations/{location_id}`
+	// + Projects scope, no location specified (defaults to global):
+	//   `projects/{project_id}`
+	// + Organizations scope, location specified:
+	//   `organizations/{org_id}/locations/{location_id}`
+	// + Organizations scope, no location specified (defaults to global):
+	//   `organizations/{org_id}`
 	//
 	// The following example `parent` string specifies a parent project with the
 	// identifier `example-project`, and specifies the `europe-west3` location
 	// for processing data:
 	//
-	//	parent=projects/example-project/locations/europe-west3
+	//     parent=projects/example-project/locations/europe-west3
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Required. Configuration of the storedInfoType to create.
 	Config *StoredInfoTypeConfig `protobuf:"bytes,2,opt,name=config,proto3" json:"config,omitempty"`
@@ -21686,16 +21682,16 @@ type ListStoredInfoTypesRequest struct {
 	// (project or organization) and whether you have [specified a processing
 	// location](https://docs.cloud.google.com/sensitive-data-protection/docs/specifying-location):
 	//
-	//   - Projects scope, location specified:
-	//     `projects/{project_id}/locations/{location_id}`
-	//   - Projects scope, no location specified (defaults to global):
-	//     `projects/{project_id}`
+	// + Projects scope, location specified:
+	//   `projects/{project_id}/locations/{location_id}`
+	// + Projects scope, no location specified (defaults to global):
+	//   `projects/{project_id}`
 	//
 	// The following example `parent` string specifies a parent project with the
 	// identifier `example-project`, and specifies the `europe-west3` location
 	// for processing data:
 	//
-	//	parent=projects/example-project/locations/europe-west3
+	//     parent=projects/example-project/locations/europe-west3
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Page token to continue retrieval. Comes from the previous call
 	// to `ListStoredInfoTypes`.
@@ -22445,11 +22441,11 @@ type ListProjectDataProfilesRequest struct {
 	//
 	// Supported fields:
 	//
-	//   - `project_id`: Google Cloud project ID
-	//   - `sensitivity_level`: How sensitive the data in a project is, at most
-	//   - `data_risk_level`: How much risk is associated with this data
-	//   - `profile_last_generated`: Date and time (in epoch seconds) the profile
-	//     was last generated
+	// - `project_id`: Google Cloud project ID
+	// - `sensitivity_level`: How sensitive the data in a project is, at most
+	// - `data_risk_level`: How much risk is associated with this data
+	// - `profile_last_generated`: Date and time (in epoch seconds) the profile
+	//   was last generated
 	OrderBy string `protobuf:"bytes,4,opt,name=order_by,json=orderBy,proto3" json:"order_by,omitempty"`
 	// Allows filtering.
 	//
@@ -22460,15 +22456,15 @@ type ListProjectDataProfilesRequest struct {
 	// sequence of restrictions implicitly uses `AND`.
 	// * A restriction has the form of `{field} {operator} {value}`.
 	// * Supported fields:
-	//   - `project_id`: the Google Cloud project ID
-	//   - `sensitivity_level`: HIGH|MODERATE|LOW
-	//   - `data_risk_level`: HIGH|MODERATE|LOW
-	//   - `status_code`: an RPC status code as defined in
+	//     - `project_id`: the Google Cloud project ID
+	//     - `sensitivity_level`: HIGH|MODERATE|LOW
+	//     - `data_risk_level`: HIGH|MODERATE|LOW
+	//     - `status_code`: an RPC status code as defined in
 	//     https://github.com/googleapis/googleapis/blob/master/google/rpc/code.proto
-	//   - `profile_last_generated`: Date and time the profile was last
-	//     generated
-	//   - The operator must be `=` or `!=`. The `profile_last_generated` filter
-	//     also supports `<` and `>`.
+	//     - `profile_last_generated`: Date and time the profile was last
+	//       generated
+	// * The operator must be `=` or `!=`. The `profile_last_generated` filter
+	//   also supports `<` and `>`.
 	//
 	// The syntax is based on https://google.aip.dev/160.
 	//
@@ -22648,19 +22644,19 @@ type ListTableDataProfilesRequest struct {
 	// sequence of restrictions implicitly uses `AND`.
 	// * A restriction has the form of `{field} {operator} {value}`.
 	// * Supported fields:
-	//   - `project_id`: The Google Cloud project ID
-	//   - `dataset_id`: The BigQuery dataset ID
-	//   - `table_id`: The ID of the BigQuery table
-	//   - `sensitivity_level`: HIGH|MODERATE|LOW
-	//   - `data_risk_level`: HIGH|MODERATE|LOW
-	//   - `resource_visibility`: PUBLIC|RESTRICTED
-	//   - `status_code`: an RPC status code as defined in
+	//     - `project_id`: The Google Cloud project ID
+	//     - `dataset_id`: The BigQuery dataset ID
+	//     - `table_id`: The ID of the BigQuery table
+	//     - `sensitivity_level`: HIGH|MODERATE|LOW
+	//     - `data_risk_level`: HIGH|MODERATE|LOW
+	//     - `resource_visibility`: PUBLIC|RESTRICTED
+	//     - `status_code`: an RPC status code as defined in
 	//     https://github.com/googleapis/googleapis/blob/master/google/rpc/code.proto
-	//   - `profile_last_generated`: Date and time the profile was last
-	//     generated
+	//     - `profile_last_generated`: Date and time the profile was last
+	//       generated
 	//
-	//   - The operator must be `=` or `!=`. The `profile_last_generated` filter
-	//     also supports `<` and `>`.
+	// * The operator must be `=` or `!=`. The `profile_last_generated` filter
+	//   also supports `<` and `>`.
 	//
 	// The syntax is based on https://google.aip.dev/160.
 	//
@@ -22839,22 +22835,22 @@ type ListColumnDataProfilesRequest struct {
 	// sequence of restrictions implicitly uses `AND`.
 	// * A restriction has the form of `{field} {operator} {value}`.
 	// * Supported fields:
-	//   - `table_data_profile_name`: The name of the related table data
+	//     - `table_data_profile_name`: The name of the related table data
 	//     profile
-	//   - `project_id`: The Google Cloud project ID (REQUIRED)
-	//   - `dataset_id`: The BigQuery dataset ID (REQUIRED)
-	//   - `table_id`: The BigQuery table ID (REQUIRED)
-	//   - `field_id`: The ID of the BigQuery field
-	//   - `info_type`: The infotype detected in the resource
-	//   - `sensitivity_level`: HIGH|MEDIUM|LOW
-	//   - `data_risk_level`: How much risk is associated with this data
-	//   - `status_code`: An RPC status code as defined in
+	//     - `project_id`: The Google Cloud project ID (REQUIRED)
+	//     - `dataset_id`: The BigQuery dataset ID (REQUIRED)
+	//     - `table_id`: The BigQuery table ID (REQUIRED)
+	//     - `field_id`: The ID of the BigQuery field
+	//     - `info_type`: The infotype detected in the resource
+	//     - `sensitivity_level`: HIGH|MEDIUM|LOW
+	//     - `data_risk_level`: How much risk is associated with this data
+	//     - `status_code`: An RPC status code as defined in
 	//     https://github.com/googleapis/googleapis/blob/master/google/rpc/code.proto
-	//   - `profile_last_generated`: Date and time the profile was last
-	//     generated
-	//   - The operator must be `=` for project_id, dataset_id, and table_id. Other
-	//     filters also support `!=`. The `profile_last_generated` filter also
-	//     supports `<` and `>`.
+	//     - `profile_last_generated`: Date and time the profile was last
+	//       generated
+	// * The operator must be `=` for project_id, dataset_id, and table_id. Other
+	//   filters also support `!=`. The `profile_last_generated` filter also
+	//   supports `<` and `>`.
 	//
 	// The syntax is based on https://google.aip.dev/160.
 	//
@@ -24029,8 +24025,8 @@ type FileStoreDataProfile struct {
 	// Currently used attributes:
 	//
 	// * customer_managed_encryption: boolean
-	//   - true: the resource is encrypted with a customer-managed key.
-	//   - false: the resource is encrypted with a provider-managed key.
+	//     - true: the resource is encrypted with a customer-managed key.
+	//     - false: the resource is encrypted with a provider-managed key.
 	ResourceAttributes map[string]*Value `protobuf:"bytes,17,rep,name=resource_attributes,json=resourceAttributes,proto3" json:"resource_attributes,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// The labels applied to the resource at the time the profile was generated.
 	ResourceLabels map[string]string `protobuf:"bytes,18,rep,name=resource_labels,json=resourceLabels,proto3" json:"resource_labels,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
@@ -24879,23 +24875,23 @@ type ListFileStoreDataProfilesRequest struct {
 	// sequence of restrictions implicitly uses `AND`.
 	// * A restriction has the form of `{field} {operator} {value}`.
 	// * Supported fields:
-	//   - `project_id`: The Google Cloud project ID
-	//   - `account_id`: The AWS account ID
-	//   - `file_store_path`: The path like "gs://bucket"
-	//   - `data_source_type`: The profile's data source type, like
+	//     - `project_id`: The Google Cloud project ID
+	//     - `account_id`: The AWS account ID
+	//     - `file_store_path`: The path like "gs://bucket"
+	//     - `data_source_type`: The profile's data source type, like
 	//     "google/storage/bucket"
-	//   - `data_storage_location`: The location where the file store's data is
+	//     - `data_storage_location`: The location where the file store's data is
 	//     stored, like "us-central1"
-	//   - `sensitivity_level`: HIGH|MODERATE|LOW
-	//   - `data_risk_level`: HIGH|MODERATE|LOW
-	//   - `resource_visibility`: PUBLIC|RESTRICTED
-	//   - `status_code`: an RPC status code as defined in
+	//     - `sensitivity_level`: HIGH|MODERATE|LOW
+	//     - `data_risk_level`: HIGH|MODERATE|LOW
+	//     - `resource_visibility`: PUBLIC|RESTRICTED
+	//     - `status_code`: an RPC status code as defined in
 	//     https://github.com/googleapis/googleapis/blob/master/google/rpc/code.proto
-	//   - `profile_last_generated`: Date and time the profile was last
-	//     generated
+	//     - `profile_last_generated`: Date and time the profile was last
+	//       generated
 	//
-	//   - The operator must be `=` or `!=`. The `profile_last_generated` filter
-	//     also supports `<` and `>`.
+	// * The operator must be `=` or `!=`. The `profile_last_generated` filter
+	//   also supports `<` and `>`.
 	//
 	// The syntax is based on https://google.aip.dev/160.
 	//
@@ -25298,10 +25294,10 @@ type CreateConnectionRequest struct {
 	// The format of this value varies depending on the scope of the request
 	// (project or organization):
 	//
-	//   - Projects scope:
-	//     `projects/{project_id}/locations/{location_id}`
-	//   - Organizations scope:
-	//     `organizations/{org_id}/locations/{location_id}`
+	// + Projects scope:
+	//   `projects/{project_id}/locations/{location_id}`
+	// + Organizations scope:
+	//   `organizations/{org_id}/locations/{location_id}`
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Required. The connection resource.
 	Connection    *Connection `protobuf:"bytes,2,opt,name=connection,proto3" json:"connection,omitempty"`
@@ -26442,17 +26438,15 @@ type CreateContentPolicyRequest struct {
 	// The format of this value varies depending on the scope of the request
 	// (project):
 	//
-	//   - Projects scope:
-	//     `projects/{project_id}/locations/{location_id}`
+	// + Projects scope:
+	//   `projects/{project_id}/locations/{location_id}`
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Required. The content_policy resource.
 	ContentPolicy *ContentPolicy `protobuf:"bytes,2,opt,name=content_policy,json=contentPolicy,proto3" json:"content_policy,omitempty"`
 	// Optional. The content policy ID can contain uppercase and lowercase
 	// letters, numbers, and hyphens; that is, it must match the regular
 	// expression:
-	//
-	//	`[a-zA-Z\d-_]+`.
-	//
+	//   `[a-zA-Z\d-_]+`.
 	// The maximum length is 100 characters. If empty, the system will generate
 	// a random id.
 	ContentPolicyId string `protobuf:"bytes,3,opt,name=content_policy_id,json=contentPolicyId,proto3" json:"content_policy_id,omitempty"`
@@ -28598,11 +28592,9 @@ type AnalyzeDataSourceRiskDetails_KMapEstimationResult struct {
 	// The intervals [min_anonymity, max_anonymity] do not overlap. If a value
 	// doesn't correspond to any such interval, the associated frequency is
 	// zero. For example, the following records:
-	//
-	//	{min_anonymity: 1, max_anonymity: 1, frequency: 17}
-	//	{min_anonymity: 2, max_anonymity: 3, frequency: 42}
-	//	{min_anonymity: 5, max_anonymity: 10, frequency: 99}
-	//
+	//   {min_anonymity: 1, max_anonymity: 1, frequency: 17}
+	//   {min_anonymity: 2, max_anonymity: 3, frequency: 42}
+	//   {min_anonymity: 5, max_anonymity: 10, frequency: 99}
 	// mean that there are no record with an estimated anonymity of 4, 5, or
 	// larger than 10.
 	KMapEstimationHistogram []*AnalyzeDataSourceRiskDetails_KMapEstimationResult_KMapEstimationHistogramBucket `protobuf:"bytes,1,rep,name=k_map_estimation_histogram,json=kMapEstimationHistogram,proto3" json:"k_map_estimation_histogram,omitempty"`
@@ -28654,11 +28646,9 @@ type AnalyzeDataSourceRiskDetails_DeltaPresenceEstimationResult struct {
 	// The intervals [min_probability, max_probability) do not overlap. If a
 	// value doesn't correspond to any such interval, the associated frequency
 	// is zero. For example, the following records:
-	//
-	//	{min_probability: 0, max_probability: 0.1, frequency: 17}
-	//	{min_probability: 0.2, max_probability: 0.3, frequency: 42}
-	//	{min_probability: 0.3, max_probability: 0.4, frequency: 99}
-	//
+	//   {min_probability: 0, max_probability: 0.1, frequency: 17}
+	//   {min_probability: 0.2, max_probability: 0.3, frequency: 42}
+	//   {min_probability: 0.3, max_probability: 0.4, frequency: 99}
 	// mean that there are no record with an estimated probability in [0.1, 0.2)
 	// nor larger or equal to 0.4.
 	DeltaPresenceEstimationHistogram []*AnalyzeDataSourceRiskDetails_DeltaPresenceEstimationResult_DeltaPresenceEstimationHistogramBucket `protobuf:"bytes,1,rep,name=delta_presence_estimation_histogram,json=deltaPresenceEstimationHistogram,proto3" json:"delta_presence_estimation_histogram,omitempty"`
@@ -30565,41 +30555,41 @@ type Action_Deidentify struct {
 	// Key use cases:
 	//
 	// * **Auditing and compliance**
-	//   - Provides a verifiable audit trail of de-identification activities,
+	//     * Provides a verifiable audit trail of de-identification activities,
 	//     which is crucial for meeting regulatory requirements and internal
 	//     data governance policies.
-	//   - Logs what data was transformed, what transformations were applied,
+	//     * Logs what data was transformed, what transformations were applied,
 	//     when they occurred, and their success status. This helps
 	//     demonstrate accountability and due diligence in protecting
 	//     sensitive data.
 	//
 	// * **Troubleshooting and debugging**
-	//   - Offers detailed error messages and context if a transformation
+	//     * Offers detailed error messages and context if a transformation
 	//     fails. This information is useful for diagnosing and resolving
 	//     issues in the de-identification pipeline.
-	//   - Helps pinpoint the exact location and nature of failures, speeding
+	//     * Helps pinpoint the exact location and nature of failures, speeding
 	//     up the debugging process.
 	//
 	// * **Process verification and quality assurance**
-	//   - Allows users to confirm that de-identification rules and
+	//     * Allows users to confirm that de-identification rules and
 	//     transformations were applied correctly and consistently across
 	//     the dataset as intended.
-	//   - Helps in verifying the effectiveness of the chosen
+	//     * Helps in verifying the effectiveness of the chosen
 	//     de-identification strategies.
 	//
 	// * **Data lineage and impact analysis**
-	//   - Creates a record of how data elements were modified, contributing
+	//     * Creates a record of how data elements were modified, contributing
 	//     to data lineage. This is useful for understanding the provenance
 	//     of de-identified data.
-	//   - Aids in assessing the potential impact of de-identification choices
+	//     * Aids in assessing the potential impact of de-identification choices
 	//     on downstream analytical processes or data usability.
 	//
 	// * **Reporting and operational insights**
-	//   - You can analyze the metadata stored in a queryable BigQuery table
+	//     * You can analyze the metadata stored in a queryable BigQuery table
 	//     to generate reports on transformation success rates, common
 	//     error types, processing volumes (e.g., transformedBytes), and the
 	//     types of transformations applied.
-	//   - These insights can inform optimization of de-identification
+	//     * These insights can inform optimization of de-identification
 	//     configurations and resource planning.
 	//
 	// To take advantage of these benefits, set this configuration. The stored
@@ -30795,31 +30785,30 @@ type DataProfileAction_Export struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Store all profiles to BigQuery.
 	//
-	//   - The system will create a new dataset and table for you if none are
-	//     are provided. The dataset will be named
-	//     `sensitive_data_protection_discovery` and table will be named
-	//     `discovery_profiles`. This table will be placed in the same project as
-	//     the container project running the scan. After the first profile is
-	//     generated and the dataset and table are created, the discovery scan
-	//     configuration will be updated with the dataset and table names.
-	//   - See [Analyze data profiles stored in
-	//
+	// * The system will create a new dataset and table for you if none are
+	//   are provided. The dataset will be named
+	//   `sensitive_data_protection_discovery` and table will be named
+	//   `discovery_profiles`. This table will be placed in the same project as
+	//   the container project running the scan. After the first profile is
+	//   generated and the dataset and table are created, the discovery scan
+	//   configuration will be updated with the dataset and table names.
+	// * See [Analyze data profiles stored in
 	// BigQuery](https://docs.cloud.google.com/sensitive-data-protection/docs/analyze-data-profiles).
 	// * See [Sample queries for your BigQuery
 	// table](https://docs.cloud.google.com/sensitive-data-protection/docs/analyze-data-profiles#sample_sql_queries).
-	//   - Data is inserted using [streaming
-	//     insert](https://cloud.google.com/blog/products/bigquery/life-of-a-bigquery-streaming-insert)
-	//     and so data may be in the buffer for a period of time after the
-	//     profile has finished.
-	//   - The Pub/Sub notification is sent before the streaming buffer is
-	//     guaranteed to be written, so data may not be instantly
-	//     visible to queries by the time your topic receives the Pub/Sub
-	//     notification.
-	//   - The best practice is to use the same table for an entire organization
-	//     so that you can take advantage of the [provided Data Studio
-	//     reports](https://docs.cloud.google.com/sensitive-data-protection/docs/analyze-data-profiles#use_a_premade_report).
-	//     If you use VPC Service Controls to define security perimeters, then
-	//     you must use a separate table for each boundary.
+	// *  Data is inserted using [streaming
+	//    insert](https://cloud.google.com/blog/products/bigquery/life-of-a-bigquery-streaming-insert)
+	//    and so data may be in the buffer for a period of time after the
+	//    profile has finished.
+	//  * The Pub/Sub notification is sent before the streaming buffer is
+	//    guaranteed to be written, so data may not be instantly
+	//    visible to queries by the time your topic receives the Pub/Sub
+	//    notification.
+	//  * The best practice is to use the same table for an entire organization
+	//    so that you can take advantage of the [provided Data Studio
+	//    reports](https://docs.cloud.google.com/sensitive-data-protection/docs/analyze-data-profiles#use_a_premade_report).
+	//    If you use VPC Service Controls to define security perimeters, then
+	//    you must use a separate table for each boundary.
 	ProfileTable *BigQueryTable `protobuf:"bytes,1,opt,name=profile_table,json=profileTable,proto3" json:"profile_table,omitempty"`
 	// Store sample [data profile
 	// findings][google.privacy.dlp.v2.DataProfileFinding] in an existing table
