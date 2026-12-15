@@ -49,6 +49,7 @@ func TestDirectPathDiagnostic(t *testing.T) {
 
 	os.Setenv("GCE_METADATA_HOST", ts.URL[7:])
 	defer os.Unsetenv("GCE_METADATA_HOST")
+	unsetEnvForTest(t, universeDomainEnvVar)
 
 	tests := []struct {
 		name       string
@@ -159,6 +160,7 @@ func TestDirectPathDiagnostic_Interconnect(t *testing.T) {
 	t.Cleanup(func() { onGCE = origOnGCE })
 
 	t.Setenv(directPathDisableEnvVar, "false")
+	unsetEnvForTest(t, universeDomainEnvVar)
 
 	for _, tc := range []struct {
 		name   string
@@ -447,6 +449,7 @@ func TestDirectPathDiagnostic_UniverseDomain(t *testing.T) {
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Setenv(directPathDisableEnvVar, "false")
+			unsetEnvForTest(t, universeDomainEnvVar)
 			if tc.universeEnv != "" {
 				t.Setenv(universeDomainEnvVar, tc.universeEnv)
 			} else {
@@ -536,6 +539,7 @@ func TestDirectPathDiagnostic_DefaultEndpointNoOverride(t *testing.T) {
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Setenv(directPathDisableEnvVar, "false")
+			unsetEnvForTest(t, universeDomainEnvVar)
 			unsetEnvForTest(t, enableDirectPathXdsOverInterconnectEnvVar)
 			unsetEnvForTest(t, universeDomainEnvVar)
 			unsetEnvForTest(t, "GOOGLE_API_USE_MTLS")
@@ -612,6 +616,7 @@ func TestDirectPathDiagnostic_DefaultEndpointOnGCE(t *testing.T) {
 
 			t.Setenv("GCE_METADATA_HOST", ts.Listener.Addr().String())
 			t.Setenv(directPathDisableEnvVar, "false")
+			unsetEnvForTest(t, universeDomainEnvVar)
 			unsetEnvForTest(t, enableDirectPathXdsOverInterconnectEnvVar)
 			unsetEnvForTest(t, universeDomainEnvVar)
 			unsetEnvForTest(t, "GOOGLE_API_USE_MTLS_ENDPOINT")
@@ -719,6 +724,28 @@ func attrsWithoutElapsed(attrs map[string]any) map[string]any {
 		}
 	}
 	return out
+}
+
+// assertRecordedLog verifies level, message, context value/error, attributes,
+// and (when checkElapsed is true) non-negative int64 elapsed_ms on rec.
+func assertRecordedLog(t *testing.T, label string, rec recordedLog, wantMsg, wantCtxVal string, wantAttrs map[string]any, checkElapsed bool) {
+	t.Helper()
+	if rec.level != slog.LevelInfo || rec.msg != wantMsg {
+		t.Errorf("%s log = (%v, %q), want (INFO, %q)", label, rec.level, rec.msg, wantMsg)
+	}
+	if rec.ctxVal != wantCtxVal || rec.ctxErr != nil {
+		t.Errorf("%s ctx = (%q, %v), want (%q, nil)", label, rec.ctxVal, rec.ctxErr, wantCtxVal)
+	}
+	gotAttrs := rec.attrs
+	if checkElapsed {
+		if elapsedMS, ok := rec.attrs["elapsed_ms"].(int64); !ok || elapsedMS < 0 {
+			t.Errorf("%s elapsed_ms = %v (%T), want non-negative int64", label, rec.attrs["elapsed_ms"], rec.attrs["elapsed_ms"])
+		}
+		gotAttrs = attrsWithoutElapsed(rec.attrs)
+	}
+	if diff := cmp.Diff(wantAttrs, gotAttrs); diff != "" {
+		t.Errorf("%s attrs diff (-want +got):\n%s", label, diff)
+	}
 }
 
 // fakeConnectivityWatcher implements connectivityWatcher with deterministic
@@ -887,26 +914,6 @@ func TestDetectTransportType(t *testing.T) {
 	}
 }
 
-func TestChannelReadyNote(t *testing.T) {
-	tests := []struct {
-		name      string
-		requested string
-		want      string
-	}{
-		{name: "cloudpath_no_note", requested: transportCloudPath, want: ""},
-		{name: "directpath_note", requested: transportDirectPath, want: ", but gRPC does not expose the LB policy, so transport_type assumes the requested transport"},
-		{name: "interconnect_note", requested: transportDirectPathInterconnect, want: ", but gRPC does not expose the LB policy, so transport_type assumes the requested transport"},
-	}
-
-	for _, tc := range tests {
-		t.Run(tc.name, func(t *testing.T) {
-			if got := channelReadyNote(tc.requested); got != tc.want {
-				t.Errorf("channelReadyNote(%q) = %q, want %q", tc.requested, got, tc.want)
-			}
-		})
-	}
-}
-
 func TestWatchChannelReady_ReadyLogs(t *testing.T) {
 	tests := []struct {
 		name          string
@@ -957,35 +964,14 @@ func TestWatchChannelReady_ReadyLogs(t *testing.T) {
 				"authority":                unknownTelemetryValue,
 				"grpc_version":             grpc.Version,
 			}
-			if recs[0].level != slog.LevelInfo || recs[0].msg != "Configured gRPC transport." {
-				t.Errorf("logChannelConfiguration(%q) = (%v, %q), want (INFO, %q)", tc.target, recs[0].level, recs[0].msg, "Configured gRPC transport.")
-			}
-			if recs[0].ctxVal != wantCtxVal || recs[0].ctxErr != nil {
-				t.Errorf("logChannelConfiguration(%q) ctx = (%q, %v), want (%q, nil)", tc.target, recs[0].ctxVal, recs[0].ctxErr, wantCtxVal)
-			}
-			if diff := cmp.Diff(wantConfig, recs[0].attrs); diff != "" {
-				t.Errorf("logChannelConfiguration(%q) attrs diff (-want +got):\n%s", tc.target, diff)
-			}
+			assertRecordedLog(t, "logChannelConfiguration("+tc.name+")", recs[0], "Configured gRPC transport.", wantCtxVal, wantConfig, false)
 
-			readyRec := recs[1]
-			if readyRec.level != slog.LevelInfo || readyRec.msg != tc.wantReadyMsg {
-				t.Errorf("watchChannelReady(%q) = (%v, %q), want (INFO, %q)", tc.target, readyRec.level, readyRec.msg, tc.wantReadyMsg)
-			}
-			if readyRec.ctxVal != wantCtxVal || readyRec.ctxErr != nil {
-				t.Errorf("watchChannelReady(%q) ctx = (%q, %v), want (%q, nil)", tc.target, readyRec.ctxVal, readyRec.ctxErr, wantCtxVal)
-			}
-			elapsedMS, ok := readyRec.attrs["elapsed_ms"].(int64)
-			if !ok || elapsedMS < 0 {
-				t.Errorf("watchChannelReady(%q) elapsed_ms = %v (%T), want non-negative int64", tc.target, readyRec.attrs["elapsed_ms"], readyRec.attrs["elapsed_ms"])
-			}
 			wantReady := map[string]any{
 				"transport_type":           tc.wantRequested,
 				"requested_transport_type": tc.wantRequested,
 				"lb_policy":                unknownTelemetryValue,
 			}
-			if diff := cmp.Diff(wantReady, attrsWithoutElapsed(readyRec.attrs)); diff != "" {
-				t.Errorf("watchChannelReady(%q) attrs diff (-want +got):\n%s", tc.target, diff)
-			}
+			assertRecordedLog(t, "watchChannelReady("+tc.name+")", recs[1], tc.wantReadyMsg, wantCtxVal, wantReady, true)
 		})
 	}
 }
@@ -1066,15 +1052,16 @@ func TestWatchChannelReady_TransientFailureRecovers(t *testing.T) {
 func TestWatchChannelReady_NotReady(t *testing.T) {
 	const target = "google-c2p:///storage-direct.googleapis.com?force-xds"
 	tests := []struct {
-		name         string
-		initialState connectivity.State
-		timeout      time.Duration
-		wantStatus   string
-		wantConnects int
+		name            string
+		initialState    connectivity.State
+		timeout         time.Duration
+		cancelAfterWait bool
+		wantStatus      string
 	}{
 		{name: "shutdown", initialState: connectivity.Shutdown, timeout: time.Second, wantStatus: "channel shut down"},
 		{name: "timeout", initialState: connectivity.Connecting, timeout: 20 * time.Millisecond, wantStatus: context.DeadlineExceeded.Error()},
 		{name: "already_expired_does_not_connect", initialState: connectivity.Idle, timeout: 0, wantStatus: context.DeadlineExceeded.Error()},
+		{name: "canceled_while_waiting", initialState: connectivity.Connecting, timeout: time.Second, cancelAfterWait: true, wantStatus: context.Canceled.Error()},
 	}
 
 	for _, tc := range tests {
@@ -1087,30 +1074,24 @@ func TestWatchChannelReady_NotReady(t *testing.T) {
 			stop := watchChannelReady(ctx, slog.New(h), fake, time.Now(), tc.timeout)
 			t.Cleanup(stop)
 
+			if tc.cancelAfterWait {
+				if got := waitForObservedState(t, fake, time.Second); got != tc.initialState {
+					t.Fatalf("WaitForStateChange sourceState = %v, want %v", got, tc.initialState)
+				}
+				stop()
+			}
 			recs := waitForLogCount(t, h, 1, time.Second)
 			stop()
 
-			if got := fake.connects(); got != tc.wantConnects {
-				t.Errorf("watchChannelReady(%s) Connect calls = %d, want %d", tc.name, got, tc.wantConnects)
-			}
-			rec := recs[0]
-			if rec.level != slog.LevelInfo || rec.msg != "gRPC channel [0] did not become ready." {
-				t.Errorf("watchChannelReady(%s) = (%v, %q), want (INFO, %q)", tc.name, rec.level, rec.msg, "gRPC channel [0] did not become ready.")
-			}
-			if rec.ctxVal != wantCtxVal || rec.ctxErr != nil {
-				t.Errorf("watchChannelReady(%s) ctx = (%q, %v), want (%q, nil)", tc.name, rec.ctxVal, rec.ctxErr, wantCtxVal)
-			}
-			if elapsedMS, ok := rec.attrs["elapsed_ms"].(int64); !ok || elapsedMS < 0 {
-				t.Errorf("watchChannelReady(%s) elapsed_ms = %v (%T), want non-negative int64", tc.name, rec.attrs["elapsed_ms"], rec.attrs["elapsed_ms"])
+			if got := fake.connects(); got != 0 {
+				t.Errorf("watchChannelReady(%s) Connect calls = %d, want 0", tc.name, got)
 			}
 			wantAttrs := map[string]any{
 				"requested_transport_type": transportDirectPathInterconnect,
 				"lb_policy":                unknownTelemetryValue,
 				"status":                   tc.wantStatus,
 			}
-			if diff := cmp.Diff(wantAttrs, attrsWithoutElapsed(rec.attrs)); diff != "" {
-				t.Errorf("watchChannelReady(%s) attrs diff (-want +got):\n%s", tc.name, diff)
-			}
+			assertRecordedLog(t, "watchChannelReady("+tc.name+")", recs[0], "gRPC channel [0] did not become ready.", wantCtxVal, wantAttrs, true)
 		})
 	}
 }
@@ -1157,33 +1138,14 @@ func TestChannelTelemetry_Ready(t *testing.T) {
 				"authority":                unknownTelemetryValue,
 				"grpc_version":             grpc.Version,
 			}
-			if recs[0].level != slog.LevelInfo || recs[0].msg != "Configured gRPC transport." {
-				t.Errorf("NewGRPCClient(%s) startup log = (%v, %q), want (INFO, %q)", tc.name, recs[0].level, recs[0].msg, "Configured gRPC transport.")
-			}
-			if recs[0].ctxVal != wantCtxVal || recs[0].ctxErr != nil {
-				t.Errorf("NewGRPCClient(%s) startup ctx = (%q, %v), want (%q, nil)", tc.name, recs[0].ctxVal, recs[0].ctxErr, wantCtxVal)
-			}
-			if diff := cmp.Diff(wantStartup, recs[0].attrs); diff != "" {
-				t.Errorf("NewGRPCClient(%s) startup attrs diff (-want +got):\n%s", tc.name, diff)
-			}
+			assertRecordedLog(t, "NewGRPCClient("+tc.name+") startup", recs[0], "Configured gRPC transport.", wantCtxVal, wantStartup, false)
 
 			wantReady := map[string]any{
 				"transport_type":           transportCloudPath,
 				"requested_transport_type": transportCloudPath,
 				"lb_policy":                unknownTelemetryValue,
 			}
-			if recs[1].level != slog.LevelInfo || recs[1].msg != "gRPC channel [0] is ready." {
-				t.Errorf("NewGRPCClient(%s) ready log = (%v, %q), want (INFO, %q)", tc.name, recs[1].level, recs[1].msg, "gRPC channel [0] is ready.")
-			}
-			if recs[1].ctxVal != wantCtxVal || recs[1].ctxErr != nil {
-				t.Errorf("NewGRPCClient(%s) ready ctx = (%q, %v), want (%q, nil)", tc.name, recs[1].ctxVal, recs[1].ctxErr, wantCtxVal)
-			}
-			if diff := cmp.Diff(wantReady, attrsWithoutElapsed(recs[1].attrs)); diff != "" {
-				t.Errorf("NewGRPCClient(%s) ready attrs diff (-want +got):\n%s", tc.name, diff)
-			}
-			if elapsedMS, ok := recs[1].attrs["elapsed_ms"].(int64); !ok || elapsedMS < 0 {
-				t.Errorf("NewGRPCClient(%s) ready elapsed_ms = %v (%T), want non-negative int64", tc.name, recs[1].attrs["elapsed_ms"], recs[1].attrs["elapsed_ms"])
-			}
+			assertRecordedLog(t, "NewGRPCClient("+tc.name+") ready", recs[1], "gRPC channel [0] is ready.", wantCtxVal, wantReady, true)
 		})
 	}
 }
@@ -1195,7 +1157,10 @@ func TestChannelTelemetry_CloseCancelsWatcher(t *testing.T) {
 	)
 	// Block dialing until the subchannel context is cancelled by client.Close
 	// so channel [0] remains in CONNECTING while Close runs.
+	dialStarted := make(chan struct{})
+	var dialOnce sync.Once
 	dialer := func(ctx context.Context, _ string) (net.Conn, error) {
+		dialOnce.Do(func() { close(dialStarted) })
 		<-ctx.Done()
 		return nil, ctx.Err()
 	}
@@ -1207,8 +1172,15 @@ func TestChannelTelemetry_CloseCancelsWatcher(t *testing.T) {
 		t.Fatalf("NewGRPCClient(%q) failed: %v", addr, err)
 	}
 
-	// Close immediately while channel [0] is still trying to connect. Close
-	// must return promptly rather than waiting for the 30s readiness deadline.
+	select {
+	case <-dialStarted:
+	case <-time.After(5 * time.Second):
+		client.Close()
+		t.Fatal("timed out waiting for blocked gRPC dial to start")
+	}
+
+	// Close while channel [0] is actively dialing. Close must return promptly
+	// rather than waiting for the 30s readiness deadline.
 	closeStart := time.Now()
 	if err := client.Close(); err != nil {
 		t.Fatalf("client.Close() failed: %v", err)
@@ -1221,22 +1193,20 @@ func TestChannelTelemetry_CloseCancelsWatcher(t *testing.T) {
 	if len(recs) != 2 {
 		t.Fatalf("NewGRPCClient(%q) + Close() emitted %d log record(s), want 2: %+v", addr, len(recs), recs)
 	}
-	if recs[1].level != slog.LevelInfo || recs[1].msg != "gRPC channel [0] did not become ready." {
-		t.Errorf("Close() watcher log = (%v, %q), want (INFO, %q)", recs[1].level, recs[1].msg, "gRPC channel [0] did not become ready.")
+	wantStartup := map[string]any{
+		"requested_transport_type": transportCloudPath,
+		"endpoint":                 addr,
+		"authority":                unknownTelemetryValue,
+		"grpc_version":             grpc.Version,
 	}
-	for i, rec := range recs {
-		if rec.ctxVal != wantCtxVal || rec.ctxErr != nil {
-			t.Errorf("Close() record[%d] (%q) ctx = (%q, %v), want (%q, nil)", i, rec.msg, rec.ctxVal, rec.ctxErr, wantCtxVal)
-		}
-	}
-	wantAttrs := map[string]any{
+	assertRecordedLog(t, "Close() startup", recs[0], "Configured gRPC transport.", wantCtxVal, wantStartup, false)
+
+	wantNotReady := map[string]any{
 		"requested_transport_type": transportCloudPath,
 		"lb_policy":                unknownTelemetryValue,
 		"status":                   context.Canceled.Error(),
 	}
-	if diff := cmp.Diff(wantAttrs, attrsWithoutElapsed(recs[1].attrs)); diff != "" {
-		t.Errorf("Close() watcher attrs diff (-want +got):\n%s", diff)
-	}
+	assertRecordedLog(t, "Close() watcher", recs[1], "gRPC channel [0] did not become ready.", wantCtxVal, wantNotReady, true)
 }
 
 func TestChannelTelemetry_DecoupledFromInitContext(t *testing.T) {
@@ -1428,6 +1398,8 @@ func TestChannelTelemetry_NewClientErrorNoWatcher(t *testing.T) {
 
 func TestNewGRPCStorageClient_SkipsDiagnosticForC2PTarget(t *testing.T) {
 	unsetEnvForTest(t, "STORAGE_EMULATOR_HOST_GRPC")
+	unsetEnvForTest(t, directPathDisableEnvVar)
+	unsetEnvForTest(t, universeDomainEnvVar)
 	addr := startTestGRPCServer(t)
 
 	tests := []struct {

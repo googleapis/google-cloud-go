@@ -152,7 +152,7 @@ func interconnectRequested(res *internaloption.UnsafeResolver, endpoint string) 
 	}
 	return res.ResolvedEnableDirectPathXdsOverInterconnect() ||
 		strings.Contains(endpoint, directPathInterconnectInfix) ||
-		strings.Contains(endpoint, "force-xds")
+		strings.Contains(endpoint, forceXDSQueryKey)
 }
 
 func isDirectPathCompatible(endpoint string) bool {
@@ -222,14 +222,15 @@ func logChannelConfiguration(ctx context.Context, logger *slog.Logger, endpoint 
 }
 
 // watchChannelReady watches conn asynchronously until READY, SHUTDOWN, stop, or
-// timeout. Both the watch and the resulting readiness log detach cancellation
-// from ctx (which callers often cancel as soon as NewGRPCClient returns) while
-// preserving context values for slog handlers, and the watch deadline is
-// cancelled immediately by the returned stop function on Client.Close.
+// timeout. The watch uses an independent deadline context derived from
+// context.Background() so the returned stop function does not retain the
+// caller's startup context for the client's lifetime, while readiness logs pass
+// context.WithoutCancel(ctx) to preserve caller context values for slog
+// handlers without inheriting cancellation from ctx.
 func watchChannelReady(ctx context.Context, logger *slog.Logger, conn connectivityWatcher, start time.Time, timeout time.Duration) func() {
 	requested := detectTransportType(conn.Target())
 	logCtx := context.WithoutCancel(ctx)
-	watchCtx, cancel := context.WithTimeout(logCtx, timeout)
+	watchCtx, cancel := context.WithTimeout(context.Background(), timeout)
 	done := make(chan struct{})
 
 	go func() {
@@ -257,11 +258,7 @@ func watchChannelReady(ctx context.Context, logger *slog.Logger, conn connectivi
 				conn.Connect()
 			}
 			if !conn.WaitForStateChange(watchCtx, state) {
-				status := "watch stopped"
-				if err := watchCtx.Err(); err != nil {
-					status = err.Error()
-				}
-				logChannelReady(logCtx, logger, requested, time.Since(start), status)
+				logChannelReady(logCtx, logger, requested, time.Since(start), watchCtx.Err().Error())
 				return
 			}
 		}
