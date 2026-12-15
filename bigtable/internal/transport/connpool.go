@@ -21,7 +21,6 @@ import (
 	"log"
 	"math"
 	"math/rand/v2"
-	"net"
 	"net/url"
 	"slices"
 	"sort"
@@ -36,7 +35,6 @@ import (
 	"golang.org/x/sync/errgroup"
 	gtransport "google.golang.org/api/transport/grpc"
 	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/credentials/alts"
 	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/peer"
 	"google.golang.org/grpc/status"
@@ -182,27 +180,14 @@ func (bc *BigtableConn) Prime(ctx context.Context, fullInstanceName, appProfileI
 
 	var p peer.Peer
 	_, err := client.PingAndWarm(primeCtx, req, grpc.Peer(&p))
+	// Record ALTS and IP-protocol observations even when PingAndWarm returns
+	// an application-level gRPC error (e.g. NotFound, FailedPrecondition,
+	// PermissionDenied): the transport handshake already completed before the
+	// server rejected the RPC, and callers such as DirectAccessChecker inspect
+	// isALTSConn and ipProtocol.
+	recordProbePeer(bc, &p)
 	if err != nil {
 		return err
-	}
-
-	// ip protocol will be -1 if it addr is nil/default, 0 is ipv4 and 1 if ipv6.
-	if p.Addr != nil {
-		if tcpAddr, ok := p.Addr.(*net.TCPAddr); ok {
-			if tcpAddr.IP != nil {
-				if tcpAddr.IP.To4() != nil {
-					bc.remoteAddrType.Store(int32(ipv4))
-				} else {
-					bc.remoteAddrType.Store(int32(ipv6))
-				}
-			}
-		}
-	}
-
-	if p.AuthInfo != nil {
-		if _, ok := p.AuthInfo.(alts.AuthInfo); ok {
-			bc.isALTSConn.Store(true)
-		}
 	}
 	return nil
 }

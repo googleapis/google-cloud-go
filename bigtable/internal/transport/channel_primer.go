@@ -78,16 +78,29 @@ func newPingAndWarmChannelPrimer(instanceName, appProfile string, featureFlagsMD
 // Prime delegates to BigtableConn.Prime, which sends PingAndWarm and
 // records the ALTS / IP-protocol observations on conn as a side effect.
 //
-// A NotFound response is treated as a successful prime: the server
-// returns NotFound for a valid but empty instance ("No tables found for
-// instance ..."), and blocking client creation in that case would
-// prevent admin flows (create the first table, migrations). Typo'd
-// instance names also produce NotFound but surface on the first real
-// RPC, so nothing is silently masked here.
+// NotFound, FailedPrecondition, and PermissionDenied responses are treated as
+// a successful prime because they prove the channel completed transport setup
+// and reached the Bigtable frontend:
+//   - NotFound: returned for a valid but empty instance ("No tables found for
+//     instance ..."); blocking client creation prevents admin and migration
+//     flows.
+//   - FailedPrecondition: returned when any table on the instance is currently
+//     being created ("Table currently being created: ...").
+//   - PermissionDenied: returned when credentials lack bigtable.instances.ping
+//     even though the caller has table-level data permissions.
+//
+// Real configuration mistakes (typo'd instance name, missing data permissions)
+// surface on the first real RPC, while transport and server health errors
+// (Unavailable, DeadlineExceeded, Internal, etc.) propagate so the connection
+// factory can retry and DirectAccessChecker can fall back.
 func (p *pingAndWarmChannelPrimer) Prime(ctx context.Context, conn *BigtableConn) error {
 	err := conn.Prime(ctx, p.instanceName, p.appProfile, p.featureFlagsMD)
-	if err != nil && status.Code(err) == codes.NotFound {
-		btopt.Debugf(nil, "bigtable_connpool: PingAndWarm returned NotFound (instance likely empty); treating as primed: %v", err)
+	if err == nil {
+		return nil
+	}
+	switch status.Code(err) {
+	case codes.NotFound, codes.FailedPrecondition, codes.PermissionDenied:
+		btopt.Debugf(nil, "bigtable_connpool: PingAndWarm returned %s; treating as primed: %v", status.Code(err), err)
 		return nil
 	}
 	return err

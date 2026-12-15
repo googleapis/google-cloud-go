@@ -2481,3 +2481,143 @@ func TestBigtableChannelPool_CloseSerializesAgainstConcurrentReplace(t *testing.
 		t.Fatalf("pool.Num() after concurrent Close+replaceConnection = %d, want 0 (leaked connection)", got)
 	}
 }
+
+func TestBigtableConn_Prime_RecordsPeerOnRPCError(t *testing.T) {
+	tests := []struct {
+		name     string
+		wantCode codes.Code
+		msg      string
+	}{
+		{
+			name:     "not_found",
+			wantCode: codes.NotFound,
+			msg:      "No tables found for instance projects/p/instances/i",
+		},
+		{
+			name:     "failed_precondition",
+			wantCode: codes.FailedPrecondition,
+			msg:      "Table currently being created: projects/p/instances/i/tables/other",
+		},
+		{
+			name:     "permission_denied",
+			wantCode: codes.PermissionDenied,
+			msg:      "caller lacks bigtable.instances.ping",
+		},
+		{
+			name:     "internal",
+			wantCode: codes.Internal,
+			msg:      "simulated internal error",
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			fake := &fakeService{}
+			fake.setPingErr(status.Error(tc.wantCode, tc.msg))
+			addr := setupTestServer(t, fake)
+
+			conn, err := dialAltsTestServer(addr)
+			if err != nil {
+				t.Fatalf("dialAltsTestServer(%q) failed: %v", addr, err)
+			}
+			t.Cleanup(func() { conn.Close() })
+
+			err = conn.Prime(t.Context(), testInstanceName, testAppProfile, nil)
+			if got := status.Code(err); got != tc.wantCode {
+				t.Fatalf("status.Code(conn.Prime(%s)) = %v (err=%v), want %v", tc.name, got, err, tc.wantCode)
+			}
+			if !conn.isALTSConn.Load() {
+				t.Errorf("conn.isALTSConn after Prime(%s) = false, want true", tc.name)
+			}
+			if got := conn.ipProtocol(); got != "ipv4" && got != "ipv6" {
+				t.Errorf("conn.ipProtocol() after Prime(%s) = %q, want ipv4 or ipv6", tc.name, got)
+			}
+		})
+	}
+}
+
+func TestDirectAccess_RetainsALTSOnAcceptedPrimeErrors(t *testing.T) {
+	tests := []struct {
+		name    string
+		pingErr error
+	}{
+		{
+			name:    "not_found",
+			pingErr: status.Error(codes.NotFound, "No tables found for instance projects/p/instances/i"),
+		},
+		{
+			name:    "failed_precondition",
+			pingErr: status.Error(codes.FailedPrecondition, "Table currently being created: projects/p/instances/i/tables/other"),
+		},
+		{
+			name:    "permission_denied",
+			pingErr: status.Error(codes.PermissionDenied, "caller lacks bigtable.instances.ping"),
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			fake := &fakeService{}
+			fake.setPingErr(tc.pingErr)
+			addr := setupTestServer(t, fake)
+
+			var firstDAConn *BigtableConn
+			var daDialMu sync.Mutex
+			daDial := func() (*BigtableConn, error) {
+				c, err := dialAltsTestServer(addr)
+				if err != nil {
+					return nil, err
+				}
+				daDialMu.Lock()
+				if firstDAConn == nil {
+					firstDAConn = c
+				}
+				daDialMu.Unlock()
+				return c, nil
+			}
+			baseDial := func() (*BigtableConn, error) {
+				return dialBigtableserver(addr)
+			}
+
+			primer := newPingAndWarmChannelPrimer(testInstanceName, testAppProfile, nil)
+			opts := []BigtableChannelPoolOption{
+				WithChannelPrimer(primer),
+				WithDirectAccessChecker(NewPingAndWarmDirectAccessChecker(daDial, primer, nil, nil)),
+			}
+
+			const poolSize = 3
+			pool, err := NewBigtableChannelPool(t.Context(), poolSize, btopt.RoundRobin, baseDial, time.Now(), opts...)
+			if err != nil {
+				t.Fatalf("NewBigtableChannelPool(%s) failed: %v", tc.name, err)
+			}
+			t.Cleanup(func() { pool.Close() })
+
+			if got := pool.Num(); got != poolSize {
+				t.Fatalf("pool.Num() after NewBigtableChannelPool(%s) = %d, want %d", tc.name, got, poolSize)
+			}
+			conns := pool.getConns()
+			if conns[0].conn != firstDAConn {
+				t.Errorf("pool.getConns()[0].conn after %s did not retain Direct Access probe connection", tc.name)
+			}
+			if firstDAConn != nil && isConnClosed(firstDAConn.ClientConn) {
+				t.Errorf("Direct Access probe connection was closed after %s", tc.name)
+			}
+			for i, entry := range conns {
+				if !entry.isALTSUsed() {
+					t.Errorf("conns[%d].isALTSUsed() after %s = false, want true", i, tc.name)
+				}
+				if got := entry.conn.ipProtocol(); got != "ipv4" && got != "ipv6" {
+					t.Errorf("conns[%d].ipProtocol() after %s = %q, want ipv4 or ipv6", i, tc.name, got)
+				}
+			}
+
+			// Pool scale-up must also succeed while PingAndWarm returns the same error.
+			if changed := pool.addConnections(1, poolSize+2); !changed {
+				t.Errorf("pool.addConnections(1, %d) during %s = false, want true", poolSize+2, tc.name)
+			}
+			if got := pool.Num(); got != poolSize+1 {
+				t.Errorf("pool.Num() after addConnections during %s = %d, want %d", tc.name, got, poolSize+1)
+			}
+		})
+	}
+}

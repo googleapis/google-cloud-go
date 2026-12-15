@@ -56,26 +56,87 @@ func TestPingAndWarmChannelPrimer_Prime(t *testing.T) {
 	}
 }
 
-// TestPingAndWarmChannelPrimer_Prime_NotFoundIsBenign verifies that a
-// PingAndWarm NotFound response (server's answer for a valid instance
-// with zero tables) is swallowed so client creation succeeds — see
-// Prime's docstring for the rationale.
-func TestPingAndWarmChannelPrimer_Prime_NotFoundIsBenign(t *testing.T) {
-	fake := &fakeService{}
-	fake.setPingErr(status.Error(codes.NotFound, "No tables found for instance projects/p/instances/i"))
-	addr := setupTestServer(t, fake)
-	conn, err := dialBigtableserver(addr)
-	if err != nil {
-		t.Fatalf("dial: %v", err)
+// TestPingAndWarmChannelPrimer_Prime_AcceptedServerErrors verifies that
+// server-returned application errors proving transport reachability (NotFound
+// on empty instances, FailedPrecondition while a table is being created, and
+// PermissionDenied when credentials lack bigtable.instances.ping) are treated
+// as primed without retries while still recording peer observations.
+func TestPingAndWarmChannelPrimer_Prime_AcceptedServerErrors(t *testing.T) {
+	tests := []struct {
+		name    string
+		pingErr error
+	}{
+		{
+			name:    "not_found",
+			pingErr: status.Error(codes.NotFound, "No tables found for instance projects/p/instances/i"),
+		},
+		{
+			name:    "failed_precondition",
+			pingErr: status.Error(codes.FailedPrecondition, "Table currently being created: projects/p/instances/i/tables/other"),
+		},
+		{
+			name:    "permission_denied",
+			pingErr: status.Error(codes.PermissionDenied, "caller lacks bigtable.instances.ping"),
+		},
 	}
-	t.Cleanup(func() { conn.Close() })
 
-	primer := newPingAndWarmChannelPrimer(testInstanceName, testAppProfile, nil)
-	if err := primer.Prime(context.Background(), conn); err != nil {
-		t.Fatalf("Prime returned error on NotFound; want nil: %v", err)
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			fake := &fakeService{}
+			fake.setPingErr(tc.pingErr)
+			addr := setupTestServer(t, fake)
+			conn, err := dialBigtableserver(addr)
+			if err != nil {
+				t.Fatalf("dialBigtableserver(%q) failed: %v", addr, err)
+			}
+			t.Cleanup(func() { conn.Close() })
+
+			primer := newPingAndWarmChannelPrimer(testInstanceName, testAppProfile, nil)
+			if err := primer.Prime(t.Context(), conn); err != nil {
+				t.Fatalf("primer.Prime(%s) = %v, want nil", tc.name, err)
+			}
+			if got := fake.getPingCount(); got != 1 {
+				t.Errorf("PingAndWarm call count for %s = %d, want 1", tc.name, got)
+			}
+			if got := conn.ipProtocol(); got == "unknown" {
+				t.Errorf("conn.ipProtocol() after %s = %q, want ipv4 or ipv6", tc.name, got)
+			}
+		})
 	}
-	if got := fake.getPingCount(); got != 1 {
-		t.Errorf("PingAndWarm call count = %d, want 1", got)
+}
+
+// TestPingAndWarmChannelPrimer_Prime_PropagatesErrors verifies that transport,
+// authentication, and server-health errors still propagate so the connection
+// factory retries and DirectAccessChecker falls back.
+func TestPingAndWarmChannelPrimer_Prime_PropagatesErrors(t *testing.T) {
+	tests := []struct {
+		name     string
+		wantCode codes.Code
+	}{
+		{name: "unavailable", wantCode: codes.Unavailable},
+		{name: "internal", wantCode: codes.Internal},
+		{name: "deadline_exceeded", wantCode: codes.DeadlineExceeded},
+		{name: "unauthenticated", wantCode: codes.Unauthenticated},
+		{name: "invalid_argument", wantCode: codes.InvalidArgument},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			fake := &fakeService{}
+			fake.setPingErr(status.Error(tc.wantCode, "simulated prime failure"))
+			addr := setupTestServer(t, fake)
+			conn, err := dialBigtableserver(addr)
+			if err != nil {
+				t.Fatalf("dialBigtableserver(%q) failed: %v", addr, err)
+			}
+			t.Cleanup(func() { conn.Close() })
+
+			primer := newPingAndWarmChannelPrimer(testInstanceName, testAppProfile, nil)
+			err = primer.Prime(t.Context(), conn)
+			if got := status.Code(err); got != tc.wantCode {
+				t.Errorf("status.Code(primer.Prime(%s)) = %v (err=%v), want %v", tc.name, got, err, tc.wantCode)
+			}
+		})
 	}
 }
 

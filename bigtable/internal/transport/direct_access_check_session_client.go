@@ -231,10 +231,11 @@ func (c *sessionClientDirectAccessChecker) probeSingleEndpoint(ctx context.Conte
 	return nil
 }
 
-// recordProbePeer copies the ALTS + IP-protocol side effects that
-// BigtableConn.Prime performs when the classic checker probes with
-// PingAndWarm. Kept adjacent to the GetClientConfiguration probe so both
-// checkers land isALTSConn / remoteAddrType observations identically.
+// recordProbePeer records the ALTS and IP-protocol observations from a gRPC
+// peer on bc. Shared by BigtableConn.Prime (PingAndWarm) and
+// probeGetClientConfig (GetClientConfiguration) so both paths update
+// isALTSConn and remoteAddrType identically, including when the server returns
+// an application-level gRPC error after transport handshake completes.
 func recordProbePeer(bc *BigtableConn, p *peer.Peer) {
 	if p == nil {
 		return
