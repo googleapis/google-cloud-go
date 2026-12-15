@@ -1,4 +1,4 @@
-// Copyright 2025 Google LLC
+// Copyright 2026 Google LLC
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -44,15 +44,16 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// This ENUM specifies possible frequencies of report generation.
+// The frequency at which the inventory reports are generated. Values are
+// `FREQUENCY_UNSPECIFIED`, `DAILY` or `WEEKLY`.
 type FrequencyOptions_Frequency int32
 
 const (
 	// Unspecified.
 	FrequencyOptions_FREQUENCY_UNSPECIFIED FrequencyOptions_Frequency = 0
-	// Report will be generated daily.
+	// Inventory report is generated daily.
 	FrequencyOptions_DAILY FrequencyOptions_Frequency = 1
-	// Report will be generated weekly.
+	// Inventory report is generated weekly.
 	FrequencyOptions_WEEKLY FrequencyOptions_Frequency = 2
 )
 
@@ -217,16 +218,16 @@ func (DatasetConfig_ConfigState) EnumDescriptor() ([]byte, []int) {
 // [`ListReportConfigs`][google.cloud.storageinsights.v1.StorageInsights.ListReportConfigs]
 type ListReportConfigsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Required. Parent value for ListReportConfigsRequest
+	// Required. Parent value for `ListReportConfigsRequest`
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
-	// Requested page size. Server may return fewer items than requested.
-	// If unspecified, server will pick an appropriate default.
+	// Optional. Requested page size. Server may return fewer items than
+	// requested. If unspecified, the server picks the default value.
 	PageSize int32 `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
-	// A token identifying a page of results the server should return.
+	// Optional. A token identifying a page of results the server should return.
 	PageToken string `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
-	// Filtering results
+	// Optional. Filtering results
 	Filter string `protobuf:"bytes,4,opt,name=filter,proto3" json:"filter,omitempty"`
-	// Hint for how to order the results
+	// Optional. Hint for how to order the results
 	OrderBy       string `protobuf:"bytes,5,opt,name=order_by,json=orderBy,proto3" json:"order_by,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -297,10 +298,11 @@ func (x *ListReportConfigsRequest) GetOrderBy() string {
 	return ""
 }
 
-// Message for response to listing ReportConfigs
+// Response message for
+// [`ListReportConfigs`][google.cloud.storageinsights.v1.StorageInsights.ListReportConfigs]
 type ListReportConfigsResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The list of ReportConfig
+	// The list of `ReportConfig`
 	ReportConfigs []*ReportConfig `protobuf:"bytes,1,rep,name=report_configs,json=reportConfigs,proto3" json:"report_configs,omitempty"`
 	// A token identifying a page of results the server should return.
 	NextPageToken string `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
@@ -361,7 +363,8 @@ func (x *ListReportConfigsResponse) GetUnreachable() []string {
 	return nil
 }
 
-// Message for getting a ReportConfig
+// Request message for
+// [`GetReportConfig`][google.cloud.storageinsights.v1.StorageInsights.GetReportConfig]
 type GetReportConfigRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. Name of the resource
@@ -407,26 +410,25 @@ func (x *GetReportConfigRequest) GetName() string {
 	return ""
 }
 
-// Message for creating a ReportConfig
+// Request message for
+// [`CreateReportConfig`][google.cloud.storageinsights.v1.StorageInsights.CreateReportConfig]
 type CreateReportConfigRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. Value for parent.
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Required. The resource being created
 	ReportConfig *ReportConfig `protobuf:"bytes,3,opt,name=report_config,json=reportConfig,proto3" json:"report_config,omitempty"`
-	// Optional. An optional request ID to identify requests. Specify a unique
-	// request ID so that if you must retry your request, the server will know to
-	// ignore the request if it has already been completed. The server will
-	// guarantee that for at least 60 minutes since the first request.
+	// Optional. A unique identifier for your request.
+	// Specify the request ID if you need to retry the request.
+	// If you retry the request with the same ID within 60 minutes, the server
+	// ignores the request if it has already completed the original request.
 	//
-	// For example, consider a situation where you make an initial request and
-	// the request times out. If you make the request again with the same request
-	// ID, the server can check if original operation with the same request ID
-	// was received, and if so, will ignore the second request. This prevents
-	// clients from accidentally creating duplicate commitments.
+	// For example, if your initial request times out and you retry the request
+	// using the same request ID, the server recognizes the original request and
+	// does not process the new request.
 	//
-	// The request ID must be a valid UUID with the exception that zero UUID is
-	// not supported (00000000-0000-0000-0000-000000000000).
+	// The request ID must be a valid UUID and cannot be a zero UUID
+	// (00000000-0000-0000-0000-000000000000).
 	RequestId     string `protobuf:"bytes,4,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -483,30 +485,30 @@ func (x *CreateReportConfigRequest) GetRequestId() string {
 	return ""
 }
 
-// Message for updating a ReportConfig
+// Request message for
+// [`UpdateReportConfig`][google.cloud.storageinsights.v1.StorageInsights.UpdateReportConfig]
 type UpdateReportConfigRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Required. Field mask is used to specify the fields to be overwritten in the
-	// ReportConfig resource by the update.
-	// The fields specified in the update_mask are relative to the resource, not
-	// the full request. A field will be overwritten if it is in the mask. If the
-	// user does not provide a mask then all fields will be overwritten.
+	// Required. A mask specifying a list of fields to be updated in the
+	// [`ReportConfig`][StorageInsights.UpdateReportConfigRequest.ReportConfig]
+	// resource.
+	// The fields specified in the `update_mask` are relative to the resource, not
+	// the full request. A field is overwritten if it is in the mask. The
+	// `update_mask` is required.
 	UpdateMask *fieldmaskpb.FieldMask `protobuf:"bytes,1,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
 	// Required. The resource being updated
 	ReportConfig *ReportConfig `protobuf:"bytes,2,opt,name=report_config,json=reportConfig,proto3" json:"report_config,omitempty"`
-	// Optional. An optional request ID to identify requests. Specify a unique
-	// request ID so that if you must retry your request, the server will know to
-	// ignore the request if it has already been completed. The server will
-	// guarantee that for at least 60 minutes since the first request.
+	// Optional. A unique identifier for your request.
+	// Specify the request ID if you need to retry the request.
+	// If you retry the request with the same ID within 60 minutes, the server
+	// ignores the request if it has already completed the original request.
 	//
-	// For example, consider a situation where you make an initial request and
-	// the request times out. If you make the request again with the same request
-	// ID, the server can check if original operation with the same request ID
-	// was received, and if so, will ignore the second request. This prevents
-	// clients from accidentally creating duplicate commitments.
+	// For example, if your initial request times out and you retry the request
+	// using the same request ID, the server recognizes the original request and
+	// does not process the new request.
 	//
-	// The request ID must be a valid UUID with the exception that zero UUID is
-	// not supported (00000000-0000-0000-0000-000000000000).
+	// The request ID must be a valid UUID and cannot be a zero UUID
+	// (00000000-0000-0000-0000-000000000000).
 	RequestId     string `protobuf:"bytes,3,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -563,26 +565,26 @@ func (x *UpdateReportConfigRequest) GetRequestId() string {
 	return ""
 }
 
-// Message for deleting a ReportConfig
+// Request message for
+// [`DeleteReportConfig`][google.cloud.storageinsights.v1.StorageInsights.DeleteReportConfig]
 type DeleteReportConfigRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. Name of the resource
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	// Optional. If set, all ReportDetails for this ReportConfig will be deleted.
+	// Optional. If set, all the inventory report details associated with this
+	// report configuration are deleted.
 	Force bool `protobuf:"varint,2,opt,name=force,proto3" json:"force,omitempty"`
-	// Optional. An optional request ID to identify requests. Specify a unique
-	// request ID so that if you must retry your request, the server will know to
-	// ignore the request if it has already been completed. The server will
-	// guarantee that for at least 60 minutes after the first request.
+	// Optional. A unique identifier for your request.
+	// Specify the request ID if you need to retry the request.
+	// If you retry the request with the same ID within 60 minutes, the server
+	// ignores the request if it has already completed the original request.
 	//
-	// For example, consider a situation where you make an initial request and
-	// the request times out. If you make the request again with the same request
-	// ID, the server can check if original operation with the same request ID
-	// was received, and if so, will ignore the second request. This prevents
-	// clients from accidentally creating duplicate commitments.
+	// For example, if your initial request times out and you retry the request
+	// using the same request ID, the server recognizes the original request and
+	// does not process the new request.
 	//
-	// The request ID must be a valid UUID with the exception that zero UUID is
-	// not supported (00000000-0000-0000-0000-000000000000).
+	// The request ID must be a valid UUID and cannot be a zero UUID
+	// (00000000-0000-0000-0000-000000000000).
 	RequestId     string `protobuf:"bytes,3,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -639,35 +641,35 @@ func (x *DeleteReportConfigRequest) GetRequestId() string {
 	return ""
 }
 
-// Message describing ReportDetail object. ReportDetail represents metadata of
-// generated reports for a ReportConfig.
-// Next ID: 10
+// Message describing the `ReportDetail` object. `ReportDetail` represents the
+// metadata of the generated inventory report for a report configuration.
 type ReportDetail struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Name of resource. It will be of form
-	// projects/<project>/locations/<location>/reportConfigs/<report-config-id>/reportDetails/<report-detail-id>.
+	// Identifier. Name of resource.
+	// Format:
+	// `projects/{project_number}/locations/{location}/reportConfigs/{report-config-id}/reportDetails/{report-detail-id}`.
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	// The snapshot time.
-	// All the report data is referenced at this point of time.
+	// Output only. The snapshot time.
+	// All the inventory report data is referenced at this point of time.
 	SnapshotTime *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=snapshot_time,json=snapshotTime,proto3" json:"snapshot_time,omitempty"`
-	// Prefix of the object name of each report's shard. This will have full
-	// prefix except the "extension" and "shard_id".
-	// For example, if the `destination_path` is
-	// `{{report-config-id}}/dt={{datetime}}`, the shard object name would be
+	// Output only. Prefix of the object name of each report's shard. This has the
+	// full prefix except the `extension` and `shard_id`. For example, if the
+	// `destination_path` is
+	// `{report-config-id}/dt={datetime}`, then the shard object name is
 	// `gs://my-insights/1A34-F2E456-12B456-1C3D/dt=2022-05-20T06:35/1A34-F2E456-12B456-1C3D_2022-05-20T06:35_5.csv`
-	// and the value of `report_path_prefix` field would be
+	// and the value of `reportPathPrefix` field is
 	// `gs://my-insights/1A34-F2E456-12B456-1C3D/dt=2022-05-20T06:35/1A34-F2E456-12B456-1C3D_2022-05-20T06:35_`.
 	ReportPathPrefix string `protobuf:"bytes,8,opt,name=report_path_prefix,json=reportPathPrefix,proto3" json:"report_path_prefix,omitempty"`
-	// Total shards generated for the report.
+	// Output only. Total shards generated for the inventory report.
 	ShardsCount int64 `protobuf:"varint,9,opt,name=shards_count,json=shardsCount,proto3" json:"shards_count,omitempty"`
-	// Status of the ReportDetail.
+	// Output only. Status of the inventory report.
 	Status *status.Status `protobuf:"bytes,4,opt,name=status,proto3" json:"status,omitempty"`
-	// Labels as key value pairs
+	// Output only. Labels as key value pairs
 	Labels map[string]string `protobuf:"bytes,5,rep,name=labels,proto3" json:"labels,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	// The date for which report is generated. The time part of target_datetime
-	// will be zero till we support multiple reports per day.
+	// Output only. The date and time of the inventory report generation. This
+	// field is auto-populated. The time part of `target_datetime` is always `0`.
 	TargetDatetime *datetime.DateTime `protobuf:"bytes,6,opt,name=target_datetime,json=targetDatetime,proto3" json:"target_datetime,omitempty"`
-	// Metrics of the report.
+	// Output only. Metrics of the inventory report.
 	ReportMetrics *ReportDetail_Metrics `protobuf:"bytes,7,opt,name=report_metrics,json=reportMetrics,proto3" json:"report_metrics,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -759,19 +761,20 @@ func (x *ReportDetail) GetReportMetrics() *ReportDetail_Metrics {
 	return nil
 }
 
-// Message for requesting list of ReportDetails
+// Request message for
+// [`ListReportDetails`][google.cloud.storageinsights.v1.StorageInsights.ListReportDetails].
 type ListReportDetailsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Required. Parent value for ListReportDetailsRequest
+	// Required. Parent value for `ListReportDetailsRequest`
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
-	// Requested page size. Server may return fewer items than requested.
-	// If unspecified, server will pick an appropriate default.
+	// Optional. Requested page size. The server might return fewer items than
+	// requested. If unspecified, the server picks the default value.
 	PageSize int32 `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
-	// A token identifying a page of results the server should return.
+	// Optional. A token identifying a page of results the server should return.
 	PageToken string `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
-	// Filtering results
+	// Optional. Filtering results
 	Filter string `protobuf:"bytes,4,opt,name=filter,proto3" json:"filter,omitempty"`
-	// Hint for how to order the results
+	// Optional. Hint for how to order the results
 	OrderBy       string `protobuf:"bytes,5,opt,name=order_by,json=orderBy,proto3" json:"order_by,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -842,10 +845,11 @@ func (x *ListReportDetailsRequest) GetOrderBy() string {
 	return ""
 }
 
-// Message for response to listing ReportDetails
+// Response message for
+// [`ListReportDetails`][google.cloud.storageinsights.v1.StorageInsights.ListReportDetails].
 type ListReportDetailsResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The list of ReportDetail
+	// The list of `ReportDetail`
 	ReportDetails []*ReportDetail `protobuf:"bytes,1,rep,name=report_details,json=reportDetails,proto3" json:"report_details,omitempty"`
 	// A token identifying a page of results the server should return.
 	NextPageToken string `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
@@ -906,7 +910,8 @@ func (x *ListReportDetailsResponse) GetUnreachable() []string {
 	return nil
 }
 
-// Message for getting a ReportDetail
+// Request message for
+// [`GetReportDetail`][google.cloud.storageinsights.v1.StorageInsights.GetReportDetail].
 type GetReportDetailRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. Name of the resource
@@ -955,9 +960,9 @@ func (x *GetReportDetailRequest) GetName() string {
 // Represents the metadata of the long-running operation.
 type OperationMetadata struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Output only. The time the operation was created.
+	// Output only. Operation create time.
 	CreateTime *timestamppb.Timestamp `protobuf:"bytes,1,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
-	// Output only. The time the operation finished running.
+	// Output only. Operation end time.
 	EndTime *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=end_time,json=endTime,proto3" json:"end_time,omitempty"`
 	// Output only. Server-defined resource path for the target of the operation.
 	Target string `protobuf:"bytes,3,opt,name=target,proto3" json:"target,omitempty"`
@@ -967,7 +972,7 @@ type OperationMetadata struct {
 	StatusMessage string `protobuf:"bytes,5,opt,name=status_message,json=statusMessage,proto3" json:"status_message,omitempty"`
 	// Output only. Identifies whether the user has requested cancellation
 	// of the operation. Operations that have been cancelled successfully
-	// have [Operation.error][] value with a
+	// have an [Operation.error][] value with a
 	// [google.rpc.Status.code][google.rpc.Status.code] of 1, corresponding to
 	// `Code.CANCELLED`.
 	RequestedCancellation bool `protobuf:"varint,6,opt,name=requested_cancellation,json=requestedCancellation,proto3" json:"requested_cancellation,omitempty"`
@@ -1056,18 +1061,18 @@ func (x *OperationMetadata) GetApiVersion() string {
 	return ""
 }
 
-// ReportConfig Resource:
+// `FrequencyOptions` resource
 //
-// Options to setup frequency of report generation.
+// Frequency configuration for inventory report generation.
 type FrequencyOptions struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Frequency of report generation.
+	// Optional. Frequency of inventory report generation.
 	Frequency FrequencyOptions_Frequency `protobuf:"varint,1,opt,name=frequency,proto3,enum=google.cloud.storageinsights.v1.FrequencyOptions_Frequency" json:"frequency,omitempty"`
-	// The date from which report generation should start.
-	// UTC time zone.
+	// Optional. The UTC date to start generating inventory reports. For
+	// example,`{"day": 15, "month": 8, "year": 2022}`.
 	StartDate *date.Date `protobuf:"bytes,2,opt,name=start_date,json=startDate,proto3" json:"start_date,omitempty"`
-	// The date on which report generation should stop (Inclusive).
-	// UTC time zone.
+	// Optional. The UTC date to stop generating inventory reports. For
+	// example,`{"day": 15, "month": 8, "year": 2022}`.
 	EndDate       *date.Date `protobuf:"bytes,3,opt,name=end_date,json=endDate,proto3" json:"end_date,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1124,14 +1129,14 @@ func (x *FrequencyOptions) GetEndDate() *date.Date {
 	return nil
 }
 
-// Options to configure CSV formatted reports.
+// Options to configure inventory reports in CSV format.
 type CSVOptions struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Record separator characters in CSV.
+	// Optional. Record separator characters in CSV.
 	RecordSeparator string `protobuf:"bytes,1,opt,name=record_separator,json=recordSeparator,proto3" json:"record_separator,omitempty"`
-	// Delimiter characters in CSV.
+	// Optional. Delimiter characters in CSV.
 	Delimiter string `protobuf:"bytes,2,opt,name=delimiter,proto3" json:"delimiter,omitempty"`
-	// If set, will include a header row in the CSV report.
+	// Optional. If set, includes a header row in the CSV report.
 	HeaderRequired bool `protobuf:"varint,3,opt,name=header_required,json=headerRequired,proto3" json:"header_required,omitempty"`
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
@@ -1188,7 +1193,7 @@ func (x *CSVOptions) GetHeaderRequired() bool {
 	return false
 }
 
-// Options to configure Parquet formatted reports.
+// Options to configure inventory reports in Parquet format.
 type ParquetOptions struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	unknownFields protoimpl.UnknownFields
@@ -1225,11 +1230,10 @@ func (*ParquetOptions) Descriptor() ([]byte, []int) {
 	return file_google_cloud_storageinsights_v1_storageinsights_proto_rawDescGZIP(), []int{13}
 }
 
-// Options to filter data on storage systems.
-// Next ID: 2
+// Filters buckets to generate inventory reports for Cloud Storage.
 type CloudStorageFilters struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Bucket for which the report will be generated.
+	// Optional. Bucket for which the inventory report is generated.
 	Bucket        string `protobuf:"bytes,1,opt,name=bucket,proto3" json:"bucket,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1272,14 +1276,13 @@ func (x *CloudStorageFilters) GetBucket() string {
 	return ""
 }
 
-// Options to store reports in storage systems.
-// Next ID: 3
+// Options to store inventory reports in Cloud Storage.
 type CloudStorageDestinationOptions struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Destination bucket.
+	// Optional. The destination bucket for the inventory reports.
 	Bucket string `protobuf:"bytes,1,opt,name=bucket,proto3" json:"bucket,omitempty"`
-	// Destination path is the path in the bucket where the report should be
-	// generated.
+	// Optional. The destination path within the bucket where the inventory
+	// reports are stored.
 	DestinationPath string `protobuf:"bytes,2,opt,name=destination_path,json=destinationPath,proto3" json:"destination_path,omitempty"`
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache
@@ -1329,19 +1332,18 @@ func (x *CloudStorageDestinationOptions) GetDestinationPath() string {
 	return ""
 }
 
-// Report specification for exporting object metadata.
-// Next ID: 4
+// Options for including metadata in an inventory report.
 type ObjectMetadataReportOptions struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Metadata fields to be included in the report.
+	// Optional. The metadata fields included in an inventory report.
 	MetadataFields []string `protobuf:"bytes,1,rep,name=metadata_fields,json=metadataFields,proto3" json:"metadata_fields,omitempty"`
-	// Filter options for storage systems.
+	// Filters buckets to generate inventory reports for Cloud Storage.
 	//
 	// Types that are valid to be assigned to Filter:
 	//
 	//	*ObjectMetadataReportOptions_StorageFilters
 	Filter isObjectMetadataReportOptions_Filter `protobuf_oneof:"filter"`
-	// Options on destination for storage systems.
+	// Options to store reports in Cloud Storage.
 	//
 	// Types that are valid to be assigned to DestinationOptions:
 	//
@@ -1425,7 +1427,7 @@ type isObjectMetadataReportOptions_Filter interface {
 }
 
 type ObjectMetadataReportOptions_StorageFilters struct {
-	// Cloud Storage as the storage system.
+	// Filters buckets to generate inventory reports for Cloud Storage.
 	StorageFilters *CloudStorageFilters `protobuf:"bytes,2,opt,name=storage_filters,json=storageFilters,proto3,oneof"`
 }
 
@@ -1436,47 +1438,49 @@ type isObjectMetadataReportOptions_DestinationOptions interface {
 }
 
 type ObjectMetadataReportOptions_StorageDestinationOptions struct {
-	// Cloud Storage as the storage system.
+	// Options to store reports in Cloud Storage.
 	StorageDestinationOptions *CloudStorageDestinationOptions `protobuf:"bytes,3,opt,name=storage_destination_options,json=storageDestinationOptions,proto3,oneof"`
 }
 
 func (*ObjectMetadataReportOptions_StorageDestinationOptions) isObjectMetadataReportOptions_DestinationOptions() {
 }
 
-// Message describing ReportConfig object. ReportConfig is the configuration to
-// generate reports.
-// See
-// https://cloud.google.com/storage/docs/insights/using-inventory-reports#create-config-rest
-// for more details on how to set various fields.
-// Next ID: 12
+// Message describing the `ReportConfig` object. `ReportConfig` is the
+// configuration used to generate inventory reports. For information about
+// how to set various fields, see [Create an inventory report
+// configuration](https://cloud.google.com/storage/docs/insights/using-inventory-reports#create-report-config).
 type ReportConfig struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// name of resource. It will be of form
-	// projects/<project>/locations/<location>/reportConfigs/<report-config-id>.
+	// Identifier. Name of resource.
+	//
+	// Format:
+	// `projects/{project_id}/locations/{location}/reportConfigs/{report-config-id}`.
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	// Output only. [Output only] Create time stamp
+	// Output only. The UTC time at which the inventory report configuration was
+	// created. This is auto-populated.
 	CreateTime *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
-	// Output only. [Output only] Update time stamp
+	// Output only. The UTC time at which the inventory report configuration was
+	// updated. This is auto-populated.
 	UpdateTime *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=update_time,json=updateTime,proto3" json:"update_time,omitempty"`
-	// The frequency of report generation.
+	// Optional. The frequency of the inventory report generation.
 	FrequencyOptions *FrequencyOptions `protobuf:"bytes,5,opt,name=frequency_options,json=frequencyOptions,proto3" json:"frequency_options,omitempty"`
-	// Format in which report will be published.
+	// Format in which the inventory report is generated.
 	//
 	// Types that are valid to be assigned to ReportFormat:
 	//
 	//	*ReportConfig_CsvOptions
 	//	*ReportConfig_ParquetOptions
 	ReportFormat isReportConfig_ReportFormat `protobuf_oneof:"report_format"`
-	// Configuration options for report contents.
+	// Configuration options for inventory report contents.
 	//
 	// Types that are valid to be assigned to ReportKind:
 	//
 	//	*ReportConfig_ObjectMetadataReportOptions
 	ReportKind isReportConfig_ReportKind `protobuf_oneof:"report_kind"`
-	// Labels as key value pairs
+	// Optional. Labels as key value pairs
 	Labels map[string]string `protobuf:"bytes,10,rep,name=labels,proto3" json:"labels,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	// User provided display name which can be empty and limited to 256 characters
-	// that is editable.
+	// Optional. User provided display name that can be empty and limited to 256
+	// characters that is editable..
 	DisplayName   string `protobuf:"bytes,11,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1618,7 +1622,7 @@ type isReportConfig_ReportKind interface {
 }
 
 type ReportConfig_ObjectMetadataReportOptions struct {
-	// Report for exporting object metadata.
+	// Options for including object metadata in an inventory report.
 	ObjectMetadataReportOptions *ObjectMetadataReportOptions `protobuf:"bytes,8,opt,name=object_metadata_report_options,json=objectMetadataReportOptions,proto3,oneof"`
 }
 
@@ -1630,7 +1634,7 @@ type Identity struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Output only. Name of the identity.
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	// Type of identity to use for the datasetConfig.
+	// Optional. Type of identity to use for the datasetConfig.
 	Type          Identity_IdentityType `protobuf:"varint,2,opt,name=type,proto3,enum=google.cloud.storageinsights.v1.Identity_IdentityType" json:"type,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1693,7 +1697,7 @@ type DatasetConfig struct {
 	// Output only. The UTC time at which the dataset configuration was last
 	// updated. This is auto-populated.
 	UpdateTime *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=update_time,json=updateTime,proto3" json:"update_time,omitempty"`
-	// Labels as key value pairs
+	// Optional. Labels as key value pairs
 	Labels map[string]string `protobuf:"bytes,4,rep,name=labels,proto3" json:"labels,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// Output only. System generated unique identifier for the resource.
 	Uid string `protobuf:"bytes,5,opt,name=uid,proto3" json:"uid,omitempty"`
@@ -1724,8 +1728,8 @@ type DatasetConfig struct {
 	//	*DatasetConfig_IncludeCloudStorageBuckets
 	//	*DatasetConfig_ExcludeCloudStorageBuckets
 	CloudStorageBuckets isDatasetConfig_CloudStorageBuckets `protobuf_oneof:"cloud_storage_buckets"`
-	// If set to `true`, the request includes all the newly created buckets in the
-	// dataset that meet the inclusion and exclusion rules.
+	// Optional. If set to `true`, the request includes all the newly created
+	// buckets in the dataset that meet the inclusion and exclusion rules.
 	IncludeNewlyCreatedBuckets bool `protobuf:"varint,12,opt,name=include_newly_created_buckets,json=includeNewlyCreatedBuckets,proto3" json:"include_newly_created_buckets,omitempty"`
 	// Optional. If set to `false`, then all the permission checks must be
 	// successful before the system can start ingesting data. This field can only
@@ -1734,11 +1738,15 @@ type DatasetConfig struct {
 	//
 	// Deprecated: Marked as deprecated in google/cloud/storageinsights/v1/storageinsights.proto.
 	SkipVerificationAndIngest bool `protobuf:"varint,19,opt,name=skip_verification_and_ingest,json=skipVerificationAndIngest,proto3" json:"skip_verification_and_ingest,omitempty"`
-	// Number of days of history that must be retained.
+	// Optional. Number of days of history that must be retained.
 	RetentionPeriodDays int32 `protobuf:"varint,14,opt,name=retention_period_days,json=retentionPeriodDays,proto3" json:"retention_period_days,omitempty"`
-	// Details of the linked dataset.
+	// Optional. When set, overrides the retention period for activity data.
+	// Otherwise, the `retention_period_days` value is used for activity data as
+	// well.
+	ActivityDataRetentionPeriodDays *int32 `protobuf:"varint,27,opt,name=activity_data_retention_period_days,json=activityDataRetentionPeriodDays,proto3,oneof" json:"activity_data_retention_period_days,omitempty"`
+	// Output only. Details of the linked dataset.
 	Link *DatasetConfig_Link `protobuf:"bytes,15,opt,name=link,proto3" json:"link,omitempty"`
-	// Identity used by this `datasetConfig`.
+	// Optional. Identity used by this `datasetConfig`.
 	Identity *Identity `protobuf:"bytes,16,opt,name=identity,proto3" json:"identity,omitempty"`
 	// Output only. Status of the `datasetConfig`.
 	Status *status.Status `protobuf:"bytes,17,opt,name=status,proto3" json:"status,omitempty"`
@@ -1939,6 +1947,13 @@ func (x *DatasetConfig) GetRetentionPeriodDays() int32 {
 	return 0
 }
 
+func (x *DatasetConfig) GetActivityDataRetentionPeriodDays() int32 {
+	if x != nil && x.ActivityDataRetentionPeriodDays != nil {
+		return *x.ActivityDataRetentionPeriodDays
+	}
+	return 0
+}
+
 func (x *DatasetConfig) GetLink() *DatasetConfig_Link {
 	if x != nil {
 		return x.Link
@@ -2022,10 +2037,12 @@ type isDatasetConfig_CloudStorageLocations interface {
 }
 
 type DatasetConfig_IncludeCloudStorageLocations struct {
+	// Cloud Storage locations to include in the dataset.
 	IncludeCloudStorageLocations *DatasetConfig_CloudStorageLocations `protobuf:"bytes,8,opt,name=include_cloud_storage_locations,json=includeCloudStorageLocations,proto3,oneof"`
 }
 
 type DatasetConfig_ExcludeCloudStorageLocations struct {
+	// Cloud Storage locations to exclude from the dataset.
 	ExcludeCloudStorageLocations *DatasetConfig_CloudStorageLocations `protobuf:"bytes,9,opt,name=exclude_cloud_storage_locations,json=excludeCloudStorageLocations,proto3,oneof"`
 }
 
@@ -2038,10 +2055,12 @@ type isDatasetConfig_CloudStorageBuckets interface {
 }
 
 type DatasetConfig_IncludeCloudStorageBuckets struct {
+	// Cloud Storage buckets to include in the dataset.
 	IncludeCloudStorageBuckets *DatasetConfig_CloudStorageBuckets `protobuf:"bytes,10,opt,name=include_cloud_storage_buckets,json=includeCloudStorageBuckets,proto3,oneof"`
 }
 
 type DatasetConfig_ExcludeCloudStorageBuckets struct {
+	// Cloud Storage buckets to exclude from the dataset.
 	ExcludeCloudStorageBuckets *DatasetConfig_CloudStorageBuckets `protobuf:"bytes,11,opt,name=exclude_cloud_storage_buckets,json=excludeCloudStorageBuckets,proto3,oneof"`
 }
 
@@ -2055,14 +2074,14 @@ type ListDatasetConfigsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. Parent value for ListDatasetConfigsRequest
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
-	// Requested page size. Server might return fewer items than requested.
-	// If unspecified, server picks an appropriate default.
+	// Optional. Requested page size. Server might return fewer items than
+	// requested. If unspecified, server picks an appropriate default.
 	PageSize int32 `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
-	// A token identifying a page of results the server should return.
+	// Optional. A token identifying a page of results the server should return.
 	PageToken string `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
-	// Filtering results
+	// Optional. Filtering results
 	Filter string `protobuf:"bytes,4,opt,name=filter,proto3" json:"filter,omitempty"`
-	// Hint for how to order the results
+	// Optional. Hint for how to order the results
 	OrderBy       string `protobuf:"bytes,5,opt,name=order_by,json=orderBy,proto3" json:"order_by,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -2666,10 +2685,11 @@ func (x *LocationMetadata) GetDatasetConfigAvailable() bool {
 	return false
 }
 
-// Different metrics associated with the generated report.
+// Metrics associated with the generated report.
 type ReportDetail_Metrics struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Count of Cloud Storage objects which are part of the report.
+	// Output only. Count of Cloud Storage objects that are part of the
+	// inventory report.
 	ProcessedRecordsCount int64 `protobuf:"varint,1,opt,name=processed_records_count,json=processedRecordsCount,proto3" json:"processed_records_count,omitempty"`
 	unknownFields         protoimpl.UnknownFields
 	sizeCache             protoimpl.SizeCache
@@ -2714,8 +2734,9 @@ func (x *ReportDetail_Metrics) GetProcessedRecordsCount() int64 {
 
 // Collection of project numbers
 type DatasetConfig_SourceProjects struct {
-	state          protoimpl.MessageState `protogen:"open.v1"`
-	ProjectNumbers []int64                `protobuf:"varint,1,rep,packed,name=project_numbers,json=projectNumbers,proto3" json:"project_numbers,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Optional. The list of project numbers to include in the dataset.
+	ProjectNumbers []int64 `protobuf:"varint,1,rep,packed,name=project_numbers,json=projectNumbers,proto3" json:"project_numbers,omitempty"`
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
 }
@@ -2805,8 +2826,9 @@ func (x *DatasetConfig_SourceFolders) GetFolderNumbers() []int64 {
 
 // Collection of Cloud Storage locations.
 type DatasetConfig_CloudStorageLocations struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Locations     []string               `protobuf:"bytes,1,rep,name=locations,proto3" json:"locations,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Optional. The list of Cloud Storage locations.
+	Locations     []string `protobuf:"bytes,1,rep,name=locations,proto3" json:"locations,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2850,7 +2872,8 @@ func (x *DatasetConfig_CloudStorageLocations) GetLocations() []string {
 
 // Collection of Cloud Storage buckets.
 type DatasetConfig_CloudStorageBuckets struct {
-	state               protoimpl.MessageState                                  `protogen:"open.v1"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Optional. The list of Cloud Storage buckets.
 	CloudStorageBuckets []*DatasetConfig_CloudStorageBuckets_CloudStorageBucket `protobuf:"bytes,1,rep,name=cloud_storage_buckets,json=cloudStorageBuckets,proto3" json:"cloud_storage_buckets,omitempty"`
 	unknownFields       protoimpl.UnknownFields
 	sizeCache           protoimpl.SizeCache
@@ -3292,6 +3315,8 @@ func (x *DatasetConfig_ValidationErrorsBeforeIngestion) GetProjectErrors() *Data
 // Defines the bucket by its name or a regex pattern to match buckets.
 type DatasetConfig_CloudStorageBuckets_CloudStorageBucket struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
+	// Cloud Storage bucket name or regex pattern.
+	//
 	// Types that are valid to be assigned to CloudStorageBucket:
 	//
 	//	*DatasetConfig_CloudStorageBuckets_CloudStorageBucket_BucketName
@@ -3381,14 +3406,14 @@ var File_google_cloud_storageinsights_v1_storageinsights_proto protoreflect.File
 
 const file_google_cloud_storageinsights_v1_storageinsights_proto_rawDesc = "" +
 	"\n" +
-	"5google/cloud/storageinsights/v1/storageinsights.proto\x12\x1fgoogle.cloud.storageinsights.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a#google/longrunning/operations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x17google/rpc/status.proto\x1a\x16google/type/date.proto\x1a\x1agoogle/type/datetime.proto\"\xd7\x01\n" +
+	"5google/cloud/storageinsights/v1/storageinsights.proto\x12\x1fgoogle.cloud.storageinsights.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a#google/longrunning/operations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x17google/rpc/status.proto\x1a\x16google/type/date.proto\x1a\x1agoogle/type/datetime.proto\"\xef\x01\n" +
 	"\x18ListReportConfigsRequest\x12L\n" +
-	"\x06parent\x18\x01 \x01(\tB4\xe2A\x01\x02\xfaA-\x12+storageinsights.googleapis.com/ReportConfigR\x06parent\x12\x1b\n" +
-	"\tpage_size\x18\x02 \x01(\x05R\bpageSize\x12\x1d\n" +
+	"\x06parent\x18\x01 \x01(\tB4\xe2A\x01\x02\xfaA-\x12+storageinsights.googleapis.com/ReportConfigR\x06parent\x12!\n" +
+	"\tpage_size\x18\x02 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
 	"\n" +
-	"page_token\x18\x03 \x01(\tR\tpageToken\x12\x16\n" +
-	"\x06filter\x18\x04 \x01(\tR\x06filter\x12\x19\n" +
-	"\border_by\x18\x05 \x01(\tR\aorderBy\"\xbb\x01\n" +
+	"page_token\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\x12\x1c\n" +
+	"\x06filter\x18\x04 \x01(\tB\x04\xe2A\x01\x01R\x06filter\x12\x1f\n" +
+	"\border_by\x18\x05 \x01(\tB\x04\xe2A\x01\x01R\aorderBy\"\xbb\x01\n" +
 	"\x19ListReportConfigsResponse\x12T\n" +
 	"\x0ereport_configs\x18\x01 \x03(\v2-.google.cloud.storageinsights.v1.ReportConfigR\rreportConfigs\x12&\n" +
 	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\x12 \n" +
@@ -3412,29 +3437,29 @@ const file_google_cloud_storageinsights_v1_storageinsights_proto_rawDesc = "" +
 	"+storageinsights.googleapis.com/ReportConfigR\x04name\x12\x1a\n" +
 	"\x05force\x18\x02 \x01(\bB\x04\xe2A\x01\x01R\x05force\x12#\n" +
 	"\n" +
-	"request_id\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\trequestId\"\xe8\x05\n" +
-	"\fReportDetail\x12\x12\n" +
-	"\x04name\x18\x01 \x01(\tR\x04name\x12?\n" +
-	"\rsnapshot_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\fsnapshotTime\x12,\n" +
-	"\x12report_path_prefix\x18\b \x01(\tR\x10reportPathPrefix\x12!\n" +
-	"\fshards_count\x18\t \x01(\x03R\vshardsCount\x12*\n" +
-	"\x06status\x18\x04 \x01(\v2\x12.google.rpc.StatusR\x06status\x12Q\n" +
-	"\x06labels\x18\x05 \x03(\v29.google.cloud.storageinsights.v1.ReportDetail.LabelsEntryR\x06labels\x12>\n" +
-	"\x0ftarget_datetime\x18\x06 \x01(\v2\x15.google.type.DateTimeR\x0etargetDatetime\x12\\\n" +
-	"\x0ereport_metrics\x18\a \x01(\v25.google.cloud.storageinsights.v1.ReportDetail.MetricsR\rreportMetrics\x1aA\n" +
-	"\aMetrics\x126\n" +
-	"\x17processed_records_count\x18\x01 \x01(\x03R\x15processedRecordsCount\x1a9\n" +
+	"request_id\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\trequestId\"\x9e\x06\n" +
+	"\fReportDetail\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12E\n" +
+	"\rsnapshot_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\fsnapshotTime\x122\n" +
+	"\x12report_path_prefix\x18\b \x01(\tB\x04\xe2A\x01\x03R\x10reportPathPrefix\x12'\n" +
+	"\fshards_count\x18\t \x01(\x03B\x04\xe2A\x01\x03R\vshardsCount\x120\n" +
+	"\x06status\x18\x04 \x01(\v2\x12.google.rpc.StatusB\x04\xe2A\x01\x03R\x06status\x12W\n" +
+	"\x06labels\x18\x05 \x03(\v29.google.cloud.storageinsights.v1.ReportDetail.LabelsEntryB\x04\xe2A\x01\x03R\x06labels\x12D\n" +
+	"\x0ftarget_datetime\x18\x06 \x01(\v2\x15.google.type.DateTimeB\x04\xe2A\x01\x03R\x0etargetDatetime\x12b\n" +
+	"\x0ereport_metrics\x18\a \x01(\v25.google.cloud.storageinsights.v1.ReportDetail.MetricsB\x04\xe2A\x01\x03R\rreportMetrics\x1aG\n" +
+	"\aMetrics\x12<\n" +
+	"\x17processed_records_count\x18\x01 \x01(\x03B\x04\xe2A\x01\x03R\x15processedRecordsCount\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:\x96\x01\xeaA\x92\x01\n" +
-	"+storageinsights.googleapis.com/ReportDetail\x12cprojects/{project}/locations/{location}/reportConfigs/{report_config}/reportDetails/{report_detail}\"\xd7\x01\n" +
+	"+storageinsights.googleapis.com/ReportDetail\x12cprojects/{project}/locations/{location}/reportConfigs/{report_config}/reportDetails/{report_detail}\"\xef\x01\n" +
 	"\x18ListReportDetailsRequest\x12L\n" +
-	"\x06parent\x18\x01 \x01(\tB4\xe2A\x01\x02\xfaA-\x12+storageinsights.googleapis.com/ReportDetailR\x06parent\x12\x1b\n" +
-	"\tpage_size\x18\x02 \x01(\x05R\bpageSize\x12\x1d\n" +
+	"\x06parent\x18\x01 \x01(\tB4\xe2A\x01\x02\xfaA-\x12+storageinsights.googleapis.com/ReportDetailR\x06parent\x12!\n" +
+	"\tpage_size\x18\x02 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
 	"\n" +
-	"page_token\x18\x03 \x01(\tR\tpageToken\x12\x16\n" +
-	"\x06filter\x18\x04 \x01(\tR\x06filter\x12\x19\n" +
-	"\border_by\x18\x05 \x01(\tR\aorderBy\"\xbb\x01\n" +
+	"page_token\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\x12\x1c\n" +
+	"\x06filter\x18\x04 \x01(\tB\x04\xe2A\x01\x01R\x06filter\x12\x1f\n" +
+	"\border_by\x18\x05 \x01(\tB\x04\xe2A\x01\x01R\aorderBy\"\xbb\x01\n" +
 	"\x19ListReportDetailsResponse\x12T\n" +
 	"\x0ereport_details\x18\x01 \x03(\v2-.google.cloud.storageinsights.v1.ReportDetailR\rreportDetails\x12&\n" +
 	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\x12 \n" +
@@ -3451,68 +3476,68 @@ const file_google_cloud_storageinsights_v1_storageinsights_proto_rawDesc = "" +
 	"\x0estatus_message\x18\x05 \x01(\tB\x04\xe2A\x01\x03R\rstatusMessage\x12;\n" +
 	"\x16requested_cancellation\x18\x06 \x01(\bB\x04\xe2A\x01\x03R\x15requestedCancellation\x12%\n" +
 	"\vapi_version\x18\a \x01(\tB\x04\xe2A\x01\x03R\n" +
-	"apiVersion\"\x8c\x02\n" +
-	"\x10FrequencyOptions\x12Y\n" +
-	"\tfrequency\x18\x01 \x01(\x0e2;.google.cloud.storageinsights.v1.FrequencyOptions.FrequencyR\tfrequency\x120\n" +
+	"apiVersion\"\x9e\x02\n" +
+	"\x10FrequencyOptions\x12_\n" +
+	"\tfrequency\x18\x01 \x01(\x0e2;.google.cloud.storageinsights.v1.FrequencyOptions.FrequencyB\x04\xe2A\x01\x01R\tfrequency\x126\n" +
 	"\n" +
-	"start_date\x18\x02 \x01(\v2\x11.google.type.DateR\tstartDate\x12,\n" +
-	"\bend_date\x18\x03 \x01(\v2\x11.google.type.DateR\aendDate\"=\n" +
+	"start_date\x18\x02 \x01(\v2\x11.google.type.DateB\x04\xe2A\x01\x01R\tstartDate\x122\n" +
+	"\bend_date\x18\x03 \x01(\v2\x11.google.type.DateB\x04\xe2A\x01\x01R\aendDate\"=\n" +
 	"\tFrequency\x12\x19\n" +
 	"\x15FREQUENCY_UNSPECIFIED\x10\x00\x12\t\n" +
 	"\x05DAILY\x10\x01\x12\n" +
 	"\n" +
-	"\x06WEEKLY\x10\x02\"~\n" +
+	"\x06WEEKLY\x10\x02\"\x90\x01\n" +
 	"\n" +
-	"CSVOptions\x12)\n" +
-	"\x10record_separator\x18\x01 \x01(\tR\x0frecordSeparator\x12\x1c\n" +
-	"\tdelimiter\x18\x02 \x01(\tR\tdelimiter\x12'\n" +
-	"\x0fheader_required\x18\x03 \x01(\bR\x0eheaderRequired\"\x10\n" +
-	"\x0eParquetOptions\"-\n" +
-	"\x13CloudStorageFilters\x12\x16\n" +
-	"\x06bucket\x18\x01 \x01(\tR\x06bucket\"c\n" +
-	"\x1eCloudStorageDestinationOptions\x12\x16\n" +
-	"\x06bucket\x18\x01 \x01(\tR\x06bucket\x12)\n" +
-	"\x10destination_path\x18\x02 \x01(\tR\x0fdestinationPath\"\xcc\x02\n" +
-	"\x1bObjectMetadataReportOptions\x12'\n" +
-	"\x0fmetadata_fields\x18\x01 \x03(\tR\x0emetadataFields\x12_\n" +
+	"CSVOptions\x12/\n" +
+	"\x10record_separator\x18\x01 \x01(\tB\x04\xe2A\x01\x01R\x0frecordSeparator\x12\"\n" +
+	"\tdelimiter\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\tdelimiter\x12-\n" +
+	"\x0fheader_required\x18\x03 \x01(\bB\x04\xe2A\x01\x01R\x0eheaderRequired\"\x10\n" +
+	"\x0eParquetOptions\"3\n" +
+	"\x13CloudStorageFilters\x12\x1c\n" +
+	"\x06bucket\x18\x01 \x01(\tB\x04\xe2A\x01\x01R\x06bucket\"o\n" +
+	"\x1eCloudStorageDestinationOptions\x12\x1c\n" +
+	"\x06bucket\x18\x01 \x01(\tB\x04\xe2A\x01\x01R\x06bucket\x12/\n" +
+	"\x10destination_path\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\x0fdestinationPath\"\xd2\x02\n" +
+	"\x1bObjectMetadataReportOptions\x12-\n" +
+	"\x0fmetadata_fields\x18\x01 \x03(\tB\x04\xe2A\x01\x01R\x0emetadataFields\x12_\n" +
 	"\x0fstorage_filters\x18\x02 \x01(\v24.google.cloud.storageinsights.v1.CloudStorageFiltersH\x00R\x0estorageFilters\x12\x81\x01\n" +
 	"\x1bstorage_destination_options\x18\x03 \x01(\v2?.google.cloud.storageinsights.v1.CloudStorageDestinationOptionsH\x01R\x19storageDestinationOptionsB\b\n" +
 	"\x06filterB\x15\n" +
-	"\x13destination_options\"\x84\a\n" +
-	"\fReportConfig\x12\x12\n" +
-	"\x04name\x18\x01 \x01(\tR\x04name\x12A\n" +
+	"\x13destination_options\"\x9c\a\n" +
+	"\fReportConfig\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12A\n" +
 	"\vcreate_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
 	"createTime\x12A\n" +
 	"\vupdate_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
-	"updateTime\x12^\n" +
-	"\x11frequency_options\x18\x05 \x01(\v21.google.cloud.storageinsights.v1.FrequencyOptionsR\x10frequencyOptions\x12N\n" +
+	"updateTime\x12d\n" +
+	"\x11frequency_options\x18\x05 \x01(\v21.google.cloud.storageinsights.v1.FrequencyOptionsB\x04\xe2A\x01\x01R\x10frequencyOptions\x12N\n" +
 	"\vcsv_options\x18\x06 \x01(\v2+.google.cloud.storageinsights.v1.CSVOptionsH\x00R\n" +
 	"csvOptions\x12Z\n" +
 	"\x0fparquet_options\x18\a \x01(\v2/.google.cloud.storageinsights.v1.ParquetOptionsH\x00R\x0eparquetOptions\x12\x83\x01\n" +
-	"\x1eobject_metadata_report_options\x18\b \x01(\v2<.google.cloud.storageinsights.v1.ObjectMetadataReportOptionsH\x01R\x1bobjectMetadataReportOptions\x12Q\n" +
+	"\x1eobject_metadata_report_options\x18\b \x01(\v2<.google.cloud.storageinsights.v1.ObjectMetadataReportOptionsH\x01R\x1bobjectMetadataReportOptions\x12W\n" +
 	"\x06labels\x18\n" +
-	" \x03(\v29.google.cloud.storageinsights.v1.ReportConfig.LabelsEntryR\x06labels\x12!\n" +
-	"\fdisplay_name\x18\v \x01(\tR\vdisplayName\x1a9\n" +
+	" \x03(\v29.google.cloud.storageinsights.v1.ReportConfig.LabelsEntryB\x04\xe2A\x01\x01R\x06labels\x12'\n" +
+	"\fdisplay_name\x18\v \x01(\tB\x04\xe2A\x01\x01R\vdisplayName\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:w\xeaAt\n" +
 	"+storageinsights.googleapis.com/ReportConfig\x12Eprojects/{project}/locations/{location}/reportConfigs/{report_config}B\x0f\n" +
 	"\rreport_formatB\r\n" +
-	"\vreport_kind\"\xdc\x01\n" +
+	"\vreport_kind\"\xe2\x01\n" +
 	"\bIdentity\x12\x18\n" +
-	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\x04name\x12J\n" +
-	"\x04type\x18\x02 \x01(\x0e26.google.cloud.storageinsights.v1.Identity.IdentityTypeR\x04type\"j\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\x04name\x12P\n" +
+	"\x04type\x18\x02 \x01(\x0e26.google.cloud.storageinsights.v1.Identity.IdentityTypeB\x04\xe2A\x01\x01R\x04type\"j\n" +
 	"\fIdentityType\x12\x1d\n" +
 	"\x19IDENTITY_TYPE_UNSPECIFIED\x10\x00\x12\x1c\n" +
 	"\x18IDENTITY_TYPE_PER_CONFIG\x10\x01\x12\x1d\n" +
-	"\x19IDENTITY_TYPE_PER_PROJECT\x10\x02\"\xdd#\n" +
+	"\x19IDENTITY_TYPE_PER_PROJECT\x10\x02\"\x8e%\n" +
 	"\rDatasetConfig\x12\x18\n" +
 	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\bR\x04name\x12A\n" +
 	"\vcreate_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
 	"createTime\x12A\n" +
 	"\vupdate_time\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
-	"updateTime\x12R\n" +
-	"\x06labels\x18\x04 \x03(\v2:.google.cloud.storageinsights.v1.DatasetConfig.LabelsEntryR\x06labels\x12\x16\n" +
+	"updateTime\x12X\n" +
+	"\x06labels\x18\x04 \x03(\v2:.google.cloud.storageinsights.v1.DatasetConfig.LabelsEntryB\x04\xe2A\x01\x01R\x06labels\x12\x16\n" +
 	"\x03uid\x18\x05 \x01(\tB\x04\xe2A\x01\x03R\x03uid\x125\n" +
 	"\x13organization_number\x18\x16 \x01(\x03B\x04\xe2A\x01\x01R\x12organizationNumber\x12h\n" +
 	"\x0fsource_projects\x18\a \x01(\v2=.google.cloud.storageinsights.v1.DatasetConfig.SourceProjectsH\x00R\x0esourceProjects\x12e\n" +
@@ -3523,23 +3548,24 @@ const file_google_cloud_storageinsights_v1_storageinsights_proto_rawDesc = "" +
 	"\x1fexclude_cloud_storage_locations\x18\t \x01(\v2D.google.cloud.storageinsights.v1.DatasetConfig.CloudStorageLocationsH\x01R\x1cexcludeCloudStorageLocations\x12\x87\x01\n" +
 	"\x1dinclude_cloud_storage_buckets\x18\n" +
 	" \x01(\v2B.google.cloud.storageinsights.v1.DatasetConfig.CloudStorageBucketsH\x02R\x1aincludeCloudStorageBuckets\x12\x87\x01\n" +
-	"\x1dexclude_cloud_storage_buckets\x18\v \x01(\v2B.google.cloud.storageinsights.v1.DatasetConfig.CloudStorageBucketsH\x02R\x1aexcludeCloudStorageBuckets\x12A\n" +
-	"\x1dinclude_newly_created_buckets\x18\f \x01(\bR\x1aincludeNewlyCreatedBuckets\x12G\n" +
-	"\x1cskip_verification_and_ingest\x18\x13 \x01(\bB\x06\xe2A\x01\x01\x18\x01R\x19skipVerificationAndIngest\x122\n" +
-	"\x15retention_period_days\x18\x0e \x01(\x05R\x13retentionPeriodDays\x12G\n" +
-	"\x04link\x18\x0f \x01(\v23.google.cloud.storageinsights.v1.DatasetConfig.LinkR\x04link\x12E\n" +
-	"\bidentity\x18\x10 \x01(\v2).google.cloud.storageinsights.v1.IdentityR\bidentity\x120\n" +
+	"\x1dexclude_cloud_storage_buckets\x18\v \x01(\v2B.google.cloud.storageinsights.v1.DatasetConfig.CloudStorageBucketsH\x02R\x1aexcludeCloudStorageBuckets\x12G\n" +
+	"\x1dinclude_newly_created_buckets\x18\f \x01(\bB\x04\xe2A\x01\x01R\x1aincludeNewlyCreatedBuckets\x12G\n" +
+	"\x1cskip_verification_and_ingest\x18\x13 \x01(\bB\x06\xe2A\x01\x01\x18\x01R\x19skipVerificationAndIngest\x128\n" +
+	"\x15retention_period_days\x18\x0e \x01(\x05B\x04\xe2A\x01\x01R\x13retentionPeriodDays\x12W\n" +
+	"#activity_data_retention_period_days\x18\x1b \x01(\x05B\x04\xe2A\x01\x01H\x03R\x1factivityDataRetentionPeriodDays\x88\x01\x01\x12M\n" +
+	"\x04link\x18\x0f \x01(\v23.google.cloud.storageinsights.v1.DatasetConfig.LinkB\x04\xe2A\x01\x03R\x04link\x12K\n" +
+	"\bidentity\x18\x10 \x01(\v2).google.cloud.storageinsights.v1.IdentityB\x04\xe2A\x01\x01R\bidentity\x120\n" +
 	"\x06status\x18\x11 \x01(\v2\x12.google.rpc.StatusB\x04\xe2A\x01\x03R\x06status\x12r\n" +
 	"\x14dataset_config_state\x18\x12 \x01(\x0e2:.google.cloud.storageinsights.v1.DatasetConfig.ConfigStateB\x04\xe2A\x01\x03R\x12datasetConfigState\x12&\n" +
-	"\vdescription\x18\x14 \x01(\tB\x04\xe2A\x01\x01R\vdescription\x1a9\n" +
-	"\x0eSourceProjects\x12'\n" +
-	"\x0fproject_numbers\x18\x01 \x03(\x03R\x0eprojectNumbers\x1a<\n" +
+	"\vdescription\x18\x14 \x01(\tB\x04\xe2A\x01\x01R\vdescription\x1a?\n" +
+	"\x0eSourceProjects\x12-\n" +
+	"\x0fproject_numbers\x18\x01 \x03(\x03B\x04\xe2A\x01\x01R\x0eprojectNumbers\x1a<\n" +
 	"\rSourceFolders\x12+\n" +
-	"\x0efolder_numbers\x18\x01 \x03(\x03B\x04\xe2A\x01\x01R\rfolderNumbers\x1a5\n" +
-	"\x15CloudStorageLocations\x12\x1c\n" +
-	"\tlocations\x18\x01 \x03(\tR\tlocations\x1a\xa5\x02\n" +
-	"\x13CloudStorageBuckets\x12\x89\x01\n" +
-	"\x15cloud_storage_buckets\x18\x01 \x03(\v2U.google.cloud.storageinsights.v1.DatasetConfig.CloudStorageBuckets.CloudStorageBucketR\x13cloudStorageBuckets\x1a\x81\x01\n" +
+	"\x0efolder_numbers\x18\x01 \x03(\x03B\x04\xe2A\x01\x01R\rfolderNumbers\x1a;\n" +
+	"\x15CloudStorageLocations\x12\"\n" +
+	"\tlocations\x18\x01 \x03(\tB\x04\xe2A\x01\x01R\tlocations\x1a\xab\x02\n" +
+	"\x13CloudStorageBuckets\x12\x8f\x01\n" +
+	"\x15cloud_storage_buckets\x18\x01 \x03(\v2U.google.cloud.storageinsights.v1.DatasetConfig.CloudStorageBuckets.CloudStorageBucketB\x04\xe2A\x01\x01R\x13cloudStorageBuckets\x1a\x81\x01\n" +
 	"\x12CloudStorageBucket\x12!\n" +
 	"\vbucket_name\x18\x01 \x01(\tH\x00R\n" +
 	"bucketName\x120\n" +
@@ -3589,14 +3615,15 @@ const file_google_cloud_storageinsights_v1_storageinsights_proto_rawDesc = "" +
 	",storageinsights.googleapis.com/DatasetConfig\x12Gprojects/{project}/locations/{location}/datasetConfigs/{dataset_config}B\x10\n" +
 	"\x0esource_optionsB\x19\n" +
 	"\x17cloud_storage_locationsB\x17\n" +
-	"\x15cloud_storage_buckets\"\xd9\x01\n" +
+	"\x15cloud_storage_bucketsB&\n" +
+	"$_activity_data_retention_period_days\"\xf1\x01\n" +
 	"\x19ListDatasetConfigsRequest\x12M\n" +
-	"\x06parent\x18\x01 \x01(\tB5\xe2A\x01\x02\xfaA.\x12,storageinsights.googleapis.com/DatasetConfigR\x06parent\x12\x1b\n" +
-	"\tpage_size\x18\x02 \x01(\x05R\bpageSize\x12\x1d\n" +
+	"\x06parent\x18\x01 \x01(\tB5\xe2A\x01\x02\xfaA.\x12,storageinsights.googleapis.com/DatasetConfigR\x06parent\x12!\n" +
+	"\tpage_size\x18\x02 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
 	"\n" +
-	"page_token\x18\x03 \x01(\tR\tpageToken\x12\x16\n" +
-	"\x06filter\x18\x04 \x01(\tR\x06filter\x12\x19\n" +
-	"\border_by\x18\x05 \x01(\tR\aorderBy\"\xbf\x01\n" +
+	"page_token\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\x12\x1c\n" +
+	"\x06filter\x18\x04 \x01(\tB\x04\xe2A\x01\x01R\x06filter\x12\x1f\n" +
+	"\border_by\x18\x05 \x01(\tB\x04\xe2A\x01\x01R\aorderBy\"\xbf\x01\n" +
 	"\x1aListDatasetConfigsResponse\x12W\n" +
 	"\x0fdataset_configs\x18\x01 \x03(\v2..google.cloud.storageinsights.v1.DatasetConfigR\x0edatasetConfigs\x12&\n" +
 	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\x12 \n" +

@@ -53,7 +53,10 @@ type Elements struct {
 	// Optional. A list of inline citations referenced within the message text
 	// (via
 	// `<chat-citation>` tags) that render as interactive hover cards.
-	Citations     []*Citation `protobuf:"bytes,2,rep,name=citations,proto3" json:"citations,omitempty"`
+	Citations []*Citation `protobuf:"bytes,2,rep,name=citations,proto3" json:"citations,omitempty"`
+	// Optional. A component that displays the steps taken by a Chat app to
+	// generate the message.
+	Steps         *Steps `protobuf:"bytes,5,opt,name=steps,proto3" json:"steps,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -102,14 +105,22 @@ func (x *Elements) GetCitations() []*Citation {
 	return nil
 }
 
+func (x *Elements) GetSteps() *Steps {
+	if x != nil {
+		return x.Steps
+	}
+	return nil
+}
+
 var File_google_chat_v1_elements_proto protoreflect.FileDescriptor
 
 const file_google_chat_v1_elements_proto_rawDesc = "" +
 	"\n" +
-	"\x1dgoogle/chat/v1/elements.proto\x12\x0egoogle.chat.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1dgoogle/chat/v1/citation.proto\x1a!google/chat/v1/cited_source.proto\"\x90\x01\n" +
+	"\x1dgoogle/chat/v1/elements.proto\x12\x0egoogle.chat.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1dgoogle/chat/v1/citation.proto\x1a!google/chat/v1/cited_source.proto\x1a\x1agoogle/chat/v1/steps.proto\"\xc3\x01\n" +
 	"\bElements\x12F\n" +
 	"\rcited_sources\x18\x01 \x03(\v2\x1b.google.chat.v1.CitedSourceB\x04\xe2A\x01\x01R\fcitedSources\x12<\n" +
-	"\tcitations\x18\x02 \x03(\v2\x18.google.chat.v1.CitationB\x04\xe2A\x01\x01R\tcitationsB\x98\x01\n" +
+	"\tcitations\x18\x02 \x03(\v2\x18.google.chat.v1.CitationB\x04\xe2A\x01\x01R\tcitations\x121\n" +
+	"\x05steps\x18\x05 \x01(\v2\x15.google.chat.v1.StepsB\x04\xe2A\x01\x01R\x05stepsB\x98\x01\n" +
 	"\x12com.google.chat.v1B\rElementsProtoP\x01Z,cloud.google.com/go/chat/apiv1/chatpb;chatpb\xaa\x02\x13Google.Apps.Chat.V1\xca\x02\x13Google\\Apps\\Chat\\V1\xea\x02\x16Google::Apps::Chat::V1b\x06proto3"
 
 var (
@@ -129,15 +140,17 @@ var file_google_chat_v1_elements_proto_goTypes = []any{
 	(*Elements)(nil),    // 0: google.chat.v1.Elements
 	(*CitedSource)(nil), // 1: google.chat.v1.CitedSource
 	(*Citation)(nil),    // 2: google.chat.v1.Citation
+	(*Steps)(nil),       // 3: google.chat.v1.Steps
 }
 var file_google_chat_v1_elements_proto_depIdxs = []int32{
 	1, // 0: google.chat.v1.Elements.cited_sources:type_name -> google.chat.v1.CitedSource
 	2, // 1: google.chat.v1.Elements.citations:type_name -> google.chat.v1.Citation
-	2, // [2:2] is the sub-list for method output_type
-	2, // [2:2] is the sub-list for method input_type
-	2, // [2:2] is the sub-list for extension type_name
-	2, // [2:2] is the sub-list for extension extendee
-	0, // [0:2] is the sub-list for field type_name
+	3, // 2: google.chat.v1.Elements.steps:type_name -> google.chat.v1.Steps
+	3, // [3:3] is the sub-list for method output_type
+	3, // [3:3] is the sub-list for method input_type
+	3, // [3:3] is the sub-list for extension type_name
+	3, // [3:3] is the sub-list for extension extendee
+	0, // [0:3] is the sub-list for field type_name
 }
 
 func init() { file_google_chat_v1_elements_proto_init() }
@@ -147,6 +160,7 @@ func file_google_chat_v1_elements_proto_init() {
 	}
 	file_google_chat_v1_citation_proto_init()
 	file_google_chat_v1_cited_source_proto_init()
+	file_google_chat_v1_steps_proto_init()
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{

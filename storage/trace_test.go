@@ -4007,7 +4007,7 @@ func newTestTraceHTTPClient(t *testing.T, opts []option.ClientOption, responses 
 	for _, r := range responses {
 		mock.addResult(r, nil)
 	}
-	c, err := NewClient(t.Context(), append(opts, option.WithHTTPClient(&http.Client{Transport: otelhttp.NewTransport(mock)}))...)
+	c, err := NewClient(t.Context(), append(opts, option.WithHTTPClient(&http.Client{Transport: otelhttp.NewTransport(mock), CheckRedirect: TestCheckRedirectFn}))...)
 	if err != nil {
 		t.Fatalf("NewClient: %v", err)
 	}
@@ -4306,7 +4306,7 @@ func TestAttemptAndListSpanDestinationAttributes(t *testing.T) {
 			if withOTel {
 				rt = otelhttp.NewTransport(mock)
 			}
-			c, err := NewClient(t.Context(), option.WithHTTPClient(&http.Client{Transport: rt}))
+			c, err := NewClient(t.Context(), option.WithHTTPClient(&http.Client{Transport: rt, CheckRedirect: TestCheckRedirectFn}))
 			if err != nil {
 				t.Fatalf("NewClient: %v", err)
 			}
@@ -4532,7 +4532,7 @@ func TestBucketObjectsColdCacheDestination(t *testing.T) {
 	t.Cleanup(func() { mp.Shutdown(context.Background()) })
 
 	c, err := NewClient(ctx,
-		option.WithHTTPClient(&http.Client{Transport: &listPagesTransport{}}),
+		option.WithHTTPClient(&http.Client{Transport: &listPagesTransport{}, CheckRedirect: TestCheckRedirectFn}),
 		withOtelMetrics(),
 		withMeterProvider(mp),
 	)

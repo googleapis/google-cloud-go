@@ -426,7 +426,7 @@ func TestContentEncodingGzipWithReader(t *testing.T) {
 		hc:      hc,
 	}
 
-	whc := &http.Client{Transport: wrt}
+	whc := &http.Client{Transport: wrt, CheckRedirect: TestCheckRedirectFn}
 
 	// 2. Different flavours of the read should all return the body.
 	readerCreators := []struct {
@@ -529,7 +529,7 @@ func TestMetadataParsingWithReader(t *testing.T) {
 		hc:      hc,
 	}
 
-	whc := &http.Client{Transport: wrt}
+	whc := &http.Client{Transport: wrt, CheckRedirect: TestCheckRedirectFn}
 
 	multiReaderTest(ctx, t, func(t *testing.T, c *Client) {
 		obj := c.Bucket(bucketName).Object(objectName)
@@ -754,7 +754,7 @@ func TestHTTPReaderDisableChecksum(t *testing.T) {
 		destURL: ux,
 		hc:      hc,
 	}
-	whc := &http.Client{Transport: wrt}
+	whc := &http.Client{Transport: wrt, CheckRedirect: TestCheckRedirectFn}
 
 	multiReaderTest(ctx, t, func(t *testing.T, c *Client) {
 		obj := c.Bucket(bucketName).Object(objectName)
@@ -1071,7 +1071,7 @@ func TestRangeReaderCompressedReopen(t *testing.T) {
 				}, nil
 			})
 
-			client, err := NewClient(ctx, option.WithHTTPClient(&http.Client{Transport: rt}), option.WithoutAuthentication(), WithXMLReads())
+			client, err := NewClient(ctx, option.WithHTTPClient(&http.Client{Transport: rt, CheckRedirect: TestCheckRedirectFn}), option.WithoutAuthentication(), WithXMLReads())
 			if err != nil {
 				t.Fatalf("NewClient() err = %v, want nil", err)
 			}

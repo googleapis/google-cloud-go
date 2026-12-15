@@ -43,6 +43,11 @@ const (
 	ChatService_UpdateMessage_FullMethodName                  = "/google.chat.v1.ChatService/UpdateMessage"
 	ChatService_DeleteMessage_FullMethodName                  = "/google.chat.v1.ChatService/DeleteMessage"
 	ChatService_SearchMessages_FullMethodName                 = "/google.chat.v1.ChatService/SearchMessages"
+	ChatService_CreateStreamMessage_FullMethodName            = "/google.chat.v1.ChatService/CreateStreamMessage"
+	ChatService_AppendStreamMessageContent_FullMethodName     = "/google.chat.v1.ChatService/AppendStreamMessageContent"
+	ChatService_UpdateStreamMessage_FullMethodName            = "/google.chat.v1.ChatService/UpdateStreamMessage"
+	ChatService_CommitStreamMessage_FullMethodName            = "/google.chat.v1.ChatService/CommitStreamMessage"
+	ChatService_DeleteStreamMessage_FullMethodName            = "/google.chat.v1.ChatService/DeleteStreamMessage"
 	ChatService_GetAttachment_FullMethodName                  = "/google.chat.v1.ChatService/GetAttachment"
 	ChatService_UploadAttachment_FullMethodName               = "/google.chat.v1.ChatService/UploadAttachment"
 	ChatService_ListSpaces_FullMethodName                     = "/google.chat.v1.ChatService/ListSpaces"
@@ -72,6 +77,9 @@ const (
 	ChatService_UpdateSpaceReadState_FullMethodName           = "/google.chat.v1.ChatService/UpdateSpaceReadState"
 	ChatService_UpdateThreadReadState_FullMethodName          = "/google.chat.v1.ChatService/UpdateThreadReadState"
 	ChatService_GetThreadReadState_FullMethodName             = "/google.chat.v1.ChatService/GetThreadReadState"
+	ChatService_GetThread_FullMethodName                      = "/google.chat.v1.ChatService/GetThread"
+	ChatService_UpdateThread_FullMethodName                   = "/google.chat.v1.ChatService/UpdateThread"
+	ChatService_ListThreads_FullMethodName                    = "/google.chat.v1.ChatService/ListThreads"
 	ChatService_GetAvailability_FullMethodName                = "/google.chat.v1.ChatService/GetAvailability"
 	ChatService_MarkAsActive_FullMethodName                   = "/google.chat.v1.ChatService/MarkAsActive"
 	ChatService_MarkAsAway_FullMethodName                     = "/google.chat.v1.ChatService/MarkAsAway"
@@ -333,6 +341,48 @@ type ChatServiceClient interface {
 	//   - `https://www.googleapis.com/auth/chat.messages.readonly`
 	//   - `https://www.googleapis.com/auth/chat.messages`
 	SearchMessages(ctx context.Context, in *SearchMessagesRequest, opts ...grpc.CallOption) (*SearchMessagesResponse, error)
+	// Initiates a new stream message in a Google Chat space.
+	//
+	// Requires [app
+	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
+	// with the authorization scope:
+	//
+	//   - `https://www.googleapis.com/auth/chat.bot`
+	CreateStreamMessage(ctx context.Context, in *CreateStreamMessageRequest, opts ...grpc.CallOption) (*StreamMessage, error)
+	// Appends content chunks to an existing stream message in a Google Chat
+	// space.
+	//
+	// Requires [app
+	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
+	// with the authorization scope:
+	//
+	//   - `https://www.googleapis.com/auth/chat.bot`
+	AppendStreamMessageContent(ctx context.Context, in *AppendStreamMessageContentRequest, opts ...grpc.CallOption) (*StreamMessage, error)
+	// Updates fields in an active stream message in a Google Chat space.
+	//
+	// Requires [app
+	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
+	// with the authorization scope:
+	//
+	//   - `https://www.googleapis.com/auth/chat.bot`
+	UpdateStreamMessage(ctx context.Context, in *UpdateStreamMessageRequest, opts ...grpc.CallOption) (*StreamMessage, error)
+	// Commits an active stream message into a finalized message in a Google Chat
+	// space.
+	//
+	// Requires [app
+	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
+	// with the authorization scope:
+	//
+	//   - `https://www.googleapis.com/auth/chat.bot`
+	CommitStreamMessage(ctx context.Context, in *CommitStreamMessageRequest, opts ...grpc.CallOption) (*CommitStreamMessageResponse, error)
+	// Deletes an active stream message in a Google Chat space.
+	//
+	// Requires [app
+	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
+	// with the authorization scope:
+	//
+	//   - `https://www.googleapis.com/auth/chat.bot`
+	DeleteStreamMessage(ctx context.Context, in *DeleteStreamMessageRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	// Gets the metadata of a message attachment. The attachment data is fetched
 	// using the [media
 	// API](https://developers.google.com/workspace/chat/api/reference/rest/v1/media/download).
@@ -351,14 +401,26 @@ type ChatServiceClient interface {
 	// [Upload media as a file
 	// attachment](https://developers.google.com/workspace/chat/upload-media-attachments).
 	//
-	// Requires user
-	// [authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
-	// with one of the following [authorization
-	// scopes](https://developers.google.com/workspace/chat/authenticate-authorize#chat-api-scopes):
+	// Supports the following types of
+	// [authentication](https://developers.google.com/workspace/chat/authenticate-authorize):
 	//
-	//   - `https://www.googleapis.com/auth/chat.messages.create`
-	//   - `https://www.googleapis.com/auth/chat.messages`
-	//   - `https://www.googleapis.com/auth/chat.import` (import mode spaces only)
+	// - [App
+	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
+	// with the authorization scope:
+	//     - `https://www.googleapis.com/auth/chat.bot`
+	// - [User
+	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
+	// with one of the following authorization scopes:
+	//     - `https://www.googleapis.com/auth/chat.messages.create`
+	//     - `https://www.googleapis.com/auth/chat.messages`
+	//     - `https://www.googleapis.com/auth/chat.import` (import mode spaces
+	//     only)
+	//
+	// App authentication is only supported for private apps, which are Chat apps
+	// that aren't published publicly to the Google Workspace Marketplace and are
+	// only available to a single Google Workspace organization. Private apps can
+	// only upload attachments to spaces and direct messages that belong to that
+	// organization and don't allow external users.
 	//
 	// You can upload attachments up to 200 MB. Certain file types aren't
 	// supported. For details, see [File types blocked by Google
@@ -973,6 +1035,45 @@ type ChatServiceClient interface {
 	//   - `https://www.googleapis.com/auth/chat.users.readstate.readonly`
 	//   - `https://www.googleapis.com/auth/chat.users.readstate`
 	GetThreadReadState(ctx context.Context, in *GetThreadReadStateRequest, opts ...grpc.CallOption) (*ThreadReadState, error)
+	// Gets details about a thread in a 1:1 App DM space.
+	//
+	// Supports the following types of
+	// [authentication](https://developers.google.com/workspace/chat/authenticate-authorize):
+	//
+	// - [App
+	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
+	// with the authorization scope:
+	//     - `https://www.googleapis.com/auth/chat.bot`
+	//
+	// Only supported in 1:1 App DM spaces. Calls in other space types or using
+	// user authentication will return an error.
+	GetThread(ctx context.Context, in *GetThreadRequest, opts ...grpc.CallOption) (*Thread, error)
+	// Updates a thread in a 1:1 App DM space.
+	//
+	// Supports the following types of
+	// [authentication](https://developers.google.com/workspace/chat/authenticate-authorize):
+	//
+	// - [App
+	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
+	// with the authorization scope:
+	//     - `https://www.googleapis.com/auth/chat.bot`
+	//
+	// Only supported in 1:1 App DM spaces. Calls in other space types or using
+	// user authentication will return an error.
+	UpdateThread(ctx context.Context, in *UpdateThreadRequest, opts ...grpc.CallOption) (*Thread, error)
+	// Lists threads in a 1:1 App DM space.
+	//
+	// Supports the following types of
+	// [authentication](https://developers.google.com/workspace/chat/authenticate-authorize):
+	//
+	// - [App
+	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
+	// with the authorization scope:
+	//     - `https://www.googleapis.com/auth/chat.bot`
+	//
+	// Only supported in 1:1 App DM spaces. Calls in other space types or using
+	// user authentication will return an error.
+	ListThreads(ctx context.Context, in *ListThreadsRequest, opts ...grpc.CallOption) (*ListThreadsResponse, error)
 	// Returns availability information for a human user in Google Chat. For
 	// example, this can be used to check if a user is online or away, or to
 	// retrieve their custom status message.
@@ -1338,6 +1439,51 @@ func (c *chatServiceClient) SearchMessages(ctx context.Context, in *SearchMessag
 	return out, nil
 }
 
+func (c *chatServiceClient) CreateStreamMessage(ctx context.Context, in *CreateStreamMessageRequest, opts ...grpc.CallOption) (*StreamMessage, error) {
+	out := new(StreamMessage)
+	err := c.cc.Invoke(ctx, ChatService_CreateStreamMessage_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *chatServiceClient) AppendStreamMessageContent(ctx context.Context, in *AppendStreamMessageContentRequest, opts ...grpc.CallOption) (*StreamMessage, error) {
+	out := new(StreamMessage)
+	err := c.cc.Invoke(ctx, ChatService_AppendStreamMessageContent_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *chatServiceClient) UpdateStreamMessage(ctx context.Context, in *UpdateStreamMessageRequest, opts ...grpc.CallOption) (*StreamMessage, error) {
+	out := new(StreamMessage)
+	err := c.cc.Invoke(ctx, ChatService_UpdateStreamMessage_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *chatServiceClient) CommitStreamMessage(ctx context.Context, in *CommitStreamMessageRequest, opts ...grpc.CallOption) (*CommitStreamMessageResponse, error) {
+	out := new(CommitStreamMessageResponse)
+	err := c.cc.Invoke(ctx, ChatService_CommitStreamMessage_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *chatServiceClient) DeleteStreamMessage(ctx context.Context, in *DeleteStreamMessageRequest, opts ...grpc.CallOption) (*emptypb.Empty, error) {
+	out := new(emptypb.Empty)
+	err := c.cc.Invoke(ctx, ChatService_DeleteStreamMessage_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *chatServiceClient) GetAttachment(ctx context.Context, in *GetAttachmentRequest, opts ...grpc.CallOption) (*Attachment, error) {
 	out := new(Attachment)
 	err := c.cc.Invoke(ctx, ChatService_GetAttachment_FullMethodName, in, out, opts...)
@@ -1593,6 +1739,33 @@ func (c *chatServiceClient) UpdateThreadReadState(ctx context.Context, in *Updat
 func (c *chatServiceClient) GetThreadReadState(ctx context.Context, in *GetThreadReadStateRequest, opts ...grpc.CallOption) (*ThreadReadState, error) {
 	out := new(ThreadReadState)
 	err := c.cc.Invoke(ctx, ChatService_GetThreadReadState_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *chatServiceClient) GetThread(ctx context.Context, in *GetThreadRequest, opts ...grpc.CallOption) (*Thread, error) {
+	out := new(Thread)
+	err := c.cc.Invoke(ctx, ChatService_GetThread_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *chatServiceClient) UpdateThread(ctx context.Context, in *UpdateThreadRequest, opts ...grpc.CallOption) (*Thread, error) {
+	out := new(Thread)
+	err := c.cc.Invoke(ctx, ChatService_UpdateThread_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *chatServiceClient) ListThreads(ctx context.Context, in *ListThreadsRequest, opts ...grpc.CallOption) (*ListThreadsResponse, error) {
+	out := new(ListThreadsResponse)
+	err := c.cc.Invoke(ctx, ChatService_ListThreads_FullMethodName, in, out, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -1994,6 +2167,48 @@ type ChatServiceServer interface {
 	//   - `https://www.googleapis.com/auth/chat.messages.readonly`
 	//   - `https://www.googleapis.com/auth/chat.messages`
 	SearchMessages(context.Context, *SearchMessagesRequest) (*SearchMessagesResponse, error)
+	// Initiates a new stream message in a Google Chat space.
+	//
+	// Requires [app
+	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
+	// with the authorization scope:
+	//
+	//   - `https://www.googleapis.com/auth/chat.bot`
+	CreateStreamMessage(context.Context, *CreateStreamMessageRequest) (*StreamMessage, error)
+	// Appends content chunks to an existing stream message in a Google Chat
+	// space.
+	//
+	// Requires [app
+	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
+	// with the authorization scope:
+	//
+	//   - `https://www.googleapis.com/auth/chat.bot`
+	AppendStreamMessageContent(context.Context, *AppendStreamMessageContentRequest) (*StreamMessage, error)
+	// Updates fields in an active stream message in a Google Chat space.
+	//
+	// Requires [app
+	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
+	// with the authorization scope:
+	//
+	//   - `https://www.googleapis.com/auth/chat.bot`
+	UpdateStreamMessage(context.Context, *UpdateStreamMessageRequest) (*StreamMessage, error)
+	// Commits an active stream message into a finalized message in a Google Chat
+	// space.
+	//
+	// Requires [app
+	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
+	// with the authorization scope:
+	//
+	//   - `https://www.googleapis.com/auth/chat.bot`
+	CommitStreamMessage(context.Context, *CommitStreamMessageRequest) (*CommitStreamMessageResponse, error)
+	// Deletes an active stream message in a Google Chat space.
+	//
+	// Requires [app
+	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
+	// with the authorization scope:
+	//
+	//   - `https://www.googleapis.com/auth/chat.bot`
+	DeleteStreamMessage(context.Context, *DeleteStreamMessageRequest) (*emptypb.Empty, error)
 	// Gets the metadata of a message attachment. The attachment data is fetched
 	// using the [media
 	// API](https://developers.google.com/workspace/chat/api/reference/rest/v1/media/download).
@@ -2012,14 +2227,26 @@ type ChatServiceServer interface {
 	// [Upload media as a file
 	// attachment](https://developers.google.com/workspace/chat/upload-media-attachments).
 	//
-	// Requires user
-	// [authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
-	// with one of the following [authorization
-	// scopes](https://developers.google.com/workspace/chat/authenticate-authorize#chat-api-scopes):
+	// Supports the following types of
+	// [authentication](https://developers.google.com/workspace/chat/authenticate-authorize):
 	//
-	//   - `https://www.googleapis.com/auth/chat.messages.create`
-	//   - `https://www.googleapis.com/auth/chat.messages`
-	//   - `https://www.googleapis.com/auth/chat.import` (import mode spaces only)
+	// - [App
+	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
+	// with the authorization scope:
+	//     - `https://www.googleapis.com/auth/chat.bot`
+	// - [User
+	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
+	// with one of the following authorization scopes:
+	//     - `https://www.googleapis.com/auth/chat.messages.create`
+	//     - `https://www.googleapis.com/auth/chat.messages`
+	//     - `https://www.googleapis.com/auth/chat.import` (import mode spaces
+	//     only)
+	//
+	// App authentication is only supported for private apps, which are Chat apps
+	// that aren't published publicly to the Google Workspace Marketplace and are
+	// only available to a single Google Workspace organization. Private apps can
+	// only upload attachments to spaces and direct messages that belong to that
+	// organization and don't allow external users.
 	//
 	// You can upload attachments up to 200 MB. Certain file types aren't
 	// supported. For details, see [File types blocked by Google
@@ -2634,6 +2861,45 @@ type ChatServiceServer interface {
 	//   - `https://www.googleapis.com/auth/chat.users.readstate.readonly`
 	//   - `https://www.googleapis.com/auth/chat.users.readstate`
 	GetThreadReadState(context.Context, *GetThreadReadStateRequest) (*ThreadReadState, error)
+	// Gets details about a thread in a 1:1 App DM space.
+	//
+	// Supports the following types of
+	// [authentication](https://developers.google.com/workspace/chat/authenticate-authorize):
+	//
+	// - [App
+	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
+	// with the authorization scope:
+	//     - `https://www.googleapis.com/auth/chat.bot`
+	//
+	// Only supported in 1:1 App DM spaces. Calls in other space types or using
+	// user authentication will return an error.
+	GetThread(context.Context, *GetThreadRequest) (*Thread, error)
+	// Updates a thread in a 1:1 App DM space.
+	//
+	// Supports the following types of
+	// [authentication](https://developers.google.com/workspace/chat/authenticate-authorize):
+	//
+	// - [App
+	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
+	// with the authorization scope:
+	//     - `https://www.googleapis.com/auth/chat.bot`
+	//
+	// Only supported in 1:1 App DM spaces. Calls in other space types or using
+	// user authentication will return an error.
+	UpdateThread(context.Context, *UpdateThreadRequest) (*Thread, error)
+	// Lists threads in a 1:1 App DM space.
+	//
+	// Supports the following types of
+	// [authentication](https://developers.google.com/workspace/chat/authenticate-authorize):
+	//
+	// - [App
+	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
+	// with the authorization scope:
+	//     - `https://www.googleapis.com/auth/chat.bot`
+	//
+	// Only supported in 1:1 App DM spaces. Calls in other space types or using
+	// user authentication will return an error.
+	ListThreads(context.Context, *ListThreadsRequest) (*ListThreadsResponse, error)
 	// Returns availability information for a human user in Google Chat. For
 	// example, this can be used to check if a user is online or away, or to
 	// retrieve their custom status message.
@@ -2947,6 +3213,21 @@ func (UnimplementedChatServiceServer) DeleteMessage(context.Context, *DeleteMess
 func (UnimplementedChatServiceServer) SearchMessages(context.Context, *SearchMessagesRequest) (*SearchMessagesResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method SearchMessages not implemented")
 }
+func (UnimplementedChatServiceServer) CreateStreamMessage(context.Context, *CreateStreamMessageRequest) (*StreamMessage, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method CreateStreamMessage not implemented")
+}
+func (UnimplementedChatServiceServer) AppendStreamMessageContent(context.Context, *AppendStreamMessageContentRequest) (*StreamMessage, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method AppendStreamMessageContent not implemented")
+}
+func (UnimplementedChatServiceServer) UpdateStreamMessage(context.Context, *UpdateStreamMessageRequest) (*StreamMessage, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method UpdateStreamMessage not implemented")
+}
+func (UnimplementedChatServiceServer) CommitStreamMessage(context.Context, *CommitStreamMessageRequest) (*CommitStreamMessageResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method CommitStreamMessage not implemented")
+}
+func (UnimplementedChatServiceServer) DeleteStreamMessage(context.Context, *DeleteStreamMessageRequest) (*emptypb.Empty, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method DeleteStreamMessage not implemented")
+}
 func (UnimplementedChatServiceServer) GetAttachment(context.Context, *GetAttachmentRequest) (*Attachment, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetAttachment not implemented")
 }
@@ -3033,6 +3314,15 @@ func (UnimplementedChatServiceServer) UpdateThreadReadState(context.Context, *Up
 }
 func (UnimplementedChatServiceServer) GetThreadReadState(context.Context, *GetThreadReadStateRequest) (*ThreadReadState, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetThreadReadState not implemented")
+}
+func (UnimplementedChatServiceServer) GetThread(context.Context, *GetThreadRequest) (*Thread, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetThread not implemented")
+}
+func (UnimplementedChatServiceServer) UpdateThread(context.Context, *UpdateThreadRequest) (*Thread, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method UpdateThread not implemented")
+}
+func (UnimplementedChatServiceServer) ListThreads(context.Context, *ListThreadsRequest) (*ListThreadsResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ListThreads not implemented")
 }
 func (UnimplementedChatServiceServer) GetAvailability(context.Context, *GetAvailabilityRequest) (*Availability, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetAvailability not implemented")
@@ -3237,6 +3527,96 @@ func _ChatService_SearchMessages_Handler(srv interface{}, ctx context.Context, d
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(ChatServiceServer).SearchMessages(ctx, req.(*SearchMessagesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ChatService_CreateStreamMessage_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateStreamMessageRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ChatServiceServer).CreateStreamMessage(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ChatService_CreateStreamMessage_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ChatServiceServer).CreateStreamMessage(ctx, req.(*CreateStreamMessageRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ChatService_AppendStreamMessageContent_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AppendStreamMessageContentRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ChatServiceServer).AppendStreamMessageContent(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ChatService_AppendStreamMessageContent_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ChatServiceServer).AppendStreamMessageContent(ctx, req.(*AppendStreamMessageContentRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ChatService_UpdateStreamMessage_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateStreamMessageRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ChatServiceServer).UpdateStreamMessage(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ChatService_UpdateStreamMessage_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ChatServiceServer).UpdateStreamMessage(ctx, req.(*UpdateStreamMessageRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ChatService_CommitStreamMessage_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CommitStreamMessageRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ChatServiceServer).CommitStreamMessage(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ChatService_CommitStreamMessage_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ChatServiceServer).CommitStreamMessage(ctx, req.(*CommitStreamMessageRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ChatService_DeleteStreamMessage_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeleteStreamMessageRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ChatServiceServer).DeleteStreamMessage(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ChatService_DeleteStreamMessage_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ChatServiceServer).DeleteStreamMessage(ctx, req.(*DeleteStreamMessageRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -3763,6 +4143,60 @@ func _ChatService_GetThreadReadState_Handler(srv interface{}, ctx context.Contex
 	return interceptor(ctx, in, info, handler)
 }
 
+func _ChatService_GetThread_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetThreadRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ChatServiceServer).GetThread(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ChatService_GetThread_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ChatServiceServer).GetThread(ctx, req.(*GetThreadRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ChatService_UpdateThread_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateThreadRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ChatServiceServer).UpdateThread(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ChatService_UpdateThread_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ChatServiceServer).UpdateThread(ctx, req.(*UpdateThreadRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ChatService_ListThreads_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListThreadsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ChatServiceServer).ListThreads(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ChatService_ListThreads_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ChatServiceServer).ListThreads(ctx, req.(*ListThreadsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _ChatService_GetAvailability_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(GetAvailabilityRequest)
 	if err := dec(in); err != nil {
@@ -4109,6 +4543,26 @@ var ChatService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _ChatService_SearchMessages_Handler,
 		},
 		{
+			MethodName: "CreateStreamMessage",
+			Handler:    _ChatService_CreateStreamMessage_Handler,
+		},
+		{
+			MethodName: "AppendStreamMessageContent",
+			Handler:    _ChatService_AppendStreamMessageContent_Handler,
+		},
+		{
+			MethodName: "UpdateStreamMessage",
+			Handler:    _ChatService_UpdateStreamMessage_Handler,
+		},
+		{
+			MethodName: "CommitStreamMessage",
+			Handler:    _ChatService_CommitStreamMessage_Handler,
+		},
+		{
+			MethodName: "DeleteStreamMessage",
+			Handler:    _ChatService_DeleteStreamMessage_Handler,
+		},
+		{
 			MethodName: "GetAttachment",
 			Handler:    _ChatService_GetAttachment_Handler,
 		},
@@ -4223,6 +4677,18 @@ var ChatService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetThreadReadState",
 			Handler:    _ChatService_GetThreadReadState_Handler,
+		},
+		{
+			MethodName: "GetThread",
+			Handler:    _ChatService_GetThread_Handler,
+		},
+		{
+			MethodName: "UpdateThread",
+			Handler:    _ChatService_UpdateThread_Handler,
+		},
+		{
+			MethodName: "ListThreads",
+			Handler:    _ChatService_ListThreads_Handler,
 		},
 		{
 			MethodName: "GetAvailability",

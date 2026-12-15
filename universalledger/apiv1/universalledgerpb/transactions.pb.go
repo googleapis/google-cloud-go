@@ -114,6 +114,12 @@ const (
 	// A PEM-encoded elliptic curve signing key using the P-256 curve with
 	// SHA256 digest. Signatures must be provided in DER format.
 	KeyFormat_KEY_FORMAT_PEM_EC_P256_SHA256 KeyFormat = 2
+	// A PEM-encoded ML-DSA-44 signing key intended to meet NIST's level 2
+	// security category for post-quantum cryptography.
+	KeyFormat_KEY_FORMAT_PEM_ML_DSA44 KeyFormat = 5
+	// A PEM-encoded ML-DSA-65 signing key intended to meet NIST's level 3
+	// security category for post-quantum cryptography.
+	KeyFormat_KEY_FORMAT_PEM_ML_DSA65 KeyFormat = 6
 )
 
 // Enum value maps for KeyFormat.
@@ -122,11 +128,15 @@ var (
 		0: "KEY_FORMAT_UNSPECIFIED",
 		1: "KEY_FORMAT_TINK_WIRE_FORMAT",
 		2: "KEY_FORMAT_PEM_EC_P256_SHA256",
+		5: "KEY_FORMAT_PEM_ML_DSA44",
+		6: "KEY_FORMAT_PEM_ML_DSA65",
 	}
 	KeyFormat_value = map[string]int32{
 		"KEY_FORMAT_UNSPECIFIED":        0,
 		"KEY_FORMAT_TINK_WIRE_FORMAT":   1,
 		"KEY_FORMAT_PEM_EC_P256_SHA256": 2,
+		"KEY_FORMAT_PEM_ML_DSA44":       5,
+		"KEY_FORMAT_PEM_ML_DSA65":       6,
 	}
 )
 
@@ -2157,11 +2167,13 @@ const file_google_cloud_universalledger_v1_transactions_proto_rawDesc = "" +
 	"\x0eSettlementMode\x12\x1f\n" +
 	"\x1bSETTLEMENT_MODE_UNSPECIFIED\x10\x00\x12\x1c\n" +
 	"\x18SETTLEMENT_MODE_DEFERRED\x10\x01\x12\x1b\n" +
-	"\x17SETTLEMENT_MODE_INSTANT\x10\x02*o\n" +
+	"\x17SETTLEMENT_MODE_INSTANT\x10\x02*\xa9\x01\n" +
 	"\tKeyFormat\x12\x1a\n" +
 	"\x16KEY_FORMAT_UNSPECIFIED\x10\x00\x12#\n" +
 	"\x1bKEY_FORMAT_TINK_WIRE_FORMAT\x10\x01\x1a\x02\b\x01\x12!\n" +
-	"\x1dKEY_FORMAT_PEM_EC_P256_SHA256\x10\x02B\xf2\x01\n" +
+	"\x1dKEY_FORMAT_PEM_EC_P256_SHA256\x10\x02\x12\x1b\n" +
+	"\x17KEY_FORMAT_PEM_ML_DSA44\x10\x05\x12\x1b\n" +
+	"\x17KEY_FORMAT_PEM_ML_DSA65\x10\x06B\xf2\x01\n" +
 	"#com.google.cloud.universalledger.v1B\x11TransactionsProtoP\x01ZMcloud.google.com/go/universalledger/apiv1/universalledgerpb;universalledgerpb\xaa\x02\x1fGoogle.Cloud.UniversalLedger.V1\xca\x02\x1fGoogle\\Cloud\\UniversalLedger\\V1\xea\x02\"Google::Cloud::UniversalLedger::V1b\x06proto3"
 
 var (
