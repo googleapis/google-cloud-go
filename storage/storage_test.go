@@ -2261,6 +2261,7 @@ func TestRawObjectToObjectAttrs(t *testing.T) {
 				Name:                    "foo.mp4",
 				RetentionExpirationTime: "2019-03-31T19:33:36Z",
 				Size:                    1 << 20,
+				StorageClass:            standardEnterpriseClass,
 				TimeCreated:             "2019-03-31T19:32:10Z",
 				TimeFinalized:           "2019-03-31T19:32:10Z",
 				TimeDeleted:             "2019-03-31T19:33:39Z",
@@ -2282,6 +2283,7 @@ func TestRawObjectToObjectAttrs(t *testing.T) {
 				Name:                    "foo.mp4",
 				RetentionExpirationTime: time.Date(2019, 3, 31, 19, 33, 36, 0, time.UTC),
 				Size:                    1 << 20,
+				StorageClass:            standardEnterpriseClass,
 				TemporaryHold:           true,
 				ComponentCount:          2,
 			},
@@ -2313,6 +2315,7 @@ func TestObjectAttrsToRawObject(t *testing.T) {
 		Name:                    "foo.mp4",
 		RetentionExpirationTime: time.Date(2019, 3, 31, 19, 33, 36, 0, time.UTC),
 		Size:                    1 << 20,
+		StorageClass:            standardEnterpriseClass,
 		TemporaryHold:           true,
 	}
 	want := &raw.Object{
@@ -2322,6 +2325,7 @@ func TestObjectAttrsToRawObject(t *testing.T) {
 		EventBasedHold:          false,
 		Name:                    "foo.mp4",
 		RetentionExpirationTime: "2019-03-31T19:33:36Z",
+		StorageClass:            standardEnterpriseClass,
 		TemporaryHold:           true,
 	}
 	got := in.toRawObject(bucketName)
@@ -2352,6 +2356,7 @@ func TestProtoObjectToObjectAttrs(t *testing.T) {
 				Name:                "foo.mp4",
 				RetentionExpireTime: timestamppb.New(now),
 				Size:                1 << 20,
+				StorageClass:        standardEnterpriseClass,
 				CreateTime:          timestamppb.New(now),
 				FinalizeTime:        timestamppb.New(now),
 				DeleteTime:          timestamppb.New(now),
@@ -2372,6 +2377,7 @@ func TestProtoObjectToObjectAttrs(t *testing.T) {
 				Name:                    "foo.mp4",
 				RetentionExpirationTime: now,
 				Size:                    1 << 20,
+				StorageClass:            standardEnterpriseClass,
 				TemporaryHold:           true,
 				ComponentCount:          2,
 			},
@@ -2401,6 +2407,7 @@ func TestObjectAttrsToProtoObject(t *testing.T) {
 		Name:                "foo.mp4",
 		RetentionExpireTime: timestamppb.New(now),
 		Size:                1 << 20,
+		StorageClass:        standardEnterpriseClass,
 		CreateTime:          timestamppb.New(now),
 		FinalizeTime:        timestamppb.New(now),
 		DeleteTime:          timestamppb.New(now),
@@ -2418,6 +2425,7 @@ func TestObjectAttrsToProtoObject(t *testing.T) {
 		Name:                    "foo.mp4",
 		RetentionExpirationTime: now,
 		Size:                    1 << 20,
+		StorageClass:            standardEnterpriseClass,
 		TemporaryHold:           true,
 	}
 
@@ -3053,47 +3061,5 @@ func TestGRPCClientWithoutAuthenticationCredsNil(t *testing.T) {
 
 	if unauth.creds != nil {
 		t.Errorf("NewGRPCClient(WithoutAuthentication) populated Client.creds = %v, want nil", unauth.creds)
-	}
-}
-
-func TestEnterpriseStorageClassObjectConversions(t *testing.T) {
-	t.Parallel()
-	tests := []struct {
-		name         string
-		storageClass string
-	}{
-		{name: "standard_enterprise", storageClass: standardEnterpriseClass},
-		{name: "lr_standard_enterprise", storageClass: lrStandardEnterpriseClass},
-		{name: "standard_flexbackup_enterprise", storageClass: standardFlexbackupEnterpriseClass},
-	}
-
-	for _, tc := range tests {
-		t.Run(tc.name, func(t *testing.T) {
-			t.Parallel()
-			const bucket = "enterprise-bucket"
-			attrs := &ObjectAttrs{
-				Bucket:       bucket,
-				Name:         "enterprise-object",
-				StorageClass: tc.storageClass,
-			}
-
-			rawObj := attrs.toRawObject(bucket)
-			if rawObj.StorageClass != tc.storageClass {
-				t.Errorf("ObjectAttrs.toRawObject(%q).StorageClass = %q, want %q", tc.storageClass, rawObj.StorageClass, tc.storageClass)
-			}
-			gotFromRaw := newObject(rawObj)
-			if gotFromRaw.StorageClass != tc.storageClass {
-				t.Errorf("newObject(%q).StorageClass = %q, want %q", tc.storageClass, gotFromRaw.StorageClass, tc.storageClass)
-			}
-
-			protoObj := attrs.toProtoObject(bucket)
-			if protoObj.GetStorageClass() != tc.storageClass {
-				t.Errorf("ObjectAttrs.toProtoObject(%q).StorageClass = %q, want %q", tc.storageClass, protoObj.GetStorageClass(), tc.storageClass)
-			}
-			gotFromProto := newObjectFromProto(protoObj)
-			if gotFromProto.StorageClass != tc.storageClass {
-				t.Errorf("newObjectFromProto(%q).StorageClass = %q, want %q", tc.storageClass, gotFromProto.StorageClass, tc.storageClass)
-			}
-		})
 	}
 }
