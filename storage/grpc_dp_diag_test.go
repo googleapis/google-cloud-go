@@ -449,7 +449,6 @@ func TestDirectPathDiagnostic_UniverseDomain(t *testing.T) {
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Setenv(directPathDisableEnvVar, "false")
-			unsetEnvForTest(t, universeDomainEnvVar)
 			if tc.universeEnv != "" {
 				t.Setenv(universeDomainEnvVar, tc.universeEnv)
 			} else {
@@ -539,7 +538,6 @@ func TestDirectPathDiagnostic_DefaultEndpointNoOverride(t *testing.T) {
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Setenv(directPathDisableEnvVar, "false")
-			unsetEnvForTest(t, universeDomainEnvVar)
 			unsetEnvForTest(t, enableDirectPathXdsOverInterconnectEnvVar)
 			unsetEnvForTest(t, universeDomainEnvVar)
 			unsetEnvForTest(t, "GOOGLE_API_USE_MTLS")
@@ -616,7 +614,6 @@ func TestDirectPathDiagnostic_DefaultEndpointOnGCE(t *testing.T) {
 
 			t.Setenv("GCE_METADATA_HOST", ts.Listener.Addr().String())
 			t.Setenv(directPathDisableEnvVar, "false")
-			unsetEnvForTest(t, universeDomainEnvVar)
 			unsetEnvForTest(t, enableDirectPathXdsOverInterconnectEnvVar)
 			unsetEnvForTest(t, universeDomainEnvVar)
 			unsetEnvForTest(t, "GOOGLE_API_USE_MTLS_ENDPOINT")
