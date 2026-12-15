@@ -1047,11 +1047,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -1068,29 +1068,29 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.ListQueues = append(callOpts.ListQueues, gax.WithClientMetrics(metrics))
-		callOpts.GetQueue = append(callOpts.GetQueue, gax.WithClientMetrics(metrics))
-		callOpts.CreateQueue = append(callOpts.CreateQueue, gax.WithClientMetrics(metrics))
-		callOpts.UpdateQueue = append(callOpts.UpdateQueue, gax.WithClientMetrics(metrics))
-		callOpts.DeleteQueue = append(callOpts.DeleteQueue, gax.WithClientMetrics(metrics))
-		callOpts.PurgeQueue = append(callOpts.PurgeQueue, gax.WithClientMetrics(metrics))
-		callOpts.PauseQueue = append(callOpts.PauseQueue, gax.WithClientMetrics(metrics))
-		callOpts.ResumeQueue = append(callOpts.ResumeQueue, gax.WithClientMetrics(metrics))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientMetrics(metrics))
-		callOpts.ListTasks = append(callOpts.ListTasks, gax.WithClientMetrics(metrics))
-		callOpts.GetTask = append(callOpts.GetTask, gax.WithClientMetrics(metrics))
-		callOpts.CreateTask = append(callOpts.CreateTask, gax.WithClientMetrics(metrics))
-		callOpts.BatchCreateTasks = append(callOpts.BatchCreateTasks, gax.WithClientMetrics(metrics))
-		callOpts.DeleteTask = append(callOpts.DeleteTask, gax.WithClientMetrics(metrics))
-		callOpts.BatchDeleteTasks = append(callOpts.BatchDeleteTasks, gax.WithClientMetrics(metrics))
-		callOpts.RunTask = append(callOpts.RunTask, gax.WithClientMetrics(metrics))
-		callOpts.UpdateCmekConfig = append(callOpts.UpdateCmekConfig, gax.WithClientMetrics(metrics))
-		callOpts.GetCmekConfig = append(callOpts.GetCmekConfig, gax.WithClientMetrics(metrics))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientMetrics(metrics))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListQueues = append(client.CallOptions.ListQueues, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetQueue = append(client.CallOptions.GetQueue, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateQueue = append(client.CallOptions.CreateQueue, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateQueue = append(client.CallOptions.UpdateQueue, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteQueue = append(client.CallOptions.DeleteQueue, gax.WithClientMetrics(metrics))
+		client.CallOptions.PurgeQueue = append(client.CallOptions.PurgeQueue, gax.WithClientMetrics(metrics))
+		client.CallOptions.PauseQueue = append(client.CallOptions.PauseQueue, gax.WithClientMetrics(metrics))
+		client.CallOptions.ResumeQueue = append(client.CallOptions.ResumeQueue, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListTasks = append(client.CallOptions.ListTasks, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetTask = append(client.CallOptions.GetTask, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateTask = append(client.CallOptions.CreateTask, gax.WithClientMetrics(metrics))
+		client.CallOptions.BatchCreateTasks = append(client.CallOptions.BatchCreateTasks, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteTask = append(client.CallOptions.DeleteTask, gax.WithClientMetrics(metrics))
+		client.CallOptions.BatchDeleteTasks = append(client.CallOptions.BatchDeleteTasks, gax.WithClientMetrics(metrics))
+		client.CallOptions.RunTask = append(client.CallOptions.RunTask, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateCmekConfig = append(client.CallOptions.UpdateCmekConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetCmekConfig = append(client.CallOptions.GetCmekConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -1103,29 +1103,29 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.ListQueues = append(callOpts.ListQueues, gax.WithClientTracing(tracing))
-		callOpts.GetQueue = append(callOpts.GetQueue, gax.WithClientTracing(tracing))
-		callOpts.CreateQueue = append(callOpts.CreateQueue, gax.WithClientTracing(tracing))
-		callOpts.UpdateQueue = append(callOpts.UpdateQueue, gax.WithClientTracing(tracing))
-		callOpts.DeleteQueue = append(callOpts.DeleteQueue, gax.WithClientTracing(tracing))
-		callOpts.PurgeQueue = append(callOpts.PurgeQueue, gax.WithClientTracing(tracing))
-		callOpts.PauseQueue = append(callOpts.PauseQueue, gax.WithClientTracing(tracing))
-		callOpts.ResumeQueue = append(callOpts.ResumeQueue, gax.WithClientTracing(tracing))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientTracing(tracing))
-		callOpts.ListTasks = append(callOpts.ListTasks, gax.WithClientTracing(tracing))
-		callOpts.GetTask = append(callOpts.GetTask, gax.WithClientTracing(tracing))
-		callOpts.CreateTask = append(callOpts.CreateTask, gax.WithClientTracing(tracing))
-		callOpts.BatchCreateTasks = append(callOpts.BatchCreateTasks, gax.WithClientTracing(tracing))
-		callOpts.DeleteTask = append(callOpts.DeleteTask, gax.WithClientTracing(tracing))
-		callOpts.BatchDeleteTasks = append(callOpts.BatchDeleteTasks, gax.WithClientTracing(tracing))
-		callOpts.RunTask = append(callOpts.RunTask, gax.WithClientTracing(tracing))
-		callOpts.UpdateCmekConfig = append(callOpts.UpdateCmekConfig, gax.WithClientTracing(tracing))
-		callOpts.GetCmekConfig = append(callOpts.GetCmekConfig, gax.WithClientTracing(tracing))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientTracing(tracing))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListQueues = append(client.CallOptions.ListQueues, gax.WithClientTracing(tracing))
+		client.CallOptions.GetQueue = append(client.CallOptions.GetQueue, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateQueue = append(client.CallOptions.CreateQueue, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateQueue = append(client.CallOptions.UpdateQueue, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteQueue = append(client.CallOptions.DeleteQueue, gax.WithClientTracing(tracing))
+		client.CallOptions.PurgeQueue = append(client.CallOptions.PurgeQueue, gax.WithClientTracing(tracing))
+		client.CallOptions.PauseQueue = append(client.CallOptions.PauseQueue, gax.WithClientTracing(tracing))
+		client.CallOptions.ResumeQueue = append(client.CallOptions.ResumeQueue, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
+		client.CallOptions.ListTasks = append(client.CallOptions.ListTasks, gax.WithClientTracing(tracing))
+		client.CallOptions.GetTask = append(client.CallOptions.GetTask, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateTask = append(client.CallOptions.CreateTask, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchCreateTasks = append(client.CallOptions.BatchCreateTasks, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteTask = append(client.CallOptions.DeleteTask, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchDeleteTasks = append(client.CallOptions.BatchDeleteTasks, gax.WithClientTracing(tracing))
+		client.CallOptions.RunTask = append(client.CallOptions.RunTask, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateCmekConfig = append(client.CallOptions.UpdateCmekConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.GetCmekConfig = append(client.CallOptions.GetCmekConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -1139,29 +1139,29 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.ListQueues = append(callOpts.ListQueues, gax.WithClientLogging(logging))
-		callOpts.GetQueue = append(callOpts.GetQueue, gax.WithClientLogging(logging))
-		callOpts.CreateQueue = append(callOpts.CreateQueue, gax.WithClientLogging(logging))
-		callOpts.UpdateQueue = append(callOpts.UpdateQueue, gax.WithClientLogging(logging))
-		callOpts.DeleteQueue = append(callOpts.DeleteQueue, gax.WithClientLogging(logging))
-		callOpts.PurgeQueue = append(callOpts.PurgeQueue, gax.WithClientLogging(logging))
-		callOpts.PauseQueue = append(callOpts.PauseQueue, gax.WithClientLogging(logging))
-		callOpts.ResumeQueue = append(callOpts.ResumeQueue, gax.WithClientLogging(logging))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientLogging(logging))
-		callOpts.ListTasks = append(callOpts.ListTasks, gax.WithClientLogging(logging))
-		callOpts.GetTask = append(callOpts.GetTask, gax.WithClientLogging(logging))
-		callOpts.CreateTask = append(callOpts.CreateTask, gax.WithClientLogging(logging))
-		callOpts.BatchCreateTasks = append(callOpts.BatchCreateTasks, gax.WithClientLogging(logging))
-		callOpts.DeleteTask = append(callOpts.DeleteTask, gax.WithClientLogging(logging))
-		callOpts.BatchDeleteTasks = append(callOpts.BatchDeleteTasks, gax.WithClientLogging(logging))
-		callOpts.RunTask = append(callOpts.RunTask, gax.WithClientLogging(logging))
-		callOpts.UpdateCmekConfig = append(callOpts.UpdateCmekConfig, gax.WithClientLogging(logging))
-		callOpts.GetCmekConfig = append(callOpts.GetCmekConfig, gax.WithClientLogging(logging))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientLogging(logging))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListQueues = append(client.CallOptions.ListQueues, gax.WithClientLogging(logging))
+		client.CallOptions.GetQueue = append(client.CallOptions.GetQueue, gax.WithClientLogging(logging))
+		client.CallOptions.CreateQueue = append(client.CallOptions.CreateQueue, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateQueue = append(client.CallOptions.UpdateQueue, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteQueue = append(client.CallOptions.DeleteQueue, gax.WithClientLogging(logging))
+		client.CallOptions.PurgeQueue = append(client.CallOptions.PurgeQueue, gax.WithClientLogging(logging))
+		client.CallOptions.PauseQueue = append(client.CallOptions.PauseQueue, gax.WithClientLogging(logging))
+		client.CallOptions.ResumeQueue = append(client.CallOptions.ResumeQueue, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
+		client.CallOptions.ListTasks = append(client.CallOptions.ListTasks, gax.WithClientLogging(logging))
+		client.CallOptions.GetTask = append(client.CallOptions.GetTask, gax.WithClientLogging(logging))
+		client.CallOptions.CreateTask = append(client.CallOptions.CreateTask, gax.WithClientLogging(logging))
+		client.CallOptions.BatchCreateTasks = append(client.CallOptions.BatchCreateTasks, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteTask = append(client.CallOptions.DeleteTask, gax.WithClientLogging(logging))
+		client.CallOptions.BatchDeleteTasks = append(client.CallOptions.BatchDeleteTasks, gax.WithClientLogging(logging))
+		client.CallOptions.RunTask = append(client.CallOptions.RunTask, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateCmekConfig = append(client.CallOptions.UpdateCmekConfig, gax.WithClientLogging(logging))
+		client.CallOptions.GetCmekConfig = append(client.CallOptions.GetCmekConfig, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
@@ -1175,7 +1175,8 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 	}
 	c.LROClient = &opClient
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRESTClientOptions() []option.ClientOption {
@@ -1790,6 +1791,11 @@ func (c *gRPCClient) GetOperation(ctx context.Context, req *longrunningpb.GetOpe
 //
 // Queues are returned in lexicographical order.
 func (c *restClient) ListQueues(ctx context.Context, req *cloudtaskspb.ListQueuesRequest, opts ...gax.CallOption) *QueueIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.tasks.v2beta3.CloudTasks/ListQueues")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2beta3/{parent=projects/*/locations/*}/queues")
+	}
+	opts = append((*c.CallOptions).ListQueues[0:len((*c.CallOptions).ListQueues):len((*c.CallOptions).ListQueues)], opts...)
 	it := &QueueIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1836,7 +1842,10 @@ func (c *restClient) ListQueues(ctx context.Context, req *cloudtaskspb.ListQueue
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1846,6 +1855,7 @@ func (c *restClient) ListQueues(ctx context.Context, req *cloudtaskspb.ListQueue
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListQueues")
@@ -2158,6 +2168,7 @@ func (c *restClient) DeleteQueue(ctx context.Context, req *cloudtaskspb.DeleteQu
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.tasks.v2beta3.CloudTasks/DeleteQueue")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2beta3/{name=projects/*/locations/*/queues/*}")
 	}
+	opts = append((*c.CallOptions).DeleteQueue[0:len((*c.CallOptions).DeleteQueue):len((*c.CallOptions).DeleteQueue)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2625,6 +2636,11 @@ func (c *restClient) TestIamPermissions(ctx context.Context, req *iampb.TestIamP
 // The tasks may be returned in any order. The ordering may change at any
 // time.
 func (c *restClient) ListTasks(ctx context.Context, req *cloudtaskspb.ListTasksRequest, opts ...gax.CallOption) *TaskIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.tasks.v2beta3.CloudTasks/ListTasks")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2beta3/{parent=projects/*/locations/*/queues/*}/tasks")
+	}
+	opts = append((*c.CallOptions).ListTasks[0:len((*c.CallOptions).ListTasks):len((*c.CallOptions).ListTasks)], opts...)
 	it := &TaskIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2664,7 +2680,10 @@ func (c *restClient) ListTasks(ctx context.Context, req *cloudtaskspb.ListTasksR
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2674,6 +2693,7 @@ func (c *restClient) ListTasks(ctx context.Context, req *cloudtaskspb.ListTasksR
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListTasks")
@@ -2882,6 +2902,7 @@ func (c *restClient) BatchCreateTasks(ctx context.Context, req *cloudtaskspb.Bat
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.tasks.v2beta3.CloudTasks/BatchCreateTasks")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2beta3/{parent=projects/*/locations/*/queues/*}/tasks:batchCreate")
 	}
+	opts = append((*c.CallOptions).BatchCreateTasks[0:len((*c.CallOptions).BatchCreateTasks):len((*c.CallOptions).BatchCreateTasks)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2952,6 +2973,7 @@ func (c *restClient) DeleteTask(ctx context.Context, req *cloudtaskspb.DeleteTas
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.tasks.v2beta3.CloudTasks/DeleteTask")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2beta3/{name=projects/*/locations/*/queues/*/tasks/*}")
 	}
+	opts = append((*c.CallOptions).DeleteTask[0:len((*c.CallOptions).DeleteTask):len((*c.CallOptions).DeleteTask)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -3006,6 +3028,7 @@ func (c *restClient) BatchDeleteTasks(ctx context.Context, req *cloudtaskspb.Bat
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.tasks.v2beta3.CloudTasks/BatchDeleteTasks")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2beta3/{parent=projects/*/locations/*/queues/*}/tasks:batchDelete")
 	}
+	opts = append((*c.CallOptions).BatchDeleteTasks[0:len((*c.CallOptions).BatchDeleteTasks):len((*c.CallOptions).BatchDeleteTasks)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3351,6 +3374,11 @@ func (c *restClient) GetLocation(ctx context.Context, req *locationpb.GetLocatio
 // incorporated into the request path based on the specific service
 // implementation and version.
 func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.location.Locations/ListLocations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2beta3/{name=projects/*}/locations")
+	}
+	opts = append((*c.CallOptions).ListLocations[0:len((*c.CallOptions).ListLocations):len((*c.CallOptions).ListLocations)], opts...)
 	it := &LocationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3390,7 +3418,10 @@ func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLoca
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3400,6 +3431,7 @@ func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLoca
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListLocations")

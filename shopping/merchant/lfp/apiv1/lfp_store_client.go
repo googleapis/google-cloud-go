@@ -415,11 +415,11 @@ func NewLfpStoreRESTClient(ctx context.Context, opts ...option.ClientOption) (*L
 		return nil, err
 	}
 
-	callOpts := defaultLfpStoreRESTCallOptions()
+	client := LfpStoreClient{CallOptions: defaultLfpStoreRESTCallOptions()}
 	c := &lfpStoreRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -436,10 +436,10 @@ func NewLfpStoreRESTClient(ctx context.Context, opts ...option.ClientOption) (*L
 			}),
 		)
 
-		callOpts.GetLfpStore = append(callOpts.GetLfpStore, gax.WithClientMetrics(metrics))
-		callOpts.InsertLfpStore = append(callOpts.InsertLfpStore, gax.WithClientMetrics(metrics))
-		callOpts.DeleteLfpStore = append(callOpts.DeleteLfpStore, gax.WithClientMetrics(metrics))
-		callOpts.ListLfpStores = append(callOpts.ListLfpStores, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLfpStore = append(client.CallOptions.GetLfpStore, gax.WithClientMetrics(metrics))
+		client.CallOptions.InsertLfpStore = append(client.CallOptions.InsertLfpStore, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteLfpStore = append(client.CallOptions.DeleteLfpStore, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListLfpStores = append(client.CallOptions.ListLfpStores, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -452,10 +452,10 @@ func NewLfpStoreRESTClient(ctx context.Context, opts ...option.ClientOption) (*L
 			}),
 		)
 
-		callOpts.GetLfpStore = append(callOpts.GetLfpStore, gax.WithClientTracing(tracing))
-		callOpts.InsertLfpStore = append(callOpts.InsertLfpStore, gax.WithClientTracing(tracing))
-		callOpts.DeleteLfpStore = append(callOpts.DeleteLfpStore, gax.WithClientTracing(tracing))
-		callOpts.ListLfpStores = append(callOpts.ListLfpStores, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLfpStore = append(client.CallOptions.GetLfpStore, gax.WithClientTracing(tracing))
+		client.CallOptions.InsertLfpStore = append(client.CallOptions.InsertLfpStore, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteLfpStore = append(client.CallOptions.DeleteLfpStore, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLfpStores = append(client.CallOptions.ListLfpStores, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -469,13 +469,14 @@ func NewLfpStoreRESTClient(ctx context.Context, opts ...option.ClientOption) (*L
 			}),
 		)
 
-		callOpts.GetLfpStore = append(callOpts.GetLfpStore, gax.WithClientLogging(logging))
-		callOpts.InsertLfpStore = append(callOpts.InsertLfpStore, gax.WithClientLogging(logging))
-		callOpts.DeleteLfpStore = append(callOpts.DeleteLfpStore, gax.WithClientLogging(logging))
-		callOpts.ListLfpStores = append(callOpts.ListLfpStores, gax.WithClientLogging(logging))
+		client.CallOptions.GetLfpStore = append(client.CallOptions.GetLfpStore, gax.WithClientLogging(logging))
+		client.CallOptions.InsertLfpStore = append(client.CallOptions.InsertLfpStore, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteLfpStore = append(client.CallOptions.DeleteLfpStore, gax.WithClientLogging(logging))
+		client.CallOptions.ListLfpStores = append(client.CallOptions.ListLfpStores, gax.WithClientLogging(logging))
 	}
 
-	return &LfpStoreClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultLfpStoreRESTClientOptions() []option.ClientOption {
@@ -777,6 +778,7 @@ func (c *lfpStoreRESTClient) DeleteLfpStore(ctx context.Context, req *lfppb.Dele
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.shopping.merchant.lfp.v1.LfpStoreService/DeleteLfpStore")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/lfp/v1/{name=accounts/*/lfpStores/*}")
 	}
+	opts = append((*c.CallOptions).DeleteLfpStore[0:len((*c.CallOptions).DeleteLfpStore):len((*c.CallOptions).DeleteLfpStore)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -796,6 +798,11 @@ func (c *lfpStoreRESTClient) DeleteLfpStore(ctx context.Context, req *lfppb.Dele
 // ListLfpStores lists the stores of the target merchant, specified by the filter in
 // ListLfpStoresRequest.
 func (c *lfpStoreRESTClient) ListLfpStores(ctx context.Context, req *lfppb.ListLfpStoresRequest, opts ...gax.CallOption) *LfpStoreIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.shopping.merchant.lfp.v1.LfpStoreService/ListLfpStores")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/lfp/v1/{parent=accounts/*}/lfpStores")
+	}
+	opts = append((*c.CallOptions).ListLfpStores[0:len((*c.CallOptions).ListLfpStores):len((*c.CallOptions).ListLfpStores)], opts...)
 	it := &LfpStoreIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -833,7 +840,10 @@ func (c *lfpStoreRESTClient) ListLfpStores(ctx context.Context, req *lfppb.ListL
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -843,6 +853,7 @@ func (c *lfpStoreRESTClient) ListLfpStores(ctx context.Context, req *lfppb.ListL
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListLfpStores")

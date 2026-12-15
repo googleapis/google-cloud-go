@@ -495,11 +495,11 @@ func NewFleetRoutingRESTClient(ctx context.Context, opts ...option.ClientOption)
 		return nil, err
 	}
 
-	callOpts := defaultFleetRoutingRESTCallOptions()
+	client := FleetRoutingClient{CallOptions: defaultFleetRoutingRESTCallOptions()}
 	c := &fleetRoutingRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -516,9 +516,9 @@ func NewFleetRoutingRESTClient(ctx context.Context, opts ...option.ClientOption)
 			}),
 		)
 
-		callOpts.OptimizeTours = append(callOpts.OptimizeTours, gax.WithClientMetrics(metrics))
-		callOpts.BatchOptimizeTours = append(callOpts.BatchOptimizeTours, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.OptimizeTours = append(client.CallOptions.OptimizeTours, gax.WithClientMetrics(metrics))
+		client.CallOptions.BatchOptimizeTours = append(client.CallOptions.BatchOptimizeTours, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -531,9 +531,9 @@ func NewFleetRoutingRESTClient(ctx context.Context, opts ...option.ClientOption)
 			}),
 		)
 
-		callOpts.OptimizeTours = append(callOpts.OptimizeTours, gax.WithClientTracing(tracing))
-		callOpts.BatchOptimizeTours = append(callOpts.BatchOptimizeTours, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.OptimizeTours = append(client.CallOptions.OptimizeTours, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchOptimizeTours = append(client.CallOptions.BatchOptimizeTours, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -547,9 +547,9 @@ func NewFleetRoutingRESTClient(ctx context.Context, opts ...option.ClientOption)
 			}),
 		)
 
-		callOpts.OptimizeTours = append(callOpts.OptimizeTours, gax.WithClientLogging(logging))
-		callOpts.BatchOptimizeTours = append(callOpts.BatchOptimizeTours, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.OptimizeTours = append(client.CallOptions.OptimizeTours, gax.WithClientLogging(logging))
+		client.CallOptions.BatchOptimizeTours = append(client.CallOptions.BatchOptimizeTours, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
@@ -563,7 +563,8 @@ func NewFleetRoutingRESTClient(ctx context.Context, opts ...option.ClientOption)
 	}
 	c.LROClient = &opClient
 
-	return &FleetRoutingClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultFleetRoutingRESTClientOptions() []option.ClientOption {
@@ -793,6 +794,7 @@ func (c *fleetRoutingRESTClient) BatchOptimizeTours(ctx context.Context, req *op
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.optimization.v1.FleetRouting/BatchOptimizeTours")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}:batchOptimizeTours")
 	}
+	opts = append((*c.CallOptions).BatchOptimizeTours[0:len((*c.CallOptions).BatchOptimizeTours):len((*c.CallOptions).BatchOptimizeTours)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {

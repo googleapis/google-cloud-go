@@ -541,11 +541,11 @@ func NewRetrieverRESTClient(ctx context.Context, opts ...option.ClientOption) (*
 		return nil, err
 	}
 
-	callOpts := defaultRetrieverRESTCallOptions()
+	client := RetrieverClient{CallOptions: defaultRetrieverRESTCallOptions()}
 	c := &retrieverRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -562,28 +562,28 @@ func NewRetrieverRESTClient(ctx context.Context, opts ...option.ClientOption) (*
 			}),
 		)
 
-		callOpts.CreateCorpus = append(callOpts.CreateCorpus, gax.WithClientMetrics(metrics))
-		callOpts.GetCorpus = append(callOpts.GetCorpus, gax.WithClientMetrics(metrics))
-		callOpts.UpdateCorpus = append(callOpts.UpdateCorpus, gax.WithClientMetrics(metrics))
-		callOpts.DeleteCorpus = append(callOpts.DeleteCorpus, gax.WithClientMetrics(metrics))
-		callOpts.ListCorpora = append(callOpts.ListCorpora, gax.WithClientMetrics(metrics))
-		callOpts.QueryCorpus = append(callOpts.QueryCorpus, gax.WithClientMetrics(metrics))
-		callOpts.CreateDocument = append(callOpts.CreateDocument, gax.WithClientMetrics(metrics))
-		callOpts.GetDocument = append(callOpts.GetDocument, gax.WithClientMetrics(metrics))
-		callOpts.UpdateDocument = append(callOpts.UpdateDocument, gax.WithClientMetrics(metrics))
-		callOpts.DeleteDocument = append(callOpts.DeleteDocument, gax.WithClientMetrics(metrics))
-		callOpts.ListDocuments = append(callOpts.ListDocuments, gax.WithClientMetrics(metrics))
-		callOpts.QueryDocument = append(callOpts.QueryDocument, gax.WithClientMetrics(metrics))
-		callOpts.CreateChunk = append(callOpts.CreateChunk, gax.WithClientMetrics(metrics))
-		callOpts.BatchCreateChunks = append(callOpts.BatchCreateChunks, gax.WithClientMetrics(metrics))
-		callOpts.GetChunk = append(callOpts.GetChunk, gax.WithClientMetrics(metrics))
-		callOpts.UpdateChunk = append(callOpts.UpdateChunk, gax.WithClientMetrics(metrics))
-		callOpts.BatchUpdateChunks = append(callOpts.BatchUpdateChunks, gax.WithClientMetrics(metrics))
-		callOpts.DeleteChunk = append(callOpts.DeleteChunk, gax.WithClientMetrics(metrics))
-		callOpts.BatchDeleteChunks = append(callOpts.BatchDeleteChunks, gax.WithClientMetrics(metrics))
-		callOpts.ListChunks = append(callOpts.ListChunks, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateCorpus = append(client.CallOptions.CreateCorpus, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetCorpus = append(client.CallOptions.GetCorpus, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateCorpus = append(client.CallOptions.UpdateCorpus, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteCorpus = append(client.CallOptions.DeleteCorpus, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListCorpora = append(client.CallOptions.ListCorpora, gax.WithClientMetrics(metrics))
+		client.CallOptions.QueryCorpus = append(client.CallOptions.QueryCorpus, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateDocument = append(client.CallOptions.CreateDocument, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetDocument = append(client.CallOptions.GetDocument, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateDocument = append(client.CallOptions.UpdateDocument, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteDocument = append(client.CallOptions.DeleteDocument, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListDocuments = append(client.CallOptions.ListDocuments, gax.WithClientMetrics(metrics))
+		client.CallOptions.QueryDocument = append(client.CallOptions.QueryDocument, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateChunk = append(client.CallOptions.CreateChunk, gax.WithClientMetrics(metrics))
+		client.CallOptions.BatchCreateChunks = append(client.CallOptions.BatchCreateChunks, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetChunk = append(client.CallOptions.GetChunk, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateChunk = append(client.CallOptions.UpdateChunk, gax.WithClientMetrics(metrics))
+		client.CallOptions.BatchUpdateChunks = append(client.CallOptions.BatchUpdateChunks, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteChunk = append(client.CallOptions.DeleteChunk, gax.WithClientMetrics(metrics))
+		client.CallOptions.BatchDeleteChunks = append(client.CallOptions.BatchDeleteChunks, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListChunks = append(client.CallOptions.ListChunks, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -596,28 +596,28 @@ func NewRetrieverRESTClient(ctx context.Context, opts ...option.ClientOption) (*
 			}),
 		)
 
-		callOpts.CreateCorpus = append(callOpts.CreateCorpus, gax.WithClientTracing(tracing))
-		callOpts.GetCorpus = append(callOpts.GetCorpus, gax.WithClientTracing(tracing))
-		callOpts.UpdateCorpus = append(callOpts.UpdateCorpus, gax.WithClientTracing(tracing))
-		callOpts.DeleteCorpus = append(callOpts.DeleteCorpus, gax.WithClientTracing(tracing))
-		callOpts.ListCorpora = append(callOpts.ListCorpora, gax.WithClientTracing(tracing))
-		callOpts.QueryCorpus = append(callOpts.QueryCorpus, gax.WithClientTracing(tracing))
-		callOpts.CreateDocument = append(callOpts.CreateDocument, gax.WithClientTracing(tracing))
-		callOpts.GetDocument = append(callOpts.GetDocument, gax.WithClientTracing(tracing))
-		callOpts.UpdateDocument = append(callOpts.UpdateDocument, gax.WithClientTracing(tracing))
-		callOpts.DeleteDocument = append(callOpts.DeleteDocument, gax.WithClientTracing(tracing))
-		callOpts.ListDocuments = append(callOpts.ListDocuments, gax.WithClientTracing(tracing))
-		callOpts.QueryDocument = append(callOpts.QueryDocument, gax.WithClientTracing(tracing))
-		callOpts.CreateChunk = append(callOpts.CreateChunk, gax.WithClientTracing(tracing))
-		callOpts.BatchCreateChunks = append(callOpts.BatchCreateChunks, gax.WithClientTracing(tracing))
-		callOpts.GetChunk = append(callOpts.GetChunk, gax.WithClientTracing(tracing))
-		callOpts.UpdateChunk = append(callOpts.UpdateChunk, gax.WithClientTracing(tracing))
-		callOpts.BatchUpdateChunks = append(callOpts.BatchUpdateChunks, gax.WithClientTracing(tracing))
-		callOpts.DeleteChunk = append(callOpts.DeleteChunk, gax.WithClientTracing(tracing))
-		callOpts.BatchDeleteChunks = append(callOpts.BatchDeleteChunks, gax.WithClientTracing(tracing))
-		callOpts.ListChunks = append(callOpts.ListChunks, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateCorpus = append(client.CallOptions.CreateCorpus, gax.WithClientTracing(tracing))
+		client.CallOptions.GetCorpus = append(client.CallOptions.GetCorpus, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateCorpus = append(client.CallOptions.UpdateCorpus, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteCorpus = append(client.CallOptions.DeleteCorpus, gax.WithClientTracing(tracing))
+		client.CallOptions.ListCorpora = append(client.CallOptions.ListCorpora, gax.WithClientTracing(tracing))
+		client.CallOptions.QueryCorpus = append(client.CallOptions.QueryCorpus, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateDocument = append(client.CallOptions.CreateDocument, gax.WithClientTracing(tracing))
+		client.CallOptions.GetDocument = append(client.CallOptions.GetDocument, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateDocument = append(client.CallOptions.UpdateDocument, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteDocument = append(client.CallOptions.DeleteDocument, gax.WithClientTracing(tracing))
+		client.CallOptions.ListDocuments = append(client.CallOptions.ListDocuments, gax.WithClientTracing(tracing))
+		client.CallOptions.QueryDocument = append(client.CallOptions.QueryDocument, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateChunk = append(client.CallOptions.CreateChunk, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchCreateChunks = append(client.CallOptions.BatchCreateChunks, gax.WithClientTracing(tracing))
+		client.CallOptions.GetChunk = append(client.CallOptions.GetChunk, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateChunk = append(client.CallOptions.UpdateChunk, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchUpdateChunks = append(client.CallOptions.BatchUpdateChunks, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteChunk = append(client.CallOptions.DeleteChunk, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchDeleteChunks = append(client.CallOptions.BatchDeleteChunks, gax.WithClientTracing(tracing))
+		client.CallOptions.ListChunks = append(client.CallOptions.ListChunks, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -631,31 +631,32 @@ func NewRetrieverRESTClient(ctx context.Context, opts ...option.ClientOption) (*
 			}),
 		)
 
-		callOpts.CreateCorpus = append(callOpts.CreateCorpus, gax.WithClientLogging(logging))
-		callOpts.GetCorpus = append(callOpts.GetCorpus, gax.WithClientLogging(logging))
-		callOpts.UpdateCorpus = append(callOpts.UpdateCorpus, gax.WithClientLogging(logging))
-		callOpts.DeleteCorpus = append(callOpts.DeleteCorpus, gax.WithClientLogging(logging))
-		callOpts.ListCorpora = append(callOpts.ListCorpora, gax.WithClientLogging(logging))
-		callOpts.QueryCorpus = append(callOpts.QueryCorpus, gax.WithClientLogging(logging))
-		callOpts.CreateDocument = append(callOpts.CreateDocument, gax.WithClientLogging(logging))
-		callOpts.GetDocument = append(callOpts.GetDocument, gax.WithClientLogging(logging))
-		callOpts.UpdateDocument = append(callOpts.UpdateDocument, gax.WithClientLogging(logging))
-		callOpts.DeleteDocument = append(callOpts.DeleteDocument, gax.WithClientLogging(logging))
-		callOpts.ListDocuments = append(callOpts.ListDocuments, gax.WithClientLogging(logging))
-		callOpts.QueryDocument = append(callOpts.QueryDocument, gax.WithClientLogging(logging))
-		callOpts.CreateChunk = append(callOpts.CreateChunk, gax.WithClientLogging(logging))
-		callOpts.BatchCreateChunks = append(callOpts.BatchCreateChunks, gax.WithClientLogging(logging))
-		callOpts.GetChunk = append(callOpts.GetChunk, gax.WithClientLogging(logging))
-		callOpts.UpdateChunk = append(callOpts.UpdateChunk, gax.WithClientLogging(logging))
-		callOpts.BatchUpdateChunks = append(callOpts.BatchUpdateChunks, gax.WithClientLogging(logging))
-		callOpts.DeleteChunk = append(callOpts.DeleteChunk, gax.WithClientLogging(logging))
-		callOpts.BatchDeleteChunks = append(callOpts.BatchDeleteChunks, gax.WithClientLogging(logging))
-		callOpts.ListChunks = append(callOpts.ListChunks, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
+		client.CallOptions.CreateCorpus = append(client.CallOptions.CreateCorpus, gax.WithClientLogging(logging))
+		client.CallOptions.GetCorpus = append(client.CallOptions.GetCorpus, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateCorpus = append(client.CallOptions.UpdateCorpus, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteCorpus = append(client.CallOptions.DeleteCorpus, gax.WithClientLogging(logging))
+		client.CallOptions.ListCorpora = append(client.CallOptions.ListCorpora, gax.WithClientLogging(logging))
+		client.CallOptions.QueryCorpus = append(client.CallOptions.QueryCorpus, gax.WithClientLogging(logging))
+		client.CallOptions.CreateDocument = append(client.CallOptions.CreateDocument, gax.WithClientLogging(logging))
+		client.CallOptions.GetDocument = append(client.CallOptions.GetDocument, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateDocument = append(client.CallOptions.UpdateDocument, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteDocument = append(client.CallOptions.DeleteDocument, gax.WithClientLogging(logging))
+		client.CallOptions.ListDocuments = append(client.CallOptions.ListDocuments, gax.WithClientLogging(logging))
+		client.CallOptions.QueryDocument = append(client.CallOptions.QueryDocument, gax.WithClientLogging(logging))
+		client.CallOptions.CreateChunk = append(client.CallOptions.CreateChunk, gax.WithClientLogging(logging))
+		client.CallOptions.BatchCreateChunks = append(client.CallOptions.BatchCreateChunks, gax.WithClientLogging(logging))
+		client.CallOptions.GetChunk = append(client.CallOptions.GetChunk, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateChunk = append(client.CallOptions.UpdateChunk, gax.WithClientLogging(logging))
+		client.CallOptions.BatchUpdateChunks = append(client.CallOptions.BatchUpdateChunks, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteChunk = append(client.CallOptions.DeleteChunk, gax.WithClientLogging(logging))
+		client.CallOptions.BatchDeleteChunks = append(client.CallOptions.BatchDeleteChunks, gax.WithClientLogging(logging))
+		client.CallOptions.ListChunks = append(client.CallOptions.ListChunks, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
-	return &RetrieverClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRetrieverRESTClientOptions() []option.ClientOption {
@@ -1468,6 +1469,7 @@ func (c *retrieverRESTClient) DeleteCorpus(ctx context.Context, req *generativel
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.ai.generativelanguage.v1alpha.RetrieverService/DeleteCorpus")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{name=corpora/*}")
 	}
+	opts = append((*c.CallOptions).DeleteCorpus[0:len((*c.CallOptions).DeleteCorpus):len((*c.CallOptions).DeleteCorpus)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1486,6 +1488,11 @@ func (c *retrieverRESTClient) DeleteCorpus(ctx context.Context, req *generativel
 
 // ListCorpora lists all Corpora owned by the user.
 func (c *retrieverRESTClient) ListCorpora(ctx context.Context, req *generativelanguagepb.ListCorporaRequest, opts ...gax.CallOption) *CorpusIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.ai.generativelanguage.v1alpha.RetrieverService/ListCorpora")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/corpora")
+	}
+	opts = append((*c.CallOptions).ListCorpora[0:len((*c.CallOptions).ListCorpora):len((*c.CallOptions).ListCorpora)], opts...)
 	it := &CorpusIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1527,6 +1534,7 @@ func (c *retrieverRESTClient) ListCorpora(ctx context.Context, req *generativela
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListCorpora")
@@ -1856,6 +1864,7 @@ func (c *retrieverRESTClient) DeleteDocument(ctx context.Context, req *generativ
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.ai.generativelanguage.v1alpha.RetrieverService/DeleteDocument")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{name=corpora/*/documents/*}")
 	}
+	opts = append((*c.CallOptions).DeleteDocument[0:len((*c.CallOptions).DeleteDocument):len((*c.CallOptions).DeleteDocument)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1874,6 +1883,11 @@ func (c *retrieverRESTClient) DeleteDocument(ctx context.Context, req *generativ
 
 // ListDocuments lists all Documents in a Corpus.
 func (c *retrieverRESTClient) ListDocuments(ctx context.Context, req *generativelanguagepb.ListDocumentsRequest, opts ...gax.CallOption) *DocumentIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.ai.generativelanguage.v1alpha.RetrieverService/ListDocuments")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{parent=corpora/*}/documents")
+	}
+	opts = append((*c.CallOptions).ListDocuments[0:len((*c.CallOptions).ListDocuments):len((*c.CallOptions).ListDocuments)], opts...)
 	it := &DocumentIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1910,7 +1924,10 @@ func (c *retrieverRESTClient) ListDocuments(ctx context.Context, req *generative
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1920,6 +1937,7 @@ func (c *retrieverRESTClient) ListDocuments(ctx context.Context, req *generative
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListDocuments")
@@ -2376,6 +2394,7 @@ func (c *retrieverRESTClient) DeleteChunk(ctx context.Context, req *generativela
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.ai.generativelanguage.v1alpha.RetrieverService/DeleteChunk")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{name=corpora/*/documents/*/chunks/*}")
 	}
+	opts = append((*c.CallOptions).DeleteChunk[0:len((*c.CallOptions).DeleteChunk):len((*c.CallOptions).DeleteChunk)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2426,6 +2445,7 @@ func (c *retrieverRESTClient) BatchDeleteChunks(ctx context.Context, req *genera
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.ai.generativelanguage.v1alpha.RetrieverService/BatchDeleteChunks")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{parent=corpora/*/documents/*}/chunks:batchDelete")
 	}
+	opts = append((*c.CallOptions).BatchDeleteChunks[0:len((*c.CallOptions).BatchDeleteChunks):len((*c.CallOptions).BatchDeleteChunks)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2444,6 +2464,11 @@ func (c *retrieverRESTClient) BatchDeleteChunks(ctx context.Context, req *genera
 
 // ListChunks lists all Chunks in a Document.
 func (c *retrieverRESTClient) ListChunks(ctx context.Context, req *generativelanguagepb.ListChunksRequest, opts ...gax.CallOption) *ChunkIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.ai.generativelanguage.v1alpha.RetrieverService/ListChunks")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{parent=corpora/*/documents/*}/chunks")
+	}
+	opts = append((*c.CallOptions).ListChunks[0:len((*c.CallOptions).ListChunks):len((*c.CallOptions).ListChunks)], opts...)
 	it := &ChunkIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2480,7 +2505,10 @@ func (c *retrieverRESTClient) ListChunks(ctx context.Context, req *generativelan
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2490,6 +2518,7 @@ func (c *retrieverRESTClient) ListChunks(ctx context.Context, req *generativelan
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListChunks")
@@ -2586,6 +2615,11 @@ func (c *retrieverRESTClient) GetOperation(ctx context.Context, req *longrunning
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *retrieverRESTClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{name=tunedModels/*}/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2628,7 +2662,10 @@ func (c *retrieverRESTClient) ListOperations(ctx context.Context, req *longrunni
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2638,6 +2675,7 @@ func (c *retrieverRESTClient) ListOperations(ctx context.Context, req *longrunni
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

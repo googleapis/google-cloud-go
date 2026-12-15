@@ -707,11 +707,11 @@ func NewProjectsRESTClient(ctx context.Context, opts ...option.ClientOption) (*P
 		return nil, err
 	}
 
-	callOpts := defaultProjectsRESTCallOptions()
+	client := ProjectsClient{CallOptions: defaultProjectsRESTCallOptions()}
 	c := &projectsRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -728,18 +728,18 @@ func NewProjectsRESTClient(ctx context.Context, opts ...option.ClientOption) (*P
 			}),
 		)
 
-		callOpts.GetProject = append(callOpts.GetProject, gax.WithClientMetrics(metrics))
-		callOpts.ListProjects = append(callOpts.ListProjects, gax.WithClientMetrics(metrics))
-		callOpts.SearchProjects = append(callOpts.SearchProjects, gax.WithClientMetrics(metrics))
-		callOpts.CreateProject = append(callOpts.CreateProject, gax.WithClientMetrics(metrics))
-		callOpts.UpdateProject = append(callOpts.UpdateProject, gax.WithClientMetrics(metrics))
-		callOpts.MoveProject = append(callOpts.MoveProject, gax.WithClientMetrics(metrics))
-		callOpts.DeleteProject = append(callOpts.DeleteProject, gax.WithClientMetrics(metrics))
-		callOpts.UndeleteProject = append(callOpts.UndeleteProject, gax.WithClientMetrics(metrics))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetProject = append(client.CallOptions.GetProject, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListProjects = append(client.CallOptions.ListProjects, gax.WithClientMetrics(metrics))
+		client.CallOptions.SearchProjects = append(client.CallOptions.SearchProjects, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateProject = append(client.CallOptions.CreateProject, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateProject = append(client.CallOptions.UpdateProject, gax.WithClientMetrics(metrics))
+		client.CallOptions.MoveProject = append(client.CallOptions.MoveProject, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteProject = append(client.CallOptions.DeleteProject, gax.WithClientMetrics(metrics))
+		client.CallOptions.UndeleteProject = append(client.CallOptions.UndeleteProject, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -752,18 +752,18 @@ func NewProjectsRESTClient(ctx context.Context, opts ...option.ClientOption) (*P
 			}),
 		)
 
-		callOpts.GetProject = append(callOpts.GetProject, gax.WithClientTracing(tracing))
-		callOpts.ListProjects = append(callOpts.ListProjects, gax.WithClientTracing(tracing))
-		callOpts.SearchProjects = append(callOpts.SearchProjects, gax.WithClientTracing(tracing))
-		callOpts.CreateProject = append(callOpts.CreateProject, gax.WithClientTracing(tracing))
-		callOpts.UpdateProject = append(callOpts.UpdateProject, gax.WithClientTracing(tracing))
-		callOpts.MoveProject = append(callOpts.MoveProject, gax.WithClientTracing(tracing))
-		callOpts.DeleteProject = append(callOpts.DeleteProject, gax.WithClientTracing(tracing))
-		callOpts.UndeleteProject = append(callOpts.UndeleteProject, gax.WithClientTracing(tracing))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetProject = append(client.CallOptions.GetProject, gax.WithClientTracing(tracing))
+		client.CallOptions.ListProjects = append(client.CallOptions.ListProjects, gax.WithClientTracing(tracing))
+		client.CallOptions.SearchProjects = append(client.CallOptions.SearchProjects, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateProject = append(client.CallOptions.CreateProject, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateProject = append(client.CallOptions.UpdateProject, gax.WithClientTracing(tracing))
+		client.CallOptions.MoveProject = append(client.CallOptions.MoveProject, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteProject = append(client.CallOptions.DeleteProject, gax.WithClientTracing(tracing))
+		client.CallOptions.UndeleteProject = append(client.CallOptions.UndeleteProject, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -777,18 +777,18 @@ func NewProjectsRESTClient(ctx context.Context, opts ...option.ClientOption) (*P
 			}),
 		)
 
-		callOpts.GetProject = append(callOpts.GetProject, gax.WithClientLogging(logging))
-		callOpts.ListProjects = append(callOpts.ListProjects, gax.WithClientLogging(logging))
-		callOpts.SearchProjects = append(callOpts.SearchProjects, gax.WithClientLogging(logging))
-		callOpts.CreateProject = append(callOpts.CreateProject, gax.WithClientLogging(logging))
-		callOpts.UpdateProject = append(callOpts.UpdateProject, gax.WithClientLogging(logging))
-		callOpts.MoveProject = append(callOpts.MoveProject, gax.WithClientLogging(logging))
-		callOpts.DeleteProject = append(callOpts.DeleteProject, gax.WithClientLogging(logging))
-		callOpts.UndeleteProject = append(callOpts.UndeleteProject, gax.WithClientLogging(logging))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetProject = append(client.CallOptions.GetProject, gax.WithClientLogging(logging))
+		client.CallOptions.ListProjects = append(client.CallOptions.ListProjects, gax.WithClientLogging(logging))
+		client.CallOptions.SearchProjects = append(client.CallOptions.SearchProjects, gax.WithClientLogging(logging))
+		client.CallOptions.CreateProject = append(client.CallOptions.CreateProject, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateProject = append(client.CallOptions.UpdateProject, gax.WithClientLogging(logging))
+		client.CallOptions.MoveProject = append(client.CallOptions.MoveProject, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteProject = append(client.CallOptions.DeleteProject, gax.WithClientLogging(logging))
+		client.CallOptions.UndeleteProject = append(client.CallOptions.UndeleteProject, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
@@ -802,7 +802,8 @@ func NewProjectsRESTClient(ctx context.Context, opts ...option.ClientOption) (*P
 	}
 	c.LROClient = &opClient
 
-	return &ProjectsClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultProjectsRESTClientOptions() []option.ClientOption {
@@ -1241,6 +1242,11 @@ func (c *projectsRESTClient) GetProject(ctx context.Context, req *resourcemanage
 // display_name. The caller must have resourcemanager.projects.list
 // permission on the identified parent.
 func (c *projectsRESTClient) ListProjects(ctx context.Context, req *resourcemanagerpb.ListProjectsRequest, opts ...gax.CallOption) *ProjectIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.resourcemanager.v3.Projects/ListProjects")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3/projects")
+	}
+	opts = append((*c.CallOptions).ListProjects[0:len((*c.CallOptions).ListProjects):len((*c.CallOptions).ListProjects)], opts...)
 	it := &ProjectIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1286,6 +1292,7 @@ func (c *projectsRESTClient) ListProjects(ctx context.Context, req *resourcemana
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListProjects")
@@ -1332,6 +1339,11 @@ func (c *projectsRESTClient) ListProjects(ctx context.Context, req *resourcemana
 // retrieve the latest state of a project, use the
 // GetProject method.
 func (c *projectsRESTClient) SearchProjects(ctx context.Context, req *resourcemanagerpb.SearchProjectsRequest, opts ...gax.CallOption) *ProjectIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.resourcemanager.v3.Projects/SearchProjects")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3/projects:search")
+	}
+	opts = append((*c.CallOptions).SearchProjects[0:len((*c.CallOptions).SearchProjects):len((*c.CallOptions).SearchProjects)], opts...)
 	it := &ProjectIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1376,6 +1388,7 @@ func (c *projectsRESTClient) SearchProjects(ctx context.Context, req *resourcema
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "SearchProjects")
@@ -1442,6 +1455,7 @@ func (c *projectsRESTClient) CreateProject(ctx context.Context, req *resourceman
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.resourcemanager.v3.Projects/CreateProject")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3/projects")
 	}
+	opts = append((*c.CallOptions).CreateProject[0:len((*c.CallOptions).CreateProject):len((*c.CallOptions).CreateProject)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1527,6 +1541,7 @@ func (c *projectsRESTClient) UpdateProject(ctx context.Context, req *resourceman
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.resourcemanager.v3.Projects/UpdateProject")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3/{project.name=projects/*}")
 	}
+	opts = append((*c.CallOptions).UpdateProject[0:len((*c.CallOptions).UpdateProject):len((*c.CallOptions).UpdateProject)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1612,6 +1627,7 @@ func (c *projectsRESTClient) MoveProject(ctx context.Context, req *resourcemanag
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.resourcemanager.v3.Projects/MoveProject")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3/{name=projects/*}:move")
 	}
+	opts = append((*c.CallOptions).MoveProject[0:len((*c.CallOptions).MoveProject):len((*c.CallOptions).MoveProject)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1710,6 +1726,7 @@ func (c *projectsRESTClient) DeleteProject(ctx context.Context, req *resourceman
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.resourcemanager.v3.Projects/DeleteProject")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3/{name=projects/*}")
 	}
+	opts = append((*c.CallOptions).DeleteProject[0:len((*c.CallOptions).DeleteProject):len((*c.CallOptions).DeleteProject)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1790,6 +1807,7 @@ func (c *projectsRESTClient) UndeleteProject(ctx context.Context, req *resourcem
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.resourcemanager.v3.Projects/UndeleteProject")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3/{name=projects/*}:undelete")
 	}
+	opts = append((*c.CallOptions).UndeleteProject[0:len((*c.CallOptions).UndeleteProject):len((*c.CallOptions).UndeleteProject)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {

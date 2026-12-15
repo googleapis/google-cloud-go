@@ -149,7 +149,6 @@ func defaultBigQueryStorageRESTCallOptions() *BigQueryStorageCallOptions {
 			}),
 		},
 		ReadRows: []gax.CallOption{
-			gax.WithTimeout(86400000 * time.Millisecond),
 			gax.WithRetry(func() gax.Retryer {
 				return gax.OnHTTPCodes(gax.Backoff{
 					Initial:    100 * time.Millisecond,
@@ -514,11 +513,11 @@ func NewBigQueryStorageRESTClient(ctx context.Context, opts ...option.ClientOpti
 		return nil, err
 	}
 
-	callOpts := defaultBigQueryStorageRESTCallOptions()
+	client := BigQueryStorageClient{CallOptions: defaultBigQueryStorageRESTCallOptions()}
 	c := &bigQueryStorageRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -535,11 +534,11 @@ func NewBigQueryStorageRESTClient(ctx context.Context, opts ...option.ClientOpti
 			}),
 		)
 
-		callOpts.CreateReadSession = append(callOpts.CreateReadSession, gax.WithClientMetrics(metrics))
-		callOpts.ReadRows = append(callOpts.ReadRows, gax.WithClientMetrics(metrics))
-		callOpts.BatchCreateReadSessionStreams = append(callOpts.BatchCreateReadSessionStreams, gax.WithClientMetrics(metrics))
-		callOpts.FinalizeStream = append(callOpts.FinalizeStream, gax.WithClientMetrics(metrics))
-		callOpts.SplitReadStream = append(callOpts.SplitReadStream, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateReadSession = append(client.CallOptions.CreateReadSession, gax.WithClientMetrics(metrics))
+		client.CallOptions.ReadRows = append(client.CallOptions.ReadRows, gax.WithClientMetrics(metrics))
+		client.CallOptions.BatchCreateReadSessionStreams = append(client.CallOptions.BatchCreateReadSessionStreams, gax.WithClientMetrics(metrics))
+		client.CallOptions.FinalizeStream = append(client.CallOptions.FinalizeStream, gax.WithClientMetrics(metrics))
+		client.CallOptions.SplitReadStream = append(client.CallOptions.SplitReadStream, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -552,11 +551,11 @@ func NewBigQueryStorageRESTClient(ctx context.Context, opts ...option.ClientOpti
 			}),
 		)
 
-		callOpts.CreateReadSession = append(callOpts.CreateReadSession, gax.WithClientTracing(tracing))
-		callOpts.ReadRows = append(callOpts.ReadRows, gax.WithClientTracing(tracing))
-		callOpts.BatchCreateReadSessionStreams = append(callOpts.BatchCreateReadSessionStreams, gax.WithClientTracing(tracing))
-		callOpts.FinalizeStream = append(callOpts.FinalizeStream, gax.WithClientTracing(tracing))
-		callOpts.SplitReadStream = append(callOpts.SplitReadStream, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateReadSession = append(client.CallOptions.CreateReadSession, gax.WithClientTracing(tracing))
+		client.CallOptions.ReadRows = append(client.CallOptions.ReadRows, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchCreateReadSessionStreams = append(client.CallOptions.BatchCreateReadSessionStreams, gax.WithClientTracing(tracing))
+		client.CallOptions.FinalizeStream = append(client.CallOptions.FinalizeStream, gax.WithClientTracing(tracing))
+		client.CallOptions.SplitReadStream = append(client.CallOptions.SplitReadStream, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -570,14 +569,15 @@ func NewBigQueryStorageRESTClient(ctx context.Context, opts ...option.ClientOpti
 			}),
 		)
 
-		callOpts.CreateReadSession = append(callOpts.CreateReadSession, gax.WithClientLogging(logging))
-		callOpts.ReadRows = append(callOpts.ReadRows, gax.WithClientLogging(logging))
-		callOpts.BatchCreateReadSessionStreams = append(callOpts.BatchCreateReadSessionStreams, gax.WithClientLogging(logging))
-		callOpts.FinalizeStream = append(callOpts.FinalizeStream, gax.WithClientLogging(logging))
-		callOpts.SplitReadStream = append(callOpts.SplitReadStream, gax.WithClientLogging(logging))
+		client.CallOptions.CreateReadSession = append(client.CallOptions.CreateReadSession, gax.WithClientLogging(logging))
+		client.CallOptions.ReadRows = append(client.CallOptions.ReadRows, gax.WithClientLogging(logging))
+		client.CallOptions.BatchCreateReadSessionStreams = append(client.CallOptions.BatchCreateReadSessionStreams, gax.WithClientLogging(logging))
+		client.CallOptions.FinalizeStream = append(client.CallOptions.FinalizeStream, gax.WithClientLogging(logging))
+		client.CallOptions.SplitReadStream = append(client.CallOptions.SplitReadStream, gax.WithClientLogging(logging))
 	}
 
-	return &BigQueryStorageClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultBigQueryStorageRESTClientOptions() []option.ClientOption {
@@ -829,6 +829,7 @@ func (c *bigQueryStorageRESTClient) ReadRows(ctx context.Context, req *storagepb
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.storage.v1beta1.BigQueryStorage/ReadRows")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{read_position.stream.name=projects/*/streams/*}")
 	}
+	opts = append((*c.CallOptions).ReadRows[0:len((*c.CallOptions).ReadRows):len((*c.CallOptions).ReadRows)], opts...)
 	var streamClient *readRowsRESTStreamClient
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
@@ -1010,6 +1011,7 @@ func (c *bigQueryStorageRESTClient) FinalizeStream(ctx context.Context, req *sto
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.storage.v1beta1.BigQueryStorage/FinalizeStream")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{stream.name=projects/*/streams/*}")
 	}
+	opts = append((*c.CallOptions).FinalizeStream[0:len((*c.CallOptions).FinalizeStream):len((*c.CallOptions).FinalizeStream)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path

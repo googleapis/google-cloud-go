@@ -342,11 +342,11 @@ func NewTermsOfServiceAgreementStateRESTClient(ctx context.Context, opts ...opti
 		return nil, err
 	}
 
-	callOpts := defaultTermsOfServiceAgreementStateRESTCallOptions()
+	client := TermsOfServiceAgreementStateClient{CallOptions: defaultTermsOfServiceAgreementStateRESTCallOptions()}
 	c := &termsOfServiceAgreementStateRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -363,8 +363,8 @@ func NewTermsOfServiceAgreementStateRESTClient(ctx context.Context, opts ...opti
 			}),
 		)
 
-		callOpts.GetTermsOfServiceAgreementState = append(callOpts.GetTermsOfServiceAgreementState, gax.WithClientMetrics(metrics))
-		callOpts.RetrieveForApplicationTermsOfServiceAgreementState = append(callOpts.RetrieveForApplicationTermsOfServiceAgreementState, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetTermsOfServiceAgreementState = append(client.CallOptions.GetTermsOfServiceAgreementState, gax.WithClientMetrics(metrics))
+		client.CallOptions.RetrieveForApplicationTermsOfServiceAgreementState = append(client.CallOptions.RetrieveForApplicationTermsOfServiceAgreementState, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -377,8 +377,8 @@ func NewTermsOfServiceAgreementStateRESTClient(ctx context.Context, opts ...opti
 			}),
 		)
 
-		callOpts.GetTermsOfServiceAgreementState = append(callOpts.GetTermsOfServiceAgreementState, gax.WithClientTracing(tracing))
-		callOpts.RetrieveForApplicationTermsOfServiceAgreementState = append(callOpts.RetrieveForApplicationTermsOfServiceAgreementState, gax.WithClientTracing(tracing))
+		client.CallOptions.GetTermsOfServiceAgreementState = append(client.CallOptions.GetTermsOfServiceAgreementState, gax.WithClientTracing(tracing))
+		client.CallOptions.RetrieveForApplicationTermsOfServiceAgreementState = append(client.CallOptions.RetrieveForApplicationTermsOfServiceAgreementState, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -392,11 +392,12 @@ func NewTermsOfServiceAgreementStateRESTClient(ctx context.Context, opts ...opti
 			}),
 		)
 
-		callOpts.GetTermsOfServiceAgreementState = append(callOpts.GetTermsOfServiceAgreementState, gax.WithClientLogging(logging))
-		callOpts.RetrieveForApplicationTermsOfServiceAgreementState = append(callOpts.RetrieveForApplicationTermsOfServiceAgreementState, gax.WithClientLogging(logging))
+		client.CallOptions.GetTermsOfServiceAgreementState = append(client.CallOptions.GetTermsOfServiceAgreementState, gax.WithClientLogging(logging))
+		client.CallOptions.RetrieveForApplicationTermsOfServiceAgreementState = append(client.CallOptions.RetrieveForApplicationTermsOfServiceAgreementState, gax.WithClientLogging(logging))
 	}
 
-	return &TermsOfServiceAgreementStateClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultTermsOfServiceAgreementStateRESTClientOptions() []option.ClientOption {

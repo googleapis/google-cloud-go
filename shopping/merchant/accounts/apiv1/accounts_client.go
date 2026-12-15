@@ -542,11 +542,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -563,13 +563,13 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.GetAccount = append(callOpts.GetAccount, gax.WithClientMetrics(metrics))
-		callOpts.CreateAndConfigureAccount = append(callOpts.CreateAndConfigureAccount, gax.WithClientMetrics(metrics))
-		callOpts.CreateTestAccount = append(callOpts.CreateTestAccount, gax.WithClientMetrics(metrics))
-		callOpts.DeleteAccount = append(callOpts.DeleteAccount, gax.WithClientMetrics(metrics))
-		callOpts.UpdateAccount = append(callOpts.UpdateAccount, gax.WithClientMetrics(metrics))
-		callOpts.ListAccounts = append(callOpts.ListAccounts, gax.WithClientMetrics(metrics))
-		callOpts.ListSubAccounts = append(callOpts.ListSubAccounts, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetAccount = append(client.CallOptions.GetAccount, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateAndConfigureAccount = append(client.CallOptions.CreateAndConfigureAccount, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateTestAccount = append(client.CallOptions.CreateTestAccount, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteAccount = append(client.CallOptions.DeleteAccount, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateAccount = append(client.CallOptions.UpdateAccount, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListAccounts = append(client.CallOptions.ListAccounts, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListSubAccounts = append(client.CallOptions.ListSubAccounts, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -582,13 +582,13 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.GetAccount = append(callOpts.GetAccount, gax.WithClientTracing(tracing))
-		callOpts.CreateAndConfigureAccount = append(callOpts.CreateAndConfigureAccount, gax.WithClientTracing(tracing))
-		callOpts.CreateTestAccount = append(callOpts.CreateTestAccount, gax.WithClientTracing(tracing))
-		callOpts.DeleteAccount = append(callOpts.DeleteAccount, gax.WithClientTracing(tracing))
-		callOpts.UpdateAccount = append(callOpts.UpdateAccount, gax.WithClientTracing(tracing))
-		callOpts.ListAccounts = append(callOpts.ListAccounts, gax.WithClientTracing(tracing))
-		callOpts.ListSubAccounts = append(callOpts.ListSubAccounts, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAccount = append(client.CallOptions.GetAccount, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateAndConfigureAccount = append(client.CallOptions.CreateAndConfigureAccount, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateTestAccount = append(client.CallOptions.CreateTestAccount, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteAccount = append(client.CallOptions.DeleteAccount, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateAccount = append(client.CallOptions.UpdateAccount, gax.WithClientTracing(tracing))
+		client.CallOptions.ListAccounts = append(client.CallOptions.ListAccounts, gax.WithClientTracing(tracing))
+		client.CallOptions.ListSubAccounts = append(client.CallOptions.ListSubAccounts, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -602,16 +602,17 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.GetAccount = append(callOpts.GetAccount, gax.WithClientLogging(logging))
-		callOpts.CreateAndConfigureAccount = append(callOpts.CreateAndConfigureAccount, gax.WithClientLogging(logging))
-		callOpts.CreateTestAccount = append(callOpts.CreateTestAccount, gax.WithClientLogging(logging))
-		callOpts.DeleteAccount = append(callOpts.DeleteAccount, gax.WithClientLogging(logging))
-		callOpts.UpdateAccount = append(callOpts.UpdateAccount, gax.WithClientLogging(logging))
-		callOpts.ListAccounts = append(callOpts.ListAccounts, gax.WithClientLogging(logging))
-		callOpts.ListSubAccounts = append(callOpts.ListSubAccounts, gax.WithClientLogging(logging))
+		client.CallOptions.GetAccount = append(client.CallOptions.GetAccount, gax.WithClientLogging(logging))
+		client.CallOptions.CreateAndConfigureAccount = append(client.CallOptions.CreateAndConfigureAccount, gax.WithClientLogging(logging))
+		client.CallOptions.CreateTestAccount = append(client.CallOptions.CreateTestAccount, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteAccount = append(client.CallOptions.DeleteAccount, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateAccount = append(client.CallOptions.UpdateAccount, gax.WithClientLogging(logging))
+		client.CallOptions.ListAccounts = append(client.CallOptions.ListAccounts, gax.WithClientLogging(logging))
+		client.CallOptions.ListSubAccounts = append(client.CallOptions.ListSubAccounts, gax.WithClientLogging(logging))
 	}
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRESTClientOptions() []option.ClientOption {
@@ -1084,6 +1085,7 @@ func (c *restClient) DeleteAccount(ctx context.Context, req *accountspb.DeleteAc
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.shopping.merchant.accounts.v1.AccountsService/DeleteAccount")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/accounts/v1/{name=accounts/*}")
 	}
+	opts = append((*c.CallOptions).DeleteAccount[0:len((*c.CallOptions).DeleteAccount):len((*c.CallOptions).DeleteAccount)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1180,6 +1182,11 @@ func (c *restClient) UpdateAccount(ctx context.Context, req *accountspb.UpdateAc
 // accounts.listSubaccounts method, which is more suitable for advanced
 // accounts use case.
 func (c *restClient) ListAccounts(ctx context.Context, req *accountspb.ListAccountsRequest, opts ...gax.CallOption) *AccountIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.shopping.merchant.accounts.v1.AccountsService/ListAccounts")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/accounts/v1/accounts")
+	}
+	opts = append((*c.CallOptions).ListAccounts[0:len((*c.CallOptions).ListAccounts):len((*c.CallOptions).ListAccounts)], opts...)
 	it := &AccountIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1224,6 +1231,7 @@ func (c *restClient) ListAccounts(ctx context.Context, req *accountspb.ListAccou
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListAccounts")
@@ -1265,6 +1273,11 @@ func (c *restClient) ListAccounts(ctx context.Context, req *accountspb.ListAccou
 // following filter:
 // relationship(providerId={parent} AND service(type="ACCOUNT_AGGREGATION"))
 func (c *restClient) ListSubAccounts(ctx context.Context, req *accountspb.ListSubAccountsRequest, opts ...gax.CallOption) *AccountIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.shopping.merchant.accounts.v1.AccountsService/ListSubAccounts")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/accounts/v1/{provider=accounts/*}:listSubaccounts")
+	}
+	opts = append((*c.CallOptions).ListSubAccounts[0:len((*c.CallOptions).ListSubAccounts):len((*c.CallOptions).ListSubAccounts)], opts...)
 	it := &AccountIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1301,7 +1314,10 @@ func (c *restClient) ListSubAccounts(ctx context.Context, req *accountspb.ListSu
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "provider", url.QueryEscape(req.GetProvider()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1311,6 +1327,7 @@ func (c *restClient) ListSubAccounts(ctx context.Context, req *accountspb.ListSu
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListSubAccounts")

@@ -705,11 +705,11 @@ func NewNotebookRESTClient(ctx context.Context, opts ...option.ClientOption) (*N
 		return nil, err
 	}
 
-	callOpts := defaultNotebookRESTCallOptions()
+	client := NotebookClient{CallOptions: defaultNotebookRESTCallOptions()}
 	c := &notebookRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -726,32 +726,32 @@ func NewNotebookRESTClient(ctx context.Context, opts ...option.ClientOption) (*N
 			}),
 		)
 
-		callOpts.CreateNotebookRuntimeTemplate = append(callOpts.CreateNotebookRuntimeTemplate, gax.WithClientMetrics(metrics))
-		callOpts.GetNotebookRuntimeTemplate = append(callOpts.GetNotebookRuntimeTemplate, gax.WithClientMetrics(metrics))
-		callOpts.ListNotebookRuntimeTemplates = append(callOpts.ListNotebookRuntimeTemplates, gax.WithClientMetrics(metrics))
-		callOpts.DeleteNotebookRuntimeTemplate = append(callOpts.DeleteNotebookRuntimeTemplate, gax.WithClientMetrics(metrics))
-		callOpts.UpdateNotebookRuntimeTemplate = append(callOpts.UpdateNotebookRuntimeTemplate, gax.WithClientMetrics(metrics))
-		callOpts.AssignNotebookRuntime = append(callOpts.AssignNotebookRuntime, gax.WithClientMetrics(metrics))
-		callOpts.GetNotebookRuntime = append(callOpts.GetNotebookRuntime, gax.WithClientMetrics(metrics))
-		callOpts.ListNotebookRuntimes = append(callOpts.ListNotebookRuntimes, gax.WithClientMetrics(metrics))
-		callOpts.DeleteNotebookRuntime = append(callOpts.DeleteNotebookRuntime, gax.WithClientMetrics(metrics))
-		callOpts.UpgradeNotebookRuntime = append(callOpts.UpgradeNotebookRuntime, gax.WithClientMetrics(metrics))
-		callOpts.StartNotebookRuntime = append(callOpts.StartNotebookRuntime, gax.WithClientMetrics(metrics))
-		callOpts.StopNotebookRuntime = append(callOpts.StopNotebookRuntime, gax.WithClientMetrics(metrics))
-		callOpts.CreateNotebookExecutionJob = append(callOpts.CreateNotebookExecutionJob, gax.WithClientMetrics(metrics))
-		callOpts.GetNotebookExecutionJob = append(callOpts.GetNotebookExecutionJob, gax.WithClientMetrics(metrics))
-		callOpts.ListNotebookExecutionJobs = append(callOpts.ListNotebookExecutionJobs, gax.WithClientMetrics(metrics))
-		callOpts.DeleteNotebookExecutionJob = append(callOpts.DeleteNotebookExecutionJob, gax.WithClientMetrics(metrics))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientMetrics(metrics))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientMetrics(metrics))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientMetrics(metrics))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientMetrics(metrics))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
-		callOpts.WaitOperation = append(callOpts.WaitOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateNotebookRuntimeTemplate = append(client.CallOptions.CreateNotebookRuntimeTemplate, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetNotebookRuntimeTemplate = append(client.CallOptions.GetNotebookRuntimeTemplate, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListNotebookRuntimeTemplates = append(client.CallOptions.ListNotebookRuntimeTemplates, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteNotebookRuntimeTemplate = append(client.CallOptions.DeleteNotebookRuntimeTemplate, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateNotebookRuntimeTemplate = append(client.CallOptions.UpdateNotebookRuntimeTemplate, gax.WithClientMetrics(metrics))
+		client.CallOptions.AssignNotebookRuntime = append(client.CallOptions.AssignNotebookRuntime, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetNotebookRuntime = append(client.CallOptions.GetNotebookRuntime, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListNotebookRuntimes = append(client.CallOptions.ListNotebookRuntimes, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteNotebookRuntime = append(client.CallOptions.DeleteNotebookRuntime, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpgradeNotebookRuntime = append(client.CallOptions.UpgradeNotebookRuntime, gax.WithClientMetrics(metrics))
+		client.CallOptions.StartNotebookRuntime = append(client.CallOptions.StartNotebookRuntime, gax.WithClientMetrics(metrics))
+		client.CallOptions.StopNotebookRuntime = append(client.CallOptions.StopNotebookRuntime, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateNotebookExecutionJob = append(client.CallOptions.CreateNotebookExecutionJob, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetNotebookExecutionJob = append(client.CallOptions.GetNotebookExecutionJob, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListNotebookExecutionJobs = append(client.CallOptions.ListNotebookExecutionJobs, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteNotebookExecutionJob = append(client.CallOptions.DeleteNotebookExecutionJob, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.WaitOperation = append(client.CallOptions.WaitOperation, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -764,32 +764,32 @@ func NewNotebookRESTClient(ctx context.Context, opts ...option.ClientOption) (*N
 			}),
 		)
 
-		callOpts.CreateNotebookRuntimeTemplate = append(callOpts.CreateNotebookRuntimeTemplate, gax.WithClientTracing(tracing))
-		callOpts.GetNotebookRuntimeTemplate = append(callOpts.GetNotebookRuntimeTemplate, gax.WithClientTracing(tracing))
-		callOpts.ListNotebookRuntimeTemplates = append(callOpts.ListNotebookRuntimeTemplates, gax.WithClientTracing(tracing))
-		callOpts.DeleteNotebookRuntimeTemplate = append(callOpts.DeleteNotebookRuntimeTemplate, gax.WithClientTracing(tracing))
-		callOpts.UpdateNotebookRuntimeTemplate = append(callOpts.UpdateNotebookRuntimeTemplate, gax.WithClientTracing(tracing))
-		callOpts.AssignNotebookRuntime = append(callOpts.AssignNotebookRuntime, gax.WithClientTracing(tracing))
-		callOpts.GetNotebookRuntime = append(callOpts.GetNotebookRuntime, gax.WithClientTracing(tracing))
-		callOpts.ListNotebookRuntimes = append(callOpts.ListNotebookRuntimes, gax.WithClientTracing(tracing))
-		callOpts.DeleteNotebookRuntime = append(callOpts.DeleteNotebookRuntime, gax.WithClientTracing(tracing))
-		callOpts.UpgradeNotebookRuntime = append(callOpts.UpgradeNotebookRuntime, gax.WithClientTracing(tracing))
-		callOpts.StartNotebookRuntime = append(callOpts.StartNotebookRuntime, gax.WithClientTracing(tracing))
-		callOpts.StopNotebookRuntime = append(callOpts.StopNotebookRuntime, gax.WithClientTracing(tracing))
-		callOpts.CreateNotebookExecutionJob = append(callOpts.CreateNotebookExecutionJob, gax.WithClientTracing(tracing))
-		callOpts.GetNotebookExecutionJob = append(callOpts.GetNotebookExecutionJob, gax.WithClientTracing(tracing))
-		callOpts.ListNotebookExecutionJobs = append(callOpts.ListNotebookExecutionJobs, gax.WithClientTracing(tracing))
-		callOpts.DeleteNotebookExecutionJob = append(callOpts.DeleteNotebookExecutionJob, gax.WithClientTracing(tracing))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientTracing(tracing))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientTracing(tracing))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientTracing(tracing))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientTracing(tracing))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
-		callOpts.WaitOperation = append(callOpts.WaitOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateNotebookRuntimeTemplate = append(client.CallOptions.CreateNotebookRuntimeTemplate, gax.WithClientTracing(tracing))
+		client.CallOptions.GetNotebookRuntimeTemplate = append(client.CallOptions.GetNotebookRuntimeTemplate, gax.WithClientTracing(tracing))
+		client.CallOptions.ListNotebookRuntimeTemplates = append(client.CallOptions.ListNotebookRuntimeTemplates, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteNotebookRuntimeTemplate = append(client.CallOptions.DeleteNotebookRuntimeTemplate, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateNotebookRuntimeTemplate = append(client.CallOptions.UpdateNotebookRuntimeTemplate, gax.WithClientTracing(tracing))
+		client.CallOptions.AssignNotebookRuntime = append(client.CallOptions.AssignNotebookRuntime, gax.WithClientTracing(tracing))
+		client.CallOptions.GetNotebookRuntime = append(client.CallOptions.GetNotebookRuntime, gax.WithClientTracing(tracing))
+		client.CallOptions.ListNotebookRuntimes = append(client.CallOptions.ListNotebookRuntimes, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteNotebookRuntime = append(client.CallOptions.DeleteNotebookRuntime, gax.WithClientTracing(tracing))
+		client.CallOptions.UpgradeNotebookRuntime = append(client.CallOptions.UpgradeNotebookRuntime, gax.WithClientTracing(tracing))
+		client.CallOptions.StartNotebookRuntime = append(client.CallOptions.StartNotebookRuntime, gax.WithClientTracing(tracing))
+		client.CallOptions.StopNotebookRuntime = append(client.CallOptions.StopNotebookRuntime, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateNotebookExecutionJob = append(client.CallOptions.CreateNotebookExecutionJob, gax.WithClientTracing(tracing))
+		client.CallOptions.GetNotebookExecutionJob = append(client.CallOptions.GetNotebookExecutionJob, gax.WithClientTracing(tracing))
+		client.CallOptions.ListNotebookExecutionJobs = append(client.CallOptions.ListNotebookExecutionJobs, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteNotebookExecutionJob = append(client.CallOptions.DeleteNotebookExecutionJob, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.WaitOperation = append(client.CallOptions.WaitOperation, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -803,32 +803,32 @@ func NewNotebookRESTClient(ctx context.Context, opts ...option.ClientOption) (*N
 			}),
 		)
 
-		callOpts.CreateNotebookRuntimeTemplate = append(callOpts.CreateNotebookRuntimeTemplate, gax.WithClientLogging(logging))
-		callOpts.GetNotebookRuntimeTemplate = append(callOpts.GetNotebookRuntimeTemplate, gax.WithClientLogging(logging))
-		callOpts.ListNotebookRuntimeTemplates = append(callOpts.ListNotebookRuntimeTemplates, gax.WithClientLogging(logging))
-		callOpts.DeleteNotebookRuntimeTemplate = append(callOpts.DeleteNotebookRuntimeTemplate, gax.WithClientLogging(logging))
-		callOpts.UpdateNotebookRuntimeTemplate = append(callOpts.UpdateNotebookRuntimeTemplate, gax.WithClientLogging(logging))
-		callOpts.AssignNotebookRuntime = append(callOpts.AssignNotebookRuntime, gax.WithClientLogging(logging))
-		callOpts.GetNotebookRuntime = append(callOpts.GetNotebookRuntime, gax.WithClientLogging(logging))
-		callOpts.ListNotebookRuntimes = append(callOpts.ListNotebookRuntimes, gax.WithClientLogging(logging))
-		callOpts.DeleteNotebookRuntime = append(callOpts.DeleteNotebookRuntime, gax.WithClientLogging(logging))
-		callOpts.UpgradeNotebookRuntime = append(callOpts.UpgradeNotebookRuntime, gax.WithClientLogging(logging))
-		callOpts.StartNotebookRuntime = append(callOpts.StartNotebookRuntime, gax.WithClientLogging(logging))
-		callOpts.StopNotebookRuntime = append(callOpts.StopNotebookRuntime, gax.WithClientLogging(logging))
-		callOpts.CreateNotebookExecutionJob = append(callOpts.CreateNotebookExecutionJob, gax.WithClientLogging(logging))
-		callOpts.GetNotebookExecutionJob = append(callOpts.GetNotebookExecutionJob, gax.WithClientLogging(logging))
-		callOpts.ListNotebookExecutionJobs = append(callOpts.ListNotebookExecutionJobs, gax.WithClientLogging(logging))
-		callOpts.DeleteNotebookExecutionJob = append(callOpts.DeleteNotebookExecutionJob, gax.WithClientLogging(logging))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientLogging(logging))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientLogging(logging))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientLogging(logging))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientLogging(logging))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
-		callOpts.WaitOperation = append(callOpts.WaitOperation, gax.WithClientLogging(logging))
+		client.CallOptions.CreateNotebookRuntimeTemplate = append(client.CallOptions.CreateNotebookRuntimeTemplate, gax.WithClientLogging(logging))
+		client.CallOptions.GetNotebookRuntimeTemplate = append(client.CallOptions.GetNotebookRuntimeTemplate, gax.WithClientLogging(logging))
+		client.CallOptions.ListNotebookRuntimeTemplates = append(client.CallOptions.ListNotebookRuntimeTemplates, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteNotebookRuntimeTemplate = append(client.CallOptions.DeleteNotebookRuntimeTemplate, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateNotebookRuntimeTemplate = append(client.CallOptions.UpdateNotebookRuntimeTemplate, gax.WithClientLogging(logging))
+		client.CallOptions.AssignNotebookRuntime = append(client.CallOptions.AssignNotebookRuntime, gax.WithClientLogging(logging))
+		client.CallOptions.GetNotebookRuntime = append(client.CallOptions.GetNotebookRuntime, gax.WithClientLogging(logging))
+		client.CallOptions.ListNotebookRuntimes = append(client.CallOptions.ListNotebookRuntimes, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteNotebookRuntime = append(client.CallOptions.DeleteNotebookRuntime, gax.WithClientLogging(logging))
+		client.CallOptions.UpgradeNotebookRuntime = append(client.CallOptions.UpgradeNotebookRuntime, gax.WithClientLogging(logging))
+		client.CallOptions.StartNotebookRuntime = append(client.CallOptions.StartNotebookRuntime, gax.WithClientLogging(logging))
+		client.CallOptions.StopNotebookRuntime = append(client.CallOptions.StopNotebookRuntime, gax.WithClientLogging(logging))
+		client.CallOptions.CreateNotebookExecutionJob = append(client.CallOptions.CreateNotebookExecutionJob, gax.WithClientLogging(logging))
+		client.CallOptions.GetNotebookExecutionJob = append(client.CallOptions.GetNotebookExecutionJob, gax.WithClientLogging(logging))
+		client.CallOptions.ListNotebookExecutionJobs = append(client.CallOptions.ListNotebookExecutionJobs, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteNotebookExecutionJob = append(client.CallOptions.DeleteNotebookExecutionJob, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
+		client.CallOptions.WaitOperation = append(client.CallOptions.WaitOperation, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
@@ -842,7 +842,8 @@ func NewNotebookRESTClient(ctx context.Context, opts ...option.ClientOption) (*N
 	}
 	c.LROClient = &opClient
 
-	return &NotebookClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultNotebookRESTClientOptions() []option.ClientOption {
@@ -1652,6 +1653,7 @@ func (c *notebookRESTClient) CreateNotebookRuntimeTemplate(ctx context.Context, 
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.NotebookService/CreateNotebookRuntimeTemplate")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*}/notebookRuntimeTemplates")
 	}
+	opts = append((*c.CallOptions).CreateNotebookRuntimeTemplate[0:len((*c.CallOptions).CreateNotebookRuntimeTemplate):len((*c.CallOptions).CreateNotebookRuntimeTemplate)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1751,6 +1753,11 @@ func (c *notebookRESTClient) GetNotebookRuntimeTemplate(ctx context.Context, req
 
 // ListNotebookRuntimeTemplates lists NotebookRuntimeTemplates in a Location.
 func (c *notebookRESTClient) ListNotebookRuntimeTemplates(ctx context.Context, req *aiplatformpb.ListNotebookRuntimeTemplatesRequest, opts ...gax.CallOption) *NotebookRuntimeTemplateIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.NotebookService/ListNotebookRuntimeTemplates")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*}/notebookRuntimeTemplates")
+	}
+	opts = append((*c.CallOptions).ListNotebookRuntimeTemplates[0:len((*c.CallOptions).ListNotebookRuntimeTemplates):len((*c.CallOptions).ListNotebookRuntimeTemplates)], opts...)
 	it := &NotebookRuntimeTemplateIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1800,7 +1807,10 @@ func (c *notebookRESTClient) ListNotebookRuntimeTemplates(ctx context.Context, r
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1810,6 +1820,7 @@ func (c *notebookRESTClient) ListNotebookRuntimeTemplates(ctx context.Context, r
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListNotebookRuntimeTemplates")
@@ -1873,6 +1884,7 @@ func (c *notebookRESTClient) DeleteNotebookRuntimeTemplate(ctx context.Context, 
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.NotebookService/DeleteNotebookRuntimeTemplate")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/notebookRuntimeTemplates/*}")
 	}
+	opts = append((*c.CallOptions).DeleteNotebookRuntimeTemplate[0:len((*c.CallOptions).DeleteNotebookRuntimeTemplate):len((*c.CallOptions).DeleteNotebookRuntimeTemplate)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2019,6 +2031,7 @@ func (c *notebookRESTClient) AssignNotebookRuntime(ctx context.Context, req *aip
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.NotebookService/AssignNotebookRuntime")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*}/notebookRuntimes:assign")
 	}
+	opts = append((*c.CallOptions).AssignNotebookRuntime[0:len((*c.CallOptions).AssignNotebookRuntime):len((*c.CallOptions).AssignNotebookRuntime)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2118,6 +2131,11 @@ func (c *notebookRESTClient) GetNotebookRuntime(ctx context.Context, req *aiplat
 
 // ListNotebookRuntimes lists NotebookRuntimes in a Location.
 func (c *notebookRESTClient) ListNotebookRuntimes(ctx context.Context, req *aiplatformpb.ListNotebookRuntimesRequest, opts ...gax.CallOption) *NotebookRuntimeIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.NotebookService/ListNotebookRuntimes")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*}/notebookRuntimes")
+	}
+	opts = append((*c.CallOptions).ListNotebookRuntimes[0:len((*c.CallOptions).ListNotebookRuntimes):len((*c.CallOptions).ListNotebookRuntimes)], opts...)
 	it := &NotebookRuntimeIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2167,7 +2185,10 @@ func (c *notebookRESTClient) ListNotebookRuntimes(ctx context.Context, req *aipl
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2177,6 +2198,7 @@ func (c *notebookRESTClient) ListNotebookRuntimes(ctx context.Context, req *aipl
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListNotebookRuntimes")
@@ -2240,6 +2262,7 @@ func (c *notebookRESTClient) DeleteNotebookRuntime(ctx context.Context, req *aip
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.NotebookService/DeleteNotebookRuntime")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/notebookRuntimes/*}")
 	}
+	opts = append((*c.CallOptions).DeleteNotebookRuntime[0:len((*c.CallOptions).DeleteNotebookRuntime):len((*c.CallOptions).DeleteNotebookRuntime)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2312,6 +2335,7 @@ func (c *notebookRESTClient) UpgradeNotebookRuntime(ctx context.Context, req *ai
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.NotebookService/UpgradeNotebookRuntime")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/notebookRuntimes/*}:upgrade")
 	}
+	opts = append((*c.CallOptions).UpgradeNotebookRuntime[0:len((*c.CallOptions).UpgradeNotebookRuntime):len((*c.CallOptions).UpgradeNotebookRuntime)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2384,6 +2408,7 @@ func (c *notebookRESTClient) StartNotebookRuntime(ctx context.Context, req *aipl
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.NotebookService/StartNotebookRuntime")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/notebookRuntimes/*}:start")
 	}
+	opts = append((*c.CallOptions).StartNotebookRuntime[0:len((*c.CallOptions).StartNotebookRuntime):len((*c.CallOptions).StartNotebookRuntime)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2456,6 +2481,7 @@ func (c *notebookRESTClient) StopNotebookRuntime(ctx context.Context, req *aipla
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.NotebookService/StopNotebookRuntime")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/notebookRuntimes/*}:stop")
 	}
+	opts = append((*c.CallOptions).StopNotebookRuntime[0:len((*c.CallOptions).StopNotebookRuntime):len((*c.CallOptions).StopNotebookRuntime)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2532,6 +2558,7 @@ func (c *notebookRESTClient) CreateNotebookExecutionJob(ctx context.Context, req
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.NotebookService/CreateNotebookExecutionJob")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*}/notebookExecutionJobs")
 	}
+	opts = append((*c.CallOptions).CreateNotebookExecutionJob[0:len((*c.CallOptions).CreateNotebookExecutionJob):len((*c.CallOptions).CreateNotebookExecutionJob)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2634,6 +2661,11 @@ func (c *notebookRESTClient) GetNotebookExecutionJob(ctx context.Context, req *a
 
 // ListNotebookExecutionJobs lists NotebookExecutionJobs in a Location.
 func (c *notebookRESTClient) ListNotebookExecutionJobs(ctx context.Context, req *aiplatformpb.ListNotebookExecutionJobsRequest, opts ...gax.CallOption) *NotebookExecutionJobIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.NotebookService/ListNotebookExecutionJobs")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*}/notebookExecutionJobs")
+	}
+	opts = append((*c.CallOptions).ListNotebookExecutionJobs[0:len((*c.CallOptions).ListNotebookExecutionJobs):len((*c.CallOptions).ListNotebookExecutionJobs)], opts...)
 	it := &NotebookExecutionJobIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2679,7 +2711,10 @@ func (c *notebookRESTClient) ListNotebookExecutionJobs(ctx context.Context, req 
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2689,6 +2724,7 @@ func (c *notebookRESTClient) ListNotebookExecutionJobs(ctx context.Context, req 
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListNotebookExecutionJobs")
@@ -2752,6 +2788,7 @@ func (c *notebookRESTClient) DeleteNotebookExecutionJob(ctx context.Context, req
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.NotebookService/DeleteNotebookExecutionJob")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/notebookExecutionJobs/*}")
 	}
+	opts = append((*c.CallOptions).DeleteNotebookExecutionJob[0:len((*c.CallOptions).DeleteNotebookExecutionJob):len((*c.CallOptions).DeleteNotebookExecutionJob)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2851,6 +2888,11 @@ func (c *notebookRESTClient) GetLocation(ctx context.Context, req *locationpb.Ge
 
 // ListLocations lists information about the supported locations for this service.
 func (c *notebookRESTClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.location.Locations/ListLocations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/ui/{name=projects/*}/locations")
+	}
+	opts = append((*c.CallOptions).ListLocations[0:len((*c.CallOptions).ListLocations):len((*c.CallOptions).ListLocations)], opts...)
 	it := &LocationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2890,7 +2932,10 @@ func (c *notebookRESTClient) ListLocations(ctx context.Context, req *locationpb.
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2900,6 +2945,7 @@ func (c *notebookRESTClient) ListLocations(ctx context.Context, req *locationpb.
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListLocations")
@@ -3169,6 +3215,7 @@ func (c *notebookRESTClient) CancelOperation(ctx context.Context, req *longrunni
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/CancelOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/ui/{name=projects/*/locations/*/operations/*}:cancel")
 	}
+	opts = append((*c.CallOptions).CancelOperation[0:len((*c.CallOptions).CancelOperation):len((*c.CallOptions).CancelOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -3213,6 +3260,7 @@ func (c *notebookRESTClient) DeleteOperation(ctx context.Context, req *longrunni
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/DeleteOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/ui/{name=projects/*/locations/*/operations/*}")
 	}
+	opts = append((*c.CallOptions).DeleteOperation[0:len((*c.CallOptions).DeleteOperation):len((*c.CallOptions).DeleteOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -3290,6 +3338,11 @@ func (c *notebookRESTClient) GetOperation(ctx context.Context, req *longrunningp
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *notebookRESTClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/ui/{name=projects/*/locations/*}/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3332,7 +3385,10 @@ func (c *notebookRESTClient) ListOperations(ctx context.Context, req *longrunnin
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3342,6 +3398,7 @@ func (c *notebookRESTClient) ListOperations(ctx context.Context, req *longrunnin
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

@@ -391,11 +391,11 @@ func NewLocalInventoryRESTClient(ctx context.Context, opts ...option.ClientOptio
 		return nil, err
 	}
 
-	callOpts := defaultLocalInventoryRESTCallOptions()
+	client := LocalInventoryClient{CallOptions: defaultLocalInventoryRESTCallOptions()}
 	c := &localInventoryRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -412,9 +412,9 @@ func NewLocalInventoryRESTClient(ctx context.Context, opts ...option.ClientOptio
 			}),
 		)
 
-		callOpts.ListLocalInventories = append(callOpts.ListLocalInventories, gax.WithClientMetrics(metrics))
-		callOpts.InsertLocalInventory = append(callOpts.InsertLocalInventory, gax.WithClientMetrics(metrics))
-		callOpts.DeleteLocalInventory = append(callOpts.DeleteLocalInventory, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListLocalInventories = append(client.CallOptions.ListLocalInventories, gax.WithClientMetrics(metrics))
+		client.CallOptions.InsertLocalInventory = append(client.CallOptions.InsertLocalInventory, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteLocalInventory = append(client.CallOptions.DeleteLocalInventory, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -427,9 +427,9 @@ func NewLocalInventoryRESTClient(ctx context.Context, opts ...option.ClientOptio
 			}),
 		)
 
-		callOpts.ListLocalInventories = append(callOpts.ListLocalInventories, gax.WithClientTracing(tracing))
-		callOpts.InsertLocalInventory = append(callOpts.InsertLocalInventory, gax.WithClientTracing(tracing))
-		callOpts.DeleteLocalInventory = append(callOpts.DeleteLocalInventory, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocalInventories = append(client.CallOptions.ListLocalInventories, gax.WithClientTracing(tracing))
+		client.CallOptions.InsertLocalInventory = append(client.CallOptions.InsertLocalInventory, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteLocalInventory = append(client.CallOptions.DeleteLocalInventory, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -443,12 +443,13 @@ func NewLocalInventoryRESTClient(ctx context.Context, opts ...option.ClientOptio
 			}),
 		)
 
-		callOpts.ListLocalInventories = append(callOpts.ListLocalInventories, gax.WithClientLogging(logging))
-		callOpts.InsertLocalInventory = append(callOpts.InsertLocalInventory, gax.WithClientLogging(logging))
-		callOpts.DeleteLocalInventory = append(callOpts.DeleteLocalInventory, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocalInventories = append(client.CallOptions.ListLocalInventories, gax.WithClientLogging(logging))
+		client.CallOptions.InsertLocalInventory = append(client.CallOptions.InsertLocalInventory, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteLocalInventory = append(client.CallOptions.DeleteLocalInventory, gax.WithClientLogging(logging))
 	}
 
-	return &LocalInventoryClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultLocalInventoryRESTClientOptions() []option.ClientOption {
@@ -582,6 +583,11 @@ func (c *localInventoryGRPCClient) DeleteLocalInventory(ctx context.Context, req
 //
 // LocalInventory resources are listed per product for a given account.
 func (c *localInventoryRESTClient) ListLocalInventories(ctx context.Context, req *inventoriespb.ListLocalInventoriesRequest, opts ...gax.CallOption) *LocalInventoryIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.shopping.merchant.inventories.v1.LocalInventoryService/ListLocalInventories")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/inventories/v1/{parent=accounts/*/products/*}/localInventories")
+	}
+	opts = append((*c.CallOptions).ListLocalInventories[0:len((*c.CallOptions).ListLocalInventories):len((*c.CallOptions).ListLocalInventories)], opts...)
 	it := &LocalInventoryIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -618,7 +624,10 @@ func (c *localInventoryRESTClient) ListLocalInventories(ctx context.Context, req
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -628,6 +637,7 @@ func (c *localInventoryRESTClient) ListLocalInventories(ctx context.Context, req
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListLocalInventories")
@@ -769,6 +779,7 @@ func (c *localInventoryRESTClient) DeleteLocalInventory(ctx context.Context, req
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.shopping.merchant.inventories.v1.LocalInventoryService/DeleteLocalInventory")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/inventories/v1/{name=accounts/*/products/*/localInventories/*}")
 	}
+	opts = append((*c.CallOptions).DeleteLocalInventory[0:len((*c.CallOptions).DeleteLocalInventory):len((*c.CallOptions).DeleteLocalInventory)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path

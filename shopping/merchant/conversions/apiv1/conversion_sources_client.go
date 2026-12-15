@@ -478,11 +478,11 @@ func NewConversionSourcesRESTClient(ctx context.Context, opts ...option.ClientOp
 		return nil, err
 	}
 
-	callOpts := defaultConversionSourcesRESTCallOptions()
+	client := ConversionSourcesClient{CallOptions: defaultConversionSourcesRESTCallOptions()}
 	c := &conversionSourcesRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -499,12 +499,12 @@ func NewConversionSourcesRESTClient(ctx context.Context, opts ...option.ClientOp
 			}),
 		)
 
-		callOpts.CreateConversionSource = append(callOpts.CreateConversionSource, gax.WithClientMetrics(metrics))
-		callOpts.UpdateConversionSource = append(callOpts.UpdateConversionSource, gax.WithClientMetrics(metrics))
-		callOpts.DeleteConversionSource = append(callOpts.DeleteConversionSource, gax.WithClientMetrics(metrics))
-		callOpts.UndeleteConversionSource = append(callOpts.UndeleteConversionSource, gax.WithClientMetrics(metrics))
-		callOpts.GetConversionSource = append(callOpts.GetConversionSource, gax.WithClientMetrics(metrics))
-		callOpts.ListConversionSources = append(callOpts.ListConversionSources, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateConversionSource = append(client.CallOptions.CreateConversionSource, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateConversionSource = append(client.CallOptions.UpdateConversionSource, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteConversionSource = append(client.CallOptions.DeleteConversionSource, gax.WithClientMetrics(metrics))
+		client.CallOptions.UndeleteConversionSource = append(client.CallOptions.UndeleteConversionSource, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetConversionSource = append(client.CallOptions.GetConversionSource, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListConversionSources = append(client.CallOptions.ListConversionSources, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -517,12 +517,12 @@ func NewConversionSourcesRESTClient(ctx context.Context, opts ...option.ClientOp
 			}),
 		)
 
-		callOpts.CreateConversionSource = append(callOpts.CreateConversionSource, gax.WithClientTracing(tracing))
-		callOpts.UpdateConversionSource = append(callOpts.UpdateConversionSource, gax.WithClientTracing(tracing))
-		callOpts.DeleteConversionSource = append(callOpts.DeleteConversionSource, gax.WithClientTracing(tracing))
-		callOpts.UndeleteConversionSource = append(callOpts.UndeleteConversionSource, gax.WithClientTracing(tracing))
-		callOpts.GetConversionSource = append(callOpts.GetConversionSource, gax.WithClientTracing(tracing))
-		callOpts.ListConversionSources = append(callOpts.ListConversionSources, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateConversionSource = append(client.CallOptions.CreateConversionSource, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateConversionSource = append(client.CallOptions.UpdateConversionSource, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteConversionSource = append(client.CallOptions.DeleteConversionSource, gax.WithClientTracing(tracing))
+		client.CallOptions.UndeleteConversionSource = append(client.CallOptions.UndeleteConversionSource, gax.WithClientTracing(tracing))
+		client.CallOptions.GetConversionSource = append(client.CallOptions.GetConversionSource, gax.WithClientTracing(tracing))
+		client.CallOptions.ListConversionSources = append(client.CallOptions.ListConversionSources, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -536,15 +536,16 @@ func NewConversionSourcesRESTClient(ctx context.Context, opts ...option.ClientOp
 			}),
 		)
 
-		callOpts.CreateConversionSource = append(callOpts.CreateConversionSource, gax.WithClientLogging(logging))
-		callOpts.UpdateConversionSource = append(callOpts.UpdateConversionSource, gax.WithClientLogging(logging))
-		callOpts.DeleteConversionSource = append(callOpts.DeleteConversionSource, gax.WithClientLogging(logging))
-		callOpts.UndeleteConversionSource = append(callOpts.UndeleteConversionSource, gax.WithClientLogging(logging))
-		callOpts.GetConversionSource = append(callOpts.GetConversionSource, gax.WithClientLogging(logging))
-		callOpts.ListConversionSources = append(callOpts.ListConversionSources, gax.WithClientLogging(logging))
+		client.CallOptions.CreateConversionSource = append(client.CallOptions.CreateConversionSource, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateConversionSource = append(client.CallOptions.UpdateConversionSource, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteConversionSource = append(client.CallOptions.DeleteConversionSource, gax.WithClientLogging(logging))
+		client.CallOptions.UndeleteConversionSource = append(client.CallOptions.UndeleteConversionSource, gax.WithClientLogging(logging))
+		client.CallOptions.GetConversionSource = append(client.CallOptions.GetConversionSource, gax.WithClientLogging(logging))
+		client.CallOptions.ListConversionSources = append(client.CallOptions.ListConversionSources, gax.WithClientLogging(logging))
 	}
 
-	return &ConversionSourcesClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultConversionSourcesRESTClientOptions() []option.ClientOption {
@@ -905,6 +906,7 @@ func (c *conversionSourcesRESTClient) DeleteConversionSource(ctx context.Context
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.shopping.merchant.conversions.v1.ConversionSourcesService/DeleteConversionSource")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/conversions/v1/{name=accounts/*/conversionSources/*}")
 	}
+	opts = append((*c.CallOptions).DeleteConversionSource[0:len((*c.CallOptions).DeleteConversionSource):len((*c.CallOptions).DeleteConversionSource)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1048,6 +1050,11 @@ func (c *conversionSourcesRESTClient) GetConversionSource(ctx context.Context, r
 
 // ListConversionSources retrieves the list of conversion sources the caller has access to.
 func (c *conversionSourcesRESTClient) ListConversionSources(ctx context.Context, req *conversionspb.ListConversionSourcesRequest, opts ...gax.CallOption) *ConversionSourceIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.shopping.merchant.conversions.v1.ConversionSourcesService/ListConversionSources")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/conversions/v1/{parent=accounts/*}/conversionSources")
+	}
+	opts = append((*c.CallOptions).ListConversionSources[0:len((*c.CallOptions).ListConversionSources):len((*c.CallOptions).ListConversionSources)], opts...)
 	it := &ConversionSourceIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1087,7 +1094,10 @@ func (c *conversionSourcesRESTClient) ListConversionSources(ctx context.Context,
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1097,6 +1107,7 @@ func (c *conversionSourcesRESTClient) ListConversionSources(ctx context.Context,
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListConversionSources")

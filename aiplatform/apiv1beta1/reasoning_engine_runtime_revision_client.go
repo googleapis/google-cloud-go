@@ -492,11 +492,11 @@ func NewReasoningEngineRuntimeRevisionRESTClient(ctx context.Context, opts ...op
 		return nil, err
 	}
 
-	callOpts := defaultReasoningEngineRuntimeRevisionRESTCallOptions()
+	client := ReasoningEngineRuntimeRevisionClient{CallOptions: defaultReasoningEngineRuntimeRevisionRESTCallOptions()}
 	c := &reasoningEngineRuntimeRevisionRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -513,19 +513,19 @@ func NewReasoningEngineRuntimeRevisionRESTClient(ctx context.Context, opts ...op
 			}),
 		)
 
-		callOpts.GetReasoningEngineRuntimeRevision = append(callOpts.GetReasoningEngineRuntimeRevision, gax.WithClientMetrics(metrics))
-		callOpts.ListReasoningEngineRuntimeRevisions = append(callOpts.ListReasoningEngineRuntimeRevisions, gax.WithClientMetrics(metrics))
-		callOpts.DeleteReasoningEngineRuntimeRevision = append(callOpts.DeleteReasoningEngineRuntimeRevision, gax.WithClientMetrics(metrics))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientMetrics(metrics))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientMetrics(metrics))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientMetrics(metrics))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientMetrics(metrics))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
-		callOpts.WaitOperation = append(callOpts.WaitOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetReasoningEngineRuntimeRevision = append(client.CallOptions.GetReasoningEngineRuntimeRevision, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListReasoningEngineRuntimeRevisions = append(client.CallOptions.ListReasoningEngineRuntimeRevisions, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteReasoningEngineRuntimeRevision = append(client.CallOptions.DeleteReasoningEngineRuntimeRevision, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.WaitOperation = append(client.CallOptions.WaitOperation, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -538,19 +538,19 @@ func NewReasoningEngineRuntimeRevisionRESTClient(ctx context.Context, opts ...op
 			}),
 		)
 
-		callOpts.GetReasoningEngineRuntimeRevision = append(callOpts.GetReasoningEngineRuntimeRevision, gax.WithClientTracing(tracing))
-		callOpts.ListReasoningEngineRuntimeRevisions = append(callOpts.ListReasoningEngineRuntimeRevisions, gax.WithClientTracing(tracing))
-		callOpts.DeleteReasoningEngineRuntimeRevision = append(callOpts.DeleteReasoningEngineRuntimeRevision, gax.WithClientTracing(tracing))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientTracing(tracing))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientTracing(tracing))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientTracing(tracing))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientTracing(tracing))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
-		callOpts.WaitOperation = append(callOpts.WaitOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetReasoningEngineRuntimeRevision = append(client.CallOptions.GetReasoningEngineRuntimeRevision, gax.WithClientTracing(tracing))
+		client.CallOptions.ListReasoningEngineRuntimeRevisions = append(client.CallOptions.ListReasoningEngineRuntimeRevisions, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteReasoningEngineRuntimeRevision = append(client.CallOptions.DeleteReasoningEngineRuntimeRevision, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.WaitOperation = append(client.CallOptions.WaitOperation, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -564,19 +564,19 @@ func NewReasoningEngineRuntimeRevisionRESTClient(ctx context.Context, opts ...op
 			}),
 		)
 
-		callOpts.GetReasoningEngineRuntimeRevision = append(callOpts.GetReasoningEngineRuntimeRevision, gax.WithClientLogging(logging))
-		callOpts.ListReasoningEngineRuntimeRevisions = append(callOpts.ListReasoningEngineRuntimeRevisions, gax.WithClientLogging(logging))
-		callOpts.DeleteReasoningEngineRuntimeRevision = append(callOpts.DeleteReasoningEngineRuntimeRevision, gax.WithClientLogging(logging))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientLogging(logging))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientLogging(logging))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientLogging(logging))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientLogging(logging))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
-		callOpts.WaitOperation = append(callOpts.WaitOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetReasoningEngineRuntimeRevision = append(client.CallOptions.GetReasoningEngineRuntimeRevision, gax.WithClientLogging(logging))
+		client.CallOptions.ListReasoningEngineRuntimeRevisions = append(client.CallOptions.ListReasoningEngineRuntimeRevisions, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteReasoningEngineRuntimeRevision = append(client.CallOptions.DeleteReasoningEngineRuntimeRevision, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
+		client.CallOptions.WaitOperation = append(client.CallOptions.WaitOperation, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
@@ -590,7 +590,8 @@ func NewReasoningEngineRuntimeRevisionRESTClient(ctx context.Context, opts ...op
 	}
 	c.LROClient = &opClient
 
-	return &ReasoningEngineRuntimeRevisionClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultReasoningEngineRuntimeRevisionRESTClientOptions() []option.ClientOption {
@@ -1046,6 +1047,11 @@ func (c *reasoningEngineRuntimeRevisionRESTClient) GetReasoningEngineRuntimeRevi
 
 // ListReasoningEngineRuntimeRevisions lists runtime revisions in a reasoning engine.
 func (c *reasoningEngineRuntimeRevisionRESTClient) ListReasoningEngineRuntimeRevisions(ctx context.Context, req *aiplatformpb.ListReasoningEngineRuntimeRevisionsRequest, opts ...gax.CallOption) *ReasoningEngineRuntimeRevisionIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.ReasoningEngineRuntimeRevisionService/ListReasoningEngineRuntimeRevisions")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*/reasoningEngines/*}/runtimeRevisions")
+	}
+	opts = append((*c.CallOptions).ListReasoningEngineRuntimeRevisions[0:len((*c.CallOptions).ListReasoningEngineRuntimeRevisions):len((*c.CallOptions).ListReasoningEngineRuntimeRevisions)], opts...)
 	it := &ReasoningEngineRuntimeRevisionIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1085,7 +1091,10 @@ func (c *reasoningEngineRuntimeRevisionRESTClient) ListReasoningEngineRuntimeRev
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1095,6 +1104,7 @@ func (c *reasoningEngineRuntimeRevisionRESTClient) ListReasoningEngineRuntimeRev
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListReasoningEngineRuntimeRevisions")
@@ -1158,6 +1168,7 @@ func (c *reasoningEngineRuntimeRevisionRESTClient) DeleteReasoningEngineRuntimeR
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.ReasoningEngineRuntimeRevisionService/DeleteReasoningEngineRuntimeRevision")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/reasoningEngines/*/runtimeRevisions/*}")
 	}
+	opts = append((*c.CallOptions).DeleteReasoningEngineRuntimeRevision[0:len((*c.CallOptions).DeleteReasoningEngineRuntimeRevision):len((*c.CallOptions).DeleteReasoningEngineRuntimeRevision)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1257,6 +1268,11 @@ func (c *reasoningEngineRuntimeRevisionRESTClient) GetLocation(ctx context.Conte
 
 // ListLocations lists information about the supported locations for this service.
 func (c *reasoningEngineRuntimeRevisionRESTClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.location.Locations/ListLocations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/ui/{name=projects/*}/locations")
+	}
+	opts = append((*c.CallOptions).ListLocations[0:len((*c.CallOptions).ListLocations):len((*c.CallOptions).ListLocations)], opts...)
 	it := &LocationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1296,7 +1312,10 @@ func (c *reasoningEngineRuntimeRevisionRESTClient) ListLocations(ctx context.Con
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1306,6 +1325,7 @@ func (c *reasoningEngineRuntimeRevisionRESTClient) ListLocations(ctx context.Con
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListLocations")
@@ -1575,6 +1595,7 @@ func (c *reasoningEngineRuntimeRevisionRESTClient) CancelOperation(ctx context.C
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/CancelOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/ui/{name=projects/*/locations/*/operations/*}:cancel")
 	}
+	opts = append((*c.CallOptions).CancelOperation[0:len((*c.CallOptions).CancelOperation):len((*c.CallOptions).CancelOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1619,6 +1640,7 @@ func (c *reasoningEngineRuntimeRevisionRESTClient) DeleteOperation(ctx context.C
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/DeleteOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/ui/{name=projects/*/locations/*/operations/*}")
 	}
+	opts = append((*c.CallOptions).DeleteOperation[0:len((*c.CallOptions).DeleteOperation):len((*c.CallOptions).DeleteOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1696,6 +1718,11 @@ func (c *reasoningEngineRuntimeRevisionRESTClient) GetOperation(ctx context.Cont
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *reasoningEngineRuntimeRevisionRESTClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/ui/{name=projects/*/locations/*}/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1738,7 +1765,10 @@ func (c *reasoningEngineRuntimeRevisionRESTClient) ListOperations(ctx context.Co
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1748,6 +1778,7 @@ func (c *reasoningEngineRuntimeRevisionRESTClient) ListOperations(ctx context.Co
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

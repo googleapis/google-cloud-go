@@ -305,11 +305,11 @@ func NewRecaptchaEnterpriseServiceV1Beta1RESTClient(ctx context.Context, opts ..
 		return nil, err
 	}
 
-	callOpts := defaultRecaptchaEnterpriseServiceV1Beta1RESTCallOptions()
+	client := RecaptchaEnterpriseServiceV1Beta1Client{CallOptions: defaultRecaptchaEnterpriseServiceV1Beta1RESTCallOptions()}
 	c := &recaptchaEnterpriseServiceV1Beta1RESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -326,8 +326,8 @@ func NewRecaptchaEnterpriseServiceV1Beta1RESTClient(ctx context.Context, opts ..
 			}),
 		)
 
-		callOpts.CreateAssessment = append(callOpts.CreateAssessment, gax.WithClientMetrics(metrics))
-		callOpts.AnnotateAssessment = append(callOpts.AnnotateAssessment, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateAssessment = append(client.CallOptions.CreateAssessment, gax.WithClientMetrics(metrics))
+		client.CallOptions.AnnotateAssessment = append(client.CallOptions.AnnotateAssessment, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -340,8 +340,8 @@ func NewRecaptchaEnterpriseServiceV1Beta1RESTClient(ctx context.Context, opts ..
 			}),
 		)
 
-		callOpts.CreateAssessment = append(callOpts.CreateAssessment, gax.WithClientTracing(tracing))
-		callOpts.AnnotateAssessment = append(callOpts.AnnotateAssessment, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateAssessment = append(client.CallOptions.CreateAssessment, gax.WithClientTracing(tracing))
+		client.CallOptions.AnnotateAssessment = append(client.CallOptions.AnnotateAssessment, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -355,11 +355,12 @@ func NewRecaptchaEnterpriseServiceV1Beta1RESTClient(ctx context.Context, opts ..
 			}),
 		)
 
-		callOpts.CreateAssessment = append(callOpts.CreateAssessment, gax.WithClientLogging(logging))
-		callOpts.AnnotateAssessment = append(callOpts.AnnotateAssessment, gax.WithClientLogging(logging))
+		client.CallOptions.CreateAssessment = append(client.CallOptions.CreateAssessment, gax.WithClientLogging(logging))
+		client.CallOptions.AnnotateAssessment = append(client.CallOptions.AnnotateAssessment, gax.WithClientLogging(logging))
 	}
 
-	return &RecaptchaEnterpriseServiceV1Beta1Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRecaptchaEnterpriseServiceV1Beta1RESTClientOptions() []option.ClientOption {

@@ -343,11 +343,11 @@ func NewShippingSettingsRESTClient(ctx context.Context, opts ...option.ClientOpt
 		return nil, err
 	}
 
-	callOpts := defaultShippingSettingsRESTCallOptions()
+	client := ShippingSettingsClient{CallOptions: defaultShippingSettingsRESTCallOptions()}
 	c := &shippingSettingsRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -364,8 +364,8 @@ func NewShippingSettingsRESTClient(ctx context.Context, opts ...option.ClientOpt
 			}),
 		)
 
-		callOpts.GetShippingSettings = append(callOpts.GetShippingSettings, gax.WithClientMetrics(metrics))
-		callOpts.InsertShippingSettings = append(callOpts.InsertShippingSettings, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetShippingSettings = append(client.CallOptions.GetShippingSettings, gax.WithClientMetrics(metrics))
+		client.CallOptions.InsertShippingSettings = append(client.CallOptions.InsertShippingSettings, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -378,8 +378,8 @@ func NewShippingSettingsRESTClient(ctx context.Context, opts ...option.ClientOpt
 			}),
 		)
 
-		callOpts.GetShippingSettings = append(callOpts.GetShippingSettings, gax.WithClientTracing(tracing))
-		callOpts.InsertShippingSettings = append(callOpts.InsertShippingSettings, gax.WithClientTracing(tracing))
+		client.CallOptions.GetShippingSettings = append(client.CallOptions.GetShippingSettings, gax.WithClientTracing(tracing))
+		client.CallOptions.InsertShippingSettings = append(client.CallOptions.InsertShippingSettings, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -393,11 +393,12 @@ func NewShippingSettingsRESTClient(ctx context.Context, opts ...option.ClientOpt
 			}),
 		)
 
-		callOpts.GetShippingSettings = append(callOpts.GetShippingSettings, gax.WithClientLogging(logging))
-		callOpts.InsertShippingSettings = append(callOpts.InsertShippingSettings, gax.WithClientLogging(logging))
+		client.CallOptions.GetShippingSettings = append(client.CallOptions.GetShippingSettings, gax.WithClientLogging(logging))
+		client.CallOptions.InsertShippingSettings = append(client.CallOptions.InsertShippingSettings, gax.WithClientLogging(logging))
 	}
 
-	return &ShippingSettingsClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultShippingSettingsRESTClientOptions() []option.ClientOption {

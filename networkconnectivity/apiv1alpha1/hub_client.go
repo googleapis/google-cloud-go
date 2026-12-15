@@ -588,11 +588,11 @@ func NewHubRESTClient(ctx context.Context, opts ...option.ClientOption) (*HubCli
 		return nil, err
 	}
 
-	callOpts := defaultHubRESTCallOptions()
+	client := HubClient{CallOptions: defaultHubRESTCallOptions()}
 	c := &hubRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -609,16 +609,16 @@ func NewHubRESTClient(ctx context.Context, opts ...option.ClientOption) (*HubCli
 			}),
 		)
 
-		callOpts.ListHubs = append(callOpts.ListHubs, gax.WithClientMetrics(metrics))
-		callOpts.GetHub = append(callOpts.GetHub, gax.WithClientMetrics(metrics))
-		callOpts.CreateHub = append(callOpts.CreateHub, gax.WithClientMetrics(metrics))
-		callOpts.UpdateHub = append(callOpts.UpdateHub, gax.WithClientMetrics(metrics))
-		callOpts.DeleteHub = append(callOpts.DeleteHub, gax.WithClientMetrics(metrics))
-		callOpts.ListSpokes = append(callOpts.ListSpokes, gax.WithClientMetrics(metrics))
-		callOpts.GetSpoke = append(callOpts.GetSpoke, gax.WithClientMetrics(metrics))
-		callOpts.CreateSpoke = append(callOpts.CreateSpoke, gax.WithClientMetrics(metrics))
-		callOpts.UpdateSpoke = append(callOpts.UpdateSpoke, gax.WithClientMetrics(metrics))
-		callOpts.DeleteSpoke = append(callOpts.DeleteSpoke, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListHubs = append(client.CallOptions.ListHubs, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetHub = append(client.CallOptions.GetHub, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateHub = append(client.CallOptions.CreateHub, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateHub = append(client.CallOptions.UpdateHub, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteHub = append(client.CallOptions.DeleteHub, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListSpokes = append(client.CallOptions.ListSpokes, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetSpoke = append(client.CallOptions.GetSpoke, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateSpoke = append(client.CallOptions.CreateSpoke, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateSpoke = append(client.CallOptions.UpdateSpoke, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteSpoke = append(client.CallOptions.DeleteSpoke, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -631,16 +631,16 @@ func NewHubRESTClient(ctx context.Context, opts ...option.ClientOption) (*HubCli
 			}),
 		)
 
-		callOpts.ListHubs = append(callOpts.ListHubs, gax.WithClientTracing(tracing))
-		callOpts.GetHub = append(callOpts.GetHub, gax.WithClientTracing(tracing))
-		callOpts.CreateHub = append(callOpts.CreateHub, gax.WithClientTracing(tracing))
-		callOpts.UpdateHub = append(callOpts.UpdateHub, gax.WithClientTracing(tracing))
-		callOpts.DeleteHub = append(callOpts.DeleteHub, gax.WithClientTracing(tracing))
-		callOpts.ListSpokes = append(callOpts.ListSpokes, gax.WithClientTracing(tracing))
-		callOpts.GetSpoke = append(callOpts.GetSpoke, gax.WithClientTracing(tracing))
-		callOpts.CreateSpoke = append(callOpts.CreateSpoke, gax.WithClientTracing(tracing))
-		callOpts.UpdateSpoke = append(callOpts.UpdateSpoke, gax.WithClientTracing(tracing))
-		callOpts.DeleteSpoke = append(callOpts.DeleteSpoke, gax.WithClientTracing(tracing))
+		client.CallOptions.ListHubs = append(client.CallOptions.ListHubs, gax.WithClientTracing(tracing))
+		client.CallOptions.GetHub = append(client.CallOptions.GetHub, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateHub = append(client.CallOptions.CreateHub, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateHub = append(client.CallOptions.UpdateHub, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteHub = append(client.CallOptions.DeleteHub, gax.WithClientTracing(tracing))
+		client.CallOptions.ListSpokes = append(client.CallOptions.ListSpokes, gax.WithClientTracing(tracing))
+		client.CallOptions.GetSpoke = append(client.CallOptions.GetSpoke, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateSpoke = append(client.CallOptions.CreateSpoke, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateSpoke = append(client.CallOptions.UpdateSpoke, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteSpoke = append(client.CallOptions.DeleteSpoke, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -654,16 +654,16 @@ func NewHubRESTClient(ctx context.Context, opts ...option.ClientOption) (*HubCli
 			}),
 		)
 
-		callOpts.ListHubs = append(callOpts.ListHubs, gax.WithClientLogging(logging))
-		callOpts.GetHub = append(callOpts.GetHub, gax.WithClientLogging(logging))
-		callOpts.CreateHub = append(callOpts.CreateHub, gax.WithClientLogging(logging))
-		callOpts.UpdateHub = append(callOpts.UpdateHub, gax.WithClientLogging(logging))
-		callOpts.DeleteHub = append(callOpts.DeleteHub, gax.WithClientLogging(logging))
-		callOpts.ListSpokes = append(callOpts.ListSpokes, gax.WithClientLogging(logging))
-		callOpts.GetSpoke = append(callOpts.GetSpoke, gax.WithClientLogging(logging))
-		callOpts.CreateSpoke = append(callOpts.CreateSpoke, gax.WithClientLogging(logging))
-		callOpts.UpdateSpoke = append(callOpts.UpdateSpoke, gax.WithClientLogging(logging))
-		callOpts.DeleteSpoke = append(callOpts.DeleteSpoke, gax.WithClientLogging(logging))
+		client.CallOptions.ListHubs = append(client.CallOptions.ListHubs, gax.WithClientLogging(logging))
+		client.CallOptions.GetHub = append(client.CallOptions.GetHub, gax.WithClientLogging(logging))
+		client.CallOptions.CreateHub = append(client.CallOptions.CreateHub, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateHub = append(client.CallOptions.UpdateHub, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteHub = append(client.CallOptions.DeleteHub, gax.WithClientLogging(logging))
+		client.CallOptions.ListSpokes = append(client.CallOptions.ListSpokes, gax.WithClientLogging(logging))
+		client.CallOptions.GetSpoke = append(client.CallOptions.GetSpoke, gax.WithClientLogging(logging))
+		client.CallOptions.CreateSpoke = append(client.CallOptions.CreateSpoke, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateSpoke = append(client.CallOptions.UpdateSpoke, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteSpoke = append(client.CallOptions.DeleteSpoke, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
@@ -677,7 +677,8 @@ func NewHubRESTClient(ctx context.Context, opts ...option.ClientOption) (*HubCli
 	}
 	c.LROClient = &opClient
 
-	return &HubClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultHubRESTClientOptions() []option.ClientOption {
@@ -1021,6 +1022,11 @@ func (c *hubGRPCClient) DeleteSpoke(ctx context.Context, req *networkconnectivit
 
 // ListHubs lists Hubs in a given project and location.
 func (c *hubRESTClient) ListHubs(ctx context.Context, req *networkconnectivitypb.ListHubsRequest, opts ...gax.CallOption) *HubIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networkconnectivity.v1alpha1.HubService/ListHubs")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha1/{parent=projects/*/locations/global}/hubs")
+	}
+	opts = append((*c.CallOptions).ListHubs[0:len((*c.CallOptions).ListHubs):len((*c.CallOptions).ListHubs)], opts...)
 	it := &HubIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1063,7 +1069,10 @@ func (c *hubRESTClient) ListHubs(ctx context.Context, req *networkconnectivitypb
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1073,6 +1082,7 @@ func (c *hubRESTClient) ListHubs(ctx context.Context, req *networkconnectivitypb
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListHubs")
@@ -1208,6 +1218,7 @@ func (c *hubRESTClient) CreateHub(ctx context.Context, req *networkconnectivityp
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networkconnectivity.v1alpha1.HubService/CreateHub")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha1/{parent=projects/*/locations/global}/hubs")
 	}
+	opts = append((*c.CallOptions).CreateHub[0:len((*c.CallOptions).CreateHub):len((*c.CallOptions).CreateHub)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1291,6 +1302,7 @@ func (c *hubRESTClient) UpdateHub(ctx context.Context, req *networkconnectivityp
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networkconnectivity.v1alpha1.HubService/UpdateHub")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha1/{hub.name=projects/*/locations/global/hubs/*}")
 	}
+	opts = append((*c.CallOptions).UpdateHub[0:len((*c.CallOptions).UpdateHub):len((*c.CallOptions).UpdateHub)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1360,6 +1372,7 @@ func (c *hubRESTClient) DeleteHub(ctx context.Context, req *networkconnectivityp
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networkconnectivity.v1alpha1.HubService/DeleteHub")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha1/{name=projects/*/locations/global/hubs/*}")
 	}
+	opts = append((*c.CallOptions).DeleteHub[0:len((*c.CallOptions).DeleteHub):len((*c.CallOptions).DeleteHub)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1400,6 +1413,11 @@ func (c *hubRESTClient) DeleteHub(ctx context.Context, req *networkconnectivityp
 
 // ListSpokes lists Spokes in a given project and location.
 func (c *hubRESTClient) ListSpokes(ctx context.Context, req *networkconnectivitypb.ListSpokesRequest, opts ...gax.CallOption) *SpokeIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networkconnectivity.v1alpha1.HubService/ListSpokes")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha1/{parent=projects/*/locations/*}/spokes")
+	}
+	opts = append((*c.CallOptions).ListSpokes[0:len((*c.CallOptions).ListSpokes):len((*c.CallOptions).ListSpokes)], opts...)
 	it := &SpokeIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1442,7 +1460,10 @@ func (c *hubRESTClient) ListSpokes(ctx context.Context, req *networkconnectivity
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1452,6 +1473,7 @@ func (c *hubRESTClient) ListSpokes(ctx context.Context, req *networkconnectivity
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListSpokes")
@@ -1587,6 +1609,7 @@ func (c *hubRESTClient) CreateSpoke(ctx context.Context, req *networkconnectivit
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networkconnectivity.v1alpha1.HubService/CreateSpoke")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha1/{parent=projects/*/locations/*}/spokes")
 	}
+	opts = append((*c.CallOptions).CreateSpoke[0:len((*c.CallOptions).CreateSpoke):len((*c.CallOptions).CreateSpoke)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1670,6 +1693,7 @@ func (c *hubRESTClient) UpdateSpoke(ctx context.Context, req *networkconnectivit
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networkconnectivity.v1alpha1.HubService/UpdateSpoke")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha1/{spoke.name=projects/*/locations/*/spokes/*}")
 	}
+	opts = append((*c.CallOptions).UpdateSpoke[0:len((*c.CallOptions).UpdateSpoke):len((*c.CallOptions).UpdateSpoke)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1739,6 +1763,7 @@ func (c *hubRESTClient) DeleteSpoke(ctx context.Context, req *networkconnectivit
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networkconnectivity.v1alpha1.HubService/DeleteSpoke")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha1/{name=projects/*/locations/*/spokes/*}")
 	}
+	opts = append((*c.CallOptions).DeleteSpoke[0:len((*c.CallOptions).DeleteSpoke):len((*c.CallOptions).DeleteSpoke)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {

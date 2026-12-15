@@ -661,11 +661,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -682,19 +682,19 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.CreateScanConfig = append(callOpts.CreateScanConfig, gax.WithClientMetrics(metrics))
-		callOpts.DeleteScanConfig = append(callOpts.DeleteScanConfig, gax.WithClientMetrics(metrics))
-		callOpts.GetScanConfig = append(callOpts.GetScanConfig, gax.WithClientMetrics(metrics))
-		callOpts.ListScanConfigs = append(callOpts.ListScanConfigs, gax.WithClientMetrics(metrics))
-		callOpts.UpdateScanConfig = append(callOpts.UpdateScanConfig, gax.WithClientMetrics(metrics))
-		callOpts.StartScanRun = append(callOpts.StartScanRun, gax.WithClientMetrics(metrics))
-		callOpts.GetScanRun = append(callOpts.GetScanRun, gax.WithClientMetrics(metrics))
-		callOpts.ListScanRuns = append(callOpts.ListScanRuns, gax.WithClientMetrics(metrics))
-		callOpts.StopScanRun = append(callOpts.StopScanRun, gax.WithClientMetrics(metrics))
-		callOpts.ListCrawledUrls = append(callOpts.ListCrawledUrls, gax.WithClientMetrics(metrics))
-		callOpts.GetFinding = append(callOpts.GetFinding, gax.WithClientMetrics(metrics))
-		callOpts.ListFindings = append(callOpts.ListFindings, gax.WithClientMetrics(metrics))
-		callOpts.ListFindingTypeStats = append(callOpts.ListFindingTypeStats, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateScanConfig = append(client.CallOptions.CreateScanConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteScanConfig = append(client.CallOptions.DeleteScanConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetScanConfig = append(client.CallOptions.GetScanConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListScanConfigs = append(client.CallOptions.ListScanConfigs, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateScanConfig = append(client.CallOptions.UpdateScanConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.StartScanRun = append(client.CallOptions.StartScanRun, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetScanRun = append(client.CallOptions.GetScanRun, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListScanRuns = append(client.CallOptions.ListScanRuns, gax.WithClientMetrics(metrics))
+		client.CallOptions.StopScanRun = append(client.CallOptions.StopScanRun, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListCrawledUrls = append(client.CallOptions.ListCrawledUrls, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetFinding = append(client.CallOptions.GetFinding, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListFindings = append(client.CallOptions.ListFindings, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListFindingTypeStats = append(client.CallOptions.ListFindingTypeStats, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -707,19 +707,19 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.CreateScanConfig = append(callOpts.CreateScanConfig, gax.WithClientTracing(tracing))
-		callOpts.DeleteScanConfig = append(callOpts.DeleteScanConfig, gax.WithClientTracing(tracing))
-		callOpts.GetScanConfig = append(callOpts.GetScanConfig, gax.WithClientTracing(tracing))
-		callOpts.ListScanConfigs = append(callOpts.ListScanConfigs, gax.WithClientTracing(tracing))
-		callOpts.UpdateScanConfig = append(callOpts.UpdateScanConfig, gax.WithClientTracing(tracing))
-		callOpts.StartScanRun = append(callOpts.StartScanRun, gax.WithClientTracing(tracing))
-		callOpts.GetScanRun = append(callOpts.GetScanRun, gax.WithClientTracing(tracing))
-		callOpts.ListScanRuns = append(callOpts.ListScanRuns, gax.WithClientTracing(tracing))
-		callOpts.StopScanRun = append(callOpts.StopScanRun, gax.WithClientTracing(tracing))
-		callOpts.ListCrawledUrls = append(callOpts.ListCrawledUrls, gax.WithClientTracing(tracing))
-		callOpts.GetFinding = append(callOpts.GetFinding, gax.WithClientTracing(tracing))
-		callOpts.ListFindings = append(callOpts.ListFindings, gax.WithClientTracing(tracing))
-		callOpts.ListFindingTypeStats = append(callOpts.ListFindingTypeStats, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateScanConfig = append(client.CallOptions.CreateScanConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteScanConfig = append(client.CallOptions.DeleteScanConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.GetScanConfig = append(client.CallOptions.GetScanConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.ListScanConfigs = append(client.CallOptions.ListScanConfigs, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateScanConfig = append(client.CallOptions.UpdateScanConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.StartScanRun = append(client.CallOptions.StartScanRun, gax.WithClientTracing(tracing))
+		client.CallOptions.GetScanRun = append(client.CallOptions.GetScanRun, gax.WithClientTracing(tracing))
+		client.CallOptions.ListScanRuns = append(client.CallOptions.ListScanRuns, gax.WithClientTracing(tracing))
+		client.CallOptions.StopScanRun = append(client.CallOptions.StopScanRun, gax.WithClientTracing(tracing))
+		client.CallOptions.ListCrawledUrls = append(client.CallOptions.ListCrawledUrls, gax.WithClientTracing(tracing))
+		client.CallOptions.GetFinding = append(client.CallOptions.GetFinding, gax.WithClientTracing(tracing))
+		client.CallOptions.ListFindings = append(client.CallOptions.ListFindings, gax.WithClientTracing(tracing))
+		client.CallOptions.ListFindingTypeStats = append(client.CallOptions.ListFindingTypeStats, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -733,22 +733,23 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.CreateScanConfig = append(callOpts.CreateScanConfig, gax.WithClientLogging(logging))
-		callOpts.DeleteScanConfig = append(callOpts.DeleteScanConfig, gax.WithClientLogging(logging))
-		callOpts.GetScanConfig = append(callOpts.GetScanConfig, gax.WithClientLogging(logging))
-		callOpts.ListScanConfigs = append(callOpts.ListScanConfigs, gax.WithClientLogging(logging))
-		callOpts.UpdateScanConfig = append(callOpts.UpdateScanConfig, gax.WithClientLogging(logging))
-		callOpts.StartScanRun = append(callOpts.StartScanRun, gax.WithClientLogging(logging))
-		callOpts.GetScanRun = append(callOpts.GetScanRun, gax.WithClientLogging(logging))
-		callOpts.ListScanRuns = append(callOpts.ListScanRuns, gax.WithClientLogging(logging))
-		callOpts.StopScanRun = append(callOpts.StopScanRun, gax.WithClientLogging(logging))
-		callOpts.ListCrawledUrls = append(callOpts.ListCrawledUrls, gax.WithClientLogging(logging))
-		callOpts.GetFinding = append(callOpts.GetFinding, gax.WithClientLogging(logging))
-		callOpts.ListFindings = append(callOpts.ListFindings, gax.WithClientLogging(logging))
-		callOpts.ListFindingTypeStats = append(callOpts.ListFindingTypeStats, gax.WithClientLogging(logging))
+		client.CallOptions.CreateScanConfig = append(client.CallOptions.CreateScanConfig, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteScanConfig = append(client.CallOptions.DeleteScanConfig, gax.WithClientLogging(logging))
+		client.CallOptions.GetScanConfig = append(client.CallOptions.GetScanConfig, gax.WithClientLogging(logging))
+		client.CallOptions.ListScanConfigs = append(client.CallOptions.ListScanConfigs, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateScanConfig = append(client.CallOptions.UpdateScanConfig, gax.WithClientLogging(logging))
+		client.CallOptions.StartScanRun = append(client.CallOptions.StartScanRun, gax.WithClientLogging(logging))
+		client.CallOptions.GetScanRun = append(client.CallOptions.GetScanRun, gax.WithClientLogging(logging))
+		client.CallOptions.ListScanRuns = append(client.CallOptions.ListScanRuns, gax.WithClientLogging(logging))
+		client.CallOptions.StopScanRun = append(client.CallOptions.StopScanRun, gax.WithClientLogging(logging))
+		client.CallOptions.ListCrawledUrls = append(client.CallOptions.ListCrawledUrls, gax.WithClientLogging(logging))
+		client.CallOptions.GetFinding = append(client.CallOptions.GetFinding, gax.WithClientLogging(logging))
+		client.CallOptions.ListFindings = append(client.CallOptions.ListFindings, gax.WithClientLogging(logging))
+		client.CallOptions.ListFindingTypeStats = append(client.CallOptions.ListFindingTypeStats, gax.WithClientLogging(logging))
 	}
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRESTClientOptions() []option.ClientOption {
@@ -1263,6 +1264,7 @@ func (c *restClient) DeleteScanConfig(ctx context.Context, req *websecurityscann
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.websecurityscanner.v1.WebSecurityScanner/DeleteScanConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/scanConfigs/*}")
 	}
+	opts = append((*c.CallOptions).DeleteScanConfig[0:len((*c.CallOptions).DeleteScanConfig):len((*c.CallOptions).DeleteScanConfig)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1340,6 +1342,11 @@ func (c *restClient) GetScanConfig(ctx context.Context, req *websecurityscannerp
 
 // ListScanConfigs lists ScanConfigs under a given project.
 func (c *restClient) ListScanConfigs(ctx context.Context, req *websecurityscannerpb.ListScanConfigsRequest, opts ...gax.CallOption) *ScanConfigIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.websecurityscanner.v1.WebSecurityScanner/ListScanConfigs")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*}/scanConfigs")
+	}
+	opts = append((*c.CallOptions).ListScanConfigs[0:len((*c.CallOptions).ListScanConfigs):len((*c.CallOptions).ListScanConfigs)], opts...)
 	it := &ScanConfigIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1376,7 +1383,10 @@ func (c *restClient) ListScanConfigs(ctx context.Context, req *websecurityscanne
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1386,6 +1396,7 @@ func (c *restClient) ListScanConfigs(ctx context.Context, req *websecurityscanne
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListScanConfigs")
@@ -1621,6 +1632,11 @@ func (c *restClient) GetScanRun(ctx context.Context, req *websecurityscannerpb.G
 // ListScanRuns lists ScanRuns under a given ScanConfig, in descending order of ScanRun
 // stop time.
 func (c *restClient) ListScanRuns(ctx context.Context, req *websecurityscannerpb.ListScanRunsRequest, opts ...gax.CallOption) *ScanRunIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.websecurityscanner.v1.WebSecurityScanner/ListScanRuns")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/scanConfigs/*}/scanRuns")
+	}
+	opts = append((*c.CallOptions).ListScanRuns[0:len((*c.CallOptions).ListScanRuns):len((*c.CallOptions).ListScanRuns)], opts...)
 	it := &ScanRunIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1657,7 +1673,10 @@ func (c *restClient) ListScanRuns(ctx context.Context, req *websecurityscannerpb
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1667,6 +1686,7 @@ func (c *restClient) ListScanRuns(ctx context.Context, req *websecurityscannerpb
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListScanRuns")
@@ -1769,6 +1789,11 @@ func (c *restClient) StopScanRun(ctx context.Context, req *websecurityscannerpb.
 
 // ListCrawledUrls list CrawledUrls under a given ScanRun.
 func (c *restClient) ListCrawledUrls(ctx context.Context, req *websecurityscannerpb.ListCrawledUrlsRequest, opts ...gax.CallOption) *CrawledUrlIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.websecurityscanner.v1.WebSecurityScanner/ListCrawledUrls")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/scanConfigs/*/scanRuns/*}/crawledUrls")
+	}
+	opts = append((*c.CallOptions).ListCrawledUrls[0:len((*c.CallOptions).ListCrawledUrls):len((*c.CallOptions).ListCrawledUrls)], opts...)
 	it := &CrawledUrlIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1805,7 +1830,10 @@ func (c *restClient) ListCrawledUrls(ctx context.Context, req *websecurityscanne
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1815,6 +1843,7 @@ func (c *restClient) ListCrawledUrls(ctx context.Context, req *websecurityscanne
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListCrawledUrls")
@@ -1911,6 +1940,11 @@ func (c *restClient) GetFinding(ctx context.Context, req *websecurityscannerpb.G
 
 // ListFindings list Findings under a given ScanRun.
 func (c *restClient) ListFindings(ctx context.Context, req *websecurityscannerpb.ListFindingsRequest, opts ...gax.CallOption) *FindingIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.websecurityscanner.v1.WebSecurityScanner/ListFindings")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/scanConfigs/*/scanRuns/*}/findings")
+	}
+	opts = append((*c.CallOptions).ListFindings[0:len((*c.CallOptions).ListFindings):len((*c.CallOptions).ListFindings)], opts...)
 	it := &FindingIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1950,7 +1984,10 @@ func (c *restClient) ListFindings(ctx context.Context, req *websecurityscannerpb
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1960,6 +1997,7 @@ func (c *restClient) ListFindings(ctx context.Context, req *websecurityscannerpb
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListFindings")

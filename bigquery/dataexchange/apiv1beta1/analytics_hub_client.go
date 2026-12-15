@@ -850,11 +850,11 @@ func NewAnalyticsHubRESTClient(ctx context.Context, opts ...option.ClientOption)
 		return nil, err
 	}
 
-	callOpts := defaultAnalyticsHubRESTCallOptions()
+	client := AnalyticsHubClient{CallOptions: defaultAnalyticsHubRESTCallOptions()}
 	c := &analyticsHubRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -871,23 +871,23 @@ func NewAnalyticsHubRESTClient(ctx context.Context, opts ...option.ClientOption)
 			}),
 		)
 
-		callOpts.ListDataExchanges = append(callOpts.ListDataExchanges, gax.WithClientMetrics(metrics))
-		callOpts.ListOrgDataExchanges = append(callOpts.ListOrgDataExchanges, gax.WithClientMetrics(metrics))
-		callOpts.GetDataExchange = append(callOpts.GetDataExchange, gax.WithClientMetrics(metrics))
-		callOpts.CreateDataExchange = append(callOpts.CreateDataExchange, gax.WithClientMetrics(metrics))
-		callOpts.UpdateDataExchange = append(callOpts.UpdateDataExchange, gax.WithClientMetrics(metrics))
-		callOpts.DeleteDataExchange = append(callOpts.DeleteDataExchange, gax.WithClientMetrics(metrics))
-		callOpts.ListListings = append(callOpts.ListListings, gax.WithClientMetrics(metrics))
-		callOpts.GetListing = append(callOpts.GetListing, gax.WithClientMetrics(metrics))
-		callOpts.CreateListing = append(callOpts.CreateListing, gax.WithClientMetrics(metrics))
-		callOpts.UpdateListing = append(callOpts.UpdateListing, gax.WithClientMetrics(metrics))
-		callOpts.DeleteListing = append(callOpts.DeleteListing, gax.WithClientMetrics(metrics))
-		callOpts.SubscribeListing = append(callOpts.SubscribeListing, gax.WithClientMetrics(metrics))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientMetrics(metrics))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientMetrics(metrics))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListDataExchanges = append(client.CallOptions.ListDataExchanges, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOrgDataExchanges = append(client.CallOptions.ListOrgDataExchanges, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetDataExchange = append(client.CallOptions.GetDataExchange, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateDataExchange = append(client.CallOptions.CreateDataExchange, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateDataExchange = append(client.CallOptions.UpdateDataExchange, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteDataExchange = append(client.CallOptions.DeleteDataExchange, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListListings = append(client.CallOptions.ListListings, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetListing = append(client.CallOptions.GetListing, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateListing = append(client.CallOptions.CreateListing, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateListing = append(client.CallOptions.UpdateListing, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteListing = append(client.CallOptions.DeleteListing, gax.WithClientMetrics(metrics))
+		client.CallOptions.SubscribeListing = append(client.CallOptions.SubscribeListing, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -900,23 +900,23 @@ func NewAnalyticsHubRESTClient(ctx context.Context, opts ...option.ClientOption)
 			}),
 		)
 
-		callOpts.ListDataExchanges = append(callOpts.ListDataExchanges, gax.WithClientTracing(tracing))
-		callOpts.ListOrgDataExchanges = append(callOpts.ListOrgDataExchanges, gax.WithClientTracing(tracing))
-		callOpts.GetDataExchange = append(callOpts.GetDataExchange, gax.WithClientTracing(tracing))
-		callOpts.CreateDataExchange = append(callOpts.CreateDataExchange, gax.WithClientTracing(tracing))
-		callOpts.UpdateDataExchange = append(callOpts.UpdateDataExchange, gax.WithClientTracing(tracing))
-		callOpts.DeleteDataExchange = append(callOpts.DeleteDataExchange, gax.WithClientTracing(tracing))
-		callOpts.ListListings = append(callOpts.ListListings, gax.WithClientTracing(tracing))
-		callOpts.GetListing = append(callOpts.GetListing, gax.WithClientTracing(tracing))
-		callOpts.CreateListing = append(callOpts.CreateListing, gax.WithClientTracing(tracing))
-		callOpts.UpdateListing = append(callOpts.UpdateListing, gax.WithClientTracing(tracing))
-		callOpts.DeleteListing = append(callOpts.DeleteListing, gax.WithClientTracing(tracing))
-		callOpts.SubscribeListing = append(callOpts.SubscribeListing, gax.WithClientTracing(tracing))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientTracing(tracing))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientTracing(tracing))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.ListDataExchanges = append(client.CallOptions.ListDataExchanges, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOrgDataExchanges = append(client.CallOptions.ListOrgDataExchanges, gax.WithClientTracing(tracing))
+		client.CallOptions.GetDataExchange = append(client.CallOptions.GetDataExchange, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateDataExchange = append(client.CallOptions.CreateDataExchange, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateDataExchange = append(client.CallOptions.UpdateDataExchange, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteDataExchange = append(client.CallOptions.DeleteDataExchange, gax.WithClientTracing(tracing))
+		client.CallOptions.ListListings = append(client.CallOptions.ListListings, gax.WithClientTracing(tracing))
+		client.CallOptions.GetListing = append(client.CallOptions.GetListing, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateListing = append(client.CallOptions.CreateListing, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateListing = append(client.CallOptions.UpdateListing, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteListing = append(client.CallOptions.DeleteListing, gax.WithClientTracing(tracing))
+		client.CallOptions.SubscribeListing = append(client.CallOptions.SubscribeListing, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -930,26 +930,27 @@ func NewAnalyticsHubRESTClient(ctx context.Context, opts ...option.ClientOption)
 			}),
 		)
 
-		callOpts.ListDataExchanges = append(callOpts.ListDataExchanges, gax.WithClientLogging(logging))
-		callOpts.ListOrgDataExchanges = append(callOpts.ListOrgDataExchanges, gax.WithClientLogging(logging))
-		callOpts.GetDataExchange = append(callOpts.GetDataExchange, gax.WithClientLogging(logging))
-		callOpts.CreateDataExchange = append(callOpts.CreateDataExchange, gax.WithClientLogging(logging))
-		callOpts.UpdateDataExchange = append(callOpts.UpdateDataExchange, gax.WithClientLogging(logging))
-		callOpts.DeleteDataExchange = append(callOpts.DeleteDataExchange, gax.WithClientLogging(logging))
-		callOpts.ListListings = append(callOpts.ListListings, gax.WithClientLogging(logging))
-		callOpts.GetListing = append(callOpts.GetListing, gax.WithClientLogging(logging))
-		callOpts.CreateListing = append(callOpts.CreateListing, gax.WithClientLogging(logging))
-		callOpts.UpdateListing = append(callOpts.UpdateListing, gax.WithClientLogging(logging))
-		callOpts.DeleteListing = append(callOpts.DeleteListing, gax.WithClientLogging(logging))
-		callOpts.SubscribeListing = append(callOpts.SubscribeListing, gax.WithClientLogging(logging))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientLogging(logging))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientLogging(logging))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.ListDataExchanges = append(client.CallOptions.ListDataExchanges, gax.WithClientLogging(logging))
+		client.CallOptions.ListOrgDataExchanges = append(client.CallOptions.ListOrgDataExchanges, gax.WithClientLogging(logging))
+		client.CallOptions.GetDataExchange = append(client.CallOptions.GetDataExchange, gax.WithClientLogging(logging))
+		client.CallOptions.CreateDataExchange = append(client.CallOptions.CreateDataExchange, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateDataExchange = append(client.CallOptions.UpdateDataExchange, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteDataExchange = append(client.CallOptions.DeleteDataExchange, gax.WithClientLogging(logging))
+		client.CallOptions.ListListings = append(client.CallOptions.ListListings, gax.WithClientLogging(logging))
+		client.CallOptions.GetListing = append(client.CallOptions.GetListing, gax.WithClientLogging(logging))
+		client.CallOptions.CreateListing = append(client.CallOptions.CreateListing, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateListing = append(client.CallOptions.UpdateListing, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteListing = append(client.CallOptions.DeleteListing, gax.WithClientLogging(logging))
+		client.CallOptions.SubscribeListing = append(client.CallOptions.SubscribeListing, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
 	}
 
-	return &AnalyticsHubClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultAnalyticsHubRESTClientOptions() []option.ClientOption {
@@ -1452,6 +1453,11 @@ func (c *analyticsHubGRPCClient) ListLocations(ctx context.Context, req *locatio
 
 // ListDataExchanges lists all data exchanges in a given project and location.
 func (c *analyticsHubRESTClient) ListDataExchanges(ctx context.Context, req *dataexchangepb.ListDataExchangesRequest, opts ...gax.CallOption) *DataExchangeIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.dataexchange.v1beta1.AnalyticsHubService/ListDataExchanges")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*}/dataExchanges")
+	}
+	opts = append((*c.CallOptions).ListDataExchanges[0:len((*c.CallOptions).ListDataExchanges):len((*c.CallOptions).ListDataExchanges)], opts...)
 	it := &DataExchangeIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1487,7 +1493,10 @@ func (c *analyticsHubRESTClient) ListDataExchanges(ctx context.Context, req *dat
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1497,6 +1506,7 @@ func (c *analyticsHubRESTClient) ListDataExchanges(ctx context.Context, req *dat
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListDataExchanges")
@@ -1535,6 +1545,11 @@ func (c *analyticsHubRESTClient) ListDataExchanges(ctx context.Context, req *dat
 // ListOrgDataExchanges lists all data exchanges from projects in a given organization and
 // location.
 func (c *analyticsHubRESTClient) ListOrgDataExchanges(ctx context.Context, req *dataexchangepb.ListOrgDataExchangesRequest, opts ...gax.CallOption) *DataExchangeIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.dataexchange.v1beta1.AnalyticsHubService/ListOrgDataExchanges")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{organization=organizations/*/locations/*}/dataExchanges")
+	}
+	opts = append((*c.CallOptions).ListOrgDataExchanges[0:len((*c.CallOptions).ListOrgDataExchanges):len((*c.CallOptions).ListOrgDataExchanges)], opts...)
 	it := &DataExchangeIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1570,7 +1585,10 @@ func (c *analyticsHubRESTClient) ListOrgDataExchanges(ctx context.Context, req *
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "organization", url.QueryEscape(req.GetOrganization()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1580,6 +1598,7 @@ func (c *analyticsHubRESTClient) ListOrgDataExchanges(ctx context.Context, req *
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOrgDataExchanges")
@@ -1830,6 +1849,7 @@ func (c *analyticsHubRESTClient) DeleteDataExchange(ctx context.Context, req *da
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.dataexchange.v1beta1.AnalyticsHubService/DeleteDataExchange")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/dataExchanges/*}")
 	}
+	opts = append((*c.CallOptions).DeleteDataExchange[0:len((*c.CallOptions).DeleteDataExchange):len((*c.CallOptions).DeleteDataExchange)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1848,6 +1868,11 @@ func (c *analyticsHubRESTClient) DeleteDataExchange(ctx context.Context, req *da
 
 // ListListings lists all listings in a given project and location.
 func (c *analyticsHubRESTClient) ListListings(ctx context.Context, req *dataexchangepb.ListListingsRequest, opts ...gax.CallOption) *ListingIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.dataexchange.v1beta1.AnalyticsHubService/ListListings")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*/dataExchanges/*}/listings")
+	}
+	opts = append((*c.CallOptions).ListListings[0:len((*c.CallOptions).ListListings):len((*c.CallOptions).ListListings)], opts...)
 	it := &ListingIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1883,7 +1908,10 @@ func (c *analyticsHubRESTClient) ListListings(ctx context.Context, req *dataexch
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1893,6 +1921,7 @@ func (c *analyticsHubRESTClient) ListListings(ctx context.Context, req *dataexch
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListListings")
@@ -2143,6 +2172,7 @@ func (c *analyticsHubRESTClient) DeleteListing(ctx context.Context, req *dataexc
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.dataexchange.v1beta1.AnalyticsHubService/DeleteListing")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/dataExchanges/*/listings/*}")
 	}
+	opts = append((*c.CallOptions).DeleteListing[0:len((*c.CallOptions).DeleteListing):len((*c.CallOptions).DeleteListing)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2460,6 +2490,11 @@ func (c *analyticsHubRESTClient) GetLocation(ctx context.Context, req *locationp
 
 // ListLocations lists information about the supported locations for this service.
 func (c *analyticsHubRESTClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.location.Locations/ListLocations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*}/locations")
+	}
+	opts = append((*c.CallOptions).ListLocations[0:len((*c.CallOptions).ListLocations):len((*c.CallOptions).ListLocations)], opts...)
 	it := &LocationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2498,7 +2533,10 @@ func (c *analyticsHubRESTClient) ListLocations(ctx context.Context, req *locatio
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2508,6 +2546,7 @@ func (c *analyticsHubRESTClient) ListLocations(ctx context.Context, req *locatio
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListLocations")

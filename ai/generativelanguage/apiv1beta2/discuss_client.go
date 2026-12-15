@@ -348,11 +348,11 @@ func NewDiscussRESTClient(ctx context.Context, opts ...option.ClientOption) (*Di
 		return nil, err
 	}
 
-	callOpts := defaultDiscussRESTCallOptions()
+	client := DiscussClient{CallOptions: defaultDiscussRESTCallOptions()}
 	c := &discussRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -369,8 +369,8 @@ func NewDiscussRESTClient(ctx context.Context, opts ...option.ClientOption) (*Di
 			}),
 		)
 
-		callOpts.GenerateMessage = append(callOpts.GenerateMessage, gax.WithClientMetrics(metrics))
-		callOpts.CountMessageTokens = append(callOpts.CountMessageTokens, gax.WithClientMetrics(metrics))
+		client.CallOptions.GenerateMessage = append(client.CallOptions.GenerateMessage, gax.WithClientMetrics(metrics))
+		client.CallOptions.CountMessageTokens = append(client.CallOptions.CountMessageTokens, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -383,8 +383,8 @@ func NewDiscussRESTClient(ctx context.Context, opts ...option.ClientOption) (*Di
 			}),
 		)
 
-		callOpts.GenerateMessage = append(callOpts.GenerateMessage, gax.WithClientTracing(tracing))
-		callOpts.CountMessageTokens = append(callOpts.CountMessageTokens, gax.WithClientTracing(tracing))
+		client.CallOptions.GenerateMessage = append(client.CallOptions.GenerateMessage, gax.WithClientTracing(tracing))
+		client.CallOptions.CountMessageTokens = append(client.CallOptions.CountMessageTokens, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -398,11 +398,12 @@ func NewDiscussRESTClient(ctx context.Context, opts ...option.ClientOption) (*Di
 			}),
 		)
 
-		callOpts.GenerateMessage = append(callOpts.GenerateMessage, gax.WithClientLogging(logging))
-		callOpts.CountMessageTokens = append(callOpts.CountMessageTokens, gax.WithClientLogging(logging))
+		client.CallOptions.GenerateMessage = append(client.CallOptions.GenerateMessage, gax.WithClientLogging(logging))
+		client.CallOptions.CountMessageTokens = append(client.CallOptions.CountMessageTokens, gax.WithClientLogging(logging))
 	}
 
-	return &DiscussClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultDiscussRESTClientOptions() []option.ClientOption {

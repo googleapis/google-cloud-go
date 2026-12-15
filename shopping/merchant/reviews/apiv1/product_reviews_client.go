@@ -407,11 +407,11 @@ func NewProductReviewsRESTClient(ctx context.Context, opts ...option.ClientOptio
 		return nil, err
 	}
 
-	callOpts := defaultProductReviewsRESTCallOptions()
+	client := ProductReviewsClient{CallOptions: defaultProductReviewsRESTCallOptions()}
 	c := &productReviewsRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -428,10 +428,10 @@ func NewProductReviewsRESTClient(ctx context.Context, opts ...option.ClientOptio
 			}),
 		)
 
-		callOpts.GetProductReview = append(callOpts.GetProductReview, gax.WithClientMetrics(metrics))
-		callOpts.ListProductReviews = append(callOpts.ListProductReviews, gax.WithClientMetrics(metrics))
-		callOpts.InsertProductReview = append(callOpts.InsertProductReview, gax.WithClientMetrics(metrics))
-		callOpts.DeleteProductReview = append(callOpts.DeleteProductReview, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetProductReview = append(client.CallOptions.GetProductReview, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListProductReviews = append(client.CallOptions.ListProductReviews, gax.WithClientMetrics(metrics))
+		client.CallOptions.InsertProductReview = append(client.CallOptions.InsertProductReview, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteProductReview = append(client.CallOptions.DeleteProductReview, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -444,10 +444,10 @@ func NewProductReviewsRESTClient(ctx context.Context, opts ...option.ClientOptio
 			}),
 		)
 
-		callOpts.GetProductReview = append(callOpts.GetProductReview, gax.WithClientTracing(tracing))
-		callOpts.ListProductReviews = append(callOpts.ListProductReviews, gax.WithClientTracing(tracing))
-		callOpts.InsertProductReview = append(callOpts.InsertProductReview, gax.WithClientTracing(tracing))
-		callOpts.DeleteProductReview = append(callOpts.DeleteProductReview, gax.WithClientTracing(tracing))
+		client.CallOptions.GetProductReview = append(client.CallOptions.GetProductReview, gax.WithClientTracing(tracing))
+		client.CallOptions.ListProductReviews = append(client.CallOptions.ListProductReviews, gax.WithClientTracing(tracing))
+		client.CallOptions.InsertProductReview = append(client.CallOptions.InsertProductReview, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteProductReview = append(client.CallOptions.DeleteProductReview, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -461,13 +461,14 @@ func NewProductReviewsRESTClient(ctx context.Context, opts ...option.ClientOptio
 			}),
 		)
 
-		callOpts.GetProductReview = append(callOpts.GetProductReview, gax.WithClientLogging(logging))
-		callOpts.ListProductReviews = append(callOpts.ListProductReviews, gax.WithClientLogging(logging))
-		callOpts.InsertProductReview = append(callOpts.InsertProductReview, gax.WithClientLogging(logging))
-		callOpts.DeleteProductReview = append(callOpts.DeleteProductReview, gax.WithClientLogging(logging))
+		client.CallOptions.GetProductReview = append(client.CallOptions.GetProductReview, gax.WithClientLogging(logging))
+		client.CallOptions.ListProductReviews = append(client.CallOptions.ListProductReviews, gax.WithClientLogging(logging))
+		client.CallOptions.InsertProductReview = append(client.CallOptions.InsertProductReview, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteProductReview = append(client.CallOptions.DeleteProductReview, gax.WithClientLogging(logging))
 	}
 
-	return &ProductReviewsClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultProductReviewsRESTClientOptions() []option.ClientOption {
@@ -676,6 +677,11 @@ func (c *productReviewsRESTClient) GetProductReview(ctx context.Context, req *re
 
 // ListProductReviews lists product reviews.
 func (c *productReviewsRESTClient) ListProductReviews(ctx context.Context, req *reviewspb.ListProductReviewsRequest, opts ...gax.CallOption) *ProductReviewIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.shopping.merchant.reviews.v1.ProductReviewsService/ListProductReviews")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/reviews/v1/{parent=accounts/*}/productReviews")
+	}
+	opts = append((*c.CallOptions).ListProductReviews[0:len((*c.CallOptions).ListProductReviews):len((*c.CallOptions).ListProductReviews)], opts...)
 	it := &ProductReviewIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -712,7 +718,10 @@ func (c *productReviewsRESTClient) ListProductReviews(ctx context.Context, req *
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -722,6 +731,7 @@ func (c *productReviewsRESTClient) ListProductReviews(ctx context.Context, req *
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListProductReviews")
@@ -852,6 +862,7 @@ func (c *productReviewsRESTClient) DeleteProductReview(ctx context.Context, req 
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.shopping.merchant.reviews.v1.ProductReviewsService/DeleteProductReview")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/reviews/v1/{name=accounts/*/productReviews/*}")
 	}
+	opts = append((*c.CallOptions).DeleteProductReview[0:len((*c.CallOptions).DeleteProductReview):len((*c.CallOptions).DeleteProductReview)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path

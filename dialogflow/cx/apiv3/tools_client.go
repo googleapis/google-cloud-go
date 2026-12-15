@@ -694,11 +694,11 @@ func NewToolsRESTClient(ctx context.Context, opts ...option.ClientOption) (*Tool
 		return nil, err
 	}
 
-	callOpts := defaultToolsRESTCallOptions()
+	client := ToolsClient{CallOptions: defaultToolsRESTCallOptions()}
 	c := &toolsRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -715,21 +715,21 @@ func NewToolsRESTClient(ctx context.Context, opts ...option.ClientOption) (*Tool
 			}),
 		)
 
-		callOpts.CreateTool = append(callOpts.CreateTool, gax.WithClientMetrics(metrics))
-		callOpts.ListTools = append(callOpts.ListTools, gax.WithClientMetrics(metrics))
-		callOpts.GetTool = append(callOpts.GetTool, gax.WithClientMetrics(metrics))
-		callOpts.UpdateTool = append(callOpts.UpdateTool, gax.WithClientMetrics(metrics))
-		callOpts.DeleteTool = append(callOpts.DeleteTool, gax.WithClientMetrics(metrics))
-		callOpts.ListToolVersions = append(callOpts.ListToolVersions, gax.WithClientMetrics(metrics))
-		callOpts.CreateToolVersion = append(callOpts.CreateToolVersion, gax.WithClientMetrics(metrics))
-		callOpts.GetToolVersion = append(callOpts.GetToolVersion, gax.WithClientMetrics(metrics))
-		callOpts.DeleteToolVersion = append(callOpts.DeleteToolVersion, gax.WithClientMetrics(metrics))
-		callOpts.RestoreToolVersion = append(callOpts.RestoreToolVersion, gax.WithClientMetrics(metrics))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientMetrics(metrics))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientMetrics(metrics))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateTool = append(client.CallOptions.CreateTool, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListTools = append(client.CallOptions.ListTools, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetTool = append(client.CallOptions.GetTool, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateTool = append(client.CallOptions.UpdateTool, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteTool = append(client.CallOptions.DeleteTool, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListToolVersions = append(client.CallOptions.ListToolVersions, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateToolVersion = append(client.CallOptions.CreateToolVersion, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetToolVersion = append(client.CallOptions.GetToolVersion, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteToolVersion = append(client.CallOptions.DeleteToolVersion, gax.WithClientMetrics(metrics))
+		client.CallOptions.RestoreToolVersion = append(client.CallOptions.RestoreToolVersion, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -742,21 +742,21 @@ func NewToolsRESTClient(ctx context.Context, opts ...option.ClientOption) (*Tool
 			}),
 		)
 
-		callOpts.CreateTool = append(callOpts.CreateTool, gax.WithClientTracing(tracing))
-		callOpts.ListTools = append(callOpts.ListTools, gax.WithClientTracing(tracing))
-		callOpts.GetTool = append(callOpts.GetTool, gax.WithClientTracing(tracing))
-		callOpts.UpdateTool = append(callOpts.UpdateTool, gax.WithClientTracing(tracing))
-		callOpts.DeleteTool = append(callOpts.DeleteTool, gax.WithClientTracing(tracing))
-		callOpts.ListToolVersions = append(callOpts.ListToolVersions, gax.WithClientTracing(tracing))
-		callOpts.CreateToolVersion = append(callOpts.CreateToolVersion, gax.WithClientTracing(tracing))
-		callOpts.GetToolVersion = append(callOpts.GetToolVersion, gax.WithClientTracing(tracing))
-		callOpts.DeleteToolVersion = append(callOpts.DeleteToolVersion, gax.WithClientTracing(tracing))
-		callOpts.RestoreToolVersion = append(callOpts.RestoreToolVersion, gax.WithClientTracing(tracing))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientTracing(tracing))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientTracing(tracing))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateTool = append(client.CallOptions.CreateTool, gax.WithClientTracing(tracing))
+		client.CallOptions.ListTools = append(client.CallOptions.ListTools, gax.WithClientTracing(tracing))
+		client.CallOptions.GetTool = append(client.CallOptions.GetTool, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateTool = append(client.CallOptions.UpdateTool, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteTool = append(client.CallOptions.DeleteTool, gax.WithClientTracing(tracing))
+		client.CallOptions.ListToolVersions = append(client.CallOptions.ListToolVersions, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateToolVersion = append(client.CallOptions.CreateToolVersion, gax.WithClientTracing(tracing))
+		client.CallOptions.GetToolVersion = append(client.CallOptions.GetToolVersion, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteToolVersion = append(client.CallOptions.DeleteToolVersion, gax.WithClientTracing(tracing))
+		client.CallOptions.RestoreToolVersion = append(client.CallOptions.RestoreToolVersion, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -770,24 +770,25 @@ func NewToolsRESTClient(ctx context.Context, opts ...option.ClientOption) (*Tool
 			}),
 		)
 
-		callOpts.CreateTool = append(callOpts.CreateTool, gax.WithClientLogging(logging))
-		callOpts.ListTools = append(callOpts.ListTools, gax.WithClientLogging(logging))
-		callOpts.GetTool = append(callOpts.GetTool, gax.WithClientLogging(logging))
-		callOpts.UpdateTool = append(callOpts.UpdateTool, gax.WithClientLogging(logging))
-		callOpts.DeleteTool = append(callOpts.DeleteTool, gax.WithClientLogging(logging))
-		callOpts.ListToolVersions = append(callOpts.ListToolVersions, gax.WithClientLogging(logging))
-		callOpts.CreateToolVersion = append(callOpts.CreateToolVersion, gax.WithClientLogging(logging))
-		callOpts.GetToolVersion = append(callOpts.GetToolVersion, gax.WithClientLogging(logging))
-		callOpts.DeleteToolVersion = append(callOpts.DeleteToolVersion, gax.WithClientLogging(logging))
-		callOpts.RestoreToolVersion = append(callOpts.RestoreToolVersion, gax.WithClientLogging(logging))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientLogging(logging))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientLogging(logging))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
+		client.CallOptions.CreateTool = append(client.CallOptions.CreateTool, gax.WithClientLogging(logging))
+		client.CallOptions.ListTools = append(client.CallOptions.ListTools, gax.WithClientLogging(logging))
+		client.CallOptions.GetTool = append(client.CallOptions.GetTool, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateTool = append(client.CallOptions.UpdateTool, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteTool = append(client.CallOptions.DeleteTool, gax.WithClientLogging(logging))
+		client.CallOptions.ListToolVersions = append(client.CallOptions.ListToolVersions, gax.WithClientLogging(logging))
+		client.CallOptions.CreateToolVersion = append(client.CallOptions.CreateToolVersion, gax.WithClientLogging(logging))
+		client.CallOptions.GetToolVersion = append(client.CallOptions.GetToolVersion, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteToolVersion = append(client.CallOptions.DeleteToolVersion, gax.WithClientLogging(logging))
+		client.CallOptions.RestoreToolVersion = append(client.CallOptions.RestoreToolVersion, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
-	return &ToolsClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultToolsRESTClientOptions() []option.ClientOption {
@@ -1312,6 +1313,11 @@ func (c *toolsRESTClient) CreateTool(ctx context.Context, req *cxpb.CreateToolRe
 // ListTools returns a list of Tools in the
 // specified agent.
 func (c *toolsRESTClient) ListTools(ctx context.Context, req *cxpb.ListToolsRequest, opts ...gax.CallOption) *ToolIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dialogflow.cx.v3.Tools/ListTools")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3/{parent=projects/*/locations/*/agents/*}/tools")
+	}
+	opts = append((*c.CallOptions).ListTools[0:len((*c.CallOptions).ListTools):len((*c.CallOptions).ListTools)], opts...)
 	it := &ToolIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1348,7 +1354,10 @@ func (c *toolsRESTClient) ListTools(ctx context.Context, req *cxpb.ListToolsRequ
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1358,6 +1367,7 @@ func (c *toolsRESTClient) ListTools(ctx context.Context, req *cxpb.ListToolsRequ
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListTools")
@@ -1556,6 +1566,7 @@ func (c *toolsRESTClient) DeleteTool(ctx context.Context, req *cxpb.DeleteToolRe
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dialogflow.cx.v3.Tools/DeleteTool")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3/{name=projects/*/locations/*/agents/*/tools/*}")
 	}
+	opts = append((*c.CallOptions).DeleteTool[0:len((*c.CallOptions).DeleteTool):len((*c.CallOptions).DeleteTool)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1574,6 +1585,11 @@ func (c *toolsRESTClient) DeleteTool(ctx context.Context, req *cxpb.DeleteToolRe
 
 // ListToolVersions list versions of the specified Tool.
 func (c *toolsRESTClient) ListToolVersions(ctx context.Context, req *cxpb.ListToolVersionsRequest, opts ...gax.CallOption) *ToolVersionIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dialogflow.cx.v3.Tools/ListToolVersions")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3/{parent=projects/*/locations/*/agents/*/tools/*}/versions")
+	}
+	opts = append((*c.CallOptions).ListToolVersions[0:len((*c.CallOptions).ListToolVersions):len((*c.CallOptions).ListToolVersions)], opts...)
 	it := &ToolVersionIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1610,7 +1626,10 @@ func (c *toolsRESTClient) ListToolVersions(ctx context.Context, req *cxpb.ListTo
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1620,6 +1639,7 @@ func (c *toolsRESTClient) ListToolVersions(ctx context.Context, req *cxpb.ListTo
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListToolVersions")
@@ -1814,6 +1834,7 @@ func (c *toolsRESTClient) DeleteToolVersion(ctx context.Context, req *cxpb.Delet
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dialogflow.cx.v3.Tools/DeleteToolVersion")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3/{name=projects/*/locations/*/agents/*/tools/*/versions/*}")
 	}
+	opts = append((*c.CallOptions).DeleteToolVersion[0:len((*c.CallOptions).DeleteToolVersion):len((*c.CallOptions).DeleteToolVersion)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1972,6 +1993,11 @@ func (c *toolsRESTClient) GetLocation(ctx context.Context, req *locationpb.GetLo
 // incorporated into the request path based on the specific service
 // implementation and version.
 func (c *toolsRESTClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.location.Locations/ListLocations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3/{name=projects/*}/locations")
+	}
+	opts = append((*c.CallOptions).ListLocations[0:len((*c.CallOptions).ListLocations):len((*c.CallOptions).ListLocations)], opts...)
 	it := &LocationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2011,7 +2037,10 @@ func (c *toolsRESTClient) ListLocations(ctx context.Context, req *locationpb.Lis
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2021,6 +2050,7 @@ func (c *toolsRESTClient) ListLocations(ctx context.Context, req *locationpb.Lis
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListLocations")
@@ -2084,6 +2114,7 @@ func (c *toolsRESTClient) CancelOperation(ctx context.Context, req *longrunningp
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/CancelOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3/{name=projects/*/operations/*}:cancel")
 	}
+	opts = append((*c.CallOptions).CancelOperation[0:len((*c.CallOptions).CancelOperation):len((*c.CallOptions).CancelOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2161,6 +2192,11 @@ func (c *toolsRESTClient) GetOperation(ctx context.Context, req *longrunningpb.G
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *toolsRESTClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3/{name=projects/*}/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2203,7 +2239,10 @@ func (c *toolsRESTClient) ListOperations(ctx context.Context, req *longrunningpb
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2213,6 +2252,7 @@ func (c *toolsRESTClient) ListOperations(ctx context.Context, req *longrunningpb
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

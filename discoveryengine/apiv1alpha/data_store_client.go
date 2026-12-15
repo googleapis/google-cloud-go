@@ -527,11 +527,11 @@ func NewDataStoreRESTClient(ctx context.Context, opts ...option.ClientOption) (*
 		return nil, err
 	}
 
-	callOpts := defaultDataStoreRESTCallOptions()
+	client := DataStoreClient{CallOptions: defaultDataStoreRESTCallOptions()}
 	c := &dataStoreRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -548,16 +548,16 @@ func NewDataStoreRESTClient(ctx context.Context, opts ...option.ClientOption) (*
 			}),
 		)
 
-		callOpts.CreateDataStore = append(callOpts.CreateDataStore, gax.WithClientMetrics(metrics))
-		callOpts.GetDataStore = append(callOpts.GetDataStore, gax.WithClientMetrics(metrics))
-		callOpts.ListDataStores = append(callOpts.ListDataStores, gax.WithClientMetrics(metrics))
-		callOpts.DeleteDataStore = append(callOpts.DeleteDataStore, gax.WithClientMetrics(metrics))
-		callOpts.UpdateDataStore = append(callOpts.UpdateDataStore, gax.WithClientMetrics(metrics))
-		callOpts.GetDocumentProcessingConfig = append(callOpts.GetDocumentProcessingConfig, gax.WithClientMetrics(metrics))
-		callOpts.UpdateDocumentProcessingConfig = append(callOpts.UpdateDocumentProcessingConfig, gax.WithClientMetrics(metrics))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateDataStore = append(client.CallOptions.CreateDataStore, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetDataStore = append(client.CallOptions.GetDataStore, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListDataStores = append(client.CallOptions.ListDataStores, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteDataStore = append(client.CallOptions.DeleteDataStore, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateDataStore = append(client.CallOptions.UpdateDataStore, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetDocumentProcessingConfig = append(client.CallOptions.GetDocumentProcessingConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateDocumentProcessingConfig = append(client.CallOptions.UpdateDocumentProcessingConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -570,16 +570,16 @@ func NewDataStoreRESTClient(ctx context.Context, opts ...option.ClientOption) (*
 			}),
 		)
 
-		callOpts.CreateDataStore = append(callOpts.CreateDataStore, gax.WithClientTracing(tracing))
-		callOpts.GetDataStore = append(callOpts.GetDataStore, gax.WithClientTracing(tracing))
-		callOpts.ListDataStores = append(callOpts.ListDataStores, gax.WithClientTracing(tracing))
-		callOpts.DeleteDataStore = append(callOpts.DeleteDataStore, gax.WithClientTracing(tracing))
-		callOpts.UpdateDataStore = append(callOpts.UpdateDataStore, gax.WithClientTracing(tracing))
-		callOpts.GetDocumentProcessingConfig = append(callOpts.GetDocumentProcessingConfig, gax.WithClientTracing(tracing))
-		callOpts.UpdateDocumentProcessingConfig = append(callOpts.UpdateDocumentProcessingConfig, gax.WithClientTracing(tracing))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateDataStore = append(client.CallOptions.CreateDataStore, gax.WithClientTracing(tracing))
+		client.CallOptions.GetDataStore = append(client.CallOptions.GetDataStore, gax.WithClientTracing(tracing))
+		client.CallOptions.ListDataStores = append(client.CallOptions.ListDataStores, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteDataStore = append(client.CallOptions.DeleteDataStore, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateDataStore = append(client.CallOptions.UpdateDataStore, gax.WithClientTracing(tracing))
+		client.CallOptions.GetDocumentProcessingConfig = append(client.CallOptions.GetDocumentProcessingConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateDocumentProcessingConfig = append(client.CallOptions.UpdateDocumentProcessingConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -593,16 +593,16 @@ func NewDataStoreRESTClient(ctx context.Context, opts ...option.ClientOption) (*
 			}),
 		)
 
-		callOpts.CreateDataStore = append(callOpts.CreateDataStore, gax.WithClientLogging(logging))
-		callOpts.GetDataStore = append(callOpts.GetDataStore, gax.WithClientLogging(logging))
-		callOpts.ListDataStores = append(callOpts.ListDataStores, gax.WithClientLogging(logging))
-		callOpts.DeleteDataStore = append(callOpts.DeleteDataStore, gax.WithClientLogging(logging))
-		callOpts.UpdateDataStore = append(callOpts.UpdateDataStore, gax.WithClientLogging(logging))
-		callOpts.GetDocumentProcessingConfig = append(callOpts.GetDocumentProcessingConfig, gax.WithClientLogging(logging))
-		callOpts.UpdateDocumentProcessingConfig = append(callOpts.UpdateDocumentProcessingConfig, gax.WithClientLogging(logging))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
+		client.CallOptions.CreateDataStore = append(client.CallOptions.CreateDataStore, gax.WithClientLogging(logging))
+		client.CallOptions.GetDataStore = append(client.CallOptions.GetDataStore, gax.WithClientLogging(logging))
+		client.CallOptions.ListDataStores = append(client.CallOptions.ListDataStores, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteDataStore = append(client.CallOptions.DeleteDataStore, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateDataStore = append(client.CallOptions.UpdateDataStore, gax.WithClientLogging(logging))
+		client.CallOptions.GetDocumentProcessingConfig = append(client.CallOptions.GetDocumentProcessingConfig, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateDocumentProcessingConfig = append(client.CallOptions.UpdateDocumentProcessingConfig, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
@@ -616,7 +616,8 @@ func NewDataStoreRESTClient(ctx context.Context, opts ...option.ClientOption) (*
 	}
 	c.LROClient = &opClient
 
-	return &DataStoreClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultDataStoreRESTClientOptions() []option.ClientOption {
@@ -978,6 +979,7 @@ func (c *dataStoreRESTClient) CreateDataStore(ctx context.Context, req *discover
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.discoveryengine.v1alpha.DataStoreService/CreateDataStore")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{parent=projects/*/locations/*}/dataStores")
 	}
+	opts = append((*c.CallOptions).CreateDataStore[0:len((*c.CallOptions).CreateDataStore):len((*c.CallOptions).CreateDataStore)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1078,6 +1080,11 @@ func (c *dataStoreRESTClient) GetDataStore(ctx context.Context, req *discoveryen
 // ListDataStores lists all the DataStores
 // associated with the project.
 func (c *dataStoreRESTClient) ListDataStores(ctx context.Context, req *discoveryenginepb.ListDataStoresRequest, opts ...gax.CallOption) *DataStoreIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.discoveryengine.v1alpha.DataStoreService/ListDataStores")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{parent=projects/*/locations/*}/dataStores")
+	}
+	opts = append((*c.CallOptions).ListDataStores[0:len((*c.CallOptions).ListDataStores):len((*c.CallOptions).ListDataStores)], opts...)
 	it := &DataStoreIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1117,7 +1124,10 @@ func (c *dataStoreRESTClient) ListDataStores(ctx context.Context, req *discovery
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1127,6 +1137,7 @@ func (c *dataStoreRESTClient) ListDataStores(ctx context.Context, req *discovery
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListDataStores")
@@ -1190,6 +1201,7 @@ func (c *dataStoreRESTClient) DeleteDataStore(ctx context.Context, req *discover
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.discoveryengine.v1alpha.DataStoreService/DeleteDataStore")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{name=projects/*/locations/*/dataStores/*}")
 	}
+	opts = append((*c.CallOptions).DeleteDataStore[0:len((*c.CallOptions).DeleteDataStore):len((*c.CallOptions).DeleteDataStore)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1475,6 +1487,7 @@ func (c *dataStoreRESTClient) CancelOperation(ctx context.Context, req *longrunn
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/CancelOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{name=projects/*/locations/*/collections/*/dataStores/*/branches/*/operations/*}:cancel")
 	}
+	opts = append((*c.CallOptions).CancelOperation[0:len((*c.CallOptions).CancelOperation):len((*c.CallOptions).CancelOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1552,6 +1565,11 @@ func (c *dataStoreRESTClient) GetOperation(ctx context.Context, req *longrunning
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *dataStoreRESTClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{name=projects/*/locations/*/collections/*/dataConnector}/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1594,7 +1612,10 @@ func (c *dataStoreRESTClient) ListOperations(ctx context.Context, req *longrunni
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1604,6 +1625,7 @@ func (c *dataStoreRESTClient) ListOperations(ctx context.Context, req *longrunni
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

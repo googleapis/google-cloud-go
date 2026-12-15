@@ -556,11 +556,11 @@ func NewModelGardenRESTClient(ctx context.Context, opts ...option.ClientOption) 
 		return nil, err
 	}
 
-	callOpts := defaultModelGardenRESTCallOptions()
+	client := ModelGardenClient{CallOptions: defaultModelGardenRESTCallOptions()}
 	c := &modelGardenRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -577,23 +577,23 @@ func NewModelGardenRESTClient(ctx context.Context, opts ...option.ClientOption) 
 			}),
 		)
 
-		callOpts.GetPublisherModel = append(callOpts.GetPublisherModel, gax.WithClientMetrics(metrics))
-		callOpts.ListPublisherModels = append(callOpts.ListPublisherModels, gax.WithClientMetrics(metrics))
-		callOpts.Deploy = append(callOpts.Deploy, gax.WithClientMetrics(metrics))
-		callOpts.DeployPublisherModel = append(callOpts.DeployPublisherModel, gax.WithClientMetrics(metrics))
-		callOpts.ExportPublisherModel = append(callOpts.ExportPublisherModel, gax.WithClientMetrics(metrics))
-		callOpts.CheckPublisherModelEulaAcceptance = append(callOpts.CheckPublisherModelEulaAcceptance, gax.WithClientMetrics(metrics))
-		callOpts.AcceptPublisherModelEula = append(callOpts.AcceptPublisherModelEula, gax.WithClientMetrics(metrics))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientMetrics(metrics))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientMetrics(metrics))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientMetrics(metrics))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientMetrics(metrics))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
-		callOpts.WaitOperation = append(callOpts.WaitOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetPublisherModel = append(client.CallOptions.GetPublisherModel, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListPublisherModels = append(client.CallOptions.ListPublisherModels, gax.WithClientMetrics(metrics))
+		client.CallOptions.Deploy = append(client.CallOptions.Deploy, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeployPublisherModel = append(client.CallOptions.DeployPublisherModel, gax.WithClientMetrics(metrics))
+		client.CallOptions.ExportPublisherModel = append(client.CallOptions.ExportPublisherModel, gax.WithClientMetrics(metrics))
+		client.CallOptions.CheckPublisherModelEulaAcceptance = append(client.CallOptions.CheckPublisherModelEulaAcceptance, gax.WithClientMetrics(metrics))
+		client.CallOptions.AcceptPublisherModelEula = append(client.CallOptions.AcceptPublisherModelEula, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.WaitOperation = append(client.CallOptions.WaitOperation, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -606,23 +606,23 @@ func NewModelGardenRESTClient(ctx context.Context, opts ...option.ClientOption) 
 			}),
 		)
 
-		callOpts.GetPublisherModel = append(callOpts.GetPublisherModel, gax.WithClientTracing(tracing))
-		callOpts.ListPublisherModels = append(callOpts.ListPublisherModels, gax.WithClientTracing(tracing))
-		callOpts.Deploy = append(callOpts.Deploy, gax.WithClientTracing(tracing))
-		callOpts.DeployPublisherModel = append(callOpts.DeployPublisherModel, gax.WithClientTracing(tracing))
-		callOpts.ExportPublisherModel = append(callOpts.ExportPublisherModel, gax.WithClientTracing(tracing))
-		callOpts.CheckPublisherModelEulaAcceptance = append(callOpts.CheckPublisherModelEulaAcceptance, gax.WithClientTracing(tracing))
-		callOpts.AcceptPublisherModelEula = append(callOpts.AcceptPublisherModelEula, gax.WithClientTracing(tracing))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientTracing(tracing))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientTracing(tracing))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientTracing(tracing))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientTracing(tracing))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
-		callOpts.WaitOperation = append(callOpts.WaitOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetPublisherModel = append(client.CallOptions.GetPublisherModel, gax.WithClientTracing(tracing))
+		client.CallOptions.ListPublisherModels = append(client.CallOptions.ListPublisherModels, gax.WithClientTracing(tracing))
+		client.CallOptions.Deploy = append(client.CallOptions.Deploy, gax.WithClientTracing(tracing))
+		client.CallOptions.DeployPublisherModel = append(client.CallOptions.DeployPublisherModel, gax.WithClientTracing(tracing))
+		client.CallOptions.ExportPublisherModel = append(client.CallOptions.ExportPublisherModel, gax.WithClientTracing(tracing))
+		client.CallOptions.CheckPublisherModelEulaAcceptance = append(client.CallOptions.CheckPublisherModelEulaAcceptance, gax.WithClientTracing(tracing))
+		client.CallOptions.AcceptPublisherModelEula = append(client.CallOptions.AcceptPublisherModelEula, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.WaitOperation = append(client.CallOptions.WaitOperation, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -636,23 +636,23 @@ func NewModelGardenRESTClient(ctx context.Context, opts ...option.ClientOption) 
 			}),
 		)
 
-		callOpts.GetPublisherModel = append(callOpts.GetPublisherModel, gax.WithClientLogging(logging))
-		callOpts.ListPublisherModels = append(callOpts.ListPublisherModels, gax.WithClientLogging(logging))
-		callOpts.Deploy = append(callOpts.Deploy, gax.WithClientLogging(logging))
-		callOpts.DeployPublisherModel = append(callOpts.DeployPublisherModel, gax.WithClientLogging(logging))
-		callOpts.ExportPublisherModel = append(callOpts.ExportPublisherModel, gax.WithClientLogging(logging))
-		callOpts.CheckPublisherModelEulaAcceptance = append(callOpts.CheckPublisherModelEulaAcceptance, gax.WithClientLogging(logging))
-		callOpts.AcceptPublisherModelEula = append(callOpts.AcceptPublisherModelEula, gax.WithClientLogging(logging))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientLogging(logging))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientLogging(logging))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientLogging(logging))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientLogging(logging))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
-		callOpts.WaitOperation = append(callOpts.WaitOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetPublisherModel = append(client.CallOptions.GetPublisherModel, gax.WithClientLogging(logging))
+		client.CallOptions.ListPublisherModels = append(client.CallOptions.ListPublisherModels, gax.WithClientLogging(logging))
+		client.CallOptions.Deploy = append(client.CallOptions.Deploy, gax.WithClientLogging(logging))
+		client.CallOptions.DeployPublisherModel = append(client.CallOptions.DeployPublisherModel, gax.WithClientLogging(logging))
+		client.CallOptions.ExportPublisherModel = append(client.CallOptions.ExportPublisherModel, gax.WithClientLogging(logging))
+		client.CallOptions.CheckPublisherModelEulaAcceptance = append(client.CallOptions.CheckPublisherModelEulaAcceptance, gax.WithClientLogging(logging))
+		client.CallOptions.AcceptPublisherModelEula = append(client.CallOptions.AcceptPublisherModelEula, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
+		client.CallOptions.WaitOperation = append(client.CallOptions.WaitOperation, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
@@ -666,7 +666,8 @@ func NewModelGardenRESTClient(ctx context.Context, opts ...option.ClientOption) 
 	}
 	c.LROClient = &opClient
 
-	return &ModelGardenClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultModelGardenRESTClientOptions() []option.ClientOption {
@@ -1233,6 +1234,11 @@ func (c *modelGardenRESTClient) GetPublisherModel(ctx context.Context, req *aipl
 
 // ListPublisherModels lists publisher models in Model Garden.
 func (c *modelGardenRESTClient) ListPublisherModels(ctx context.Context, req *aiplatformpb.ListPublisherModelsRequest, opts ...gax.CallOption) *PublisherModelIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.ModelGardenService/ListPublisherModels")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=publishers/*}/models")
+	}
+	opts = append((*c.CallOptions).ListPublisherModels[0:len((*c.CallOptions).ListPublisherModels):len((*c.CallOptions).ListPublisherModels)], opts...)
 	it := &PublisherModelIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1284,7 +1290,10 @@ func (c *modelGardenRESTClient) ListPublisherModels(ctx context.Context, req *ai
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1294,6 +1303,7 @@ func (c *modelGardenRESTClient) ListPublisherModels(ctx context.Context, req *ai
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListPublisherModels")
@@ -1363,6 +1373,7 @@ func (c *modelGardenRESTClient) Deploy(ctx context.Context, req *aiplatformpb.De
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.ModelGardenService/Deploy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{destination=projects/*/locations/*}:deploy")
 	}
+	opts = append((*c.CallOptions).Deploy[0:len((*c.CallOptions).Deploy):len((*c.CallOptions).Deploy)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1437,6 +1448,7 @@ func (c *modelGardenRESTClient) DeployPublisherModel(ctx context.Context, req *a
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.ModelGardenService/DeployPublisherModel")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{destination=projects/*/locations/*}:deployPublisherModel")
 	}
+	opts = append((*c.CallOptions).DeployPublisherModel[0:len((*c.CallOptions).DeployPublisherModel):len((*c.CallOptions).DeployPublisherModel)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1510,6 +1522,7 @@ func (c *modelGardenRESTClient) ExportPublisherModel(ctx context.Context, req *a
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.ModelGardenService/ExportPublisherModel")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*}/{name=publishers/*/models/*}:export")
 	}
+	opts = append((*c.CallOptions).ExportPublisherModel[0:len((*c.CallOptions).ExportPublisherModel):len((*c.CallOptions).ExportPublisherModel)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1739,6 +1752,11 @@ func (c *modelGardenRESTClient) GetLocation(ctx context.Context, req *locationpb
 
 // ListLocations lists information about the supported locations for this service.
 func (c *modelGardenRESTClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.location.Locations/ListLocations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/ui/{name=projects/*}/locations")
+	}
+	opts = append((*c.CallOptions).ListLocations[0:len((*c.CallOptions).ListLocations):len((*c.CallOptions).ListLocations)], opts...)
 	it := &LocationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1778,7 +1796,10 @@ func (c *modelGardenRESTClient) ListLocations(ctx context.Context, req *location
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1788,6 +1809,7 @@ func (c *modelGardenRESTClient) ListLocations(ctx context.Context, req *location
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListLocations")
@@ -2057,6 +2079,7 @@ func (c *modelGardenRESTClient) CancelOperation(ctx context.Context, req *longru
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/CancelOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/ui/{name=projects/*/locations/*/operations/*}:cancel")
 	}
+	opts = append((*c.CallOptions).CancelOperation[0:len((*c.CallOptions).CancelOperation):len((*c.CallOptions).CancelOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2101,6 +2124,7 @@ func (c *modelGardenRESTClient) DeleteOperation(ctx context.Context, req *longru
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/DeleteOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/ui/{name=projects/*/locations/*/operations/*}")
 	}
+	opts = append((*c.CallOptions).DeleteOperation[0:len((*c.CallOptions).DeleteOperation):len((*c.CallOptions).DeleteOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2178,6 +2202,11 @@ func (c *modelGardenRESTClient) GetOperation(ctx context.Context, req *longrunni
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *modelGardenRESTClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/ui/{name=projects/*/locations/*}/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2220,7 +2249,10 @@ func (c *modelGardenRESTClient) ListOperations(ctx context.Context, req *longrun
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2230,6 +2262,7 @@ func (c *modelGardenRESTClient) ListOperations(ctx context.Context, req *longrun
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

@@ -340,11 +340,11 @@ func NewProjectsRESTClient(ctx context.Context, opts ...option.ClientOption) (*P
 		return nil, err
 	}
 
-	callOpts := defaultProjectsRESTCallOptions()
+	client := ProjectsClient{CallOptions: defaultProjectsRESTCallOptions()}
 	c := &projectsRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -361,20 +361,20 @@ func NewProjectsRESTClient(ctx context.Context, opts ...option.ClientOption) (*P
 			}),
 		)
 
-		callOpts.DisableXpnHost = append(callOpts.DisableXpnHost, gax.WithClientMetrics(metrics))
-		callOpts.DisableXpnResource = append(callOpts.DisableXpnResource, gax.WithClientMetrics(metrics))
-		callOpts.EnableXpnHost = append(callOpts.EnableXpnHost, gax.WithClientMetrics(metrics))
-		callOpts.EnableXpnResource = append(callOpts.EnableXpnResource, gax.WithClientMetrics(metrics))
-		callOpts.Get = append(callOpts.Get, gax.WithClientMetrics(metrics))
-		callOpts.GetXpnHost = append(callOpts.GetXpnHost, gax.WithClientMetrics(metrics))
-		callOpts.GetXpnResources = append(callOpts.GetXpnResources, gax.WithClientMetrics(metrics))
-		callOpts.ListXpnHosts = append(callOpts.ListXpnHosts, gax.WithClientMetrics(metrics))
-		callOpts.MoveDisk = append(callOpts.MoveDisk, gax.WithClientMetrics(metrics))
-		callOpts.MoveInstance = append(callOpts.MoveInstance, gax.WithClientMetrics(metrics))
-		callOpts.SetCloudArmorTier = append(callOpts.SetCloudArmorTier, gax.WithClientMetrics(metrics))
-		callOpts.SetCommonInstanceMetadata = append(callOpts.SetCommonInstanceMetadata, gax.WithClientMetrics(metrics))
-		callOpts.SetDefaultNetworkTier = append(callOpts.SetDefaultNetworkTier, gax.WithClientMetrics(metrics))
-		callOpts.SetUsageExportBucket = append(callOpts.SetUsageExportBucket, gax.WithClientMetrics(metrics))
+		client.CallOptions.DisableXpnHost = append(client.CallOptions.DisableXpnHost, gax.WithClientMetrics(metrics))
+		client.CallOptions.DisableXpnResource = append(client.CallOptions.DisableXpnResource, gax.WithClientMetrics(metrics))
+		client.CallOptions.EnableXpnHost = append(client.CallOptions.EnableXpnHost, gax.WithClientMetrics(metrics))
+		client.CallOptions.EnableXpnResource = append(client.CallOptions.EnableXpnResource, gax.WithClientMetrics(metrics))
+		client.CallOptions.Get = append(client.CallOptions.Get, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetXpnHost = append(client.CallOptions.GetXpnHost, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetXpnResources = append(client.CallOptions.GetXpnResources, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListXpnHosts = append(client.CallOptions.ListXpnHosts, gax.WithClientMetrics(metrics))
+		client.CallOptions.MoveDisk = append(client.CallOptions.MoveDisk, gax.WithClientMetrics(metrics))
+		client.CallOptions.MoveInstance = append(client.CallOptions.MoveInstance, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetCloudArmorTier = append(client.CallOptions.SetCloudArmorTier, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetCommonInstanceMetadata = append(client.CallOptions.SetCommonInstanceMetadata, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetDefaultNetworkTier = append(client.CallOptions.SetDefaultNetworkTier, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetUsageExportBucket = append(client.CallOptions.SetUsageExportBucket, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -387,20 +387,20 @@ func NewProjectsRESTClient(ctx context.Context, opts ...option.ClientOption) (*P
 			}),
 		)
 
-		callOpts.DisableXpnHost = append(callOpts.DisableXpnHost, gax.WithClientTracing(tracing))
-		callOpts.DisableXpnResource = append(callOpts.DisableXpnResource, gax.WithClientTracing(tracing))
-		callOpts.EnableXpnHost = append(callOpts.EnableXpnHost, gax.WithClientTracing(tracing))
-		callOpts.EnableXpnResource = append(callOpts.EnableXpnResource, gax.WithClientTracing(tracing))
-		callOpts.Get = append(callOpts.Get, gax.WithClientTracing(tracing))
-		callOpts.GetXpnHost = append(callOpts.GetXpnHost, gax.WithClientTracing(tracing))
-		callOpts.GetXpnResources = append(callOpts.GetXpnResources, gax.WithClientTracing(tracing))
-		callOpts.ListXpnHosts = append(callOpts.ListXpnHosts, gax.WithClientTracing(tracing))
-		callOpts.MoveDisk = append(callOpts.MoveDisk, gax.WithClientTracing(tracing))
-		callOpts.MoveInstance = append(callOpts.MoveInstance, gax.WithClientTracing(tracing))
-		callOpts.SetCloudArmorTier = append(callOpts.SetCloudArmorTier, gax.WithClientTracing(tracing))
-		callOpts.SetCommonInstanceMetadata = append(callOpts.SetCommonInstanceMetadata, gax.WithClientTracing(tracing))
-		callOpts.SetDefaultNetworkTier = append(callOpts.SetDefaultNetworkTier, gax.WithClientTracing(tracing))
-		callOpts.SetUsageExportBucket = append(callOpts.SetUsageExportBucket, gax.WithClientTracing(tracing))
+		client.CallOptions.DisableXpnHost = append(client.CallOptions.DisableXpnHost, gax.WithClientTracing(tracing))
+		client.CallOptions.DisableXpnResource = append(client.CallOptions.DisableXpnResource, gax.WithClientTracing(tracing))
+		client.CallOptions.EnableXpnHost = append(client.CallOptions.EnableXpnHost, gax.WithClientTracing(tracing))
+		client.CallOptions.EnableXpnResource = append(client.CallOptions.EnableXpnResource, gax.WithClientTracing(tracing))
+		client.CallOptions.Get = append(client.CallOptions.Get, gax.WithClientTracing(tracing))
+		client.CallOptions.GetXpnHost = append(client.CallOptions.GetXpnHost, gax.WithClientTracing(tracing))
+		client.CallOptions.GetXpnResources = append(client.CallOptions.GetXpnResources, gax.WithClientTracing(tracing))
+		client.CallOptions.ListXpnHosts = append(client.CallOptions.ListXpnHosts, gax.WithClientTracing(tracing))
+		client.CallOptions.MoveDisk = append(client.CallOptions.MoveDisk, gax.WithClientTracing(tracing))
+		client.CallOptions.MoveInstance = append(client.CallOptions.MoveInstance, gax.WithClientTracing(tracing))
+		client.CallOptions.SetCloudArmorTier = append(client.CallOptions.SetCloudArmorTier, gax.WithClientTracing(tracing))
+		client.CallOptions.SetCommonInstanceMetadata = append(client.CallOptions.SetCommonInstanceMetadata, gax.WithClientTracing(tracing))
+		client.CallOptions.SetDefaultNetworkTier = append(client.CallOptions.SetDefaultNetworkTier, gax.WithClientTracing(tracing))
+		client.CallOptions.SetUsageExportBucket = append(client.CallOptions.SetUsageExportBucket, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -414,20 +414,20 @@ func NewProjectsRESTClient(ctx context.Context, opts ...option.ClientOption) (*P
 			}),
 		)
 
-		callOpts.DisableXpnHost = append(callOpts.DisableXpnHost, gax.WithClientLogging(logging))
-		callOpts.DisableXpnResource = append(callOpts.DisableXpnResource, gax.WithClientLogging(logging))
-		callOpts.EnableXpnHost = append(callOpts.EnableXpnHost, gax.WithClientLogging(logging))
-		callOpts.EnableXpnResource = append(callOpts.EnableXpnResource, gax.WithClientLogging(logging))
-		callOpts.Get = append(callOpts.Get, gax.WithClientLogging(logging))
-		callOpts.GetXpnHost = append(callOpts.GetXpnHost, gax.WithClientLogging(logging))
-		callOpts.GetXpnResources = append(callOpts.GetXpnResources, gax.WithClientLogging(logging))
-		callOpts.ListXpnHosts = append(callOpts.ListXpnHosts, gax.WithClientLogging(logging))
-		callOpts.MoveDisk = append(callOpts.MoveDisk, gax.WithClientLogging(logging))
-		callOpts.MoveInstance = append(callOpts.MoveInstance, gax.WithClientLogging(logging))
-		callOpts.SetCloudArmorTier = append(callOpts.SetCloudArmorTier, gax.WithClientLogging(logging))
-		callOpts.SetCommonInstanceMetadata = append(callOpts.SetCommonInstanceMetadata, gax.WithClientLogging(logging))
-		callOpts.SetDefaultNetworkTier = append(callOpts.SetDefaultNetworkTier, gax.WithClientLogging(logging))
-		callOpts.SetUsageExportBucket = append(callOpts.SetUsageExportBucket, gax.WithClientLogging(logging))
+		client.CallOptions.DisableXpnHost = append(client.CallOptions.DisableXpnHost, gax.WithClientLogging(logging))
+		client.CallOptions.DisableXpnResource = append(client.CallOptions.DisableXpnResource, gax.WithClientLogging(logging))
+		client.CallOptions.EnableXpnHost = append(client.CallOptions.EnableXpnHost, gax.WithClientLogging(logging))
+		client.CallOptions.EnableXpnResource = append(client.CallOptions.EnableXpnResource, gax.WithClientLogging(logging))
+		client.CallOptions.Get = append(client.CallOptions.Get, gax.WithClientLogging(logging))
+		client.CallOptions.GetXpnHost = append(client.CallOptions.GetXpnHost, gax.WithClientLogging(logging))
+		client.CallOptions.GetXpnResources = append(client.CallOptions.GetXpnResources, gax.WithClientLogging(logging))
+		client.CallOptions.ListXpnHosts = append(client.CallOptions.ListXpnHosts, gax.WithClientLogging(logging))
+		client.CallOptions.MoveDisk = append(client.CallOptions.MoveDisk, gax.WithClientLogging(logging))
+		client.CallOptions.MoveInstance = append(client.CallOptions.MoveInstance, gax.WithClientLogging(logging))
+		client.CallOptions.SetCloudArmorTier = append(client.CallOptions.SetCloudArmorTier, gax.WithClientLogging(logging))
+		client.CallOptions.SetCommonInstanceMetadata = append(client.CallOptions.SetCommonInstanceMetadata, gax.WithClientLogging(logging))
+		client.CallOptions.SetDefaultNetworkTier = append(client.CallOptions.SetDefaultNetworkTier, gax.WithClientLogging(logging))
+		client.CallOptions.SetUsageExportBucket = append(client.CallOptions.SetUsageExportBucket, gax.WithClientLogging(logging))
 	}
 
 	o := []option.ClientOption{
@@ -441,7 +441,8 @@ func NewProjectsRESTClient(ctx context.Context, opts ...option.ClientOption) (*P
 	}
 	c.operationClient = opC
 
-	return &ProjectsClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultProjectsRESTClientOptions() []option.ClientOption {
@@ -895,6 +896,11 @@ func (c *projectsRESTClient) GetXpnHost(ctx context.Context, req *computepb.GetX
 // GetXpnResources gets service resources (a.k.a service project) associated with this host
 // project.
 func (c *projectsRESTClient) GetXpnResources(ctx context.Context, req *computepb.GetXpnResourcesProjectsRequest, opts ...gax.CallOption) *XpnResourceIdIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.compute.v1.Projects/GetXpnResources")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/compute/v1/projects/{project}/getXpnResources")
+	}
+	opts = append((*c.CallOptions).GetXpnResources[0:len((*c.CallOptions).GetXpnResources):len((*c.CallOptions).GetXpnResources)], opts...)
 	it := &XpnResourceIdIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -936,7 +942,10 @@ func (c *projectsRESTClient) GetXpnResources(ctx context.Context, req *computepb
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "project", url.QueryEscape(req.GetProject()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -946,6 +955,7 @@ func (c *projectsRESTClient) GetXpnResources(ctx context.Context, req *computepb
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "GetXpnResources")
@@ -983,6 +993,11 @@ func (c *projectsRESTClient) GetXpnResources(ctx context.Context, req *computepb
 
 // ListXpnHosts lists all shared VPC host projects visible to the user in an organization.
 func (c *projectsRESTClient) ListXpnHosts(ctx context.Context, req *computepb.ListXpnHostsProjectsRequest, opts ...gax.CallOption) *ProjectIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.compute.v1.Projects/ListXpnHosts")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/compute/v1/projects/{project}/listXpnHosts")
+	}
+	opts = append((*c.CallOptions).ListXpnHosts[0:len((*c.CallOptions).ListXpnHosts):len((*c.CallOptions).ListXpnHosts)], opts...)
 	it := &ProjectIterator{}
 	req = proto.CloneOf(req)
 	m := protojson.MarshalOptions{AllowPartial: true}
@@ -1030,7 +1045,10 @@ func (c *projectsRESTClient) ListXpnHosts(ctx context.Context, req *computepb.Li
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "project", url.QueryEscape(req.GetProject()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1040,6 +1058,7 @@ func (c *projectsRESTClient) ListXpnHosts(ctx context.Context, req *computepb.Li
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, jsonReq, "ListXpnHosts")

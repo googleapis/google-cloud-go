@@ -429,11 +429,11 @@ func NewCompanyRESTClient(ctx context.Context, opts ...option.ClientOption) (*Co
 		return nil, err
 	}
 
-	callOpts := defaultCompanyRESTCallOptions()
+	client := CompanyClient{CallOptions: defaultCompanyRESTCallOptions()}
 	c := &companyRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -450,12 +450,12 @@ func NewCompanyRESTClient(ctx context.Context, opts ...option.ClientOption) (*Co
 			}),
 		)
 
-		callOpts.CreateCompany = append(callOpts.CreateCompany, gax.WithClientMetrics(metrics))
-		callOpts.GetCompany = append(callOpts.GetCompany, gax.WithClientMetrics(metrics))
-		callOpts.UpdateCompany = append(callOpts.UpdateCompany, gax.WithClientMetrics(metrics))
-		callOpts.DeleteCompany = append(callOpts.DeleteCompany, gax.WithClientMetrics(metrics))
-		callOpts.ListCompanies = append(callOpts.ListCompanies, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateCompany = append(client.CallOptions.CreateCompany, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetCompany = append(client.CallOptions.GetCompany, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateCompany = append(client.CallOptions.UpdateCompany, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteCompany = append(client.CallOptions.DeleteCompany, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListCompanies = append(client.CallOptions.ListCompanies, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -468,12 +468,12 @@ func NewCompanyRESTClient(ctx context.Context, opts ...option.ClientOption) (*Co
 			}),
 		)
 
-		callOpts.CreateCompany = append(callOpts.CreateCompany, gax.WithClientTracing(tracing))
-		callOpts.GetCompany = append(callOpts.GetCompany, gax.WithClientTracing(tracing))
-		callOpts.UpdateCompany = append(callOpts.UpdateCompany, gax.WithClientTracing(tracing))
-		callOpts.DeleteCompany = append(callOpts.DeleteCompany, gax.WithClientTracing(tracing))
-		callOpts.ListCompanies = append(callOpts.ListCompanies, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateCompany = append(client.CallOptions.CreateCompany, gax.WithClientTracing(tracing))
+		client.CallOptions.GetCompany = append(client.CallOptions.GetCompany, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateCompany = append(client.CallOptions.UpdateCompany, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteCompany = append(client.CallOptions.DeleteCompany, gax.WithClientTracing(tracing))
+		client.CallOptions.ListCompanies = append(client.CallOptions.ListCompanies, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -487,15 +487,16 @@ func NewCompanyRESTClient(ctx context.Context, opts ...option.ClientOption) (*Co
 			}),
 		)
 
-		callOpts.CreateCompany = append(callOpts.CreateCompany, gax.WithClientLogging(logging))
-		callOpts.GetCompany = append(callOpts.GetCompany, gax.WithClientLogging(logging))
-		callOpts.UpdateCompany = append(callOpts.UpdateCompany, gax.WithClientLogging(logging))
-		callOpts.DeleteCompany = append(callOpts.DeleteCompany, gax.WithClientLogging(logging))
-		callOpts.ListCompanies = append(callOpts.ListCompanies, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.CreateCompany = append(client.CallOptions.CreateCompany, gax.WithClientLogging(logging))
+		client.CallOptions.GetCompany = append(client.CallOptions.GetCompany, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateCompany = append(client.CallOptions.UpdateCompany, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteCompany = append(client.CallOptions.DeleteCompany, gax.WithClientLogging(logging))
+		client.CallOptions.ListCompanies = append(client.CallOptions.ListCompanies, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
 	}
 
-	return &CompanyClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultCompanyRESTClientOptions() []option.ClientOption {
@@ -903,6 +904,7 @@ func (c *companyRESTClient) DeleteCompany(ctx context.Context, req *talentpb.Del
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.talent.v4beta1.CompanyService/DeleteCompany")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v4beta1/{name=projects/*/tenants/*/companies/*}")
 	}
+	opts = append((*c.CallOptions).DeleteCompany[0:len((*c.CallOptions).DeleteCompany):len((*c.CallOptions).DeleteCompany)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -921,6 +923,11 @@ func (c *companyRESTClient) DeleteCompany(ctx context.Context, req *talentpb.Del
 
 // ListCompanies lists all companies associated with the project.
 func (c *companyRESTClient) ListCompanies(ctx context.Context, req *talentpb.ListCompaniesRequest, opts ...gax.CallOption) *CompanyIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.talent.v4beta1.CompanyService/ListCompanies")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v4beta1/{parent=projects/*/tenants/*}/companies")
+	}
+	opts = append((*c.CallOptions).ListCompanies[0:len((*c.CallOptions).ListCompanies):len((*c.CallOptions).ListCompanies)], opts...)
 	it := &CompanyIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -960,7 +967,10 @@ func (c *companyRESTClient) ListCompanies(ctx context.Context, req *talentpb.Lis
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -970,6 +980,7 @@ func (c *companyRESTClient) ListCompanies(ctx context.Context, req *talentpb.Lis
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListCompanies")

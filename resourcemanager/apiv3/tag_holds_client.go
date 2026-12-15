@@ -386,11 +386,11 @@ func NewTagHoldsRESTClient(ctx context.Context, opts ...option.ClientOption) (*T
 		return nil, err
 	}
 
-	callOpts := defaultTagHoldsRESTCallOptions()
+	client := TagHoldsClient{CallOptions: defaultTagHoldsRESTCallOptions()}
 	c := &tagHoldsRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -407,10 +407,10 @@ func NewTagHoldsRESTClient(ctx context.Context, opts ...option.ClientOption) (*T
 			}),
 		)
 
-		callOpts.CreateTagHold = append(callOpts.CreateTagHold, gax.WithClientMetrics(metrics))
-		callOpts.DeleteTagHold = append(callOpts.DeleteTagHold, gax.WithClientMetrics(metrics))
-		callOpts.ListTagHolds = append(callOpts.ListTagHolds, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateTagHold = append(client.CallOptions.CreateTagHold, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteTagHold = append(client.CallOptions.DeleteTagHold, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListTagHolds = append(client.CallOptions.ListTagHolds, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -423,10 +423,10 @@ func NewTagHoldsRESTClient(ctx context.Context, opts ...option.ClientOption) (*T
 			}),
 		)
 
-		callOpts.CreateTagHold = append(callOpts.CreateTagHold, gax.WithClientTracing(tracing))
-		callOpts.DeleteTagHold = append(callOpts.DeleteTagHold, gax.WithClientTracing(tracing))
-		callOpts.ListTagHolds = append(callOpts.ListTagHolds, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateTagHold = append(client.CallOptions.CreateTagHold, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteTagHold = append(client.CallOptions.DeleteTagHold, gax.WithClientTracing(tracing))
+		client.CallOptions.ListTagHolds = append(client.CallOptions.ListTagHolds, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -440,10 +440,10 @@ func NewTagHoldsRESTClient(ctx context.Context, opts ...option.ClientOption) (*T
 			}),
 		)
 
-		callOpts.CreateTagHold = append(callOpts.CreateTagHold, gax.WithClientLogging(logging))
-		callOpts.DeleteTagHold = append(callOpts.DeleteTagHold, gax.WithClientLogging(logging))
-		callOpts.ListTagHolds = append(callOpts.ListTagHolds, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.CreateTagHold = append(client.CallOptions.CreateTagHold, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteTagHold = append(client.CallOptions.DeleteTagHold, gax.WithClientLogging(logging))
+		client.CallOptions.ListTagHolds = append(client.CallOptions.ListTagHolds, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
@@ -457,7 +457,8 @@ func NewTagHoldsRESTClient(ctx context.Context, opts ...option.ClientOption) (*T
 	}
 	c.LROClient = &opClient
 
-	return &TagHoldsClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultTagHoldsRESTClientOptions() []option.ClientOption {
@@ -660,6 +661,7 @@ func (c *tagHoldsRESTClient) CreateTagHold(ctx context.Context, req *resourceman
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.resourcemanager.v3.TagHolds/CreateTagHold")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3/{parent=tagValues/*}/tagHolds")
 	}
+	opts = append((*c.CallOptions).CreateTagHold[0:len((*c.CallOptions).CreateTagHold):len((*c.CallOptions).CreateTagHold)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -729,6 +731,7 @@ func (c *tagHoldsRESTClient) DeleteTagHold(ctx context.Context, req *resourceman
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.resourcemanager.v3.TagHolds/DeleteTagHold")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3/{name=tagValues/*/tagHolds/*}")
 	}
+	opts = append((*c.CallOptions).DeleteTagHold[0:len((*c.CallOptions).DeleteTagHold):len((*c.CallOptions).DeleteTagHold)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -769,6 +772,11 @@ func (c *tagHoldsRESTClient) DeleteTagHold(ctx context.Context, req *resourceman
 
 // ListTagHolds lists TagHolds under a TagValue.
 func (c *tagHoldsRESTClient) ListTagHolds(ctx context.Context, req *resourcemanagerpb.ListTagHoldsRequest, opts ...gax.CallOption) *TagHoldIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.resourcemanager.v3.TagHolds/ListTagHolds")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3/{parent=tagValues/*}/tagHolds")
+	}
+	opts = append((*c.CallOptions).ListTagHolds[0:len((*c.CallOptions).ListTagHolds):len((*c.CallOptions).ListTagHolds)], opts...)
 	it := &TagHoldIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -808,7 +816,10 @@ func (c *tagHoldsRESTClient) ListTagHolds(ctx context.Context, req *resourcemana
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -818,6 +829,7 @@ func (c *tagHoldsRESTClient) ListTagHolds(ctx context.Context, req *resourcemana
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListTagHolds")

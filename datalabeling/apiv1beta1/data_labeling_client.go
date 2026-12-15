@@ -1310,11 +1310,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -1331,40 +1331,40 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.CreateDataset = append(callOpts.CreateDataset, gax.WithClientMetrics(metrics))
-		callOpts.GetDataset = append(callOpts.GetDataset, gax.WithClientMetrics(metrics))
-		callOpts.ListDatasets = append(callOpts.ListDatasets, gax.WithClientMetrics(metrics))
-		callOpts.DeleteDataset = append(callOpts.DeleteDataset, gax.WithClientMetrics(metrics))
-		callOpts.ImportData = append(callOpts.ImportData, gax.WithClientMetrics(metrics))
-		callOpts.ExportData = append(callOpts.ExportData, gax.WithClientMetrics(metrics))
-		callOpts.GetDataItem = append(callOpts.GetDataItem, gax.WithClientMetrics(metrics))
-		callOpts.ListDataItems = append(callOpts.ListDataItems, gax.WithClientMetrics(metrics))
-		callOpts.GetAnnotatedDataset = append(callOpts.GetAnnotatedDataset, gax.WithClientMetrics(metrics))
-		callOpts.ListAnnotatedDatasets = append(callOpts.ListAnnotatedDatasets, gax.WithClientMetrics(metrics))
-		callOpts.DeleteAnnotatedDataset = append(callOpts.DeleteAnnotatedDataset, gax.WithClientMetrics(metrics))
-		callOpts.LabelImage = append(callOpts.LabelImage, gax.WithClientMetrics(metrics))
-		callOpts.LabelVideo = append(callOpts.LabelVideo, gax.WithClientMetrics(metrics))
-		callOpts.LabelText = append(callOpts.LabelText, gax.WithClientMetrics(metrics))
-		callOpts.GetExample = append(callOpts.GetExample, gax.WithClientMetrics(metrics))
-		callOpts.ListExamples = append(callOpts.ListExamples, gax.WithClientMetrics(metrics))
-		callOpts.CreateAnnotationSpecSet = append(callOpts.CreateAnnotationSpecSet, gax.WithClientMetrics(metrics))
-		callOpts.GetAnnotationSpecSet = append(callOpts.GetAnnotationSpecSet, gax.WithClientMetrics(metrics))
-		callOpts.ListAnnotationSpecSets = append(callOpts.ListAnnotationSpecSets, gax.WithClientMetrics(metrics))
-		callOpts.DeleteAnnotationSpecSet = append(callOpts.DeleteAnnotationSpecSet, gax.WithClientMetrics(metrics))
-		callOpts.CreateInstruction = append(callOpts.CreateInstruction, gax.WithClientMetrics(metrics))
-		callOpts.GetInstruction = append(callOpts.GetInstruction, gax.WithClientMetrics(metrics))
-		callOpts.ListInstructions = append(callOpts.ListInstructions, gax.WithClientMetrics(metrics))
-		callOpts.DeleteInstruction = append(callOpts.DeleteInstruction, gax.WithClientMetrics(metrics))
-		callOpts.GetEvaluation = append(callOpts.GetEvaluation, gax.WithClientMetrics(metrics))
-		callOpts.SearchEvaluations = append(callOpts.SearchEvaluations, gax.WithClientMetrics(metrics))
-		callOpts.SearchExampleComparisons = append(callOpts.SearchExampleComparisons, gax.WithClientMetrics(metrics))
-		callOpts.CreateEvaluationJob = append(callOpts.CreateEvaluationJob, gax.WithClientMetrics(metrics))
-		callOpts.UpdateEvaluationJob = append(callOpts.UpdateEvaluationJob, gax.WithClientMetrics(metrics))
-		callOpts.GetEvaluationJob = append(callOpts.GetEvaluationJob, gax.WithClientMetrics(metrics))
-		callOpts.PauseEvaluationJob = append(callOpts.PauseEvaluationJob, gax.WithClientMetrics(metrics))
-		callOpts.ResumeEvaluationJob = append(callOpts.ResumeEvaluationJob, gax.WithClientMetrics(metrics))
-		callOpts.DeleteEvaluationJob = append(callOpts.DeleteEvaluationJob, gax.WithClientMetrics(metrics))
-		callOpts.ListEvaluationJobs = append(callOpts.ListEvaluationJobs, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateDataset = append(client.CallOptions.CreateDataset, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetDataset = append(client.CallOptions.GetDataset, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListDatasets = append(client.CallOptions.ListDatasets, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteDataset = append(client.CallOptions.DeleteDataset, gax.WithClientMetrics(metrics))
+		client.CallOptions.ImportData = append(client.CallOptions.ImportData, gax.WithClientMetrics(metrics))
+		client.CallOptions.ExportData = append(client.CallOptions.ExportData, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetDataItem = append(client.CallOptions.GetDataItem, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListDataItems = append(client.CallOptions.ListDataItems, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetAnnotatedDataset = append(client.CallOptions.GetAnnotatedDataset, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListAnnotatedDatasets = append(client.CallOptions.ListAnnotatedDatasets, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteAnnotatedDataset = append(client.CallOptions.DeleteAnnotatedDataset, gax.WithClientMetrics(metrics))
+		client.CallOptions.LabelImage = append(client.CallOptions.LabelImage, gax.WithClientMetrics(metrics))
+		client.CallOptions.LabelVideo = append(client.CallOptions.LabelVideo, gax.WithClientMetrics(metrics))
+		client.CallOptions.LabelText = append(client.CallOptions.LabelText, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetExample = append(client.CallOptions.GetExample, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListExamples = append(client.CallOptions.ListExamples, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateAnnotationSpecSet = append(client.CallOptions.CreateAnnotationSpecSet, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetAnnotationSpecSet = append(client.CallOptions.GetAnnotationSpecSet, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListAnnotationSpecSets = append(client.CallOptions.ListAnnotationSpecSets, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteAnnotationSpecSet = append(client.CallOptions.DeleteAnnotationSpecSet, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateInstruction = append(client.CallOptions.CreateInstruction, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetInstruction = append(client.CallOptions.GetInstruction, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListInstructions = append(client.CallOptions.ListInstructions, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteInstruction = append(client.CallOptions.DeleteInstruction, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetEvaluation = append(client.CallOptions.GetEvaluation, gax.WithClientMetrics(metrics))
+		client.CallOptions.SearchEvaluations = append(client.CallOptions.SearchEvaluations, gax.WithClientMetrics(metrics))
+		client.CallOptions.SearchExampleComparisons = append(client.CallOptions.SearchExampleComparisons, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateEvaluationJob = append(client.CallOptions.CreateEvaluationJob, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateEvaluationJob = append(client.CallOptions.UpdateEvaluationJob, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetEvaluationJob = append(client.CallOptions.GetEvaluationJob, gax.WithClientMetrics(metrics))
+		client.CallOptions.PauseEvaluationJob = append(client.CallOptions.PauseEvaluationJob, gax.WithClientMetrics(metrics))
+		client.CallOptions.ResumeEvaluationJob = append(client.CallOptions.ResumeEvaluationJob, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteEvaluationJob = append(client.CallOptions.DeleteEvaluationJob, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListEvaluationJobs = append(client.CallOptions.ListEvaluationJobs, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -1377,40 +1377,40 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.CreateDataset = append(callOpts.CreateDataset, gax.WithClientTracing(tracing))
-		callOpts.GetDataset = append(callOpts.GetDataset, gax.WithClientTracing(tracing))
-		callOpts.ListDatasets = append(callOpts.ListDatasets, gax.WithClientTracing(tracing))
-		callOpts.DeleteDataset = append(callOpts.DeleteDataset, gax.WithClientTracing(tracing))
-		callOpts.ImportData = append(callOpts.ImportData, gax.WithClientTracing(tracing))
-		callOpts.ExportData = append(callOpts.ExportData, gax.WithClientTracing(tracing))
-		callOpts.GetDataItem = append(callOpts.GetDataItem, gax.WithClientTracing(tracing))
-		callOpts.ListDataItems = append(callOpts.ListDataItems, gax.WithClientTracing(tracing))
-		callOpts.GetAnnotatedDataset = append(callOpts.GetAnnotatedDataset, gax.WithClientTracing(tracing))
-		callOpts.ListAnnotatedDatasets = append(callOpts.ListAnnotatedDatasets, gax.WithClientTracing(tracing))
-		callOpts.DeleteAnnotatedDataset = append(callOpts.DeleteAnnotatedDataset, gax.WithClientTracing(tracing))
-		callOpts.LabelImage = append(callOpts.LabelImage, gax.WithClientTracing(tracing))
-		callOpts.LabelVideo = append(callOpts.LabelVideo, gax.WithClientTracing(tracing))
-		callOpts.LabelText = append(callOpts.LabelText, gax.WithClientTracing(tracing))
-		callOpts.GetExample = append(callOpts.GetExample, gax.WithClientTracing(tracing))
-		callOpts.ListExamples = append(callOpts.ListExamples, gax.WithClientTracing(tracing))
-		callOpts.CreateAnnotationSpecSet = append(callOpts.CreateAnnotationSpecSet, gax.WithClientTracing(tracing))
-		callOpts.GetAnnotationSpecSet = append(callOpts.GetAnnotationSpecSet, gax.WithClientTracing(tracing))
-		callOpts.ListAnnotationSpecSets = append(callOpts.ListAnnotationSpecSets, gax.WithClientTracing(tracing))
-		callOpts.DeleteAnnotationSpecSet = append(callOpts.DeleteAnnotationSpecSet, gax.WithClientTracing(tracing))
-		callOpts.CreateInstruction = append(callOpts.CreateInstruction, gax.WithClientTracing(tracing))
-		callOpts.GetInstruction = append(callOpts.GetInstruction, gax.WithClientTracing(tracing))
-		callOpts.ListInstructions = append(callOpts.ListInstructions, gax.WithClientTracing(tracing))
-		callOpts.DeleteInstruction = append(callOpts.DeleteInstruction, gax.WithClientTracing(tracing))
-		callOpts.GetEvaluation = append(callOpts.GetEvaluation, gax.WithClientTracing(tracing))
-		callOpts.SearchEvaluations = append(callOpts.SearchEvaluations, gax.WithClientTracing(tracing))
-		callOpts.SearchExampleComparisons = append(callOpts.SearchExampleComparisons, gax.WithClientTracing(tracing))
-		callOpts.CreateEvaluationJob = append(callOpts.CreateEvaluationJob, gax.WithClientTracing(tracing))
-		callOpts.UpdateEvaluationJob = append(callOpts.UpdateEvaluationJob, gax.WithClientTracing(tracing))
-		callOpts.GetEvaluationJob = append(callOpts.GetEvaluationJob, gax.WithClientTracing(tracing))
-		callOpts.PauseEvaluationJob = append(callOpts.PauseEvaluationJob, gax.WithClientTracing(tracing))
-		callOpts.ResumeEvaluationJob = append(callOpts.ResumeEvaluationJob, gax.WithClientTracing(tracing))
-		callOpts.DeleteEvaluationJob = append(callOpts.DeleteEvaluationJob, gax.WithClientTracing(tracing))
-		callOpts.ListEvaluationJobs = append(callOpts.ListEvaluationJobs, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateDataset = append(client.CallOptions.CreateDataset, gax.WithClientTracing(tracing))
+		client.CallOptions.GetDataset = append(client.CallOptions.GetDataset, gax.WithClientTracing(tracing))
+		client.CallOptions.ListDatasets = append(client.CallOptions.ListDatasets, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteDataset = append(client.CallOptions.DeleteDataset, gax.WithClientTracing(tracing))
+		client.CallOptions.ImportData = append(client.CallOptions.ImportData, gax.WithClientTracing(tracing))
+		client.CallOptions.ExportData = append(client.CallOptions.ExportData, gax.WithClientTracing(tracing))
+		client.CallOptions.GetDataItem = append(client.CallOptions.GetDataItem, gax.WithClientTracing(tracing))
+		client.CallOptions.ListDataItems = append(client.CallOptions.ListDataItems, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAnnotatedDataset = append(client.CallOptions.GetAnnotatedDataset, gax.WithClientTracing(tracing))
+		client.CallOptions.ListAnnotatedDatasets = append(client.CallOptions.ListAnnotatedDatasets, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteAnnotatedDataset = append(client.CallOptions.DeleteAnnotatedDataset, gax.WithClientTracing(tracing))
+		client.CallOptions.LabelImage = append(client.CallOptions.LabelImage, gax.WithClientTracing(tracing))
+		client.CallOptions.LabelVideo = append(client.CallOptions.LabelVideo, gax.WithClientTracing(tracing))
+		client.CallOptions.LabelText = append(client.CallOptions.LabelText, gax.WithClientTracing(tracing))
+		client.CallOptions.GetExample = append(client.CallOptions.GetExample, gax.WithClientTracing(tracing))
+		client.CallOptions.ListExamples = append(client.CallOptions.ListExamples, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateAnnotationSpecSet = append(client.CallOptions.CreateAnnotationSpecSet, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAnnotationSpecSet = append(client.CallOptions.GetAnnotationSpecSet, gax.WithClientTracing(tracing))
+		client.CallOptions.ListAnnotationSpecSets = append(client.CallOptions.ListAnnotationSpecSets, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteAnnotationSpecSet = append(client.CallOptions.DeleteAnnotationSpecSet, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateInstruction = append(client.CallOptions.CreateInstruction, gax.WithClientTracing(tracing))
+		client.CallOptions.GetInstruction = append(client.CallOptions.GetInstruction, gax.WithClientTracing(tracing))
+		client.CallOptions.ListInstructions = append(client.CallOptions.ListInstructions, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteInstruction = append(client.CallOptions.DeleteInstruction, gax.WithClientTracing(tracing))
+		client.CallOptions.GetEvaluation = append(client.CallOptions.GetEvaluation, gax.WithClientTracing(tracing))
+		client.CallOptions.SearchEvaluations = append(client.CallOptions.SearchEvaluations, gax.WithClientTracing(tracing))
+		client.CallOptions.SearchExampleComparisons = append(client.CallOptions.SearchExampleComparisons, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateEvaluationJob = append(client.CallOptions.CreateEvaluationJob, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateEvaluationJob = append(client.CallOptions.UpdateEvaluationJob, gax.WithClientTracing(tracing))
+		client.CallOptions.GetEvaluationJob = append(client.CallOptions.GetEvaluationJob, gax.WithClientTracing(tracing))
+		client.CallOptions.PauseEvaluationJob = append(client.CallOptions.PauseEvaluationJob, gax.WithClientTracing(tracing))
+		client.CallOptions.ResumeEvaluationJob = append(client.CallOptions.ResumeEvaluationJob, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteEvaluationJob = append(client.CallOptions.DeleteEvaluationJob, gax.WithClientTracing(tracing))
+		client.CallOptions.ListEvaluationJobs = append(client.CallOptions.ListEvaluationJobs, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -1424,40 +1424,40 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.CreateDataset = append(callOpts.CreateDataset, gax.WithClientLogging(logging))
-		callOpts.GetDataset = append(callOpts.GetDataset, gax.WithClientLogging(logging))
-		callOpts.ListDatasets = append(callOpts.ListDatasets, gax.WithClientLogging(logging))
-		callOpts.DeleteDataset = append(callOpts.DeleteDataset, gax.WithClientLogging(logging))
-		callOpts.ImportData = append(callOpts.ImportData, gax.WithClientLogging(logging))
-		callOpts.ExportData = append(callOpts.ExportData, gax.WithClientLogging(logging))
-		callOpts.GetDataItem = append(callOpts.GetDataItem, gax.WithClientLogging(logging))
-		callOpts.ListDataItems = append(callOpts.ListDataItems, gax.WithClientLogging(logging))
-		callOpts.GetAnnotatedDataset = append(callOpts.GetAnnotatedDataset, gax.WithClientLogging(logging))
-		callOpts.ListAnnotatedDatasets = append(callOpts.ListAnnotatedDatasets, gax.WithClientLogging(logging))
-		callOpts.DeleteAnnotatedDataset = append(callOpts.DeleteAnnotatedDataset, gax.WithClientLogging(logging))
-		callOpts.LabelImage = append(callOpts.LabelImage, gax.WithClientLogging(logging))
-		callOpts.LabelVideo = append(callOpts.LabelVideo, gax.WithClientLogging(logging))
-		callOpts.LabelText = append(callOpts.LabelText, gax.WithClientLogging(logging))
-		callOpts.GetExample = append(callOpts.GetExample, gax.WithClientLogging(logging))
-		callOpts.ListExamples = append(callOpts.ListExamples, gax.WithClientLogging(logging))
-		callOpts.CreateAnnotationSpecSet = append(callOpts.CreateAnnotationSpecSet, gax.WithClientLogging(logging))
-		callOpts.GetAnnotationSpecSet = append(callOpts.GetAnnotationSpecSet, gax.WithClientLogging(logging))
-		callOpts.ListAnnotationSpecSets = append(callOpts.ListAnnotationSpecSets, gax.WithClientLogging(logging))
-		callOpts.DeleteAnnotationSpecSet = append(callOpts.DeleteAnnotationSpecSet, gax.WithClientLogging(logging))
-		callOpts.CreateInstruction = append(callOpts.CreateInstruction, gax.WithClientLogging(logging))
-		callOpts.GetInstruction = append(callOpts.GetInstruction, gax.WithClientLogging(logging))
-		callOpts.ListInstructions = append(callOpts.ListInstructions, gax.WithClientLogging(logging))
-		callOpts.DeleteInstruction = append(callOpts.DeleteInstruction, gax.WithClientLogging(logging))
-		callOpts.GetEvaluation = append(callOpts.GetEvaluation, gax.WithClientLogging(logging))
-		callOpts.SearchEvaluations = append(callOpts.SearchEvaluations, gax.WithClientLogging(logging))
-		callOpts.SearchExampleComparisons = append(callOpts.SearchExampleComparisons, gax.WithClientLogging(logging))
-		callOpts.CreateEvaluationJob = append(callOpts.CreateEvaluationJob, gax.WithClientLogging(logging))
-		callOpts.UpdateEvaluationJob = append(callOpts.UpdateEvaluationJob, gax.WithClientLogging(logging))
-		callOpts.GetEvaluationJob = append(callOpts.GetEvaluationJob, gax.WithClientLogging(logging))
-		callOpts.PauseEvaluationJob = append(callOpts.PauseEvaluationJob, gax.WithClientLogging(logging))
-		callOpts.ResumeEvaluationJob = append(callOpts.ResumeEvaluationJob, gax.WithClientLogging(logging))
-		callOpts.DeleteEvaluationJob = append(callOpts.DeleteEvaluationJob, gax.WithClientLogging(logging))
-		callOpts.ListEvaluationJobs = append(callOpts.ListEvaluationJobs, gax.WithClientLogging(logging))
+		client.CallOptions.CreateDataset = append(client.CallOptions.CreateDataset, gax.WithClientLogging(logging))
+		client.CallOptions.GetDataset = append(client.CallOptions.GetDataset, gax.WithClientLogging(logging))
+		client.CallOptions.ListDatasets = append(client.CallOptions.ListDatasets, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteDataset = append(client.CallOptions.DeleteDataset, gax.WithClientLogging(logging))
+		client.CallOptions.ImportData = append(client.CallOptions.ImportData, gax.WithClientLogging(logging))
+		client.CallOptions.ExportData = append(client.CallOptions.ExportData, gax.WithClientLogging(logging))
+		client.CallOptions.GetDataItem = append(client.CallOptions.GetDataItem, gax.WithClientLogging(logging))
+		client.CallOptions.ListDataItems = append(client.CallOptions.ListDataItems, gax.WithClientLogging(logging))
+		client.CallOptions.GetAnnotatedDataset = append(client.CallOptions.GetAnnotatedDataset, gax.WithClientLogging(logging))
+		client.CallOptions.ListAnnotatedDatasets = append(client.CallOptions.ListAnnotatedDatasets, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteAnnotatedDataset = append(client.CallOptions.DeleteAnnotatedDataset, gax.WithClientLogging(logging))
+		client.CallOptions.LabelImage = append(client.CallOptions.LabelImage, gax.WithClientLogging(logging))
+		client.CallOptions.LabelVideo = append(client.CallOptions.LabelVideo, gax.WithClientLogging(logging))
+		client.CallOptions.LabelText = append(client.CallOptions.LabelText, gax.WithClientLogging(logging))
+		client.CallOptions.GetExample = append(client.CallOptions.GetExample, gax.WithClientLogging(logging))
+		client.CallOptions.ListExamples = append(client.CallOptions.ListExamples, gax.WithClientLogging(logging))
+		client.CallOptions.CreateAnnotationSpecSet = append(client.CallOptions.CreateAnnotationSpecSet, gax.WithClientLogging(logging))
+		client.CallOptions.GetAnnotationSpecSet = append(client.CallOptions.GetAnnotationSpecSet, gax.WithClientLogging(logging))
+		client.CallOptions.ListAnnotationSpecSets = append(client.CallOptions.ListAnnotationSpecSets, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteAnnotationSpecSet = append(client.CallOptions.DeleteAnnotationSpecSet, gax.WithClientLogging(logging))
+		client.CallOptions.CreateInstruction = append(client.CallOptions.CreateInstruction, gax.WithClientLogging(logging))
+		client.CallOptions.GetInstruction = append(client.CallOptions.GetInstruction, gax.WithClientLogging(logging))
+		client.CallOptions.ListInstructions = append(client.CallOptions.ListInstructions, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteInstruction = append(client.CallOptions.DeleteInstruction, gax.WithClientLogging(logging))
+		client.CallOptions.GetEvaluation = append(client.CallOptions.GetEvaluation, gax.WithClientLogging(logging))
+		client.CallOptions.SearchEvaluations = append(client.CallOptions.SearchEvaluations, gax.WithClientLogging(logging))
+		client.CallOptions.SearchExampleComparisons = append(client.CallOptions.SearchExampleComparisons, gax.WithClientLogging(logging))
+		client.CallOptions.CreateEvaluationJob = append(client.CallOptions.CreateEvaluationJob, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateEvaluationJob = append(client.CallOptions.UpdateEvaluationJob, gax.WithClientLogging(logging))
+		client.CallOptions.GetEvaluationJob = append(client.CallOptions.GetEvaluationJob, gax.WithClientLogging(logging))
+		client.CallOptions.PauseEvaluationJob = append(client.CallOptions.PauseEvaluationJob, gax.WithClientLogging(logging))
+		client.CallOptions.ResumeEvaluationJob = append(client.CallOptions.ResumeEvaluationJob, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteEvaluationJob = append(client.CallOptions.DeleteEvaluationJob, gax.WithClientLogging(logging))
+		client.CallOptions.ListEvaluationJobs = append(client.CallOptions.ListEvaluationJobs, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
@@ -1471,7 +1471,8 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 	}
 	c.LROClient = &opClient
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRESTClientOptions() []option.ClientOption {
@@ -2611,6 +2612,11 @@ func (c *restClient) GetDataset(ctx context.Context, req *datalabelingpb.GetData
 
 // ListDatasets lists datasets under a project. Pagination is supported.
 func (c *restClient) ListDatasets(ctx context.Context, req *datalabelingpb.ListDatasetsRequest, opts ...gax.CallOption) *DatasetIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.datalabeling.v1beta1.DataLabelingService/ListDatasets")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*}/datasets")
+	}
+	opts = append((*c.CallOptions).ListDatasets[0:len((*c.CallOptions).ListDatasets):len((*c.CallOptions).ListDatasets)], opts...)
 	it := &DatasetIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2650,7 +2656,10 @@ func (c *restClient) ListDatasets(ctx context.Context, req *datalabelingpb.ListD
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2660,6 +2669,7 @@ func (c *restClient) ListDatasets(ctx context.Context, req *datalabelingpb.ListD
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListDatasets")
@@ -2723,6 +2733,7 @@ func (c *restClient) DeleteDataset(ctx context.Context, req *datalabelingpb.Dele
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.datalabeling.v1beta1.DataLabelingService/DeleteDataset")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/datasets/*}")
 	}
+	opts = append((*c.CallOptions).DeleteDataset[0:len((*c.CallOptions).DeleteDataset):len((*c.CallOptions).DeleteDataset)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2777,6 +2788,7 @@ func (c *restClient) ImportData(ctx context.Context, req *datalabelingpb.ImportD
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.datalabeling.v1beta1.DataLabelingService/ImportData")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/datasets/*}:importData")
 	}
+	opts = append((*c.CallOptions).ImportData[0:len((*c.CallOptions).ImportData):len((*c.CallOptions).ImportData)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2849,6 +2861,7 @@ func (c *restClient) ExportData(ctx context.Context, req *datalabelingpb.ExportD
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.datalabeling.v1beta1.DataLabelingService/ExportData")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/datasets/*}:exportData")
 	}
+	opts = append((*c.CallOptions).ExportData[0:len((*c.CallOptions).ExportData):len((*c.CallOptions).ExportData)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2950,6 +2963,11 @@ func (c *restClient) GetDataItem(ctx context.Context, req *datalabelingpb.GetDat
 // ListDataItems lists data items in a dataset. This API can be called after data
 // are imported into dataset. Pagination is supported.
 func (c *restClient) ListDataItems(ctx context.Context, req *datalabelingpb.ListDataItemsRequest, opts ...gax.CallOption) *DataItemIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.datalabeling.v1beta1.DataLabelingService/ListDataItems")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/datasets/*}/dataItems")
+	}
+	opts = append((*c.CallOptions).ListDataItems[0:len((*c.CallOptions).ListDataItems):len((*c.CallOptions).ListDataItems)], opts...)
 	it := &DataItemIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2989,7 +3007,10 @@ func (c *restClient) ListDataItems(ctx context.Context, req *datalabelingpb.List
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2999,6 +3020,7 @@ func (c *restClient) ListDataItems(ctx context.Context, req *datalabelingpb.List
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListDataItems")
@@ -3095,6 +3117,11 @@ func (c *restClient) GetAnnotatedDataset(ctx context.Context, req *datalabelingp
 
 // ListAnnotatedDatasets lists annotated datasets for a dataset. Pagination is supported.
 func (c *restClient) ListAnnotatedDatasets(ctx context.Context, req *datalabelingpb.ListAnnotatedDatasetsRequest, opts ...gax.CallOption) *AnnotatedDatasetIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.datalabeling.v1beta1.DataLabelingService/ListAnnotatedDatasets")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/datasets/*}/annotatedDatasets")
+	}
+	opts = append((*c.CallOptions).ListAnnotatedDatasets[0:len((*c.CallOptions).ListAnnotatedDatasets):len((*c.CallOptions).ListAnnotatedDatasets)], opts...)
 	it := &AnnotatedDatasetIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3134,7 +3161,10 @@ func (c *restClient) ListAnnotatedDatasets(ctx context.Context, req *datalabelin
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3144,6 +3174,7 @@ func (c *restClient) ListAnnotatedDatasets(ctx context.Context, req *datalabelin
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListAnnotatedDatasets")
@@ -3207,6 +3238,7 @@ func (c *restClient) DeleteAnnotatedDataset(ctx context.Context, req *datalabeli
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.datalabeling.v1beta1.DataLabelingService/DeleteAnnotatedDataset")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/datasets/*/annotatedDatasets/*}")
 	}
+	opts = append((*c.CallOptions).DeleteAnnotatedDataset[0:len((*c.CallOptions).DeleteAnnotatedDataset):len((*c.CallOptions).DeleteAnnotatedDataset)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -3258,6 +3290,7 @@ func (c *restClient) LabelImage(ctx context.Context, req *datalabelingpb.LabelIm
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.datalabeling.v1beta1.DataLabelingService/LabelImage")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/datasets/*}/image:label")
 	}
+	opts = append((*c.CallOptions).LabelImage[0:len((*c.CallOptions).LabelImage):len((*c.CallOptions).LabelImage)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3331,6 +3364,7 @@ func (c *restClient) LabelVideo(ctx context.Context, req *datalabelingpb.LabelVi
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.datalabeling.v1beta1.DataLabelingService/LabelVideo")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/datasets/*}/video:label")
 	}
+	opts = append((*c.CallOptions).LabelVideo[0:len((*c.CallOptions).LabelVideo):len((*c.CallOptions).LabelVideo)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3404,6 +3438,7 @@ func (c *restClient) LabelText(ctx context.Context, req *datalabelingpb.LabelTex
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.datalabeling.v1beta1.DataLabelingService/LabelText")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/datasets/*}/text:label")
 	}
+	opts = append((*c.CallOptions).LabelText[0:len((*c.CallOptions).LabelText):len((*c.CallOptions).LabelText)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3506,6 +3541,11 @@ func (c *restClient) GetExample(ctx context.Context, req *datalabelingpb.GetExam
 
 // ListExamples lists examples in an annotated dataset. Pagination is supported.
 func (c *restClient) ListExamples(ctx context.Context, req *datalabelingpb.ListExamplesRequest, opts ...gax.CallOption) *ExampleIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.datalabeling.v1beta1.DataLabelingService/ListExamples")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/datasets/*/annotatedDatasets/*}/examples")
+	}
+	opts = append((*c.CallOptions).ListExamples[0:len((*c.CallOptions).ListExamples):len((*c.CallOptions).ListExamples)], opts...)
 	it := &ExampleIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3545,7 +3585,10 @@ func (c *restClient) ListExamples(ctx context.Context, req *datalabelingpb.ListE
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3555,6 +3598,7 @@ func (c *restClient) ListExamples(ctx context.Context, req *datalabelingpb.ListE
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListExamples")
@@ -3716,6 +3760,11 @@ func (c *restClient) GetAnnotationSpecSet(ctx context.Context, req *datalabeling
 
 // ListAnnotationSpecSets lists annotation spec sets for a project. Pagination is supported.
 func (c *restClient) ListAnnotationSpecSets(ctx context.Context, req *datalabelingpb.ListAnnotationSpecSetsRequest, opts ...gax.CallOption) *AnnotationSpecSetIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.datalabeling.v1beta1.DataLabelingService/ListAnnotationSpecSets")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*}/annotationSpecSets")
+	}
+	opts = append((*c.CallOptions).ListAnnotationSpecSets[0:len((*c.CallOptions).ListAnnotationSpecSets):len((*c.CallOptions).ListAnnotationSpecSets)], opts...)
 	it := &AnnotationSpecSetIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3755,7 +3804,10 @@ func (c *restClient) ListAnnotationSpecSets(ctx context.Context, req *datalabeli
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3765,6 +3817,7 @@ func (c *restClient) ListAnnotationSpecSets(ctx context.Context, req *datalabeli
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListAnnotationSpecSets")
@@ -3828,6 +3881,7 @@ func (c *restClient) DeleteAnnotationSpecSet(ctx context.Context, req *datalabel
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.datalabeling.v1beta1.DataLabelingService/DeleteAnnotationSpecSet")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/annotationSpecSets/*}")
 	}
+	opts = append((*c.CallOptions).DeleteAnnotationSpecSet[0:len((*c.CallOptions).DeleteAnnotationSpecSet):len((*c.CallOptions).DeleteAnnotationSpecSet)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -3878,6 +3932,7 @@ func (c *restClient) CreateInstruction(ctx context.Context, req *datalabelingpb.
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.datalabeling.v1beta1.DataLabelingService/CreateInstruction")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*}/instructions")
 	}
+	opts = append((*c.CallOptions).CreateInstruction[0:len((*c.CallOptions).CreateInstruction):len((*c.CallOptions).CreateInstruction)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3977,6 +4032,11 @@ func (c *restClient) GetInstruction(ctx context.Context, req *datalabelingpb.Get
 
 // ListInstructions lists instructions for a project. Pagination is supported.
 func (c *restClient) ListInstructions(ctx context.Context, req *datalabelingpb.ListInstructionsRequest, opts ...gax.CallOption) *InstructionIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.datalabeling.v1beta1.DataLabelingService/ListInstructions")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*}/instructions")
+	}
+	opts = append((*c.CallOptions).ListInstructions[0:len((*c.CallOptions).ListInstructions):len((*c.CallOptions).ListInstructions)], opts...)
 	it := &InstructionIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -4016,7 +4076,10 @@ func (c *restClient) ListInstructions(ctx context.Context, req *datalabelingpb.L
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -4026,6 +4089,7 @@ func (c *restClient) ListInstructions(ctx context.Context, req *datalabelingpb.L
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListInstructions")
@@ -4089,6 +4153,7 @@ func (c *restClient) DeleteInstruction(ctx context.Context, req *datalabelingpb.
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.datalabeling.v1beta1.DataLabelingService/DeleteInstruction")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/instructions/*}")
 	}
+	opts = append((*c.CallOptions).DeleteInstruction[0:len((*c.CallOptions).DeleteInstruction):len((*c.CallOptions).DeleteInstruction)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -4167,6 +4232,11 @@ func (c *restClient) GetEvaluation(ctx context.Context, req *datalabelingpb.GetE
 
 // SearchEvaluations searches evaluations within a project.
 func (c *restClient) SearchEvaluations(ctx context.Context, req *datalabelingpb.SearchEvaluationsRequest, opts ...gax.CallOption) *EvaluationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.datalabeling.v1beta1.DataLabelingService/SearchEvaluations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*}/evaluations:search")
+	}
+	opts = append((*c.CallOptions).SearchEvaluations[0:len((*c.CallOptions).SearchEvaluations):len((*c.CallOptions).SearchEvaluations)], opts...)
 	it := &EvaluationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -4206,7 +4276,10 @@ func (c *restClient) SearchEvaluations(ctx context.Context, req *datalabelingpb.
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -4216,6 +4289,7 @@ func (c *restClient) SearchEvaluations(ctx context.Context, req *datalabelingpb.
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "SearchEvaluations")
@@ -4255,6 +4329,11 @@ func (c *restClient) SearchEvaluations(ctx context.Context, req *datalabelingpb.
 // list of example comparisons that show ground truth and prediction(s) for
 // a single input. Search by providing an evaluation ID.
 func (c *restClient) SearchExampleComparisons(ctx context.Context, req *datalabelingpb.SearchExampleComparisonsRequest, opts ...gax.CallOption) *SearchExampleComparisonsResponse_ExampleComparisonIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.datalabeling.v1beta1.DataLabelingService/SearchExampleComparisons")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/datasets/*/evaluations/*}/exampleComparisons:search")
+	}
+	opts = append((*c.CallOptions).SearchExampleComparisons[0:len((*c.CallOptions).SearchExampleComparisons):len((*c.CallOptions).SearchExampleComparisons)], opts...)
 	it := &SearchExampleComparisonsResponse_ExampleComparisonIterator{}
 	req = proto.CloneOf(req)
 	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
@@ -4291,7 +4370,10 @@ func (c *restClient) SearchExampleComparisons(ctx context.Context, req *datalabe
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -4301,6 +4383,7 @@ func (c *restClient) SearchExampleComparisons(ctx context.Context, req *datalabe
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, jsonReq, "SearchExampleComparisons")
@@ -4573,6 +4656,7 @@ func (c *restClient) PauseEvaluationJob(ctx context.Context, req *datalabelingpb
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.datalabeling.v1beta1.DataLabelingService/PauseEvaluationJob")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/evaluationJobs/*}:pause")
 	}
+	opts = append((*c.CallOptions).PauseEvaluationJob[0:len((*c.CallOptions).PauseEvaluationJob):len((*c.CallOptions).PauseEvaluationJob)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -4624,6 +4708,7 @@ func (c *restClient) ResumeEvaluationJob(ctx context.Context, req *datalabelingp
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.datalabeling.v1beta1.DataLabelingService/ResumeEvaluationJob")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/evaluationJobs/*}:resume")
 	}
+	opts = append((*c.CallOptions).ResumeEvaluationJob[0:len((*c.CallOptions).ResumeEvaluationJob):len((*c.CallOptions).ResumeEvaluationJob)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -4668,6 +4753,7 @@ func (c *restClient) DeleteEvaluationJob(ctx context.Context, req *datalabelingp
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.datalabeling.v1beta1.DataLabelingService/DeleteEvaluationJob")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/evaluationJobs/*}")
 	}
+	opts = append((*c.CallOptions).DeleteEvaluationJob[0:len((*c.CallOptions).DeleteEvaluationJob):len((*c.CallOptions).DeleteEvaluationJob)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -4687,6 +4773,11 @@ func (c *restClient) DeleteEvaluationJob(ctx context.Context, req *datalabelingp
 // ListEvaluationJobs lists all evaluation jobs within a project with possible filters.
 // Pagination is supported.
 func (c *restClient) ListEvaluationJobs(ctx context.Context, req *datalabelingpb.ListEvaluationJobsRequest, opts ...gax.CallOption) *EvaluationJobIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.datalabeling.v1beta1.DataLabelingService/ListEvaluationJobs")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*}/evaluationJobs")
+	}
+	opts = append((*c.CallOptions).ListEvaluationJobs[0:len((*c.CallOptions).ListEvaluationJobs):len((*c.CallOptions).ListEvaluationJobs)], opts...)
 	it := &EvaluationJobIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -4726,7 +4817,10 @@ func (c *restClient) ListEvaluationJobs(ctx context.Context, req *datalabelingpb
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -4736,6 +4830,7 @@ func (c *restClient) ListEvaluationJobs(ctx context.Context, req *datalabelingpb
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListEvaluationJobs")

@@ -320,11 +320,11 @@ func NewReportErrorsRESTClient(ctx context.Context, opts ...option.ClientOption)
 		return nil, err
 	}
 
-	callOpts := defaultReportErrorsRESTCallOptions()
+	client := ReportErrorsClient{CallOptions: defaultReportErrorsRESTCallOptions()}
 	c := &reportErrorsRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -341,7 +341,7 @@ func NewReportErrorsRESTClient(ctx context.Context, opts ...option.ClientOption)
 			}),
 		)
 
-		callOpts.ReportErrorEvent = append(callOpts.ReportErrorEvent, gax.WithClientMetrics(metrics))
+		client.CallOptions.ReportErrorEvent = append(client.CallOptions.ReportErrorEvent, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -354,7 +354,7 @@ func NewReportErrorsRESTClient(ctx context.Context, opts ...option.ClientOption)
 			}),
 		)
 
-		callOpts.ReportErrorEvent = append(callOpts.ReportErrorEvent, gax.WithClientTracing(tracing))
+		client.CallOptions.ReportErrorEvent = append(client.CallOptions.ReportErrorEvent, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -368,10 +368,11 @@ func NewReportErrorsRESTClient(ctx context.Context, opts ...option.ClientOption)
 			}),
 		)
 
-		callOpts.ReportErrorEvent = append(callOpts.ReportErrorEvent, gax.WithClientLogging(logging))
+		client.CallOptions.ReportErrorEvent = append(client.CallOptions.ReportErrorEvent, gax.WithClientLogging(logging))
 	}
 
-	return &ReportErrorsClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultReportErrorsRESTClientOptions() []option.ClientOption {

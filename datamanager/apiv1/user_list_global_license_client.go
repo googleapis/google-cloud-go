@@ -355,11 +355,11 @@ func NewUserListGlobalLicenseRESTClient(ctx context.Context, opts ...option.Clie
 		return nil, err
 	}
 
-	callOpts := defaultUserListGlobalLicenseRESTCallOptions()
+	client := UserListGlobalLicenseClient{CallOptions: defaultUserListGlobalLicenseRESTCallOptions()}
 	c := &userListGlobalLicenseRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -376,11 +376,11 @@ func NewUserListGlobalLicenseRESTClient(ctx context.Context, opts ...option.Clie
 			}),
 		)
 
-		callOpts.CreateUserListGlobalLicense = append(callOpts.CreateUserListGlobalLicense, gax.WithClientMetrics(metrics))
-		callOpts.UpdateUserListGlobalLicense = append(callOpts.UpdateUserListGlobalLicense, gax.WithClientMetrics(metrics))
-		callOpts.GetUserListGlobalLicense = append(callOpts.GetUserListGlobalLicense, gax.WithClientMetrics(metrics))
-		callOpts.ListUserListGlobalLicenses = append(callOpts.ListUserListGlobalLicenses, gax.WithClientMetrics(metrics))
-		callOpts.ListUserListGlobalLicenseCustomerInfos = append(callOpts.ListUserListGlobalLicenseCustomerInfos, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateUserListGlobalLicense = append(client.CallOptions.CreateUserListGlobalLicense, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateUserListGlobalLicense = append(client.CallOptions.UpdateUserListGlobalLicense, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetUserListGlobalLicense = append(client.CallOptions.GetUserListGlobalLicense, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListUserListGlobalLicenses = append(client.CallOptions.ListUserListGlobalLicenses, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListUserListGlobalLicenseCustomerInfos = append(client.CallOptions.ListUserListGlobalLicenseCustomerInfos, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -393,11 +393,11 @@ func NewUserListGlobalLicenseRESTClient(ctx context.Context, opts ...option.Clie
 			}),
 		)
 
-		callOpts.CreateUserListGlobalLicense = append(callOpts.CreateUserListGlobalLicense, gax.WithClientTracing(tracing))
-		callOpts.UpdateUserListGlobalLicense = append(callOpts.UpdateUserListGlobalLicense, gax.WithClientTracing(tracing))
-		callOpts.GetUserListGlobalLicense = append(callOpts.GetUserListGlobalLicense, gax.WithClientTracing(tracing))
-		callOpts.ListUserListGlobalLicenses = append(callOpts.ListUserListGlobalLicenses, gax.WithClientTracing(tracing))
-		callOpts.ListUserListGlobalLicenseCustomerInfos = append(callOpts.ListUserListGlobalLicenseCustomerInfos, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateUserListGlobalLicense = append(client.CallOptions.CreateUserListGlobalLicense, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateUserListGlobalLicense = append(client.CallOptions.UpdateUserListGlobalLicense, gax.WithClientTracing(tracing))
+		client.CallOptions.GetUserListGlobalLicense = append(client.CallOptions.GetUserListGlobalLicense, gax.WithClientTracing(tracing))
+		client.CallOptions.ListUserListGlobalLicenses = append(client.CallOptions.ListUserListGlobalLicenses, gax.WithClientTracing(tracing))
+		client.CallOptions.ListUserListGlobalLicenseCustomerInfos = append(client.CallOptions.ListUserListGlobalLicenseCustomerInfos, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -411,14 +411,15 @@ func NewUserListGlobalLicenseRESTClient(ctx context.Context, opts ...option.Clie
 			}),
 		)
 
-		callOpts.CreateUserListGlobalLicense = append(callOpts.CreateUserListGlobalLicense, gax.WithClientLogging(logging))
-		callOpts.UpdateUserListGlobalLicense = append(callOpts.UpdateUserListGlobalLicense, gax.WithClientLogging(logging))
-		callOpts.GetUserListGlobalLicense = append(callOpts.GetUserListGlobalLicense, gax.WithClientLogging(logging))
-		callOpts.ListUserListGlobalLicenses = append(callOpts.ListUserListGlobalLicenses, gax.WithClientLogging(logging))
-		callOpts.ListUserListGlobalLicenseCustomerInfos = append(callOpts.ListUserListGlobalLicenseCustomerInfos, gax.WithClientLogging(logging))
+		client.CallOptions.CreateUserListGlobalLicense = append(client.CallOptions.CreateUserListGlobalLicense, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateUserListGlobalLicense = append(client.CallOptions.UpdateUserListGlobalLicense, gax.WithClientLogging(logging))
+		client.CallOptions.GetUserListGlobalLicense = append(client.CallOptions.GetUserListGlobalLicense, gax.WithClientLogging(logging))
+		client.CallOptions.ListUserListGlobalLicenses = append(client.CallOptions.ListUserListGlobalLicenses, gax.WithClientLogging(logging))
+		client.CallOptions.ListUserListGlobalLicenseCustomerInfos = append(client.CallOptions.ListUserListGlobalLicenseCustomerInfos, gax.WithClientLogging(logging))
 	}
 
-	return &UserListGlobalLicenseClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultUserListGlobalLicenseRESTClientOptions() []option.ClientOption {
@@ -827,6 +828,11 @@ func (c *userListGlobalLicenseRESTClient) GetUserListGlobalLicense(ctx context.C
 //
 // This feature is only available to data partners.
 func (c *userListGlobalLicenseRESTClient) ListUserListGlobalLicenses(ctx context.Context, req *datamanagerpb.ListUserListGlobalLicensesRequest, opts ...gax.CallOption) *UserListGlobalLicenseIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.ads.datamanager.v1.UserListGlobalLicenseService/ListUserListGlobalLicenses")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=accountTypes/*/accounts/*}/userListGlobalLicenses")
+	}
+	opts = append((*c.CallOptions).ListUserListGlobalLicenses[0:len((*c.CallOptions).ListUserListGlobalLicenses):len((*c.CallOptions).ListUserListGlobalLicenses)], opts...)
 	it := &UserListGlobalLicenseIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -866,7 +872,10 @@ func (c *userListGlobalLicenseRESTClient) ListUserListGlobalLicenses(ctx context
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -876,6 +885,7 @@ func (c *userListGlobalLicenseRESTClient) ListUserListGlobalLicenses(ctx context
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListUserListGlobalLicenses")
@@ -915,6 +925,11 @@ func (c *userListGlobalLicenseRESTClient) ListUserListGlobalLicenses(ctx context
 //
 // This feature is only available to data partners.
 func (c *userListGlobalLicenseRESTClient) ListUserListGlobalLicenseCustomerInfos(ctx context.Context, req *datamanagerpb.ListUserListGlobalLicenseCustomerInfosRequest, opts ...gax.CallOption) *UserListGlobalLicenseCustomerInfoIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.ads.datamanager.v1.UserListGlobalLicenseService/ListUserListGlobalLicenseCustomerInfos")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=accountTypes/*/accounts/*/userListGlobalLicenses/*}/userListGlobalLicenseCustomerInfos")
+	}
+	opts = append((*c.CallOptions).ListUserListGlobalLicenseCustomerInfos[0:len((*c.CallOptions).ListUserListGlobalLicenseCustomerInfos):len((*c.CallOptions).ListUserListGlobalLicenseCustomerInfos)], opts...)
 	it := &UserListGlobalLicenseCustomerInfoIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -954,7 +969,10 @@ func (c *userListGlobalLicenseRESTClient) ListUserListGlobalLicenseCustomerInfos
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -964,6 +982,7 @@ func (c *userListGlobalLicenseRESTClient) ListUserListGlobalLicenseCustomerInfos
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListUserListGlobalLicenseCustomerInfos")

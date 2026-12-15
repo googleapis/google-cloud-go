@@ -617,11 +617,11 @@ func NewModelMonitoringRESTClient(ctx context.Context, opts ...option.ClientOpti
 		return nil, err
 	}
 
-	callOpts := defaultModelMonitoringRESTCallOptions()
+	client := ModelMonitoringClient{CallOptions: defaultModelMonitoringRESTCallOptions()}
 	c := &modelMonitoringRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -638,27 +638,27 @@ func NewModelMonitoringRESTClient(ctx context.Context, opts ...option.ClientOpti
 			}),
 		)
 
-		callOpts.CreateModelMonitor = append(callOpts.CreateModelMonitor, gax.WithClientMetrics(metrics))
-		callOpts.UpdateModelMonitor = append(callOpts.UpdateModelMonitor, gax.WithClientMetrics(metrics))
-		callOpts.GetModelMonitor = append(callOpts.GetModelMonitor, gax.WithClientMetrics(metrics))
-		callOpts.ListModelMonitors = append(callOpts.ListModelMonitors, gax.WithClientMetrics(metrics))
-		callOpts.DeleteModelMonitor = append(callOpts.DeleteModelMonitor, gax.WithClientMetrics(metrics))
-		callOpts.CreateModelMonitoringJob = append(callOpts.CreateModelMonitoringJob, gax.WithClientMetrics(metrics))
-		callOpts.GetModelMonitoringJob = append(callOpts.GetModelMonitoringJob, gax.WithClientMetrics(metrics))
-		callOpts.ListModelMonitoringJobs = append(callOpts.ListModelMonitoringJobs, gax.WithClientMetrics(metrics))
-		callOpts.DeleteModelMonitoringJob = append(callOpts.DeleteModelMonitoringJob, gax.WithClientMetrics(metrics))
-		callOpts.SearchModelMonitoringStats = append(callOpts.SearchModelMonitoringStats, gax.WithClientMetrics(metrics))
-		callOpts.SearchModelMonitoringAlerts = append(callOpts.SearchModelMonitoringAlerts, gax.WithClientMetrics(metrics))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientMetrics(metrics))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientMetrics(metrics))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientMetrics(metrics))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientMetrics(metrics))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
-		callOpts.WaitOperation = append(callOpts.WaitOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateModelMonitor = append(client.CallOptions.CreateModelMonitor, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateModelMonitor = append(client.CallOptions.UpdateModelMonitor, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetModelMonitor = append(client.CallOptions.GetModelMonitor, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListModelMonitors = append(client.CallOptions.ListModelMonitors, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteModelMonitor = append(client.CallOptions.DeleteModelMonitor, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateModelMonitoringJob = append(client.CallOptions.CreateModelMonitoringJob, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetModelMonitoringJob = append(client.CallOptions.GetModelMonitoringJob, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListModelMonitoringJobs = append(client.CallOptions.ListModelMonitoringJobs, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteModelMonitoringJob = append(client.CallOptions.DeleteModelMonitoringJob, gax.WithClientMetrics(metrics))
+		client.CallOptions.SearchModelMonitoringStats = append(client.CallOptions.SearchModelMonitoringStats, gax.WithClientMetrics(metrics))
+		client.CallOptions.SearchModelMonitoringAlerts = append(client.CallOptions.SearchModelMonitoringAlerts, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.WaitOperation = append(client.CallOptions.WaitOperation, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -671,27 +671,27 @@ func NewModelMonitoringRESTClient(ctx context.Context, opts ...option.ClientOpti
 			}),
 		)
 
-		callOpts.CreateModelMonitor = append(callOpts.CreateModelMonitor, gax.WithClientTracing(tracing))
-		callOpts.UpdateModelMonitor = append(callOpts.UpdateModelMonitor, gax.WithClientTracing(tracing))
-		callOpts.GetModelMonitor = append(callOpts.GetModelMonitor, gax.WithClientTracing(tracing))
-		callOpts.ListModelMonitors = append(callOpts.ListModelMonitors, gax.WithClientTracing(tracing))
-		callOpts.DeleteModelMonitor = append(callOpts.DeleteModelMonitor, gax.WithClientTracing(tracing))
-		callOpts.CreateModelMonitoringJob = append(callOpts.CreateModelMonitoringJob, gax.WithClientTracing(tracing))
-		callOpts.GetModelMonitoringJob = append(callOpts.GetModelMonitoringJob, gax.WithClientTracing(tracing))
-		callOpts.ListModelMonitoringJobs = append(callOpts.ListModelMonitoringJobs, gax.WithClientTracing(tracing))
-		callOpts.DeleteModelMonitoringJob = append(callOpts.DeleteModelMonitoringJob, gax.WithClientTracing(tracing))
-		callOpts.SearchModelMonitoringStats = append(callOpts.SearchModelMonitoringStats, gax.WithClientTracing(tracing))
-		callOpts.SearchModelMonitoringAlerts = append(callOpts.SearchModelMonitoringAlerts, gax.WithClientTracing(tracing))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientTracing(tracing))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientTracing(tracing))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientTracing(tracing))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientTracing(tracing))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
-		callOpts.WaitOperation = append(callOpts.WaitOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateModelMonitor = append(client.CallOptions.CreateModelMonitor, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateModelMonitor = append(client.CallOptions.UpdateModelMonitor, gax.WithClientTracing(tracing))
+		client.CallOptions.GetModelMonitor = append(client.CallOptions.GetModelMonitor, gax.WithClientTracing(tracing))
+		client.CallOptions.ListModelMonitors = append(client.CallOptions.ListModelMonitors, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteModelMonitor = append(client.CallOptions.DeleteModelMonitor, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateModelMonitoringJob = append(client.CallOptions.CreateModelMonitoringJob, gax.WithClientTracing(tracing))
+		client.CallOptions.GetModelMonitoringJob = append(client.CallOptions.GetModelMonitoringJob, gax.WithClientTracing(tracing))
+		client.CallOptions.ListModelMonitoringJobs = append(client.CallOptions.ListModelMonitoringJobs, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteModelMonitoringJob = append(client.CallOptions.DeleteModelMonitoringJob, gax.WithClientTracing(tracing))
+		client.CallOptions.SearchModelMonitoringStats = append(client.CallOptions.SearchModelMonitoringStats, gax.WithClientTracing(tracing))
+		client.CallOptions.SearchModelMonitoringAlerts = append(client.CallOptions.SearchModelMonitoringAlerts, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.WaitOperation = append(client.CallOptions.WaitOperation, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -705,27 +705,27 @@ func NewModelMonitoringRESTClient(ctx context.Context, opts ...option.ClientOpti
 			}),
 		)
 
-		callOpts.CreateModelMonitor = append(callOpts.CreateModelMonitor, gax.WithClientLogging(logging))
-		callOpts.UpdateModelMonitor = append(callOpts.UpdateModelMonitor, gax.WithClientLogging(logging))
-		callOpts.GetModelMonitor = append(callOpts.GetModelMonitor, gax.WithClientLogging(logging))
-		callOpts.ListModelMonitors = append(callOpts.ListModelMonitors, gax.WithClientLogging(logging))
-		callOpts.DeleteModelMonitor = append(callOpts.DeleteModelMonitor, gax.WithClientLogging(logging))
-		callOpts.CreateModelMonitoringJob = append(callOpts.CreateModelMonitoringJob, gax.WithClientLogging(logging))
-		callOpts.GetModelMonitoringJob = append(callOpts.GetModelMonitoringJob, gax.WithClientLogging(logging))
-		callOpts.ListModelMonitoringJobs = append(callOpts.ListModelMonitoringJobs, gax.WithClientLogging(logging))
-		callOpts.DeleteModelMonitoringJob = append(callOpts.DeleteModelMonitoringJob, gax.WithClientLogging(logging))
-		callOpts.SearchModelMonitoringStats = append(callOpts.SearchModelMonitoringStats, gax.WithClientLogging(logging))
-		callOpts.SearchModelMonitoringAlerts = append(callOpts.SearchModelMonitoringAlerts, gax.WithClientLogging(logging))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientLogging(logging))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientLogging(logging))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientLogging(logging))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientLogging(logging))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
-		callOpts.WaitOperation = append(callOpts.WaitOperation, gax.WithClientLogging(logging))
+		client.CallOptions.CreateModelMonitor = append(client.CallOptions.CreateModelMonitor, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateModelMonitor = append(client.CallOptions.UpdateModelMonitor, gax.WithClientLogging(logging))
+		client.CallOptions.GetModelMonitor = append(client.CallOptions.GetModelMonitor, gax.WithClientLogging(logging))
+		client.CallOptions.ListModelMonitors = append(client.CallOptions.ListModelMonitors, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteModelMonitor = append(client.CallOptions.DeleteModelMonitor, gax.WithClientLogging(logging))
+		client.CallOptions.CreateModelMonitoringJob = append(client.CallOptions.CreateModelMonitoringJob, gax.WithClientLogging(logging))
+		client.CallOptions.GetModelMonitoringJob = append(client.CallOptions.GetModelMonitoringJob, gax.WithClientLogging(logging))
+		client.CallOptions.ListModelMonitoringJobs = append(client.CallOptions.ListModelMonitoringJobs, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteModelMonitoringJob = append(client.CallOptions.DeleteModelMonitoringJob, gax.WithClientLogging(logging))
+		client.CallOptions.SearchModelMonitoringStats = append(client.CallOptions.SearchModelMonitoringStats, gax.WithClientLogging(logging))
+		client.CallOptions.SearchModelMonitoringAlerts = append(client.CallOptions.SearchModelMonitoringAlerts, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
+		client.CallOptions.WaitOperation = append(client.CallOptions.WaitOperation, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
@@ -739,7 +739,8 @@ func NewModelMonitoringRESTClient(ctx context.Context, opts ...option.ClientOpti
 	}
 	c.LROClient = &opClient
 
-	return &ModelMonitoringClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultModelMonitoringRESTClientOptions() []option.ClientOption {
@@ -1442,6 +1443,7 @@ func (c *modelMonitoringRESTClient) CreateModelMonitor(ctx context.Context, req 
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.ModelMonitoringService/CreateModelMonitor")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*}/modelMonitors")
 	}
+	opts = append((*c.CallOptions).CreateModelMonitor[0:len((*c.CallOptions).CreateModelMonitor):len((*c.CallOptions).CreateModelMonitor)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1522,6 +1524,7 @@ func (c *modelMonitoringRESTClient) UpdateModelMonitor(ctx context.Context, req 
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.ModelMonitoringService/UpdateModelMonitor")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{model_monitor.name=projects/*/locations/*/modelMonitors/*}")
 	}
+	opts = append((*c.CallOptions).UpdateModelMonitor[0:len((*c.CallOptions).UpdateModelMonitor):len((*c.CallOptions).UpdateModelMonitor)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1621,6 +1624,11 @@ func (c *modelMonitoringRESTClient) GetModelMonitor(ctx context.Context, req *ai
 
 // ListModelMonitors lists ModelMonitors in a Location.
 func (c *modelMonitoringRESTClient) ListModelMonitors(ctx context.Context, req *aiplatformpb.ListModelMonitorsRequest, opts ...gax.CallOption) *ModelMonitorIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.ModelMonitoringService/ListModelMonitors")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*}/modelMonitors")
+	}
+	opts = append((*c.CallOptions).ListModelMonitors[0:len((*c.CallOptions).ListModelMonitors):len((*c.CallOptions).ListModelMonitors)], opts...)
 	it := &ModelMonitorIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1667,7 +1675,10 @@ func (c *modelMonitoringRESTClient) ListModelMonitors(ctx context.Context, req *
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1677,6 +1688,7 @@ func (c *modelMonitoringRESTClient) ListModelMonitors(ctx context.Context, req *
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListModelMonitors")
@@ -1743,6 +1755,7 @@ func (c *modelMonitoringRESTClient) DeleteModelMonitor(ctx context.Context, req 
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.ModelMonitoringService/DeleteModelMonitor")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/modelMonitors/*}")
 	}
+	opts = append((*c.CallOptions).DeleteModelMonitor[0:len((*c.CallOptions).DeleteModelMonitor):len((*c.CallOptions).DeleteModelMonitor)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1916,6 +1929,11 @@ func (c *modelMonitoringRESTClient) GetModelMonitoringJob(ctx context.Context, r
 // parent. Format
 // projects/{project_id}/locations/{location}/moodelMonitors/-/modelMonitoringJobs
 func (c *modelMonitoringRESTClient) ListModelMonitoringJobs(ctx context.Context, req *aiplatformpb.ListModelMonitoringJobsRequest, opts ...gax.CallOption) *ModelMonitoringJobIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.ModelMonitoringService/ListModelMonitoringJobs")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*/modelMonitors/*}/modelMonitoringJobs")
+	}
+	opts = append((*c.CallOptions).ListModelMonitoringJobs[0:len((*c.CallOptions).ListModelMonitoringJobs):len((*c.CallOptions).ListModelMonitoringJobs)], opts...)
 	it := &ModelMonitoringJobIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1962,7 +1980,10 @@ func (c *modelMonitoringRESTClient) ListModelMonitoringJobs(ctx context.Context,
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1972,6 +1993,7 @@ func (c *modelMonitoringRESTClient) ListModelMonitoringJobs(ctx context.Context,
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListModelMonitoringJobs")
@@ -2035,6 +2057,7 @@ func (c *modelMonitoringRESTClient) DeleteModelMonitoringJob(ctx context.Context
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.ModelMonitoringService/DeleteModelMonitoringJob")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/modelMonitors/*/modelMonitoringJobs/*}")
 	}
+	opts = append((*c.CallOptions).DeleteModelMonitoringJob[0:len((*c.CallOptions).DeleteModelMonitoringJob):len((*c.CallOptions).DeleteModelMonitoringJob)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2075,6 +2098,11 @@ func (c *modelMonitoringRESTClient) DeleteModelMonitoringJob(ctx context.Context
 
 // SearchModelMonitoringStats searches Model Monitoring Stats generated within a given time window.
 func (c *modelMonitoringRESTClient) SearchModelMonitoringStats(ctx context.Context, req *aiplatformpb.SearchModelMonitoringStatsRequest, opts ...gax.CallOption) *ModelMonitoringStatsIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.ModelMonitoringService/SearchModelMonitoringStats")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{model_monitor=projects/*/locations/*/modelMonitors/*}:searchModelMonitoringStats")
+	}
+	opts = append((*c.CallOptions).SearchModelMonitoringStats[0:len((*c.CallOptions).SearchModelMonitoringStats):len((*c.CallOptions).SearchModelMonitoringStats)], opts...)
 	it := &ModelMonitoringStatsIterator{}
 	req = proto.CloneOf(req)
 	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
@@ -2111,7 +2139,10 @@ func (c *modelMonitoringRESTClient) SearchModelMonitoringStats(ctx context.Conte
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "model_monitor", url.QueryEscape(req.GetModelMonitor()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2121,6 +2152,7 @@ func (c *modelMonitoringRESTClient) SearchModelMonitoringStats(ctx context.Conte
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, jsonReq, "SearchModelMonitoringStats")
@@ -2158,6 +2190,11 @@ func (c *modelMonitoringRESTClient) SearchModelMonitoringStats(ctx context.Conte
 
 // SearchModelMonitoringAlerts returns the Model Monitoring alerts.
 func (c *modelMonitoringRESTClient) SearchModelMonitoringAlerts(ctx context.Context, req *aiplatformpb.SearchModelMonitoringAlertsRequest, opts ...gax.CallOption) *ModelMonitoringAlertIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.ModelMonitoringService/SearchModelMonitoringAlerts")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{model_monitor=projects/*/locations/*/modelMonitors/*}:searchModelMonitoringAlerts")
+	}
+	opts = append((*c.CallOptions).SearchModelMonitoringAlerts[0:len((*c.CallOptions).SearchModelMonitoringAlerts):len((*c.CallOptions).SearchModelMonitoringAlerts)], opts...)
 	it := &ModelMonitoringAlertIterator{}
 	req = proto.CloneOf(req)
 	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
@@ -2194,7 +2231,10 @@ func (c *modelMonitoringRESTClient) SearchModelMonitoringAlerts(ctx context.Cont
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "model_monitor", url.QueryEscape(req.GetModelMonitor()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2204,6 +2244,7 @@ func (c *modelMonitoringRESTClient) SearchModelMonitoringAlerts(ctx context.Cont
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, jsonReq, "SearchModelMonitoringAlerts")
@@ -2300,6 +2341,11 @@ func (c *modelMonitoringRESTClient) GetLocation(ctx context.Context, req *locati
 
 // ListLocations lists information about the supported locations for this service.
 func (c *modelMonitoringRESTClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.location.Locations/ListLocations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/ui/{name=projects/*}/locations")
+	}
+	opts = append((*c.CallOptions).ListLocations[0:len((*c.CallOptions).ListLocations):len((*c.CallOptions).ListLocations)], opts...)
 	it := &LocationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2339,7 +2385,10 @@ func (c *modelMonitoringRESTClient) ListLocations(ctx context.Context, req *loca
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2349,6 +2398,7 @@ func (c *modelMonitoringRESTClient) ListLocations(ctx context.Context, req *loca
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListLocations")
@@ -2618,6 +2668,7 @@ func (c *modelMonitoringRESTClient) CancelOperation(ctx context.Context, req *lo
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/CancelOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/ui/{name=projects/*/locations/*/operations/*}:cancel")
 	}
+	opts = append((*c.CallOptions).CancelOperation[0:len((*c.CallOptions).CancelOperation):len((*c.CallOptions).CancelOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2662,6 +2713,7 @@ func (c *modelMonitoringRESTClient) DeleteOperation(ctx context.Context, req *lo
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/DeleteOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/ui/{name=projects/*/locations/*/operations/*}")
 	}
+	opts = append((*c.CallOptions).DeleteOperation[0:len((*c.CallOptions).DeleteOperation):len((*c.CallOptions).DeleteOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2739,6 +2791,11 @@ func (c *modelMonitoringRESTClient) GetOperation(ctx context.Context, req *longr
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *modelMonitoringRESTClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/ui/{name=projects/*/locations/*}/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2781,7 +2838,10 @@ func (c *modelMonitoringRESTClient) ListOperations(ctx context.Context, req *lon
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2791,6 +2851,7 @@ func (c *modelMonitoringRESTClient) ListOperations(ctx context.Context, req *lon
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

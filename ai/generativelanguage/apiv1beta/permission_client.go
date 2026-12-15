@@ -516,11 +516,11 @@ func NewPermissionRESTClient(ctx context.Context, opts ...option.ClientOption) (
 		return nil, err
 	}
 
-	callOpts := defaultPermissionRESTCallOptions()
+	client := PermissionClient{CallOptions: defaultPermissionRESTCallOptions()}
 	c := &permissionRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -537,16 +537,16 @@ func NewPermissionRESTClient(ctx context.Context, opts ...option.ClientOption) (
 			}),
 		)
 
-		callOpts.CreatePermission = append(callOpts.CreatePermission, gax.WithClientMetrics(metrics))
-		callOpts.GetPermission = append(callOpts.GetPermission, gax.WithClientMetrics(metrics))
-		callOpts.ListPermissions = append(callOpts.ListPermissions, gax.WithClientMetrics(metrics))
-		callOpts.UpdatePermission = append(callOpts.UpdatePermission, gax.WithClientMetrics(metrics))
-		callOpts.DeletePermission = append(callOpts.DeletePermission, gax.WithClientMetrics(metrics))
-		callOpts.TransferOwnership = append(callOpts.TransferOwnership, gax.WithClientMetrics(metrics))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientMetrics(metrics))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreatePermission = append(client.CallOptions.CreatePermission, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetPermission = append(client.CallOptions.GetPermission, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListPermissions = append(client.CallOptions.ListPermissions, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdatePermission = append(client.CallOptions.UpdatePermission, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeletePermission = append(client.CallOptions.DeletePermission, gax.WithClientMetrics(metrics))
+		client.CallOptions.TransferOwnership = append(client.CallOptions.TransferOwnership, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -559,16 +559,16 @@ func NewPermissionRESTClient(ctx context.Context, opts ...option.ClientOption) (
 			}),
 		)
 
-		callOpts.CreatePermission = append(callOpts.CreatePermission, gax.WithClientTracing(tracing))
-		callOpts.GetPermission = append(callOpts.GetPermission, gax.WithClientTracing(tracing))
-		callOpts.ListPermissions = append(callOpts.ListPermissions, gax.WithClientTracing(tracing))
-		callOpts.UpdatePermission = append(callOpts.UpdatePermission, gax.WithClientTracing(tracing))
-		callOpts.DeletePermission = append(callOpts.DeletePermission, gax.WithClientTracing(tracing))
-		callOpts.TransferOwnership = append(callOpts.TransferOwnership, gax.WithClientTracing(tracing))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientTracing(tracing))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.CreatePermission = append(client.CallOptions.CreatePermission, gax.WithClientTracing(tracing))
+		client.CallOptions.GetPermission = append(client.CallOptions.GetPermission, gax.WithClientTracing(tracing))
+		client.CallOptions.ListPermissions = append(client.CallOptions.ListPermissions, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdatePermission = append(client.CallOptions.UpdatePermission, gax.WithClientTracing(tracing))
+		client.CallOptions.DeletePermission = append(client.CallOptions.DeletePermission, gax.WithClientTracing(tracing))
+		client.CallOptions.TransferOwnership = append(client.CallOptions.TransferOwnership, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -582,19 +582,20 @@ func NewPermissionRESTClient(ctx context.Context, opts ...option.ClientOption) (
 			}),
 		)
 
-		callOpts.CreatePermission = append(callOpts.CreatePermission, gax.WithClientLogging(logging))
-		callOpts.GetPermission = append(callOpts.GetPermission, gax.WithClientLogging(logging))
-		callOpts.ListPermissions = append(callOpts.ListPermissions, gax.WithClientLogging(logging))
-		callOpts.UpdatePermission = append(callOpts.UpdatePermission, gax.WithClientLogging(logging))
-		callOpts.DeletePermission = append(callOpts.DeletePermission, gax.WithClientLogging(logging))
-		callOpts.TransferOwnership = append(callOpts.TransferOwnership, gax.WithClientLogging(logging))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientLogging(logging))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
+		client.CallOptions.CreatePermission = append(client.CallOptions.CreatePermission, gax.WithClientLogging(logging))
+		client.CallOptions.GetPermission = append(client.CallOptions.GetPermission, gax.WithClientLogging(logging))
+		client.CallOptions.ListPermissions = append(client.CallOptions.ListPermissions, gax.WithClientLogging(logging))
+		client.CallOptions.UpdatePermission = append(client.CallOptions.UpdatePermission, gax.WithClientLogging(logging))
+		client.CallOptions.DeletePermission = append(client.CallOptions.DeletePermission, gax.WithClientLogging(logging))
+		client.CallOptions.TransferOwnership = append(client.CallOptions.TransferOwnership, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
-	return &PermissionClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultPermissionRESTClientOptions() []option.ClientOption {
@@ -1015,6 +1016,11 @@ func (c *permissionRESTClient) GetPermission(ctx context.Context, req *generativ
 
 // ListPermissions lists permissions for the specific resource.
 func (c *permissionRESTClient) ListPermissions(ctx context.Context, req *generativelanguagepb.ListPermissionsRequest, opts ...gax.CallOption) *PermissionIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.ai.generativelanguage.v1beta.PermissionService/ListPermissions")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=tunedModels/*}/permissions")
+	}
+	opts = append((*c.CallOptions).ListPermissions[0:len((*c.CallOptions).ListPermissions):len((*c.CallOptions).ListPermissions)], opts...)
 	it := &PermissionIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1051,7 +1057,10 @@ func (c *permissionRESTClient) ListPermissions(ctx context.Context, req *generat
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1061,6 +1070,7 @@ func (c *permissionRESTClient) ListPermissions(ctx context.Context, req *generat
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListPermissions")
@@ -1197,6 +1207,7 @@ func (c *permissionRESTClient) DeletePermission(ctx context.Context, req *genera
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.ai.generativelanguage.v1beta.PermissionService/DeletePermission")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=tunedModels/*/permissions/*}")
 	}
+	opts = append((*c.CallOptions).DeletePermission[0:len((*c.CallOptions).DeletePermission):len((*c.CallOptions).DeletePermission)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1308,6 +1319,7 @@ func (c *permissionRESTClient) CancelOperation(ctx context.Context, req *longrun
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/CancelOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=batches/*}:cancel")
 	}
+	opts = append((*c.CallOptions).CancelOperation[0:len((*c.CallOptions).CancelOperation):len((*c.CallOptions).CancelOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1352,6 +1364,7 @@ func (c *permissionRESTClient) DeleteOperation(ctx context.Context, req *longrun
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/DeleteOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=batches/*}")
 	}
+	opts = append((*c.CallOptions).DeleteOperation[0:len((*c.CallOptions).DeleteOperation):len((*c.CallOptions).DeleteOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1429,6 +1442,11 @@ func (c *permissionRESTClient) GetOperation(ctx context.Context, req *longrunnin
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *permissionRESTClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=tunedModels/*}/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1471,7 +1489,10 @@ func (c *permissionRESTClient) ListOperations(ctx context.Context, req *longrunn
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1481,6 +1502,7 @@ func (c *permissionRESTClient) ListOperations(ctx context.Context, req *longrunn
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

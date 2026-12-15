@@ -165,7 +165,6 @@ func defaultBigQueryWriteRESTCallOptions() *BigQueryWriteCallOptions {
 			}),
 		},
 		AppendRows: []gax.CallOption{
-			gax.WithTimeout(86400000 * time.Millisecond),
 			gax.WithRetry(func() gax.Retryer {
 				return gax.OnHTTPCodes(gax.Backoff{
 					Initial:    100 * time.Millisecond,
@@ -556,11 +555,11 @@ func NewBigQueryWriteRESTClient(ctx context.Context, opts ...option.ClientOption
 		return nil, err
 	}
 
-	callOpts := defaultBigQueryWriteRESTCallOptions()
+	client := BigQueryWriteClient{CallOptions: defaultBigQueryWriteRESTCallOptions()}
 	c := &bigQueryWriteRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -577,12 +576,12 @@ func NewBigQueryWriteRESTClient(ctx context.Context, opts ...option.ClientOption
 			}),
 		)
 
-		callOpts.CreateWriteStream = append(callOpts.CreateWriteStream, gax.WithClientMetrics(metrics))
-		callOpts.AppendRows = append(callOpts.AppendRows, gax.WithClientMetrics(metrics))
-		callOpts.GetWriteStream = append(callOpts.GetWriteStream, gax.WithClientMetrics(metrics))
-		callOpts.FinalizeWriteStream = append(callOpts.FinalizeWriteStream, gax.WithClientMetrics(metrics))
-		callOpts.BatchCommitWriteStreams = append(callOpts.BatchCommitWriteStreams, gax.WithClientMetrics(metrics))
-		callOpts.FlushRows = append(callOpts.FlushRows, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateWriteStream = append(client.CallOptions.CreateWriteStream, gax.WithClientMetrics(metrics))
+		client.CallOptions.AppendRows = append(client.CallOptions.AppendRows, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetWriteStream = append(client.CallOptions.GetWriteStream, gax.WithClientMetrics(metrics))
+		client.CallOptions.FinalizeWriteStream = append(client.CallOptions.FinalizeWriteStream, gax.WithClientMetrics(metrics))
+		client.CallOptions.BatchCommitWriteStreams = append(client.CallOptions.BatchCommitWriteStreams, gax.WithClientMetrics(metrics))
+		client.CallOptions.FlushRows = append(client.CallOptions.FlushRows, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -595,12 +594,12 @@ func NewBigQueryWriteRESTClient(ctx context.Context, opts ...option.ClientOption
 			}),
 		)
 
-		callOpts.CreateWriteStream = append(callOpts.CreateWriteStream, gax.WithClientTracing(tracing))
-		callOpts.AppendRows = append(callOpts.AppendRows, gax.WithClientTracing(tracing))
-		callOpts.GetWriteStream = append(callOpts.GetWriteStream, gax.WithClientTracing(tracing))
-		callOpts.FinalizeWriteStream = append(callOpts.FinalizeWriteStream, gax.WithClientTracing(tracing))
-		callOpts.BatchCommitWriteStreams = append(callOpts.BatchCommitWriteStreams, gax.WithClientTracing(tracing))
-		callOpts.FlushRows = append(callOpts.FlushRows, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateWriteStream = append(client.CallOptions.CreateWriteStream, gax.WithClientTracing(tracing))
+		client.CallOptions.AppendRows = append(client.CallOptions.AppendRows, gax.WithClientTracing(tracing))
+		client.CallOptions.GetWriteStream = append(client.CallOptions.GetWriteStream, gax.WithClientTracing(tracing))
+		client.CallOptions.FinalizeWriteStream = append(client.CallOptions.FinalizeWriteStream, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchCommitWriteStreams = append(client.CallOptions.BatchCommitWriteStreams, gax.WithClientTracing(tracing))
+		client.CallOptions.FlushRows = append(client.CallOptions.FlushRows, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -614,15 +613,16 @@ func NewBigQueryWriteRESTClient(ctx context.Context, opts ...option.ClientOption
 			}),
 		)
 
-		callOpts.CreateWriteStream = append(callOpts.CreateWriteStream, gax.WithClientLogging(logging))
-		callOpts.AppendRows = append(callOpts.AppendRows, gax.WithClientLogging(logging))
-		callOpts.GetWriteStream = append(callOpts.GetWriteStream, gax.WithClientLogging(logging))
-		callOpts.FinalizeWriteStream = append(callOpts.FinalizeWriteStream, gax.WithClientLogging(logging))
-		callOpts.BatchCommitWriteStreams = append(callOpts.BatchCommitWriteStreams, gax.WithClientLogging(logging))
-		callOpts.FlushRows = append(callOpts.FlushRows, gax.WithClientLogging(logging))
+		client.CallOptions.CreateWriteStream = append(client.CallOptions.CreateWriteStream, gax.WithClientLogging(logging))
+		client.CallOptions.AppendRows = append(client.CallOptions.AppendRows, gax.WithClientLogging(logging))
+		client.CallOptions.GetWriteStream = append(client.CallOptions.GetWriteStream, gax.WithClientLogging(logging))
+		client.CallOptions.FinalizeWriteStream = append(client.CallOptions.FinalizeWriteStream, gax.WithClientLogging(logging))
+		client.CallOptions.BatchCommitWriteStreams = append(client.CallOptions.BatchCommitWriteStreams, gax.WithClientLogging(logging))
+		client.CallOptions.FlushRows = append(client.CallOptions.FlushRows, gax.WithClientLogging(logging))
 	}
 
-	return &BigQueryWriteClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultBigQueryWriteRESTClientOptions() []option.ClientOption {
