@@ -384,7 +384,7 @@ libraries:
       - README.md
     skip_release: true
   - name: bigtable
-    version: 1.60.0
+    version: 1.60.1
     apis:
       - path: google/bigtable/v2
         go:
