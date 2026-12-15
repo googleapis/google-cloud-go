@@ -517,11 +517,11 @@ func NewIdentityMappingStoreRESTClient(ctx context.Context, opts ...option.Clien
 		return nil, err
 	}
 
-	callOpts := defaultIdentityMappingStoreRESTCallOptions()
+	client := IdentityMappingStoreClient{CallOptions: defaultIdentityMappingStoreRESTCallOptions()}
 	c := &identityMappingStoreRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -538,16 +538,16 @@ func NewIdentityMappingStoreRESTClient(ctx context.Context, opts ...option.Clien
 			}),
 		)
 
-		callOpts.CreateIdentityMappingStore = append(callOpts.CreateIdentityMappingStore, gax.WithClientMetrics(metrics))
-		callOpts.GetIdentityMappingStore = append(callOpts.GetIdentityMappingStore, gax.WithClientMetrics(metrics))
-		callOpts.DeleteIdentityMappingStore = append(callOpts.DeleteIdentityMappingStore, gax.WithClientMetrics(metrics))
-		callOpts.ImportIdentityMappings = append(callOpts.ImportIdentityMappings, gax.WithClientMetrics(metrics))
-		callOpts.PurgeIdentityMappings = append(callOpts.PurgeIdentityMappings, gax.WithClientMetrics(metrics))
-		callOpts.ListIdentityMappings = append(callOpts.ListIdentityMappings, gax.WithClientMetrics(metrics))
-		callOpts.ListIdentityMappingStores = append(callOpts.ListIdentityMappingStores, gax.WithClientMetrics(metrics))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateIdentityMappingStore = append(client.CallOptions.CreateIdentityMappingStore, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetIdentityMappingStore = append(client.CallOptions.GetIdentityMappingStore, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteIdentityMappingStore = append(client.CallOptions.DeleteIdentityMappingStore, gax.WithClientMetrics(metrics))
+		client.CallOptions.ImportIdentityMappings = append(client.CallOptions.ImportIdentityMappings, gax.WithClientMetrics(metrics))
+		client.CallOptions.PurgeIdentityMappings = append(client.CallOptions.PurgeIdentityMappings, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListIdentityMappings = append(client.CallOptions.ListIdentityMappings, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListIdentityMappingStores = append(client.CallOptions.ListIdentityMappingStores, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -560,16 +560,16 @@ func NewIdentityMappingStoreRESTClient(ctx context.Context, opts ...option.Clien
 			}),
 		)
 
-		callOpts.CreateIdentityMappingStore = append(callOpts.CreateIdentityMappingStore, gax.WithClientTracing(tracing))
-		callOpts.GetIdentityMappingStore = append(callOpts.GetIdentityMappingStore, gax.WithClientTracing(tracing))
-		callOpts.DeleteIdentityMappingStore = append(callOpts.DeleteIdentityMappingStore, gax.WithClientTracing(tracing))
-		callOpts.ImportIdentityMappings = append(callOpts.ImportIdentityMappings, gax.WithClientTracing(tracing))
-		callOpts.PurgeIdentityMappings = append(callOpts.PurgeIdentityMappings, gax.WithClientTracing(tracing))
-		callOpts.ListIdentityMappings = append(callOpts.ListIdentityMappings, gax.WithClientTracing(tracing))
-		callOpts.ListIdentityMappingStores = append(callOpts.ListIdentityMappingStores, gax.WithClientTracing(tracing))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateIdentityMappingStore = append(client.CallOptions.CreateIdentityMappingStore, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIdentityMappingStore = append(client.CallOptions.GetIdentityMappingStore, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteIdentityMappingStore = append(client.CallOptions.DeleteIdentityMappingStore, gax.WithClientTracing(tracing))
+		client.CallOptions.ImportIdentityMappings = append(client.CallOptions.ImportIdentityMappings, gax.WithClientTracing(tracing))
+		client.CallOptions.PurgeIdentityMappings = append(client.CallOptions.PurgeIdentityMappings, gax.WithClientTracing(tracing))
+		client.CallOptions.ListIdentityMappings = append(client.CallOptions.ListIdentityMappings, gax.WithClientTracing(tracing))
+		client.CallOptions.ListIdentityMappingStores = append(client.CallOptions.ListIdentityMappingStores, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -583,16 +583,16 @@ func NewIdentityMappingStoreRESTClient(ctx context.Context, opts ...option.Clien
 			}),
 		)
 
-		callOpts.CreateIdentityMappingStore = append(callOpts.CreateIdentityMappingStore, gax.WithClientLogging(logging))
-		callOpts.GetIdentityMappingStore = append(callOpts.GetIdentityMappingStore, gax.WithClientLogging(logging))
-		callOpts.DeleteIdentityMappingStore = append(callOpts.DeleteIdentityMappingStore, gax.WithClientLogging(logging))
-		callOpts.ImportIdentityMappings = append(callOpts.ImportIdentityMappings, gax.WithClientLogging(logging))
-		callOpts.PurgeIdentityMappings = append(callOpts.PurgeIdentityMappings, gax.WithClientLogging(logging))
-		callOpts.ListIdentityMappings = append(callOpts.ListIdentityMappings, gax.WithClientLogging(logging))
-		callOpts.ListIdentityMappingStores = append(callOpts.ListIdentityMappingStores, gax.WithClientLogging(logging))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
+		client.CallOptions.CreateIdentityMappingStore = append(client.CallOptions.CreateIdentityMappingStore, gax.WithClientLogging(logging))
+		client.CallOptions.GetIdentityMappingStore = append(client.CallOptions.GetIdentityMappingStore, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteIdentityMappingStore = append(client.CallOptions.DeleteIdentityMappingStore, gax.WithClientLogging(logging))
+		client.CallOptions.ImportIdentityMappings = append(client.CallOptions.ImportIdentityMappings, gax.WithClientLogging(logging))
+		client.CallOptions.PurgeIdentityMappings = append(client.CallOptions.PurgeIdentityMappings, gax.WithClientLogging(logging))
+		client.CallOptions.ListIdentityMappings = append(client.CallOptions.ListIdentityMappings, gax.WithClientLogging(logging))
+		client.CallOptions.ListIdentityMappingStores = append(client.CallOptions.ListIdentityMappingStores, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
@@ -606,7 +606,8 @@ func NewIdentityMappingStoreRESTClient(ctx context.Context, opts ...option.Clien
 	}
 	c.LROClient = &opClient
 
-	return &IdentityMappingStoreClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultIdentityMappingStoreRESTClientOptions() []option.ClientOption {
@@ -1114,6 +1115,7 @@ func (c *identityMappingStoreRESTClient) DeleteIdentityMappingStore(ctx context.
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.discoveryengine.v1beta.IdentityMappingStoreService/DeleteIdentityMappingStore")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/identityMappingStores/*}")
 	}
+	opts = append((*c.CallOptions).DeleteIdentityMappingStore[0:len((*c.CallOptions).DeleteIdentityMappingStore):len((*c.CallOptions).DeleteIdentityMappingStore)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1186,6 +1188,7 @@ func (c *identityMappingStoreRESTClient) ImportIdentityMappings(ctx context.Cont
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.discoveryengine.v1beta.IdentityMappingStoreService/ImportIdentityMappings")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{identity_mapping_store=projects/*/locations/*/identityMappingStores/*}:importIdentityMappings")
 	}
+	opts = append((*c.CallOptions).ImportIdentityMappings[0:len((*c.CallOptions).ImportIdentityMappings):len((*c.CallOptions).ImportIdentityMappings)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1259,6 +1262,7 @@ func (c *identityMappingStoreRESTClient) PurgeIdentityMappings(ctx context.Conte
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.discoveryengine.v1beta.IdentityMappingStoreService/PurgeIdentityMappings")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{identity_mapping_store=projects/*/locations/*/identityMappingStores/*}:purgeIdentityMappings")
 	}
+	opts = append((*c.CallOptions).PurgeIdentityMappings[0:len((*c.CallOptions).PurgeIdentityMappings):len((*c.CallOptions).PurgeIdentityMappings)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1299,6 +1303,11 @@ func (c *identityMappingStoreRESTClient) PurgeIdentityMappings(ctx context.Conte
 
 // ListIdentityMappings lists Identity Mappings in an Identity Mapping Store.
 func (c *identityMappingStoreRESTClient) ListIdentityMappings(ctx context.Context, req *discoveryenginepb.ListIdentityMappingsRequest, opts ...gax.CallOption) *IdentityMappingEntryIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.discoveryengine.v1beta.IdentityMappingStoreService/ListIdentityMappings")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{identity_mapping_store=projects/*/locations/*/identityMappingStores/*}:listIdentityMappings")
+	}
+	opts = append((*c.CallOptions).ListIdentityMappings[0:len((*c.CallOptions).ListIdentityMappings):len((*c.CallOptions).ListIdentityMappings)], opts...)
 	it := &IdentityMappingEntryIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1335,7 +1344,10 @@ func (c *identityMappingStoreRESTClient) ListIdentityMappings(ctx context.Contex
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "identity_mapping_store", url.QueryEscape(req.GetIdentityMappingStore()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1345,6 +1357,7 @@ func (c *identityMappingStoreRESTClient) ListIdentityMappings(ctx context.Contex
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListIdentityMappings")
@@ -1382,6 +1395,11 @@ func (c *identityMappingStoreRESTClient) ListIdentityMappings(ctx context.Contex
 
 // ListIdentityMappingStores lists all Identity Mapping Stores.
 func (c *identityMappingStoreRESTClient) ListIdentityMappingStores(ctx context.Context, req *discoveryenginepb.ListIdentityMappingStoresRequest, opts ...gax.CallOption) *IdentityMappingStoreIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.discoveryengine.v1beta.IdentityMappingStoreService/ListIdentityMappingStores")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*}/identityMappingStores")
+	}
+	opts = append((*c.CallOptions).ListIdentityMappingStores[0:len((*c.CallOptions).ListIdentityMappingStores):len((*c.CallOptions).ListIdentityMappingStores)], opts...)
 	it := &IdentityMappingStoreIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1418,7 +1436,10 @@ func (c *identityMappingStoreRESTClient) ListIdentityMappingStores(ctx context.C
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1428,6 +1449,7 @@ func (c *identityMappingStoreRESTClient) ListIdentityMappingStores(ctx context.C
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListIdentityMappingStores")
@@ -1497,6 +1519,7 @@ func (c *identityMappingStoreRESTClient) CancelOperation(ctx context.Context, re
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/CancelOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/collections/*/dataStores/*/branches/*/operations/*}:cancel")
 	}
+	opts = append((*c.CallOptions).CancelOperation[0:len((*c.CallOptions).CancelOperation):len((*c.CallOptions).CancelOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1574,6 +1597,11 @@ func (c *identityMappingStoreRESTClient) GetOperation(ctx context.Context, req *
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *identityMappingStoreRESTClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/collections/*/dataConnector}/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1616,7 +1644,10 @@ func (c *identityMappingStoreRESTClient) ListOperations(ctx context.Context, req
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1626,6 +1657,7 @@ func (c *identityMappingStoreRESTClient) ListOperations(ctx context.Context, req
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

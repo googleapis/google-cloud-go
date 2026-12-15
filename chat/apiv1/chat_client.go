@@ -3540,11 +3540,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -3561,68 +3561,68 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.CreateMessage = append(callOpts.CreateMessage, gax.WithClientMetrics(metrics))
-		callOpts.ListMessages = append(callOpts.ListMessages, gax.WithClientMetrics(metrics))
-		callOpts.ListMemberships = append(callOpts.ListMemberships, gax.WithClientMetrics(metrics))
-		callOpts.GetMembership = append(callOpts.GetMembership, gax.WithClientMetrics(metrics))
-		callOpts.GetMessage = append(callOpts.GetMessage, gax.WithClientMetrics(metrics))
-		callOpts.UpdateMessage = append(callOpts.UpdateMessage, gax.WithClientMetrics(metrics))
-		callOpts.DeleteMessage = append(callOpts.DeleteMessage, gax.WithClientMetrics(metrics))
-		callOpts.SearchMessages = append(callOpts.SearchMessages, gax.WithClientMetrics(metrics))
-		callOpts.CreateStreamMessage = append(callOpts.CreateStreamMessage, gax.WithClientMetrics(metrics))
-		callOpts.AppendStreamMessageContent = append(callOpts.AppendStreamMessageContent, gax.WithClientMetrics(metrics))
-		callOpts.UpdateStreamMessage = append(callOpts.UpdateStreamMessage, gax.WithClientMetrics(metrics))
-		callOpts.CommitStreamMessage = append(callOpts.CommitStreamMessage, gax.WithClientMetrics(metrics))
-		callOpts.DeleteStreamMessage = append(callOpts.DeleteStreamMessage, gax.WithClientMetrics(metrics))
-		callOpts.GetAttachment = append(callOpts.GetAttachment, gax.WithClientMetrics(metrics))
-		callOpts.UploadAttachment = append(callOpts.UploadAttachment, gax.WithClientMetrics(metrics))
-		callOpts.ListSpaces = append(callOpts.ListSpaces, gax.WithClientMetrics(metrics))
-		callOpts.SearchSpaces = append(callOpts.SearchSpaces, gax.WithClientMetrics(metrics))
-		callOpts.GetSpace = append(callOpts.GetSpace, gax.WithClientMetrics(metrics))
-		callOpts.CreateSpace = append(callOpts.CreateSpace, gax.WithClientMetrics(metrics))
-		callOpts.SetUpSpace = append(callOpts.SetUpSpace, gax.WithClientMetrics(metrics))
-		callOpts.UpdateSpace = append(callOpts.UpdateSpace, gax.WithClientMetrics(metrics))
-		callOpts.DeleteSpace = append(callOpts.DeleteSpace, gax.WithClientMetrics(metrics))
-		callOpts.CompleteImportSpace = append(callOpts.CompleteImportSpace, gax.WithClientMetrics(metrics))
-		callOpts.FindDirectMessage = append(callOpts.FindDirectMessage, gax.WithClientMetrics(metrics))
-		callOpts.FindGroupChats = append(callOpts.FindGroupChats, gax.WithClientMetrics(metrics))
-		callOpts.CreateMembership = append(callOpts.CreateMembership, gax.WithClientMetrics(metrics))
-		callOpts.UpdateMembership = append(callOpts.UpdateMembership, gax.WithClientMetrics(metrics))
-		callOpts.DeleteMembership = append(callOpts.DeleteMembership, gax.WithClientMetrics(metrics))
-		callOpts.CreateReaction = append(callOpts.CreateReaction, gax.WithClientMetrics(metrics))
-		callOpts.ListReactions = append(callOpts.ListReactions, gax.WithClientMetrics(metrics))
-		callOpts.DeleteReaction = append(callOpts.DeleteReaction, gax.WithClientMetrics(metrics))
-		callOpts.ListMessagePins = append(callOpts.ListMessagePins, gax.WithClientMetrics(metrics))
-		callOpts.CreateMessagePin = append(callOpts.CreateMessagePin, gax.WithClientMetrics(metrics))
-		callOpts.DeleteMessagePin = append(callOpts.DeleteMessagePin, gax.WithClientMetrics(metrics))
-		callOpts.CreateCustomEmoji = append(callOpts.CreateCustomEmoji, gax.WithClientMetrics(metrics))
-		callOpts.GetCustomEmoji = append(callOpts.GetCustomEmoji, gax.WithClientMetrics(metrics))
-		callOpts.ListCustomEmojis = append(callOpts.ListCustomEmojis, gax.WithClientMetrics(metrics))
-		callOpts.DeleteCustomEmoji = append(callOpts.DeleteCustomEmoji, gax.WithClientMetrics(metrics))
-		callOpts.GetSpaceReadState = append(callOpts.GetSpaceReadState, gax.WithClientMetrics(metrics))
-		callOpts.UpdateSpaceReadState = append(callOpts.UpdateSpaceReadState, gax.WithClientMetrics(metrics))
-		callOpts.UpdateThreadReadState = append(callOpts.UpdateThreadReadState, gax.WithClientMetrics(metrics))
-		callOpts.GetThreadReadState = append(callOpts.GetThreadReadState, gax.WithClientMetrics(metrics))
-		callOpts.GetThread = append(callOpts.GetThread, gax.WithClientMetrics(metrics))
-		callOpts.UpdateThread = append(callOpts.UpdateThread, gax.WithClientMetrics(metrics))
-		callOpts.ListThreads = append(callOpts.ListThreads, gax.WithClientMetrics(metrics))
-		callOpts.GetAvailability = append(callOpts.GetAvailability, gax.WithClientMetrics(metrics))
-		callOpts.MarkAsActive = append(callOpts.MarkAsActive, gax.WithClientMetrics(metrics))
-		callOpts.MarkAsAway = append(callOpts.MarkAsAway, gax.WithClientMetrics(metrics))
-		callOpts.MarkAsDoNotDisturb = append(callOpts.MarkAsDoNotDisturb, gax.WithClientMetrics(metrics))
-		callOpts.UpdateAvailability = append(callOpts.UpdateAvailability, gax.WithClientMetrics(metrics))
-		callOpts.GetSpaceEvent = append(callOpts.GetSpaceEvent, gax.WithClientMetrics(metrics))
-		callOpts.ListSpaceEvents = append(callOpts.ListSpaceEvents, gax.WithClientMetrics(metrics))
-		callOpts.GetSpaceNotificationSetting = append(callOpts.GetSpaceNotificationSetting, gax.WithClientMetrics(metrics))
-		callOpts.UpdateSpaceNotificationSetting = append(callOpts.UpdateSpaceNotificationSetting, gax.WithClientMetrics(metrics))
-		callOpts.CreateSection = append(callOpts.CreateSection, gax.WithClientMetrics(metrics))
-		callOpts.DeleteSection = append(callOpts.DeleteSection, gax.WithClientMetrics(metrics))
-		callOpts.UpdateSection = append(callOpts.UpdateSection, gax.WithClientMetrics(metrics))
-		callOpts.ListSections = append(callOpts.ListSections, gax.WithClientMetrics(metrics))
-		callOpts.PositionSection = append(callOpts.PositionSection, gax.WithClientMetrics(metrics))
-		callOpts.ListSectionItems = append(callOpts.ListSectionItems, gax.WithClientMetrics(metrics))
-		callOpts.MoveSectionItem = append(callOpts.MoveSectionItem, gax.WithClientMetrics(metrics))
-		callOpts.ReplaceMessageCards = append(callOpts.ReplaceMessageCards, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateMessage = append(client.CallOptions.CreateMessage, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListMessages = append(client.CallOptions.ListMessages, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListMemberships = append(client.CallOptions.ListMemberships, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetMembership = append(client.CallOptions.GetMembership, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetMessage = append(client.CallOptions.GetMessage, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateMessage = append(client.CallOptions.UpdateMessage, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteMessage = append(client.CallOptions.DeleteMessage, gax.WithClientMetrics(metrics))
+		client.CallOptions.SearchMessages = append(client.CallOptions.SearchMessages, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateStreamMessage = append(client.CallOptions.CreateStreamMessage, gax.WithClientMetrics(metrics))
+		client.CallOptions.AppendStreamMessageContent = append(client.CallOptions.AppendStreamMessageContent, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateStreamMessage = append(client.CallOptions.UpdateStreamMessage, gax.WithClientMetrics(metrics))
+		client.CallOptions.CommitStreamMessage = append(client.CallOptions.CommitStreamMessage, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteStreamMessage = append(client.CallOptions.DeleteStreamMessage, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetAttachment = append(client.CallOptions.GetAttachment, gax.WithClientMetrics(metrics))
+		client.CallOptions.UploadAttachment = append(client.CallOptions.UploadAttachment, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListSpaces = append(client.CallOptions.ListSpaces, gax.WithClientMetrics(metrics))
+		client.CallOptions.SearchSpaces = append(client.CallOptions.SearchSpaces, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetSpace = append(client.CallOptions.GetSpace, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateSpace = append(client.CallOptions.CreateSpace, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetUpSpace = append(client.CallOptions.SetUpSpace, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateSpace = append(client.CallOptions.UpdateSpace, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteSpace = append(client.CallOptions.DeleteSpace, gax.WithClientMetrics(metrics))
+		client.CallOptions.CompleteImportSpace = append(client.CallOptions.CompleteImportSpace, gax.WithClientMetrics(metrics))
+		client.CallOptions.FindDirectMessage = append(client.CallOptions.FindDirectMessage, gax.WithClientMetrics(metrics))
+		client.CallOptions.FindGroupChats = append(client.CallOptions.FindGroupChats, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateMembership = append(client.CallOptions.CreateMembership, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateMembership = append(client.CallOptions.UpdateMembership, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteMembership = append(client.CallOptions.DeleteMembership, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateReaction = append(client.CallOptions.CreateReaction, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListReactions = append(client.CallOptions.ListReactions, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteReaction = append(client.CallOptions.DeleteReaction, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListMessagePins = append(client.CallOptions.ListMessagePins, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateMessagePin = append(client.CallOptions.CreateMessagePin, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteMessagePin = append(client.CallOptions.DeleteMessagePin, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateCustomEmoji = append(client.CallOptions.CreateCustomEmoji, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetCustomEmoji = append(client.CallOptions.GetCustomEmoji, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListCustomEmojis = append(client.CallOptions.ListCustomEmojis, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteCustomEmoji = append(client.CallOptions.DeleteCustomEmoji, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetSpaceReadState = append(client.CallOptions.GetSpaceReadState, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateSpaceReadState = append(client.CallOptions.UpdateSpaceReadState, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateThreadReadState = append(client.CallOptions.UpdateThreadReadState, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetThreadReadState = append(client.CallOptions.GetThreadReadState, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetThread = append(client.CallOptions.GetThread, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateThread = append(client.CallOptions.UpdateThread, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListThreads = append(client.CallOptions.ListThreads, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetAvailability = append(client.CallOptions.GetAvailability, gax.WithClientMetrics(metrics))
+		client.CallOptions.MarkAsActive = append(client.CallOptions.MarkAsActive, gax.WithClientMetrics(metrics))
+		client.CallOptions.MarkAsAway = append(client.CallOptions.MarkAsAway, gax.WithClientMetrics(metrics))
+		client.CallOptions.MarkAsDoNotDisturb = append(client.CallOptions.MarkAsDoNotDisturb, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateAvailability = append(client.CallOptions.UpdateAvailability, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetSpaceEvent = append(client.CallOptions.GetSpaceEvent, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListSpaceEvents = append(client.CallOptions.ListSpaceEvents, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetSpaceNotificationSetting = append(client.CallOptions.GetSpaceNotificationSetting, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateSpaceNotificationSetting = append(client.CallOptions.UpdateSpaceNotificationSetting, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateSection = append(client.CallOptions.CreateSection, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteSection = append(client.CallOptions.DeleteSection, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateSection = append(client.CallOptions.UpdateSection, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListSections = append(client.CallOptions.ListSections, gax.WithClientMetrics(metrics))
+		client.CallOptions.PositionSection = append(client.CallOptions.PositionSection, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListSectionItems = append(client.CallOptions.ListSectionItems, gax.WithClientMetrics(metrics))
+		client.CallOptions.MoveSectionItem = append(client.CallOptions.MoveSectionItem, gax.WithClientMetrics(metrics))
+		client.CallOptions.ReplaceMessageCards = append(client.CallOptions.ReplaceMessageCards, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -3635,68 +3635,68 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.CreateMessage = append(callOpts.CreateMessage, gax.WithClientTracing(tracing))
-		callOpts.ListMessages = append(callOpts.ListMessages, gax.WithClientTracing(tracing))
-		callOpts.ListMemberships = append(callOpts.ListMemberships, gax.WithClientTracing(tracing))
-		callOpts.GetMembership = append(callOpts.GetMembership, gax.WithClientTracing(tracing))
-		callOpts.GetMessage = append(callOpts.GetMessage, gax.WithClientTracing(tracing))
-		callOpts.UpdateMessage = append(callOpts.UpdateMessage, gax.WithClientTracing(tracing))
-		callOpts.DeleteMessage = append(callOpts.DeleteMessage, gax.WithClientTracing(tracing))
-		callOpts.SearchMessages = append(callOpts.SearchMessages, gax.WithClientTracing(tracing))
-		callOpts.CreateStreamMessage = append(callOpts.CreateStreamMessage, gax.WithClientTracing(tracing))
-		callOpts.AppendStreamMessageContent = append(callOpts.AppendStreamMessageContent, gax.WithClientTracing(tracing))
-		callOpts.UpdateStreamMessage = append(callOpts.UpdateStreamMessage, gax.WithClientTracing(tracing))
-		callOpts.CommitStreamMessage = append(callOpts.CommitStreamMessage, gax.WithClientTracing(tracing))
-		callOpts.DeleteStreamMessage = append(callOpts.DeleteStreamMessage, gax.WithClientTracing(tracing))
-		callOpts.GetAttachment = append(callOpts.GetAttachment, gax.WithClientTracing(tracing))
-		callOpts.UploadAttachment = append(callOpts.UploadAttachment, gax.WithClientTracing(tracing))
-		callOpts.ListSpaces = append(callOpts.ListSpaces, gax.WithClientTracing(tracing))
-		callOpts.SearchSpaces = append(callOpts.SearchSpaces, gax.WithClientTracing(tracing))
-		callOpts.GetSpace = append(callOpts.GetSpace, gax.WithClientTracing(tracing))
-		callOpts.CreateSpace = append(callOpts.CreateSpace, gax.WithClientTracing(tracing))
-		callOpts.SetUpSpace = append(callOpts.SetUpSpace, gax.WithClientTracing(tracing))
-		callOpts.UpdateSpace = append(callOpts.UpdateSpace, gax.WithClientTracing(tracing))
-		callOpts.DeleteSpace = append(callOpts.DeleteSpace, gax.WithClientTracing(tracing))
-		callOpts.CompleteImportSpace = append(callOpts.CompleteImportSpace, gax.WithClientTracing(tracing))
-		callOpts.FindDirectMessage = append(callOpts.FindDirectMessage, gax.WithClientTracing(tracing))
-		callOpts.FindGroupChats = append(callOpts.FindGroupChats, gax.WithClientTracing(tracing))
-		callOpts.CreateMembership = append(callOpts.CreateMembership, gax.WithClientTracing(tracing))
-		callOpts.UpdateMembership = append(callOpts.UpdateMembership, gax.WithClientTracing(tracing))
-		callOpts.DeleteMembership = append(callOpts.DeleteMembership, gax.WithClientTracing(tracing))
-		callOpts.CreateReaction = append(callOpts.CreateReaction, gax.WithClientTracing(tracing))
-		callOpts.ListReactions = append(callOpts.ListReactions, gax.WithClientTracing(tracing))
-		callOpts.DeleteReaction = append(callOpts.DeleteReaction, gax.WithClientTracing(tracing))
-		callOpts.ListMessagePins = append(callOpts.ListMessagePins, gax.WithClientTracing(tracing))
-		callOpts.CreateMessagePin = append(callOpts.CreateMessagePin, gax.WithClientTracing(tracing))
-		callOpts.DeleteMessagePin = append(callOpts.DeleteMessagePin, gax.WithClientTracing(tracing))
-		callOpts.CreateCustomEmoji = append(callOpts.CreateCustomEmoji, gax.WithClientTracing(tracing))
-		callOpts.GetCustomEmoji = append(callOpts.GetCustomEmoji, gax.WithClientTracing(tracing))
-		callOpts.ListCustomEmojis = append(callOpts.ListCustomEmojis, gax.WithClientTracing(tracing))
-		callOpts.DeleteCustomEmoji = append(callOpts.DeleteCustomEmoji, gax.WithClientTracing(tracing))
-		callOpts.GetSpaceReadState = append(callOpts.GetSpaceReadState, gax.WithClientTracing(tracing))
-		callOpts.UpdateSpaceReadState = append(callOpts.UpdateSpaceReadState, gax.WithClientTracing(tracing))
-		callOpts.UpdateThreadReadState = append(callOpts.UpdateThreadReadState, gax.WithClientTracing(tracing))
-		callOpts.GetThreadReadState = append(callOpts.GetThreadReadState, gax.WithClientTracing(tracing))
-		callOpts.GetThread = append(callOpts.GetThread, gax.WithClientTracing(tracing))
-		callOpts.UpdateThread = append(callOpts.UpdateThread, gax.WithClientTracing(tracing))
-		callOpts.ListThreads = append(callOpts.ListThreads, gax.WithClientTracing(tracing))
-		callOpts.GetAvailability = append(callOpts.GetAvailability, gax.WithClientTracing(tracing))
-		callOpts.MarkAsActive = append(callOpts.MarkAsActive, gax.WithClientTracing(tracing))
-		callOpts.MarkAsAway = append(callOpts.MarkAsAway, gax.WithClientTracing(tracing))
-		callOpts.MarkAsDoNotDisturb = append(callOpts.MarkAsDoNotDisturb, gax.WithClientTracing(tracing))
-		callOpts.UpdateAvailability = append(callOpts.UpdateAvailability, gax.WithClientTracing(tracing))
-		callOpts.GetSpaceEvent = append(callOpts.GetSpaceEvent, gax.WithClientTracing(tracing))
-		callOpts.ListSpaceEvents = append(callOpts.ListSpaceEvents, gax.WithClientTracing(tracing))
-		callOpts.GetSpaceNotificationSetting = append(callOpts.GetSpaceNotificationSetting, gax.WithClientTracing(tracing))
-		callOpts.UpdateSpaceNotificationSetting = append(callOpts.UpdateSpaceNotificationSetting, gax.WithClientTracing(tracing))
-		callOpts.CreateSection = append(callOpts.CreateSection, gax.WithClientTracing(tracing))
-		callOpts.DeleteSection = append(callOpts.DeleteSection, gax.WithClientTracing(tracing))
-		callOpts.UpdateSection = append(callOpts.UpdateSection, gax.WithClientTracing(tracing))
-		callOpts.ListSections = append(callOpts.ListSections, gax.WithClientTracing(tracing))
-		callOpts.PositionSection = append(callOpts.PositionSection, gax.WithClientTracing(tracing))
-		callOpts.ListSectionItems = append(callOpts.ListSectionItems, gax.WithClientTracing(tracing))
-		callOpts.MoveSectionItem = append(callOpts.MoveSectionItem, gax.WithClientTracing(tracing))
-		callOpts.ReplaceMessageCards = append(callOpts.ReplaceMessageCards, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateMessage = append(client.CallOptions.CreateMessage, gax.WithClientTracing(tracing))
+		client.CallOptions.ListMessages = append(client.CallOptions.ListMessages, gax.WithClientTracing(tracing))
+		client.CallOptions.ListMemberships = append(client.CallOptions.ListMemberships, gax.WithClientTracing(tracing))
+		client.CallOptions.GetMembership = append(client.CallOptions.GetMembership, gax.WithClientTracing(tracing))
+		client.CallOptions.GetMessage = append(client.CallOptions.GetMessage, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateMessage = append(client.CallOptions.UpdateMessage, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteMessage = append(client.CallOptions.DeleteMessage, gax.WithClientTracing(tracing))
+		client.CallOptions.SearchMessages = append(client.CallOptions.SearchMessages, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateStreamMessage = append(client.CallOptions.CreateStreamMessage, gax.WithClientTracing(tracing))
+		client.CallOptions.AppendStreamMessageContent = append(client.CallOptions.AppendStreamMessageContent, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateStreamMessage = append(client.CallOptions.UpdateStreamMessage, gax.WithClientTracing(tracing))
+		client.CallOptions.CommitStreamMessage = append(client.CallOptions.CommitStreamMessage, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteStreamMessage = append(client.CallOptions.DeleteStreamMessage, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAttachment = append(client.CallOptions.GetAttachment, gax.WithClientTracing(tracing))
+		client.CallOptions.UploadAttachment = append(client.CallOptions.UploadAttachment, gax.WithClientTracing(tracing))
+		client.CallOptions.ListSpaces = append(client.CallOptions.ListSpaces, gax.WithClientTracing(tracing))
+		client.CallOptions.SearchSpaces = append(client.CallOptions.SearchSpaces, gax.WithClientTracing(tracing))
+		client.CallOptions.GetSpace = append(client.CallOptions.GetSpace, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateSpace = append(client.CallOptions.CreateSpace, gax.WithClientTracing(tracing))
+		client.CallOptions.SetUpSpace = append(client.CallOptions.SetUpSpace, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateSpace = append(client.CallOptions.UpdateSpace, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteSpace = append(client.CallOptions.DeleteSpace, gax.WithClientTracing(tracing))
+		client.CallOptions.CompleteImportSpace = append(client.CallOptions.CompleteImportSpace, gax.WithClientTracing(tracing))
+		client.CallOptions.FindDirectMessage = append(client.CallOptions.FindDirectMessage, gax.WithClientTracing(tracing))
+		client.CallOptions.FindGroupChats = append(client.CallOptions.FindGroupChats, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateMembership = append(client.CallOptions.CreateMembership, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateMembership = append(client.CallOptions.UpdateMembership, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteMembership = append(client.CallOptions.DeleteMembership, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateReaction = append(client.CallOptions.CreateReaction, gax.WithClientTracing(tracing))
+		client.CallOptions.ListReactions = append(client.CallOptions.ListReactions, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteReaction = append(client.CallOptions.DeleteReaction, gax.WithClientTracing(tracing))
+		client.CallOptions.ListMessagePins = append(client.CallOptions.ListMessagePins, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateMessagePin = append(client.CallOptions.CreateMessagePin, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteMessagePin = append(client.CallOptions.DeleteMessagePin, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateCustomEmoji = append(client.CallOptions.CreateCustomEmoji, gax.WithClientTracing(tracing))
+		client.CallOptions.GetCustomEmoji = append(client.CallOptions.GetCustomEmoji, gax.WithClientTracing(tracing))
+		client.CallOptions.ListCustomEmojis = append(client.CallOptions.ListCustomEmojis, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteCustomEmoji = append(client.CallOptions.DeleteCustomEmoji, gax.WithClientTracing(tracing))
+		client.CallOptions.GetSpaceReadState = append(client.CallOptions.GetSpaceReadState, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateSpaceReadState = append(client.CallOptions.UpdateSpaceReadState, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateThreadReadState = append(client.CallOptions.UpdateThreadReadState, gax.WithClientTracing(tracing))
+		client.CallOptions.GetThreadReadState = append(client.CallOptions.GetThreadReadState, gax.WithClientTracing(tracing))
+		client.CallOptions.GetThread = append(client.CallOptions.GetThread, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateThread = append(client.CallOptions.UpdateThread, gax.WithClientTracing(tracing))
+		client.CallOptions.ListThreads = append(client.CallOptions.ListThreads, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAvailability = append(client.CallOptions.GetAvailability, gax.WithClientTracing(tracing))
+		client.CallOptions.MarkAsActive = append(client.CallOptions.MarkAsActive, gax.WithClientTracing(tracing))
+		client.CallOptions.MarkAsAway = append(client.CallOptions.MarkAsAway, gax.WithClientTracing(tracing))
+		client.CallOptions.MarkAsDoNotDisturb = append(client.CallOptions.MarkAsDoNotDisturb, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateAvailability = append(client.CallOptions.UpdateAvailability, gax.WithClientTracing(tracing))
+		client.CallOptions.GetSpaceEvent = append(client.CallOptions.GetSpaceEvent, gax.WithClientTracing(tracing))
+		client.CallOptions.ListSpaceEvents = append(client.CallOptions.ListSpaceEvents, gax.WithClientTracing(tracing))
+		client.CallOptions.GetSpaceNotificationSetting = append(client.CallOptions.GetSpaceNotificationSetting, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateSpaceNotificationSetting = append(client.CallOptions.UpdateSpaceNotificationSetting, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateSection = append(client.CallOptions.CreateSection, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteSection = append(client.CallOptions.DeleteSection, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateSection = append(client.CallOptions.UpdateSection, gax.WithClientTracing(tracing))
+		client.CallOptions.ListSections = append(client.CallOptions.ListSections, gax.WithClientTracing(tracing))
+		client.CallOptions.PositionSection = append(client.CallOptions.PositionSection, gax.WithClientTracing(tracing))
+		client.CallOptions.ListSectionItems = append(client.CallOptions.ListSectionItems, gax.WithClientTracing(tracing))
+		client.CallOptions.MoveSectionItem = append(client.CallOptions.MoveSectionItem, gax.WithClientTracing(tracing))
+		client.CallOptions.ReplaceMessageCards = append(client.CallOptions.ReplaceMessageCards, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -3710,71 +3710,72 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.CreateMessage = append(callOpts.CreateMessage, gax.WithClientLogging(logging))
-		callOpts.ListMessages = append(callOpts.ListMessages, gax.WithClientLogging(logging))
-		callOpts.ListMemberships = append(callOpts.ListMemberships, gax.WithClientLogging(logging))
-		callOpts.GetMembership = append(callOpts.GetMembership, gax.WithClientLogging(logging))
-		callOpts.GetMessage = append(callOpts.GetMessage, gax.WithClientLogging(logging))
-		callOpts.UpdateMessage = append(callOpts.UpdateMessage, gax.WithClientLogging(logging))
-		callOpts.DeleteMessage = append(callOpts.DeleteMessage, gax.WithClientLogging(logging))
-		callOpts.SearchMessages = append(callOpts.SearchMessages, gax.WithClientLogging(logging))
-		callOpts.CreateStreamMessage = append(callOpts.CreateStreamMessage, gax.WithClientLogging(logging))
-		callOpts.AppendStreamMessageContent = append(callOpts.AppendStreamMessageContent, gax.WithClientLogging(logging))
-		callOpts.UpdateStreamMessage = append(callOpts.UpdateStreamMessage, gax.WithClientLogging(logging))
-		callOpts.CommitStreamMessage = append(callOpts.CommitStreamMessage, gax.WithClientLogging(logging))
-		callOpts.DeleteStreamMessage = append(callOpts.DeleteStreamMessage, gax.WithClientLogging(logging))
-		callOpts.GetAttachment = append(callOpts.GetAttachment, gax.WithClientLogging(logging))
-		callOpts.UploadAttachment = append(callOpts.UploadAttachment, gax.WithClientLogging(logging))
-		callOpts.ListSpaces = append(callOpts.ListSpaces, gax.WithClientLogging(logging))
-		callOpts.SearchSpaces = append(callOpts.SearchSpaces, gax.WithClientLogging(logging))
-		callOpts.GetSpace = append(callOpts.GetSpace, gax.WithClientLogging(logging))
-		callOpts.CreateSpace = append(callOpts.CreateSpace, gax.WithClientLogging(logging))
-		callOpts.SetUpSpace = append(callOpts.SetUpSpace, gax.WithClientLogging(logging))
-		callOpts.UpdateSpace = append(callOpts.UpdateSpace, gax.WithClientLogging(logging))
-		callOpts.DeleteSpace = append(callOpts.DeleteSpace, gax.WithClientLogging(logging))
-		callOpts.CompleteImportSpace = append(callOpts.CompleteImportSpace, gax.WithClientLogging(logging))
-		callOpts.FindDirectMessage = append(callOpts.FindDirectMessage, gax.WithClientLogging(logging))
-		callOpts.FindGroupChats = append(callOpts.FindGroupChats, gax.WithClientLogging(logging))
-		callOpts.CreateMembership = append(callOpts.CreateMembership, gax.WithClientLogging(logging))
-		callOpts.UpdateMembership = append(callOpts.UpdateMembership, gax.WithClientLogging(logging))
-		callOpts.DeleteMembership = append(callOpts.DeleteMembership, gax.WithClientLogging(logging))
-		callOpts.CreateReaction = append(callOpts.CreateReaction, gax.WithClientLogging(logging))
-		callOpts.ListReactions = append(callOpts.ListReactions, gax.WithClientLogging(logging))
-		callOpts.DeleteReaction = append(callOpts.DeleteReaction, gax.WithClientLogging(logging))
-		callOpts.ListMessagePins = append(callOpts.ListMessagePins, gax.WithClientLogging(logging))
-		callOpts.CreateMessagePin = append(callOpts.CreateMessagePin, gax.WithClientLogging(logging))
-		callOpts.DeleteMessagePin = append(callOpts.DeleteMessagePin, gax.WithClientLogging(logging))
-		callOpts.CreateCustomEmoji = append(callOpts.CreateCustomEmoji, gax.WithClientLogging(logging))
-		callOpts.GetCustomEmoji = append(callOpts.GetCustomEmoji, gax.WithClientLogging(logging))
-		callOpts.ListCustomEmojis = append(callOpts.ListCustomEmojis, gax.WithClientLogging(logging))
-		callOpts.DeleteCustomEmoji = append(callOpts.DeleteCustomEmoji, gax.WithClientLogging(logging))
-		callOpts.GetSpaceReadState = append(callOpts.GetSpaceReadState, gax.WithClientLogging(logging))
-		callOpts.UpdateSpaceReadState = append(callOpts.UpdateSpaceReadState, gax.WithClientLogging(logging))
-		callOpts.UpdateThreadReadState = append(callOpts.UpdateThreadReadState, gax.WithClientLogging(logging))
-		callOpts.GetThreadReadState = append(callOpts.GetThreadReadState, gax.WithClientLogging(logging))
-		callOpts.GetThread = append(callOpts.GetThread, gax.WithClientLogging(logging))
-		callOpts.UpdateThread = append(callOpts.UpdateThread, gax.WithClientLogging(logging))
-		callOpts.ListThreads = append(callOpts.ListThreads, gax.WithClientLogging(logging))
-		callOpts.GetAvailability = append(callOpts.GetAvailability, gax.WithClientLogging(logging))
-		callOpts.MarkAsActive = append(callOpts.MarkAsActive, gax.WithClientLogging(logging))
-		callOpts.MarkAsAway = append(callOpts.MarkAsAway, gax.WithClientLogging(logging))
-		callOpts.MarkAsDoNotDisturb = append(callOpts.MarkAsDoNotDisturb, gax.WithClientLogging(logging))
-		callOpts.UpdateAvailability = append(callOpts.UpdateAvailability, gax.WithClientLogging(logging))
-		callOpts.GetSpaceEvent = append(callOpts.GetSpaceEvent, gax.WithClientLogging(logging))
-		callOpts.ListSpaceEvents = append(callOpts.ListSpaceEvents, gax.WithClientLogging(logging))
-		callOpts.GetSpaceNotificationSetting = append(callOpts.GetSpaceNotificationSetting, gax.WithClientLogging(logging))
-		callOpts.UpdateSpaceNotificationSetting = append(callOpts.UpdateSpaceNotificationSetting, gax.WithClientLogging(logging))
-		callOpts.CreateSection = append(callOpts.CreateSection, gax.WithClientLogging(logging))
-		callOpts.DeleteSection = append(callOpts.DeleteSection, gax.WithClientLogging(logging))
-		callOpts.UpdateSection = append(callOpts.UpdateSection, gax.WithClientLogging(logging))
-		callOpts.ListSections = append(callOpts.ListSections, gax.WithClientLogging(logging))
-		callOpts.PositionSection = append(callOpts.PositionSection, gax.WithClientLogging(logging))
-		callOpts.ListSectionItems = append(callOpts.ListSectionItems, gax.WithClientLogging(logging))
-		callOpts.MoveSectionItem = append(callOpts.MoveSectionItem, gax.WithClientLogging(logging))
-		callOpts.ReplaceMessageCards = append(callOpts.ReplaceMessageCards, gax.WithClientLogging(logging))
+		client.CallOptions.CreateMessage = append(client.CallOptions.CreateMessage, gax.WithClientLogging(logging))
+		client.CallOptions.ListMessages = append(client.CallOptions.ListMessages, gax.WithClientLogging(logging))
+		client.CallOptions.ListMemberships = append(client.CallOptions.ListMemberships, gax.WithClientLogging(logging))
+		client.CallOptions.GetMembership = append(client.CallOptions.GetMembership, gax.WithClientLogging(logging))
+		client.CallOptions.GetMessage = append(client.CallOptions.GetMessage, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateMessage = append(client.CallOptions.UpdateMessage, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteMessage = append(client.CallOptions.DeleteMessage, gax.WithClientLogging(logging))
+		client.CallOptions.SearchMessages = append(client.CallOptions.SearchMessages, gax.WithClientLogging(logging))
+		client.CallOptions.CreateStreamMessage = append(client.CallOptions.CreateStreamMessage, gax.WithClientLogging(logging))
+		client.CallOptions.AppendStreamMessageContent = append(client.CallOptions.AppendStreamMessageContent, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateStreamMessage = append(client.CallOptions.UpdateStreamMessage, gax.WithClientLogging(logging))
+		client.CallOptions.CommitStreamMessage = append(client.CallOptions.CommitStreamMessage, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteStreamMessage = append(client.CallOptions.DeleteStreamMessage, gax.WithClientLogging(logging))
+		client.CallOptions.GetAttachment = append(client.CallOptions.GetAttachment, gax.WithClientLogging(logging))
+		client.CallOptions.UploadAttachment = append(client.CallOptions.UploadAttachment, gax.WithClientLogging(logging))
+		client.CallOptions.ListSpaces = append(client.CallOptions.ListSpaces, gax.WithClientLogging(logging))
+		client.CallOptions.SearchSpaces = append(client.CallOptions.SearchSpaces, gax.WithClientLogging(logging))
+		client.CallOptions.GetSpace = append(client.CallOptions.GetSpace, gax.WithClientLogging(logging))
+		client.CallOptions.CreateSpace = append(client.CallOptions.CreateSpace, gax.WithClientLogging(logging))
+		client.CallOptions.SetUpSpace = append(client.CallOptions.SetUpSpace, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateSpace = append(client.CallOptions.UpdateSpace, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteSpace = append(client.CallOptions.DeleteSpace, gax.WithClientLogging(logging))
+		client.CallOptions.CompleteImportSpace = append(client.CallOptions.CompleteImportSpace, gax.WithClientLogging(logging))
+		client.CallOptions.FindDirectMessage = append(client.CallOptions.FindDirectMessage, gax.WithClientLogging(logging))
+		client.CallOptions.FindGroupChats = append(client.CallOptions.FindGroupChats, gax.WithClientLogging(logging))
+		client.CallOptions.CreateMembership = append(client.CallOptions.CreateMembership, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateMembership = append(client.CallOptions.UpdateMembership, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteMembership = append(client.CallOptions.DeleteMembership, gax.WithClientLogging(logging))
+		client.CallOptions.CreateReaction = append(client.CallOptions.CreateReaction, gax.WithClientLogging(logging))
+		client.CallOptions.ListReactions = append(client.CallOptions.ListReactions, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteReaction = append(client.CallOptions.DeleteReaction, gax.WithClientLogging(logging))
+		client.CallOptions.ListMessagePins = append(client.CallOptions.ListMessagePins, gax.WithClientLogging(logging))
+		client.CallOptions.CreateMessagePin = append(client.CallOptions.CreateMessagePin, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteMessagePin = append(client.CallOptions.DeleteMessagePin, gax.WithClientLogging(logging))
+		client.CallOptions.CreateCustomEmoji = append(client.CallOptions.CreateCustomEmoji, gax.WithClientLogging(logging))
+		client.CallOptions.GetCustomEmoji = append(client.CallOptions.GetCustomEmoji, gax.WithClientLogging(logging))
+		client.CallOptions.ListCustomEmojis = append(client.CallOptions.ListCustomEmojis, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteCustomEmoji = append(client.CallOptions.DeleteCustomEmoji, gax.WithClientLogging(logging))
+		client.CallOptions.GetSpaceReadState = append(client.CallOptions.GetSpaceReadState, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateSpaceReadState = append(client.CallOptions.UpdateSpaceReadState, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateThreadReadState = append(client.CallOptions.UpdateThreadReadState, gax.WithClientLogging(logging))
+		client.CallOptions.GetThreadReadState = append(client.CallOptions.GetThreadReadState, gax.WithClientLogging(logging))
+		client.CallOptions.GetThread = append(client.CallOptions.GetThread, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateThread = append(client.CallOptions.UpdateThread, gax.WithClientLogging(logging))
+		client.CallOptions.ListThreads = append(client.CallOptions.ListThreads, gax.WithClientLogging(logging))
+		client.CallOptions.GetAvailability = append(client.CallOptions.GetAvailability, gax.WithClientLogging(logging))
+		client.CallOptions.MarkAsActive = append(client.CallOptions.MarkAsActive, gax.WithClientLogging(logging))
+		client.CallOptions.MarkAsAway = append(client.CallOptions.MarkAsAway, gax.WithClientLogging(logging))
+		client.CallOptions.MarkAsDoNotDisturb = append(client.CallOptions.MarkAsDoNotDisturb, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateAvailability = append(client.CallOptions.UpdateAvailability, gax.WithClientLogging(logging))
+		client.CallOptions.GetSpaceEvent = append(client.CallOptions.GetSpaceEvent, gax.WithClientLogging(logging))
+		client.CallOptions.ListSpaceEvents = append(client.CallOptions.ListSpaceEvents, gax.WithClientLogging(logging))
+		client.CallOptions.GetSpaceNotificationSetting = append(client.CallOptions.GetSpaceNotificationSetting, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateSpaceNotificationSetting = append(client.CallOptions.UpdateSpaceNotificationSetting, gax.WithClientLogging(logging))
+		client.CallOptions.CreateSection = append(client.CallOptions.CreateSection, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteSection = append(client.CallOptions.DeleteSection, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateSection = append(client.CallOptions.UpdateSection, gax.WithClientLogging(logging))
+		client.CallOptions.ListSections = append(client.CallOptions.ListSections, gax.WithClientLogging(logging))
+		client.CallOptions.PositionSection = append(client.CallOptions.PositionSection, gax.WithClientLogging(logging))
+		client.CallOptions.ListSectionItems = append(client.CallOptions.ListSectionItems, gax.WithClientLogging(logging))
+		client.CallOptions.MoveSectionItem = append(client.CallOptions.MoveSectionItem, gax.WithClientLogging(logging))
+		client.CallOptions.ReplaceMessageCards = append(client.CallOptions.ReplaceMessageCards, gax.WithClientLogging(logging))
 	}
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRESTClientOptions() []option.ClientOption {
@@ -5584,6 +5585,11 @@ func (c *restClient) CreateMessage(ctx context.Context, req *chatpb.CreateMessag
 //	  https://www.googleapis.com/auth/chat.import (import mode spaces
 //	  only)
 func (c *restClient) ListMessages(ctx context.Context, req *chatpb.ListMessagesRequest, opts ...gax.CallOption) *MessageIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.chat.v1.ChatService/ListMessages")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=spaces/*}/messages")
+	}
+	opts = append((*c.CallOptions).ListMessages[0:len((*c.CallOptions).ListMessages):len((*c.CallOptions).ListMessages)], opts...)
 	it := &MessageIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -5632,7 +5638,10 @@ func (c *restClient) ListMessages(ctx context.Context, req *chatpb.ListMessagesR
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -5642,6 +5651,7 @@ func (c *restClient) ListMessages(ctx context.Context, req *chatpb.ListMessagesR
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListMessages")
@@ -5720,6 +5730,11 @@ func (c *restClient) ListMessages(ctx context.Context, req *chatpb.ListMessagesR
 //
 //	    https://www.googleapis.com/auth/chat.admin.memberships
 func (c *restClient) ListMemberships(ctx context.Context, req *chatpb.ListMembershipsRequest, opts ...gax.CallOption) *MembershipIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.chat.v1.ChatService/ListMemberships")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=spaces/*}/members")
+	}
+	opts = append((*c.CallOptions).ListMemberships[0:len((*c.CallOptions).ListMemberships):len((*c.CallOptions).ListMemberships)], opts...)
 	it := &MembershipIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -5768,7 +5783,10 @@ func (c *restClient) ListMemberships(ctx context.Context, req *chatpb.ListMember
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -5778,6 +5796,7 @@ func (c *restClient) ListMemberships(ctx context.Context, req *chatpb.ListMember
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListMemberships")
@@ -6154,6 +6173,7 @@ func (c *restClient) DeleteMessage(ctx context.Context, req *chatpb.DeleteMessag
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.chat.v1.ChatService/DeleteMessage")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=spaces/*/messages/*}")
 	}
+	opts = append((*c.CallOptions).DeleteMessage[0:len((*c.CallOptions).DeleteMessage):len((*c.CallOptions).DeleteMessage)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -6203,6 +6223,11 @@ func (c *restClient) DeleteMessage(ctx context.Context, req *chatpb.DeleteMessag
 //
 //	https://www.googleapis.com/auth/chat.messages
 func (c *restClient) SearchMessages(ctx context.Context, req *chatpb.SearchMessagesRequest, opts ...gax.CallOption) *SearchMessageResultIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.chat.v1.ChatService/SearchMessages")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=spaces/*}/messages:search")
+	}
+	opts = append((*c.CallOptions).SearchMessages[0:len((*c.CallOptions).SearchMessages):len((*c.CallOptions).SearchMessages)], opts...)
 	it := &SearchMessageResultIterator{}
 	req = proto.CloneOf(req)
 	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
@@ -6239,7 +6264,10 @@ func (c *restClient) SearchMessages(ctx context.Context, req *chatpb.SearchMessa
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -6249,6 +6277,7 @@ func (c *restClient) SearchMessages(ctx context.Context, req *chatpb.SearchMessa
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, jsonReq, "SearchMessages")
@@ -6613,6 +6642,7 @@ func (c *restClient) DeleteStreamMessage(ctx context.Context, req *chatpb.Delete
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.chat.v1.ChatService/DeleteStreamMessage")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=spaces/*/streamMessages/*}")
 	}
+	opts = append((*c.CallOptions).DeleteStreamMessage[0:len((*c.CallOptions).DeleteStreamMessage):len((*c.CallOptions).DeleteStreamMessage)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -6823,6 +6853,11 @@ func (c *restClient) UploadAttachment(ctx context.Context, req *chatpb.UploadAtt
 // spaces.search() (at https://developers.google.com/workspace/chat/api/reference/rest/v1/spaces/search)
 // method using Workspace administrator privileges instead.
 func (c *restClient) ListSpaces(ctx context.Context, req *chatpb.ListSpacesRequest, opts ...gax.CallOption) *SpaceIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.chat.v1.ChatService/ListSpaces")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/spaces")
+	}
+	opts = append((*c.CallOptions).ListSpaces[0:len((*c.CallOptions).ListSpaces):len((*c.CallOptions).ListSpaces)], opts...)
 	it := &SpaceIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -6867,6 +6902,7 @@ func (c *restClient) ListSpaces(ctx context.Context, req *chatpb.ListSpacesReque
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListSpaces")
@@ -6931,6 +6967,11 @@ func (c *restClient) ListSpaces(ctx context.Context, req *chatpb.ListSpacesReque
 //
 //	  https://www.googleapis.com/auth/chat.admin.spaces
 func (c *restClient) SearchSpaces(ctx context.Context, req *chatpb.SearchSpacesRequest, opts ...gax.CallOption) *SpaceIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.chat.v1.ChatService/SearchSpaces")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/spaces:search")
+	}
+	opts = append((*c.CallOptions).SearchSpaces[0:len((*c.CallOptions).SearchSpaces):len((*c.CallOptions).SearchSpaces)], opts...)
 	it := &SpaceIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -6979,6 +7020,7 @@ func (c *restClient) SearchSpaces(ctx context.Context, req *chatpb.SearchSpacesR
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "SearchSpaces")
@@ -7516,6 +7558,7 @@ func (c *restClient) DeleteSpace(ctx context.Context, req *chatpb.DeleteSpaceReq
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.chat.v1.ChatService/DeleteSpace")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=spaces/*}")
 	}
+	opts = append((*c.CallOptions).DeleteSpace[0:len((*c.CallOptions).DeleteSpace):len((*c.CallOptions).DeleteSpace)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -7714,6 +7757,11 @@ func (c *restClient) FindDirectMessage(ctx context.Context, req *chatpb.FindDire
 //
 //	https://www.googleapis.com/auth/chat.memberships
 func (c *restClient) FindGroupChats(ctx context.Context, req *chatpb.FindGroupChatsRequest, opts ...gax.CallOption) *SpaceIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.chat.v1.ChatService/FindGroupChats")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/spaces:findGroupChats")
+	}
+	opts = append((*c.CallOptions).FindGroupChats[0:len((*c.CallOptions).FindGroupChats):len((*c.CallOptions).FindGroupChats)], opts...)
 	it := &SpaceIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -7763,6 +7811,7 @@ func (c *restClient) FindGroupChats(ctx context.Context, req *chatpb.FindGroupCh
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "FindGroupChats")
@@ -8225,6 +8274,11 @@ func (c *restClient) CreateReaction(ctx context.Context, req *chatpb.CreateReact
 //
 //	https://www.googleapis.com/auth/chat.messages
 func (c *restClient) ListReactions(ctx context.Context, req *chatpb.ListReactionsRequest, opts ...gax.CallOption) *ReactionIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.chat.v1.ChatService/ListReactions")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=spaces/*/messages/*}/reactions")
+	}
+	opts = append((*c.CallOptions).ListReactions[0:len((*c.CallOptions).ListReactions):len((*c.CallOptions).ListReactions)], opts...)
 	it := &ReactionIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -8264,7 +8318,10 @@ func (c *restClient) ListReactions(ctx context.Context, req *chatpb.ListReaction
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -8274,6 +8331,7 @@ func (c *restClient) ListReactions(ctx context.Context, req *chatpb.ListReaction
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListReactions")
@@ -8350,6 +8408,7 @@ func (c *restClient) DeleteReaction(ctx context.Context, req *chatpb.DeleteReact
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.chat.v1.ChatService/DeleteReaction")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=spaces/*/messages/*/reactions/*}")
 	}
+	opts = append((*c.CallOptions).DeleteReaction[0:len((*c.CallOptions).DeleteReaction):len((*c.CallOptions).DeleteReaction)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -8383,6 +8442,11 @@ func (c *restClient) DeleteReaction(ctx context.Context, req *chatpb.DeleteReact
 //
 //	https://www.googleapis.com/auth/chat.spaces
 func (c *restClient) ListMessagePins(ctx context.Context, req *chatpb.ListMessagePinsRequest, opts ...gax.CallOption) *MessagePinIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.chat.v1.ChatService/ListMessagePins")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=spaces/*}/messagePins")
+	}
+	opts = append((*c.CallOptions).ListMessagePins[0:len((*c.CallOptions).ListMessagePins):len((*c.CallOptions).ListMessagePins)], opts...)
 	it := &MessagePinIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -8419,7 +8483,10 @@ func (c *restClient) ListMessagePins(ctx context.Context, req *chatpb.ListMessag
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -8429,6 +8496,7 @@ func (c *restClient) ListMessagePins(ctx context.Context, req *chatpb.ListMessag
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListMessagePins")
@@ -8576,6 +8644,7 @@ func (c *restClient) DeleteMessagePin(ctx context.Context, req *chatpb.DeleteMes
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.chat.v1.ChatService/DeleteMessagePin")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=spaces/*/messagePins/*}")
 	}
+	opts = append((*c.CallOptions).DeleteMessagePin[0:len((*c.CallOptions).DeleteMessagePin):len((*c.CallOptions).DeleteMessagePin)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -8757,6 +8826,11 @@ func (c *restClient) GetCustomEmoji(ctx context.Context, req *chatpb.GetCustomEm
 //
 //	https://www.googleapis.com/auth/chat.customemojis
 func (c *restClient) ListCustomEmojis(ctx context.Context, req *chatpb.ListCustomEmojisRequest, opts ...gax.CallOption) *CustomEmojiIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.chat.v1.ChatService/ListCustomEmojis")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/customEmojis")
+	}
+	opts = append((*c.CallOptions).ListCustomEmojis[0:len((*c.CallOptions).ListCustomEmojis):len((*c.CallOptions).ListCustomEmojis)], opts...)
 	it := &CustomEmojiIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -8801,6 +8875,7 @@ func (c *restClient) ListCustomEmojis(ctx context.Context, req *chatpb.ListCusto
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListCustomEmojis")
@@ -8882,6 +8957,7 @@ func (c *restClient) DeleteCustomEmoji(ctx context.Context, req *chatpb.DeleteCu
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.chat.v1.ChatService/DeleteCustomEmoji")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=customEmojis/*}")
 	}
+	opts = append((*c.CallOptions).DeleteCustomEmoji[0:len((*c.CallOptions).DeleteCustomEmoji):len((*c.CallOptions).DeleteCustomEmoji)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -9374,6 +9450,11 @@ func (c *restClient) UpdateThread(ctx context.Context, req *chatpb.UpdateThreadR
 // Only supported in 1:1 App DM spaces. Calls in other space types or using
 // user authentication will return an error.
 func (c *restClient) ListThreads(ctx context.Context, req *chatpb.ListThreadsRequest, opts ...gax.CallOption) *ThreadIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.chat.v1.ChatService/ListThreads")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=spaces/*}/threads")
+	}
+	opts = append((*c.CallOptions).ListThreads[0:len((*c.CallOptions).ListThreads):len((*c.CallOptions).ListThreads)], opts...)
 	it := &ThreadIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -9410,7 +9491,10 @@ func (c *restClient) ListThreads(ctx context.Context, req *chatpb.ListThreadsReq
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -9420,6 +9504,7 @@ func (c *restClient) ListThreads(ctx context.Context, req *chatpb.ListThreadsReq
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListThreads")
@@ -10016,6 +10101,11 @@ func (c *restClient) GetSpaceEvent(ctx context.Context, req *chatpb.GetSpaceEven
 // For an example, see List events from a Google Chat
 // space (at https://developers.google.com/workspace/chat/list-space-events).
 func (c *restClient) ListSpaceEvents(ctx context.Context, req *chatpb.ListSpaceEventsRequest, opts ...gax.CallOption) *SpaceEventIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.chat.v1.ChatService/ListSpaceEvents")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=spaces/*}/spaceEvents")
+	}
+	opts = append((*c.CallOptions).ListSpaceEvents[0:len((*c.CallOptions).ListSpaceEvents):len((*c.CallOptions).ListSpaceEvents)], opts...)
 	it := &SpaceEventIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -10053,7 +10143,10 @@ func (c *restClient) ListSpaceEvents(ctx context.Context, req *chatpb.ListSpaceE
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -10063,6 +10156,7 @@ func (c *restClient) ListSpaceEvents(ctx context.Context, req *chatpb.ListSpaceE
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListSpaceEvents")
@@ -10366,6 +10460,7 @@ func (c *restClient) DeleteSection(ctx context.Context, req *chatpb.DeleteSectio
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.chat.v1.ChatService/DeleteSection")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=users/*/sections/*}")
 	}
+	opts = append((*c.CallOptions).DeleteSection[0:len((*c.CallOptions).DeleteSection):len((*c.CallOptions).DeleteSection)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -10478,6 +10573,11 @@ func (c *restClient) UpdateSection(ctx context.Context, req *chatpb.UpdateSectio
 //
 //	https://www.googleapis.com/auth/chat.users.sections.readonly
 func (c *restClient) ListSections(ctx context.Context, req *chatpb.ListSectionsRequest, opts ...gax.CallOption) *SectionIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.chat.v1.ChatService/ListSections")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=users/*}/sections")
+	}
+	opts = append((*c.CallOptions).ListSections[0:len((*c.CallOptions).ListSections):len((*c.CallOptions).ListSections)], opts...)
 	it := &SectionIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -10514,7 +10614,10 @@ func (c *restClient) ListSections(ctx context.Context, req *chatpb.ListSectionsR
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -10524,6 +10627,7 @@ func (c *restClient) ListSections(ctx context.Context, req *chatpb.ListSectionsR
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListSections")
@@ -10646,6 +10750,11 @@ func (c *restClient) PositionSection(ctx context.Context, req *chatpb.PositionSe
 //
 //	https://www.googleapis.com/auth/chat.users.sections.readonly
 func (c *restClient) ListSectionItems(ctx context.Context, req *chatpb.ListSectionItemsRequest, opts ...gax.CallOption) *SectionItemIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.chat.v1.ChatService/ListSectionItems")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=users/*/sections/*}/items")
+	}
+	opts = append((*c.CallOptions).ListSectionItems[0:len((*c.CallOptions).ListSectionItems):len((*c.CallOptions).ListSectionItems)], opts...)
 	it := &SectionItemIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -10685,7 +10794,10 @@ func (c *restClient) ListSectionItems(ctx context.Context, req *chatpb.ListSecti
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -10695,6 +10807,7 @@ func (c *restClient) ListSectionItems(ctx context.Context, req *chatpb.ListSecti
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListSectionItems")

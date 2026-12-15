@@ -1006,11 +1006,11 @@ func NewMetadataRESTClient(ctx context.Context, opts ...option.ClientOption) (*M
 		return nil, err
 	}
 
-	callOpts := defaultMetadataRESTCallOptions()
+	client := MetadataClient{CallOptions: defaultMetadataRESTCallOptions()}
 	c := &metadataRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -1027,48 +1027,48 @@ func NewMetadataRESTClient(ctx context.Context, opts ...option.ClientOption) (*M
 			}),
 		)
 
-		callOpts.CreateMetadataStore = append(callOpts.CreateMetadataStore, gax.WithClientMetrics(metrics))
-		callOpts.GetMetadataStore = append(callOpts.GetMetadataStore, gax.WithClientMetrics(metrics))
-		callOpts.ListMetadataStores = append(callOpts.ListMetadataStores, gax.WithClientMetrics(metrics))
-		callOpts.DeleteMetadataStore = append(callOpts.DeleteMetadataStore, gax.WithClientMetrics(metrics))
-		callOpts.CreateArtifact = append(callOpts.CreateArtifact, gax.WithClientMetrics(metrics))
-		callOpts.GetArtifact = append(callOpts.GetArtifact, gax.WithClientMetrics(metrics))
-		callOpts.ListArtifacts = append(callOpts.ListArtifacts, gax.WithClientMetrics(metrics))
-		callOpts.UpdateArtifact = append(callOpts.UpdateArtifact, gax.WithClientMetrics(metrics))
-		callOpts.DeleteArtifact = append(callOpts.DeleteArtifact, gax.WithClientMetrics(metrics))
-		callOpts.PurgeArtifacts = append(callOpts.PurgeArtifacts, gax.WithClientMetrics(metrics))
-		callOpts.CreateContext = append(callOpts.CreateContext, gax.WithClientMetrics(metrics))
-		callOpts.GetContext = append(callOpts.GetContext, gax.WithClientMetrics(metrics))
-		callOpts.ListContexts = append(callOpts.ListContexts, gax.WithClientMetrics(metrics))
-		callOpts.UpdateContext = append(callOpts.UpdateContext, gax.WithClientMetrics(metrics))
-		callOpts.DeleteContext = append(callOpts.DeleteContext, gax.WithClientMetrics(metrics))
-		callOpts.PurgeContexts = append(callOpts.PurgeContexts, gax.WithClientMetrics(metrics))
-		callOpts.AddContextArtifactsAndExecutions = append(callOpts.AddContextArtifactsAndExecutions, gax.WithClientMetrics(metrics))
-		callOpts.AddContextChildren = append(callOpts.AddContextChildren, gax.WithClientMetrics(metrics))
-		callOpts.RemoveContextChildren = append(callOpts.RemoveContextChildren, gax.WithClientMetrics(metrics))
-		callOpts.QueryContextLineageSubgraph = append(callOpts.QueryContextLineageSubgraph, gax.WithClientMetrics(metrics))
-		callOpts.CreateExecution = append(callOpts.CreateExecution, gax.WithClientMetrics(metrics))
-		callOpts.GetExecution = append(callOpts.GetExecution, gax.WithClientMetrics(metrics))
-		callOpts.ListExecutions = append(callOpts.ListExecutions, gax.WithClientMetrics(metrics))
-		callOpts.UpdateExecution = append(callOpts.UpdateExecution, gax.WithClientMetrics(metrics))
-		callOpts.DeleteExecution = append(callOpts.DeleteExecution, gax.WithClientMetrics(metrics))
-		callOpts.PurgeExecutions = append(callOpts.PurgeExecutions, gax.WithClientMetrics(metrics))
-		callOpts.AddExecutionEvents = append(callOpts.AddExecutionEvents, gax.WithClientMetrics(metrics))
-		callOpts.QueryExecutionInputsAndOutputs = append(callOpts.QueryExecutionInputsAndOutputs, gax.WithClientMetrics(metrics))
-		callOpts.CreateMetadataSchema = append(callOpts.CreateMetadataSchema, gax.WithClientMetrics(metrics))
-		callOpts.GetMetadataSchema = append(callOpts.GetMetadataSchema, gax.WithClientMetrics(metrics))
-		callOpts.ListMetadataSchemas = append(callOpts.ListMetadataSchemas, gax.WithClientMetrics(metrics))
-		callOpts.QueryArtifactLineageSubgraph = append(callOpts.QueryArtifactLineageSubgraph, gax.WithClientMetrics(metrics))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientMetrics(metrics))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientMetrics(metrics))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientMetrics(metrics))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientMetrics(metrics))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
-		callOpts.WaitOperation = append(callOpts.WaitOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateMetadataStore = append(client.CallOptions.CreateMetadataStore, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetMetadataStore = append(client.CallOptions.GetMetadataStore, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListMetadataStores = append(client.CallOptions.ListMetadataStores, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteMetadataStore = append(client.CallOptions.DeleteMetadataStore, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateArtifact = append(client.CallOptions.CreateArtifact, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetArtifact = append(client.CallOptions.GetArtifact, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListArtifacts = append(client.CallOptions.ListArtifacts, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateArtifact = append(client.CallOptions.UpdateArtifact, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteArtifact = append(client.CallOptions.DeleteArtifact, gax.WithClientMetrics(metrics))
+		client.CallOptions.PurgeArtifacts = append(client.CallOptions.PurgeArtifacts, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateContext = append(client.CallOptions.CreateContext, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetContext = append(client.CallOptions.GetContext, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListContexts = append(client.CallOptions.ListContexts, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateContext = append(client.CallOptions.UpdateContext, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteContext = append(client.CallOptions.DeleteContext, gax.WithClientMetrics(metrics))
+		client.CallOptions.PurgeContexts = append(client.CallOptions.PurgeContexts, gax.WithClientMetrics(metrics))
+		client.CallOptions.AddContextArtifactsAndExecutions = append(client.CallOptions.AddContextArtifactsAndExecutions, gax.WithClientMetrics(metrics))
+		client.CallOptions.AddContextChildren = append(client.CallOptions.AddContextChildren, gax.WithClientMetrics(metrics))
+		client.CallOptions.RemoveContextChildren = append(client.CallOptions.RemoveContextChildren, gax.WithClientMetrics(metrics))
+		client.CallOptions.QueryContextLineageSubgraph = append(client.CallOptions.QueryContextLineageSubgraph, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateExecution = append(client.CallOptions.CreateExecution, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetExecution = append(client.CallOptions.GetExecution, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListExecutions = append(client.CallOptions.ListExecutions, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateExecution = append(client.CallOptions.UpdateExecution, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteExecution = append(client.CallOptions.DeleteExecution, gax.WithClientMetrics(metrics))
+		client.CallOptions.PurgeExecutions = append(client.CallOptions.PurgeExecutions, gax.WithClientMetrics(metrics))
+		client.CallOptions.AddExecutionEvents = append(client.CallOptions.AddExecutionEvents, gax.WithClientMetrics(metrics))
+		client.CallOptions.QueryExecutionInputsAndOutputs = append(client.CallOptions.QueryExecutionInputsAndOutputs, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateMetadataSchema = append(client.CallOptions.CreateMetadataSchema, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetMetadataSchema = append(client.CallOptions.GetMetadataSchema, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListMetadataSchemas = append(client.CallOptions.ListMetadataSchemas, gax.WithClientMetrics(metrics))
+		client.CallOptions.QueryArtifactLineageSubgraph = append(client.CallOptions.QueryArtifactLineageSubgraph, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.WaitOperation = append(client.CallOptions.WaitOperation, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -1081,48 +1081,48 @@ func NewMetadataRESTClient(ctx context.Context, opts ...option.ClientOption) (*M
 			}),
 		)
 
-		callOpts.CreateMetadataStore = append(callOpts.CreateMetadataStore, gax.WithClientTracing(tracing))
-		callOpts.GetMetadataStore = append(callOpts.GetMetadataStore, gax.WithClientTracing(tracing))
-		callOpts.ListMetadataStores = append(callOpts.ListMetadataStores, gax.WithClientTracing(tracing))
-		callOpts.DeleteMetadataStore = append(callOpts.DeleteMetadataStore, gax.WithClientTracing(tracing))
-		callOpts.CreateArtifact = append(callOpts.CreateArtifact, gax.WithClientTracing(tracing))
-		callOpts.GetArtifact = append(callOpts.GetArtifact, gax.WithClientTracing(tracing))
-		callOpts.ListArtifacts = append(callOpts.ListArtifacts, gax.WithClientTracing(tracing))
-		callOpts.UpdateArtifact = append(callOpts.UpdateArtifact, gax.WithClientTracing(tracing))
-		callOpts.DeleteArtifact = append(callOpts.DeleteArtifact, gax.WithClientTracing(tracing))
-		callOpts.PurgeArtifacts = append(callOpts.PurgeArtifacts, gax.WithClientTracing(tracing))
-		callOpts.CreateContext = append(callOpts.CreateContext, gax.WithClientTracing(tracing))
-		callOpts.GetContext = append(callOpts.GetContext, gax.WithClientTracing(tracing))
-		callOpts.ListContexts = append(callOpts.ListContexts, gax.WithClientTracing(tracing))
-		callOpts.UpdateContext = append(callOpts.UpdateContext, gax.WithClientTracing(tracing))
-		callOpts.DeleteContext = append(callOpts.DeleteContext, gax.WithClientTracing(tracing))
-		callOpts.PurgeContexts = append(callOpts.PurgeContexts, gax.WithClientTracing(tracing))
-		callOpts.AddContextArtifactsAndExecutions = append(callOpts.AddContextArtifactsAndExecutions, gax.WithClientTracing(tracing))
-		callOpts.AddContextChildren = append(callOpts.AddContextChildren, gax.WithClientTracing(tracing))
-		callOpts.RemoveContextChildren = append(callOpts.RemoveContextChildren, gax.WithClientTracing(tracing))
-		callOpts.QueryContextLineageSubgraph = append(callOpts.QueryContextLineageSubgraph, gax.WithClientTracing(tracing))
-		callOpts.CreateExecution = append(callOpts.CreateExecution, gax.WithClientTracing(tracing))
-		callOpts.GetExecution = append(callOpts.GetExecution, gax.WithClientTracing(tracing))
-		callOpts.ListExecutions = append(callOpts.ListExecutions, gax.WithClientTracing(tracing))
-		callOpts.UpdateExecution = append(callOpts.UpdateExecution, gax.WithClientTracing(tracing))
-		callOpts.DeleteExecution = append(callOpts.DeleteExecution, gax.WithClientTracing(tracing))
-		callOpts.PurgeExecutions = append(callOpts.PurgeExecutions, gax.WithClientTracing(tracing))
-		callOpts.AddExecutionEvents = append(callOpts.AddExecutionEvents, gax.WithClientTracing(tracing))
-		callOpts.QueryExecutionInputsAndOutputs = append(callOpts.QueryExecutionInputsAndOutputs, gax.WithClientTracing(tracing))
-		callOpts.CreateMetadataSchema = append(callOpts.CreateMetadataSchema, gax.WithClientTracing(tracing))
-		callOpts.GetMetadataSchema = append(callOpts.GetMetadataSchema, gax.WithClientTracing(tracing))
-		callOpts.ListMetadataSchemas = append(callOpts.ListMetadataSchemas, gax.WithClientTracing(tracing))
-		callOpts.QueryArtifactLineageSubgraph = append(callOpts.QueryArtifactLineageSubgraph, gax.WithClientTracing(tracing))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientTracing(tracing))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientTracing(tracing))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientTracing(tracing))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientTracing(tracing))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
-		callOpts.WaitOperation = append(callOpts.WaitOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateMetadataStore = append(client.CallOptions.CreateMetadataStore, gax.WithClientTracing(tracing))
+		client.CallOptions.GetMetadataStore = append(client.CallOptions.GetMetadataStore, gax.WithClientTracing(tracing))
+		client.CallOptions.ListMetadataStores = append(client.CallOptions.ListMetadataStores, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteMetadataStore = append(client.CallOptions.DeleteMetadataStore, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateArtifact = append(client.CallOptions.CreateArtifact, gax.WithClientTracing(tracing))
+		client.CallOptions.GetArtifact = append(client.CallOptions.GetArtifact, gax.WithClientTracing(tracing))
+		client.CallOptions.ListArtifacts = append(client.CallOptions.ListArtifacts, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateArtifact = append(client.CallOptions.UpdateArtifact, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteArtifact = append(client.CallOptions.DeleteArtifact, gax.WithClientTracing(tracing))
+		client.CallOptions.PurgeArtifacts = append(client.CallOptions.PurgeArtifacts, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateContext = append(client.CallOptions.CreateContext, gax.WithClientTracing(tracing))
+		client.CallOptions.GetContext = append(client.CallOptions.GetContext, gax.WithClientTracing(tracing))
+		client.CallOptions.ListContexts = append(client.CallOptions.ListContexts, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateContext = append(client.CallOptions.UpdateContext, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteContext = append(client.CallOptions.DeleteContext, gax.WithClientTracing(tracing))
+		client.CallOptions.PurgeContexts = append(client.CallOptions.PurgeContexts, gax.WithClientTracing(tracing))
+		client.CallOptions.AddContextArtifactsAndExecutions = append(client.CallOptions.AddContextArtifactsAndExecutions, gax.WithClientTracing(tracing))
+		client.CallOptions.AddContextChildren = append(client.CallOptions.AddContextChildren, gax.WithClientTracing(tracing))
+		client.CallOptions.RemoveContextChildren = append(client.CallOptions.RemoveContextChildren, gax.WithClientTracing(tracing))
+		client.CallOptions.QueryContextLineageSubgraph = append(client.CallOptions.QueryContextLineageSubgraph, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateExecution = append(client.CallOptions.CreateExecution, gax.WithClientTracing(tracing))
+		client.CallOptions.GetExecution = append(client.CallOptions.GetExecution, gax.WithClientTracing(tracing))
+		client.CallOptions.ListExecutions = append(client.CallOptions.ListExecutions, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateExecution = append(client.CallOptions.UpdateExecution, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteExecution = append(client.CallOptions.DeleteExecution, gax.WithClientTracing(tracing))
+		client.CallOptions.PurgeExecutions = append(client.CallOptions.PurgeExecutions, gax.WithClientTracing(tracing))
+		client.CallOptions.AddExecutionEvents = append(client.CallOptions.AddExecutionEvents, gax.WithClientTracing(tracing))
+		client.CallOptions.QueryExecutionInputsAndOutputs = append(client.CallOptions.QueryExecutionInputsAndOutputs, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateMetadataSchema = append(client.CallOptions.CreateMetadataSchema, gax.WithClientTracing(tracing))
+		client.CallOptions.GetMetadataSchema = append(client.CallOptions.GetMetadataSchema, gax.WithClientTracing(tracing))
+		client.CallOptions.ListMetadataSchemas = append(client.CallOptions.ListMetadataSchemas, gax.WithClientTracing(tracing))
+		client.CallOptions.QueryArtifactLineageSubgraph = append(client.CallOptions.QueryArtifactLineageSubgraph, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.WaitOperation = append(client.CallOptions.WaitOperation, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -1136,48 +1136,48 @@ func NewMetadataRESTClient(ctx context.Context, opts ...option.ClientOption) (*M
 			}),
 		)
 
-		callOpts.CreateMetadataStore = append(callOpts.CreateMetadataStore, gax.WithClientLogging(logging))
-		callOpts.GetMetadataStore = append(callOpts.GetMetadataStore, gax.WithClientLogging(logging))
-		callOpts.ListMetadataStores = append(callOpts.ListMetadataStores, gax.WithClientLogging(logging))
-		callOpts.DeleteMetadataStore = append(callOpts.DeleteMetadataStore, gax.WithClientLogging(logging))
-		callOpts.CreateArtifact = append(callOpts.CreateArtifact, gax.WithClientLogging(logging))
-		callOpts.GetArtifact = append(callOpts.GetArtifact, gax.WithClientLogging(logging))
-		callOpts.ListArtifacts = append(callOpts.ListArtifacts, gax.WithClientLogging(logging))
-		callOpts.UpdateArtifact = append(callOpts.UpdateArtifact, gax.WithClientLogging(logging))
-		callOpts.DeleteArtifact = append(callOpts.DeleteArtifact, gax.WithClientLogging(logging))
-		callOpts.PurgeArtifacts = append(callOpts.PurgeArtifacts, gax.WithClientLogging(logging))
-		callOpts.CreateContext = append(callOpts.CreateContext, gax.WithClientLogging(logging))
-		callOpts.GetContext = append(callOpts.GetContext, gax.WithClientLogging(logging))
-		callOpts.ListContexts = append(callOpts.ListContexts, gax.WithClientLogging(logging))
-		callOpts.UpdateContext = append(callOpts.UpdateContext, gax.WithClientLogging(logging))
-		callOpts.DeleteContext = append(callOpts.DeleteContext, gax.WithClientLogging(logging))
-		callOpts.PurgeContexts = append(callOpts.PurgeContexts, gax.WithClientLogging(logging))
-		callOpts.AddContextArtifactsAndExecutions = append(callOpts.AddContextArtifactsAndExecutions, gax.WithClientLogging(logging))
-		callOpts.AddContextChildren = append(callOpts.AddContextChildren, gax.WithClientLogging(logging))
-		callOpts.RemoveContextChildren = append(callOpts.RemoveContextChildren, gax.WithClientLogging(logging))
-		callOpts.QueryContextLineageSubgraph = append(callOpts.QueryContextLineageSubgraph, gax.WithClientLogging(logging))
-		callOpts.CreateExecution = append(callOpts.CreateExecution, gax.WithClientLogging(logging))
-		callOpts.GetExecution = append(callOpts.GetExecution, gax.WithClientLogging(logging))
-		callOpts.ListExecutions = append(callOpts.ListExecutions, gax.WithClientLogging(logging))
-		callOpts.UpdateExecution = append(callOpts.UpdateExecution, gax.WithClientLogging(logging))
-		callOpts.DeleteExecution = append(callOpts.DeleteExecution, gax.WithClientLogging(logging))
-		callOpts.PurgeExecutions = append(callOpts.PurgeExecutions, gax.WithClientLogging(logging))
-		callOpts.AddExecutionEvents = append(callOpts.AddExecutionEvents, gax.WithClientLogging(logging))
-		callOpts.QueryExecutionInputsAndOutputs = append(callOpts.QueryExecutionInputsAndOutputs, gax.WithClientLogging(logging))
-		callOpts.CreateMetadataSchema = append(callOpts.CreateMetadataSchema, gax.WithClientLogging(logging))
-		callOpts.GetMetadataSchema = append(callOpts.GetMetadataSchema, gax.WithClientLogging(logging))
-		callOpts.ListMetadataSchemas = append(callOpts.ListMetadataSchemas, gax.WithClientLogging(logging))
-		callOpts.QueryArtifactLineageSubgraph = append(callOpts.QueryArtifactLineageSubgraph, gax.WithClientLogging(logging))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientLogging(logging))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientLogging(logging))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientLogging(logging))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientLogging(logging))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
-		callOpts.WaitOperation = append(callOpts.WaitOperation, gax.WithClientLogging(logging))
+		client.CallOptions.CreateMetadataStore = append(client.CallOptions.CreateMetadataStore, gax.WithClientLogging(logging))
+		client.CallOptions.GetMetadataStore = append(client.CallOptions.GetMetadataStore, gax.WithClientLogging(logging))
+		client.CallOptions.ListMetadataStores = append(client.CallOptions.ListMetadataStores, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteMetadataStore = append(client.CallOptions.DeleteMetadataStore, gax.WithClientLogging(logging))
+		client.CallOptions.CreateArtifact = append(client.CallOptions.CreateArtifact, gax.WithClientLogging(logging))
+		client.CallOptions.GetArtifact = append(client.CallOptions.GetArtifact, gax.WithClientLogging(logging))
+		client.CallOptions.ListArtifacts = append(client.CallOptions.ListArtifacts, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateArtifact = append(client.CallOptions.UpdateArtifact, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteArtifact = append(client.CallOptions.DeleteArtifact, gax.WithClientLogging(logging))
+		client.CallOptions.PurgeArtifacts = append(client.CallOptions.PurgeArtifacts, gax.WithClientLogging(logging))
+		client.CallOptions.CreateContext = append(client.CallOptions.CreateContext, gax.WithClientLogging(logging))
+		client.CallOptions.GetContext = append(client.CallOptions.GetContext, gax.WithClientLogging(logging))
+		client.CallOptions.ListContexts = append(client.CallOptions.ListContexts, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateContext = append(client.CallOptions.UpdateContext, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteContext = append(client.CallOptions.DeleteContext, gax.WithClientLogging(logging))
+		client.CallOptions.PurgeContexts = append(client.CallOptions.PurgeContexts, gax.WithClientLogging(logging))
+		client.CallOptions.AddContextArtifactsAndExecutions = append(client.CallOptions.AddContextArtifactsAndExecutions, gax.WithClientLogging(logging))
+		client.CallOptions.AddContextChildren = append(client.CallOptions.AddContextChildren, gax.WithClientLogging(logging))
+		client.CallOptions.RemoveContextChildren = append(client.CallOptions.RemoveContextChildren, gax.WithClientLogging(logging))
+		client.CallOptions.QueryContextLineageSubgraph = append(client.CallOptions.QueryContextLineageSubgraph, gax.WithClientLogging(logging))
+		client.CallOptions.CreateExecution = append(client.CallOptions.CreateExecution, gax.WithClientLogging(logging))
+		client.CallOptions.GetExecution = append(client.CallOptions.GetExecution, gax.WithClientLogging(logging))
+		client.CallOptions.ListExecutions = append(client.CallOptions.ListExecutions, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateExecution = append(client.CallOptions.UpdateExecution, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteExecution = append(client.CallOptions.DeleteExecution, gax.WithClientLogging(logging))
+		client.CallOptions.PurgeExecutions = append(client.CallOptions.PurgeExecutions, gax.WithClientLogging(logging))
+		client.CallOptions.AddExecutionEvents = append(client.CallOptions.AddExecutionEvents, gax.WithClientLogging(logging))
+		client.CallOptions.QueryExecutionInputsAndOutputs = append(client.CallOptions.QueryExecutionInputsAndOutputs, gax.WithClientLogging(logging))
+		client.CallOptions.CreateMetadataSchema = append(client.CallOptions.CreateMetadataSchema, gax.WithClientLogging(logging))
+		client.CallOptions.GetMetadataSchema = append(client.CallOptions.GetMetadataSchema, gax.WithClientLogging(logging))
+		client.CallOptions.ListMetadataSchemas = append(client.CallOptions.ListMetadataSchemas, gax.WithClientLogging(logging))
+		client.CallOptions.QueryArtifactLineageSubgraph = append(client.CallOptions.QueryArtifactLineageSubgraph, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
+		client.CallOptions.WaitOperation = append(client.CallOptions.WaitOperation, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
@@ -1191,7 +1191,8 @@ func NewMetadataRESTClient(ctx context.Context, opts ...option.ClientOption) (*M
 	}
 	c.LROClient = &opClient
 
-	return &MetadataClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultMetadataRESTClientOptions() []option.ClientOption {
@@ -2387,6 +2388,7 @@ func (c *metadataRESTClient) CreateMetadataStore(ctx context.Context, req *aipla
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.MetadataService/CreateMetadataStore")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*}/metadataStores")
 	}
+	opts = append((*c.CallOptions).CreateMetadataStore[0:len((*c.CallOptions).CreateMetadataStore):len((*c.CallOptions).CreateMetadataStore)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2486,6 +2488,11 @@ func (c *metadataRESTClient) GetMetadataStore(ctx context.Context, req *aiplatfo
 
 // ListMetadataStores lists MetadataStores for a Location.
 func (c *metadataRESTClient) ListMetadataStores(ctx context.Context, req *aiplatformpb.ListMetadataStoresRequest, opts ...gax.CallOption) *MetadataStoreIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.MetadataService/ListMetadataStores")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*}/metadataStores")
+	}
+	opts = append((*c.CallOptions).ListMetadataStores[0:len((*c.CallOptions).ListMetadataStores):len((*c.CallOptions).ListMetadataStores)], opts...)
 	it := &MetadataStoreIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2522,7 +2529,10 @@ func (c *metadataRESTClient) ListMetadataStores(ctx context.Context, req *aiplat
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2532,6 +2542,7 @@ func (c *metadataRESTClient) ListMetadataStores(ctx context.Context, req *aiplat
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListMetadataStores")
@@ -2599,6 +2610,7 @@ func (c *metadataRESTClient) DeleteMetadataStore(ctx context.Context, req *aipla
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.MetadataService/DeleteMetadataStore")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/metadataStores/*}")
 	}
+	opts = append((*c.CallOptions).DeleteMetadataStore[0:len((*c.CallOptions).DeleteMetadataStore):len((*c.CallOptions).DeleteMetadataStore)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2767,6 +2779,11 @@ func (c *metadataRESTClient) GetArtifact(ctx context.Context, req *aiplatformpb.
 
 // ListArtifacts lists Artifacts in the MetadataStore.
 func (c *metadataRESTClient) ListArtifacts(ctx context.Context, req *aiplatformpb.ListArtifactsRequest, opts ...gax.CallOption) *ArtifactIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.MetadataService/ListArtifacts")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*/metadataStores/*}/artifacts")
+	}
+	opts = append((*c.CallOptions).ListArtifacts[0:len((*c.CallOptions).ListArtifacts):len((*c.CallOptions).ListArtifacts)], opts...)
 	it := &ArtifactIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2809,7 +2826,10 @@ func (c *metadataRESTClient) ListArtifacts(ctx context.Context, req *aiplatformp
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2819,6 +2839,7 @@ func (c *metadataRESTClient) ListArtifacts(ctx context.Context, req *aiplatformp
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListArtifacts")
@@ -2961,6 +2982,7 @@ func (c *metadataRESTClient) DeleteArtifact(ctx context.Context, req *aiplatform
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.MetadataService/DeleteArtifact")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/metadataStores/*/artifacts/*}")
 	}
+	opts = append((*c.CallOptions).DeleteArtifact[0:len((*c.CallOptions).DeleteArtifact):len((*c.CallOptions).DeleteArtifact)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3033,6 +3055,7 @@ func (c *metadataRESTClient) PurgeArtifacts(ctx context.Context, req *aiplatform
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.MetadataService/PurgeArtifacts")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*/metadataStores/*}/artifacts:purge")
 	}
+	opts = append((*c.CallOptions).PurgeArtifacts[0:len((*c.CallOptions).PurgeArtifacts):len((*c.CallOptions).PurgeArtifacts)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3201,6 +3224,11 @@ func (c *metadataRESTClient) GetContext(ctx context.Context, req *aiplatformpb.G
 
 // ListContexts lists Contexts on the MetadataStore.
 func (c *metadataRESTClient) ListContexts(ctx context.Context, req *aiplatformpb.ListContextsRequest, opts ...gax.CallOption) *ContextIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.MetadataService/ListContexts")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*/metadataStores/*}/contexts")
+	}
+	opts = append((*c.CallOptions).ListContexts[0:len((*c.CallOptions).ListContexts):len((*c.CallOptions).ListContexts)], opts...)
 	it := &ContextIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3243,7 +3271,10 @@ func (c *metadataRESTClient) ListContexts(ctx context.Context, req *aiplatformpb
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3253,6 +3284,7 @@ func (c *metadataRESTClient) ListContexts(ctx context.Context, req *aiplatformpb
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListContexts")
@@ -3398,6 +3430,7 @@ func (c *metadataRESTClient) DeleteContext(ctx context.Context, req *aiplatformp
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.MetadataService/DeleteContext")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/metadataStores/*/contexts/*}")
 	}
+	opts = append((*c.CallOptions).DeleteContext[0:len((*c.CallOptions).DeleteContext):len((*c.CallOptions).DeleteContext)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3470,6 +3503,7 @@ func (c *metadataRESTClient) PurgeContexts(ctx context.Context, req *aiplatformp
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.MetadataService/PurgeContexts")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*/metadataStores/*}/contexts:purge")
 	}
+	opts = append((*c.CallOptions).PurgeContexts[0:len((*c.CallOptions).PurgeContexts):len((*c.CallOptions).PurgeContexts)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3901,6 +3935,11 @@ func (c *metadataRESTClient) GetExecution(ctx context.Context, req *aiplatformpb
 
 // ListExecutions lists Executions in the MetadataStore.
 func (c *metadataRESTClient) ListExecutions(ctx context.Context, req *aiplatformpb.ListExecutionsRequest, opts ...gax.CallOption) *ExecutionIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.MetadataService/ListExecutions")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*/metadataStores/*}/executions")
+	}
+	opts = append((*c.CallOptions).ListExecutions[0:len((*c.CallOptions).ListExecutions):len((*c.CallOptions).ListExecutions)], opts...)
 	it := &ExecutionIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3943,7 +3982,10 @@ func (c *metadataRESTClient) ListExecutions(ctx context.Context, req *aiplatform
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3953,6 +3995,7 @@ func (c *metadataRESTClient) ListExecutions(ctx context.Context, req *aiplatform
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListExecutions")
@@ -4095,6 +4138,7 @@ func (c *metadataRESTClient) DeleteExecution(ctx context.Context, req *aiplatfor
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.MetadataService/DeleteExecution")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/metadataStores/*/executions/*}")
 	}
+	opts = append((*c.CallOptions).DeleteExecution[0:len((*c.CallOptions).DeleteExecution):len((*c.CallOptions).DeleteExecution)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -4167,6 +4211,7 @@ func (c *metadataRESTClient) PurgeExecutions(ctx context.Context, req *aiplatfor
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.MetadataService/PurgeExecutions")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*/metadataStores/*}/executions:purge")
 	}
+	opts = append((*c.CallOptions).PurgeExecutions[0:len((*c.CallOptions).PurgeExecutions):len((*c.CallOptions).PurgeExecutions)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -4464,6 +4509,11 @@ func (c *metadataRESTClient) GetMetadataSchema(ctx context.Context, req *aiplatf
 
 // ListMetadataSchemas lists MetadataSchemas.
 func (c *metadataRESTClient) ListMetadataSchemas(ctx context.Context, req *aiplatformpb.ListMetadataSchemasRequest, opts ...gax.CallOption) *MetadataSchemaIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.MetadataService/ListMetadataSchemas")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*/metadataStores/*}/metadataSchemas")
+	}
+	opts = append((*c.CallOptions).ListMetadataSchemas[0:len((*c.CallOptions).ListMetadataSchemas):len((*c.CallOptions).ListMetadataSchemas)], opts...)
 	it := &MetadataSchemaIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -4503,7 +4553,10 @@ func (c *metadataRESTClient) ListMetadataSchemas(ctx context.Context, req *aipla
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -4513,6 +4566,7 @@ func (c *metadataRESTClient) ListMetadataSchemas(ctx context.Context, req *aipla
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListMetadataSchemas")
@@ -4675,6 +4729,11 @@ func (c *metadataRESTClient) GetLocation(ctx context.Context, req *locationpb.Ge
 
 // ListLocations lists information about the supported locations for this service.
 func (c *metadataRESTClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.location.Locations/ListLocations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/ui/{name=projects/*}/locations")
+	}
+	opts = append((*c.CallOptions).ListLocations[0:len((*c.CallOptions).ListLocations):len((*c.CallOptions).ListLocations)], opts...)
 	it := &LocationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -4714,7 +4773,10 @@ func (c *metadataRESTClient) ListLocations(ctx context.Context, req *locationpb.
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -4724,6 +4786,7 @@ func (c *metadataRESTClient) ListLocations(ctx context.Context, req *locationpb.
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListLocations")
@@ -4993,6 +5056,7 @@ func (c *metadataRESTClient) CancelOperation(ctx context.Context, req *longrunni
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/CancelOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/ui/{name=projects/*/locations/*/operations/*}:cancel")
 	}
+	opts = append((*c.CallOptions).CancelOperation[0:len((*c.CallOptions).CancelOperation):len((*c.CallOptions).CancelOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -5037,6 +5101,7 @@ func (c *metadataRESTClient) DeleteOperation(ctx context.Context, req *longrunni
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/DeleteOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/ui/{name=projects/*/locations/*/operations/*}")
 	}
+	opts = append((*c.CallOptions).DeleteOperation[0:len((*c.CallOptions).DeleteOperation):len((*c.CallOptions).DeleteOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -5114,6 +5179,11 @@ func (c *metadataRESTClient) GetOperation(ctx context.Context, req *longrunningp
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *metadataRESTClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/ui/{name=projects/*/locations/*}/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -5156,7 +5226,10 @@ func (c *metadataRESTClient) ListOperations(ctx context.Context, req *longrunnin
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -5166,6 +5239,7 @@ func (c *metadataRESTClient) ListOperations(ctx context.Context, req *longrunnin
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

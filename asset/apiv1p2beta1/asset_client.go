@@ -428,11 +428,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -449,12 +449,12 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.CreateFeed = append(callOpts.CreateFeed, gax.WithClientMetrics(metrics))
-		callOpts.GetFeed = append(callOpts.GetFeed, gax.WithClientMetrics(metrics))
-		callOpts.ListFeeds = append(callOpts.ListFeeds, gax.WithClientMetrics(metrics))
-		callOpts.UpdateFeed = append(callOpts.UpdateFeed, gax.WithClientMetrics(metrics))
-		callOpts.DeleteFeed = append(callOpts.DeleteFeed, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateFeed = append(client.CallOptions.CreateFeed, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetFeed = append(client.CallOptions.GetFeed, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListFeeds = append(client.CallOptions.ListFeeds, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateFeed = append(client.CallOptions.UpdateFeed, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteFeed = append(client.CallOptions.DeleteFeed, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -467,12 +467,12 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.CreateFeed = append(callOpts.CreateFeed, gax.WithClientTracing(tracing))
-		callOpts.GetFeed = append(callOpts.GetFeed, gax.WithClientTracing(tracing))
-		callOpts.ListFeeds = append(callOpts.ListFeeds, gax.WithClientTracing(tracing))
-		callOpts.UpdateFeed = append(callOpts.UpdateFeed, gax.WithClientTracing(tracing))
-		callOpts.DeleteFeed = append(callOpts.DeleteFeed, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateFeed = append(client.CallOptions.CreateFeed, gax.WithClientTracing(tracing))
+		client.CallOptions.GetFeed = append(client.CallOptions.GetFeed, gax.WithClientTracing(tracing))
+		client.CallOptions.ListFeeds = append(client.CallOptions.ListFeeds, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateFeed = append(client.CallOptions.UpdateFeed, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteFeed = append(client.CallOptions.DeleteFeed, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -486,15 +486,16 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.CreateFeed = append(callOpts.CreateFeed, gax.WithClientLogging(logging))
-		callOpts.GetFeed = append(callOpts.GetFeed, gax.WithClientLogging(logging))
-		callOpts.ListFeeds = append(callOpts.ListFeeds, gax.WithClientLogging(logging))
-		callOpts.UpdateFeed = append(callOpts.UpdateFeed, gax.WithClientLogging(logging))
-		callOpts.DeleteFeed = append(callOpts.DeleteFeed, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.CreateFeed = append(client.CallOptions.CreateFeed, gax.WithClientLogging(logging))
+		client.CallOptions.GetFeed = append(client.CallOptions.GetFeed, gax.WithClientLogging(logging))
+		client.CallOptions.ListFeeds = append(client.CallOptions.ListFeeds, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateFeed = append(client.CallOptions.UpdateFeed, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteFeed = append(client.CallOptions.DeleteFeed, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
 	}
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRESTClientOptions() []option.ClientOption {
@@ -933,6 +934,7 @@ func (c *restClient) DeleteFeed(ctx context.Context, req *assetpb.DeleteFeedRequ
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.asset.v1p2beta1.AssetService/DeleteFeed")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1p2beta1/{name=*/*/feeds/*}")
 	}
+	opts = append((*c.CallOptions).DeleteFeed[0:len((*c.CallOptions).DeleteFeed):len((*c.CallOptions).DeleteFeed)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path

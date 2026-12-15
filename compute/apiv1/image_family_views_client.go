@@ -146,11 +146,11 @@ func NewImageFamilyViewsRESTClient(ctx context.Context, opts ...option.ClientOpt
 		return nil, err
 	}
 
-	callOpts := defaultImageFamilyViewsRESTCallOptions()
+	client := ImageFamilyViewsClient{CallOptions: defaultImageFamilyViewsRESTCallOptions()}
 	c := &imageFamilyViewsRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -167,7 +167,7 @@ func NewImageFamilyViewsRESTClient(ctx context.Context, opts ...option.ClientOpt
 			}),
 		)
 
-		callOpts.Get = append(callOpts.Get, gax.WithClientMetrics(metrics))
+		client.CallOptions.Get = append(client.CallOptions.Get, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -180,7 +180,7 @@ func NewImageFamilyViewsRESTClient(ctx context.Context, opts ...option.ClientOpt
 			}),
 		)
 
-		callOpts.Get = append(callOpts.Get, gax.WithClientTracing(tracing))
+		client.CallOptions.Get = append(client.CallOptions.Get, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -194,10 +194,11 @@ func NewImageFamilyViewsRESTClient(ctx context.Context, opts ...option.ClientOpt
 			}),
 		)
 
-		callOpts.Get = append(callOpts.Get, gax.WithClientLogging(logging))
+		client.CallOptions.Get = append(client.CallOptions.Get, gax.WithClientLogging(logging))
 	}
 
-	return &ImageFamilyViewsClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultImageFamilyViewsRESTClientOptions() []option.ClientOption {

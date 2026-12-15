@@ -319,11 +319,11 @@ func NewCaseAttachmentRESTClient(ctx context.Context, opts ...option.ClientOptio
 		return nil, err
 	}
 
-	callOpts := defaultCaseAttachmentRESTCallOptions()
+	client := CaseAttachmentClient{CallOptions: defaultCaseAttachmentRESTCallOptions()}
 	c := &caseAttachmentRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -340,8 +340,8 @@ func NewCaseAttachmentRESTClient(ctx context.Context, opts ...option.ClientOptio
 			}),
 		)
 
-		callOpts.ListAttachments = append(callOpts.ListAttachments, gax.WithClientMetrics(metrics))
-		callOpts.GetAttachment = append(callOpts.GetAttachment, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListAttachments = append(client.CallOptions.ListAttachments, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetAttachment = append(client.CallOptions.GetAttachment, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -354,8 +354,8 @@ func NewCaseAttachmentRESTClient(ctx context.Context, opts ...option.ClientOptio
 			}),
 		)
 
-		callOpts.ListAttachments = append(callOpts.ListAttachments, gax.WithClientTracing(tracing))
-		callOpts.GetAttachment = append(callOpts.GetAttachment, gax.WithClientTracing(tracing))
+		client.CallOptions.ListAttachments = append(client.CallOptions.ListAttachments, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAttachment = append(client.CallOptions.GetAttachment, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -369,11 +369,12 @@ func NewCaseAttachmentRESTClient(ctx context.Context, opts ...option.ClientOptio
 			}),
 		)
 
-		callOpts.ListAttachments = append(callOpts.ListAttachments, gax.WithClientLogging(logging))
-		callOpts.GetAttachment = append(callOpts.GetAttachment, gax.WithClientLogging(logging))
+		client.CallOptions.ListAttachments = append(client.CallOptions.ListAttachments, gax.WithClientLogging(logging))
+		client.CallOptions.GetAttachment = append(client.CallOptions.GetAttachment, gax.WithClientLogging(logging))
 	}
 
-	return &CaseAttachmentClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultCaseAttachmentRESTClientOptions() []option.ClientOption {
@@ -485,6 +486,11 @@ func (c *caseAttachmentGRPCClient) GetAttachment(ctx context.Context, req *suppo
 
 // ListAttachments list all the attachments associated with a support case.
 func (c *caseAttachmentRESTClient) ListAttachments(ctx context.Context, req *supportpb.ListAttachmentsRequest, opts ...gax.CallOption) *AttachmentIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.support.v2beta.CaseAttachmentService/ListAttachments")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2beta/{parent=projects/*/cases/*}/attachments")
+	}
+	opts = append((*c.CallOptions).ListAttachments[0:len((*c.CallOptions).ListAttachments):len((*c.CallOptions).ListAttachments)], opts...)
 	it := &AttachmentIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -521,7 +527,10 @@ func (c *caseAttachmentRESTClient) ListAttachments(ctx context.Context, req *sup
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -531,6 +540,7 @@ func (c *caseAttachmentRESTClient) ListAttachments(ctx context.Context, req *sup
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListAttachments")

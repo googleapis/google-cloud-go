@@ -404,11 +404,11 @@ func NewGkeInferenceQuickstartRESTClient(ctx context.Context, opts ...option.Cli
 		return nil, err
 	}
 
-	callOpts := defaultGkeInferenceQuickstartRESTCallOptions()
+	client := GkeInferenceQuickstartClient{CallOptions: defaultGkeInferenceQuickstartRESTCallOptions()}
 	c := &gkeInferenceQuickstartRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -425,12 +425,12 @@ func NewGkeInferenceQuickstartRESTClient(ctx context.Context, opts ...option.Cli
 			}),
 		)
 
-		callOpts.FetchModels = append(callOpts.FetchModels, gax.WithClientMetrics(metrics))
-		callOpts.FetchModelServers = append(callOpts.FetchModelServers, gax.WithClientMetrics(metrics))
-		callOpts.FetchModelServerVersions = append(callOpts.FetchModelServerVersions, gax.WithClientMetrics(metrics))
-		callOpts.FetchProfiles = append(callOpts.FetchProfiles, gax.WithClientMetrics(metrics))
-		callOpts.GenerateOptimizedManifest = append(callOpts.GenerateOptimizedManifest, gax.WithClientMetrics(metrics))
-		callOpts.FetchBenchmarkingData = append(callOpts.FetchBenchmarkingData, gax.WithClientMetrics(metrics))
+		client.CallOptions.FetchModels = append(client.CallOptions.FetchModels, gax.WithClientMetrics(metrics))
+		client.CallOptions.FetchModelServers = append(client.CallOptions.FetchModelServers, gax.WithClientMetrics(metrics))
+		client.CallOptions.FetchModelServerVersions = append(client.CallOptions.FetchModelServerVersions, gax.WithClientMetrics(metrics))
+		client.CallOptions.FetchProfiles = append(client.CallOptions.FetchProfiles, gax.WithClientMetrics(metrics))
+		client.CallOptions.GenerateOptimizedManifest = append(client.CallOptions.GenerateOptimizedManifest, gax.WithClientMetrics(metrics))
+		client.CallOptions.FetchBenchmarkingData = append(client.CallOptions.FetchBenchmarkingData, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -443,12 +443,12 @@ func NewGkeInferenceQuickstartRESTClient(ctx context.Context, opts ...option.Cli
 			}),
 		)
 
-		callOpts.FetchModels = append(callOpts.FetchModels, gax.WithClientTracing(tracing))
-		callOpts.FetchModelServers = append(callOpts.FetchModelServers, gax.WithClientTracing(tracing))
-		callOpts.FetchModelServerVersions = append(callOpts.FetchModelServerVersions, gax.WithClientTracing(tracing))
-		callOpts.FetchProfiles = append(callOpts.FetchProfiles, gax.WithClientTracing(tracing))
-		callOpts.GenerateOptimizedManifest = append(callOpts.GenerateOptimizedManifest, gax.WithClientTracing(tracing))
-		callOpts.FetchBenchmarkingData = append(callOpts.FetchBenchmarkingData, gax.WithClientTracing(tracing))
+		client.CallOptions.FetchModels = append(client.CallOptions.FetchModels, gax.WithClientTracing(tracing))
+		client.CallOptions.FetchModelServers = append(client.CallOptions.FetchModelServers, gax.WithClientTracing(tracing))
+		client.CallOptions.FetchModelServerVersions = append(client.CallOptions.FetchModelServerVersions, gax.WithClientTracing(tracing))
+		client.CallOptions.FetchProfiles = append(client.CallOptions.FetchProfiles, gax.WithClientTracing(tracing))
+		client.CallOptions.GenerateOptimizedManifest = append(client.CallOptions.GenerateOptimizedManifest, gax.WithClientTracing(tracing))
+		client.CallOptions.FetchBenchmarkingData = append(client.CallOptions.FetchBenchmarkingData, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -462,15 +462,16 @@ func NewGkeInferenceQuickstartRESTClient(ctx context.Context, opts ...option.Cli
 			}),
 		)
 
-		callOpts.FetchModels = append(callOpts.FetchModels, gax.WithClientLogging(logging))
-		callOpts.FetchModelServers = append(callOpts.FetchModelServers, gax.WithClientLogging(logging))
-		callOpts.FetchModelServerVersions = append(callOpts.FetchModelServerVersions, gax.WithClientLogging(logging))
-		callOpts.FetchProfiles = append(callOpts.FetchProfiles, gax.WithClientLogging(logging))
-		callOpts.GenerateOptimizedManifest = append(callOpts.GenerateOptimizedManifest, gax.WithClientLogging(logging))
-		callOpts.FetchBenchmarkingData = append(callOpts.FetchBenchmarkingData, gax.WithClientLogging(logging))
+		client.CallOptions.FetchModels = append(client.CallOptions.FetchModels, gax.WithClientLogging(logging))
+		client.CallOptions.FetchModelServers = append(client.CallOptions.FetchModelServers, gax.WithClientLogging(logging))
+		client.CallOptions.FetchModelServerVersions = append(client.CallOptions.FetchModelServerVersions, gax.WithClientLogging(logging))
+		client.CallOptions.FetchProfiles = append(client.CallOptions.FetchProfiles, gax.WithClientLogging(logging))
+		client.CallOptions.GenerateOptimizedManifest = append(client.CallOptions.GenerateOptimizedManifest, gax.WithClientLogging(logging))
+		client.CallOptions.FetchBenchmarkingData = append(client.CallOptions.FetchBenchmarkingData, gax.WithClientLogging(logging))
 	}
 
-	return &GkeInferenceQuickstartClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultGkeInferenceQuickstartRESTClientOptions() []option.ClientOption {
@@ -733,6 +734,11 @@ func (c *gkeInferenceQuickstartGRPCClient) FetchBenchmarkingData(ctx context.Con
 // FetchModels fetches available models. Open-source models follow the Huggingface Hub
 // owner/model_name format.
 func (c *gkeInferenceQuickstartRESTClient) FetchModels(ctx context.Context, req *gkerecommenderpb.FetchModelsRequest, opts ...gax.CallOption) *StringIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkerecommender.v1.GkeInferenceQuickstart/FetchModels")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/models:fetch")
+	}
+	opts = append((*c.CallOptions).FetchModels[0:len((*c.CallOptions).FetchModels):len((*c.CallOptions).FetchModels)], opts...)
 	it := &StringIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -774,6 +780,7 @@ func (c *gkeInferenceQuickstartRESTClient) FetchModels(ctx context.Context, req 
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "FetchModels")
@@ -812,6 +819,11 @@ func (c *gkeInferenceQuickstartRESTClient) FetchModels(ctx context.Context, req 
 // FetchModelServers fetches available model servers. Open-source model servers use simplified,
 // lowercase names (e.g., vllm).
 func (c *gkeInferenceQuickstartRESTClient) FetchModelServers(ctx context.Context, req *gkerecommenderpb.FetchModelServersRequest, opts ...gax.CallOption) *StringIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkerecommender.v1.GkeInferenceQuickstart/FetchModelServers")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/modelServers:fetch")
+	}
+	opts = append((*c.CallOptions).FetchModelServers[0:len((*c.CallOptions).FetchModelServers):len((*c.CallOptions).FetchModelServers)], opts...)
 	it := &StringIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -854,6 +866,7 @@ func (c *gkeInferenceQuickstartRESTClient) FetchModelServers(ctx context.Context
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "FetchModelServers")
@@ -897,6 +910,11 @@ func (c *gkeInferenceQuickstartRESTClient) FetchModelServers(ctx context.Context
 // build tags on TPUs. All available versions will be returned when different
 // schemas are present.
 func (c *gkeInferenceQuickstartRESTClient) FetchModelServerVersions(ctx context.Context, req *gkerecommenderpb.FetchModelServerVersionsRequest, opts ...gax.CallOption) *StringIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkerecommender.v1.GkeInferenceQuickstart/FetchModelServerVersions")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/modelServerVersions:fetch")
+	}
+	opts = append((*c.CallOptions).FetchModelServerVersions[0:len((*c.CallOptions).FetchModelServerVersions):len((*c.CallOptions).FetchModelServerVersions)], opts...)
 	it := &StringIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -940,6 +958,7 @@ func (c *gkeInferenceQuickstartRESTClient) FetchModelServerVersions(ctx context.
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "FetchModelServerVersions")
@@ -987,6 +1006,11 @@ func (c *gkeInferenceQuickstartRESTClient) FetchModelServerVersions(ctx context.
 // recipes (at https://cloud.google.com/kubernetes-engine/docs/how-to/machine-learning/inference/inference-quickstart#how)
 // for details.
 func (c *gkeInferenceQuickstartRESTClient) FetchProfiles(ctx context.Context, req *gkerecommenderpb.FetchProfilesRequest, opts ...gax.CallOption) *ProfileIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.gkerecommender.v1.GkeInferenceQuickstart/FetchProfiles")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/profiles:fetch")
+	}
+	opts = append((*c.CallOptions).FetchProfiles[0:len((*c.CallOptions).FetchProfiles):len((*c.CallOptions).FetchProfiles)], opts...)
 	it := &ProfileIterator{}
 	req = proto.CloneOf(req)
 	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
@@ -1028,6 +1052,7 @@ func (c *gkeInferenceQuickstartRESTClient) FetchProfiles(ctx context.Context, re
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, jsonReq, "FetchProfiles")

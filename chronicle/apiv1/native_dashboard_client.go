@@ -570,11 +570,11 @@ func NewNativeDashboardRESTClient(ctx context.Context, opts ...option.ClientOpti
 		return nil, err
 	}
 
-	callOpts := defaultNativeDashboardRESTCallOptions()
+	client := NativeDashboardClient{CallOptions: defaultNativeDashboardRESTCallOptions()}
 	c := &nativeDashboardRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -591,22 +591,22 @@ func NewNativeDashboardRESTClient(ctx context.Context, opts ...option.ClientOpti
 			}),
 		)
 
-		callOpts.CreateNativeDashboard = append(callOpts.CreateNativeDashboard, gax.WithClientMetrics(metrics))
-		callOpts.GetNativeDashboard = append(callOpts.GetNativeDashboard, gax.WithClientMetrics(metrics))
-		callOpts.ListNativeDashboards = append(callOpts.ListNativeDashboards, gax.WithClientMetrics(metrics))
-		callOpts.UpdateNativeDashboard = append(callOpts.UpdateNativeDashboard, gax.WithClientMetrics(metrics))
-		callOpts.DuplicateNativeDashboard = append(callOpts.DuplicateNativeDashboard, gax.WithClientMetrics(metrics))
-		callOpts.DeleteNativeDashboard = append(callOpts.DeleteNativeDashboard, gax.WithClientMetrics(metrics))
-		callOpts.AddChart = append(callOpts.AddChart, gax.WithClientMetrics(metrics))
-		callOpts.RemoveChart = append(callOpts.RemoveChart, gax.WithClientMetrics(metrics))
-		callOpts.EditChart = append(callOpts.EditChart, gax.WithClientMetrics(metrics))
-		callOpts.DuplicateChart = append(callOpts.DuplicateChart, gax.WithClientMetrics(metrics))
-		callOpts.ExportNativeDashboards = append(callOpts.ExportNativeDashboards, gax.WithClientMetrics(metrics))
-		callOpts.ImportNativeDashboards = append(callOpts.ImportNativeDashboards, gax.WithClientMetrics(metrics))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientMetrics(metrics))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateNativeDashboard = append(client.CallOptions.CreateNativeDashboard, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetNativeDashboard = append(client.CallOptions.GetNativeDashboard, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListNativeDashboards = append(client.CallOptions.ListNativeDashboards, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateNativeDashboard = append(client.CallOptions.UpdateNativeDashboard, gax.WithClientMetrics(metrics))
+		client.CallOptions.DuplicateNativeDashboard = append(client.CallOptions.DuplicateNativeDashboard, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteNativeDashboard = append(client.CallOptions.DeleteNativeDashboard, gax.WithClientMetrics(metrics))
+		client.CallOptions.AddChart = append(client.CallOptions.AddChart, gax.WithClientMetrics(metrics))
+		client.CallOptions.RemoveChart = append(client.CallOptions.RemoveChart, gax.WithClientMetrics(metrics))
+		client.CallOptions.EditChart = append(client.CallOptions.EditChart, gax.WithClientMetrics(metrics))
+		client.CallOptions.DuplicateChart = append(client.CallOptions.DuplicateChart, gax.WithClientMetrics(metrics))
+		client.CallOptions.ExportNativeDashboards = append(client.CallOptions.ExportNativeDashboards, gax.WithClientMetrics(metrics))
+		client.CallOptions.ImportNativeDashboards = append(client.CallOptions.ImportNativeDashboards, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -619,22 +619,22 @@ func NewNativeDashboardRESTClient(ctx context.Context, opts ...option.ClientOpti
 			}),
 		)
 
-		callOpts.CreateNativeDashboard = append(callOpts.CreateNativeDashboard, gax.WithClientTracing(tracing))
-		callOpts.GetNativeDashboard = append(callOpts.GetNativeDashboard, gax.WithClientTracing(tracing))
-		callOpts.ListNativeDashboards = append(callOpts.ListNativeDashboards, gax.WithClientTracing(tracing))
-		callOpts.UpdateNativeDashboard = append(callOpts.UpdateNativeDashboard, gax.WithClientTracing(tracing))
-		callOpts.DuplicateNativeDashboard = append(callOpts.DuplicateNativeDashboard, gax.WithClientTracing(tracing))
-		callOpts.DeleteNativeDashboard = append(callOpts.DeleteNativeDashboard, gax.WithClientTracing(tracing))
-		callOpts.AddChart = append(callOpts.AddChart, gax.WithClientTracing(tracing))
-		callOpts.RemoveChart = append(callOpts.RemoveChart, gax.WithClientTracing(tracing))
-		callOpts.EditChart = append(callOpts.EditChart, gax.WithClientTracing(tracing))
-		callOpts.DuplicateChart = append(callOpts.DuplicateChart, gax.WithClientTracing(tracing))
-		callOpts.ExportNativeDashboards = append(callOpts.ExportNativeDashboards, gax.WithClientTracing(tracing))
-		callOpts.ImportNativeDashboards = append(callOpts.ImportNativeDashboards, gax.WithClientTracing(tracing))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientTracing(tracing))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateNativeDashboard = append(client.CallOptions.CreateNativeDashboard, gax.WithClientTracing(tracing))
+		client.CallOptions.GetNativeDashboard = append(client.CallOptions.GetNativeDashboard, gax.WithClientTracing(tracing))
+		client.CallOptions.ListNativeDashboards = append(client.CallOptions.ListNativeDashboards, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateNativeDashboard = append(client.CallOptions.UpdateNativeDashboard, gax.WithClientTracing(tracing))
+		client.CallOptions.DuplicateNativeDashboard = append(client.CallOptions.DuplicateNativeDashboard, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteNativeDashboard = append(client.CallOptions.DeleteNativeDashboard, gax.WithClientTracing(tracing))
+		client.CallOptions.AddChart = append(client.CallOptions.AddChart, gax.WithClientTracing(tracing))
+		client.CallOptions.RemoveChart = append(client.CallOptions.RemoveChart, gax.WithClientTracing(tracing))
+		client.CallOptions.EditChart = append(client.CallOptions.EditChart, gax.WithClientTracing(tracing))
+		client.CallOptions.DuplicateChart = append(client.CallOptions.DuplicateChart, gax.WithClientTracing(tracing))
+		client.CallOptions.ExportNativeDashboards = append(client.CallOptions.ExportNativeDashboards, gax.WithClientTracing(tracing))
+		client.CallOptions.ImportNativeDashboards = append(client.CallOptions.ImportNativeDashboards, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -648,25 +648,26 @@ func NewNativeDashboardRESTClient(ctx context.Context, opts ...option.ClientOpti
 			}),
 		)
 
-		callOpts.CreateNativeDashboard = append(callOpts.CreateNativeDashboard, gax.WithClientLogging(logging))
-		callOpts.GetNativeDashboard = append(callOpts.GetNativeDashboard, gax.WithClientLogging(logging))
-		callOpts.ListNativeDashboards = append(callOpts.ListNativeDashboards, gax.WithClientLogging(logging))
-		callOpts.UpdateNativeDashboard = append(callOpts.UpdateNativeDashboard, gax.WithClientLogging(logging))
-		callOpts.DuplicateNativeDashboard = append(callOpts.DuplicateNativeDashboard, gax.WithClientLogging(logging))
-		callOpts.DeleteNativeDashboard = append(callOpts.DeleteNativeDashboard, gax.WithClientLogging(logging))
-		callOpts.AddChart = append(callOpts.AddChart, gax.WithClientLogging(logging))
-		callOpts.RemoveChart = append(callOpts.RemoveChart, gax.WithClientLogging(logging))
-		callOpts.EditChart = append(callOpts.EditChart, gax.WithClientLogging(logging))
-		callOpts.DuplicateChart = append(callOpts.DuplicateChart, gax.WithClientLogging(logging))
-		callOpts.ExportNativeDashboards = append(callOpts.ExportNativeDashboards, gax.WithClientLogging(logging))
-		callOpts.ImportNativeDashboards = append(callOpts.ImportNativeDashboards, gax.WithClientLogging(logging))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientLogging(logging))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
+		client.CallOptions.CreateNativeDashboard = append(client.CallOptions.CreateNativeDashboard, gax.WithClientLogging(logging))
+		client.CallOptions.GetNativeDashboard = append(client.CallOptions.GetNativeDashboard, gax.WithClientLogging(logging))
+		client.CallOptions.ListNativeDashboards = append(client.CallOptions.ListNativeDashboards, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateNativeDashboard = append(client.CallOptions.UpdateNativeDashboard, gax.WithClientLogging(logging))
+		client.CallOptions.DuplicateNativeDashboard = append(client.CallOptions.DuplicateNativeDashboard, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteNativeDashboard = append(client.CallOptions.DeleteNativeDashboard, gax.WithClientLogging(logging))
+		client.CallOptions.AddChart = append(client.CallOptions.AddChart, gax.WithClientLogging(logging))
+		client.CallOptions.RemoveChart = append(client.CallOptions.RemoveChart, gax.WithClientLogging(logging))
+		client.CallOptions.EditChart = append(client.CallOptions.EditChart, gax.WithClientLogging(logging))
+		client.CallOptions.DuplicateChart = append(client.CallOptions.DuplicateChart, gax.WithClientLogging(logging))
+		client.CallOptions.ExportNativeDashboards = append(client.CallOptions.ExportNativeDashboards, gax.WithClientLogging(logging))
+		client.CallOptions.ImportNativeDashboards = append(client.CallOptions.ImportNativeDashboards, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
-	return &NativeDashboardClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultNativeDashboardRESTClientOptions() []option.ClientOption {
@@ -1216,6 +1217,11 @@ func (c *nativeDashboardRESTClient) GetNativeDashboard(ctx context.Context, req 
 
 // ListNativeDashboards list all dashboards.
 func (c *nativeDashboardRESTClient) ListNativeDashboards(ctx context.Context, req *chroniclepb.ListNativeDashboardsRequest, opts ...gax.CallOption) *NativeDashboardIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.chronicle.v1.NativeDashboardService/ListNativeDashboards")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/instances/*}/nativeDashboards")
+	}
+	opts = append((*c.CallOptions).ListNativeDashboards[0:len((*c.CallOptions).ListNativeDashboards):len((*c.CallOptions).ListNativeDashboards)], opts...)
 	it := &NativeDashboardIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1255,7 +1261,10 @@ func (c *nativeDashboardRESTClient) ListNativeDashboards(ctx context.Context, re
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1265,6 +1274,7 @@ func (c *nativeDashboardRESTClient) ListNativeDashboards(ctx context.Context, re
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListNativeDashboards")
@@ -1466,6 +1476,7 @@ func (c *nativeDashboardRESTClient) DeleteNativeDashboard(ctx context.Context, r
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.chronicle.v1.NativeDashboardService/DeleteNativeDashboard")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/instances/*/nativeDashboards/*}")
 	}
+	opts = append((*c.CallOptions).DeleteNativeDashboard[0:len((*c.CallOptions).DeleteNativeDashboard):len((*c.CallOptions).DeleteNativeDashboard)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1906,6 +1917,7 @@ func (c *nativeDashboardRESTClient) CancelOperation(ctx context.Context, req *lo
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/CancelOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/instances/*/operations/*}:cancel")
 	}
+	opts = append((*c.CallOptions).CancelOperation[0:len((*c.CallOptions).CancelOperation):len((*c.CallOptions).CancelOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1950,6 +1962,7 @@ func (c *nativeDashboardRESTClient) DeleteOperation(ctx context.Context, req *lo
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/DeleteOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/instances/*/operations/*}")
 	}
+	opts = append((*c.CallOptions).DeleteOperation[0:len((*c.CallOptions).DeleteOperation):len((*c.CallOptions).DeleteOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2027,6 +2040,11 @@ func (c *nativeDashboardRESTClient) GetOperation(ctx context.Context, req *longr
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *nativeDashboardRESTClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/instances/*}/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2069,7 +2087,10 @@ func (c *nativeDashboardRESTClient) ListOperations(ctx context.Context, req *lon
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2079,6 +2100,7 @@ func (c *nativeDashboardRESTClient) ListOperations(ctx context.Context, req *lon
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

@@ -554,11 +554,11 @@ func NewTagKeysRESTClient(ctx context.Context, opts ...option.ClientOption) (*Ta
 		return nil, err
 	}
 
-	callOpts := defaultTagKeysRESTCallOptions()
+	client := TagKeysClient{CallOptions: defaultTagKeysRESTCallOptions()}
 	c := &tagKeysRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -575,16 +575,16 @@ func NewTagKeysRESTClient(ctx context.Context, opts ...option.ClientOption) (*Ta
 			}),
 		)
 
-		callOpts.ListTagKeys = append(callOpts.ListTagKeys, gax.WithClientMetrics(metrics))
-		callOpts.GetTagKey = append(callOpts.GetTagKey, gax.WithClientMetrics(metrics))
-		callOpts.GetNamespacedTagKey = append(callOpts.GetNamespacedTagKey, gax.WithClientMetrics(metrics))
-		callOpts.CreateTagKey = append(callOpts.CreateTagKey, gax.WithClientMetrics(metrics))
-		callOpts.UpdateTagKey = append(callOpts.UpdateTagKey, gax.WithClientMetrics(metrics))
-		callOpts.DeleteTagKey = append(callOpts.DeleteTagKey, gax.WithClientMetrics(metrics))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListTagKeys = append(client.CallOptions.ListTagKeys, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetTagKey = append(client.CallOptions.GetTagKey, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetNamespacedTagKey = append(client.CallOptions.GetNamespacedTagKey, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateTagKey = append(client.CallOptions.CreateTagKey, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateTagKey = append(client.CallOptions.UpdateTagKey, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteTagKey = append(client.CallOptions.DeleteTagKey, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -597,16 +597,16 @@ func NewTagKeysRESTClient(ctx context.Context, opts ...option.ClientOption) (*Ta
 			}),
 		)
 
-		callOpts.ListTagKeys = append(callOpts.ListTagKeys, gax.WithClientTracing(tracing))
-		callOpts.GetTagKey = append(callOpts.GetTagKey, gax.WithClientTracing(tracing))
-		callOpts.GetNamespacedTagKey = append(callOpts.GetNamespacedTagKey, gax.WithClientTracing(tracing))
-		callOpts.CreateTagKey = append(callOpts.CreateTagKey, gax.WithClientTracing(tracing))
-		callOpts.UpdateTagKey = append(callOpts.UpdateTagKey, gax.WithClientTracing(tracing))
-		callOpts.DeleteTagKey = append(callOpts.DeleteTagKey, gax.WithClientTracing(tracing))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListTagKeys = append(client.CallOptions.ListTagKeys, gax.WithClientTracing(tracing))
+		client.CallOptions.GetTagKey = append(client.CallOptions.GetTagKey, gax.WithClientTracing(tracing))
+		client.CallOptions.GetNamespacedTagKey = append(client.CallOptions.GetNamespacedTagKey, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateTagKey = append(client.CallOptions.CreateTagKey, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateTagKey = append(client.CallOptions.UpdateTagKey, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteTagKey = append(client.CallOptions.DeleteTagKey, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -620,16 +620,16 @@ func NewTagKeysRESTClient(ctx context.Context, opts ...option.ClientOption) (*Ta
 			}),
 		)
 
-		callOpts.ListTagKeys = append(callOpts.ListTagKeys, gax.WithClientLogging(logging))
-		callOpts.GetTagKey = append(callOpts.GetTagKey, gax.WithClientLogging(logging))
-		callOpts.GetNamespacedTagKey = append(callOpts.GetNamespacedTagKey, gax.WithClientLogging(logging))
-		callOpts.CreateTagKey = append(callOpts.CreateTagKey, gax.WithClientLogging(logging))
-		callOpts.UpdateTagKey = append(callOpts.UpdateTagKey, gax.WithClientLogging(logging))
-		callOpts.DeleteTagKey = append(callOpts.DeleteTagKey, gax.WithClientLogging(logging))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListTagKeys = append(client.CallOptions.ListTagKeys, gax.WithClientLogging(logging))
+		client.CallOptions.GetTagKey = append(client.CallOptions.GetTagKey, gax.WithClientLogging(logging))
+		client.CallOptions.GetNamespacedTagKey = append(client.CallOptions.GetNamespacedTagKey, gax.WithClientLogging(logging))
+		client.CallOptions.CreateTagKey = append(client.CallOptions.CreateTagKey, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateTagKey = append(client.CallOptions.UpdateTagKey, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteTagKey = append(client.CallOptions.DeleteTagKey, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
@@ -643,7 +643,8 @@ func NewTagKeysRESTClient(ctx context.Context, opts ...option.ClientOption) (*Ta
 	}
 	c.LROClient = &opClient
 
-	return &TagKeysClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultTagKeysRESTClientOptions() []option.ClientOption {
@@ -932,6 +933,11 @@ func (c *tagKeysGRPCClient) GetOperation(ctx context.Context, req *longrunningpb
 
 // ListTagKeys lists all TagKeys for a parent resource.
 func (c *tagKeysRESTClient) ListTagKeys(ctx context.Context, req *resourcemanagerpb.ListTagKeysRequest, opts ...gax.CallOption) *TagKeyIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.resourcemanager.v3.TagKeys/ListTagKeys")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3/tagKeys")
+	}
+	opts = append((*c.CallOptions).ListTagKeys[0:len((*c.CallOptions).ListTagKeys):len((*c.CallOptions).ListTagKeys)], opts...)
 	it := &TagKeyIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -974,6 +980,7 @@ func (c *tagKeysRESTClient) ListTagKeys(ctx context.Context, req *resourcemanage
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListTagKeys")
@@ -1156,6 +1163,7 @@ func (c *tagKeysRESTClient) CreateTagKey(ctx context.Context, req *resourcemanag
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.resourcemanager.v3.TagKeys/CreateTagKey")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3/tagKeys")
 	}
+	opts = append((*c.CallOptions).CreateTagKey[0:len((*c.CallOptions).CreateTagKey):len((*c.CallOptions).CreateTagKey)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1239,6 +1247,7 @@ func (c *tagKeysRESTClient) UpdateTagKey(ctx context.Context, req *resourcemanag
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.resourcemanager.v3.TagKeys/UpdateTagKey")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3/{tag_key.name=tagKeys/*}")
 	}
+	opts = append((*c.CallOptions).UpdateTagKey[0:len((*c.CallOptions).UpdateTagKey):len((*c.CallOptions).UpdateTagKey)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1312,6 +1321,7 @@ func (c *tagKeysRESTClient) DeleteTagKey(ctx context.Context, req *resourcemanag
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.resourcemanager.v3.TagKeys/DeleteTagKey")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3/{name=tagKeys/*}")
 	}
+	opts = append((*c.CallOptions).DeleteTagKey[0:len((*c.CallOptions).DeleteTagKey):len((*c.CallOptions).DeleteTagKey)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {

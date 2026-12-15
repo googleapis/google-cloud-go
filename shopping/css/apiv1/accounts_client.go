@@ -358,11 +358,11 @@ func NewAccountsRESTClient(ctx context.Context, opts ...option.ClientOption) (*A
 		return nil, err
 	}
 
-	callOpts := defaultAccountsRESTCallOptions()
+	client := AccountsClient{CallOptions: defaultAccountsRESTCallOptions()}
 	c := &accountsRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -379,9 +379,9 @@ func NewAccountsRESTClient(ctx context.Context, opts ...option.ClientOption) (*A
 			}),
 		)
 
-		callOpts.ListChildAccounts = append(callOpts.ListChildAccounts, gax.WithClientMetrics(metrics))
-		callOpts.GetAccount = append(callOpts.GetAccount, gax.WithClientMetrics(metrics))
-		callOpts.UpdateLabels = append(callOpts.UpdateLabels, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListChildAccounts = append(client.CallOptions.ListChildAccounts, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetAccount = append(client.CallOptions.GetAccount, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateLabels = append(client.CallOptions.UpdateLabels, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -394,9 +394,9 @@ func NewAccountsRESTClient(ctx context.Context, opts ...option.ClientOption) (*A
 			}),
 		)
 
-		callOpts.ListChildAccounts = append(callOpts.ListChildAccounts, gax.WithClientTracing(tracing))
-		callOpts.GetAccount = append(callOpts.GetAccount, gax.WithClientTracing(tracing))
-		callOpts.UpdateLabels = append(callOpts.UpdateLabels, gax.WithClientTracing(tracing))
+		client.CallOptions.ListChildAccounts = append(client.CallOptions.ListChildAccounts, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAccount = append(client.CallOptions.GetAccount, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateLabels = append(client.CallOptions.UpdateLabels, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -410,12 +410,13 @@ func NewAccountsRESTClient(ctx context.Context, opts ...option.ClientOption) (*A
 			}),
 		)
 
-		callOpts.ListChildAccounts = append(callOpts.ListChildAccounts, gax.WithClientLogging(logging))
-		callOpts.GetAccount = append(callOpts.GetAccount, gax.WithClientLogging(logging))
-		callOpts.UpdateLabels = append(callOpts.UpdateLabels, gax.WithClientLogging(logging))
+		client.CallOptions.ListChildAccounts = append(client.CallOptions.ListChildAccounts, gax.WithClientLogging(logging))
+		client.CallOptions.GetAccount = append(client.CallOptions.GetAccount, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateLabels = append(client.CallOptions.UpdateLabels, gax.WithClientLogging(logging))
 	}
 
-	return &AccountsClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultAccountsRESTClientOptions() []option.ClientOption {
@@ -549,6 +550,11 @@ func (c *accountsGRPCClient) UpdateLabels(ctx context.Context, req *csspb.Update
 // ListChildAccounts lists all the accounts under the specified CSS account ID, and
 // optionally filters by label ID and account name.
 func (c *accountsRESTClient) ListChildAccounts(ctx context.Context, req *csspb.ListChildAccountsRequest, opts ...gax.CallOption) *AccountIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.shopping.css.v1.AccountsService/ListChildAccounts")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=accounts/*}:listChildAccounts")
+	}
+	opts = append((*c.CallOptions).ListChildAccounts[0:len((*c.CallOptions).ListChildAccounts):len((*c.CallOptions).ListChildAccounts)], opts...)
 	it := &AccountIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -591,7 +597,10 @@ func (c *accountsRESTClient) ListChildAccounts(ctx context.Context, req *csspb.L
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -601,6 +610,7 @@ func (c *accountsRESTClient) ListChildAccounts(ctx context.Context, req *csspb.L
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListChildAccounts")

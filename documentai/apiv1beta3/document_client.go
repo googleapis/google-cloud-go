@@ -492,11 +492,11 @@ func NewDocumentRESTClient(ctx context.Context, opts ...option.ClientOption) (*D
 		return nil, err
 	}
 
-	callOpts := defaultDocumentRESTCallOptions()
+	client := DocumentClient{CallOptions: defaultDocumentRESTCallOptions()}
 	c := &documentRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -513,18 +513,18 @@ func NewDocumentRESTClient(ctx context.Context, opts ...option.ClientOption) (*D
 			}),
 		)
 
-		callOpts.UpdateDataset = append(callOpts.UpdateDataset, gax.WithClientMetrics(metrics))
-		callOpts.ImportDocuments = append(callOpts.ImportDocuments, gax.WithClientMetrics(metrics))
-		callOpts.GetDocument = append(callOpts.GetDocument, gax.WithClientMetrics(metrics))
-		callOpts.ListDocuments = append(callOpts.ListDocuments, gax.WithClientMetrics(metrics))
-		callOpts.BatchDeleteDocuments = append(callOpts.BatchDeleteDocuments, gax.WithClientMetrics(metrics))
-		callOpts.GetDatasetSchema = append(callOpts.GetDatasetSchema, gax.WithClientMetrics(metrics))
-		callOpts.UpdateDatasetSchema = append(callOpts.UpdateDatasetSchema, gax.WithClientMetrics(metrics))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientMetrics(metrics))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientMetrics(metrics))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateDataset = append(client.CallOptions.UpdateDataset, gax.WithClientMetrics(metrics))
+		client.CallOptions.ImportDocuments = append(client.CallOptions.ImportDocuments, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetDocument = append(client.CallOptions.GetDocument, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListDocuments = append(client.CallOptions.ListDocuments, gax.WithClientMetrics(metrics))
+		client.CallOptions.BatchDeleteDocuments = append(client.CallOptions.BatchDeleteDocuments, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetDatasetSchema = append(client.CallOptions.GetDatasetSchema, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateDatasetSchema = append(client.CallOptions.UpdateDatasetSchema, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -537,18 +537,18 @@ func NewDocumentRESTClient(ctx context.Context, opts ...option.ClientOption) (*D
 			}),
 		)
 
-		callOpts.UpdateDataset = append(callOpts.UpdateDataset, gax.WithClientTracing(tracing))
-		callOpts.ImportDocuments = append(callOpts.ImportDocuments, gax.WithClientTracing(tracing))
-		callOpts.GetDocument = append(callOpts.GetDocument, gax.WithClientTracing(tracing))
-		callOpts.ListDocuments = append(callOpts.ListDocuments, gax.WithClientTracing(tracing))
-		callOpts.BatchDeleteDocuments = append(callOpts.BatchDeleteDocuments, gax.WithClientTracing(tracing))
-		callOpts.GetDatasetSchema = append(callOpts.GetDatasetSchema, gax.WithClientTracing(tracing))
-		callOpts.UpdateDatasetSchema = append(callOpts.UpdateDatasetSchema, gax.WithClientTracing(tracing))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientTracing(tracing))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientTracing(tracing))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateDataset = append(client.CallOptions.UpdateDataset, gax.WithClientTracing(tracing))
+		client.CallOptions.ImportDocuments = append(client.CallOptions.ImportDocuments, gax.WithClientTracing(tracing))
+		client.CallOptions.GetDocument = append(client.CallOptions.GetDocument, gax.WithClientTracing(tracing))
+		client.CallOptions.ListDocuments = append(client.CallOptions.ListDocuments, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchDeleteDocuments = append(client.CallOptions.BatchDeleteDocuments, gax.WithClientTracing(tracing))
+		client.CallOptions.GetDatasetSchema = append(client.CallOptions.GetDatasetSchema, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateDatasetSchema = append(client.CallOptions.UpdateDatasetSchema, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -562,18 +562,18 @@ func NewDocumentRESTClient(ctx context.Context, opts ...option.ClientOption) (*D
 			}),
 		)
 
-		callOpts.UpdateDataset = append(callOpts.UpdateDataset, gax.WithClientLogging(logging))
-		callOpts.ImportDocuments = append(callOpts.ImportDocuments, gax.WithClientLogging(logging))
-		callOpts.GetDocument = append(callOpts.GetDocument, gax.WithClientLogging(logging))
-		callOpts.ListDocuments = append(callOpts.ListDocuments, gax.WithClientLogging(logging))
-		callOpts.BatchDeleteDocuments = append(callOpts.BatchDeleteDocuments, gax.WithClientLogging(logging))
-		callOpts.GetDatasetSchema = append(callOpts.GetDatasetSchema, gax.WithClientLogging(logging))
-		callOpts.UpdateDatasetSchema = append(callOpts.UpdateDatasetSchema, gax.WithClientLogging(logging))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientLogging(logging))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientLogging(logging))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateDataset = append(client.CallOptions.UpdateDataset, gax.WithClientLogging(logging))
+		client.CallOptions.ImportDocuments = append(client.CallOptions.ImportDocuments, gax.WithClientLogging(logging))
+		client.CallOptions.GetDocument = append(client.CallOptions.GetDocument, gax.WithClientLogging(logging))
+		client.CallOptions.ListDocuments = append(client.CallOptions.ListDocuments, gax.WithClientLogging(logging))
+		client.CallOptions.BatchDeleteDocuments = append(client.CallOptions.BatchDeleteDocuments, gax.WithClientLogging(logging))
+		client.CallOptions.GetDatasetSchema = append(client.CallOptions.GetDatasetSchema, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateDatasetSchema = append(client.CallOptions.UpdateDatasetSchema, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
@@ -587,7 +587,8 @@ func NewDocumentRESTClient(ctx context.Context, opts ...option.ClientOption) (*D
 	}
 	c.LROClient = &opClient
 
-	return &DocumentClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultDocumentRESTClientOptions() []option.ClientOption {
@@ -1024,6 +1025,7 @@ func (c *documentRESTClient) UpdateDataset(ctx context.Context, req *documentaip
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.documentai.v1beta3.DocumentService/UpdateDataset")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta3/{dataset.name=projects/*/locations/*/processors/*/dataset}")
 	}
+	opts = append((*c.CallOptions).UpdateDataset[0:len((*c.CallOptions).UpdateDataset):len((*c.CallOptions).UpdateDataset)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1096,6 +1098,7 @@ func (c *documentRESTClient) ImportDocuments(ctx context.Context, req *documenta
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.documentai.v1beta3.DocumentService/ImportDocuments")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta3/{dataset=projects/*/locations/*/processors/*/dataset}:importDocuments")
 	}
+	opts = append((*c.CallOptions).ImportDocuments[0:len((*c.CallOptions).ImportDocuments):len((*c.CallOptions).ImportDocuments)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1222,6 +1225,11 @@ func (c *documentRESTClient) GetDocument(ctx context.Context, req *documentaipb.
 
 // ListDocuments returns a list of documents present in the dataset.
 func (c *documentRESTClient) ListDocuments(ctx context.Context, req *documentaipb.ListDocumentsRequest, opts ...gax.CallOption) *DocumentMetadataIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.documentai.v1beta3.DocumentService/ListDocuments")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta3/{dataset=projects/*/locations/*/processors/*/dataset}:listDocuments")
+	}
+	opts = append((*c.CallOptions).ListDocuments[0:len((*c.CallOptions).ListDocuments):len((*c.CallOptions).ListDocuments)], opts...)
 	it := &DocumentMetadataIterator{}
 	req = proto.CloneOf(req)
 	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
@@ -1258,7 +1266,10 @@ func (c *documentRESTClient) ListDocuments(ctx context.Context, req *documentaip
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "dataset", url.QueryEscape(req.GetDataset()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1268,6 +1279,7 @@ func (c *documentRESTClient) ListDocuments(ctx context.Context, req *documentaip
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, jsonReq, "ListDocuments")
@@ -1337,6 +1349,7 @@ func (c *documentRESTClient) BatchDeleteDocuments(ctx context.Context, req *docu
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.documentai.v1beta3.DocumentService/BatchDeleteDocuments")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta3/{dataset=projects/*/locations/*/processors/*/dataset}:batchDeleteDocuments")
 	}
+	opts = append((*c.CallOptions).BatchDeleteDocuments[0:len((*c.CallOptions).BatchDeleteDocuments):len((*c.CallOptions).BatchDeleteDocuments)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1579,6 +1592,11 @@ func (c *documentRESTClient) GetLocation(ctx context.Context, req *locationpb.Ge
 //	locations as well as private or other locations specifically visible
 //	to the project.
 func (c *documentRESTClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.location.Locations/ListLocations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta3/{name=projects/*}/locations")
+	}
+	opts = append((*c.CallOptions).ListLocations[0:len((*c.CallOptions).ListLocations):len((*c.CallOptions).ListLocations)], opts...)
 	it := &LocationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1618,7 +1636,10 @@ func (c *documentRESTClient) ListLocations(ctx context.Context, req *locationpb.
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1628,6 +1649,7 @@ func (c *documentRESTClient) ListLocations(ctx context.Context, req *locationpb.
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListLocations")
@@ -1691,6 +1713,7 @@ func (c *documentRESTClient) CancelOperation(ctx context.Context, req *longrunni
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/CancelOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta3/{name=projects/*/locations/*/operations/*}:cancel")
 	}
+	opts = append((*c.CallOptions).CancelOperation[0:len((*c.CallOptions).CancelOperation):len((*c.CallOptions).CancelOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1768,6 +1791,11 @@ func (c *documentRESTClient) GetOperation(ctx context.Context, req *longrunningp
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *documentRESTClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta3/{name=projects/*/locations/*/operations}")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1810,7 +1838,10 @@ func (c *documentRESTClient) ListOperations(ctx context.Context, req *longrunnin
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1820,6 +1851,7 @@ func (c *documentRESTClient) ListOperations(ctx context.Context, req *longrunnin
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

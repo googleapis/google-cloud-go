@@ -456,11 +456,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -477,11 +477,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.GetAiApplicationMcpServer = append(callOpts.GetAiApplicationMcpServer, gax.WithClientMetrics(metrics))
-		callOpts.GetAiApplicationEndpoint = append(callOpts.GetAiApplicationEndpoint, gax.WithClientMetrics(metrics))
-		callOpts.ListAiApplicationAgents = append(callOpts.ListAiApplicationAgents, gax.WithClientMetrics(metrics))
-		callOpts.ListAiApplicationMcpServers = append(callOpts.ListAiApplicationMcpServers, gax.WithClientMetrics(metrics))
-		callOpts.ListAiApplicationEndpoints = append(callOpts.ListAiApplicationEndpoints, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetAiApplicationMcpServer = append(client.CallOptions.GetAiApplicationMcpServer, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetAiApplicationEndpoint = append(client.CallOptions.GetAiApplicationEndpoint, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListAiApplicationAgents = append(client.CallOptions.ListAiApplicationAgents, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListAiApplicationMcpServers = append(client.CallOptions.ListAiApplicationMcpServers, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListAiApplicationEndpoints = append(client.CallOptions.ListAiApplicationEndpoints, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -494,11 +494,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.GetAiApplicationMcpServer = append(callOpts.GetAiApplicationMcpServer, gax.WithClientTracing(tracing))
-		callOpts.GetAiApplicationEndpoint = append(callOpts.GetAiApplicationEndpoint, gax.WithClientTracing(tracing))
-		callOpts.ListAiApplicationAgents = append(callOpts.ListAiApplicationAgents, gax.WithClientTracing(tracing))
-		callOpts.ListAiApplicationMcpServers = append(callOpts.ListAiApplicationMcpServers, gax.WithClientTracing(tracing))
-		callOpts.ListAiApplicationEndpoints = append(callOpts.ListAiApplicationEndpoints, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAiApplicationMcpServer = append(client.CallOptions.GetAiApplicationMcpServer, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAiApplicationEndpoint = append(client.CallOptions.GetAiApplicationEndpoint, gax.WithClientTracing(tracing))
+		client.CallOptions.ListAiApplicationAgents = append(client.CallOptions.ListAiApplicationAgents, gax.WithClientTracing(tracing))
+		client.CallOptions.ListAiApplicationMcpServers = append(client.CallOptions.ListAiApplicationMcpServers, gax.WithClientTracing(tracing))
+		client.CallOptions.ListAiApplicationEndpoints = append(client.CallOptions.ListAiApplicationEndpoints, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -512,14 +512,15 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.GetAiApplicationMcpServer = append(callOpts.GetAiApplicationMcpServer, gax.WithClientLogging(logging))
-		callOpts.GetAiApplicationEndpoint = append(callOpts.GetAiApplicationEndpoint, gax.WithClientLogging(logging))
-		callOpts.ListAiApplicationAgents = append(callOpts.ListAiApplicationAgents, gax.WithClientLogging(logging))
-		callOpts.ListAiApplicationMcpServers = append(callOpts.ListAiApplicationMcpServers, gax.WithClientLogging(logging))
-		callOpts.ListAiApplicationEndpoints = append(callOpts.ListAiApplicationEndpoints, gax.WithClientLogging(logging))
+		client.CallOptions.GetAiApplicationMcpServer = append(client.CallOptions.GetAiApplicationMcpServer, gax.WithClientLogging(logging))
+		client.CallOptions.GetAiApplicationEndpoint = append(client.CallOptions.GetAiApplicationEndpoint, gax.WithClientLogging(logging))
+		client.CallOptions.ListAiApplicationAgents = append(client.CallOptions.ListAiApplicationAgents, gax.WithClientLogging(logging))
+		client.CallOptions.ListAiApplicationMcpServers = append(client.CallOptions.ListAiApplicationMcpServers, gax.WithClientLogging(logging))
+		client.CallOptions.ListAiApplicationEndpoints = append(client.CallOptions.ListAiApplicationEndpoints, gax.WithClientLogging(logging))
 	}
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRESTClientOptions() []option.ClientOption {
@@ -870,6 +871,11 @@ func (c *restClient) GetAiApplicationEndpoint(ctx context.Context, req *agentreg
 
 // ListAiApplicationAgents lists agents active within the localized dataplane of the AI Application.
 func (c *restClient) ListAiApplicationAgents(ctx context.Context, req *agentregistryendpointpb.ListAiApplicationAgentsRequest, opts ...gax.CallOption) *AgentIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentregistryendpoint.v1.AgentRegistryEndpoint/ListAiApplicationAgents")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/aiApplications/*}/agents")
+	}
+	opts = append((*c.CallOptions).ListAiApplicationAgents[0:len((*c.CallOptions).ListAiApplicationAgents):len((*c.CallOptions).ListAiApplicationAgents)], opts...)
 	it := &AgentIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -906,7 +912,10 @@ func (c *restClient) ListAiApplicationAgents(ctx context.Context, req *agentregi
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -916,6 +925,7 @@ func (c *restClient) ListAiApplicationAgents(ctx context.Context, req *agentregi
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListAiApplicationAgents")
@@ -954,6 +964,11 @@ func (c *restClient) ListAiApplicationAgents(ctx context.Context, req *agentregi
 // ListAiApplicationMcpServers lists MCP servers active within the localized dataplane of the AI
 // Application.
 func (c *restClient) ListAiApplicationMcpServers(ctx context.Context, req *agentregistryendpointpb.ListAiApplicationMcpServersRequest, opts ...gax.CallOption) *McpServerIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentregistryendpoint.v1.AgentRegistryEndpoint/ListAiApplicationMcpServers")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/aiApplications/*}/mcpServers")
+	}
+	opts = append((*c.CallOptions).ListAiApplicationMcpServers[0:len((*c.CallOptions).ListAiApplicationMcpServers):len((*c.CallOptions).ListAiApplicationMcpServers)], opts...)
 	it := &McpServerIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -990,7 +1005,10 @@ func (c *restClient) ListAiApplicationMcpServers(ctx context.Context, req *agent
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1000,6 +1018,7 @@ func (c *restClient) ListAiApplicationMcpServers(ctx context.Context, req *agent
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListAiApplicationMcpServers")
@@ -1038,6 +1057,11 @@ func (c *restClient) ListAiApplicationMcpServers(ctx context.Context, req *agent
 // ListAiApplicationEndpoints lists endpoints active within the localized dataplane of the AI
 // Application.
 func (c *restClient) ListAiApplicationEndpoints(ctx context.Context, req *agentregistryendpointpb.ListAiApplicationEndpointsRequest, opts ...gax.CallOption) *EndpointIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentregistryendpoint.v1.AgentRegistryEndpoint/ListAiApplicationEndpoints")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/aiApplications/*}/endpoints")
+	}
+	opts = append((*c.CallOptions).ListAiApplicationEndpoints[0:len((*c.CallOptions).ListAiApplicationEndpoints):len((*c.CallOptions).ListAiApplicationEndpoints)], opts...)
 	it := &EndpointIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1074,7 +1098,10 @@ func (c *restClient) ListAiApplicationEndpoints(ctx context.Context, req *agentr
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1084,6 +1111,7 @@ func (c *restClient) ListAiApplicationEndpoints(ctx context.Context, req *agentr
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListAiApplicationEndpoints")

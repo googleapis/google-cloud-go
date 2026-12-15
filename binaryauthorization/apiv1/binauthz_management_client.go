@@ -599,11 +599,11 @@ func NewBinauthzManagementRESTClient(ctx context.Context, opts ...option.ClientO
 		return nil, err
 	}
 
-	callOpts := defaultBinauthzManagementRESTCallOptions()
+	client := BinauthzManagementClient{CallOptions: defaultBinauthzManagementRESTCallOptions()}
 	c := &binauthzManagementRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -620,16 +620,16 @@ func NewBinauthzManagementRESTClient(ctx context.Context, opts ...option.ClientO
 			}),
 		)
 
-		callOpts.GetPolicy = append(callOpts.GetPolicy, gax.WithClientMetrics(metrics))
-		callOpts.UpdatePolicy = append(callOpts.UpdatePolicy, gax.WithClientMetrics(metrics))
-		callOpts.CreateAttestor = append(callOpts.CreateAttestor, gax.WithClientMetrics(metrics))
-		callOpts.GetAttestor = append(callOpts.GetAttestor, gax.WithClientMetrics(metrics))
-		callOpts.UpdateAttestor = append(callOpts.UpdateAttestor, gax.WithClientMetrics(metrics))
-		callOpts.ListAttestors = append(callOpts.ListAttestors, gax.WithClientMetrics(metrics))
-		callOpts.DeleteAttestor = append(callOpts.DeleteAttestor, gax.WithClientMetrics(metrics))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetPolicy = append(client.CallOptions.GetPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdatePolicy = append(client.CallOptions.UpdatePolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateAttestor = append(client.CallOptions.CreateAttestor, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetAttestor = append(client.CallOptions.GetAttestor, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateAttestor = append(client.CallOptions.UpdateAttestor, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListAttestors = append(client.CallOptions.ListAttestors, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteAttestor = append(client.CallOptions.DeleteAttestor, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -642,16 +642,16 @@ func NewBinauthzManagementRESTClient(ctx context.Context, opts ...option.ClientO
 			}),
 		)
 
-		callOpts.GetPolicy = append(callOpts.GetPolicy, gax.WithClientTracing(tracing))
-		callOpts.UpdatePolicy = append(callOpts.UpdatePolicy, gax.WithClientTracing(tracing))
-		callOpts.CreateAttestor = append(callOpts.CreateAttestor, gax.WithClientTracing(tracing))
-		callOpts.GetAttestor = append(callOpts.GetAttestor, gax.WithClientTracing(tracing))
-		callOpts.UpdateAttestor = append(callOpts.UpdateAttestor, gax.WithClientTracing(tracing))
-		callOpts.ListAttestors = append(callOpts.ListAttestors, gax.WithClientTracing(tracing))
-		callOpts.DeleteAttestor = append(callOpts.DeleteAttestor, gax.WithClientTracing(tracing))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientTracing(tracing))
+		client.CallOptions.GetPolicy = append(client.CallOptions.GetPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdatePolicy = append(client.CallOptions.UpdatePolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateAttestor = append(client.CallOptions.CreateAttestor, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAttestor = append(client.CallOptions.GetAttestor, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateAttestor = append(client.CallOptions.UpdateAttestor, gax.WithClientTracing(tracing))
+		client.CallOptions.ListAttestors = append(client.CallOptions.ListAttestors, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteAttestor = append(client.CallOptions.DeleteAttestor, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -665,19 +665,20 @@ func NewBinauthzManagementRESTClient(ctx context.Context, opts ...option.ClientO
 			}),
 		)
 
-		callOpts.GetPolicy = append(callOpts.GetPolicy, gax.WithClientLogging(logging))
-		callOpts.UpdatePolicy = append(callOpts.UpdatePolicy, gax.WithClientLogging(logging))
-		callOpts.CreateAttestor = append(callOpts.CreateAttestor, gax.WithClientLogging(logging))
-		callOpts.GetAttestor = append(callOpts.GetAttestor, gax.WithClientLogging(logging))
-		callOpts.UpdateAttestor = append(callOpts.UpdateAttestor, gax.WithClientLogging(logging))
-		callOpts.ListAttestors = append(callOpts.ListAttestors, gax.WithClientLogging(logging))
-		callOpts.DeleteAttestor = append(callOpts.DeleteAttestor, gax.WithClientLogging(logging))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientLogging(logging))
+		client.CallOptions.GetPolicy = append(client.CallOptions.GetPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.UpdatePolicy = append(client.CallOptions.UpdatePolicy, gax.WithClientLogging(logging))
+		client.CallOptions.CreateAttestor = append(client.CallOptions.CreateAttestor, gax.WithClientLogging(logging))
+		client.CallOptions.GetAttestor = append(client.CallOptions.GetAttestor, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateAttestor = append(client.CallOptions.UpdateAttestor, gax.WithClientLogging(logging))
+		client.CallOptions.ListAttestors = append(client.CallOptions.ListAttestors, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteAttestor = append(client.CallOptions.DeleteAttestor, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
 	}
 
-	return &BinauthzManagementClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultBinauthzManagementRESTClientOptions() []option.ClientOption {
@@ -1294,6 +1295,11 @@ func (c *binauthzManagementRESTClient) UpdateAttestor(ctx context.Context, req *
 // ListAttestors lists attestors.
 // Returns INVALID_ARGUMENT if the project does not exist.
 func (c *binauthzManagementRESTClient) ListAttestors(ctx context.Context, req *binaryauthorizationpb.ListAttestorsRequest, opts ...gax.CallOption) *AttestorIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.binaryauthorization.v1.BinauthzManagementServiceV1/ListAttestors")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*}/attestors")
+	}
+	opts = append((*c.CallOptions).ListAttestors[0:len((*c.CallOptions).ListAttestors):len((*c.CallOptions).ListAttestors)], opts...)
 	it := &AttestorIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1330,7 +1336,10 @@ func (c *binauthzManagementRESTClient) ListAttestors(ctx context.Context, req *b
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1340,6 +1349,7 @@ func (c *binauthzManagementRESTClient) ListAttestors(ctx context.Context, req *b
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListAttestors")
@@ -1405,6 +1415,7 @@ func (c *binauthzManagementRESTClient) DeleteAttestor(ctx context.Context, req *
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.binaryauthorization.v1.BinauthzManagementServiceV1/DeleteAttestor")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/attestors/*}")
 	}
+	opts = append((*c.CallOptions).DeleteAttestor[0:len((*c.CallOptions).DeleteAttestor):len((*c.CallOptions).DeleteAttestor)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path

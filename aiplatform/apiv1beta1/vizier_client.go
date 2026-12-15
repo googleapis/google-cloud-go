@@ -730,11 +730,11 @@ func NewVizierRESTClient(ctx context.Context, opts ...option.ClientOption) (*Viz
 		return nil, err
 	}
 
-	callOpts := defaultVizierRESTCallOptions()
+	client := VizierClient{CallOptions: defaultVizierRESTCallOptions()}
 	c := &vizierRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -751,31 +751,31 @@ func NewVizierRESTClient(ctx context.Context, opts ...option.ClientOption) (*Viz
 			}),
 		)
 
-		callOpts.CreateStudy = append(callOpts.CreateStudy, gax.WithClientMetrics(metrics))
-		callOpts.GetStudy = append(callOpts.GetStudy, gax.WithClientMetrics(metrics))
-		callOpts.ListStudies = append(callOpts.ListStudies, gax.WithClientMetrics(metrics))
-		callOpts.DeleteStudy = append(callOpts.DeleteStudy, gax.WithClientMetrics(metrics))
-		callOpts.LookupStudy = append(callOpts.LookupStudy, gax.WithClientMetrics(metrics))
-		callOpts.SuggestTrials = append(callOpts.SuggestTrials, gax.WithClientMetrics(metrics))
-		callOpts.CreateTrial = append(callOpts.CreateTrial, gax.WithClientMetrics(metrics))
-		callOpts.GetTrial = append(callOpts.GetTrial, gax.WithClientMetrics(metrics))
-		callOpts.ListTrials = append(callOpts.ListTrials, gax.WithClientMetrics(metrics))
-		callOpts.AddTrialMeasurement = append(callOpts.AddTrialMeasurement, gax.WithClientMetrics(metrics))
-		callOpts.CompleteTrial = append(callOpts.CompleteTrial, gax.WithClientMetrics(metrics))
-		callOpts.DeleteTrial = append(callOpts.DeleteTrial, gax.WithClientMetrics(metrics))
-		callOpts.CheckTrialEarlyStoppingState = append(callOpts.CheckTrialEarlyStoppingState, gax.WithClientMetrics(metrics))
-		callOpts.StopTrial = append(callOpts.StopTrial, gax.WithClientMetrics(metrics))
-		callOpts.ListOptimalTrials = append(callOpts.ListOptimalTrials, gax.WithClientMetrics(metrics))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientMetrics(metrics))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientMetrics(metrics))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientMetrics(metrics))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientMetrics(metrics))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
-		callOpts.WaitOperation = append(callOpts.WaitOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateStudy = append(client.CallOptions.CreateStudy, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetStudy = append(client.CallOptions.GetStudy, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListStudies = append(client.CallOptions.ListStudies, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteStudy = append(client.CallOptions.DeleteStudy, gax.WithClientMetrics(metrics))
+		client.CallOptions.LookupStudy = append(client.CallOptions.LookupStudy, gax.WithClientMetrics(metrics))
+		client.CallOptions.SuggestTrials = append(client.CallOptions.SuggestTrials, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateTrial = append(client.CallOptions.CreateTrial, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetTrial = append(client.CallOptions.GetTrial, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListTrials = append(client.CallOptions.ListTrials, gax.WithClientMetrics(metrics))
+		client.CallOptions.AddTrialMeasurement = append(client.CallOptions.AddTrialMeasurement, gax.WithClientMetrics(metrics))
+		client.CallOptions.CompleteTrial = append(client.CallOptions.CompleteTrial, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteTrial = append(client.CallOptions.DeleteTrial, gax.WithClientMetrics(metrics))
+		client.CallOptions.CheckTrialEarlyStoppingState = append(client.CallOptions.CheckTrialEarlyStoppingState, gax.WithClientMetrics(metrics))
+		client.CallOptions.StopTrial = append(client.CallOptions.StopTrial, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOptimalTrials = append(client.CallOptions.ListOptimalTrials, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.WaitOperation = append(client.CallOptions.WaitOperation, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -788,31 +788,31 @@ func NewVizierRESTClient(ctx context.Context, opts ...option.ClientOption) (*Viz
 			}),
 		)
 
-		callOpts.CreateStudy = append(callOpts.CreateStudy, gax.WithClientTracing(tracing))
-		callOpts.GetStudy = append(callOpts.GetStudy, gax.WithClientTracing(tracing))
-		callOpts.ListStudies = append(callOpts.ListStudies, gax.WithClientTracing(tracing))
-		callOpts.DeleteStudy = append(callOpts.DeleteStudy, gax.WithClientTracing(tracing))
-		callOpts.LookupStudy = append(callOpts.LookupStudy, gax.WithClientTracing(tracing))
-		callOpts.SuggestTrials = append(callOpts.SuggestTrials, gax.WithClientTracing(tracing))
-		callOpts.CreateTrial = append(callOpts.CreateTrial, gax.WithClientTracing(tracing))
-		callOpts.GetTrial = append(callOpts.GetTrial, gax.WithClientTracing(tracing))
-		callOpts.ListTrials = append(callOpts.ListTrials, gax.WithClientTracing(tracing))
-		callOpts.AddTrialMeasurement = append(callOpts.AddTrialMeasurement, gax.WithClientTracing(tracing))
-		callOpts.CompleteTrial = append(callOpts.CompleteTrial, gax.WithClientTracing(tracing))
-		callOpts.DeleteTrial = append(callOpts.DeleteTrial, gax.WithClientTracing(tracing))
-		callOpts.CheckTrialEarlyStoppingState = append(callOpts.CheckTrialEarlyStoppingState, gax.WithClientTracing(tracing))
-		callOpts.StopTrial = append(callOpts.StopTrial, gax.WithClientTracing(tracing))
-		callOpts.ListOptimalTrials = append(callOpts.ListOptimalTrials, gax.WithClientTracing(tracing))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientTracing(tracing))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientTracing(tracing))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientTracing(tracing))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientTracing(tracing))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
-		callOpts.WaitOperation = append(callOpts.WaitOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateStudy = append(client.CallOptions.CreateStudy, gax.WithClientTracing(tracing))
+		client.CallOptions.GetStudy = append(client.CallOptions.GetStudy, gax.WithClientTracing(tracing))
+		client.CallOptions.ListStudies = append(client.CallOptions.ListStudies, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteStudy = append(client.CallOptions.DeleteStudy, gax.WithClientTracing(tracing))
+		client.CallOptions.LookupStudy = append(client.CallOptions.LookupStudy, gax.WithClientTracing(tracing))
+		client.CallOptions.SuggestTrials = append(client.CallOptions.SuggestTrials, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateTrial = append(client.CallOptions.CreateTrial, gax.WithClientTracing(tracing))
+		client.CallOptions.GetTrial = append(client.CallOptions.GetTrial, gax.WithClientTracing(tracing))
+		client.CallOptions.ListTrials = append(client.CallOptions.ListTrials, gax.WithClientTracing(tracing))
+		client.CallOptions.AddTrialMeasurement = append(client.CallOptions.AddTrialMeasurement, gax.WithClientTracing(tracing))
+		client.CallOptions.CompleteTrial = append(client.CallOptions.CompleteTrial, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteTrial = append(client.CallOptions.DeleteTrial, gax.WithClientTracing(tracing))
+		client.CallOptions.CheckTrialEarlyStoppingState = append(client.CallOptions.CheckTrialEarlyStoppingState, gax.WithClientTracing(tracing))
+		client.CallOptions.StopTrial = append(client.CallOptions.StopTrial, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOptimalTrials = append(client.CallOptions.ListOptimalTrials, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.WaitOperation = append(client.CallOptions.WaitOperation, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -826,31 +826,31 @@ func NewVizierRESTClient(ctx context.Context, opts ...option.ClientOption) (*Viz
 			}),
 		)
 
-		callOpts.CreateStudy = append(callOpts.CreateStudy, gax.WithClientLogging(logging))
-		callOpts.GetStudy = append(callOpts.GetStudy, gax.WithClientLogging(logging))
-		callOpts.ListStudies = append(callOpts.ListStudies, gax.WithClientLogging(logging))
-		callOpts.DeleteStudy = append(callOpts.DeleteStudy, gax.WithClientLogging(logging))
-		callOpts.LookupStudy = append(callOpts.LookupStudy, gax.WithClientLogging(logging))
-		callOpts.SuggestTrials = append(callOpts.SuggestTrials, gax.WithClientLogging(logging))
-		callOpts.CreateTrial = append(callOpts.CreateTrial, gax.WithClientLogging(logging))
-		callOpts.GetTrial = append(callOpts.GetTrial, gax.WithClientLogging(logging))
-		callOpts.ListTrials = append(callOpts.ListTrials, gax.WithClientLogging(logging))
-		callOpts.AddTrialMeasurement = append(callOpts.AddTrialMeasurement, gax.WithClientLogging(logging))
-		callOpts.CompleteTrial = append(callOpts.CompleteTrial, gax.WithClientLogging(logging))
-		callOpts.DeleteTrial = append(callOpts.DeleteTrial, gax.WithClientLogging(logging))
-		callOpts.CheckTrialEarlyStoppingState = append(callOpts.CheckTrialEarlyStoppingState, gax.WithClientLogging(logging))
-		callOpts.StopTrial = append(callOpts.StopTrial, gax.WithClientLogging(logging))
-		callOpts.ListOptimalTrials = append(callOpts.ListOptimalTrials, gax.WithClientLogging(logging))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientLogging(logging))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientLogging(logging))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientLogging(logging))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientLogging(logging))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
-		callOpts.WaitOperation = append(callOpts.WaitOperation, gax.WithClientLogging(logging))
+		client.CallOptions.CreateStudy = append(client.CallOptions.CreateStudy, gax.WithClientLogging(logging))
+		client.CallOptions.GetStudy = append(client.CallOptions.GetStudy, gax.WithClientLogging(logging))
+		client.CallOptions.ListStudies = append(client.CallOptions.ListStudies, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteStudy = append(client.CallOptions.DeleteStudy, gax.WithClientLogging(logging))
+		client.CallOptions.LookupStudy = append(client.CallOptions.LookupStudy, gax.WithClientLogging(logging))
+		client.CallOptions.SuggestTrials = append(client.CallOptions.SuggestTrials, gax.WithClientLogging(logging))
+		client.CallOptions.CreateTrial = append(client.CallOptions.CreateTrial, gax.WithClientLogging(logging))
+		client.CallOptions.GetTrial = append(client.CallOptions.GetTrial, gax.WithClientLogging(logging))
+		client.CallOptions.ListTrials = append(client.CallOptions.ListTrials, gax.WithClientLogging(logging))
+		client.CallOptions.AddTrialMeasurement = append(client.CallOptions.AddTrialMeasurement, gax.WithClientLogging(logging))
+		client.CallOptions.CompleteTrial = append(client.CallOptions.CompleteTrial, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteTrial = append(client.CallOptions.DeleteTrial, gax.WithClientLogging(logging))
+		client.CallOptions.CheckTrialEarlyStoppingState = append(client.CallOptions.CheckTrialEarlyStoppingState, gax.WithClientLogging(logging))
+		client.CallOptions.StopTrial = append(client.CallOptions.StopTrial, gax.WithClientLogging(logging))
+		client.CallOptions.ListOptimalTrials = append(client.CallOptions.ListOptimalTrials, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
+		client.CallOptions.WaitOperation = append(client.CallOptions.WaitOperation, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
@@ -864,7 +864,8 @@ func NewVizierRESTClient(ctx context.Context, opts ...option.ClientOption) (*Viz
 	}
 	c.LROClient = &opClient
 
-	return &VizierClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultVizierRESTClientOptions() []option.ClientOption {
@@ -1665,6 +1666,11 @@ func (c *vizierRESTClient) GetStudy(ctx context.Context, req *aiplatformpb.GetSt
 
 // ListStudies lists all the studies in a region for an associated project.
 func (c *vizierRESTClient) ListStudies(ctx context.Context, req *aiplatformpb.ListStudiesRequest, opts ...gax.CallOption) *StudyIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.VizierService/ListStudies")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*}/studies")
+	}
+	opts = append((*c.CallOptions).ListStudies[0:len((*c.CallOptions).ListStudies):len((*c.CallOptions).ListStudies)], opts...)
 	it := &StudyIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1701,7 +1707,10 @@ func (c *vizierRESTClient) ListStudies(ctx context.Context, req *aiplatformpb.Li
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1711,6 +1720,7 @@ func (c *vizierRESTClient) ListStudies(ctx context.Context, req *aiplatformpb.Li
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListStudies")
@@ -1774,6 +1784,7 @@ func (c *vizierRESTClient) DeleteStudy(ctx context.Context, req *aiplatformpb.De
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.VizierService/DeleteStudy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/studies/*}")
 	}
+	opts = append((*c.CallOptions).DeleteStudy[0:len((*c.CallOptions).DeleteStudy):len((*c.CallOptions).DeleteStudy)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1895,6 +1906,7 @@ func (c *vizierRESTClient) SuggestTrials(ctx context.Context, req *aiplatformpb.
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.VizierService/SuggestTrials")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*/studies/*}/trials:suggest")
 	}
+	opts = append((*c.CallOptions).SuggestTrials[0:len((*c.CallOptions).SuggestTrials):len((*c.CallOptions).SuggestTrials)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2060,6 +2072,11 @@ func (c *vizierRESTClient) GetTrial(ctx context.Context, req *aiplatformpb.GetTr
 
 // ListTrials lists the Trials associated with a Study.
 func (c *vizierRESTClient) ListTrials(ctx context.Context, req *aiplatformpb.ListTrialsRequest, opts ...gax.CallOption) *TrialIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.VizierService/ListTrials")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*/studies/*}/trials")
+	}
+	opts = append((*c.CallOptions).ListTrials[0:len((*c.CallOptions).ListTrials):len((*c.CallOptions).ListTrials)], opts...)
 	it := &TrialIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2096,7 +2113,10 @@ func (c *vizierRESTClient) ListTrials(ctx context.Context, req *aiplatformpb.Lis
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2106,6 +2126,7 @@ func (c *vizierRESTClient) ListTrials(ctx context.Context, req *aiplatformpb.Lis
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListTrials")
@@ -2300,6 +2321,7 @@ func (c *vizierRESTClient) DeleteTrial(ctx context.Context, req *aiplatformpb.De
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.VizierService/DeleteTrial")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/studies/*/trials/*}")
 	}
+	opts = append((*c.CallOptions).DeleteTrial[0:len((*c.CallOptions).DeleteTrial):len((*c.CallOptions).DeleteTrial)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2353,6 +2375,7 @@ func (c *vizierRESTClient) CheckTrialEarlyStoppingState(ctx context.Context, req
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.VizierService/CheckTrialEarlyStoppingState")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{trial_name=projects/*/locations/*/studies/*/trials/*}:checkTrialEarlyStoppingState")
 	}
+	opts = append((*c.CallOptions).CheckTrialEarlyStoppingState[0:len((*c.CallOptions).CheckTrialEarlyStoppingState):len((*c.CallOptions).CheckTrialEarlyStoppingState)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2585,6 +2608,11 @@ func (c *vizierRESTClient) GetLocation(ctx context.Context, req *locationpb.GetL
 
 // ListLocations lists information about the supported locations for this service.
 func (c *vizierRESTClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.location.Locations/ListLocations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/ui/{name=projects/*}/locations")
+	}
+	opts = append((*c.CallOptions).ListLocations[0:len((*c.CallOptions).ListLocations):len((*c.CallOptions).ListLocations)], opts...)
 	it := &LocationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2624,7 +2652,10 @@ func (c *vizierRESTClient) ListLocations(ctx context.Context, req *locationpb.Li
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2634,6 +2665,7 @@ func (c *vizierRESTClient) ListLocations(ctx context.Context, req *locationpb.Li
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListLocations")
@@ -2903,6 +2935,7 @@ func (c *vizierRESTClient) CancelOperation(ctx context.Context, req *longrunning
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/CancelOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/ui/{name=projects/*/locations/*/operations/*}:cancel")
 	}
+	opts = append((*c.CallOptions).CancelOperation[0:len((*c.CallOptions).CancelOperation):len((*c.CallOptions).CancelOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2947,6 +2980,7 @@ func (c *vizierRESTClient) DeleteOperation(ctx context.Context, req *longrunning
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/DeleteOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/ui/{name=projects/*/locations/*/operations/*}")
 	}
+	opts = append((*c.CallOptions).DeleteOperation[0:len((*c.CallOptions).DeleteOperation):len((*c.CallOptions).DeleteOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -3024,6 +3058,11 @@ func (c *vizierRESTClient) GetOperation(ctx context.Context, req *longrunningpb.
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *vizierRESTClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/ui/{name=projects/*/locations/*}/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3066,7 +3105,10 @@ func (c *vizierRESTClient) ListOperations(ctx context.Context, req *longrunningp
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3076,6 +3118,7 @@ func (c *vizierRESTClient) ListOperations(ctx context.Context, req *longrunningp
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

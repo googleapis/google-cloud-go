@@ -323,11 +323,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -344,8 +344,8 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.CreateTrip = append(callOpts.CreateTrip, gax.WithClientMetrics(metrics))
-		callOpts.GetTrip = append(callOpts.GetTrip, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateTrip = append(client.CallOptions.CreateTrip, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetTrip = append(client.CallOptions.GetTrip, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -358,8 +358,8 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.CreateTrip = append(callOpts.CreateTrip, gax.WithClientTracing(tracing))
-		callOpts.GetTrip = append(callOpts.GetTrip, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateTrip = append(client.CallOptions.CreateTrip, gax.WithClientTracing(tracing))
+		client.CallOptions.GetTrip = append(client.CallOptions.GetTrip, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -373,11 +373,12 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.CreateTrip = append(callOpts.CreateTrip, gax.WithClientLogging(logging))
-		callOpts.GetTrip = append(callOpts.GetTrip, gax.WithClientLogging(logging))
+		client.CallOptions.CreateTrip = append(client.CallOptions.CreateTrip, gax.WithClientLogging(logging))
+		client.CallOptions.GetTrip = append(client.CallOptions.GetTrip, gax.WithClientLogging(logging))
 	}
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRESTClientOptions() []option.ClientOption {

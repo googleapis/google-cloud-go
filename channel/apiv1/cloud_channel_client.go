@@ -3042,11 +3042,11 @@ func NewCloudChannelRESTClient(ctx context.Context, opts ...option.ClientOption)
 		return nil, err
 	}
 
-	callOpts := defaultCloudChannelRESTCallOptions()
+	client := CloudChannelClient{CallOptions: defaultCloudChannelRESTCallOptions()}
 	c := &cloudChannelRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -3063,59 +3063,59 @@ func NewCloudChannelRESTClient(ctx context.Context, opts ...option.ClientOption)
 			}),
 		)
 
-		callOpts.ListCustomers = append(callOpts.ListCustomers, gax.WithClientMetrics(metrics))
-		callOpts.GetCustomer = append(callOpts.GetCustomer, gax.WithClientMetrics(metrics))
-		callOpts.CheckCloudIdentityAccountsExist = append(callOpts.CheckCloudIdentityAccountsExist, gax.WithClientMetrics(metrics))
-		callOpts.CreateCustomer = append(callOpts.CreateCustomer, gax.WithClientMetrics(metrics))
-		callOpts.UpdateCustomer = append(callOpts.UpdateCustomer, gax.WithClientMetrics(metrics))
-		callOpts.DeleteCustomer = append(callOpts.DeleteCustomer, gax.WithClientMetrics(metrics))
-		callOpts.ImportCustomer = append(callOpts.ImportCustomer, gax.WithClientMetrics(metrics))
-		callOpts.ProvisionCloudIdentity = append(callOpts.ProvisionCloudIdentity, gax.WithClientMetrics(metrics))
-		callOpts.ListEntitlements = append(callOpts.ListEntitlements, gax.WithClientMetrics(metrics))
-		callOpts.ListTransferableSkus = append(callOpts.ListTransferableSkus, gax.WithClientMetrics(metrics))
-		callOpts.ListTransferableOffers = append(callOpts.ListTransferableOffers, gax.WithClientMetrics(metrics))
-		callOpts.GetEntitlement = append(callOpts.GetEntitlement, gax.WithClientMetrics(metrics))
-		callOpts.CreateEntitlement = append(callOpts.CreateEntitlement, gax.WithClientMetrics(metrics))
-		callOpts.ChangeParameters = append(callOpts.ChangeParameters, gax.WithClientMetrics(metrics))
-		callOpts.ChangeRenewalSettings = append(callOpts.ChangeRenewalSettings, gax.WithClientMetrics(metrics))
-		callOpts.ChangeOffer = append(callOpts.ChangeOffer, gax.WithClientMetrics(metrics))
-		callOpts.StartPaidService = append(callOpts.StartPaidService, gax.WithClientMetrics(metrics))
-		callOpts.SuspendEntitlement = append(callOpts.SuspendEntitlement, gax.WithClientMetrics(metrics))
-		callOpts.CancelEntitlement = append(callOpts.CancelEntitlement, gax.WithClientMetrics(metrics))
-		callOpts.ActivateEntitlement = append(callOpts.ActivateEntitlement, gax.WithClientMetrics(metrics))
-		callOpts.TransferEntitlements = append(callOpts.TransferEntitlements, gax.WithClientMetrics(metrics))
-		callOpts.TransferEntitlementsToGoogle = append(callOpts.TransferEntitlementsToGoogle, gax.WithClientMetrics(metrics))
-		callOpts.ListChannelPartnerLinks = append(callOpts.ListChannelPartnerLinks, gax.WithClientMetrics(metrics))
-		callOpts.GetChannelPartnerLink = append(callOpts.GetChannelPartnerLink, gax.WithClientMetrics(metrics))
-		callOpts.CreateChannelPartnerLink = append(callOpts.CreateChannelPartnerLink, gax.WithClientMetrics(metrics))
-		callOpts.UpdateChannelPartnerLink = append(callOpts.UpdateChannelPartnerLink, gax.WithClientMetrics(metrics))
-		callOpts.GetCustomerRepricingConfig = append(callOpts.GetCustomerRepricingConfig, gax.WithClientMetrics(metrics))
-		callOpts.ListCustomerRepricingConfigs = append(callOpts.ListCustomerRepricingConfigs, gax.WithClientMetrics(metrics))
-		callOpts.CreateCustomerRepricingConfig = append(callOpts.CreateCustomerRepricingConfig, gax.WithClientMetrics(metrics))
-		callOpts.UpdateCustomerRepricingConfig = append(callOpts.UpdateCustomerRepricingConfig, gax.WithClientMetrics(metrics))
-		callOpts.DeleteCustomerRepricingConfig = append(callOpts.DeleteCustomerRepricingConfig, gax.WithClientMetrics(metrics))
-		callOpts.GetChannelPartnerRepricingConfig = append(callOpts.GetChannelPartnerRepricingConfig, gax.WithClientMetrics(metrics))
-		callOpts.ListChannelPartnerRepricingConfigs = append(callOpts.ListChannelPartnerRepricingConfigs, gax.WithClientMetrics(metrics))
-		callOpts.CreateChannelPartnerRepricingConfig = append(callOpts.CreateChannelPartnerRepricingConfig, gax.WithClientMetrics(metrics))
-		callOpts.UpdateChannelPartnerRepricingConfig = append(callOpts.UpdateChannelPartnerRepricingConfig, gax.WithClientMetrics(metrics))
-		callOpts.DeleteChannelPartnerRepricingConfig = append(callOpts.DeleteChannelPartnerRepricingConfig, gax.WithClientMetrics(metrics))
-		callOpts.ListSkuGroups = append(callOpts.ListSkuGroups, gax.WithClientMetrics(metrics))
-		callOpts.ListSkuGroupBillableSkus = append(callOpts.ListSkuGroupBillableSkus, gax.WithClientMetrics(metrics))
-		callOpts.LookupOffer = append(callOpts.LookupOffer, gax.WithClientMetrics(metrics))
-		callOpts.ListProducts = append(callOpts.ListProducts, gax.WithClientMetrics(metrics))
-		callOpts.ListSkus = append(callOpts.ListSkus, gax.WithClientMetrics(metrics))
-		callOpts.ListOffers = append(callOpts.ListOffers, gax.WithClientMetrics(metrics))
-		callOpts.ListPurchasableSkus = append(callOpts.ListPurchasableSkus, gax.WithClientMetrics(metrics))
-		callOpts.ListPurchasableOffers = append(callOpts.ListPurchasableOffers, gax.WithClientMetrics(metrics))
-		callOpts.QueryEligibleBillingAccounts = append(callOpts.QueryEligibleBillingAccounts, gax.WithClientMetrics(metrics))
-		callOpts.RegisterSubscriber = append(callOpts.RegisterSubscriber, gax.WithClientMetrics(metrics))
-		callOpts.UnregisterSubscriber = append(callOpts.UnregisterSubscriber, gax.WithClientMetrics(metrics))
-		callOpts.ListSubscribers = append(callOpts.ListSubscribers, gax.WithClientMetrics(metrics))
-		callOpts.ListEntitlementChanges = append(callOpts.ListEntitlementChanges, gax.WithClientMetrics(metrics))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientMetrics(metrics))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListCustomers = append(client.CallOptions.ListCustomers, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetCustomer = append(client.CallOptions.GetCustomer, gax.WithClientMetrics(metrics))
+		client.CallOptions.CheckCloudIdentityAccountsExist = append(client.CallOptions.CheckCloudIdentityAccountsExist, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateCustomer = append(client.CallOptions.CreateCustomer, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateCustomer = append(client.CallOptions.UpdateCustomer, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteCustomer = append(client.CallOptions.DeleteCustomer, gax.WithClientMetrics(metrics))
+		client.CallOptions.ImportCustomer = append(client.CallOptions.ImportCustomer, gax.WithClientMetrics(metrics))
+		client.CallOptions.ProvisionCloudIdentity = append(client.CallOptions.ProvisionCloudIdentity, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListEntitlements = append(client.CallOptions.ListEntitlements, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListTransferableSkus = append(client.CallOptions.ListTransferableSkus, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListTransferableOffers = append(client.CallOptions.ListTransferableOffers, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetEntitlement = append(client.CallOptions.GetEntitlement, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateEntitlement = append(client.CallOptions.CreateEntitlement, gax.WithClientMetrics(metrics))
+		client.CallOptions.ChangeParameters = append(client.CallOptions.ChangeParameters, gax.WithClientMetrics(metrics))
+		client.CallOptions.ChangeRenewalSettings = append(client.CallOptions.ChangeRenewalSettings, gax.WithClientMetrics(metrics))
+		client.CallOptions.ChangeOffer = append(client.CallOptions.ChangeOffer, gax.WithClientMetrics(metrics))
+		client.CallOptions.StartPaidService = append(client.CallOptions.StartPaidService, gax.WithClientMetrics(metrics))
+		client.CallOptions.SuspendEntitlement = append(client.CallOptions.SuspendEntitlement, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelEntitlement = append(client.CallOptions.CancelEntitlement, gax.WithClientMetrics(metrics))
+		client.CallOptions.ActivateEntitlement = append(client.CallOptions.ActivateEntitlement, gax.WithClientMetrics(metrics))
+		client.CallOptions.TransferEntitlements = append(client.CallOptions.TransferEntitlements, gax.WithClientMetrics(metrics))
+		client.CallOptions.TransferEntitlementsToGoogle = append(client.CallOptions.TransferEntitlementsToGoogle, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListChannelPartnerLinks = append(client.CallOptions.ListChannelPartnerLinks, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetChannelPartnerLink = append(client.CallOptions.GetChannelPartnerLink, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateChannelPartnerLink = append(client.CallOptions.CreateChannelPartnerLink, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateChannelPartnerLink = append(client.CallOptions.UpdateChannelPartnerLink, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetCustomerRepricingConfig = append(client.CallOptions.GetCustomerRepricingConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListCustomerRepricingConfigs = append(client.CallOptions.ListCustomerRepricingConfigs, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateCustomerRepricingConfig = append(client.CallOptions.CreateCustomerRepricingConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateCustomerRepricingConfig = append(client.CallOptions.UpdateCustomerRepricingConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteCustomerRepricingConfig = append(client.CallOptions.DeleteCustomerRepricingConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetChannelPartnerRepricingConfig = append(client.CallOptions.GetChannelPartnerRepricingConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListChannelPartnerRepricingConfigs = append(client.CallOptions.ListChannelPartnerRepricingConfigs, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateChannelPartnerRepricingConfig = append(client.CallOptions.CreateChannelPartnerRepricingConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateChannelPartnerRepricingConfig = append(client.CallOptions.UpdateChannelPartnerRepricingConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteChannelPartnerRepricingConfig = append(client.CallOptions.DeleteChannelPartnerRepricingConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListSkuGroups = append(client.CallOptions.ListSkuGroups, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListSkuGroupBillableSkus = append(client.CallOptions.ListSkuGroupBillableSkus, gax.WithClientMetrics(metrics))
+		client.CallOptions.LookupOffer = append(client.CallOptions.LookupOffer, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListProducts = append(client.CallOptions.ListProducts, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListSkus = append(client.CallOptions.ListSkus, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOffers = append(client.CallOptions.ListOffers, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListPurchasableSkus = append(client.CallOptions.ListPurchasableSkus, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListPurchasableOffers = append(client.CallOptions.ListPurchasableOffers, gax.WithClientMetrics(metrics))
+		client.CallOptions.QueryEligibleBillingAccounts = append(client.CallOptions.QueryEligibleBillingAccounts, gax.WithClientMetrics(metrics))
+		client.CallOptions.RegisterSubscriber = append(client.CallOptions.RegisterSubscriber, gax.WithClientMetrics(metrics))
+		client.CallOptions.UnregisterSubscriber = append(client.CallOptions.UnregisterSubscriber, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListSubscribers = append(client.CallOptions.ListSubscribers, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListEntitlementChanges = append(client.CallOptions.ListEntitlementChanges, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -3128,59 +3128,59 @@ func NewCloudChannelRESTClient(ctx context.Context, opts ...option.ClientOption)
 			}),
 		)
 
-		callOpts.ListCustomers = append(callOpts.ListCustomers, gax.WithClientTracing(tracing))
-		callOpts.GetCustomer = append(callOpts.GetCustomer, gax.WithClientTracing(tracing))
-		callOpts.CheckCloudIdentityAccountsExist = append(callOpts.CheckCloudIdentityAccountsExist, gax.WithClientTracing(tracing))
-		callOpts.CreateCustomer = append(callOpts.CreateCustomer, gax.WithClientTracing(tracing))
-		callOpts.UpdateCustomer = append(callOpts.UpdateCustomer, gax.WithClientTracing(tracing))
-		callOpts.DeleteCustomer = append(callOpts.DeleteCustomer, gax.WithClientTracing(tracing))
-		callOpts.ImportCustomer = append(callOpts.ImportCustomer, gax.WithClientTracing(tracing))
-		callOpts.ProvisionCloudIdentity = append(callOpts.ProvisionCloudIdentity, gax.WithClientTracing(tracing))
-		callOpts.ListEntitlements = append(callOpts.ListEntitlements, gax.WithClientTracing(tracing))
-		callOpts.ListTransferableSkus = append(callOpts.ListTransferableSkus, gax.WithClientTracing(tracing))
-		callOpts.ListTransferableOffers = append(callOpts.ListTransferableOffers, gax.WithClientTracing(tracing))
-		callOpts.GetEntitlement = append(callOpts.GetEntitlement, gax.WithClientTracing(tracing))
-		callOpts.CreateEntitlement = append(callOpts.CreateEntitlement, gax.WithClientTracing(tracing))
-		callOpts.ChangeParameters = append(callOpts.ChangeParameters, gax.WithClientTracing(tracing))
-		callOpts.ChangeRenewalSettings = append(callOpts.ChangeRenewalSettings, gax.WithClientTracing(tracing))
-		callOpts.ChangeOffer = append(callOpts.ChangeOffer, gax.WithClientTracing(tracing))
-		callOpts.StartPaidService = append(callOpts.StartPaidService, gax.WithClientTracing(tracing))
-		callOpts.SuspendEntitlement = append(callOpts.SuspendEntitlement, gax.WithClientTracing(tracing))
-		callOpts.CancelEntitlement = append(callOpts.CancelEntitlement, gax.WithClientTracing(tracing))
-		callOpts.ActivateEntitlement = append(callOpts.ActivateEntitlement, gax.WithClientTracing(tracing))
-		callOpts.TransferEntitlements = append(callOpts.TransferEntitlements, gax.WithClientTracing(tracing))
-		callOpts.TransferEntitlementsToGoogle = append(callOpts.TransferEntitlementsToGoogle, gax.WithClientTracing(tracing))
-		callOpts.ListChannelPartnerLinks = append(callOpts.ListChannelPartnerLinks, gax.WithClientTracing(tracing))
-		callOpts.GetChannelPartnerLink = append(callOpts.GetChannelPartnerLink, gax.WithClientTracing(tracing))
-		callOpts.CreateChannelPartnerLink = append(callOpts.CreateChannelPartnerLink, gax.WithClientTracing(tracing))
-		callOpts.UpdateChannelPartnerLink = append(callOpts.UpdateChannelPartnerLink, gax.WithClientTracing(tracing))
-		callOpts.GetCustomerRepricingConfig = append(callOpts.GetCustomerRepricingConfig, gax.WithClientTracing(tracing))
-		callOpts.ListCustomerRepricingConfigs = append(callOpts.ListCustomerRepricingConfigs, gax.WithClientTracing(tracing))
-		callOpts.CreateCustomerRepricingConfig = append(callOpts.CreateCustomerRepricingConfig, gax.WithClientTracing(tracing))
-		callOpts.UpdateCustomerRepricingConfig = append(callOpts.UpdateCustomerRepricingConfig, gax.WithClientTracing(tracing))
-		callOpts.DeleteCustomerRepricingConfig = append(callOpts.DeleteCustomerRepricingConfig, gax.WithClientTracing(tracing))
-		callOpts.GetChannelPartnerRepricingConfig = append(callOpts.GetChannelPartnerRepricingConfig, gax.WithClientTracing(tracing))
-		callOpts.ListChannelPartnerRepricingConfigs = append(callOpts.ListChannelPartnerRepricingConfigs, gax.WithClientTracing(tracing))
-		callOpts.CreateChannelPartnerRepricingConfig = append(callOpts.CreateChannelPartnerRepricingConfig, gax.WithClientTracing(tracing))
-		callOpts.UpdateChannelPartnerRepricingConfig = append(callOpts.UpdateChannelPartnerRepricingConfig, gax.WithClientTracing(tracing))
-		callOpts.DeleteChannelPartnerRepricingConfig = append(callOpts.DeleteChannelPartnerRepricingConfig, gax.WithClientTracing(tracing))
-		callOpts.ListSkuGroups = append(callOpts.ListSkuGroups, gax.WithClientTracing(tracing))
-		callOpts.ListSkuGroupBillableSkus = append(callOpts.ListSkuGroupBillableSkus, gax.WithClientTracing(tracing))
-		callOpts.LookupOffer = append(callOpts.LookupOffer, gax.WithClientTracing(tracing))
-		callOpts.ListProducts = append(callOpts.ListProducts, gax.WithClientTracing(tracing))
-		callOpts.ListSkus = append(callOpts.ListSkus, gax.WithClientTracing(tracing))
-		callOpts.ListOffers = append(callOpts.ListOffers, gax.WithClientTracing(tracing))
-		callOpts.ListPurchasableSkus = append(callOpts.ListPurchasableSkus, gax.WithClientTracing(tracing))
-		callOpts.ListPurchasableOffers = append(callOpts.ListPurchasableOffers, gax.WithClientTracing(tracing))
-		callOpts.QueryEligibleBillingAccounts = append(callOpts.QueryEligibleBillingAccounts, gax.WithClientTracing(tracing))
-		callOpts.RegisterSubscriber = append(callOpts.RegisterSubscriber, gax.WithClientTracing(tracing))
-		callOpts.UnregisterSubscriber = append(callOpts.UnregisterSubscriber, gax.WithClientTracing(tracing))
-		callOpts.ListSubscribers = append(callOpts.ListSubscribers, gax.WithClientTracing(tracing))
-		callOpts.ListEntitlementChanges = append(callOpts.ListEntitlementChanges, gax.WithClientTracing(tracing))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientTracing(tracing))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.ListCustomers = append(client.CallOptions.ListCustomers, gax.WithClientTracing(tracing))
+		client.CallOptions.GetCustomer = append(client.CallOptions.GetCustomer, gax.WithClientTracing(tracing))
+		client.CallOptions.CheckCloudIdentityAccountsExist = append(client.CallOptions.CheckCloudIdentityAccountsExist, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateCustomer = append(client.CallOptions.CreateCustomer, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateCustomer = append(client.CallOptions.UpdateCustomer, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteCustomer = append(client.CallOptions.DeleteCustomer, gax.WithClientTracing(tracing))
+		client.CallOptions.ImportCustomer = append(client.CallOptions.ImportCustomer, gax.WithClientTracing(tracing))
+		client.CallOptions.ProvisionCloudIdentity = append(client.CallOptions.ProvisionCloudIdentity, gax.WithClientTracing(tracing))
+		client.CallOptions.ListEntitlements = append(client.CallOptions.ListEntitlements, gax.WithClientTracing(tracing))
+		client.CallOptions.ListTransferableSkus = append(client.CallOptions.ListTransferableSkus, gax.WithClientTracing(tracing))
+		client.CallOptions.ListTransferableOffers = append(client.CallOptions.ListTransferableOffers, gax.WithClientTracing(tracing))
+		client.CallOptions.GetEntitlement = append(client.CallOptions.GetEntitlement, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateEntitlement = append(client.CallOptions.CreateEntitlement, gax.WithClientTracing(tracing))
+		client.CallOptions.ChangeParameters = append(client.CallOptions.ChangeParameters, gax.WithClientTracing(tracing))
+		client.CallOptions.ChangeRenewalSettings = append(client.CallOptions.ChangeRenewalSettings, gax.WithClientTracing(tracing))
+		client.CallOptions.ChangeOffer = append(client.CallOptions.ChangeOffer, gax.WithClientTracing(tracing))
+		client.CallOptions.StartPaidService = append(client.CallOptions.StartPaidService, gax.WithClientTracing(tracing))
+		client.CallOptions.SuspendEntitlement = append(client.CallOptions.SuspendEntitlement, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelEntitlement = append(client.CallOptions.CancelEntitlement, gax.WithClientTracing(tracing))
+		client.CallOptions.ActivateEntitlement = append(client.CallOptions.ActivateEntitlement, gax.WithClientTracing(tracing))
+		client.CallOptions.TransferEntitlements = append(client.CallOptions.TransferEntitlements, gax.WithClientTracing(tracing))
+		client.CallOptions.TransferEntitlementsToGoogle = append(client.CallOptions.TransferEntitlementsToGoogle, gax.WithClientTracing(tracing))
+		client.CallOptions.ListChannelPartnerLinks = append(client.CallOptions.ListChannelPartnerLinks, gax.WithClientTracing(tracing))
+		client.CallOptions.GetChannelPartnerLink = append(client.CallOptions.GetChannelPartnerLink, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateChannelPartnerLink = append(client.CallOptions.CreateChannelPartnerLink, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateChannelPartnerLink = append(client.CallOptions.UpdateChannelPartnerLink, gax.WithClientTracing(tracing))
+		client.CallOptions.GetCustomerRepricingConfig = append(client.CallOptions.GetCustomerRepricingConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.ListCustomerRepricingConfigs = append(client.CallOptions.ListCustomerRepricingConfigs, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateCustomerRepricingConfig = append(client.CallOptions.CreateCustomerRepricingConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateCustomerRepricingConfig = append(client.CallOptions.UpdateCustomerRepricingConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteCustomerRepricingConfig = append(client.CallOptions.DeleteCustomerRepricingConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.GetChannelPartnerRepricingConfig = append(client.CallOptions.GetChannelPartnerRepricingConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.ListChannelPartnerRepricingConfigs = append(client.CallOptions.ListChannelPartnerRepricingConfigs, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateChannelPartnerRepricingConfig = append(client.CallOptions.CreateChannelPartnerRepricingConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateChannelPartnerRepricingConfig = append(client.CallOptions.UpdateChannelPartnerRepricingConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteChannelPartnerRepricingConfig = append(client.CallOptions.DeleteChannelPartnerRepricingConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.ListSkuGroups = append(client.CallOptions.ListSkuGroups, gax.WithClientTracing(tracing))
+		client.CallOptions.ListSkuGroupBillableSkus = append(client.CallOptions.ListSkuGroupBillableSkus, gax.WithClientTracing(tracing))
+		client.CallOptions.LookupOffer = append(client.CallOptions.LookupOffer, gax.WithClientTracing(tracing))
+		client.CallOptions.ListProducts = append(client.CallOptions.ListProducts, gax.WithClientTracing(tracing))
+		client.CallOptions.ListSkus = append(client.CallOptions.ListSkus, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOffers = append(client.CallOptions.ListOffers, gax.WithClientTracing(tracing))
+		client.CallOptions.ListPurchasableSkus = append(client.CallOptions.ListPurchasableSkus, gax.WithClientTracing(tracing))
+		client.CallOptions.ListPurchasableOffers = append(client.CallOptions.ListPurchasableOffers, gax.WithClientTracing(tracing))
+		client.CallOptions.QueryEligibleBillingAccounts = append(client.CallOptions.QueryEligibleBillingAccounts, gax.WithClientTracing(tracing))
+		client.CallOptions.RegisterSubscriber = append(client.CallOptions.RegisterSubscriber, gax.WithClientTracing(tracing))
+		client.CallOptions.UnregisterSubscriber = append(client.CallOptions.UnregisterSubscriber, gax.WithClientTracing(tracing))
+		client.CallOptions.ListSubscribers = append(client.CallOptions.ListSubscribers, gax.WithClientTracing(tracing))
+		client.CallOptions.ListEntitlementChanges = append(client.CallOptions.ListEntitlementChanges, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -3194,59 +3194,59 @@ func NewCloudChannelRESTClient(ctx context.Context, opts ...option.ClientOption)
 			}),
 		)
 
-		callOpts.ListCustomers = append(callOpts.ListCustomers, gax.WithClientLogging(logging))
-		callOpts.GetCustomer = append(callOpts.GetCustomer, gax.WithClientLogging(logging))
-		callOpts.CheckCloudIdentityAccountsExist = append(callOpts.CheckCloudIdentityAccountsExist, gax.WithClientLogging(logging))
-		callOpts.CreateCustomer = append(callOpts.CreateCustomer, gax.WithClientLogging(logging))
-		callOpts.UpdateCustomer = append(callOpts.UpdateCustomer, gax.WithClientLogging(logging))
-		callOpts.DeleteCustomer = append(callOpts.DeleteCustomer, gax.WithClientLogging(logging))
-		callOpts.ImportCustomer = append(callOpts.ImportCustomer, gax.WithClientLogging(logging))
-		callOpts.ProvisionCloudIdentity = append(callOpts.ProvisionCloudIdentity, gax.WithClientLogging(logging))
-		callOpts.ListEntitlements = append(callOpts.ListEntitlements, gax.WithClientLogging(logging))
-		callOpts.ListTransferableSkus = append(callOpts.ListTransferableSkus, gax.WithClientLogging(logging))
-		callOpts.ListTransferableOffers = append(callOpts.ListTransferableOffers, gax.WithClientLogging(logging))
-		callOpts.GetEntitlement = append(callOpts.GetEntitlement, gax.WithClientLogging(logging))
-		callOpts.CreateEntitlement = append(callOpts.CreateEntitlement, gax.WithClientLogging(logging))
-		callOpts.ChangeParameters = append(callOpts.ChangeParameters, gax.WithClientLogging(logging))
-		callOpts.ChangeRenewalSettings = append(callOpts.ChangeRenewalSettings, gax.WithClientLogging(logging))
-		callOpts.ChangeOffer = append(callOpts.ChangeOffer, gax.WithClientLogging(logging))
-		callOpts.StartPaidService = append(callOpts.StartPaidService, gax.WithClientLogging(logging))
-		callOpts.SuspendEntitlement = append(callOpts.SuspendEntitlement, gax.WithClientLogging(logging))
-		callOpts.CancelEntitlement = append(callOpts.CancelEntitlement, gax.WithClientLogging(logging))
-		callOpts.ActivateEntitlement = append(callOpts.ActivateEntitlement, gax.WithClientLogging(logging))
-		callOpts.TransferEntitlements = append(callOpts.TransferEntitlements, gax.WithClientLogging(logging))
-		callOpts.TransferEntitlementsToGoogle = append(callOpts.TransferEntitlementsToGoogle, gax.WithClientLogging(logging))
-		callOpts.ListChannelPartnerLinks = append(callOpts.ListChannelPartnerLinks, gax.WithClientLogging(logging))
-		callOpts.GetChannelPartnerLink = append(callOpts.GetChannelPartnerLink, gax.WithClientLogging(logging))
-		callOpts.CreateChannelPartnerLink = append(callOpts.CreateChannelPartnerLink, gax.WithClientLogging(logging))
-		callOpts.UpdateChannelPartnerLink = append(callOpts.UpdateChannelPartnerLink, gax.WithClientLogging(logging))
-		callOpts.GetCustomerRepricingConfig = append(callOpts.GetCustomerRepricingConfig, gax.WithClientLogging(logging))
-		callOpts.ListCustomerRepricingConfigs = append(callOpts.ListCustomerRepricingConfigs, gax.WithClientLogging(logging))
-		callOpts.CreateCustomerRepricingConfig = append(callOpts.CreateCustomerRepricingConfig, gax.WithClientLogging(logging))
-		callOpts.UpdateCustomerRepricingConfig = append(callOpts.UpdateCustomerRepricingConfig, gax.WithClientLogging(logging))
-		callOpts.DeleteCustomerRepricingConfig = append(callOpts.DeleteCustomerRepricingConfig, gax.WithClientLogging(logging))
-		callOpts.GetChannelPartnerRepricingConfig = append(callOpts.GetChannelPartnerRepricingConfig, gax.WithClientLogging(logging))
-		callOpts.ListChannelPartnerRepricingConfigs = append(callOpts.ListChannelPartnerRepricingConfigs, gax.WithClientLogging(logging))
-		callOpts.CreateChannelPartnerRepricingConfig = append(callOpts.CreateChannelPartnerRepricingConfig, gax.WithClientLogging(logging))
-		callOpts.UpdateChannelPartnerRepricingConfig = append(callOpts.UpdateChannelPartnerRepricingConfig, gax.WithClientLogging(logging))
-		callOpts.DeleteChannelPartnerRepricingConfig = append(callOpts.DeleteChannelPartnerRepricingConfig, gax.WithClientLogging(logging))
-		callOpts.ListSkuGroups = append(callOpts.ListSkuGroups, gax.WithClientLogging(logging))
-		callOpts.ListSkuGroupBillableSkus = append(callOpts.ListSkuGroupBillableSkus, gax.WithClientLogging(logging))
-		callOpts.LookupOffer = append(callOpts.LookupOffer, gax.WithClientLogging(logging))
-		callOpts.ListProducts = append(callOpts.ListProducts, gax.WithClientLogging(logging))
-		callOpts.ListSkus = append(callOpts.ListSkus, gax.WithClientLogging(logging))
-		callOpts.ListOffers = append(callOpts.ListOffers, gax.WithClientLogging(logging))
-		callOpts.ListPurchasableSkus = append(callOpts.ListPurchasableSkus, gax.WithClientLogging(logging))
-		callOpts.ListPurchasableOffers = append(callOpts.ListPurchasableOffers, gax.WithClientLogging(logging))
-		callOpts.QueryEligibleBillingAccounts = append(callOpts.QueryEligibleBillingAccounts, gax.WithClientLogging(logging))
-		callOpts.RegisterSubscriber = append(callOpts.RegisterSubscriber, gax.WithClientLogging(logging))
-		callOpts.UnregisterSubscriber = append(callOpts.UnregisterSubscriber, gax.WithClientLogging(logging))
-		callOpts.ListSubscribers = append(callOpts.ListSubscribers, gax.WithClientLogging(logging))
-		callOpts.ListEntitlementChanges = append(callOpts.ListEntitlementChanges, gax.WithClientLogging(logging))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientLogging(logging))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
+		client.CallOptions.ListCustomers = append(client.CallOptions.ListCustomers, gax.WithClientLogging(logging))
+		client.CallOptions.GetCustomer = append(client.CallOptions.GetCustomer, gax.WithClientLogging(logging))
+		client.CallOptions.CheckCloudIdentityAccountsExist = append(client.CallOptions.CheckCloudIdentityAccountsExist, gax.WithClientLogging(logging))
+		client.CallOptions.CreateCustomer = append(client.CallOptions.CreateCustomer, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateCustomer = append(client.CallOptions.UpdateCustomer, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteCustomer = append(client.CallOptions.DeleteCustomer, gax.WithClientLogging(logging))
+		client.CallOptions.ImportCustomer = append(client.CallOptions.ImportCustomer, gax.WithClientLogging(logging))
+		client.CallOptions.ProvisionCloudIdentity = append(client.CallOptions.ProvisionCloudIdentity, gax.WithClientLogging(logging))
+		client.CallOptions.ListEntitlements = append(client.CallOptions.ListEntitlements, gax.WithClientLogging(logging))
+		client.CallOptions.ListTransferableSkus = append(client.CallOptions.ListTransferableSkus, gax.WithClientLogging(logging))
+		client.CallOptions.ListTransferableOffers = append(client.CallOptions.ListTransferableOffers, gax.WithClientLogging(logging))
+		client.CallOptions.GetEntitlement = append(client.CallOptions.GetEntitlement, gax.WithClientLogging(logging))
+		client.CallOptions.CreateEntitlement = append(client.CallOptions.CreateEntitlement, gax.WithClientLogging(logging))
+		client.CallOptions.ChangeParameters = append(client.CallOptions.ChangeParameters, gax.WithClientLogging(logging))
+		client.CallOptions.ChangeRenewalSettings = append(client.CallOptions.ChangeRenewalSettings, gax.WithClientLogging(logging))
+		client.CallOptions.ChangeOffer = append(client.CallOptions.ChangeOffer, gax.WithClientLogging(logging))
+		client.CallOptions.StartPaidService = append(client.CallOptions.StartPaidService, gax.WithClientLogging(logging))
+		client.CallOptions.SuspendEntitlement = append(client.CallOptions.SuspendEntitlement, gax.WithClientLogging(logging))
+		client.CallOptions.CancelEntitlement = append(client.CallOptions.CancelEntitlement, gax.WithClientLogging(logging))
+		client.CallOptions.ActivateEntitlement = append(client.CallOptions.ActivateEntitlement, gax.WithClientLogging(logging))
+		client.CallOptions.TransferEntitlements = append(client.CallOptions.TransferEntitlements, gax.WithClientLogging(logging))
+		client.CallOptions.TransferEntitlementsToGoogle = append(client.CallOptions.TransferEntitlementsToGoogle, gax.WithClientLogging(logging))
+		client.CallOptions.ListChannelPartnerLinks = append(client.CallOptions.ListChannelPartnerLinks, gax.WithClientLogging(logging))
+		client.CallOptions.GetChannelPartnerLink = append(client.CallOptions.GetChannelPartnerLink, gax.WithClientLogging(logging))
+		client.CallOptions.CreateChannelPartnerLink = append(client.CallOptions.CreateChannelPartnerLink, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateChannelPartnerLink = append(client.CallOptions.UpdateChannelPartnerLink, gax.WithClientLogging(logging))
+		client.CallOptions.GetCustomerRepricingConfig = append(client.CallOptions.GetCustomerRepricingConfig, gax.WithClientLogging(logging))
+		client.CallOptions.ListCustomerRepricingConfigs = append(client.CallOptions.ListCustomerRepricingConfigs, gax.WithClientLogging(logging))
+		client.CallOptions.CreateCustomerRepricingConfig = append(client.CallOptions.CreateCustomerRepricingConfig, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateCustomerRepricingConfig = append(client.CallOptions.UpdateCustomerRepricingConfig, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteCustomerRepricingConfig = append(client.CallOptions.DeleteCustomerRepricingConfig, gax.WithClientLogging(logging))
+		client.CallOptions.GetChannelPartnerRepricingConfig = append(client.CallOptions.GetChannelPartnerRepricingConfig, gax.WithClientLogging(logging))
+		client.CallOptions.ListChannelPartnerRepricingConfigs = append(client.CallOptions.ListChannelPartnerRepricingConfigs, gax.WithClientLogging(logging))
+		client.CallOptions.CreateChannelPartnerRepricingConfig = append(client.CallOptions.CreateChannelPartnerRepricingConfig, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateChannelPartnerRepricingConfig = append(client.CallOptions.UpdateChannelPartnerRepricingConfig, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteChannelPartnerRepricingConfig = append(client.CallOptions.DeleteChannelPartnerRepricingConfig, gax.WithClientLogging(logging))
+		client.CallOptions.ListSkuGroups = append(client.CallOptions.ListSkuGroups, gax.WithClientLogging(logging))
+		client.CallOptions.ListSkuGroupBillableSkus = append(client.CallOptions.ListSkuGroupBillableSkus, gax.WithClientLogging(logging))
+		client.CallOptions.LookupOffer = append(client.CallOptions.LookupOffer, gax.WithClientLogging(logging))
+		client.CallOptions.ListProducts = append(client.CallOptions.ListProducts, gax.WithClientLogging(logging))
+		client.CallOptions.ListSkus = append(client.CallOptions.ListSkus, gax.WithClientLogging(logging))
+		client.CallOptions.ListOffers = append(client.CallOptions.ListOffers, gax.WithClientLogging(logging))
+		client.CallOptions.ListPurchasableSkus = append(client.CallOptions.ListPurchasableSkus, gax.WithClientLogging(logging))
+		client.CallOptions.ListPurchasableOffers = append(client.CallOptions.ListPurchasableOffers, gax.WithClientLogging(logging))
+		client.CallOptions.QueryEligibleBillingAccounts = append(client.CallOptions.QueryEligibleBillingAccounts, gax.WithClientLogging(logging))
+		client.CallOptions.RegisterSubscriber = append(client.CallOptions.RegisterSubscriber, gax.WithClientLogging(logging))
+		client.CallOptions.UnregisterSubscriber = append(client.CallOptions.UnregisterSubscriber, gax.WithClientLogging(logging))
+		client.CallOptions.ListSubscribers = append(client.CallOptions.ListSubscribers, gax.WithClientLogging(logging))
+		client.CallOptions.ListEntitlementChanges = append(client.CallOptions.ListEntitlementChanges, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
@@ -3260,7 +3260,8 @@ func NewCloudChannelRESTClient(ctx context.Context, opts ...option.ClientOption)
 	}
 	c.LROClient = &opClient
 
-	return &CloudChannelClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultCloudChannelRESTClientOptions() []option.ClientOption {
@@ -4945,6 +4946,11 @@ func (c *cloudChannelGRPCClient) ListOperations(ctx context.Context, req *longru
 // List of Customers, or an empty list if
 // there are no customers.
 func (c *cloudChannelRESTClient) ListCustomers(ctx context.Context, req *channelpb.ListCustomersRequest, opts ...gax.CallOption) *CustomerIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.channel.v1.CloudChannelService/ListCustomers")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=accounts/*}/customers")
+	}
+	opts = append((*c.CallOptions).ListCustomers[0:len((*c.CallOptions).ListCustomers):len((*c.CallOptions).ListCustomers)], opts...)
 	it := &CustomerIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -4984,7 +4990,10 @@ func (c *cloudChannelRESTClient) ListCustomers(ctx context.Context, req *channel
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -4994,6 +5003,7 @@ func (c *cloudChannelRESTClient) ListCustomers(ctx context.Context, req *channel
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListCustomers")
@@ -5400,6 +5410,7 @@ func (c *cloudChannelRESTClient) DeleteCustomer(ctx context.Context, req *channe
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.channel.v1.CloudChannelService/DeleteCustomer")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=accounts/*/customers/*}")
 	}
+	opts = append((*c.CallOptions).DeleteCustomer[0:len((*c.CallOptions).DeleteCustomer):len((*c.CallOptions).DeleteCustomer)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -5569,6 +5580,7 @@ func (c *cloudChannelRESTClient) ProvisionCloudIdentity(ctx context.Context, req
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.channel.v1.CloudChannelService/ProvisionCloudIdentity")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{customer=accounts/*/customers/*}:provisionCloudIdentity")
 	}
+	opts = append((*c.CallOptions).ProvisionCloudIdentity[0:len((*c.CallOptions).ProvisionCloudIdentity):len((*c.CallOptions).ProvisionCloudIdentity)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -5620,6 +5632,11 @@ func (c *cloudChannelRESTClient) ProvisionCloudIdentity(ctx context.Context, req
 // A list of the customer’s
 // Entitlements.
 func (c *cloudChannelRESTClient) ListEntitlements(ctx context.Context, req *channelpb.ListEntitlementsRequest, opts ...gax.CallOption) *EntitlementIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.channel.v1.CloudChannelService/ListEntitlements")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=accounts/*/customers/*}/entitlements")
+	}
+	opts = append((*c.CallOptions).ListEntitlements[0:len((*c.CallOptions).ListEntitlements):len((*c.CallOptions).ListEntitlements)], opts...)
 	it := &EntitlementIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -5656,7 +5673,10 @@ func (c *cloudChannelRESTClient) ListEntitlements(ctx context.Context, req *chan
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -5666,6 +5686,7 @@ func (c *cloudChannelRESTClient) ListEntitlements(ctx context.Context, req *chan
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListEntitlements")
@@ -5725,6 +5746,11 @@ func (c *cloudChannelRESTClient) ListEntitlements(ctx context.Context, req *chan
 // A list of the customer’s
 // TransferableSku.
 func (c *cloudChannelRESTClient) ListTransferableSkus(ctx context.Context, req *channelpb.ListTransferableSkusRequest, opts ...gax.CallOption) *TransferableSkuIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.channel.v1.CloudChannelService/ListTransferableSkus")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=accounts/*}:listTransferableSkus")
+	}
+	opts = append((*c.CallOptions).ListTransferableSkus[0:len((*c.CallOptions).ListTransferableSkus):len((*c.CallOptions).ListTransferableSkus)], opts...)
 	it := &TransferableSkuIterator{}
 	req = proto.CloneOf(req)
 	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
@@ -5761,7 +5787,10 @@ func (c *cloudChannelRESTClient) ListTransferableSkus(ctx context.Context, req *
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -5771,6 +5800,7 @@ func (c *cloudChannelRESTClient) ListTransferableSkus(ctx context.Context, req *
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, jsonReq, "ListTransferableSkus")
@@ -5834,6 +5864,11 @@ func (c *cloudChannelRESTClient) ListTransferableSkus(ctx context.Context, req *
 // List of TransferableOffer for
 // the given customer and SKU.
 func (c *cloudChannelRESTClient) ListTransferableOffers(ctx context.Context, req *channelpb.ListTransferableOffersRequest, opts ...gax.CallOption) *TransferableOfferIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.channel.v1.CloudChannelService/ListTransferableOffers")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=accounts/*}:listTransferableOffers")
+	}
+	opts = append((*c.CallOptions).ListTransferableOffers[0:len((*c.CallOptions).ListTransferableOffers):len((*c.CallOptions).ListTransferableOffers)], opts...)
 	it := &TransferableOfferIterator{}
 	req = proto.CloneOf(req)
 	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
@@ -5870,7 +5905,10 @@ func (c *cloudChannelRESTClient) ListTransferableOffers(ctx context.Context, req
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -5880,6 +5918,7 @@ func (c *cloudChannelRESTClient) ListTransferableOffers(ctx context.Context, req
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, jsonReq, "ListTransferableOffers")
@@ -6076,6 +6115,7 @@ func (c *cloudChannelRESTClient) CreateEntitlement(ctx context.Context, req *cha
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.channel.v1.CloudChannelService/CreateEntitlement")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=accounts/*/customers/*}/entitlements")
 	}
+	opts = append((*c.CallOptions).CreateEntitlement[0:len((*c.CallOptions).CreateEntitlement):len((*c.CallOptions).CreateEntitlement)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -6174,6 +6214,7 @@ func (c *cloudChannelRESTClient) ChangeParameters(ctx context.Context, req *chan
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.channel.v1.CloudChannelService/ChangeParameters")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=accounts/*/customers/*/entitlements/*}:changeParameters")
 	}
+	opts = append((*c.CallOptions).ChangeParameters[0:len((*c.CallOptions).ChangeParameters):len((*c.CallOptions).ChangeParameters)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -6273,6 +6314,7 @@ func (c *cloudChannelRESTClient) ChangeRenewalSettings(ctx context.Context, req 
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.channel.v1.CloudChannelService/ChangeRenewalSettings")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=accounts/*/customers/*/entitlements/*}:changeRenewalSettings")
 	}
+	opts = append((*c.CallOptions).ChangeRenewalSettings[0:len((*c.CallOptions).ChangeRenewalSettings):len((*c.CallOptions).ChangeRenewalSettings)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -6369,6 +6411,7 @@ func (c *cloudChannelRESTClient) ChangeOffer(ctx context.Context, req *channelpb
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.channel.v1.CloudChannelService/ChangeOffer")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=accounts/*/customers/*/entitlements/*}:changeOffer")
 	}
+	opts = append((*c.CallOptions).ChangeOffer[0:len((*c.CallOptions).ChangeOffer):len((*c.CallOptions).ChangeOffer)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -6469,6 +6512,7 @@ func (c *cloudChannelRESTClient) StartPaidService(ctx context.Context, req *chan
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.channel.v1.CloudChannelService/StartPaidService")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=accounts/*/customers/*/entitlements/*}:startPaidService")
 	}
+	opts = append((*c.CallOptions).StartPaidService[0:len((*c.CallOptions).StartPaidService):len((*c.CallOptions).StartPaidService)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -6566,6 +6610,7 @@ func (c *cloudChannelRESTClient) SuspendEntitlement(ctx context.Context, req *ch
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.channel.v1.CloudChannelService/SuspendEntitlement")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=accounts/*/customers/*/entitlements/*}:suspend")
 	}
+	opts = append((*c.CallOptions).SuspendEntitlement[0:len((*c.CallOptions).SuspendEntitlement):len((*c.CallOptions).SuspendEntitlement)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -6669,6 +6714,7 @@ func (c *cloudChannelRESTClient) CancelEntitlement(ctx context.Context, req *cha
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.channel.v1.CloudChannelService/CancelEntitlement")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=accounts/*/customers/*/entitlements/*}:cancel")
 	}
+	opts = append((*c.CallOptions).CancelEntitlement[0:len((*c.CallOptions).CancelEntitlement):len((*c.CallOptions).CancelEntitlement)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -6773,6 +6819,7 @@ func (c *cloudChannelRESTClient) ActivateEntitlement(ctx context.Context, req *c
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.channel.v1.CloudChannelService/ActivateEntitlement")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=accounts/*/customers/*/entitlements/*}:activate")
 	}
+	opts = append((*c.CallOptions).ActivateEntitlement[0:len((*c.CallOptions).ActivateEntitlement):len((*c.CallOptions).ActivateEntitlement)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -6890,6 +6937,7 @@ func (c *cloudChannelRESTClient) TransferEntitlements(ctx context.Context, req *
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.channel.v1.CloudChannelService/TransferEntitlements")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=accounts/*/customers/*}:transferEntitlements")
 	}
+	opts = append((*c.CallOptions).TransferEntitlements[0:len((*c.CallOptions).TransferEntitlements):len((*c.CallOptions).TransferEntitlements)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -7001,6 +7049,7 @@ func (c *cloudChannelRESTClient) TransferEntitlementsToGoogle(ctx context.Contex
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.channel.v1.CloudChannelService/TransferEntitlementsToGoogle")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=accounts/*/customers/*}:transferEntitlementsToGoogle")
 	}
+	opts = append((*c.CallOptions).TransferEntitlementsToGoogle[0:len((*c.CallOptions).TransferEntitlementsToGoogle):len((*c.CallOptions).TransferEntitlementsToGoogle)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -7053,6 +7102,11 @@ func (c *cloudChannelRESTClient) TransferEntitlementsToGoogle(ctx context.Contex
 // The list of the distributor account’s
 // ChannelPartnerLink resources.
 func (c *cloudChannelRESTClient) ListChannelPartnerLinks(ctx context.Context, req *channelpb.ListChannelPartnerLinksRequest, opts ...gax.CallOption) *ChannelPartnerLinkIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.channel.v1.CloudChannelService/ListChannelPartnerLinks")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=accounts/*}/channelPartnerLinks")
+	}
+	opts = append((*c.CallOptions).ListChannelPartnerLinks[0:len((*c.CallOptions).ListChannelPartnerLinks):len((*c.CallOptions).ListChannelPartnerLinks)], opts...)
 	it := &ChannelPartnerLinkIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -7092,7 +7146,10 @@ func (c *cloudChannelRESTClient) ListChannelPartnerLinks(ctx context.Context, re
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -7102,6 +7159,7 @@ func (c *cloudChannelRESTClient) ListChannelPartnerLinks(ctx context.Context, re
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListChannelPartnerLinks")
@@ -7509,6 +7567,11 @@ func (c *cloudChannelRESTClient) GetCustomerRepricingConfig(ctx context.Context,
 //
 // If unsuccessful, returns an error.
 func (c *cloudChannelRESTClient) ListCustomerRepricingConfigs(ctx context.Context, req *channelpb.ListCustomerRepricingConfigsRequest, opts ...gax.CallOption) *CustomerRepricingConfigIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.channel.v1.CloudChannelService/ListCustomerRepricingConfigs")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=accounts/*/customers/*}/customerRepricingConfigs")
+	}
+	opts = append((*c.CallOptions).ListCustomerRepricingConfigs[0:len((*c.CallOptions).ListCustomerRepricingConfigs):len((*c.CallOptions).ListCustomerRepricingConfigs)], opts...)
 	it := &CustomerRepricingConfigIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -7548,7 +7611,10 @@ func (c *cloudChannelRESTClient) ListCustomerRepricingConfigs(ctx context.Contex
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -7558,6 +7624,7 @@ func (c *cloudChannelRESTClient) ListCustomerRepricingConfigs(ctx context.Contex
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListCustomerRepricingConfigs")
@@ -7853,6 +7920,7 @@ func (c *cloudChannelRESTClient) DeleteCustomerRepricingConfig(ctx context.Conte
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.channel.v1.CloudChannelService/DeleteCustomerRepricingConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=accounts/*/customers/*/customerRepricingConfigs/*}")
 	}
+	opts = append((*c.CallOptions).DeleteCustomerRepricingConfig[0:len((*c.CallOptions).DeleteCustomerRepricingConfig):len((*c.CallOptions).DeleteCustomerRepricingConfig)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -7975,6 +8043,11 @@ func (c *cloudChannelRESTClient) GetChannelPartnerRepricingConfig(ctx context.Co
 //
 // If unsuccessful, returns an error.
 func (c *cloudChannelRESTClient) ListChannelPartnerRepricingConfigs(ctx context.Context, req *channelpb.ListChannelPartnerRepricingConfigsRequest, opts ...gax.CallOption) *ChannelPartnerRepricingConfigIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.channel.v1.CloudChannelService/ListChannelPartnerRepricingConfigs")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=accounts/*/channelPartnerLinks/*}/channelPartnerRepricingConfigs")
+	}
+	opts = append((*c.CallOptions).ListChannelPartnerRepricingConfigs[0:len((*c.CallOptions).ListChannelPartnerRepricingConfigs):len((*c.CallOptions).ListChannelPartnerRepricingConfigs)], opts...)
 	it := &ChannelPartnerRepricingConfigIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -8014,7 +8087,10 @@ func (c *cloudChannelRESTClient) ListChannelPartnerRepricingConfigs(ctx context.
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -8024,6 +8100,7 @@ func (c *cloudChannelRESTClient) ListChannelPartnerRepricingConfigs(ctx context.
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListChannelPartnerRepricingConfigs")
@@ -8320,6 +8397,7 @@ func (c *cloudChannelRESTClient) DeleteChannelPartnerRepricingConfig(ctx context
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.channel.v1.CloudChannelService/DeleteChannelPartnerRepricingConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=accounts/*/channelPartnerLinks/*/channelPartnerRepricingConfigs/*}")
 	}
+	opts = append((*c.CallOptions).DeleteChannelPartnerRepricingConfig[0:len((*c.CallOptions).DeleteChannelPartnerRepricingConfig):len((*c.CallOptions).DeleteChannelPartnerRepricingConfig)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -8357,6 +8435,11 @@ func (c *cloudChannelRESTClient) DeleteChannelPartnerRepricingConfig(ctx context
 //
 // If unsuccessful, returns an error.
 func (c *cloudChannelRESTClient) ListSkuGroups(ctx context.Context, req *channelpb.ListSkuGroupsRequest, opts ...gax.CallOption) *SkuGroupIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.channel.v1.CloudChannelService/ListSkuGroups")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=accounts/*}/skuGroups")
+	}
+	opts = append((*c.CallOptions).ListSkuGroups[0:len((*c.CallOptions).ListSkuGroups):len((*c.CallOptions).ListSkuGroups)], opts...)
 	it := &SkuGroupIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -8393,7 +8476,10 @@ func (c *cloudChannelRESTClient) ListSkuGroups(ctx context.Context, req *channel
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -8403,6 +8489,7 @@ func (c *cloudChannelRESTClient) ListSkuGroups(ctx context.Context, req *channel
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListSkuGroups")
@@ -8459,6 +8546,11 @@ func (c *cloudChannelRESTClient) ListSkuGroups(ctx context.Context, req *channel
 //
 // If unsuccessful, returns an error.
 func (c *cloudChannelRESTClient) ListSkuGroupBillableSkus(ctx context.Context, req *channelpb.ListSkuGroupBillableSkusRequest, opts ...gax.CallOption) *BillableSkuIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.channel.v1.CloudChannelService/ListSkuGroupBillableSkus")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=accounts/*/skuGroups/*}/billableSkus")
+	}
+	opts = append((*c.CallOptions).ListSkuGroupBillableSkus[0:len((*c.CallOptions).ListSkuGroupBillableSkus):len((*c.CallOptions).ListSkuGroupBillableSkus)], opts...)
 	it := &BillableSkuIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -8495,7 +8587,10 @@ func (c *cloudChannelRESTClient) ListSkuGroupBillableSkus(ctx context.Context, r
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -8505,6 +8600,7 @@ func (c *cloudChannelRESTClient) ListSkuGroupBillableSkus(ctx context.Context, r
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListSkuGroupBillableSkus")
@@ -8616,6 +8712,11 @@ func (c *cloudChannelRESTClient) LookupOffer(ctx context.Context, req *channelpb
 //
 //	INVALID_ARGUMENT: Required request parameters are missing or invalid.
 func (c *cloudChannelRESTClient) ListProducts(ctx context.Context, req *channelpb.ListProductsRequest, opts ...gax.CallOption) *ProductIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.channel.v1.CloudChannelService/ListProducts")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/products")
+	}
+	opts = append((*c.CallOptions).ListProducts[0:len((*c.CallOptions).ListProducts):len((*c.CallOptions).ListProducts)], opts...)
 	it := &ProductIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -8661,6 +8762,7 @@ func (c *cloudChannelRESTClient) ListProducts(ctx context.Context, req *channelp
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListProducts")
@@ -8702,6 +8804,11 @@ func (c *cloudChannelRESTClient) ListProducts(ctx context.Context, req *channelp
 //
 //	INVALID_ARGUMENT: Required request parameters are missing or invalid.
 func (c *cloudChannelRESTClient) ListSkus(ctx context.Context, req *channelpb.ListSkusRequest, opts ...gax.CallOption) *SkuIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.channel.v1.CloudChannelService/ListSkus")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=products/*}/skus")
+	}
+	opts = append((*c.CallOptions).ListSkus[0:len((*c.CallOptions).ListSkus):len((*c.CallOptions).ListSkus)], opts...)
 	it := &SkuIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -8742,7 +8849,10 @@ func (c *cloudChannelRESTClient) ListSkus(ctx context.Context, req *channelpb.Li
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -8752,6 +8862,7 @@ func (c *cloudChannelRESTClient) ListSkus(ctx context.Context, req *channelpb.Li
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListSkus")
@@ -8793,6 +8904,11 @@ func (c *cloudChannelRESTClient) ListSkus(ctx context.Context, req *channelpb.Li
 //
 //	INVALID_ARGUMENT: Required request parameters are missing or invalid.
 func (c *cloudChannelRESTClient) ListOffers(ctx context.Context, req *channelpb.ListOffersRequest, opts ...gax.CallOption) *OfferIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.channel.v1.CloudChannelService/ListOffers")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=accounts/*}/offers")
+	}
+	opts = append((*c.CallOptions).ListOffers[0:len((*c.CallOptions).ListOffers):len((*c.CallOptions).ListOffers)], opts...)
 	it := &OfferIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -8838,7 +8954,10 @@ func (c *cloudChannelRESTClient) ListOffers(ctx context.Context, req *channelpb.
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -8848,6 +8967,7 @@ func (c *cloudChannelRESTClient) ListOffers(ctx context.Context, req *channelpb.
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOffers")
@@ -8895,6 +9015,11 @@ func (c *cloudChannelRESTClient) ListOffers(ctx context.Context, req *channelpb.
 //
 //	INVALID_ARGUMENT: Required request parameters are missing or invalid.
 func (c *cloudChannelRESTClient) ListPurchasableSkus(ctx context.Context, req *channelpb.ListPurchasableSkusRequest, opts ...gax.CallOption) *PurchasableSkuIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.channel.v1.CloudChannelService/ListPurchasableSkus")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{customer=accounts/*/customers/*}:listPurchasableSkus")
+	}
+	opts = append((*c.CallOptions).ListPurchasableSkus[0:len((*c.CallOptions).ListPurchasableSkus):len((*c.CallOptions).ListPurchasableSkus)], opts...)
 	it := &PurchasableSkuIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -8937,7 +9062,10 @@ func (c *cloudChannelRESTClient) ListPurchasableSkus(ctx context.Context, req *c
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "customer", url.QueryEscape(req.GetCustomer()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -8947,6 +9075,7 @@ func (c *cloudChannelRESTClient) ListPurchasableSkus(ctx context.Context, req *c
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListPurchasableSkus")
@@ -8999,6 +9128,11 @@ func (c *cloudChannelRESTClient) ListPurchasableSkus(ctx context.Context, req *c
 //
 //	INVALID_ARGUMENT: Required request parameters are missing or invalid.
 func (c *cloudChannelRESTClient) ListPurchasableOffers(ctx context.Context, req *channelpb.ListPurchasableOffersRequest, opts ...gax.CallOption) *PurchasableOfferIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.channel.v1.CloudChannelService/ListPurchasableOffers")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{customer=accounts/*/customers/*}:listPurchasableOffers")
+	}
+	opts = append((*c.CallOptions).ListPurchasableOffers[0:len((*c.CallOptions).ListPurchasableOffers):len((*c.CallOptions).ListPurchasableOffers)], opts...)
 	it := &PurchasableOfferIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -9049,7 +9183,10 @@ func (c *cloudChannelRESTClient) ListPurchasableOffers(ctx context.Context, req 
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "customer", url.QueryEscape(req.GetCustomer()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -9059,6 +9196,7 @@ func (c *cloudChannelRESTClient) ListPurchasableOffers(ctx context.Context, req 
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListPurchasableOffers")
@@ -9366,6 +9504,11 @@ func (c *cloudChannelRESTClient) UnregisterSubscriber(ctx context.Context, req *
 // Return value:
 // A list of service email addresses.
 func (c *cloudChannelRESTClient) ListSubscribers(ctx context.Context, req *channelpb.ListSubscribersRequest, opts ...gax.CallOption) *StringIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.channel.v1.CloudChannelService/ListSubscribers")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{account=accounts/*}:listSubscribers")
+	}
+	opts = append((*c.CallOptions).ListSubscribers[0:len((*c.CallOptions).ListSubscribers):len((*c.CallOptions).ListSubscribers)], opts...)
 	it := &StringIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -9405,7 +9548,10 @@ func (c *cloudChannelRESTClient) ListSubscribers(ctx context.Context, req *chann
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v&%s=%v", "account", url.QueryEscape(req.GetAccount()), "integrator", url.QueryEscape(req.GetIntegrator()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -9415,6 +9561,7 @@ func (c *cloudChannelRESTClient) ListSubscribers(ctx context.Context, req *chann
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListSubscribers")
@@ -9471,6 +9618,11 @@ func (c *cloudChannelRESTClient) ListSubscribers(ctx context.Context, req *chann
 // Return value:
 // List of EntitlementChanges.
 func (c *cloudChannelRESTClient) ListEntitlementChanges(ctx context.Context, req *channelpb.ListEntitlementChangesRequest, opts ...gax.CallOption) *EntitlementChangeIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.channel.v1.CloudChannelService/ListEntitlementChanges")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=accounts/*/customers/*/entitlements/*}:listEntitlementChanges")
+	}
+	opts = append((*c.CallOptions).ListEntitlementChanges[0:len((*c.CallOptions).ListEntitlementChanges):len((*c.CallOptions).ListEntitlementChanges)], opts...)
 	it := &EntitlementChangeIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -9510,7 +9662,10 @@ func (c *cloudChannelRESTClient) ListEntitlementChanges(ctx context.Context, req
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -9520,6 +9675,7 @@ func (c *cloudChannelRESTClient) ListEntitlementChanges(ctx context.Context, req
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListEntitlementChanges")
@@ -9589,6 +9745,7 @@ func (c *cloudChannelRESTClient) CancelOperation(ctx context.Context, req *longr
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/CancelOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=operations/**}:cancel")
 	}
+	opts = append((*c.CallOptions).CancelOperation[0:len((*c.CallOptions).CancelOperation):len((*c.CallOptions).CancelOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -9633,6 +9790,7 @@ func (c *cloudChannelRESTClient) DeleteOperation(ctx context.Context, req *longr
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/DeleteOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=operations/**}")
 	}
+	opts = append((*c.CallOptions).DeleteOperation[0:len((*c.CallOptions).DeleteOperation):len((*c.CallOptions).DeleteOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -9710,6 +9868,11 @@ func (c *cloudChannelRESTClient) GetOperation(ctx context.Context, req *longrunn
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *cloudChannelRESTClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=operations}")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -9752,7 +9915,10 @@ func (c *cloudChannelRESTClient) ListOperations(ctx context.Context, req *longru
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -9762,6 +9928,7 @@ func (c *cloudChannelRESTClient) ListOperations(ctx context.Context, req *longru
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

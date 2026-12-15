@@ -819,11 +819,11 @@ func NewInstancesRESTClient(ctx context.Context, opts ...option.ClientOption) (*
 		return nil, err
 	}
 
-	callOpts := defaultInstancesRESTCallOptions()
+	client := InstancesClient{CallOptions: defaultInstancesRESTCallOptions()}
 	c := &instancesRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -840,57 +840,57 @@ func NewInstancesRESTClient(ctx context.Context, opts ...option.ClientOption) (*
 			}),
 		)
 
-		callOpts.AddAccessConfig = append(callOpts.AddAccessConfig, gax.WithClientMetrics(metrics))
-		callOpts.AddNetworkInterface = append(callOpts.AddNetworkInterface, gax.WithClientMetrics(metrics))
-		callOpts.AddResourcePolicies = append(callOpts.AddResourcePolicies, gax.WithClientMetrics(metrics))
-		callOpts.AggregatedList = append(callOpts.AggregatedList, gax.WithClientMetrics(metrics))
-		callOpts.AttachDisk = append(callOpts.AttachDisk, gax.WithClientMetrics(metrics))
-		callOpts.BulkInsert = append(callOpts.BulkInsert, gax.WithClientMetrics(metrics))
-		callOpts.Delete = append(callOpts.Delete, gax.WithClientMetrics(metrics))
-		callOpts.DeleteAccessConfig = append(callOpts.DeleteAccessConfig, gax.WithClientMetrics(metrics))
-		callOpts.DeleteNetworkInterface = append(callOpts.DeleteNetworkInterface, gax.WithClientMetrics(metrics))
-		callOpts.DetachDisk = append(callOpts.DetachDisk, gax.WithClientMetrics(metrics))
-		callOpts.Get = append(callOpts.Get, gax.WithClientMetrics(metrics))
-		callOpts.GetEffectiveFirewalls = append(callOpts.GetEffectiveFirewalls, gax.WithClientMetrics(metrics))
-		callOpts.GetGuestAttributes = append(callOpts.GetGuestAttributes, gax.WithClientMetrics(metrics))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.GetScreenshot = append(callOpts.GetScreenshot, gax.WithClientMetrics(metrics))
-		callOpts.GetSerialPortOutput = append(callOpts.GetSerialPortOutput, gax.WithClientMetrics(metrics))
-		callOpts.GetShieldedInstanceIdentity = append(callOpts.GetShieldedInstanceIdentity, gax.WithClientMetrics(metrics))
-		callOpts.Insert = append(callOpts.Insert, gax.WithClientMetrics(metrics))
-		callOpts.List = append(callOpts.List, gax.WithClientMetrics(metrics))
-		callOpts.ListReferrers = append(callOpts.ListReferrers, gax.WithClientMetrics(metrics))
-		callOpts.PerformMaintenance = append(callOpts.PerformMaintenance, gax.WithClientMetrics(metrics))
-		callOpts.RemoveResourcePolicies = append(callOpts.RemoveResourcePolicies, gax.WithClientMetrics(metrics))
-		callOpts.ReportHostAsFaulty = append(callOpts.ReportHostAsFaulty, gax.WithClientMetrics(metrics))
-		callOpts.Reset = append(callOpts.Reset, gax.WithClientMetrics(metrics))
-		callOpts.Resume = append(callOpts.Resume, gax.WithClientMetrics(metrics))
-		callOpts.SendDiagnosticInterrupt = append(callOpts.SendDiagnosticInterrupt, gax.WithClientMetrics(metrics))
-		callOpts.SetDeletionProtection = append(callOpts.SetDeletionProtection, gax.WithClientMetrics(metrics))
-		callOpts.SetDiskAutoDelete = append(callOpts.SetDiskAutoDelete, gax.WithClientMetrics(metrics))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.SetLabels = append(callOpts.SetLabels, gax.WithClientMetrics(metrics))
-		callOpts.SetMachineResources = append(callOpts.SetMachineResources, gax.WithClientMetrics(metrics))
-		callOpts.SetMachineType = append(callOpts.SetMachineType, gax.WithClientMetrics(metrics))
-		callOpts.SetMetadata = append(callOpts.SetMetadata, gax.WithClientMetrics(metrics))
-		callOpts.SetMinCpuPlatform = append(callOpts.SetMinCpuPlatform, gax.WithClientMetrics(metrics))
-		callOpts.SetName = append(callOpts.SetName, gax.WithClientMetrics(metrics))
-		callOpts.SetScheduling = append(callOpts.SetScheduling, gax.WithClientMetrics(metrics))
-		callOpts.SetSecurityPolicy = append(callOpts.SetSecurityPolicy, gax.WithClientMetrics(metrics))
-		callOpts.SetServiceAccount = append(callOpts.SetServiceAccount, gax.WithClientMetrics(metrics))
-		callOpts.SetShieldedInstanceIntegrityPolicy = append(callOpts.SetShieldedInstanceIntegrityPolicy, gax.WithClientMetrics(metrics))
-		callOpts.SetTags = append(callOpts.SetTags, gax.WithClientMetrics(metrics))
-		callOpts.SimulateMaintenanceEvent = append(callOpts.SimulateMaintenanceEvent, gax.WithClientMetrics(metrics))
-		callOpts.Start = append(callOpts.Start, gax.WithClientMetrics(metrics))
-		callOpts.StartWithEncryptionKey = append(callOpts.StartWithEncryptionKey, gax.WithClientMetrics(metrics))
-		callOpts.Stop = append(callOpts.Stop, gax.WithClientMetrics(metrics))
-		callOpts.Suspend = append(callOpts.Suspend, gax.WithClientMetrics(metrics))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientMetrics(metrics))
-		callOpts.Update = append(callOpts.Update, gax.WithClientMetrics(metrics))
-		callOpts.UpdateAccessConfig = append(callOpts.UpdateAccessConfig, gax.WithClientMetrics(metrics))
-		callOpts.UpdateDisplayDevice = append(callOpts.UpdateDisplayDevice, gax.WithClientMetrics(metrics))
-		callOpts.UpdateNetworkInterface = append(callOpts.UpdateNetworkInterface, gax.WithClientMetrics(metrics))
-		callOpts.UpdateShieldedInstanceConfig = append(callOpts.UpdateShieldedInstanceConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.AddAccessConfig = append(client.CallOptions.AddAccessConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.AddNetworkInterface = append(client.CallOptions.AddNetworkInterface, gax.WithClientMetrics(metrics))
+		client.CallOptions.AddResourcePolicies = append(client.CallOptions.AddResourcePolicies, gax.WithClientMetrics(metrics))
+		client.CallOptions.AggregatedList = append(client.CallOptions.AggregatedList, gax.WithClientMetrics(metrics))
+		client.CallOptions.AttachDisk = append(client.CallOptions.AttachDisk, gax.WithClientMetrics(metrics))
+		client.CallOptions.BulkInsert = append(client.CallOptions.BulkInsert, gax.WithClientMetrics(metrics))
+		client.CallOptions.Delete = append(client.CallOptions.Delete, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteAccessConfig = append(client.CallOptions.DeleteAccessConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteNetworkInterface = append(client.CallOptions.DeleteNetworkInterface, gax.WithClientMetrics(metrics))
+		client.CallOptions.DetachDisk = append(client.CallOptions.DetachDisk, gax.WithClientMetrics(metrics))
+		client.CallOptions.Get = append(client.CallOptions.Get, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetEffectiveFirewalls = append(client.CallOptions.GetEffectiveFirewalls, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetGuestAttributes = append(client.CallOptions.GetGuestAttributes, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetScreenshot = append(client.CallOptions.GetScreenshot, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetSerialPortOutput = append(client.CallOptions.GetSerialPortOutput, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetShieldedInstanceIdentity = append(client.CallOptions.GetShieldedInstanceIdentity, gax.WithClientMetrics(metrics))
+		client.CallOptions.Insert = append(client.CallOptions.Insert, gax.WithClientMetrics(metrics))
+		client.CallOptions.List = append(client.CallOptions.List, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListReferrers = append(client.CallOptions.ListReferrers, gax.WithClientMetrics(metrics))
+		client.CallOptions.PerformMaintenance = append(client.CallOptions.PerformMaintenance, gax.WithClientMetrics(metrics))
+		client.CallOptions.RemoveResourcePolicies = append(client.CallOptions.RemoveResourcePolicies, gax.WithClientMetrics(metrics))
+		client.CallOptions.ReportHostAsFaulty = append(client.CallOptions.ReportHostAsFaulty, gax.WithClientMetrics(metrics))
+		client.CallOptions.Reset = append(client.CallOptions.Reset, gax.WithClientMetrics(metrics))
+		client.CallOptions.Resume = append(client.CallOptions.Resume, gax.WithClientMetrics(metrics))
+		client.CallOptions.SendDiagnosticInterrupt = append(client.CallOptions.SendDiagnosticInterrupt, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetDeletionProtection = append(client.CallOptions.SetDeletionProtection, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetDiskAutoDelete = append(client.CallOptions.SetDiskAutoDelete, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetLabels = append(client.CallOptions.SetLabels, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetMachineResources = append(client.CallOptions.SetMachineResources, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetMachineType = append(client.CallOptions.SetMachineType, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetMetadata = append(client.CallOptions.SetMetadata, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetMinCpuPlatform = append(client.CallOptions.SetMinCpuPlatform, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetName = append(client.CallOptions.SetName, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetScheduling = append(client.CallOptions.SetScheduling, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetSecurityPolicy = append(client.CallOptions.SetSecurityPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetServiceAccount = append(client.CallOptions.SetServiceAccount, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetShieldedInstanceIntegrityPolicy = append(client.CallOptions.SetShieldedInstanceIntegrityPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetTags = append(client.CallOptions.SetTags, gax.WithClientMetrics(metrics))
+		client.CallOptions.SimulateMaintenanceEvent = append(client.CallOptions.SimulateMaintenanceEvent, gax.WithClientMetrics(metrics))
+		client.CallOptions.Start = append(client.CallOptions.Start, gax.WithClientMetrics(metrics))
+		client.CallOptions.StartWithEncryptionKey = append(client.CallOptions.StartWithEncryptionKey, gax.WithClientMetrics(metrics))
+		client.CallOptions.Stop = append(client.CallOptions.Stop, gax.WithClientMetrics(metrics))
+		client.CallOptions.Suspend = append(client.CallOptions.Suspend, gax.WithClientMetrics(metrics))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientMetrics(metrics))
+		client.CallOptions.Update = append(client.CallOptions.Update, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateAccessConfig = append(client.CallOptions.UpdateAccessConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateDisplayDevice = append(client.CallOptions.UpdateDisplayDevice, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateNetworkInterface = append(client.CallOptions.UpdateNetworkInterface, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateShieldedInstanceConfig = append(client.CallOptions.UpdateShieldedInstanceConfig, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -903,57 +903,57 @@ func NewInstancesRESTClient(ctx context.Context, opts ...option.ClientOption) (*
 			}),
 		)
 
-		callOpts.AddAccessConfig = append(callOpts.AddAccessConfig, gax.WithClientTracing(tracing))
-		callOpts.AddNetworkInterface = append(callOpts.AddNetworkInterface, gax.WithClientTracing(tracing))
-		callOpts.AddResourcePolicies = append(callOpts.AddResourcePolicies, gax.WithClientTracing(tracing))
-		callOpts.AggregatedList = append(callOpts.AggregatedList, gax.WithClientTracing(tracing))
-		callOpts.AttachDisk = append(callOpts.AttachDisk, gax.WithClientTracing(tracing))
-		callOpts.BulkInsert = append(callOpts.BulkInsert, gax.WithClientTracing(tracing))
-		callOpts.Delete = append(callOpts.Delete, gax.WithClientTracing(tracing))
-		callOpts.DeleteAccessConfig = append(callOpts.DeleteAccessConfig, gax.WithClientTracing(tracing))
-		callOpts.DeleteNetworkInterface = append(callOpts.DeleteNetworkInterface, gax.WithClientTracing(tracing))
-		callOpts.DetachDisk = append(callOpts.DetachDisk, gax.WithClientTracing(tracing))
-		callOpts.Get = append(callOpts.Get, gax.WithClientTracing(tracing))
-		callOpts.GetEffectiveFirewalls = append(callOpts.GetEffectiveFirewalls, gax.WithClientTracing(tracing))
-		callOpts.GetGuestAttributes = append(callOpts.GetGuestAttributes, gax.WithClientTracing(tracing))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.GetScreenshot = append(callOpts.GetScreenshot, gax.WithClientTracing(tracing))
-		callOpts.GetSerialPortOutput = append(callOpts.GetSerialPortOutput, gax.WithClientTracing(tracing))
-		callOpts.GetShieldedInstanceIdentity = append(callOpts.GetShieldedInstanceIdentity, gax.WithClientTracing(tracing))
-		callOpts.Insert = append(callOpts.Insert, gax.WithClientTracing(tracing))
-		callOpts.List = append(callOpts.List, gax.WithClientTracing(tracing))
-		callOpts.ListReferrers = append(callOpts.ListReferrers, gax.WithClientTracing(tracing))
-		callOpts.PerformMaintenance = append(callOpts.PerformMaintenance, gax.WithClientTracing(tracing))
-		callOpts.RemoveResourcePolicies = append(callOpts.RemoveResourcePolicies, gax.WithClientTracing(tracing))
-		callOpts.ReportHostAsFaulty = append(callOpts.ReportHostAsFaulty, gax.WithClientTracing(tracing))
-		callOpts.Reset = append(callOpts.Reset, gax.WithClientTracing(tracing))
-		callOpts.Resume = append(callOpts.Resume, gax.WithClientTracing(tracing))
-		callOpts.SendDiagnosticInterrupt = append(callOpts.SendDiagnosticInterrupt, gax.WithClientTracing(tracing))
-		callOpts.SetDeletionProtection = append(callOpts.SetDeletionProtection, gax.WithClientTracing(tracing))
-		callOpts.SetDiskAutoDelete = append(callOpts.SetDiskAutoDelete, gax.WithClientTracing(tracing))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.SetLabels = append(callOpts.SetLabels, gax.WithClientTracing(tracing))
-		callOpts.SetMachineResources = append(callOpts.SetMachineResources, gax.WithClientTracing(tracing))
-		callOpts.SetMachineType = append(callOpts.SetMachineType, gax.WithClientTracing(tracing))
-		callOpts.SetMetadata = append(callOpts.SetMetadata, gax.WithClientTracing(tracing))
-		callOpts.SetMinCpuPlatform = append(callOpts.SetMinCpuPlatform, gax.WithClientTracing(tracing))
-		callOpts.SetName = append(callOpts.SetName, gax.WithClientTracing(tracing))
-		callOpts.SetScheduling = append(callOpts.SetScheduling, gax.WithClientTracing(tracing))
-		callOpts.SetSecurityPolicy = append(callOpts.SetSecurityPolicy, gax.WithClientTracing(tracing))
-		callOpts.SetServiceAccount = append(callOpts.SetServiceAccount, gax.WithClientTracing(tracing))
-		callOpts.SetShieldedInstanceIntegrityPolicy = append(callOpts.SetShieldedInstanceIntegrityPolicy, gax.WithClientTracing(tracing))
-		callOpts.SetTags = append(callOpts.SetTags, gax.WithClientTracing(tracing))
-		callOpts.SimulateMaintenanceEvent = append(callOpts.SimulateMaintenanceEvent, gax.WithClientTracing(tracing))
-		callOpts.Start = append(callOpts.Start, gax.WithClientTracing(tracing))
-		callOpts.StartWithEncryptionKey = append(callOpts.StartWithEncryptionKey, gax.WithClientTracing(tracing))
-		callOpts.Stop = append(callOpts.Stop, gax.WithClientTracing(tracing))
-		callOpts.Suspend = append(callOpts.Suspend, gax.WithClientTracing(tracing))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientTracing(tracing))
-		callOpts.Update = append(callOpts.Update, gax.WithClientTracing(tracing))
-		callOpts.UpdateAccessConfig = append(callOpts.UpdateAccessConfig, gax.WithClientTracing(tracing))
-		callOpts.UpdateDisplayDevice = append(callOpts.UpdateDisplayDevice, gax.WithClientTracing(tracing))
-		callOpts.UpdateNetworkInterface = append(callOpts.UpdateNetworkInterface, gax.WithClientTracing(tracing))
-		callOpts.UpdateShieldedInstanceConfig = append(callOpts.UpdateShieldedInstanceConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.AddAccessConfig = append(client.CallOptions.AddAccessConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.AddNetworkInterface = append(client.CallOptions.AddNetworkInterface, gax.WithClientTracing(tracing))
+		client.CallOptions.AddResourcePolicies = append(client.CallOptions.AddResourcePolicies, gax.WithClientTracing(tracing))
+		client.CallOptions.AggregatedList = append(client.CallOptions.AggregatedList, gax.WithClientTracing(tracing))
+		client.CallOptions.AttachDisk = append(client.CallOptions.AttachDisk, gax.WithClientTracing(tracing))
+		client.CallOptions.BulkInsert = append(client.CallOptions.BulkInsert, gax.WithClientTracing(tracing))
+		client.CallOptions.Delete = append(client.CallOptions.Delete, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteAccessConfig = append(client.CallOptions.DeleteAccessConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteNetworkInterface = append(client.CallOptions.DeleteNetworkInterface, gax.WithClientTracing(tracing))
+		client.CallOptions.DetachDisk = append(client.CallOptions.DetachDisk, gax.WithClientTracing(tracing))
+		client.CallOptions.Get = append(client.CallOptions.Get, gax.WithClientTracing(tracing))
+		client.CallOptions.GetEffectiveFirewalls = append(client.CallOptions.GetEffectiveFirewalls, gax.WithClientTracing(tracing))
+		client.CallOptions.GetGuestAttributes = append(client.CallOptions.GetGuestAttributes, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.GetScreenshot = append(client.CallOptions.GetScreenshot, gax.WithClientTracing(tracing))
+		client.CallOptions.GetSerialPortOutput = append(client.CallOptions.GetSerialPortOutput, gax.WithClientTracing(tracing))
+		client.CallOptions.GetShieldedInstanceIdentity = append(client.CallOptions.GetShieldedInstanceIdentity, gax.WithClientTracing(tracing))
+		client.CallOptions.Insert = append(client.CallOptions.Insert, gax.WithClientTracing(tracing))
+		client.CallOptions.List = append(client.CallOptions.List, gax.WithClientTracing(tracing))
+		client.CallOptions.ListReferrers = append(client.CallOptions.ListReferrers, gax.WithClientTracing(tracing))
+		client.CallOptions.PerformMaintenance = append(client.CallOptions.PerformMaintenance, gax.WithClientTracing(tracing))
+		client.CallOptions.RemoveResourcePolicies = append(client.CallOptions.RemoveResourcePolicies, gax.WithClientTracing(tracing))
+		client.CallOptions.ReportHostAsFaulty = append(client.CallOptions.ReportHostAsFaulty, gax.WithClientTracing(tracing))
+		client.CallOptions.Reset = append(client.CallOptions.Reset, gax.WithClientTracing(tracing))
+		client.CallOptions.Resume = append(client.CallOptions.Resume, gax.WithClientTracing(tracing))
+		client.CallOptions.SendDiagnosticInterrupt = append(client.CallOptions.SendDiagnosticInterrupt, gax.WithClientTracing(tracing))
+		client.CallOptions.SetDeletionProtection = append(client.CallOptions.SetDeletionProtection, gax.WithClientTracing(tracing))
+		client.CallOptions.SetDiskAutoDelete = append(client.CallOptions.SetDiskAutoDelete, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.SetLabels = append(client.CallOptions.SetLabels, gax.WithClientTracing(tracing))
+		client.CallOptions.SetMachineResources = append(client.CallOptions.SetMachineResources, gax.WithClientTracing(tracing))
+		client.CallOptions.SetMachineType = append(client.CallOptions.SetMachineType, gax.WithClientTracing(tracing))
+		client.CallOptions.SetMetadata = append(client.CallOptions.SetMetadata, gax.WithClientTracing(tracing))
+		client.CallOptions.SetMinCpuPlatform = append(client.CallOptions.SetMinCpuPlatform, gax.WithClientTracing(tracing))
+		client.CallOptions.SetName = append(client.CallOptions.SetName, gax.WithClientTracing(tracing))
+		client.CallOptions.SetScheduling = append(client.CallOptions.SetScheduling, gax.WithClientTracing(tracing))
+		client.CallOptions.SetSecurityPolicy = append(client.CallOptions.SetSecurityPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.SetServiceAccount = append(client.CallOptions.SetServiceAccount, gax.WithClientTracing(tracing))
+		client.CallOptions.SetShieldedInstanceIntegrityPolicy = append(client.CallOptions.SetShieldedInstanceIntegrityPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.SetTags = append(client.CallOptions.SetTags, gax.WithClientTracing(tracing))
+		client.CallOptions.SimulateMaintenanceEvent = append(client.CallOptions.SimulateMaintenanceEvent, gax.WithClientTracing(tracing))
+		client.CallOptions.Start = append(client.CallOptions.Start, gax.WithClientTracing(tracing))
+		client.CallOptions.StartWithEncryptionKey = append(client.CallOptions.StartWithEncryptionKey, gax.WithClientTracing(tracing))
+		client.CallOptions.Stop = append(client.CallOptions.Stop, gax.WithClientTracing(tracing))
+		client.CallOptions.Suspend = append(client.CallOptions.Suspend, gax.WithClientTracing(tracing))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
+		client.CallOptions.Update = append(client.CallOptions.Update, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateAccessConfig = append(client.CallOptions.UpdateAccessConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateDisplayDevice = append(client.CallOptions.UpdateDisplayDevice, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateNetworkInterface = append(client.CallOptions.UpdateNetworkInterface, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateShieldedInstanceConfig = append(client.CallOptions.UpdateShieldedInstanceConfig, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -967,57 +967,57 @@ func NewInstancesRESTClient(ctx context.Context, opts ...option.ClientOption) (*
 			}),
 		)
 
-		callOpts.AddAccessConfig = append(callOpts.AddAccessConfig, gax.WithClientLogging(logging))
-		callOpts.AddNetworkInterface = append(callOpts.AddNetworkInterface, gax.WithClientLogging(logging))
-		callOpts.AddResourcePolicies = append(callOpts.AddResourcePolicies, gax.WithClientLogging(logging))
-		callOpts.AggregatedList = append(callOpts.AggregatedList, gax.WithClientLogging(logging))
-		callOpts.AttachDisk = append(callOpts.AttachDisk, gax.WithClientLogging(logging))
-		callOpts.BulkInsert = append(callOpts.BulkInsert, gax.WithClientLogging(logging))
-		callOpts.Delete = append(callOpts.Delete, gax.WithClientLogging(logging))
-		callOpts.DeleteAccessConfig = append(callOpts.DeleteAccessConfig, gax.WithClientLogging(logging))
-		callOpts.DeleteNetworkInterface = append(callOpts.DeleteNetworkInterface, gax.WithClientLogging(logging))
-		callOpts.DetachDisk = append(callOpts.DetachDisk, gax.WithClientLogging(logging))
-		callOpts.Get = append(callOpts.Get, gax.WithClientLogging(logging))
-		callOpts.GetEffectiveFirewalls = append(callOpts.GetEffectiveFirewalls, gax.WithClientLogging(logging))
-		callOpts.GetGuestAttributes = append(callOpts.GetGuestAttributes, gax.WithClientLogging(logging))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.GetScreenshot = append(callOpts.GetScreenshot, gax.WithClientLogging(logging))
-		callOpts.GetSerialPortOutput = append(callOpts.GetSerialPortOutput, gax.WithClientLogging(logging))
-		callOpts.GetShieldedInstanceIdentity = append(callOpts.GetShieldedInstanceIdentity, gax.WithClientLogging(logging))
-		callOpts.Insert = append(callOpts.Insert, gax.WithClientLogging(logging))
-		callOpts.List = append(callOpts.List, gax.WithClientLogging(logging))
-		callOpts.ListReferrers = append(callOpts.ListReferrers, gax.WithClientLogging(logging))
-		callOpts.PerformMaintenance = append(callOpts.PerformMaintenance, gax.WithClientLogging(logging))
-		callOpts.RemoveResourcePolicies = append(callOpts.RemoveResourcePolicies, gax.WithClientLogging(logging))
-		callOpts.ReportHostAsFaulty = append(callOpts.ReportHostAsFaulty, gax.WithClientLogging(logging))
-		callOpts.Reset = append(callOpts.Reset, gax.WithClientLogging(logging))
-		callOpts.Resume = append(callOpts.Resume, gax.WithClientLogging(logging))
-		callOpts.SendDiagnosticInterrupt = append(callOpts.SendDiagnosticInterrupt, gax.WithClientLogging(logging))
-		callOpts.SetDeletionProtection = append(callOpts.SetDeletionProtection, gax.WithClientLogging(logging))
-		callOpts.SetDiskAutoDelete = append(callOpts.SetDiskAutoDelete, gax.WithClientLogging(logging))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.SetLabels = append(callOpts.SetLabels, gax.WithClientLogging(logging))
-		callOpts.SetMachineResources = append(callOpts.SetMachineResources, gax.WithClientLogging(logging))
-		callOpts.SetMachineType = append(callOpts.SetMachineType, gax.WithClientLogging(logging))
-		callOpts.SetMetadata = append(callOpts.SetMetadata, gax.WithClientLogging(logging))
-		callOpts.SetMinCpuPlatform = append(callOpts.SetMinCpuPlatform, gax.WithClientLogging(logging))
-		callOpts.SetName = append(callOpts.SetName, gax.WithClientLogging(logging))
-		callOpts.SetScheduling = append(callOpts.SetScheduling, gax.WithClientLogging(logging))
-		callOpts.SetSecurityPolicy = append(callOpts.SetSecurityPolicy, gax.WithClientLogging(logging))
-		callOpts.SetServiceAccount = append(callOpts.SetServiceAccount, gax.WithClientLogging(logging))
-		callOpts.SetShieldedInstanceIntegrityPolicy = append(callOpts.SetShieldedInstanceIntegrityPolicy, gax.WithClientLogging(logging))
-		callOpts.SetTags = append(callOpts.SetTags, gax.WithClientLogging(logging))
-		callOpts.SimulateMaintenanceEvent = append(callOpts.SimulateMaintenanceEvent, gax.WithClientLogging(logging))
-		callOpts.Start = append(callOpts.Start, gax.WithClientLogging(logging))
-		callOpts.StartWithEncryptionKey = append(callOpts.StartWithEncryptionKey, gax.WithClientLogging(logging))
-		callOpts.Stop = append(callOpts.Stop, gax.WithClientLogging(logging))
-		callOpts.Suspend = append(callOpts.Suspend, gax.WithClientLogging(logging))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientLogging(logging))
-		callOpts.Update = append(callOpts.Update, gax.WithClientLogging(logging))
-		callOpts.UpdateAccessConfig = append(callOpts.UpdateAccessConfig, gax.WithClientLogging(logging))
-		callOpts.UpdateDisplayDevice = append(callOpts.UpdateDisplayDevice, gax.WithClientLogging(logging))
-		callOpts.UpdateNetworkInterface = append(callOpts.UpdateNetworkInterface, gax.WithClientLogging(logging))
-		callOpts.UpdateShieldedInstanceConfig = append(callOpts.UpdateShieldedInstanceConfig, gax.WithClientLogging(logging))
+		client.CallOptions.AddAccessConfig = append(client.CallOptions.AddAccessConfig, gax.WithClientLogging(logging))
+		client.CallOptions.AddNetworkInterface = append(client.CallOptions.AddNetworkInterface, gax.WithClientLogging(logging))
+		client.CallOptions.AddResourcePolicies = append(client.CallOptions.AddResourcePolicies, gax.WithClientLogging(logging))
+		client.CallOptions.AggregatedList = append(client.CallOptions.AggregatedList, gax.WithClientLogging(logging))
+		client.CallOptions.AttachDisk = append(client.CallOptions.AttachDisk, gax.WithClientLogging(logging))
+		client.CallOptions.BulkInsert = append(client.CallOptions.BulkInsert, gax.WithClientLogging(logging))
+		client.CallOptions.Delete = append(client.CallOptions.Delete, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteAccessConfig = append(client.CallOptions.DeleteAccessConfig, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteNetworkInterface = append(client.CallOptions.DeleteNetworkInterface, gax.WithClientLogging(logging))
+		client.CallOptions.DetachDisk = append(client.CallOptions.DetachDisk, gax.WithClientLogging(logging))
+		client.CallOptions.Get = append(client.CallOptions.Get, gax.WithClientLogging(logging))
+		client.CallOptions.GetEffectiveFirewalls = append(client.CallOptions.GetEffectiveFirewalls, gax.WithClientLogging(logging))
+		client.CallOptions.GetGuestAttributes = append(client.CallOptions.GetGuestAttributes, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.GetScreenshot = append(client.CallOptions.GetScreenshot, gax.WithClientLogging(logging))
+		client.CallOptions.GetSerialPortOutput = append(client.CallOptions.GetSerialPortOutput, gax.WithClientLogging(logging))
+		client.CallOptions.GetShieldedInstanceIdentity = append(client.CallOptions.GetShieldedInstanceIdentity, gax.WithClientLogging(logging))
+		client.CallOptions.Insert = append(client.CallOptions.Insert, gax.WithClientLogging(logging))
+		client.CallOptions.List = append(client.CallOptions.List, gax.WithClientLogging(logging))
+		client.CallOptions.ListReferrers = append(client.CallOptions.ListReferrers, gax.WithClientLogging(logging))
+		client.CallOptions.PerformMaintenance = append(client.CallOptions.PerformMaintenance, gax.WithClientLogging(logging))
+		client.CallOptions.RemoveResourcePolicies = append(client.CallOptions.RemoveResourcePolicies, gax.WithClientLogging(logging))
+		client.CallOptions.ReportHostAsFaulty = append(client.CallOptions.ReportHostAsFaulty, gax.WithClientLogging(logging))
+		client.CallOptions.Reset = append(client.CallOptions.Reset, gax.WithClientLogging(logging))
+		client.CallOptions.Resume = append(client.CallOptions.Resume, gax.WithClientLogging(logging))
+		client.CallOptions.SendDiagnosticInterrupt = append(client.CallOptions.SendDiagnosticInterrupt, gax.WithClientLogging(logging))
+		client.CallOptions.SetDeletionProtection = append(client.CallOptions.SetDeletionProtection, gax.WithClientLogging(logging))
+		client.CallOptions.SetDiskAutoDelete = append(client.CallOptions.SetDiskAutoDelete, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.SetLabels = append(client.CallOptions.SetLabels, gax.WithClientLogging(logging))
+		client.CallOptions.SetMachineResources = append(client.CallOptions.SetMachineResources, gax.WithClientLogging(logging))
+		client.CallOptions.SetMachineType = append(client.CallOptions.SetMachineType, gax.WithClientLogging(logging))
+		client.CallOptions.SetMetadata = append(client.CallOptions.SetMetadata, gax.WithClientLogging(logging))
+		client.CallOptions.SetMinCpuPlatform = append(client.CallOptions.SetMinCpuPlatform, gax.WithClientLogging(logging))
+		client.CallOptions.SetName = append(client.CallOptions.SetName, gax.WithClientLogging(logging))
+		client.CallOptions.SetScheduling = append(client.CallOptions.SetScheduling, gax.WithClientLogging(logging))
+		client.CallOptions.SetSecurityPolicy = append(client.CallOptions.SetSecurityPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.SetServiceAccount = append(client.CallOptions.SetServiceAccount, gax.WithClientLogging(logging))
+		client.CallOptions.SetShieldedInstanceIntegrityPolicy = append(client.CallOptions.SetShieldedInstanceIntegrityPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.SetTags = append(client.CallOptions.SetTags, gax.WithClientLogging(logging))
+		client.CallOptions.SimulateMaintenanceEvent = append(client.CallOptions.SimulateMaintenanceEvent, gax.WithClientLogging(logging))
+		client.CallOptions.Start = append(client.CallOptions.Start, gax.WithClientLogging(logging))
+		client.CallOptions.StartWithEncryptionKey = append(client.CallOptions.StartWithEncryptionKey, gax.WithClientLogging(logging))
+		client.CallOptions.Stop = append(client.CallOptions.Stop, gax.WithClientLogging(logging))
+		client.CallOptions.Suspend = append(client.CallOptions.Suspend, gax.WithClientLogging(logging))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
+		client.CallOptions.Update = append(client.CallOptions.Update, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateAccessConfig = append(client.CallOptions.UpdateAccessConfig, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateDisplayDevice = append(client.CallOptions.UpdateDisplayDevice, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateNetworkInterface = append(client.CallOptions.UpdateNetworkInterface, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateShieldedInstanceConfig = append(client.CallOptions.UpdateShieldedInstanceConfig, gax.WithClientLogging(logging))
 	}
 
 	o := []option.ClientOption{
@@ -1031,7 +1031,8 @@ func NewInstancesRESTClient(ctx context.Context, opts ...option.ClientOption) (*
 	}
 	c.operationClient = opC
 
-	return &InstancesClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultInstancesRESTClientOptions() []option.ClientOption {
@@ -1322,6 +1323,11 @@ func (c *instancesRESTClient) AddResourcePolicies(ctx context.Context, req *comp
 // To prevent failure, Google recommends that you set the
 // returnPartialSuccess parameter to true.
 func (c *instancesRESTClient) AggregatedList(ctx context.Context, req *computepb.AggregatedListInstancesRequest, opts ...gax.CallOption) *InstancesScopedListPairIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.compute.v1.Instances/AggregatedList")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/compute/v1/projects/{project}/aggregated/instances")
+	}
+	opts = append((*c.CallOptions).AggregatedList[0:len((*c.CallOptions).AggregatedList):len((*c.CallOptions).AggregatedList)], opts...)
 	it := &InstancesScopedListPairIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1369,7 +1375,10 @@ func (c *instancesRESTClient) AggregatedList(ctx context.Context, req *computepb
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "project", url.QueryEscape(req.GetProject()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1379,6 +1388,7 @@ func (c *instancesRESTClient) AggregatedList(ctx context.Context, req *computepb
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "AggregatedList")
@@ -2394,6 +2404,11 @@ func (c *instancesRESTClient) Insert(ctx context.Context, req *computepb.InsertI
 // List retrieves the list of instances contained within
 // the specified zone.
 func (c *instancesRESTClient) List(ctx context.Context, req *computepb.ListInstancesRequest, opts ...gax.CallOption) *InstanceIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.compute.v1.Instances/List")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/compute/v1/projects/{project}/zones/{zone}/instances")
+	}
+	opts = append((*c.CallOptions).List[0:len((*c.CallOptions).List):len((*c.CallOptions).List)], opts...)
 	it := &InstanceIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2436,7 +2451,10 @@ func (c *instancesRESTClient) List(ctx context.Context, req *computepb.ListInsta
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v&%s=%v", "project", url.QueryEscape(req.GetProject()), "zone", url.QueryEscape(req.GetZone()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2446,6 +2464,7 @@ func (c *instancesRESTClient) List(ctx context.Context, req *computepb.ListInsta
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "List")
@@ -2487,6 +2506,11 @@ func (c *instancesRESTClient) List(ctx context.Context, req *computepb.ListInsta
 // For more information, readViewing
 // referrers to VM instances.
 func (c *instancesRESTClient) ListReferrers(ctx context.Context, req *computepb.ListReferrersInstancesRequest, opts ...gax.CallOption) *ReferenceIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.compute.v1.Instances/ListReferrers")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/compute/v1/projects/{project}/zones/{zone}/instances/{instance}/referrers")
+	}
+	opts = append((*c.CallOptions).ListReferrers[0:len((*c.CallOptions).ListReferrers):len((*c.CallOptions).ListReferrers)], opts...)
 	it := &ReferenceIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2530,7 +2554,10 @@ func (c *instancesRESTClient) ListReferrers(ctx context.Context, req *computepb.
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v&%s=%v&%s=%v", "project", url.QueryEscape(req.GetProject()), "zone", url.QueryEscape(req.GetZone()), "instance", url.QueryEscape(req.GetInstance()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2540,6 +2567,7 @@ func (c *instancesRESTClient) ListReferrers(ctx context.Context, req *computepb.
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListReferrers")

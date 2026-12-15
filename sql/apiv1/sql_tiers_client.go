@@ -289,11 +289,11 @@ func NewSqlTiersRESTClient(ctx context.Context, opts ...option.ClientOption) (*S
 		return nil, err
 	}
 
-	callOpts := defaultSqlTiersRESTCallOptions()
+	client := SqlTiersClient{CallOptions: defaultSqlTiersRESTCallOptions()}
 	c := &sqlTiersRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -310,7 +310,7 @@ func NewSqlTiersRESTClient(ctx context.Context, opts ...option.ClientOption) (*S
 			}),
 		)
 
-		callOpts.List = append(callOpts.List, gax.WithClientMetrics(metrics))
+		client.CallOptions.List = append(client.CallOptions.List, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -323,7 +323,7 @@ func NewSqlTiersRESTClient(ctx context.Context, opts ...option.ClientOption) (*S
 			}),
 		)
 
-		callOpts.List = append(callOpts.List, gax.WithClientTracing(tracing))
+		client.CallOptions.List = append(client.CallOptions.List, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -337,10 +337,11 @@ func NewSqlTiersRESTClient(ctx context.Context, opts ...option.ClientOption) (*S
 			}),
 		)
 
-		callOpts.List = append(callOpts.List, gax.WithClientLogging(logging))
+		client.CallOptions.List = append(client.CallOptions.List, gax.WithClientLogging(logging))
 	}
 
-	return &SqlTiersClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultSqlTiersRESTClientOptions() []option.ClientOption {

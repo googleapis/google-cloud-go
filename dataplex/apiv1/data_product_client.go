@@ -632,11 +632,11 @@ func NewDataProductRESTClient(ctx context.Context, opts ...option.ClientOption) 
 		return nil, err
 	}
 
-	callOpts := defaultDataProductRESTCallOptions()
+	client := DataProductClient{CallOptions: defaultDataProductRESTCallOptions()}
 	c := &dataProductRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -653,26 +653,26 @@ func NewDataProductRESTClient(ctx context.Context, opts ...option.ClientOption) 
 			}),
 		)
 
-		callOpts.CreateDataProduct = append(callOpts.CreateDataProduct, gax.WithClientMetrics(metrics))
-		callOpts.DeleteDataProduct = append(callOpts.DeleteDataProduct, gax.WithClientMetrics(metrics))
-		callOpts.GetDataProduct = append(callOpts.GetDataProduct, gax.WithClientMetrics(metrics))
-		callOpts.ListDataProducts = append(callOpts.ListDataProducts, gax.WithClientMetrics(metrics))
-		callOpts.UpdateDataProduct = append(callOpts.UpdateDataProduct, gax.WithClientMetrics(metrics))
-		callOpts.RequestDataProductAccess = append(callOpts.RequestDataProductAccess, gax.WithClientMetrics(metrics))
-		callOpts.CreateDataAsset = append(callOpts.CreateDataAsset, gax.WithClientMetrics(metrics))
-		callOpts.UpdateDataAsset = append(callOpts.UpdateDataAsset, gax.WithClientMetrics(metrics))
-		callOpts.DeleteDataAsset = append(callOpts.DeleteDataAsset, gax.WithClientMetrics(metrics))
-		callOpts.GetDataAsset = append(callOpts.GetDataAsset, gax.WithClientMetrics(metrics))
-		callOpts.ListDataAssets = append(callOpts.ListDataAssets, gax.WithClientMetrics(metrics))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientMetrics(metrics))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientMetrics(metrics))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientMetrics(metrics))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientMetrics(metrics))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateDataProduct = append(client.CallOptions.CreateDataProduct, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteDataProduct = append(client.CallOptions.DeleteDataProduct, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetDataProduct = append(client.CallOptions.GetDataProduct, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListDataProducts = append(client.CallOptions.ListDataProducts, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateDataProduct = append(client.CallOptions.UpdateDataProduct, gax.WithClientMetrics(metrics))
+		client.CallOptions.RequestDataProductAccess = append(client.CallOptions.RequestDataProductAccess, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateDataAsset = append(client.CallOptions.CreateDataAsset, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateDataAsset = append(client.CallOptions.UpdateDataAsset, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteDataAsset = append(client.CallOptions.DeleteDataAsset, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetDataAsset = append(client.CallOptions.GetDataAsset, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListDataAssets = append(client.CallOptions.ListDataAssets, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -685,26 +685,26 @@ func NewDataProductRESTClient(ctx context.Context, opts ...option.ClientOption) 
 			}),
 		)
 
-		callOpts.CreateDataProduct = append(callOpts.CreateDataProduct, gax.WithClientTracing(tracing))
-		callOpts.DeleteDataProduct = append(callOpts.DeleteDataProduct, gax.WithClientTracing(tracing))
-		callOpts.GetDataProduct = append(callOpts.GetDataProduct, gax.WithClientTracing(tracing))
-		callOpts.ListDataProducts = append(callOpts.ListDataProducts, gax.WithClientTracing(tracing))
-		callOpts.UpdateDataProduct = append(callOpts.UpdateDataProduct, gax.WithClientTracing(tracing))
-		callOpts.RequestDataProductAccess = append(callOpts.RequestDataProductAccess, gax.WithClientTracing(tracing))
-		callOpts.CreateDataAsset = append(callOpts.CreateDataAsset, gax.WithClientTracing(tracing))
-		callOpts.UpdateDataAsset = append(callOpts.UpdateDataAsset, gax.WithClientTracing(tracing))
-		callOpts.DeleteDataAsset = append(callOpts.DeleteDataAsset, gax.WithClientTracing(tracing))
-		callOpts.GetDataAsset = append(callOpts.GetDataAsset, gax.WithClientTracing(tracing))
-		callOpts.ListDataAssets = append(callOpts.ListDataAssets, gax.WithClientTracing(tracing))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientTracing(tracing))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientTracing(tracing))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientTracing(tracing))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientTracing(tracing))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateDataProduct = append(client.CallOptions.CreateDataProduct, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteDataProduct = append(client.CallOptions.DeleteDataProduct, gax.WithClientTracing(tracing))
+		client.CallOptions.GetDataProduct = append(client.CallOptions.GetDataProduct, gax.WithClientTracing(tracing))
+		client.CallOptions.ListDataProducts = append(client.CallOptions.ListDataProducts, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateDataProduct = append(client.CallOptions.UpdateDataProduct, gax.WithClientTracing(tracing))
+		client.CallOptions.RequestDataProductAccess = append(client.CallOptions.RequestDataProductAccess, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateDataAsset = append(client.CallOptions.CreateDataAsset, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateDataAsset = append(client.CallOptions.UpdateDataAsset, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteDataAsset = append(client.CallOptions.DeleteDataAsset, gax.WithClientTracing(tracing))
+		client.CallOptions.GetDataAsset = append(client.CallOptions.GetDataAsset, gax.WithClientTracing(tracing))
+		client.CallOptions.ListDataAssets = append(client.CallOptions.ListDataAssets, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -718,26 +718,26 @@ func NewDataProductRESTClient(ctx context.Context, opts ...option.ClientOption) 
 			}),
 		)
 
-		callOpts.CreateDataProduct = append(callOpts.CreateDataProduct, gax.WithClientLogging(logging))
-		callOpts.DeleteDataProduct = append(callOpts.DeleteDataProduct, gax.WithClientLogging(logging))
-		callOpts.GetDataProduct = append(callOpts.GetDataProduct, gax.WithClientLogging(logging))
-		callOpts.ListDataProducts = append(callOpts.ListDataProducts, gax.WithClientLogging(logging))
-		callOpts.UpdateDataProduct = append(callOpts.UpdateDataProduct, gax.WithClientLogging(logging))
-		callOpts.RequestDataProductAccess = append(callOpts.RequestDataProductAccess, gax.WithClientLogging(logging))
-		callOpts.CreateDataAsset = append(callOpts.CreateDataAsset, gax.WithClientLogging(logging))
-		callOpts.UpdateDataAsset = append(callOpts.UpdateDataAsset, gax.WithClientLogging(logging))
-		callOpts.DeleteDataAsset = append(callOpts.DeleteDataAsset, gax.WithClientLogging(logging))
-		callOpts.GetDataAsset = append(callOpts.GetDataAsset, gax.WithClientLogging(logging))
-		callOpts.ListDataAssets = append(callOpts.ListDataAssets, gax.WithClientLogging(logging))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientLogging(logging))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientLogging(logging))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientLogging(logging))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientLogging(logging))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
+		client.CallOptions.CreateDataProduct = append(client.CallOptions.CreateDataProduct, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteDataProduct = append(client.CallOptions.DeleteDataProduct, gax.WithClientLogging(logging))
+		client.CallOptions.GetDataProduct = append(client.CallOptions.GetDataProduct, gax.WithClientLogging(logging))
+		client.CallOptions.ListDataProducts = append(client.CallOptions.ListDataProducts, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateDataProduct = append(client.CallOptions.UpdateDataProduct, gax.WithClientLogging(logging))
+		client.CallOptions.RequestDataProductAccess = append(client.CallOptions.RequestDataProductAccess, gax.WithClientLogging(logging))
+		client.CallOptions.CreateDataAsset = append(client.CallOptions.CreateDataAsset, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateDataAsset = append(client.CallOptions.UpdateDataAsset, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteDataAsset = append(client.CallOptions.DeleteDataAsset, gax.WithClientLogging(logging))
+		client.CallOptions.GetDataAsset = append(client.CallOptions.GetDataAsset, gax.WithClientLogging(logging))
+		client.CallOptions.ListDataAssets = append(client.CallOptions.ListDataAssets, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
@@ -751,7 +751,8 @@ func NewDataProductRESTClient(ctx context.Context, opts ...option.ClientOption) 
 	}
 	c.LROClient = &opClient
 
-	return &DataProductClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultDataProductRESTClientOptions() []option.ClientOption {
@@ -1392,6 +1393,7 @@ func (c *dataProductRESTClient) CreateDataProduct(ctx context.Context, req *data
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataplex.v1.DataProductService/CreateDataProduct")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/dataProducts")
 	}
+	opts = append((*c.CallOptions).CreateDataProduct[0:len((*c.CallOptions).CreateDataProduct):len((*c.CallOptions).CreateDataProduct)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1465,6 +1467,7 @@ func (c *dataProductRESTClient) DeleteDataProduct(ctx context.Context, req *data
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataplex.v1.DataProductService/DeleteDataProduct")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/dataProducts/*}")
 	}
+	opts = append((*c.CallOptions).DeleteDataProduct[0:len((*c.CallOptions).DeleteDataProduct):len((*c.CallOptions).DeleteDataProduct)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1564,6 +1567,11 @@ func (c *dataProductRESTClient) GetDataProduct(ctx context.Context, req *dataple
 
 // ListDataProducts lists data products for a given project.
 func (c *dataProductRESTClient) ListDataProducts(ctx context.Context, req *dataplexpb.ListDataProductsRequest, opts ...gax.CallOption) *DataProductIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataplex.v1.DataProductService/ListDataProducts")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/dataProducts")
+	}
+	opts = append((*c.CallOptions).ListDataProducts[0:len((*c.CallOptions).ListDataProducts):len((*c.CallOptions).ListDataProducts)], opts...)
 	it := &DataProductIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1606,7 +1614,10 @@ func (c *dataProductRESTClient) ListDataProducts(ctx context.Context, req *datap
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1616,6 +1627,7 @@ func (c *dataProductRESTClient) ListDataProducts(ctx context.Context, req *datap
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListDataProducts")
@@ -1696,6 +1708,7 @@ func (c *dataProductRESTClient) UpdateDataProduct(ctx context.Context, req *data
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataplex.v1.DataProductService/UpdateDataProduct")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{data_product.name=projects/*/locations/*/dataProducts/*}")
 	}
+	opts = append((*c.CallOptions).UpdateDataProduct[0:len((*c.CallOptions).UpdateDataProduct):len((*c.CallOptions).UpdateDataProduct)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1842,6 +1855,7 @@ func (c *dataProductRESTClient) CreateDataAsset(ctx context.Context, req *datapl
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataplex.v1.DataProductService/CreateDataAsset")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/dataProducts/*}/dataAssets")
 	}
+	opts = append((*c.CallOptions).CreateDataAsset[0:len((*c.CallOptions).CreateDataAsset):len((*c.CallOptions).CreateDataAsset)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1925,6 +1939,7 @@ func (c *dataProductRESTClient) UpdateDataAsset(ctx context.Context, req *datapl
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataplex.v1.DataProductService/UpdateDataAsset")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{data_asset.name=projects/*/locations/*/dataProducts/*/dataAssets/*}")
 	}
+	opts = append((*c.CallOptions).UpdateDataAsset[0:len((*c.CallOptions).UpdateDataAsset):len((*c.CallOptions).UpdateDataAsset)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1997,6 +2012,7 @@ func (c *dataProductRESTClient) DeleteDataAsset(ctx context.Context, req *datapl
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataplex.v1.DataProductService/DeleteDataAsset")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/dataProducts/*/dataAssets/*}")
 	}
+	opts = append((*c.CallOptions).DeleteDataAsset[0:len((*c.CallOptions).DeleteDataAsset):len((*c.CallOptions).DeleteDataAsset)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2096,6 +2112,11 @@ func (c *dataProductRESTClient) GetDataAsset(ctx context.Context, req *dataplexp
 
 // ListDataAssets lists data assets for a given data product.
 func (c *dataProductRESTClient) ListDataAssets(ctx context.Context, req *dataplexpb.ListDataAssetsRequest, opts ...gax.CallOption) *DataAssetIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataplex.v1.DataProductService/ListDataAssets")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/dataProducts/*}/dataAssets")
+	}
+	opts = append((*c.CallOptions).ListDataAssets[0:len((*c.CallOptions).ListDataAssets):len((*c.CallOptions).ListDataAssets)], opts...)
 	it := &DataAssetIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2138,7 +2159,10 @@ func (c *dataProductRESTClient) ListDataAssets(ctx context.Context, req *dataple
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2148,6 +2172,7 @@ func (c *dataProductRESTClient) ListDataAssets(ctx context.Context, req *dataple
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListDataAssets")
@@ -2259,6 +2284,11 @@ func (c *dataProductRESTClient) GetLocation(ctx context.Context, req *locationpb
 // incorporated into the request path based on the specific service
 // implementation and version.
 func (c *dataProductRESTClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.location.Locations/ListLocations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*}/locations")
+	}
+	opts = append((*c.CallOptions).ListLocations[0:len((*c.CallOptions).ListLocations):len((*c.CallOptions).ListLocations)], opts...)
 	it := &LocationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2298,7 +2328,10 @@ func (c *dataProductRESTClient) ListLocations(ctx context.Context, req *location
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2308,6 +2341,7 @@ func (c *dataProductRESTClient) ListLocations(ctx context.Context, req *location
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListLocations")
@@ -2580,6 +2614,7 @@ func (c *dataProductRESTClient) CancelOperation(ctx context.Context, req *longru
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/CancelOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/operations/*}:cancel")
 	}
+	opts = append((*c.CallOptions).CancelOperation[0:len((*c.CallOptions).CancelOperation):len((*c.CallOptions).CancelOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2624,6 +2659,7 @@ func (c *dataProductRESTClient) DeleteOperation(ctx context.Context, req *longru
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/DeleteOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/operations/*}")
 	}
+	opts = append((*c.CallOptions).DeleteOperation[0:len((*c.CallOptions).DeleteOperation):len((*c.CallOptions).DeleteOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2701,6 +2737,11 @@ func (c *dataProductRESTClient) GetOperation(ctx context.Context, req *longrunni
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *dataProductRESTClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*}/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2743,7 +2784,10 @@ func (c *dataProductRESTClient) ListOperations(ctx context.Context, req *longrun
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2753,6 +2797,7 @@ func (c *dataProductRESTClient) ListOperations(ctx context.Context, req *longrun
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

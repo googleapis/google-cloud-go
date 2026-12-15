@@ -580,11 +580,11 @@ func NewSaasRolloutsRESTClient(ctx context.Context, opts ...option.ClientOption)
 		return nil, err
 	}
 
-	callOpts := defaultSaasRolloutsRESTCallOptions()
+	client := SaasRolloutsClient{CallOptions: defaultSaasRolloutsRESTCallOptions()}
 	c := &saasRolloutsRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -601,18 +601,18 @@ func NewSaasRolloutsRESTClient(ctx context.Context, opts ...option.ClientOption)
 			}),
 		)
 
-		callOpts.ListRollouts = append(callOpts.ListRollouts, gax.WithClientMetrics(metrics))
-		callOpts.GetRollout = append(callOpts.GetRollout, gax.WithClientMetrics(metrics))
-		callOpts.CreateRollout = append(callOpts.CreateRollout, gax.WithClientMetrics(metrics))
-		callOpts.UpdateRollout = append(callOpts.UpdateRollout, gax.WithClientMetrics(metrics))
-		callOpts.DeleteRollout = append(callOpts.DeleteRollout, gax.WithClientMetrics(metrics))
-		callOpts.ListRolloutKinds = append(callOpts.ListRolloutKinds, gax.WithClientMetrics(metrics))
-		callOpts.GetRolloutKind = append(callOpts.GetRolloutKind, gax.WithClientMetrics(metrics))
-		callOpts.CreateRolloutKind = append(callOpts.CreateRolloutKind, gax.WithClientMetrics(metrics))
-		callOpts.UpdateRolloutKind = append(callOpts.UpdateRolloutKind, gax.WithClientMetrics(metrics))
-		callOpts.DeleteRolloutKind = append(callOpts.DeleteRolloutKind, gax.WithClientMetrics(metrics))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientMetrics(metrics))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListRollouts = append(client.CallOptions.ListRollouts, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetRollout = append(client.CallOptions.GetRollout, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateRollout = append(client.CallOptions.CreateRollout, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateRollout = append(client.CallOptions.UpdateRollout, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteRollout = append(client.CallOptions.DeleteRollout, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListRolloutKinds = append(client.CallOptions.ListRolloutKinds, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetRolloutKind = append(client.CallOptions.GetRolloutKind, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateRolloutKind = append(client.CallOptions.CreateRolloutKind, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateRolloutKind = append(client.CallOptions.UpdateRolloutKind, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteRolloutKind = append(client.CallOptions.DeleteRolloutKind, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -625,18 +625,18 @@ func NewSaasRolloutsRESTClient(ctx context.Context, opts ...option.ClientOption)
 			}),
 		)
 
-		callOpts.ListRollouts = append(callOpts.ListRollouts, gax.WithClientTracing(tracing))
-		callOpts.GetRollout = append(callOpts.GetRollout, gax.WithClientTracing(tracing))
-		callOpts.CreateRollout = append(callOpts.CreateRollout, gax.WithClientTracing(tracing))
-		callOpts.UpdateRollout = append(callOpts.UpdateRollout, gax.WithClientTracing(tracing))
-		callOpts.DeleteRollout = append(callOpts.DeleteRollout, gax.WithClientTracing(tracing))
-		callOpts.ListRolloutKinds = append(callOpts.ListRolloutKinds, gax.WithClientTracing(tracing))
-		callOpts.GetRolloutKind = append(callOpts.GetRolloutKind, gax.WithClientTracing(tracing))
-		callOpts.CreateRolloutKind = append(callOpts.CreateRolloutKind, gax.WithClientTracing(tracing))
-		callOpts.UpdateRolloutKind = append(callOpts.UpdateRolloutKind, gax.WithClientTracing(tracing))
-		callOpts.DeleteRolloutKind = append(callOpts.DeleteRolloutKind, gax.WithClientTracing(tracing))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientTracing(tracing))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.ListRollouts = append(client.CallOptions.ListRollouts, gax.WithClientTracing(tracing))
+		client.CallOptions.GetRollout = append(client.CallOptions.GetRollout, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateRollout = append(client.CallOptions.CreateRollout, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateRollout = append(client.CallOptions.UpdateRollout, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteRollout = append(client.CallOptions.DeleteRollout, gax.WithClientTracing(tracing))
+		client.CallOptions.ListRolloutKinds = append(client.CallOptions.ListRolloutKinds, gax.WithClientTracing(tracing))
+		client.CallOptions.GetRolloutKind = append(client.CallOptions.GetRolloutKind, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateRolloutKind = append(client.CallOptions.CreateRolloutKind, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateRolloutKind = append(client.CallOptions.UpdateRolloutKind, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteRolloutKind = append(client.CallOptions.DeleteRolloutKind, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -650,21 +650,22 @@ func NewSaasRolloutsRESTClient(ctx context.Context, opts ...option.ClientOption)
 			}),
 		)
 
-		callOpts.ListRollouts = append(callOpts.ListRollouts, gax.WithClientLogging(logging))
-		callOpts.GetRollout = append(callOpts.GetRollout, gax.WithClientLogging(logging))
-		callOpts.CreateRollout = append(callOpts.CreateRollout, gax.WithClientLogging(logging))
-		callOpts.UpdateRollout = append(callOpts.UpdateRollout, gax.WithClientLogging(logging))
-		callOpts.DeleteRollout = append(callOpts.DeleteRollout, gax.WithClientLogging(logging))
-		callOpts.ListRolloutKinds = append(callOpts.ListRolloutKinds, gax.WithClientLogging(logging))
-		callOpts.GetRolloutKind = append(callOpts.GetRolloutKind, gax.WithClientLogging(logging))
-		callOpts.CreateRolloutKind = append(callOpts.CreateRolloutKind, gax.WithClientLogging(logging))
-		callOpts.UpdateRolloutKind = append(callOpts.UpdateRolloutKind, gax.WithClientLogging(logging))
-		callOpts.DeleteRolloutKind = append(callOpts.DeleteRolloutKind, gax.WithClientLogging(logging))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientLogging(logging))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.ListRollouts = append(client.CallOptions.ListRollouts, gax.WithClientLogging(logging))
+		client.CallOptions.GetRollout = append(client.CallOptions.GetRollout, gax.WithClientLogging(logging))
+		client.CallOptions.CreateRollout = append(client.CallOptions.CreateRollout, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateRollout = append(client.CallOptions.UpdateRollout, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteRollout = append(client.CallOptions.DeleteRollout, gax.WithClientLogging(logging))
+		client.CallOptions.ListRolloutKinds = append(client.CallOptions.ListRolloutKinds, gax.WithClientLogging(logging))
+		client.CallOptions.GetRolloutKind = append(client.CallOptions.GetRolloutKind, gax.WithClientLogging(logging))
+		client.CallOptions.CreateRolloutKind = append(client.CallOptions.CreateRolloutKind, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateRolloutKind = append(client.CallOptions.UpdateRolloutKind, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteRolloutKind = append(client.CallOptions.DeleteRolloutKind, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
 	}
 
-	return &SaasRolloutsClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultSaasRolloutsRESTClientOptions() []option.ClientOption {
@@ -1034,6 +1035,11 @@ func (c *saasRolloutsGRPCClient) ListLocations(ctx context.Context, req *locatio
 
 // ListRollouts retrieve a collection of rollouts.
 func (c *saasRolloutsRESTClient) ListRollouts(ctx context.Context, req *saasservicemgmtpb.ListRolloutsRequest, opts ...gax.CallOption) *RolloutIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.saasplatform.saasservicemgmt.v1.SaasRollouts/ListRollouts")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/rollouts")
+	}
+	opts = append((*c.CallOptions).ListRollouts[0:len((*c.CallOptions).ListRollouts):len((*c.CallOptions).ListRollouts)], opts...)
 	it := &RolloutIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1076,7 +1082,10 @@ func (c *saasRolloutsRESTClient) ListRollouts(ctx context.Context, req *saasserv
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1086,6 +1095,7 @@ func (c *saasRolloutsRESTClient) ListRollouts(ctx context.Context, req *saasserv
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListRollouts")
@@ -1369,6 +1379,7 @@ func (c *saasRolloutsRESTClient) DeleteRollout(ctx context.Context, req *saasser
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.saasplatform.saasservicemgmt.v1.SaasRollouts/DeleteRollout")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/rollouts/*}")
 	}
+	opts = append((*c.CallOptions).DeleteRollout[0:len((*c.CallOptions).DeleteRollout):len((*c.CallOptions).DeleteRollout)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1387,6 +1398,11 @@ func (c *saasRolloutsRESTClient) DeleteRollout(ctx context.Context, req *saasser
 
 // ListRolloutKinds retrieve a collection of rollout kinds.
 func (c *saasRolloutsRESTClient) ListRolloutKinds(ctx context.Context, req *saasservicemgmtpb.ListRolloutKindsRequest, opts ...gax.CallOption) *RolloutKindIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.saasplatform.saasservicemgmt.v1.SaasRollouts/ListRolloutKinds")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/rolloutKinds")
+	}
+	opts = append((*c.CallOptions).ListRolloutKinds[0:len((*c.CallOptions).ListRolloutKinds):len((*c.CallOptions).ListRolloutKinds)], opts...)
 	it := &RolloutKindIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1429,7 +1445,10 @@ func (c *saasRolloutsRESTClient) ListRolloutKinds(ctx context.Context, req *saas
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1439,6 +1458,7 @@ func (c *saasRolloutsRESTClient) ListRolloutKinds(ctx context.Context, req *saas
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListRolloutKinds")
@@ -1722,6 +1742,7 @@ func (c *saasRolloutsRESTClient) DeleteRolloutKind(ctx context.Context, req *saa
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.saasplatform.saasservicemgmt.v1.SaasRollouts/DeleteRolloutKind")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/rolloutKinds/*}")
 	}
+	opts = append((*c.CallOptions).DeleteRolloutKind[0:len((*c.CallOptions).DeleteRolloutKind):len((*c.CallOptions).DeleteRolloutKind)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1814,6 +1835,11 @@ func (c *saasRolloutsRESTClient) GetLocation(ctx context.Context, req *locationp
 // incorporated into the request path based on the specific service
 // implementation and version.
 func (c *saasRolloutsRESTClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.location.Locations/ListLocations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*}/locations")
+	}
+	opts = append((*c.CallOptions).ListLocations[0:len((*c.CallOptions).ListLocations):len((*c.CallOptions).ListLocations)], opts...)
 	it := &LocationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1853,7 +1879,10 @@ func (c *saasRolloutsRESTClient) ListLocations(ctx context.Context, req *locatio
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1863,6 +1892,7 @@ func (c *saasRolloutsRESTClient) ListLocations(ctx context.Context, req *locatio
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListLocations")

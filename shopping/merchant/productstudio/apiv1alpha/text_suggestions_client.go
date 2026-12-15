@@ -312,11 +312,11 @@ func NewTextSuggestionsRESTClient(ctx context.Context, opts ...option.ClientOpti
 		return nil, err
 	}
 
-	callOpts := defaultTextSuggestionsRESTCallOptions()
+	client := TextSuggestionsClient{CallOptions: defaultTextSuggestionsRESTCallOptions()}
 	c := &textSuggestionsRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -333,7 +333,7 @@ func NewTextSuggestionsRESTClient(ctx context.Context, opts ...option.ClientOpti
 			}),
 		)
 
-		callOpts.GenerateProductTextSuggestions = append(callOpts.GenerateProductTextSuggestions, gax.WithClientMetrics(metrics))
+		client.CallOptions.GenerateProductTextSuggestions = append(client.CallOptions.GenerateProductTextSuggestions, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -346,7 +346,7 @@ func NewTextSuggestionsRESTClient(ctx context.Context, opts ...option.ClientOpti
 			}),
 		)
 
-		callOpts.GenerateProductTextSuggestions = append(callOpts.GenerateProductTextSuggestions, gax.WithClientTracing(tracing))
+		client.CallOptions.GenerateProductTextSuggestions = append(client.CallOptions.GenerateProductTextSuggestions, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -360,10 +360,11 @@ func NewTextSuggestionsRESTClient(ctx context.Context, opts ...option.ClientOpti
 			}),
 		)
 
-		callOpts.GenerateProductTextSuggestions = append(callOpts.GenerateProductTextSuggestions, gax.WithClientLogging(logging))
+		client.CallOptions.GenerateProductTextSuggestions = append(client.CallOptions.GenerateProductTextSuggestions, gax.WithClientLogging(logging))
 	}
 
-	return &TextSuggestionsClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultTextSuggestionsRESTClientOptions() []option.ClientOption {

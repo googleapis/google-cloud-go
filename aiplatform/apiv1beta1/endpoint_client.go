@@ -664,11 +664,11 @@ func NewEndpointRESTClient(ctx context.Context, opts ...option.ClientOption) (*E
 		return nil, err
 	}
 
-	callOpts := defaultEndpointRESTCallOptions()
+	client := EndpointClient{CallOptions: defaultEndpointRESTCallOptions()}
 	c := &endpointRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -685,27 +685,27 @@ func NewEndpointRESTClient(ctx context.Context, opts ...option.ClientOption) (*E
 			}),
 		)
 
-		callOpts.CreateEndpoint = append(callOpts.CreateEndpoint, gax.WithClientMetrics(metrics))
-		callOpts.GetEndpoint = append(callOpts.GetEndpoint, gax.WithClientMetrics(metrics))
-		callOpts.ListEndpoints = append(callOpts.ListEndpoints, gax.WithClientMetrics(metrics))
-		callOpts.UpdateEndpoint = append(callOpts.UpdateEndpoint, gax.WithClientMetrics(metrics))
-		callOpts.UpdateEndpointLongRunning = append(callOpts.UpdateEndpointLongRunning, gax.WithClientMetrics(metrics))
-		callOpts.DeleteEndpoint = append(callOpts.DeleteEndpoint, gax.WithClientMetrics(metrics))
-		callOpts.DeployModel = append(callOpts.DeployModel, gax.WithClientMetrics(metrics))
-		callOpts.UndeployModel = append(callOpts.UndeployModel, gax.WithClientMetrics(metrics))
-		callOpts.MutateDeployedModel = append(callOpts.MutateDeployedModel, gax.WithClientMetrics(metrics))
-		callOpts.SetPublisherModelConfig = append(callOpts.SetPublisherModelConfig, gax.WithClientMetrics(metrics))
-		callOpts.FetchPublisherModelConfig = append(callOpts.FetchPublisherModelConfig, gax.WithClientMetrics(metrics))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientMetrics(metrics))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientMetrics(metrics))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientMetrics(metrics))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientMetrics(metrics))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
-		callOpts.WaitOperation = append(callOpts.WaitOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateEndpoint = append(client.CallOptions.CreateEndpoint, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetEndpoint = append(client.CallOptions.GetEndpoint, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListEndpoints = append(client.CallOptions.ListEndpoints, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateEndpoint = append(client.CallOptions.UpdateEndpoint, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateEndpointLongRunning = append(client.CallOptions.UpdateEndpointLongRunning, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteEndpoint = append(client.CallOptions.DeleteEndpoint, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeployModel = append(client.CallOptions.DeployModel, gax.WithClientMetrics(metrics))
+		client.CallOptions.UndeployModel = append(client.CallOptions.UndeployModel, gax.WithClientMetrics(metrics))
+		client.CallOptions.MutateDeployedModel = append(client.CallOptions.MutateDeployedModel, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetPublisherModelConfig = append(client.CallOptions.SetPublisherModelConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.FetchPublisherModelConfig = append(client.CallOptions.FetchPublisherModelConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.WaitOperation = append(client.CallOptions.WaitOperation, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -718,27 +718,27 @@ func NewEndpointRESTClient(ctx context.Context, opts ...option.ClientOption) (*E
 			}),
 		)
 
-		callOpts.CreateEndpoint = append(callOpts.CreateEndpoint, gax.WithClientTracing(tracing))
-		callOpts.GetEndpoint = append(callOpts.GetEndpoint, gax.WithClientTracing(tracing))
-		callOpts.ListEndpoints = append(callOpts.ListEndpoints, gax.WithClientTracing(tracing))
-		callOpts.UpdateEndpoint = append(callOpts.UpdateEndpoint, gax.WithClientTracing(tracing))
-		callOpts.UpdateEndpointLongRunning = append(callOpts.UpdateEndpointLongRunning, gax.WithClientTracing(tracing))
-		callOpts.DeleteEndpoint = append(callOpts.DeleteEndpoint, gax.WithClientTracing(tracing))
-		callOpts.DeployModel = append(callOpts.DeployModel, gax.WithClientTracing(tracing))
-		callOpts.UndeployModel = append(callOpts.UndeployModel, gax.WithClientTracing(tracing))
-		callOpts.MutateDeployedModel = append(callOpts.MutateDeployedModel, gax.WithClientTracing(tracing))
-		callOpts.SetPublisherModelConfig = append(callOpts.SetPublisherModelConfig, gax.WithClientTracing(tracing))
-		callOpts.FetchPublisherModelConfig = append(callOpts.FetchPublisherModelConfig, gax.WithClientTracing(tracing))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientTracing(tracing))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientTracing(tracing))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientTracing(tracing))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientTracing(tracing))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
-		callOpts.WaitOperation = append(callOpts.WaitOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateEndpoint = append(client.CallOptions.CreateEndpoint, gax.WithClientTracing(tracing))
+		client.CallOptions.GetEndpoint = append(client.CallOptions.GetEndpoint, gax.WithClientTracing(tracing))
+		client.CallOptions.ListEndpoints = append(client.CallOptions.ListEndpoints, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateEndpoint = append(client.CallOptions.UpdateEndpoint, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateEndpointLongRunning = append(client.CallOptions.UpdateEndpointLongRunning, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteEndpoint = append(client.CallOptions.DeleteEndpoint, gax.WithClientTracing(tracing))
+		client.CallOptions.DeployModel = append(client.CallOptions.DeployModel, gax.WithClientTracing(tracing))
+		client.CallOptions.UndeployModel = append(client.CallOptions.UndeployModel, gax.WithClientTracing(tracing))
+		client.CallOptions.MutateDeployedModel = append(client.CallOptions.MutateDeployedModel, gax.WithClientTracing(tracing))
+		client.CallOptions.SetPublisherModelConfig = append(client.CallOptions.SetPublisherModelConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.FetchPublisherModelConfig = append(client.CallOptions.FetchPublisherModelConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.WaitOperation = append(client.CallOptions.WaitOperation, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -752,27 +752,27 @@ func NewEndpointRESTClient(ctx context.Context, opts ...option.ClientOption) (*E
 			}),
 		)
 
-		callOpts.CreateEndpoint = append(callOpts.CreateEndpoint, gax.WithClientLogging(logging))
-		callOpts.GetEndpoint = append(callOpts.GetEndpoint, gax.WithClientLogging(logging))
-		callOpts.ListEndpoints = append(callOpts.ListEndpoints, gax.WithClientLogging(logging))
-		callOpts.UpdateEndpoint = append(callOpts.UpdateEndpoint, gax.WithClientLogging(logging))
-		callOpts.UpdateEndpointLongRunning = append(callOpts.UpdateEndpointLongRunning, gax.WithClientLogging(logging))
-		callOpts.DeleteEndpoint = append(callOpts.DeleteEndpoint, gax.WithClientLogging(logging))
-		callOpts.DeployModel = append(callOpts.DeployModel, gax.WithClientLogging(logging))
-		callOpts.UndeployModel = append(callOpts.UndeployModel, gax.WithClientLogging(logging))
-		callOpts.MutateDeployedModel = append(callOpts.MutateDeployedModel, gax.WithClientLogging(logging))
-		callOpts.SetPublisherModelConfig = append(callOpts.SetPublisherModelConfig, gax.WithClientLogging(logging))
-		callOpts.FetchPublisherModelConfig = append(callOpts.FetchPublisherModelConfig, gax.WithClientLogging(logging))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientLogging(logging))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientLogging(logging))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientLogging(logging))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientLogging(logging))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
-		callOpts.WaitOperation = append(callOpts.WaitOperation, gax.WithClientLogging(logging))
+		client.CallOptions.CreateEndpoint = append(client.CallOptions.CreateEndpoint, gax.WithClientLogging(logging))
+		client.CallOptions.GetEndpoint = append(client.CallOptions.GetEndpoint, gax.WithClientLogging(logging))
+		client.CallOptions.ListEndpoints = append(client.CallOptions.ListEndpoints, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateEndpoint = append(client.CallOptions.UpdateEndpoint, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateEndpointLongRunning = append(client.CallOptions.UpdateEndpointLongRunning, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteEndpoint = append(client.CallOptions.DeleteEndpoint, gax.WithClientLogging(logging))
+		client.CallOptions.DeployModel = append(client.CallOptions.DeployModel, gax.WithClientLogging(logging))
+		client.CallOptions.UndeployModel = append(client.CallOptions.UndeployModel, gax.WithClientLogging(logging))
+		client.CallOptions.MutateDeployedModel = append(client.CallOptions.MutateDeployedModel, gax.WithClientLogging(logging))
+		client.CallOptions.SetPublisherModelConfig = append(client.CallOptions.SetPublisherModelConfig, gax.WithClientLogging(logging))
+		client.CallOptions.FetchPublisherModelConfig = append(client.CallOptions.FetchPublisherModelConfig, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
+		client.CallOptions.WaitOperation = append(client.CallOptions.WaitOperation, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
@@ -786,7 +786,8 @@ func NewEndpointRESTClient(ctx context.Context, opts ...option.ClientOption) (*E
 	}
 	c.LROClient = &opClient
 
-	return &EndpointClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultEndpointRESTClientOptions() []option.ClientOption {
@@ -1423,6 +1424,7 @@ func (c *endpointRESTClient) CreateEndpoint(ctx context.Context, req *aiplatform
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.EndpointService/CreateEndpoint")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*}/endpoints")
 	}
+	opts = append((*c.CallOptions).CreateEndpoint[0:len((*c.CallOptions).CreateEndpoint):len((*c.CallOptions).CreateEndpoint)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1522,6 +1524,11 @@ func (c *endpointRESTClient) GetEndpoint(ctx context.Context, req *aiplatformpb.
 
 // ListEndpoints lists Endpoints in a Location.
 func (c *endpointRESTClient) ListEndpoints(ctx context.Context, req *aiplatformpb.ListEndpointsRequest, opts ...gax.CallOption) *EndpointIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.EndpointService/ListEndpoints")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*}/endpoints")
+	}
+	opts = append((*c.CallOptions).ListEndpoints[0:len((*c.CallOptions).ListEndpoints):len((*c.CallOptions).ListEndpoints)], opts...)
 	it := &EndpointIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1568,7 +1575,10 @@ func (c *endpointRESTClient) ListEndpoints(ctx context.Context, req *aiplatformp
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1578,6 +1588,7 @@ func (c *endpointRESTClient) ListEndpoints(ctx context.Context, req *aiplatformp
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListEndpoints")
@@ -1720,6 +1731,7 @@ func (c *endpointRESTClient) UpdateEndpointLongRunning(ctx context.Context, req 
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.EndpointService/UpdateEndpointLongRunning")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{endpoint.name=projects/*/locations/*/endpoints/*}:update")
 	}
+	opts = append((*c.CallOptions).UpdateEndpointLongRunning[0:len((*c.CallOptions).UpdateEndpointLongRunning):len((*c.CallOptions).UpdateEndpointLongRunning)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1786,6 +1798,7 @@ func (c *endpointRESTClient) DeleteEndpoint(ctx context.Context, req *aiplatform
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.EndpointService/DeleteEndpoint")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/endpoints/*}")
 	}
+	opts = append((*c.CallOptions).DeleteEndpoint[0:len((*c.CallOptions).DeleteEndpoint):len((*c.CallOptions).DeleteEndpoint)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1858,6 +1871,7 @@ func (c *endpointRESTClient) DeployModel(ctx context.Context, req *aiplatformpb.
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.EndpointService/DeployModel")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{endpoint=projects/*/locations/*/endpoints/*}:deployModel")
 	}
+	opts = append((*c.CallOptions).DeployModel[0:len((*c.CallOptions).DeployModel):len((*c.CallOptions).DeployModel)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1931,6 +1945,7 @@ func (c *endpointRESTClient) UndeployModel(ctx context.Context, req *aiplatformp
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.EndpointService/UndeployModel")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{endpoint=projects/*/locations/*/endpoints/*}:undeployModel")
 	}
+	opts = append((*c.CallOptions).UndeployModel[0:len((*c.CallOptions).UndeployModel):len((*c.CallOptions).UndeployModel)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2006,6 +2021,7 @@ func (c *endpointRESTClient) MutateDeployedModel(ctx context.Context, req *aipla
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.EndpointService/MutateDeployedModel")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{endpoint=projects/*/locations/*/endpoints/*}:mutateDeployedModel")
 	}
+	opts = append((*c.CallOptions).MutateDeployedModel[0:len((*c.CallOptions).MutateDeployedModel):len((*c.CallOptions).MutateDeployedModel)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2079,6 +2095,7 @@ func (c *endpointRESTClient) SetPublisherModelConfig(ctx context.Context, req *a
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.EndpointService/SetPublisherModelConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/publishers/*/models/*}:setPublisherModelConfig")
 	}
+	opts = append((*c.CallOptions).SetPublisherModelConfig[0:len((*c.CallOptions).SetPublisherModelConfig):len((*c.CallOptions).SetPublisherModelConfig)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2237,6 +2254,11 @@ func (c *endpointRESTClient) GetLocation(ctx context.Context, req *locationpb.Ge
 
 // ListLocations lists information about the supported locations for this service.
 func (c *endpointRESTClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.location.Locations/ListLocations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/ui/{name=projects/*}/locations")
+	}
+	opts = append((*c.CallOptions).ListLocations[0:len((*c.CallOptions).ListLocations):len((*c.CallOptions).ListLocations)], opts...)
 	it := &LocationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2276,7 +2298,10 @@ func (c *endpointRESTClient) ListLocations(ctx context.Context, req *locationpb.
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2286,6 +2311,7 @@ func (c *endpointRESTClient) ListLocations(ctx context.Context, req *locationpb.
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListLocations")
@@ -2555,6 +2581,7 @@ func (c *endpointRESTClient) CancelOperation(ctx context.Context, req *longrunni
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/CancelOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/ui/{name=projects/*/locations/*/operations/*}:cancel")
 	}
+	opts = append((*c.CallOptions).CancelOperation[0:len((*c.CallOptions).CancelOperation):len((*c.CallOptions).CancelOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2599,6 +2626,7 @@ func (c *endpointRESTClient) DeleteOperation(ctx context.Context, req *longrunni
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/DeleteOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/ui/{name=projects/*/locations/*/operations/*}")
 	}
+	opts = append((*c.CallOptions).DeleteOperation[0:len((*c.CallOptions).DeleteOperation):len((*c.CallOptions).DeleteOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2676,6 +2704,11 @@ func (c *endpointRESTClient) GetOperation(ctx context.Context, req *longrunningp
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *endpointRESTClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/ui/{name=projects/*/locations/*}/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2718,7 +2751,10 @@ func (c *endpointRESTClient) ListOperations(ctx context.Context, req *longrunnin
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2728,6 +2764,7 @@ func (c *endpointRESTClient) ListOperations(ctx context.Context, req *longrunnin
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

@@ -867,11 +867,11 @@ func NewTensorboardRESTClient(ctx context.Context, opts ...option.ClientOption) 
 		return nil, err
 	}
 
-	callOpts := defaultTensorboardRESTCallOptions()
+	client := TensorboardClient{CallOptions: defaultTensorboardRESTCallOptions()}
 	c := &tensorboardRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -888,46 +888,46 @@ func NewTensorboardRESTClient(ctx context.Context, opts ...option.ClientOption) 
 			}),
 		)
 
-		callOpts.CreateTensorboard = append(callOpts.CreateTensorboard, gax.WithClientMetrics(metrics))
-		callOpts.GetTensorboard = append(callOpts.GetTensorboard, gax.WithClientMetrics(metrics))
-		callOpts.UpdateTensorboard = append(callOpts.UpdateTensorboard, gax.WithClientMetrics(metrics))
-		callOpts.ListTensorboards = append(callOpts.ListTensorboards, gax.WithClientMetrics(metrics))
-		callOpts.DeleteTensorboard = append(callOpts.DeleteTensorboard, gax.WithClientMetrics(metrics))
-		callOpts.ReadTensorboardUsage = append(callOpts.ReadTensorboardUsage, gax.WithClientMetrics(metrics))
-		callOpts.ReadTensorboardSize = append(callOpts.ReadTensorboardSize, gax.WithClientMetrics(metrics))
-		callOpts.CreateTensorboardExperiment = append(callOpts.CreateTensorboardExperiment, gax.WithClientMetrics(metrics))
-		callOpts.GetTensorboardExperiment = append(callOpts.GetTensorboardExperiment, gax.WithClientMetrics(metrics))
-		callOpts.UpdateTensorboardExperiment = append(callOpts.UpdateTensorboardExperiment, gax.WithClientMetrics(metrics))
-		callOpts.ListTensorboardExperiments = append(callOpts.ListTensorboardExperiments, gax.WithClientMetrics(metrics))
-		callOpts.DeleteTensorboardExperiment = append(callOpts.DeleteTensorboardExperiment, gax.WithClientMetrics(metrics))
-		callOpts.CreateTensorboardRun = append(callOpts.CreateTensorboardRun, gax.WithClientMetrics(metrics))
-		callOpts.BatchCreateTensorboardRuns = append(callOpts.BatchCreateTensorboardRuns, gax.WithClientMetrics(metrics))
-		callOpts.GetTensorboardRun = append(callOpts.GetTensorboardRun, gax.WithClientMetrics(metrics))
-		callOpts.UpdateTensorboardRun = append(callOpts.UpdateTensorboardRun, gax.WithClientMetrics(metrics))
-		callOpts.ListTensorboardRuns = append(callOpts.ListTensorboardRuns, gax.WithClientMetrics(metrics))
-		callOpts.DeleteTensorboardRun = append(callOpts.DeleteTensorboardRun, gax.WithClientMetrics(metrics))
-		callOpts.BatchCreateTensorboardTimeSeries = append(callOpts.BatchCreateTensorboardTimeSeries, gax.WithClientMetrics(metrics))
-		callOpts.CreateTensorboardTimeSeries = append(callOpts.CreateTensorboardTimeSeries, gax.WithClientMetrics(metrics))
-		callOpts.GetTensorboardTimeSeries = append(callOpts.GetTensorboardTimeSeries, gax.WithClientMetrics(metrics))
-		callOpts.UpdateTensorboardTimeSeries = append(callOpts.UpdateTensorboardTimeSeries, gax.WithClientMetrics(metrics))
-		callOpts.ListTensorboardTimeSeries = append(callOpts.ListTensorboardTimeSeries, gax.WithClientMetrics(metrics))
-		callOpts.DeleteTensorboardTimeSeries = append(callOpts.DeleteTensorboardTimeSeries, gax.WithClientMetrics(metrics))
-		callOpts.BatchReadTensorboardTimeSeriesData = append(callOpts.BatchReadTensorboardTimeSeriesData, gax.WithClientMetrics(metrics))
-		callOpts.ReadTensorboardTimeSeriesData = append(callOpts.ReadTensorboardTimeSeriesData, gax.WithClientMetrics(metrics))
-		callOpts.ReadTensorboardBlobData = append(callOpts.ReadTensorboardBlobData, gax.WithClientMetrics(metrics))
-		callOpts.WriteTensorboardExperimentData = append(callOpts.WriteTensorboardExperimentData, gax.WithClientMetrics(metrics))
-		callOpts.WriteTensorboardRunData = append(callOpts.WriteTensorboardRunData, gax.WithClientMetrics(metrics))
-		callOpts.ExportTensorboardTimeSeriesData = append(callOpts.ExportTensorboardTimeSeriesData, gax.WithClientMetrics(metrics))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientMetrics(metrics))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientMetrics(metrics))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientMetrics(metrics))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientMetrics(metrics))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
-		callOpts.WaitOperation = append(callOpts.WaitOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateTensorboard = append(client.CallOptions.CreateTensorboard, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetTensorboard = append(client.CallOptions.GetTensorboard, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateTensorboard = append(client.CallOptions.UpdateTensorboard, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListTensorboards = append(client.CallOptions.ListTensorboards, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteTensorboard = append(client.CallOptions.DeleteTensorboard, gax.WithClientMetrics(metrics))
+		client.CallOptions.ReadTensorboardUsage = append(client.CallOptions.ReadTensorboardUsage, gax.WithClientMetrics(metrics))
+		client.CallOptions.ReadTensorboardSize = append(client.CallOptions.ReadTensorboardSize, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateTensorboardExperiment = append(client.CallOptions.CreateTensorboardExperiment, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetTensorboardExperiment = append(client.CallOptions.GetTensorboardExperiment, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateTensorboardExperiment = append(client.CallOptions.UpdateTensorboardExperiment, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListTensorboardExperiments = append(client.CallOptions.ListTensorboardExperiments, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteTensorboardExperiment = append(client.CallOptions.DeleteTensorboardExperiment, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateTensorboardRun = append(client.CallOptions.CreateTensorboardRun, gax.WithClientMetrics(metrics))
+		client.CallOptions.BatchCreateTensorboardRuns = append(client.CallOptions.BatchCreateTensorboardRuns, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetTensorboardRun = append(client.CallOptions.GetTensorboardRun, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateTensorboardRun = append(client.CallOptions.UpdateTensorboardRun, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListTensorboardRuns = append(client.CallOptions.ListTensorboardRuns, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteTensorboardRun = append(client.CallOptions.DeleteTensorboardRun, gax.WithClientMetrics(metrics))
+		client.CallOptions.BatchCreateTensorboardTimeSeries = append(client.CallOptions.BatchCreateTensorboardTimeSeries, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateTensorboardTimeSeries = append(client.CallOptions.CreateTensorboardTimeSeries, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetTensorboardTimeSeries = append(client.CallOptions.GetTensorboardTimeSeries, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateTensorboardTimeSeries = append(client.CallOptions.UpdateTensorboardTimeSeries, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListTensorboardTimeSeries = append(client.CallOptions.ListTensorboardTimeSeries, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteTensorboardTimeSeries = append(client.CallOptions.DeleteTensorboardTimeSeries, gax.WithClientMetrics(metrics))
+		client.CallOptions.BatchReadTensorboardTimeSeriesData = append(client.CallOptions.BatchReadTensorboardTimeSeriesData, gax.WithClientMetrics(metrics))
+		client.CallOptions.ReadTensorboardTimeSeriesData = append(client.CallOptions.ReadTensorboardTimeSeriesData, gax.WithClientMetrics(metrics))
+		client.CallOptions.ReadTensorboardBlobData = append(client.CallOptions.ReadTensorboardBlobData, gax.WithClientMetrics(metrics))
+		client.CallOptions.WriteTensorboardExperimentData = append(client.CallOptions.WriteTensorboardExperimentData, gax.WithClientMetrics(metrics))
+		client.CallOptions.WriteTensorboardRunData = append(client.CallOptions.WriteTensorboardRunData, gax.WithClientMetrics(metrics))
+		client.CallOptions.ExportTensorboardTimeSeriesData = append(client.CallOptions.ExportTensorboardTimeSeriesData, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.WaitOperation = append(client.CallOptions.WaitOperation, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -940,46 +940,46 @@ func NewTensorboardRESTClient(ctx context.Context, opts ...option.ClientOption) 
 			}),
 		)
 
-		callOpts.CreateTensorboard = append(callOpts.CreateTensorboard, gax.WithClientTracing(tracing))
-		callOpts.GetTensorboard = append(callOpts.GetTensorboard, gax.WithClientTracing(tracing))
-		callOpts.UpdateTensorboard = append(callOpts.UpdateTensorboard, gax.WithClientTracing(tracing))
-		callOpts.ListTensorboards = append(callOpts.ListTensorboards, gax.WithClientTracing(tracing))
-		callOpts.DeleteTensorboard = append(callOpts.DeleteTensorboard, gax.WithClientTracing(tracing))
-		callOpts.ReadTensorboardUsage = append(callOpts.ReadTensorboardUsage, gax.WithClientTracing(tracing))
-		callOpts.ReadTensorboardSize = append(callOpts.ReadTensorboardSize, gax.WithClientTracing(tracing))
-		callOpts.CreateTensorboardExperiment = append(callOpts.CreateTensorboardExperiment, gax.WithClientTracing(tracing))
-		callOpts.GetTensorboardExperiment = append(callOpts.GetTensorboardExperiment, gax.WithClientTracing(tracing))
-		callOpts.UpdateTensorboardExperiment = append(callOpts.UpdateTensorboardExperiment, gax.WithClientTracing(tracing))
-		callOpts.ListTensorboardExperiments = append(callOpts.ListTensorboardExperiments, gax.WithClientTracing(tracing))
-		callOpts.DeleteTensorboardExperiment = append(callOpts.DeleteTensorboardExperiment, gax.WithClientTracing(tracing))
-		callOpts.CreateTensorboardRun = append(callOpts.CreateTensorboardRun, gax.WithClientTracing(tracing))
-		callOpts.BatchCreateTensorboardRuns = append(callOpts.BatchCreateTensorboardRuns, gax.WithClientTracing(tracing))
-		callOpts.GetTensorboardRun = append(callOpts.GetTensorboardRun, gax.WithClientTracing(tracing))
-		callOpts.UpdateTensorboardRun = append(callOpts.UpdateTensorboardRun, gax.WithClientTracing(tracing))
-		callOpts.ListTensorboardRuns = append(callOpts.ListTensorboardRuns, gax.WithClientTracing(tracing))
-		callOpts.DeleteTensorboardRun = append(callOpts.DeleteTensorboardRun, gax.WithClientTracing(tracing))
-		callOpts.BatchCreateTensorboardTimeSeries = append(callOpts.BatchCreateTensorboardTimeSeries, gax.WithClientTracing(tracing))
-		callOpts.CreateTensorboardTimeSeries = append(callOpts.CreateTensorboardTimeSeries, gax.WithClientTracing(tracing))
-		callOpts.GetTensorboardTimeSeries = append(callOpts.GetTensorboardTimeSeries, gax.WithClientTracing(tracing))
-		callOpts.UpdateTensorboardTimeSeries = append(callOpts.UpdateTensorboardTimeSeries, gax.WithClientTracing(tracing))
-		callOpts.ListTensorboardTimeSeries = append(callOpts.ListTensorboardTimeSeries, gax.WithClientTracing(tracing))
-		callOpts.DeleteTensorboardTimeSeries = append(callOpts.DeleteTensorboardTimeSeries, gax.WithClientTracing(tracing))
-		callOpts.BatchReadTensorboardTimeSeriesData = append(callOpts.BatchReadTensorboardTimeSeriesData, gax.WithClientTracing(tracing))
-		callOpts.ReadTensorboardTimeSeriesData = append(callOpts.ReadTensorboardTimeSeriesData, gax.WithClientTracing(tracing))
-		callOpts.ReadTensorboardBlobData = append(callOpts.ReadTensorboardBlobData, gax.WithClientTracing(tracing))
-		callOpts.WriteTensorboardExperimentData = append(callOpts.WriteTensorboardExperimentData, gax.WithClientTracing(tracing))
-		callOpts.WriteTensorboardRunData = append(callOpts.WriteTensorboardRunData, gax.WithClientTracing(tracing))
-		callOpts.ExportTensorboardTimeSeriesData = append(callOpts.ExportTensorboardTimeSeriesData, gax.WithClientTracing(tracing))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientTracing(tracing))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientTracing(tracing))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientTracing(tracing))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientTracing(tracing))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
-		callOpts.WaitOperation = append(callOpts.WaitOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateTensorboard = append(client.CallOptions.CreateTensorboard, gax.WithClientTracing(tracing))
+		client.CallOptions.GetTensorboard = append(client.CallOptions.GetTensorboard, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateTensorboard = append(client.CallOptions.UpdateTensorboard, gax.WithClientTracing(tracing))
+		client.CallOptions.ListTensorboards = append(client.CallOptions.ListTensorboards, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteTensorboard = append(client.CallOptions.DeleteTensorboard, gax.WithClientTracing(tracing))
+		client.CallOptions.ReadTensorboardUsage = append(client.CallOptions.ReadTensorboardUsage, gax.WithClientTracing(tracing))
+		client.CallOptions.ReadTensorboardSize = append(client.CallOptions.ReadTensorboardSize, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateTensorboardExperiment = append(client.CallOptions.CreateTensorboardExperiment, gax.WithClientTracing(tracing))
+		client.CallOptions.GetTensorboardExperiment = append(client.CallOptions.GetTensorboardExperiment, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateTensorboardExperiment = append(client.CallOptions.UpdateTensorboardExperiment, gax.WithClientTracing(tracing))
+		client.CallOptions.ListTensorboardExperiments = append(client.CallOptions.ListTensorboardExperiments, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteTensorboardExperiment = append(client.CallOptions.DeleteTensorboardExperiment, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateTensorboardRun = append(client.CallOptions.CreateTensorboardRun, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchCreateTensorboardRuns = append(client.CallOptions.BatchCreateTensorboardRuns, gax.WithClientTracing(tracing))
+		client.CallOptions.GetTensorboardRun = append(client.CallOptions.GetTensorboardRun, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateTensorboardRun = append(client.CallOptions.UpdateTensorboardRun, gax.WithClientTracing(tracing))
+		client.CallOptions.ListTensorboardRuns = append(client.CallOptions.ListTensorboardRuns, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteTensorboardRun = append(client.CallOptions.DeleteTensorboardRun, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchCreateTensorboardTimeSeries = append(client.CallOptions.BatchCreateTensorboardTimeSeries, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateTensorboardTimeSeries = append(client.CallOptions.CreateTensorboardTimeSeries, gax.WithClientTracing(tracing))
+		client.CallOptions.GetTensorboardTimeSeries = append(client.CallOptions.GetTensorboardTimeSeries, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateTensorboardTimeSeries = append(client.CallOptions.UpdateTensorboardTimeSeries, gax.WithClientTracing(tracing))
+		client.CallOptions.ListTensorboardTimeSeries = append(client.CallOptions.ListTensorboardTimeSeries, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteTensorboardTimeSeries = append(client.CallOptions.DeleteTensorboardTimeSeries, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchReadTensorboardTimeSeriesData = append(client.CallOptions.BatchReadTensorboardTimeSeriesData, gax.WithClientTracing(tracing))
+		client.CallOptions.ReadTensorboardTimeSeriesData = append(client.CallOptions.ReadTensorboardTimeSeriesData, gax.WithClientTracing(tracing))
+		client.CallOptions.ReadTensorboardBlobData = append(client.CallOptions.ReadTensorboardBlobData, gax.WithClientTracing(tracing))
+		client.CallOptions.WriteTensorboardExperimentData = append(client.CallOptions.WriteTensorboardExperimentData, gax.WithClientTracing(tracing))
+		client.CallOptions.WriteTensorboardRunData = append(client.CallOptions.WriteTensorboardRunData, gax.WithClientTracing(tracing))
+		client.CallOptions.ExportTensorboardTimeSeriesData = append(client.CallOptions.ExportTensorboardTimeSeriesData, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.WaitOperation = append(client.CallOptions.WaitOperation, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -993,46 +993,46 @@ func NewTensorboardRESTClient(ctx context.Context, opts ...option.ClientOption) 
 			}),
 		)
 
-		callOpts.CreateTensorboard = append(callOpts.CreateTensorboard, gax.WithClientLogging(logging))
-		callOpts.GetTensorboard = append(callOpts.GetTensorboard, gax.WithClientLogging(logging))
-		callOpts.UpdateTensorboard = append(callOpts.UpdateTensorboard, gax.WithClientLogging(logging))
-		callOpts.ListTensorboards = append(callOpts.ListTensorboards, gax.WithClientLogging(logging))
-		callOpts.DeleteTensorboard = append(callOpts.DeleteTensorboard, gax.WithClientLogging(logging))
-		callOpts.ReadTensorboardUsage = append(callOpts.ReadTensorboardUsage, gax.WithClientLogging(logging))
-		callOpts.ReadTensorboardSize = append(callOpts.ReadTensorboardSize, gax.WithClientLogging(logging))
-		callOpts.CreateTensorboardExperiment = append(callOpts.CreateTensorboardExperiment, gax.WithClientLogging(logging))
-		callOpts.GetTensorboardExperiment = append(callOpts.GetTensorboardExperiment, gax.WithClientLogging(logging))
-		callOpts.UpdateTensorboardExperiment = append(callOpts.UpdateTensorboardExperiment, gax.WithClientLogging(logging))
-		callOpts.ListTensorboardExperiments = append(callOpts.ListTensorboardExperiments, gax.WithClientLogging(logging))
-		callOpts.DeleteTensorboardExperiment = append(callOpts.DeleteTensorboardExperiment, gax.WithClientLogging(logging))
-		callOpts.CreateTensorboardRun = append(callOpts.CreateTensorboardRun, gax.WithClientLogging(logging))
-		callOpts.BatchCreateTensorboardRuns = append(callOpts.BatchCreateTensorboardRuns, gax.WithClientLogging(logging))
-		callOpts.GetTensorboardRun = append(callOpts.GetTensorboardRun, gax.WithClientLogging(logging))
-		callOpts.UpdateTensorboardRun = append(callOpts.UpdateTensorboardRun, gax.WithClientLogging(logging))
-		callOpts.ListTensorboardRuns = append(callOpts.ListTensorboardRuns, gax.WithClientLogging(logging))
-		callOpts.DeleteTensorboardRun = append(callOpts.DeleteTensorboardRun, gax.WithClientLogging(logging))
-		callOpts.BatchCreateTensorboardTimeSeries = append(callOpts.BatchCreateTensorboardTimeSeries, gax.WithClientLogging(logging))
-		callOpts.CreateTensorboardTimeSeries = append(callOpts.CreateTensorboardTimeSeries, gax.WithClientLogging(logging))
-		callOpts.GetTensorboardTimeSeries = append(callOpts.GetTensorboardTimeSeries, gax.WithClientLogging(logging))
-		callOpts.UpdateTensorboardTimeSeries = append(callOpts.UpdateTensorboardTimeSeries, gax.WithClientLogging(logging))
-		callOpts.ListTensorboardTimeSeries = append(callOpts.ListTensorboardTimeSeries, gax.WithClientLogging(logging))
-		callOpts.DeleteTensorboardTimeSeries = append(callOpts.DeleteTensorboardTimeSeries, gax.WithClientLogging(logging))
-		callOpts.BatchReadTensorboardTimeSeriesData = append(callOpts.BatchReadTensorboardTimeSeriesData, gax.WithClientLogging(logging))
-		callOpts.ReadTensorboardTimeSeriesData = append(callOpts.ReadTensorboardTimeSeriesData, gax.WithClientLogging(logging))
-		callOpts.ReadTensorboardBlobData = append(callOpts.ReadTensorboardBlobData, gax.WithClientLogging(logging))
-		callOpts.WriteTensorboardExperimentData = append(callOpts.WriteTensorboardExperimentData, gax.WithClientLogging(logging))
-		callOpts.WriteTensorboardRunData = append(callOpts.WriteTensorboardRunData, gax.WithClientLogging(logging))
-		callOpts.ExportTensorboardTimeSeriesData = append(callOpts.ExportTensorboardTimeSeriesData, gax.WithClientLogging(logging))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientLogging(logging))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientLogging(logging))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientLogging(logging))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientLogging(logging))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
-		callOpts.WaitOperation = append(callOpts.WaitOperation, gax.WithClientLogging(logging))
+		client.CallOptions.CreateTensorboard = append(client.CallOptions.CreateTensorboard, gax.WithClientLogging(logging))
+		client.CallOptions.GetTensorboard = append(client.CallOptions.GetTensorboard, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateTensorboard = append(client.CallOptions.UpdateTensorboard, gax.WithClientLogging(logging))
+		client.CallOptions.ListTensorboards = append(client.CallOptions.ListTensorboards, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteTensorboard = append(client.CallOptions.DeleteTensorboard, gax.WithClientLogging(logging))
+		client.CallOptions.ReadTensorboardUsage = append(client.CallOptions.ReadTensorboardUsage, gax.WithClientLogging(logging))
+		client.CallOptions.ReadTensorboardSize = append(client.CallOptions.ReadTensorboardSize, gax.WithClientLogging(logging))
+		client.CallOptions.CreateTensorboardExperiment = append(client.CallOptions.CreateTensorboardExperiment, gax.WithClientLogging(logging))
+		client.CallOptions.GetTensorboardExperiment = append(client.CallOptions.GetTensorboardExperiment, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateTensorboardExperiment = append(client.CallOptions.UpdateTensorboardExperiment, gax.WithClientLogging(logging))
+		client.CallOptions.ListTensorboardExperiments = append(client.CallOptions.ListTensorboardExperiments, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteTensorboardExperiment = append(client.CallOptions.DeleteTensorboardExperiment, gax.WithClientLogging(logging))
+		client.CallOptions.CreateTensorboardRun = append(client.CallOptions.CreateTensorboardRun, gax.WithClientLogging(logging))
+		client.CallOptions.BatchCreateTensorboardRuns = append(client.CallOptions.BatchCreateTensorboardRuns, gax.WithClientLogging(logging))
+		client.CallOptions.GetTensorboardRun = append(client.CallOptions.GetTensorboardRun, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateTensorboardRun = append(client.CallOptions.UpdateTensorboardRun, gax.WithClientLogging(logging))
+		client.CallOptions.ListTensorboardRuns = append(client.CallOptions.ListTensorboardRuns, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteTensorboardRun = append(client.CallOptions.DeleteTensorboardRun, gax.WithClientLogging(logging))
+		client.CallOptions.BatchCreateTensorboardTimeSeries = append(client.CallOptions.BatchCreateTensorboardTimeSeries, gax.WithClientLogging(logging))
+		client.CallOptions.CreateTensorboardTimeSeries = append(client.CallOptions.CreateTensorboardTimeSeries, gax.WithClientLogging(logging))
+		client.CallOptions.GetTensorboardTimeSeries = append(client.CallOptions.GetTensorboardTimeSeries, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateTensorboardTimeSeries = append(client.CallOptions.UpdateTensorboardTimeSeries, gax.WithClientLogging(logging))
+		client.CallOptions.ListTensorboardTimeSeries = append(client.CallOptions.ListTensorboardTimeSeries, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteTensorboardTimeSeries = append(client.CallOptions.DeleteTensorboardTimeSeries, gax.WithClientLogging(logging))
+		client.CallOptions.BatchReadTensorboardTimeSeriesData = append(client.CallOptions.BatchReadTensorboardTimeSeriesData, gax.WithClientLogging(logging))
+		client.CallOptions.ReadTensorboardTimeSeriesData = append(client.CallOptions.ReadTensorboardTimeSeriesData, gax.WithClientLogging(logging))
+		client.CallOptions.ReadTensorboardBlobData = append(client.CallOptions.ReadTensorboardBlobData, gax.WithClientLogging(logging))
+		client.CallOptions.WriteTensorboardExperimentData = append(client.CallOptions.WriteTensorboardExperimentData, gax.WithClientLogging(logging))
+		client.CallOptions.WriteTensorboardRunData = append(client.CallOptions.WriteTensorboardRunData, gax.WithClientLogging(logging))
+		client.CallOptions.ExportTensorboardTimeSeriesData = append(client.CallOptions.ExportTensorboardTimeSeriesData, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
+		client.CallOptions.WaitOperation = append(client.CallOptions.WaitOperation, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
@@ -1046,7 +1046,8 @@ func NewTensorboardRESTClient(ctx context.Context, opts ...option.ClientOption) 
 	}
 	c.LROClient = &opClient
 
-	return &TensorboardClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultTensorboardRESTClientOptions() []option.ClientOption {
@@ -2187,6 +2188,7 @@ func (c *tensorboardRESTClient) CreateTensorboard(ctx context.Context, req *aipl
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.TensorboardService/CreateTensorboard")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*}/tensorboards")
 	}
+	opts = append((*c.CallOptions).CreateTensorboard[0:len((*c.CallOptions).CreateTensorboard):len((*c.CallOptions).CreateTensorboard)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2326,6 +2328,7 @@ func (c *tensorboardRESTClient) UpdateTensorboard(ctx context.Context, req *aipl
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.TensorboardService/UpdateTensorboard")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{tensorboard.name=projects/*/locations/*/tensorboards/*}")
 	}
+	opts = append((*c.CallOptions).UpdateTensorboard[0:len((*c.CallOptions).UpdateTensorboard):len((*c.CallOptions).UpdateTensorboard)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2366,6 +2369,11 @@ func (c *tensorboardRESTClient) UpdateTensorboard(ctx context.Context, req *aipl
 
 // ListTensorboards lists Tensorboards in a Location.
 func (c *tensorboardRESTClient) ListTensorboards(ctx context.Context, req *aiplatformpb.ListTensorboardsRequest, opts ...gax.CallOption) *TensorboardIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.TensorboardService/ListTensorboards")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*}/tensorboards")
+	}
+	opts = append((*c.CallOptions).ListTensorboards[0:len((*c.CallOptions).ListTensorboards):len((*c.CallOptions).ListTensorboards)], opts...)
 	it := &TensorboardIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2415,7 +2423,10 @@ func (c *tensorboardRESTClient) ListTensorboards(ctx context.Context, req *aipla
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2425,6 +2436,7 @@ func (c *tensorboardRESTClient) ListTensorboards(ctx context.Context, req *aipla
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListTensorboards")
@@ -2488,6 +2500,7 @@ func (c *tensorboardRESTClient) DeleteTensorboard(ctx context.Context, req *aipl
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.TensorboardService/DeleteTensorboard")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/tensorboards/*}")
 	}
+	opts = append((*c.CallOptions).DeleteTensorboard[0:len((*c.CallOptions).DeleteTensorboard):len((*c.CallOptions).DeleteTensorboard)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2845,6 +2858,11 @@ func (c *tensorboardRESTClient) UpdateTensorboardExperiment(ctx context.Context,
 
 // ListTensorboardExperiments lists TensorboardExperiments in a Location.
 func (c *tensorboardRESTClient) ListTensorboardExperiments(ctx context.Context, req *aiplatformpb.ListTensorboardExperimentsRequest, opts ...gax.CallOption) *TensorboardExperimentIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.TensorboardService/ListTensorboardExperiments")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*/tensorboards/*}/experiments")
+	}
+	opts = append((*c.CallOptions).ListTensorboardExperiments[0:len((*c.CallOptions).ListTensorboardExperiments):len((*c.CallOptions).ListTensorboardExperiments)], opts...)
 	it := &TensorboardExperimentIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2894,7 +2912,10 @@ func (c *tensorboardRESTClient) ListTensorboardExperiments(ctx context.Context, 
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2904,6 +2925,7 @@ func (c *tensorboardRESTClient) ListTensorboardExperiments(ctx context.Context, 
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListTensorboardExperiments")
@@ -2967,6 +2989,7 @@ func (c *tensorboardRESTClient) DeleteTensorboardExperiment(ctx context.Context,
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.TensorboardService/DeleteTensorboardExperiment")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/tensorboards/*/experiments/*}")
 	}
+	opts = append((*c.CallOptions).DeleteTensorboardExperiment[0:len((*c.CallOptions).DeleteTensorboardExperiment):len((*c.CallOptions).DeleteTensorboardExperiment)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3271,6 +3294,11 @@ func (c *tensorboardRESTClient) UpdateTensorboardRun(ctx context.Context, req *a
 
 // ListTensorboardRuns lists TensorboardRuns in a Location.
 func (c *tensorboardRESTClient) ListTensorboardRuns(ctx context.Context, req *aiplatformpb.ListTensorboardRunsRequest, opts ...gax.CallOption) *TensorboardRunIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.TensorboardService/ListTensorboardRuns")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*/tensorboards/*/experiments/*}/runs")
+	}
+	opts = append((*c.CallOptions).ListTensorboardRuns[0:len((*c.CallOptions).ListTensorboardRuns):len((*c.CallOptions).ListTensorboardRuns)], opts...)
 	it := &TensorboardRunIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3320,7 +3348,10 @@ func (c *tensorboardRESTClient) ListTensorboardRuns(ctx context.Context, req *ai
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3330,6 +3361,7 @@ func (c *tensorboardRESTClient) ListTensorboardRuns(ctx context.Context, req *ai
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListTensorboardRuns")
@@ -3393,6 +3425,7 @@ func (c *tensorboardRESTClient) DeleteTensorboardRun(ctx context.Context, req *a
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.TensorboardService/DeleteTensorboardRun")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/tensorboards/*/experiments/*/runs/*}")
 	}
+	opts = append((*c.CallOptions).DeleteTensorboardRun[0:len((*c.CallOptions).DeleteTensorboardRun):len((*c.CallOptions).DeleteTensorboardRun)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3699,6 +3732,11 @@ func (c *tensorboardRESTClient) UpdateTensorboardTimeSeries(ctx context.Context,
 
 // ListTensorboardTimeSeries lists TensorboardTimeSeries in a Location.
 func (c *tensorboardRESTClient) ListTensorboardTimeSeries(ctx context.Context, req *aiplatformpb.ListTensorboardTimeSeriesRequest, opts ...gax.CallOption) *TensorboardTimeSeriesIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.TensorboardService/ListTensorboardTimeSeries")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*/tensorboards/*/experiments/*/runs/*}/timeSeries")
+	}
+	opts = append((*c.CallOptions).ListTensorboardTimeSeries[0:len((*c.CallOptions).ListTensorboardTimeSeries):len((*c.CallOptions).ListTensorboardTimeSeries)], opts...)
 	it := &TensorboardTimeSeriesIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3748,7 +3786,10 @@ func (c *tensorboardRESTClient) ListTensorboardTimeSeries(ctx context.Context, r
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3758,6 +3799,7 @@ func (c *tensorboardRESTClient) ListTensorboardTimeSeries(ctx context.Context, r
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListTensorboardTimeSeries")
@@ -3821,6 +3863,7 @@ func (c *tensorboardRESTClient) DeleteTensorboardTimeSeries(ctx context.Context,
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.TensorboardService/DeleteTensorboardTimeSeries")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/tensorboards/*/experiments/*/runs/*/timeSeries/*}")
 	}
+	opts = append((*c.CallOptions).DeleteTensorboardTimeSeries[0:len((*c.CallOptions).DeleteTensorboardTimeSeries):len((*c.CallOptions).DeleteTensorboardTimeSeries)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -4032,6 +4075,7 @@ func (c *tensorboardRESTClient) ReadTensorboardBlobData(ctx context.Context, req
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.TensorboardService/ReadTensorboardBlobData")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{time_series=projects/*/locations/*/tensorboards/*/experiments/*/runs/*/timeSeries/*}:readBlobData")
 	}
+	opts = append((*c.CallOptions).ReadTensorboardBlobData[0:len((*c.CallOptions).ReadTensorboardBlobData):len((*c.CallOptions).ReadTensorboardBlobData)], opts...)
 	var streamClient *readTensorboardBlobDataRESTStreamClient
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
@@ -4244,6 +4288,11 @@ func (c *tensorboardRESTClient) WriteTensorboardRunData(ctx context.Context, req
 // ExportTensorboardTimeSeriesData exports a TensorboardTimeSeries’ data. Data is returned in paginated
 // responses.
 func (c *tensorboardRESTClient) ExportTensorboardTimeSeriesData(ctx context.Context, req *aiplatformpb.ExportTensorboardTimeSeriesDataRequest, opts ...gax.CallOption) *TimeSeriesDataPointIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.TensorboardService/ExportTensorboardTimeSeriesData")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{tensorboard_time_series=projects/*/locations/*/tensorboards/*/experiments/*/runs/*/timeSeries/*}:exportTensorboardTimeSeries")
+	}
+	opts = append((*c.CallOptions).ExportTensorboardTimeSeriesData[0:len((*c.CallOptions).ExportTensorboardTimeSeriesData):len((*c.CallOptions).ExportTensorboardTimeSeriesData)], opts...)
 	it := &TimeSeriesDataPointIterator{}
 	req = proto.CloneOf(req)
 	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
@@ -4280,7 +4329,10 @@ func (c *tensorboardRESTClient) ExportTensorboardTimeSeriesData(ctx context.Cont
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "tensorboard_time_series", url.QueryEscape(req.GetTensorboardTimeSeries()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -4290,6 +4342,7 @@ func (c *tensorboardRESTClient) ExportTensorboardTimeSeriesData(ctx context.Cont
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, jsonReq, "ExportTensorboardTimeSeriesData")
@@ -4386,6 +4439,11 @@ func (c *tensorboardRESTClient) GetLocation(ctx context.Context, req *locationpb
 
 // ListLocations lists information about the supported locations for this service.
 func (c *tensorboardRESTClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.location.Locations/ListLocations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/ui/{name=projects/*}/locations")
+	}
+	opts = append((*c.CallOptions).ListLocations[0:len((*c.CallOptions).ListLocations):len((*c.CallOptions).ListLocations)], opts...)
 	it := &LocationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -4425,7 +4483,10 @@ func (c *tensorboardRESTClient) ListLocations(ctx context.Context, req *location
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -4435,6 +4496,7 @@ func (c *tensorboardRESTClient) ListLocations(ctx context.Context, req *location
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListLocations")
@@ -4704,6 +4766,7 @@ func (c *tensorboardRESTClient) CancelOperation(ctx context.Context, req *longru
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/CancelOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/ui/{name=projects/*/locations/*/operations/*}:cancel")
 	}
+	opts = append((*c.CallOptions).CancelOperation[0:len((*c.CallOptions).CancelOperation):len((*c.CallOptions).CancelOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -4748,6 +4811,7 @@ func (c *tensorboardRESTClient) DeleteOperation(ctx context.Context, req *longru
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/DeleteOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/ui/{name=projects/*/locations/*/operations/*}")
 	}
+	opts = append((*c.CallOptions).DeleteOperation[0:len((*c.CallOptions).DeleteOperation):len((*c.CallOptions).DeleteOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -4825,6 +4889,11 @@ func (c *tensorboardRESTClient) GetOperation(ctx context.Context, req *longrunni
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *tensorboardRESTClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/ui/{name=projects/*/locations/*}/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -4867,7 +4936,10 @@ func (c *tensorboardRESTClient) ListOperations(ctx context.Context, req *longrun
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -4877,6 +4949,7 @@ func (c *tensorboardRESTClient) ListOperations(ctx context.Context, req *longrun
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

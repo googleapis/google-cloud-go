@@ -314,11 +314,11 @@ func NewPublicCertificateAuthorityRESTClient(ctx context.Context, opts ...option
 		return nil, err
 	}
 
-	callOpts := defaultPublicCertificateAuthorityRESTCallOptions()
+	client := PublicCertificateAuthorityClient{CallOptions: defaultPublicCertificateAuthorityRESTCallOptions()}
 	c := &publicCertificateAuthorityRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -335,7 +335,7 @@ func NewPublicCertificateAuthorityRESTClient(ctx context.Context, opts ...option
 			}),
 		)
 
-		callOpts.CreateExternalAccountKey = append(callOpts.CreateExternalAccountKey, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateExternalAccountKey = append(client.CallOptions.CreateExternalAccountKey, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -348,7 +348,7 @@ func NewPublicCertificateAuthorityRESTClient(ctx context.Context, opts ...option
 			}),
 		)
 
-		callOpts.CreateExternalAccountKey = append(callOpts.CreateExternalAccountKey, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateExternalAccountKey = append(client.CallOptions.CreateExternalAccountKey, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -362,10 +362,11 @@ func NewPublicCertificateAuthorityRESTClient(ctx context.Context, opts ...option
 			}),
 		)
 
-		callOpts.CreateExternalAccountKey = append(callOpts.CreateExternalAccountKey, gax.WithClientLogging(logging))
+		client.CallOptions.CreateExternalAccountKey = append(client.CallOptions.CreateExternalAccountKey, gax.WithClientLogging(logging))
 	}
 
-	return &PublicCertificateAuthorityClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultPublicCertificateAuthorityRESTClientOptions() []option.ClientOption {

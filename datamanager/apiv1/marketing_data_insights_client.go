@@ -305,11 +305,11 @@ func NewMarketingDataInsightsRESTClient(ctx context.Context, opts ...option.Clie
 		return nil, err
 	}
 
-	callOpts := defaultMarketingDataInsightsRESTCallOptions()
+	client := MarketingDataInsightsClient{CallOptions: defaultMarketingDataInsightsRESTCallOptions()}
 	c := &marketingDataInsightsRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -326,7 +326,7 @@ func NewMarketingDataInsightsRESTClient(ctx context.Context, opts ...option.Clie
 			}),
 		)
 
-		callOpts.RetrieveInsights = append(callOpts.RetrieveInsights, gax.WithClientMetrics(metrics))
+		client.CallOptions.RetrieveInsights = append(client.CallOptions.RetrieveInsights, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -339,7 +339,7 @@ func NewMarketingDataInsightsRESTClient(ctx context.Context, opts ...option.Clie
 			}),
 		)
 
-		callOpts.RetrieveInsights = append(callOpts.RetrieveInsights, gax.WithClientTracing(tracing))
+		client.CallOptions.RetrieveInsights = append(client.CallOptions.RetrieveInsights, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -353,10 +353,11 @@ func NewMarketingDataInsightsRESTClient(ctx context.Context, opts ...option.Clie
 			}),
 		)
 
-		callOpts.RetrieveInsights = append(callOpts.RetrieveInsights, gax.WithClientLogging(logging))
+		client.CallOptions.RetrieveInsights = append(client.CallOptions.RetrieveInsights, gax.WithClientLogging(logging))
 	}
 
-	return &MarketingDataInsightsClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultMarketingDataInsightsRESTClientOptions() []option.ClientOption {

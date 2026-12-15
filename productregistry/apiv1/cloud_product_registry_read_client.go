@@ -508,11 +508,11 @@ func NewCloudProductRegistryReadRESTClient(ctx context.Context, opts ...option.C
 		return nil, err
 	}
 
-	callOpts := defaultCloudProductRegistryReadRESTCallOptions()
+	client := CloudProductRegistryReadClient{CallOptions: defaultCloudProductRegistryReadRESTCallOptions()}
 	c := &cloudProductRegistryReadRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -529,13 +529,13 @@ func NewCloudProductRegistryReadRESTClient(ctx context.Context, opts ...option.C
 			}),
 		)
 
-		callOpts.GetProductSuite = append(callOpts.GetProductSuite, gax.WithClientMetrics(metrics))
-		callOpts.ListProductSuites = append(callOpts.ListProductSuites, gax.WithClientMetrics(metrics))
-		callOpts.GetLogicalProduct = append(callOpts.GetLogicalProduct, gax.WithClientMetrics(metrics))
-		callOpts.ListLogicalProducts = append(callOpts.ListLogicalProducts, gax.WithClientMetrics(metrics))
-		callOpts.GetLogicalProductVariant = append(callOpts.GetLogicalProductVariant, gax.WithClientMetrics(metrics))
-		callOpts.ListLogicalProductVariants = append(callOpts.ListLogicalProductVariants, gax.WithClientMetrics(metrics))
-		callOpts.LookupEntity = append(callOpts.LookupEntity, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetProductSuite = append(client.CallOptions.GetProductSuite, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListProductSuites = append(client.CallOptions.ListProductSuites, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLogicalProduct = append(client.CallOptions.GetLogicalProduct, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListLogicalProducts = append(client.CallOptions.ListLogicalProducts, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLogicalProductVariant = append(client.CallOptions.GetLogicalProductVariant, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListLogicalProductVariants = append(client.CallOptions.ListLogicalProductVariants, gax.WithClientMetrics(metrics))
+		client.CallOptions.LookupEntity = append(client.CallOptions.LookupEntity, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -548,13 +548,13 @@ func NewCloudProductRegistryReadRESTClient(ctx context.Context, opts ...option.C
 			}),
 		)
 
-		callOpts.GetProductSuite = append(callOpts.GetProductSuite, gax.WithClientTracing(tracing))
-		callOpts.ListProductSuites = append(callOpts.ListProductSuites, gax.WithClientTracing(tracing))
-		callOpts.GetLogicalProduct = append(callOpts.GetLogicalProduct, gax.WithClientTracing(tracing))
-		callOpts.ListLogicalProducts = append(callOpts.ListLogicalProducts, gax.WithClientTracing(tracing))
-		callOpts.GetLogicalProductVariant = append(callOpts.GetLogicalProductVariant, gax.WithClientTracing(tracing))
-		callOpts.ListLogicalProductVariants = append(callOpts.ListLogicalProductVariants, gax.WithClientTracing(tracing))
-		callOpts.LookupEntity = append(callOpts.LookupEntity, gax.WithClientTracing(tracing))
+		client.CallOptions.GetProductSuite = append(client.CallOptions.GetProductSuite, gax.WithClientTracing(tracing))
+		client.CallOptions.ListProductSuites = append(client.CallOptions.ListProductSuites, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLogicalProduct = append(client.CallOptions.GetLogicalProduct, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLogicalProducts = append(client.CallOptions.ListLogicalProducts, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLogicalProductVariant = append(client.CallOptions.GetLogicalProductVariant, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLogicalProductVariants = append(client.CallOptions.ListLogicalProductVariants, gax.WithClientTracing(tracing))
+		client.CallOptions.LookupEntity = append(client.CallOptions.LookupEntity, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -568,16 +568,17 @@ func NewCloudProductRegistryReadRESTClient(ctx context.Context, opts ...option.C
 			}),
 		)
 
-		callOpts.GetProductSuite = append(callOpts.GetProductSuite, gax.WithClientLogging(logging))
-		callOpts.ListProductSuites = append(callOpts.ListProductSuites, gax.WithClientLogging(logging))
-		callOpts.GetLogicalProduct = append(callOpts.GetLogicalProduct, gax.WithClientLogging(logging))
-		callOpts.ListLogicalProducts = append(callOpts.ListLogicalProducts, gax.WithClientLogging(logging))
-		callOpts.GetLogicalProductVariant = append(callOpts.GetLogicalProductVariant, gax.WithClientLogging(logging))
-		callOpts.ListLogicalProductVariants = append(callOpts.ListLogicalProductVariants, gax.WithClientLogging(logging))
-		callOpts.LookupEntity = append(callOpts.LookupEntity, gax.WithClientLogging(logging))
+		client.CallOptions.GetProductSuite = append(client.CallOptions.GetProductSuite, gax.WithClientLogging(logging))
+		client.CallOptions.ListProductSuites = append(client.CallOptions.ListProductSuites, gax.WithClientLogging(logging))
+		client.CallOptions.GetLogicalProduct = append(client.CallOptions.GetLogicalProduct, gax.WithClientLogging(logging))
+		client.CallOptions.ListLogicalProducts = append(client.CallOptions.ListLogicalProducts, gax.WithClientLogging(logging))
+		client.CallOptions.GetLogicalProductVariant = append(client.CallOptions.GetLogicalProductVariant, gax.WithClientLogging(logging))
+		client.CallOptions.ListLogicalProductVariants = append(client.CallOptions.ListLogicalProductVariants, gax.WithClientLogging(logging))
+		client.CallOptions.LookupEntity = append(client.CallOptions.LookupEntity, gax.WithClientLogging(logging))
 	}
 
-	return &CloudProductRegistryReadClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultCloudProductRegistryReadRESTClientOptions() []option.ClientOption {
@@ -903,6 +904,11 @@ func (c *cloudProductRegistryReadRESTClient) GetProductSuite(ctx context.Context
 
 // ListProductSuites lists ProductSuites.
 func (c *cloudProductRegistryReadRESTClient) ListProductSuites(ctx context.Context, req *productregistrypb.ListProductSuitesRequest, opts ...gax.CallOption) *ProductSuiteIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.productregistry.v1.CloudProductRegistryReadService/ListProductSuites")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/productSuites")
+	}
+	opts = append((*c.CallOptions).ListProductSuites[0:len((*c.CallOptions).ListProductSuites):len((*c.CallOptions).ListProductSuites)], opts...)
 	it := &ProductSuiteIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -944,6 +950,7 @@ func (c *cloudProductRegistryReadRESTClient) ListProductSuites(ctx context.Conte
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListProductSuites")
@@ -1040,6 +1047,11 @@ func (c *cloudProductRegistryReadRESTClient) GetLogicalProduct(ctx context.Conte
 
 // ListLogicalProducts lists LogicalProducts matching given criteria.
 func (c *cloudProductRegistryReadRESTClient) ListLogicalProducts(ctx context.Context, req *productregistrypb.ListLogicalProductsRequest, opts ...gax.CallOption) *LogicalProductIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.productregistry.v1.CloudProductRegistryReadService/ListLogicalProducts")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/logicalProducts")
+	}
+	opts = append((*c.CallOptions).ListLogicalProducts[0:len((*c.CallOptions).ListLogicalProducts):len((*c.CallOptions).ListLogicalProducts)], opts...)
 	it := &LogicalProductIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1084,6 +1096,7 @@ func (c *cloudProductRegistryReadRESTClient) ListLogicalProducts(ctx context.Con
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListLogicalProducts")
@@ -1180,6 +1193,11 @@ func (c *cloudProductRegistryReadRESTClient) GetLogicalProductVariant(ctx contex
 
 // ListLogicalProductVariants lists LogicalProductVariants matching given criteria.
 func (c *cloudProductRegistryReadRESTClient) ListLogicalProductVariants(ctx context.Context, req *productregistrypb.ListLogicalProductVariantsRequest, opts ...gax.CallOption) *LogicalProductVariantIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.productregistry.v1.CloudProductRegistryReadService/ListLogicalProductVariants")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=logicalProducts/*}/variants")
+	}
+	opts = append((*c.CallOptions).ListLogicalProductVariants[0:len((*c.CallOptions).ListLogicalProductVariants):len((*c.CallOptions).ListLogicalProductVariants)], opts...)
 	it := &LogicalProductVariantIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1216,7 +1234,10 @@ func (c *cloudProductRegistryReadRESTClient) ListLogicalProductVariants(ctx cont
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1226,6 +1247,7 @@ func (c *cloudProductRegistryReadRESTClient) ListLogicalProductVariants(ctx cont
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListLogicalProductVariants")

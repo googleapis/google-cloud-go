@@ -401,11 +401,11 @@ func NewCloudLocationFinderRESTClient(ctx context.Context, opts ...option.Client
 		return nil, err
 	}
 
-	callOpts := defaultCloudLocationFinderRESTCallOptions()
+	client := CloudLocationFinderClient{CallOptions: defaultCloudLocationFinderRESTCallOptions()}
 	c := &cloudLocationFinderRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -422,11 +422,11 @@ func NewCloudLocationFinderRESTClient(ctx context.Context, opts ...option.Client
 			}),
 		)
 
-		callOpts.ListCloudLocations = append(callOpts.ListCloudLocations, gax.WithClientMetrics(metrics))
-		callOpts.GetCloudLocation = append(callOpts.GetCloudLocation, gax.WithClientMetrics(metrics))
-		callOpts.SearchCloudLocations = append(callOpts.SearchCloudLocations, gax.WithClientMetrics(metrics))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientMetrics(metrics))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListCloudLocations = append(client.CallOptions.ListCloudLocations, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetCloudLocation = append(client.CallOptions.GetCloudLocation, gax.WithClientMetrics(metrics))
+		client.CallOptions.SearchCloudLocations = append(client.CallOptions.SearchCloudLocations, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -439,11 +439,11 @@ func NewCloudLocationFinderRESTClient(ctx context.Context, opts ...option.Client
 			}),
 		)
 
-		callOpts.ListCloudLocations = append(callOpts.ListCloudLocations, gax.WithClientTracing(tracing))
-		callOpts.GetCloudLocation = append(callOpts.GetCloudLocation, gax.WithClientTracing(tracing))
-		callOpts.SearchCloudLocations = append(callOpts.SearchCloudLocations, gax.WithClientTracing(tracing))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientTracing(tracing))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.ListCloudLocations = append(client.CallOptions.ListCloudLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.GetCloudLocation = append(client.CallOptions.GetCloudLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.SearchCloudLocations = append(client.CallOptions.SearchCloudLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -457,14 +457,15 @@ func NewCloudLocationFinderRESTClient(ctx context.Context, opts ...option.Client
 			}),
 		)
 
-		callOpts.ListCloudLocations = append(callOpts.ListCloudLocations, gax.WithClientLogging(logging))
-		callOpts.GetCloudLocation = append(callOpts.GetCloudLocation, gax.WithClientLogging(logging))
-		callOpts.SearchCloudLocations = append(callOpts.SearchCloudLocations, gax.WithClientLogging(logging))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientLogging(logging))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.ListCloudLocations = append(client.CallOptions.ListCloudLocations, gax.WithClientLogging(logging))
+		client.CallOptions.GetCloudLocation = append(client.CallOptions.GetCloudLocation, gax.WithClientLogging(logging))
+		client.CallOptions.SearchCloudLocations = append(client.CallOptions.SearchCloudLocations, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
 	}
 
-	return &CloudLocationFinderClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultCloudLocationFinderRESTClientOptions() []option.ClientOption {
@@ -695,6 +696,11 @@ func (c *cloudLocationFinderGRPCClient) ListLocations(ctx context.Context, req *
 
 // ListCloudLocations lists cloud locations under a given project and location.
 func (c *cloudLocationFinderRESTClient) ListCloudLocations(ctx context.Context, req *locationfinderpb.ListCloudLocationsRequest, opts ...gax.CallOption) *CloudLocationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.locationfinder.v1.CloudLocationFinder/ListCloudLocations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/cloudLocations")
+	}
+	opts = append((*c.CallOptions).ListCloudLocations[0:len((*c.CallOptions).ListCloudLocations):len((*c.CallOptions).ListCloudLocations)], opts...)
 	it := &CloudLocationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -734,7 +740,10 @@ func (c *cloudLocationFinderRESTClient) ListCloudLocations(ctx context.Context, 
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -744,6 +753,7 @@ func (c *cloudLocationFinderRESTClient) ListCloudLocations(ctx context.Context, 
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListCloudLocations")
@@ -840,6 +850,11 @@ func (c *cloudLocationFinderRESTClient) GetCloudLocation(ctx context.Context, re
 
 // SearchCloudLocations searches for cloud locations from a given source location.
 func (c *cloudLocationFinderRESTClient) SearchCloudLocations(ctx context.Context, req *locationfinderpb.SearchCloudLocationsRequest, opts ...gax.CallOption) *CloudLocationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.locationfinder.v1.CloudLocationFinder/SearchCloudLocations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/cloudLocations:search")
+	}
+	opts = append((*c.CallOptions).SearchCloudLocations[0:len((*c.CallOptions).SearchCloudLocations):len((*c.CallOptions).SearchCloudLocations)], opts...)
 	it := &CloudLocationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -880,7 +895,10 @@ func (c *cloudLocationFinderRESTClient) SearchCloudLocations(ctx context.Context
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -890,6 +908,7 @@ func (c *cloudLocationFinderRESTClient) SearchCloudLocations(ctx context.Context
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "SearchCloudLocations")
@@ -986,6 +1005,11 @@ func (c *cloudLocationFinderRESTClient) GetLocation(ctx context.Context, req *lo
 
 // ListLocations lists information about the supported locations for this service.
 func (c *cloudLocationFinderRESTClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.location.Locations/ListLocations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*}/locations")
+	}
+	opts = append((*c.CallOptions).ListLocations[0:len((*c.CallOptions).ListLocations):len((*c.CallOptions).ListLocations)], opts...)
 	it := &LocationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1025,7 +1049,10 @@ func (c *cloudLocationFinderRESTClient) ListLocations(ctx context.Context, req *
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1035,6 +1062,7 @@ func (c *cloudLocationFinderRESTClient) ListLocations(ctx context.Context, req *
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListLocations")

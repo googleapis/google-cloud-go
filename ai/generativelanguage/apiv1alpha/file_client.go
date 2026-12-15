@@ -349,11 +349,11 @@ func NewFileRESTClient(ctx context.Context, opts ...option.ClientOption) (*FileC
 		return nil, err
 	}
 
-	callOpts := defaultFileRESTCallOptions()
+	client := FileClient{CallOptions: defaultFileRESTCallOptions()}
 	c := &fileRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -370,12 +370,12 @@ func NewFileRESTClient(ctx context.Context, opts ...option.ClientOption) (*FileC
 			}),
 		)
 
-		callOpts.CreateFile = append(callOpts.CreateFile, gax.WithClientMetrics(metrics))
-		callOpts.ListFiles = append(callOpts.ListFiles, gax.WithClientMetrics(metrics))
-		callOpts.GetFile = append(callOpts.GetFile, gax.WithClientMetrics(metrics))
-		callOpts.DeleteFile = append(callOpts.DeleteFile, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateFile = append(client.CallOptions.CreateFile, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListFiles = append(client.CallOptions.ListFiles, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetFile = append(client.CallOptions.GetFile, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteFile = append(client.CallOptions.DeleteFile, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -388,12 +388,12 @@ func NewFileRESTClient(ctx context.Context, opts ...option.ClientOption) (*FileC
 			}),
 		)
 
-		callOpts.CreateFile = append(callOpts.CreateFile, gax.WithClientTracing(tracing))
-		callOpts.ListFiles = append(callOpts.ListFiles, gax.WithClientTracing(tracing))
-		callOpts.GetFile = append(callOpts.GetFile, gax.WithClientTracing(tracing))
-		callOpts.DeleteFile = append(callOpts.DeleteFile, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateFile = append(client.CallOptions.CreateFile, gax.WithClientTracing(tracing))
+		client.CallOptions.ListFiles = append(client.CallOptions.ListFiles, gax.WithClientTracing(tracing))
+		client.CallOptions.GetFile = append(client.CallOptions.GetFile, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteFile = append(client.CallOptions.DeleteFile, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -407,15 +407,16 @@ func NewFileRESTClient(ctx context.Context, opts ...option.ClientOption) (*FileC
 			}),
 		)
 
-		callOpts.CreateFile = append(callOpts.CreateFile, gax.WithClientLogging(logging))
-		callOpts.ListFiles = append(callOpts.ListFiles, gax.WithClientLogging(logging))
-		callOpts.GetFile = append(callOpts.GetFile, gax.WithClientLogging(logging))
-		callOpts.DeleteFile = append(callOpts.DeleteFile, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
+		client.CallOptions.CreateFile = append(client.CallOptions.CreateFile, gax.WithClientLogging(logging))
+		client.CallOptions.ListFiles = append(client.CallOptions.ListFiles, gax.WithClientLogging(logging))
+		client.CallOptions.GetFile = append(client.CallOptions.GetFile, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteFile = append(client.CallOptions.DeleteFile, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
-	return &FileClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultFileRESTClientOptions() []option.ClientOption {
@@ -686,6 +687,11 @@ func (c *fileRESTClient) CreateFile(ctx context.Context, req *generativelanguage
 
 // ListFiles lists the metadata for Files owned by the requesting project.
 func (c *fileRESTClient) ListFiles(ctx context.Context, req *generativelanguagepb.ListFilesRequest, opts ...gax.CallOption) *FileIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.ai.generativelanguage.v1alpha.FileService/ListFiles")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/files")
+	}
+	opts = append((*c.CallOptions).ListFiles[0:len((*c.CallOptions).ListFiles):len((*c.CallOptions).ListFiles)], opts...)
 	it := &FileIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -727,6 +733,7 @@ func (c *fileRESTClient) ListFiles(ctx context.Context, req *generativelanguagep
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListFiles")
@@ -849,6 +856,7 @@ func (c *fileRESTClient) DeleteFile(ctx context.Context, req *generativelanguage
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.ai.generativelanguage.v1alpha.FileService/DeleteFile")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{name=files/*}")
 	}
+	opts = append((*c.CallOptions).DeleteFile[0:len((*c.CallOptions).DeleteFile):len((*c.CallOptions).DeleteFile)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -926,6 +934,11 @@ func (c *fileRESTClient) GetOperation(ctx context.Context, req *longrunningpb.Ge
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *fileRESTClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{name=tunedModels/*}/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -968,7 +981,10 @@ func (c *fileRESTClient) ListOperations(ctx context.Context, req *longrunningpb.
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -978,6 +994,7 @@ func (c *fileRESTClient) ListOperations(ctx context.Context, req *longrunningpb.
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

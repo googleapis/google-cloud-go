@@ -304,11 +304,11 @@ func NewAuthenticationRESTClient(ctx context.Context, opts ...option.ClientOptio
 		return nil, err
 	}
 
-	callOpts := defaultAuthenticationRESTCallOptions()
+	client := AuthenticationClient{CallOptions: defaultAuthenticationRESTCallOptions()}
 	c := &authenticationRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -325,8 +325,8 @@ func NewAuthenticationRESTClient(ctx context.Context, opts ...option.ClientOptio
 			}),
 		)
 
-		callOpts.FinalizeMfaSignIn = append(callOpts.FinalizeMfaSignIn, gax.WithClientMetrics(metrics))
-		callOpts.StartMfaSignIn = append(callOpts.StartMfaSignIn, gax.WithClientMetrics(metrics))
+		client.CallOptions.FinalizeMfaSignIn = append(client.CallOptions.FinalizeMfaSignIn, gax.WithClientMetrics(metrics))
+		client.CallOptions.StartMfaSignIn = append(client.CallOptions.StartMfaSignIn, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -339,8 +339,8 @@ func NewAuthenticationRESTClient(ctx context.Context, opts ...option.ClientOptio
 			}),
 		)
 
-		callOpts.FinalizeMfaSignIn = append(callOpts.FinalizeMfaSignIn, gax.WithClientTracing(tracing))
-		callOpts.StartMfaSignIn = append(callOpts.StartMfaSignIn, gax.WithClientTracing(tracing))
+		client.CallOptions.FinalizeMfaSignIn = append(client.CallOptions.FinalizeMfaSignIn, gax.WithClientTracing(tracing))
+		client.CallOptions.StartMfaSignIn = append(client.CallOptions.StartMfaSignIn, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -354,11 +354,12 @@ func NewAuthenticationRESTClient(ctx context.Context, opts ...option.ClientOptio
 			}),
 		)
 
-		callOpts.FinalizeMfaSignIn = append(callOpts.FinalizeMfaSignIn, gax.WithClientLogging(logging))
-		callOpts.StartMfaSignIn = append(callOpts.StartMfaSignIn, gax.WithClientLogging(logging))
+		client.CallOptions.FinalizeMfaSignIn = append(client.CallOptions.FinalizeMfaSignIn, gax.WithClientLogging(logging))
+		client.CallOptions.StartMfaSignIn = append(client.CallOptions.StartMfaSignIn, gax.WithClientLogging(logging))
 	}
 
-	return &AuthenticationClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultAuthenticationRESTClientOptions() []option.ClientOption {

@@ -605,11 +605,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -626,20 +626,20 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.ListInsights = append(callOpts.ListInsights, gax.WithClientMetrics(metrics))
-		callOpts.GetInsight = append(callOpts.GetInsight, gax.WithClientMetrics(metrics))
-		callOpts.MarkInsightAccepted = append(callOpts.MarkInsightAccepted, gax.WithClientMetrics(metrics))
-		callOpts.ListRecommendations = append(callOpts.ListRecommendations, gax.WithClientMetrics(metrics))
-		callOpts.GetRecommendation = append(callOpts.GetRecommendation, gax.WithClientMetrics(metrics))
-		callOpts.MarkRecommendationClaimed = append(callOpts.MarkRecommendationClaimed, gax.WithClientMetrics(metrics))
-		callOpts.MarkRecommendationSucceeded = append(callOpts.MarkRecommendationSucceeded, gax.WithClientMetrics(metrics))
-		callOpts.MarkRecommendationFailed = append(callOpts.MarkRecommendationFailed, gax.WithClientMetrics(metrics))
-		callOpts.GetRecommenderConfig = append(callOpts.GetRecommenderConfig, gax.WithClientMetrics(metrics))
-		callOpts.UpdateRecommenderConfig = append(callOpts.UpdateRecommenderConfig, gax.WithClientMetrics(metrics))
-		callOpts.GetInsightTypeConfig = append(callOpts.GetInsightTypeConfig, gax.WithClientMetrics(metrics))
-		callOpts.UpdateInsightTypeConfig = append(callOpts.UpdateInsightTypeConfig, gax.WithClientMetrics(metrics))
-		callOpts.ListRecommenders = append(callOpts.ListRecommenders, gax.WithClientMetrics(metrics))
-		callOpts.ListInsightTypes = append(callOpts.ListInsightTypes, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListInsights = append(client.CallOptions.ListInsights, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetInsight = append(client.CallOptions.GetInsight, gax.WithClientMetrics(metrics))
+		client.CallOptions.MarkInsightAccepted = append(client.CallOptions.MarkInsightAccepted, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListRecommendations = append(client.CallOptions.ListRecommendations, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetRecommendation = append(client.CallOptions.GetRecommendation, gax.WithClientMetrics(metrics))
+		client.CallOptions.MarkRecommendationClaimed = append(client.CallOptions.MarkRecommendationClaimed, gax.WithClientMetrics(metrics))
+		client.CallOptions.MarkRecommendationSucceeded = append(client.CallOptions.MarkRecommendationSucceeded, gax.WithClientMetrics(metrics))
+		client.CallOptions.MarkRecommendationFailed = append(client.CallOptions.MarkRecommendationFailed, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetRecommenderConfig = append(client.CallOptions.GetRecommenderConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateRecommenderConfig = append(client.CallOptions.UpdateRecommenderConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetInsightTypeConfig = append(client.CallOptions.GetInsightTypeConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateInsightTypeConfig = append(client.CallOptions.UpdateInsightTypeConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListRecommenders = append(client.CallOptions.ListRecommenders, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListInsightTypes = append(client.CallOptions.ListInsightTypes, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -652,20 +652,20 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.ListInsights = append(callOpts.ListInsights, gax.WithClientTracing(tracing))
-		callOpts.GetInsight = append(callOpts.GetInsight, gax.WithClientTracing(tracing))
-		callOpts.MarkInsightAccepted = append(callOpts.MarkInsightAccepted, gax.WithClientTracing(tracing))
-		callOpts.ListRecommendations = append(callOpts.ListRecommendations, gax.WithClientTracing(tracing))
-		callOpts.GetRecommendation = append(callOpts.GetRecommendation, gax.WithClientTracing(tracing))
-		callOpts.MarkRecommendationClaimed = append(callOpts.MarkRecommendationClaimed, gax.WithClientTracing(tracing))
-		callOpts.MarkRecommendationSucceeded = append(callOpts.MarkRecommendationSucceeded, gax.WithClientTracing(tracing))
-		callOpts.MarkRecommendationFailed = append(callOpts.MarkRecommendationFailed, gax.WithClientTracing(tracing))
-		callOpts.GetRecommenderConfig = append(callOpts.GetRecommenderConfig, gax.WithClientTracing(tracing))
-		callOpts.UpdateRecommenderConfig = append(callOpts.UpdateRecommenderConfig, gax.WithClientTracing(tracing))
-		callOpts.GetInsightTypeConfig = append(callOpts.GetInsightTypeConfig, gax.WithClientTracing(tracing))
-		callOpts.UpdateInsightTypeConfig = append(callOpts.UpdateInsightTypeConfig, gax.WithClientTracing(tracing))
-		callOpts.ListRecommenders = append(callOpts.ListRecommenders, gax.WithClientTracing(tracing))
-		callOpts.ListInsightTypes = append(callOpts.ListInsightTypes, gax.WithClientTracing(tracing))
+		client.CallOptions.ListInsights = append(client.CallOptions.ListInsights, gax.WithClientTracing(tracing))
+		client.CallOptions.GetInsight = append(client.CallOptions.GetInsight, gax.WithClientTracing(tracing))
+		client.CallOptions.MarkInsightAccepted = append(client.CallOptions.MarkInsightAccepted, gax.WithClientTracing(tracing))
+		client.CallOptions.ListRecommendations = append(client.CallOptions.ListRecommendations, gax.WithClientTracing(tracing))
+		client.CallOptions.GetRecommendation = append(client.CallOptions.GetRecommendation, gax.WithClientTracing(tracing))
+		client.CallOptions.MarkRecommendationClaimed = append(client.CallOptions.MarkRecommendationClaimed, gax.WithClientTracing(tracing))
+		client.CallOptions.MarkRecommendationSucceeded = append(client.CallOptions.MarkRecommendationSucceeded, gax.WithClientTracing(tracing))
+		client.CallOptions.MarkRecommendationFailed = append(client.CallOptions.MarkRecommendationFailed, gax.WithClientTracing(tracing))
+		client.CallOptions.GetRecommenderConfig = append(client.CallOptions.GetRecommenderConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateRecommenderConfig = append(client.CallOptions.UpdateRecommenderConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.GetInsightTypeConfig = append(client.CallOptions.GetInsightTypeConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateInsightTypeConfig = append(client.CallOptions.UpdateInsightTypeConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.ListRecommenders = append(client.CallOptions.ListRecommenders, gax.WithClientTracing(tracing))
+		client.CallOptions.ListInsightTypes = append(client.CallOptions.ListInsightTypes, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -679,23 +679,24 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.ListInsights = append(callOpts.ListInsights, gax.WithClientLogging(logging))
-		callOpts.GetInsight = append(callOpts.GetInsight, gax.WithClientLogging(logging))
-		callOpts.MarkInsightAccepted = append(callOpts.MarkInsightAccepted, gax.WithClientLogging(logging))
-		callOpts.ListRecommendations = append(callOpts.ListRecommendations, gax.WithClientLogging(logging))
-		callOpts.GetRecommendation = append(callOpts.GetRecommendation, gax.WithClientLogging(logging))
-		callOpts.MarkRecommendationClaimed = append(callOpts.MarkRecommendationClaimed, gax.WithClientLogging(logging))
-		callOpts.MarkRecommendationSucceeded = append(callOpts.MarkRecommendationSucceeded, gax.WithClientLogging(logging))
-		callOpts.MarkRecommendationFailed = append(callOpts.MarkRecommendationFailed, gax.WithClientLogging(logging))
-		callOpts.GetRecommenderConfig = append(callOpts.GetRecommenderConfig, gax.WithClientLogging(logging))
-		callOpts.UpdateRecommenderConfig = append(callOpts.UpdateRecommenderConfig, gax.WithClientLogging(logging))
-		callOpts.GetInsightTypeConfig = append(callOpts.GetInsightTypeConfig, gax.WithClientLogging(logging))
-		callOpts.UpdateInsightTypeConfig = append(callOpts.UpdateInsightTypeConfig, gax.WithClientLogging(logging))
-		callOpts.ListRecommenders = append(callOpts.ListRecommenders, gax.WithClientLogging(logging))
-		callOpts.ListInsightTypes = append(callOpts.ListInsightTypes, gax.WithClientLogging(logging))
+		client.CallOptions.ListInsights = append(client.CallOptions.ListInsights, gax.WithClientLogging(logging))
+		client.CallOptions.GetInsight = append(client.CallOptions.GetInsight, gax.WithClientLogging(logging))
+		client.CallOptions.MarkInsightAccepted = append(client.CallOptions.MarkInsightAccepted, gax.WithClientLogging(logging))
+		client.CallOptions.ListRecommendations = append(client.CallOptions.ListRecommendations, gax.WithClientLogging(logging))
+		client.CallOptions.GetRecommendation = append(client.CallOptions.GetRecommendation, gax.WithClientLogging(logging))
+		client.CallOptions.MarkRecommendationClaimed = append(client.CallOptions.MarkRecommendationClaimed, gax.WithClientLogging(logging))
+		client.CallOptions.MarkRecommendationSucceeded = append(client.CallOptions.MarkRecommendationSucceeded, gax.WithClientLogging(logging))
+		client.CallOptions.MarkRecommendationFailed = append(client.CallOptions.MarkRecommendationFailed, gax.WithClientLogging(logging))
+		client.CallOptions.GetRecommenderConfig = append(client.CallOptions.GetRecommenderConfig, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateRecommenderConfig = append(client.CallOptions.UpdateRecommenderConfig, gax.WithClientLogging(logging))
+		client.CallOptions.GetInsightTypeConfig = append(client.CallOptions.GetInsightTypeConfig, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateInsightTypeConfig = append(client.CallOptions.UpdateInsightTypeConfig, gax.WithClientLogging(logging))
+		client.CallOptions.ListRecommenders = append(client.CallOptions.ListRecommenders, gax.WithClientLogging(logging))
+		client.CallOptions.ListInsightTypes = append(client.CallOptions.ListInsightTypes, gax.WithClientLogging(logging))
 	}
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRESTClientOptions() []option.ClientOption {
@@ -1138,6 +1139,11 @@ func (c *gRPCClient) ListInsightTypes(ctx context.Context, req *recommenderpb.Li
 // ListInsights lists insights for the specified Cloud Resource. Requires the
 // recommender.*.list IAM permission for the specified insight type.
 func (c *restClient) ListInsights(ctx context.Context, req *recommenderpb.ListInsightsRequest, opts ...gax.CallOption) *InsightIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.recommender.v1beta1.Recommender/ListInsights")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*/insightTypes/*}/insights")
+	}
+	opts = append((*c.CallOptions).ListInsights[0:len((*c.CallOptions).ListInsights):len((*c.CallOptions).ListInsights)], opts...)
 	it := &InsightIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1177,7 +1183,10 @@ func (c *restClient) ListInsights(ctx context.Context, req *recommenderpb.ListIn
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1187,6 +1196,7 @@ func (c *restClient) ListInsights(ctx context.Context, req *recommenderpb.ListIn
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListInsights")
@@ -1355,6 +1365,11 @@ func (c *restClient) MarkInsightAccepted(ctx context.Context, req *recommenderpb
 // ListRecommendations lists recommendations for the specified Cloud Resource. Requires the
 // recommender.*.list IAM permission for the specified recommender.
 func (c *restClient) ListRecommendations(ctx context.Context, req *recommenderpb.ListRecommendationsRequest, opts ...gax.CallOption) *RecommendationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.recommender.v1beta1.Recommender/ListRecommendations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*/recommenders/*}/recommendations")
+	}
+	opts = append((*c.CallOptions).ListRecommendations[0:len((*c.CallOptions).ListRecommendations):len((*c.CallOptions).ListRecommendations)], opts...)
 	it := &RecommendationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1394,7 +1409,10 @@ func (c *restClient) ListRecommendations(ctx context.Context, req *recommenderpb
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1404,6 +1422,7 @@ func (c *restClient) ListRecommendations(ctx context.Context, req *recommenderpb
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListRecommendations")
@@ -2000,6 +2019,11 @@ func (c *restClient) UpdateInsightTypeConfig(ctx context.Context, req *recommend
 // ListRecommenders lists all available Recommenders.
 // No IAM permissions are required.
 func (c *restClient) ListRecommenders(ctx context.Context, req *recommenderpb.ListRecommendersRequest, opts ...gax.CallOption) *RecommenderTypeIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.recommender.v1beta1.Recommender/ListRecommenders")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/recommenders")
+	}
+	opts = append((*c.CallOptions).ListRecommenders[0:len((*c.CallOptions).ListRecommenders):len((*c.CallOptions).ListRecommenders)], opts...)
 	it := &RecommenderTypeIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2041,6 +2065,7 @@ func (c *restClient) ListRecommenders(ctx context.Context, req *recommenderpb.Li
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListRecommenders")
@@ -2079,6 +2104,11 @@ func (c *restClient) ListRecommenders(ctx context.Context, req *recommenderpb.Li
 // ListInsightTypes lists available InsightTypes.
 // No IAM permissions are required.
 func (c *restClient) ListInsightTypes(ctx context.Context, req *recommenderpb.ListInsightTypesRequest, opts ...gax.CallOption) *InsightTypeIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.recommender.v1beta1.Recommender/ListInsightTypes")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/insightTypes")
+	}
+	opts = append((*c.CallOptions).ListInsightTypes[0:len((*c.CallOptions).ListInsightTypes):len((*c.CallOptions).ListInsightTypes)], opts...)
 	it := &InsightTypeIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2120,6 +2150,7 @@ func (c *restClient) ListInsightTypes(ctx context.Context, req *recommenderpb.Li
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListInsightTypes")

@@ -691,11 +691,11 @@ func NewCloudBillingRESTClient(ctx context.Context, opts ...option.ClientOption)
 		return nil, err
 	}
 
-	callOpts := defaultCloudBillingRESTCallOptions()
+	client := CloudBillingClient{CallOptions: defaultCloudBillingRESTCallOptions()}
 	c := &cloudBillingRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -712,17 +712,17 @@ func NewCloudBillingRESTClient(ctx context.Context, opts ...option.ClientOption)
 			}),
 		)
 
-		callOpts.GetBillingAccount = append(callOpts.GetBillingAccount, gax.WithClientMetrics(metrics))
-		callOpts.ListBillingAccounts = append(callOpts.ListBillingAccounts, gax.WithClientMetrics(metrics))
-		callOpts.UpdateBillingAccount = append(callOpts.UpdateBillingAccount, gax.WithClientMetrics(metrics))
-		callOpts.CreateBillingAccount = append(callOpts.CreateBillingAccount, gax.WithClientMetrics(metrics))
-		callOpts.ListProjectBillingInfo = append(callOpts.ListProjectBillingInfo, gax.WithClientMetrics(metrics))
-		callOpts.GetProjectBillingInfo = append(callOpts.GetProjectBillingInfo, gax.WithClientMetrics(metrics))
-		callOpts.UpdateProjectBillingInfo = append(callOpts.UpdateProjectBillingInfo, gax.WithClientMetrics(metrics))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientMetrics(metrics))
-		callOpts.MoveBillingAccount = append(callOpts.MoveBillingAccount, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetBillingAccount = append(client.CallOptions.GetBillingAccount, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListBillingAccounts = append(client.CallOptions.ListBillingAccounts, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateBillingAccount = append(client.CallOptions.UpdateBillingAccount, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateBillingAccount = append(client.CallOptions.CreateBillingAccount, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListProjectBillingInfo = append(client.CallOptions.ListProjectBillingInfo, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetProjectBillingInfo = append(client.CallOptions.GetProjectBillingInfo, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateProjectBillingInfo = append(client.CallOptions.UpdateProjectBillingInfo, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientMetrics(metrics))
+		client.CallOptions.MoveBillingAccount = append(client.CallOptions.MoveBillingAccount, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -735,17 +735,17 @@ func NewCloudBillingRESTClient(ctx context.Context, opts ...option.ClientOption)
 			}),
 		)
 
-		callOpts.GetBillingAccount = append(callOpts.GetBillingAccount, gax.WithClientTracing(tracing))
-		callOpts.ListBillingAccounts = append(callOpts.ListBillingAccounts, gax.WithClientTracing(tracing))
-		callOpts.UpdateBillingAccount = append(callOpts.UpdateBillingAccount, gax.WithClientTracing(tracing))
-		callOpts.CreateBillingAccount = append(callOpts.CreateBillingAccount, gax.WithClientTracing(tracing))
-		callOpts.ListProjectBillingInfo = append(callOpts.ListProjectBillingInfo, gax.WithClientTracing(tracing))
-		callOpts.GetProjectBillingInfo = append(callOpts.GetProjectBillingInfo, gax.WithClientTracing(tracing))
-		callOpts.UpdateProjectBillingInfo = append(callOpts.UpdateProjectBillingInfo, gax.WithClientTracing(tracing))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientTracing(tracing))
-		callOpts.MoveBillingAccount = append(callOpts.MoveBillingAccount, gax.WithClientTracing(tracing))
+		client.CallOptions.GetBillingAccount = append(client.CallOptions.GetBillingAccount, gax.WithClientTracing(tracing))
+		client.CallOptions.ListBillingAccounts = append(client.CallOptions.ListBillingAccounts, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateBillingAccount = append(client.CallOptions.UpdateBillingAccount, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateBillingAccount = append(client.CallOptions.CreateBillingAccount, gax.WithClientTracing(tracing))
+		client.CallOptions.ListProjectBillingInfo = append(client.CallOptions.ListProjectBillingInfo, gax.WithClientTracing(tracing))
+		client.CallOptions.GetProjectBillingInfo = append(client.CallOptions.GetProjectBillingInfo, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateProjectBillingInfo = append(client.CallOptions.UpdateProjectBillingInfo, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
+		client.CallOptions.MoveBillingAccount = append(client.CallOptions.MoveBillingAccount, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -759,20 +759,21 @@ func NewCloudBillingRESTClient(ctx context.Context, opts ...option.ClientOption)
 			}),
 		)
 
-		callOpts.GetBillingAccount = append(callOpts.GetBillingAccount, gax.WithClientLogging(logging))
-		callOpts.ListBillingAccounts = append(callOpts.ListBillingAccounts, gax.WithClientLogging(logging))
-		callOpts.UpdateBillingAccount = append(callOpts.UpdateBillingAccount, gax.WithClientLogging(logging))
-		callOpts.CreateBillingAccount = append(callOpts.CreateBillingAccount, gax.WithClientLogging(logging))
-		callOpts.ListProjectBillingInfo = append(callOpts.ListProjectBillingInfo, gax.WithClientLogging(logging))
-		callOpts.GetProjectBillingInfo = append(callOpts.GetProjectBillingInfo, gax.WithClientLogging(logging))
-		callOpts.UpdateProjectBillingInfo = append(callOpts.UpdateProjectBillingInfo, gax.WithClientLogging(logging))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientLogging(logging))
-		callOpts.MoveBillingAccount = append(callOpts.MoveBillingAccount, gax.WithClientLogging(logging))
+		client.CallOptions.GetBillingAccount = append(client.CallOptions.GetBillingAccount, gax.WithClientLogging(logging))
+		client.CallOptions.ListBillingAccounts = append(client.CallOptions.ListBillingAccounts, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateBillingAccount = append(client.CallOptions.UpdateBillingAccount, gax.WithClientLogging(logging))
+		client.CallOptions.CreateBillingAccount = append(client.CallOptions.CreateBillingAccount, gax.WithClientLogging(logging))
+		client.CallOptions.ListProjectBillingInfo = append(client.CallOptions.ListProjectBillingInfo, gax.WithClientLogging(logging))
+		client.CallOptions.GetProjectBillingInfo = append(client.CallOptions.GetProjectBillingInfo, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateProjectBillingInfo = append(client.CallOptions.UpdateProjectBillingInfo, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
+		client.CallOptions.MoveBillingAccount = append(client.CallOptions.MoveBillingAccount, gax.WithClientLogging(logging))
 	}
 
-	return &CloudBillingClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultCloudBillingRESTClientOptions() []option.ClientOption {
@@ -1164,6 +1165,11 @@ func (c *cloudBillingRESTClient) GetBillingAccount(ctx context.Context, req *bil
 // permission to
 // view (at https://cloud.google.com/billing/docs/how-to/billing-access).
 func (c *cloudBillingRESTClient) ListBillingAccounts(ctx context.Context, req *billingpb.ListBillingAccountsRequest, opts ...gax.CallOption) *BillingAccountIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.billing.v1.CloudBilling/ListBillingAccounts")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/billingAccounts")
+	}
+	opts = append((*c.CallOptions).ListBillingAccounts[0:len((*c.CallOptions).ListBillingAccounts):len((*c.CallOptions).ListBillingAccounts)], opts...)
 	it := &BillingAccountIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1201,7 +1207,10 @@ func (c *cloudBillingRESTClient) ListBillingAccounts(ctx context.Context, req *b
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1211,6 +1220,7 @@ func (c *cloudBillingRESTClient) ListBillingAccounts(ctx context.Context, req *b
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListBillingAccounts")
@@ -1407,6 +1417,11 @@ func (c *cloudBillingRESTClient) CreateBillingAccount(ctx context.Context, req *
 // permission, which is often given to billing account
 // viewers (at https://cloud.google.com/billing/docs/how-to/billing-access).
 func (c *cloudBillingRESTClient) ListProjectBillingInfo(ctx context.Context, req *billingpb.ListProjectBillingInfoRequest, opts ...gax.CallOption) *ProjectBillingInfoIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.billing.v1.CloudBilling/ListProjectBillingInfo")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=billingAccounts/*}/projects")
+	}
+	opts = append((*c.CallOptions).ListProjectBillingInfo[0:len((*c.CallOptions).ListProjectBillingInfo):len((*c.CallOptions).ListProjectBillingInfo)], opts...)
 	it := &ProjectBillingInfoIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1443,7 +1458,10 @@ func (c *cloudBillingRESTClient) ListProjectBillingInfo(ctx context.Context, req
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1453,6 +1471,7 @@ func (c *cloudBillingRESTClient) ListProjectBillingInfo(ctx context.Context, req
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListProjectBillingInfo")

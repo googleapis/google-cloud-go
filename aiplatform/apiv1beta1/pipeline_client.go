@@ -682,11 +682,11 @@ func NewPipelineRESTClient(ctx context.Context, opts ...option.ClientOption) (*P
 		return nil, err
 	}
 
-	callOpts := defaultPipelineRESTCallOptions()
+	client := PipelineClient{CallOptions: defaultPipelineRESTCallOptions()}
 	c := &pipelineRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -703,28 +703,28 @@ func NewPipelineRESTClient(ctx context.Context, opts ...option.ClientOption) (*P
 			}),
 		)
 
-		callOpts.CreateTrainingPipeline = append(callOpts.CreateTrainingPipeline, gax.WithClientMetrics(metrics))
-		callOpts.GetTrainingPipeline = append(callOpts.GetTrainingPipeline, gax.WithClientMetrics(metrics))
-		callOpts.ListTrainingPipelines = append(callOpts.ListTrainingPipelines, gax.WithClientMetrics(metrics))
-		callOpts.DeleteTrainingPipeline = append(callOpts.DeleteTrainingPipeline, gax.WithClientMetrics(metrics))
-		callOpts.CancelTrainingPipeline = append(callOpts.CancelTrainingPipeline, gax.WithClientMetrics(metrics))
-		callOpts.CreatePipelineJob = append(callOpts.CreatePipelineJob, gax.WithClientMetrics(metrics))
-		callOpts.GetPipelineJob = append(callOpts.GetPipelineJob, gax.WithClientMetrics(metrics))
-		callOpts.ListPipelineJobs = append(callOpts.ListPipelineJobs, gax.WithClientMetrics(metrics))
-		callOpts.DeletePipelineJob = append(callOpts.DeletePipelineJob, gax.WithClientMetrics(metrics))
-		callOpts.BatchDeletePipelineJobs = append(callOpts.BatchDeletePipelineJobs, gax.WithClientMetrics(metrics))
-		callOpts.CancelPipelineJob = append(callOpts.CancelPipelineJob, gax.WithClientMetrics(metrics))
-		callOpts.BatchCancelPipelineJobs = append(callOpts.BatchCancelPipelineJobs, gax.WithClientMetrics(metrics))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientMetrics(metrics))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientMetrics(metrics))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientMetrics(metrics))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientMetrics(metrics))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
-		callOpts.WaitOperation = append(callOpts.WaitOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateTrainingPipeline = append(client.CallOptions.CreateTrainingPipeline, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetTrainingPipeline = append(client.CallOptions.GetTrainingPipeline, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListTrainingPipelines = append(client.CallOptions.ListTrainingPipelines, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteTrainingPipeline = append(client.CallOptions.DeleteTrainingPipeline, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelTrainingPipeline = append(client.CallOptions.CancelTrainingPipeline, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreatePipelineJob = append(client.CallOptions.CreatePipelineJob, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetPipelineJob = append(client.CallOptions.GetPipelineJob, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListPipelineJobs = append(client.CallOptions.ListPipelineJobs, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeletePipelineJob = append(client.CallOptions.DeletePipelineJob, gax.WithClientMetrics(metrics))
+		client.CallOptions.BatchDeletePipelineJobs = append(client.CallOptions.BatchDeletePipelineJobs, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelPipelineJob = append(client.CallOptions.CancelPipelineJob, gax.WithClientMetrics(metrics))
+		client.CallOptions.BatchCancelPipelineJobs = append(client.CallOptions.BatchCancelPipelineJobs, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.WaitOperation = append(client.CallOptions.WaitOperation, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -737,28 +737,28 @@ func NewPipelineRESTClient(ctx context.Context, opts ...option.ClientOption) (*P
 			}),
 		)
 
-		callOpts.CreateTrainingPipeline = append(callOpts.CreateTrainingPipeline, gax.WithClientTracing(tracing))
-		callOpts.GetTrainingPipeline = append(callOpts.GetTrainingPipeline, gax.WithClientTracing(tracing))
-		callOpts.ListTrainingPipelines = append(callOpts.ListTrainingPipelines, gax.WithClientTracing(tracing))
-		callOpts.DeleteTrainingPipeline = append(callOpts.DeleteTrainingPipeline, gax.WithClientTracing(tracing))
-		callOpts.CancelTrainingPipeline = append(callOpts.CancelTrainingPipeline, gax.WithClientTracing(tracing))
-		callOpts.CreatePipelineJob = append(callOpts.CreatePipelineJob, gax.WithClientTracing(tracing))
-		callOpts.GetPipelineJob = append(callOpts.GetPipelineJob, gax.WithClientTracing(tracing))
-		callOpts.ListPipelineJobs = append(callOpts.ListPipelineJobs, gax.WithClientTracing(tracing))
-		callOpts.DeletePipelineJob = append(callOpts.DeletePipelineJob, gax.WithClientTracing(tracing))
-		callOpts.BatchDeletePipelineJobs = append(callOpts.BatchDeletePipelineJobs, gax.WithClientTracing(tracing))
-		callOpts.CancelPipelineJob = append(callOpts.CancelPipelineJob, gax.WithClientTracing(tracing))
-		callOpts.BatchCancelPipelineJobs = append(callOpts.BatchCancelPipelineJobs, gax.WithClientTracing(tracing))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientTracing(tracing))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientTracing(tracing))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientTracing(tracing))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientTracing(tracing))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
-		callOpts.WaitOperation = append(callOpts.WaitOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateTrainingPipeline = append(client.CallOptions.CreateTrainingPipeline, gax.WithClientTracing(tracing))
+		client.CallOptions.GetTrainingPipeline = append(client.CallOptions.GetTrainingPipeline, gax.WithClientTracing(tracing))
+		client.CallOptions.ListTrainingPipelines = append(client.CallOptions.ListTrainingPipelines, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteTrainingPipeline = append(client.CallOptions.DeleteTrainingPipeline, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelTrainingPipeline = append(client.CallOptions.CancelTrainingPipeline, gax.WithClientTracing(tracing))
+		client.CallOptions.CreatePipelineJob = append(client.CallOptions.CreatePipelineJob, gax.WithClientTracing(tracing))
+		client.CallOptions.GetPipelineJob = append(client.CallOptions.GetPipelineJob, gax.WithClientTracing(tracing))
+		client.CallOptions.ListPipelineJobs = append(client.CallOptions.ListPipelineJobs, gax.WithClientTracing(tracing))
+		client.CallOptions.DeletePipelineJob = append(client.CallOptions.DeletePipelineJob, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchDeletePipelineJobs = append(client.CallOptions.BatchDeletePipelineJobs, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelPipelineJob = append(client.CallOptions.CancelPipelineJob, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchCancelPipelineJobs = append(client.CallOptions.BatchCancelPipelineJobs, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.WaitOperation = append(client.CallOptions.WaitOperation, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -772,28 +772,28 @@ func NewPipelineRESTClient(ctx context.Context, opts ...option.ClientOption) (*P
 			}),
 		)
 
-		callOpts.CreateTrainingPipeline = append(callOpts.CreateTrainingPipeline, gax.WithClientLogging(logging))
-		callOpts.GetTrainingPipeline = append(callOpts.GetTrainingPipeline, gax.WithClientLogging(logging))
-		callOpts.ListTrainingPipelines = append(callOpts.ListTrainingPipelines, gax.WithClientLogging(logging))
-		callOpts.DeleteTrainingPipeline = append(callOpts.DeleteTrainingPipeline, gax.WithClientLogging(logging))
-		callOpts.CancelTrainingPipeline = append(callOpts.CancelTrainingPipeline, gax.WithClientLogging(logging))
-		callOpts.CreatePipelineJob = append(callOpts.CreatePipelineJob, gax.WithClientLogging(logging))
-		callOpts.GetPipelineJob = append(callOpts.GetPipelineJob, gax.WithClientLogging(logging))
-		callOpts.ListPipelineJobs = append(callOpts.ListPipelineJobs, gax.WithClientLogging(logging))
-		callOpts.DeletePipelineJob = append(callOpts.DeletePipelineJob, gax.WithClientLogging(logging))
-		callOpts.BatchDeletePipelineJobs = append(callOpts.BatchDeletePipelineJobs, gax.WithClientLogging(logging))
-		callOpts.CancelPipelineJob = append(callOpts.CancelPipelineJob, gax.WithClientLogging(logging))
-		callOpts.BatchCancelPipelineJobs = append(callOpts.BatchCancelPipelineJobs, gax.WithClientLogging(logging))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientLogging(logging))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientLogging(logging))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientLogging(logging))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientLogging(logging))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
-		callOpts.WaitOperation = append(callOpts.WaitOperation, gax.WithClientLogging(logging))
+		client.CallOptions.CreateTrainingPipeline = append(client.CallOptions.CreateTrainingPipeline, gax.WithClientLogging(logging))
+		client.CallOptions.GetTrainingPipeline = append(client.CallOptions.GetTrainingPipeline, gax.WithClientLogging(logging))
+		client.CallOptions.ListTrainingPipelines = append(client.CallOptions.ListTrainingPipelines, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteTrainingPipeline = append(client.CallOptions.DeleteTrainingPipeline, gax.WithClientLogging(logging))
+		client.CallOptions.CancelTrainingPipeline = append(client.CallOptions.CancelTrainingPipeline, gax.WithClientLogging(logging))
+		client.CallOptions.CreatePipelineJob = append(client.CallOptions.CreatePipelineJob, gax.WithClientLogging(logging))
+		client.CallOptions.GetPipelineJob = append(client.CallOptions.GetPipelineJob, gax.WithClientLogging(logging))
+		client.CallOptions.ListPipelineJobs = append(client.CallOptions.ListPipelineJobs, gax.WithClientLogging(logging))
+		client.CallOptions.DeletePipelineJob = append(client.CallOptions.DeletePipelineJob, gax.WithClientLogging(logging))
+		client.CallOptions.BatchDeletePipelineJobs = append(client.CallOptions.BatchDeletePipelineJobs, gax.WithClientLogging(logging))
+		client.CallOptions.CancelPipelineJob = append(client.CallOptions.CancelPipelineJob, gax.WithClientLogging(logging))
+		client.CallOptions.BatchCancelPipelineJobs = append(client.CallOptions.BatchCancelPipelineJobs, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
+		client.CallOptions.WaitOperation = append(client.CallOptions.WaitOperation, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
@@ -807,7 +807,8 @@ func NewPipelineRESTClient(ctx context.Context, opts ...option.ClientOption) (*P
 	}
 	c.LROClient = &opClient
 
-	return &PipelineClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultPipelineRESTClientOptions() []option.ClientOption {
@@ -1557,6 +1558,11 @@ func (c *pipelineRESTClient) GetTrainingPipeline(ctx context.Context, req *aipla
 
 // ListTrainingPipelines lists TrainingPipelines in a Location.
 func (c *pipelineRESTClient) ListTrainingPipelines(ctx context.Context, req *aiplatformpb.ListTrainingPipelinesRequest, opts ...gax.CallOption) *TrainingPipelineIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.PipelineService/ListTrainingPipelines")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*}/trainingPipelines")
+	}
+	opts = append((*c.CallOptions).ListTrainingPipelines[0:len((*c.CallOptions).ListTrainingPipelines):len((*c.CallOptions).ListTrainingPipelines)], opts...)
 	it := &TrainingPipelineIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1603,7 +1609,10 @@ func (c *pipelineRESTClient) ListTrainingPipelines(ctx context.Context, req *aip
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1613,6 +1622,7 @@ func (c *pipelineRESTClient) ListTrainingPipelines(ctx context.Context, req *aip
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListTrainingPipelines")
@@ -1676,6 +1686,7 @@ func (c *pipelineRESTClient) DeleteTrainingPipeline(ctx context.Context, req *ai
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.PipelineService/DeleteTrainingPipeline")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/trainingPipelines/*}")
 	}
+	opts = append((*c.CallOptions).DeleteTrainingPipeline[0:len((*c.CallOptions).DeleteTrainingPipeline):len((*c.CallOptions).DeleteTrainingPipeline)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1761,6 +1772,7 @@ func (c *pipelineRESTClient) CancelTrainingPipeline(ctx context.Context, req *ai
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.PipelineService/CancelTrainingPipeline")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/trainingPipelines/*}:cancel")
 	}
+	opts = append((*c.CallOptions).CancelTrainingPipeline[0:len((*c.CallOptions).CancelTrainingPipeline):len((*c.CallOptions).CancelTrainingPipeline)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1907,6 +1919,11 @@ func (c *pipelineRESTClient) GetPipelineJob(ctx context.Context, req *aiplatform
 
 // ListPipelineJobs lists PipelineJobs in a Location.
 func (c *pipelineRESTClient) ListPipelineJobs(ctx context.Context, req *aiplatformpb.ListPipelineJobsRequest, opts ...gax.CallOption) *PipelineJobIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.PipelineService/ListPipelineJobs")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*}/pipelineJobs")
+	}
+	opts = append((*c.CallOptions).ListPipelineJobs[0:len((*c.CallOptions).ListPipelineJobs):len((*c.CallOptions).ListPipelineJobs)], opts...)
 	it := &PipelineJobIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1956,7 +1973,10 @@ func (c *pipelineRESTClient) ListPipelineJobs(ctx context.Context, req *aiplatfo
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1966,6 +1986,7 @@ func (c *pipelineRESTClient) ListPipelineJobs(ctx context.Context, req *aiplatfo
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListPipelineJobs")
@@ -2029,6 +2050,7 @@ func (c *pipelineRESTClient) DeletePipelineJob(ctx context.Context, req *aiplatf
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.PipelineService/DeletePipelineJob")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/pipelineJobs/*}")
 	}
+	opts = append((*c.CallOptions).DeletePipelineJob[0:len((*c.CallOptions).DeletePipelineJob):len((*c.CallOptions).DeletePipelineJob)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2103,6 +2125,7 @@ func (c *pipelineRESTClient) BatchDeletePipelineJobs(ctx context.Context, req *a
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.PipelineService/BatchDeletePipelineJobs")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*}/pipelineJobs:batchDelete")
 	}
+	opts = append((*c.CallOptions).BatchDeletePipelineJobs[0:len((*c.CallOptions).BatchDeletePipelineJobs):len((*c.CallOptions).BatchDeletePipelineJobs)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2187,6 +2210,7 @@ func (c *pipelineRESTClient) CancelPipelineJob(ctx context.Context, req *aiplatf
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.PipelineService/CancelPipelineJob")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/pipelineJobs/*}:cancel")
 	}
+	opts = append((*c.CallOptions).CancelPipelineJob[0:len((*c.CallOptions).CancelPipelineJob):len((*c.CallOptions).CancelPipelineJob)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2243,6 +2267,7 @@ func (c *pipelineRESTClient) BatchCancelPipelineJobs(ctx context.Context, req *a
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.PipelineService/BatchCancelPipelineJobs")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*}/pipelineJobs:batchCancel")
 	}
+	opts = append((*c.CallOptions).BatchCancelPipelineJobs[0:len((*c.CallOptions).BatchCancelPipelineJobs):len((*c.CallOptions).BatchCancelPipelineJobs)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2342,6 +2367,11 @@ func (c *pipelineRESTClient) GetLocation(ctx context.Context, req *locationpb.Ge
 
 // ListLocations lists information about the supported locations for this service.
 func (c *pipelineRESTClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.location.Locations/ListLocations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/ui/{name=projects/*}/locations")
+	}
+	opts = append((*c.CallOptions).ListLocations[0:len((*c.CallOptions).ListLocations):len((*c.CallOptions).ListLocations)], opts...)
 	it := &LocationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2381,7 +2411,10 @@ func (c *pipelineRESTClient) ListLocations(ctx context.Context, req *locationpb.
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2391,6 +2424,7 @@ func (c *pipelineRESTClient) ListLocations(ctx context.Context, req *locationpb.
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListLocations")
@@ -2660,6 +2694,7 @@ func (c *pipelineRESTClient) CancelOperation(ctx context.Context, req *longrunni
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/CancelOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/ui/{name=projects/*/locations/*/operations/*}:cancel")
 	}
+	opts = append((*c.CallOptions).CancelOperation[0:len((*c.CallOptions).CancelOperation):len((*c.CallOptions).CancelOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2704,6 +2739,7 @@ func (c *pipelineRESTClient) DeleteOperation(ctx context.Context, req *longrunni
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/DeleteOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/ui/{name=projects/*/locations/*/operations/*}")
 	}
+	opts = append((*c.CallOptions).DeleteOperation[0:len((*c.CallOptions).DeleteOperation):len((*c.CallOptions).DeleteOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2781,6 +2817,11 @@ func (c *pipelineRESTClient) GetOperation(ctx context.Context, req *longrunningp
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *pipelineRESTClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/ui/{name=projects/*/locations/*}/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2823,7 +2864,10 @@ func (c *pipelineRESTClient) ListOperations(ctx context.Context, req *longrunnin
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2833,6 +2877,7 @@ func (c *pipelineRESTClient) ListOperations(ctx context.Context, req *longrunnin
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")
