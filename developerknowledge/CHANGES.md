@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.7.0](https://github.com/googleapis/google-cloud-go/compare/developerknowledge/v0.6.1...developerknowledge/v0.7.0) (2026-12-15)
+
+
+### Features
+
+* **all:** Bump gapic-generator-go to v0.67.1 ([#21174](https://github.com/googleapis/google-cloud-go/issues/21174)) ([1d5c1dd](https://github.com/googleapis/google-cloud-go/commit/1d5c1ddf7ddb3443c14500a552f1cd6c83256a97))
+* Update API sources and regenerate ([#21163](https://github.com/googleapis/google-cloud-go/issues/21163)) ([f88ab3e](https://github.com/googleapis/google-cloud-go/commit/f88ab3e71cc034f2c8ec2bab62f3827cafc01ad0))
+
 ## [0.6.1](https://github.com/googleapis/google-cloud-go/compare/developerknowledge/v0.6.0...developerknowledge/v0.6.1) (2026-10-28)
 
 
