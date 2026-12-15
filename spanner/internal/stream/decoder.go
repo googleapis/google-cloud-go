@@ -99,10 +99,10 @@ type Hooks struct {
 	// OnAttemptEnd runs when an attempt completes (on open error, Recv error,
 	// io.EOF, or Last=true). stream is nil when opening the stream failed.
 	OnAttemptEnd func(stream Receiver, err error)
-	// OnLast runs when a PartialResultSet with Last=true is received, before
-	// OnAttemptEnd and transitioning to Finished.
+	// OnLast runs when a PartialResultSet with Last=true is received, after
+	// OnAttemptEnd and before transitioning to Finished.
 	OnLast func(stream Receiver)
-	// OnEOF runs when Recv returns io.EOF, before OnAttemptEnd and
+	// OnEOF runs when Recv returns io.EOF, after OnAttemptEnd and before
 	// transitioning to Finished.
 	OnEOF func(stream Receiver)
 	// OnAbort runs once right before the buffered queue is cleared on a
@@ -189,6 +189,9 @@ func (d *ResumableDecoder) LastErr() error { return d.err }
 
 // SetBackoff overrides the retry backoff used by subsequent Next calls.
 func (d *ResumableDecoder) SetBackoff(bo gax.Backoff) { d.hooks.Backoff = bo }
+
+// SetStateWitness sets the state transition observer (used in tests).
+func (d *ResumableDecoder) SetStateWitness(fn func(State)) { d.hooks.StateWitness = fn }
 
 func (d *ResumableDecoder) isNewResumeToken(rt []byte) bool {
 	if len(rt) == 0 {
@@ -369,11 +372,11 @@ func (d *ResumableDecoder) tryRecv(retryer *gax.Retryer) {
 	if d.err == nil {
 		d.q.Push(res)
 		if res.GetLast() {
-			if d.hooks.OnLast != nil {
-				d.hooks.OnLast(d.stream)
-			}
 			if d.hooks.OnAttemptEnd != nil {
 				d.hooks.OnAttemptEnd(d.stream, nil)
+			}
+			if d.hooks.OnLast != nil {
+				d.hooks.OnLast(d.stream)
 			}
 			d.changeState(Finished)
 			return
@@ -391,11 +394,11 @@ func (d *ResumableDecoder) tryRecv(retryer *gax.Retryer) {
 
 	if d.err == io.EOF {
 		d.err = nil
-		if d.hooks.OnEOF != nil {
-			d.hooks.OnEOF(d.stream)
-		}
 		if d.hooks.OnAttemptEnd != nil {
 			d.hooks.OnAttemptEnd(d.stream, nil)
+		}
+		if d.hooks.OnEOF != nil {
+			d.hooks.OnEOF(d.stream)
 		}
 		d.changeState(Finished)
 		return

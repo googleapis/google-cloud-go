@@ -130,9 +130,7 @@ func streamWithTransactionCallbacks(
 	if vt != nil {
 		rpc = vt.withCodec(rpc)
 	}
-	streamd := newResumableStreamDecoder(ctx, cancel, logger, rpc, reqIDProvider, retryResourceExhausted, allowRetryResourceExhaustedWithoutDelay)
-	streamd.meterTracerFactory = meterTracerFactory
-	streamd.vt = vt
+	streamd := newResumableStreamDecoder(ctx, cancel, logger, rpc, reqIDProvider, retryResourceExhausted, allowRetryResourceExhaustedWithoutDelay, meterTracerFactory, vt)
 	return &RowIterator{
 		streamd:              streamd,
 		rowd:                 &partialResultSetDecoder{},
@@ -430,6 +428,7 @@ const drainStreamTimeout = internalstream.DrainStreamTimeout
 type resumableStreamDecoder struct {
 	d                        *internalstream.ResumableDecoder
 	stateWitness             func(resumableStreamDecoderState)
+	witnessWired             bool
 	ctx                      context.Context
 	cancel                   func()
 	q                        partialResultQueue
@@ -451,14 +450,18 @@ func newResumableStreamDecoder(
 	reqIDProvider requestIDHeaderProvider,
 	retryResourceExhausted bool,
 	allowRetryResourceExhaustedWithoutDelay bool,
+	meterTracerFactory *builtinMetricsTracerFactory,
+	vt *vtStream,
 ) *resumableStreamDecoder {
 	r := &resumableStreamDecoder{
-		ctx:           ctx,
-		cancel:        cancel,
-		backoff:       DefaultRetryBackoff,
-		reqIDProvider: reqIDProvider,
+		ctx:                    ctx,
+		cancel:                 cancel,
+		backoff:                DefaultRetryBackoff,
+		reqIDProvider:          reqIDProvider,
+		vt:                     vt,
+		streamOperationMetrics: streamOperationMetrics{meterTracerFactory: meterTracerFactory},
 	}
-	r.d = internalstream.NewResumableDecoder(ctx, rpc, internalstream.Hooks{
+	hooks := internalstream.Hooks{
 		Logger:                                  logger,
 		Backoff:                                 DefaultRetryBackoff,
 		MaxBytesBetweenResumeTokens:             atomic.LoadInt32(&maxBytesBetweenResumeTokens),
@@ -472,13 +475,6 @@ func newResumableStreamDecoder(
 			r.startAttempt(attemptCtx)
 			return contextWithBuiltinMetricsTracer(attemptCtx, r.mt), []gax.CallOption{riw.withNextRetryAttempt(attempt)}, nil
 		},
-		OnAttemptEnd: func(_ streamingReceiver, err error) {
-			if err == nil {
-				r.endAttempt(codes.OK)
-			} else if r.mt != nil {
-				r.endAttempt(status.Code(err))
-			}
-		},
 		OnLast: func(st streamingReceiver) {
 			if span := otrace.SpanFromContext(st.Context()); span != nil && span.IsRecording() {
 				span.SetStatus(otcodes.Ok, "Stream finished successfully")
@@ -488,7 +484,6 @@ func newResumableStreamDecoder(
 				// Remove the cancel function to prevent iter.Stop from also calling it.
 				c := r.cancel
 				r.cancel = nil
-				vt := r.vt
 				go func() {
 					// A server may keep the stream open after Last=true, and the parent
 					// ctx may never end, so bound how long the drain waits for trailers.
@@ -506,18 +501,24 @@ func newResumableStreamDecoder(
 			}
 			r.reqIDInjector = nil
 		},
-		Recv: func(st streamingReceiver) (receivedPartialResultSet, error) {
-			return recvPartialResultSet(r.vt, st)
-		},
-		Size:    partialResultSetSize,
-		Release: releasePartialResultSet,
-		StateWitness: func(s resumableStreamDecoderState) {
-			if r.stateWitness != nil {
-				r.syncState()
-				r.stateWitness(s)
+	}
+	if meterTracerFactory != nil && meterTracerFactory.enabled {
+		hooks.OnAttemptEnd = func(_ streamingReceiver, err error) {
+			if err == nil {
+				r.endAttempt(codes.OK)
+			} else if r.mt != nil {
+				r.endAttempt(status.Code(err))
 			}
-		},
-	})
+		}
+	}
+	if vt != nil {
+		hooks.Recv = func(st streamingReceiver) (receivedPartialResultSet, error) {
+			return recvPartialResultSet(vt, st)
+		}
+		hooks.Size = partialResultSetSize
+		hooks.Release = releasePartialResultSet
+	}
+	r.d = internalstream.NewResumableDecoder(ctx, rpc, hooks)
 	r.q.q = r.d.Queue()
 	return r
 }
@@ -545,6 +546,18 @@ func (d *resumableStreamDecoder) reqIDInjectorOrNew() (*requestIDWrap, error) {
 }
 
 func (d *resumableStreamDecoder) next() bool {
+	if d.stateWitness != nil {
+		if !d.witnessWired {
+			d.witnessWired = true
+			d.d.SetStateWitness(func(s resumableStreamDecoderState) {
+				d.syncState()
+				d.stateWitness(s)
+			})
+		}
+	} else if d.witnessWired {
+		d.witnessWired = false
+		d.d.SetStateWitness(nil)
+	}
 	d.d.SetBackoff(d.backoff)
 	ok := d.d.Next()
 	d.np = d.d.Get()
@@ -566,6 +579,7 @@ func (d *resumableStreamDecoder) lastErr() error {
 // spanner_vtproto build tag.
 type partialResultSetDecoder struct {
 	d       internalstream.PartialResultSetDecoder
+	rawRows [][]*proto3.Value
 	row     Row
 	chunked bool
 	ts      time.Time
@@ -580,7 +594,11 @@ func errMissingRowType() error {
 }
 
 func (p *partialResultSetDecoder) add(r *sppb.PartialResultSet) ([]*Row, *sppb.ResultSetMetadata, error) {
-	rawRows, md, err := p.d.Add(r)
+	rawRows, md, err := p.d.AppendRows(p.rawRows[:0], r)
+	defer func() {
+		clear(rawRows)
+		p.rawRows = rawRows[:0]
+	}()
 	p.ts = p.d.Timestamp()
 	fields := p.d.Fields()
 	p.row.fields = fields

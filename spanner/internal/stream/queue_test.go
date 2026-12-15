@@ -38,6 +38,9 @@ func TestPartialResultQueueRingAndRelease(t *testing.T) {
 	if got := q.Pop(); got != nil {
 		t.Fatalf("Pop() on empty queue\nGot:  %v\nWant: nil", got)
 	}
+	if got := q.Dump(); got != nil {
+		t.Fatalf("Dump() on empty queue\nGot:  %v\nWant: nil", got)
+	}
 
 	// Push 8 items (fills initial cap=8 so q.last wraps to 0), exercise PeekLast at wrap boundary.
 	for i := 0; i < 8; i++ {

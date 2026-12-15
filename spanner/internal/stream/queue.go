@@ -93,7 +93,10 @@ func (q *PartialResultQueue) Clear(release func(ReceivedPartialResultSet)) {
 
 // Dump returns all queued items in FIFO order without removing them.
 func (q *PartialResultQueue) Dump() []ReceivedPartialResultSet {
-	var dq []ReceivedPartialResultSet
+	if q.n == 0 {
+		return nil
+	}
+	dq := make([]ReceivedPartialResultSet, 0, q.n)
 	for i := q.first; len(dq) < q.n; i = (i + 1) % cap(q.q) {
 		dq = append(dq, q.q[i])
 	}

@@ -102,11 +102,5 @@ func runWithRetryOnAbortedOrFailedInlineBegin(ctx context.Context, f func(contex
 
 // ExtractRetryDelay extracts retry backoff from a *spanner.Error if present.
 func ExtractRetryDelay(err error) (time.Duration, bool) {
-	var se *Error
-	if errors.As(err, &se) {
-		if d, ok := internalstream.ExtractRetryDelay(se.Unwrap()); ok {
-			return d, true
-		}
-	}
 	return internalstream.ExtractRetryDelay(err)
 }

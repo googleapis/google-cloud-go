@@ -151,78 +151,74 @@ func TestPartialResultSetDecoderMultiChunkValue(t *testing.T) {
 	}
 }
 
-func TestPartialResultSetDecoderErrors(t *testing.T) {
+func TestPartialResultSetDecoderMissingRowType(t *testing.T) {
 	t.Parallel()
 
-	t.Run("missing row type", func(t *testing.T) {
-		t.Parallel()
-
-		var dec PartialResultSetDecoder
-		_, _, err := dec.Add(&sppb.PartialResultSet{Values: []*proto3.Value{proto3.NewStringValue("x")}})
-		if status.Code(err) != codes.Internal {
-			t.Fatalf("error code mismatch\nGot:  %v\nWant: %v", status.Code(err), codes.Internal)
-		}
-	})
-
-	t.Run("chunked empty row", func(t *testing.T) {
-		t.Parallel()
-
-		dec := PartialResultSetDecoder{
-			fields:  testMetadata("c0").RowType.Fields,
-			chunked: true,
-		}
-		_, _, err := dec.Add(&sppb.PartialResultSet{Values: []*proto3.Value{proto3.NewStringValue("x")}})
-		if err != ErrChunkedEmptyRow {
-			t.Fatalf("error mismatch\nGot:  %v\nWant: %v", err, ErrChunkedEmptyRow)
-		}
-	})
+	var dec PartialResultSetDecoder
+	_, _, err := dec.Add(&sppb.PartialResultSet{Values: []*proto3.Value{proto3.NewStringValue("x")}})
+	if status.Code(err) != codes.Internal {
+		t.Fatalf("error code mismatch\nGot:  %v\nWant: %v", status.Code(err), codes.Internal)
+	}
 }
 
-func TestMergeValues(t *testing.T) {
+func TestPartialResultSetDecoderChunkedEmptyRow(t *testing.T) {
 	t.Parallel()
 
-	listVal := func(vals ...*proto3.Value) *proto3.Value {
-		return &proto3.Value{Kind: &proto3.Value_ListValue{ListValue: &proto3.ListValue{Values: vals}}}
+	dec := PartialResultSetDecoder{
+		fields:  testMetadata("c0").RowType.Fields,
+		chunked: true,
+	}
+	_, _, err := dec.Add(&sppb.PartialResultSet{Values: []*proto3.Value{proto3.NewStringValue("x")}})
+	if err != ErrChunkedEmptyRow {
+		t.Fatalf("error mismatch\nGot:  %v\nWant: %v", err, ErrChunkedEmptyRow)
+	}
+}
+
+func listVal(vals ...*proto3.Value) *proto3.Value {
+	return &proto3.Value{Kind: &proto3.Value_ListValue{ListValue: &proto3.ListValue{Values: vals}}}
+}
+
+func TestMergeValuesLists(t *testing.T) {
+	t.Parallel()
+
+	a := listVal(proto3.NewStringValue("ab"))
+	b := listVal(proto3.NewStringValue("cd"), proto3.NewNullValue())
+	merged, err := MergeValues(a, b)
+	if err != nil {
+		t.Fatalf("MergeValues() unexpected error: %v", err)
+	}
+	got := merged.GetListValue().GetValues()
+	if len(got) != 2 || got[0].GetStringValue() != "abcd" {
+		t.Fatalf("merged list mismatch\nGot:  %v\nWant: [\"abcd\", null]", got)
 	}
 
-	t.Run("merges strings inside lists and keeps distinct boundary kinds separate", func(t *testing.T) {
-		t.Parallel()
+	// Distinct boundary kinds (string followed by list) concatenate without error.
+	mixed, err := MergeValues(listVal(proto3.NewStringValue("s")), listVal(listVal(proto3.NewStringValue("nested"))))
+	if err != nil {
+		t.Fatalf("MergeValues(mixed boundary) unexpected error: %v", err)
+	}
+	if gotLen := len(mixed.GetListValue().GetValues()); gotLen != 2 {
+		t.Fatalf("mixed list length mismatch\nGot:  %d\nWant: 2", gotLen)
+	}
 
-		a := listVal(proto3.NewStringValue("ab"))
-		b := listVal(proto3.NewStringValue("cd"), proto3.NewNullValue())
-		merged, err := MergeValues(a, b)
-		if err != nil {
-			t.Fatalf("MergeValues() unexpected error: %v", err)
-		}
-		got := merged.GetListValue().GetValues()
-		if len(got) != 2 || got[0].GetStringValue() != "abcd" {
-			t.Fatalf("merged list mismatch\nGot:  %v\nWant: [\"abcd\", null]", got)
-		}
+	// Empty-list boundaries and nested recursive list merges.
+	if got, err := MergeValues(listVal(), listVal(proto3.NewStringValue("x"))); err != nil || len(got.GetListValue().GetValues()) != 1 {
+		t.Fatalf("MergeValues(empty, non-empty) mismatch\nGot:  (%v, %v)\nWant: 1 element, nil err", got, err)
+	}
+	if got, err := MergeValues(listVal(proto3.NewStringValue("x")), listVal()); err != nil || len(got.GetListValue().GetValues()) != 1 {
+		t.Fatalf("MergeValues(non-empty, empty) mismatch\nGot:  (%v, %v)\nWant: 1 element, nil err", got, err)
+	}
+	nested, err := MergeValues(listVal(listVal(proto3.NewStringValue("hi"))), listVal(listVal(proto3.NewStringValue("!"))))
+	if err != nil {
+		t.Fatalf("MergeValues(nested list) unexpected error: %v", err)
+	}
+	if got := nested.GetListValue().GetValues()[0].GetListValue().GetValues()[0].GetStringValue(); got != "hi!" {
+		t.Fatalf("nested merged value mismatch\nGot:  %q\nWant: %q", got, "hi!")
+	}
+}
 
-		// Distinct boundary kinds (string followed by list) concatenate without error.
-		mixed, err := MergeValues(listVal(proto3.NewStringValue("s")), listVal(listVal(proto3.NewStringValue("nested"))))
-		if err != nil {
-			t.Fatalf("MergeValues(mixed boundary) unexpected error: %v", err)
-		}
-		if gotLen := len(mixed.GetListValue().GetValues()); gotLen != 2 {
-			t.Fatalf("mixed list length mismatch\nGot:  %d\nWant: 2", gotLen)
-		}
-
-		// Empty-list boundaries and nested recursive list merges.
-		if got, err := MergeValues(listVal(), listVal(proto3.NewStringValue("x"))); err != nil || len(got.GetListValue().GetValues()) != 1 {
-			t.Fatalf("MergeValues(empty, non-empty) mismatch\nGot:  (%v, %v)\nWant: 1 element, nil err", got, err)
-		}
-		if got, err := MergeValues(listVal(proto3.NewStringValue("x")), listVal()); err != nil || len(got.GetListValue().GetValues()) != 1 {
-			t.Fatalf("MergeValues(non-empty, empty) mismatch\nGot:  (%v, %v)\nWant: 1 element, nil err", got, err)
-		}
-		nested, err := MergeValues(listVal(listVal(proto3.NewStringValue("hi"))), listVal(listVal(proto3.NewStringValue("!"))))
-		if err != nil {
-			t.Fatalf("MergeValues(nested list) unexpected error: %v", err)
-		}
-		if got := nested.GetListValue().GetValues()[0].GetListValue().GetValues()[0].GetStringValue(); got != "hi!" {
-			t.Fatalf("nested merged value mismatch\nGot:  %q\nWant: %q", got, "hi!")
-		}
-	})
+func TestMergeValuesErrors(t *testing.T) {
+	t.Parallel()
 
 	errCases := []struct {
 		name       string
