@@ -1,5 +1,13 @@
 # Changes
 
+## [1.11.0](https://github.com/googleapis/google-cloud-go/compare/dataform/v1.10.0...dataform/v1.11.0) (2026-12-15)
+
+
+### Features
+
+* **all:** Bump gapic-generator-go to v0.67.1 ([#21174](https://github.com/googleapis/google-cloud-go/issues/21174)) ([1d5c1dd](https://github.com/googleapis/google-cloud-go/commit/1d5c1ddf7ddb3443c14500a552f1cd6c83256a97))
+* Update API sources and regenerate ([#21163](https://github.com/googleapis/google-cloud-go/issues/21163)) ([f88ab3e](https://github.com/googleapis/google-cloud-go/commit/f88ab3e71cc034f2c8ec2bab62f3827cafc01ad0))
+
 ## [1.10.0](https://github.com/googleapis/google-cloud-go/compare/dataform/v1.9.0...dataform/v1.10.0) (2026-12-03)
 
 
