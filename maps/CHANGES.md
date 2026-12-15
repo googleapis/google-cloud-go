@@ -2,6 +2,14 @@
 
 
 
+## [1.46.0](https://github.com/googleapis/google-cloud-go/compare/maps/v1.45.0...maps/v1.46.0) (2026-12-15)
+
+
+### Features
+
+* **all:** Bump gapic-generator-go to v0.67.1 ([#21174](https://github.com/googleapis/google-cloud-go/issues/21174)) ([1d5c1dd](https://github.com/googleapis/google-cloud-go/commit/1d5c1ddf7ddb3443c14500a552f1cd6c83256a97))
+* Update API sources and regenerate ([#21163](https://github.com/googleapis/google-cloud-go/issues/21163)) ([f88ab3e](https://github.com/googleapis/google-cloud-go/commit/f88ab3e71cc034f2c8ec2bab62f3827cafc01ad0))
+
 ## [1.45.0](https://github.com/googleapis/google-cloud-go/compare/maps/v1.44.1...maps/v1.45.0) (2026-11-05)
 
 
