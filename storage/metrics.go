@@ -316,56 +316,30 @@ func buildMetricsResource(ctx context.Context, projectID, api string, requirePro
 // storageMetricViews returns the explicit histogram bucket views for storage
 // client metrics.
 func storageMetricViews() []sdkmetric.View {
+	lat := latencyHistogramBoundaries()
+	sz := sizeHistogramBoundaries()
 	return []sdkmetric.View{
-		sdkmetric.NewView(
-			sdkmetric.Instrument{Name: "rpc.client.call.duration", Kind: sdkmetric.InstrumentKindHistogram},
-			sdkmetric.Stream{Aggregation: sdkmetric.AggregationExplicitBucketHistogram{Boundaries: latencyHistogramBoundaries()}},
-		),
-		sdkmetric.NewView(
-			sdkmetric.Instrument{Name: "http.client.request.duration", Kind: sdkmetric.InstrumentKindHistogram},
-			sdkmetric.Stream{Aggregation: sdkmetric.AggregationExplicitBucketHistogram{Boundaries: latencyHistogramBoundaries()}},
-		),
-		sdkmetric.NewView(
-			sdkmetric.Instrument{Name: "gcp.client.request.duration", Kind: sdkmetric.InstrumentKindHistogram},
-			sdkmetric.Stream{Aggregation: sdkmetric.AggregationExplicitBucketHistogram{Boundaries: latencyHistogramBoundaries()}},
-		),
-		sdkmetric.NewView(
-			sdkmetric.Instrument{Name: "gcp.storage.client.ttfb", Kind: sdkmetric.InstrumentKindHistogram},
-			sdkmetric.Stream{Aggregation: sdkmetric.AggregationExplicitBucketHistogram{Boundaries: latencyHistogramBoundaries()}},
-		),
-		sdkmetric.NewView(
-			sdkmetric.Instrument{Name: "gcp.storage.client.request.body.size", Kind: sdkmetric.InstrumentKindHistogram},
-			sdkmetric.Stream{Aggregation: sdkmetric.AggregationExplicitBucketHistogram{Boundaries: sizeHistogramBoundaries()}},
-		),
-		sdkmetric.NewView(
-			sdkmetric.Instrument{Name: "gcp.storage.client.response.body.size", Kind: sdkmetric.InstrumentKindHistogram},
-			sdkmetric.Stream{Aggregation: sdkmetric.AggregationExplicitBucketHistogram{Boundaries: sizeHistogramBoundaries()}},
-		),
-		sdkmetric.NewView(
-			sdkmetric.Instrument{Name: "gcp.storage.client.network.dns.lookup.duration", Kind: sdkmetric.InstrumentKindHistogram},
-			sdkmetric.Stream{Aggregation: sdkmetric.AggregationExplicitBucketHistogram{Boundaries: latencyHistogramBoundaries()}},
-		),
-		sdkmetric.NewView(
-			sdkmetric.Instrument{Name: "gcp.storage.client.network.tcp.connect.duration", Kind: sdkmetric.InstrumentKindHistogram},
-			sdkmetric.Stream{Aggregation: sdkmetric.AggregationExplicitBucketHistogram{Boundaries: latencyHistogramBoundaries()}},
-		),
-		sdkmetric.NewView(
-			sdkmetric.Instrument{Name: "gcp.storage.client.network.tls.handshake.duration", Kind: sdkmetric.InstrumentKindHistogram},
-			sdkmetric.Stream{Aggregation: sdkmetric.AggregationExplicitBucketHistogram{Boundaries: latencyHistogramBoundaries()}},
-		),
-		sdkmetric.NewView(
-			sdkmetric.Instrument{Name: "gcp.storage.client.server.duration", Kind: sdkmetric.InstrumentKindHistogram},
-			sdkmetric.Stream{Aggregation: sdkmetric.AggregationExplicitBucketHistogram{Boundaries: latencyHistogramBoundaries()}},
-		),
-		sdkmetric.NewView(
-			sdkmetric.Instrument{Name: "gcp.storage.client.auth.credential_refresh.duration", Kind: sdkmetric.InstrumentKindHistogram},
-			sdkmetric.Stream{Aggregation: sdkmetric.AggregationExplicitBucketHistogram{Boundaries: latencyHistogramBoundaries()}},
-		),
-		sdkmetric.NewView(
-			sdkmetric.Instrument{Name: "gcp.storage.client.stall.duration", Kind: sdkmetric.InstrumentKindHistogram},
-			sdkmetric.Stream{Aggregation: sdkmetric.AggregationExplicitBucketHistogram{Boundaries: latencyHistogramBoundaries()}},
-		),
+		createHistogramView("rpc.client.call.duration", lat),
+		createHistogramView("http.client.request.duration", lat),
+		createHistogramView("gcp.client.request.duration", lat),
+		createHistogramView("gcp.storage.client.ttfb", lat),
+		createHistogramView("gcp.storage.client.request.body.size", sz),
+		createHistogramView("gcp.storage.client.response.body.size", sz),
+		createHistogramView("gcp.storage.client.network.dns.lookup.duration", lat),
+		createHistogramView("gcp.storage.client.network.tcp.connect.duration", lat),
+		createHistogramView("gcp.storage.client.network.tls.handshake.duration", lat),
+		createHistogramView("gcp.storage.client.server.duration", lat),
+		createHistogramView("gcp.storage.client.auth.credential_refresh.duration", lat),
+		createHistogramView("gcp.storage.client.stall.duration", lat),
 	}
+}
+
+func newGCMReader(ctx context.Context, projectID string, interval time.Duration, monitoringOpts []option.ClientOption) (sdkmetric.Reader, error) {
+	gcmExporter, err := gcmExporterFactory(ctx, projectID, monitoringOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return sdkmetric.NewPeriodicReader(&exporterLogSuppressor{Exporter: gcmExporter}, sdkmetric.WithInterval(interval)), nil
 }
 
 // dualMeter forwards storage client metric recordings to both a caller-supplied
@@ -506,12 +480,11 @@ func initMetrics(ctx context.Context, projectID, api string, config *storageConf
 			res, resolvedProject, err := buildMetricsResource(ctx, projectID, api, true, resource.WithDetectors(gcp.NewDetector()))
 			if err != nil {
 				log.Printf("storage: warning: failed to enable Cloud Monitoring metrics exporter: %v", err)
-			} else if gcmExporter, err := gcmExporterFactory(ctx, resolvedProject, config.monitoringOpts...); err != nil {
+			} else if gcmReader, err := newGCMReader(ctx, resolvedProject, max(interval, time.Minute), config.monitoringOpts); err != nil {
 				log.Printf("storage: warning: failed to enable Cloud Monitoring metrics exporter: %v", err)
 			} else {
-				gcmInterval := max(interval, time.Minute)
 				ownedProvider = sdkmetric.NewMeterProvider(
-					sdkmetric.WithReader(sdkmetric.NewPeriodicReader(&exporterLogSuppressor{Exporter: gcmExporter}, sdkmetric.WithInterval(gcmInterval))),
+					sdkmetric.WithReader(gcmReader),
 					sdkmetric.WithResource(res),
 					sdkmetric.WithExemplarFilter(exemplar.TraceBasedFilter),
 					sdkmetric.WithView(storageMetricViews()...),
@@ -531,30 +504,22 @@ func initMetrics(ctx context.Context, projectID, api string, config *storageConf
 
 		var providerOpts []sdkmetric.Option
 		if hasCustomExporter {
-			// Register the caller's exporter and, when Cloud Monitoring export is
-			// eligible, also attach the built-in GCM exporter so internal debugging
-			// metrics continue to flow alongside user-configured backends.
 			providerOpts = append(providerOpts, sdkmetric.WithReader(
 				sdkmetric.NewPeriodicReader(*config.metricExporter, sdkmetric.WithInterval(interval)),
 			))
 			if config.gcmExportOK && resolvedProject != "" {
-				if gcmExporter, gcmErr := gcmExporterFactory(ctx, resolvedProject, config.monitoringOpts...); gcmErr == nil {
-					gcmInterval := max(interval, time.Minute)
-					providerOpts = append(providerOpts, sdkmetric.WithReader(
-						sdkmetric.NewPeriodicReader(&exporterLogSuppressor{Exporter: gcmExporter}, sdkmetric.WithInterval(gcmInterval)),
-					))
+				if gcmReader, gcmErr := newGCMReader(ctx, resolvedProject, max(interval, time.Minute), config.monitoringOpts); gcmErr == nil {
+					providerOpts = append(providerOpts, sdkmetric.WithReader(gcmReader))
 				} else {
 					log.Printf("storage: warning: failed to enable Cloud Monitoring metrics exporter: %v", gcmErr)
 				}
 			}
 		} else {
-			gcmExporter, err := gcmExporterFactory(ctx, resolvedProject, config.monitoringOpts...)
+			gcmReader, err := newGCMReader(ctx, resolvedProject, interval, config.monitoringOpts)
 			if err != nil {
 				return nil, nil, err
 			}
-			providerOpts = append(providerOpts, sdkmetric.WithReader(
-				sdkmetric.NewPeriodicReader(&exporterLogSuppressor{Exporter: gcmExporter}, sdkmetric.WithInterval(interval)),
-			))
+			providerOpts = append(providerOpts, sdkmetric.WithReader(gcmReader))
 		}
 
 		providerOpts = append(providerOpts,

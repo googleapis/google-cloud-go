@@ -151,46 +151,40 @@ func newGRPCMetricContext(ctx context.Context, cfg metricsConfig) (*metricsConte
 			interval = cfg.interval
 		}
 
-		meterOpts := []metric.Option{}
-		var ropts []resource.Option
-		if cfg.resourceOpts != nil {
-			ropts = cfg.resourceOpts
-		} else {
-			ropts = []resource.Option{resource.WithDetectors(gcp.NewDetector())}
-		}
+		var meterOpts []metric.Option
 		if hasCustomExporter {
 			meterOpts = append(meterOpts, metric.WithReader(
 				metric.NewPeriodicReader(*cfg.customExporter, metric.WithInterval(interval))))
+		}
+
+		ropts := cfg.resourceOpts
+		if ropts == nil {
+			ropts = []resource.Option{resource.WithDetectors(gcp.NewDetector())}
+		}
+		if smr, err := newStorageMonitoredResource(ctx, cfg.project, "grpc", ropts...); err != nil {
 			if !cfg.disableExporter {
-				if smr, err := newStorageMonitoredResource(ctx, cfg.project, "grpc", ropts...); err == nil {
-					meterOpts = append(meterOpts, metric.WithResource(smr.resource))
-					if gcmExporter, err := smr.exporter(cfg.monitoringOpts...); err == nil {
-						gcmInterval := max(interval, time.Minute)
-						meterOpts = append(meterOpts, metric.WithReader(
-							metric.NewPeriodicReader(&exporterLogSuppressor{Exporter: gcmExporter}, metric.WithInterval(gcmInterval))))
-					} else {
-						log.Printf("storage: warning: failed to enable Cloud Monitoring metrics exporter: %v", err)
-					}
-				} else {
-					log.Printf("storage: warning: failed to enable Cloud Monitoring metrics exporter: %v", err)
-				}
-			}
-		} else {
-			smr, err := newStorageMonitoredResource(ctx, cfg.project, "grpc", ropts...)
-			if err != nil {
-				if !cfg.disableExporter {
+				if !hasCustomExporter {
 					return nil, err
 				}
-			} else {
-				if !cfg.disableExporter {
-					gcmExporter, err := smr.exporter(cfg.monitoringOpts...)
-					if err != nil {
+				log.Printf("storage: warning: failed to enable Cloud Monitoring metrics exporter: %v", err)
+			}
+		} else {
+			meterOpts = append(meterOpts, metric.WithResource(smr.resource))
+			if !cfg.disableExporter {
+				gcmExporter, err := smr.exporter(cfg.monitoringOpts...)
+				if err != nil {
+					if !hasCustomExporter {
 						return nil, err
 					}
+					log.Printf("storage: warning: failed to enable Cloud Monitoring metrics exporter: %v", err)
+				} else {
+					gcmInterval := interval
+					if hasCustomExporter {
+						gcmInterval = max(interval, time.Minute)
+					}
 					meterOpts = append(meterOpts, metric.WithReader(
-						metric.NewPeriodicReader(&exporterLogSuppressor{Exporter: gcmExporter}, metric.WithInterval(interval))))
+						metric.NewPeriodicReader(&exporterLogSuppressor{Exporter: gcmExporter}, metric.WithInterval(gcmInterval))))
 				}
-				meterOpts = append(meterOpts, metric.WithResource(smr.resource))
 			}
 		}
 		meterOpts = append(meterOpts,
