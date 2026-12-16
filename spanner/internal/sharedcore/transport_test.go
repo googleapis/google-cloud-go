@@ -81,13 +81,13 @@ func (s *mockSpannerServer) ExecuteSql(ctx context.Context, req *sppb.ExecuteSql
 	return &sppb.ResultSet{}, nil
 }
 
-func startMockServer(tb testing.TB) (*mockSpannerServer, string) {
+func startMockServer(tb testing.TB, opts ...grpc.ServerOption) (*mockSpannerServer, string) {
 	tb.Helper()
 	lis, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
 		tb.Fatalf("failed to listen: %v", err)
 	}
-	srv := grpc.NewServer()
+	srv := grpc.NewServer(opts...)
 	mock := &mockSpannerServer{}
 	sppb.RegisterSpannerServer(srv, mock)
 	go func() {

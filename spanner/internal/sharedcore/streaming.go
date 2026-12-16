@@ -136,8 +136,7 @@ func applyStreamTimeout(ctx context.Context, retry RetrySettings) (context.Conte
 		outCtx, cancel := context.WithTimeout(ctx, timeout)
 		return outCtx, cancel, nil
 	}
-	outCtx, cancel := context.WithCancel(ctx)
-	return outCtx, cancel, nil
+	return ctx, func() {}, nil
 }
 
 // stripDefaultSessionParam removes any "session=<val>" segment from an
@@ -243,16 +242,10 @@ func buildOutgoingContext(ctx context.Context, sessionMD metadata.MD, req Stream
 }
 
 func normalizeGRPCError(err error) error {
-	if err == nil {
-		return nil
-	}
 	if _, ok := status.FromError(err); ok {
 		return err
 	}
-	if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
-		return status.FromContextError(err).Err()
-	}
-	return err
+	return status.FromContextError(err).Err()
 }
 
 // attemptTelemetry holds per-attempt diagnostics for StreamTelemetry.AttemptsJSON;
@@ -470,7 +463,10 @@ func (s *streamExecState) flushBatch(isLast bool) (StreamTelemetry, error) {
 	var batchTel *StreamTelemetry
 	if isLast {
 		tel = s.buildTelemetry(true)
-		batchTel = &tel
+		if s.onBatch != nil {
+			cp := tel
+			batchTel = &cp
+		}
 	}
 	batch := RawBatch{
 		Fields:         s.rowd.Fields(),
@@ -535,7 +531,7 @@ func (s *streamExecState) failDecode(err error) (StreamTelemetry, error) {
 func (s *streamExecState) finishFlushErr(flushErr error) (StreamTelemetry, error) {
 	s.recordFailedAttempt(flushErr, s.lastStream)
 	tel := s.buildTelemetry(false)
-	if s.isLocalCanceled(flushErr) {
+	if s.isLocalCanceled(flushErr) || errors.Is(flushErr, ErrTransportClosed) {
 		tel.RequestID = ""
 	}
 	return tel, flushErr
@@ -565,7 +561,9 @@ func (s *streamExecState) handleStreamError(err error, collectTrailers bool) (St
 // assembling chunked PartialResultSets and delivering complete row batches to onBatch.
 // onBatch may be nil; returning an error aborts the stream. StreamTelemetry is
 // returned on both success and failure. All RPC and transport failures are returned
-// as standard gRPC status errors; errors returned by onBatch are propagated unchanged.
+// as standard gRPC status errors; errors returned by onBatch are propagated unchanged
+// (except secondary errors while flushing pending metadata on a prior failure, which
+// are logged and suppressed).
 func (t *Transport) ExecuteStreamingSQL(ctx context.Context, req StreamRequest, onBatch func(RawBatch) error) (StreamTelemetry, error) {
 	return t.executeStreamingSQL(ctx, nil, req, onBatch, nil)
 }
@@ -586,16 +584,15 @@ func (t *Transport) executeStreamingSQL(
 		return StreamTelemetry{}, timeoutErr
 	}
 	ctx, cancelClose := context.WithCancelCause(ctx)
+	stopCloseWatch := context.AfterFunc(t.closedContext(), func() {
+		cancelClose(ErrTransportClosed)
+	})
 	cancelStream := func() {
+		stopCloseWatch()
 		cancelClose(nil)
 		cancelTimeout()
 	}
 	defer func() { cancelStream() }() // closure: reassigned on Last=true async drain
-
-	stopCloseWatch := context.AfterFunc(t.closedContext(), func() {
-		cancelClose(ErrTransportClosed)
-	})
-	defer stopCloseWatch()
 
 	if client == nil {
 		var err error
@@ -649,6 +646,7 @@ func (t *Transport) executeStreamingSQL(
 
 	for streamd.Next() {
 		prs := streamd.Get().(*sppb.PartialResultSet)
+		streamd.ClearCurrent()
 		execState.observeMetadataAndTokens(prs)
 		var addErr error
 		execState.pendingRows, _, addErr = execState.rowd.AppendRows(execState.pendingRows, prs)
@@ -687,6 +685,7 @@ func (t *Transport) executeStreamingSQL(
 	if streamErr := streamd.LastErr(); streamErr != nil {
 		if (errors.Is(streamErr, context.Canceled) || errors.Is(streamErr, context.DeadlineExceeded)) && !errors.Is(streamErr, execState.lastRecvErr) {
 			execState.lastStream = nil
+			execState.currentAttemptReqID = ""
 		}
 		return execState.handleStreamError(streamErr, true)
 	}

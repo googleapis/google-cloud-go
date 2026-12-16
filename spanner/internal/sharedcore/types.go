@@ -133,7 +133,7 @@ type StreamBatchConfig struct {
 	// FlushOnChunkBoundary flushes pending rows, metadata, stats, or tokens whenever the stream queue drains.
 	FlushOnChunkBoundary bool
 	// MaxUncheckpointedChunks bounds how many chunks without a new resume_token remain retryable
-	// before switching to unretryable streaming.
+	// before switching to unretryable streaming (<= 0 disables the chunk limit).
 	MaxUncheckpointedChunks int
 }
 
@@ -152,8 +152,10 @@ type StreamRequest struct {
 	// clear lower-precedence entries from session metadata or ctx.
 	OutgoingMD metadata.MD
 	// RequestBytes holds the protobuf-encoded ExecuteSqlRequest payload.
-	// The caller retains ownership of RequestBytes after ExecuteStreamingSQL returns;
-	// gRPC marshaling copies it into a pooled reference-counted buffer.
+	// Callers must not mutate RequestBytes while ExecuteStreamingSQL is running
+	// (including inside onBatch), as it may be re-read on retries. Callers retain
+	// ownership and may mutate or reuse it after ExecuteStreamingSQL returns, because
+	// gRPC marshaling copies the slice before handing it to the transport.
 	RequestBytes []byte
 	Retry        RetrySettings
 	Batch        StreamBatchConfig
@@ -163,9 +165,10 @@ type StreamRequest struct {
 // RawBatch contains complete decoded rows plus stream metadata, stats, precommit tokens,
 // and final-batch Telemetry (non-nil only when IsLast is true).
 //
-// Buffer ownership: Rows value slices and *structpb.Value pointers alias the received
-// protobuf PartialResultSet messages and are read-only. Callers that need to mutate row
-// slices or protobuf values beyond the onBatch callback must copy them first.
+// Buffer ownership: all pointer and slice fields (Fields, Rows, Metadata, Stats,
+// PrecommitToken, and Telemetry, including Telemetry.AttemptsJSON) are read-only and may
+// alias internal decoder state or received protobuf messages. Callers that need to mutate
+// any of them during or after onBatch must copy them first.
 type RawBatch struct {
 	Fields         []*sppb.StructType_Field
 	Rows           [][]*proto3.Value
