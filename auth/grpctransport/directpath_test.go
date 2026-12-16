@@ -1170,7 +1170,7 @@ func TestDirectPathCredentialsBundle(t *testing.T) {
 					AllowHardBoundTokens:                []string{"ALTS"},
 				},
 			}
-			bundle, err := directPathCredentialsBundle(t.Context(), tc.interconnect, opts, "storage.googleapis.com:443", creds, perRPCCreds, tc.knownComputeToken)
+			bundle, err := directPathCredentialsBundle(t.Context(), tc.interconnect, opts, "storage.googleapis.com:443", creds, perRPCCreds, nil, tc.knownComputeToken)
 			if (err != nil) != tc.wantErr {
 				t.Fatalf("directPathCredentialsBundle(interconnect=%v) err = %v, wantErr = %v", tc.interconnect, err, tc.wantErr)
 			}
@@ -1246,7 +1246,7 @@ func TestDirectPathCredentialsBundle_ALTSPerRPCCredsUniverseDomain(t *testing.T)
 					AllowHardBoundTokens: []string{"ALTS"},
 				},
 			}
-			bundle, err := directPathCredentialsBundle(t.Context(), false, opts, "storage.googleapis.com:443", creds, perRPCCreds, false)
+			bundle, err := directPathCredentialsBundle(t.Context(), false, opts, "storage.googleapis.com:443", creds, perRPCCreds, nil, false)
 			if err != nil {
 				t.Fatalf("directPathCredentialsBundle() unexpected error: %v", err)
 			}
@@ -1261,6 +1261,53 @@ func TestDirectPathCredentialsBundle_ALTSPerRPCCredsUniverseDomain(t *testing.T)
 				t.Errorf("ALTSPerRPCCreds.GetRequestMetadata() missing authorization header")
 			}
 		})
+	}
+}
+
+func TestDirectPathCredentialsBundle_ALTSPerRPCCredsMetadata(t *testing.T) {
+	t.Setenv(internal.UniverseDomainEnvVar, "")
+	creds := auth.NewCredentials(&auth.CredentialsOptions{
+		TokenProvider: defaultComputeTokenProvider(),
+	})
+	metadata := map[string]string{
+		"x-custom":            "val",
+		quotaProjectHeaderKey: "my-quota-project",
+	}
+	perRPCCreds := &grpcCredentialsProvider{
+		creds:    creds,
+		endpoint: "storage.googleapis.com:443",
+		metadata: metadata,
+	}
+	opts := &Options{
+		DetectOpts: &credentials.DetectOptions{
+			CredentialsFile:  "../internal/testdata/sa.json",
+			Audience:         "https://storage.googleapis.com/",
+			UseSelfSignedJWT: true,
+		},
+		InternalOptions: &InternalOptions{
+			EnableDirectPath:     true,
+			EnableDirectPathXds:  true,
+			AllowHardBoundTokens: []string{"ALTS"},
+		},
+	}
+	bundle, err := directPathCredentialsBundle(t.Context(), false, opts, "storage.googleapis.com:443", creds, perRPCCreds, metadata, false)
+	if err != nil {
+		t.Fatalf("directPathCredentialsBundle() unexpected error: %v", err)
+	}
+	altsCtx := grpccreds.NewContextWithRequestInfo(t.Context(), grpccreds.RequestInfo{
+		AuthInfo: fakeALTSAuthInfo{},
+	})
+	got, err := bundle.PerRPCCredentials().GetRequestMetadata(altsCtx, "https://storage.googleapis.com/")
+	if err != nil {
+		t.Fatalf("ALTSPerRPCCreds.GetRequestMetadata() unexpected error: %v", err)
+	}
+	if got["authorization"] == "" {
+		t.Errorf("ALTSPerRPCCreds.GetRequestMetadata() missing authorization header")
+	}
+	for k, want := range metadata {
+		if got[k] != want {
+			t.Errorf("ALTSPerRPCCreds.GetRequestMetadata()[%q] = %q, want %q", k, got[k], want)
+		}
 	}
 }
 

@@ -422,7 +422,7 @@ func (c *interconnectCredentials) NewWithMode(string) (grpccreds.Bundle, error) 
 // directPathCredentialsBundle returns the credentials bundle for a DirectPath
 // channel: TLS-only credentials over Interconnect, or the Google Default bundle
 // (with ALTS hard-bound tokens when enabled) otherwise.
-func directPathCredentialsBundle(ctx context.Context, interconnect bool, opts *Options, endpoint string, creds *auth.Credentials, perRPCCreds grpccreds.PerRPCCredentials, knownComputeToken bool) (grpccreds.Bundle, error) {
+func directPathCredentialsBundle(ctx context.Context, interconnect bool, opts *Options, endpoint string, creds *auth.Credentials, perRPCCreds grpccreds.PerRPCCredentials, metadata map[string]string, knownComputeToken bool) (grpccreds.Bundle, error) {
 	if interconnect {
 		return newInterconnectCredentials(perRPCCreds), nil
 	}
@@ -439,6 +439,7 @@ func directPathCredentialsBundle(ctx context.Context, interconnect bool, opts *O
 		defaultCredentialsOptions.ALTSPerRPCCreds = &grpcCredentialsProvider{
 			creds:                altsCreds,
 			endpoint:             endpoint,
+			metadata:             metadata,
 			clientUniverseDomain: opts.UniverseDomain,
 		}
 	}
@@ -472,7 +473,7 @@ func configureDirectPath(ctx context.Context, grpcOpts []grpc.DialOption, opts *
 	if opts != nil {
 		perRPCCreds.clientUniverseDomain = opts.UniverseDomain
 	}
-	bundle, err := directPathCredentialsBundle(ctx, interconnect, opts, endpoint, creds, perRPCCreds, isComputeToken)
+	bundle, err := directPathCredentialsBundle(ctx, interconnect, opts, endpoint, creds, perRPCCreds, metadata, isComputeToken)
 	if err != nil {
 		return nil, "", err
 	}
