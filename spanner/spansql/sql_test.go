@@ -2423,9 +2423,23 @@ func TestStringValueQuoting(t *testing.T) {
 			parse: query,
 		},
 		{
+			name: "hex digit after a hex escape",
+			node: &CreateSequence{Position: at, Name: "SingerIds", Options: SequenceOptions{
+				SequenceKind: stringAddr("\x00b1 a"),
+			}},
+			want:  `CREATE SEQUENCE SingerIds OPTIONS (sequence_kind='\x00\x62\x31 a')`,
+			parse: ddl,
+		},
+		{
+			name:  "backslash before a quote and non-ASCII",
+			node:  selected(JSONLiteral(`"Zoë\'s"`)),
+			want:  "SELECT\n\t" + `JSON '"Zoë\\\'s"'`,
+			parse: query,
+		},
+		{
 			name:  "control bytes and invalid UTF-8",
 			node:  selected(JSONLiteral("\"a\x00b\x7f\xff\"")),
-			want:  "SELECT\n\t" + "JSON '\"a\\x00b\\x7f\xff\"'",
+			want:  "SELECT\n\t" + "JSON '\"a\\x00\\x62\\x7f\xff\"'",
 			parse: query,
 		},
 	}

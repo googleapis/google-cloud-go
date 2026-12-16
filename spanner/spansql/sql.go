@@ -1181,7 +1181,7 @@ func (aze AtTimeZoneExpr) SQL() string { return buildSQL(aze) }
 func (aze AtTimeZoneExpr) addSQL(sb *strings.Builder) {
 	aze.Expr.addSQL(sb)
 	sb.WriteString(" AT TIME ZONE ")
-	sb.WriteString(quoteString(aze.Zone))
+	writeQuoted(sb, '\'', aze.Zone)
 }
 
 func (ie IntervalExpr) SQL() string { return buildSQL(ie) }
@@ -1280,10 +1280,18 @@ func (id ID) addSQL(sb *strings.Builder) {
 // writeQuoted writes s between two quote bytes, escaping it so that the parser
 // reads back exactly s. Bytes are copied one at a time, so every input byte
 // survives even when s is not valid UTF-8.
+//
+// Some SQL parsers read every hex digit that follows \x, not just two. In a
+// string literal, a hex digit that follows a \x escape is therefore escaped
+// too.
 func writeQuoted(sb *strings.Builder, quote byte, s string) {
 	sb.WriteByte(quote)
+	afterHex := false
 	for i := 0; i < len(s); i++ {
-		switch c := s[i]; c {
+		c := s[i]
+		escapeHex := c < 0x20 || c == 0x7f || afterHex && quote == '\'' && isHexDigit(c)
+		afterHex = false
+		switch c {
 		case quote, '\\':
 			sb.WriteByte('\\')
 			sb.WriteByte(c)
@@ -1294,8 +1302,9 @@ func writeQuoted(sb *strings.Builder, quote byte, s string) {
 		case '\t':
 			sb.WriteString(`\t`)
 		default:
-			if c < 0x20 || c == 0x7f {
+			if escapeHex {
 				fmt.Fprintf(sb, `\x%02x`, c)
+				afterHex = true
 			} else {
 				sb.WriteByte(c)
 			}
@@ -1429,5 +1438,5 @@ func (tl TimestampLiteral) addSQL(sb *strings.Builder) {
 func (jl JSONLiteral) SQL() string { return buildSQL(jl) }
 func (jl JSONLiteral) addSQL(sb *strings.Builder) {
 	sb.WriteString("JSON ")
-	sb.WriteString(quoteString(string(jl)))
+	writeQuoted(sb, '\'', string(jl))
 }
