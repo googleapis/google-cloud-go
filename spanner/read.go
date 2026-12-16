@@ -447,7 +447,6 @@ func (q *partialResultQueue) clear() {
 }
 
 // dump retrieves all items from partialResultQueue and return them in a slice.
-// It is used only in tests.
 func (q *partialResultQueue) dump() []receivedPartialResultSet {
 	var dq []receivedPartialResultSet
 	for i := q.first; len(dq) < q.n; i = (i + 1) % cap(q.q) {

@@ -23,6 +23,7 @@ import (
 	"net"
 	"reflect"
 	"runtime"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -1786,6 +1787,49 @@ func TestTransport_TLSWithDisableBuiltInAuthPreservesUniverseDomain(t *testing.T
 	defer pool.Close()
 	if got := pool.Conn().Target(); !strings.Contains(got, "spanner.example-universe.test") {
 		t.Fatalf("expected target to expand UniverseDomain spanner.example-universe.test, got %q", got)
+	}
+}
+
+// Not parallel: mutates package-global registeredStreamExecutor.
+func TestTransport_ExecuteStreamingSQL_Hooks(t *testing.T) {
+	prev := currentStreamExecutor()
+	t.Cleanup(func() { RegisterStreamExecutor(prev) })
+
+	var nilTr *Transport
+	if !nilTr.IsClosed() || nilTr.SessionMD() != nil || nilTr.Logger() != nil {
+		t.Fatalf("nil Transport getters mismatch: closed=%v md=%v logger=%v", nilTr.IsClosed(), nilTr.SessionMD(), nilTr.Logger())
+	}
+	logger := newLogger(nil)
+	tr := &Transport{sessionMD: metadata.Pairs(transport.RequestsCompressionHeader, "gzip"), logger: logger}
+	if tr.IsClosed() || !slices.Equal(tr.SessionMD().Get(transport.RequestsCompressionHeader), []string{"gzip"}) || tr.Logger() != logger {
+		t.Fatalf("Transport getters mismatch: closed=%v md=%v logger=%v", tr.IsClosed(), tr.SessionMD(), tr.Logger())
+	}
+	RegisterStreamExecutor(nil)
+	if _, err := tr.ExecuteStreamingSQL(context.Background(), StreamRequest{}, nil); status.Code(err) != codes.Internal {
+		t.Fatalf("unregistered executor status = %v (%v), want Internal", status.Code(err), err)
+	}
+
+	var gotTr *Transport
+	var gotReq []byte
+	var gotBatch bool
+	RegisterStreamExecutor(func(_ context.Context, target *Transport, req StreamRequest, onBatch func(RawBatch) error) (StreamTelemetry, error) {
+		gotTr, gotReq = target, req.RequestBytes
+		if onBatch != nil {
+			_ = onBatch(RawBatch{IsLast: true})
+		}
+		return StreamTelemetry{AttemptCount: 1}, nil
+	})
+	closedTr := &Transport{}
+	_ = closedTr.Close()
+	for _, target := range []*Transport{nilTr, closedTr} {
+		if _, err := target.ExecuteStreamingSQL(context.Background(), StreamRequest{}, nil); status.Code(err) != codes.FailedPrecondition {
+			t.Fatalf("closed/nil ExecuteStreamingSQL status = %v, want FailedPrecondition", status.Code(err))
+		}
+	}
+	tel, err := tr.ExecuteStreamingSQL(context.Background(), StreamRequest{RequestBytes: []byte("encoded")},
+		func(b RawBatch) error { gotBatch = b.IsLast; return nil })
+	if err != nil || gotTr != tr || string(gotReq) != "encoded" || !gotBatch || tel.AttemptCount != 1 {
+		t.Fatalf("executor dispatch mismatch: err=%v tr=%p req=%q batch=%v attempts=%d", err, gotTr, gotReq, gotBatch, tel.AttemptCount)
 	}
 }
 

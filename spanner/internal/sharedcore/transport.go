@@ -39,9 +39,13 @@ import (
 	"google.golang.org/grpc/status"
 )
 
+// ErrTransportClosed is returned when an operation is attempted on a nil, uninitialized, or closed Transport.
+var ErrTransportClosed = status.Error(codes.FailedPrecondition, "sharedcore.Transport is closed or uninitialized")
+
 var (
 	sharedCoreClientIDCounter atomic.Uint32
 	validSessionPattern       = regexp.MustCompile(`^(projects/[^/\s]+/instances/[^/\s]+/databases/[^/\s]+)/sessions/[^/\s]+$`)
+	registeredStreamExecutor  atomic.Pointer[StreamExecutor]
 )
 
 type logWriter struct {
@@ -562,7 +566,7 @@ func (t *Transport) initFixedPool(
 // via ClientConfig.LogFunc and are ignored, while calls on a nil, closed, or fixed transport
 // and duplicate calls with the already-recorded session ID are silently ignored.
 func (t *Transport) UpdateDCPPrimeSession(sessionStr string) {
-	if t == nil || t.closed.Load() || t.dcp == nil || t.dcp.IsFixed() {
+	if t.IsClosed() || t.dcp == nil || t.dcp.IsFixed() {
 		return
 	}
 	if sessionStr != "" && t.dcp.PrimeSessionID() == sessionStr {
@@ -581,12 +585,15 @@ func (t *Transport) UpdateDCPPrimeSession(sessionStr string) {
 //   - On a fixed pool, it uses lock-free round-robin across pre-initialized channel clients.
 //   - On a DirectPath fallback pool, it returns the shared fallback channel client.
 func (t *Transport) PickClient(ctx context.Context) (ChannelClient, error) {
-	if t == nil || t.closed.Load() || t.pool == nil {
-		return nil, status.Error(codes.FailedPrecondition, "sharedcore.Transport is closed or uninitialized")
+	if t.IsClosed() || t.pool == nil {
+		return nil, ErrTransportClosed
 	}
 	if t.dcp != nil {
 		entry, err := t.dcp.Pick(ctx)
 		if err != nil {
+			if t.IsClosed() {
+				return nil, ErrTransportClosed
+			}
 			return nil, err
 		}
 		if t.dcp.IsFixed() {
@@ -597,7 +604,7 @@ func (t *Transport) PickClient(ctx context.Context) (ChannelClient, error) {
 	if t.fallbackClient != nil {
 		return t.fallbackClient, nil
 	}
-	return nil, status.Error(codes.FailedPrecondition, "sharedcore.Transport is closed or uninitialized")
+	return nil, ErrTransportClosed
 }
 
 // Close shuts down the underlying connection pool and any background DCP workers.
@@ -609,4 +616,53 @@ func (t *Transport) Close() error {
 		return t.pool.Close()
 	}
 	return nil
+}
+
+// IsClosed reports whether t is nil or has been closed.
+func (t *Transport) IsClosed() bool { return t == nil || t.closed.Load() }
+
+// SessionMD returns the transport's base outgoing session metadata (read-only).
+func (t *Transport) SessionMD() metadata.MD {
+	if t == nil {
+		return nil
+	}
+	return t.sessionMD
+}
+
+// Logger returns the transport's logger.
+func (t *Transport) Logger() *log.Logger {
+	if t == nil {
+		return nil
+	}
+	return t.logger
+}
+
+// StreamExecutor executes a streaming SQL request using Transport and delivers batches to onBatch.
+type StreamExecutor func(ctx context.Context, t *Transport, req StreamRequest, onBatch func(RawBatch) error) (StreamTelemetry, error)
+
+// RegisterStreamExecutor sets the executor used by Transport.ExecuteStreamingSQL
+// (package cloud.google.com/go/spanner registers it in init(); nil clears it).
+func RegisterStreamExecutor(exec StreamExecutor) {
+	registeredStreamExecutor.Store(&exec)
+}
+
+func currentStreamExecutor() StreamExecutor {
+	if ptr := registeredStreamExecutor.Load(); ptr != nil {
+		return *ptr
+	}
+	return nil
+}
+
+// ExecuteStreamingSQL runs a streaming SQL query across the transport pool (requires
+// importing cloud.google.com/go/spanner). onBatch may be nil; returning an error aborts
+// the stream, and StreamTelemetry is returned on both success and failure.
+func (t *Transport) ExecuteStreamingSQL(ctx context.Context, req StreamRequest, onBatch func(RawBatch) error) (StreamTelemetry, error) {
+	exec := currentStreamExecutor()
+	if exec == nil {
+		return StreamTelemetry{}, status.Error(codes.Internal, "sharedcore: stream executor not registered (import cloud.google.com/go/spanner)")
+	}
+	if t.IsClosed() {
+		return StreamTelemetry{}, ErrTransportClosed
+	}
+	return exec(ctx, t, req, onBatch)
 }

@@ -108,6 +108,9 @@ type requestIDWrap struct {
 }
 
 func (riw *requestIDWrap) withNextRetryAttempt(attempt uint32) gax.CallOption {
+	if riw == nil || riw.Wrap == nil {
+		return requestid.WithRequestID("")
+	}
 	return riw.Wrap.WithNextRetryAttempt(attempt)
 }
 
