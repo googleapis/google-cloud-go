@@ -409,11 +409,11 @@ func NewModelRESTClient(ctx context.Context, opts ...option.ClientOption) (*Mode
 		return nil, err
 	}
 
-	callOpts := defaultModelRESTCallOptions()
+	client := ModelClient{CallOptions: defaultModelRESTCallOptions()}
 	c := &modelRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -430,10 +430,10 @@ func NewModelRESTClient(ctx context.Context, opts ...option.ClientOption) (*Mode
 			}),
 		)
 
-		callOpts.GetModel = append(callOpts.GetModel, gax.WithClientMetrics(metrics))
-		callOpts.ListModels = append(callOpts.ListModels, gax.WithClientMetrics(metrics))
-		callOpts.PatchModel = append(callOpts.PatchModel, gax.WithClientMetrics(metrics))
-		callOpts.DeleteModel = append(callOpts.DeleteModel, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetModel = append(client.CallOptions.GetModel, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListModels = append(client.CallOptions.ListModels, gax.WithClientMetrics(metrics))
+		client.CallOptions.PatchModel = append(client.CallOptions.PatchModel, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteModel = append(client.CallOptions.DeleteModel, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -446,10 +446,10 @@ func NewModelRESTClient(ctx context.Context, opts ...option.ClientOption) (*Mode
 			}),
 		)
 
-		callOpts.GetModel = append(callOpts.GetModel, gax.WithClientTracing(tracing))
-		callOpts.ListModels = append(callOpts.ListModels, gax.WithClientTracing(tracing))
-		callOpts.PatchModel = append(callOpts.PatchModel, gax.WithClientTracing(tracing))
-		callOpts.DeleteModel = append(callOpts.DeleteModel, gax.WithClientTracing(tracing))
+		client.CallOptions.GetModel = append(client.CallOptions.GetModel, gax.WithClientTracing(tracing))
+		client.CallOptions.ListModels = append(client.CallOptions.ListModels, gax.WithClientTracing(tracing))
+		client.CallOptions.PatchModel = append(client.CallOptions.PatchModel, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteModel = append(client.CallOptions.DeleteModel, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -463,13 +463,14 @@ func NewModelRESTClient(ctx context.Context, opts ...option.ClientOption) (*Mode
 			}),
 		)
 
-		callOpts.GetModel = append(callOpts.GetModel, gax.WithClientLogging(logging))
-		callOpts.ListModels = append(callOpts.ListModels, gax.WithClientLogging(logging))
-		callOpts.PatchModel = append(callOpts.PatchModel, gax.WithClientLogging(logging))
-		callOpts.DeleteModel = append(callOpts.DeleteModel, gax.WithClientLogging(logging))
+		client.CallOptions.GetModel = append(client.CallOptions.GetModel, gax.WithClientLogging(logging))
+		client.CallOptions.ListModels = append(client.CallOptions.ListModels, gax.WithClientLogging(logging))
+		client.CallOptions.PatchModel = append(client.CallOptions.PatchModel, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteModel = append(client.CallOptions.DeleteModel, gax.WithClientLogging(logging))
 	}
 
-	return &ModelClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultModelRESTClientOptions() []option.ClientOption {
@@ -683,6 +684,11 @@ func (c *modelRESTClient) GetModel(ctx context.Context, req *bigquerypb.GetModel
 //
 // IAM PermissionsRequires the bigquery.models.list permission on the dataset.
 func (c *modelRESTClient) ListModels(ctx context.Context, req *bigquerypb.ListModelsRequest, opts ...gax.CallOption) *ModelIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.v2.ModelService/ListModels")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/bigquery/v2/projects/{project_id=*}/datasets/{dataset_id=*}/models")
+	}
+	opts = append((*c.CallOptions).ListModels[0:len((*c.CallOptions).ListModels):len((*c.CallOptions).ListModels)], opts...)
 	it := &ModelIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -723,7 +729,10 @@ func (c *modelRESTClient) ListModels(ctx context.Context, req *bigquerypb.ListMo
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v&%s=%v", "project_id", url.QueryEscape(req.GetProjectId()), "dataset_id", url.QueryEscape(req.GetDatasetId()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -733,6 +742,7 @@ func (c *modelRESTClient) ListModels(ctx context.Context, req *bigquerypb.ListMo
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListModels")
@@ -862,6 +872,7 @@ func (c *modelRESTClient) DeleteModel(ctx context.Context, req *bigquerypb.Delet
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.v2.ModelService/DeleteModel")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/bigquery/v2/projects/{project_id=*}/datasets/{dataset_id=*}/models/{model_id=*}")
 	}
+	opts = append((*c.CallOptions).DeleteModel[0:len((*c.CallOptions).DeleteModel):len((*c.CallOptions).DeleteModel)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path

@@ -8,9 +8,101 @@
     ],
     "language": "GO",
     "name": "cloud.google.com/go/chat/apiv1",
-    "version": "1.12.0"
+    "version": "1.13.0"
   },
   "snippets": [
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.chat.v1.Client",
+          "shortName": "Client"
+        },
+        "fullName": "google.chat.v1.Client.AppendStreamMessageContent",
+        "method": {
+          "fullName": "google.chat.v1.ChatService.AppendStreamMessageContent",
+          "service": {
+            "fullName": "google.chat.v1.ChatService",
+            "shortName": "ChatService"
+          },
+          "shortName": "AppendStreamMessageContent"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "chatpb.AppendStreamMessageContentRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "*chatpb.StreamMessage",
+        "shortName": "AppendStreamMessageContent"
+      },
+      "description": "AppendStreamMessageContent appends content chunks to an existing stream message in a Google Chat\nspace.\n\nRequires [app\nauthentication](https: //developers.google.com/workspace/chat/authenticate-authorize-chat-app)\nwith the authorization scope: \n\n- `https: //www.googleapis.com/auth/chat.bot`",
+      "file": "Client/AppendStreamMessageContent/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "chat_v1_generated_ChatService_AppendStreamMessageContent_sync",
+      "segments": [
+        {
+          "end": 55,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "chat AppendStreamMessageContent Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.chat.v1.Client",
+          "shortName": "Client"
+        },
+        "fullName": "google.chat.v1.Client.CommitStreamMessage",
+        "method": {
+          "fullName": "google.chat.v1.ChatService.CommitStreamMessage",
+          "service": {
+            "fullName": "google.chat.v1.ChatService",
+            "shortName": "ChatService"
+          },
+          "shortName": "CommitStreamMessage"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "chatpb.CommitStreamMessageRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "*chatpb.CommitStreamMessageResponse",
+        "shortName": "CommitStreamMessage"
+      },
+      "description": "CommitStreamMessage commits an active stream message into a finalized message in a Google Chat\nspace.\n\nRequires [app\nauthentication](https: //developers.google.com/workspace/chat/authenticate-authorize-chat-app)\nwith the authorization scope: \n\n- `https: //www.googleapis.com/auth/chat.bot`",
+      "file": "Client/CommitStreamMessage/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "chat_v1_generated_ChatService_CommitStreamMessage_sync",
+      "segments": [
+        {
+          "end": 55,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "chat CommitStreamMessage Sample"
+    },
     {
       "clientMethod": {
         "client": {
@@ -385,6 +477,52 @@
           "fullName": "google.chat.v1.Client",
           "shortName": "Client"
         },
+        "fullName": "google.chat.v1.Client.CreateStreamMessage",
+        "method": {
+          "fullName": "google.chat.v1.ChatService.CreateStreamMessage",
+          "service": {
+            "fullName": "google.chat.v1.ChatService",
+            "shortName": "ChatService"
+          },
+          "shortName": "CreateStreamMessage"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "chatpb.CreateStreamMessageRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "*chatpb.StreamMessage",
+        "shortName": "CreateStreamMessage"
+      },
+      "description": "CreateStreamMessage initiates a new stream message in a Google Chat space.\n\nRequires [app\nauthentication](https: //developers.google.com/workspace/chat/authenticate-authorize-chat-app)\nwith the authorization scope: \n\n- `https: //www.googleapis.com/auth/chat.bot`",
+      "file": "Client/CreateStreamMessage/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "chat_v1_generated_ChatService_CreateStreamMessage_sync",
+      "segments": [
+        {
+          "end": 55,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "chat CreateStreamMessage Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.chat.v1.Client",
+          "shortName": "Client"
+        },
         "fullName": "google.chat.v1.Client.DeleteCustomEmoji",
         "method": {
           "fullName": "google.chat.v1.ChatService.DeleteCustomEmoji",
@@ -694,6 +832,51 @@
         }
       ],
       "title": "chat DeleteSpace Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.chat.v1.Client",
+          "shortName": "Client"
+        },
+        "fullName": "google.chat.v1.Client.DeleteStreamMessage",
+        "method": {
+          "fullName": "google.chat.v1.ChatService.DeleteStreamMessage",
+          "service": {
+            "fullName": "google.chat.v1.ChatService",
+            "shortName": "ChatService"
+          },
+          "shortName": "DeleteStreamMessage"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "chatpb.DeleteStreamMessageRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "shortName": "DeleteStreamMessage"
+      },
+      "description": "DeleteStreamMessage deletes an active stream message in a Google Chat space.\n\nRequires [app\nauthentication](https: //developers.google.com/workspace/chat/authenticate-authorize-chat-app)\nwith the authorization scope: \n\n- `https: //www.googleapis.com/auth/chat.bot`",
+      "file": "Client/DeleteStreamMessage/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "chat_v1_generated_ChatService_DeleteStreamMessage_sync",
+      "segments": [
+        {
+          "end": 53,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "chat DeleteStreamMessage Sample"
     },
     {
       "clientMethod": {
@@ -1207,6 +1390,52 @@
           "fullName": "google.chat.v1.Client",
           "shortName": "Client"
         },
+        "fullName": "google.chat.v1.Client.GetThread",
+        "method": {
+          "fullName": "google.chat.v1.ChatService.GetThread",
+          "service": {
+            "fullName": "google.chat.v1.ChatService",
+            "shortName": "ChatService"
+          },
+          "shortName": "GetThread"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "chatpb.GetThreadRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "*chatpb.Thread",
+        "shortName": "GetThread"
+      },
+      "description": "GetThread gets details about a thread in a 1: 1 App DM space.\n\nSupports the following types of\n[authentication](https: //developers.google.com/workspace/chat/authenticate-authorize): \n\n- [App\nauthentication](https: //developers.google.com/workspace/chat/authenticate-authorize-chat-app)\nwith the authorization scope: \n- `https: //www.googleapis.com/auth/chat.bot`\n\nOnly supported in 1: 1 App DM spaces. Calls in other space types or using\nuser authentication will return an error.",
+      "file": "Client/GetThread/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "chat_v1_generated_ChatService_GetThread_sync",
+      "segments": [
+        {
+          "end": 55,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "chat GetThread Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.chat.v1.Client",
+          "shortName": "Client"
+        },
         "fullName": "google.chat.v1.Client.GetThreadReadState",
         "method": {
           "fullName": "google.chat.v1.ChatService.GetThreadReadState",
@@ -1660,6 +1889,52 @@
         }
       ],
       "title": "chat ListSpaces Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.chat.v1.Client",
+          "shortName": "Client"
+        },
+        "fullName": "google.chat.v1.Client.ListThreads",
+        "method": {
+          "fullName": "google.chat.v1.ChatService.ListThreads",
+          "service": {
+            "fullName": "google.chat.v1.ChatService",
+            "shortName": "ChatService"
+          },
+          "shortName": "ListThreads"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "chatpb.ListThreadsRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "ThreadIterator",
+        "shortName": "ListThreads"
+      },
+      "description": "ListThreads lists threads in a 1: 1 App DM space.\n\nSupports the following types of\n[authentication](https: //developers.google.com/workspace/chat/authenticate-authorize): \n\n- [App\nauthentication](https: //developers.google.com/workspace/chat/authenticate-authorize-chat-app)\nwith the authorization scope: \n- `https: //www.googleapis.com/auth/chat.bot`\n\nOnly supported in 1: 1 App DM spaces. Calls in other space types or using\nuser authentication will return an error.",
+      "file": "Client/ListThreads/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "chat_v1_generated_ChatService_ListThreads_sync",
+      "segments": [
+        {
+          "end": 68,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "chat ListThreads Sample"
     },
     {
       "clientMethod": {
@@ -2403,6 +2678,98 @@
           "fullName": "google.chat.v1.Client",
           "shortName": "Client"
         },
+        "fullName": "google.chat.v1.Client.UpdateStreamMessage",
+        "method": {
+          "fullName": "google.chat.v1.ChatService.UpdateStreamMessage",
+          "service": {
+            "fullName": "google.chat.v1.ChatService",
+            "shortName": "ChatService"
+          },
+          "shortName": "UpdateStreamMessage"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "chatpb.UpdateStreamMessageRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "*chatpb.StreamMessage",
+        "shortName": "UpdateStreamMessage"
+      },
+      "description": "UpdateStreamMessage updates fields in an active stream message in a Google Chat space.\n\nRequires [app\nauthentication](https: //developers.google.com/workspace/chat/authenticate-authorize-chat-app)\nwith the authorization scope: \n\n- `https: //www.googleapis.com/auth/chat.bot`",
+      "file": "Client/UpdateStreamMessage/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "chat_v1_generated_ChatService_UpdateStreamMessage_sync",
+      "segments": [
+        {
+          "end": 55,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "chat UpdateStreamMessage Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.chat.v1.Client",
+          "shortName": "Client"
+        },
+        "fullName": "google.chat.v1.Client.UpdateThread",
+        "method": {
+          "fullName": "google.chat.v1.ChatService.UpdateThread",
+          "service": {
+            "fullName": "google.chat.v1.ChatService",
+            "shortName": "ChatService"
+          },
+          "shortName": "UpdateThread"
+        },
+        "parameters": [
+          {
+            "name": "ctx",
+            "type": "context.Context"
+          },
+          {
+            "name": "req",
+            "type": "chatpb.UpdateThreadRequest"
+          },
+          {
+            "name": "opts",
+            "type": "...gax.CallOption"
+          }
+        ],
+        "resultType": "*chatpb.Thread",
+        "shortName": "UpdateThread"
+      },
+      "description": "UpdateThread updates a thread in a 1: 1 App DM space.\n\nSupports the following types of\n[authentication](https: //developers.google.com/workspace/chat/authenticate-authorize): \n\n- [App\nauthentication](https: //developers.google.com/workspace/chat/authenticate-authorize-chat-app)\nwith the authorization scope: \n- `https: //www.googleapis.com/auth/chat.bot`\n\nOnly supported in 1: 1 App DM spaces. Calls in other space types or using\nuser authentication will return an error.",
+      "file": "Client/UpdateThread/main.go",
+      "language": "GO",
+      "origin": "API_DEFINITION",
+      "regionTag": "chat_v1_generated_ChatService_UpdateThread_sync",
+      "segments": [
+        {
+          "end": 55,
+          "start": 18,
+          "type": "FULL"
+        }
+      ],
+      "title": "chat UpdateThread Sample"
+    },
+    {
+      "clientMethod": {
+        "client": {
+          "fullName": "google.chat.v1.Client",
+          "shortName": "Client"
+        },
         "fullName": "google.chat.v1.Client.UpdateThreadReadState",
         "method": {
           "fullName": "google.chat.v1.ChatService.UpdateThreadReadState",
@@ -2475,7 +2842,7 @@
         "resultType": "*chatpb.UploadAttachmentResponse",
         "shortName": "UploadAttachment"
       },
-      "description": "UploadAttachment uploads an attachment. For an example, see\n[Upload media as a file\nattachment](https: //developers.google.com/workspace/chat/upload-media-attachments).\n\nRequires user\n[authentication](https: //developers.google.com/workspace/chat/authenticate-authorize-chat-user)\nwith one of the following [authorization\nscopes](https: //developers.google.com/workspace/chat/authenticate-authorize#chat-api-scopes): \n\n- `https: //www.googleapis.com/auth/chat.messages.create`\n- `https: //www.googleapis.com/auth/chat.messages`\n- `https: //www.googleapis.com/auth/chat.import` (import mode spaces only)\n\nYou can upload attachments up to 200 MB. Certain file types aren't\nsupported. For details, see [File types blocked by Google\nChat](https: //support.google.com/chat/answer/7651457?&co=GENIE.Platform%3DDesktop#File%20types%20blocked%20in%20Google%20Chat).",
+      "description": "UploadAttachment uploads an attachment. For an example, see\n[Upload media as a file\nattachment](https: //developers.google.com/workspace/chat/upload-media-attachments).\n\nSupports the following types of\n[authentication](https: //developers.google.com/workspace/chat/authenticate-authorize): \n\n- [App\nauthentication](https: //developers.google.com/workspace/chat/authenticate-authorize-chat-app)\nwith the authorization scope: \n- `https: //www.googleapis.com/auth/chat.bot`\n- [User\nauthentication](https: //developers.google.com/workspace/chat/authenticate-authorize-chat-user)\nwith one of the following authorization scopes: \n- `https: //www.googleapis.com/auth/chat.messages.create`\n- `https: //www.googleapis.com/auth/chat.messages`\n- `https: //www.googleapis.com/auth/chat.import` (import mode spaces\nonly)\n\nApp authentication is only supported for private apps, which are Chat apps\nthat aren't published publicly to the Google Workspace Marketplace and are\nonly available to a single Google Workspace organization. Private apps can\nonly upload attachments to spaces and direct messages that belong to that\norganization and don't allow external users.\n\nYou can upload attachments up to 200 MB. Certain file types aren't\nsupported. For details, see [File types blocked by Google\nChat](https: //support.google.com/chat/answer/7651457?&co=GENIE.Platform%3DDesktop#File%20types%20blocked%20in%20Google%20Chat).",
       "file": "Client/UploadAttachment/main.go",
       "language": "GO",
       "origin": "API_DEFINITION",

@@ -306,11 +306,11 @@ func NewFileUploadsRESTClient(ctx context.Context, opts ...option.ClientOption) 
 		return nil, err
 	}
 
-	callOpts := defaultFileUploadsRESTCallOptions()
+	client := FileUploadsClient{CallOptions: defaultFileUploadsRESTCallOptions()}
 	c := &fileUploadsRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -327,7 +327,7 @@ func NewFileUploadsRESTClient(ctx context.Context, opts ...option.ClientOption) 
 			}),
 		)
 
-		callOpts.GetFileUpload = append(callOpts.GetFileUpload, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetFileUpload = append(client.CallOptions.GetFileUpload, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -340,7 +340,7 @@ func NewFileUploadsRESTClient(ctx context.Context, opts ...option.ClientOption) 
 			}),
 		)
 
-		callOpts.GetFileUpload = append(callOpts.GetFileUpload, gax.WithClientTracing(tracing))
+		client.CallOptions.GetFileUpload = append(client.CallOptions.GetFileUpload, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -354,10 +354,11 @@ func NewFileUploadsRESTClient(ctx context.Context, opts ...option.ClientOption) 
 			}),
 		)
 
-		callOpts.GetFileUpload = append(callOpts.GetFileUpload, gax.WithClientLogging(logging))
+		client.CallOptions.GetFileUpload = append(client.CallOptions.GetFileUpload, gax.WithClientLogging(logging))
 	}
 
-	return &FileUploadsClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultFileUploadsRESTClientOptions() []option.ClientOption {

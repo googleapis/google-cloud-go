@@ -527,11 +527,11 @@ func NewSecuritySettingsRESTClient(ctx context.Context, opts ...option.ClientOpt
 		return nil, err
 	}
 
-	callOpts := defaultSecuritySettingsRESTCallOptions()
+	client := SecuritySettingsClient{CallOptions: defaultSecuritySettingsRESTCallOptions()}
 	c := &securitySettingsRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -548,16 +548,16 @@ func NewSecuritySettingsRESTClient(ctx context.Context, opts ...option.ClientOpt
 			}),
 		)
 
-		callOpts.CreateSecuritySettings = append(callOpts.CreateSecuritySettings, gax.WithClientMetrics(metrics))
-		callOpts.GetSecuritySettings = append(callOpts.GetSecuritySettings, gax.WithClientMetrics(metrics))
-		callOpts.UpdateSecuritySettings = append(callOpts.UpdateSecuritySettings, gax.WithClientMetrics(metrics))
-		callOpts.ListSecuritySettings = append(callOpts.ListSecuritySettings, gax.WithClientMetrics(metrics))
-		callOpts.DeleteSecuritySettings = append(callOpts.DeleteSecuritySettings, gax.WithClientMetrics(metrics))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientMetrics(metrics))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientMetrics(metrics))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateSecuritySettings = append(client.CallOptions.CreateSecuritySettings, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetSecuritySettings = append(client.CallOptions.GetSecuritySettings, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateSecuritySettings = append(client.CallOptions.UpdateSecuritySettings, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListSecuritySettings = append(client.CallOptions.ListSecuritySettings, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteSecuritySettings = append(client.CallOptions.DeleteSecuritySettings, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -570,16 +570,16 @@ func NewSecuritySettingsRESTClient(ctx context.Context, opts ...option.ClientOpt
 			}),
 		)
 
-		callOpts.CreateSecuritySettings = append(callOpts.CreateSecuritySettings, gax.WithClientTracing(tracing))
-		callOpts.GetSecuritySettings = append(callOpts.GetSecuritySettings, gax.WithClientTracing(tracing))
-		callOpts.UpdateSecuritySettings = append(callOpts.UpdateSecuritySettings, gax.WithClientTracing(tracing))
-		callOpts.ListSecuritySettings = append(callOpts.ListSecuritySettings, gax.WithClientTracing(tracing))
-		callOpts.DeleteSecuritySettings = append(callOpts.DeleteSecuritySettings, gax.WithClientTracing(tracing))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientTracing(tracing))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientTracing(tracing))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateSecuritySettings = append(client.CallOptions.CreateSecuritySettings, gax.WithClientTracing(tracing))
+		client.CallOptions.GetSecuritySettings = append(client.CallOptions.GetSecuritySettings, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateSecuritySettings = append(client.CallOptions.UpdateSecuritySettings, gax.WithClientTracing(tracing))
+		client.CallOptions.ListSecuritySettings = append(client.CallOptions.ListSecuritySettings, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteSecuritySettings = append(client.CallOptions.DeleteSecuritySettings, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -593,19 +593,20 @@ func NewSecuritySettingsRESTClient(ctx context.Context, opts ...option.ClientOpt
 			}),
 		)
 
-		callOpts.CreateSecuritySettings = append(callOpts.CreateSecuritySettings, gax.WithClientLogging(logging))
-		callOpts.GetSecuritySettings = append(callOpts.GetSecuritySettings, gax.WithClientLogging(logging))
-		callOpts.UpdateSecuritySettings = append(callOpts.UpdateSecuritySettings, gax.WithClientLogging(logging))
-		callOpts.ListSecuritySettings = append(callOpts.ListSecuritySettings, gax.WithClientLogging(logging))
-		callOpts.DeleteSecuritySettings = append(callOpts.DeleteSecuritySettings, gax.WithClientLogging(logging))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientLogging(logging))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientLogging(logging))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
+		client.CallOptions.CreateSecuritySettings = append(client.CallOptions.CreateSecuritySettings, gax.WithClientLogging(logging))
+		client.CallOptions.GetSecuritySettings = append(client.CallOptions.GetSecuritySettings, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateSecuritySettings = append(client.CallOptions.UpdateSecuritySettings, gax.WithClientLogging(logging))
+		client.CallOptions.ListSecuritySettings = append(client.CallOptions.ListSecuritySettings, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteSecuritySettings = append(client.CallOptions.DeleteSecuritySettings, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
-	return &SecuritySettingsClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultSecuritySettingsRESTClientOptions() []option.ClientOption {
@@ -1134,6 +1135,11 @@ func (c *securitySettingsRESTClient) UpdateSecuritySettings(ctx context.Context,
 
 // ListSecuritySettings returns the list of all security settings in the specified location.
 func (c *securitySettingsRESTClient) ListSecuritySettings(ctx context.Context, req *cxpb.ListSecuritySettingsRequest, opts ...gax.CallOption) *SecuritySettingsIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dialogflow.cx.v3beta1.SecuritySettingsService/ListSecuritySettings")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3beta1/{parent=projects/*/locations/*}/securitySettings")
+	}
+	opts = append((*c.CallOptions).ListSecuritySettings[0:len((*c.CallOptions).ListSecuritySettings):len((*c.CallOptions).ListSecuritySettings)], opts...)
 	it := &SecuritySettingsIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1170,7 +1176,10 @@ func (c *securitySettingsRESTClient) ListSecuritySettings(ctx context.Context, r
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1180,6 +1189,7 @@ func (c *securitySettingsRESTClient) ListSecuritySettings(ctx context.Context, r
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListSecuritySettings")
@@ -1244,6 +1254,7 @@ func (c *securitySettingsRESTClient) DeleteSecuritySettings(ctx context.Context,
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dialogflow.cx.v3beta1.SecuritySettingsService/DeleteSecuritySettings")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3beta1/{name=projects/*/locations/*/securitySettings/*}")
 	}
+	opts = append((*c.CallOptions).DeleteSecuritySettings[0:len((*c.CallOptions).DeleteSecuritySettings):len((*c.CallOptions).DeleteSecuritySettings)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1336,6 +1347,11 @@ func (c *securitySettingsRESTClient) GetLocation(ctx context.Context, req *locat
 // incorporated into the request path based on the specific service
 // implementation and version.
 func (c *securitySettingsRESTClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.location.Locations/ListLocations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3beta1/{name=projects/*}/locations")
+	}
+	opts = append((*c.CallOptions).ListLocations[0:len((*c.CallOptions).ListLocations):len((*c.CallOptions).ListLocations)], opts...)
 	it := &LocationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1375,7 +1391,10 @@ func (c *securitySettingsRESTClient) ListLocations(ctx context.Context, req *loc
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1385,6 +1404,7 @@ func (c *securitySettingsRESTClient) ListLocations(ctx context.Context, req *loc
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListLocations")
@@ -1448,6 +1468,7 @@ func (c *securitySettingsRESTClient) CancelOperation(ctx context.Context, req *l
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/CancelOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3beta1/{name=projects/*/operations/*}:cancel")
 	}
+	opts = append((*c.CallOptions).CancelOperation[0:len((*c.CallOptions).CancelOperation):len((*c.CallOptions).CancelOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1525,6 +1546,11 @@ func (c *securitySettingsRESTClient) GetOperation(ctx context.Context, req *long
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *securitySettingsRESTClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3beta1/{name=projects/*}/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1567,7 +1593,10 @@ func (c *securitySettingsRESTClient) ListOperations(ctx context.Context, req *lo
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1577,6 +1606,7 @@ func (c *securitySettingsRESTClient) ListOperations(ctx context.Context, req *lo
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

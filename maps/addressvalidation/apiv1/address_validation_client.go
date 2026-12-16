@@ -343,11 +343,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -364,8 +364,8 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.ValidateAddress = append(callOpts.ValidateAddress, gax.WithClientMetrics(metrics))
-		callOpts.ProvideValidationFeedback = append(callOpts.ProvideValidationFeedback, gax.WithClientMetrics(metrics))
+		client.CallOptions.ValidateAddress = append(client.CallOptions.ValidateAddress, gax.WithClientMetrics(metrics))
+		client.CallOptions.ProvideValidationFeedback = append(client.CallOptions.ProvideValidationFeedback, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -378,8 +378,8 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.ValidateAddress = append(callOpts.ValidateAddress, gax.WithClientTracing(tracing))
-		callOpts.ProvideValidationFeedback = append(callOpts.ProvideValidationFeedback, gax.WithClientTracing(tracing))
+		client.CallOptions.ValidateAddress = append(client.CallOptions.ValidateAddress, gax.WithClientTracing(tracing))
+		client.CallOptions.ProvideValidationFeedback = append(client.CallOptions.ProvideValidationFeedback, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -393,11 +393,12 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.ValidateAddress = append(callOpts.ValidateAddress, gax.WithClientLogging(logging))
-		callOpts.ProvideValidationFeedback = append(callOpts.ProvideValidationFeedback, gax.WithClientLogging(logging))
+		client.CallOptions.ValidateAddress = append(client.CallOptions.ValidateAddress, gax.WithClientLogging(logging))
+		client.CallOptions.ProvideValidationFeedback = append(client.CallOptions.ProvideValidationFeedback, gax.WithClientLogging(logging))
 	}
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRESTClientOptions() []option.ClientOption {

@@ -461,11 +461,11 @@ func NewSimulatorRESTClient(ctx context.Context, opts ...option.ClientOption) (*
 		return nil, err
 	}
 
-	callOpts := defaultSimulatorRESTCallOptions()
+	client := SimulatorClient{CallOptions: defaultSimulatorRESTCallOptions()}
 	c := &simulatorRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -482,11 +482,11 @@ func NewSimulatorRESTClient(ctx context.Context, opts ...option.ClientOption) (*
 			}),
 		)
 
-		callOpts.GetReplay = append(callOpts.GetReplay, gax.WithClientMetrics(metrics))
-		callOpts.CreateReplay = append(callOpts.CreateReplay, gax.WithClientMetrics(metrics))
-		callOpts.ListReplayResults = append(callOpts.ListReplayResults, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetReplay = append(client.CallOptions.GetReplay, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateReplay = append(client.CallOptions.CreateReplay, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListReplayResults = append(client.CallOptions.ListReplayResults, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -499,11 +499,11 @@ func NewSimulatorRESTClient(ctx context.Context, opts ...option.ClientOption) (*
 			}),
 		)
 
-		callOpts.GetReplay = append(callOpts.GetReplay, gax.WithClientTracing(tracing))
-		callOpts.CreateReplay = append(callOpts.CreateReplay, gax.WithClientTracing(tracing))
-		callOpts.ListReplayResults = append(callOpts.ListReplayResults, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.GetReplay = append(client.CallOptions.GetReplay, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateReplay = append(client.CallOptions.CreateReplay, gax.WithClientTracing(tracing))
+		client.CallOptions.ListReplayResults = append(client.CallOptions.ListReplayResults, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -517,11 +517,11 @@ func NewSimulatorRESTClient(ctx context.Context, opts ...option.ClientOption) (*
 			}),
 		)
 
-		callOpts.GetReplay = append(callOpts.GetReplay, gax.WithClientLogging(logging))
-		callOpts.CreateReplay = append(callOpts.CreateReplay, gax.WithClientLogging(logging))
-		callOpts.ListReplayResults = append(callOpts.ListReplayResults, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
+		client.CallOptions.GetReplay = append(client.CallOptions.GetReplay, gax.WithClientLogging(logging))
+		client.CallOptions.CreateReplay = append(client.CallOptions.CreateReplay, gax.WithClientLogging(logging))
+		client.CallOptions.ListReplayResults = append(client.CallOptions.ListReplayResults, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
@@ -535,7 +535,8 @@ func NewSimulatorRESTClient(ctx context.Context, opts ...option.ClientOption) (*
 	}
 	c.LROClient = &opClient
 
-	return &SimulatorClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultSimulatorRESTClientOptions() []option.ClientOption {
@@ -838,6 +839,7 @@ func (c *simulatorRESTClient) CreateReplay(ctx context.Context, req *policysimul
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.policysimulator.v1.Simulator/CreateReplay")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/replays")
 	}
+	opts = append((*c.CallOptions).CreateReplay[0:len((*c.CallOptions).CreateReplay):len((*c.CallOptions).CreateReplay)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -879,6 +881,11 @@ func (c *simulatorRESTClient) CreateReplay(ctx context.Context, req *policysimul
 // ListReplayResults lists the results of running a
 // Replay.
 func (c *simulatorRESTClient) ListReplayResults(ctx context.Context, req *policysimulatorpb.ListReplayResultsRequest, opts ...gax.CallOption) *ReplayResultIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.policysimulator.v1.Simulator/ListReplayResults")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/replays/*}/results")
+	}
+	opts = append((*c.CallOptions).ListReplayResults[0:len((*c.CallOptions).ListReplayResults):len((*c.CallOptions).ListReplayResults)], opts...)
 	it := &ReplayResultIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -915,7 +922,10 @@ func (c *simulatorRESTClient) ListReplayResults(ctx context.Context, req *policy
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -925,6 +935,7 @@ func (c *simulatorRESTClient) ListReplayResults(ctx context.Context, req *policy
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListReplayResults")
@@ -1021,6 +1032,11 @@ func (c *simulatorRESTClient) GetOperation(ctx context.Context, req *longrunning
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *simulatorRESTClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=operations}")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1063,7 +1079,10 @@ func (c *simulatorRESTClient) ListOperations(ctx context.Context, req *longrunni
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1073,6 +1092,7 @@ func (c *simulatorRESTClient) ListOperations(ctx context.Context, req *longrunni
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

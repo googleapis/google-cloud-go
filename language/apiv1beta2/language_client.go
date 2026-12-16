@@ -506,11 +506,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -527,13 +527,13 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.AnalyzeSentiment = append(callOpts.AnalyzeSentiment, gax.WithClientMetrics(metrics))
-		callOpts.AnalyzeEntities = append(callOpts.AnalyzeEntities, gax.WithClientMetrics(metrics))
-		callOpts.AnalyzeEntitySentiment = append(callOpts.AnalyzeEntitySentiment, gax.WithClientMetrics(metrics))
-		callOpts.AnalyzeSyntax = append(callOpts.AnalyzeSyntax, gax.WithClientMetrics(metrics))
-		callOpts.ClassifyText = append(callOpts.ClassifyText, gax.WithClientMetrics(metrics))
-		callOpts.ModerateText = append(callOpts.ModerateText, gax.WithClientMetrics(metrics))
-		callOpts.AnnotateText = append(callOpts.AnnotateText, gax.WithClientMetrics(metrics))
+		client.CallOptions.AnalyzeSentiment = append(client.CallOptions.AnalyzeSentiment, gax.WithClientMetrics(metrics))
+		client.CallOptions.AnalyzeEntities = append(client.CallOptions.AnalyzeEntities, gax.WithClientMetrics(metrics))
+		client.CallOptions.AnalyzeEntitySentiment = append(client.CallOptions.AnalyzeEntitySentiment, gax.WithClientMetrics(metrics))
+		client.CallOptions.AnalyzeSyntax = append(client.CallOptions.AnalyzeSyntax, gax.WithClientMetrics(metrics))
+		client.CallOptions.ClassifyText = append(client.CallOptions.ClassifyText, gax.WithClientMetrics(metrics))
+		client.CallOptions.ModerateText = append(client.CallOptions.ModerateText, gax.WithClientMetrics(metrics))
+		client.CallOptions.AnnotateText = append(client.CallOptions.AnnotateText, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -546,13 +546,13 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.AnalyzeSentiment = append(callOpts.AnalyzeSentiment, gax.WithClientTracing(tracing))
-		callOpts.AnalyzeEntities = append(callOpts.AnalyzeEntities, gax.WithClientTracing(tracing))
-		callOpts.AnalyzeEntitySentiment = append(callOpts.AnalyzeEntitySentiment, gax.WithClientTracing(tracing))
-		callOpts.AnalyzeSyntax = append(callOpts.AnalyzeSyntax, gax.WithClientTracing(tracing))
-		callOpts.ClassifyText = append(callOpts.ClassifyText, gax.WithClientTracing(tracing))
-		callOpts.ModerateText = append(callOpts.ModerateText, gax.WithClientTracing(tracing))
-		callOpts.AnnotateText = append(callOpts.AnnotateText, gax.WithClientTracing(tracing))
+		client.CallOptions.AnalyzeSentiment = append(client.CallOptions.AnalyzeSentiment, gax.WithClientTracing(tracing))
+		client.CallOptions.AnalyzeEntities = append(client.CallOptions.AnalyzeEntities, gax.WithClientTracing(tracing))
+		client.CallOptions.AnalyzeEntitySentiment = append(client.CallOptions.AnalyzeEntitySentiment, gax.WithClientTracing(tracing))
+		client.CallOptions.AnalyzeSyntax = append(client.CallOptions.AnalyzeSyntax, gax.WithClientTracing(tracing))
+		client.CallOptions.ClassifyText = append(client.CallOptions.ClassifyText, gax.WithClientTracing(tracing))
+		client.CallOptions.ModerateText = append(client.CallOptions.ModerateText, gax.WithClientTracing(tracing))
+		client.CallOptions.AnnotateText = append(client.CallOptions.AnnotateText, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -566,16 +566,17 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.AnalyzeSentiment = append(callOpts.AnalyzeSentiment, gax.WithClientLogging(logging))
-		callOpts.AnalyzeEntities = append(callOpts.AnalyzeEntities, gax.WithClientLogging(logging))
-		callOpts.AnalyzeEntitySentiment = append(callOpts.AnalyzeEntitySentiment, gax.WithClientLogging(logging))
-		callOpts.AnalyzeSyntax = append(callOpts.AnalyzeSyntax, gax.WithClientLogging(logging))
-		callOpts.ClassifyText = append(callOpts.ClassifyText, gax.WithClientLogging(logging))
-		callOpts.ModerateText = append(callOpts.ModerateText, gax.WithClientLogging(logging))
-		callOpts.AnnotateText = append(callOpts.AnnotateText, gax.WithClientLogging(logging))
+		client.CallOptions.AnalyzeSentiment = append(client.CallOptions.AnalyzeSentiment, gax.WithClientLogging(logging))
+		client.CallOptions.AnalyzeEntities = append(client.CallOptions.AnalyzeEntities, gax.WithClientLogging(logging))
+		client.CallOptions.AnalyzeEntitySentiment = append(client.CallOptions.AnalyzeEntitySentiment, gax.WithClientLogging(logging))
+		client.CallOptions.AnalyzeSyntax = append(client.CallOptions.AnalyzeSyntax, gax.WithClientLogging(logging))
+		client.CallOptions.ClassifyText = append(client.CallOptions.ClassifyText, gax.WithClientLogging(logging))
+		client.CallOptions.ModerateText = append(client.CallOptions.ModerateText, gax.WithClientLogging(logging))
+		client.CallOptions.AnnotateText = append(client.CallOptions.AnnotateText, gax.WithClientLogging(logging))
 	}
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRESTClientOptions() []option.ClientOption {

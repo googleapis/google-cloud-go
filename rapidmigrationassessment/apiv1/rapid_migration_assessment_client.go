@@ -656,11 +656,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -677,22 +677,22 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.CreateCollector = append(callOpts.CreateCollector, gax.WithClientMetrics(metrics))
-		callOpts.CreateAnnotation = append(callOpts.CreateAnnotation, gax.WithClientMetrics(metrics))
-		callOpts.GetAnnotation = append(callOpts.GetAnnotation, gax.WithClientMetrics(metrics))
-		callOpts.ListCollectors = append(callOpts.ListCollectors, gax.WithClientMetrics(metrics))
-		callOpts.GetCollector = append(callOpts.GetCollector, gax.WithClientMetrics(metrics))
-		callOpts.UpdateCollector = append(callOpts.UpdateCollector, gax.WithClientMetrics(metrics))
-		callOpts.DeleteCollector = append(callOpts.DeleteCollector, gax.WithClientMetrics(metrics))
-		callOpts.ResumeCollector = append(callOpts.ResumeCollector, gax.WithClientMetrics(metrics))
-		callOpts.RegisterCollector = append(callOpts.RegisterCollector, gax.WithClientMetrics(metrics))
-		callOpts.PauseCollector = append(callOpts.PauseCollector, gax.WithClientMetrics(metrics))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientMetrics(metrics))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientMetrics(metrics))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientMetrics(metrics))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateCollector = append(client.CallOptions.CreateCollector, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateAnnotation = append(client.CallOptions.CreateAnnotation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetAnnotation = append(client.CallOptions.GetAnnotation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListCollectors = append(client.CallOptions.ListCollectors, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetCollector = append(client.CallOptions.GetCollector, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateCollector = append(client.CallOptions.UpdateCollector, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteCollector = append(client.CallOptions.DeleteCollector, gax.WithClientMetrics(metrics))
+		client.CallOptions.ResumeCollector = append(client.CallOptions.ResumeCollector, gax.WithClientMetrics(metrics))
+		client.CallOptions.RegisterCollector = append(client.CallOptions.RegisterCollector, gax.WithClientMetrics(metrics))
+		client.CallOptions.PauseCollector = append(client.CallOptions.PauseCollector, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -705,22 +705,22 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.CreateCollector = append(callOpts.CreateCollector, gax.WithClientTracing(tracing))
-		callOpts.CreateAnnotation = append(callOpts.CreateAnnotation, gax.WithClientTracing(tracing))
-		callOpts.GetAnnotation = append(callOpts.GetAnnotation, gax.WithClientTracing(tracing))
-		callOpts.ListCollectors = append(callOpts.ListCollectors, gax.WithClientTracing(tracing))
-		callOpts.GetCollector = append(callOpts.GetCollector, gax.WithClientTracing(tracing))
-		callOpts.UpdateCollector = append(callOpts.UpdateCollector, gax.WithClientTracing(tracing))
-		callOpts.DeleteCollector = append(callOpts.DeleteCollector, gax.WithClientTracing(tracing))
-		callOpts.ResumeCollector = append(callOpts.ResumeCollector, gax.WithClientTracing(tracing))
-		callOpts.RegisterCollector = append(callOpts.RegisterCollector, gax.WithClientTracing(tracing))
-		callOpts.PauseCollector = append(callOpts.PauseCollector, gax.WithClientTracing(tracing))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientTracing(tracing))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientTracing(tracing))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientTracing(tracing))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateCollector = append(client.CallOptions.CreateCollector, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateAnnotation = append(client.CallOptions.CreateAnnotation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAnnotation = append(client.CallOptions.GetAnnotation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListCollectors = append(client.CallOptions.ListCollectors, gax.WithClientTracing(tracing))
+		client.CallOptions.GetCollector = append(client.CallOptions.GetCollector, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateCollector = append(client.CallOptions.UpdateCollector, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteCollector = append(client.CallOptions.DeleteCollector, gax.WithClientTracing(tracing))
+		client.CallOptions.ResumeCollector = append(client.CallOptions.ResumeCollector, gax.WithClientTracing(tracing))
+		client.CallOptions.RegisterCollector = append(client.CallOptions.RegisterCollector, gax.WithClientTracing(tracing))
+		client.CallOptions.PauseCollector = append(client.CallOptions.PauseCollector, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -734,22 +734,22 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.CreateCollector = append(callOpts.CreateCollector, gax.WithClientLogging(logging))
-		callOpts.CreateAnnotation = append(callOpts.CreateAnnotation, gax.WithClientLogging(logging))
-		callOpts.GetAnnotation = append(callOpts.GetAnnotation, gax.WithClientLogging(logging))
-		callOpts.ListCollectors = append(callOpts.ListCollectors, gax.WithClientLogging(logging))
-		callOpts.GetCollector = append(callOpts.GetCollector, gax.WithClientLogging(logging))
-		callOpts.UpdateCollector = append(callOpts.UpdateCollector, gax.WithClientLogging(logging))
-		callOpts.DeleteCollector = append(callOpts.DeleteCollector, gax.WithClientLogging(logging))
-		callOpts.ResumeCollector = append(callOpts.ResumeCollector, gax.WithClientLogging(logging))
-		callOpts.RegisterCollector = append(callOpts.RegisterCollector, gax.WithClientLogging(logging))
-		callOpts.PauseCollector = append(callOpts.PauseCollector, gax.WithClientLogging(logging))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientLogging(logging))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientLogging(logging))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientLogging(logging))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
+		client.CallOptions.CreateCollector = append(client.CallOptions.CreateCollector, gax.WithClientLogging(logging))
+		client.CallOptions.CreateAnnotation = append(client.CallOptions.CreateAnnotation, gax.WithClientLogging(logging))
+		client.CallOptions.GetAnnotation = append(client.CallOptions.GetAnnotation, gax.WithClientLogging(logging))
+		client.CallOptions.ListCollectors = append(client.CallOptions.ListCollectors, gax.WithClientLogging(logging))
+		client.CallOptions.GetCollector = append(client.CallOptions.GetCollector, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateCollector = append(client.CallOptions.UpdateCollector, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteCollector = append(client.CallOptions.DeleteCollector, gax.WithClientLogging(logging))
+		client.CallOptions.ResumeCollector = append(client.CallOptions.ResumeCollector, gax.WithClientLogging(logging))
+		client.CallOptions.RegisterCollector = append(client.CallOptions.RegisterCollector, gax.WithClientLogging(logging))
+		client.CallOptions.PauseCollector = append(client.CallOptions.PauseCollector, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
@@ -763,7 +763,8 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 	}
 	c.LROClient = &opClient
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRESTClientOptions() []option.ClientOption {
@@ -1297,6 +1298,7 @@ func (c *restClient) CreateCollector(ctx context.Context, req *rapidmigrationass
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.rapidmigrationassessment.v1.RapidMigrationAssessment/CreateCollector")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/collectors")
 	}
+	opts = append((*c.CallOptions).CreateCollector[0:len((*c.CallOptions).CreateCollector):len((*c.CallOptions).CreateCollector)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1373,6 +1375,7 @@ func (c *restClient) CreateAnnotation(ctx context.Context, req *rapidmigrationas
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.rapidmigrationassessment.v1.RapidMigrationAssessment/CreateAnnotation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/annotations")
 	}
+	opts = append((*c.CallOptions).CreateAnnotation[0:len((*c.CallOptions).CreateAnnotation):len((*c.CallOptions).CreateAnnotation)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1472,6 +1475,11 @@ func (c *restClient) GetAnnotation(ctx context.Context, req *rapidmigrationasses
 
 // ListCollectors lists Collectors in a given project and location.
 func (c *restClient) ListCollectors(ctx context.Context, req *rapidmigrationassessmentpb.ListCollectorsRequest, opts ...gax.CallOption) *CollectorIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.rapidmigrationassessment.v1.RapidMigrationAssessment/ListCollectors")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/collectors")
+	}
+	opts = append((*c.CallOptions).ListCollectors[0:len((*c.CallOptions).ListCollectors):len((*c.CallOptions).ListCollectors)], opts...)
 	it := &CollectorIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1514,7 +1522,10 @@ func (c *restClient) ListCollectors(ctx context.Context, req *rapidmigrationasse
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1524,6 +1535,7 @@ func (c *restClient) ListCollectors(ctx context.Context, req *rapidmigrationasse
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListCollectors")
@@ -1663,6 +1675,7 @@ func (c *restClient) UpdateCollector(ctx context.Context, req *rapidmigrationass
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.rapidmigrationassessment.v1.RapidMigrationAssessment/UpdateCollector")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{collector.name=projects/*/locations/*/collectors/*}")
 	}
+	opts = append((*c.CallOptions).UpdateCollector[0:len((*c.CallOptions).UpdateCollector):len((*c.CallOptions).UpdateCollector)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1733,6 +1746,7 @@ func (c *restClient) DeleteCollector(ctx context.Context, req *rapidmigrationass
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.rapidmigrationassessment.v1.RapidMigrationAssessment/DeleteCollector")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/collectors/*}")
 	}
+	opts = append((*c.CallOptions).DeleteCollector[0:len((*c.CallOptions).DeleteCollector):len((*c.CallOptions).DeleteCollector)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1805,6 +1819,7 @@ func (c *restClient) ResumeCollector(ctx context.Context, req *rapidmigrationass
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.rapidmigrationassessment.v1.RapidMigrationAssessment/ResumeCollector")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/collectors/*}:resume")
 	}
+	opts = append((*c.CallOptions).ResumeCollector[0:len((*c.CallOptions).ResumeCollector):len((*c.CallOptions).ResumeCollector)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1877,6 +1892,7 @@ func (c *restClient) RegisterCollector(ctx context.Context, req *rapidmigrationa
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.rapidmigrationassessment.v1.RapidMigrationAssessment/RegisterCollector")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/collectors/*}:register")
 	}
+	opts = append((*c.CallOptions).RegisterCollector[0:len((*c.CallOptions).RegisterCollector):len((*c.CallOptions).RegisterCollector)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1949,6 +1965,7 @@ func (c *restClient) PauseCollector(ctx context.Context, req *rapidmigrationasse
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.rapidmigrationassessment.v1.RapidMigrationAssessment/PauseCollector")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/collectors/*}:pause")
 	}
+	opts = append((*c.CallOptions).PauseCollector[0:len((*c.CallOptions).PauseCollector):len((*c.CallOptions).PauseCollector)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2048,6 +2065,11 @@ func (c *restClient) GetLocation(ctx context.Context, req *locationpb.GetLocatio
 
 // ListLocations lists information about the supported locations for this service.
 func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.location.Locations/ListLocations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*}/locations")
+	}
+	opts = append((*c.CallOptions).ListLocations[0:len((*c.CallOptions).ListLocations):len((*c.CallOptions).ListLocations)], opts...)
 	it := &LocationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2087,7 +2109,10 @@ func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLoca
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2097,6 +2122,7 @@ func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLoca
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListLocations")
@@ -2166,6 +2192,7 @@ func (c *restClient) CancelOperation(ctx context.Context, req *longrunningpb.Can
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/CancelOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/operations/*}:cancel")
 	}
+	opts = append((*c.CallOptions).CancelOperation[0:len((*c.CallOptions).CancelOperation):len((*c.CallOptions).CancelOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2210,6 +2237,7 @@ func (c *restClient) DeleteOperation(ctx context.Context, req *longrunningpb.Del
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/DeleteOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/operations/*}")
 	}
+	opts = append((*c.CallOptions).DeleteOperation[0:len((*c.CallOptions).DeleteOperation):len((*c.CallOptions).DeleteOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2287,6 +2315,11 @@ func (c *restClient) GetOperation(ctx context.Context, req *longrunningpb.GetOpe
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*}/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2329,7 +2362,10 @@ func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.List
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2339,6 +2375,7 @@ func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.List
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

@@ -10,6 +10,16 @@
         "grpc": {
           "libraryClient": "Client",
           "rpcs": {
+            "AppendStreamMessageContent": {
+              "methods": [
+                "AppendStreamMessageContent"
+              ]
+            },
+            "CommitStreamMessage": {
+              "methods": [
+                "CommitStreamMessage"
+              ]
+            },
             "CompleteImportSpace": {
               "methods": [
                 "CompleteImportSpace"
@@ -50,6 +60,11 @@
                 "CreateSpace"
               ]
             },
+            "CreateStreamMessage": {
+              "methods": [
+                "CreateStreamMessage"
+              ]
+            },
             "DeleteCustomEmoji": {
               "methods": [
                 "DeleteCustomEmoji"
@@ -83,6 +98,11 @@
             "DeleteSpace": {
               "methods": [
                 "DeleteSpace"
+              ]
+            },
+            "DeleteStreamMessage": {
+              "methods": [
+                "DeleteStreamMessage"
               ]
             },
             "FindDirectMessage": {
@@ -140,6 +160,11 @@
                 "GetSpaceReadState"
               ]
             },
+            "GetThread": {
+              "methods": [
+                "GetThread"
+              ]
+            },
             "GetThreadReadState": {
               "methods": [
                 "GetThreadReadState"
@@ -188,6 +213,11 @@
             "ListSpaces": {
               "methods": [
                 "ListSpaces"
+              ]
+            },
+            "ListThreads": {
+              "methods": [
+                "ListThreads"
               ]
             },
             "MarkAsActive": {
@@ -268,6 +298,16 @@
             "UpdateSpaceReadState": {
               "methods": [
                 "UpdateSpaceReadState"
+              ]
+            },
+            "UpdateStreamMessage": {
+              "methods": [
+                "UpdateStreamMessage"
+              ]
+            },
+            "UpdateThread": {
+              "methods": [
+                "UpdateThread"
               ]
             },
             "UpdateThreadReadState": {
@@ -285,6 +325,16 @@
         "rest": {
           "libraryClient": "Client",
           "rpcs": {
+            "AppendStreamMessageContent": {
+              "methods": [
+                "AppendStreamMessageContent"
+              ]
+            },
+            "CommitStreamMessage": {
+              "methods": [
+                "CommitStreamMessage"
+              ]
+            },
             "CompleteImportSpace": {
               "methods": [
                 "CompleteImportSpace"
@@ -325,6 +375,11 @@
                 "CreateSpace"
               ]
             },
+            "CreateStreamMessage": {
+              "methods": [
+                "CreateStreamMessage"
+              ]
+            },
             "DeleteCustomEmoji": {
               "methods": [
                 "DeleteCustomEmoji"
@@ -358,6 +413,11 @@
             "DeleteSpace": {
               "methods": [
                 "DeleteSpace"
+              ]
+            },
+            "DeleteStreamMessage": {
+              "methods": [
+                "DeleteStreamMessage"
               ]
             },
             "FindDirectMessage": {
@@ -415,6 +475,11 @@
                 "GetSpaceReadState"
               ]
             },
+            "GetThread": {
+              "methods": [
+                "GetThread"
+              ]
+            },
             "GetThreadReadState": {
               "methods": [
                 "GetThreadReadState"
@@ -463,6 +528,11 @@
             "ListSpaces": {
               "methods": [
                 "ListSpaces"
+              ]
+            },
+            "ListThreads": {
+              "methods": [
+                "ListThreads"
               ]
             },
             "MarkAsActive": {
@@ -543,6 +613,16 @@
             "UpdateSpaceReadState": {
               "methods": [
                 "UpdateSpaceReadState"
+              ]
+            },
+            "UpdateStreamMessage": {
+              "methods": [
+                "UpdateStreamMessage"
+              ]
+            },
+            "UpdateThread": {
+              "methods": [
+                "UpdateThread"
               ]
             },
             "UpdateThreadReadState": {

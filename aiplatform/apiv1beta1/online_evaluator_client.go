@@ -569,11 +569,11 @@ func NewOnlineEvaluatorRESTClient(ctx context.Context, opts ...option.ClientOpti
 		return nil, err
 	}
 
-	callOpts := defaultOnlineEvaluatorRESTCallOptions()
+	client := OnlineEvaluatorClient{CallOptions: defaultOnlineEvaluatorRESTCallOptions()}
 	c := &onlineEvaluatorRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -590,23 +590,23 @@ func NewOnlineEvaluatorRESTClient(ctx context.Context, opts ...option.ClientOpti
 			}),
 		)
 
-		callOpts.CreateOnlineEvaluator = append(callOpts.CreateOnlineEvaluator, gax.WithClientMetrics(metrics))
-		callOpts.GetOnlineEvaluator = append(callOpts.GetOnlineEvaluator, gax.WithClientMetrics(metrics))
-		callOpts.UpdateOnlineEvaluator = append(callOpts.UpdateOnlineEvaluator, gax.WithClientMetrics(metrics))
-		callOpts.DeleteOnlineEvaluator = append(callOpts.DeleteOnlineEvaluator, gax.WithClientMetrics(metrics))
-		callOpts.ListOnlineEvaluators = append(callOpts.ListOnlineEvaluators, gax.WithClientMetrics(metrics))
-		callOpts.ActivateOnlineEvaluator = append(callOpts.ActivateOnlineEvaluator, gax.WithClientMetrics(metrics))
-		callOpts.SuspendOnlineEvaluator = append(callOpts.SuspendOnlineEvaluator, gax.WithClientMetrics(metrics))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientMetrics(metrics))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientMetrics(metrics))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientMetrics(metrics))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientMetrics(metrics))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
-		callOpts.WaitOperation = append(callOpts.WaitOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateOnlineEvaluator = append(client.CallOptions.CreateOnlineEvaluator, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOnlineEvaluator = append(client.CallOptions.GetOnlineEvaluator, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateOnlineEvaluator = append(client.CallOptions.UpdateOnlineEvaluator, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteOnlineEvaluator = append(client.CallOptions.DeleteOnlineEvaluator, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOnlineEvaluators = append(client.CallOptions.ListOnlineEvaluators, gax.WithClientMetrics(metrics))
+		client.CallOptions.ActivateOnlineEvaluator = append(client.CallOptions.ActivateOnlineEvaluator, gax.WithClientMetrics(metrics))
+		client.CallOptions.SuspendOnlineEvaluator = append(client.CallOptions.SuspendOnlineEvaluator, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.WaitOperation = append(client.CallOptions.WaitOperation, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -619,23 +619,23 @@ func NewOnlineEvaluatorRESTClient(ctx context.Context, opts ...option.ClientOpti
 			}),
 		)
 
-		callOpts.CreateOnlineEvaluator = append(callOpts.CreateOnlineEvaluator, gax.WithClientTracing(tracing))
-		callOpts.GetOnlineEvaluator = append(callOpts.GetOnlineEvaluator, gax.WithClientTracing(tracing))
-		callOpts.UpdateOnlineEvaluator = append(callOpts.UpdateOnlineEvaluator, gax.WithClientTracing(tracing))
-		callOpts.DeleteOnlineEvaluator = append(callOpts.DeleteOnlineEvaluator, gax.WithClientTracing(tracing))
-		callOpts.ListOnlineEvaluators = append(callOpts.ListOnlineEvaluators, gax.WithClientTracing(tracing))
-		callOpts.ActivateOnlineEvaluator = append(callOpts.ActivateOnlineEvaluator, gax.WithClientTracing(tracing))
-		callOpts.SuspendOnlineEvaluator = append(callOpts.SuspendOnlineEvaluator, gax.WithClientTracing(tracing))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientTracing(tracing))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientTracing(tracing))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientTracing(tracing))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientTracing(tracing))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
-		callOpts.WaitOperation = append(callOpts.WaitOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateOnlineEvaluator = append(client.CallOptions.CreateOnlineEvaluator, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOnlineEvaluator = append(client.CallOptions.GetOnlineEvaluator, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateOnlineEvaluator = append(client.CallOptions.UpdateOnlineEvaluator, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOnlineEvaluator = append(client.CallOptions.DeleteOnlineEvaluator, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOnlineEvaluators = append(client.CallOptions.ListOnlineEvaluators, gax.WithClientTracing(tracing))
+		client.CallOptions.ActivateOnlineEvaluator = append(client.CallOptions.ActivateOnlineEvaluator, gax.WithClientTracing(tracing))
+		client.CallOptions.SuspendOnlineEvaluator = append(client.CallOptions.SuspendOnlineEvaluator, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.WaitOperation = append(client.CallOptions.WaitOperation, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -649,23 +649,23 @@ func NewOnlineEvaluatorRESTClient(ctx context.Context, opts ...option.ClientOpti
 			}),
 		)
 
-		callOpts.CreateOnlineEvaluator = append(callOpts.CreateOnlineEvaluator, gax.WithClientLogging(logging))
-		callOpts.GetOnlineEvaluator = append(callOpts.GetOnlineEvaluator, gax.WithClientLogging(logging))
-		callOpts.UpdateOnlineEvaluator = append(callOpts.UpdateOnlineEvaluator, gax.WithClientLogging(logging))
-		callOpts.DeleteOnlineEvaluator = append(callOpts.DeleteOnlineEvaluator, gax.WithClientLogging(logging))
-		callOpts.ListOnlineEvaluators = append(callOpts.ListOnlineEvaluators, gax.WithClientLogging(logging))
-		callOpts.ActivateOnlineEvaluator = append(callOpts.ActivateOnlineEvaluator, gax.WithClientLogging(logging))
-		callOpts.SuspendOnlineEvaluator = append(callOpts.SuspendOnlineEvaluator, gax.WithClientLogging(logging))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientLogging(logging))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientLogging(logging))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientLogging(logging))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientLogging(logging))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
-		callOpts.WaitOperation = append(callOpts.WaitOperation, gax.WithClientLogging(logging))
+		client.CallOptions.CreateOnlineEvaluator = append(client.CallOptions.CreateOnlineEvaluator, gax.WithClientLogging(logging))
+		client.CallOptions.GetOnlineEvaluator = append(client.CallOptions.GetOnlineEvaluator, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateOnlineEvaluator = append(client.CallOptions.UpdateOnlineEvaluator, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOnlineEvaluator = append(client.CallOptions.DeleteOnlineEvaluator, gax.WithClientLogging(logging))
+		client.CallOptions.ListOnlineEvaluators = append(client.CallOptions.ListOnlineEvaluators, gax.WithClientLogging(logging))
+		client.CallOptions.ActivateOnlineEvaluator = append(client.CallOptions.ActivateOnlineEvaluator, gax.WithClientLogging(logging))
+		client.CallOptions.SuspendOnlineEvaluator = append(client.CallOptions.SuspendOnlineEvaluator, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
+		client.CallOptions.WaitOperation = append(client.CallOptions.WaitOperation, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
@@ -679,7 +679,8 @@ func NewOnlineEvaluatorRESTClient(ctx context.Context, opts ...option.ClientOpti
 	}
 	c.LROClient = &opClient
 
-	return &OnlineEvaluatorClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultOnlineEvaluatorRESTClientOptions() []option.ClientOption {
@@ -1217,6 +1218,7 @@ func (c *onlineEvaluatorRESTClient) CreateOnlineEvaluator(ctx context.Context, r
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.OnlineEvaluatorService/CreateOnlineEvaluator")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*}/onlineEvaluators")
 	}
+	opts = append((*c.CallOptions).CreateOnlineEvaluator[0:len((*c.CallOptions).CreateOnlineEvaluator):len((*c.CallOptions).CreateOnlineEvaluator)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1356,6 +1358,7 @@ func (c *onlineEvaluatorRESTClient) UpdateOnlineEvaluator(ctx context.Context, r
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.OnlineEvaluatorService/UpdateOnlineEvaluator")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{online_evaluator.name=projects/*/locations/*/onlineEvaluators/*}")
 	}
+	opts = append((*c.CallOptions).UpdateOnlineEvaluator[0:len((*c.CallOptions).UpdateOnlineEvaluator):len((*c.CallOptions).UpdateOnlineEvaluator)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1422,6 +1425,7 @@ func (c *onlineEvaluatorRESTClient) DeleteOnlineEvaluator(ctx context.Context, r
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.OnlineEvaluatorService/DeleteOnlineEvaluator")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/onlineEvaluators/*}")
 	}
+	opts = append((*c.CallOptions).DeleteOnlineEvaluator[0:len((*c.CallOptions).DeleteOnlineEvaluator):len((*c.CallOptions).DeleteOnlineEvaluator)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1462,6 +1466,11 @@ func (c *onlineEvaluatorRESTClient) DeleteOnlineEvaluator(ctx context.Context, r
 
 // ListOnlineEvaluators lists the OnlineEvaluators for the given project and location.
 func (c *onlineEvaluatorRESTClient) ListOnlineEvaluators(ctx context.Context, req *aiplatformpb.ListOnlineEvaluatorsRequest, opts ...gax.CallOption) *OnlineEvaluatorIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.OnlineEvaluatorService/ListOnlineEvaluators")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*}/onlineEvaluators")
+	}
+	opts = append((*c.CallOptions).ListOnlineEvaluators[0:len((*c.CallOptions).ListOnlineEvaluators):len((*c.CallOptions).ListOnlineEvaluators)], opts...)
 	it := &OnlineEvaluatorIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1504,7 +1513,10 @@ func (c *onlineEvaluatorRESTClient) ListOnlineEvaluators(ctx context.Context, re
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1514,6 +1526,7 @@ func (c *onlineEvaluatorRESTClient) ListOnlineEvaluators(ctx context.Context, re
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOnlineEvaluators")
@@ -1583,6 +1596,7 @@ func (c *onlineEvaluatorRESTClient) ActivateOnlineEvaluator(ctx context.Context,
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.OnlineEvaluatorService/ActivateOnlineEvaluator")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/onlineEvaluators/*}:activate")
 	}
+	opts = append((*c.CallOptions).ActivateOnlineEvaluator[0:len((*c.CallOptions).ActivateOnlineEvaluator):len((*c.CallOptions).ActivateOnlineEvaluator)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1656,6 +1670,7 @@ func (c *onlineEvaluatorRESTClient) SuspendOnlineEvaluator(ctx context.Context, 
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.OnlineEvaluatorService/SuspendOnlineEvaluator")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/onlineEvaluators/*}:suspend")
 	}
+	opts = append((*c.CallOptions).SuspendOnlineEvaluator[0:len((*c.CallOptions).SuspendOnlineEvaluator):len((*c.CallOptions).SuspendOnlineEvaluator)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1755,6 +1770,11 @@ func (c *onlineEvaluatorRESTClient) GetLocation(ctx context.Context, req *locati
 
 // ListLocations lists information about the supported locations for this service.
 func (c *onlineEvaluatorRESTClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.location.Locations/ListLocations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/ui/{name=projects/*}/locations")
+	}
+	opts = append((*c.CallOptions).ListLocations[0:len((*c.CallOptions).ListLocations):len((*c.CallOptions).ListLocations)], opts...)
 	it := &LocationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1794,7 +1814,10 @@ func (c *onlineEvaluatorRESTClient) ListLocations(ctx context.Context, req *loca
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1804,6 +1827,7 @@ func (c *onlineEvaluatorRESTClient) ListLocations(ctx context.Context, req *loca
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListLocations")
@@ -2073,6 +2097,7 @@ func (c *onlineEvaluatorRESTClient) CancelOperation(ctx context.Context, req *lo
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/CancelOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/ui/{name=projects/*/locations/*/operations/*}:cancel")
 	}
+	opts = append((*c.CallOptions).CancelOperation[0:len((*c.CallOptions).CancelOperation):len((*c.CallOptions).CancelOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2117,6 +2142,7 @@ func (c *onlineEvaluatorRESTClient) DeleteOperation(ctx context.Context, req *lo
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/DeleteOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/ui/{name=projects/*/locations/*/operations/*}")
 	}
+	opts = append((*c.CallOptions).DeleteOperation[0:len((*c.CallOptions).DeleteOperation):len((*c.CallOptions).DeleteOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2194,6 +2220,11 @@ func (c *onlineEvaluatorRESTClient) GetOperation(ctx context.Context, req *longr
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *onlineEvaluatorRESTClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/ui/{name=projects/*/locations/*}/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2236,7 +2267,10 @@ func (c *onlineEvaluatorRESTClient) ListOperations(ctx context.Context, req *lon
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2246,6 +2280,7 @@ func (c *onlineEvaluatorRESTClient) ListOperations(ctx context.Context, req *lon
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

@@ -482,11 +482,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -503,17 +503,17 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.ListWorkflows = append(callOpts.ListWorkflows, gax.WithClientMetrics(metrics))
-		callOpts.GetWorkflow = append(callOpts.GetWorkflow, gax.WithClientMetrics(metrics))
-		callOpts.CreateWorkflow = append(callOpts.CreateWorkflow, gax.WithClientMetrics(metrics))
-		callOpts.DeleteWorkflow = append(callOpts.DeleteWorkflow, gax.WithClientMetrics(metrics))
-		callOpts.UpdateWorkflow = append(callOpts.UpdateWorkflow, gax.WithClientMetrics(metrics))
-		callOpts.ListWorkflowRevisions = append(callOpts.ListWorkflowRevisions, gax.WithClientMetrics(metrics))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientMetrics(metrics))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientMetrics(metrics))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListWorkflows = append(client.CallOptions.ListWorkflows, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetWorkflow = append(client.CallOptions.GetWorkflow, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateWorkflow = append(client.CallOptions.CreateWorkflow, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteWorkflow = append(client.CallOptions.DeleteWorkflow, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateWorkflow = append(client.CallOptions.UpdateWorkflow, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListWorkflowRevisions = append(client.CallOptions.ListWorkflowRevisions, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -526,17 +526,17 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.ListWorkflows = append(callOpts.ListWorkflows, gax.WithClientTracing(tracing))
-		callOpts.GetWorkflow = append(callOpts.GetWorkflow, gax.WithClientTracing(tracing))
-		callOpts.CreateWorkflow = append(callOpts.CreateWorkflow, gax.WithClientTracing(tracing))
-		callOpts.DeleteWorkflow = append(callOpts.DeleteWorkflow, gax.WithClientTracing(tracing))
-		callOpts.UpdateWorkflow = append(callOpts.UpdateWorkflow, gax.WithClientTracing(tracing))
-		callOpts.ListWorkflowRevisions = append(callOpts.ListWorkflowRevisions, gax.WithClientTracing(tracing))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientTracing(tracing))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientTracing(tracing))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.ListWorkflows = append(client.CallOptions.ListWorkflows, gax.WithClientTracing(tracing))
+		client.CallOptions.GetWorkflow = append(client.CallOptions.GetWorkflow, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateWorkflow = append(client.CallOptions.CreateWorkflow, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteWorkflow = append(client.CallOptions.DeleteWorkflow, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateWorkflow = append(client.CallOptions.UpdateWorkflow, gax.WithClientTracing(tracing))
+		client.CallOptions.ListWorkflowRevisions = append(client.CallOptions.ListWorkflowRevisions, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -550,17 +550,17 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.ListWorkflows = append(callOpts.ListWorkflows, gax.WithClientLogging(logging))
-		callOpts.GetWorkflow = append(callOpts.GetWorkflow, gax.WithClientLogging(logging))
-		callOpts.CreateWorkflow = append(callOpts.CreateWorkflow, gax.WithClientLogging(logging))
-		callOpts.DeleteWorkflow = append(callOpts.DeleteWorkflow, gax.WithClientLogging(logging))
-		callOpts.UpdateWorkflow = append(callOpts.UpdateWorkflow, gax.WithClientLogging(logging))
-		callOpts.ListWorkflowRevisions = append(callOpts.ListWorkflowRevisions, gax.WithClientLogging(logging))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientLogging(logging))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientLogging(logging))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
+		client.CallOptions.ListWorkflows = append(client.CallOptions.ListWorkflows, gax.WithClientLogging(logging))
+		client.CallOptions.GetWorkflow = append(client.CallOptions.GetWorkflow, gax.WithClientLogging(logging))
+		client.CallOptions.CreateWorkflow = append(client.CallOptions.CreateWorkflow, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteWorkflow = append(client.CallOptions.DeleteWorkflow, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateWorkflow = append(client.CallOptions.UpdateWorkflow, gax.WithClientLogging(logging))
+		client.CallOptions.ListWorkflowRevisions = append(client.CallOptions.ListWorkflowRevisions, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
@@ -574,7 +574,8 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 	}
 	c.LROClient = &opClient
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRESTClientOptions() []option.ClientOption {
@@ -974,6 +975,11 @@ func (c *gRPCClient) ListOperations(ctx context.Context, req *longrunningpb.List
 // ListWorkflows lists workflows in a given project and location.
 // The default order is not specified.
 func (c *restClient) ListWorkflows(ctx context.Context, req *workflowspb.ListWorkflowsRequest, opts ...gax.CallOption) *WorkflowIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.workflows.v1.Workflows/ListWorkflows")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/workflows")
+	}
+	opts = append((*c.CallOptions).ListWorkflows[0:len((*c.CallOptions).ListWorkflows):len((*c.CallOptions).ListWorkflows)], opts...)
 	it := &WorkflowIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1016,7 +1022,10 @@ func (c *restClient) ListWorkflows(ctx context.Context, req *workflowspb.ListWor
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1026,6 +1035,7 @@ func (c *restClient) ListWorkflows(ctx context.Context, req *workflowspb.ListWor
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListWorkflows")
@@ -1161,6 +1171,7 @@ func (c *restClient) CreateWorkflow(ctx context.Context, req *workflowspb.Create
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.workflows.v1.Workflows/CreateWorkflow")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/workflows")
 	}
+	opts = append((*c.CallOptions).CreateWorkflow[0:len((*c.CallOptions).CreateWorkflow):len((*c.CallOptions).CreateWorkflow)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1229,6 +1240,7 @@ func (c *restClient) DeleteWorkflow(ctx context.Context, req *workflowspb.Delete
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.workflows.v1.Workflows/DeleteWorkflow")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/workflows/*}")
 	}
+	opts = append((*c.CallOptions).DeleteWorkflow[0:len((*c.CallOptions).DeleteWorkflow):len((*c.CallOptions).DeleteWorkflow)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1313,6 +1325,7 @@ func (c *restClient) UpdateWorkflow(ctx context.Context, req *workflowspb.Update
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.workflows.v1.Workflows/UpdateWorkflow")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{workflow.name=projects/*/locations/*/workflows/*}")
 	}
+	opts = append((*c.CallOptions).UpdateWorkflow[0:len((*c.CallOptions).UpdateWorkflow):len((*c.CallOptions).UpdateWorkflow)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1353,6 +1366,11 @@ func (c *restClient) UpdateWorkflow(ctx context.Context, req *workflowspb.Update
 
 // ListWorkflowRevisions lists revisions for a given workflow.
 func (c *restClient) ListWorkflowRevisions(ctx context.Context, req *workflowspb.ListWorkflowRevisionsRequest, opts ...gax.CallOption) *WorkflowIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.workflows.v1.Workflows/ListWorkflowRevisions")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/workflows/*}:listRevisions")
+	}
+	opts = append((*c.CallOptions).ListWorkflowRevisions[0:len((*c.CallOptions).ListWorkflowRevisions):len((*c.CallOptions).ListWorkflowRevisions)], opts...)
 	it := &WorkflowIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1389,7 +1407,10 @@ func (c *restClient) ListWorkflowRevisions(ctx context.Context, req *workflowspb
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1399,6 +1420,7 @@ func (c *restClient) ListWorkflowRevisions(ctx context.Context, req *workflowspb
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListWorkflowRevisions")
@@ -1495,6 +1517,11 @@ func (c *restClient) GetLocation(ctx context.Context, req *locationpb.GetLocatio
 
 // ListLocations lists information about the supported locations for this service.
 func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.location.Locations/ListLocations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*}/locations")
+	}
+	opts = append((*c.CallOptions).ListLocations[0:len((*c.CallOptions).ListLocations):len((*c.CallOptions).ListLocations)], opts...)
 	it := &LocationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1534,7 +1561,10 @@ func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLoca
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1544,6 +1574,7 @@ func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLoca
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListLocations")
@@ -1607,6 +1638,7 @@ func (c *restClient) DeleteOperation(ctx context.Context, req *longrunningpb.Del
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/DeleteOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/operations/*}")
 	}
+	opts = append((*c.CallOptions).DeleteOperation[0:len((*c.CallOptions).DeleteOperation):len((*c.CallOptions).DeleteOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1684,6 +1716,11 @@ func (c *restClient) GetOperation(ctx context.Context, req *longrunningpb.GetOpe
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*}/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1726,7 +1763,10 @@ func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.List
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1736,6 +1776,7 @@ func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.List
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

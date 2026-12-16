@@ -296,11 +296,11 @@ func NewIamCheckerRESTClient(ctx context.Context, opts ...option.ClientOption) (
 		return nil, err
 	}
 
-	callOpts := defaultIamCheckerRESTCallOptions()
+	client := IamCheckerClient{CallOptions: defaultIamCheckerRESTCallOptions()}
 	c := &iamCheckerRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -317,7 +317,7 @@ func NewIamCheckerRESTClient(ctx context.Context, opts ...option.ClientOption) (
 			}),
 		)
 
-		callOpts.TroubleshootIamPolicy = append(callOpts.TroubleshootIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.TroubleshootIamPolicy = append(client.CallOptions.TroubleshootIamPolicy, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -330,7 +330,7 @@ func NewIamCheckerRESTClient(ctx context.Context, opts ...option.ClientOption) (
 			}),
 		)
 
-		callOpts.TroubleshootIamPolicy = append(callOpts.TroubleshootIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.TroubleshootIamPolicy = append(client.CallOptions.TroubleshootIamPolicy, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -344,10 +344,11 @@ func NewIamCheckerRESTClient(ctx context.Context, opts ...option.ClientOption) (
 			}),
 		)
 
-		callOpts.TroubleshootIamPolicy = append(callOpts.TroubleshootIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.TroubleshootIamPolicy = append(client.CallOptions.TroubleshootIamPolicy, gax.WithClientLogging(logging))
 	}
 
-	return &IamCheckerClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultIamCheckerRESTClientOptions() []option.ClientOption {

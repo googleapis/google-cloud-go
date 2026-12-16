@@ -5471,11 +5471,11 @@ func NewAnalyticsAdminRESTClient(ctx context.Context, opts ...option.ClientOptio
 		return nil, err
 	}
 
-	callOpts := defaultAnalyticsAdminRESTCallOptions()
+	client := AnalyticsAdminClient{CallOptions: defaultAnalyticsAdminRESTCallOptions()}
 	c := &analyticsAdminRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -5492,162 +5492,162 @@ func NewAnalyticsAdminRESTClient(ctx context.Context, opts ...option.ClientOptio
 			}),
 		)
 
-		callOpts.GetAccount = append(callOpts.GetAccount, gax.WithClientMetrics(metrics))
-		callOpts.ListAccounts = append(callOpts.ListAccounts, gax.WithClientMetrics(metrics))
-		callOpts.DeleteAccount = append(callOpts.DeleteAccount, gax.WithClientMetrics(metrics))
-		callOpts.UpdateAccount = append(callOpts.UpdateAccount, gax.WithClientMetrics(metrics))
-		callOpts.ProvisionAccountTicket = append(callOpts.ProvisionAccountTicket, gax.WithClientMetrics(metrics))
-		callOpts.ListAccountSummaries = append(callOpts.ListAccountSummaries, gax.WithClientMetrics(metrics))
-		callOpts.GetProperty = append(callOpts.GetProperty, gax.WithClientMetrics(metrics))
-		callOpts.ListProperties = append(callOpts.ListProperties, gax.WithClientMetrics(metrics))
-		callOpts.CreateProperty = append(callOpts.CreateProperty, gax.WithClientMetrics(metrics))
-		callOpts.DeleteProperty = append(callOpts.DeleteProperty, gax.WithClientMetrics(metrics))
-		callOpts.UpdateProperty = append(callOpts.UpdateProperty, gax.WithClientMetrics(metrics))
-		callOpts.CreateFirebaseLink = append(callOpts.CreateFirebaseLink, gax.WithClientMetrics(metrics))
-		callOpts.DeleteFirebaseLink = append(callOpts.DeleteFirebaseLink, gax.WithClientMetrics(metrics))
-		callOpts.ListFirebaseLinks = append(callOpts.ListFirebaseLinks, gax.WithClientMetrics(metrics))
-		callOpts.GetGlobalSiteTag = append(callOpts.GetGlobalSiteTag, gax.WithClientMetrics(metrics))
-		callOpts.CreateGoogleAdsLink = append(callOpts.CreateGoogleAdsLink, gax.WithClientMetrics(metrics))
-		callOpts.UpdateGoogleAdsLink = append(callOpts.UpdateGoogleAdsLink, gax.WithClientMetrics(metrics))
-		callOpts.DeleteGoogleAdsLink = append(callOpts.DeleteGoogleAdsLink, gax.WithClientMetrics(metrics))
-		callOpts.ListGoogleAdsLinks = append(callOpts.ListGoogleAdsLinks, gax.WithClientMetrics(metrics))
-		callOpts.GetDataSharingSettings = append(callOpts.GetDataSharingSettings, gax.WithClientMetrics(metrics))
-		callOpts.GetMeasurementProtocolSecret = append(callOpts.GetMeasurementProtocolSecret, gax.WithClientMetrics(metrics))
-		callOpts.ListMeasurementProtocolSecrets = append(callOpts.ListMeasurementProtocolSecrets, gax.WithClientMetrics(metrics))
-		callOpts.CreateMeasurementProtocolSecret = append(callOpts.CreateMeasurementProtocolSecret, gax.WithClientMetrics(metrics))
-		callOpts.DeleteMeasurementProtocolSecret = append(callOpts.DeleteMeasurementProtocolSecret, gax.WithClientMetrics(metrics))
-		callOpts.UpdateMeasurementProtocolSecret = append(callOpts.UpdateMeasurementProtocolSecret, gax.WithClientMetrics(metrics))
-		callOpts.AcknowledgeUserDataCollection = append(callOpts.AcknowledgeUserDataCollection, gax.WithClientMetrics(metrics))
-		callOpts.GetSKAdNetworkConversionValueSchema = append(callOpts.GetSKAdNetworkConversionValueSchema, gax.WithClientMetrics(metrics))
-		callOpts.CreateSKAdNetworkConversionValueSchema = append(callOpts.CreateSKAdNetworkConversionValueSchema, gax.WithClientMetrics(metrics))
-		callOpts.DeleteSKAdNetworkConversionValueSchema = append(callOpts.DeleteSKAdNetworkConversionValueSchema, gax.WithClientMetrics(metrics))
-		callOpts.UpdateSKAdNetworkConversionValueSchema = append(callOpts.UpdateSKAdNetworkConversionValueSchema, gax.WithClientMetrics(metrics))
-		callOpts.ListSKAdNetworkConversionValueSchemas = append(callOpts.ListSKAdNetworkConversionValueSchemas, gax.WithClientMetrics(metrics))
-		callOpts.SearchChangeHistoryEvents = append(callOpts.SearchChangeHistoryEvents, gax.WithClientMetrics(metrics))
-		callOpts.GetGoogleSignalsSettings = append(callOpts.GetGoogleSignalsSettings, gax.WithClientMetrics(metrics))
-		callOpts.UpdateGoogleSignalsSettings = append(callOpts.UpdateGoogleSignalsSettings, gax.WithClientMetrics(metrics))
-		callOpts.CreateConversionEvent = append(callOpts.CreateConversionEvent, gax.WithClientMetrics(metrics))
-		callOpts.UpdateConversionEvent = append(callOpts.UpdateConversionEvent, gax.WithClientMetrics(metrics))
-		callOpts.GetConversionEvent = append(callOpts.GetConversionEvent, gax.WithClientMetrics(metrics))
-		callOpts.DeleteConversionEvent = append(callOpts.DeleteConversionEvent, gax.WithClientMetrics(metrics))
-		callOpts.ListConversionEvents = append(callOpts.ListConversionEvents, gax.WithClientMetrics(metrics))
-		callOpts.CreateKeyEvent = append(callOpts.CreateKeyEvent, gax.WithClientMetrics(metrics))
-		callOpts.UpdateKeyEvent = append(callOpts.UpdateKeyEvent, gax.WithClientMetrics(metrics))
-		callOpts.GetKeyEvent = append(callOpts.GetKeyEvent, gax.WithClientMetrics(metrics))
-		callOpts.DeleteKeyEvent = append(callOpts.DeleteKeyEvent, gax.WithClientMetrics(metrics))
-		callOpts.ListKeyEvents = append(callOpts.ListKeyEvents, gax.WithClientMetrics(metrics))
-		callOpts.GetDisplayVideo360AdvertiserLink = append(callOpts.GetDisplayVideo360AdvertiserLink, gax.WithClientMetrics(metrics))
-		callOpts.ListDisplayVideo360AdvertiserLinks = append(callOpts.ListDisplayVideo360AdvertiserLinks, gax.WithClientMetrics(metrics))
-		callOpts.CreateDisplayVideo360AdvertiserLink = append(callOpts.CreateDisplayVideo360AdvertiserLink, gax.WithClientMetrics(metrics))
-		callOpts.DeleteDisplayVideo360AdvertiserLink = append(callOpts.DeleteDisplayVideo360AdvertiserLink, gax.WithClientMetrics(metrics))
-		callOpts.UpdateDisplayVideo360AdvertiserLink = append(callOpts.UpdateDisplayVideo360AdvertiserLink, gax.WithClientMetrics(metrics))
-		callOpts.GetDisplayVideo360AdvertiserLinkProposal = append(callOpts.GetDisplayVideo360AdvertiserLinkProposal, gax.WithClientMetrics(metrics))
-		callOpts.ListDisplayVideo360AdvertiserLinkProposals = append(callOpts.ListDisplayVideo360AdvertiserLinkProposals, gax.WithClientMetrics(metrics))
-		callOpts.CreateDisplayVideo360AdvertiserLinkProposal = append(callOpts.CreateDisplayVideo360AdvertiserLinkProposal, gax.WithClientMetrics(metrics))
-		callOpts.DeleteDisplayVideo360AdvertiserLinkProposal = append(callOpts.DeleteDisplayVideo360AdvertiserLinkProposal, gax.WithClientMetrics(metrics))
-		callOpts.ApproveDisplayVideo360AdvertiserLinkProposal = append(callOpts.ApproveDisplayVideo360AdvertiserLinkProposal, gax.WithClientMetrics(metrics))
-		callOpts.CancelDisplayVideo360AdvertiserLinkProposal = append(callOpts.CancelDisplayVideo360AdvertiserLinkProposal, gax.WithClientMetrics(metrics))
-		callOpts.CreateCustomDimension = append(callOpts.CreateCustomDimension, gax.WithClientMetrics(metrics))
-		callOpts.UpdateCustomDimension = append(callOpts.UpdateCustomDimension, gax.WithClientMetrics(metrics))
-		callOpts.ListCustomDimensions = append(callOpts.ListCustomDimensions, gax.WithClientMetrics(metrics))
-		callOpts.ArchiveCustomDimension = append(callOpts.ArchiveCustomDimension, gax.WithClientMetrics(metrics))
-		callOpts.GetCustomDimension = append(callOpts.GetCustomDimension, gax.WithClientMetrics(metrics))
-		callOpts.CreateCustomMetric = append(callOpts.CreateCustomMetric, gax.WithClientMetrics(metrics))
-		callOpts.UpdateCustomMetric = append(callOpts.UpdateCustomMetric, gax.WithClientMetrics(metrics))
-		callOpts.ListCustomMetrics = append(callOpts.ListCustomMetrics, gax.WithClientMetrics(metrics))
-		callOpts.ArchiveCustomMetric = append(callOpts.ArchiveCustomMetric, gax.WithClientMetrics(metrics))
-		callOpts.GetCustomMetric = append(callOpts.GetCustomMetric, gax.WithClientMetrics(metrics))
-		callOpts.GetDataRetentionSettings = append(callOpts.GetDataRetentionSettings, gax.WithClientMetrics(metrics))
-		callOpts.UpdateDataRetentionSettings = append(callOpts.UpdateDataRetentionSettings, gax.WithClientMetrics(metrics))
-		callOpts.CreateDataStream = append(callOpts.CreateDataStream, gax.WithClientMetrics(metrics))
-		callOpts.DeleteDataStream = append(callOpts.DeleteDataStream, gax.WithClientMetrics(metrics))
-		callOpts.UpdateDataStream = append(callOpts.UpdateDataStream, gax.WithClientMetrics(metrics))
-		callOpts.ListDataStreams = append(callOpts.ListDataStreams, gax.WithClientMetrics(metrics))
-		callOpts.GetDataStream = append(callOpts.GetDataStream, gax.WithClientMetrics(metrics))
-		callOpts.GetAudience = append(callOpts.GetAudience, gax.WithClientMetrics(metrics))
-		callOpts.ListAudiences = append(callOpts.ListAudiences, gax.WithClientMetrics(metrics))
-		callOpts.CreateAudience = append(callOpts.CreateAudience, gax.WithClientMetrics(metrics))
-		callOpts.UpdateAudience = append(callOpts.UpdateAudience, gax.WithClientMetrics(metrics))
-		callOpts.ArchiveAudience = append(callOpts.ArchiveAudience, gax.WithClientMetrics(metrics))
-		callOpts.GetSearchAds360Link = append(callOpts.GetSearchAds360Link, gax.WithClientMetrics(metrics))
-		callOpts.ListSearchAds360Links = append(callOpts.ListSearchAds360Links, gax.WithClientMetrics(metrics))
-		callOpts.CreateSearchAds360Link = append(callOpts.CreateSearchAds360Link, gax.WithClientMetrics(metrics))
-		callOpts.DeleteSearchAds360Link = append(callOpts.DeleteSearchAds360Link, gax.WithClientMetrics(metrics))
-		callOpts.UpdateSearchAds360Link = append(callOpts.UpdateSearchAds360Link, gax.WithClientMetrics(metrics))
-		callOpts.GetAttributionSettings = append(callOpts.GetAttributionSettings, gax.WithClientMetrics(metrics))
-		callOpts.UpdateAttributionSettings = append(callOpts.UpdateAttributionSettings, gax.WithClientMetrics(metrics))
-		callOpts.RunAccessReport = append(callOpts.RunAccessReport, gax.WithClientMetrics(metrics))
-		callOpts.CreateAccessBinding = append(callOpts.CreateAccessBinding, gax.WithClientMetrics(metrics))
-		callOpts.GetAccessBinding = append(callOpts.GetAccessBinding, gax.WithClientMetrics(metrics))
-		callOpts.UpdateAccessBinding = append(callOpts.UpdateAccessBinding, gax.WithClientMetrics(metrics))
-		callOpts.DeleteAccessBinding = append(callOpts.DeleteAccessBinding, gax.WithClientMetrics(metrics))
-		callOpts.ListAccessBindings = append(callOpts.ListAccessBindings, gax.WithClientMetrics(metrics))
-		callOpts.BatchCreateAccessBindings = append(callOpts.BatchCreateAccessBindings, gax.WithClientMetrics(metrics))
-		callOpts.BatchGetAccessBindings = append(callOpts.BatchGetAccessBindings, gax.WithClientMetrics(metrics))
-		callOpts.BatchUpdateAccessBindings = append(callOpts.BatchUpdateAccessBindings, gax.WithClientMetrics(metrics))
-		callOpts.BatchDeleteAccessBindings = append(callOpts.BatchDeleteAccessBindings, gax.WithClientMetrics(metrics))
-		callOpts.GetExpandedDataSet = append(callOpts.GetExpandedDataSet, gax.WithClientMetrics(metrics))
-		callOpts.ListExpandedDataSets = append(callOpts.ListExpandedDataSets, gax.WithClientMetrics(metrics))
-		callOpts.CreateExpandedDataSet = append(callOpts.CreateExpandedDataSet, gax.WithClientMetrics(metrics))
-		callOpts.UpdateExpandedDataSet = append(callOpts.UpdateExpandedDataSet, gax.WithClientMetrics(metrics))
-		callOpts.DeleteExpandedDataSet = append(callOpts.DeleteExpandedDataSet, gax.WithClientMetrics(metrics))
-		callOpts.GetChannelGroup = append(callOpts.GetChannelGroup, gax.WithClientMetrics(metrics))
-		callOpts.ListChannelGroups = append(callOpts.ListChannelGroups, gax.WithClientMetrics(metrics))
-		callOpts.CreateChannelGroup = append(callOpts.CreateChannelGroup, gax.WithClientMetrics(metrics))
-		callOpts.UpdateChannelGroup = append(callOpts.UpdateChannelGroup, gax.WithClientMetrics(metrics))
-		callOpts.DeleteChannelGroup = append(callOpts.DeleteChannelGroup, gax.WithClientMetrics(metrics))
-		callOpts.CreateBigQueryLink = append(callOpts.CreateBigQueryLink, gax.WithClientMetrics(metrics))
-		callOpts.GetBigQueryLink = append(callOpts.GetBigQueryLink, gax.WithClientMetrics(metrics))
-		callOpts.ListBigQueryLinks = append(callOpts.ListBigQueryLinks, gax.WithClientMetrics(metrics))
-		callOpts.DeleteBigQueryLink = append(callOpts.DeleteBigQueryLink, gax.WithClientMetrics(metrics))
-		callOpts.UpdateBigQueryLink = append(callOpts.UpdateBigQueryLink, gax.WithClientMetrics(metrics))
-		callOpts.GetEnhancedMeasurementSettings = append(callOpts.GetEnhancedMeasurementSettings, gax.WithClientMetrics(metrics))
-		callOpts.UpdateEnhancedMeasurementSettings = append(callOpts.UpdateEnhancedMeasurementSettings, gax.WithClientMetrics(metrics))
-		callOpts.GetAdSenseLink = append(callOpts.GetAdSenseLink, gax.WithClientMetrics(metrics))
-		callOpts.CreateAdSenseLink = append(callOpts.CreateAdSenseLink, gax.WithClientMetrics(metrics))
-		callOpts.DeleteAdSenseLink = append(callOpts.DeleteAdSenseLink, gax.WithClientMetrics(metrics))
-		callOpts.ListAdSenseLinks = append(callOpts.ListAdSenseLinks, gax.WithClientMetrics(metrics))
-		callOpts.GetEventCreateRule = append(callOpts.GetEventCreateRule, gax.WithClientMetrics(metrics))
-		callOpts.ListEventCreateRules = append(callOpts.ListEventCreateRules, gax.WithClientMetrics(metrics))
-		callOpts.CreateEventCreateRule = append(callOpts.CreateEventCreateRule, gax.WithClientMetrics(metrics))
-		callOpts.UpdateEventCreateRule = append(callOpts.UpdateEventCreateRule, gax.WithClientMetrics(metrics))
-		callOpts.DeleteEventCreateRule = append(callOpts.DeleteEventCreateRule, gax.WithClientMetrics(metrics))
-		callOpts.GetEventEditRule = append(callOpts.GetEventEditRule, gax.WithClientMetrics(metrics))
-		callOpts.ListEventEditRules = append(callOpts.ListEventEditRules, gax.WithClientMetrics(metrics))
-		callOpts.CreateEventEditRule = append(callOpts.CreateEventEditRule, gax.WithClientMetrics(metrics))
-		callOpts.UpdateEventEditRule = append(callOpts.UpdateEventEditRule, gax.WithClientMetrics(metrics))
-		callOpts.DeleteEventEditRule = append(callOpts.DeleteEventEditRule, gax.WithClientMetrics(metrics))
-		callOpts.ReorderEventEditRules = append(callOpts.ReorderEventEditRules, gax.WithClientMetrics(metrics))
-		callOpts.UpdateDataRedactionSettings = append(callOpts.UpdateDataRedactionSettings, gax.WithClientMetrics(metrics))
-		callOpts.GetDataRedactionSettings = append(callOpts.GetDataRedactionSettings, gax.WithClientMetrics(metrics))
-		callOpts.GetCalculatedMetric = append(callOpts.GetCalculatedMetric, gax.WithClientMetrics(metrics))
-		callOpts.CreateCalculatedMetric = append(callOpts.CreateCalculatedMetric, gax.WithClientMetrics(metrics))
-		callOpts.ListCalculatedMetrics = append(callOpts.ListCalculatedMetrics, gax.WithClientMetrics(metrics))
-		callOpts.UpdateCalculatedMetric = append(callOpts.UpdateCalculatedMetric, gax.WithClientMetrics(metrics))
-		callOpts.DeleteCalculatedMetric = append(callOpts.DeleteCalculatedMetric, gax.WithClientMetrics(metrics))
-		callOpts.CreateRollupProperty = append(callOpts.CreateRollupProperty, gax.WithClientMetrics(metrics))
-		callOpts.GetRollupPropertySourceLink = append(callOpts.GetRollupPropertySourceLink, gax.WithClientMetrics(metrics))
-		callOpts.ListRollupPropertySourceLinks = append(callOpts.ListRollupPropertySourceLinks, gax.WithClientMetrics(metrics))
-		callOpts.CreateRollupPropertySourceLink = append(callOpts.CreateRollupPropertySourceLink, gax.WithClientMetrics(metrics))
-		callOpts.DeleteRollupPropertySourceLink = append(callOpts.DeleteRollupPropertySourceLink, gax.WithClientMetrics(metrics))
-		callOpts.ProvisionSubproperty = append(callOpts.ProvisionSubproperty, gax.WithClientMetrics(metrics))
-		callOpts.CreateSubpropertyEventFilter = append(callOpts.CreateSubpropertyEventFilter, gax.WithClientMetrics(metrics))
-		callOpts.GetSubpropertyEventFilter = append(callOpts.GetSubpropertyEventFilter, gax.WithClientMetrics(metrics))
-		callOpts.ListSubpropertyEventFilters = append(callOpts.ListSubpropertyEventFilters, gax.WithClientMetrics(metrics))
-		callOpts.UpdateSubpropertyEventFilter = append(callOpts.UpdateSubpropertyEventFilter, gax.WithClientMetrics(metrics))
-		callOpts.DeleteSubpropertyEventFilter = append(callOpts.DeleteSubpropertyEventFilter, gax.WithClientMetrics(metrics))
-		callOpts.CreateReportingDataAnnotation = append(callOpts.CreateReportingDataAnnotation, gax.WithClientMetrics(metrics))
-		callOpts.GetReportingDataAnnotation = append(callOpts.GetReportingDataAnnotation, gax.WithClientMetrics(metrics))
-		callOpts.ListReportingDataAnnotations = append(callOpts.ListReportingDataAnnotations, gax.WithClientMetrics(metrics))
-		callOpts.UpdateReportingDataAnnotation = append(callOpts.UpdateReportingDataAnnotation, gax.WithClientMetrics(metrics))
-		callOpts.DeleteReportingDataAnnotation = append(callOpts.DeleteReportingDataAnnotation, gax.WithClientMetrics(metrics))
-		callOpts.SubmitUserDeletion = append(callOpts.SubmitUserDeletion, gax.WithClientMetrics(metrics))
-		callOpts.ListSubpropertySyncConfigs = append(callOpts.ListSubpropertySyncConfigs, gax.WithClientMetrics(metrics))
-		callOpts.UpdateSubpropertySyncConfig = append(callOpts.UpdateSubpropertySyncConfig, gax.WithClientMetrics(metrics))
-		callOpts.GetSubpropertySyncConfig = append(callOpts.GetSubpropertySyncConfig, gax.WithClientMetrics(metrics))
-		callOpts.GetReportingIdentitySettings = append(callOpts.GetReportingIdentitySettings, gax.WithClientMetrics(metrics))
-		callOpts.UpdateReportingIdentitySettings = append(callOpts.UpdateReportingIdentitySettings, gax.WithClientMetrics(metrics))
-		callOpts.GetUserProvidedDataSettings = append(callOpts.GetUserProvidedDataSettings, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetAccount = append(client.CallOptions.GetAccount, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListAccounts = append(client.CallOptions.ListAccounts, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteAccount = append(client.CallOptions.DeleteAccount, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateAccount = append(client.CallOptions.UpdateAccount, gax.WithClientMetrics(metrics))
+		client.CallOptions.ProvisionAccountTicket = append(client.CallOptions.ProvisionAccountTicket, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListAccountSummaries = append(client.CallOptions.ListAccountSummaries, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetProperty = append(client.CallOptions.GetProperty, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListProperties = append(client.CallOptions.ListProperties, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateProperty = append(client.CallOptions.CreateProperty, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteProperty = append(client.CallOptions.DeleteProperty, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateProperty = append(client.CallOptions.UpdateProperty, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateFirebaseLink = append(client.CallOptions.CreateFirebaseLink, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteFirebaseLink = append(client.CallOptions.DeleteFirebaseLink, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListFirebaseLinks = append(client.CallOptions.ListFirebaseLinks, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetGlobalSiteTag = append(client.CallOptions.GetGlobalSiteTag, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateGoogleAdsLink = append(client.CallOptions.CreateGoogleAdsLink, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateGoogleAdsLink = append(client.CallOptions.UpdateGoogleAdsLink, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteGoogleAdsLink = append(client.CallOptions.DeleteGoogleAdsLink, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListGoogleAdsLinks = append(client.CallOptions.ListGoogleAdsLinks, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetDataSharingSettings = append(client.CallOptions.GetDataSharingSettings, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetMeasurementProtocolSecret = append(client.CallOptions.GetMeasurementProtocolSecret, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListMeasurementProtocolSecrets = append(client.CallOptions.ListMeasurementProtocolSecrets, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateMeasurementProtocolSecret = append(client.CallOptions.CreateMeasurementProtocolSecret, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteMeasurementProtocolSecret = append(client.CallOptions.DeleteMeasurementProtocolSecret, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateMeasurementProtocolSecret = append(client.CallOptions.UpdateMeasurementProtocolSecret, gax.WithClientMetrics(metrics))
+		client.CallOptions.AcknowledgeUserDataCollection = append(client.CallOptions.AcknowledgeUserDataCollection, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetSKAdNetworkConversionValueSchema = append(client.CallOptions.GetSKAdNetworkConversionValueSchema, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateSKAdNetworkConversionValueSchema = append(client.CallOptions.CreateSKAdNetworkConversionValueSchema, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteSKAdNetworkConversionValueSchema = append(client.CallOptions.DeleteSKAdNetworkConversionValueSchema, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateSKAdNetworkConversionValueSchema = append(client.CallOptions.UpdateSKAdNetworkConversionValueSchema, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListSKAdNetworkConversionValueSchemas = append(client.CallOptions.ListSKAdNetworkConversionValueSchemas, gax.WithClientMetrics(metrics))
+		client.CallOptions.SearchChangeHistoryEvents = append(client.CallOptions.SearchChangeHistoryEvents, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetGoogleSignalsSettings = append(client.CallOptions.GetGoogleSignalsSettings, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateGoogleSignalsSettings = append(client.CallOptions.UpdateGoogleSignalsSettings, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateConversionEvent = append(client.CallOptions.CreateConversionEvent, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateConversionEvent = append(client.CallOptions.UpdateConversionEvent, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetConversionEvent = append(client.CallOptions.GetConversionEvent, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteConversionEvent = append(client.CallOptions.DeleteConversionEvent, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListConversionEvents = append(client.CallOptions.ListConversionEvents, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateKeyEvent = append(client.CallOptions.CreateKeyEvent, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateKeyEvent = append(client.CallOptions.UpdateKeyEvent, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetKeyEvent = append(client.CallOptions.GetKeyEvent, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteKeyEvent = append(client.CallOptions.DeleteKeyEvent, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListKeyEvents = append(client.CallOptions.ListKeyEvents, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetDisplayVideo360AdvertiserLink = append(client.CallOptions.GetDisplayVideo360AdvertiserLink, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListDisplayVideo360AdvertiserLinks = append(client.CallOptions.ListDisplayVideo360AdvertiserLinks, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateDisplayVideo360AdvertiserLink = append(client.CallOptions.CreateDisplayVideo360AdvertiserLink, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteDisplayVideo360AdvertiserLink = append(client.CallOptions.DeleteDisplayVideo360AdvertiserLink, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateDisplayVideo360AdvertiserLink = append(client.CallOptions.UpdateDisplayVideo360AdvertiserLink, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetDisplayVideo360AdvertiserLinkProposal = append(client.CallOptions.GetDisplayVideo360AdvertiserLinkProposal, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListDisplayVideo360AdvertiserLinkProposals = append(client.CallOptions.ListDisplayVideo360AdvertiserLinkProposals, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateDisplayVideo360AdvertiserLinkProposal = append(client.CallOptions.CreateDisplayVideo360AdvertiserLinkProposal, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteDisplayVideo360AdvertiserLinkProposal = append(client.CallOptions.DeleteDisplayVideo360AdvertiserLinkProposal, gax.WithClientMetrics(metrics))
+		client.CallOptions.ApproveDisplayVideo360AdvertiserLinkProposal = append(client.CallOptions.ApproveDisplayVideo360AdvertiserLinkProposal, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelDisplayVideo360AdvertiserLinkProposal = append(client.CallOptions.CancelDisplayVideo360AdvertiserLinkProposal, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateCustomDimension = append(client.CallOptions.CreateCustomDimension, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateCustomDimension = append(client.CallOptions.UpdateCustomDimension, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListCustomDimensions = append(client.CallOptions.ListCustomDimensions, gax.WithClientMetrics(metrics))
+		client.CallOptions.ArchiveCustomDimension = append(client.CallOptions.ArchiveCustomDimension, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetCustomDimension = append(client.CallOptions.GetCustomDimension, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateCustomMetric = append(client.CallOptions.CreateCustomMetric, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateCustomMetric = append(client.CallOptions.UpdateCustomMetric, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListCustomMetrics = append(client.CallOptions.ListCustomMetrics, gax.WithClientMetrics(metrics))
+		client.CallOptions.ArchiveCustomMetric = append(client.CallOptions.ArchiveCustomMetric, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetCustomMetric = append(client.CallOptions.GetCustomMetric, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetDataRetentionSettings = append(client.CallOptions.GetDataRetentionSettings, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateDataRetentionSettings = append(client.CallOptions.UpdateDataRetentionSettings, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateDataStream = append(client.CallOptions.CreateDataStream, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteDataStream = append(client.CallOptions.DeleteDataStream, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateDataStream = append(client.CallOptions.UpdateDataStream, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListDataStreams = append(client.CallOptions.ListDataStreams, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetDataStream = append(client.CallOptions.GetDataStream, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetAudience = append(client.CallOptions.GetAudience, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListAudiences = append(client.CallOptions.ListAudiences, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateAudience = append(client.CallOptions.CreateAudience, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateAudience = append(client.CallOptions.UpdateAudience, gax.WithClientMetrics(metrics))
+		client.CallOptions.ArchiveAudience = append(client.CallOptions.ArchiveAudience, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetSearchAds360Link = append(client.CallOptions.GetSearchAds360Link, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListSearchAds360Links = append(client.CallOptions.ListSearchAds360Links, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateSearchAds360Link = append(client.CallOptions.CreateSearchAds360Link, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteSearchAds360Link = append(client.CallOptions.DeleteSearchAds360Link, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateSearchAds360Link = append(client.CallOptions.UpdateSearchAds360Link, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetAttributionSettings = append(client.CallOptions.GetAttributionSettings, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateAttributionSettings = append(client.CallOptions.UpdateAttributionSettings, gax.WithClientMetrics(metrics))
+		client.CallOptions.RunAccessReport = append(client.CallOptions.RunAccessReport, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateAccessBinding = append(client.CallOptions.CreateAccessBinding, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetAccessBinding = append(client.CallOptions.GetAccessBinding, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateAccessBinding = append(client.CallOptions.UpdateAccessBinding, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteAccessBinding = append(client.CallOptions.DeleteAccessBinding, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListAccessBindings = append(client.CallOptions.ListAccessBindings, gax.WithClientMetrics(metrics))
+		client.CallOptions.BatchCreateAccessBindings = append(client.CallOptions.BatchCreateAccessBindings, gax.WithClientMetrics(metrics))
+		client.CallOptions.BatchGetAccessBindings = append(client.CallOptions.BatchGetAccessBindings, gax.WithClientMetrics(metrics))
+		client.CallOptions.BatchUpdateAccessBindings = append(client.CallOptions.BatchUpdateAccessBindings, gax.WithClientMetrics(metrics))
+		client.CallOptions.BatchDeleteAccessBindings = append(client.CallOptions.BatchDeleteAccessBindings, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetExpandedDataSet = append(client.CallOptions.GetExpandedDataSet, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListExpandedDataSets = append(client.CallOptions.ListExpandedDataSets, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateExpandedDataSet = append(client.CallOptions.CreateExpandedDataSet, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateExpandedDataSet = append(client.CallOptions.UpdateExpandedDataSet, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteExpandedDataSet = append(client.CallOptions.DeleteExpandedDataSet, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetChannelGroup = append(client.CallOptions.GetChannelGroup, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListChannelGroups = append(client.CallOptions.ListChannelGroups, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateChannelGroup = append(client.CallOptions.CreateChannelGroup, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateChannelGroup = append(client.CallOptions.UpdateChannelGroup, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteChannelGroup = append(client.CallOptions.DeleteChannelGroup, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateBigQueryLink = append(client.CallOptions.CreateBigQueryLink, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetBigQueryLink = append(client.CallOptions.GetBigQueryLink, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListBigQueryLinks = append(client.CallOptions.ListBigQueryLinks, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteBigQueryLink = append(client.CallOptions.DeleteBigQueryLink, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateBigQueryLink = append(client.CallOptions.UpdateBigQueryLink, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetEnhancedMeasurementSettings = append(client.CallOptions.GetEnhancedMeasurementSettings, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateEnhancedMeasurementSettings = append(client.CallOptions.UpdateEnhancedMeasurementSettings, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetAdSenseLink = append(client.CallOptions.GetAdSenseLink, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateAdSenseLink = append(client.CallOptions.CreateAdSenseLink, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteAdSenseLink = append(client.CallOptions.DeleteAdSenseLink, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListAdSenseLinks = append(client.CallOptions.ListAdSenseLinks, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetEventCreateRule = append(client.CallOptions.GetEventCreateRule, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListEventCreateRules = append(client.CallOptions.ListEventCreateRules, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateEventCreateRule = append(client.CallOptions.CreateEventCreateRule, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateEventCreateRule = append(client.CallOptions.UpdateEventCreateRule, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteEventCreateRule = append(client.CallOptions.DeleteEventCreateRule, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetEventEditRule = append(client.CallOptions.GetEventEditRule, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListEventEditRules = append(client.CallOptions.ListEventEditRules, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateEventEditRule = append(client.CallOptions.CreateEventEditRule, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateEventEditRule = append(client.CallOptions.UpdateEventEditRule, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteEventEditRule = append(client.CallOptions.DeleteEventEditRule, gax.WithClientMetrics(metrics))
+		client.CallOptions.ReorderEventEditRules = append(client.CallOptions.ReorderEventEditRules, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateDataRedactionSettings = append(client.CallOptions.UpdateDataRedactionSettings, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetDataRedactionSettings = append(client.CallOptions.GetDataRedactionSettings, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetCalculatedMetric = append(client.CallOptions.GetCalculatedMetric, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateCalculatedMetric = append(client.CallOptions.CreateCalculatedMetric, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListCalculatedMetrics = append(client.CallOptions.ListCalculatedMetrics, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateCalculatedMetric = append(client.CallOptions.UpdateCalculatedMetric, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteCalculatedMetric = append(client.CallOptions.DeleteCalculatedMetric, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateRollupProperty = append(client.CallOptions.CreateRollupProperty, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetRollupPropertySourceLink = append(client.CallOptions.GetRollupPropertySourceLink, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListRollupPropertySourceLinks = append(client.CallOptions.ListRollupPropertySourceLinks, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateRollupPropertySourceLink = append(client.CallOptions.CreateRollupPropertySourceLink, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteRollupPropertySourceLink = append(client.CallOptions.DeleteRollupPropertySourceLink, gax.WithClientMetrics(metrics))
+		client.CallOptions.ProvisionSubproperty = append(client.CallOptions.ProvisionSubproperty, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateSubpropertyEventFilter = append(client.CallOptions.CreateSubpropertyEventFilter, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetSubpropertyEventFilter = append(client.CallOptions.GetSubpropertyEventFilter, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListSubpropertyEventFilters = append(client.CallOptions.ListSubpropertyEventFilters, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateSubpropertyEventFilter = append(client.CallOptions.UpdateSubpropertyEventFilter, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteSubpropertyEventFilter = append(client.CallOptions.DeleteSubpropertyEventFilter, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateReportingDataAnnotation = append(client.CallOptions.CreateReportingDataAnnotation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetReportingDataAnnotation = append(client.CallOptions.GetReportingDataAnnotation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListReportingDataAnnotations = append(client.CallOptions.ListReportingDataAnnotations, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateReportingDataAnnotation = append(client.CallOptions.UpdateReportingDataAnnotation, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteReportingDataAnnotation = append(client.CallOptions.DeleteReportingDataAnnotation, gax.WithClientMetrics(metrics))
+		client.CallOptions.SubmitUserDeletion = append(client.CallOptions.SubmitUserDeletion, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListSubpropertySyncConfigs = append(client.CallOptions.ListSubpropertySyncConfigs, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateSubpropertySyncConfig = append(client.CallOptions.UpdateSubpropertySyncConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetSubpropertySyncConfig = append(client.CallOptions.GetSubpropertySyncConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetReportingIdentitySettings = append(client.CallOptions.GetReportingIdentitySettings, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateReportingIdentitySettings = append(client.CallOptions.UpdateReportingIdentitySettings, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetUserProvidedDataSettings = append(client.CallOptions.GetUserProvidedDataSettings, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -5660,162 +5660,162 @@ func NewAnalyticsAdminRESTClient(ctx context.Context, opts ...option.ClientOptio
 			}),
 		)
 
-		callOpts.GetAccount = append(callOpts.GetAccount, gax.WithClientTracing(tracing))
-		callOpts.ListAccounts = append(callOpts.ListAccounts, gax.WithClientTracing(tracing))
-		callOpts.DeleteAccount = append(callOpts.DeleteAccount, gax.WithClientTracing(tracing))
-		callOpts.UpdateAccount = append(callOpts.UpdateAccount, gax.WithClientTracing(tracing))
-		callOpts.ProvisionAccountTicket = append(callOpts.ProvisionAccountTicket, gax.WithClientTracing(tracing))
-		callOpts.ListAccountSummaries = append(callOpts.ListAccountSummaries, gax.WithClientTracing(tracing))
-		callOpts.GetProperty = append(callOpts.GetProperty, gax.WithClientTracing(tracing))
-		callOpts.ListProperties = append(callOpts.ListProperties, gax.WithClientTracing(tracing))
-		callOpts.CreateProperty = append(callOpts.CreateProperty, gax.WithClientTracing(tracing))
-		callOpts.DeleteProperty = append(callOpts.DeleteProperty, gax.WithClientTracing(tracing))
-		callOpts.UpdateProperty = append(callOpts.UpdateProperty, gax.WithClientTracing(tracing))
-		callOpts.CreateFirebaseLink = append(callOpts.CreateFirebaseLink, gax.WithClientTracing(tracing))
-		callOpts.DeleteFirebaseLink = append(callOpts.DeleteFirebaseLink, gax.WithClientTracing(tracing))
-		callOpts.ListFirebaseLinks = append(callOpts.ListFirebaseLinks, gax.WithClientTracing(tracing))
-		callOpts.GetGlobalSiteTag = append(callOpts.GetGlobalSiteTag, gax.WithClientTracing(tracing))
-		callOpts.CreateGoogleAdsLink = append(callOpts.CreateGoogleAdsLink, gax.WithClientTracing(tracing))
-		callOpts.UpdateGoogleAdsLink = append(callOpts.UpdateGoogleAdsLink, gax.WithClientTracing(tracing))
-		callOpts.DeleteGoogleAdsLink = append(callOpts.DeleteGoogleAdsLink, gax.WithClientTracing(tracing))
-		callOpts.ListGoogleAdsLinks = append(callOpts.ListGoogleAdsLinks, gax.WithClientTracing(tracing))
-		callOpts.GetDataSharingSettings = append(callOpts.GetDataSharingSettings, gax.WithClientTracing(tracing))
-		callOpts.GetMeasurementProtocolSecret = append(callOpts.GetMeasurementProtocolSecret, gax.WithClientTracing(tracing))
-		callOpts.ListMeasurementProtocolSecrets = append(callOpts.ListMeasurementProtocolSecrets, gax.WithClientTracing(tracing))
-		callOpts.CreateMeasurementProtocolSecret = append(callOpts.CreateMeasurementProtocolSecret, gax.WithClientTracing(tracing))
-		callOpts.DeleteMeasurementProtocolSecret = append(callOpts.DeleteMeasurementProtocolSecret, gax.WithClientTracing(tracing))
-		callOpts.UpdateMeasurementProtocolSecret = append(callOpts.UpdateMeasurementProtocolSecret, gax.WithClientTracing(tracing))
-		callOpts.AcknowledgeUserDataCollection = append(callOpts.AcknowledgeUserDataCollection, gax.WithClientTracing(tracing))
-		callOpts.GetSKAdNetworkConversionValueSchema = append(callOpts.GetSKAdNetworkConversionValueSchema, gax.WithClientTracing(tracing))
-		callOpts.CreateSKAdNetworkConversionValueSchema = append(callOpts.CreateSKAdNetworkConversionValueSchema, gax.WithClientTracing(tracing))
-		callOpts.DeleteSKAdNetworkConversionValueSchema = append(callOpts.DeleteSKAdNetworkConversionValueSchema, gax.WithClientTracing(tracing))
-		callOpts.UpdateSKAdNetworkConversionValueSchema = append(callOpts.UpdateSKAdNetworkConversionValueSchema, gax.WithClientTracing(tracing))
-		callOpts.ListSKAdNetworkConversionValueSchemas = append(callOpts.ListSKAdNetworkConversionValueSchemas, gax.WithClientTracing(tracing))
-		callOpts.SearchChangeHistoryEvents = append(callOpts.SearchChangeHistoryEvents, gax.WithClientTracing(tracing))
-		callOpts.GetGoogleSignalsSettings = append(callOpts.GetGoogleSignalsSettings, gax.WithClientTracing(tracing))
-		callOpts.UpdateGoogleSignalsSettings = append(callOpts.UpdateGoogleSignalsSettings, gax.WithClientTracing(tracing))
-		callOpts.CreateConversionEvent = append(callOpts.CreateConversionEvent, gax.WithClientTracing(tracing))
-		callOpts.UpdateConversionEvent = append(callOpts.UpdateConversionEvent, gax.WithClientTracing(tracing))
-		callOpts.GetConversionEvent = append(callOpts.GetConversionEvent, gax.WithClientTracing(tracing))
-		callOpts.DeleteConversionEvent = append(callOpts.DeleteConversionEvent, gax.WithClientTracing(tracing))
-		callOpts.ListConversionEvents = append(callOpts.ListConversionEvents, gax.WithClientTracing(tracing))
-		callOpts.CreateKeyEvent = append(callOpts.CreateKeyEvent, gax.WithClientTracing(tracing))
-		callOpts.UpdateKeyEvent = append(callOpts.UpdateKeyEvent, gax.WithClientTracing(tracing))
-		callOpts.GetKeyEvent = append(callOpts.GetKeyEvent, gax.WithClientTracing(tracing))
-		callOpts.DeleteKeyEvent = append(callOpts.DeleteKeyEvent, gax.WithClientTracing(tracing))
-		callOpts.ListKeyEvents = append(callOpts.ListKeyEvents, gax.WithClientTracing(tracing))
-		callOpts.GetDisplayVideo360AdvertiserLink = append(callOpts.GetDisplayVideo360AdvertiserLink, gax.WithClientTracing(tracing))
-		callOpts.ListDisplayVideo360AdvertiserLinks = append(callOpts.ListDisplayVideo360AdvertiserLinks, gax.WithClientTracing(tracing))
-		callOpts.CreateDisplayVideo360AdvertiserLink = append(callOpts.CreateDisplayVideo360AdvertiserLink, gax.WithClientTracing(tracing))
-		callOpts.DeleteDisplayVideo360AdvertiserLink = append(callOpts.DeleteDisplayVideo360AdvertiserLink, gax.WithClientTracing(tracing))
-		callOpts.UpdateDisplayVideo360AdvertiserLink = append(callOpts.UpdateDisplayVideo360AdvertiserLink, gax.WithClientTracing(tracing))
-		callOpts.GetDisplayVideo360AdvertiserLinkProposal = append(callOpts.GetDisplayVideo360AdvertiserLinkProposal, gax.WithClientTracing(tracing))
-		callOpts.ListDisplayVideo360AdvertiserLinkProposals = append(callOpts.ListDisplayVideo360AdvertiserLinkProposals, gax.WithClientTracing(tracing))
-		callOpts.CreateDisplayVideo360AdvertiserLinkProposal = append(callOpts.CreateDisplayVideo360AdvertiserLinkProposal, gax.WithClientTracing(tracing))
-		callOpts.DeleteDisplayVideo360AdvertiserLinkProposal = append(callOpts.DeleteDisplayVideo360AdvertiserLinkProposal, gax.WithClientTracing(tracing))
-		callOpts.ApproveDisplayVideo360AdvertiserLinkProposal = append(callOpts.ApproveDisplayVideo360AdvertiserLinkProposal, gax.WithClientTracing(tracing))
-		callOpts.CancelDisplayVideo360AdvertiserLinkProposal = append(callOpts.CancelDisplayVideo360AdvertiserLinkProposal, gax.WithClientTracing(tracing))
-		callOpts.CreateCustomDimension = append(callOpts.CreateCustomDimension, gax.WithClientTracing(tracing))
-		callOpts.UpdateCustomDimension = append(callOpts.UpdateCustomDimension, gax.WithClientTracing(tracing))
-		callOpts.ListCustomDimensions = append(callOpts.ListCustomDimensions, gax.WithClientTracing(tracing))
-		callOpts.ArchiveCustomDimension = append(callOpts.ArchiveCustomDimension, gax.WithClientTracing(tracing))
-		callOpts.GetCustomDimension = append(callOpts.GetCustomDimension, gax.WithClientTracing(tracing))
-		callOpts.CreateCustomMetric = append(callOpts.CreateCustomMetric, gax.WithClientTracing(tracing))
-		callOpts.UpdateCustomMetric = append(callOpts.UpdateCustomMetric, gax.WithClientTracing(tracing))
-		callOpts.ListCustomMetrics = append(callOpts.ListCustomMetrics, gax.WithClientTracing(tracing))
-		callOpts.ArchiveCustomMetric = append(callOpts.ArchiveCustomMetric, gax.WithClientTracing(tracing))
-		callOpts.GetCustomMetric = append(callOpts.GetCustomMetric, gax.WithClientTracing(tracing))
-		callOpts.GetDataRetentionSettings = append(callOpts.GetDataRetentionSettings, gax.WithClientTracing(tracing))
-		callOpts.UpdateDataRetentionSettings = append(callOpts.UpdateDataRetentionSettings, gax.WithClientTracing(tracing))
-		callOpts.CreateDataStream = append(callOpts.CreateDataStream, gax.WithClientTracing(tracing))
-		callOpts.DeleteDataStream = append(callOpts.DeleteDataStream, gax.WithClientTracing(tracing))
-		callOpts.UpdateDataStream = append(callOpts.UpdateDataStream, gax.WithClientTracing(tracing))
-		callOpts.ListDataStreams = append(callOpts.ListDataStreams, gax.WithClientTracing(tracing))
-		callOpts.GetDataStream = append(callOpts.GetDataStream, gax.WithClientTracing(tracing))
-		callOpts.GetAudience = append(callOpts.GetAudience, gax.WithClientTracing(tracing))
-		callOpts.ListAudiences = append(callOpts.ListAudiences, gax.WithClientTracing(tracing))
-		callOpts.CreateAudience = append(callOpts.CreateAudience, gax.WithClientTracing(tracing))
-		callOpts.UpdateAudience = append(callOpts.UpdateAudience, gax.WithClientTracing(tracing))
-		callOpts.ArchiveAudience = append(callOpts.ArchiveAudience, gax.WithClientTracing(tracing))
-		callOpts.GetSearchAds360Link = append(callOpts.GetSearchAds360Link, gax.WithClientTracing(tracing))
-		callOpts.ListSearchAds360Links = append(callOpts.ListSearchAds360Links, gax.WithClientTracing(tracing))
-		callOpts.CreateSearchAds360Link = append(callOpts.CreateSearchAds360Link, gax.WithClientTracing(tracing))
-		callOpts.DeleteSearchAds360Link = append(callOpts.DeleteSearchAds360Link, gax.WithClientTracing(tracing))
-		callOpts.UpdateSearchAds360Link = append(callOpts.UpdateSearchAds360Link, gax.WithClientTracing(tracing))
-		callOpts.GetAttributionSettings = append(callOpts.GetAttributionSettings, gax.WithClientTracing(tracing))
-		callOpts.UpdateAttributionSettings = append(callOpts.UpdateAttributionSettings, gax.WithClientTracing(tracing))
-		callOpts.RunAccessReport = append(callOpts.RunAccessReport, gax.WithClientTracing(tracing))
-		callOpts.CreateAccessBinding = append(callOpts.CreateAccessBinding, gax.WithClientTracing(tracing))
-		callOpts.GetAccessBinding = append(callOpts.GetAccessBinding, gax.WithClientTracing(tracing))
-		callOpts.UpdateAccessBinding = append(callOpts.UpdateAccessBinding, gax.WithClientTracing(tracing))
-		callOpts.DeleteAccessBinding = append(callOpts.DeleteAccessBinding, gax.WithClientTracing(tracing))
-		callOpts.ListAccessBindings = append(callOpts.ListAccessBindings, gax.WithClientTracing(tracing))
-		callOpts.BatchCreateAccessBindings = append(callOpts.BatchCreateAccessBindings, gax.WithClientTracing(tracing))
-		callOpts.BatchGetAccessBindings = append(callOpts.BatchGetAccessBindings, gax.WithClientTracing(tracing))
-		callOpts.BatchUpdateAccessBindings = append(callOpts.BatchUpdateAccessBindings, gax.WithClientTracing(tracing))
-		callOpts.BatchDeleteAccessBindings = append(callOpts.BatchDeleteAccessBindings, gax.WithClientTracing(tracing))
-		callOpts.GetExpandedDataSet = append(callOpts.GetExpandedDataSet, gax.WithClientTracing(tracing))
-		callOpts.ListExpandedDataSets = append(callOpts.ListExpandedDataSets, gax.WithClientTracing(tracing))
-		callOpts.CreateExpandedDataSet = append(callOpts.CreateExpandedDataSet, gax.WithClientTracing(tracing))
-		callOpts.UpdateExpandedDataSet = append(callOpts.UpdateExpandedDataSet, gax.WithClientTracing(tracing))
-		callOpts.DeleteExpandedDataSet = append(callOpts.DeleteExpandedDataSet, gax.WithClientTracing(tracing))
-		callOpts.GetChannelGroup = append(callOpts.GetChannelGroup, gax.WithClientTracing(tracing))
-		callOpts.ListChannelGroups = append(callOpts.ListChannelGroups, gax.WithClientTracing(tracing))
-		callOpts.CreateChannelGroup = append(callOpts.CreateChannelGroup, gax.WithClientTracing(tracing))
-		callOpts.UpdateChannelGroup = append(callOpts.UpdateChannelGroup, gax.WithClientTracing(tracing))
-		callOpts.DeleteChannelGroup = append(callOpts.DeleteChannelGroup, gax.WithClientTracing(tracing))
-		callOpts.CreateBigQueryLink = append(callOpts.CreateBigQueryLink, gax.WithClientTracing(tracing))
-		callOpts.GetBigQueryLink = append(callOpts.GetBigQueryLink, gax.WithClientTracing(tracing))
-		callOpts.ListBigQueryLinks = append(callOpts.ListBigQueryLinks, gax.WithClientTracing(tracing))
-		callOpts.DeleteBigQueryLink = append(callOpts.DeleteBigQueryLink, gax.WithClientTracing(tracing))
-		callOpts.UpdateBigQueryLink = append(callOpts.UpdateBigQueryLink, gax.WithClientTracing(tracing))
-		callOpts.GetEnhancedMeasurementSettings = append(callOpts.GetEnhancedMeasurementSettings, gax.WithClientTracing(tracing))
-		callOpts.UpdateEnhancedMeasurementSettings = append(callOpts.UpdateEnhancedMeasurementSettings, gax.WithClientTracing(tracing))
-		callOpts.GetAdSenseLink = append(callOpts.GetAdSenseLink, gax.WithClientTracing(tracing))
-		callOpts.CreateAdSenseLink = append(callOpts.CreateAdSenseLink, gax.WithClientTracing(tracing))
-		callOpts.DeleteAdSenseLink = append(callOpts.DeleteAdSenseLink, gax.WithClientTracing(tracing))
-		callOpts.ListAdSenseLinks = append(callOpts.ListAdSenseLinks, gax.WithClientTracing(tracing))
-		callOpts.GetEventCreateRule = append(callOpts.GetEventCreateRule, gax.WithClientTracing(tracing))
-		callOpts.ListEventCreateRules = append(callOpts.ListEventCreateRules, gax.WithClientTracing(tracing))
-		callOpts.CreateEventCreateRule = append(callOpts.CreateEventCreateRule, gax.WithClientTracing(tracing))
-		callOpts.UpdateEventCreateRule = append(callOpts.UpdateEventCreateRule, gax.WithClientTracing(tracing))
-		callOpts.DeleteEventCreateRule = append(callOpts.DeleteEventCreateRule, gax.WithClientTracing(tracing))
-		callOpts.GetEventEditRule = append(callOpts.GetEventEditRule, gax.WithClientTracing(tracing))
-		callOpts.ListEventEditRules = append(callOpts.ListEventEditRules, gax.WithClientTracing(tracing))
-		callOpts.CreateEventEditRule = append(callOpts.CreateEventEditRule, gax.WithClientTracing(tracing))
-		callOpts.UpdateEventEditRule = append(callOpts.UpdateEventEditRule, gax.WithClientTracing(tracing))
-		callOpts.DeleteEventEditRule = append(callOpts.DeleteEventEditRule, gax.WithClientTracing(tracing))
-		callOpts.ReorderEventEditRules = append(callOpts.ReorderEventEditRules, gax.WithClientTracing(tracing))
-		callOpts.UpdateDataRedactionSettings = append(callOpts.UpdateDataRedactionSettings, gax.WithClientTracing(tracing))
-		callOpts.GetDataRedactionSettings = append(callOpts.GetDataRedactionSettings, gax.WithClientTracing(tracing))
-		callOpts.GetCalculatedMetric = append(callOpts.GetCalculatedMetric, gax.WithClientTracing(tracing))
-		callOpts.CreateCalculatedMetric = append(callOpts.CreateCalculatedMetric, gax.WithClientTracing(tracing))
-		callOpts.ListCalculatedMetrics = append(callOpts.ListCalculatedMetrics, gax.WithClientTracing(tracing))
-		callOpts.UpdateCalculatedMetric = append(callOpts.UpdateCalculatedMetric, gax.WithClientTracing(tracing))
-		callOpts.DeleteCalculatedMetric = append(callOpts.DeleteCalculatedMetric, gax.WithClientTracing(tracing))
-		callOpts.CreateRollupProperty = append(callOpts.CreateRollupProperty, gax.WithClientTracing(tracing))
-		callOpts.GetRollupPropertySourceLink = append(callOpts.GetRollupPropertySourceLink, gax.WithClientTracing(tracing))
-		callOpts.ListRollupPropertySourceLinks = append(callOpts.ListRollupPropertySourceLinks, gax.WithClientTracing(tracing))
-		callOpts.CreateRollupPropertySourceLink = append(callOpts.CreateRollupPropertySourceLink, gax.WithClientTracing(tracing))
-		callOpts.DeleteRollupPropertySourceLink = append(callOpts.DeleteRollupPropertySourceLink, gax.WithClientTracing(tracing))
-		callOpts.ProvisionSubproperty = append(callOpts.ProvisionSubproperty, gax.WithClientTracing(tracing))
-		callOpts.CreateSubpropertyEventFilter = append(callOpts.CreateSubpropertyEventFilter, gax.WithClientTracing(tracing))
-		callOpts.GetSubpropertyEventFilter = append(callOpts.GetSubpropertyEventFilter, gax.WithClientTracing(tracing))
-		callOpts.ListSubpropertyEventFilters = append(callOpts.ListSubpropertyEventFilters, gax.WithClientTracing(tracing))
-		callOpts.UpdateSubpropertyEventFilter = append(callOpts.UpdateSubpropertyEventFilter, gax.WithClientTracing(tracing))
-		callOpts.DeleteSubpropertyEventFilter = append(callOpts.DeleteSubpropertyEventFilter, gax.WithClientTracing(tracing))
-		callOpts.CreateReportingDataAnnotation = append(callOpts.CreateReportingDataAnnotation, gax.WithClientTracing(tracing))
-		callOpts.GetReportingDataAnnotation = append(callOpts.GetReportingDataAnnotation, gax.WithClientTracing(tracing))
-		callOpts.ListReportingDataAnnotations = append(callOpts.ListReportingDataAnnotations, gax.WithClientTracing(tracing))
-		callOpts.UpdateReportingDataAnnotation = append(callOpts.UpdateReportingDataAnnotation, gax.WithClientTracing(tracing))
-		callOpts.DeleteReportingDataAnnotation = append(callOpts.DeleteReportingDataAnnotation, gax.WithClientTracing(tracing))
-		callOpts.SubmitUserDeletion = append(callOpts.SubmitUserDeletion, gax.WithClientTracing(tracing))
-		callOpts.ListSubpropertySyncConfigs = append(callOpts.ListSubpropertySyncConfigs, gax.WithClientTracing(tracing))
-		callOpts.UpdateSubpropertySyncConfig = append(callOpts.UpdateSubpropertySyncConfig, gax.WithClientTracing(tracing))
-		callOpts.GetSubpropertySyncConfig = append(callOpts.GetSubpropertySyncConfig, gax.WithClientTracing(tracing))
-		callOpts.GetReportingIdentitySettings = append(callOpts.GetReportingIdentitySettings, gax.WithClientTracing(tracing))
-		callOpts.UpdateReportingIdentitySettings = append(callOpts.UpdateReportingIdentitySettings, gax.WithClientTracing(tracing))
-		callOpts.GetUserProvidedDataSettings = append(callOpts.GetUserProvidedDataSettings, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAccount = append(client.CallOptions.GetAccount, gax.WithClientTracing(tracing))
+		client.CallOptions.ListAccounts = append(client.CallOptions.ListAccounts, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteAccount = append(client.CallOptions.DeleteAccount, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateAccount = append(client.CallOptions.UpdateAccount, gax.WithClientTracing(tracing))
+		client.CallOptions.ProvisionAccountTicket = append(client.CallOptions.ProvisionAccountTicket, gax.WithClientTracing(tracing))
+		client.CallOptions.ListAccountSummaries = append(client.CallOptions.ListAccountSummaries, gax.WithClientTracing(tracing))
+		client.CallOptions.GetProperty = append(client.CallOptions.GetProperty, gax.WithClientTracing(tracing))
+		client.CallOptions.ListProperties = append(client.CallOptions.ListProperties, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateProperty = append(client.CallOptions.CreateProperty, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteProperty = append(client.CallOptions.DeleteProperty, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateProperty = append(client.CallOptions.UpdateProperty, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateFirebaseLink = append(client.CallOptions.CreateFirebaseLink, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteFirebaseLink = append(client.CallOptions.DeleteFirebaseLink, gax.WithClientTracing(tracing))
+		client.CallOptions.ListFirebaseLinks = append(client.CallOptions.ListFirebaseLinks, gax.WithClientTracing(tracing))
+		client.CallOptions.GetGlobalSiteTag = append(client.CallOptions.GetGlobalSiteTag, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateGoogleAdsLink = append(client.CallOptions.CreateGoogleAdsLink, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateGoogleAdsLink = append(client.CallOptions.UpdateGoogleAdsLink, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteGoogleAdsLink = append(client.CallOptions.DeleteGoogleAdsLink, gax.WithClientTracing(tracing))
+		client.CallOptions.ListGoogleAdsLinks = append(client.CallOptions.ListGoogleAdsLinks, gax.WithClientTracing(tracing))
+		client.CallOptions.GetDataSharingSettings = append(client.CallOptions.GetDataSharingSettings, gax.WithClientTracing(tracing))
+		client.CallOptions.GetMeasurementProtocolSecret = append(client.CallOptions.GetMeasurementProtocolSecret, gax.WithClientTracing(tracing))
+		client.CallOptions.ListMeasurementProtocolSecrets = append(client.CallOptions.ListMeasurementProtocolSecrets, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateMeasurementProtocolSecret = append(client.CallOptions.CreateMeasurementProtocolSecret, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteMeasurementProtocolSecret = append(client.CallOptions.DeleteMeasurementProtocolSecret, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateMeasurementProtocolSecret = append(client.CallOptions.UpdateMeasurementProtocolSecret, gax.WithClientTracing(tracing))
+		client.CallOptions.AcknowledgeUserDataCollection = append(client.CallOptions.AcknowledgeUserDataCollection, gax.WithClientTracing(tracing))
+		client.CallOptions.GetSKAdNetworkConversionValueSchema = append(client.CallOptions.GetSKAdNetworkConversionValueSchema, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateSKAdNetworkConversionValueSchema = append(client.CallOptions.CreateSKAdNetworkConversionValueSchema, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteSKAdNetworkConversionValueSchema = append(client.CallOptions.DeleteSKAdNetworkConversionValueSchema, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateSKAdNetworkConversionValueSchema = append(client.CallOptions.UpdateSKAdNetworkConversionValueSchema, gax.WithClientTracing(tracing))
+		client.CallOptions.ListSKAdNetworkConversionValueSchemas = append(client.CallOptions.ListSKAdNetworkConversionValueSchemas, gax.WithClientTracing(tracing))
+		client.CallOptions.SearchChangeHistoryEvents = append(client.CallOptions.SearchChangeHistoryEvents, gax.WithClientTracing(tracing))
+		client.CallOptions.GetGoogleSignalsSettings = append(client.CallOptions.GetGoogleSignalsSettings, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateGoogleSignalsSettings = append(client.CallOptions.UpdateGoogleSignalsSettings, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateConversionEvent = append(client.CallOptions.CreateConversionEvent, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateConversionEvent = append(client.CallOptions.UpdateConversionEvent, gax.WithClientTracing(tracing))
+		client.CallOptions.GetConversionEvent = append(client.CallOptions.GetConversionEvent, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteConversionEvent = append(client.CallOptions.DeleteConversionEvent, gax.WithClientTracing(tracing))
+		client.CallOptions.ListConversionEvents = append(client.CallOptions.ListConversionEvents, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateKeyEvent = append(client.CallOptions.CreateKeyEvent, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateKeyEvent = append(client.CallOptions.UpdateKeyEvent, gax.WithClientTracing(tracing))
+		client.CallOptions.GetKeyEvent = append(client.CallOptions.GetKeyEvent, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteKeyEvent = append(client.CallOptions.DeleteKeyEvent, gax.WithClientTracing(tracing))
+		client.CallOptions.ListKeyEvents = append(client.CallOptions.ListKeyEvents, gax.WithClientTracing(tracing))
+		client.CallOptions.GetDisplayVideo360AdvertiserLink = append(client.CallOptions.GetDisplayVideo360AdvertiserLink, gax.WithClientTracing(tracing))
+		client.CallOptions.ListDisplayVideo360AdvertiserLinks = append(client.CallOptions.ListDisplayVideo360AdvertiserLinks, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateDisplayVideo360AdvertiserLink = append(client.CallOptions.CreateDisplayVideo360AdvertiserLink, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteDisplayVideo360AdvertiserLink = append(client.CallOptions.DeleteDisplayVideo360AdvertiserLink, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateDisplayVideo360AdvertiserLink = append(client.CallOptions.UpdateDisplayVideo360AdvertiserLink, gax.WithClientTracing(tracing))
+		client.CallOptions.GetDisplayVideo360AdvertiserLinkProposal = append(client.CallOptions.GetDisplayVideo360AdvertiserLinkProposal, gax.WithClientTracing(tracing))
+		client.CallOptions.ListDisplayVideo360AdvertiserLinkProposals = append(client.CallOptions.ListDisplayVideo360AdvertiserLinkProposals, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateDisplayVideo360AdvertiserLinkProposal = append(client.CallOptions.CreateDisplayVideo360AdvertiserLinkProposal, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteDisplayVideo360AdvertiserLinkProposal = append(client.CallOptions.DeleteDisplayVideo360AdvertiserLinkProposal, gax.WithClientTracing(tracing))
+		client.CallOptions.ApproveDisplayVideo360AdvertiserLinkProposal = append(client.CallOptions.ApproveDisplayVideo360AdvertiserLinkProposal, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelDisplayVideo360AdvertiserLinkProposal = append(client.CallOptions.CancelDisplayVideo360AdvertiserLinkProposal, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateCustomDimension = append(client.CallOptions.CreateCustomDimension, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateCustomDimension = append(client.CallOptions.UpdateCustomDimension, gax.WithClientTracing(tracing))
+		client.CallOptions.ListCustomDimensions = append(client.CallOptions.ListCustomDimensions, gax.WithClientTracing(tracing))
+		client.CallOptions.ArchiveCustomDimension = append(client.CallOptions.ArchiveCustomDimension, gax.WithClientTracing(tracing))
+		client.CallOptions.GetCustomDimension = append(client.CallOptions.GetCustomDimension, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateCustomMetric = append(client.CallOptions.CreateCustomMetric, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateCustomMetric = append(client.CallOptions.UpdateCustomMetric, gax.WithClientTracing(tracing))
+		client.CallOptions.ListCustomMetrics = append(client.CallOptions.ListCustomMetrics, gax.WithClientTracing(tracing))
+		client.CallOptions.ArchiveCustomMetric = append(client.CallOptions.ArchiveCustomMetric, gax.WithClientTracing(tracing))
+		client.CallOptions.GetCustomMetric = append(client.CallOptions.GetCustomMetric, gax.WithClientTracing(tracing))
+		client.CallOptions.GetDataRetentionSettings = append(client.CallOptions.GetDataRetentionSettings, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateDataRetentionSettings = append(client.CallOptions.UpdateDataRetentionSettings, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateDataStream = append(client.CallOptions.CreateDataStream, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteDataStream = append(client.CallOptions.DeleteDataStream, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateDataStream = append(client.CallOptions.UpdateDataStream, gax.WithClientTracing(tracing))
+		client.CallOptions.ListDataStreams = append(client.CallOptions.ListDataStreams, gax.WithClientTracing(tracing))
+		client.CallOptions.GetDataStream = append(client.CallOptions.GetDataStream, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAudience = append(client.CallOptions.GetAudience, gax.WithClientTracing(tracing))
+		client.CallOptions.ListAudiences = append(client.CallOptions.ListAudiences, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateAudience = append(client.CallOptions.CreateAudience, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateAudience = append(client.CallOptions.UpdateAudience, gax.WithClientTracing(tracing))
+		client.CallOptions.ArchiveAudience = append(client.CallOptions.ArchiveAudience, gax.WithClientTracing(tracing))
+		client.CallOptions.GetSearchAds360Link = append(client.CallOptions.GetSearchAds360Link, gax.WithClientTracing(tracing))
+		client.CallOptions.ListSearchAds360Links = append(client.CallOptions.ListSearchAds360Links, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateSearchAds360Link = append(client.CallOptions.CreateSearchAds360Link, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteSearchAds360Link = append(client.CallOptions.DeleteSearchAds360Link, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateSearchAds360Link = append(client.CallOptions.UpdateSearchAds360Link, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAttributionSettings = append(client.CallOptions.GetAttributionSettings, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateAttributionSettings = append(client.CallOptions.UpdateAttributionSettings, gax.WithClientTracing(tracing))
+		client.CallOptions.RunAccessReport = append(client.CallOptions.RunAccessReport, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateAccessBinding = append(client.CallOptions.CreateAccessBinding, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAccessBinding = append(client.CallOptions.GetAccessBinding, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateAccessBinding = append(client.CallOptions.UpdateAccessBinding, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteAccessBinding = append(client.CallOptions.DeleteAccessBinding, gax.WithClientTracing(tracing))
+		client.CallOptions.ListAccessBindings = append(client.CallOptions.ListAccessBindings, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchCreateAccessBindings = append(client.CallOptions.BatchCreateAccessBindings, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchGetAccessBindings = append(client.CallOptions.BatchGetAccessBindings, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchUpdateAccessBindings = append(client.CallOptions.BatchUpdateAccessBindings, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchDeleteAccessBindings = append(client.CallOptions.BatchDeleteAccessBindings, gax.WithClientTracing(tracing))
+		client.CallOptions.GetExpandedDataSet = append(client.CallOptions.GetExpandedDataSet, gax.WithClientTracing(tracing))
+		client.CallOptions.ListExpandedDataSets = append(client.CallOptions.ListExpandedDataSets, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateExpandedDataSet = append(client.CallOptions.CreateExpandedDataSet, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateExpandedDataSet = append(client.CallOptions.UpdateExpandedDataSet, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteExpandedDataSet = append(client.CallOptions.DeleteExpandedDataSet, gax.WithClientTracing(tracing))
+		client.CallOptions.GetChannelGroup = append(client.CallOptions.GetChannelGroup, gax.WithClientTracing(tracing))
+		client.CallOptions.ListChannelGroups = append(client.CallOptions.ListChannelGroups, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateChannelGroup = append(client.CallOptions.CreateChannelGroup, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateChannelGroup = append(client.CallOptions.UpdateChannelGroup, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteChannelGroup = append(client.CallOptions.DeleteChannelGroup, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateBigQueryLink = append(client.CallOptions.CreateBigQueryLink, gax.WithClientTracing(tracing))
+		client.CallOptions.GetBigQueryLink = append(client.CallOptions.GetBigQueryLink, gax.WithClientTracing(tracing))
+		client.CallOptions.ListBigQueryLinks = append(client.CallOptions.ListBigQueryLinks, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteBigQueryLink = append(client.CallOptions.DeleteBigQueryLink, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateBigQueryLink = append(client.CallOptions.UpdateBigQueryLink, gax.WithClientTracing(tracing))
+		client.CallOptions.GetEnhancedMeasurementSettings = append(client.CallOptions.GetEnhancedMeasurementSettings, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateEnhancedMeasurementSettings = append(client.CallOptions.UpdateEnhancedMeasurementSettings, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAdSenseLink = append(client.CallOptions.GetAdSenseLink, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateAdSenseLink = append(client.CallOptions.CreateAdSenseLink, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteAdSenseLink = append(client.CallOptions.DeleteAdSenseLink, gax.WithClientTracing(tracing))
+		client.CallOptions.ListAdSenseLinks = append(client.CallOptions.ListAdSenseLinks, gax.WithClientTracing(tracing))
+		client.CallOptions.GetEventCreateRule = append(client.CallOptions.GetEventCreateRule, gax.WithClientTracing(tracing))
+		client.CallOptions.ListEventCreateRules = append(client.CallOptions.ListEventCreateRules, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateEventCreateRule = append(client.CallOptions.CreateEventCreateRule, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateEventCreateRule = append(client.CallOptions.UpdateEventCreateRule, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteEventCreateRule = append(client.CallOptions.DeleteEventCreateRule, gax.WithClientTracing(tracing))
+		client.CallOptions.GetEventEditRule = append(client.CallOptions.GetEventEditRule, gax.WithClientTracing(tracing))
+		client.CallOptions.ListEventEditRules = append(client.CallOptions.ListEventEditRules, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateEventEditRule = append(client.CallOptions.CreateEventEditRule, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateEventEditRule = append(client.CallOptions.UpdateEventEditRule, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteEventEditRule = append(client.CallOptions.DeleteEventEditRule, gax.WithClientTracing(tracing))
+		client.CallOptions.ReorderEventEditRules = append(client.CallOptions.ReorderEventEditRules, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateDataRedactionSettings = append(client.CallOptions.UpdateDataRedactionSettings, gax.WithClientTracing(tracing))
+		client.CallOptions.GetDataRedactionSettings = append(client.CallOptions.GetDataRedactionSettings, gax.WithClientTracing(tracing))
+		client.CallOptions.GetCalculatedMetric = append(client.CallOptions.GetCalculatedMetric, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateCalculatedMetric = append(client.CallOptions.CreateCalculatedMetric, gax.WithClientTracing(tracing))
+		client.CallOptions.ListCalculatedMetrics = append(client.CallOptions.ListCalculatedMetrics, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateCalculatedMetric = append(client.CallOptions.UpdateCalculatedMetric, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteCalculatedMetric = append(client.CallOptions.DeleteCalculatedMetric, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateRollupProperty = append(client.CallOptions.CreateRollupProperty, gax.WithClientTracing(tracing))
+		client.CallOptions.GetRollupPropertySourceLink = append(client.CallOptions.GetRollupPropertySourceLink, gax.WithClientTracing(tracing))
+		client.CallOptions.ListRollupPropertySourceLinks = append(client.CallOptions.ListRollupPropertySourceLinks, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateRollupPropertySourceLink = append(client.CallOptions.CreateRollupPropertySourceLink, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteRollupPropertySourceLink = append(client.CallOptions.DeleteRollupPropertySourceLink, gax.WithClientTracing(tracing))
+		client.CallOptions.ProvisionSubproperty = append(client.CallOptions.ProvisionSubproperty, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateSubpropertyEventFilter = append(client.CallOptions.CreateSubpropertyEventFilter, gax.WithClientTracing(tracing))
+		client.CallOptions.GetSubpropertyEventFilter = append(client.CallOptions.GetSubpropertyEventFilter, gax.WithClientTracing(tracing))
+		client.CallOptions.ListSubpropertyEventFilters = append(client.CallOptions.ListSubpropertyEventFilters, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateSubpropertyEventFilter = append(client.CallOptions.UpdateSubpropertyEventFilter, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteSubpropertyEventFilter = append(client.CallOptions.DeleteSubpropertyEventFilter, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateReportingDataAnnotation = append(client.CallOptions.CreateReportingDataAnnotation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetReportingDataAnnotation = append(client.CallOptions.GetReportingDataAnnotation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListReportingDataAnnotations = append(client.CallOptions.ListReportingDataAnnotations, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateReportingDataAnnotation = append(client.CallOptions.UpdateReportingDataAnnotation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteReportingDataAnnotation = append(client.CallOptions.DeleteReportingDataAnnotation, gax.WithClientTracing(tracing))
+		client.CallOptions.SubmitUserDeletion = append(client.CallOptions.SubmitUserDeletion, gax.WithClientTracing(tracing))
+		client.CallOptions.ListSubpropertySyncConfigs = append(client.CallOptions.ListSubpropertySyncConfigs, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateSubpropertySyncConfig = append(client.CallOptions.UpdateSubpropertySyncConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.GetSubpropertySyncConfig = append(client.CallOptions.GetSubpropertySyncConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.GetReportingIdentitySettings = append(client.CallOptions.GetReportingIdentitySettings, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateReportingIdentitySettings = append(client.CallOptions.UpdateReportingIdentitySettings, gax.WithClientTracing(tracing))
+		client.CallOptions.GetUserProvidedDataSettings = append(client.CallOptions.GetUserProvidedDataSettings, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -5829,165 +5829,166 @@ func NewAnalyticsAdminRESTClient(ctx context.Context, opts ...option.ClientOptio
 			}),
 		)
 
-		callOpts.GetAccount = append(callOpts.GetAccount, gax.WithClientLogging(logging))
-		callOpts.ListAccounts = append(callOpts.ListAccounts, gax.WithClientLogging(logging))
-		callOpts.DeleteAccount = append(callOpts.DeleteAccount, gax.WithClientLogging(logging))
-		callOpts.UpdateAccount = append(callOpts.UpdateAccount, gax.WithClientLogging(logging))
-		callOpts.ProvisionAccountTicket = append(callOpts.ProvisionAccountTicket, gax.WithClientLogging(logging))
-		callOpts.ListAccountSummaries = append(callOpts.ListAccountSummaries, gax.WithClientLogging(logging))
-		callOpts.GetProperty = append(callOpts.GetProperty, gax.WithClientLogging(logging))
-		callOpts.ListProperties = append(callOpts.ListProperties, gax.WithClientLogging(logging))
-		callOpts.CreateProperty = append(callOpts.CreateProperty, gax.WithClientLogging(logging))
-		callOpts.DeleteProperty = append(callOpts.DeleteProperty, gax.WithClientLogging(logging))
-		callOpts.UpdateProperty = append(callOpts.UpdateProperty, gax.WithClientLogging(logging))
-		callOpts.CreateFirebaseLink = append(callOpts.CreateFirebaseLink, gax.WithClientLogging(logging))
-		callOpts.DeleteFirebaseLink = append(callOpts.DeleteFirebaseLink, gax.WithClientLogging(logging))
-		callOpts.ListFirebaseLinks = append(callOpts.ListFirebaseLinks, gax.WithClientLogging(logging))
-		callOpts.GetGlobalSiteTag = append(callOpts.GetGlobalSiteTag, gax.WithClientLogging(logging))
-		callOpts.CreateGoogleAdsLink = append(callOpts.CreateGoogleAdsLink, gax.WithClientLogging(logging))
-		callOpts.UpdateGoogleAdsLink = append(callOpts.UpdateGoogleAdsLink, gax.WithClientLogging(logging))
-		callOpts.DeleteGoogleAdsLink = append(callOpts.DeleteGoogleAdsLink, gax.WithClientLogging(logging))
-		callOpts.ListGoogleAdsLinks = append(callOpts.ListGoogleAdsLinks, gax.WithClientLogging(logging))
-		callOpts.GetDataSharingSettings = append(callOpts.GetDataSharingSettings, gax.WithClientLogging(logging))
-		callOpts.GetMeasurementProtocolSecret = append(callOpts.GetMeasurementProtocolSecret, gax.WithClientLogging(logging))
-		callOpts.ListMeasurementProtocolSecrets = append(callOpts.ListMeasurementProtocolSecrets, gax.WithClientLogging(logging))
-		callOpts.CreateMeasurementProtocolSecret = append(callOpts.CreateMeasurementProtocolSecret, gax.WithClientLogging(logging))
-		callOpts.DeleteMeasurementProtocolSecret = append(callOpts.DeleteMeasurementProtocolSecret, gax.WithClientLogging(logging))
-		callOpts.UpdateMeasurementProtocolSecret = append(callOpts.UpdateMeasurementProtocolSecret, gax.WithClientLogging(logging))
-		callOpts.AcknowledgeUserDataCollection = append(callOpts.AcknowledgeUserDataCollection, gax.WithClientLogging(logging))
-		callOpts.GetSKAdNetworkConversionValueSchema = append(callOpts.GetSKAdNetworkConversionValueSchema, gax.WithClientLogging(logging))
-		callOpts.CreateSKAdNetworkConversionValueSchema = append(callOpts.CreateSKAdNetworkConversionValueSchema, gax.WithClientLogging(logging))
-		callOpts.DeleteSKAdNetworkConversionValueSchema = append(callOpts.DeleteSKAdNetworkConversionValueSchema, gax.WithClientLogging(logging))
-		callOpts.UpdateSKAdNetworkConversionValueSchema = append(callOpts.UpdateSKAdNetworkConversionValueSchema, gax.WithClientLogging(logging))
-		callOpts.ListSKAdNetworkConversionValueSchemas = append(callOpts.ListSKAdNetworkConversionValueSchemas, gax.WithClientLogging(logging))
-		callOpts.SearchChangeHistoryEvents = append(callOpts.SearchChangeHistoryEvents, gax.WithClientLogging(logging))
-		callOpts.GetGoogleSignalsSettings = append(callOpts.GetGoogleSignalsSettings, gax.WithClientLogging(logging))
-		callOpts.UpdateGoogleSignalsSettings = append(callOpts.UpdateGoogleSignalsSettings, gax.WithClientLogging(logging))
-		callOpts.CreateConversionEvent = append(callOpts.CreateConversionEvent, gax.WithClientLogging(logging))
-		callOpts.UpdateConversionEvent = append(callOpts.UpdateConversionEvent, gax.WithClientLogging(logging))
-		callOpts.GetConversionEvent = append(callOpts.GetConversionEvent, gax.WithClientLogging(logging))
-		callOpts.DeleteConversionEvent = append(callOpts.DeleteConversionEvent, gax.WithClientLogging(logging))
-		callOpts.ListConversionEvents = append(callOpts.ListConversionEvents, gax.WithClientLogging(logging))
-		callOpts.CreateKeyEvent = append(callOpts.CreateKeyEvent, gax.WithClientLogging(logging))
-		callOpts.UpdateKeyEvent = append(callOpts.UpdateKeyEvent, gax.WithClientLogging(logging))
-		callOpts.GetKeyEvent = append(callOpts.GetKeyEvent, gax.WithClientLogging(logging))
-		callOpts.DeleteKeyEvent = append(callOpts.DeleteKeyEvent, gax.WithClientLogging(logging))
-		callOpts.ListKeyEvents = append(callOpts.ListKeyEvents, gax.WithClientLogging(logging))
-		callOpts.GetDisplayVideo360AdvertiserLink = append(callOpts.GetDisplayVideo360AdvertiserLink, gax.WithClientLogging(logging))
-		callOpts.ListDisplayVideo360AdvertiserLinks = append(callOpts.ListDisplayVideo360AdvertiserLinks, gax.WithClientLogging(logging))
-		callOpts.CreateDisplayVideo360AdvertiserLink = append(callOpts.CreateDisplayVideo360AdvertiserLink, gax.WithClientLogging(logging))
-		callOpts.DeleteDisplayVideo360AdvertiserLink = append(callOpts.DeleteDisplayVideo360AdvertiserLink, gax.WithClientLogging(logging))
-		callOpts.UpdateDisplayVideo360AdvertiserLink = append(callOpts.UpdateDisplayVideo360AdvertiserLink, gax.WithClientLogging(logging))
-		callOpts.GetDisplayVideo360AdvertiserLinkProposal = append(callOpts.GetDisplayVideo360AdvertiserLinkProposal, gax.WithClientLogging(logging))
-		callOpts.ListDisplayVideo360AdvertiserLinkProposals = append(callOpts.ListDisplayVideo360AdvertiserLinkProposals, gax.WithClientLogging(logging))
-		callOpts.CreateDisplayVideo360AdvertiserLinkProposal = append(callOpts.CreateDisplayVideo360AdvertiserLinkProposal, gax.WithClientLogging(logging))
-		callOpts.DeleteDisplayVideo360AdvertiserLinkProposal = append(callOpts.DeleteDisplayVideo360AdvertiserLinkProposal, gax.WithClientLogging(logging))
-		callOpts.ApproveDisplayVideo360AdvertiserLinkProposal = append(callOpts.ApproveDisplayVideo360AdvertiserLinkProposal, gax.WithClientLogging(logging))
-		callOpts.CancelDisplayVideo360AdvertiserLinkProposal = append(callOpts.CancelDisplayVideo360AdvertiserLinkProposal, gax.WithClientLogging(logging))
-		callOpts.CreateCustomDimension = append(callOpts.CreateCustomDimension, gax.WithClientLogging(logging))
-		callOpts.UpdateCustomDimension = append(callOpts.UpdateCustomDimension, gax.WithClientLogging(logging))
-		callOpts.ListCustomDimensions = append(callOpts.ListCustomDimensions, gax.WithClientLogging(logging))
-		callOpts.ArchiveCustomDimension = append(callOpts.ArchiveCustomDimension, gax.WithClientLogging(logging))
-		callOpts.GetCustomDimension = append(callOpts.GetCustomDimension, gax.WithClientLogging(logging))
-		callOpts.CreateCustomMetric = append(callOpts.CreateCustomMetric, gax.WithClientLogging(logging))
-		callOpts.UpdateCustomMetric = append(callOpts.UpdateCustomMetric, gax.WithClientLogging(logging))
-		callOpts.ListCustomMetrics = append(callOpts.ListCustomMetrics, gax.WithClientLogging(logging))
-		callOpts.ArchiveCustomMetric = append(callOpts.ArchiveCustomMetric, gax.WithClientLogging(logging))
-		callOpts.GetCustomMetric = append(callOpts.GetCustomMetric, gax.WithClientLogging(logging))
-		callOpts.GetDataRetentionSettings = append(callOpts.GetDataRetentionSettings, gax.WithClientLogging(logging))
-		callOpts.UpdateDataRetentionSettings = append(callOpts.UpdateDataRetentionSettings, gax.WithClientLogging(logging))
-		callOpts.CreateDataStream = append(callOpts.CreateDataStream, gax.WithClientLogging(logging))
-		callOpts.DeleteDataStream = append(callOpts.DeleteDataStream, gax.WithClientLogging(logging))
-		callOpts.UpdateDataStream = append(callOpts.UpdateDataStream, gax.WithClientLogging(logging))
-		callOpts.ListDataStreams = append(callOpts.ListDataStreams, gax.WithClientLogging(logging))
-		callOpts.GetDataStream = append(callOpts.GetDataStream, gax.WithClientLogging(logging))
-		callOpts.GetAudience = append(callOpts.GetAudience, gax.WithClientLogging(logging))
-		callOpts.ListAudiences = append(callOpts.ListAudiences, gax.WithClientLogging(logging))
-		callOpts.CreateAudience = append(callOpts.CreateAudience, gax.WithClientLogging(logging))
-		callOpts.UpdateAudience = append(callOpts.UpdateAudience, gax.WithClientLogging(logging))
-		callOpts.ArchiveAudience = append(callOpts.ArchiveAudience, gax.WithClientLogging(logging))
-		callOpts.GetSearchAds360Link = append(callOpts.GetSearchAds360Link, gax.WithClientLogging(logging))
-		callOpts.ListSearchAds360Links = append(callOpts.ListSearchAds360Links, gax.WithClientLogging(logging))
-		callOpts.CreateSearchAds360Link = append(callOpts.CreateSearchAds360Link, gax.WithClientLogging(logging))
-		callOpts.DeleteSearchAds360Link = append(callOpts.DeleteSearchAds360Link, gax.WithClientLogging(logging))
-		callOpts.UpdateSearchAds360Link = append(callOpts.UpdateSearchAds360Link, gax.WithClientLogging(logging))
-		callOpts.GetAttributionSettings = append(callOpts.GetAttributionSettings, gax.WithClientLogging(logging))
-		callOpts.UpdateAttributionSettings = append(callOpts.UpdateAttributionSettings, gax.WithClientLogging(logging))
-		callOpts.RunAccessReport = append(callOpts.RunAccessReport, gax.WithClientLogging(logging))
-		callOpts.CreateAccessBinding = append(callOpts.CreateAccessBinding, gax.WithClientLogging(logging))
-		callOpts.GetAccessBinding = append(callOpts.GetAccessBinding, gax.WithClientLogging(logging))
-		callOpts.UpdateAccessBinding = append(callOpts.UpdateAccessBinding, gax.WithClientLogging(logging))
-		callOpts.DeleteAccessBinding = append(callOpts.DeleteAccessBinding, gax.WithClientLogging(logging))
-		callOpts.ListAccessBindings = append(callOpts.ListAccessBindings, gax.WithClientLogging(logging))
-		callOpts.BatchCreateAccessBindings = append(callOpts.BatchCreateAccessBindings, gax.WithClientLogging(logging))
-		callOpts.BatchGetAccessBindings = append(callOpts.BatchGetAccessBindings, gax.WithClientLogging(logging))
-		callOpts.BatchUpdateAccessBindings = append(callOpts.BatchUpdateAccessBindings, gax.WithClientLogging(logging))
-		callOpts.BatchDeleteAccessBindings = append(callOpts.BatchDeleteAccessBindings, gax.WithClientLogging(logging))
-		callOpts.GetExpandedDataSet = append(callOpts.GetExpandedDataSet, gax.WithClientLogging(logging))
-		callOpts.ListExpandedDataSets = append(callOpts.ListExpandedDataSets, gax.WithClientLogging(logging))
-		callOpts.CreateExpandedDataSet = append(callOpts.CreateExpandedDataSet, gax.WithClientLogging(logging))
-		callOpts.UpdateExpandedDataSet = append(callOpts.UpdateExpandedDataSet, gax.WithClientLogging(logging))
-		callOpts.DeleteExpandedDataSet = append(callOpts.DeleteExpandedDataSet, gax.WithClientLogging(logging))
-		callOpts.GetChannelGroup = append(callOpts.GetChannelGroup, gax.WithClientLogging(logging))
-		callOpts.ListChannelGroups = append(callOpts.ListChannelGroups, gax.WithClientLogging(logging))
-		callOpts.CreateChannelGroup = append(callOpts.CreateChannelGroup, gax.WithClientLogging(logging))
-		callOpts.UpdateChannelGroup = append(callOpts.UpdateChannelGroup, gax.WithClientLogging(logging))
-		callOpts.DeleteChannelGroup = append(callOpts.DeleteChannelGroup, gax.WithClientLogging(logging))
-		callOpts.CreateBigQueryLink = append(callOpts.CreateBigQueryLink, gax.WithClientLogging(logging))
-		callOpts.GetBigQueryLink = append(callOpts.GetBigQueryLink, gax.WithClientLogging(logging))
-		callOpts.ListBigQueryLinks = append(callOpts.ListBigQueryLinks, gax.WithClientLogging(logging))
-		callOpts.DeleteBigQueryLink = append(callOpts.DeleteBigQueryLink, gax.WithClientLogging(logging))
-		callOpts.UpdateBigQueryLink = append(callOpts.UpdateBigQueryLink, gax.WithClientLogging(logging))
-		callOpts.GetEnhancedMeasurementSettings = append(callOpts.GetEnhancedMeasurementSettings, gax.WithClientLogging(logging))
-		callOpts.UpdateEnhancedMeasurementSettings = append(callOpts.UpdateEnhancedMeasurementSettings, gax.WithClientLogging(logging))
-		callOpts.GetAdSenseLink = append(callOpts.GetAdSenseLink, gax.WithClientLogging(logging))
-		callOpts.CreateAdSenseLink = append(callOpts.CreateAdSenseLink, gax.WithClientLogging(logging))
-		callOpts.DeleteAdSenseLink = append(callOpts.DeleteAdSenseLink, gax.WithClientLogging(logging))
-		callOpts.ListAdSenseLinks = append(callOpts.ListAdSenseLinks, gax.WithClientLogging(logging))
-		callOpts.GetEventCreateRule = append(callOpts.GetEventCreateRule, gax.WithClientLogging(logging))
-		callOpts.ListEventCreateRules = append(callOpts.ListEventCreateRules, gax.WithClientLogging(logging))
-		callOpts.CreateEventCreateRule = append(callOpts.CreateEventCreateRule, gax.WithClientLogging(logging))
-		callOpts.UpdateEventCreateRule = append(callOpts.UpdateEventCreateRule, gax.WithClientLogging(logging))
-		callOpts.DeleteEventCreateRule = append(callOpts.DeleteEventCreateRule, gax.WithClientLogging(logging))
-		callOpts.GetEventEditRule = append(callOpts.GetEventEditRule, gax.WithClientLogging(logging))
-		callOpts.ListEventEditRules = append(callOpts.ListEventEditRules, gax.WithClientLogging(logging))
-		callOpts.CreateEventEditRule = append(callOpts.CreateEventEditRule, gax.WithClientLogging(logging))
-		callOpts.UpdateEventEditRule = append(callOpts.UpdateEventEditRule, gax.WithClientLogging(logging))
-		callOpts.DeleteEventEditRule = append(callOpts.DeleteEventEditRule, gax.WithClientLogging(logging))
-		callOpts.ReorderEventEditRules = append(callOpts.ReorderEventEditRules, gax.WithClientLogging(logging))
-		callOpts.UpdateDataRedactionSettings = append(callOpts.UpdateDataRedactionSettings, gax.WithClientLogging(logging))
-		callOpts.GetDataRedactionSettings = append(callOpts.GetDataRedactionSettings, gax.WithClientLogging(logging))
-		callOpts.GetCalculatedMetric = append(callOpts.GetCalculatedMetric, gax.WithClientLogging(logging))
-		callOpts.CreateCalculatedMetric = append(callOpts.CreateCalculatedMetric, gax.WithClientLogging(logging))
-		callOpts.ListCalculatedMetrics = append(callOpts.ListCalculatedMetrics, gax.WithClientLogging(logging))
-		callOpts.UpdateCalculatedMetric = append(callOpts.UpdateCalculatedMetric, gax.WithClientLogging(logging))
-		callOpts.DeleteCalculatedMetric = append(callOpts.DeleteCalculatedMetric, gax.WithClientLogging(logging))
-		callOpts.CreateRollupProperty = append(callOpts.CreateRollupProperty, gax.WithClientLogging(logging))
-		callOpts.GetRollupPropertySourceLink = append(callOpts.GetRollupPropertySourceLink, gax.WithClientLogging(logging))
-		callOpts.ListRollupPropertySourceLinks = append(callOpts.ListRollupPropertySourceLinks, gax.WithClientLogging(logging))
-		callOpts.CreateRollupPropertySourceLink = append(callOpts.CreateRollupPropertySourceLink, gax.WithClientLogging(logging))
-		callOpts.DeleteRollupPropertySourceLink = append(callOpts.DeleteRollupPropertySourceLink, gax.WithClientLogging(logging))
-		callOpts.ProvisionSubproperty = append(callOpts.ProvisionSubproperty, gax.WithClientLogging(logging))
-		callOpts.CreateSubpropertyEventFilter = append(callOpts.CreateSubpropertyEventFilter, gax.WithClientLogging(logging))
-		callOpts.GetSubpropertyEventFilter = append(callOpts.GetSubpropertyEventFilter, gax.WithClientLogging(logging))
-		callOpts.ListSubpropertyEventFilters = append(callOpts.ListSubpropertyEventFilters, gax.WithClientLogging(logging))
-		callOpts.UpdateSubpropertyEventFilter = append(callOpts.UpdateSubpropertyEventFilter, gax.WithClientLogging(logging))
-		callOpts.DeleteSubpropertyEventFilter = append(callOpts.DeleteSubpropertyEventFilter, gax.WithClientLogging(logging))
-		callOpts.CreateReportingDataAnnotation = append(callOpts.CreateReportingDataAnnotation, gax.WithClientLogging(logging))
-		callOpts.GetReportingDataAnnotation = append(callOpts.GetReportingDataAnnotation, gax.WithClientLogging(logging))
-		callOpts.ListReportingDataAnnotations = append(callOpts.ListReportingDataAnnotations, gax.WithClientLogging(logging))
-		callOpts.UpdateReportingDataAnnotation = append(callOpts.UpdateReportingDataAnnotation, gax.WithClientLogging(logging))
-		callOpts.DeleteReportingDataAnnotation = append(callOpts.DeleteReportingDataAnnotation, gax.WithClientLogging(logging))
-		callOpts.SubmitUserDeletion = append(callOpts.SubmitUserDeletion, gax.WithClientLogging(logging))
-		callOpts.ListSubpropertySyncConfigs = append(callOpts.ListSubpropertySyncConfigs, gax.WithClientLogging(logging))
-		callOpts.UpdateSubpropertySyncConfig = append(callOpts.UpdateSubpropertySyncConfig, gax.WithClientLogging(logging))
-		callOpts.GetSubpropertySyncConfig = append(callOpts.GetSubpropertySyncConfig, gax.WithClientLogging(logging))
-		callOpts.GetReportingIdentitySettings = append(callOpts.GetReportingIdentitySettings, gax.WithClientLogging(logging))
-		callOpts.UpdateReportingIdentitySettings = append(callOpts.UpdateReportingIdentitySettings, gax.WithClientLogging(logging))
-		callOpts.GetUserProvidedDataSettings = append(callOpts.GetUserProvidedDataSettings, gax.WithClientLogging(logging))
+		client.CallOptions.GetAccount = append(client.CallOptions.GetAccount, gax.WithClientLogging(logging))
+		client.CallOptions.ListAccounts = append(client.CallOptions.ListAccounts, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteAccount = append(client.CallOptions.DeleteAccount, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateAccount = append(client.CallOptions.UpdateAccount, gax.WithClientLogging(logging))
+		client.CallOptions.ProvisionAccountTicket = append(client.CallOptions.ProvisionAccountTicket, gax.WithClientLogging(logging))
+		client.CallOptions.ListAccountSummaries = append(client.CallOptions.ListAccountSummaries, gax.WithClientLogging(logging))
+		client.CallOptions.GetProperty = append(client.CallOptions.GetProperty, gax.WithClientLogging(logging))
+		client.CallOptions.ListProperties = append(client.CallOptions.ListProperties, gax.WithClientLogging(logging))
+		client.CallOptions.CreateProperty = append(client.CallOptions.CreateProperty, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteProperty = append(client.CallOptions.DeleteProperty, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateProperty = append(client.CallOptions.UpdateProperty, gax.WithClientLogging(logging))
+		client.CallOptions.CreateFirebaseLink = append(client.CallOptions.CreateFirebaseLink, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteFirebaseLink = append(client.CallOptions.DeleteFirebaseLink, gax.WithClientLogging(logging))
+		client.CallOptions.ListFirebaseLinks = append(client.CallOptions.ListFirebaseLinks, gax.WithClientLogging(logging))
+		client.CallOptions.GetGlobalSiteTag = append(client.CallOptions.GetGlobalSiteTag, gax.WithClientLogging(logging))
+		client.CallOptions.CreateGoogleAdsLink = append(client.CallOptions.CreateGoogleAdsLink, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateGoogleAdsLink = append(client.CallOptions.UpdateGoogleAdsLink, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteGoogleAdsLink = append(client.CallOptions.DeleteGoogleAdsLink, gax.WithClientLogging(logging))
+		client.CallOptions.ListGoogleAdsLinks = append(client.CallOptions.ListGoogleAdsLinks, gax.WithClientLogging(logging))
+		client.CallOptions.GetDataSharingSettings = append(client.CallOptions.GetDataSharingSettings, gax.WithClientLogging(logging))
+		client.CallOptions.GetMeasurementProtocolSecret = append(client.CallOptions.GetMeasurementProtocolSecret, gax.WithClientLogging(logging))
+		client.CallOptions.ListMeasurementProtocolSecrets = append(client.CallOptions.ListMeasurementProtocolSecrets, gax.WithClientLogging(logging))
+		client.CallOptions.CreateMeasurementProtocolSecret = append(client.CallOptions.CreateMeasurementProtocolSecret, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteMeasurementProtocolSecret = append(client.CallOptions.DeleteMeasurementProtocolSecret, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateMeasurementProtocolSecret = append(client.CallOptions.UpdateMeasurementProtocolSecret, gax.WithClientLogging(logging))
+		client.CallOptions.AcknowledgeUserDataCollection = append(client.CallOptions.AcknowledgeUserDataCollection, gax.WithClientLogging(logging))
+		client.CallOptions.GetSKAdNetworkConversionValueSchema = append(client.CallOptions.GetSKAdNetworkConversionValueSchema, gax.WithClientLogging(logging))
+		client.CallOptions.CreateSKAdNetworkConversionValueSchema = append(client.CallOptions.CreateSKAdNetworkConversionValueSchema, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteSKAdNetworkConversionValueSchema = append(client.CallOptions.DeleteSKAdNetworkConversionValueSchema, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateSKAdNetworkConversionValueSchema = append(client.CallOptions.UpdateSKAdNetworkConversionValueSchema, gax.WithClientLogging(logging))
+		client.CallOptions.ListSKAdNetworkConversionValueSchemas = append(client.CallOptions.ListSKAdNetworkConversionValueSchemas, gax.WithClientLogging(logging))
+		client.CallOptions.SearchChangeHistoryEvents = append(client.CallOptions.SearchChangeHistoryEvents, gax.WithClientLogging(logging))
+		client.CallOptions.GetGoogleSignalsSettings = append(client.CallOptions.GetGoogleSignalsSettings, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateGoogleSignalsSettings = append(client.CallOptions.UpdateGoogleSignalsSettings, gax.WithClientLogging(logging))
+		client.CallOptions.CreateConversionEvent = append(client.CallOptions.CreateConversionEvent, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateConversionEvent = append(client.CallOptions.UpdateConversionEvent, gax.WithClientLogging(logging))
+		client.CallOptions.GetConversionEvent = append(client.CallOptions.GetConversionEvent, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteConversionEvent = append(client.CallOptions.DeleteConversionEvent, gax.WithClientLogging(logging))
+		client.CallOptions.ListConversionEvents = append(client.CallOptions.ListConversionEvents, gax.WithClientLogging(logging))
+		client.CallOptions.CreateKeyEvent = append(client.CallOptions.CreateKeyEvent, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateKeyEvent = append(client.CallOptions.UpdateKeyEvent, gax.WithClientLogging(logging))
+		client.CallOptions.GetKeyEvent = append(client.CallOptions.GetKeyEvent, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteKeyEvent = append(client.CallOptions.DeleteKeyEvent, gax.WithClientLogging(logging))
+		client.CallOptions.ListKeyEvents = append(client.CallOptions.ListKeyEvents, gax.WithClientLogging(logging))
+		client.CallOptions.GetDisplayVideo360AdvertiserLink = append(client.CallOptions.GetDisplayVideo360AdvertiserLink, gax.WithClientLogging(logging))
+		client.CallOptions.ListDisplayVideo360AdvertiserLinks = append(client.CallOptions.ListDisplayVideo360AdvertiserLinks, gax.WithClientLogging(logging))
+		client.CallOptions.CreateDisplayVideo360AdvertiserLink = append(client.CallOptions.CreateDisplayVideo360AdvertiserLink, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteDisplayVideo360AdvertiserLink = append(client.CallOptions.DeleteDisplayVideo360AdvertiserLink, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateDisplayVideo360AdvertiserLink = append(client.CallOptions.UpdateDisplayVideo360AdvertiserLink, gax.WithClientLogging(logging))
+		client.CallOptions.GetDisplayVideo360AdvertiserLinkProposal = append(client.CallOptions.GetDisplayVideo360AdvertiserLinkProposal, gax.WithClientLogging(logging))
+		client.CallOptions.ListDisplayVideo360AdvertiserLinkProposals = append(client.CallOptions.ListDisplayVideo360AdvertiserLinkProposals, gax.WithClientLogging(logging))
+		client.CallOptions.CreateDisplayVideo360AdvertiserLinkProposal = append(client.CallOptions.CreateDisplayVideo360AdvertiserLinkProposal, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteDisplayVideo360AdvertiserLinkProposal = append(client.CallOptions.DeleteDisplayVideo360AdvertiserLinkProposal, gax.WithClientLogging(logging))
+		client.CallOptions.ApproveDisplayVideo360AdvertiserLinkProposal = append(client.CallOptions.ApproveDisplayVideo360AdvertiserLinkProposal, gax.WithClientLogging(logging))
+		client.CallOptions.CancelDisplayVideo360AdvertiserLinkProposal = append(client.CallOptions.CancelDisplayVideo360AdvertiserLinkProposal, gax.WithClientLogging(logging))
+		client.CallOptions.CreateCustomDimension = append(client.CallOptions.CreateCustomDimension, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateCustomDimension = append(client.CallOptions.UpdateCustomDimension, gax.WithClientLogging(logging))
+		client.CallOptions.ListCustomDimensions = append(client.CallOptions.ListCustomDimensions, gax.WithClientLogging(logging))
+		client.CallOptions.ArchiveCustomDimension = append(client.CallOptions.ArchiveCustomDimension, gax.WithClientLogging(logging))
+		client.CallOptions.GetCustomDimension = append(client.CallOptions.GetCustomDimension, gax.WithClientLogging(logging))
+		client.CallOptions.CreateCustomMetric = append(client.CallOptions.CreateCustomMetric, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateCustomMetric = append(client.CallOptions.UpdateCustomMetric, gax.WithClientLogging(logging))
+		client.CallOptions.ListCustomMetrics = append(client.CallOptions.ListCustomMetrics, gax.WithClientLogging(logging))
+		client.CallOptions.ArchiveCustomMetric = append(client.CallOptions.ArchiveCustomMetric, gax.WithClientLogging(logging))
+		client.CallOptions.GetCustomMetric = append(client.CallOptions.GetCustomMetric, gax.WithClientLogging(logging))
+		client.CallOptions.GetDataRetentionSettings = append(client.CallOptions.GetDataRetentionSettings, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateDataRetentionSettings = append(client.CallOptions.UpdateDataRetentionSettings, gax.WithClientLogging(logging))
+		client.CallOptions.CreateDataStream = append(client.CallOptions.CreateDataStream, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteDataStream = append(client.CallOptions.DeleteDataStream, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateDataStream = append(client.CallOptions.UpdateDataStream, gax.WithClientLogging(logging))
+		client.CallOptions.ListDataStreams = append(client.CallOptions.ListDataStreams, gax.WithClientLogging(logging))
+		client.CallOptions.GetDataStream = append(client.CallOptions.GetDataStream, gax.WithClientLogging(logging))
+		client.CallOptions.GetAudience = append(client.CallOptions.GetAudience, gax.WithClientLogging(logging))
+		client.CallOptions.ListAudiences = append(client.CallOptions.ListAudiences, gax.WithClientLogging(logging))
+		client.CallOptions.CreateAudience = append(client.CallOptions.CreateAudience, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateAudience = append(client.CallOptions.UpdateAudience, gax.WithClientLogging(logging))
+		client.CallOptions.ArchiveAudience = append(client.CallOptions.ArchiveAudience, gax.WithClientLogging(logging))
+		client.CallOptions.GetSearchAds360Link = append(client.CallOptions.GetSearchAds360Link, gax.WithClientLogging(logging))
+		client.CallOptions.ListSearchAds360Links = append(client.CallOptions.ListSearchAds360Links, gax.WithClientLogging(logging))
+		client.CallOptions.CreateSearchAds360Link = append(client.CallOptions.CreateSearchAds360Link, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteSearchAds360Link = append(client.CallOptions.DeleteSearchAds360Link, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateSearchAds360Link = append(client.CallOptions.UpdateSearchAds360Link, gax.WithClientLogging(logging))
+		client.CallOptions.GetAttributionSettings = append(client.CallOptions.GetAttributionSettings, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateAttributionSettings = append(client.CallOptions.UpdateAttributionSettings, gax.WithClientLogging(logging))
+		client.CallOptions.RunAccessReport = append(client.CallOptions.RunAccessReport, gax.WithClientLogging(logging))
+		client.CallOptions.CreateAccessBinding = append(client.CallOptions.CreateAccessBinding, gax.WithClientLogging(logging))
+		client.CallOptions.GetAccessBinding = append(client.CallOptions.GetAccessBinding, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateAccessBinding = append(client.CallOptions.UpdateAccessBinding, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteAccessBinding = append(client.CallOptions.DeleteAccessBinding, gax.WithClientLogging(logging))
+		client.CallOptions.ListAccessBindings = append(client.CallOptions.ListAccessBindings, gax.WithClientLogging(logging))
+		client.CallOptions.BatchCreateAccessBindings = append(client.CallOptions.BatchCreateAccessBindings, gax.WithClientLogging(logging))
+		client.CallOptions.BatchGetAccessBindings = append(client.CallOptions.BatchGetAccessBindings, gax.WithClientLogging(logging))
+		client.CallOptions.BatchUpdateAccessBindings = append(client.CallOptions.BatchUpdateAccessBindings, gax.WithClientLogging(logging))
+		client.CallOptions.BatchDeleteAccessBindings = append(client.CallOptions.BatchDeleteAccessBindings, gax.WithClientLogging(logging))
+		client.CallOptions.GetExpandedDataSet = append(client.CallOptions.GetExpandedDataSet, gax.WithClientLogging(logging))
+		client.CallOptions.ListExpandedDataSets = append(client.CallOptions.ListExpandedDataSets, gax.WithClientLogging(logging))
+		client.CallOptions.CreateExpandedDataSet = append(client.CallOptions.CreateExpandedDataSet, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateExpandedDataSet = append(client.CallOptions.UpdateExpandedDataSet, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteExpandedDataSet = append(client.CallOptions.DeleteExpandedDataSet, gax.WithClientLogging(logging))
+		client.CallOptions.GetChannelGroup = append(client.CallOptions.GetChannelGroup, gax.WithClientLogging(logging))
+		client.CallOptions.ListChannelGroups = append(client.CallOptions.ListChannelGroups, gax.WithClientLogging(logging))
+		client.CallOptions.CreateChannelGroup = append(client.CallOptions.CreateChannelGroup, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateChannelGroup = append(client.CallOptions.UpdateChannelGroup, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteChannelGroup = append(client.CallOptions.DeleteChannelGroup, gax.WithClientLogging(logging))
+		client.CallOptions.CreateBigQueryLink = append(client.CallOptions.CreateBigQueryLink, gax.WithClientLogging(logging))
+		client.CallOptions.GetBigQueryLink = append(client.CallOptions.GetBigQueryLink, gax.WithClientLogging(logging))
+		client.CallOptions.ListBigQueryLinks = append(client.CallOptions.ListBigQueryLinks, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteBigQueryLink = append(client.CallOptions.DeleteBigQueryLink, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateBigQueryLink = append(client.CallOptions.UpdateBigQueryLink, gax.WithClientLogging(logging))
+		client.CallOptions.GetEnhancedMeasurementSettings = append(client.CallOptions.GetEnhancedMeasurementSettings, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateEnhancedMeasurementSettings = append(client.CallOptions.UpdateEnhancedMeasurementSettings, gax.WithClientLogging(logging))
+		client.CallOptions.GetAdSenseLink = append(client.CallOptions.GetAdSenseLink, gax.WithClientLogging(logging))
+		client.CallOptions.CreateAdSenseLink = append(client.CallOptions.CreateAdSenseLink, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteAdSenseLink = append(client.CallOptions.DeleteAdSenseLink, gax.WithClientLogging(logging))
+		client.CallOptions.ListAdSenseLinks = append(client.CallOptions.ListAdSenseLinks, gax.WithClientLogging(logging))
+		client.CallOptions.GetEventCreateRule = append(client.CallOptions.GetEventCreateRule, gax.WithClientLogging(logging))
+		client.CallOptions.ListEventCreateRules = append(client.CallOptions.ListEventCreateRules, gax.WithClientLogging(logging))
+		client.CallOptions.CreateEventCreateRule = append(client.CallOptions.CreateEventCreateRule, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateEventCreateRule = append(client.CallOptions.UpdateEventCreateRule, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteEventCreateRule = append(client.CallOptions.DeleteEventCreateRule, gax.WithClientLogging(logging))
+		client.CallOptions.GetEventEditRule = append(client.CallOptions.GetEventEditRule, gax.WithClientLogging(logging))
+		client.CallOptions.ListEventEditRules = append(client.CallOptions.ListEventEditRules, gax.WithClientLogging(logging))
+		client.CallOptions.CreateEventEditRule = append(client.CallOptions.CreateEventEditRule, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateEventEditRule = append(client.CallOptions.UpdateEventEditRule, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteEventEditRule = append(client.CallOptions.DeleteEventEditRule, gax.WithClientLogging(logging))
+		client.CallOptions.ReorderEventEditRules = append(client.CallOptions.ReorderEventEditRules, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateDataRedactionSettings = append(client.CallOptions.UpdateDataRedactionSettings, gax.WithClientLogging(logging))
+		client.CallOptions.GetDataRedactionSettings = append(client.CallOptions.GetDataRedactionSettings, gax.WithClientLogging(logging))
+		client.CallOptions.GetCalculatedMetric = append(client.CallOptions.GetCalculatedMetric, gax.WithClientLogging(logging))
+		client.CallOptions.CreateCalculatedMetric = append(client.CallOptions.CreateCalculatedMetric, gax.WithClientLogging(logging))
+		client.CallOptions.ListCalculatedMetrics = append(client.CallOptions.ListCalculatedMetrics, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateCalculatedMetric = append(client.CallOptions.UpdateCalculatedMetric, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteCalculatedMetric = append(client.CallOptions.DeleteCalculatedMetric, gax.WithClientLogging(logging))
+		client.CallOptions.CreateRollupProperty = append(client.CallOptions.CreateRollupProperty, gax.WithClientLogging(logging))
+		client.CallOptions.GetRollupPropertySourceLink = append(client.CallOptions.GetRollupPropertySourceLink, gax.WithClientLogging(logging))
+		client.CallOptions.ListRollupPropertySourceLinks = append(client.CallOptions.ListRollupPropertySourceLinks, gax.WithClientLogging(logging))
+		client.CallOptions.CreateRollupPropertySourceLink = append(client.CallOptions.CreateRollupPropertySourceLink, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteRollupPropertySourceLink = append(client.CallOptions.DeleteRollupPropertySourceLink, gax.WithClientLogging(logging))
+		client.CallOptions.ProvisionSubproperty = append(client.CallOptions.ProvisionSubproperty, gax.WithClientLogging(logging))
+		client.CallOptions.CreateSubpropertyEventFilter = append(client.CallOptions.CreateSubpropertyEventFilter, gax.WithClientLogging(logging))
+		client.CallOptions.GetSubpropertyEventFilter = append(client.CallOptions.GetSubpropertyEventFilter, gax.WithClientLogging(logging))
+		client.CallOptions.ListSubpropertyEventFilters = append(client.CallOptions.ListSubpropertyEventFilters, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateSubpropertyEventFilter = append(client.CallOptions.UpdateSubpropertyEventFilter, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteSubpropertyEventFilter = append(client.CallOptions.DeleteSubpropertyEventFilter, gax.WithClientLogging(logging))
+		client.CallOptions.CreateReportingDataAnnotation = append(client.CallOptions.CreateReportingDataAnnotation, gax.WithClientLogging(logging))
+		client.CallOptions.GetReportingDataAnnotation = append(client.CallOptions.GetReportingDataAnnotation, gax.WithClientLogging(logging))
+		client.CallOptions.ListReportingDataAnnotations = append(client.CallOptions.ListReportingDataAnnotations, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateReportingDataAnnotation = append(client.CallOptions.UpdateReportingDataAnnotation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteReportingDataAnnotation = append(client.CallOptions.DeleteReportingDataAnnotation, gax.WithClientLogging(logging))
+		client.CallOptions.SubmitUserDeletion = append(client.CallOptions.SubmitUserDeletion, gax.WithClientLogging(logging))
+		client.CallOptions.ListSubpropertySyncConfigs = append(client.CallOptions.ListSubpropertySyncConfigs, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateSubpropertySyncConfig = append(client.CallOptions.UpdateSubpropertySyncConfig, gax.WithClientLogging(logging))
+		client.CallOptions.GetSubpropertySyncConfig = append(client.CallOptions.GetSubpropertySyncConfig, gax.WithClientLogging(logging))
+		client.CallOptions.GetReportingIdentitySettings = append(client.CallOptions.GetReportingIdentitySettings, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateReportingIdentitySettings = append(client.CallOptions.UpdateReportingIdentitySettings, gax.WithClientLogging(logging))
+		client.CallOptions.GetUserProvidedDataSettings = append(client.CallOptions.GetUserProvidedDataSettings, gax.WithClientLogging(logging))
 	}
 
-	return &AnalyticsAdminClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultAnalyticsAdminRESTClientOptions() []option.ClientOption {
@@ -10051,6 +10052,11 @@ func (c *analyticsAdminRESTClient) GetAccount(ctx context.Context, req *adminpb.
 // Soft-deleted (ie: “trashed”) accounts are excluded by default.
 // Returns an empty list if no relevant accounts are found.
 func (c *analyticsAdminRESTClient) ListAccounts(ctx context.Context, req *adminpb.ListAccountsRequest, opts ...gax.CallOption) *AccountIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.analytics.admin.v1alpha.AnalyticsAdminService/ListAccounts")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/accounts")
+	}
+	opts = append((*c.CallOptions).ListAccounts[0:len((*c.CallOptions).ListAccounts):len((*c.CallOptions).ListAccounts)], opts...)
 	it := &AccountIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -10095,6 +10101,7 @@ func (c *analyticsAdminRESTClient) ListAccounts(ctx context.Context, req *adminp
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListAccounts")
@@ -10168,6 +10175,7 @@ func (c *analyticsAdminRESTClient) DeleteAccount(ctx context.Context, req *admin
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.analytics.admin.v1alpha.AnalyticsAdminService/DeleteAccount")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{name=accounts/*}")
 	}
+	opts = append((*c.CallOptions).DeleteAccount[0:len((*c.CallOptions).DeleteAccount):len((*c.CallOptions).DeleteAccount)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -10316,6 +10324,11 @@ func (c *analyticsAdminRESTClient) ProvisionAccountTicket(ctx context.Context, r
 
 // ListAccountSummaries returns summaries of all accounts accessible by the caller.
 func (c *analyticsAdminRESTClient) ListAccountSummaries(ctx context.Context, req *adminpb.ListAccountSummariesRequest, opts ...gax.CallOption) *AccountSummaryIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.analytics.admin.v1alpha.AnalyticsAdminService/ListAccountSummaries")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/accountSummaries")
+	}
+	opts = append((*c.CallOptions).ListAccountSummaries[0:len((*c.CallOptions).ListAccountSummaries):len((*c.CallOptions).ListAccountSummaries)], opts...)
 	it := &AccountSummaryIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -10357,6 +10370,7 @@ func (c *analyticsAdminRESTClient) ListAccountSummaries(ctx context.Context, req
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListAccountSummaries")
@@ -10457,6 +10471,11 @@ func (c *analyticsAdminRESTClient) GetProperty(ctx context.Context, req *adminpb
 // Soft-deleted (ie: “trashed”) properties are excluded by default.
 // Returns an empty list if no relevant properties are found.
 func (c *analyticsAdminRESTClient) ListProperties(ctx context.Context, req *adminpb.ListPropertiesRequest, opts ...gax.CallOption) *PropertyIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.analytics.admin.v1alpha.AnalyticsAdminService/ListProperties")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/properties")
+	}
+	opts = append((*c.CallOptions).ListProperties[0:len((*c.CallOptions).ListProperties):len((*c.CallOptions).ListProperties)], opts...)
 	it := &PropertyIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -10502,6 +10521,7 @@ func (c *analyticsAdminRESTClient) ListProperties(ctx context.Context, req *admi
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListProperties")
@@ -10834,6 +10854,7 @@ func (c *analyticsAdminRESTClient) DeleteFirebaseLink(ctx context.Context, req *
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.analytics.admin.v1alpha.AnalyticsAdminService/DeleteFirebaseLink")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{name=properties/*/firebaseLinks/*}")
 	}
+	opts = append((*c.CallOptions).DeleteFirebaseLink[0:len((*c.CallOptions).DeleteFirebaseLink):len((*c.CallOptions).DeleteFirebaseLink)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -10853,6 +10874,11 @@ func (c *analyticsAdminRESTClient) DeleteFirebaseLink(ctx context.Context, req *
 // ListFirebaseLinks lists FirebaseLinks on a property.
 // Properties can have at most one FirebaseLink.
 func (c *analyticsAdminRESTClient) ListFirebaseLinks(ctx context.Context, req *adminpb.ListFirebaseLinksRequest, opts ...gax.CallOption) *FirebaseLinkIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.analytics.admin.v1alpha.AnalyticsAdminService/ListFirebaseLinks")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{parent=properties/*}/firebaseLinks")
+	}
+	opts = append((*c.CallOptions).ListFirebaseLinks[0:len((*c.CallOptions).ListFirebaseLinks):len((*c.CallOptions).ListFirebaseLinks)], opts...)
 	it := &FirebaseLinkIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -10889,7 +10915,10 @@ func (c *analyticsAdminRESTClient) ListFirebaseLinks(ctx context.Context, req *a
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -10899,6 +10928,7 @@ func (c *analyticsAdminRESTClient) ListFirebaseLinks(ctx context.Context, req *a
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListFirebaseLinks")
@@ -11161,6 +11191,7 @@ func (c *analyticsAdminRESTClient) DeleteGoogleAdsLink(ctx context.Context, req 
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.analytics.admin.v1alpha.AnalyticsAdminService/DeleteGoogleAdsLink")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{name=properties/*/googleAdsLinks/*}")
 	}
+	opts = append((*c.CallOptions).DeleteGoogleAdsLink[0:len((*c.CallOptions).DeleteGoogleAdsLink):len((*c.CallOptions).DeleteGoogleAdsLink)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -11179,6 +11210,11 @@ func (c *analyticsAdminRESTClient) DeleteGoogleAdsLink(ctx context.Context, req 
 
 // ListGoogleAdsLinks lists GoogleAdsLinks on a property.
 func (c *analyticsAdminRESTClient) ListGoogleAdsLinks(ctx context.Context, req *adminpb.ListGoogleAdsLinksRequest, opts ...gax.CallOption) *GoogleAdsLinkIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.analytics.admin.v1alpha.AnalyticsAdminService/ListGoogleAdsLinks")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{parent=properties/*}/googleAdsLinks")
+	}
+	opts = append((*c.CallOptions).ListGoogleAdsLinks[0:len((*c.CallOptions).ListGoogleAdsLinks):len((*c.CallOptions).ListGoogleAdsLinks)], opts...)
 	it := &GoogleAdsLinkIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -11215,7 +11251,10 @@ func (c *analyticsAdminRESTClient) ListGoogleAdsLinks(ctx context.Context, req *
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -11225,6 +11264,7 @@ func (c *analyticsAdminRESTClient) ListGoogleAdsLinks(ctx context.Context, req *
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListGoogleAdsLinks")
@@ -11382,6 +11422,11 @@ func (c *analyticsAdminRESTClient) GetMeasurementProtocolSecret(ctx context.Cont
 // ListMeasurementProtocolSecrets returns child MeasurementProtocolSecrets under the specified parent
 // Property.
 func (c *analyticsAdminRESTClient) ListMeasurementProtocolSecrets(ctx context.Context, req *adminpb.ListMeasurementProtocolSecretsRequest, opts ...gax.CallOption) *MeasurementProtocolSecretIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.analytics.admin.v1alpha.AnalyticsAdminService/ListMeasurementProtocolSecrets")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{parent=properties/*/dataStreams/*}/measurementProtocolSecrets")
+	}
+	opts = append((*c.CallOptions).ListMeasurementProtocolSecrets[0:len((*c.CallOptions).ListMeasurementProtocolSecrets):len((*c.CallOptions).ListMeasurementProtocolSecrets)], opts...)
 	it := &MeasurementProtocolSecretIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -11418,7 +11463,10 @@ func (c *analyticsAdminRESTClient) ListMeasurementProtocolSecrets(ctx context.Co
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -11428,6 +11476,7 @@ func (c *analyticsAdminRESTClient) ListMeasurementProtocolSecrets(ctx context.Co
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListMeasurementProtocolSecrets")
@@ -11557,6 +11606,7 @@ func (c *analyticsAdminRESTClient) DeleteMeasurementProtocolSecret(ctx context.C
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.analytics.admin.v1alpha.AnalyticsAdminService/DeleteMeasurementProtocolSecret")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{name=properties/*/dataStreams/*/measurementProtocolSecrets/*}")
 	}
+	opts = append((*c.CallOptions).DeleteMeasurementProtocolSecret[0:len((*c.CallOptions).DeleteMeasurementProtocolSecret):len((*c.CallOptions).DeleteMeasurementProtocolSecret)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -11868,6 +11918,7 @@ func (c *analyticsAdminRESTClient) DeleteSKAdNetworkConversionValueSchema(ctx co
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.analytics.admin.v1alpha.AnalyticsAdminService/DeleteSKAdNetworkConversionValueSchema")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{name=properties/*/dataStreams/*/sKAdNetworkConversionValueSchema/*}")
 	}
+	opts = append((*c.CallOptions).DeleteSKAdNetworkConversionValueSchema[0:len((*c.CallOptions).DeleteSKAdNetworkConversionValueSchema):len((*c.CallOptions).DeleteSKAdNetworkConversionValueSchema)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -11960,6 +12011,11 @@ func (c *analyticsAdminRESTClient) UpdateSKAdNetworkConversionValueSchema(ctx co
 // ListSKAdNetworkConversionValueSchemas lists SKAdNetworkConversionValueSchema on a stream.
 // Properties can have at most one SKAdNetworkConversionValueSchema.
 func (c *analyticsAdminRESTClient) ListSKAdNetworkConversionValueSchemas(ctx context.Context, req *adminpb.ListSKAdNetworkConversionValueSchemasRequest, opts ...gax.CallOption) *SKAdNetworkConversionValueSchemaIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.analytics.admin.v1alpha.AnalyticsAdminService/ListSKAdNetworkConversionValueSchemas")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{parent=properties/*/dataStreams/*}/sKAdNetworkConversionValueSchema")
+	}
+	opts = append((*c.CallOptions).ListSKAdNetworkConversionValueSchemas[0:len((*c.CallOptions).ListSKAdNetworkConversionValueSchemas):len((*c.CallOptions).ListSKAdNetworkConversionValueSchemas)], opts...)
 	it := &SKAdNetworkConversionValueSchemaIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -11996,7 +12052,10 @@ func (c *analyticsAdminRESTClient) ListSKAdNetworkConversionValueSchemas(ctx con
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -12006,6 +12065,7 @@ func (c *analyticsAdminRESTClient) ListSKAdNetworkConversionValueSchemas(ctx con
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListSKAdNetworkConversionValueSchemas")
@@ -12047,6 +12107,11 @@ func (c *analyticsAdminRESTClient) ListSKAdNetworkConversionValueSchemas(ctx con
 // Only returns the subset of changes supported by the API. The UI may return
 // additional changes.
 func (c *analyticsAdminRESTClient) SearchChangeHistoryEvents(ctx context.Context, req *adminpb.SearchChangeHistoryEventsRequest, opts ...gax.CallOption) *ChangeHistoryEventIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.analytics.admin.v1alpha.AnalyticsAdminService/SearchChangeHistoryEvents")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{account=accounts/*}:searchChangeHistoryEvents")
+	}
+	opts = append((*c.CallOptions).SearchChangeHistoryEvents[0:len((*c.CallOptions).SearchChangeHistoryEvents):len((*c.CallOptions).SearchChangeHistoryEvents)], opts...)
 	it := &ChangeHistoryEventIterator{}
 	req = proto.CloneOf(req)
 	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
@@ -12083,7 +12148,10 @@ func (c *analyticsAdminRESTClient) SearchChangeHistoryEvents(ctx context.Context
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "account", url.QueryEscape(req.GetAccount()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -12093,6 +12161,7 @@ func (c *analyticsAdminRESTClient) SearchChangeHistoryEvents(ctx context.Context
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, jsonReq, "SearchChangeHistoryEvents")
@@ -12498,6 +12567,7 @@ func (c *analyticsAdminRESTClient) DeleteConversionEvent(ctx context.Context, re
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.analytics.admin.v1alpha.AnalyticsAdminService/DeleteConversionEvent")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{name=properties/*/conversionEvents/*}")
 	}
+	opts = append((*c.CallOptions).DeleteConversionEvent[0:len((*c.CallOptions).DeleteConversionEvent):len((*c.CallOptions).DeleteConversionEvent)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -12521,6 +12591,11 @@ func (c *analyticsAdminRESTClient) DeleteConversionEvent(ctx context.Context, re
 //
 // Deprecated: ListConversionEvents may be removed in a future version.
 func (c *analyticsAdminRESTClient) ListConversionEvents(ctx context.Context, req *adminpb.ListConversionEventsRequest, opts ...gax.CallOption) *ConversionEventIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.analytics.admin.v1alpha.AnalyticsAdminService/ListConversionEvents")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{parent=properties/*}/conversionEvents")
+	}
+	opts = append((*c.CallOptions).ListConversionEvents[0:len((*c.CallOptions).ListConversionEvents):len((*c.CallOptions).ListConversionEvents)], opts...)
 	it := &ConversionEventIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -12557,7 +12632,10 @@ func (c *analyticsAdminRESTClient) ListConversionEvents(ctx context.Context, req
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -12567,6 +12645,7 @@ func (c *analyticsAdminRESTClient) ListConversionEvents(ctx context.Context, req
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListConversionEvents")
@@ -12828,6 +12907,7 @@ func (c *analyticsAdminRESTClient) DeleteKeyEvent(ctx context.Context, req *admi
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.analytics.admin.v1alpha.AnalyticsAdminService/DeleteKeyEvent")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{name=properties/*/keyEvents/*}")
 	}
+	opts = append((*c.CallOptions).DeleteKeyEvent[0:len((*c.CallOptions).DeleteKeyEvent):len((*c.CallOptions).DeleteKeyEvent)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -12847,6 +12927,11 @@ func (c *analyticsAdminRESTClient) DeleteKeyEvent(ctx context.Context, req *admi
 // ListKeyEvents returns a list of Key Events in the specified parent property.
 // Returns an empty list if no Key Events are found.
 func (c *analyticsAdminRESTClient) ListKeyEvents(ctx context.Context, req *adminpb.ListKeyEventsRequest, opts ...gax.CallOption) *KeyEventIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.analytics.admin.v1alpha.AnalyticsAdminService/ListKeyEvents")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{parent=properties/*}/keyEvents")
+	}
+	opts = append((*c.CallOptions).ListKeyEvents[0:len((*c.CallOptions).ListKeyEvents):len((*c.CallOptions).ListKeyEvents)], opts...)
 	it := &KeyEventIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -12883,7 +12968,10 @@ func (c *analyticsAdminRESTClient) ListKeyEvents(ctx context.Context, req *admin
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -12893,6 +12981,7 @@ func (c *analyticsAdminRESTClient) ListKeyEvents(ctx context.Context, req *admin
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListKeyEvents")
@@ -12989,6 +13078,11 @@ func (c *analyticsAdminRESTClient) GetDisplayVideo360AdvertiserLink(ctx context.
 
 // ListDisplayVideo360AdvertiserLinks lists all DisplayVideo360AdvertiserLinks on a property.
 func (c *analyticsAdminRESTClient) ListDisplayVideo360AdvertiserLinks(ctx context.Context, req *adminpb.ListDisplayVideo360AdvertiserLinksRequest, opts ...gax.CallOption) *DisplayVideo360AdvertiserLinkIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.analytics.admin.v1alpha.AnalyticsAdminService/ListDisplayVideo360AdvertiserLinks")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{parent=properties/*}/displayVideo360AdvertiserLinks")
+	}
+	opts = append((*c.CallOptions).ListDisplayVideo360AdvertiserLinks[0:len((*c.CallOptions).ListDisplayVideo360AdvertiserLinks):len((*c.CallOptions).ListDisplayVideo360AdvertiserLinks)], opts...)
 	it := &DisplayVideo360AdvertiserLinkIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -13025,7 +13119,10 @@ func (c *analyticsAdminRESTClient) ListDisplayVideo360AdvertiserLinks(ctx contex
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -13035,6 +13132,7 @@ func (c *analyticsAdminRESTClient) ListDisplayVideo360AdvertiserLinks(ctx contex
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListDisplayVideo360AdvertiserLinks")
@@ -13168,6 +13266,7 @@ func (c *analyticsAdminRESTClient) DeleteDisplayVideo360AdvertiserLink(ctx conte
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.analytics.admin.v1alpha.AnalyticsAdminService/DeleteDisplayVideo360AdvertiserLink")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{name=properties/*/displayVideo360AdvertiserLinks/*}")
 	}
+	opts = append((*c.CallOptions).DeleteDisplayVideo360AdvertiserLink[0:len((*c.CallOptions).DeleteDisplayVideo360AdvertiserLink):len((*c.CallOptions).DeleteDisplayVideo360AdvertiserLink)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -13318,6 +13417,11 @@ func (c *analyticsAdminRESTClient) GetDisplayVideo360AdvertiserLinkProposal(ctx 
 
 // ListDisplayVideo360AdvertiserLinkProposals lists DisplayVideo360AdvertiserLinkProposals on a property.
 func (c *analyticsAdminRESTClient) ListDisplayVideo360AdvertiserLinkProposals(ctx context.Context, req *adminpb.ListDisplayVideo360AdvertiserLinkProposalsRequest, opts ...gax.CallOption) *DisplayVideo360AdvertiserLinkProposalIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.analytics.admin.v1alpha.AnalyticsAdminService/ListDisplayVideo360AdvertiserLinkProposals")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{parent=properties/*}/displayVideo360AdvertiserLinkProposals")
+	}
+	opts = append((*c.CallOptions).ListDisplayVideo360AdvertiserLinkProposals[0:len((*c.CallOptions).ListDisplayVideo360AdvertiserLinkProposals):len((*c.CallOptions).ListDisplayVideo360AdvertiserLinkProposals)], opts...)
 	it := &DisplayVideo360AdvertiserLinkProposalIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -13354,7 +13458,10 @@ func (c *analyticsAdminRESTClient) ListDisplayVideo360AdvertiserLinkProposals(ct
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -13364,6 +13471,7 @@ func (c *analyticsAdminRESTClient) ListDisplayVideo360AdvertiserLinkProposals(ct
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListDisplayVideo360AdvertiserLinkProposals")
@@ -13494,6 +13602,7 @@ func (c *analyticsAdminRESTClient) DeleteDisplayVideo360AdvertiserLinkProposal(c
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.analytics.admin.v1alpha.AnalyticsAdminService/DeleteDisplayVideo360AdvertiserLinkProposal")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{name=properties/*/displayVideo360AdvertiserLinkProposals/*}")
 	}
+	opts = append((*c.CallOptions).DeleteDisplayVideo360AdvertiserLinkProposal[0:len((*c.CallOptions).DeleteDisplayVideo360AdvertiserLinkProposal):len((*c.CallOptions).DeleteDisplayVideo360AdvertiserLinkProposal)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -13789,6 +13898,11 @@ func (c *analyticsAdminRESTClient) UpdateCustomDimension(ctx context.Context, re
 
 // ListCustomDimensions lists CustomDimensions on a property.
 func (c *analyticsAdminRESTClient) ListCustomDimensions(ctx context.Context, req *adminpb.ListCustomDimensionsRequest, opts ...gax.CallOption) *CustomDimensionIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.analytics.admin.v1alpha.AnalyticsAdminService/ListCustomDimensions")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{parent=properties/*}/customDimensions")
+	}
+	opts = append((*c.CallOptions).ListCustomDimensions[0:len((*c.CallOptions).ListCustomDimensions):len((*c.CallOptions).ListCustomDimensions)], opts...)
 	it := &CustomDimensionIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -13825,7 +13939,10 @@ func (c *analyticsAdminRESTClient) ListCustomDimensions(ctx context.Context, req
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -13835,6 +13952,7 @@ func (c *analyticsAdminRESTClient) ListCustomDimensions(ctx context.Context, req
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListCustomDimensions")
@@ -13904,6 +14022,7 @@ func (c *analyticsAdminRESTClient) ArchiveCustomDimension(ctx context.Context, r
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.analytics.admin.v1alpha.AnalyticsAdminService/ArchiveCustomDimension")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{name=properties/*/customDimensions/*}:archive")
 	}
+	opts = append((*c.CallOptions).ArchiveCustomDimension[0:len((*c.CallOptions).ArchiveCustomDimension):len((*c.CallOptions).ArchiveCustomDimension)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -14120,6 +14239,11 @@ func (c *analyticsAdminRESTClient) UpdateCustomMetric(ctx context.Context, req *
 
 // ListCustomMetrics lists CustomMetrics on a property.
 func (c *analyticsAdminRESTClient) ListCustomMetrics(ctx context.Context, req *adminpb.ListCustomMetricsRequest, opts ...gax.CallOption) *CustomMetricIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.analytics.admin.v1alpha.AnalyticsAdminService/ListCustomMetrics")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{parent=properties/*}/customMetrics")
+	}
+	opts = append((*c.CallOptions).ListCustomMetrics[0:len((*c.CallOptions).ListCustomMetrics):len((*c.CallOptions).ListCustomMetrics)], opts...)
 	it := &CustomMetricIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -14156,7 +14280,10 @@ func (c *analyticsAdminRESTClient) ListCustomMetrics(ctx context.Context, req *a
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -14166,6 +14293,7 @@ func (c *analyticsAdminRESTClient) ListCustomMetrics(ctx context.Context, req *a
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListCustomMetrics")
@@ -14235,6 +14363,7 @@ func (c *analyticsAdminRESTClient) ArchiveCustomMetric(ctx context.Context, req 
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.analytics.admin.v1alpha.AnalyticsAdminService/ArchiveCustomMetric")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{name=properties/*/customMetrics/*}:archive")
 	}
+	opts = append((*c.CallOptions).ArchiveCustomMetric[0:len((*c.CallOptions).ArchiveCustomMetric):len((*c.CallOptions).ArchiveCustomMetric)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -14536,6 +14665,7 @@ func (c *analyticsAdminRESTClient) DeleteDataStream(ctx context.Context, req *ad
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.analytics.admin.v1alpha.AnalyticsAdminService/DeleteDataStream")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{name=properties/*/dataStreams/*}")
 	}
+	opts = append((*c.CallOptions).DeleteDataStream[0:len((*c.CallOptions).DeleteDataStream):len((*c.CallOptions).DeleteDataStream)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -14627,6 +14757,11 @@ func (c *analyticsAdminRESTClient) UpdateDataStream(ctx context.Context, req *ad
 
 // ListDataStreams lists DataStreams on a property.
 func (c *analyticsAdminRESTClient) ListDataStreams(ctx context.Context, req *adminpb.ListDataStreamsRequest, opts ...gax.CallOption) *DataStreamIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.analytics.admin.v1alpha.AnalyticsAdminService/ListDataStreams")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{parent=properties/*}/dataStreams")
+	}
+	opts = append((*c.CallOptions).ListDataStreams[0:len((*c.CallOptions).ListDataStreams):len((*c.CallOptions).ListDataStreams)], opts...)
 	it := &DataStreamIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -14663,7 +14798,10 @@ func (c *analyticsAdminRESTClient) ListDataStreams(ctx context.Context, req *adm
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -14673,6 +14811,7 @@ func (c *analyticsAdminRESTClient) ListDataStreams(ctx context.Context, req *adm
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListDataStreams")
@@ -14832,6 +14971,11 @@ func (c *analyticsAdminRESTClient) GetAudience(ctx context.Context, req *adminpb
 // Audiences created before 2020 may not be supported.
 // Default audiences will not show filter definitions.
 func (c *analyticsAdminRESTClient) ListAudiences(ctx context.Context, req *adminpb.ListAudiencesRequest, opts ...gax.CallOption) *AudienceIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.analytics.admin.v1alpha.AnalyticsAdminService/ListAudiences")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{parent=properties/*}/audiences")
+	}
+	opts = append((*c.CallOptions).ListAudiences[0:len((*c.CallOptions).ListAudiences):len((*c.CallOptions).ListAudiences)], opts...)
 	it := &AudienceIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -14868,7 +15012,10 @@ func (c *analyticsAdminRESTClient) ListAudiences(ctx context.Context, req *admin
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -14878,6 +15025,7 @@ func (c *analyticsAdminRESTClient) ListAudiences(ctx context.Context, req *admin
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListAudiences")
@@ -15086,6 +15234,7 @@ func (c *analyticsAdminRESTClient) ArchiveAudience(ctx context.Context, req *adm
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.analytics.admin.v1alpha.AnalyticsAdminService/ArchiveAudience")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{name=properties/*/audiences/*}:archive")
 	}
+	opts = append((*c.CallOptions).ArchiveAudience[0:len((*c.CallOptions).ArchiveAudience):len((*c.CallOptions).ArchiveAudience)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -15163,6 +15312,11 @@ func (c *analyticsAdminRESTClient) GetSearchAds360Link(ctx context.Context, req 
 
 // ListSearchAds360Links lists all SearchAds360Links on a property.
 func (c *analyticsAdminRESTClient) ListSearchAds360Links(ctx context.Context, req *adminpb.ListSearchAds360LinksRequest, opts ...gax.CallOption) *SearchAds360LinkIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.analytics.admin.v1alpha.AnalyticsAdminService/ListSearchAds360Links")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{parent=properties/*}/searchAds360Links")
+	}
+	opts = append((*c.CallOptions).ListSearchAds360Links[0:len((*c.CallOptions).ListSearchAds360Links):len((*c.CallOptions).ListSearchAds360Links)], opts...)
 	it := &SearchAds360LinkIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -15199,7 +15353,10 @@ func (c *analyticsAdminRESTClient) ListSearchAds360Links(ctx context.Context, re
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -15209,6 +15366,7 @@ func (c *analyticsAdminRESTClient) ListSearchAds360Links(ctx context.Context, re
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListSearchAds360Links")
@@ -15338,6 +15496,7 @@ func (c *analyticsAdminRESTClient) DeleteSearchAds360Link(ctx context.Context, r
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.analytics.admin.v1alpha.AnalyticsAdminService/DeleteSearchAds360Link")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{name=properties/*/searchAds360Links/*}")
 	}
+	opts = append((*c.CallOptions).DeleteSearchAds360Link[0:len((*c.CallOptions).DeleteSearchAds360Link):len((*c.CallOptions).DeleteSearchAds360Link)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -15862,6 +16021,7 @@ func (c *analyticsAdminRESTClient) DeleteAccessBinding(ctx context.Context, req 
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.analytics.admin.v1alpha.AnalyticsAdminService/DeleteAccessBinding")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{name=accounts/*/accessBindings/*}")
 	}
+	opts = append((*c.CallOptions).DeleteAccessBinding[0:len((*c.CallOptions).DeleteAccessBinding):len((*c.CallOptions).DeleteAccessBinding)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -15880,6 +16040,11 @@ func (c *analyticsAdminRESTClient) DeleteAccessBinding(ctx context.Context, req 
 
 // ListAccessBindings lists all access bindings on an account or property.
 func (c *analyticsAdminRESTClient) ListAccessBindings(ctx context.Context, req *adminpb.ListAccessBindingsRequest, opts ...gax.CallOption) *AccessBindingIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.analytics.admin.v1alpha.AnalyticsAdminService/ListAccessBindings")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{parent=accounts/*}/accessBindings")
+	}
+	opts = append((*c.CallOptions).ListAccessBindings[0:len((*c.CallOptions).ListAccessBindings):len((*c.CallOptions).ListAccessBindings)], opts...)
 	it := &AccessBindingIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -15916,7 +16081,10 @@ func (c *analyticsAdminRESTClient) ListAccessBindings(ctx context.Context, req *
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -15926,6 +16094,7 @@ func (c *analyticsAdminRESTClient) ListAccessBindings(ctx context.Context, req *
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListAccessBindings")
@@ -16194,6 +16363,7 @@ func (c *analyticsAdminRESTClient) BatchDeleteAccessBindings(ctx context.Context
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.analytics.admin.v1alpha.AnalyticsAdminService/BatchDeleteAccessBindings")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{parent=accounts/*}/accessBindings:batchDelete")
 	}
+	opts = append((*c.CallOptions).BatchDeleteAccessBindings[0:len((*c.CallOptions).BatchDeleteAccessBindings):len((*c.CallOptions).BatchDeleteAccessBindings)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -16271,6 +16441,11 @@ func (c *analyticsAdminRESTClient) GetExpandedDataSet(ctx context.Context, req *
 
 // ListExpandedDataSets lists ExpandedDataSets on a property.
 func (c *analyticsAdminRESTClient) ListExpandedDataSets(ctx context.Context, req *adminpb.ListExpandedDataSetsRequest, opts ...gax.CallOption) *ExpandedDataSetIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.analytics.admin.v1alpha.AnalyticsAdminService/ListExpandedDataSets")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{parent=properties/*}/expandedDataSets")
+	}
+	opts = append((*c.CallOptions).ListExpandedDataSets[0:len((*c.CallOptions).ListExpandedDataSets):len((*c.CallOptions).ListExpandedDataSets)], opts...)
 	it := &ExpandedDataSetIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -16307,7 +16482,10 @@ func (c *analyticsAdminRESTClient) ListExpandedDataSets(ctx context.Context, req
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -16317,6 +16495,7 @@ func (c *analyticsAdminRESTClient) ListExpandedDataSets(ctx context.Context, req
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListExpandedDataSets")
@@ -16519,6 +16698,7 @@ func (c *analyticsAdminRESTClient) DeleteExpandedDataSet(ctx context.Context, re
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.analytics.admin.v1alpha.AnalyticsAdminService/DeleteExpandedDataSet")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{name=properties/*/expandedDataSets/*}")
 	}
+	opts = append((*c.CallOptions).DeleteExpandedDataSet[0:len((*c.CallOptions).DeleteExpandedDataSet):len((*c.CallOptions).DeleteExpandedDataSet)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -16596,6 +16776,11 @@ func (c *analyticsAdminRESTClient) GetChannelGroup(ctx context.Context, req *adm
 
 // ListChannelGroups lists ChannelGroups on a property.
 func (c *analyticsAdminRESTClient) ListChannelGroups(ctx context.Context, req *adminpb.ListChannelGroupsRequest, opts ...gax.CallOption) *ChannelGroupIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.analytics.admin.v1alpha.AnalyticsAdminService/ListChannelGroups")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{parent=properties/*}/channelGroups")
+	}
+	opts = append((*c.CallOptions).ListChannelGroups[0:len((*c.CallOptions).ListChannelGroups):len((*c.CallOptions).ListChannelGroups)], opts...)
 	it := &ChannelGroupIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -16632,7 +16817,10 @@ func (c *analyticsAdminRESTClient) ListChannelGroups(ctx context.Context, req *a
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -16642,6 +16830,7 @@ func (c *analyticsAdminRESTClient) ListChannelGroups(ctx context.Context, req *a
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListChannelGroups")
@@ -16844,6 +17033,7 @@ func (c *analyticsAdminRESTClient) DeleteChannelGroup(ctx context.Context, req *
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.analytics.admin.v1alpha.AnalyticsAdminService/DeleteChannelGroup")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{name=properties/*/channelGroups/*}")
 	}
+	opts = append((*c.CallOptions).DeleteChannelGroup[0:len((*c.CallOptions).DeleteChannelGroup):len((*c.CallOptions).DeleteChannelGroup)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -16987,6 +17177,11 @@ func (c *analyticsAdminRESTClient) GetBigQueryLink(ctx context.Context, req *adm
 
 // ListBigQueryLinks lists BigQuery Links on a property.
 func (c *analyticsAdminRESTClient) ListBigQueryLinks(ctx context.Context, req *adminpb.ListBigQueryLinksRequest, opts ...gax.CallOption) *BigQueryLinkIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.analytics.admin.v1alpha.AnalyticsAdminService/ListBigQueryLinks")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{parent=properties/*}/bigQueryLinks")
+	}
+	opts = append((*c.CallOptions).ListBigQueryLinks[0:len((*c.CallOptions).ListBigQueryLinks):len((*c.CallOptions).ListBigQueryLinks)], opts...)
 	it := &BigQueryLinkIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -17023,7 +17218,10 @@ func (c *analyticsAdminRESTClient) ListBigQueryLinks(ctx context.Context, req *a
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -17033,6 +17231,7 @@ func (c *analyticsAdminRESTClient) ListBigQueryLinks(ctx context.Context, req *a
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListBigQueryLinks")
@@ -17096,6 +17295,7 @@ func (c *analyticsAdminRESTClient) DeleteBigQueryLink(ctx context.Context, req *
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.analytics.admin.v1alpha.AnalyticsAdminService/DeleteBigQueryLink")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{name=properties/*/bigQueryLinks/*}")
 	}
+	opts = append((*c.CallOptions).DeleteBigQueryLink[0:len((*c.CallOptions).DeleteBigQueryLink):len((*c.CallOptions).DeleteBigQueryLink)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -17474,6 +17674,7 @@ func (c *analyticsAdminRESTClient) DeleteAdSenseLink(ctx context.Context, req *a
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.analytics.admin.v1alpha.AnalyticsAdminService/DeleteAdSenseLink")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{name=properties/*/adSenseLinks/*}")
 	}
+	opts = append((*c.CallOptions).DeleteAdSenseLink[0:len((*c.CallOptions).DeleteAdSenseLink):len((*c.CallOptions).DeleteAdSenseLink)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -17492,6 +17693,11 @@ func (c *analyticsAdminRESTClient) DeleteAdSenseLink(ctx context.Context, req *a
 
 // ListAdSenseLinks lists AdSenseLinks on a property.
 func (c *analyticsAdminRESTClient) ListAdSenseLinks(ctx context.Context, req *adminpb.ListAdSenseLinksRequest, opts ...gax.CallOption) *AdSenseLinkIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.analytics.admin.v1alpha.AnalyticsAdminService/ListAdSenseLinks")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{parent=properties/*}/adSenseLinks")
+	}
+	opts = append((*c.CallOptions).ListAdSenseLinks[0:len((*c.CallOptions).ListAdSenseLinks):len((*c.CallOptions).ListAdSenseLinks)], opts...)
 	it := &AdSenseLinkIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -17528,7 +17734,10 @@ func (c *analyticsAdminRESTClient) ListAdSenseLinks(ctx context.Context, req *ad
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -17538,6 +17747,7 @@ func (c *analyticsAdminRESTClient) ListAdSenseLinks(ctx context.Context, req *ad
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListAdSenseLinks")
@@ -17634,6 +17844,11 @@ func (c *analyticsAdminRESTClient) GetEventCreateRule(ctx context.Context, req *
 
 // ListEventCreateRules lists EventCreateRules on a web data stream.
 func (c *analyticsAdminRESTClient) ListEventCreateRules(ctx context.Context, req *adminpb.ListEventCreateRulesRequest, opts ...gax.CallOption) *EventCreateRuleIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.analytics.admin.v1alpha.AnalyticsAdminService/ListEventCreateRules")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{parent=properties/*/dataStreams/*}/eventCreateRules")
+	}
+	opts = append((*c.CallOptions).ListEventCreateRules[0:len((*c.CallOptions).ListEventCreateRules):len((*c.CallOptions).ListEventCreateRules)], opts...)
 	it := &EventCreateRuleIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -17670,7 +17885,10 @@ func (c *analyticsAdminRESTClient) ListEventCreateRules(ctx context.Context, req
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -17680,6 +17898,7 @@ func (c *analyticsAdminRESTClient) ListEventCreateRules(ctx context.Context, req
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListEventCreateRules")
@@ -17882,6 +18101,7 @@ func (c *analyticsAdminRESTClient) DeleteEventCreateRule(ctx context.Context, re
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.analytics.admin.v1alpha.AnalyticsAdminService/DeleteEventCreateRule")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{name=properties/*/dataStreams/*/eventCreateRules/*}")
 	}
+	opts = append((*c.CallOptions).DeleteEventCreateRule[0:len((*c.CallOptions).DeleteEventCreateRule):len((*c.CallOptions).DeleteEventCreateRule)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -17959,6 +18179,11 @@ func (c *analyticsAdminRESTClient) GetEventEditRule(ctx context.Context, req *ad
 
 // ListEventEditRules lists EventEditRules on a web data stream.
 func (c *analyticsAdminRESTClient) ListEventEditRules(ctx context.Context, req *adminpb.ListEventEditRulesRequest, opts ...gax.CallOption) *EventEditRuleIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.analytics.admin.v1alpha.AnalyticsAdminService/ListEventEditRules")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{parent=properties/*/dataStreams/*}/eventEditRules")
+	}
+	opts = append((*c.CallOptions).ListEventEditRules[0:len((*c.CallOptions).ListEventEditRules):len((*c.CallOptions).ListEventEditRules)], opts...)
 	it := &EventEditRuleIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -17995,7 +18220,10 @@ func (c *analyticsAdminRESTClient) ListEventEditRules(ctx context.Context, req *
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -18005,6 +18233,7 @@ func (c *analyticsAdminRESTClient) ListEventEditRules(ctx context.Context, req *
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListEventEditRules")
@@ -18207,6 +18436,7 @@ func (c *analyticsAdminRESTClient) DeleteEventEditRule(ctx context.Context, req 
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.analytics.admin.v1alpha.AnalyticsAdminService/DeleteEventEditRule")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{name=properties/*/dataStreams/*/eventEditRules/*}")
 	}
+	opts = append((*c.CallOptions).DeleteEventEditRule[0:len((*c.CallOptions).DeleteEventEditRule):len((*c.CallOptions).DeleteEventEditRule)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -18257,6 +18487,7 @@ func (c *analyticsAdminRESTClient) ReorderEventEditRules(ctx context.Context, re
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.analytics.admin.v1alpha.AnalyticsAdminService/ReorderEventEditRules")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{parent=properties/*/dataStreams/*}/eventEditRules:reorder")
 	}
+	opts = append((*c.CallOptions).ReorderEventEditRules[0:len((*c.CallOptions).ReorderEventEditRules):len((*c.CallOptions).ReorderEventEditRules)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -18533,6 +18764,11 @@ func (c *analyticsAdminRESTClient) CreateCalculatedMetric(ctx context.Context, r
 
 // ListCalculatedMetrics lists CalculatedMetrics on a property.
 func (c *analyticsAdminRESTClient) ListCalculatedMetrics(ctx context.Context, req *adminpb.ListCalculatedMetricsRequest, opts ...gax.CallOption) *CalculatedMetricIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.analytics.admin.v1alpha.AnalyticsAdminService/ListCalculatedMetrics")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{parent=properties/*}/calculatedMetrics")
+	}
+	opts = append((*c.CallOptions).ListCalculatedMetrics[0:len((*c.CallOptions).ListCalculatedMetrics):len((*c.CallOptions).ListCalculatedMetrics)], opts...)
 	it := &CalculatedMetricIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -18569,7 +18805,10 @@ func (c *analyticsAdminRESTClient) ListCalculatedMetrics(ctx context.Context, re
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -18579,6 +18818,7 @@ func (c *analyticsAdminRESTClient) ListCalculatedMetrics(ctx context.Context, re
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListCalculatedMetrics")
@@ -18715,6 +18955,7 @@ func (c *analyticsAdminRESTClient) DeleteCalculatedMetric(ctx context.Context, r
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.analytics.admin.v1alpha.AnalyticsAdminService/DeleteCalculatedMetric")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{name=properties/*/calculatedMetrics/*}")
 	}
+	opts = append((*c.CallOptions).DeleteCalculatedMetric[0:len((*c.CallOptions).DeleteCalculatedMetric):len((*c.CallOptions).DeleteCalculatedMetric)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -18853,6 +19094,11 @@ func (c *analyticsAdminRESTClient) GetRollupPropertySourceLink(ctx context.Conte
 // Only roll-up properties can have source links, so this method will throw an
 // error if used on other types of properties.
 func (c *analyticsAdminRESTClient) ListRollupPropertySourceLinks(ctx context.Context, req *adminpb.ListRollupPropertySourceLinksRequest, opts ...gax.CallOption) *RollupPropertySourceLinkIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.analytics.admin.v1alpha.AnalyticsAdminService/ListRollupPropertySourceLinks")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{parent=properties/*}/rollupPropertySourceLinks")
+	}
+	opts = append((*c.CallOptions).ListRollupPropertySourceLinks[0:len((*c.CallOptions).ListRollupPropertySourceLinks):len((*c.CallOptions).ListRollupPropertySourceLinks)], opts...)
 	it := &RollupPropertySourceLinkIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -18889,7 +19135,10 @@ func (c *analyticsAdminRESTClient) ListRollupPropertySourceLinks(ctx context.Con
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -18899,6 +19148,7 @@ func (c *analyticsAdminRESTClient) ListRollupPropertySourceLinks(ctx context.Con
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListRollupPropertySourceLinks")
@@ -19032,6 +19282,7 @@ func (c *analyticsAdminRESTClient) DeleteRollupPropertySourceLink(ctx context.Co
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.analytics.admin.v1alpha.AnalyticsAdminService/DeleteRollupPropertySourceLink")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{name=properties/*/rollupPropertySourceLinks/*}")
 	}
+	opts = append((*c.CallOptions).DeleteRollupPropertySourceLink[0:len((*c.CallOptions).DeleteRollupPropertySourceLink):len((*c.CallOptions).DeleteRollupPropertySourceLink)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -19233,6 +19484,11 @@ func (c *analyticsAdminRESTClient) GetSubpropertyEventFilter(ctx context.Context
 
 // ListSubpropertyEventFilters list all subproperty Event Filters on a property.
 func (c *analyticsAdminRESTClient) ListSubpropertyEventFilters(ctx context.Context, req *adminpb.ListSubpropertyEventFiltersRequest, opts ...gax.CallOption) *SubpropertyEventFilterIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.analytics.admin.v1alpha.AnalyticsAdminService/ListSubpropertyEventFilters")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{parent=properties/*}/subpropertyEventFilters")
+	}
+	opts = append((*c.CallOptions).ListSubpropertyEventFilters[0:len((*c.CallOptions).ListSubpropertyEventFilters):len((*c.CallOptions).ListSubpropertyEventFilters)], opts...)
 	it := &SubpropertyEventFilterIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -19269,7 +19525,10 @@ func (c *analyticsAdminRESTClient) ListSubpropertyEventFilters(ctx context.Conte
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -19279,6 +19538,7 @@ func (c *analyticsAdminRESTClient) ListSubpropertyEventFilters(ctx context.Conte
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListSubpropertyEventFilters")
@@ -19415,6 +19675,7 @@ func (c *analyticsAdminRESTClient) DeleteSubpropertyEventFilter(ctx context.Cont
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.analytics.admin.v1alpha.AnalyticsAdminService/DeleteSubpropertyEventFilter")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{name=properties/*/subpropertyEventFilters/*}")
 	}
+	opts = append((*c.CallOptions).DeleteSubpropertyEventFilter[0:len((*c.CallOptions).DeleteSubpropertyEventFilter):len((*c.CallOptions).DeleteSubpropertyEventFilter)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -19558,6 +19819,11 @@ func (c *analyticsAdminRESTClient) GetReportingDataAnnotation(ctx context.Contex
 
 // ListReportingDataAnnotations list all Reporting Data Annotations on a property.
 func (c *analyticsAdminRESTClient) ListReportingDataAnnotations(ctx context.Context, req *adminpb.ListReportingDataAnnotationsRequest, opts ...gax.CallOption) *ReportingDataAnnotationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.analytics.admin.v1alpha.AnalyticsAdminService/ListReportingDataAnnotations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{parent=properties/*}/reportingDataAnnotations")
+	}
+	opts = append((*c.CallOptions).ListReportingDataAnnotations[0:len((*c.CallOptions).ListReportingDataAnnotations):len((*c.CallOptions).ListReportingDataAnnotations)], opts...)
 	it := &ReportingDataAnnotationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -19597,7 +19863,10 @@ func (c *analyticsAdminRESTClient) ListReportingDataAnnotations(ctx context.Cont
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -19607,6 +19876,7 @@ func (c *analyticsAdminRESTClient) ListReportingDataAnnotations(ctx context.Cont
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListReportingDataAnnotations")
@@ -19743,6 +20013,7 @@ func (c *analyticsAdminRESTClient) DeleteReportingDataAnnotation(ctx context.Con
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.analytics.admin.v1alpha.AnalyticsAdminService/DeleteReportingDataAnnotation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{name=properties/*/reportingDataAnnotations/*}")
 	}
+	opts = append((*c.CallOptions).DeleteReportingDataAnnotation[0:len((*c.CallOptions).DeleteReportingDataAnnotation):len((*c.CallOptions).DeleteReportingDataAnnotation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -19826,6 +20097,11 @@ func (c *analyticsAdminRESTClient) SubmitUserDeletion(ctx context.Context, req *
 
 // ListSubpropertySyncConfigs list all SubpropertySyncConfig resources for a property.
 func (c *analyticsAdminRESTClient) ListSubpropertySyncConfigs(ctx context.Context, req *adminpb.ListSubpropertySyncConfigsRequest, opts ...gax.CallOption) *SubpropertySyncConfigIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.analytics.admin.v1alpha.AnalyticsAdminService/ListSubpropertySyncConfigs")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{parent=properties/*}/subpropertySyncConfigs")
+	}
+	opts = append((*c.CallOptions).ListSubpropertySyncConfigs[0:len((*c.CallOptions).ListSubpropertySyncConfigs):len((*c.CallOptions).ListSubpropertySyncConfigs)], opts...)
 	it := &SubpropertySyncConfigIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -19862,7 +20138,10 @@ func (c *analyticsAdminRESTClient) ListSubpropertySyncConfigs(ctx context.Contex
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -19872,6 +20151,7 @@ func (c *analyticsAdminRESTClient) ListSubpropertySyncConfigs(ctx context.Contex
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListSubpropertySyncConfigs")

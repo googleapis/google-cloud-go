@@ -1104,11 +1104,11 @@ func NewSaasDeploymentsRESTClient(ctx context.Context, opts ...option.ClientOpti
 		return nil, err
 	}
 
-	callOpts := defaultSaasDeploymentsRESTCallOptions()
+	client := SaasDeploymentsClient{CallOptions: defaultSaasDeploymentsRESTCallOptions()}
 	c := &saasDeploymentsRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -1125,38 +1125,38 @@ func NewSaasDeploymentsRESTClient(ctx context.Context, opts ...option.ClientOpti
 			}),
 		)
 
-		callOpts.ListSaas = append(callOpts.ListSaas, gax.WithClientMetrics(metrics))
-		callOpts.GetSaas = append(callOpts.GetSaas, gax.WithClientMetrics(metrics))
-		callOpts.CreateSaas = append(callOpts.CreateSaas, gax.WithClientMetrics(metrics))
-		callOpts.UpdateSaas = append(callOpts.UpdateSaas, gax.WithClientMetrics(metrics))
-		callOpts.DeleteSaas = append(callOpts.DeleteSaas, gax.WithClientMetrics(metrics))
-		callOpts.ListTenants = append(callOpts.ListTenants, gax.WithClientMetrics(metrics))
-		callOpts.GetTenant = append(callOpts.GetTenant, gax.WithClientMetrics(metrics))
-		callOpts.CreateTenant = append(callOpts.CreateTenant, gax.WithClientMetrics(metrics))
-		callOpts.UpdateTenant = append(callOpts.UpdateTenant, gax.WithClientMetrics(metrics))
-		callOpts.DeleteTenant = append(callOpts.DeleteTenant, gax.WithClientMetrics(metrics))
-		callOpts.ListUnitKinds = append(callOpts.ListUnitKinds, gax.WithClientMetrics(metrics))
-		callOpts.GetUnitKind = append(callOpts.GetUnitKind, gax.WithClientMetrics(metrics))
-		callOpts.CreateUnitKind = append(callOpts.CreateUnitKind, gax.WithClientMetrics(metrics))
-		callOpts.UpdateUnitKind = append(callOpts.UpdateUnitKind, gax.WithClientMetrics(metrics))
-		callOpts.DeleteUnitKind = append(callOpts.DeleteUnitKind, gax.WithClientMetrics(metrics))
-		callOpts.ListUnits = append(callOpts.ListUnits, gax.WithClientMetrics(metrics))
-		callOpts.GetUnit = append(callOpts.GetUnit, gax.WithClientMetrics(metrics))
-		callOpts.CreateUnit = append(callOpts.CreateUnit, gax.WithClientMetrics(metrics))
-		callOpts.UpdateUnit = append(callOpts.UpdateUnit, gax.WithClientMetrics(metrics))
-		callOpts.DeleteUnit = append(callOpts.DeleteUnit, gax.WithClientMetrics(metrics))
-		callOpts.ListUnitOperations = append(callOpts.ListUnitOperations, gax.WithClientMetrics(metrics))
-		callOpts.GetUnitOperation = append(callOpts.GetUnitOperation, gax.WithClientMetrics(metrics))
-		callOpts.CreateUnitOperation = append(callOpts.CreateUnitOperation, gax.WithClientMetrics(metrics))
-		callOpts.UpdateUnitOperation = append(callOpts.UpdateUnitOperation, gax.WithClientMetrics(metrics))
-		callOpts.DeleteUnitOperation = append(callOpts.DeleteUnitOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListReleases = append(callOpts.ListReleases, gax.WithClientMetrics(metrics))
-		callOpts.GetRelease = append(callOpts.GetRelease, gax.WithClientMetrics(metrics))
-		callOpts.CreateRelease = append(callOpts.CreateRelease, gax.WithClientMetrics(metrics))
-		callOpts.UpdateRelease = append(callOpts.UpdateRelease, gax.WithClientMetrics(metrics))
-		callOpts.DeleteRelease = append(callOpts.DeleteRelease, gax.WithClientMetrics(metrics))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientMetrics(metrics))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListSaas = append(client.CallOptions.ListSaas, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetSaas = append(client.CallOptions.GetSaas, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateSaas = append(client.CallOptions.CreateSaas, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateSaas = append(client.CallOptions.UpdateSaas, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteSaas = append(client.CallOptions.DeleteSaas, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListTenants = append(client.CallOptions.ListTenants, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetTenant = append(client.CallOptions.GetTenant, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateTenant = append(client.CallOptions.CreateTenant, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateTenant = append(client.CallOptions.UpdateTenant, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteTenant = append(client.CallOptions.DeleteTenant, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListUnitKinds = append(client.CallOptions.ListUnitKinds, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetUnitKind = append(client.CallOptions.GetUnitKind, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateUnitKind = append(client.CallOptions.CreateUnitKind, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateUnitKind = append(client.CallOptions.UpdateUnitKind, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteUnitKind = append(client.CallOptions.DeleteUnitKind, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListUnits = append(client.CallOptions.ListUnits, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetUnit = append(client.CallOptions.GetUnit, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateUnit = append(client.CallOptions.CreateUnit, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateUnit = append(client.CallOptions.UpdateUnit, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteUnit = append(client.CallOptions.DeleteUnit, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListUnitOperations = append(client.CallOptions.ListUnitOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetUnitOperation = append(client.CallOptions.GetUnitOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateUnitOperation = append(client.CallOptions.CreateUnitOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateUnitOperation = append(client.CallOptions.UpdateUnitOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteUnitOperation = append(client.CallOptions.DeleteUnitOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListReleases = append(client.CallOptions.ListReleases, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetRelease = append(client.CallOptions.GetRelease, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateRelease = append(client.CallOptions.CreateRelease, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateRelease = append(client.CallOptions.UpdateRelease, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteRelease = append(client.CallOptions.DeleteRelease, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -1169,38 +1169,38 @@ func NewSaasDeploymentsRESTClient(ctx context.Context, opts ...option.ClientOpti
 			}),
 		)
 
-		callOpts.ListSaas = append(callOpts.ListSaas, gax.WithClientTracing(tracing))
-		callOpts.GetSaas = append(callOpts.GetSaas, gax.WithClientTracing(tracing))
-		callOpts.CreateSaas = append(callOpts.CreateSaas, gax.WithClientTracing(tracing))
-		callOpts.UpdateSaas = append(callOpts.UpdateSaas, gax.WithClientTracing(tracing))
-		callOpts.DeleteSaas = append(callOpts.DeleteSaas, gax.WithClientTracing(tracing))
-		callOpts.ListTenants = append(callOpts.ListTenants, gax.WithClientTracing(tracing))
-		callOpts.GetTenant = append(callOpts.GetTenant, gax.WithClientTracing(tracing))
-		callOpts.CreateTenant = append(callOpts.CreateTenant, gax.WithClientTracing(tracing))
-		callOpts.UpdateTenant = append(callOpts.UpdateTenant, gax.WithClientTracing(tracing))
-		callOpts.DeleteTenant = append(callOpts.DeleteTenant, gax.WithClientTracing(tracing))
-		callOpts.ListUnitKinds = append(callOpts.ListUnitKinds, gax.WithClientTracing(tracing))
-		callOpts.GetUnitKind = append(callOpts.GetUnitKind, gax.WithClientTracing(tracing))
-		callOpts.CreateUnitKind = append(callOpts.CreateUnitKind, gax.WithClientTracing(tracing))
-		callOpts.UpdateUnitKind = append(callOpts.UpdateUnitKind, gax.WithClientTracing(tracing))
-		callOpts.DeleteUnitKind = append(callOpts.DeleteUnitKind, gax.WithClientTracing(tracing))
-		callOpts.ListUnits = append(callOpts.ListUnits, gax.WithClientTracing(tracing))
-		callOpts.GetUnit = append(callOpts.GetUnit, gax.WithClientTracing(tracing))
-		callOpts.CreateUnit = append(callOpts.CreateUnit, gax.WithClientTracing(tracing))
-		callOpts.UpdateUnit = append(callOpts.UpdateUnit, gax.WithClientTracing(tracing))
-		callOpts.DeleteUnit = append(callOpts.DeleteUnit, gax.WithClientTracing(tracing))
-		callOpts.ListUnitOperations = append(callOpts.ListUnitOperations, gax.WithClientTracing(tracing))
-		callOpts.GetUnitOperation = append(callOpts.GetUnitOperation, gax.WithClientTracing(tracing))
-		callOpts.CreateUnitOperation = append(callOpts.CreateUnitOperation, gax.WithClientTracing(tracing))
-		callOpts.UpdateUnitOperation = append(callOpts.UpdateUnitOperation, gax.WithClientTracing(tracing))
-		callOpts.DeleteUnitOperation = append(callOpts.DeleteUnitOperation, gax.WithClientTracing(tracing))
-		callOpts.ListReleases = append(callOpts.ListReleases, gax.WithClientTracing(tracing))
-		callOpts.GetRelease = append(callOpts.GetRelease, gax.WithClientTracing(tracing))
-		callOpts.CreateRelease = append(callOpts.CreateRelease, gax.WithClientTracing(tracing))
-		callOpts.UpdateRelease = append(callOpts.UpdateRelease, gax.WithClientTracing(tracing))
-		callOpts.DeleteRelease = append(callOpts.DeleteRelease, gax.WithClientTracing(tracing))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientTracing(tracing))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.ListSaas = append(client.CallOptions.ListSaas, gax.WithClientTracing(tracing))
+		client.CallOptions.GetSaas = append(client.CallOptions.GetSaas, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateSaas = append(client.CallOptions.CreateSaas, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateSaas = append(client.CallOptions.UpdateSaas, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteSaas = append(client.CallOptions.DeleteSaas, gax.WithClientTracing(tracing))
+		client.CallOptions.ListTenants = append(client.CallOptions.ListTenants, gax.WithClientTracing(tracing))
+		client.CallOptions.GetTenant = append(client.CallOptions.GetTenant, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateTenant = append(client.CallOptions.CreateTenant, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateTenant = append(client.CallOptions.UpdateTenant, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteTenant = append(client.CallOptions.DeleteTenant, gax.WithClientTracing(tracing))
+		client.CallOptions.ListUnitKinds = append(client.CallOptions.ListUnitKinds, gax.WithClientTracing(tracing))
+		client.CallOptions.GetUnitKind = append(client.CallOptions.GetUnitKind, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateUnitKind = append(client.CallOptions.CreateUnitKind, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateUnitKind = append(client.CallOptions.UpdateUnitKind, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteUnitKind = append(client.CallOptions.DeleteUnitKind, gax.WithClientTracing(tracing))
+		client.CallOptions.ListUnits = append(client.CallOptions.ListUnits, gax.WithClientTracing(tracing))
+		client.CallOptions.GetUnit = append(client.CallOptions.GetUnit, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateUnit = append(client.CallOptions.CreateUnit, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateUnit = append(client.CallOptions.UpdateUnit, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteUnit = append(client.CallOptions.DeleteUnit, gax.WithClientTracing(tracing))
+		client.CallOptions.ListUnitOperations = append(client.CallOptions.ListUnitOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.GetUnitOperation = append(client.CallOptions.GetUnitOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateUnitOperation = append(client.CallOptions.CreateUnitOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateUnitOperation = append(client.CallOptions.UpdateUnitOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteUnitOperation = append(client.CallOptions.DeleteUnitOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListReleases = append(client.CallOptions.ListReleases, gax.WithClientTracing(tracing))
+		client.CallOptions.GetRelease = append(client.CallOptions.GetRelease, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateRelease = append(client.CallOptions.CreateRelease, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateRelease = append(client.CallOptions.UpdateRelease, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteRelease = append(client.CallOptions.DeleteRelease, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -1214,41 +1214,42 @@ func NewSaasDeploymentsRESTClient(ctx context.Context, opts ...option.ClientOpti
 			}),
 		)
 
-		callOpts.ListSaas = append(callOpts.ListSaas, gax.WithClientLogging(logging))
-		callOpts.GetSaas = append(callOpts.GetSaas, gax.WithClientLogging(logging))
-		callOpts.CreateSaas = append(callOpts.CreateSaas, gax.WithClientLogging(logging))
-		callOpts.UpdateSaas = append(callOpts.UpdateSaas, gax.WithClientLogging(logging))
-		callOpts.DeleteSaas = append(callOpts.DeleteSaas, gax.WithClientLogging(logging))
-		callOpts.ListTenants = append(callOpts.ListTenants, gax.WithClientLogging(logging))
-		callOpts.GetTenant = append(callOpts.GetTenant, gax.WithClientLogging(logging))
-		callOpts.CreateTenant = append(callOpts.CreateTenant, gax.WithClientLogging(logging))
-		callOpts.UpdateTenant = append(callOpts.UpdateTenant, gax.WithClientLogging(logging))
-		callOpts.DeleteTenant = append(callOpts.DeleteTenant, gax.WithClientLogging(logging))
-		callOpts.ListUnitKinds = append(callOpts.ListUnitKinds, gax.WithClientLogging(logging))
-		callOpts.GetUnitKind = append(callOpts.GetUnitKind, gax.WithClientLogging(logging))
-		callOpts.CreateUnitKind = append(callOpts.CreateUnitKind, gax.WithClientLogging(logging))
-		callOpts.UpdateUnitKind = append(callOpts.UpdateUnitKind, gax.WithClientLogging(logging))
-		callOpts.DeleteUnitKind = append(callOpts.DeleteUnitKind, gax.WithClientLogging(logging))
-		callOpts.ListUnits = append(callOpts.ListUnits, gax.WithClientLogging(logging))
-		callOpts.GetUnit = append(callOpts.GetUnit, gax.WithClientLogging(logging))
-		callOpts.CreateUnit = append(callOpts.CreateUnit, gax.WithClientLogging(logging))
-		callOpts.UpdateUnit = append(callOpts.UpdateUnit, gax.WithClientLogging(logging))
-		callOpts.DeleteUnit = append(callOpts.DeleteUnit, gax.WithClientLogging(logging))
-		callOpts.ListUnitOperations = append(callOpts.ListUnitOperations, gax.WithClientLogging(logging))
-		callOpts.GetUnitOperation = append(callOpts.GetUnitOperation, gax.WithClientLogging(logging))
-		callOpts.CreateUnitOperation = append(callOpts.CreateUnitOperation, gax.WithClientLogging(logging))
-		callOpts.UpdateUnitOperation = append(callOpts.UpdateUnitOperation, gax.WithClientLogging(logging))
-		callOpts.DeleteUnitOperation = append(callOpts.DeleteUnitOperation, gax.WithClientLogging(logging))
-		callOpts.ListReleases = append(callOpts.ListReleases, gax.WithClientLogging(logging))
-		callOpts.GetRelease = append(callOpts.GetRelease, gax.WithClientLogging(logging))
-		callOpts.CreateRelease = append(callOpts.CreateRelease, gax.WithClientLogging(logging))
-		callOpts.UpdateRelease = append(callOpts.UpdateRelease, gax.WithClientLogging(logging))
-		callOpts.DeleteRelease = append(callOpts.DeleteRelease, gax.WithClientLogging(logging))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientLogging(logging))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.ListSaas = append(client.CallOptions.ListSaas, gax.WithClientLogging(logging))
+		client.CallOptions.GetSaas = append(client.CallOptions.GetSaas, gax.WithClientLogging(logging))
+		client.CallOptions.CreateSaas = append(client.CallOptions.CreateSaas, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateSaas = append(client.CallOptions.UpdateSaas, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteSaas = append(client.CallOptions.DeleteSaas, gax.WithClientLogging(logging))
+		client.CallOptions.ListTenants = append(client.CallOptions.ListTenants, gax.WithClientLogging(logging))
+		client.CallOptions.GetTenant = append(client.CallOptions.GetTenant, gax.WithClientLogging(logging))
+		client.CallOptions.CreateTenant = append(client.CallOptions.CreateTenant, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateTenant = append(client.CallOptions.UpdateTenant, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteTenant = append(client.CallOptions.DeleteTenant, gax.WithClientLogging(logging))
+		client.CallOptions.ListUnitKinds = append(client.CallOptions.ListUnitKinds, gax.WithClientLogging(logging))
+		client.CallOptions.GetUnitKind = append(client.CallOptions.GetUnitKind, gax.WithClientLogging(logging))
+		client.CallOptions.CreateUnitKind = append(client.CallOptions.CreateUnitKind, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateUnitKind = append(client.CallOptions.UpdateUnitKind, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteUnitKind = append(client.CallOptions.DeleteUnitKind, gax.WithClientLogging(logging))
+		client.CallOptions.ListUnits = append(client.CallOptions.ListUnits, gax.WithClientLogging(logging))
+		client.CallOptions.GetUnit = append(client.CallOptions.GetUnit, gax.WithClientLogging(logging))
+		client.CallOptions.CreateUnit = append(client.CallOptions.CreateUnit, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateUnit = append(client.CallOptions.UpdateUnit, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteUnit = append(client.CallOptions.DeleteUnit, gax.WithClientLogging(logging))
+		client.CallOptions.ListUnitOperations = append(client.CallOptions.ListUnitOperations, gax.WithClientLogging(logging))
+		client.CallOptions.GetUnitOperation = append(client.CallOptions.GetUnitOperation, gax.WithClientLogging(logging))
+		client.CallOptions.CreateUnitOperation = append(client.CallOptions.CreateUnitOperation, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateUnitOperation = append(client.CallOptions.UpdateUnitOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteUnitOperation = append(client.CallOptions.DeleteUnitOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListReleases = append(client.CallOptions.ListReleases, gax.WithClientLogging(logging))
+		client.CallOptions.GetRelease = append(client.CallOptions.GetRelease, gax.WithClientLogging(logging))
+		client.CallOptions.CreateRelease = append(client.CallOptions.CreateRelease, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateRelease = append(client.CallOptions.UpdateRelease, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteRelease = append(client.CallOptions.DeleteRelease, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
 	}
 
-	return &SaasDeploymentsClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultSaasDeploymentsRESTClientOptions() []option.ClientOption {
@@ -2134,6 +2135,11 @@ func (c *saasDeploymentsGRPCClient) ListLocations(ctx context.Context, req *loca
 
 // ListSaas retrieve a collection of saas.
 func (c *saasDeploymentsRESTClient) ListSaas(ctx context.Context, req *saasservicemgmtpb.ListSaasRequest, opts ...gax.CallOption) *SaasIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.saasplatform.saasservicemgmt.v1.SaasDeployments/ListSaas")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/saas")
+	}
+	opts = append((*c.CallOptions).ListSaas[0:len((*c.CallOptions).ListSaas):len((*c.CallOptions).ListSaas)], opts...)
 	it := &SaasIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2176,7 +2182,10 @@ func (c *saasDeploymentsRESTClient) ListSaas(ctx context.Context, req *saasservi
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2186,6 +2195,7 @@ func (c *saasDeploymentsRESTClient) ListSaas(ctx context.Context, req *saasservi
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListSaas")
@@ -2469,6 +2479,7 @@ func (c *saasDeploymentsRESTClient) DeleteSaas(ctx context.Context, req *saasser
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.saasplatform.saasservicemgmt.v1.SaasDeployments/DeleteSaas")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/saas/*}")
 	}
+	opts = append((*c.CallOptions).DeleteSaas[0:len((*c.CallOptions).DeleteSaas):len((*c.CallOptions).DeleteSaas)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2487,6 +2498,11 @@ func (c *saasDeploymentsRESTClient) DeleteSaas(ctx context.Context, req *saasser
 
 // ListTenants retrieve a collection of tenants.
 func (c *saasDeploymentsRESTClient) ListTenants(ctx context.Context, req *saasservicemgmtpb.ListTenantsRequest, opts ...gax.CallOption) *TenantIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.saasplatform.saasservicemgmt.v1.SaasDeployments/ListTenants")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/tenants")
+	}
+	opts = append((*c.CallOptions).ListTenants[0:len((*c.CallOptions).ListTenants):len((*c.CallOptions).ListTenants)], opts...)
 	it := &TenantIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2529,7 +2545,10 @@ func (c *saasDeploymentsRESTClient) ListTenants(ctx context.Context, req *saasse
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2539,6 +2558,7 @@ func (c *saasDeploymentsRESTClient) ListTenants(ctx context.Context, req *saasse
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListTenants")
@@ -2822,6 +2842,7 @@ func (c *saasDeploymentsRESTClient) DeleteTenant(ctx context.Context, req *saass
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.saasplatform.saasservicemgmt.v1.SaasDeployments/DeleteTenant")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/tenants/*}")
 	}
+	opts = append((*c.CallOptions).DeleteTenant[0:len((*c.CallOptions).DeleteTenant):len((*c.CallOptions).DeleteTenant)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2840,6 +2861,11 @@ func (c *saasDeploymentsRESTClient) DeleteTenant(ctx context.Context, req *saass
 
 // ListUnitKinds retrieve a collection of unit kinds.
 func (c *saasDeploymentsRESTClient) ListUnitKinds(ctx context.Context, req *saasservicemgmtpb.ListUnitKindsRequest, opts ...gax.CallOption) *UnitKindIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.saasplatform.saasservicemgmt.v1.SaasDeployments/ListUnitKinds")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/unitKinds")
+	}
+	opts = append((*c.CallOptions).ListUnitKinds[0:len((*c.CallOptions).ListUnitKinds):len((*c.CallOptions).ListUnitKinds)], opts...)
 	it := &UnitKindIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2882,7 +2908,10 @@ func (c *saasDeploymentsRESTClient) ListUnitKinds(ctx context.Context, req *saas
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2892,6 +2921,7 @@ func (c *saasDeploymentsRESTClient) ListUnitKinds(ctx context.Context, req *saas
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListUnitKinds")
@@ -3175,6 +3205,7 @@ func (c *saasDeploymentsRESTClient) DeleteUnitKind(ctx context.Context, req *saa
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.saasplatform.saasservicemgmt.v1.SaasDeployments/DeleteUnitKind")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/unitKinds/*}")
 	}
+	opts = append((*c.CallOptions).DeleteUnitKind[0:len((*c.CallOptions).DeleteUnitKind):len((*c.CallOptions).DeleteUnitKind)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -3193,6 +3224,11 @@ func (c *saasDeploymentsRESTClient) DeleteUnitKind(ctx context.Context, req *saa
 
 // ListUnits retrieve a collection of units.
 func (c *saasDeploymentsRESTClient) ListUnits(ctx context.Context, req *saasservicemgmtpb.ListUnitsRequest, opts ...gax.CallOption) *UnitIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.saasplatform.saasservicemgmt.v1.SaasDeployments/ListUnits")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/units")
+	}
+	opts = append((*c.CallOptions).ListUnits[0:len((*c.CallOptions).ListUnits):len((*c.CallOptions).ListUnits)], opts...)
 	it := &UnitIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3235,7 +3271,10 @@ func (c *saasDeploymentsRESTClient) ListUnits(ctx context.Context, req *saasserv
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3245,6 +3284,7 @@ func (c *saasDeploymentsRESTClient) ListUnits(ctx context.Context, req *saasserv
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListUnits")
@@ -3528,6 +3568,7 @@ func (c *saasDeploymentsRESTClient) DeleteUnit(ctx context.Context, req *saasser
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.saasplatform.saasservicemgmt.v1.SaasDeployments/DeleteUnit")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/units/*}")
 	}
+	opts = append((*c.CallOptions).DeleteUnit[0:len((*c.CallOptions).DeleteUnit):len((*c.CallOptions).DeleteUnit)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -3546,6 +3587,11 @@ func (c *saasDeploymentsRESTClient) DeleteUnit(ctx context.Context, req *saasser
 
 // ListUnitOperations retrieve a collection of unit operations.
 func (c *saasDeploymentsRESTClient) ListUnitOperations(ctx context.Context, req *saasservicemgmtpb.ListUnitOperationsRequest, opts ...gax.CallOption) *UnitOperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.saasplatform.saasservicemgmt.v1.SaasDeployments/ListUnitOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/unitOperations")
+	}
+	opts = append((*c.CallOptions).ListUnitOperations[0:len((*c.CallOptions).ListUnitOperations):len((*c.CallOptions).ListUnitOperations)], opts...)
 	it := &UnitOperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3588,7 +3634,10 @@ func (c *saasDeploymentsRESTClient) ListUnitOperations(ctx context.Context, req 
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3598,6 +3647,7 @@ func (c *saasDeploymentsRESTClient) ListUnitOperations(ctx context.Context, req 
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListUnitOperations")
@@ -3881,6 +3931,7 @@ func (c *saasDeploymentsRESTClient) DeleteUnitOperation(ctx context.Context, req
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.saasplatform.saasservicemgmt.v1.SaasDeployments/DeleteUnitOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/unitOperations/*}")
 	}
+	opts = append((*c.CallOptions).DeleteUnitOperation[0:len((*c.CallOptions).DeleteUnitOperation):len((*c.CallOptions).DeleteUnitOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -3899,6 +3950,11 @@ func (c *saasDeploymentsRESTClient) DeleteUnitOperation(ctx context.Context, req
 
 // ListReleases retrieve a collection of releases.
 func (c *saasDeploymentsRESTClient) ListReleases(ctx context.Context, req *saasservicemgmtpb.ListReleasesRequest, opts ...gax.CallOption) *ReleaseIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.saasplatform.saasservicemgmt.v1.SaasDeployments/ListReleases")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/releases")
+	}
+	opts = append((*c.CallOptions).ListReleases[0:len((*c.CallOptions).ListReleases):len((*c.CallOptions).ListReleases)], opts...)
 	it := &ReleaseIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3941,7 +3997,10 @@ func (c *saasDeploymentsRESTClient) ListReleases(ctx context.Context, req *saass
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3951,6 +4010,7 @@ func (c *saasDeploymentsRESTClient) ListReleases(ctx context.Context, req *saass
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListReleases")
@@ -4234,6 +4294,7 @@ func (c *saasDeploymentsRESTClient) DeleteRelease(ctx context.Context, req *saas
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.saasplatform.saasservicemgmt.v1.SaasDeployments/DeleteRelease")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/releases/*}")
 	}
+	opts = append((*c.CallOptions).DeleteRelease[0:len((*c.CallOptions).DeleteRelease):len((*c.CallOptions).DeleteRelease)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -4326,6 +4387,11 @@ func (c *saasDeploymentsRESTClient) GetLocation(ctx context.Context, req *locati
 // incorporated into the request path based on the specific service
 // implementation and version.
 func (c *saasDeploymentsRESTClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.location.Locations/ListLocations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*}/locations")
+	}
+	opts = append((*c.CallOptions).ListLocations[0:len((*c.CallOptions).ListLocations):len((*c.CallOptions).ListLocations)], opts...)
 	it := &LocationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -4365,7 +4431,10 @@ func (c *saasDeploymentsRESTClient) ListLocations(ctx context.Context, req *loca
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -4375,6 +4444,7 @@ func (c *saasDeploymentsRESTClient) ListLocations(ctx context.Context, req *loca
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListLocations")

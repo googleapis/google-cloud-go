@@ -284,11 +284,11 @@ func NewFlexTemplatesRESTClient(ctx context.Context, opts ...option.ClientOption
 		return nil, err
 	}
 
-	callOpts := defaultFlexTemplatesRESTCallOptions()
+	client := FlexTemplatesClient{CallOptions: defaultFlexTemplatesRESTCallOptions()}
 	c := &flexTemplatesRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -305,7 +305,7 @@ func NewFlexTemplatesRESTClient(ctx context.Context, opts ...option.ClientOption
 			}),
 		)
 
-		callOpts.LaunchFlexTemplate = append(callOpts.LaunchFlexTemplate, gax.WithClientMetrics(metrics))
+		client.CallOptions.LaunchFlexTemplate = append(client.CallOptions.LaunchFlexTemplate, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -318,7 +318,7 @@ func NewFlexTemplatesRESTClient(ctx context.Context, opts ...option.ClientOption
 			}),
 		)
 
-		callOpts.LaunchFlexTemplate = append(callOpts.LaunchFlexTemplate, gax.WithClientTracing(tracing))
+		client.CallOptions.LaunchFlexTemplate = append(client.CallOptions.LaunchFlexTemplate, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -332,10 +332,11 @@ func NewFlexTemplatesRESTClient(ctx context.Context, opts ...option.ClientOption
 			}),
 		)
 
-		callOpts.LaunchFlexTemplate = append(callOpts.LaunchFlexTemplate, gax.WithClientLogging(logging))
+		client.CallOptions.LaunchFlexTemplate = append(client.CallOptions.LaunchFlexTemplate, gax.WithClientLogging(logging))
 	}
 
-	return &FlexTemplatesClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultFlexTemplatesRESTClientOptions() []option.ClientOption {

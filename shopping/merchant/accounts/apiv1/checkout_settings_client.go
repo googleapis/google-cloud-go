@@ -410,11 +410,11 @@ func NewCheckoutSettingsRESTClient(ctx context.Context, opts ...option.ClientOpt
 		return nil, err
 	}
 
-	callOpts := defaultCheckoutSettingsRESTCallOptions()
+	client := CheckoutSettingsClient{CallOptions: defaultCheckoutSettingsRESTCallOptions()}
 	c := &checkoutSettingsRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -431,10 +431,10 @@ func NewCheckoutSettingsRESTClient(ctx context.Context, opts ...option.ClientOpt
 			}),
 		)
 
-		callOpts.GetCheckoutSettings = append(callOpts.GetCheckoutSettings, gax.WithClientMetrics(metrics))
-		callOpts.CreateCheckoutSettings = append(callOpts.CreateCheckoutSettings, gax.WithClientMetrics(metrics))
-		callOpts.UpdateCheckoutSettings = append(callOpts.UpdateCheckoutSettings, gax.WithClientMetrics(metrics))
-		callOpts.DeleteCheckoutSettings = append(callOpts.DeleteCheckoutSettings, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetCheckoutSettings = append(client.CallOptions.GetCheckoutSettings, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateCheckoutSettings = append(client.CallOptions.CreateCheckoutSettings, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateCheckoutSettings = append(client.CallOptions.UpdateCheckoutSettings, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteCheckoutSettings = append(client.CallOptions.DeleteCheckoutSettings, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -447,10 +447,10 @@ func NewCheckoutSettingsRESTClient(ctx context.Context, opts ...option.ClientOpt
 			}),
 		)
 
-		callOpts.GetCheckoutSettings = append(callOpts.GetCheckoutSettings, gax.WithClientTracing(tracing))
-		callOpts.CreateCheckoutSettings = append(callOpts.CreateCheckoutSettings, gax.WithClientTracing(tracing))
-		callOpts.UpdateCheckoutSettings = append(callOpts.UpdateCheckoutSettings, gax.WithClientTracing(tracing))
-		callOpts.DeleteCheckoutSettings = append(callOpts.DeleteCheckoutSettings, gax.WithClientTracing(tracing))
+		client.CallOptions.GetCheckoutSettings = append(client.CallOptions.GetCheckoutSettings, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateCheckoutSettings = append(client.CallOptions.CreateCheckoutSettings, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateCheckoutSettings = append(client.CallOptions.UpdateCheckoutSettings, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteCheckoutSettings = append(client.CallOptions.DeleteCheckoutSettings, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -464,13 +464,14 @@ func NewCheckoutSettingsRESTClient(ctx context.Context, opts ...option.ClientOpt
 			}),
 		)
 
-		callOpts.GetCheckoutSettings = append(callOpts.GetCheckoutSettings, gax.WithClientLogging(logging))
-		callOpts.CreateCheckoutSettings = append(callOpts.CreateCheckoutSettings, gax.WithClientLogging(logging))
-		callOpts.UpdateCheckoutSettings = append(callOpts.UpdateCheckoutSettings, gax.WithClientLogging(logging))
-		callOpts.DeleteCheckoutSettings = append(callOpts.DeleteCheckoutSettings, gax.WithClientLogging(logging))
+		client.CallOptions.GetCheckoutSettings = append(client.CallOptions.GetCheckoutSettings, gax.WithClientLogging(logging))
+		client.CallOptions.CreateCheckoutSettings = append(client.CallOptions.CreateCheckoutSettings, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateCheckoutSettings = append(client.CallOptions.UpdateCheckoutSettings, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteCheckoutSettings = append(client.CallOptions.DeleteCheckoutSettings, gax.WithClientLogging(logging))
 	}
 
-	return &CheckoutSettingsClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultCheckoutSettingsRESTClientOptions() []option.ClientOption {
@@ -818,6 +819,7 @@ func (c *checkoutSettingsRESTClient) DeleteCheckoutSettings(ctx context.Context,
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.shopping.merchant.accounts.v1.CheckoutSettingsService/DeleteCheckoutSettings")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/accounts/v1/{name=accounts/*/programs/*/checkoutSettings}")
 	}
+	opts = append((*c.CallOptions).DeleteCheckoutSettings[0:len((*c.CallOptions).DeleteCheckoutSettings):len((*c.CallOptions).DeleteCheckoutSettings)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path

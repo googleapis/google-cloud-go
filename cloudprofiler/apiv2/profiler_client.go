@@ -364,11 +364,11 @@ func NewProfilerRESTClient(ctx context.Context, opts ...option.ClientOption) (*P
 		return nil, err
 	}
 
-	callOpts := defaultProfilerRESTCallOptions()
+	client := ProfilerClient{CallOptions: defaultProfilerRESTCallOptions()}
 	c := &profilerRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -385,9 +385,9 @@ func NewProfilerRESTClient(ctx context.Context, opts ...option.ClientOption) (*P
 			}),
 		)
 
-		callOpts.CreateProfile = append(callOpts.CreateProfile, gax.WithClientMetrics(metrics))
-		callOpts.CreateOfflineProfile = append(callOpts.CreateOfflineProfile, gax.WithClientMetrics(metrics))
-		callOpts.UpdateProfile = append(callOpts.UpdateProfile, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateProfile = append(client.CallOptions.CreateProfile, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateOfflineProfile = append(client.CallOptions.CreateOfflineProfile, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateProfile = append(client.CallOptions.UpdateProfile, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -400,9 +400,9 @@ func NewProfilerRESTClient(ctx context.Context, opts ...option.ClientOption) (*P
 			}),
 		)
 
-		callOpts.CreateProfile = append(callOpts.CreateProfile, gax.WithClientTracing(tracing))
-		callOpts.CreateOfflineProfile = append(callOpts.CreateOfflineProfile, gax.WithClientTracing(tracing))
-		callOpts.UpdateProfile = append(callOpts.UpdateProfile, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateProfile = append(client.CallOptions.CreateProfile, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateOfflineProfile = append(client.CallOptions.CreateOfflineProfile, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateProfile = append(client.CallOptions.UpdateProfile, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -416,12 +416,13 @@ func NewProfilerRESTClient(ctx context.Context, opts ...option.ClientOption) (*P
 			}),
 		)
 
-		callOpts.CreateProfile = append(callOpts.CreateProfile, gax.WithClientLogging(logging))
-		callOpts.CreateOfflineProfile = append(callOpts.CreateOfflineProfile, gax.WithClientLogging(logging))
-		callOpts.UpdateProfile = append(callOpts.UpdateProfile, gax.WithClientLogging(logging))
+		client.CallOptions.CreateProfile = append(client.CallOptions.CreateProfile, gax.WithClientLogging(logging))
+		client.CallOptions.CreateOfflineProfile = append(client.CallOptions.CreateOfflineProfile, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateProfile = append(client.CallOptions.UpdateProfile, gax.WithClientLogging(logging))
 	}
 
-	return &ProfilerClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultProfilerRESTClientOptions() []option.ClientOption {

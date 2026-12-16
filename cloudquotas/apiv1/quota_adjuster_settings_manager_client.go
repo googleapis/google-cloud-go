@@ -357,11 +357,11 @@ func NewQuotaAdjusterSettingsManagerRESTClient(ctx context.Context, opts ...opti
 		return nil, err
 	}
 
-	callOpts := defaultQuotaAdjusterSettingsManagerRESTCallOptions()
+	client := QuotaAdjusterSettingsManagerClient{CallOptions: defaultQuotaAdjusterSettingsManagerRESTCallOptions()}
 	c := &quotaAdjusterSettingsManagerRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -378,8 +378,8 @@ func NewQuotaAdjusterSettingsManagerRESTClient(ctx context.Context, opts ...opti
 			}),
 		)
 
-		callOpts.UpdateQuotaAdjusterSettings = append(callOpts.UpdateQuotaAdjusterSettings, gax.WithClientMetrics(metrics))
-		callOpts.GetQuotaAdjusterSettings = append(callOpts.GetQuotaAdjusterSettings, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateQuotaAdjusterSettings = append(client.CallOptions.UpdateQuotaAdjusterSettings, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetQuotaAdjusterSettings = append(client.CallOptions.GetQuotaAdjusterSettings, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -392,8 +392,8 @@ func NewQuotaAdjusterSettingsManagerRESTClient(ctx context.Context, opts ...opti
 			}),
 		)
 
-		callOpts.UpdateQuotaAdjusterSettings = append(callOpts.UpdateQuotaAdjusterSettings, gax.WithClientTracing(tracing))
-		callOpts.GetQuotaAdjusterSettings = append(callOpts.GetQuotaAdjusterSettings, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateQuotaAdjusterSettings = append(client.CallOptions.UpdateQuotaAdjusterSettings, gax.WithClientTracing(tracing))
+		client.CallOptions.GetQuotaAdjusterSettings = append(client.CallOptions.GetQuotaAdjusterSettings, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -407,11 +407,12 @@ func NewQuotaAdjusterSettingsManagerRESTClient(ctx context.Context, opts ...opti
 			}),
 		)
 
-		callOpts.UpdateQuotaAdjusterSettings = append(callOpts.UpdateQuotaAdjusterSettings, gax.WithClientLogging(logging))
-		callOpts.GetQuotaAdjusterSettings = append(callOpts.GetQuotaAdjusterSettings, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateQuotaAdjusterSettings = append(client.CallOptions.UpdateQuotaAdjusterSettings, gax.WithClientLogging(logging))
+		client.CallOptions.GetQuotaAdjusterSettings = append(client.CallOptions.GetQuotaAdjusterSettings, gax.WithClientLogging(logging))
 	}
 
-	return &QuotaAdjusterSettingsManagerClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultQuotaAdjusterSettingsManagerRESTClientOptions() []option.ClientOption {

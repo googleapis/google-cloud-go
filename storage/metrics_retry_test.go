@@ -102,7 +102,7 @@ func TestParseRetryInfo(t *testing.T) {
 
 func TestHTTPRetryMidBodyUnexpectedEOFAttribution(t *testing.T) {
 	cm, mr := newTestMetrics(t, false)
-	ctx, record := cm.startOperation(context.Background(), "GetObject", true)
+	ctx, state := cm.startOperation(context.Background(), "GetObject", true)
 
 	var attempt int
 	rt := &metricsRoundTripper{
@@ -142,7 +142,7 @@ func TestHTTPRetryMidBodyUnexpectedEOFAttribution(t *testing.T) {
 		}
 		_ = resp.Body.Close()
 	}
-	record(nil)
+	state.recordOp(ctx, nil)
 
 	if got := sumRetryPoints(t, mr, map[string]string{
 		"error.type":            "CONNECTION_ERROR",
@@ -320,7 +320,7 @@ func TestRetriesEndToEnd_HTTPAndGRPC(t *testing.T) {
 
 func TestRetriesConcurrentRequests(t *testing.T) {
 	cm, mr := newTestMetrics(t, false)
-	ctx, record := cm.startOperation(context.Background(), "WriteObject", false)
+	ctx, state := cm.startOperation(context.Background(), "WriteObject", false)
 	const method = "/google.storage.v2.Storage/WriteObject"
 	dpPeer := &peer.Peer{Addr: &net.TCPAddr{IP: net.ParseIP("34.126.10.53"), Port: 1371}}
 	reasons := []codes.Code{codes.Unavailable, codes.ResourceExhausted, codes.Internal, codes.Aborted}
@@ -332,13 +332,13 @@ func TestRetriesConcurrentRequests(t *testing.T) {
 			inv := fmt.Sprintf("part-%d", i)
 			code := reasons[i%len(reasons)]
 			a1 := callctx.SetHeaders(ctx, xGoogHeaderKey, "gccl-invocation-id/"+inv+" gccl-attempt-count/1")
-			cm.recordRPC(a1, method, "storage.googleapis.com:443", 0.01, status.Error(code, "fail"), dpPeer)
+			cm.recordRPC(a1, method, "WriteObject", "storage.googleapis.com", networkPathOfPeer(dpPeer), 0.01, status.Error(code, "fail"))
 			a2 := callctx.SetHeaders(ctx, xGoogHeaderKey, "gccl-invocation-id/"+inv+" gccl-attempt-count/2")
-			cm.recordRPC(a2, method, "storage.googleapis.com:443", 0.01, nil, dpPeer)
+			cm.recordRPC(a2, method, "WriteObject", "storage.googleapis.com", networkPathOfPeer(dpPeer), 0.01, nil)
 		}(i)
 	}
 	wg.Wait()
-	record(nil)
+	state.recordOp(ctx, nil)
 	if got := sumRetryPoints(t, mr, map[string]string{networkPathAttr: networkPathDirect}); got != 32 {
 		t.Errorf("retries{network.path=directpath} = %d, want 32", got)
 	}
@@ -376,7 +376,7 @@ func TestConnectSlowStreamRotationEmitsRetry(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			cm, mr := newTestMetrics(t, false)
-			ctx, record := cm.startOperation(context.Background(), "WriteObject", false)
+			ctx, state := cm.startOperation(context.Background(), "WriteObject", false)
 
 			srv := &adaptiveRotationStorageServer{
 				flushDelay:     map[int]time.Duration{1: slowAck},
@@ -394,7 +394,7 @@ func TestConnectSlowStreamRotationEmitsRetry(t *testing.T) {
 					grpc.WithChainStreamInterceptor(streamInt),
 				},
 			})
-			record(nil)
+			state.recordOp(ctx, nil)
 
 			assertRotationCalls(t, srv, tc.wantQueryStatus, tc.wantStreams)
 			if got := sumRetryPoints(t, mr, nil); got != tc.wantSlowStream+tc.wantUnavailable {

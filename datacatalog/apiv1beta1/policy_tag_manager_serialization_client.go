@@ -314,11 +314,11 @@ func NewPolicyTagManagerSerializationRESTClient(ctx context.Context, opts ...opt
 		return nil, err
 	}
 
-	callOpts := defaultPolicyTagManagerSerializationRESTCallOptions()
+	client := PolicyTagManagerSerializationClient{CallOptions: defaultPolicyTagManagerSerializationRESTCallOptions()}
 	c := &policyTagManagerSerializationRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -335,8 +335,8 @@ func NewPolicyTagManagerSerializationRESTClient(ctx context.Context, opts ...opt
 			}),
 		)
 
-		callOpts.ImportTaxonomies = append(callOpts.ImportTaxonomies, gax.WithClientMetrics(metrics))
-		callOpts.ExportTaxonomies = append(callOpts.ExportTaxonomies, gax.WithClientMetrics(metrics))
+		client.CallOptions.ImportTaxonomies = append(client.CallOptions.ImportTaxonomies, gax.WithClientMetrics(metrics))
+		client.CallOptions.ExportTaxonomies = append(client.CallOptions.ExportTaxonomies, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -349,8 +349,8 @@ func NewPolicyTagManagerSerializationRESTClient(ctx context.Context, opts ...opt
 			}),
 		)
 
-		callOpts.ImportTaxonomies = append(callOpts.ImportTaxonomies, gax.WithClientTracing(tracing))
-		callOpts.ExportTaxonomies = append(callOpts.ExportTaxonomies, gax.WithClientTracing(tracing))
+		client.CallOptions.ImportTaxonomies = append(client.CallOptions.ImportTaxonomies, gax.WithClientTracing(tracing))
+		client.CallOptions.ExportTaxonomies = append(client.CallOptions.ExportTaxonomies, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -364,11 +364,12 @@ func NewPolicyTagManagerSerializationRESTClient(ctx context.Context, opts ...opt
 			}),
 		)
 
-		callOpts.ImportTaxonomies = append(callOpts.ImportTaxonomies, gax.WithClientLogging(logging))
-		callOpts.ExportTaxonomies = append(callOpts.ExportTaxonomies, gax.WithClientLogging(logging))
+		client.CallOptions.ImportTaxonomies = append(client.CallOptions.ImportTaxonomies, gax.WithClientLogging(logging))
+		client.CallOptions.ExportTaxonomies = append(client.CallOptions.ExportTaxonomies, gax.WithClientLogging(logging))
 	}
 
-	return &PolicyTagManagerSerializationClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultPolicyTagManagerSerializationRESTClientOptions() []option.ClientOption {

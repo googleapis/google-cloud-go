@@ -363,11 +363,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -384,8 +384,8 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.BatchWriteSpans = append(callOpts.BatchWriteSpans, gax.WithClientMetrics(metrics))
-		callOpts.CreateSpan = append(callOpts.CreateSpan, gax.WithClientMetrics(metrics))
+		client.CallOptions.BatchWriteSpans = append(client.CallOptions.BatchWriteSpans, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateSpan = append(client.CallOptions.CreateSpan, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -398,8 +398,8 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.BatchWriteSpans = append(callOpts.BatchWriteSpans, gax.WithClientTracing(tracing))
-		callOpts.CreateSpan = append(callOpts.CreateSpan, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchWriteSpans = append(client.CallOptions.BatchWriteSpans, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateSpan = append(client.CallOptions.CreateSpan, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -413,11 +413,12 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.BatchWriteSpans = append(callOpts.BatchWriteSpans, gax.WithClientLogging(logging))
-		callOpts.CreateSpan = append(callOpts.CreateSpan, gax.WithClientLogging(logging))
+		client.CallOptions.BatchWriteSpans = append(client.CallOptions.BatchWriteSpans, gax.WithClientLogging(logging))
+		client.CallOptions.CreateSpan = append(client.CallOptions.CreateSpan, gax.WithClientLogging(logging))
 	}
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRESTClientOptions() []option.ClientOption {
@@ -530,6 +531,7 @@ func (c *restClient) BatchWriteSpans(ctx context.Context, req *tracepb.BatchWrit
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.devtools.cloudtrace.v2.TraceService/BatchWriteSpans")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=projects/*}/traces:batchWrite")
 	}
+	opts = append((*c.CallOptions).BatchWriteSpans[0:len((*c.CallOptions).BatchWriteSpans):len((*c.CallOptions).BatchWriteSpans)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path

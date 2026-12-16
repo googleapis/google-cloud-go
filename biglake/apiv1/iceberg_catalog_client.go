@@ -595,11 +595,11 @@ func NewIcebergCatalogRESTClient(ctx context.Context, opts ...option.ClientOptio
 		return nil, err
 	}
 
-	callOpts := defaultIcebergCatalogRESTCallOptions()
+	client := IcebergCatalogClient{CallOptions: defaultIcebergCatalogRESTCallOptions()}
 	c := &icebergCatalogRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -616,28 +616,28 @@ func NewIcebergCatalogRESTClient(ctx context.Context, opts ...option.ClientOptio
 			}),
 		)
 
-		callOpts.GetIcebergCatalogConfig = append(callOpts.GetIcebergCatalogConfig, gax.WithClientMetrics(metrics))
-		callOpts.ListIcebergNamespaces = append(callOpts.ListIcebergNamespaces, gax.WithClientMetrics(metrics))
-		callOpts.CheckIcebergNamespaceExists = append(callOpts.CheckIcebergNamespaceExists, gax.WithClientMetrics(metrics))
-		callOpts.GetIcebergNamespace = append(callOpts.GetIcebergNamespace, gax.WithClientMetrics(metrics))
-		callOpts.CreateIcebergNamespace = append(callOpts.CreateIcebergNamespace, gax.WithClientMetrics(metrics))
-		callOpts.DeleteIcebergNamespace = append(callOpts.DeleteIcebergNamespace, gax.WithClientMetrics(metrics))
-		callOpts.UpdateIcebergNamespace = append(callOpts.UpdateIcebergNamespace, gax.WithClientMetrics(metrics))
-		callOpts.ListIcebergTableIdentifiers = append(callOpts.ListIcebergTableIdentifiers, gax.WithClientMetrics(metrics))
-		callOpts.CreateIcebergTable = append(callOpts.CreateIcebergTable, gax.WithClientMetrics(metrics))
-		callOpts.CheckIcebergTableExists = append(callOpts.CheckIcebergTableExists, gax.WithClientMetrics(metrics))
-		callOpts.DeleteIcebergTable = append(callOpts.DeleteIcebergTable, gax.WithClientMetrics(metrics))
-		callOpts.GetIcebergTable = append(callOpts.GetIcebergTable, gax.WithClientMetrics(metrics))
-		callOpts.LoadIcebergTableCredentials = append(callOpts.LoadIcebergTableCredentials, gax.WithClientMetrics(metrics))
-		callOpts.UpdateIcebergTable = append(callOpts.UpdateIcebergTable, gax.WithClientMetrics(metrics))
-		callOpts.RegisterIcebergTable = append(callOpts.RegisterIcebergTable, gax.WithClientMetrics(metrics))
-		callOpts.ReportIcebergTableMetrics = append(callOpts.ReportIcebergTableMetrics, gax.WithClientMetrics(metrics))
-		callOpts.GetIcebergCatalog = append(callOpts.GetIcebergCatalog, gax.WithClientMetrics(metrics))
-		callOpts.ListIcebergCatalogs = append(callOpts.ListIcebergCatalogs, gax.WithClientMetrics(metrics))
-		callOpts.DeleteIcebergCatalog = append(callOpts.DeleteIcebergCatalog, gax.WithClientMetrics(metrics))
-		callOpts.UpdateIcebergCatalog = append(callOpts.UpdateIcebergCatalog, gax.WithClientMetrics(metrics))
-		callOpts.CreateIcebergCatalog = append(callOpts.CreateIcebergCatalog, gax.WithClientMetrics(metrics))
-		callOpts.FailoverIcebergCatalog = append(callOpts.FailoverIcebergCatalog, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetIcebergCatalogConfig = append(client.CallOptions.GetIcebergCatalogConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListIcebergNamespaces = append(client.CallOptions.ListIcebergNamespaces, gax.WithClientMetrics(metrics))
+		client.CallOptions.CheckIcebergNamespaceExists = append(client.CallOptions.CheckIcebergNamespaceExists, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetIcebergNamespace = append(client.CallOptions.GetIcebergNamespace, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateIcebergNamespace = append(client.CallOptions.CreateIcebergNamespace, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteIcebergNamespace = append(client.CallOptions.DeleteIcebergNamespace, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateIcebergNamespace = append(client.CallOptions.UpdateIcebergNamespace, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListIcebergTableIdentifiers = append(client.CallOptions.ListIcebergTableIdentifiers, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateIcebergTable = append(client.CallOptions.CreateIcebergTable, gax.WithClientMetrics(metrics))
+		client.CallOptions.CheckIcebergTableExists = append(client.CallOptions.CheckIcebergTableExists, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteIcebergTable = append(client.CallOptions.DeleteIcebergTable, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetIcebergTable = append(client.CallOptions.GetIcebergTable, gax.WithClientMetrics(metrics))
+		client.CallOptions.LoadIcebergTableCredentials = append(client.CallOptions.LoadIcebergTableCredentials, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateIcebergTable = append(client.CallOptions.UpdateIcebergTable, gax.WithClientMetrics(metrics))
+		client.CallOptions.RegisterIcebergTable = append(client.CallOptions.RegisterIcebergTable, gax.WithClientMetrics(metrics))
+		client.CallOptions.ReportIcebergTableMetrics = append(client.CallOptions.ReportIcebergTableMetrics, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetIcebergCatalog = append(client.CallOptions.GetIcebergCatalog, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListIcebergCatalogs = append(client.CallOptions.ListIcebergCatalogs, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteIcebergCatalog = append(client.CallOptions.DeleteIcebergCatalog, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateIcebergCatalog = append(client.CallOptions.UpdateIcebergCatalog, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateIcebergCatalog = append(client.CallOptions.CreateIcebergCatalog, gax.WithClientMetrics(metrics))
+		client.CallOptions.FailoverIcebergCatalog = append(client.CallOptions.FailoverIcebergCatalog, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -650,28 +650,28 @@ func NewIcebergCatalogRESTClient(ctx context.Context, opts ...option.ClientOptio
 			}),
 		)
 
-		callOpts.GetIcebergCatalogConfig = append(callOpts.GetIcebergCatalogConfig, gax.WithClientTracing(tracing))
-		callOpts.ListIcebergNamespaces = append(callOpts.ListIcebergNamespaces, gax.WithClientTracing(tracing))
-		callOpts.CheckIcebergNamespaceExists = append(callOpts.CheckIcebergNamespaceExists, gax.WithClientTracing(tracing))
-		callOpts.GetIcebergNamespace = append(callOpts.GetIcebergNamespace, gax.WithClientTracing(tracing))
-		callOpts.CreateIcebergNamespace = append(callOpts.CreateIcebergNamespace, gax.WithClientTracing(tracing))
-		callOpts.DeleteIcebergNamespace = append(callOpts.DeleteIcebergNamespace, gax.WithClientTracing(tracing))
-		callOpts.UpdateIcebergNamespace = append(callOpts.UpdateIcebergNamespace, gax.WithClientTracing(tracing))
-		callOpts.ListIcebergTableIdentifiers = append(callOpts.ListIcebergTableIdentifiers, gax.WithClientTracing(tracing))
-		callOpts.CreateIcebergTable = append(callOpts.CreateIcebergTable, gax.WithClientTracing(tracing))
-		callOpts.CheckIcebergTableExists = append(callOpts.CheckIcebergTableExists, gax.WithClientTracing(tracing))
-		callOpts.DeleteIcebergTable = append(callOpts.DeleteIcebergTable, gax.WithClientTracing(tracing))
-		callOpts.GetIcebergTable = append(callOpts.GetIcebergTable, gax.WithClientTracing(tracing))
-		callOpts.LoadIcebergTableCredentials = append(callOpts.LoadIcebergTableCredentials, gax.WithClientTracing(tracing))
-		callOpts.UpdateIcebergTable = append(callOpts.UpdateIcebergTable, gax.WithClientTracing(tracing))
-		callOpts.RegisterIcebergTable = append(callOpts.RegisterIcebergTable, gax.WithClientTracing(tracing))
-		callOpts.ReportIcebergTableMetrics = append(callOpts.ReportIcebergTableMetrics, gax.WithClientTracing(tracing))
-		callOpts.GetIcebergCatalog = append(callOpts.GetIcebergCatalog, gax.WithClientTracing(tracing))
-		callOpts.ListIcebergCatalogs = append(callOpts.ListIcebergCatalogs, gax.WithClientTracing(tracing))
-		callOpts.DeleteIcebergCatalog = append(callOpts.DeleteIcebergCatalog, gax.WithClientTracing(tracing))
-		callOpts.UpdateIcebergCatalog = append(callOpts.UpdateIcebergCatalog, gax.WithClientTracing(tracing))
-		callOpts.CreateIcebergCatalog = append(callOpts.CreateIcebergCatalog, gax.WithClientTracing(tracing))
-		callOpts.FailoverIcebergCatalog = append(callOpts.FailoverIcebergCatalog, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIcebergCatalogConfig = append(client.CallOptions.GetIcebergCatalogConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.ListIcebergNamespaces = append(client.CallOptions.ListIcebergNamespaces, gax.WithClientTracing(tracing))
+		client.CallOptions.CheckIcebergNamespaceExists = append(client.CallOptions.CheckIcebergNamespaceExists, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIcebergNamespace = append(client.CallOptions.GetIcebergNamespace, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateIcebergNamespace = append(client.CallOptions.CreateIcebergNamespace, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteIcebergNamespace = append(client.CallOptions.DeleteIcebergNamespace, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateIcebergNamespace = append(client.CallOptions.UpdateIcebergNamespace, gax.WithClientTracing(tracing))
+		client.CallOptions.ListIcebergTableIdentifiers = append(client.CallOptions.ListIcebergTableIdentifiers, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateIcebergTable = append(client.CallOptions.CreateIcebergTable, gax.WithClientTracing(tracing))
+		client.CallOptions.CheckIcebergTableExists = append(client.CallOptions.CheckIcebergTableExists, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteIcebergTable = append(client.CallOptions.DeleteIcebergTable, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIcebergTable = append(client.CallOptions.GetIcebergTable, gax.WithClientTracing(tracing))
+		client.CallOptions.LoadIcebergTableCredentials = append(client.CallOptions.LoadIcebergTableCredentials, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateIcebergTable = append(client.CallOptions.UpdateIcebergTable, gax.WithClientTracing(tracing))
+		client.CallOptions.RegisterIcebergTable = append(client.CallOptions.RegisterIcebergTable, gax.WithClientTracing(tracing))
+		client.CallOptions.ReportIcebergTableMetrics = append(client.CallOptions.ReportIcebergTableMetrics, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIcebergCatalog = append(client.CallOptions.GetIcebergCatalog, gax.WithClientTracing(tracing))
+		client.CallOptions.ListIcebergCatalogs = append(client.CallOptions.ListIcebergCatalogs, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteIcebergCatalog = append(client.CallOptions.DeleteIcebergCatalog, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateIcebergCatalog = append(client.CallOptions.UpdateIcebergCatalog, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateIcebergCatalog = append(client.CallOptions.CreateIcebergCatalog, gax.WithClientTracing(tracing))
+		client.CallOptions.FailoverIcebergCatalog = append(client.CallOptions.FailoverIcebergCatalog, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -685,31 +685,32 @@ func NewIcebergCatalogRESTClient(ctx context.Context, opts ...option.ClientOptio
 			}),
 		)
 
-		callOpts.GetIcebergCatalogConfig = append(callOpts.GetIcebergCatalogConfig, gax.WithClientLogging(logging))
-		callOpts.ListIcebergNamespaces = append(callOpts.ListIcebergNamespaces, gax.WithClientLogging(logging))
-		callOpts.CheckIcebergNamespaceExists = append(callOpts.CheckIcebergNamespaceExists, gax.WithClientLogging(logging))
-		callOpts.GetIcebergNamespace = append(callOpts.GetIcebergNamespace, gax.WithClientLogging(logging))
-		callOpts.CreateIcebergNamespace = append(callOpts.CreateIcebergNamespace, gax.WithClientLogging(logging))
-		callOpts.DeleteIcebergNamespace = append(callOpts.DeleteIcebergNamespace, gax.WithClientLogging(logging))
-		callOpts.UpdateIcebergNamespace = append(callOpts.UpdateIcebergNamespace, gax.WithClientLogging(logging))
-		callOpts.ListIcebergTableIdentifiers = append(callOpts.ListIcebergTableIdentifiers, gax.WithClientLogging(logging))
-		callOpts.CreateIcebergTable = append(callOpts.CreateIcebergTable, gax.WithClientLogging(logging))
-		callOpts.CheckIcebergTableExists = append(callOpts.CheckIcebergTableExists, gax.WithClientLogging(logging))
-		callOpts.DeleteIcebergTable = append(callOpts.DeleteIcebergTable, gax.WithClientLogging(logging))
-		callOpts.GetIcebergTable = append(callOpts.GetIcebergTable, gax.WithClientLogging(logging))
-		callOpts.LoadIcebergTableCredentials = append(callOpts.LoadIcebergTableCredentials, gax.WithClientLogging(logging))
-		callOpts.UpdateIcebergTable = append(callOpts.UpdateIcebergTable, gax.WithClientLogging(logging))
-		callOpts.RegisterIcebergTable = append(callOpts.RegisterIcebergTable, gax.WithClientLogging(logging))
-		callOpts.ReportIcebergTableMetrics = append(callOpts.ReportIcebergTableMetrics, gax.WithClientLogging(logging))
-		callOpts.GetIcebergCatalog = append(callOpts.GetIcebergCatalog, gax.WithClientLogging(logging))
-		callOpts.ListIcebergCatalogs = append(callOpts.ListIcebergCatalogs, gax.WithClientLogging(logging))
-		callOpts.DeleteIcebergCatalog = append(callOpts.DeleteIcebergCatalog, gax.WithClientLogging(logging))
-		callOpts.UpdateIcebergCatalog = append(callOpts.UpdateIcebergCatalog, gax.WithClientLogging(logging))
-		callOpts.CreateIcebergCatalog = append(callOpts.CreateIcebergCatalog, gax.WithClientLogging(logging))
-		callOpts.FailoverIcebergCatalog = append(callOpts.FailoverIcebergCatalog, gax.WithClientLogging(logging))
+		client.CallOptions.GetIcebergCatalogConfig = append(client.CallOptions.GetIcebergCatalogConfig, gax.WithClientLogging(logging))
+		client.CallOptions.ListIcebergNamespaces = append(client.CallOptions.ListIcebergNamespaces, gax.WithClientLogging(logging))
+		client.CallOptions.CheckIcebergNamespaceExists = append(client.CallOptions.CheckIcebergNamespaceExists, gax.WithClientLogging(logging))
+		client.CallOptions.GetIcebergNamespace = append(client.CallOptions.GetIcebergNamespace, gax.WithClientLogging(logging))
+		client.CallOptions.CreateIcebergNamespace = append(client.CallOptions.CreateIcebergNamespace, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteIcebergNamespace = append(client.CallOptions.DeleteIcebergNamespace, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateIcebergNamespace = append(client.CallOptions.UpdateIcebergNamespace, gax.WithClientLogging(logging))
+		client.CallOptions.ListIcebergTableIdentifiers = append(client.CallOptions.ListIcebergTableIdentifiers, gax.WithClientLogging(logging))
+		client.CallOptions.CreateIcebergTable = append(client.CallOptions.CreateIcebergTable, gax.WithClientLogging(logging))
+		client.CallOptions.CheckIcebergTableExists = append(client.CallOptions.CheckIcebergTableExists, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteIcebergTable = append(client.CallOptions.DeleteIcebergTable, gax.WithClientLogging(logging))
+		client.CallOptions.GetIcebergTable = append(client.CallOptions.GetIcebergTable, gax.WithClientLogging(logging))
+		client.CallOptions.LoadIcebergTableCredentials = append(client.CallOptions.LoadIcebergTableCredentials, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateIcebergTable = append(client.CallOptions.UpdateIcebergTable, gax.WithClientLogging(logging))
+		client.CallOptions.RegisterIcebergTable = append(client.CallOptions.RegisterIcebergTable, gax.WithClientLogging(logging))
+		client.CallOptions.ReportIcebergTableMetrics = append(client.CallOptions.ReportIcebergTableMetrics, gax.WithClientLogging(logging))
+		client.CallOptions.GetIcebergCatalog = append(client.CallOptions.GetIcebergCatalog, gax.WithClientLogging(logging))
+		client.CallOptions.ListIcebergCatalogs = append(client.CallOptions.ListIcebergCatalogs, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteIcebergCatalog = append(client.CallOptions.DeleteIcebergCatalog, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateIcebergCatalog = append(client.CallOptions.UpdateIcebergCatalog, gax.WithClientLogging(logging))
+		client.CallOptions.CreateIcebergCatalog = append(client.CallOptions.CreateIcebergCatalog, gax.WithClientLogging(logging))
+		client.CallOptions.FailoverIcebergCatalog = append(client.CallOptions.FailoverIcebergCatalog, gax.WithClientLogging(logging))
 	}
 
-	return &IcebergCatalogClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultIcebergCatalogRESTClientOptions() []option.ClientOption {
@@ -1324,6 +1325,11 @@ func (c *icebergCatalogRESTClient) GetIcebergCatalogConfig(ctx context.Context, 
 // ListIcebergNamespaces lists Iceberg namespaces in the catalog. We only support one level of
 // nesting for namespaces.
 func (c *icebergCatalogRESTClient) ListIcebergNamespaces(ctx context.Context, req *biglakepb.ListIcebergNamespacesRequest, opts ...gax.CallOption) *ListValueIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.biglake.v1.IcebergCatalogService/ListIcebergNamespaces")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/iceberg/v1/restcatalog/v1/{api_parent=projects/*/catalogs/*}/namespaces")
+	}
+	opts = append((*c.CallOptions).ListIcebergNamespaces[0:len((*c.CallOptions).ListIcebergNamespaces):len((*c.CallOptions).ListIcebergNamespaces)], opts...)
 	it := &ListValueIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1363,7 +1369,10 @@ func (c *icebergCatalogRESTClient) ListIcebergNamespaces(ctx context.Context, re
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "api_parent", url.QueryEscape(req.GetApiParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1373,6 +1382,7 @@ func (c *icebergCatalogRESTClient) ListIcebergNamespaces(ctx context.Context, re
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListIcebergNamespaces")
@@ -1428,6 +1438,7 @@ func (c *icebergCatalogRESTClient) CheckIcebergNamespaceExists(ctx context.Conte
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.biglake.v1.IcebergCatalogService/CheckIcebergNamespaceExists")
 	}
+	opts = append((*c.CallOptions).CheckIcebergNamespaceExists[0:len((*c.CallOptions).CheckIcebergNamespaceExists):len((*c.CallOptions).CheckIcebergNamespaceExists)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1598,6 +1609,7 @@ func (c *icebergCatalogRESTClient) DeleteIcebergNamespace(ctx context.Context, r
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.biglake.v1.IcebergCatalogService/DeleteIcebergNamespace")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/iceberg/v1/restcatalog/v1/{name=projects/*/catalogs/*/namespaces/*}")
 	}
+	opts = append((*c.CallOptions).DeleteIcebergNamespace[0:len((*c.CallOptions).DeleteIcebergNamespace):len((*c.CallOptions).DeleteIcebergNamespace)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1682,6 +1694,11 @@ func (c *icebergCatalogRESTClient) UpdateIcebergNamespace(ctx context.Context, r
 
 // ListIcebergTableIdentifiers lists table identifiers (not tables) in the namespace.
 func (c *icebergCatalogRESTClient) ListIcebergTableIdentifiers(ctx context.Context, req *biglakepb.ListIcebergTableIdentifiersRequest, opts ...gax.CallOption) *TableIdentifierIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.biglake.v1.IcebergCatalogService/ListIcebergTableIdentifiers")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/iceberg/v1/restcatalog/v1/{parent=projects/*/catalogs/*/namespaces/*}/tables")
+	}
+	opts = append((*c.CallOptions).ListIcebergTableIdentifiers[0:len((*c.CallOptions).ListIcebergTableIdentifiers):len((*c.CallOptions).ListIcebergTableIdentifiers)], opts...)
 	it := &TableIdentifierIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1718,7 +1735,10 @@ func (c *icebergCatalogRESTClient) ListIcebergTableIdentifiers(ctx context.Conte
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1728,6 +1748,7 @@ func (c *icebergCatalogRESTClient) ListIcebergTableIdentifiers(ctx context.Conte
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListIcebergTableIdentifiers")
@@ -1852,6 +1873,7 @@ func (c *icebergCatalogRESTClient) CheckIcebergTableExists(ctx context.Context, 
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.biglake.v1.IcebergCatalogService/CheckIcebergTableExists")
 	}
+	opts = append((*c.CallOptions).CheckIcebergTableExists[0:len((*c.CallOptions).CheckIcebergTableExists):len((*c.CallOptions).CheckIcebergTableExists)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1899,6 +1921,7 @@ func (c *icebergCatalogRESTClient) DeleteIcebergTable(ctx context.Context, req *
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.biglake.v1.IcebergCatalogService/DeleteIcebergTable")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/iceberg/v1/restcatalog/v1/{name=projects/*/catalogs/*/namespaces/*/tables/*}")
 	}
+	opts = append((*c.CallOptions).DeleteIcebergTable[0:len((*c.CallOptions).DeleteIcebergTable):len((*c.CallOptions).DeleteIcebergTable)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2204,6 +2227,7 @@ func (c *icebergCatalogRESTClient) ReportIcebergTableMetrics(ctx context.Context
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.biglake.v1.IcebergCatalogService/ReportIcebergTableMetrics")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/iceberg/v1/restcatalog/v1/{name=projects/*/catalogs/*/namespaces/*/tables/*}/metrics")
 	}
+	opts = append((*c.CallOptions).ReportIcebergTableMetrics[0:len((*c.CallOptions).ReportIcebergTableMetrics):len((*c.CallOptions).ReportIcebergTableMetrics)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2281,6 +2305,11 @@ func (c *icebergCatalogRESTClient) GetIcebergCatalog(ctx context.Context, req *b
 
 // ListIcebergCatalogs lists the Iceberg REST Catalogs.
 func (c *icebergCatalogRESTClient) ListIcebergCatalogs(ctx context.Context, req *biglakepb.ListIcebergCatalogsRequest, opts ...gax.CallOption) *IcebergCatalogIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.biglake.v1.IcebergCatalogService/ListIcebergCatalogs")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/iceberg/v1/restcatalog/extensions/{parent=projects/*}/catalogs")
+	}
+	opts = append((*c.CallOptions).ListIcebergCatalogs[0:len((*c.CallOptions).ListIcebergCatalogs):len((*c.CallOptions).ListIcebergCatalogs)], opts...)
 	it := &IcebergCatalogIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2323,7 +2352,10 @@ func (c *icebergCatalogRESTClient) ListIcebergCatalogs(ctx context.Context, req 
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2333,6 +2365,7 @@ func (c *icebergCatalogRESTClient) ListIcebergCatalogs(ctx context.Context, req 
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListIcebergCatalogs")
@@ -2400,6 +2433,7 @@ func (c *icebergCatalogRESTClient) DeleteIcebergCatalog(ctx context.Context, req
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.biglake.v1.IcebergCatalogService/DeleteIcebergCatalog")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/iceberg/v1/restcatalog/extensions/{name=projects/*/catalogs/*}")
 	}
+	opts = append((*c.CallOptions).DeleteIcebergCatalog[0:len((*c.CallOptions).DeleteIcebergCatalog):len((*c.CallOptions).DeleteIcebergCatalog)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path

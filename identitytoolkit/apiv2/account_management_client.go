@@ -321,11 +321,11 @@ func NewAccountManagementRESTClient(ctx context.Context, opts ...option.ClientOp
 		return nil, err
 	}
 
-	callOpts := defaultAccountManagementRESTCallOptions()
+	client := AccountManagementClient{CallOptions: defaultAccountManagementRESTCallOptions()}
 	c := &accountManagementRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -342,9 +342,9 @@ func NewAccountManagementRESTClient(ctx context.Context, opts ...option.ClientOp
 			}),
 		)
 
-		callOpts.FinalizeMfaEnrollment = append(callOpts.FinalizeMfaEnrollment, gax.WithClientMetrics(metrics))
-		callOpts.StartMfaEnrollment = append(callOpts.StartMfaEnrollment, gax.WithClientMetrics(metrics))
-		callOpts.WithdrawMfa = append(callOpts.WithdrawMfa, gax.WithClientMetrics(metrics))
+		client.CallOptions.FinalizeMfaEnrollment = append(client.CallOptions.FinalizeMfaEnrollment, gax.WithClientMetrics(metrics))
+		client.CallOptions.StartMfaEnrollment = append(client.CallOptions.StartMfaEnrollment, gax.WithClientMetrics(metrics))
+		client.CallOptions.WithdrawMfa = append(client.CallOptions.WithdrawMfa, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -357,9 +357,9 @@ func NewAccountManagementRESTClient(ctx context.Context, opts ...option.ClientOp
 			}),
 		)
 
-		callOpts.FinalizeMfaEnrollment = append(callOpts.FinalizeMfaEnrollment, gax.WithClientTracing(tracing))
-		callOpts.StartMfaEnrollment = append(callOpts.StartMfaEnrollment, gax.WithClientTracing(tracing))
-		callOpts.WithdrawMfa = append(callOpts.WithdrawMfa, gax.WithClientTracing(tracing))
+		client.CallOptions.FinalizeMfaEnrollment = append(client.CallOptions.FinalizeMfaEnrollment, gax.WithClientTracing(tracing))
+		client.CallOptions.StartMfaEnrollment = append(client.CallOptions.StartMfaEnrollment, gax.WithClientTracing(tracing))
+		client.CallOptions.WithdrawMfa = append(client.CallOptions.WithdrawMfa, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -373,12 +373,13 @@ func NewAccountManagementRESTClient(ctx context.Context, opts ...option.ClientOp
 			}),
 		)
 
-		callOpts.FinalizeMfaEnrollment = append(callOpts.FinalizeMfaEnrollment, gax.WithClientLogging(logging))
-		callOpts.StartMfaEnrollment = append(callOpts.StartMfaEnrollment, gax.WithClientLogging(logging))
-		callOpts.WithdrawMfa = append(callOpts.WithdrawMfa, gax.WithClientLogging(logging))
+		client.CallOptions.FinalizeMfaEnrollment = append(client.CallOptions.FinalizeMfaEnrollment, gax.WithClientLogging(logging))
+		client.CallOptions.StartMfaEnrollment = append(client.CallOptions.StartMfaEnrollment, gax.WithClientLogging(logging))
+		client.CallOptions.WithdrawMfa = append(client.CallOptions.WithdrawMfa, gax.WithClientLogging(logging))
 	}
 
-	return &AccountManagementClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultAccountManagementRESTClientOptions() []option.ClientOption {

@@ -96,9 +96,7 @@ func defaultRESTCallOptions() *CallOptions {
 					http.StatusTooManyRequests)
 			}),
 		},
-		AdaptMessage: []gax.CallOption{
-			gax.WithTimeout(3600000 * time.Millisecond),
-		},
+		AdaptMessage: []gax.CallOption{},
 	}
 }
 
@@ -340,11 +338,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -361,8 +359,8 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.CreateSession = append(callOpts.CreateSession, gax.WithClientMetrics(metrics))
-		callOpts.AdaptMessage = append(callOpts.AdaptMessage, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateSession = append(client.CallOptions.CreateSession, gax.WithClientMetrics(metrics))
+		client.CallOptions.AdaptMessage = append(client.CallOptions.AdaptMessage, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -375,8 +373,8 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.CreateSession = append(callOpts.CreateSession, gax.WithClientTracing(tracing))
-		callOpts.AdaptMessage = append(callOpts.AdaptMessage, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateSession = append(client.CallOptions.CreateSession, gax.WithClientTracing(tracing))
+		client.CallOptions.AdaptMessage = append(client.CallOptions.AdaptMessage, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -390,11 +388,12 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.CreateSession = append(callOpts.CreateSession, gax.WithClientLogging(logging))
-		callOpts.AdaptMessage = append(callOpts.AdaptMessage, gax.WithClientLogging(logging))
+		client.CallOptions.CreateSession = append(client.CallOptions.CreateSession, gax.WithClientLogging(logging))
+		client.CallOptions.AdaptMessage = append(client.CallOptions.AdaptMessage, gax.WithClientLogging(logging))
 	}
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRESTClientOptions() []option.ClientOption {
@@ -582,6 +581,7 @@ func (c *restClient) AdaptMessage(ctx context.Context, req *adapterpb.AdaptMessa
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.spanner.adapter.v1.Adapter/AdaptMessage")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/instances/*/databases/*/sessions/*}:adaptMessage")
 	}
+	opts = append((*c.CallOptions).AdaptMessage[0:len((*c.CallOptions).AdaptMessage):len((*c.CallOptions).AdaptMessage)], opts...)
 	var streamClient *adaptMessageRESTStreamClient
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {

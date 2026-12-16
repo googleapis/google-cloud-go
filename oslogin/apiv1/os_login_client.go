@@ -509,11 +509,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -530,13 +530,13 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.CreateSshPublicKey = append(callOpts.CreateSshPublicKey, gax.WithClientMetrics(metrics))
-		callOpts.DeletePosixAccount = append(callOpts.DeletePosixAccount, gax.WithClientMetrics(metrics))
-		callOpts.DeleteSshPublicKey = append(callOpts.DeleteSshPublicKey, gax.WithClientMetrics(metrics))
-		callOpts.GetLoginProfile = append(callOpts.GetLoginProfile, gax.WithClientMetrics(metrics))
-		callOpts.GetSshPublicKey = append(callOpts.GetSshPublicKey, gax.WithClientMetrics(metrics))
-		callOpts.ImportSshPublicKey = append(callOpts.ImportSshPublicKey, gax.WithClientMetrics(metrics))
-		callOpts.UpdateSshPublicKey = append(callOpts.UpdateSshPublicKey, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateSshPublicKey = append(client.CallOptions.CreateSshPublicKey, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeletePosixAccount = append(client.CallOptions.DeletePosixAccount, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteSshPublicKey = append(client.CallOptions.DeleteSshPublicKey, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLoginProfile = append(client.CallOptions.GetLoginProfile, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetSshPublicKey = append(client.CallOptions.GetSshPublicKey, gax.WithClientMetrics(metrics))
+		client.CallOptions.ImportSshPublicKey = append(client.CallOptions.ImportSshPublicKey, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateSshPublicKey = append(client.CallOptions.UpdateSshPublicKey, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -549,13 +549,13 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.CreateSshPublicKey = append(callOpts.CreateSshPublicKey, gax.WithClientTracing(tracing))
-		callOpts.DeletePosixAccount = append(callOpts.DeletePosixAccount, gax.WithClientTracing(tracing))
-		callOpts.DeleteSshPublicKey = append(callOpts.DeleteSshPublicKey, gax.WithClientTracing(tracing))
-		callOpts.GetLoginProfile = append(callOpts.GetLoginProfile, gax.WithClientTracing(tracing))
-		callOpts.GetSshPublicKey = append(callOpts.GetSshPublicKey, gax.WithClientTracing(tracing))
-		callOpts.ImportSshPublicKey = append(callOpts.ImportSshPublicKey, gax.WithClientTracing(tracing))
-		callOpts.UpdateSshPublicKey = append(callOpts.UpdateSshPublicKey, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateSshPublicKey = append(client.CallOptions.CreateSshPublicKey, gax.WithClientTracing(tracing))
+		client.CallOptions.DeletePosixAccount = append(client.CallOptions.DeletePosixAccount, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteSshPublicKey = append(client.CallOptions.DeleteSshPublicKey, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLoginProfile = append(client.CallOptions.GetLoginProfile, gax.WithClientTracing(tracing))
+		client.CallOptions.GetSshPublicKey = append(client.CallOptions.GetSshPublicKey, gax.WithClientTracing(tracing))
+		client.CallOptions.ImportSshPublicKey = append(client.CallOptions.ImportSshPublicKey, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateSshPublicKey = append(client.CallOptions.UpdateSshPublicKey, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -569,16 +569,17 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.CreateSshPublicKey = append(callOpts.CreateSshPublicKey, gax.WithClientLogging(logging))
-		callOpts.DeletePosixAccount = append(callOpts.DeletePosixAccount, gax.WithClientLogging(logging))
-		callOpts.DeleteSshPublicKey = append(callOpts.DeleteSshPublicKey, gax.WithClientLogging(logging))
-		callOpts.GetLoginProfile = append(callOpts.GetLoginProfile, gax.WithClientLogging(logging))
-		callOpts.GetSshPublicKey = append(callOpts.GetSshPublicKey, gax.WithClientLogging(logging))
-		callOpts.ImportSshPublicKey = append(callOpts.ImportSshPublicKey, gax.WithClientLogging(logging))
-		callOpts.UpdateSshPublicKey = append(callOpts.UpdateSshPublicKey, gax.WithClientLogging(logging))
+		client.CallOptions.CreateSshPublicKey = append(client.CallOptions.CreateSshPublicKey, gax.WithClientLogging(logging))
+		client.CallOptions.DeletePosixAccount = append(client.CallOptions.DeletePosixAccount, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteSshPublicKey = append(client.CallOptions.DeleteSshPublicKey, gax.WithClientLogging(logging))
+		client.CallOptions.GetLoginProfile = append(client.CallOptions.GetLoginProfile, gax.WithClientLogging(logging))
+		client.CallOptions.GetSshPublicKey = append(client.CallOptions.GetSshPublicKey, gax.WithClientLogging(logging))
+		client.CallOptions.ImportSshPublicKey = append(client.CallOptions.ImportSshPublicKey, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateSshPublicKey = append(client.CallOptions.UpdateSshPublicKey, gax.WithClientLogging(logging))
 	}
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRESTClientOptions() []option.ClientOption {
@@ -851,6 +852,7 @@ func (c *restClient) DeletePosixAccount(ctx context.Context, req *osloginpb.Dele
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.oslogin.v1.OsLoginService/DeletePosixAccount")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=users/*/projects/*}")
 	}
+	opts = append((*c.CallOptions).DeletePosixAccount[0:len((*c.CallOptions).DeletePosixAccount):len((*c.CallOptions).DeletePosixAccount)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -895,6 +897,7 @@ func (c *restClient) DeleteSshPublicKey(ctx context.Context, req *osloginpb.Dele
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.oslogin.v1.OsLoginService/DeleteSshPublicKey")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=users/*/sshPublicKeys/*}")
 	}
+	opts = append((*c.CallOptions).DeleteSshPublicKey[0:len((*c.CallOptions).DeleteSshPublicKey):len((*c.CallOptions).DeleteSshPublicKey)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path

@@ -425,11 +425,11 @@ func NewJobsV1Beta3RESTClient(ctx context.Context, opts ...option.ClientOption) 
 		return nil, err
 	}
 
-	callOpts := defaultJobsV1Beta3RESTCallOptions()
+	client := JobsV1Beta3Client{CallOptions: defaultJobsV1Beta3RESTCallOptions()}
 	c := &jobsV1Beta3RESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -446,13 +446,13 @@ func NewJobsV1Beta3RESTClient(ctx context.Context, opts ...option.ClientOption) 
 			}),
 		)
 
-		callOpts.CreateJob = append(callOpts.CreateJob, gax.WithClientMetrics(metrics))
-		callOpts.GetJob = append(callOpts.GetJob, gax.WithClientMetrics(metrics))
-		callOpts.UpdateJob = append(callOpts.UpdateJob, gax.WithClientMetrics(metrics))
-		callOpts.ListJobs = append(callOpts.ListJobs, gax.WithClientMetrics(metrics))
-		callOpts.AggregatedListJobs = append(callOpts.AggregatedListJobs, gax.WithClientMetrics(metrics))
-		callOpts.CheckActiveJobs = append(callOpts.CheckActiveJobs, gax.WithClientMetrics(metrics))
-		callOpts.SnapshotJob = append(callOpts.SnapshotJob, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateJob = append(client.CallOptions.CreateJob, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetJob = append(client.CallOptions.GetJob, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateJob = append(client.CallOptions.UpdateJob, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListJobs = append(client.CallOptions.ListJobs, gax.WithClientMetrics(metrics))
+		client.CallOptions.AggregatedListJobs = append(client.CallOptions.AggregatedListJobs, gax.WithClientMetrics(metrics))
+		client.CallOptions.CheckActiveJobs = append(client.CallOptions.CheckActiveJobs, gax.WithClientMetrics(metrics))
+		client.CallOptions.SnapshotJob = append(client.CallOptions.SnapshotJob, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -465,13 +465,13 @@ func NewJobsV1Beta3RESTClient(ctx context.Context, opts ...option.ClientOption) 
 			}),
 		)
 
-		callOpts.CreateJob = append(callOpts.CreateJob, gax.WithClientTracing(tracing))
-		callOpts.GetJob = append(callOpts.GetJob, gax.WithClientTracing(tracing))
-		callOpts.UpdateJob = append(callOpts.UpdateJob, gax.WithClientTracing(tracing))
-		callOpts.ListJobs = append(callOpts.ListJobs, gax.WithClientTracing(tracing))
-		callOpts.AggregatedListJobs = append(callOpts.AggregatedListJobs, gax.WithClientTracing(tracing))
-		callOpts.CheckActiveJobs = append(callOpts.CheckActiveJobs, gax.WithClientTracing(tracing))
-		callOpts.SnapshotJob = append(callOpts.SnapshotJob, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateJob = append(client.CallOptions.CreateJob, gax.WithClientTracing(tracing))
+		client.CallOptions.GetJob = append(client.CallOptions.GetJob, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateJob = append(client.CallOptions.UpdateJob, gax.WithClientTracing(tracing))
+		client.CallOptions.ListJobs = append(client.CallOptions.ListJobs, gax.WithClientTracing(tracing))
+		client.CallOptions.AggregatedListJobs = append(client.CallOptions.AggregatedListJobs, gax.WithClientTracing(tracing))
+		client.CallOptions.CheckActiveJobs = append(client.CallOptions.CheckActiveJobs, gax.WithClientTracing(tracing))
+		client.CallOptions.SnapshotJob = append(client.CallOptions.SnapshotJob, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -485,16 +485,17 @@ func NewJobsV1Beta3RESTClient(ctx context.Context, opts ...option.ClientOption) 
 			}),
 		)
 
-		callOpts.CreateJob = append(callOpts.CreateJob, gax.WithClientLogging(logging))
-		callOpts.GetJob = append(callOpts.GetJob, gax.WithClientLogging(logging))
-		callOpts.UpdateJob = append(callOpts.UpdateJob, gax.WithClientLogging(logging))
-		callOpts.ListJobs = append(callOpts.ListJobs, gax.WithClientLogging(logging))
-		callOpts.AggregatedListJobs = append(callOpts.AggregatedListJobs, gax.WithClientLogging(logging))
-		callOpts.CheckActiveJobs = append(callOpts.CheckActiveJobs, gax.WithClientLogging(logging))
-		callOpts.SnapshotJob = append(callOpts.SnapshotJob, gax.WithClientLogging(logging))
+		client.CallOptions.CreateJob = append(client.CallOptions.CreateJob, gax.WithClientLogging(logging))
+		client.CallOptions.GetJob = append(client.CallOptions.GetJob, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateJob = append(client.CallOptions.UpdateJob, gax.WithClientLogging(logging))
+		client.CallOptions.ListJobs = append(client.CallOptions.ListJobs, gax.WithClientLogging(logging))
+		client.CallOptions.AggregatedListJobs = append(client.CallOptions.AggregatedListJobs, gax.WithClientLogging(logging))
+		client.CallOptions.CheckActiveJobs = append(client.CallOptions.CheckActiveJobs, gax.WithClientLogging(logging))
+		client.CallOptions.SnapshotJob = append(client.CallOptions.SnapshotJob, gax.WithClientLogging(logging))
 	}
 
-	return &JobsV1Beta3Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultJobsV1Beta3RESTClientOptions() []option.ClientOption {
@@ -980,6 +981,11 @@ func (c *jobsV1Beta3RESTClient) UpdateJob(ctx context.Context, req *dataflowpb.U
 // the list of jobs by name. Filtering by name isn’t supported by
 // projects.jobs.aggregated.
 func (c *jobsV1Beta3RESTClient) ListJobs(ctx context.Context, req *dataflowpb.ListJobsRequest, opts ...gax.CallOption) *JobIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.dataflow.v1beta3.JobsV1Beta3/ListJobs")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1b3/projects/{project_id}/locations/{location}/jobs")
+	}
+	opts = append((*c.CallOptions).ListJobs[0:len((*c.CallOptions).ListJobs):len((*c.CallOptions).ListJobs)], opts...)
 	it := &JobIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1026,7 +1032,10 @@ func (c *jobsV1Beta3RESTClient) ListJobs(ctx context.Context, req *dataflowpb.Li
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v&%s=%v", "project_id", url.QueryEscape(req.GetProjectId()), "location", url.QueryEscape(req.GetLocation()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1036,6 +1045,7 @@ func (c *jobsV1Beta3RESTClient) ListJobs(ctx context.Context, req *dataflowpb.Li
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListJobs")
@@ -1076,6 +1086,11 @@ func (c *jobsV1Beta3RESTClient) ListJobs(ctx context.Context, req *dataflowpb.Li
 // Note: This method doesn’t support filtering the list of
 // jobs by name.
 func (c *jobsV1Beta3RESTClient) AggregatedListJobs(ctx context.Context, req *dataflowpb.ListJobsRequest, opts ...gax.CallOption) *JobIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.dataflow.v1beta3.JobsV1Beta3/AggregatedListJobs")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1b3/projects/{project_id}/jobs:aggregated")
+	}
+	opts = append((*c.CallOptions).AggregatedListJobs[0:len((*c.CallOptions).AggregatedListJobs):len((*c.CallOptions).AggregatedListJobs)], opts...)
 	it := &JobIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1124,7 +1139,10 @@ func (c *jobsV1Beta3RESTClient) AggregatedListJobs(ctx context.Context, req *dat
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "project_id", url.QueryEscape(req.GetProjectId()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1134,6 +1152,7 @@ func (c *jobsV1Beta3RESTClient) AggregatedListJobs(ctx context.Context, req *dat
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "AggregatedListJobs")

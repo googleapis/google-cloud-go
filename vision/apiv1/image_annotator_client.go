@@ -501,11 +501,11 @@ func NewImageAnnotatorRESTClient(ctx context.Context, opts ...option.ClientOptio
 		return nil, err
 	}
 
-	callOpts := defaultImageAnnotatorRESTCallOptions()
+	client := ImageAnnotatorClient{CallOptions: defaultImageAnnotatorRESTCallOptions()}
 	c := &imageAnnotatorRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -522,11 +522,11 @@ func NewImageAnnotatorRESTClient(ctx context.Context, opts ...option.ClientOptio
 			}),
 		)
 
-		callOpts.BatchAnnotateImages = append(callOpts.BatchAnnotateImages, gax.WithClientMetrics(metrics))
-		callOpts.BatchAnnotateFiles = append(callOpts.BatchAnnotateFiles, gax.WithClientMetrics(metrics))
-		callOpts.AsyncBatchAnnotateImages = append(callOpts.AsyncBatchAnnotateImages, gax.WithClientMetrics(metrics))
-		callOpts.AsyncBatchAnnotateFiles = append(callOpts.AsyncBatchAnnotateFiles, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.BatchAnnotateImages = append(client.CallOptions.BatchAnnotateImages, gax.WithClientMetrics(metrics))
+		client.CallOptions.BatchAnnotateFiles = append(client.CallOptions.BatchAnnotateFiles, gax.WithClientMetrics(metrics))
+		client.CallOptions.AsyncBatchAnnotateImages = append(client.CallOptions.AsyncBatchAnnotateImages, gax.WithClientMetrics(metrics))
+		client.CallOptions.AsyncBatchAnnotateFiles = append(client.CallOptions.AsyncBatchAnnotateFiles, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -539,11 +539,11 @@ func NewImageAnnotatorRESTClient(ctx context.Context, opts ...option.ClientOptio
 			}),
 		)
 
-		callOpts.BatchAnnotateImages = append(callOpts.BatchAnnotateImages, gax.WithClientTracing(tracing))
-		callOpts.BatchAnnotateFiles = append(callOpts.BatchAnnotateFiles, gax.WithClientTracing(tracing))
-		callOpts.AsyncBatchAnnotateImages = append(callOpts.AsyncBatchAnnotateImages, gax.WithClientTracing(tracing))
-		callOpts.AsyncBatchAnnotateFiles = append(callOpts.AsyncBatchAnnotateFiles, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchAnnotateImages = append(client.CallOptions.BatchAnnotateImages, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchAnnotateFiles = append(client.CallOptions.BatchAnnotateFiles, gax.WithClientTracing(tracing))
+		client.CallOptions.AsyncBatchAnnotateImages = append(client.CallOptions.AsyncBatchAnnotateImages, gax.WithClientTracing(tracing))
+		client.CallOptions.AsyncBatchAnnotateFiles = append(client.CallOptions.AsyncBatchAnnotateFiles, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -557,11 +557,11 @@ func NewImageAnnotatorRESTClient(ctx context.Context, opts ...option.ClientOptio
 			}),
 		)
 
-		callOpts.BatchAnnotateImages = append(callOpts.BatchAnnotateImages, gax.WithClientLogging(logging))
-		callOpts.BatchAnnotateFiles = append(callOpts.BatchAnnotateFiles, gax.WithClientLogging(logging))
-		callOpts.AsyncBatchAnnotateImages = append(callOpts.AsyncBatchAnnotateImages, gax.WithClientLogging(logging))
-		callOpts.AsyncBatchAnnotateFiles = append(callOpts.AsyncBatchAnnotateFiles, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.BatchAnnotateImages = append(client.CallOptions.BatchAnnotateImages, gax.WithClientLogging(logging))
+		client.CallOptions.BatchAnnotateFiles = append(client.CallOptions.BatchAnnotateFiles, gax.WithClientLogging(logging))
+		client.CallOptions.AsyncBatchAnnotateImages = append(client.CallOptions.AsyncBatchAnnotateImages, gax.WithClientLogging(logging))
+		client.CallOptions.AsyncBatchAnnotateFiles = append(client.CallOptions.AsyncBatchAnnotateFiles, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
@@ -575,7 +575,8 @@ func NewImageAnnotatorRESTClient(ctx context.Context, opts ...option.ClientOptio
 	}
 	c.LROClient = &opClient
 
-	return &ImageAnnotatorClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultImageAnnotatorRESTClientOptions() []option.ClientOption {
@@ -895,6 +896,7 @@ func (c *imageAnnotatorRESTClient) AsyncBatchAnnotateImages(ctx context.Context,
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vision.v1.ImageAnnotator/AsyncBatchAnnotateImages")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/images:asyncBatchAnnotate")
 	}
+	opts = append((*c.CallOptions).AsyncBatchAnnotateImages[0:len((*c.CallOptions).AsyncBatchAnnotateImages):len((*c.CallOptions).AsyncBatchAnnotateImages)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -967,6 +969,7 @@ func (c *imageAnnotatorRESTClient) AsyncBatchAnnotateFiles(ctx context.Context, 
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vision.v1.ImageAnnotator/AsyncBatchAnnotateFiles")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/files:asyncBatchAnnotate")
 	}
+	opts = append((*c.CallOptions).AsyncBatchAnnotateFiles[0:len((*c.CallOptions).AsyncBatchAnnotateFiles):len((*c.CallOptions).AsyncBatchAnnotateFiles)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {

@@ -497,11 +497,11 @@ func NewSpacesRESTClient(ctx context.Context, opts ...option.ClientOption) (*Spa
 		return nil, err
 	}
 
-	callOpts := defaultSpacesRESTCallOptions()
+	client := SpacesClient{CallOptions: defaultSpacesRESTCallOptions()}
 	c := &spacesRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -518,17 +518,17 @@ func NewSpacesRESTClient(ctx context.Context, opts ...option.ClientOption) (*Spa
 			}),
 		)
 
-		callOpts.CreateSpace = append(callOpts.CreateSpace, gax.WithClientMetrics(metrics))
-		callOpts.GetSpace = append(callOpts.GetSpace, gax.WithClientMetrics(metrics))
-		callOpts.UpdateSpace = append(callOpts.UpdateSpace, gax.WithClientMetrics(metrics))
-		callOpts.ConnectActiveConference = append(callOpts.ConnectActiveConference, gax.WithClientMetrics(metrics))
-		callOpts.EndActiveConference = append(callOpts.EndActiveConference, gax.WithClientMetrics(metrics))
-		callOpts.CreateMember = append(callOpts.CreateMember, gax.WithClientMetrics(metrics))
-		callOpts.GetMember = append(callOpts.GetMember, gax.WithClientMetrics(metrics))
-		callOpts.ListMembers = append(callOpts.ListMembers, gax.WithClientMetrics(metrics))
-		callOpts.DeleteMember = append(callOpts.DeleteMember, gax.WithClientMetrics(metrics))
-		callOpts.UpdateMember = append(callOpts.UpdateMember, gax.WithClientMetrics(metrics))
-		callOpts.BatchUpdateMembers = append(callOpts.BatchUpdateMembers, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateSpace = append(client.CallOptions.CreateSpace, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetSpace = append(client.CallOptions.GetSpace, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateSpace = append(client.CallOptions.UpdateSpace, gax.WithClientMetrics(metrics))
+		client.CallOptions.ConnectActiveConference = append(client.CallOptions.ConnectActiveConference, gax.WithClientMetrics(metrics))
+		client.CallOptions.EndActiveConference = append(client.CallOptions.EndActiveConference, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateMember = append(client.CallOptions.CreateMember, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetMember = append(client.CallOptions.GetMember, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListMembers = append(client.CallOptions.ListMembers, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteMember = append(client.CallOptions.DeleteMember, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateMember = append(client.CallOptions.UpdateMember, gax.WithClientMetrics(metrics))
+		client.CallOptions.BatchUpdateMembers = append(client.CallOptions.BatchUpdateMembers, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -541,17 +541,17 @@ func NewSpacesRESTClient(ctx context.Context, opts ...option.ClientOption) (*Spa
 			}),
 		)
 
-		callOpts.CreateSpace = append(callOpts.CreateSpace, gax.WithClientTracing(tracing))
-		callOpts.GetSpace = append(callOpts.GetSpace, gax.WithClientTracing(tracing))
-		callOpts.UpdateSpace = append(callOpts.UpdateSpace, gax.WithClientTracing(tracing))
-		callOpts.ConnectActiveConference = append(callOpts.ConnectActiveConference, gax.WithClientTracing(tracing))
-		callOpts.EndActiveConference = append(callOpts.EndActiveConference, gax.WithClientTracing(tracing))
-		callOpts.CreateMember = append(callOpts.CreateMember, gax.WithClientTracing(tracing))
-		callOpts.GetMember = append(callOpts.GetMember, gax.WithClientTracing(tracing))
-		callOpts.ListMembers = append(callOpts.ListMembers, gax.WithClientTracing(tracing))
-		callOpts.DeleteMember = append(callOpts.DeleteMember, gax.WithClientTracing(tracing))
-		callOpts.UpdateMember = append(callOpts.UpdateMember, gax.WithClientTracing(tracing))
-		callOpts.BatchUpdateMembers = append(callOpts.BatchUpdateMembers, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateSpace = append(client.CallOptions.CreateSpace, gax.WithClientTracing(tracing))
+		client.CallOptions.GetSpace = append(client.CallOptions.GetSpace, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateSpace = append(client.CallOptions.UpdateSpace, gax.WithClientTracing(tracing))
+		client.CallOptions.ConnectActiveConference = append(client.CallOptions.ConnectActiveConference, gax.WithClientTracing(tracing))
+		client.CallOptions.EndActiveConference = append(client.CallOptions.EndActiveConference, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateMember = append(client.CallOptions.CreateMember, gax.WithClientTracing(tracing))
+		client.CallOptions.GetMember = append(client.CallOptions.GetMember, gax.WithClientTracing(tracing))
+		client.CallOptions.ListMembers = append(client.CallOptions.ListMembers, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteMember = append(client.CallOptions.DeleteMember, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateMember = append(client.CallOptions.UpdateMember, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchUpdateMembers = append(client.CallOptions.BatchUpdateMembers, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -565,20 +565,21 @@ func NewSpacesRESTClient(ctx context.Context, opts ...option.ClientOption) (*Spa
 			}),
 		)
 
-		callOpts.CreateSpace = append(callOpts.CreateSpace, gax.WithClientLogging(logging))
-		callOpts.GetSpace = append(callOpts.GetSpace, gax.WithClientLogging(logging))
-		callOpts.UpdateSpace = append(callOpts.UpdateSpace, gax.WithClientLogging(logging))
-		callOpts.ConnectActiveConference = append(callOpts.ConnectActiveConference, gax.WithClientLogging(logging))
-		callOpts.EndActiveConference = append(callOpts.EndActiveConference, gax.WithClientLogging(logging))
-		callOpts.CreateMember = append(callOpts.CreateMember, gax.WithClientLogging(logging))
-		callOpts.GetMember = append(callOpts.GetMember, gax.WithClientLogging(logging))
-		callOpts.ListMembers = append(callOpts.ListMembers, gax.WithClientLogging(logging))
-		callOpts.DeleteMember = append(callOpts.DeleteMember, gax.WithClientLogging(logging))
-		callOpts.UpdateMember = append(callOpts.UpdateMember, gax.WithClientLogging(logging))
-		callOpts.BatchUpdateMembers = append(callOpts.BatchUpdateMembers, gax.WithClientLogging(logging))
+		client.CallOptions.CreateSpace = append(client.CallOptions.CreateSpace, gax.WithClientLogging(logging))
+		client.CallOptions.GetSpace = append(client.CallOptions.GetSpace, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateSpace = append(client.CallOptions.UpdateSpace, gax.WithClientLogging(logging))
+		client.CallOptions.ConnectActiveConference = append(client.CallOptions.ConnectActiveConference, gax.WithClientLogging(logging))
+		client.CallOptions.EndActiveConference = append(client.CallOptions.EndActiveConference, gax.WithClientLogging(logging))
+		client.CallOptions.CreateMember = append(client.CallOptions.CreateMember, gax.WithClientLogging(logging))
+		client.CallOptions.GetMember = append(client.CallOptions.GetMember, gax.WithClientLogging(logging))
+		client.CallOptions.ListMembers = append(client.CallOptions.ListMembers, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteMember = append(client.CallOptions.DeleteMember, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateMember = append(client.CallOptions.UpdateMember, gax.WithClientLogging(logging))
+		client.CallOptions.BatchUpdateMembers = append(client.CallOptions.BatchUpdateMembers, gax.WithClientLogging(logging))
 	}
 
-	return &SpacesClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultSpacesRESTClientOptions() []option.ClientOption {
@@ -1173,6 +1174,7 @@ func (c *spacesRESTClient) EndActiveConference(ctx context.Context, req *meetpb.
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.apps.meet.v2beta.SpacesService/EndActiveConference")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2beta/{name=spaces/*}:endActiveConference")
 	}
+	opts = append((*c.CallOptions).EndActiveConference[0:len((*c.CallOptions).EndActiveConference):len((*c.CallOptions).EndActiveConference)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1331,6 +1333,11 @@ func (c *spacesRESTClient) GetMember(ctx context.Context, req *meetpb.GetMemberR
 // When the fields parameter is omitted this API response will default to
 // “name,email,role,user”.
 func (c *spacesRESTClient) ListMembers(ctx context.Context, req *meetpb.ListMembersRequest, opts ...gax.CallOption) *MemberIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.apps.meet.v2beta.SpacesService/ListMembers")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2beta/{parent=spaces/*}/members")
+	}
+	opts = append((*c.CallOptions).ListMembers[0:len((*c.CallOptions).ListMembers):len((*c.CallOptions).ListMembers)], opts...)
 	it := &MemberIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1367,7 +1374,10 @@ func (c *spacesRESTClient) ListMembers(ctx context.Context, req *meetpb.ListMemb
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1377,6 +1387,7 @@ func (c *spacesRESTClient) ListMembers(ctx context.Context, req *meetpb.ListMemb
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListMembers")
@@ -1440,6 +1451,7 @@ func (c *spacesRESTClient) DeleteMember(ctx context.Context, req *meetpb.DeleteM
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.apps.meet.v2beta.SpacesService/DeleteMember")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2beta/{name=spaces/*/members/*}")
 	}
+	opts = append((*c.CallOptions).DeleteMember[0:len((*c.CallOptions).DeleteMember):len((*c.CallOptions).DeleteMember)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path

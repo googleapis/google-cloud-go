@@ -259,15 +259,9 @@ func defaultParticipantsRESTCallOptions() *ParticipantsCallOptions {
 					http.StatusServiceUnavailable)
 			}),
 		},
-		StreamingAnalyzeContent: []gax.CallOption{
-			gax.WithTimeout(220000 * time.Millisecond),
-		},
-		BidiStreamingAnalyzeContent: []gax.CallOption{
-			gax.WithTimeout(1800000 * time.Millisecond),
-		},
-		StreamingReactiveCompanionSuggestions: []gax.CallOption{
-			gax.WithTimeout(5400000 * time.Millisecond),
-		},
+		StreamingAnalyzeContent:               []gax.CallOption{},
+		BidiStreamingAnalyzeContent:           []gax.CallOption{},
+		StreamingReactiveCompanionSuggestions: []gax.CallOption{},
 		SuggestArticles: []gax.CallOption{
 			gax.WithTimeout(60000 * time.Millisecond),
 			gax.WithRetry(func() gax.Retryer {
@@ -727,11 +721,11 @@ func NewParticipantsRESTClient(ctx context.Context, opts ...option.ClientOption)
 		return nil, err
 	}
 
-	callOpts := defaultParticipantsRESTCallOptions()
+	client := ParticipantsClient{CallOptions: defaultParticipantsRESTCallOptions()}
 	c := &participantsRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -748,23 +742,23 @@ func NewParticipantsRESTClient(ctx context.Context, opts ...option.ClientOption)
 			}),
 		)
 
-		callOpts.CreateParticipant = append(callOpts.CreateParticipant, gax.WithClientMetrics(metrics))
-		callOpts.GetParticipant = append(callOpts.GetParticipant, gax.WithClientMetrics(metrics))
-		callOpts.ListParticipants = append(callOpts.ListParticipants, gax.WithClientMetrics(metrics))
-		callOpts.UpdateParticipant = append(callOpts.UpdateParticipant, gax.WithClientMetrics(metrics))
-		callOpts.AnalyzeContent = append(callOpts.AnalyzeContent, gax.WithClientMetrics(metrics))
-		callOpts.StreamingAnalyzeContent = append(callOpts.StreamingAnalyzeContent, gax.WithClientMetrics(metrics))
-		callOpts.BidiStreamingAnalyzeContent = append(callOpts.BidiStreamingAnalyzeContent, gax.WithClientMetrics(metrics))
-		callOpts.StreamingReactiveCompanionSuggestions = append(callOpts.StreamingReactiveCompanionSuggestions, gax.WithClientMetrics(metrics))
-		callOpts.SuggestArticles = append(callOpts.SuggestArticles, gax.WithClientMetrics(metrics))
-		callOpts.SuggestFaqAnswers = append(callOpts.SuggestFaqAnswers, gax.WithClientMetrics(metrics))
-		callOpts.SuggestSmartReplies = append(callOpts.SuggestSmartReplies, gax.WithClientMetrics(metrics))
-		callOpts.SuggestKnowledgeAssist = append(callOpts.SuggestKnowledgeAssist, gax.WithClientMetrics(metrics))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientMetrics(metrics))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientMetrics(metrics))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateParticipant = append(client.CallOptions.CreateParticipant, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetParticipant = append(client.CallOptions.GetParticipant, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListParticipants = append(client.CallOptions.ListParticipants, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateParticipant = append(client.CallOptions.UpdateParticipant, gax.WithClientMetrics(metrics))
+		client.CallOptions.AnalyzeContent = append(client.CallOptions.AnalyzeContent, gax.WithClientMetrics(metrics))
+		client.CallOptions.StreamingAnalyzeContent = append(client.CallOptions.StreamingAnalyzeContent, gax.WithClientMetrics(metrics))
+		client.CallOptions.BidiStreamingAnalyzeContent = append(client.CallOptions.BidiStreamingAnalyzeContent, gax.WithClientMetrics(metrics))
+		client.CallOptions.StreamingReactiveCompanionSuggestions = append(client.CallOptions.StreamingReactiveCompanionSuggestions, gax.WithClientMetrics(metrics))
+		client.CallOptions.SuggestArticles = append(client.CallOptions.SuggestArticles, gax.WithClientMetrics(metrics))
+		client.CallOptions.SuggestFaqAnswers = append(client.CallOptions.SuggestFaqAnswers, gax.WithClientMetrics(metrics))
+		client.CallOptions.SuggestSmartReplies = append(client.CallOptions.SuggestSmartReplies, gax.WithClientMetrics(metrics))
+		client.CallOptions.SuggestKnowledgeAssist = append(client.CallOptions.SuggestKnowledgeAssist, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -777,23 +771,23 @@ func NewParticipantsRESTClient(ctx context.Context, opts ...option.ClientOption)
 			}),
 		)
 
-		callOpts.CreateParticipant = append(callOpts.CreateParticipant, gax.WithClientTracing(tracing))
-		callOpts.GetParticipant = append(callOpts.GetParticipant, gax.WithClientTracing(tracing))
-		callOpts.ListParticipants = append(callOpts.ListParticipants, gax.WithClientTracing(tracing))
-		callOpts.UpdateParticipant = append(callOpts.UpdateParticipant, gax.WithClientTracing(tracing))
-		callOpts.AnalyzeContent = append(callOpts.AnalyzeContent, gax.WithClientTracing(tracing))
-		callOpts.StreamingAnalyzeContent = append(callOpts.StreamingAnalyzeContent, gax.WithClientTracing(tracing))
-		callOpts.BidiStreamingAnalyzeContent = append(callOpts.BidiStreamingAnalyzeContent, gax.WithClientTracing(tracing))
-		callOpts.StreamingReactiveCompanionSuggestions = append(callOpts.StreamingReactiveCompanionSuggestions, gax.WithClientTracing(tracing))
-		callOpts.SuggestArticles = append(callOpts.SuggestArticles, gax.WithClientTracing(tracing))
-		callOpts.SuggestFaqAnswers = append(callOpts.SuggestFaqAnswers, gax.WithClientTracing(tracing))
-		callOpts.SuggestSmartReplies = append(callOpts.SuggestSmartReplies, gax.WithClientTracing(tracing))
-		callOpts.SuggestKnowledgeAssist = append(callOpts.SuggestKnowledgeAssist, gax.WithClientTracing(tracing))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientTracing(tracing))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientTracing(tracing))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateParticipant = append(client.CallOptions.CreateParticipant, gax.WithClientTracing(tracing))
+		client.CallOptions.GetParticipant = append(client.CallOptions.GetParticipant, gax.WithClientTracing(tracing))
+		client.CallOptions.ListParticipants = append(client.CallOptions.ListParticipants, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateParticipant = append(client.CallOptions.UpdateParticipant, gax.WithClientTracing(tracing))
+		client.CallOptions.AnalyzeContent = append(client.CallOptions.AnalyzeContent, gax.WithClientTracing(tracing))
+		client.CallOptions.StreamingAnalyzeContent = append(client.CallOptions.StreamingAnalyzeContent, gax.WithClientTracing(tracing))
+		client.CallOptions.BidiStreamingAnalyzeContent = append(client.CallOptions.BidiStreamingAnalyzeContent, gax.WithClientTracing(tracing))
+		client.CallOptions.StreamingReactiveCompanionSuggestions = append(client.CallOptions.StreamingReactiveCompanionSuggestions, gax.WithClientTracing(tracing))
+		client.CallOptions.SuggestArticles = append(client.CallOptions.SuggestArticles, gax.WithClientTracing(tracing))
+		client.CallOptions.SuggestFaqAnswers = append(client.CallOptions.SuggestFaqAnswers, gax.WithClientTracing(tracing))
+		client.CallOptions.SuggestSmartReplies = append(client.CallOptions.SuggestSmartReplies, gax.WithClientTracing(tracing))
+		client.CallOptions.SuggestKnowledgeAssist = append(client.CallOptions.SuggestKnowledgeAssist, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -807,26 +801,27 @@ func NewParticipantsRESTClient(ctx context.Context, opts ...option.ClientOption)
 			}),
 		)
 
-		callOpts.CreateParticipant = append(callOpts.CreateParticipant, gax.WithClientLogging(logging))
-		callOpts.GetParticipant = append(callOpts.GetParticipant, gax.WithClientLogging(logging))
-		callOpts.ListParticipants = append(callOpts.ListParticipants, gax.WithClientLogging(logging))
-		callOpts.UpdateParticipant = append(callOpts.UpdateParticipant, gax.WithClientLogging(logging))
-		callOpts.AnalyzeContent = append(callOpts.AnalyzeContent, gax.WithClientLogging(logging))
-		callOpts.StreamingAnalyzeContent = append(callOpts.StreamingAnalyzeContent, gax.WithClientLogging(logging))
-		callOpts.BidiStreamingAnalyzeContent = append(callOpts.BidiStreamingAnalyzeContent, gax.WithClientLogging(logging))
-		callOpts.StreamingReactiveCompanionSuggestions = append(callOpts.StreamingReactiveCompanionSuggestions, gax.WithClientLogging(logging))
-		callOpts.SuggestArticles = append(callOpts.SuggestArticles, gax.WithClientLogging(logging))
-		callOpts.SuggestFaqAnswers = append(callOpts.SuggestFaqAnswers, gax.WithClientLogging(logging))
-		callOpts.SuggestSmartReplies = append(callOpts.SuggestSmartReplies, gax.WithClientLogging(logging))
-		callOpts.SuggestKnowledgeAssist = append(callOpts.SuggestKnowledgeAssist, gax.WithClientLogging(logging))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientLogging(logging))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientLogging(logging))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
+		client.CallOptions.CreateParticipant = append(client.CallOptions.CreateParticipant, gax.WithClientLogging(logging))
+		client.CallOptions.GetParticipant = append(client.CallOptions.GetParticipant, gax.WithClientLogging(logging))
+		client.CallOptions.ListParticipants = append(client.CallOptions.ListParticipants, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateParticipant = append(client.CallOptions.UpdateParticipant, gax.WithClientLogging(logging))
+		client.CallOptions.AnalyzeContent = append(client.CallOptions.AnalyzeContent, gax.WithClientLogging(logging))
+		client.CallOptions.StreamingAnalyzeContent = append(client.CallOptions.StreamingAnalyzeContent, gax.WithClientLogging(logging))
+		client.CallOptions.BidiStreamingAnalyzeContent = append(client.CallOptions.BidiStreamingAnalyzeContent, gax.WithClientLogging(logging))
+		client.CallOptions.StreamingReactiveCompanionSuggestions = append(client.CallOptions.StreamingReactiveCompanionSuggestions, gax.WithClientLogging(logging))
+		client.CallOptions.SuggestArticles = append(client.CallOptions.SuggestArticles, gax.WithClientLogging(logging))
+		client.CallOptions.SuggestFaqAnswers = append(client.CallOptions.SuggestFaqAnswers, gax.WithClientLogging(logging))
+		client.CallOptions.SuggestSmartReplies = append(client.CallOptions.SuggestSmartReplies, gax.WithClientLogging(logging))
+		client.CallOptions.SuggestKnowledgeAssist = append(client.CallOptions.SuggestKnowledgeAssist, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
-	return &ParticipantsClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultParticipantsRESTClientOptions() []option.ClientOption {
@@ -1427,6 +1422,11 @@ func (c *participantsRESTClient) GetParticipant(ctx context.Context, req *dialog
 
 // ListParticipants returns the list of all participants in the specified conversation.
 func (c *participantsRESTClient) ListParticipants(ctx context.Context, req *dialogflowpb.ListParticipantsRequest, opts ...gax.CallOption) *ParticipantIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dialogflow.v2.Participants/ListParticipants")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{parent=projects/*/conversations/*}/participants")
+	}
+	opts = append((*c.CallOptions).ListParticipants[0:len((*c.CallOptions).ListParticipants):len((*c.CallOptions).ListParticipants)], opts...)
 	it := &ParticipantIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1463,7 +1463,10 @@ func (c *participantsRESTClient) ListParticipants(ctx context.Context, req *dial
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1473,6 +1476,7 @@ func (c *participantsRESTClient) ListParticipants(ctx context.Context, req *dial
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListParticipants")
@@ -2026,6 +2030,11 @@ func (c *participantsRESTClient) GetLocation(ctx context.Context, req *locationp
 // incorporated into the request path based on the specific service
 // implementation and version.
 func (c *participantsRESTClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.location.Locations/ListLocations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=projects/*}/locations")
+	}
+	opts = append((*c.CallOptions).ListLocations[0:len((*c.CallOptions).ListLocations):len((*c.CallOptions).ListLocations)], opts...)
 	it := &LocationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2065,7 +2074,10 @@ func (c *participantsRESTClient) ListLocations(ctx context.Context, req *locatio
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2075,6 +2087,7 @@ func (c *participantsRESTClient) ListLocations(ctx context.Context, req *locatio
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListLocations")
@@ -2138,6 +2151,7 @@ func (c *participantsRESTClient) CancelOperation(ctx context.Context, req *longr
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/CancelOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=projects/*/operations/*}:cancel")
 	}
+	opts = append((*c.CallOptions).CancelOperation[0:len((*c.CallOptions).CancelOperation):len((*c.CallOptions).CancelOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2215,6 +2229,11 @@ func (c *participantsRESTClient) GetOperation(ctx context.Context, req *longrunn
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *participantsRESTClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=projects/*}/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2257,7 +2276,10 @@ func (c *participantsRESTClient) ListOperations(ctx context.Context, req *longru
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2267,6 +2289,7 @@ func (c *participantsRESTClient) ListOperations(ctx context.Context, req *longru
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

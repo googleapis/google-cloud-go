@@ -899,11 +899,11 @@ func NewFeaturestoreRESTClient(ctx context.Context, opts ...option.ClientOption)
 		return nil, err
 	}
 
-	callOpts := defaultFeaturestoreRESTCallOptions()
+	client := FeaturestoreClient{CallOptions: defaultFeaturestoreRESTCallOptions()}
 	c := &featurestoreRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -920,37 +920,37 @@ func NewFeaturestoreRESTClient(ctx context.Context, opts ...option.ClientOption)
 			}),
 		)
 
-		callOpts.CreateFeaturestore = append(callOpts.CreateFeaturestore, gax.WithClientMetrics(metrics))
-		callOpts.GetFeaturestore = append(callOpts.GetFeaturestore, gax.WithClientMetrics(metrics))
-		callOpts.ListFeaturestores = append(callOpts.ListFeaturestores, gax.WithClientMetrics(metrics))
-		callOpts.UpdateFeaturestore = append(callOpts.UpdateFeaturestore, gax.WithClientMetrics(metrics))
-		callOpts.DeleteFeaturestore = append(callOpts.DeleteFeaturestore, gax.WithClientMetrics(metrics))
-		callOpts.CreateEntityType = append(callOpts.CreateEntityType, gax.WithClientMetrics(metrics))
-		callOpts.GetEntityType = append(callOpts.GetEntityType, gax.WithClientMetrics(metrics))
-		callOpts.ListEntityTypes = append(callOpts.ListEntityTypes, gax.WithClientMetrics(metrics))
-		callOpts.UpdateEntityType = append(callOpts.UpdateEntityType, gax.WithClientMetrics(metrics))
-		callOpts.DeleteEntityType = append(callOpts.DeleteEntityType, gax.WithClientMetrics(metrics))
-		callOpts.CreateFeature = append(callOpts.CreateFeature, gax.WithClientMetrics(metrics))
-		callOpts.BatchCreateFeatures = append(callOpts.BatchCreateFeatures, gax.WithClientMetrics(metrics))
-		callOpts.GetFeature = append(callOpts.GetFeature, gax.WithClientMetrics(metrics))
-		callOpts.ListFeatures = append(callOpts.ListFeatures, gax.WithClientMetrics(metrics))
-		callOpts.UpdateFeature = append(callOpts.UpdateFeature, gax.WithClientMetrics(metrics))
-		callOpts.DeleteFeature = append(callOpts.DeleteFeature, gax.WithClientMetrics(metrics))
-		callOpts.ImportFeatureValues = append(callOpts.ImportFeatureValues, gax.WithClientMetrics(metrics))
-		callOpts.BatchReadFeatureValues = append(callOpts.BatchReadFeatureValues, gax.WithClientMetrics(metrics))
-		callOpts.ExportFeatureValues = append(callOpts.ExportFeatureValues, gax.WithClientMetrics(metrics))
-		callOpts.DeleteFeatureValues = append(callOpts.DeleteFeatureValues, gax.WithClientMetrics(metrics))
-		callOpts.SearchFeatures = append(callOpts.SearchFeatures, gax.WithClientMetrics(metrics))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientMetrics(metrics))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientMetrics(metrics))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientMetrics(metrics))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientMetrics(metrics))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
-		callOpts.WaitOperation = append(callOpts.WaitOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateFeaturestore = append(client.CallOptions.CreateFeaturestore, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetFeaturestore = append(client.CallOptions.GetFeaturestore, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListFeaturestores = append(client.CallOptions.ListFeaturestores, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateFeaturestore = append(client.CallOptions.UpdateFeaturestore, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteFeaturestore = append(client.CallOptions.DeleteFeaturestore, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateEntityType = append(client.CallOptions.CreateEntityType, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetEntityType = append(client.CallOptions.GetEntityType, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListEntityTypes = append(client.CallOptions.ListEntityTypes, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateEntityType = append(client.CallOptions.UpdateEntityType, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteEntityType = append(client.CallOptions.DeleteEntityType, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateFeature = append(client.CallOptions.CreateFeature, gax.WithClientMetrics(metrics))
+		client.CallOptions.BatchCreateFeatures = append(client.CallOptions.BatchCreateFeatures, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetFeature = append(client.CallOptions.GetFeature, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListFeatures = append(client.CallOptions.ListFeatures, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateFeature = append(client.CallOptions.UpdateFeature, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteFeature = append(client.CallOptions.DeleteFeature, gax.WithClientMetrics(metrics))
+		client.CallOptions.ImportFeatureValues = append(client.CallOptions.ImportFeatureValues, gax.WithClientMetrics(metrics))
+		client.CallOptions.BatchReadFeatureValues = append(client.CallOptions.BatchReadFeatureValues, gax.WithClientMetrics(metrics))
+		client.CallOptions.ExportFeatureValues = append(client.CallOptions.ExportFeatureValues, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteFeatureValues = append(client.CallOptions.DeleteFeatureValues, gax.WithClientMetrics(metrics))
+		client.CallOptions.SearchFeatures = append(client.CallOptions.SearchFeatures, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.WaitOperation = append(client.CallOptions.WaitOperation, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -963,37 +963,37 @@ func NewFeaturestoreRESTClient(ctx context.Context, opts ...option.ClientOption)
 			}),
 		)
 
-		callOpts.CreateFeaturestore = append(callOpts.CreateFeaturestore, gax.WithClientTracing(tracing))
-		callOpts.GetFeaturestore = append(callOpts.GetFeaturestore, gax.WithClientTracing(tracing))
-		callOpts.ListFeaturestores = append(callOpts.ListFeaturestores, gax.WithClientTracing(tracing))
-		callOpts.UpdateFeaturestore = append(callOpts.UpdateFeaturestore, gax.WithClientTracing(tracing))
-		callOpts.DeleteFeaturestore = append(callOpts.DeleteFeaturestore, gax.WithClientTracing(tracing))
-		callOpts.CreateEntityType = append(callOpts.CreateEntityType, gax.WithClientTracing(tracing))
-		callOpts.GetEntityType = append(callOpts.GetEntityType, gax.WithClientTracing(tracing))
-		callOpts.ListEntityTypes = append(callOpts.ListEntityTypes, gax.WithClientTracing(tracing))
-		callOpts.UpdateEntityType = append(callOpts.UpdateEntityType, gax.WithClientTracing(tracing))
-		callOpts.DeleteEntityType = append(callOpts.DeleteEntityType, gax.WithClientTracing(tracing))
-		callOpts.CreateFeature = append(callOpts.CreateFeature, gax.WithClientTracing(tracing))
-		callOpts.BatchCreateFeatures = append(callOpts.BatchCreateFeatures, gax.WithClientTracing(tracing))
-		callOpts.GetFeature = append(callOpts.GetFeature, gax.WithClientTracing(tracing))
-		callOpts.ListFeatures = append(callOpts.ListFeatures, gax.WithClientTracing(tracing))
-		callOpts.UpdateFeature = append(callOpts.UpdateFeature, gax.WithClientTracing(tracing))
-		callOpts.DeleteFeature = append(callOpts.DeleteFeature, gax.WithClientTracing(tracing))
-		callOpts.ImportFeatureValues = append(callOpts.ImportFeatureValues, gax.WithClientTracing(tracing))
-		callOpts.BatchReadFeatureValues = append(callOpts.BatchReadFeatureValues, gax.WithClientTracing(tracing))
-		callOpts.ExportFeatureValues = append(callOpts.ExportFeatureValues, gax.WithClientTracing(tracing))
-		callOpts.DeleteFeatureValues = append(callOpts.DeleteFeatureValues, gax.WithClientTracing(tracing))
-		callOpts.SearchFeatures = append(callOpts.SearchFeatures, gax.WithClientTracing(tracing))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientTracing(tracing))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientTracing(tracing))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientTracing(tracing))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientTracing(tracing))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
-		callOpts.WaitOperation = append(callOpts.WaitOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateFeaturestore = append(client.CallOptions.CreateFeaturestore, gax.WithClientTracing(tracing))
+		client.CallOptions.GetFeaturestore = append(client.CallOptions.GetFeaturestore, gax.WithClientTracing(tracing))
+		client.CallOptions.ListFeaturestores = append(client.CallOptions.ListFeaturestores, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateFeaturestore = append(client.CallOptions.UpdateFeaturestore, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteFeaturestore = append(client.CallOptions.DeleteFeaturestore, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateEntityType = append(client.CallOptions.CreateEntityType, gax.WithClientTracing(tracing))
+		client.CallOptions.GetEntityType = append(client.CallOptions.GetEntityType, gax.WithClientTracing(tracing))
+		client.CallOptions.ListEntityTypes = append(client.CallOptions.ListEntityTypes, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateEntityType = append(client.CallOptions.UpdateEntityType, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteEntityType = append(client.CallOptions.DeleteEntityType, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateFeature = append(client.CallOptions.CreateFeature, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchCreateFeatures = append(client.CallOptions.BatchCreateFeatures, gax.WithClientTracing(tracing))
+		client.CallOptions.GetFeature = append(client.CallOptions.GetFeature, gax.WithClientTracing(tracing))
+		client.CallOptions.ListFeatures = append(client.CallOptions.ListFeatures, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateFeature = append(client.CallOptions.UpdateFeature, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteFeature = append(client.CallOptions.DeleteFeature, gax.WithClientTracing(tracing))
+		client.CallOptions.ImportFeatureValues = append(client.CallOptions.ImportFeatureValues, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchReadFeatureValues = append(client.CallOptions.BatchReadFeatureValues, gax.WithClientTracing(tracing))
+		client.CallOptions.ExportFeatureValues = append(client.CallOptions.ExportFeatureValues, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteFeatureValues = append(client.CallOptions.DeleteFeatureValues, gax.WithClientTracing(tracing))
+		client.CallOptions.SearchFeatures = append(client.CallOptions.SearchFeatures, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.WaitOperation = append(client.CallOptions.WaitOperation, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -1007,37 +1007,37 @@ func NewFeaturestoreRESTClient(ctx context.Context, opts ...option.ClientOption)
 			}),
 		)
 
-		callOpts.CreateFeaturestore = append(callOpts.CreateFeaturestore, gax.WithClientLogging(logging))
-		callOpts.GetFeaturestore = append(callOpts.GetFeaturestore, gax.WithClientLogging(logging))
-		callOpts.ListFeaturestores = append(callOpts.ListFeaturestores, gax.WithClientLogging(logging))
-		callOpts.UpdateFeaturestore = append(callOpts.UpdateFeaturestore, gax.WithClientLogging(logging))
-		callOpts.DeleteFeaturestore = append(callOpts.DeleteFeaturestore, gax.WithClientLogging(logging))
-		callOpts.CreateEntityType = append(callOpts.CreateEntityType, gax.WithClientLogging(logging))
-		callOpts.GetEntityType = append(callOpts.GetEntityType, gax.WithClientLogging(logging))
-		callOpts.ListEntityTypes = append(callOpts.ListEntityTypes, gax.WithClientLogging(logging))
-		callOpts.UpdateEntityType = append(callOpts.UpdateEntityType, gax.WithClientLogging(logging))
-		callOpts.DeleteEntityType = append(callOpts.DeleteEntityType, gax.WithClientLogging(logging))
-		callOpts.CreateFeature = append(callOpts.CreateFeature, gax.WithClientLogging(logging))
-		callOpts.BatchCreateFeatures = append(callOpts.BatchCreateFeatures, gax.WithClientLogging(logging))
-		callOpts.GetFeature = append(callOpts.GetFeature, gax.WithClientLogging(logging))
-		callOpts.ListFeatures = append(callOpts.ListFeatures, gax.WithClientLogging(logging))
-		callOpts.UpdateFeature = append(callOpts.UpdateFeature, gax.WithClientLogging(logging))
-		callOpts.DeleteFeature = append(callOpts.DeleteFeature, gax.WithClientLogging(logging))
-		callOpts.ImportFeatureValues = append(callOpts.ImportFeatureValues, gax.WithClientLogging(logging))
-		callOpts.BatchReadFeatureValues = append(callOpts.BatchReadFeatureValues, gax.WithClientLogging(logging))
-		callOpts.ExportFeatureValues = append(callOpts.ExportFeatureValues, gax.WithClientLogging(logging))
-		callOpts.DeleteFeatureValues = append(callOpts.DeleteFeatureValues, gax.WithClientLogging(logging))
-		callOpts.SearchFeatures = append(callOpts.SearchFeatures, gax.WithClientLogging(logging))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientLogging(logging))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientLogging(logging))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientLogging(logging))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientLogging(logging))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
-		callOpts.WaitOperation = append(callOpts.WaitOperation, gax.WithClientLogging(logging))
+		client.CallOptions.CreateFeaturestore = append(client.CallOptions.CreateFeaturestore, gax.WithClientLogging(logging))
+		client.CallOptions.GetFeaturestore = append(client.CallOptions.GetFeaturestore, gax.WithClientLogging(logging))
+		client.CallOptions.ListFeaturestores = append(client.CallOptions.ListFeaturestores, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateFeaturestore = append(client.CallOptions.UpdateFeaturestore, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteFeaturestore = append(client.CallOptions.DeleteFeaturestore, gax.WithClientLogging(logging))
+		client.CallOptions.CreateEntityType = append(client.CallOptions.CreateEntityType, gax.WithClientLogging(logging))
+		client.CallOptions.GetEntityType = append(client.CallOptions.GetEntityType, gax.WithClientLogging(logging))
+		client.CallOptions.ListEntityTypes = append(client.CallOptions.ListEntityTypes, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateEntityType = append(client.CallOptions.UpdateEntityType, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteEntityType = append(client.CallOptions.DeleteEntityType, gax.WithClientLogging(logging))
+		client.CallOptions.CreateFeature = append(client.CallOptions.CreateFeature, gax.WithClientLogging(logging))
+		client.CallOptions.BatchCreateFeatures = append(client.CallOptions.BatchCreateFeatures, gax.WithClientLogging(logging))
+		client.CallOptions.GetFeature = append(client.CallOptions.GetFeature, gax.WithClientLogging(logging))
+		client.CallOptions.ListFeatures = append(client.CallOptions.ListFeatures, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateFeature = append(client.CallOptions.UpdateFeature, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteFeature = append(client.CallOptions.DeleteFeature, gax.WithClientLogging(logging))
+		client.CallOptions.ImportFeatureValues = append(client.CallOptions.ImportFeatureValues, gax.WithClientLogging(logging))
+		client.CallOptions.BatchReadFeatureValues = append(client.CallOptions.BatchReadFeatureValues, gax.WithClientLogging(logging))
+		client.CallOptions.ExportFeatureValues = append(client.CallOptions.ExportFeatureValues, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteFeatureValues = append(client.CallOptions.DeleteFeatureValues, gax.WithClientLogging(logging))
+		client.CallOptions.SearchFeatures = append(client.CallOptions.SearchFeatures, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
+		client.CallOptions.WaitOperation = append(client.CallOptions.WaitOperation, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
@@ -1051,7 +1051,8 @@ func NewFeaturestoreRESTClient(ctx context.Context, opts ...option.ClientOption)
 	}
 	c.LROClient = &opClient
 
-	return &FeaturestoreClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultFeaturestoreRESTClientOptions() []option.ClientOption {
@@ -2010,6 +2011,7 @@ func (c *featurestoreRESTClient) CreateFeaturestore(ctx context.Context, req *ai
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.FeaturestoreService/CreateFeaturestore")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*}/featurestores")
 	}
+	opts = append((*c.CallOptions).CreateFeaturestore[0:len((*c.CallOptions).CreateFeaturestore):len((*c.CallOptions).CreateFeaturestore)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2109,6 +2111,11 @@ func (c *featurestoreRESTClient) GetFeaturestore(ctx context.Context, req *aipla
 
 // ListFeaturestores lists Featurestores in a given project and location.
 func (c *featurestoreRESTClient) ListFeaturestores(ctx context.Context, req *aiplatformpb.ListFeaturestoresRequest, opts ...gax.CallOption) *FeaturestoreIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.FeaturestoreService/ListFeaturestores")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*}/featurestores")
+	}
+	opts = append((*c.CallOptions).ListFeaturestores[0:len((*c.CallOptions).ListFeaturestores):len((*c.CallOptions).ListFeaturestores)], opts...)
 	it := &FeaturestoreIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2158,7 +2165,10 @@ func (c *featurestoreRESTClient) ListFeaturestores(ctx context.Context, req *aip
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2168,6 +2178,7 @@ func (c *featurestoreRESTClient) ListFeaturestores(ctx context.Context, req *aip
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListFeaturestores")
@@ -2245,6 +2256,7 @@ func (c *featurestoreRESTClient) UpdateFeaturestore(ctx context.Context, req *ai
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.FeaturestoreService/UpdateFeaturestore")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{featurestore.name=projects/*/locations/*/featurestores/*}")
 	}
+	opts = append((*c.CallOptions).UpdateFeaturestore[0:len((*c.CallOptions).UpdateFeaturestore):len((*c.CallOptions).UpdateFeaturestore)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2315,6 +2327,7 @@ func (c *featurestoreRESTClient) DeleteFeaturestore(ctx context.Context, req *ai
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.FeaturestoreService/DeleteFeaturestore")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/featurestores/*}")
 	}
+	opts = append((*c.CallOptions).DeleteFeaturestore[0:len((*c.CallOptions).DeleteFeaturestore):len((*c.CallOptions).DeleteFeaturestore)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2389,6 +2402,7 @@ func (c *featurestoreRESTClient) CreateEntityType(ctx context.Context, req *aipl
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.FeaturestoreService/CreateEntityType")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*/featurestores/*}/entityTypes")
 	}
+	opts = append((*c.CallOptions).CreateEntityType[0:len((*c.CallOptions).CreateEntityType):len((*c.CallOptions).CreateEntityType)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2488,6 +2502,11 @@ func (c *featurestoreRESTClient) GetEntityType(ctx context.Context, req *aiplatf
 
 // ListEntityTypes lists EntityTypes in a given Featurestore.
 func (c *featurestoreRESTClient) ListEntityTypes(ctx context.Context, req *aiplatformpb.ListEntityTypesRequest, opts ...gax.CallOption) *EntityTypeIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.FeaturestoreService/ListEntityTypes")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*/featurestores/*}/entityTypes")
+	}
+	opts = append((*c.CallOptions).ListEntityTypes[0:len((*c.CallOptions).ListEntityTypes):len((*c.CallOptions).ListEntityTypes)], opts...)
 	it := &EntityTypeIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2537,7 +2556,10 @@ func (c *featurestoreRESTClient) ListEntityTypes(ctx context.Context, req *aipla
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2547,6 +2569,7 @@ func (c *featurestoreRESTClient) ListEntityTypes(ctx context.Context, req *aipla
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListEntityTypes")
@@ -2687,6 +2710,7 @@ func (c *featurestoreRESTClient) DeleteEntityType(ctx context.Context, req *aipl
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.FeaturestoreService/DeleteEntityType")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/featurestores/*/entityTypes/*}")
 	}
+	opts = append((*c.CallOptions).DeleteEntityType[0:len((*c.CallOptions).DeleteEntityType):len((*c.CallOptions).DeleteEntityType)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2761,6 +2785,7 @@ func (c *featurestoreRESTClient) CreateFeature(ctx context.Context, req *aiplatf
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.FeaturestoreService/CreateFeature")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*/featurestores/*/entityTypes/*}/features")
 	}
+	opts = append((*c.CallOptions).CreateFeature[0:len((*c.CallOptions).CreateFeature):len((*c.CallOptions).CreateFeature)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2833,6 +2858,7 @@ func (c *featurestoreRESTClient) BatchCreateFeatures(ctx context.Context, req *a
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.FeaturestoreService/BatchCreateFeatures")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*/featurestores/*/entityTypes/*}/features:batchCreate")
 	}
+	opts = append((*c.CallOptions).BatchCreateFeatures[0:len((*c.CallOptions).BatchCreateFeatures):len((*c.CallOptions).BatchCreateFeatures)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2949,6 +2975,11 @@ func (c *featurestoreRESTClient) GetFeature(ctx context.Context, req *aiplatform
 
 // ListFeatures lists Features in a given EntityType.
 func (c *featurestoreRESTClient) ListFeatures(ctx context.Context, req *aiplatformpb.ListFeaturesRequest, opts ...gax.CallOption) *FeatureIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.FeaturestoreService/ListFeatures")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*/featurestores/*/entityTypes/*}/features")
+	}
+	opts = append((*c.CallOptions).ListFeatures[0:len((*c.CallOptions).ListFeatures):len((*c.CallOptions).ListFeatures)], opts...)
 	it := &FeatureIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3001,7 +3032,10 @@ func (c *featurestoreRESTClient) ListFeatures(ctx context.Context, req *aiplatfo
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3011,6 +3045,7 @@ func (c *featurestoreRESTClient) ListFeatures(ctx context.Context, req *aiplatfo
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListFeatures")
@@ -3147,6 +3182,7 @@ func (c *featurestoreRESTClient) DeleteFeature(ctx context.Context, req *aiplatf
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.FeaturestoreService/DeleteFeature")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/featurestores/*/entityTypes/*/features/*}")
 	}
+	opts = append((*c.CallOptions).DeleteFeature[0:len((*c.CallOptions).DeleteFeature):len((*c.CallOptions).DeleteFeature)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3240,6 +3276,7 @@ func (c *featurestoreRESTClient) ImportFeatureValues(ctx context.Context, req *a
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.FeaturestoreService/ImportFeatureValues")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{entity_type=projects/*/locations/*/featurestores/*/entityTypes/*}:importFeatureValues")
 	}
+	opts = append((*c.CallOptions).ImportFeatureValues[0:len((*c.CallOptions).ImportFeatureValues):len((*c.CallOptions).ImportFeatureValues)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3317,6 +3354,7 @@ func (c *featurestoreRESTClient) BatchReadFeatureValues(ctx context.Context, req
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.FeaturestoreService/BatchReadFeatureValues")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{featurestore=projects/*/locations/*/featurestores/*}:batchReadFeatureValues")
 	}
+	opts = append((*c.CallOptions).BatchReadFeatureValues[0:len((*c.CallOptions).BatchReadFeatureValues):len((*c.CallOptions).BatchReadFeatureValues)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3389,6 +3427,7 @@ func (c *featurestoreRESTClient) ExportFeatureValues(ctx context.Context, req *a
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.FeaturestoreService/ExportFeatureValues")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{entity_type=projects/*/locations/*/featurestores/*/entityTypes/*}:exportFeatureValues")
 	}
+	opts = append((*c.CallOptions).ExportFeatureValues[0:len((*c.CallOptions).ExportFeatureValues):len((*c.CallOptions).ExportFeatureValues)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3470,6 +3509,7 @@ func (c *featurestoreRESTClient) DeleteFeatureValues(ctx context.Context, req *a
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.FeaturestoreService/DeleteFeatureValues")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{entity_type=projects/*/locations/*/featurestores/*/entityTypes/*}:deleteFeatureValues")
 	}
+	opts = append((*c.CallOptions).DeleteFeatureValues[0:len((*c.CallOptions).DeleteFeatureValues):len((*c.CallOptions).DeleteFeatureValues)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3510,6 +3550,11 @@ func (c *featurestoreRESTClient) DeleteFeatureValues(ctx context.Context, req *a
 
 // SearchFeatures searches Features matching a query in a given project.
 func (c *featurestoreRESTClient) SearchFeatures(ctx context.Context, req *aiplatformpb.SearchFeaturesRequest, opts ...gax.CallOption) *FeatureIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.aiplatform.v1beta1.FeaturestoreService/SearchFeatures")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{location=projects/*/locations/*}/featurestores:searchFeatures")
+	}
+	opts = append((*c.CallOptions).SearchFeatures[0:len((*c.CallOptions).SearchFeatures):len((*c.CallOptions).SearchFeatures)], opts...)
 	it := &FeatureIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3549,7 +3594,10 @@ func (c *featurestoreRESTClient) SearchFeatures(ctx context.Context, req *aiplat
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "location", url.QueryEscape(req.GetLocation()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3559,6 +3607,7 @@ func (c *featurestoreRESTClient) SearchFeatures(ctx context.Context, req *aiplat
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "SearchFeatures")
@@ -3655,6 +3704,11 @@ func (c *featurestoreRESTClient) GetLocation(ctx context.Context, req *locationp
 
 // ListLocations lists information about the supported locations for this service.
 func (c *featurestoreRESTClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.location.Locations/ListLocations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/ui/{name=projects/*}/locations")
+	}
+	opts = append((*c.CallOptions).ListLocations[0:len((*c.CallOptions).ListLocations):len((*c.CallOptions).ListLocations)], opts...)
 	it := &LocationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3694,7 +3748,10 @@ func (c *featurestoreRESTClient) ListLocations(ctx context.Context, req *locatio
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3704,6 +3761,7 @@ func (c *featurestoreRESTClient) ListLocations(ctx context.Context, req *locatio
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListLocations")
@@ -3973,6 +4031,7 @@ func (c *featurestoreRESTClient) CancelOperation(ctx context.Context, req *longr
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/CancelOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/ui/{name=projects/*/locations/*/operations/*}:cancel")
 	}
+	opts = append((*c.CallOptions).CancelOperation[0:len((*c.CallOptions).CancelOperation):len((*c.CallOptions).CancelOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -4017,6 +4076,7 @@ func (c *featurestoreRESTClient) DeleteOperation(ctx context.Context, req *longr
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/DeleteOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/ui/{name=projects/*/locations/*/operations/*}")
 	}
+	opts = append((*c.CallOptions).DeleteOperation[0:len((*c.CallOptions).DeleteOperation):len((*c.CallOptions).DeleteOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -4094,6 +4154,11 @@ func (c *featurestoreRESTClient) GetOperation(ctx context.Context, req *longrunn
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *featurestoreRESTClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/ui/{name=projects/*/locations/*}/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -4136,7 +4201,10 @@ func (c *featurestoreRESTClient) ListOperations(ctx context.Context, req *longru
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -4146,6 +4214,7 @@ func (c *featurestoreRESTClient) ListOperations(ctx context.Context, req *longru
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")
