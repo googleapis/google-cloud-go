@@ -15,18 +15,19 @@
 package storage
 
 import (
-	"bytes"
 	"context"
+	"errors"
 	"fmt"
-	"log"
 	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/sdk/metric"
 	"go.opentelemetry.io/otel/sdk/metric/metricdata"
 	"go.opentelemetry.io/otel/sdk/resource"
+	"google.golang.org/api/option"
 )
 
 func TestStorageMonitoredResource(t *testing.T) {
@@ -189,10 +190,7 @@ func TestNewExporterLogSuppressor(t *testing.T) {
 		{name: "unavailable", err: fmt.Errorf("Unavailable: dial tcp: connection refused")},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			var buf bytes.Buffer
-			prev := log.Writer()
-			log.SetOutput(&buf)
-			t.Cleanup(func() { log.SetOutput(prev) })
+			buf := captureLogs(t)
 
 			s := &exporterLogSuppressor{Exporter: &failingExporter{err: tc.err}}
 			var wg sync.WaitGroup
@@ -290,9 +288,10 @@ func TestNewGRPCMetricContextWithCustomProviderExporter(t *testing.T) {
 	// The custom provider should take precedence and prevent the failing exporter from being used.
 	ctx := context.Background()
 	cfg := metricsConfig{
-		project:        "project-id",
-		meterProvider:  customProvider,
-		customExporter: &customExporter,
+		project:         "project-id",
+		meterProvider:   customProvider,
+		customExporter:  &customExporter,
+		disableExporter: true,
 	}
 
 	mc, err := newGRPCMetricContext(ctx, cfg)
@@ -303,4 +302,109 @@ func TestNewGRPCMetricContextWithCustomProviderExporter(t *testing.T) {
 	// We expect the close to succeed, which means the failing exporter was not registered.
 	// If the failing exporter had been used, mc.close() would likely panic or return an error.
 	mc.close()
+}
+
+func stubGRPCGCMExporterFactory(t *testing.T, fn func(*storageMonitoredResource, ...option.ClientOption) (metric.Exporter, error)) {
+	t.Helper()
+	orig := grpcGCMExporterFactory
+	grpcGCMExporterFactory = fn
+	t.Cleanup(func() { grpcGCMExporterFactory = orig })
+}
+
+func TestNewGRPCMetricContext_DualExport(t *testing.T) {
+	ctx := context.Background()
+
+	t.Run("customExporter dual-exports to user exporter and GCM", func(t *testing.T) {
+		userRec, gcmRec := &recordingMetricExporter{}, &recordingMetricExporter{}
+		var userExp metric.Exporter = userRec
+		stubGRPCGCMExporterFactory(t, func(*storageMonitoredResource, ...option.ClientOption) (metric.Exporter, error) {
+			return gcmRec, nil
+		})
+
+		mc, err := newGRPCMetricContext(ctx, metricsConfig{
+			project:        "test-project",
+			interval:       time.Hour,
+			customExporter: &userExp,
+			resourceOpts:   []resource.Option{},
+		})
+		if err != nil {
+			t.Fatalf("newGRPCMetricContext() error = %v, want nil", err)
+		}
+		ctr, err := mc.provider.Meter("grpc-test").Int64Counter("grpc.client.attempt.started")
+		if err != nil {
+			t.Fatalf("Int64Counter: %v", err)
+		}
+		ctr.Add(ctx, 1)
+		mc.close()
+
+		if userRec.exports == 0 || !userRec.names["grpc.client.attempt.started"] {
+			t.Errorf("user exporter missing gRPC metric: exports=%d names=%v", userRec.exports, userRec.names)
+		}
+		if gcmRec.exports == 0 || !gcmRec.names["grpc.client.attempt.started"] {
+			t.Errorf("GCM exporter missing gRPC metric: exports=%d names=%v", gcmRec.exports, gcmRec.names)
+		}
+	})
+
+	t.Run("customExporter still works when GCM exporter init fails", func(t *testing.T) {
+		userRec := &recordingMetricExporter{}
+		var userExp metric.Exporter = userRec
+		buf := captureLogs(t)
+		stubGRPCGCMExporterFactory(t, func(*storageMonitoredResource, ...option.ClientOption) (metric.Exporter, error) {
+			return nil, errors.New("grpc gcm unavailable")
+		})
+
+		mc, err := newGRPCMetricContext(ctx, metricsConfig{
+			project:        "test-project",
+			interval:       time.Hour,
+			customExporter: &userExp,
+			resourceOpts:   []resource.Option{},
+		})
+		if err != nil {
+			t.Fatalf("newGRPCMetricContext() error = %v, want nil", err)
+		}
+		ctr, err := mc.provider.Meter("grpc-test").Int64Counter("grpc.client.attempt.started")
+		if err != nil {
+			t.Fatalf("Int64Counter: %v", err)
+		}
+		ctr.Add(ctx, 1)
+		mc.close()
+
+		if userRec.exports == 0 || !userRec.names["grpc.client.attempt.started"] {
+			t.Errorf("user exporter missing gRPC metric after GCM init failure: exports=%d names=%v", userRec.exports, userRec.names)
+		}
+		if !strings.Contains(buf.String(), "storage: warning: failed to enable Cloud Monitoring metrics exporter: grpc gcm unavailable") {
+			t.Errorf("warning log = %q, want GCM init warning", buf.String())
+		}
+	})
+
+	t.Run("meterProvider creates private GCM provider and leaves caller provider open on close", func(t *testing.T) {
+		userReader := metric.NewManualReader()
+		userMP := metric.NewMeterProvider(metric.WithReader(userReader))
+		t.Cleanup(func() { _ = userMP.Shutdown(ctx) })
+
+		gcmRec := &recordingMetricExporter{}
+		gcmCalled := false
+		stubGRPCGCMExporterFactory(t, func(*storageMonitoredResource, ...option.ClientOption) (metric.Exporter, error) {
+			gcmCalled = true
+			return gcmRec, nil
+		})
+
+		mc, err := newGRPCMetricContext(ctx, metricsConfig{
+			project:       "test-project",
+			meterProvider: userMP,
+			resourceOpts:  []resource.Option{},
+		})
+		if err != nil {
+			t.Fatalf("newGRPCMetricContext() error = %v, want nil", err)
+		}
+		if !gcmCalled {
+			t.Fatal("grpcGCMExporterFactory was not called when meterProvider was set")
+		}
+		mc.close()
+
+		var rm metricdata.ResourceMetrics
+		if err := userReader.Collect(ctx, &rm); err != nil {
+			t.Fatalf("userReader.Collect() after mc.close() = %v, want nil (userMP must remain open)", err)
+		}
+	})
 }

@@ -26,6 +26,7 @@ import (
 	"github.com/google/uuid"
 	"go.opentelemetry.io/contrib/detectors/gcp"
 	"go.opentelemetry.io/otel/attribute"
+	otelmetric "go.opentelemetry.io/otel/metric"
 	"go.opentelemetry.io/otel/sdk/metric"
 	"go.opentelemetry.io/otel/sdk/metric/metricdata"
 	"go.opentelemetry.io/otel/sdk/resource"
@@ -69,12 +70,30 @@ func (smr *storageMonitoredResource) exporter(monitoringOpts ...option.ClientOpt
 	return exporter, nil
 }
 
+// grpcGCMExporterFactory creates the built-in gRPC Cloud Monitoring exporter; overridable in tests.
+var grpcGCMExporterFactory = func(smr *storageMonitoredResource, monitoringOpts ...option.ClientOption) (metric.Exporter, error) {
+	return smr.exporter(monitoringOpts...)
+}
+
+func shutdownMeterProvider(ctx context.Context, mp *metric.MeterProvider) {
+	if mp == nil {
+		return
+	}
+	shutdownCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
+	defer cancel()
+	_ = mp.Shutdown(shutdownCtx)
+}
+
 func newStorageMonitoredResource(ctx context.Context, project, api string, opts ...resource.Option) (*storageMonitoredResource, error) {
+	return newStorageMonitoredResourceWithOpts(ctx, project, api, true, opts...)
+}
+
+func newStorageMonitoredResourceWithOpts(ctx context.Context, project, api string, requireProject bool, opts ...resource.Option) (*storageMonitoredResource, error) {
 	detectedAttrs, err := resource.New(ctx, opts...)
 	if err != nil && !errors.Is(err, resource.ErrPartialResource) {
 		return nil, err
 	}
-	return buildStorageMonitoredResource(project, api, true, detectedAttrs)
+	return buildStorageMonitoredResource(project, api, requireProject, detectedAttrs)
 }
 
 func buildStorageMonitoredResource(project, api string, requireProject bool, detectedAttrs *resource.Resource) (*storageMonitoredResource, error) {
@@ -142,9 +161,39 @@ type metricsConfig struct {
 }
 
 func newGRPCMetricContext(ctx context.Context, cfg metricsConfig) (*metricsContext, error) {
-	provider := cfg.meterProvider
-	var ownProvider bool
-	if provider == nil {
+	grpcViews := metric.WithView(
+		createHistogramView("grpc.client.attempt.duration", latencyHistogramBoundaries()),
+		createHistogramView("grpc.client.attempt.rcvd_total_compressed_message_size", sizeHistogramBoundaries()),
+		createHistogramView("grpc.client.attempt.sent_total_compressed_message_size", sizeHistogramBoundaries()),
+	)
+	ropts := cfg.resourceOpts
+	if ropts == nil {
+		ropts = []resource.Option{resource.WithDetectors(gcp.NewDetector())}
+	}
+
+	var provider *metric.MeterProvider
+	var ownedProvider *metric.MeterProvider
+	var statsProvider otelmetric.MeterProvider
+
+	if cfg.meterProvider != nil {
+		provider = cfg.meterProvider
+		statsProvider = cfg.meterProvider
+		if !cfg.disableExporter {
+			smr, err := newStorageMonitoredResourceWithOpts(ctx, cfg.project, "grpc", true, ropts...)
+			if err != nil {
+				log.Printf("storage: warning: failed to enable Cloud Monitoring metrics exporter: %v", err)
+			} else if gcmExporter, err := grpcGCMExporterFactory(smr, cfg.monitoringOpts...); err != nil {
+				log.Printf("storage: warning: failed to enable Cloud Monitoring metrics exporter: %v", err)
+			} else {
+				ownedProvider = metric.NewMeterProvider(
+					metric.WithResource(smr.resource),
+					metric.WithReader(metric.NewPeriodicReader(&exporterLogSuppressor{Exporter: gcmExporter}, metric.WithInterval(time.Minute))),
+					grpcViews,
+				)
+				statsProvider = &dualMeterProvider{primary: cfg.meterProvider, secondary: ownedProvider}
+			}
+		}
+	} else {
 		hasCustomExporter := cfg.customExporter != nil && *cfg.customExporter != nil
 		interval := time.Minute
 		if cfg.interval > 0 {
@@ -157,11 +206,8 @@ func newGRPCMetricContext(ctx context.Context, cfg metricsConfig) (*metricsConte
 				metric.NewPeriodicReader(*cfg.customExporter, metric.WithInterval(interval))))
 		}
 
-		ropts := cfg.resourceOpts
-		if ropts == nil {
-			ropts = []resource.Option{resource.WithDetectors(gcp.NewDetector())}
-		}
-		if smr, err := newStorageMonitoredResource(ctx, cfg.project, "grpc", ropts...); err != nil {
+		smr, err := newStorageMonitoredResourceWithOpts(ctx, cfg.project, "grpc", !hasCustomExporter, ropts...)
+		if err != nil {
 			if !cfg.disableExporter {
 				if !hasCustomExporter {
 					return nil, err
@@ -170,39 +216,29 @@ func newGRPCMetricContext(ctx context.Context, cfg metricsConfig) (*metricsConte
 			}
 		} else {
 			meterOpts = append(meterOpts, metric.WithResource(smr.resource))
-			if !cfg.disableExporter {
-				gcmExporter, err := smr.exporter(cfg.monitoringOpts...)
+			if !cfg.disableExporter && smr.project != "" {
+				gcmExporter, err := grpcGCMExporterFactory(smr, cfg.monitoringOpts...)
 				if err != nil {
 					if !hasCustomExporter {
 						return nil, err
 					}
 					log.Printf("storage: warning: failed to enable Cloud Monitoring metrics exporter: %v", err)
 				} else {
-					gcmInterval := interval
-					if hasCustomExporter {
-						gcmInterval = max(interval, time.Minute)
-					}
 					meterOpts = append(meterOpts, metric.WithReader(
-						metric.NewPeriodicReader(&exporterLogSuppressor{Exporter: gcmExporter}, metric.WithInterval(gcmInterval))))
+						metric.NewPeriodicReader(&exporterLogSuppressor{Exporter: gcmExporter}, metric.WithInterval(max(interval, time.Minute)))))
 				}
 			}
 		}
-		meterOpts = append(meterOpts,
-			// Metric views update histogram boundaries to be relevant to GCS
-			// otherwise default OTel histogram boundaries are used.
-			metric.WithView(
-				createHistogramView("grpc.client.attempt.duration", latencyHistogramBoundaries()),
-				createHistogramView("grpc.client.attempt.rcvd_total_compressed_message_size", sizeHistogramBoundaries()),
-				createHistogramView("grpc.client.attempt.sent_total_compressed_message_size", sizeHistogramBoundaries())),
-		)
+		meterOpts = append(meterOpts, grpcViews)
 		if cfg.manualReader != nil {
 			meterOpts = append(meterOpts, metric.WithReader(cfg.manualReader))
 		}
-		provider = metric.NewMeterProvider(meterOpts...)
-		ownProvider = true
+		ownedProvider = metric.NewMeterProvider(meterOpts...)
+		provider = ownedProvider
+		statsProvider = ownedProvider
 	}
 	mo := opentelemetry.MetricsOptions{
-		MeterProvider: provider,
+		MeterProvider: statsProvider,
 		Metrics: stats.NewMetrics(
 			"grpc.client.attempt.started",
 			"grpc.client.attempt.duration",
@@ -231,11 +267,7 @@ func newGRPCMetricContext(ctx context.Context, cfg metricsConfig) (*metricsConte
 		clientOpts: opts,
 		provider:   provider,
 		close: func() {
-			if ownProvider {
-				shutdownCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
-				defer cancel()
-				_ = provider.Shutdown(shutdownCtx)
-			}
+			shutdownMeterProvider(ctx, ownedProvider)
 		},
 	}, nil
 }

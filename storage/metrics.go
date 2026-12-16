@@ -63,6 +63,7 @@ import (
 )
 
 const (
+	storageMeterScope      = "cloud.google.com/go/storage"
 	storageOperationAttr   = "gcp.storage.operation"
 	networkPathAttr        = "network.path"
 	networkPathDirect      = "directpath"
@@ -114,7 +115,6 @@ func networkPathOfPeer(p *peer.Peer) string {
 
 // clientMetrics contains the OpenTelemetry metric instruments to record client-side metrics.
 type clientMetrics struct {
-	provider                  *sdkmetric.MeterProvider
 	rpcClientCallDuration     metric.Float64Histogram
 	httpClientRequestDuration metric.Float64Histogram
 	duration                  metric.Float64Histogram
@@ -334,12 +334,31 @@ func storageMetricViews() []sdkmetric.View {
 	}
 }
 
+func gcmExportInterval(interval time.Duration) time.Duration {
+	return max(interval, time.Minute)
+}
+
 func newGCMReader(ctx context.Context, projectID string, interval time.Duration, monitoringOpts []option.ClientOption) (sdkmetric.Reader, error) {
 	gcmExporter, err := gcmExporterFactory(ctx, projectID, monitoringOpts...)
 	if err != nil {
 		return nil, err
 	}
-	return sdkmetric.NewPeriodicReader(&exporterLogSuppressor{Exporter: gcmExporter}, sdkmetric.WithInterval(interval)), nil
+	return sdkmetric.NewPeriodicReader(&exporterLogSuppressor{Exporter: gcmExporter}, sdkmetric.WithInterval(gcmExportInterval(interval))), nil
+}
+
+// dualMeterProvider forwards Meter creation to both a caller-supplied
+// MeterProvider and the SDK's private Cloud Monitoring MeterProvider.
+type dualMeterProvider struct {
+	noop.MeterProvider
+	primary   metric.MeterProvider
+	secondary metric.MeterProvider
+}
+
+func (p *dualMeterProvider) Meter(name string, opts ...metric.MeterOption) metric.Meter {
+	return &dualMeter{
+		primary:   p.primary.Meter(name, opts...),
+		secondary: p.secondary.Meter(name, opts...),
+	}
 }
 
 // dualMeter forwards storage client metric recordings to both a caller-supplied
@@ -349,6 +368,18 @@ type dualMeter struct {
 	noop.Meter
 	primary   metric.Meter
 	secondary metric.Meter
+}
+
+func (m *dualMeter) Float64Counter(name string, opts ...metric.Float64CounterOption) (metric.Float64Counter, error) {
+	a, err := m.primary.Float64Counter(name, opts...)
+	if err != nil {
+		return nil, err
+	}
+	b, err := m.secondary.Float64Counter(name, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return dualFloat64Counter{a: a, b: b}, nil
 }
 
 func (m *dualMeter) Int64Counter(name string, opts ...metric.Int64CounterOption) (metric.Int64Counter, error) {
@@ -397,6 +428,20 @@ func (m *dualMeter) Int64Histogram(name string, opts ...metric.Int64HistogramOpt
 		return nil, err
 	}
 	return dualInt64Histogram{a: a, b: b}, nil
+}
+
+type dualFloat64Counter struct {
+	noop.Float64Counter
+	a, b metric.Float64Counter
+}
+
+func (c dualFloat64Counter) Add(ctx context.Context, incr float64, opts ...metric.AddOption) {
+	c.a.Add(ctx, incr, opts...)
+	c.b.Add(ctx, incr, opts...)
+}
+
+func (c dualFloat64Counter) Enabled(ctx context.Context) bool {
+	return c.a.Enabled(ctx) || c.b.Enabled(ctx)
 }
 
 type dualInt64Counter struct {
@@ -457,30 +502,26 @@ func (h dualInt64Histogram) Enabled(ctx context.Context) bool {
 
 // initMetrics initializes clientMetrics with a meter provider and registered exporter.
 func initMetrics(ctx context.Context, projectID, api string, config *storageConfig) (_ *clientMetrics, _ func(), err error) {
-	var provider *sdkmetric.MeterProvider
 	var ownedProvider *sdkmetric.MeterProvider
 	defer func() {
-		if err != nil && ownedProvider != nil {
-			shutdownCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
-			defer cancel()
-			_ = ownedProvider.Shutdown(shutdownCtx)
+		if err != nil {
+			shutdownMeterProvider(ctx, ownedProvider)
 		}
 	}()
 	var meter metric.Meter
 
-	interval := time.Minute
-	if config.metricInterval > 0 {
-		interval = config.metricInterval
+	ropts := config.resourceOpts
+	if ropts == nil {
+		ropts = []resource.Option{resource.WithDetectors(gcp.NewDetector())}
 	}
 
 	if config.meterProvider != nil {
-		provider = config.meterProvider
-		meter = config.meterProvider.Meter("cloud.google.com/go/storage")
+		meter = config.meterProvider.Meter(storageMeterScope)
 		if config.gcmExportOK {
-			res, resolvedProject, err := buildMetricsResource(ctx, projectID, api, true, resource.WithDetectors(gcp.NewDetector()))
+			res, resolvedProject, err := buildMetricsResource(ctx, projectID, api, true, ropts...)
 			if err != nil {
 				log.Printf("storage: warning: failed to enable Cloud Monitoring metrics exporter: %v", err)
-			} else if gcmReader, err := newGCMReader(ctx, resolvedProject, max(interval, time.Minute), config.monitoringOpts); err != nil {
+			} else if gcmReader, err := newGCMReader(ctx, resolvedProject, time.Minute, config.monitoringOpts); err != nil {
 				log.Printf("storage: warning: failed to enable Cloud Monitoring metrics exporter: %v", err)
 			} else {
 				ownedProvider = sdkmetric.NewMeterProvider(
@@ -491,13 +532,17 @@ func initMetrics(ctx context.Context, projectID, api string, config *storageConf
 				)
 				meter = &dualMeter{
 					primary:   meter,
-					secondary: ownedProvider.Meter("cloud.google.com/go/storage"),
+					secondary: ownedProvider.Meter(storageMeterScope),
 				}
 			}
 		}
 	} else {
-		hasCustomExporter := config.metricExporter != nil && *config.metricExporter != nil
-		res, resolvedProject, err := buildMetricsResource(ctx, projectID, api, !hasCustomExporter, resource.WithDetectors(gcp.NewDetector()))
+		hasCustomExporter := config.hasCustomMetricExporter()
+		interval := time.Minute
+		if config.metricInterval > 0 {
+			interval = config.metricInterval
+		}
+		res, resolvedProject, err := buildMetricsResource(ctx, projectID, api, !hasCustomExporter, ropts...)
 		if err != nil {
 			return nil, nil, err
 		}
@@ -508,7 +553,7 @@ func initMetrics(ctx context.Context, projectID, api string, config *storageConf
 				sdkmetric.NewPeriodicReader(*config.metricExporter, sdkmetric.WithInterval(interval)),
 			))
 			if config.gcmExportOK && resolvedProject != "" {
-				if gcmReader, gcmErr := newGCMReader(ctx, resolvedProject, max(interval, time.Minute), config.monitoringOpts); gcmErr == nil {
+				if gcmReader, gcmErr := newGCMReader(ctx, resolvedProject, interval, config.monitoringOpts); gcmErr == nil {
 					providerOpts = append(providerOpts, sdkmetric.WithReader(gcmReader))
 				} else {
 					log.Printf("storage: warning: failed to enable Cloud Monitoring metrics exporter: %v", gcmErr)
@@ -528,8 +573,7 @@ func initMetrics(ctx context.Context, projectID, api string, config *storageConf
 			sdkmetric.WithView(storageMetricViews()...),
 		)
 		ownedProvider = sdkmetric.NewMeterProvider(providerOpts...)
-		provider = ownedProvider
-		meter = ownedProvider.Meter("cloud.google.com/go/storage")
+		meter = ownedProvider.Meter(storageMeterScope)
 	}
 	// Standard and debug metrics are enabled independently. When only debug
 	// metrics are enabled, the standard instruments are no-ops so nothing is
@@ -722,7 +766,6 @@ func initMetrics(ctx context.Context, projectID, api string, config *storageConf
 	}
 
 	cm := &clientMetrics{
-		provider:                  provider,
 		rpcClientCallDuration:     rpcDuration,
 		httpClientRequestDuration: httpDuration,
 		duration:                  duration,
@@ -747,9 +790,7 @@ func initMetrics(ctx context.Context, projectID, api string, config *storageConf
 	var cleanup func()
 	if ownedProvider != nil {
 		cleanup = func() {
-			shutdownCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
-			defer cancel()
-			ownedProvider.Shutdown(shutdownCtx)
+			shutdownMeterProvider(ctx, ownedProvider)
 		}
 	}
 

@@ -3989,9 +3989,6 @@ func TestInitMetrics_DualExport(t *testing.T) {
 	})
 
 	t.Run("skips GCM when projectID is empty", func(t *testing.T) {
-		if gcemetadata.OnGCE() {
-			t.Skip("skipping on GCE where metadata detector populates project ID")
-		}
 		userRec := &recordingMetricExporter{}
 		var userExp sdkmetric.Exporter = userRec
 		gcmCalled := false
@@ -4005,6 +4002,7 @@ func TestInitMetrics_DualExport(t *testing.T) {
 			metricExporter:    &userExp,
 			metricInterval:    time.Hour,
 			gcmExportOK:       true,
+			resourceOpts:      []resource.Option{},
 		})
 		if err != nil {
 			t.Fatalf("initMetrics() error = %v, want nil", err)
@@ -4047,6 +4045,12 @@ func TestInitMetrics_DualExport(t *testing.T) {
 		}
 		if got := strings.Count(buf.String(), "storage: warning: failed to export client metrics"); got != 1 {
 			t.Errorf("warning log count = %d, want 1; logs=%q", got, buf.String())
+		}
+		if got := gcmExportInterval(10 * time.Second); got != time.Minute {
+			t.Errorf("gcmExportInterval(10s) = %v, want %v", got, time.Minute)
+		}
+		if got := gcmExportInterval(2 * time.Minute); got != 2*time.Minute {
+			t.Errorf("gcmExportInterval(2m) = %v, want %v", got, 2*time.Minute)
 		}
 	})
 
@@ -4103,10 +4107,11 @@ func TestInitMetrics_DualMeterProvider(t *testing.T) {
 		})
 
 		cm, cleanup, err := initMetrics(ctx, "test-project", "GRPC", &storageConfig{
-			enableOtelMetrics: true,
-			meterProvider:     userMP,
-			metricInterval:    time.Hour,
-			gcmExportOK:       true,
+			enableOtelMetrics:      true,
+			enableOtelDebugMetrics: true,
+			meterProvider:          userMP,
+			metricInterval:         time.Hour,
+			gcmExportOK:            true,
 		})
 		if err != nil {
 			t.Fatalf("initMetrics() error = %v, want nil", err)
@@ -4115,7 +4120,12 @@ func TestInitMetrics_DualMeterProvider(t *testing.T) {
 			t.Fatal("initMetrics() cleanup = nil, want non-nil cleanup for private GCM provider")
 		}
 
+		// Record all 4 dualMeter instrument kinds (Int64Counter, Int64UpDownCounter,
+		// Float64Histogram, Int64Histogram) plus an unrelated application metric on userMP.
 		opCtx, state := cm.startOperation(ctx, "ReadObject", false)
+		cm.activeRequests.Add(opCtx, 1)
+		cm.activeRequests.Add(opCtx, -1)
+		cm.responseBodySize.Record(opCtx, 1024)
 		state.recordOp(opCtx, nil)
 		appCounter, err := userMP.Meter("my-app").Int64Counter("app.unrelated.requests")
 		if err != nil {
@@ -4126,8 +4136,16 @@ func TestInitMetrics_DualMeterProvider(t *testing.T) {
 		// cleanup() must shut down and flush only the private GCM provider, leaving userMP open.
 		cleanup()
 
-		if gcmRec.exports == 0 || !gcmRec.names["gcp.storage.client.operations"] {
-			t.Errorf("GCM exporter missing storage operations metric: exports=%d names=%v", gcmRec.exports, gcmRec.names)
+		wantStorageMetrics := []string{
+			"gcp.storage.client.operations",
+			"gcp.storage.client.request.active",
+			"gcp.client.request.duration",
+			"gcp.storage.client.response.body.size",
+		}
+		for _, name := range wantStorageMetrics {
+			if !gcmRec.names[name] {
+				t.Errorf("GCM exporter missing %q: exports=%d names=%v", name, gcmRec.exports, gcmRec.names)
+			}
 		}
 		if gcmRec.names["app.unrelated.requests"] {
 			t.Errorf("GCM exporter leaked unrelated application metric: names=%v", gcmRec.names)
@@ -4143,8 +4161,10 @@ func TestInitMetrics_DualMeterProvider(t *testing.T) {
 				userNames[m.Name] = true
 			}
 		}
-		if !userNames["gcp.storage.client.operations"] || !userNames["app.unrelated.requests"] {
-			t.Errorf("user MeterProvider metrics = %v, want both storage and app metrics", userNames)
+		for _, name := range append(wantStorageMetrics, "app.unrelated.requests") {
+			if !userNames[name] {
+				t.Errorf("user MeterProvider missing %q: names=%v", name, userNames)
+			}
 		}
 	})
 

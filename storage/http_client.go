@@ -138,7 +138,7 @@ func newHTTPStorageClient(ctx context.Context, opts ...storageOption) (client st
 			monSourceOpts = s.monitoringSourceOption
 		}
 		mOpts, exportOK := monitoringClientOptions(monSourceOpts, creds, googleCreds)
-		if exportOK || config.meterProvider != nil || config.metricExporter != nil {
+		if exportOK || config.meterProvider != nil || config.hasCustomMetricExporter() {
 			config.monitoringOpts = mOpts
 			config.gcmExportOK = exportOK
 			clientMetrics, metricsCleanup = initClientMetrics(ctx, project, "JSON", &config)

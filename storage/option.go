@@ -22,6 +22,7 @@ import (
 	"cloud.google.com/go/storage/experimental"
 	storageinternal "cloud.google.com/go/storage/internal"
 	"go.opentelemetry.io/otel/sdk/metric"
+	"go.opentelemetry.io/otel/sdk/resource"
 	"google.golang.org/api/option"
 	"google.golang.org/api/option/internaloption"
 )
@@ -92,6 +93,7 @@ type storageConfig struct {
 	manualReader           *metric.ManualReader
 	monitoringOpts         []option.ClientOption
 	gcmExportOK            bool
+	resourceOpts           []resource.Option // used by tests
 	readStallTimeoutConfig *experimental.ReadStallTimeoutConfig
 	grpcBidiReads          bool
 	grpcAppendableUploads  bool
@@ -110,6 +112,10 @@ func newStorageConfig(opts ...option.ClientOption) storageConfig {
 		}
 	}
 	return conf
+}
+
+func (c *storageConfig) hasCustomMetricExporter() bool {
+	return c.metricExporter != nil && *c.metricExporter != nil
 }
 
 // A storageClientOption is an option for a Google Storage client.
