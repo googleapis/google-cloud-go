@@ -16,9 +16,7 @@
         "google.golang.org/genproto"
     ],
     "ignorePaths": [
-        ".github/workflows/librarian_tidy.yml",
-        ".github/workflows/generation_check.yaml",
-	".github/workflows/vet.yml"
+		".github/workflows/vet.yml"
     ],
     "packageRules": [
     	{
