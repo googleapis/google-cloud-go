@@ -145,15 +145,37 @@ func newGRPCMetricContext(ctx context.Context, cfg metricsConfig) (*metricsConte
 	provider := cfg.meterProvider
 	var ownProvider bool
 	if provider == nil {
-		var exporter metric.Exporter
+		hasCustomExporter := cfg.customExporter != nil && *cfg.customExporter != nil
+		interval := time.Minute
+		if cfg.interval > 0 {
+			interval = cfg.interval
+		}
+
 		meterOpts := []metric.Option{}
-		if cfg.customExporter == nil || *cfg.customExporter == nil {
-			var ropts []resource.Option
-			if cfg.resourceOpts != nil {
-				ropts = cfg.resourceOpts
-			} else {
-				ropts = []resource.Option{resource.WithDetectors(gcp.NewDetector())}
+		var ropts []resource.Option
+		if cfg.resourceOpts != nil {
+			ropts = cfg.resourceOpts
+		} else {
+			ropts = []resource.Option{resource.WithDetectors(gcp.NewDetector())}
+		}
+		if hasCustomExporter {
+			meterOpts = append(meterOpts, metric.WithReader(
+				metric.NewPeriodicReader(*cfg.customExporter, metric.WithInterval(interval))))
+			if !cfg.disableExporter {
+				if smr, err := newStorageMonitoredResource(ctx, cfg.project, "grpc", ropts...); err == nil {
+					meterOpts = append(meterOpts, metric.WithResource(smr.resource))
+					if gcmExporter, err := smr.exporter(cfg.monitoringOpts...); err == nil {
+						gcmInterval := max(interval, time.Minute)
+						meterOpts = append(meterOpts, metric.WithReader(
+							metric.NewPeriodicReader(&exporterLogSuppressor{Exporter: gcmExporter}, metric.WithInterval(gcmInterval))))
+					} else {
+						log.Printf("storage: warning: failed to enable Cloud Monitoring metrics exporter: %v", err)
+					}
+				} else {
+					log.Printf("storage: warning: failed to enable Cloud Monitoring metrics exporter: %v", err)
+				}
 			}
+		} else {
 			smr, err := newStorageMonitoredResource(ctx, cfg.project, "grpc", ropts...)
 			if err != nil {
 				if !cfg.disableExporter {
@@ -161,19 +183,15 @@ func newGRPCMetricContext(ctx context.Context, cfg metricsConfig) (*metricsConte
 				}
 			} else {
 				if !cfg.disableExporter {
-					exporter, err = smr.exporter(cfg.monitoringOpts...)
+					gcmExporter, err := smr.exporter(cfg.monitoringOpts...)
 					if err != nil {
 						return nil, err
 					}
+					meterOpts = append(meterOpts, metric.WithReader(
+						metric.NewPeriodicReader(&exporterLogSuppressor{Exporter: gcmExporter}, metric.WithInterval(interval))))
 				}
 				meterOpts = append(meterOpts, metric.WithResource(smr.resource))
 			}
-		} else {
-			exporter = *cfg.customExporter
-		}
-		interval := time.Minute
-		if cfg.interval > 0 {
-			interval = cfg.interval
 		}
 		meterOpts = append(meterOpts,
 			// Metric views update histogram boundaries to be relevant to GCS
@@ -185,13 +203,6 @@ func newGRPCMetricContext(ctx context.Context, cfg metricsConfig) (*metricsConte
 		)
 		if cfg.manualReader != nil {
 			meterOpts = append(meterOpts, metric.WithReader(cfg.manualReader))
-		}
-		if exporter != nil {
-			if cfg.customExporter == nil {
-				exporter = &exporterLogSuppressor{Exporter: exporter}
-			}
-			meterOpts = append(meterOpts, metric.WithReader(
-				metric.NewPeriodicReader(exporter, metric.WithInterval(interval))))
 		}
 		provider = metric.NewMeterProvider(meterOpts...)
 		ownProvider = true

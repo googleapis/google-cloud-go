@@ -41,14 +41,18 @@ func WithMetricInterval(metricInterval time.Duration) option.ClientOption {
 // WithMetricExporter provides an [option.ClientOption] that may be passed to [storage.NewClient]
 // or [storage.NewGRPCClient] to emit client-side metrics to an additional [metric.Exporter]
 // alongside Google Cloud Monitoring (when Cloud Monitoring export is eligible).
-// To replace Cloud Monitoring export entirely, use WithMeterProvider or [storage.WithDisabledClientMetrics].
+// To replace Cloud Monitoring export entirely, use WithMeterProvider. To disable all
+// client-side metrics, use [storage.WithDisabledClientMetrics].
 // This option is ignored if WithMeterProvider is also set.
 func WithMetricExporter(ex *metric.Exporter) option.ClientOption {
 	return internal.WithMetricExporter.(func(*metric.Exporter) option.ClientOption)(ex)
 }
 
-// WithMeterProvider provides a [option.ClientOption] that may be passed to [storage.NewGRPCClient].
-// Set an alternate client-side meter provider to emit metrics through.
+// WithMeterProvider provides an [option.ClientOption] that may be passed to [storage.NewClient]
+// or [storage.NewGRPCClient] to emit storage client metrics to the caller's [metric.MeterProvider]
+// alongside Google Cloud Monitoring (when Cloud Monitoring export is eligible).
+// The built-in Cloud Monitoring provider only exports storage client metrics (never other
+// application metrics registered on the caller's MeterProvider) and is shut down on client close.
 // This option takes precedence over WithMetricExporter and WithMetricInterval.
 func WithMeterProvider(mp *metric.MeterProvider) option.ClientOption {
 	return internal.WithMeterProvider.(func(*metric.MeterProvider) option.ClientOption)(mp)

@@ -313,23 +313,220 @@ func buildMetricsResource(ctx context.Context, projectID, api string, requirePro
 	return merged, smr.project, nil
 }
 
+// storageMetricViews returns the explicit histogram bucket views for storage
+// client metrics.
+func storageMetricViews() []sdkmetric.View {
+	return []sdkmetric.View{
+		sdkmetric.NewView(
+			sdkmetric.Instrument{Name: "rpc.client.call.duration", Kind: sdkmetric.InstrumentKindHistogram},
+			sdkmetric.Stream{Aggregation: sdkmetric.AggregationExplicitBucketHistogram{Boundaries: latencyHistogramBoundaries()}},
+		),
+		sdkmetric.NewView(
+			sdkmetric.Instrument{Name: "http.client.request.duration", Kind: sdkmetric.InstrumentKindHistogram},
+			sdkmetric.Stream{Aggregation: sdkmetric.AggregationExplicitBucketHistogram{Boundaries: latencyHistogramBoundaries()}},
+		),
+		sdkmetric.NewView(
+			sdkmetric.Instrument{Name: "gcp.client.request.duration", Kind: sdkmetric.InstrumentKindHistogram},
+			sdkmetric.Stream{Aggregation: sdkmetric.AggregationExplicitBucketHistogram{Boundaries: latencyHistogramBoundaries()}},
+		),
+		sdkmetric.NewView(
+			sdkmetric.Instrument{Name: "gcp.storage.client.ttfb", Kind: sdkmetric.InstrumentKindHistogram},
+			sdkmetric.Stream{Aggregation: sdkmetric.AggregationExplicitBucketHistogram{Boundaries: latencyHistogramBoundaries()}},
+		),
+		sdkmetric.NewView(
+			sdkmetric.Instrument{Name: "gcp.storage.client.request.body.size", Kind: sdkmetric.InstrumentKindHistogram},
+			sdkmetric.Stream{Aggregation: sdkmetric.AggregationExplicitBucketHistogram{Boundaries: sizeHistogramBoundaries()}},
+		),
+		sdkmetric.NewView(
+			sdkmetric.Instrument{Name: "gcp.storage.client.response.body.size", Kind: sdkmetric.InstrumentKindHistogram},
+			sdkmetric.Stream{Aggregation: sdkmetric.AggregationExplicitBucketHistogram{Boundaries: sizeHistogramBoundaries()}},
+		),
+		sdkmetric.NewView(
+			sdkmetric.Instrument{Name: "gcp.storage.client.network.dns.lookup.duration", Kind: sdkmetric.InstrumentKindHistogram},
+			sdkmetric.Stream{Aggregation: sdkmetric.AggregationExplicitBucketHistogram{Boundaries: latencyHistogramBoundaries()}},
+		),
+		sdkmetric.NewView(
+			sdkmetric.Instrument{Name: "gcp.storage.client.network.tcp.connect.duration", Kind: sdkmetric.InstrumentKindHistogram},
+			sdkmetric.Stream{Aggregation: sdkmetric.AggregationExplicitBucketHistogram{Boundaries: latencyHistogramBoundaries()}},
+		),
+		sdkmetric.NewView(
+			sdkmetric.Instrument{Name: "gcp.storage.client.network.tls.handshake.duration", Kind: sdkmetric.InstrumentKindHistogram},
+			sdkmetric.Stream{Aggregation: sdkmetric.AggregationExplicitBucketHistogram{Boundaries: latencyHistogramBoundaries()}},
+		),
+		sdkmetric.NewView(
+			sdkmetric.Instrument{Name: "gcp.storage.client.server.duration", Kind: sdkmetric.InstrumentKindHistogram},
+			sdkmetric.Stream{Aggregation: sdkmetric.AggregationExplicitBucketHistogram{Boundaries: latencyHistogramBoundaries()}},
+		),
+		sdkmetric.NewView(
+			sdkmetric.Instrument{Name: "gcp.storage.client.auth.credential_refresh.duration", Kind: sdkmetric.InstrumentKindHistogram},
+			sdkmetric.Stream{Aggregation: sdkmetric.AggregationExplicitBucketHistogram{Boundaries: latencyHistogramBoundaries()}},
+		),
+		sdkmetric.NewView(
+			sdkmetric.Instrument{Name: "gcp.storage.client.stall.duration", Kind: sdkmetric.InstrumentKindHistogram},
+			sdkmetric.Stream{Aggregation: sdkmetric.AggregationExplicitBucketHistogram{Boundaries: latencyHistogramBoundaries()}},
+		),
+	}
+}
+
+// dualMeter forwards storage client metric recordings to both a caller-supplied
+// Meter and the SDK's private Cloud Monitoring Meter, reusing the same cached
+// option slices with zero extra hot-path allocations.
+type dualMeter struct {
+	noop.Meter
+	primary   metric.Meter
+	secondary metric.Meter
+}
+
+func (m *dualMeter) Int64Counter(name string, opts ...metric.Int64CounterOption) (metric.Int64Counter, error) {
+	a, err := m.primary.Int64Counter(name, opts...)
+	if err != nil {
+		return nil, err
+	}
+	b, err := m.secondary.Int64Counter(name, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return dualInt64Counter{a: a, b: b}, nil
+}
+
+func (m *dualMeter) Int64UpDownCounter(name string, opts ...metric.Int64UpDownCounterOption) (metric.Int64UpDownCounter, error) {
+	a, err := m.primary.Int64UpDownCounter(name, opts...)
+	if err != nil {
+		return nil, err
+	}
+	b, err := m.secondary.Int64UpDownCounter(name, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return dualInt64UpDownCounter{a: a, b: b}, nil
+}
+
+func (m *dualMeter) Float64Histogram(name string, opts ...metric.Float64HistogramOption) (metric.Float64Histogram, error) {
+	a, err := m.primary.Float64Histogram(name, opts...)
+	if err != nil {
+		return nil, err
+	}
+	b, err := m.secondary.Float64Histogram(name, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return dualFloat64Histogram{a: a, b: b}, nil
+}
+
+func (m *dualMeter) Int64Histogram(name string, opts ...metric.Int64HistogramOption) (metric.Int64Histogram, error) {
+	a, err := m.primary.Int64Histogram(name, opts...)
+	if err != nil {
+		return nil, err
+	}
+	b, err := m.secondary.Int64Histogram(name, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return dualInt64Histogram{a: a, b: b}, nil
+}
+
+type dualInt64Counter struct {
+	noop.Int64Counter
+	a, b metric.Int64Counter
+}
+
+func (c dualInt64Counter) Add(ctx context.Context, incr int64, opts ...metric.AddOption) {
+	c.a.Add(ctx, incr, opts...)
+	c.b.Add(ctx, incr, opts...)
+}
+
+func (c dualInt64Counter) Enabled(ctx context.Context) bool {
+	return c.a.Enabled(ctx) || c.b.Enabled(ctx)
+}
+
+type dualInt64UpDownCounter struct {
+	noop.Int64UpDownCounter
+	a, b metric.Int64UpDownCounter
+}
+
+func (c dualInt64UpDownCounter) Add(ctx context.Context, incr int64, opts ...metric.AddOption) {
+	c.a.Add(ctx, incr, opts...)
+	c.b.Add(ctx, incr, opts...)
+}
+
+func (c dualInt64UpDownCounter) Enabled(ctx context.Context) bool {
+	return c.a.Enabled(ctx) || c.b.Enabled(ctx)
+}
+
+type dualFloat64Histogram struct {
+	noop.Float64Histogram
+	a, b metric.Float64Histogram
+}
+
+func (h dualFloat64Histogram) Record(ctx context.Context, val float64, opts ...metric.RecordOption) {
+	h.a.Record(ctx, val, opts...)
+	h.b.Record(ctx, val, opts...)
+}
+
+func (h dualFloat64Histogram) Enabled(ctx context.Context) bool {
+	return h.a.Enabled(ctx) || h.b.Enabled(ctx)
+}
+
+type dualInt64Histogram struct {
+	noop.Int64Histogram
+	a, b metric.Int64Histogram
+}
+
+func (h dualInt64Histogram) Record(ctx context.Context, val int64, opts ...metric.RecordOption) {
+	h.a.Record(ctx, val, opts...)
+	h.b.Record(ctx, val, opts...)
+}
+
+func (h dualInt64Histogram) Enabled(ctx context.Context) bool {
+	return h.a.Enabled(ctx) || h.b.Enabled(ctx)
+}
+
 // initMetrics initializes clientMetrics with a meter provider and registered exporter.
-func initMetrics(ctx context.Context, projectID, api string, config *storageConfig) (*clientMetrics, func(), error) {
+func initMetrics(ctx context.Context, projectID, api string, config *storageConfig) (_ *clientMetrics, _ func(), err error) {
 	var provider *sdkmetric.MeterProvider
-	var ownProvider bool
+	var ownedProvider *sdkmetric.MeterProvider
+	defer func() {
+		if err != nil && ownedProvider != nil {
+			shutdownCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
+			defer cancel()
+			_ = ownedProvider.Shutdown(shutdownCtx)
+		}
+	}()
+	var meter metric.Meter
+
+	interval := time.Minute
+	if config.metricInterval > 0 {
+		interval = config.metricInterval
+	}
 
 	if config.meterProvider != nil {
 		provider = config.meterProvider
+		meter = config.meterProvider.Meter("cloud.google.com/go/storage")
+		if config.gcmExportOK {
+			res, resolvedProject, err := buildMetricsResource(ctx, projectID, api, true, resource.WithDetectors(gcp.NewDetector()))
+			if err != nil {
+				log.Printf("storage: warning: failed to enable Cloud Monitoring metrics exporter: %v", err)
+			} else if gcmExporter, err := gcmExporterFactory(ctx, resolvedProject, config.monitoringOpts...); err != nil {
+				log.Printf("storage: warning: failed to enable Cloud Monitoring metrics exporter: %v", err)
+			} else {
+				gcmInterval := max(interval, time.Minute)
+				ownedProvider = sdkmetric.NewMeterProvider(
+					sdkmetric.WithReader(sdkmetric.NewPeriodicReader(&exporterLogSuppressor{Exporter: gcmExporter}, sdkmetric.WithInterval(gcmInterval))),
+					sdkmetric.WithResource(res),
+					sdkmetric.WithExemplarFilter(exemplar.TraceBasedFilter),
+					sdkmetric.WithView(storageMetricViews()...),
+				)
+				meter = &dualMeter{
+					primary:   meter,
+					secondary: ownedProvider.Meter("cloud.google.com/go/storage"),
+				}
+			}
+		}
 	} else {
 		hasCustomExporter := config.metricExporter != nil && *config.metricExporter != nil
 		res, resolvedProject, err := buildMetricsResource(ctx, projectID, api, !hasCustomExporter, resource.WithDetectors(gcp.NewDetector()))
 		if err != nil {
 			return nil, nil, err
-		}
-
-		interval := time.Minute
-		if config.metricInterval > 0 {
-			interval = config.metricInterval
 		}
 
 		var providerOpts []sdkmetric.Option
@@ -363,62 +560,12 @@ func initMetrics(ctx context.Context, projectID, api string, config *storageConf
 		providerOpts = append(providerOpts,
 			sdkmetric.WithResource(res),
 			sdkmetric.WithExemplarFilter(exemplar.TraceBasedFilter),
-			sdkmetric.WithView(
-				sdkmetric.NewView(
-					sdkmetric.Instrument{Name: "rpc.client.call.duration", Kind: sdkmetric.InstrumentKindHistogram},
-					sdkmetric.Stream{Aggregation: sdkmetric.AggregationExplicitBucketHistogram{Boundaries: latencyHistogramBoundaries()}},
-				),
-				sdkmetric.NewView(
-					sdkmetric.Instrument{Name: "http.client.request.duration", Kind: sdkmetric.InstrumentKindHistogram},
-					sdkmetric.Stream{Aggregation: sdkmetric.AggregationExplicitBucketHistogram{Boundaries: latencyHistogramBoundaries()}},
-				),
-				sdkmetric.NewView(
-					sdkmetric.Instrument{Name: "gcp.client.request.duration", Kind: sdkmetric.InstrumentKindHistogram},
-					sdkmetric.Stream{Aggregation: sdkmetric.AggregationExplicitBucketHistogram{Boundaries: latencyHistogramBoundaries()}},
-				),
-				sdkmetric.NewView(
-					sdkmetric.Instrument{Name: "gcp.storage.client.ttfb", Kind: sdkmetric.InstrumentKindHistogram},
-					sdkmetric.Stream{Aggregation: sdkmetric.AggregationExplicitBucketHistogram{Boundaries: latencyHistogramBoundaries()}},
-				),
-				sdkmetric.NewView(
-					sdkmetric.Instrument{Name: "gcp.storage.client.request.body.size", Kind: sdkmetric.InstrumentKindHistogram},
-					sdkmetric.Stream{Aggregation: sdkmetric.AggregationExplicitBucketHistogram{Boundaries: sizeHistogramBoundaries()}},
-				),
-				sdkmetric.NewView(
-					sdkmetric.Instrument{Name: "gcp.storage.client.response.body.size", Kind: sdkmetric.InstrumentKindHistogram},
-					sdkmetric.Stream{Aggregation: sdkmetric.AggregationExplicitBucketHistogram{Boundaries: sizeHistogramBoundaries()}},
-				),
-				sdkmetric.NewView(
-					sdkmetric.Instrument{Name: "gcp.storage.client.network.dns.lookup.duration", Kind: sdkmetric.InstrumentKindHistogram},
-					sdkmetric.Stream{Aggregation: sdkmetric.AggregationExplicitBucketHistogram{Boundaries: latencyHistogramBoundaries()}},
-				),
-				sdkmetric.NewView(
-					sdkmetric.Instrument{Name: "gcp.storage.client.network.tcp.connect.duration", Kind: sdkmetric.InstrumentKindHistogram},
-					sdkmetric.Stream{Aggregation: sdkmetric.AggregationExplicitBucketHistogram{Boundaries: latencyHistogramBoundaries()}},
-				),
-				sdkmetric.NewView(
-					sdkmetric.Instrument{Name: "gcp.storage.client.network.tls.handshake.duration", Kind: sdkmetric.InstrumentKindHistogram},
-					sdkmetric.Stream{Aggregation: sdkmetric.AggregationExplicitBucketHistogram{Boundaries: latencyHistogramBoundaries()}},
-				),
-				sdkmetric.NewView(
-					sdkmetric.Instrument{Name: "gcp.storage.client.server.duration", Kind: sdkmetric.InstrumentKindHistogram},
-					sdkmetric.Stream{Aggregation: sdkmetric.AggregationExplicitBucketHistogram{Boundaries: latencyHistogramBoundaries()}},
-				),
-				sdkmetric.NewView(
-					sdkmetric.Instrument{Name: "gcp.storage.client.auth.credential_refresh.duration", Kind: sdkmetric.InstrumentKindHistogram},
-					sdkmetric.Stream{Aggregation: sdkmetric.AggregationExplicitBucketHistogram{Boundaries: latencyHistogramBoundaries()}},
-				),
-				sdkmetric.NewView(
-					sdkmetric.Instrument{Name: "gcp.storage.client.stall.duration", Kind: sdkmetric.InstrumentKindHistogram},
-					sdkmetric.Stream{Aggregation: sdkmetric.AggregationExplicitBucketHistogram{Boundaries: latencyHistogramBoundaries()}},
-				),
-			),
+			sdkmetric.WithView(storageMetricViews()...),
 		)
-		provider = sdkmetric.NewMeterProvider(providerOpts...)
-		ownProvider = true
+		ownedProvider = sdkmetric.NewMeterProvider(providerOpts...)
+		provider = ownedProvider
+		meter = ownedProvider.Meter("cloud.google.com/go/storage")
 	}
-
-	meter := provider.Meter("cloud.google.com/go/storage")
 	// Standard and debug metrics are enabled independently. When only debug
 	// metrics are enabled, the standard instruments are no-ops so nothing is
 	// recorded or exported for them.
@@ -633,11 +780,11 @@ func initMetrics(ctx context.Context, projectID, api string, config *storageConf
 	}
 
 	var cleanup func()
-	if ownProvider {
+	if ownedProvider != nil {
 		cleanup = func() {
 			shutdownCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
 			defer cancel()
-			provider.Shutdown(shutdownCtx)
+			ownedProvider.Shutdown(shutdownCtx)
 		}
 	}
 
