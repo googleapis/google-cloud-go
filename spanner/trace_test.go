@@ -84,9 +84,9 @@ func TestTraceStartSpanUsesGivenTracer(t *testing.T) {
 	globalExporter := tracetest.NewInMemoryExporter()
 	globalProvider := sdktrace.NewTracerProvider(sdktrace.WithSyncer(globalExporter))
 	defer globalProvider.Shutdown(ctx)
-	otel.SetTracerProvider(globalProvider)
 	origProvider := otel.GetTracerProvider()
 	t.Cleanup(func() { otel.SetTracerProvider(origProvider) })
+	otel.SetTracerProvider(globalProvider)
 	clientExporter := tracetest.NewInMemoryExporter()
 	clientProvider := sdktrace.NewTracerProvider(sdktrace.WithSyncer(clientExporter))
 	defer clientProvider.Shutdown(ctx)
@@ -147,74 +147,88 @@ func TestTraceRowIteratorUsesGivenTracer(t *testing.T) {
 
 func TestTraceClientSpansUseClientTracer(t *testing.T) {
 	ctx := context.Background()
-	_, client, teardown := setupMockedTestServer(t)
+	server, client, teardown := setupMockedTestServer(t)
 	defer teardown()
 	update := NewStatement(stestutil.UpdateBarSetFoo)
 	mutation := Insert("Foo", []string{"Bar"}, []any{1})
 
 	for _, tc := range []struct {
 		name string
-		run  func()
+		run  func(t *testing.T)
 		want []string
 	}{
 		{
 			name: "query",
-			run: func() {
-				_ = client.Single().Query(ctx, NewStatement(stestutil.SelectFooFromBar)).Do(func(*Row) error { return nil })
+			run: func(t *testing.T) {
+				if err := client.Single().Query(ctx, NewStatement(stestutil.SelectFooFromBar)).Do(func(*Row) error { return nil }); err != nil {
+					t.Fatal(err)
+				}
 			},
 			want: []string{"Query", "RowIterator"},
 		},
 		{
 			name: "read",
-			run: func() {
-				_ = client.Single().Read(ctx, "Foo", AllKeys(), []string{"Bar"}).Do(func(*Row) error { return nil })
+			run: func(t *testing.T) {
+				if err := client.Single().Read(ctx, "Albums", AllKeys(), []string{"SingerId", "AlbumId", "AlbumTitle"}).Do(func(*Row) error { return nil }); err != nil {
+					t.Fatal(err)
+				}
 			},
 			want: []string{"Read", "RowIterator"},
 		},
 		{
 			name: "read/write transaction",
-			run: func() {
-				_, _ = client.ReadWriteTransaction(ctx, func(ctx context.Context, tx *ReadWriteTransaction) error {
+			run: func(t *testing.T) {
+				if _, err := client.ReadWriteTransaction(ctx, func(ctx context.Context, tx *ReadWriteTransaction) error {
 					if _, err := tx.Update(ctx, update); err != nil {
 						return err
 					}
 					_, err := tx.BatchUpdate(ctx, []Statement{update})
 					return err
-				})
+				}); err != nil {
+					t.Fatal(err)
+				}
 			},
 			want: []string{"ReadWriteTransaction", "Update", "BatchUpdate"},
 		},
 		{
 			name: "read/write transaction with options",
-			run: func() {
-				_, _ = client.ReadWriteTransactionWithOptions(ctx, func(context.Context, *ReadWriteTransaction) error { return nil }, TransactionOptions{})
+			run: func(t *testing.T) {
+				if _, err := client.ReadWriteTransactionWithOptions(ctx, func(context.Context, *ReadWriteTransaction) error { return nil }, TransactionOptions{}); err != nil {
+					t.Fatal(err)
+				}
 			},
 			want: []string{"ReadWriteTransactionWithOptions"},
 		},
 		{
 			name: "apply",
-			run: func() {
-				_, _ = client.Apply(ctx, []*Mutation{mutation})
+			run: func(t *testing.T) {
+				if _, err := client.Apply(ctx, []*Mutation{mutation}); err != nil {
+					t.Fatal(err)
+				}
 			},
 			want: []string{"Apply"},
 		},
 		{
 			name: "partitioned update",
-			run: func() {
-				_, _ = client.PartitionedUpdate(ctx, update)
+			run: func(t *testing.T) {
+				if _, err := client.PartitionedUpdate(ctx, update); err != nil {
+					t.Fatal(err)
+				}
 			},
 			want: []string{"PartitionedUpdate"},
 		},
 		{
 			name: "batch write",
-			run: func() {
-				_ = client.BatchWrite(ctx, []*MutationGroup{{Mutations: []*Mutation{mutation}}}).Do(func(*spannerpb.BatchWriteResponse) error { return nil })
+			run: func(t *testing.T) {
+				if err := client.BatchWrite(ctx, []*MutationGroup{{Mutations: []*Mutation{mutation}}}).Do(func(*spannerpb.BatchWriteResponse) error { return nil }); err != nil {
+					t.Fatal(err)
+				}
 			},
 			want: []string{"BatchWrite", "BatchWriteResponseIterator"},
 		},
 		{
 			name: "create session",
-			run: func() {
+			run: func(t *testing.T) {
 				client.sm.mu.Lock()
 				creation := client.sm.ensureMultiplexedSessionCreationLocked(true)
 				client.sm.mu.Unlock()
@@ -224,13 +238,25 @@ func TestTraceClientSpansUseClientTracer(t *testing.T) {
 		},
 		{
 			name: "batch read",
-			run: func() {
+			run: func(t *testing.T) {
 				txn, err := client.BatchReadOnlyTransaction(ctx, StrongRead())
 				if err != nil {
 					t.Fatal(err)
 				}
 				defer txn.Cleanup(ctx)
-				_ = txn.Execute(ctx, &Partition{qreq: &spannerpb.ExecuteSqlRequest{Sql: stestutil.SelectFooFromBar}}).Do(func(*Row) error { return nil })
+				partitions, err := txn.PartitionQuery(ctx, NewStatement(stestutil.SelectFooFromBar), PartitionOptions{MaxPartitions: 1})
+				if err != nil {
+					t.Fatal(err)
+				}
+				if g, w := len(partitions), 1; g != w {
+					t.Fatalf("partition count mismatch\n Got: %v\nWant: %v", g, w)
+				}
+				if err := server.TestSpanner.PutPartitionResult(partitions[0].pt, server.CreateSingleRowSingersResult(0)); err != nil {
+					t.Fatal(err)
+				}
+				if err := txn.Execute(ctx, partitions[0]).Do(func(*Row) error { return nil }); err != nil {
+					t.Fatal(err)
+				}
 			},
 			want: []string{"RowIterator"},
 		},
@@ -242,7 +268,7 @@ func TestTraceClientSpansUseClientTracer(t *testing.T) {
 			client.otConfig.tracer = provider.Tracer(defaultTracerName)
 			defer func() { client.otConfig.tracer = nil }()
 
-			tc.run()
+			tc.run(t)
 
 			started := make(map[string]bool)
 			for _, span := range recorder.Started() {
