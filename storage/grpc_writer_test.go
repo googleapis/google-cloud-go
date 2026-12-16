@@ -4805,6 +4805,108 @@ func TestGRPCWriter_IdleDormancyUnit(t *testing.T) {
 		}
 	})
 
+	t.Run("active_eviction_restarts_expired_budget_once", func(t *testing.T) {
+		for _, tc := range []struct {
+			name         string
+			failSecond   bool
+			wantDeadline bool
+		}{
+			{name: "recovers_after_stale_idle_budget"},
+			{name: "repeated_eviction_hits_chunk_retry_deadline", failSecond: true, wantDeadline: true},
+		} {
+			t.Run(tc.name, func(t *testing.T) {
+				clk := newFakeClock()
+				const deadline = 10 * time.Second
+				var (
+					connects atomic.Int32
+					mu       sync.Mutex
+					reqs2    []string
+				)
+				sentQuantum := make(chan struct{})
+				w := &gRPCWriter{
+					preRunCtx: t.Context(),
+					settings: &settings{
+						idempotent: true,
+						retry:      &retryConfig{backoff: &gax.Backoff{Initial: time.Millisecond, Max: time.Millisecond}},
+					},
+					append: true, flushSupported: true, hasResource: true,
+					chunkSize: 8, writeQuantum: 4, sendableUnits: 2,
+					budget: testBudget(clk, deadline),
+					streamSender: &appendFuncSender{funcSender: &funcSender{connectFn: func(_ context.Context, cs gRPCBufSenderChans) error {
+						n := connects.Add(1)
+						if n == 2 && tc.failSecond {
+							clk.Advance(deadline + time.Second)
+							return idleErr
+						}
+						for r := range cs.requests {
+							if n == 1 {
+								if !r.flush {
+									close(sentQuantum)
+									continue
+								}
+								return idleErr
+							}
+							mu.Lock()
+							reqs2 = append(reqs2, fmt.Sprintf("%d:%s:%v", r.offset, r.buf, r.flush))
+							mu.Unlock()
+							if r.flush {
+								cs.completions <- gRPCBidiWriteCompletion{flushOffset: r.offset + int64(len(r.buf))}
+							}
+						}
+						return nil
+					}}},
+					writesChan: make(chan gRPCWriterCommand, 1), donec: make(chan struct{}),
+					setObj: func(*ObjectAttrs) {}, setSize: func(int64) {}, progress: func(int64) {},
+				}
+
+				runDone := make(chan error, 1)
+				go func() {
+					err := run(w.preRunCtx, func(ctx context.Context) error {
+						return attemptWriteLoop(ctx, w)
+					}, w.writerRetryConfig(), w.settings.idempotent, withProgressReset(w.budget.consumeProgress))
+					w.streamResult = err
+					close(w.donec)
+					runDone <- err
+				}()
+
+				if _, err := w.Write([]byte("abcdef")); err != nil {
+					t.Fatalf("Write() failed: %v", err)
+				}
+				<-sentQuantum
+				clk.Advance(time.Hour)
+				off, flushErr := w.Flush()
+				if tc.wantDeadline {
+					var deadlineErr *chunkRetryDeadlineError
+					if !errors.As(flushErr, &deadlineErr) || !errors.Is(flushErr, idleErr) {
+						t.Fatalf("Flush() err = %v, want *chunkRetryDeadlineError wrapping %v", flushErr, idleErr)
+					}
+					if err := <-runDone; !errors.As(err, &deadlineErr) {
+						t.Fatalf("run() err = %v, want *chunkRetryDeadlineError", err)
+					}
+					if got := connects.Load(); got != 2 {
+						t.Errorf("connects = %d, want 2", got)
+					}
+					return
+				}
+				if flushErr != nil || off != 6 {
+					t.Fatalf("Flush() = (%d, %v), want (6, nil)", off, flushErr)
+				}
+				if err := w.Close(); err != nil {
+					t.Fatalf("Close() failed: %v", err)
+				}
+				if err := <-runDone; err != nil {
+					t.Fatalf("run() failed: %v", err)
+				}
+				mu.Lock()
+				defer mu.Unlock()
+				wantReqs := []string{"0:abcd:false", "4:ef:true", "6::true"}
+				if connects.Load() != 2 || !slices.Equal(reqs2, wantReqs) {
+					t.Errorf("stream 2 = (connects=%d, reqs=%v), want (2, %v)", connects.Load(), reqs2, wantReqs)
+				}
+			})
+		}
+	})
+
 	t.Run("waitWhileDormant_canceled_ctx_beats_queued_command", func(t *testing.T) {
 		for _, cmd := range []gRPCWriterCommand{
 			&gRPCWriterCommandClose{err: nil},

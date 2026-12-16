@@ -2563,6 +2563,10 @@ func (w *gRPCWriter) writerRetryConfig() *retryConfig {
 		if w.append && isIdleStreamEvictedError(err) {
 			if sender, ok := w.streamSender.(appendIdleReopenSender); ok && sender.hasWriteHandle() {
 				sender.clearRoutingToken()
+				if retryCtx != nil && retryCtx.Attempt == 1 {
+					// Clear any stopwatch left running by an earlier unflushed quantum while idle.
+					w.budget.stop()
+				}
 				return true
 			}
 		}
