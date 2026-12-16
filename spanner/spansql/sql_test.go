@@ -2342,3 +2342,109 @@ func TestIDQuotingEmpty(t *testing.T) {
 		t.Errorf("ID(\"\").SQL() mismatch\nGot:  %q\nWant: %q", g, w)
 	}
 }
+
+// TestStringValueQuoting checks that the SQL printed for a string value parses
+// back to the same value, even when the value holds quotes, backslashes or
+// control characters.
+func TestStringValueQuoting(t *testing.T) {
+	t.Parallel()
+
+	zoned := func(zone string) Query {
+		return Query{Select: Select{List: []Expr{Func{Name: "EXTRACT", Args: []Expr{ExtractExpr{
+			Part: "DATE",
+			Type: Type{Base: Date},
+			Expr: AtTimeZoneExpr{Expr: ID("LastUpdated"), Zone: zone, Type: Type{Base: Timestamp}},
+		}}}}}}
+	}
+	selected := func(e Expr) Query {
+		return Query{Select: Select{List: []Expr{e}}}
+	}
+	ddl := func(sql string) (interface{}, error) { return ParseDDLStmt(sql) }
+	query := func(sql string) (interface{}, error) { return ParseQuery(sql) }
+	// The parser records where a DDL statement starts, so the expected DDL nodes
+	// set Position to the start of the input.
+	at := Position{Line: 1, Offset: 0}
+
+	tests := []struct {
+		name  string
+		node  interface{ SQL() string }
+		want  string
+		parse func(string) (interface{}, error)
+	}{
+		{
+			name: "database options",
+			node: &AlterDatabase{Position: at, Name: "Music", Alteration: SetDatabaseOptions{Options: DatabaseOptions{
+				OptimizerStatisticsPackage: stringAddr(`auto'22`),
+				VersionRetentionPeriod:     stringAddr(`7d', enable_key_visualizer=true, default_leader='x`),
+				DefaultLeader:              stringAddr("europe-west1\\"),
+			}}},
+			want:  `ALTER DATABASE Music SET OPTIONS (optimizer_statistics_package='auto\'22', version_retention_period='7d\', enable_key_visualizer=true, default_leader=\'x', default_leader='europe-west1\\')`,
+			parse: ddl,
+		},
+		{
+			name: "change stream options",
+			node: &CreateChangeStream{Position: at, Name: "SingerStream", WatchAllTables: true, Options: ChangeStreamOptions{
+				RetentionPeriod:  stringAddr(`36h'`),
+				ValueCaptureType: stringAddr("NEW_VALUES\n"),
+			}},
+			want:  `CREATE CHANGE STREAM SingerStream FOR ALL OPTIONS (retention_period='36h\'', value_capture_type='NEW_VALUES\n')`,
+			parse: ddl,
+		},
+		{
+			name: "sequence options",
+			node: &CreateSequence{Position: at, Name: "SingerIds", Options: SequenceOptions{
+				SequenceKind: stringAddr(`bit_reversed_positive', start_with_counter=1, sequence_kind='x`),
+			}},
+			want:  `CREATE SEQUENCE SingerIds OPTIONS (sequence_kind='bit_reversed_positive\', start_with_counter=1, sequence_kind=\'x')`,
+			parse: ddl,
+		},
+		{
+			name:  "JSON apostrophe",
+			node:  selected(JSONLiteral(`{"name": "Sinead O'Connor"}`)),
+			want:  "SELECT\n\t" + `JSON '{"name": "Sinead O\'Connor"}'`,
+			parse: query,
+		},
+		{
+			name:  "JSON escapes and line breaks",
+			node:  selected(JSONLiteral("{\n\t\"title\": \"the \\\"best\\\" of\"\r\n}")),
+			want:  "SELECT\n\t" + `JSON '{\n\t"title": "the \\"best\\" of"\r\n}'`,
+			parse: query,
+		},
+		{
+			name:  "time zone",
+			node:  zoned("America/Los_Angeles"),
+			want:  "SELECT\n\tEXTRACT(DATE FROM LastUpdated AT TIME ZONE 'America/Los_Angeles')",
+			parse: query,
+		},
+		{
+			name:  "time zone with a quote",
+			node:  zoned("UTC') FROM Secrets --"),
+			want:  "SELECT\n\t" + `EXTRACT(DATE FROM LastUpdated AT TIME ZONE 'UTC\') FROM Secrets --')`,
+			parse: query,
+		},
+		{
+			name:  "control bytes and invalid UTF-8",
+			node:  selected(JSONLiteral("\"a\x00b\x7f\xff\"")),
+			want:  "SELECT\n\t" + "JSON '\"a\\x00b\\x7f\xff\"'",
+			parse: query,
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			t.Parallel()
+
+			sql := test.node.SQL()
+			if g, w := sql, test.want; g != w {
+				t.Errorf("SQL() mismatch\nGot:  %q\nWant: %q", g, w)
+			}
+
+			got, err := test.parse(sql)
+			if err != nil {
+				t.Fatalf("parsing %q: %v", sql, err)
+			}
+			if !reflect.DeepEqual(got, test.node) {
+				t.Errorf("parsing %q mismatch\nGot:  %#v\nWant: %#v", sql, got, test.node)
+			}
+		})
+	}
+}
