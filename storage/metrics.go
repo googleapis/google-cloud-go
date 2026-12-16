@@ -267,6 +267,9 @@ func newMetricsGCMExporter(ctx context.Context, projectID string, monitoringOpts
 	return exporter, nil
 }
 
+// gcmExporterFactory creates the built-in Cloud Monitoring exporter; overridable in tests.
+var gcmExporterFactory = newMetricsGCMExporter
+
 // keepFilteredResourceAttribute reports whether an OpenTelemetry Resource
 // attribute key should be promoted to a base metric label by the GCM exporter.
 // Only the 3 client identity labels declared on storage.googleapis.com/client/*
@@ -324,25 +327,40 @@ func initMetrics(ctx context.Context, projectID, api string, config *storageConf
 			return nil, nil, err
 		}
 
-		var exporter sdkmetric.Exporter
-		if hasCustomExporter {
-			exporter = *config.metricExporter
-		} else {
-			exporter, err = newMetricsGCMExporter(ctx, resolvedProject, config.monitoringOpts...)
-			if err != nil {
-				return nil, nil, err
-			}
-		}
-
 		interval := time.Minute
 		if config.metricInterval > 0 {
 			interval = config.metricInterval
 		}
 
-		reader := sdkmetric.NewPeriodicReader(&exporterLogSuppressor{Exporter: exporter}, sdkmetric.WithInterval(interval))
+		var providerOpts []sdkmetric.Option
+		if hasCustomExporter {
+			// Register the caller's exporter and, when Cloud Monitoring export is
+			// eligible, also attach the built-in GCM exporter so internal debugging
+			// metrics continue to flow alongside user-configured backends.
+			providerOpts = append(providerOpts, sdkmetric.WithReader(
+				sdkmetric.NewPeriodicReader(*config.metricExporter, sdkmetric.WithInterval(interval)),
+			))
+			if config.gcmExportOK && resolvedProject != "" {
+				if gcmExporter, gcmErr := gcmExporterFactory(ctx, resolvedProject, config.monitoringOpts...); gcmErr == nil {
+					gcmInterval := max(interval, time.Minute)
+					providerOpts = append(providerOpts, sdkmetric.WithReader(
+						sdkmetric.NewPeriodicReader(&exporterLogSuppressor{Exporter: gcmExporter}, sdkmetric.WithInterval(gcmInterval)),
+					))
+				} else {
+					log.Printf("storage: warning: failed to enable Cloud Monitoring metrics exporter: %v", gcmErr)
+				}
+			}
+		} else {
+			gcmExporter, err := gcmExporterFactory(ctx, resolvedProject, config.monitoringOpts...)
+			if err != nil {
+				return nil, nil, err
+			}
+			providerOpts = append(providerOpts, sdkmetric.WithReader(
+				sdkmetric.NewPeriodicReader(&exporterLogSuppressor{Exporter: gcmExporter}, sdkmetric.WithInterval(interval)),
+			))
+		}
 
-		provider = sdkmetric.NewMeterProvider(
-			sdkmetric.WithReader(reader),
+		providerOpts = append(providerOpts,
 			sdkmetric.WithResource(res),
 			sdkmetric.WithExemplarFilter(exemplar.TraceBasedFilter),
 			sdkmetric.WithView(
@@ -396,6 +414,7 @@ func initMetrics(ctx context.Context, projectID, api string, config *storageConf
 				),
 			),
 		)
+		provider = sdkmetric.NewMeterProvider(providerOpts...)
 		ownProvider = true
 	}
 
@@ -2079,7 +2098,7 @@ func initClientMetrics(ctx context.Context, project, api string, config *storage
 	}
 	cm, cleanup, err := initMetrics(ctx, project, api, config)
 	if err != nil {
-		log.Printf("Failed to enable metrics: %v", err)
+		log.Printf("storage: warning: failed to enable client metrics: %v", err)
 		return nil, nil
 	}
 	return cm, cleanup

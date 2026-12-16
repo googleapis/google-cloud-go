@@ -15,8 +15,12 @@
 package storage
 
 import (
+	"bytes"
 	"context"
 	"fmt"
+	"log"
+	"strings"
+	"sync"
 	"testing"
 
 	"go.opentelemetry.io/otel/attribute"
@@ -176,20 +180,53 @@ func TestNewGRPCMetricContext(t *testing.T) {
 
 func TestNewExporterLogSuppressor(t *testing.T) {
 	ctx := context.Background()
-	s := &exporterLogSuppressor{Exporter: &failingExporter{}}
-	if err := s.Export(ctx, nil); err == nil {
-		t.Errorf("exporterLogSuppressor: did not emit an error when one was expected")
-	}
-	if err := s.Export(ctx, nil); err != nil {
-		t.Errorf("exporterLogSuppressor: emitted an error when it should have suppressed")
+
+	for _, tc := range []struct {
+		name string
+		err  error
+	}{
+		{name: "permission denied", err: fmt.Errorf("PermissionDenied")},
+		{name: "unavailable", err: fmt.Errorf("Unavailable: dial tcp: connection refused")},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var buf bytes.Buffer
+			prev := log.Writer()
+			log.SetOutput(&buf)
+			t.Cleanup(func() { log.SetOutput(prev) })
+
+			s := &exporterLogSuppressor{Exporter: &failingExporter{err: tc.err}}
+			var wg sync.WaitGroup
+			for range 8 {
+				wg.Add(1)
+				go func() {
+					defer wg.Done()
+					if err := s.Export(ctx, nil); err != nil {
+						t.Errorf("Export() = %v, want nil (warning only)", err)
+					}
+				}()
+			}
+			wg.Wait()
+
+			logs := buf.String()
+			if got := strings.Count(logs, "storage: warning: failed to export client metrics"); got != 1 {
+				t.Errorf("warning log count = %d, want 1; logs=%q", got, logs)
+			}
+			if !strings.Contains(logs, tc.err.Error()) {
+				t.Errorf("warning log = %q, want substring %q", logs, tc.err.Error())
+			}
+		})
 	}
 }
 
 type failingExporter struct {
 	metric.Exporter
+	err error
 }
 
 func (f *failingExporter) Export(ctx context.Context, rm *metricdata.ResourceMetrics) error {
+	if f.err != nil {
+		return f.err
+	}
 	return fmt.Errorf("PermissionDenied")
 }
 

@@ -91,6 +91,7 @@ type storageConfig struct {
 	meterProvider          *metric.MeterProvider
 	manualReader           *metric.ManualReader
 	monitoringOpts         []option.ClientOption
+	gcmExportOK            bool
 	readStallTimeoutConfig *experimental.ReadStallTimeoutConfig
 	grpcBidiReads          bool
 	grpcAppendableUploads  bool

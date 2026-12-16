@@ -196,6 +196,7 @@ func newGRPCStorageClient(ctx context.Context, opts ...storageOption) (client *g
 	var exportOK bool
 	if !config.disableClientMetrics || tracingEnabled {
 		config.monitoringOpts, exportOK = monitoringClientOptions(s.clientOption, authCreds, googleCreds)
+		config.gcmExportOK = exportOK
 	}
 
 	if !config.disableClientMetrics && (exportOK || config.meterProvider != nil || config.manualReader != nil || config.metricExporter != nil) {
@@ -204,7 +205,7 @@ func newGRPCStorageClient(ctx context.Context, opts ...storageOption) (client *g
 			s.metricsContext = metricsContext
 			s.clientOption = append(s.clientOption, metricsContext.clientOpts...)
 		} else {
-			log.Printf("Failed to enable client metrics: %v", err)
+			log.Printf("storage: warning: failed to enable client metrics: %v", err)
 		}
 	}
 

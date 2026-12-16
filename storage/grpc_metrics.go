@@ -18,7 +18,8 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"strings"
+	"log"
+	"sync/atomic"
 	"time"
 
 	mexporter "github.com/GoogleCloudPlatform/opentelemetry-operations-go/exporter/metric"
@@ -186,8 +187,11 @@ func newGRPCMetricContext(ctx context.Context, cfg metricsConfig) (*metricsConte
 			meterOpts = append(meterOpts, metric.WithReader(cfg.manualReader))
 		}
 		if exporter != nil {
+			if cfg.customExporter == nil {
+				exporter = &exporterLogSuppressor{Exporter: exporter}
+			}
 			meterOpts = append(meterOpts, metric.WithReader(
-				metric.NewPeriodicReader(&exporterLogSuppressor{Exporter: exporter}, metric.WithInterval(interval))))
+				metric.NewPeriodicReader(exporter, metric.WithInterval(interval))))
 		}
 		provider = metric.NewMeterProvider(meterOpts...)
 		ownProvider = true
@@ -231,23 +235,21 @@ func newGRPCMetricContext(ctx context.Context, cfg metricsConfig) (*metricsConte
 	}, nil
 }
 
-// Silences permission errors after initial error is emitted to prevent
-// chatty logs.
+// exporterLogSuppressor wraps a metric.Exporter so publishing failures emit a
+// single warning instead of returning errors or spamming logs on every export.
 type exporterLogSuppressor struct {
 	metric.Exporter
-	emittedFailure bool
+	emittedFailure atomic.Bool
 }
 
-// Implements OTel SDK metric.Exporter interface to prevent noisy logs from
-// lack of credentials after initial failure.
-// https://pkg.go.dev/go.opentelemetry.io/otel/sdk/metric@v1.28.0#Exporter
+// Export delegates to the underlying exporter and logs a single warning on
+// failure so metric publishing errors never surface as application errors or
+// spam logs on subsequent periodic flushes.
 func (e *exporterLogSuppressor) Export(ctx context.Context, rm *metricdata.ResourceMetrics) error {
-	if err := e.Exporter.Export(ctx, rm); err != nil && !e.emittedFailure {
-		if strings.Contains(err.Error(), "PermissionDenied") {
-			e.emittedFailure = true
-			return fmt.Errorf("gRPC metrics failed due permission issue: %w", err)
+	if err := e.Exporter.Export(ctx, rm); err != nil {
+		if e.emittedFailure.CompareAndSwap(false, true) {
+			log.Printf("storage: warning: failed to export client metrics (suppressing further export errors): %v", err)
 		}
-		return err
 	}
 	return nil
 }
