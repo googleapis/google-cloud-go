@@ -183,13 +183,9 @@ func (bc *BigtableConn) Prime(ctx context.Context, fullInstanceName, appProfileI
 	// Record ALTS and IP-protocol observations even when PingAndWarm returns
 	// an application-level gRPC error (e.g. NotFound, FailedPrecondition,
 	// PermissionDenied): the transport handshake already completed before the
-	// server rejected the RPC, and callers such as DirectAccessChecker inspect
-	// isALTSConn and ipProtocol.
+	// server rejected the RPC.
 	recordProbePeer(bc, &p)
-	if err != nil {
-		return err
-	}
-	return nil
+	return err
 }
 
 // connPoolStatsSupplier returns a snapshot of the current connection pool statistics.

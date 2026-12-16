@@ -75,24 +75,13 @@ func newPingAndWarmChannelPrimer(instanceName, appProfile string, featureFlagsMD
 	}
 }
 
-// Prime delegates to BigtableConn.Prime, which sends PingAndWarm and
-// records the ALTS / IP-protocol observations on conn as a side effect.
+// Prime delegates to BigtableConn.Prime, which sends PingAndWarm and records
+// ALTS and IP-protocol observations on conn.
 //
-// NotFound, FailedPrecondition, and PermissionDenied responses are treated as
-// a successful prime because they prove the channel completed transport setup
-// and reached the Bigtable frontend:
-//   - NotFound: returned for a valid but empty instance ("No tables found for
-//     instance ..."); blocking client creation prevents admin and migration
-//     flows.
-//   - FailedPrecondition: returned when any table on the instance is currently
-//     being created ("Table currently being created: ...").
-//   - PermissionDenied: returned when credentials lack bigtable.instances.ping
-//     even though the caller has table-level data permissions.
-//
-// Real configuration mistakes (typo'd instance name, missing data permissions)
-// surface on the first real RPC, while transport and server health errors
-// (Unavailable, DeadlineExceeded, Internal, etc.) propagate so the connection
-// factory can retry and DirectAccessChecker can fall back.
+// NotFound (empty instance), FailedPrecondition (table being created), and
+// PermissionDenied (missing bigtable.instances.ping) are treated as primed
+// because they prove the channel reached Bigtable. Transport, auth, and server
+// health errors propagate so retries and Direct Access fallback still work.
 func (p *pingAndWarmChannelPrimer) Prime(ctx context.Context, conn *BigtableConn) error {
 	err := conn.Prime(ctx, p.instanceName, p.appProfile, p.featureFlagsMD)
 	if err == nil {

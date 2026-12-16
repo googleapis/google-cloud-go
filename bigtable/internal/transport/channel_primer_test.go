@@ -56,74 +56,29 @@ func TestPingAndWarmChannelPrimer_Prime(t *testing.T) {
 	}
 }
 
-// TestPingAndWarmChannelPrimer_Prime_AcceptedServerErrors verifies that
-// server-returned application errors proving transport reachability (NotFound
-// on empty instances, FailedPrecondition while a table is being created, and
-// PermissionDenied when credentials lack bigtable.instances.ping) are treated
-// as primed without retries while still recording peer observations.
-func TestPingAndWarmChannelPrimer_Prime_AcceptedServerErrors(t *testing.T) {
-	tests := []struct {
-		name    string
-		pingErr error
-	}{
-		{
-			name:    "not_found",
-			pingErr: status.Error(codes.NotFound, "No tables found for instance projects/p/instances/i"),
-		},
-		{
-			name:    "failed_precondition",
-			pingErr: status.Error(codes.FailedPrecondition, "Table currently being created: projects/p/instances/i/tables/other"),
-		},
-		{
-			name:    "permission_denied",
-			pingErr: status.Error(codes.PermissionDenied, "caller lacks bigtable.instances.ping"),
-		},
-	}
-
-	for _, tc := range tests {
-		t.Run(tc.name, func(t *testing.T) {
-			fake := &fakeService{}
-			fake.setPingErr(tc.pingErr)
-			addr := setupTestServer(t, fake)
-			conn, err := dialBigtableserver(addr)
-			if err != nil {
-				t.Fatalf("dialBigtableserver(%q) failed: %v", addr, err)
-			}
-			t.Cleanup(func() { conn.Close() })
-
-			primer := newPingAndWarmChannelPrimer(testInstanceName, testAppProfile, nil)
-			if err := primer.Prime(t.Context(), conn); err != nil {
-				t.Fatalf("primer.Prime(%s) = %v, want nil", tc.name, err)
-			}
-			if got := fake.getPingCount(); got != 1 {
-				t.Errorf("PingAndWarm call count for %s = %d, want 1", tc.name, got)
-			}
-			if got := conn.ipProtocol(); got == "unknown" {
-				t.Errorf("conn.ipProtocol() after %s = %q, want ipv4 or ipv6", tc.name, got)
-			}
-		})
-	}
-}
-
-// TestPingAndWarmChannelPrimer_Prime_PropagatesErrors verifies that transport,
-// authentication, and server-health errors still propagate so the connection
-// factory retries and DirectAccessChecker falls back.
-func TestPingAndWarmChannelPrimer_Prime_PropagatesErrors(t *testing.T) {
+// TestPingAndWarmChannelPrimer_Prime_ServerErrors verifies which PingAndWarm
+// status codes are treated as primed vs. propagated, and confirms peer info is
+// recorded in every case.
+func TestPingAndWarmChannelPrimer_Prime_ServerErrors(t *testing.T) {
 	tests := []struct {
 		name     string
+		pingCode codes.Code
 		wantCode codes.Code
 	}{
-		{name: "unavailable", wantCode: codes.Unavailable},
-		{name: "internal", wantCode: codes.Internal},
-		{name: "deadline_exceeded", wantCode: codes.DeadlineExceeded},
-		{name: "unauthenticated", wantCode: codes.Unauthenticated},
-		{name: "invalid_argument", wantCode: codes.InvalidArgument},
+		{name: "not_found", pingCode: codes.NotFound, wantCode: codes.OK},
+		{name: "failed_precondition", pingCode: codes.FailedPrecondition, wantCode: codes.OK},
+		{name: "permission_denied", pingCode: codes.PermissionDenied, wantCode: codes.OK},
+		{name: "unavailable", pingCode: codes.Unavailable, wantCode: codes.Unavailable},
+		{name: "internal", pingCode: codes.Internal, wantCode: codes.Internal},
+		{name: "deadline_exceeded", pingCode: codes.DeadlineExceeded, wantCode: codes.DeadlineExceeded},
+		{name: "unauthenticated", pingCode: codes.Unauthenticated, wantCode: codes.Unauthenticated},
+		{name: "invalid_argument", pingCode: codes.InvalidArgument, wantCode: codes.InvalidArgument},
 	}
 
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			fake := &fakeService{}
-			fake.setPingErr(status.Error(tc.wantCode, "simulated prime failure"))
+			fake.setPingErr(status.Error(tc.pingCode, "simulated prime error"))
 			addr := setupTestServer(t, fake)
 			conn, err := dialBigtableserver(addr)
 			if err != nil {
@@ -134,7 +89,13 @@ func TestPingAndWarmChannelPrimer_Prime_PropagatesErrors(t *testing.T) {
 			primer := newPingAndWarmChannelPrimer(testInstanceName, testAppProfile, nil)
 			err = primer.Prime(t.Context(), conn)
 			if got := status.Code(err); got != tc.wantCode {
-				t.Errorf("status.Code(primer.Prime(%s)) = %v (err=%v), want %v", tc.name, got, err, tc.wantCode)
+				t.Fatalf("status.Code(primer.Prime(%s)) = %v (err=%v), want %v", tc.name, got, err, tc.wantCode)
+			}
+			if got := fake.getPingCount(); got != 1 {
+				t.Errorf("PingAndWarm call count = %d, want 1", got)
+			}
+			if got := conn.ipProtocol(); got == "unknown" {
+				t.Errorf("conn.ipProtocol() = %q, want ipv4 or ipv6", got)
 			}
 		})
 	}
