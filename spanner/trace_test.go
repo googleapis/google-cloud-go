@@ -17,13 +17,16 @@ package spanner
 import (
 	"context"
 	"sort"
+	"sync/atomic"
 	"testing"
 	"time"
 
 	"cloud.google.com/go/internal/testutil"
 	"cloud.google.com/go/spanner/apiv1/spannerpb"
 	"cloud.google.com/go/spanner/internal"
+	stestutil "cloud.google.com/go/spanner/internal/testutil"
 	"github.com/google/go-cmp/cmp"
+	"github.com/googleapis/gax-go/v2"
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/sdk/instrumentation"
@@ -51,7 +54,7 @@ func TestTraceSpannerTraceStartEndSpan(t *testing.T) {
 	}
 	newAttrs := attribute.Int("fakeKey", 800)
 
-	ctx, span := startSpan(ctx, spanName, spanStartOpts...)
+	ctx, span := startSpan(ctx, nil, spanName, spanStartOpts...)
 	span.SetAttributes(newAttrs)
 	endSpan(ctx, nil)
 
@@ -74,6 +77,184 @@ func TestTraceSpannerTraceStartEndSpan(t *testing.T) {
 		}
 	}
 	e.Reset()
+}
+
+func TestTraceStartSpanUsesGivenTracer(t *testing.T) {
+	ctx := context.Background()
+	globalExporter := tracetest.NewInMemoryExporter()
+	globalProvider := sdktrace.NewTracerProvider(sdktrace.WithSyncer(globalExporter))
+	defer globalProvider.Shutdown(ctx)
+	otel.SetTracerProvider(globalProvider)
+	origProvider := otel.GetTracerProvider()
+	t.Cleanup(func() { otel.SetTracerProvider(origProvider) })
+	clientExporter := tracetest.NewInMemoryExporter()
+	clientProvider := sdktrace.NewTracerProvider(sdktrace.WithSyncer(clientExporter))
+	defer clientProvider.Shutdown(ctx)
+	ot := &openTelemetryConfig{tracer: clientProvider.Tracer(defaultTracerName)}
+
+	ctx, _ = startSpan(ctx, ot.spanTracer(), "TestSpan")
+	endSpan(ctx, nil)
+
+	if g, w := len(clientExporter.GetSpans()), 1; g != w {
+		t.Fatalf("client span count mismatch\n Got: %v\nWant: %v", g, w)
+	}
+	if g, w := len(globalExporter.GetSpans()), 0; g != w {
+		t.Fatalf("global span count mismatch\n Got: %v\nWant: %v", g, w)
+	}
+}
+
+func TestTraceSpanTracerOfNilConfig(t *testing.T) {
+	var ot *openTelemetryConfig
+	if g := ot.spanTracer(); g != nil {
+		t.Fatalf("tracer mismatch\n Got: %v\nWant: nil", g)
+	}
+}
+
+func TestTraceRowIteratorUsesGivenTracer(t *testing.T) {
+	recorder := tracetest.NewSpanRecorder()
+	provider := sdktrace.NewTracerProvider(sdktrace.WithSpanProcessor(recorder))
+	defer provider.Shutdown(context.Background())
+	recv := &testSliceReceiver{}
+
+	iter := streamWithTransactionCallbacks(
+		context.Background(),
+		nil,
+		&builtinMetricsTracerFactory{},
+		provider.Tracer(defaultTracerName),
+		func(context.Context, []byte, ...gax.CallOption) (streamingReceiver, error) {
+			return recv, nil
+		},
+		nil,
+		func(err error) error { return err },
+		nil,
+		func(time.Time) {},
+		func(error) {},
+		&grpcSpannerClient{nthRequest: new(atomic.Uint32)},
+		true,
+		false,
+		false,
+	)
+	defer iter.Stop()
+
+	started := recorder.Started()
+	if g, w := len(started), 1; g != w {
+		t.Fatalf("started span count mismatch\n Got: %v\nWant: %v", g, w)
+	}
+	if g, w := started[0].Name(), prependPackageName("RowIterator"); g != w {
+		t.Fatalf("span name mismatch\n Got: %v\nWant: %v", g, w)
+	}
+}
+
+func TestTraceClientSpansUseClientTracer(t *testing.T) {
+	ctx := context.Background()
+	_, client, teardown := setupMockedTestServer(t)
+	defer teardown()
+	update := NewStatement(stestutil.UpdateBarSetFoo)
+	mutation := Insert("Foo", []string{"Bar"}, []any{1})
+
+	for _, tc := range []struct {
+		name string
+		run  func()
+		want []string
+	}{
+		{
+			name: "query",
+			run: func() {
+				_ = client.Single().Query(ctx, NewStatement(stestutil.SelectFooFromBar)).Do(func(*Row) error { return nil })
+			},
+			want: []string{"Query", "RowIterator"},
+		},
+		{
+			name: "read",
+			run: func() {
+				_ = client.Single().Read(ctx, "Foo", AllKeys(), []string{"Bar"}).Do(func(*Row) error { return nil })
+			},
+			want: []string{"Read", "RowIterator"},
+		},
+		{
+			name: "read/write transaction",
+			run: func() {
+				_, _ = client.ReadWriteTransaction(ctx, func(ctx context.Context, tx *ReadWriteTransaction) error {
+					if _, err := tx.Update(ctx, update); err != nil {
+						return err
+					}
+					_, err := tx.BatchUpdate(ctx, []Statement{update})
+					return err
+				})
+			},
+			want: []string{"ReadWriteTransaction", "Update", "BatchUpdate"},
+		},
+		{
+			name: "read/write transaction with options",
+			run: func() {
+				_, _ = client.ReadWriteTransactionWithOptions(ctx, func(context.Context, *ReadWriteTransaction) error { return nil }, TransactionOptions{})
+			},
+			want: []string{"ReadWriteTransactionWithOptions"},
+		},
+		{
+			name: "apply",
+			run: func() {
+				_, _ = client.Apply(ctx, []*Mutation{mutation})
+			},
+			want: []string{"Apply"},
+		},
+		{
+			name: "partitioned update",
+			run: func() {
+				_, _ = client.PartitionedUpdate(ctx, update)
+			},
+			want: []string{"PartitionedUpdate"},
+		},
+		{
+			name: "batch write",
+			run: func() {
+				_ = client.BatchWrite(ctx, []*MutationGroup{{Mutations: []*Mutation{mutation}}}).Do(func(*spannerpb.BatchWriteResponse) error { return nil })
+			},
+			want: []string{"BatchWrite", "BatchWriteResponseIterator"},
+		},
+		{
+			name: "create session",
+			run: func() {
+				client.sm.mu.Lock()
+				creation := client.sm.ensureMultiplexedSessionCreationLocked(true)
+				client.sm.mu.Unlock()
+				<-creation.done
+			},
+			want: []string{"CreateSession"},
+		},
+		{
+			name: "batch read",
+			run: func() {
+				txn, err := client.BatchReadOnlyTransaction(ctx, StrongRead())
+				if err != nil {
+					t.Fatal(err)
+				}
+				defer txn.Cleanup(ctx)
+				_ = txn.Execute(ctx, &Partition{qreq: &spannerpb.ExecuteSqlRequest{Sql: stestutil.SelectFooFromBar}}).Do(func(*Row) error { return nil })
+			},
+			want: []string{"RowIterator"},
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			recorder := tracetest.NewSpanRecorder()
+			provider := sdktrace.NewTracerProvider(sdktrace.WithSpanProcessor(recorder))
+			defer provider.Shutdown(ctx)
+			client.otConfig.tracer = provider.Tracer(defaultTracerName)
+			defer func() { client.otConfig.tracer = nil }()
+
+			tc.run()
+
+			started := make(map[string]bool)
+			for _, span := range recorder.Started() {
+				started[span.Name()] = true
+			}
+			for _, name := range tc.want {
+				if !started[prependPackageName(name)] {
+					t.Errorf("span %q was not created with the client tracer, got %v", name, started)
+				}
+			}
+		})
+	}
 }
 
 func createWantSpanStub(spanName string) tracetest.SpanStub {

@@ -321,7 +321,7 @@ func (ro ReadOptions) merge(opts ReadOptions) ReadOptions {
 // ReadWithOptions returns a RowIterator for reading multiple rows from the
 // database. Pass a ReadOptions to modify the read operation.
 func (t *txReadOnly) ReadWithOptions(ctx context.Context, table string, keys KeySet, columns []string, opts *ReadOptions) (ri *RowIterator) {
-	ctx, _ = startSpan(ctx, "Read", t.otConfig.commonTraceStartOptions...)
+	ctx, _ = startSpan(ctx, t.otConfig.spanTracer(), "Read", t.otConfig.commonTraceStartOptions...)
 	defer func() { endSpan(ctx, ri.err) }()
 	var (
 		sh  *sessionHandle
@@ -391,6 +391,7 @@ func (t *txReadOnly) ReadWithOptions(ctx context.Context, table string, keys Key
 		contextWithOutgoingMetadata(ctx, sh.getMetadata(), t.disableRouteToLeader),
 		sh.session.logger,
 		t.sm.sc.metricsTracerFactory,
+		t.otConfig.spanTracer(),
 		func(ctx context.Context, resumeToken []byte, opts ...gax.CallOption) (streamingReceiver, error) {
 			req := &sppb.ReadRequest{
 				Session:             t.sh.getID(),
@@ -760,7 +761,7 @@ func (t *txReadOnly) AnalyzeQuery(ctx context.Context, statement Statement) (*sp
 }
 
 func (t *txReadOnly) query(ctx context.Context, statement Statement, options QueryOptions) (ri *RowIterator) {
-	ctx, _ = startSpan(ctx, "Query", t.otConfig.commonTraceStartOptions...)
+	ctx, _ = startSpan(ctx, t.otConfig.spanTracer(), "Query", t.otConfig.commonTraceStartOptions...)
 	defer func() { endSpan(ctx, ri.err) }()
 	req, sh, err := t.prepareExecuteSQL(ctx, statement, options)
 	if err != nil {
@@ -779,6 +780,7 @@ func (t *txReadOnly) query(ctx context.Context, statement Statement, options Que
 		contextWithOutgoingMetadata(ctx, sh.getMetadata(), t.disableRouteToLeader),
 		sh.session.logger,
 		t.sm.sc.metricsTracerFactory,
+		t.otConfig.spanTracer(),
 		func(ctx context.Context, resumeToken []byte, opts ...gax.CallOption) (streamingReceiver, error) {
 			// The session handle is removed from the transaction when the transaction is committed or rolled back.
 			// This ensures that we return a reasonable error instead of panic if the application tries to use the
@@ -1462,7 +1464,7 @@ func (t *ReadWriteTransaction) UpdateWithOptions(ctx context.Context, stmt State
 }
 
 func (t *ReadWriteTransaction) update(ctx context.Context, stmt Statement, opts QueryOptions) (rowCount int64, err error) {
-	ctx, _ = startSpan(ctx, "Update", t.otConfig.commonTraceStartOptions...)
+	ctx, _ = startSpan(ctx, t.otConfig.spanTracer(), "Update", t.otConfig.commonTraceStartOptions...)
 	defer func() { endSpan(ctx, err) }()
 	req, sh, err := t.prepareExecuteSQL(ctx, stmt, opts)
 	if err != nil {
@@ -1536,7 +1538,7 @@ func (t *ReadWriteTransaction) BatchUpdateWithOptions(ctx context.Context, stmts
 }
 
 func (t *ReadWriteTransaction) batchUpdateWithOptions(ctx context.Context, stmts []Statement, opts QueryOptions) (_ []int64, err error) {
-	ctx, _ = startSpan(ctx, "BatchUpdate", t.otConfig.commonTraceStartOptions...)
+	ctx, _ = startSpan(ctx, t.otConfig.spanTracer(), "BatchUpdate", t.otConfig.commonTraceStartOptions...)
 	defer func() { endSpan(ctx, err) }()
 
 	sh, ts, err := t.acquire(ctx)

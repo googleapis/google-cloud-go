@@ -495,6 +495,9 @@ type openTelemetryConfig struct {
 	releasedSessionsCount       metric.Int64Counter
 	gfeLatency                  metric.Int64Histogram
 	gfeHeaderMissingCount       metric.Int64Counter
+	// tracer creates the spans of the client. The global tracer is used if
+	// tracer is nil.
+	tracer otrace.Tracer
 }
 
 func contextWithOutgoingMetadata(ctx context.Context, md metadata.MD, disableRouteToLeader bool) context.Context {
@@ -730,7 +733,7 @@ func newClientWithConfig(ctx context.Context, database string, config ClientConf
 		return nil, err
 	}
 
-	ctx, _ = startSpan(ctx, "NewClient")
+	ctx, _ = startSpan(ctx, nil, "NewClient")
 	defer func() { endSpan(ctx, err) }()
 
 	// Explicitly disable some gRPC experiments as they are not stable yet.
@@ -1404,7 +1407,7 @@ func checkNestedTxn(ctx context.Context) error {
 // See https://godoc.org/cloud.google.com/go/spanner#ReadWriteTransaction for
 // more details.
 func (c *Client) ReadWriteTransaction(ctx context.Context, f func(context.Context, *ReadWriteTransaction) error) (commitTimestamp time.Time, err error) {
-	ctx, _ = startSpan(ctx, "ReadWriteTransaction", c.otConfig.commonTraceStartOptions...)
+	ctx, _ = startSpan(ctx, c.otConfig.spanTracer(), "ReadWriteTransaction", c.otConfig.commonTraceStartOptions...)
 	defer func() { endSpan(ctx, err) }()
 	resp, err := c.rwTransaction(ctx, f, TransactionOptions{})
 	return resp.CommitTs, err
@@ -1418,7 +1421,7 @@ func (c *Client) ReadWriteTransaction(ctx context.Context, f func(context.Contex
 // See https://godoc.org/cloud.google.com/go/spanner#ReadWriteTransaction for
 // more details.
 func (c *Client) ReadWriteTransactionWithOptions(ctx context.Context, f func(context.Context, *ReadWriteTransaction) error, options TransactionOptions) (resp CommitResponse, err error) {
-	ctx, _ = startSpan(ctx, "ReadWriteTransactionWithOptions", c.otConfig.commonTraceStartOptions...)
+	ctx, _ = startSpan(ctx, c.otConfig.spanTracer(), "ReadWriteTransactionWithOptions", c.otConfig.commonTraceStartOptions...)
 	defer func() { endSpan(ctx, err) }()
 	resp, err = c.rwTransaction(ctx, f, options)
 	return resp, err
@@ -1605,7 +1608,7 @@ func (c *Client) Apply(ctx context.Context, ms []*Mutation, opts ...ApplyOption)
 		opt(ao)
 	}
 
-	ctx, _ = startSpan(ctx, "Apply", c.otConfig.commonTraceStartOptions...)
+	ctx, _ = startSpan(ctx, c.otConfig.spanTracer(), "Apply", c.otConfig.commonTraceStartOptions...)
 	defer func() { endSpan(ctx, err) }()
 
 	if !ao.atLeastOnce {
@@ -1907,7 +1910,7 @@ func (c *Client) BatchWrite(ctx context.Context, mgs []*MutationGroup) *BatchWri
 
 // BatchWriteWithOptions is same as BatchWrite. It accepts additional options to customize the request.
 func (c *Client) BatchWriteWithOptions(ctx context.Context, mgs []*MutationGroup, opts BatchWriteOptions) *BatchWriteResponseIterator {
-	ctx, _ = startSpan(ctx, "BatchWrite", c.otConfig.commonTraceStartOptions...)
+	ctx, _ = startSpan(ctx, c.otConfig.spanTracer(), "BatchWrite", c.otConfig.commonTraceStartOptions...)
 
 	var err error
 	defer func() {
@@ -1949,7 +1952,7 @@ func (c *Client) BatchWriteWithOptions(ctx context.Context, mgs []*MutationGroup
 	// The iterator uses its own context, so that the deferred EndSpan above
 	// ends the BatchWrite span and not the span of the iterator.
 	iterCtx, cancelCause := context.WithCancelCause(ctx)
-	iterCtx, _ = startSpan(iterCtx, "BatchWriteResponseIterator", c.otConfig.commonTraceStartOptions...)
+	iterCtx, _ = startSpan(iterCtx, c.otConfig.spanTracer(), "BatchWriteResponseIterator", c.otConfig.commonTraceStartOptions...)
 	iter := newBatchWriteResponseIterator(iterCtx, mgsPb, rpc, DefaultRetryBackoff)
 	iter.meterTracerFactory = c.metricsTracerFactory
 	iter.release = release

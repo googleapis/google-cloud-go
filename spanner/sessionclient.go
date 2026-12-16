@@ -210,7 +210,7 @@ func (sc *sessionClient) createSession(ctx context.Context) (*session, error) {
 }
 
 func (sc *sessionClient) executeCreateMultiplexedSession(ctx context.Context, client spannerClient, md metadata.MD, consumer sessionConsumer) {
-	ctx, _ = startSpan(ctx, "CreateSession", sc.otConfig.commonTraceStartOptions...)
+	ctx, _ = startSpan(ctx, sc.otConfig.spanTracer(), "CreateSession", sc.otConfig.commonTraceStartOptions...)
 	defer func() { endSpan(ctx, nil) }()
 	trace.TracePrintf(ctx, nil, "Creating a multiplexed session")
 	sc.mu.Lock()

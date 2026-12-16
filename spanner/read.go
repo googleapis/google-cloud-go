@@ -92,6 +92,7 @@ func stream(
 		ctx,
 		logger,
 		meterTracerFactory,
+		nil,
 		rpc,
 		nil,
 		func(err error) error {
@@ -115,6 +116,7 @@ func streamWithTransactionCallbacks(
 	ctx context.Context,
 	logger *log.Logger,
 	meterTracerFactory *builtinMetricsTracerFactory,
+	spanTracer otrace.Tracer,
 	rpc func(ct context.Context, resumeToken []byte, opts ...gax.CallOption) (streamingReceiver, error),
 	setTransactionID func(transactionID),
 	updateTxState func(err error) error,
@@ -128,7 +130,7 @@ func streamWithTransactionCallbacks(
 ) *RowIterator {
 	ctx, cancelCause := context.WithCancelCause(ctx)
 	cancel := func() { cancelCause(errStreamStoppedByReader) }
-	ctx, _ = startSpan(ctx, "RowIterator")
+	ctx, _ = startSpan(ctx, spanTracer, "RowIterator")
 	var vt *vtStream
 	if borrowRows {
 		vt = newVTStream()
