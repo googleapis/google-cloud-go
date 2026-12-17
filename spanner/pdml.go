@@ -45,7 +45,7 @@ func (c *Client) PartitionedUpdateWithOptions(ctx context.Context, statement Sta
 }
 
 func (c *Client) partitionedUpdate(ctx context.Context, statement Statement, options QueryOptions) (count int64, err error) {
-	ctx, _ = startSpan(ctx, c.otConfig.spanTracer(), "PartitionedUpdate", c.otConfig.commonTraceStartOptions...)
+	ctx, _ = c.otConfig.startSpan(ctx, "PartitionedUpdate")
 	defer func() { endSpan(ctx, err) }()
 	if err := checkNestedTxn(ctx); err != nil {
 		return 0, err

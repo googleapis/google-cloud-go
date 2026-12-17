@@ -17,7 +17,7 @@ package spanner
 import (
 	"context"
 	"sort"
-	"sync/atomic"
+	"strings"
 	"testing"
 	"time"
 
@@ -26,7 +26,6 @@ import (
 	"cloud.google.com/go/spanner/internal"
 	stestutil "cloud.google.com/go/spanner/internal/testutil"
 	"github.com/google/go-cmp/cmp"
-	"github.com/googleapis/gax-go/v2"
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/sdk/instrumentation"
@@ -103,52 +102,29 @@ func TestTraceStartSpanUsesGivenTracer(t *testing.T) {
 	}
 }
 
-func TestTraceSpanTracerOfNilConfig(t *testing.T) {
+func TestTraceNilConfig(t *testing.T) {
+	t.Parallel()
 	var ot *openTelemetryConfig
 	if g := ot.spanTracer(); g != nil {
 		t.Fatalf("tracer mismatch\n Got: %v\nWant: nil", g)
 	}
-}
-
-func TestTraceRowIteratorUsesGivenTracer(t *testing.T) {
-	recorder := tracetest.NewSpanRecorder()
-	provider := sdktrace.NewTracerProvider(sdktrace.WithSpanProcessor(recorder))
-	defer provider.Shutdown(context.Background())
-	recv := &testSliceReceiver{}
-
-	iter := streamWithTransactionCallbacks(
-		context.Background(),
-		nil,
-		&builtinMetricsTracerFactory{},
-		provider.Tracer(defaultTracerName),
-		func(context.Context, []byte, ...gax.CallOption) (streamingReceiver, error) {
-			return recv, nil
-		},
-		nil,
-		func(err error) error { return err },
-		nil,
-		func(time.Time) {},
-		func(error) {},
-		&grpcSpannerClient{nthRequest: new(atomic.Uint32)},
-		true,
-		false,
-		false,
-	)
-	defer iter.Stop()
-
-	started := recorder.Started()
-	if g, w := len(started), 1; g != w {
-		t.Fatalf("started span count mismatch\n Got: %v\nWant: %v", g, w)
+	ctx, span := ot.startSpan(context.Background(), "TestSpan")
+	if span == nil {
+		t.Fatal("missing span")
 	}
-	if g, w := started[0].Name(), prependPackageName("RowIterator"); g != w {
-		t.Fatalf("span name mismatch\n Got: %v\nWant: %v", g, w)
-	}
+	endSpan(ctx, nil)
 }
 
 func TestTraceClientSpansUseClientTracer(t *testing.T) {
 	ctx := context.Background()
 	server, client, teardown := setupMockedTestServer(t)
 	defer teardown()
+	globalRecorder := tracetest.NewSpanRecorder()
+	globalProvider := sdktrace.NewTracerProvider(sdktrace.WithSpanProcessor(globalRecorder))
+	defer globalProvider.Shutdown(ctx)
+	origProvider := otel.GetTracerProvider()
+	t.Cleanup(func() { otel.SetTracerProvider(origProvider) })
+	otel.SetTracerProvider(globalProvider)
 	update := NewStatement(stestutil.UpdateBarSetFoo)
 	mutation := Insert("Foo", []string{"Bar"}, []any{1})
 
@@ -267,6 +243,7 @@ func TestTraceClientSpansUseClientTracer(t *testing.T) {
 			defer provider.Shutdown(ctx)
 			client.otConfig.tracer = provider.Tracer(defaultTracerName)
 			defer func() { client.otConfig.tracer = nil }()
+			globalRecorder.Reset()
 
 			tc.run(t)
 
@@ -279,7 +256,49 @@ func TestTraceClientSpansUseClientTracer(t *testing.T) {
 					t.Errorf("span %q was not created with the client tracer, got %v", name, started)
 				}
 			}
+			for _, span := range globalRecorder.Started() {
+				if strings.HasPrefix(span.Name(), gcpClientArtifact+".") {
+					t.Errorf("span %q was created with the global tracer", span.Name())
+				}
+			}
 		})
+	}
+}
+
+func TestTraceClientsUseTheirOwnTracer(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+	var recorders []*tracetest.SpanRecorder
+	var clients []*Client
+	for i := 0; i < 2; i++ {
+		_, client, teardown := setupMockedTestServer(t)
+		defer teardown()
+		recorder := tracetest.NewSpanRecorder()
+		provider := sdktrace.NewTracerProvider(sdktrace.WithSpanProcessor(recorder))
+		defer provider.Shutdown(ctx)
+		client.otConfig.tracer = provider.Tracer(defaultTracerName)
+		recorders = append(recorders, recorder)
+		clients = append(clients, client)
+	}
+
+	for i, client := range clients {
+		for j := 0; j <= i; j++ {
+			if err := client.Single().Query(ctx, NewStatement(stestutil.SelectFooFromBar)).Do(func(*Row) error { return nil }); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+
+	for i, recorder := range recorders {
+		queries := 0
+		for _, span := range recorder.Started() {
+			if span.Name() == prependPackageName("Query") {
+				queries++
+			}
+		}
+		if g, w := queries, i+1; g != w {
+			t.Errorf("query span count of client %d mismatch\n Got: %v\nWant: %v", i, g, w)
+		}
 	}
 }
 

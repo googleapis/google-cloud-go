@@ -77,37 +77,6 @@ func errEarlyReadEnd() error {
 	return spannerErrorf(codes.FailedPrecondition, "read completed with active stream")
 }
 
-// stream is the internal fault tolerant method for streaming data from Cloud
-// Spanner.
-func stream(
-	ctx context.Context,
-	logger *log.Logger,
-	meterTracerFactory *builtinMetricsTracerFactory,
-	rpc func(ct context.Context, resumeToken []byte, opts ...gax.CallOption) (streamingReceiver, error),
-	setTimestamp func(time.Time),
-	release func(error),
-	reqIDProvider requestIDHeaderProvider,
-) *RowIterator {
-	return streamWithTransactionCallbacks(
-		ctx,
-		logger,
-		meterTracerFactory,
-		nil,
-		rpc,
-		nil,
-		func(err error) error {
-			return err
-		},
-		nil,
-		setTimestamp,
-		release,
-		reqIDProvider,
-		true,
-		false,
-		false,
-	)
-}
-
 // streamWithTransactionCallbacks creates a RowIterator for streaming results with
 // transaction-specific callbacks for setting transaction ID, updating state, and precommit tokens.
 // With borrowRows, a client built with the spanner_vtproto build tag decodes the

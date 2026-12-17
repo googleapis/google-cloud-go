@@ -61,6 +61,15 @@ func (ot *openTelemetryConfig) spanTracer() trace.Tracer {
 	return ot.tracer
 }
 
+// startSpan starts a span with the tracer and the common span start options of
+// a client. The global tracer is used if ot is nil.
+func (ot *openTelemetryConfig) startSpan(ctx context.Context, name string) (context.Context, trace.Span) {
+	if ot == nil {
+		return startSpan(ctx, nil, name)
+	}
+	return startSpan(ctx, ot.tracer, name, ot.commonTraceStartOptions...)
+}
+
 // endSpan retrieves the current span from ctx and completes the span.
 // If an error occurs, the error is recorded as an exception span event for this span,
 // and the span status is set in the form of a code and a description.

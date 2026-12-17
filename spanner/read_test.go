@@ -22,6 +22,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -720,6 +721,37 @@ nextTest:
 			t.Errorf("test %d: partialResultSetDecoder.done() = %v", i, got)
 		}
 	}
+}
+
+// stream is the internal fault tolerant method for streaming data from Cloud
+// Spanner.
+func stream(
+	ctx context.Context,
+	logger *log.Logger,
+	meterTracerFactory *builtinMetricsTracerFactory,
+	rpc func(ct context.Context, resumeToken []byte, opts ...gax.CallOption) (streamingReceiver, error),
+	setTimestamp func(time.Time),
+	release func(error),
+	reqIDProvider requestIDHeaderProvider,
+) *RowIterator {
+	return streamWithTransactionCallbacks(
+		ctx,
+		logger,
+		meterTracerFactory,
+		nil,
+		rpc,
+		nil,
+		func(err error) error {
+			return err
+		},
+		nil,
+		setTimestamp,
+		release,
+		reqIDProvider,
+		true,
+		false,
+		false,
+	)
 }
 
 type testSliceReceiver struct {
