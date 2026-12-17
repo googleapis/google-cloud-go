@@ -2892,16 +2892,16 @@ var File_google_cloud_aiplatform_v1_tensorboard_service_proto protoreflect.FileD
 
 const file_google_cloud_aiplatform_v1_tensorboard_service_proto_rawDesc = "" +
 	"\n" +
-	"4google/cloud/aiplatform/v1/tensorboard_service.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a*google/cloud/aiplatform/v1/operation.proto\x1a,google/cloud/aiplatform/v1/tensorboard.proto\x1a1google/cloud/aiplatform/v1/tensorboard_data.proto\x1a7google/cloud/aiplatform/v1/tensorboard_experiment.proto\x1a0google/cloud/aiplatform/v1/tensorboard_run.proto\x1a8google/cloud/aiplatform/v1/tensorboard_time_series.proto\x1a#google/longrunning/operations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\"\xb1\x01\n" +
-	"\x18CreateTensorboardRequest\x12E\n" +
-	"\x06parent\x18\x01 \x01(\tB-\xe0A\x02\xfaA'\n" +
-	"%aiplatform.googleapis.com/TensorboardR\x06parent\x12N\n" +
-	"\vtensorboard\x18\x02 \x01(\v2'.google.cloud.aiplatform.v1.TensorboardB\x03\xe0A\x02R\vtensorboard\"Z\n" +
-	"\x15GetTensorboardRequest\x12A\n" +
-	"\x04name\x18\x01 \x01(\tB-\xe0A\x02\xfaA'\n" +
-	"%aiplatform.googleapis.com/TensorboardR\x04name\"\x88\x02\n" +
-	"\x17ListTensorboardsRequest\x12E\n" +
-	"\x06parent\x18\x01 \x01(\tB-\xe0A\x02\xfaA'\x12%aiplatform.googleapis.com/TensorboardR\x06parent\x12\x16\n" +
+	"4google/cloud/aiplatform/v1/tensorboard_service.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a*google/cloud/aiplatform/v1/operation.proto\x1a,google/cloud/aiplatform/v1/tensorboard.proto\x1a1google/cloud/aiplatform/v1/tensorboard_data.proto\x1a7google/cloud/aiplatform/v1/tensorboard_experiment.proto\x1a0google/cloud/aiplatform/v1/tensorboard_run.proto\x1a8google/cloud/aiplatform/v1/tensorboard_time_series.proto\x1a#google/longrunning/operations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\"\xb3\x01\n" +
+	"\x18CreateTensorboardRequest\x12F\n" +
+	"\x06parent\x18\x01 \x01(\tB.\xe2A\x01\x02\xfaA'\n" +
+	"%aiplatform.googleapis.com/TensorboardR\x06parent\x12O\n" +
+	"\vtensorboard\x18\x02 \x01(\v2'.google.cloud.aiplatform.v1.TensorboardB\x04\xe2A\x01\x02R\vtensorboard\"[\n" +
+	"\x15GetTensorboardRequest\x12B\n" +
+	"\x04name\x18\x01 \x01(\tB.\xe2A\x01\x02\xfaA'\n" +
+	"%aiplatform.googleapis.com/TensorboardR\x04name\"\x89\x02\n" +
+	"\x17ListTensorboardsRequest\x12F\n" +
+	"\x06parent\x18\x01 \x01(\tB.\xe2A\x01\x02\xfaA'\x12%aiplatform.googleapis.com/TensorboardR\x06parent\x12\x16\n" +
 	"\x06filter\x18\x02 \x01(\tR\x06filter\x12\x1b\n" +
 	"\tpage_size\x18\x03 \x01(\x05R\bpageSize\x12\x1d\n" +
 	"\n" +
@@ -2910,16 +2910,16 @@ const file_google_cloud_aiplatform_v1_tensorboard_service_proto_rawDesc = "" +
 	"\tread_mask\x18\x06 \x01(\v2\x1a.google.protobuf.FieldMaskR\breadMask\"\x8f\x01\n" +
 	"\x18ListTensorboardsResponse\x12K\n" +
 	"\ftensorboards\x18\x01 \x03(\v2'.google.cloud.aiplatform.v1.TensorboardR\ftensorboards\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xac\x01\n" +
-	"\x18UpdateTensorboardRequest\x12@\n" +
-	"\vupdate_mask\x18\x01 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x02R\n" +
-	"updateMask\x12N\n" +
-	"\vtensorboard\x18\x02 \x01(\v2'.google.cloud.aiplatform.v1.TensorboardB\x03\xe0A\x02R\vtensorboard\"]\n" +
-	"\x18DeleteTensorboardRequest\x12A\n" +
-	"\x04name\x18\x01 \x01(\tB-\xe0A\x02\xfaA'\n" +
-	"%aiplatform.googleapis.com/TensorboardR\x04name\"n\n" +
-	"\x1bReadTensorboardUsageRequest\x12O\n" +
-	"\vtensorboard\x18\x01 \x01(\tB-\xe0A\x02\xfaA'\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xae\x01\n" +
+	"\x18UpdateTensorboardRequest\x12A\n" +
+	"\vupdate_mask\x18\x01 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x02R\n" +
+	"updateMask\x12O\n" +
+	"\vtensorboard\x18\x02 \x01(\v2'.google.cloud.aiplatform.v1.TensorboardB\x04\xe2A\x01\x02R\vtensorboard\"^\n" +
+	"\x18DeleteTensorboardRequest\x12B\n" +
+	"\x04name\x18\x01 \x01(\tB.\xe2A\x01\x02\xfaA'\n" +
+	"%aiplatform.googleapis.com/TensorboardR\x04name\"o\n" +
+	"\x1bReadTensorboardUsageRequest\x12P\n" +
+	"\vtensorboard\x18\x01 \x01(\tB.\xe2A\x01\x02\xfaA'\n" +
 	"%aiplatform.googleapis.com/TensorboardR\vtensorboard\"\x86\x04\n" +
 	"\x1cReadTensorboardUsageResponse\x12|\n" +
 	"\x12monthly_usage_data\x18\x01 \x03(\v2N.google.cloud.aiplatform.v1.ReadTensorboardUsageResponse.MonthlyUsageDataEntryR\x10monthlyUsageData\x1aM\n" +
@@ -2931,22 +2931,22 @@ const file_google_cloud_aiplatform_v1_tensorboard_service_proto_rawDesc = "" +
 	"\x0fuser_usage_data\x18\x01 \x03(\v2I.google.cloud.aiplatform.v1.ReadTensorboardUsageResponse.PerUserUsageDataR\ruserUsageData\x1a\x8f\x01\n" +
 	"\x15MonthlyUsageDataEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12`\n" +
-	"\x05value\x18\x02 \x01(\v2J.google.cloud.aiplatform.v1.ReadTensorboardUsageResponse.PerMonthUsageDataR\x05value:\x028\x01\"m\n" +
-	"\x1aReadTensorboardSizeRequest\x12O\n" +
-	"\vtensorboard\x18\x01 \x01(\tB-\xe0A\x02\xfaA'\n" +
+	"\x05value\x18\x02 \x01(\v2J.google.cloud.aiplatform.v1.ReadTensorboardUsageResponse.PerMonthUsageDataR\x05value:\x028\x01\"n\n" +
+	"\x1aReadTensorboardSizeRequest\x12P\n" +
+	"\vtensorboard\x18\x01 \x01(\tB.\xe2A\x01\x02\xfaA'\n" +
 	"%aiplatform.googleapis.com/TensorboardR\vtensorboard\"I\n" +
 	"\x1bReadTensorboardSizeResponse\x12*\n" +
-	"\x11storage_size_byte\x18\x01 \x01(\x03R\x0fstorageSizeByte\"\xa0\x02\n" +
-	"\"CreateTensorboardExperimentRequest\x12O\n" +
-	"\x06parent\x18\x01 \x01(\tB7\xe0A\x02\xfaA1\n" +
+	"\x11storage_size_byte\x18\x01 \x01(\x03R\x0fstorageSizeByte\"\xa2\x02\n" +
+	"\"CreateTensorboardExperimentRequest\x12P\n" +
+	"\x06parent\x18\x01 \x01(\tB8\xe2A\x01\x02\xfaA1\n" +
 	"/aiplatform.googleapis.com/TensorboardExperimentR\x06parent\x12h\n" +
-	"\x16tensorboard_experiment\x18\x02 \x01(\v21.google.cloud.aiplatform.v1.TensorboardExperimentR\x15tensorboardExperiment\x12?\n" +
-	"\x19tensorboard_experiment_id\x18\x03 \x01(\tB\x03\xe0A\x02R\x17tensorboardExperimentId\"n\n" +
-	"\x1fGetTensorboardExperimentRequest\x12K\n" +
-	"\x04name\x18\x01 \x01(\tB7\xe0A\x02\xfaA1\n" +
-	"/aiplatform.googleapis.com/TensorboardExperimentR\x04name\"\x9c\x02\n" +
-	"!ListTensorboardExperimentsRequest\x12O\n" +
-	"\x06parent\x18\x01 \x01(\tB7\xe0A\x02\xfaA1\x12/aiplatform.googleapis.com/TensorboardExperimentR\x06parent\x12\x16\n" +
+	"\x16tensorboard_experiment\x18\x02 \x01(\v21.google.cloud.aiplatform.v1.TensorboardExperimentR\x15tensorboardExperiment\x12@\n" +
+	"\x19tensorboard_experiment_id\x18\x03 \x01(\tB\x04\xe2A\x01\x02R\x17tensorboardExperimentId\"o\n" +
+	"\x1fGetTensorboardExperimentRequest\x12L\n" +
+	"\x04name\x18\x01 \x01(\tB8\xe2A\x01\x02\xfaA1\n" +
+	"/aiplatform.googleapis.com/TensorboardExperimentR\x04name\"\x9d\x02\n" +
+	"!ListTensorboardExperimentsRequest\x12P\n" +
+	"\x06parent\x18\x01 \x01(\tB8\xe2A\x01\x02\xfaA1\x12/aiplatform.googleapis.com/TensorboardExperimentR\x06parent\x12\x16\n" +
 	"\x06filter\x18\x02 \x01(\tR\x06filter\x12\x1b\n" +
 	"\tpage_size\x18\x03 \x01(\x05R\bpageSize\x12\x1d\n" +
 	"\n" +
@@ -2955,37 +2955,37 @@ const file_google_cloud_aiplatform_v1_tensorboard_service_proto_rawDesc = "" +
 	"\tread_mask\x18\x06 \x01(\v2\x1a.google.protobuf.FieldMaskR\breadMask\"\xb8\x01\n" +
 	"\"ListTensorboardExperimentsResponse\x12j\n" +
 	"\x17tensorboard_experiments\x18\x01 \x03(\v21.google.cloud.aiplatform.v1.TensorboardExperimentR\x16tensorboardExperiments\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xd5\x01\n" +
-	"\"UpdateTensorboardExperimentRequest\x12@\n" +
-	"\vupdate_mask\x18\x01 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x02R\n" +
-	"updateMask\x12m\n" +
-	"\x16tensorboard_experiment\x18\x02 \x01(\v21.google.cloud.aiplatform.v1.TensorboardExperimentB\x03\xe0A\x02R\x15tensorboardExperiment\"q\n" +
-	"\"DeleteTensorboardExperimentRequest\x12K\n" +
-	"\x04name\x18\x01 \x01(\tB7\xe0A\x02\xfaA1\n" +
-	"/aiplatform.googleapis.com/TensorboardExperimentR\x04name\"\xce\x01\n" +
-	"!BatchCreateTensorboardRunsRequest\x12O\n" +
-	"\x06parent\x18\x01 \x01(\tB7\xe0A\x02\xfaA1\n" +
-	"/aiplatform.googleapis.com/TensorboardExperimentR\x06parent\x12X\n" +
-	"\brequests\x18\x02 \x03(\v27.google.cloud.aiplatform.v1.CreateTensorboardRunRequestB\x03\xe0A\x02R\brequests\"{\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xd7\x01\n" +
+	"\"UpdateTensorboardExperimentRequest\x12A\n" +
+	"\vupdate_mask\x18\x01 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x02R\n" +
+	"updateMask\x12n\n" +
+	"\x16tensorboard_experiment\x18\x02 \x01(\v21.google.cloud.aiplatform.v1.TensorboardExperimentB\x04\xe2A\x01\x02R\x15tensorboardExperiment\"r\n" +
+	"\"DeleteTensorboardExperimentRequest\x12L\n" +
+	"\x04name\x18\x01 \x01(\tB8\xe2A\x01\x02\xfaA1\n" +
+	"/aiplatform.googleapis.com/TensorboardExperimentR\x04name\"\xd0\x01\n" +
+	"!BatchCreateTensorboardRunsRequest\x12P\n" +
+	"\x06parent\x18\x01 \x01(\tB8\xe2A\x01\x02\xfaA1\n" +
+	"/aiplatform.googleapis.com/TensorboardExperimentR\x06parent\x12Y\n" +
+	"\brequests\x18\x02 \x03(\v27.google.cloud.aiplatform.v1.CreateTensorboardRunRequestB\x04\xe2A\x01\x02R\brequests\"{\n" +
 	"\"BatchCreateTensorboardRunsResponse\x12U\n" +
-	"\x10tensorboard_runs\x18\x01 \x03(\v2*.google.cloud.aiplatform.v1.TensorboardRunR\x0ftensorboardRuns\"\xf4\x01\n" +
-	"\x1bCreateTensorboardRunRequest\x12H\n" +
-	"\x06parent\x18\x01 \x01(\tB0\xe0A\x02\xfaA*\n" +
-	"(aiplatform.googleapis.com/TensorboardRunR\x06parent\x12X\n" +
-	"\x0ftensorboard_run\x18\x02 \x01(\v2*.google.cloud.aiplatform.v1.TensorboardRunB\x03\xe0A\x02R\x0etensorboardRun\x121\n" +
-	"\x12tensorboard_run_id\x18\x03 \x01(\tB\x03\xe0A\x02R\x10tensorboardRunId\"`\n" +
-	"\x18GetTensorboardRunRequest\x12D\n" +
-	"\x04name\x18\x01 \x01(\tB0\xe0A\x02\xfaA*\n" +
-	"(aiplatform.googleapis.com/TensorboardRunR\x04name\"\x95\x01\n" +
-	"\x1eReadTensorboardBlobDataRequest\x12X\n" +
-	"\vtime_series\x18\x01 \x01(\tB7\xe0A\x02\xfaA1\n" +
+	"\x10tensorboard_runs\x18\x01 \x03(\v2*.google.cloud.aiplatform.v1.TensorboardRunR\x0ftensorboardRuns\"\xf7\x01\n" +
+	"\x1bCreateTensorboardRunRequest\x12I\n" +
+	"\x06parent\x18\x01 \x01(\tB1\xe2A\x01\x02\xfaA*\n" +
+	"(aiplatform.googleapis.com/TensorboardRunR\x06parent\x12Y\n" +
+	"\x0ftensorboard_run\x18\x02 \x01(\v2*.google.cloud.aiplatform.v1.TensorboardRunB\x04\xe2A\x01\x02R\x0etensorboardRun\x122\n" +
+	"\x12tensorboard_run_id\x18\x03 \x01(\tB\x04\xe2A\x01\x02R\x10tensorboardRunId\"a\n" +
+	"\x18GetTensorboardRunRequest\x12E\n" +
+	"\x04name\x18\x01 \x01(\tB1\xe2A\x01\x02\xfaA*\n" +
+	"(aiplatform.googleapis.com/TensorboardRunR\x04name\"\x96\x01\n" +
+	"\x1eReadTensorboardBlobDataRequest\x12Y\n" +
+	"\vtime_series\x18\x01 \x01(\tB8\xe2A\x01\x02\xfaA1\n" +
 	"/aiplatform.googleapis.com/TensorboardTimeSeriesR\n" +
 	"timeSeries\x12\x19\n" +
 	"\bblob_ids\x18\x02 \x03(\tR\ablobIds\"d\n" +
 	"\x1fReadTensorboardBlobDataResponse\x12A\n" +
-	"\x05blobs\x18\x01 \x03(\v2+.google.cloud.aiplatform.v1.TensorboardBlobR\x05blobs\"\x8e\x02\n" +
-	"\x1aListTensorboardRunsRequest\x12H\n" +
-	"\x06parent\x18\x01 \x01(\tB0\xe0A\x02\xfaA*\x12(aiplatform.googleapis.com/TensorboardRunR\x06parent\x12\x16\n" +
+	"\x05blobs\x18\x01 \x03(\v2+.google.cloud.aiplatform.v1.TensorboardBlobR\x05blobs\"\x8f\x02\n" +
+	"\x1aListTensorboardRunsRequest\x12I\n" +
+	"\x06parent\x18\x01 \x01(\tB1\xe2A\x01\x02\xfaA*\x12(aiplatform.googleapis.com/TensorboardRunR\x06parent\x12\x16\n" +
 	"\x06filter\x18\x02 \x01(\tR\x06filter\x12\x1b\n" +
 	"\tpage_size\x18\x03 \x01(\x05R\bpageSize\x12\x1d\n" +
 	"\n" +
@@ -2994,30 +2994,30 @@ const file_google_cloud_aiplatform_v1_tensorboard_service_proto_rawDesc = "" +
 	"\tread_mask\x18\x06 \x01(\v2\x1a.google.protobuf.FieldMaskR\breadMask\"\x9c\x01\n" +
 	"\x1bListTensorboardRunsResponse\x12U\n" +
 	"\x10tensorboard_runs\x18\x01 \x03(\v2*.google.cloud.aiplatform.v1.TensorboardRunR\x0ftensorboardRuns\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xb9\x01\n" +
-	"\x1bUpdateTensorboardRunRequest\x12@\n" +
-	"\vupdate_mask\x18\x01 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x02R\n" +
-	"updateMask\x12X\n" +
-	"\x0ftensorboard_run\x18\x02 \x01(\v2*.google.cloud.aiplatform.v1.TensorboardRunB\x03\xe0A\x02R\x0etensorboardRun\"c\n" +
-	"\x1bDeleteTensorboardRunRequest\x12D\n" +
-	"\x04name\x18\x01 \x01(\tB0\xe0A\x02\xfaA*\n" +
-	"(aiplatform.googleapis.com/TensorboardRunR\x04name\"\xdb\x01\n" +
-	"'BatchCreateTensorboardTimeSeriesRequest\x12O\n" +
-	"\x06parent\x18\x01 \x01(\tB7\xe0A\x02\xfaA1\n" +
-	"/aiplatform.googleapis.com/TensorboardExperimentR\x06parent\x12_\n" +
-	"\brequests\x18\x02 \x03(\v2>.google.cloud.aiplatform.v1.CreateTensorboardTimeSeriesRequestB\x03\xe0A\x02R\brequests\"\x95\x01\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xbb\x01\n" +
+	"\x1bUpdateTensorboardRunRequest\x12A\n" +
+	"\vupdate_mask\x18\x01 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x02R\n" +
+	"updateMask\x12Y\n" +
+	"\x0ftensorboard_run\x18\x02 \x01(\v2*.google.cloud.aiplatform.v1.TensorboardRunB\x04\xe2A\x01\x02R\x0etensorboardRun\"d\n" +
+	"\x1bDeleteTensorboardRunRequest\x12E\n" +
+	"\x04name\x18\x01 \x01(\tB1\xe2A\x01\x02\xfaA*\n" +
+	"(aiplatform.googleapis.com/TensorboardRunR\x04name\"\xdd\x01\n" +
+	"'BatchCreateTensorboardTimeSeriesRequest\x12P\n" +
+	"\x06parent\x18\x01 \x01(\tB8\xe2A\x01\x02\xfaA1\n" +
+	"/aiplatform.googleapis.com/TensorboardExperimentR\x06parent\x12`\n" +
+	"\brequests\x18\x02 \x03(\v2>.google.cloud.aiplatform.v1.CreateTensorboardTimeSeriesRequestB\x04\xe2A\x01\x02R\brequests\"\x95\x01\n" +
 	"(BatchCreateTensorboardTimeSeriesResponse\x12i\n" +
-	"\x17tensorboard_time_series\x18\x01 \x03(\v21.google.cloud.aiplatform.v1.TensorboardTimeSeriesR\x15tensorboardTimeSeries\"\xa7\x02\n" +
-	"\"CreateTensorboardTimeSeriesRequest\x12O\n" +
-	"\x06parent\x18\x01 \x01(\tB7\xe0A\x02\xfaA1\n" +
-	"/aiplatform.googleapis.com/TensorboardTimeSeriesR\x06parent\x12@\n" +
-	"\x1atensorboard_time_series_id\x18\x03 \x01(\tB\x03\xe0A\x01R\x17tensorboardTimeSeriesId\x12n\n" +
-	"\x17tensorboard_time_series\x18\x02 \x01(\v21.google.cloud.aiplatform.v1.TensorboardTimeSeriesB\x03\xe0A\x02R\x15tensorboardTimeSeries\"n\n" +
-	"\x1fGetTensorboardTimeSeriesRequest\x12K\n" +
-	"\x04name\x18\x01 \x01(\tB7\xe0A\x02\xfaA1\n" +
-	"/aiplatform.googleapis.com/TensorboardTimeSeriesR\x04name\"\x9b\x02\n" +
-	" ListTensorboardTimeSeriesRequest\x12O\n" +
-	"\x06parent\x18\x01 \x01(\tB7\xe0A\x02\xfaA1\x12/aiplatform.googleapis.com/TensorboardTimeSeriesR\x06parent\x12\x16\n" +
+	"\x17tensorboard_time_series\x18\x01 \x03(\v21.google.cloud.aiplatform.v1.TensorboardTimeSeriesR\x15tensorboardTimeSeries\"\xaa\x02\n" +
+	"\"CreateTensorboardTimeSeriesRequest\x12P\n" +
+	"\x06parent\x18\x01 \x01(\tB8\xe2A\x01\x02\xfaA1\n" +
+	"/aiplatform.googleapis.com/TensorboardTimeSeriesR\x06parent\x12A\n" +
+	"\x1atensorboard_time_series_id\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\x17tensorboardTimeSeriesId\x12o\n" +
+	"\x17tensorboard_time_series\x18\x02 \x01(\v21.google.cloud.aiplatform.v1.TensorboardTimeSeriesB\x04\xe2A\x01\x02R\x15tensorboardTimeSeries\"o\n" +
+	"\x1fGetTensorboardTimeSeriesRequest\x12L\n" +
+	"\x04name\x18\x01 \x01(\tB8\xe2A\x01\x02\xfaA1\n" +
+	"/aiplatform.googleapis.com/TensorboardTimeSeriesR\x04name\"\x9c\x02\n" +
+	" ListTensorboardTimeSeriesRequest\x12P\n" +
+	"\x06parent\x18\x01 \x01(\tB8\xe2A\x01\x02\xfaA1\x12/aiplatform.googleapis.com/TensorboardTimeSeriesR\x06parent\x12\x16\n" +
 	"\x06filter\x18\x02 \x01(\tR\x06filter\x12\x1b\n" +
 	"\tpage_size\x18\x03 \x01(\x05R\bpageSize\x12\x1d\n" +
 	"\n" +
@@ -3026,41 +3026,41 @@ const file_google_cloud_aiplatform_v1_tensorboard_service_proto_rawDesc = "" +
 	"\tread_mask\x18\x06 \x01(\v2\x1a.google.protobuf.FieldMaskR\breadMask\"\xb6\x01\n" +
 	"!ListTensorboardTimeSeriesResponse\x12i\n" +
 	"\x17tensorboard_time_series\x18\x01 \x03(\v21.google.cloud.aiplatform.v1.TensorboardTimeSeriesR\x15tensorboardTimeSeries\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xd6\x01\n" +
-	"\"UpdateTensorboardTimeSeriesRequest\x12@\n" +
-	"\vupdate_mask\x18\x01 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x02R\n" +
-	"updateMask\x12n\n" +
-	"\x17tensorboard_time_series\x18\x02 \x01(\v21.google.cloud.aiplatform.v1.TensorboardTimeSeriesB\x03\xe0A\x02R\x15tensorboardTimeSeries\"q\n" +
-	"\"DeleteTensorboardTimeSeriesRequest\x12K\n" +
-	"\x04name\x18\x01 \x01(\tB7\xe0A\x02\xfaA1\n" +
-	"/aiplatform.googleapis.com/TensorboardTimeSeriesR\x04name\"\xd6\x01\n" +
-	")BatchReadTensorboardTimeSeriesDataRequest\x12O\n" +
-	"\vtensorboard\x18\x01 \x01(\tB-\xe0A\x02\xfaA'\n" +
-	"%aiplatform.googleapis.com/TensorboardR\vtensorboard\x12X\n" +
-	"\vtime_series\x18\x02 \x03(\tB7\xe0A\x02\xfaA1\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xd8\x01\n" +
+	"\"UpdateTensorboardTimeSeriesRequest\x12A\n" +
+	"\vupdate_mask\x18\x01 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x02R\n" +
+	"updateMask\x12o\n" +
+	"\x17tensorboard_time_series\x18\x02 \x01(\v21.google.cloud.aiplatform.v1.TensorboardTimeSeriesB\x04\xe2A\x01\x02R\x15tensorboardTimeSeries\"r\n" +
+	"\"DeleteTensorboardTimeSeriesRequest\x12L\n" +
+	"\x04name\x18\x01 \x01(\tB8\xe2A\x01\x02\xfaA1\n" +
+	"/aiplatform.googleapis.com/TensorboardTimeSeriesR\x04name\"\xd8\x01\n" +
+	")BatchReadTensorboardTimeSeriesDataRequest\x12P\n" +
+	"\vtensorboard\x18\x01 \x01(\tB.\xe2A\x01\x02\xfaA'\n" +
+	"%aiplatform.googleapis.com/TensorboardR\vtensorboard\x12Y\n" +
+	"\vtime_series\x18\x02 \x03(\tB8\xe2A\x01\x02\xfaA1\n" +
 	"/aiplatform.googleapis.com/TensorboardTimeSeriesR\n" +
 	"timeSeries\"\x82\x01\n" +
 	"*BatchReadTensorboardTimeSeriesDataResponse\x12T\n" +
-	"\x10time_series_data\x18\x01 \x03(\v2*.google.cloud.aiplatform.v1.TimeSeriesDataR\x0etimeSeriesData\"\xd7\x01\n" +
-	"$ReadTensorboardTimeSeriesDataRequest\x12o\n" +
-	"\x17tensorboard_time_series\x18\x01 \x01(\tB7\xe0A\x02\xfaA1\n" +
+	"\x10time_series_data\x18\x01 \x03(\v2*.google.cloud.aiplatform.v1.TimeSeriesDataR\x0etimeSeriesData\"\xd8\x01\n" +
+	"$ReadTensorboardTimeSeriesDataRequest\x12p\n" +
+	"\x17tensorboard_time_series\x18\x01 \x01(\tB8\xe2A\x01\x02\xfaA1\n" +
 	"/aiplatform.googleapis.com/TensorboardTimeSeriesR\x15tensorboardTimeSeries\x12&\n" +
 	"\x0fmax_data_points\x18\x02 \x01(\x05R\rmaxDataPoints\x12\x16\n" +
 	"\x06filter\x18\x03 \x01(\tR\x06filter\"}\n" +
 	"%ReadTensorboardTimeSeriesDataResponse\x12T\n" +
-	"\x10time_series_data\x18\x01 \x01(\v2*.google.cloud.aiplatform.v1.TimeSeriesDataR\x0etimeSeriesData\"\x8f\x02\n" +
-	"%WriteTensorboardExperimentDataRequest\x12n\n" +
-	"\x16tensorboard_experiment\x18\x01 \x01(\tB7\xe0A\x02\xfaA1\n" +
-	"/aiplatform.googleapis.com/TensorboardExperimentR\x15tensorboardExperiment\x12v\n" +
-	"\x17write_run_data_requests\x18\x02 \x03(\v2:.google.cloud.aiplatform.v1.WriteTensorboardRunDataRequestB\x03\xe0A\x02R\x14writeRunDataRequests\"(\n" +
-	"&WriteTensorboardExperimentDataResponse\"\xd6\x01\n" +
-	"\x1eWriteTensorboardRunDataRequest\x12Y\n" +
-	"\x0ftensorboard_run\x18\x01 \x01(\tB0\xe0A\x02\xfaA*\n" +
-	"(aiplatform.googleapis.com/TensorboardRunR\x0etensorboardRun\x12Y\n" +
-	"\x10time_series_data\x18\x02 \x03(\v2*.google.cloud.aiplatform.v1.TimeSeriesDataB\x03\xe0A\x02R\x0etimeSeriesData\"!\n" +
-	"\x1fWriteTensorboardRunDataResponse\"\x88\x02\n" +
-	"&ExportTensorboardTimeSeriesDataRequest\x12o\n" +
-	"\x17tensorboard_time_series\x18\x01 \x01(\tB7\xe0A\x02\xfaA1\n" +
+	"\x10time_series_data\x18\x01 \x01(\v2*.google.cloud.aiplatform.v1.TimeSeriesDataR\x0etimeSeriesData\"\x91\x02\n" +
+	"%WriteTensorboardExperimentDataRequest\x12o\n" +
+	"\x16tensorboard_experiment\x18\x01 \x01(\tB8\xe2A\x01\x02\xfaA1\n" +
+	"/aiplatform.googleapis.com/TensorboardExperimentR\x15tensorboardExperiment\x12w\n" +
+	"\x17write_run_data_requests\x18\x02 \x03(\v2:.google.cloud.aiplatform.v1.WriteTensorboardRunDataRequestB\x04\xe2A\x01\x02R\x14writeRunDataRequests\"(\n" +
+	"&WriteTensorboardExperimentDataResponse\"\xd8\x01\n" +
+	"\x1eWriteTensorboardRunDataRequest\x12Z\n" +
+	"\x0ftensorboard_run\x18\x01 \x01(\tB1\xe2A\x01\x02\xfaA*\n" +
+	"(aiplatform.googleapis.com/TensorboardRunR\x0etensorboardRun\x12Z\n" +
+	"\x10time_series_data\x18\x02 \x03(\v2*.google.cloud.aiplatform.v1.TimeSeriesDataB\x04\xe2A\x01\x02R\x0etimeSeriesData\"!\n" +
+	"\x1fWriteTensorboardRunDataResponse\"\x89\x02\n" +
+	"&ExportTensorboardTimeSeriesDataRequest\x12p\n" +
+	"\x17tensorboard_time_series\x18\x01 \x01(\tB8\xe2A\x01\x02\xfaA1\n" +
 	"/aiplatform.googleapis.com/TensorboardTimeSeriesR\x15tensorboardTimeSeries\x12\x16\n" +
 	"\x06filter\x18\x02 \x01(\tR\x06filter\x12\x1b\n" +
 	"\tpage_size\x18\x03 \x01(\x05R\bpageSize\x12\x1d\n" +

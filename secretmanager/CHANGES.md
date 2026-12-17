@@ -2,6 +2,13 @@
 
 
 
+## [1.26.0](https://github.com/googleapis/google-cloud-go/compare/secretmanager/v1.25.0...secretmanager/v1.26.0) (2026-12-16)
+
+
+### Features
+
+* **all:** Bump gapic-generator-go to v0.67.1 ([#21174](https://github.com/googleapis/google-cloud-go/issues/21174)) ([1d5c1dd](https://github.com/googleapis/google-cloud-go/commit/1d5c1ddf7ddb3443c14500a552f1cd6c83256a97))
+
 ## [1.25.0](https://github.com/googleapis/google-cloud-go/compare/secretmanager/v1.24.0...secretmanager/v1.25.0) (2026-12-03)
 
 

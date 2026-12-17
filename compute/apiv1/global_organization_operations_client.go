@@ -179,11 +179,11 @@ func NewGlobalOrganizationOperationsRESTClient(ctx context.Context, opts ...opti
 		return nil, err
 	}
 
-	callOpts := defaultGlobalOrganizationOperationsRESTCallOptions()
+	client := GlobalOrganizationOperationsClient{CallOptions: defaultGlobalOrganizationOperationsRESTCallOptions()}
 	c := &globalOrganizationOperationsRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -200,9 +200,9 @@ func NewGlobalOrganizationOperationsRESTClient(ctx context.Context, opts ...opti
 			}),
 		)
 
-		callOpts.Delete = append(callOpts.Delete, gax.WithClientMetrics(metrics))
-		callOpts.Get = append(callOpts.Get, gax.WithClientMetrics(metrics))
-		callOpts.List = append(callOpts.List, gax.WithClientMetrics(metrics))
+		client.CallOptions.Delete = append(client.CallOptions.Delete, gax.WithClientMetrics(metrics))
+		client.CallOptions.Get = append(client.CallOptions.Get, gax.WithClientMetrics(metrics))
+		client.CallOptions.List = append(client.CallOptions.List, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -215,9 +215,9 @@ func NewGlobalOrganizationOperationsRESTClient(ctx context.Context, opts ...opti
 			}),
 		)
 
-		callOpts.Delete = append(callOpts.Delete, gax.WithClientTracing(tracing))
-		callOpts.Get = append(callOpts.Get, gax.WithClientTracing(tracing))
-		callOpts.List = append(callOpts.List, gax.WithClientTracing(tracing))
+		client.CallOptions.Delete = append(client.CallOptions.Delete, gax.WithClientTracing(tracing))
+		client.CallOptions.Get = append(client.CallOptions.Get, gax.WithClientTracing(tracing))
+		client.CallOptions.List = append(client.CallOptions.List, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -231,12 +231,13 @@ func NewGlobalOrganizationOperationsRESTClient(ctx context.Context, opts ...opti
 			}),
 		)
 
-		callOpts.Delete = append(callOpts.Delete, gax.WithClientLogging(logging))
-		callOpts.Get = append(callOpts.Get, gax.WithClientLogging(logging))
-		callOpts.List = append(callOpts.List, gax.WithClientLogging(logging))
+		client.CallOptions.Delete = append(client.CallOptions.Delete, gax.WithClientLogging(logging))
+		client.CallOptions.Get = append(client.CallOptions.Get, gax.WithClientLogging(logging))
+		client.CallOptions.List = append(client.CallOptions.List, gax.WithClientLogging(logging))
 	}
 
-	return &GlobalOrganizationOperationsClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultGlobalOrganizationOperationsRESTClientOptions() []option.ClientOption {
@@ -404,6 +405,11 @@ func (c *globalOrganizationOperationsRESTClient) Get(ctx context.Context, req *c
 // List retrieves a list of Operation resources contained within the specified
 // organization.
 func (c *globalOrganizationOperationsRESTClient) List(ctx context.Context, req *computepb.ListGlobalOrganizationOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.compute.v1.GlobalOrganizationOperations/List")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/compute/v1/locations/global/operations")
+	}
+	opts = append((*c.CallOptions).List[0:len((*c.CallOptions).List):len((*c.CallOptions).List)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -453,6 +459,7 @@ func (c *globalOrganizationOperationsRESTClient) List(ctx context.Context, req *
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "List")

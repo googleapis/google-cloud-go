@@ -334,11 +334,11 @@ func NewDiscussRESTClient(ctx context.Context, opts ...option.ClientOption) (*Di
 		return nil, err
 	}
 
-	callOpts := defaultDiscussRESTCallOptions()
+	client := DiscussClient{CallOptions: defaultDiscussRESTCallOptions()}
 	c := &discussRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -355,10 +355,10 @@ func NewDiscussRESTClient(ctx context.Context, opts ...option.ClientOption) (*Di
 			}),
 		)
 
-		callOpts.GenerateMessage = append(callOpts.GenerateMessage, gax.WithClientMetrics(metrics))
-		callOpts.CountMessageTokens = append(callOpts.CountMessageTokens, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.GenerateMessage = append(client.CallOptions.GenerateMessage, gax.WithClientMetrics(metrics))
+		client.CallOptions.CountMessageTokens = append(client.CallOptions.CountMessageTokens, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -371,10 +371,10 @@ func NewDiscussRESTClient(ctx context.Context, opts ...option.ClientOption) (*Di
 			}),
 		)
 
-		callOpts.GenerateMessage = append(callOpts.GenerateMessage, gax.WithClientTracing(tracing))
-		callOpts.CountMessageTokens = append(callOpts.CountMessageTokens, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.GenerateMessage = append(client.CallOptions.GenerateMessage, gax.WithClientTracing(tracing))
+		client.CallOptions.CountMessageTokens = append(client.CallOptions.CountMessageTokens, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -388,13 +388,14 @@ func NewDiscussRESTClient(ctx context.Context, opts ...option.ClientOption) (*Di
 			}),
 		)
 
-		callOpts.GenerateMessage = append(callOpts.GenerateMessage, gax.WithClientLogging(logging))
-		callOpts.CountMessageTokens = append(callOpts.CountMessageTokens, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
+		client.CallOptions.GenerateMessage = append(client.CallOptions.GenerateMessage, gax.WithClientLogging(logging))
+		client.CallOptions.CountMessageTokens = append(client.CallOptions.CountMessageTokens, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
-	return &DiscussClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultDiscussRESTClientOptions() []option.ClientOption {
@@ -737,6 +738,11 @@ func (c *discussRESTClient) GetOperation(ctx context.Context, req *longrunningpb
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *discussRESTClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{name=tunedModels/*}/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -779,7 +785,10 @@ func (c *discussRESTClient) ListOperations(ctx context.Context, req *longrunning
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -789,6 +798,7 @@ func (c *discussRESTClient) ListOperations(ctx context.Context, req *longrunning
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

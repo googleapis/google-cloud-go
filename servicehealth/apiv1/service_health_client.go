@@ -503,11 +503,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -524,14 +524,14 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.ListEvents = append(callOpts.ListEvents, gax.WithClientMetrics(metrics))
-		callOpts.GetEvent = append(callOpts.GetEvent, gax.WithClientMetrics(metrics))
-		callOpts.ListOrganizationEvents = append(callOpts.ListOrganizationEvents, gax.WithClientMetrics(metrics))
-		callOpts.GetOrganizationEvent = append(callOpts.GetOrganizationEvent, gax.WithClientMetrics(metrics))
-		callOpts.ListOrganizationImpacts = append(callOpts.ListOrganizationImpacts, gax.WithClientMetrics(metrics))
-		callOpts.GetOrganizationImpact = append(callOpts.GetOrganizationImpact, gax.WithClientMetrics(metrics))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientMetrics(metrics))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListEvents = append(client.CallOptions.ListEvents, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetEvent = append(client.CallOptions.GetEvent, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOrganizationEvents = append(client.CallOptions.ListOrganizationEvents, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOrganizationEvent = append(client.CallOptions.GetOrganizationEvent, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOrganizationImpacts = append(client.CallOptions.ListOrganizationImpacts, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOrganizationImpact = append(client.CallOptions.GetOrganizationImpact, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -544,14 +544,14 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.ListEvents = append(callOpts.ListEvents, gax.WithClientTracing(tracing))
-		callOpts.GetEvent = append(callOpts.GetEvent, gax.WithClientTracing(tracing))
-		callOpts.ListOrganizationEvents = append(callOpts.ListOrganizationEvents, gax.WithClientTracing(tracing))
-		callOpts.GetOrganizationEvent = append(callOpts.GetOrganizationEvent, gax.WithClientTracing(tracing))
-		callOpts.ListOrganizationImpacts = append(callOpts.ListOrganizationImpacts, gax.WithClientTracing(tracing))
-		callOpts.GetOrganizationImpact = append(callOpts.GetOrganizationImpact, gax.WithClientTracing(tracing))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientTracing(tracing))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.ListEvents = append(client.CallOptions.ListEvents, gax.WithClientTracing(tracing))
+		client.CallOptions.GetEvent = append(client.CallOptions.GetEvent, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOrganizationEvents = append(client.CallOptions.ListOrganizationEvents, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOrganizationEvent = append(client.CallOptions.GetOrganizationEvent, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOrganizationImpacts = append(client.CallOptions.ListOrganizationImpacts, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOrganizationImpact = append(client.CallOptions.GetOrganizationImpact, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -565,17 +565,18 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.ListEvents = append(callOpts.ListEvents, gax.WithClientLogging(logging))
-		callOpts.GetEvent = append(callOpts.GetEvent, gax.WithClientLogging(logging))
-		callOpts.ListOrganizationEvents = append(callOpts.ListOrganizationEvents, gax.WithClientLogging(logging))
-		callOpts.GetOrganizationEvent = append(callOpts.GetOrganizationEvent, gax.WithClientLogging(logging))
-		callOpts.ListOrganizationImpacts = append(callOpts.ListOrganizationImpacts, gax.WithClientLogging(logging))
-		callOpts.GetOrganizationImpact = append(callOpts.GetOrganizationImpact, gax.WithClientLogging(logging))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientLogging(logging))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.ListEvents = append(client.CallOptions.ListEvents, gax.WithClientLogging(logging))
+		client.CallOptions.GetEvent = append(client.CallOptions.GetEvent, gax.WithClientLogging(logging))
+		client.CallOptions.ListOrganizationEvents = append(client.CallOptions.ListOrganizationEvents, gax.WithClientLogging(logging))
+		client.CallOptions.GetOrganizationEvent = append(client.CallOptions.GetOrganizationEvent, gax.WithClientLogging(logging))
+		client.CallOptions.ListOrganizationImpacts = append(client.CallOptions.ListOrganizationImpacts, gax.WithClientLogging(logging))
+		client.CallOptions.GetOrganizationImpact = append(client.CallOptions.GetOrganizationImpact, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
 	}
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRESTClientOptions() []option.ClientOption {
@@ -897,6 +898,11 @@ func (c *gRPCClient) ListLocations(ctx context.Context, req *locationpb.ListLoca
 
 // ListEvents lists events under a given project and location.
 func (c *restClient) ListEvents(ctx context.Context, req *servicehealthpb.ListEventsRequest, opts ...gax.CallOption) *EventIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.servicehealth.v1.ServiceHealth/ListEvents")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/events")
+	}
+	opts = append((*c.CallOptions).ListEvents[0:len((*c.CallOptions).ListEvents):len((*c.CallOptions).ListEvents)], opts...)
 	it := &EventIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -939,7 +945,10 @@ func (c *restClient) ListEvents(ctx context.Context, req *servicehealthpb.ListEv
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -949,6 +958,7 @@ func (c *restClient) ListEvents(ctx context.Context, req *servicehealthpb.ListEv
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListEvents")
@@ -1045,6 +1055,11 @@ func (c *restClient) GetEvent(ctx context.Context, req *servicehealthpb.GetEvent
 
 // ListOrganizationEvents lists organization events under a given organization and location.
 func (c *restClient) ListOrganizationEvents(ctx context.Context, req *servicehealthpb.ListOrganizationEventsRequest, opts ...gax.CallOption) *OrganizationEventIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.servicehealth.v1.ServiceHealth/ListOrganizationEvents")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=organizations/*/locations/*}/organizationEvents")
+	}
+	opts = append((*c.CallOptions).ListOrganizationEvents[0:len((*c.CallOptions).ListOrganizationEvents):len((*c.CallOptions).ListOrganizationEvents)], opts...)
 	it := &OrganizationEventIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1087,7 +1102,10 @@ func (c *restClient) ListOrganizationEvents(ctx context.Context, req *servicehea
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1097,6 +1115,7 @@ func (c *restClient) ListOrganizationEvents(ctx context.Context, req *servicehea
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOrganizationEvents")
@@ -1195,6 +1214,11 @@ func (c *restClient) GetOrganizationEvent(ctx context.Context, req *servicehealt
 // ListOrganizationImpacts lists assets impacted by organization events under a given organization and
 // location.
 func (c *restClient) ListOrganizationImpacts(ctx context.Context, req *servicehealthpb.ListOrganizationImpactsRequest, opts ...gax.CallOption) *OrganizationImpactIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.servicehealth.v1.ServiceHealth/ListOrganizationImpacts")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=organizations/*/locations/*}/organizationImpacts")
+	}
+	opts = append((*c.CallOptions).ListOrganizationImpacts[0:len((*c.CallOptions).ListOrganizationImpacts):len((*c.CallOptions).ListOrganizationImpacts)], opts...)
 	it := &OrganizationImpactIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1234,7 +1258,10 @@ func (c *restClient) ListOrganizationImpacts(ctx context.Context, req *servicehe
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1244,6 +1271,7 @@ func (c *restClient) ListOrganizationImpacts(ctx context.Context, req *servicehe
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOrganizationImpacts")
@@ -1400,6 +1428,11 @@ func (c *restClient) GetLocation(ctx context.Context, req *locationpb.GetLocatio
 
 // ListLocations lists information about the supported locations for this service.
 func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.location.Locations/ListLocations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*}/locations")
+	}
+	opts = append((*c.CallOptions).ListLocations[0:len((*c.CallOptions).ListLocations):len((*c.CallOptions).ListLocations)], opts...)
 	it := &LocationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1439,7 +1472,10 @@ func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLoca
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1449,6 +1485,7 @@ func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLoca
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListLocations")

@@ -322,11 +322,11 @@ func NewDestinationRESTClient(ctx context.Context, opts ...option.ClientOption) 
 		return nil, err
 	}
 
-	callOpts := defaultDestinationRESTCallOptions()
+	client := DestinationClient{CallOptions: defaultDestinationRESTCallOptions()}
 	c := &destinationRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -343,7 +343,7 @@ func NewDestinationRESTClient(ctx context.Context, opts ...option.ClientOption) 
 			}),
 		)
 
-		callOpts.SearchDestinations = append(callOpts.SearchDestinations, gax.WithClientMetrics(metrics))
+		client.CallOptions.SearchDestinations = append(client.CallOptions.SearchDestinations, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -356,7 +356,7 @@ func NewDestinationRESTClient(ctx context.Context, opts ...option.ClientOption) 
 			}),
 		)
 
-		callOpts.SearchDestinations = append(callOpts.SearchDestinations, gax.WithClientTracing(tracing))
+		client.CallOptions.SearchDestinations = append(client.CallOptions.SearchDestinations, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -370,10 +370,11 @@ func NewDestinationRESTClient(ctx context.Context, opts ...option.ClientOption) 
 			}),
 		)
 
-		callOpts.SearchDestinations = append(callOpts.SearchDestinations, gax.WithClientLogging(logging))
+		client.CallOptions.SearchDestinations = append(client.CallOptions.SearchDestinations, gax.WithClientLogging(logging))
 	}
 
-	return &DestinationClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultDestinationRESTClientOptions() []option.ClientOption {

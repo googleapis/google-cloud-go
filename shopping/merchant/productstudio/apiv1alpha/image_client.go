@@ -379,11 +379,11 @@ func NewImageRESTClient(ctx context.Context, opts ...option.ClientOption) (*Imag
 		return nil, err
 	}
 
-	callOpts := defaultImageRESTCallOptions()
+	client := ImageClient{CallOptions: defaultImageRESTCallOptions()}
 	c := &imageRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -400,9 +400,9 @@ func NewImageRESTClient(ctx context.Context, opts ...option.ClientOption) (*Imag
 			}),
 		)
 
-		callOpts.GenerateProductImageBackground = append(callOpts.GenerateProductImageBackground, gax.WithClientMetrics(metrics))
-		callOpts.RemoveProductImageBackground = append(callOpts.RemoveProductImageBackground, gax.WithClientMetrics(metrics))
-		callOpts.UpscaleProductImage = append(callOpts.UpscaleProductImage, gax.WithClientMetrics(metrics))
+		client.CallOptions.GenerateProductImageBackground = append(client.CallOptions.GenerateProductImageBackground, gax.WithClientMetrics(metrics))
+		client.CallOptions.RemoveProductImageBackground = append(client.CallOptions.RemoveProductImageBackground, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpscaleProductImage = append(client.CallOptions.UpscaleProductImage, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -415,9 +415,9 @@ func NewImageRESTClient(ctx context.Context, opts ...option.ClientOption) (*Imag
 			}),
 		)
 
-		callOpts.GenerateProductImageBackground = append(callOpts.GenerateProductImageBackground, gax.WithClientTracing(tracing))
-		callOpts.RemoveProductImageBackground = append(callOpts.RemoveProductImageBackground, gax.WithClientTracing(tracing))
-		callOpts.UpscaleProductImage = append(callOpts.UpscaleProductImage, gax.WithClientTracing(tracing))
+		client.CallOptions.GenerateProductImageBackground = append(client.CallOptions.GenerateProductImageBackground, gax.WithClientTracing(tracing))
+		client.CallOptions.RemoveProductImageBackground = append(client.CallOptions.RemoveProductImageBackground, gax.WithClientTracing(tracing))
+		client.CallOptions.UpscaleProductImage = append(client.CallOptions.UpscaleProductImage, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -431,12 +431,13 @@ func NewImageRESTClient(ctx context.Context, opts ...option.ClientOption) (*Imag
 			}),
 		)
 
-		callOpts.GenerateProductImageBackground = append(callOpts.GenerateProductImageBackground, gax.WithClientLogging(logging))
-		callOpts.RemoveProductImageBackground = append(callOpts.RemoveProductImageBackground, gax.WithClientLogging(logging))
-		callOpts.UpscaleProductImage = append(callOpts.UpscaleProductImage, gax.WithClientLogging(logging))
+		client.CallOptions.GenerateProductImageBackground = append(client.CallOptions.GenerateProductImageBackground, gax.WithClientLogging(logging))
+		client.CallOptions.RemoveProductImageBackground = append(client.CallOptions.RemoveProductImageBackground, gax.WithClientLogging(logging))
+		client.CallOptions.UpscaleProductImage = append(client.CallOptions.UpscaleProductImage, gax.WithClientLogging(logging))
 	}
 
-	return &ImageClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultImageRESTClientOptions() []option.ClientOption {

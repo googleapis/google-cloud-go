@@ -593,11 +593,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -614,15 +614,15 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.ListApprovalRequests = append(callOpts.ListApprovalRequests, gax.WithClientMetrics(metrics))
-		callOpts.GetApprovalRequest = append(callOpts.GetApprovalRequest, gax.WithClientMetrics(metrics))
-		callOpts.ApproveApprovalRequest = append(callOpts.ApproveApprovalRequest, gax.WithClientMetrics(metrics))
-		callOpts.DismissApprovalRequest = append(callOpts.DismissApprovalRequest, gax.WithClientMetrics(metrics))
-		callOpts.InvalidateApprovalRequest = append(callOpts.InvalidateApprovalRequest, gax.WithClientMetrics(metrics))
-		callOpts.GetAccessApprovalSettings = append(callOpts.GetAccessApprovalSettings, gax.WithClientMetrics(metrics))
-		callOpts.UpdateAccessApprovalSettings = append(callOpts.UpdateAccessApprovalSettings, gax.WithClientMetrics(metrics))
-		callOpts.DeleteAccessApprovalSettings = append(callOpts.DeleteAccessApprovalSettings, gax.WithClientMetrics(metrics))
-		callOpts.GetAccessApprovalServiceAccount = append(callOpts.GetAccessApprovalServiceAccount, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListApprovalRequests = append(client.CallOptions.ListApprovalRequests, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetApprovalRequest = append(client.CallOptions.GetApprovalRequest, gax.WithClientMetrics(metrics))
+		client.CallOptions.ApproveApprovalRequest = append(client.CallOptions.ApproveApprovalRequest, gax.WithClientMetrics(metrics))
+		client.CallOptions.DismissApprovalRequest = append(client.CallOptions.DismissApprovalRequest, gax.WithClientMetrics(metrics))
+		client.CallOptions.InvalidateApprovalRequest = append(client.CallOptions.InvalidateApprovalRequest, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetAccessApprovalSettings = append(client.CallOptions.GetAccessApprovalSettings, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateAccessApprovalSettings = append(client.CallOptions.UpdateAccessApprovalSettings, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteAccessApprovalSettings = append(client.CallOptions.DeleteAccessApprovalSettings, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetAccessApprovalServiceAccount = append(client.CallOptions.GetAccessApprovalServiceAccount, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -635,15 +635,15 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.ListApprovalRequests = append(callOpts.ListApprovalRequests, gax.WithClientTracing(tracing))
-		callOpts.GetApprovalRequest = append(callOpts.GetApprovalRequest, gax.WithClientTracing(tracing))
-		callOpts.ApproveApprovalRequest = append(callOpts.ApproveApprovalRequest, gax.WithClientTracing(tracing))
-		callOpts.DismissApprovalRequest = append(callOpts.DismissApprovalRequest, gax.WithClientTracing(tracing))
-		callOpts.InvalidateApprovalRequest = append(callOpts.InvalidateApprovalRequest, gax.WithClientTracing(tracing))
-		callOpts.GetAccessApprovalSettings = append(callOpts.GetAccessApprovalSettings, gax.WithClientTracing(tracing))
-		callOpts.UpdateAccessApprovalSettings = append(callOpts.UpdateAccessApprovalSettings, gax.WithClientTracing(tracing))
-		callOpts.DeleteAccessApprovalSettings = append(callOpts.DeleteAccessApprovalSettings, gax.WithClientTracing(tracing))
-		callOpts.GetAccessApprovalServiceAccount = append(callOpts.GetAccessApprovalServiceAccount, gax.WithClientTracing(tracing))
+		client.CallOptions.ListApprovalRequests = append(client.CallOptions.ListApprovalRequests, gax.WithClientTracing(tracing))
+		client.CallOptions.GetApprovalRequest = append(client.CallOptions.GetApprovalRequest, gax.WithClientTracing(tracing))
+		client.CallOptions.ApproveApprovalRequest = append(client.CallOptions.ApproveApprovalRequest, gax.WithClientTracing(tracing))
+		client.CallOptions.DismissApprovalRequest = append(client.CallOptions.DismissApprovalRequest, gax.WithClientTracing(tracing))
+		client.CallOptions.InvalidateApprovalRequest = append(client.CallOptions.InvalidateApprovalRequest, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAccessApprovalSettings = append(client.CallOptions.GetAccessApprovalSettings, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateAccessApprovalSettings = append(client.CallOptions.UpdateAccessApprovalSettings, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteAccessApprovalSettings = append(client.CallOptions.DeleteAccessApprovalSettings, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAccessApprovalServiceAccount = append(client.CallOptions.GetAccessApprovalServiceAccount, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -657,18 +657,19 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.ListApprovalRequests = append(callOpts.ListApprovalRequests, gax.WithClientLogging(logging))
-		callOpts.GetApprovalRequest = append(callOpts.GetApprovalRequest, gax.WithClientLogging(logging))
-		callOpts.ApproveApprovalRequest = append(callOpts.ApproveApprovalRequest, gax.WithClientLogging(logging))
-		callOpts.DismissApprovalRequest = append(callOpts.DismissApprovalRequest, gax.WithClientLogging(logging))
-		callOpts.InvalidateApprovalRequest = append(callOpts.InvalidateApprovalRequest, gax.WithClientLogging(logging))
-		callOpts.GetAccessApprovalSettings = append(callOpts.GetAccessApprovalSettings, gax.WithClientLogging(logging))
-		callOpts.UpdateAccessApprovalSettings = append(callOpts.UpdateAccessApprovalSettings, gax.WithClientLogging(logging))
-		callOpts.DeleteAccessApprovalSettings = append(callOpts.DeleteAccessApprovalSettings, gax.WithClientLogging(logging))
-		callOpts.GetAccessApprovalServiceAccount = append(callOpts.GetAccessApprovalServiceAccount, gax.WithClientLogging(logging))
+		client.CallOptions.ListApprovalRequests = append(client.CallOptions.ListApprovalRequests, gax.WithClientLogging(logging))
+		client.CallOptions.GetApprovalRequest = append(client.CallOptions.GetApprovalRequest, gax.WithClientLogging(logging))
+		client.CallOptions.ApproveApprovalRequest = append(client.CallOptions.ApproveApprovalRequest, gax.WithClientLogging(logging))
+		client.CallOptions.DismissApprovalRequest = append(client.CallOptions.DismissApprovalRequest, gax.WithClientLogging(logging))
+		client.CallOptions.InvalidateApprovalRequest = append(client.CallOptions.InvalidateApprovalRequest, gax.WithClientLogging(logging))
+		client.CallOptions.GetAccessApprovalSettings = append(client.CallOptions.GetAccessApprovalSettings, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateAccessApprovalSettings = append(client.CallOptions.UpdateAccessApprovalSettings, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteAccessApprovalSettings = append(client.CallOptions.DeleteAccessApprovalSettings, gax.WithClientLogging(logging))
+		client.CallOptions.GetAccessApprovalServiceAccount = append(client.CallOptions.GetAccessApprovalServiceAccount, gax.WithClientLogging(logging))
 	}
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRESTClientOptions() []option.ClientOption {
@@ -925,6 +926,11 @@ func (c *gRPCClient) GetAccessApprovalServiceAccount(ctx context.Context, req *a
 // Approval requests can be filtered by state (pending, active, dismissed).
 // The order is reverse chronological.
 func (c *restClient) ListApprovalRequests(ctx context.Context, req *accessapprovalpb.ListApprovalRequestsMessage, opts ...gax.CallOption) *ApprovalRequestIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.accessapproval.v1.AccessApproval/ListApprovalRequests")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*}/approvalRequests")
+	}
+	opts = append((*c.CallOptions).ListApprovalRequests[0:len((*c.CallOptions).ListApprovalRequests):len((*c.CallOptions).ListApprovalRequests)], opts...)
 	it := &ApprovalRequestIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -964,7 +970,10 @@ func (c *restClient) ListApprovalRequests(ctx context.Context, req *accessapprov
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -974,6 +983,7 @@ func (c *restClient) ListApprovalRequests(ctx context.Context, req *accessapprov
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListApprovalRequests")
@@ -1448,6 +1458,7 @@ func (c *restClient) DeleteAccessApprovalSettings(ctx context.Context, req *acce
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.accessapproval.v1.AccessApproval/DeleteAccessApprovalSettings")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/accessApprovalSettings}")
 	}
+	opts = append((*c.CallOptions).DeleteAccessApprovalSettings[0:len((*c.CallOptions).DeleteAccessApprovalSettings):len((*c.CallOptions).DeleteAccessApprovalSettings)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path

@@ -527,11 +527,11 @@ func NewPoliciesRESTClient(ctx context.Context, opts ...option.ClientOption) (*P
 		return nil, err
 	}
 
-	callOpts := defaultPoliciesRESTCallOptions()
+	client := PoliciesClient{CallOptions: defaultPoliciesRESTCallOptions()}
 	c := &policiesRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -548,12 +548,12 @@ func NewPoliciesRESTClient(ctx context.Context, opts ...option.ClientOption) (*P
 			}),
 		)
 
-		callOpts.ListPolicies = append(callOpts.ListPolicies, gax.WithClientMetrics(metrics))
-		callOpts.GetPolicy = append(callOpts.GetPolicy, gax.WithClientMetrics(metrics))
-		callOpts.CreatePolicy = append(callOpts.CreatePolicy, gax.WithClientMetrics(metrics))
-		callOpts.UpdatePolicy = append(callOpts.UpdatePolicy, gax.WithClientMetrics(metrics))
-		callOpts.DeletePolicy = append(callOpts.DeletePolicy, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListPolicies = append(client.CallOptions.ListPolicies, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetPolicy = append(client.CallOptions.GetPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreatePolicy = append(client.CallOptions.CreatePolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdatePolicy = append(client.CallOptions.UpdatePolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeletePolicy = append(client.CallOptions.DeletePolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -566,12 +566,12 @@ func NewPoliciesRESTClient(ctx context.Context, opts ...option.ClientOption) (*P
 			}),
 		)
 
-		callOpts.ListPolicies = append(callOpts.ListPolicies, gax.WithClientTracing(tracing))
-		callOpts.GetPolicy = append(callOpts.GetPolicy, gax.WithClientTracing(tracing))
-		callOpts.CreatePolicy = append(callOpts.CreatePolicy, gax.WithClientTracing(tracing))
-		callOpts.UpdatePolicy = append(callOpts.UpdatePolicy, gax.WithClientTracing(tracing))
-		callOpts.DeletePolicy = append(callOpts.DeletePolicy, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListPolicies = append(client.CallOptions.ListPolicies, gax.WithClientTracing(tracing))
+		client.CallOptions.GetPolicy = append(client.CallOptions.GetPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.CreatePolicy = append(client.CallOptions.CreatePolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdatePolicy = append(client.CallOptions.UpdatePolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.DeletePolicy = append(client.CallOptions.DeletePolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -585,12 +585,12 @@ func NewPoliciesRESTClient(ctx context.Context, opts ...option.ClientOption) (*P
 			}),
 		)
 
-		callOpts.ListPolicies = append(callOpts.ListPolicies, gax.WithClientLogging(logging))
-		callOpts.GetPolicy = append(callOpts.GetPolicy, gax.WithClientLogging(logging))
-		callOpts.CreatePolicy = append(callOpts.CreatePolicy, gax.WithClientLogging(logging))
-		callOpts.UpdatePolicy = append(callOpts.UpdatePolicy, gax.WithClientLogging(logging))
-		callOpts.DeletePolicy = append(callOpts.DeletePolicy, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListPolicies = append(client.CallOptions.ListPolicies, gax.WithClientLogging(logging))
+		client.CallOptions.GetPolicy = append(client.CallOptions.GetPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.CreatePolicy = append(client.CallOptions.CreatePolicy, gax.WithClientLogging(logging))
+		client.CallOptions.UpdatePolicy = append(client.CallOptions.UpdatePolicy, gax.WithClientLogging(logging))
+		client.CallOptions.DeletePolicy = append(client.CallOptions.DeletePolicy, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
@@ -604,7 +604,8 @@ func NewPoliciesRESTClient(ctx context.Context, opts ...option.ClientOption) (*P
 	}
 	c.LROClient = &opClient
 
-	return &PoliciesClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultPoliciesRESTClientOptions() []option.ClientOption {
@@ -822,6 +823,11 @@ func (c *policiesGRPCClient) GetOperation(ctx context.Context, req *longrunningp
 // The response lists only policy metadata. In particular, policy rules are
 // omitted.
 func (c *policiesRESTClient) ListPolicies(ctx context.Context, req *iampb.ListPoliciesRequest, opts ...gax.CallOption) *PolicyIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v2.Policies/ListPolicies")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{parent=policies/*/*}")
+	}
+	opts = append((*c.CallOptions).ListPolicies[0:len((*c.CallOptions).ListPolicies):len((*c.CallOptions).ListPolicies)], opts...)
 	it := &PolicyIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -858,7 +864,10 @@ func (c *policiesRESTClient) ListPolicies(ctx context.Context, req *iampb.ListPo
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -868,6 +877,7 @@ func (c *policiesRESTClient) ListPolicies(ctx context.Context, req *iampb.ListPo
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListPolicies")
@@ -1000,6 +1010,7 @@ func (c *policiesRESTClient) CreatePolicy(ctx context.Context, req *iampb.Create
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v2.Policies/CreatePolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{parent=policies/*/*}")
 	}
+	opts = append((*c.CallOptions).CreatePolicy[0:len((*c.CallOptions).CreatePolicy):len((*c.CallOptions).CreatePolicy)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1085,6 +1096,7 @@ func (c *policiesRESTClient) UpdatePolicy(ctx context.Context, req *iampb.Update
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v2.Policies/UpdatePolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{policy.name=policies/*/*/*}")
 	}
+	opts = append((*c.CallOptions).UpdatePolicy[0:len((*c.CallOptions).UpdatePolicy):len((*c.CallOptions).UpdatePolicy)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1154,6 +1166,7 @@ func (c *policiesRESTClient) DeletePolicy(ctx context.Context, req *iampb.Delete
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.iam.v2.Policies/DeletePolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=policies/*/*/*}")
 	}
+	opts = append((*c.CallOptions).DeletePolicy[0:len((*c.CallOptions).DeletePolicy):len((*c.CallOptions).DeletePolicy)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {

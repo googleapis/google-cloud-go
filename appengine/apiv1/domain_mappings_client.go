@@ -416,11 +416,11 @@ func NewDomainMappingsRESTClient(ctx context.Context, opts ...option.ClientOptio
 		return nil, err
 	}
 
-	callOpts := defaultDomainMappingsRESTCallOptions()
+	client := DomainMappingsClient{CallOptions: defaultDomainMappingsRESTCallOptions()}
 	c := &domainMappingsRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -437,11 +437,11 @@ func NewDomainMappingsRESTClient(ctx context.Context, opts ...option.ClientOptio
 			}),
 		)
 
-		callOpts.ListDomainMappings = append(callOpts.ListDomainMappings, gax.WithClientMetrics(metrics))
-		callOpts.GetDomainMapping = append(callOpts.GetDomainMapping, gax.WithClientMetrics(metrics))
-		callOpts.CreateDomainMapping = append(callOpts.CreateDomainMapping, gax.WithClientMetrics(metrics))
-		callOpts.UpdateDomainMapping = append(callOpts.UpdateDomainMapping, gax.WithClientMetrics(metrics))
-		callOpts.DeleteDomainMapping = append(callOpts.DeleteDomainMapping, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListDomainMappings = append(client.CallOptions.ListDomainMappings, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetDomainMapping = append(client.CallOptions.GetDomainMapping, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateDomainMapping = append(client.CallOptions.CreateDomainMapping, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateDomainMapping = append(client.CallOptions.UpdateDomainMapping, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteDomainMapping = append(client.CallOptions.DeleteDomainMapping, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -454,11 +454,11 @@ func NewDomainMappingsRESTClient(ctx context.Context, opts ...option.ClientOptio
 			}),
 		)
 
-		callOpts.ListDomainMappings = append(callOpts.ListDomainMappings, gax.WithClientTracing(tracing))
-		callOpts.GetDomainMapping = append(callOpts.GetDomainMapping, gax.WithClientTracing(tracing))
-		callOpts.CreateDomainMapping = append(callOpts.CreateDomainMapping, gax.WithClientTracing(tracing))
-		callOpts.UpdateDomainMapping = append(callOpts.UpdateDomainMapping, gax.WithClientTracing(tracing))
-		callOpts.DeleteDomainMapping = append(callOpts.DeleteDomainMapping, gax.WithClientTracing(tracing))
+		client.CallOptions.ListDomainMappings = append(client.CallOptions.ListDomainMappings, gax.WithClientTracing(tracing))
+		client.CallOptions.GetDomainMapping = append(client.CallOptions.GetDomainMapping, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateDomainMapping = append(client.CallOptions.CreateDomainMapping, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateDomainMapping = append(client.CallOptions.UpdateDomainMapping, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteDomainMapping = append(client.CallOptions.DeleteDomainMapping, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -472,11 +472,11 @@ func NewDomainMappingsRESTClient(ctx context.Context, opts ...option.ClientOptio
 			}),
 		)
 
-		callOpts.ListDomainMappings = append(callOpts.ListDomainMappings, gax.WithClientLogging(logging))
-		callOpts.GetDomainMapping = append(callOpts.GetDomainMapping, gax.WithClientLogging(logging))
-		callOpts.CreateDomainMapping = append(callOpts.CreateDomainMapping, gax.WithClientLogging(logging))
-		callOpts.UpdateDomainMapping = append(callOpts.UpdateDomainMapping, gax.WithClientLogging(logging))
-		callOpts.DeleteDomainMapping = append(callOpts.DeleteDomainMapping, gax.WithClientLogging(logging))
+		client.CallOptions.ListDomainMappings = append(client.CallOptions.ListDomainMappings, gax.WithClientLogging(logging))
+		client.CallOptions.GetDomainMapping = append(client.CallOptions.GetDomainMapping, gax.WithClientLogging(logging))
+		client.CallOptions.CreateDomainMapping = append(client.CallOptions.CreateDomainMapping, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateDomainMapping = append(client.CallOptions.UpdateDomainMapping, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteDomainMapping = append(client.CallOptions.DeleteDomainMapping, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
@@ -490,7 +490,8 @@ func NewDomainMappingsRESTClient(ctx context.Context, opts ...option.ClientOptio
 	}
 	c.LROClient = &opClient
 
-	return &DomainMappingsClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultDomainMappingsRESTClientOptions() []option.ClientOption {
@@ -683,6 +684,11 @@ func (c *domainMappingsGRPCClient) DeleteDomainMapping(ctx context.Context, req 
 
 // ListDomainMappings lists the domain mappings on an application.
 func (c *domainMappingsRESTClient) ListDomainMappings(ctx context.Context, req *appenginepb.ListDomainMappingsRequest, opts ...gax.CallOption) *DomainMappingIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.appengine.v1.DomainMappings/ListDomainMappings")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=apps/*}/domainMappings")
+	}
+	opts = append((*c.CallOptions).ListDomainMappings[0:len((*c.CallOptions).ListDomainMappings):len((*c.CallOptions).ListDomainMappings)], opts...)
 	it := &DomainMappingIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -719,7 +725,10 @@ func (c *domainMappingsRESTClient) ListDomainMappings(ctx context.Context, req *
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -729,6 +738,7 @@ func (c *domainMappingsRESTClient) ListDomainMappings(ctx context.Context, req *
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListDomainMappings")
@@ -863,6 +873,7 @@ func (c *domainMappingsRESTClient) CreateDomainMapping(ctx context.Context, req 
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.appengine.v1.DomainMappings/CreateDomainMapping")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=apps/*}/domainMappings")
 	}
+	opts = append((*c.CallOptions).CreateDomainMapping[0:len((*c.CallOptions).CreateDomainMapping):len((*c.CallOptions).CreateDomainMapping)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -946,6 +957,7 @@ func (c *domainMappingsRESTClient) UpdateDomainMapping(ctx context.Context, req 
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.appengine.v1.DomainMappings/UpdateDomainMapping")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=apps/*/domainMappings/*}")
 	}
+	opts = append((*c.CallOptions).UpdateDomainMapping[0:len((*c.CallOptions).UpdateDomainMapping):len((*c.CallOptions).UpdateDomainMapping)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1014,6 +1026,7 @@ func (c *domainMappingsRESTClient) DeleteDomainMapping(ctx context.Context, req 
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.appengine.v1.DomainMappings/DeleteDomainMapping")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=apps/*/domainMappings/*}")
 	}
+	opts = append((*c.CallOptions).DeleteDomainMapping[0:len((*c.CallOptions).DeleteDomainMapping):len((*c.CallOptions).DeleteDomainMapping)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {

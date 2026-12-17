@@ -364,11 +364,11 @@ func NewServiceControllerRESTClient(ctx context.Context, opts ...option.ClientOp
 		return nil, err
 	}
 
-	callOpts := defaultServiceControllerRESTCallOptions()
+	client := ServiceControllerClient{CallOptions: defaultServiceControllerRESTCallOptions()}
 	c := &serviceControllerRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -385,8 +385,8 @@ func NewServiceControllerRESTClient(ctx context.Context, opts ...option.ClientOp
 			}),
 		)
 
-		callOpts.Check = append(callOpts.Check, gax.WithClientMetrics(metrics))
-		callOpts.Report = append(callOpts.Report, gax.WithClientMetrics(metrics))
+		client.CallOptions.Check = append(client.CallOptions.Check, gax.WithClientMetrics(metrics))
+		client.CallOptions.Report = append(client.CallOptions.Report, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -399,8 +399,8 @@ func NewServiceControllerRESTClient(ctx context.Context, opts ...option.ClientOp
 			}),
 		)
 
-		callOpts.Check = append(callOpts.Check, gax.WithClientTracing(tracing))
-		callOpts.Report = append(callOpts.Report, gax.WithClientTracing(tracing))
+		client.CallOptions.Check = append(client.CallOptions.Check, gax.WithClientTracing(tracing))
+		client.CallOptions.Report = append(client.CallOptions.Report, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -414,11 +414,12 @@ func NewServiceControllerRESTClient(ctx context.Context, opts ...option.ClientOp
 			}),
 		)
 
-		callOpts.Check = append(callOpts.Check, gax.WithClientLogging(logging))
-		callOpts.Report = append(callOpts.Report, gax.WithClientLogging(logging))
+		client.CallOptions.Check = append(client.CallOptions.Check, gax.WithClientLogging(logging))
+		client.CallOptions.Report = append(client.CallOptions.Report, gax.WithClientLogging(logging))
 	}
 
-	return &ServiceControllerClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultServiceControllerRESTClientOptions() []option.ClientOption {

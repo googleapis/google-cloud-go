@@ -473,36 +473,36 @@ var File_google_cloud_aiplatform_v1_data_foundry_service_proto protoreflect.File
 
 const file_google_cloud_aiplatform_v1_data_foundry_service_proto_rawDesc = "" +
 	"\n" +
-	"5google/cloud/aiplatform/v1/data_foundry_service.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a(google/cloud/aiplatform/v1/content.proto\"\x9d\x03\n" +
+	"5google/cloud/aiplatform/v1/data_foundry_service.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a(google/cloud/aiplatform/v1/content.proto\"\xa1\x03\n" +
 	"\x1cGenerateSyntheticDataRequest\x12`\n" +
-	"\x10task_description\x18\x03 \x01(\v23.google.cloud.aiplatform.v1.TaskDescriptionStrategyH\x00R\x0ftaskDescription\x12E\n" +
-	"\blocation\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
-	"!locations.googleapis.com/LocationR\blocation\x12\x19\n" +
-	"\x05count\x18\x02 \x01(\x05B\x03\xe0A\x02R\x05count\x12^\n" +
-	"\x12output_field_specs\x18\x04 \x03(\v2+.google.cloud.aiplatform.v1.OutputFieldSpecB\x03\xe0A\x02R\x10outputFieldSpecs\x12M\n" +
-	"\bexamples\x18\x05 \x03(\v2,.google.cloud.aiplatform.v1.SyntheticExampleB\x03\xe0A\x01R\bexamplesB\n" +
+	"\x10task_description\x18\x03 \x01(\v23.google.cloud.aiplatform.v1.TaskDescriptionStrategyH\x00R\x0ftaskDescription\x12F\n" +
+	"\blocation\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
+	"!locations.googleapis.com/LocationR\blocation\x12\x1a\n" +
+	"\x05count\x18\x02 \x01(\x05B\x04\xe2A\x01\x02R\x05count\x12_\n" +
+	"\x12output_field_specs\x18\x04 \x03(\v2+.google.cloud.aiplatform.v1.OutputFieldSpecB\x04\xe2A\x01\x02R\x10outputFieldSpecs\x12N\n" +
+	"\bexamples\x18\x05 \x03(\v2,.google.cloud.aiplatform.v1.SyntheticExampleB\x04\xe2A\x01\x01R\bexamplesB\n" +
 	"\n" +
-	"\bstrategy\"x\n" +
-	"\x0eSyntheticField\x12\"\n" +
+	"\bstrategy\"z\n" +
+	"\x0eSyntheticField\x12#\n" +
 	"\n" +
-	"field_name\x18\x01 \x01(\tB\x03\xe0A\x01R\tfieldName\x12B\n" +
-	"\acontent\x18\x02 \x01(\v2#.google.cloud.aiplatform.v1.ContentB\x03\xe0A\x02R\acontent\"[\n" +
-	"\x10SyntheticExample\x12G\n" +
-	"\x06fields\x18\x01 \x03(\v2*.google.cloud.aiplatform.v1.SyntheticFieldB\x03\xe0A\x02R\x06fields\"\x87\x02\n" +
-	"\x0fOutputFieldSpec\x12\"\n" +
+	"field_name\x18\x01 \x01(\tB\x04\xe2A\x01\x01R\tfieldName\x12C\n" +
+	"\acontent\x18\x02 \x01(\v2#.google.cloud.aiplatform.v1.ContentB\x04\xe2A\x01\x02R\acontent\"\\\n" +
+	"\x10SyntheticExample\x12H\n" +
+	"\x06fields\x18\x01 \x03(\v2*.google.cloud.aiplatform.v1.SyntheticFieldB\x04\xe2A\x01\x02R\x06fields\"\x8a\x02\n" +
+	"\x0fOutputFieldSpec\x12#\n" +
 	"\n" +
-	"field_name\x18\x01 \x01(\tB\x03\xe0A\x02R\tfieldName\x12\x1f\n" +
-	"\bguidance\x18\x02 \x01(\tB\x03\xe0A\x01R\bguidance\x12Y\n" +
+	"field_name\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\tfieldName\x12 \n" +
+	"\bguidance\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\bguidance\x12Z\n" +
 	"\n" +
-	"field_type\x18\x03 \x01(\x0e25.google.cloud.aiplatform.v1.OutputFieldSpec.FieldTypeB\x03\xe0A\x01R\tfieldType\"T\n" +
+	"field_type\x18\x03 \x01(\x0e25.google.cloud.aiplatform.v1.OutputFieldSpec.FieldTypeB\x04\xe2A\x01\x01R\tfieldType\"T\n" +
 	"\tFieldType\x12\x1a\n" +
 	"\x16FIELD_TYPE_UNSPECIFIED\x10\x00\x12\v\n" +
 	"\aCONTENT\x10\x01\x12\b\n" +
 	"\x04TEXT\x10\x02\x12\t\n" +
 	"\x05IMAGE\x10\x03\x12\t\n" +
-	"\x05AUDIO\x10\x04\"I\n" +
-	"\x17TaskDescriptionStrategy\x12.\n" +
-	"\x10task_description\x18\x01 \x01(\tB\x03\xe0A\x02R\x0ftaskDescription\"|\n" +
+	"\x05AUDIO\x10\x04\"J\n" +
+	"\x17TaskDescriptionStrategy\x12/\n" +
+	"\x10task_description\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x0ftaskDescription\"|\n" +
 	"\x1dGenerateSyntheticDataResponse\x12[\n" +
 	"\x12synthetic_examples\x18\x01 \x03(\v2,.google.cloud.aiplatform.v1.SyntheticExampleR\x11syntheticExamples2\xba\x02\n" +
 	"\x12DataFoundryService\x12\xd4\x01\n" +

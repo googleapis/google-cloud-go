@@ -306,11 +306,11 @@ func NewOrderTrackingSignalsRESTClient(ctx context.Context, opts ...option.Clien
 		return nil, err
 	}
 
-	callOpts := defaultOrderTrackingSignalsRESTCallOptions()
+	client := OrderTrackingSignalsClient{CallOptions: defaultOrderTrackingSignalsRESTCallOptions()}
 	c := &orderTrackingSignalsRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -327,7 +327,7 @@ func NewOrderTrackingSignalsRESTClient(ctx context.Context, opts ...option.Clien
 			}),
 		)
 
-		callOpts.CreateOrderTrackingSignal = append(callOpts.CreateOrderTrackingSignal, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateOrderTrackingSignal = append(client.CallOptions.CreateOrderTrackingSignal, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -340,7 +340,7 @@ func NewOrderTrackingSignalsRESTClient(ctx context.Context, opts ...option.Clien
 			}),
 		)
 
-		callOpts.CreateOrderTrackingSignal = append(callOpts.CreateOrderTrackingSignal, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateOrderTrackingSignal = append(client.CallOptions.CreateOrderTrackingSignal, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -354,10 +354,11 @@ func NewOrderTrackingSignalsRESTClient(ctx context.Context, opts ...option.Clien
 			}),
 		)
 
-		callOpts.CreateOrderTrackingSignal = append(callOpts.CreateOrderTrackingSignal, gax.WithClientLogging(logging))
+		client.CallOptions.CreateOrderTrackingSignal = append(client.CallOptions.CreateOrderTrackingSignal, gax.WithClientLogging(logging))
 	}
 
-	return &OrderTrackingSignalsClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultOrderTrackingSignalsRESTClientOptions() []option.ClientOption {

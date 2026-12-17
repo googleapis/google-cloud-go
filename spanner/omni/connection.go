@@ -217,9 +217,12 @@ func (requireTransportSecurity) RequireTransportSecurity() bool {
 // returned TokenSource directly to a gRPC client must also use a
 // PrivacyAndIntegrity channel so bearer tokens are not sent in cleartext.
 func NewTokenSource(ctx context.Context, username string, password []byte, opts []option.ClientOption) oauth2.TokenSource {
-	tsOpts := make([]option.ClientOption, 0, len(opts)+2)
+	tsOpts := make([]option.ClientOption, 0, len(opts)+3)
 	tsOpts = append(tsOpts, option.WithoutAuthentication())
 	tsOpts = append(tsOpts, opts...)
+	// Force a single connection when dialing a fresh pool for OPAQUE login even
+	// if the caller configured a larger gRPC connection pool size.
+	tsOpts = append(tsOpts, option.WithGRPCConnectionPool(1))
 	tsOpts = append(tsOpts, option.WithGRPCDialOption(grpc.WithPerRPCCredentials(requireTransportSecurity{})))
 	return &omniTokenSource{
 		ctx:            ctx,
@@ -248,15 +251,18 @@ func (ts *omniTokenSource) Token() (*oauth2.Token, error) {
 	// Add x-goog-api-client header to satisfy headers_enforcer in tests
 	ctx = metadata.AppendToOutgoingContext(ctx, "x-goog-api-client", "gl-go/1.22 grpc/")
 
-	cc, err := gtransport.Dial(ctx, ts.opts...)
+	// Use DialPool so caller-supplied WithGRPCConn and WithConnPool are honored
+	// across both legacy and new-auth paths, and custom ConnPools whose Conn()
+	// returns nil work via grpc.ClientConnInterface.
+	pool, err := gtransport.DialPool(ctx, ts.opts...)
 	if err != nil {
 		return nil, fmt.Errorf("failed to dial spanner omni: %w", err)
 	}
 	if !ts.usesCustomConn {
-		defer cc.Close()
+		defer pool.Close()
 	}
 
-	client := NewLoginServiceClient(cc)
+	client := NewLoginServiceClient(pool)
 
 	// Attach the transport-security guard as a call option as well so pre-dialed
 	// connections (WithGRPCConn/WithConnPool) fail closed before sending headers.

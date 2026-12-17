@@ -311,11 +311,11 @@ func NewSqlConnectRESTClient(ctx context.Context, opts ...option.ClientOption) (
 		return nil, err
 	}
 
-	callOpts := defaultSqlConnectRESTCallOptions()
+	client := SqlConnectClient{CallOptions: defaultSqlConnectRESTCallOptions()}
 	c := &sqlConnectRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -332,9 +332,9 @@ func NewSqlConnectRESTClient(ctx context.Context, opts ...option.ClientOption) (
 			}),
 		)
 
-		callOpts.GetConnectSettings = append(callOpts.GetConnectSettings, gax.WithClientMetrics(metrics))
-		callOpts.ResolveConnectSettings = append(callOpts.ResolveConnectSettings, gax.WithClientMetrics(metrics))
-		callOpts.GenerateEphemeralCert = append(callOpts.GenerateEphemeralCert, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetConnectSettings = append(client.CallOptions.GetConnectSettings, gax.WithClientMetrics(metrics))
+		client.CallOptions.ResolveConnectSettings = append(client.CallOptions.ResolveConnectSettings, gax.WithClientMetrics(metrics))
+		client.CallOptions.GenerateEphemeralCert = append(client.CallOptions.GenerateEphemeralCert, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -347,9 +347,9 @@ func NewSqlConnectRESTClient(ctx context.Context, opts ...option.ClientOption) (
 			}),
 		)
 
-		callOpts.GetConnectSettings = append(callOpts.GetConnectSettings, gax.WithClientTracing(tracing))
-		callOpts.ResolveConnectSettings = append(callOpts.ResolveConnectSettings, gax.WithClientTracing(tracing))
-		callOpts.GenerateEphemeralCert = append(callOpts.GenerateEphemeralCert, gax.WithClientTracing(tracing))
+		client.CallOptions.GetConnectSettings = append(client.CallOptions.GetConnectSettings, gax.WithClientTracing(tracing))
+		client.CallOptions.ResolveConnectSettings = append(client.CallOptions.ResolveConnectSettings, gax.WithClientTracing(tracing))
+		client.CallOptions.GenerateEphemeralCert = append(client.CallOptions.GenerateEphemeralCert, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -363,12 +363,13 @@ func NewSqlConnectRESTClient(ctx context.Context, opts ...option.ClientOption) (
 			}),
 		)
 
-		callOpts.GetConnectSettings = append(callOpts.GetConnectSettings, gax.WithClientLogging(logging))
-		callOpts.ResolveConnectSettings = append(callOpts.ResolveConnectSettings, gax.WithClientLogging(logging))
-		callOpts.GenerateEphemeralCert = append(callOpts.GenerateEphemeralCert, gax.WithClientLogging(logging))
+		client.CallOptions.GetConnectSettings = append(client.CallOptions.GetConnectSettings, gax.WithClientLogging(logging))
+		client.CallOptions.ResolveConnectSettings = append(client.CallOptions.ResolveConnectSettings, gax.WithClientLogging(logging))
+		client.CallOptions.GenerateEphemeralCert = append(client.CallOptions.GenerateEphemeralCert, gax.WithClientLogging(logging))
 	}
 
-	return &SqlConnectClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultSqlConnectRESTClientOptions() []option.ClientOption {

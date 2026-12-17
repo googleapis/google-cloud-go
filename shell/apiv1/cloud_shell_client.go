@@ -465,11 +465,11 @@ func NewCloudShellRESTClient(ctx context.Context, opts ...option.ClientOption) (
 		return nil, err
 	}
 
-	callOpts := defaultCloudShellRESTCallOptions()
+	client := CloudShellClient{CallOptions: defaultCloudShellRESTCallOptions()}
 	c := &cloudShellRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -486,11 +486,11 @@ func NewCloudShellRESTClient(ctx context.Context, opts ...option.ClientOption) (
 			}),
 		)
 
-		callOpts.GetEnvironment = append(callOpts.GetEnvironment, gax.WithClientMetrics(metrics))
-		callOpts.StartEnvironment = append(callOpts.StartEnvironment, gax.WithClientMetrics(metrics))
-		callOpts.AuthorizeEnvironment = append(callOpts.AuthorizeEnvironment, gax.WithClientMetrics(metrics))
-		callOpts.AddPublicKey = append(callOpts.AddPublicKey, gax.WithClientMetrics(metrics))
-		callOpts.RemovePublicKey = append(callOpts.RemovePublicKey, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetEnvironment = append(client.CallOptions.GetEnvironment, gax.WithClientMetrics(metrics))
+		client.CallOptions.StartEnvironment = append(client.CallOptions.StartEnvironment, gax.WithClientMetrics(metrics))
+		client.CallOptions.AuthorizeEnvironment = append(client.CallOptions.AuthorizeEnvironment, gax.WithClientMetrics(metrics))
+		client.CallOptions.AddPublicKey = append(client.CallOptions.AddPublicKey, gax.WithClientMetrics(metrics))
+		client.CallOptions.RemovePublicKey = append(client.CallOptions.RemovePublicKey, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -503,11 +503,11 @@ func NewCloudShellRESTClient(ctx context.Context, opts ...option.ClientOption) (
 			}),
 		)
 
-		callOpts.GetEnvironment = append(callOpts.GetEnvironment, gax.WithClientTracing(tracing))
-		callOpts.StartEnvironment = append(callOpts.StartEnvironment, gax.WithClientTracing(tracing))
-		callOpts.AuthorizeEnvironment = append(callOpts.AuthorizeEnvironment, gax.WithClientTracing(tracing))
-		callOpts.AddPublicKey = append(callOpts.AddPublicKey, gax.WithClientTracing(tracing))
-		callOpts.RemovePublicKey = append(callOpts.RemovePublicKey, gax.WithClientTracing(tracing))
+		client.CallOptions.GetEnvironment = append(client.CallOptions.GetEnvironment, gax.WithClientTracing(tracing))
+		client.CallOptions.StartEnvironment = append(client.CallOptions.StartEnvironment, gax.WithClientTracing(tracing))
+		client.CallOptions.AuthorizeEnvironment = append(client.CallOptions.AuthorizeEnvironment, gax.WithClientTracing(tracing))
+		client.CallOptions.AddPublicKey = append(client.CallOptions.AddPublicKey, gax.WithClientTracing(tracing))
+		client.CallOptions.RemovePublicKey = append(client.CallOptions.RemovePublicKey, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -521,11 +521,11 @@ func NewCloudShellRESTClient(ctx context.Context, opts ...option.ClientOption) (
 			}),
 		)
 
-		callOpts.GetEnvironment = append(callOpts.GetEnvironment, gax.WithClientLogging(logging))
-		callOpts.StartEnvironment = append(callOpts.StartEnvironment, gax.WithClientLogging(logging))
-		callOpts.AuthorizeEnvironment = append(callOpts.AuthorizeEnvironment, gax.WithClientLogging(logging))
-		callOpts.AddPublicKey = append(callOpts.AddPublicKey, gax.WithClientLogging(logging))
-		callOpts.RemovePublicKey = append(callOpts.RemovePublicKey, gax.WithClientLogging(logging))
+		client.CallOptions.GetEnvironment = append(client.CallOptions.GetEnvironment, gax.WithClientLogging(logging))
+		client.CallOptions.StartEnvironment = append(client.CallOptions.StartEnvironment, gax.WithClientLogging(logging))
+		client.CallOptions.AuthorizeEnvironment = append(client.CallOptions.AuthorizeEnvironment, gax.WithClientLogging(logging))
+		client.CallOptions.AddPublicKey = append(client.CallOptions.AddPublicKey, gax.WithClientLogging(logging))
+		client.CallOptions.RemovePublicKey = append(client.CallOptions.RemovePublicKey, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
@@ -539,7 +539,8 @@ func NewCloudShellRESTClient(ctx context.Context, opts ...option.ClientOption) (
 	}
 	c.LROClient = &opClient
 
-	return &CloudShellClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultCloudShellRESTClientOptions() []option.ClientOption {
@@ -806,6 +807,7 @@ func (c *cloudShellRESTClient) StartEnvironment(ctx context.Context, req *shellp
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.shell.v1.CloudShellService/StartEnvironment")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=users/*/environments/*}:start")
 	}
+	opts = append((*c.CallOptions).StartEnvironment[0:len((*c.CallOptions).StartEnvironment):len((*c.CallOptions).StartEnvironment)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -881,6 +883,7 @@ func (c *cloudShellRESTClient) AuthorizeEnvironment(ctx context.Context, req *sh
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.shell.v1.CloudShellService/AuthorizeEnvironment")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=users/*/environments/*}:authorize")
 	}
+	opts = append((*c.CallOptions).AuthorizeEnvironment[0:len((*c.CallOptions).AuthorizeEnvironment):len((*c.CallOptions).AuthorizeEnvironment)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -955,6 +958,7 @@ func (c *cloudShellRESTClient) AddPublicKey(ctx context.Context, req *shellpb.Ad
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.shell.v1.CloudShellService/AddPublicKey")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{environment=users/*/environments/*}:addPublicKey")
 	}
+	opts = append((*c.CallOptions).AddPublicKey[0:len((*c.CallOptions).AddPublicKey):len((*c.CallOptions).AddPublicKey)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1030,6 +1034,7 @@ func (c *cloudShellRESTClient) RemovePublicKey(ctx context.Context, req *shellpb
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.shell.v1.CloudShellService/RemovePublicKey")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{environment=users/*/environments/*}:removePublicKey")
 	}
+	opts = append((*c.CallOptions).RemovePublicKey[0:len((*c.CallOptions).RemovePublicKey):len((*c.CallOptions).RemovePublicKey)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {

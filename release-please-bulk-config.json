@@ -92,7 +92,19 @@
       ]
     },
     "aiplatform": {
-      "component": "aiplatform"
+      "component": "aiplatform",
+      "extra-files": [
+        {
+          "jsonpath": "$.clientLibrary.version",
+          "path": "examples/apiv1/snippet_metadata.google.cloud.aiplatform.v1.json",
+          "type": "json"
+        },
+        {
+          "jsonpath": "$.clientLibrary.version",
+          "path": "examples/apiv1beta1/snippet_metadata.google.cloud.aiplatform.v1beta1.json",
+          "type": "json"
+        }
+      ]
     },
     "alloydb": {
       "component": "alloydb",
@@ -1730,21 +1742,6 @@
         {
           "jsonpath": "$.clientLibrary.version",
           "path": "examples/apiv1beta/snippet_metadata.google.cloud.oslogin.v1beta.json",
-          "type": "json"
-        }
-      ]
-    },
-    "parallelstore": {
-      "component": "parallelstore",
-      "extra-files": [
-        {
-          "jsonpath": "$.clientLibrary.version",
-          "path": "examples/apiv1/snippet_metadata.google.cloud.parallelstore.v1.json",
-          "type": "json"
-        },
-        {
-          "jsonpath": "$.clientLibrary.version",
-          "path": "examples/apiv1beta/snippet_metadata.google.cloud.parallelstore.v1beta.json",
           "type": "json"
         }
       ]

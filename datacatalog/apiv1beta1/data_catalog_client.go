@@ -1527,11 +1527,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -1548,34 +1548,34 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.SearchCatalog = append(callOpts.SearchCatalog, gax.WithClientMetrics(metrics))
-		callOpts.CreateEntryGroup = append(callOpts.CreateEntryGroup, gax.WithClientMetrics(metrics))
-		callOpts.UpdateEntryGroup = append(callOpts.UpdateEntryGroup, gax.WithClientMetrics(metrics))
-		callOpts.GetEntryGroup = append(callOpts.GetEntryGroup, gax.WithClientMetrics(metrics))
-		callOpts.DeleteEntryGroup = append(callOpts.DeleteEntryGroup, gax.WithClientMetrics(metrics))
-		callOpts.ListEntryGroups = append(callOpts.ListEntryGroups, gax.WithClientMetrics(metrics))
-		callOpts.CreateEntry = append(callOpts.CreateEntry, gax.WithClientMetrics(metrics))
-		callOpts.UpdateEntry = append(callOpts.UpdateEntry, gax.WithClientMetrics(metrics))
-		callOpts.DeleteEntry = append(callOpts.DeleteEntry, gax.WithClientMetrics(metrics))
-		callOpts.GetEntry = append(callOpts.GetEntry, gax.WithClientMetrics(metrics))
-		callOpts.LookupEntry = append(callOpts.LookupEntry, gax.WithClientMetrics(metrics))
-		callOpts.ListEntries = append(callOpts.ListEntries, gax.WithClientMetrics(metrics))
-		callOpts.CreateTagTemplate = append(callOpts.CreateTagTemplate, gax.WithClientMetrics(metrics))
-		callOpts.GetTagTemplate = append(callOpts.GetTagTemplate, gax.WithClientMetrics(metrics))
-		callOpts.UpdateTagTemplate = append(callOpts.UpdateTagTemplate, gax.WithClientMetrics(metrics))
-		callOpts.DeleteTagTemplate = append(callOpts.DeleteTagTemplate, gax.WithClientMetrics(metrics))
-		callOpts.CreateTagTemplateField = append(callOpts.CreateTagTemplateField, gax.WithClientMetrics(metrics))
-		callOpts.UpdateTagTemplateField = append(callOpts.UpdateTagTemplateField, gax.WithClientMetrics(metrics))
-		callOpts.RenameTagTemplateField = append(callOpts.RenameTagTemplateField, gax.WithClientMetrics(metrics))
-		callOpts.RenameTagTemplateFieldEnumValue = append(callOpts.RenameTagTemplateFieldEnumValue, gax.WithClientMetrics(metrics))
-		callOpts.DeleteTagTemplateField = append(callOpts.DeleteTagTemplateField, gax.WithClientMetrics(metrics))
-		callOpts.CreateTag = append(callOpts.CreateTag, gax.WithClientMetrics(metrics))
-		callOpts.UpdateTag = append(callOpts.UpdateTag, gax.WithClientMetrics(metrics))
-		callOpts.DeleteTag = append(callOpts.DeleteTag, gax.WithClientMetrics(metrics))
-		callOpts.ListTags = append(callOpts.ListTags, gax.WithClientMetrics(metrics))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientMetrics(metrics))
+		client.CallOptions.SearchCatalog = append(client.CallOptions.SearchCatalog, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateEntryGroup = append(client.CallOptions.CreateEntryGroup, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateEntryGroup = append(client.CallOptions.UpdateEntryGroup, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetEntryGroup = append(client.CallOptions.GetEntryGroup, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteEntryGroup = append(client.CallOptions.DeleteEntryGroup, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListEntryGroups = append(client.CallOptions.ListEntryGroups, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateEntry = append(client.CallOptions.CreateEntry, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateEntry = append(client.CallOptions.UpdateEntry, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteEntry = append(client.CallOptions.DeleteEntry, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetEntry = append(client.CallOptions.GetEntry, gax.WithClientMetrics(metrics))
+		client.CallOptions.LookupEntry = append(client.CallOptions.LookupEntry, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListEntries = append(client.CallOptions.ListEntries, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateTagTemplate = append(client.CallOptions.CreateTagTemplate, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetTagTemplate = append(client.CallOptions.GetTagTemplate, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateTagTemplate = append(client.CallOptions.UpdateTagTemplate, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteTagTemplate = append(client.CallOptions.DeleteTagTemplate, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateTagTemplateField = append(client.CallOptions.CreateTagTemplateField, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateTagTemplateField = append(client.CallOptions.UpdateTagTemplateField, gax.WithClientMetrics(metrics))
+		client.CallOptions.RenameTagTemplateField = append(client.CallOptions.RenameTagTemplateField, gax.WithClientMetrics(metrics))
+		client.CallOptions.RenameTagTemplateFieldEnumValue = append(client.CallOptions.RenameTagTemplateFieldEnumValue, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteTagTemplateField = append(client.CallOptions.DeleteTagTemplateField, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateTag = append(client.CallOptions.CreateTag, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateTag = append(client.CallOptions.UpdateTag, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteTag = append(client.CallOptions.DeleteTag, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListTags = append(client.CallOptions.ListTags, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -1588,34 +1588,34 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.SearchCatalog = append(callOpts.SearchCatalog, gax.WithClientTracing(tracing))
-		callOpts.CreateEntryGroup = append(callOpts.CreateEntryGroup, gax.WithClientTracing(tracing))
-		callOpts.UpdateEntryGroup = append(callOpts.UpdateEntryGroup, gax.WithClientTracing(tracing))
-		callOpts.GetEntryGroup = append(callOpts.GetEntryGroup, gax.WithClientTracing(tracing))
-		callOpts.DeleteEntryGroup = append(callOpts.DeleteEntryGroup, gax.WithClientTracing(tracing))
-		callOpts.ListEntryGroups = append(callOpts.ListEntryGroups, gax.WithClientTracing(tracing))
-		callOpts.CreateEntry = append(callOpts.CreateEntry, gax.WithClientTracing(tracing))
-		callOpts.UpdateEntry = append(callOpts.UpdateEntry, gax.WithClientTracing(tracing))
-		callOpts.DeleteEntry = append(callOpts.DeleteEntry, gax.WithClientTracing(tracing))
-		callOpts.GetEntry = append(callOpts.GetEntry, gax.WithClientTracing(tracing))
-		callOpts.LookupEntry = append(callOpts.LookupEntry, gax.WithClientTracing(tracing))
-		callOpts.ListEntries = append(callOpts.ListEntries, gax.WithClientTracing(tracing))
-		callOpts.CreateTagTemplate = append(callOpts.CreateTagTemplate, gax.WithClientTracing(tracing))
-		callOpts.GetTagTemplate = append(callOpts.GetTagTemplate, gax.WithClientTracing(tracing))
-		callOpts.UpdateTagTemplate = append(callOpts.UpdateTagTemplate, gax.WithClientTracing(tracing))
-		callOpts.DeleteTagTemplate = append(callOpts.DeleteTagTemplate, gax.WithClientTracing(tracing))
-		callOpts.CreateTagTemplateField = append(callOpts.CreateTagTemplateField, gax.WithClientTracing(tracing))
-		callOpts.UpdateTagTemplateField = append(callOpts.UpdateTagTemplateField, gax.WithClientTracing(tracing))
-		callOpts.RenameTagTemplateField = append(callOpts.RenameTagTemplateField, gax.WithClientTracing(tracing))
-		callOpts.RenameTagTemplateFieldEnumValue = append(callOpts.RenameTagTemplateFieldEnumValue, gax.WithClientTracing(tracing))
-		callOpts.DeleteTagTemplateField = append(callOpts.DeleteTagTemplateField, gax.WithClientTracing(tracing))
-		callOpts.CreateTag = append(callOpts.CreateTag, gax.WithClientTracing(tracing))
-		callOpts.UpdateTag = append(callOpts.UpdateTag, gax.WithClientTracing(tracing))
-		callOpts.DeleteTag = append(callOpts.DeleteTag, gax.WithClientTracing(tracing))
-		callOpts.ListTags = append(callOpts.ListTags, gax.WithClientTracing(tracing))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientTracing(tracing))
+		client.CallOptions.SearchCatalog = append(client.CallOptions.SearchCatalog, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateEntryGroup = append(client.CallOptions.CreateEntryGroup, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateEntryGroup = append(client.CallOptions.UpdateEntryGroup, gax.WithClientTracing(tracing))
+		client.CallOptions.GetEntryGroup = append(client.CallOptions.GetEntryGroup, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteEntryGroup = append(client.CallOptions.DeleteEntryGroup, gax.WithClientTracing(tracing))
+		client.CallOptions.ListEntryGroups = append(client.CallOptions.ListEntryGroups, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateEntry = append(client.CallOptions.CreateEntry, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateEntry = append(client.CallOptions.UpdateEntry, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteEntry = append(client.CallOptions.DeleteEntry, gax.WithClientTracing(tracing))
+		client.CallOptions.GetEntry = append(client.CallOptions.GetEntry, gax.WithClientTracing(tracing))
+		client.CallOptions.LookupEntry = append(client.CallOptions.LookupEntry, gax.WithClientTracing(tracing))
+		client.CallOptions.ListEntries = append(client.CallOptions.ListEntries, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateTagTemplate = append(client.CallOptions.CreateTagTemplate, gax.WithClientTracing(tracing))
+		client.CallOptions.GetTagTemplate = append(client.CallOptions.GetTagTemplate, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateTagTemplate = append(client.CallOptions.UpdateTagTemplate, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteTagTemplate = append(client.CallOptions.DeleteTagTemplate, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateTagTemplateField = append(client.CallOptions.CreateTagTemplateField, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateTagTemplateField = append(client.CallOptions.UpdateTagTemplateField, gax.WithClientTracing(tracing))
+		client.CallOptions.RenameTagTemplateField = append(client.CallOptions.RenameTagTemplateField, gax.WithClientTracing(tracing))
+		client.CallOptions.RenameTagTemplateFieldEnumValue = append(client.CallOptions.RenameTagTemplateFieldEnumValue, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteTagTemplateField = append(client.CallOptions.DeleteTagTemplateField, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateTag = append(client.CallOptions.CreateTag, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateTag = append(client.CallOptions.UpdateTag, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteTag = append(client.CallOptions.DeleteTag, gax.WithClientTracing(tracing))
+		client.CallOptions.ListTags = append(client.CallOptions.ListTags, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -1629,37 +1629,38 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.SearchCatalog = append(callOpts.SearchCatalog, gax.WithClientLogging(logging))
-		callOpts.CreateEntryGroup = append(callOpts.CreateEntryGroup, gax.WithClientLogging(logging))
-		callOpts.UpdateEntryGroup = append(callOpts.UpdateEntryGroup, gax.WithClientLogging(logging))
-		callOpts.GetEntryGroup = append(callOpts.GetEntryGroup, gax.WithClientLogging(logging))
-		callOpts.DeleteEntryGroup = append(callOpts.DeleteEntryGroup, gax.WithClientLogging(logging))
-		callOpts.ListEntryGroups = append(callOpts.ListEntryGroups, gax.WithClientLogging(logging))
-		callOpts.CreateEntry = append(callOpts.CreateEntry, gax.WithClientLogging(logging))
-		callOpts.UpdateEntry = append(callOpts.UpdateEntry, gax.WithClientLogging(logging))
-		callOpts.DeleteEntry = append(callOpts.DeleteEntry, gax.WithClientLogging(logging))
-		callOpts.GetEntry = append(callOpts.GetEntry, gax.WithClientLogging(logging))
-		callOpts.LookupEntry = append(callOpts.LookupEntry, gax.WithClientLogging(logging))
-		callOpts.ListEntries = append(callOpts.ListEntries, gax.WithClientLogging(logging))
-		callOpts.CreateTagTemplate = append(callOpts.CreateTagTemplate, gax.WithClientLogging(logging))
-		callOpts.GetTagTemplate = append(callOpts.GetTagTemplate, gax.WithClientLogging(logging))
-		callOpts.UpdateTagTemplate = append(callOpts.UpdateTagTemplate, gax.WithClientLogging(logging))
-		callOpts.DeleteTagTemplate = append(callOpts.DeleteTagTemplate, gax.WithClientLogging(logging))
-		callOpts.CreateTagTemplateField = append(callOpts.CreateTagTemplateField, gax.WithClientLogging(logging))
-		callOpts.UpdateTagTemplateField = append(callOpts.UpdateTagTemplateField, gax.WithClientLogging(logging))
-		callOpts.RenameTagTemplateField = append(callOpts.RenameTagTemplateField, gax.WithClientLogging(logging))
-		callOpts.RenameTagTemplateFieldEnumValue = append(callOpts.RenameTagTemplateFieldEnumValue, gax.WithClientLogging(logging))
-		callOpts.DeleteTagTemplateField = append(callOpts.DeleteTagTemplateField, gax.WithClientLogging(logging))
-		callOpts.CreateTag = append(callOpts.CreateTag, gax.WithClientLogging(logging))
-		callOpts.UpdateTag = append(callOpts.UpdateTag, gax.WithClientLogging(logging))
-		callOpts.DeleteTag = append(callOpts.DeleteTag, gax.WithClientLogging(logging))
-		callOpts.ListTags = append(callOpts.ListTags, gax.WithClientLogging(logging))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientLogging(logging))
+		client.CallOptions.SearchCatalog = append(client.CallOptions.SearchCatalog, gax.WithClientLogging(logging))
+		client.CallOptions.CreateEntryGroup = append(client.CallOptions.CreateEntryGroup, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateEntryGroup = append(client.CallOptions.UpdateEntryGroup, gax.WithClientLogging(logging))
+		client.CallOptions.GetEntryGroup = append(client.CallOptions.GetEntryGroup, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteEntryGroup = append(client.CallOptions.DeleteEntryGroup, gax.WithClientLogging(logging))
+		client.CallOptions.ListEntryGroups = append(client.CallOptions.ListEntryGroups, gax.WithClientLogging(logging))
+		client.CallOptions.CreateEntry = append(client.CallOptions.CreateEntry, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateEntry = append(client.CallOptions.UpdateEntry, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteEntry = append(client.CallOptions.DeleteEntry, gax.WithClientLogging(logging))
+		client.CallOptions.GetEntry = append(client.CallOptions.GetEntry, gax.WithClientLogging(logging))
+		client.CallOptions.LookupEntry = append(client.CallOptions.LookupEntry, gax.WithClientLogging(logging))
+		client.CallOptions.ListEntries = append(client.CallOptions.ListEntries, gax.WithClientLogging(logging))
+		client.CallOptions.CreateTagTemplate = append(client.CallOptions.CreateTagTemplate, gax.WithClientLogging(logging))
+		client.CallOptions.GetTagTemplate = append(client.CallOptions.GetTagTemplate, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateTagTemplate = append(client.CallOptions.UpdateTagTemplate, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteTagTemplate = append(client.CallOptions.DeleteTagTemplate, gax.WithClientLogging(logging))
+		client.CallOptions.CreateTagTemplateField = append(client.CallOptions.CreateTagTemplateField, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateTagTemplateField = append(client.CallOptions.UpdateTagTemplateField, gax.WithClientLogging(logging))
+		client.CallOptions.RenameTagTemplateField = append(client.CallOptions.RenameTagTemplateField, gax.WithClientLogging(logging))
+		client.CallOptions.RenameTagTemplateFieldEnumValue = append(client.CallOptions.RenameTagTemplateFieldEnumValue, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteTagTemplateField = append(client.CallOptions.DeleteTagTemplateField, gax.WithClientLogging(logging))
+		client.CallOptions.CreateTag = append(client.CallOptions.CreateTag, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateTag = append(client.CallOptions.UpdateTag, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteTag = append(client.CallOptions.DeleteTag, gax.WithClientLogging(logging))
+		client.CallOptions.ListTags = append(client.CallOptions.ListTags, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
 	}
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRESTClientOptions() []option.ClientOption {
@@ -2392,6 +2393,11 @@ func (c *gRPCClient) TestIamPermissions(ctx context.Context, req *iampb.TestIamP
 //
 // Deprecated: SearchCatalog may be removed in a future version.
 func (c *restClient) SearchCatalog(ctx context.Context, req *datacatalogpb.SearchCatalogRequest, opts ...gax.CallOption) *SearchCatalogResultIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.datacatalog.v1beta1.DataCatalog/SearchCatalog")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/catalog:search")
+	}
+	opts = append((*c.CallOptions).SearchCatalog[0:len((*c.CallOptions).SearchCatalog):len((*c.CallOptions).SearchCatalog)], opts...)
 	it := &SearchCatalogResultIterator{}
 	req = proto.CloneOf(req)
 	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
@@ -2428,6 +2434,7 @@ func (c *restClient) SearchCatalog(ctx context.Context, req *datacatalogpb.Searc
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, jsonReq, "SearchCatalog")
@@ -2718,6 +2725,7 @@ func (c *restClient) DeleteEntryGroup(ctx context.Context, req *datacatalogpb.De
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.datacatalog.v1beta1.DataCatalog/DeleteEntryGroup")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/entryGroups/*}")
 	}
+	opts = append((*c.CallOptions).DeleteEntryGroup[0:len((*c.CallOptions).DeleteEntryGroup):len((*c.CallOptions).DeleteEntryGroup)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2738,6 +2746,11 @@ func (c *restClient) DeleteEntryGroup(ctx context.Context, req *datacatalogpb.De
 //
 // Deprecated: ListEntryGroups may be removed in a future version.
 func (c *restClient) ListEntryGroups(ctx context.Context, req *datacatalogpb.ListEntryGroupsRequest, opts ...gax.CallOption) *EntryGroupIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.datacatalog.v1beta1.DataCatalog/ListEntryGroups")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*}/entryGroups")
+	}
+	opts = append((*c.CallOptions).ListEntryGroups[0:len((*c.CallOptions).ListEntryGroups):len((*c.CallOptions).ListEntryGroups)], opts...)
 	it := &EntryGroupIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2773,7 +2786,10 @@ func (c *restClient) ListEntryGroups(ctx context.Context, req *datacatalogpb.Lis
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2783,6 +2799,7 @@ func (c *restClient) ListEntryGroups(ctx context.Context, req *datacatalogpb.Lis
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListEntryGroups")
@@ -3003,6 +3020,7 @@ func (c *restClient) DeleteEntry(ctx context.Context, req *datacatalogpb.DeleteE
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.datacatalog.v1beta1.DataCatalog/DeleteEntry")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/entryGroups/*/entries/*}")
 	}
+	opts = append((*c.CallOptions).DeleteEntry[0:len((*c.CallOptions).DeleteEntry):len((*c.CallOptions).DeleteEntry)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -3139,6 +3157,11 @@ func (c *restClient) LookupEntry(ctx context.Context, req *datacatalogpb.LookupE
 //
 // Deprecated: ListEntries may be removed in a future version.
 func (c *restClient) ListEntries(ctx context.Context, req *datacatalogpb.ListEntriesRequest, opts ...gax.CallOption) *EntryIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.datacatalog.v1beta1.DataCatalog/ListEntries")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*/entryGroups/*}/entries")
+	}
+	opts = append((*c.CallOptions).ListEntries[0:len((*c.CallOptions).ListEntries):len((*c.CallOptions).ListEntries)], opts...)
 	it := &EntryIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3181,7 +3204,10 @@ func (c *restClient) ListEntries(ctx context.Context, req *datacatalogpb.ListEnt
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3191,6 +3217,7 @@ func (c *restClient) ListEntries(ctx context.Context, req *datacatalogpb.ListEnt
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListEntries")
@@ -3468,6 +3495,7 @@ func (c *restClient) DeleteTagTemplate(ctx context.Context, req *datacatalogpb.D
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.datacatalog.v1beta1.DataCatalog/DeleteTagTemplate")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/tagTemplates/*}")
 	}
+	opts = append((*c.CallOptions).DeleteTagTemplate[0:len((*c.CallOptions).DeleteTagTemplate):len((*c.CallOptions).DeleteTagTemplate)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -3798,6 +3826,7 @@ func (c *restClient) DeleteTagTemplateField(ctx context.Context, req *datacatalo
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.datacatalog.v1beta1.DataCatalog/DeleteTagTemplateField")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/tagTemplates/*/fields/*}")
 	}
+	opts = append((*c.CallOptions).DeleteTagTemplateField[0:len((*c.CallOptions).DeleteTagTemplateField):len((*c.CallOptions).DeleteTagTemplateField)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -3982,6 +4011,7 @@ func (c *restClient) DeleteTag(ctx context.Context, req *datacatalogpb.DeleteTag
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.datacatalog.v1beta1.DataCatalog/DeleteTag")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/entryGroups/*/entries/*/tags/*}")
 	}
+	opts = append((*c.CallOptions).DeleteTag[0:len((*c.CallOptions).DeleteTag):len((*c.CallOptions).DeleteTag)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -4004,6 +4034,11 @@ func (c *restClient) DeleteTag(ctx context.Context, req *datacatalogpb.DeleteTag
 //
 // Deprecated: ListTags may be removed in a future version.
 func (c *restClient) ListTags(ctx context.Context, req *datacatalogpb.ListTagsRequest, opts ...gax.CallOption) *TagIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.datacatalog.v1beta1.DataCatalog/ListTags")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*/entryGroups/*/entries/*}/tags")
+	}
+	opts = append((*c.CallOptions).ListTags[0:len((*c.CallOptions).ListTags):len((*c.CallOptions).ListTags)], opts...)
 	it := &TagIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -4039,7 +4074,10 @@ func (c *restClient) ListTags(ctx context.Context, req *datacatalogpb.ListTagsRe
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -4049,6 +4087,7 @@ func (c *restClient) ListTags(ctx context.Context, req *datacatalogpb.ListTagsRe
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListTags")

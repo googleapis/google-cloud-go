@@ -1135,11 +1135,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -1156,30 +1156,30 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.ExportAssets = append(callOpts.ExportAssets, gax.WithClientMetrics(metrics))
-		callOpts.ListAssets = append(callOpts.ListAssets, gax.WithClientMetrics(metrics))
-		callOpts.BatchGetAssetsHistory = append(callOpts.BatchGetAssetsHistory, gax.WithClientMetrics(metrics))
-		callOpts.CreateFeed = append(callOpts.CreateFeed, gax.WithClientMetrics(metrics))
-		callOpts.GetFeed = append(callOpts.GetFeed, gax.WithClientMetrics(metrics))
-		callOpts.ListFeeds = append(callOpts.ListFeeds, gax.WithClientMetrics(metrics))
-		callOpts.UpdateFeed = append(callOpts.UpdateFeed, gax.WithClientMetrics(metrics))
-		callOpts.DeleteFeed = append(callOpts.DeleteFeed, gax.WithClientMetrics(metrics))
-		callOpts.SearchAllResources = append(callOpts.SearchAllResources, gax.WithClientMetrics(metrics))
-		callOpts.SearchAllIamPolicies = append(callOpts.SearchAllIamPolicies, gax.WithClientMetrics(metrics))
-		callOpts.AnalyzeIamPolicy = append(callOpts.AnalyzeIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.AnalyzeIamPolicyLongrunning = append(callOpts.AnalyzeIamPolicyLongrunning, gax.WithClientMetrics(metrics))
-		callOpts.AnalyzeMove = append(callOpts.AnalyzeMove, gax.WithClientMetrics(metrics))
-		callOpts.QueryAssets = append(callOpts.QueryAssets, gax.WithClientMetrics(metrics))
-		callOpts.CreateSavedQuery = append(callOpts.CreateSavedQuery, gax.WithClientMetrics(metrics))
-		callOpts.GetSavedQuery = append(callOpts.GetSavedQuery, gax.WithClientMetrics(metrics))
-		callOpts.ListSavedQueries = append(callOpts.ListSavedQueries, gax.WithClientMetrics(metrics))
-		callOpts.UpdateSavedQuery = append(callOpts.UpdateSavedQuery, gax.WithClientMetrics(metrics))
-		callOpts.DeleteSavedQuery = append(callOpts.DeleteSavedQuery, gax.WithClientMetrics(metrics))
-		callOpts.BatchGetEffectiveIamPolicies = append(callOpts.BatchGetEffectiveIamPolicies, gax.WithClientMetrics(metrics))
-		callOpts.AnalyzeOrgPolicies = append(callOpts.AnalyzeOrgPolicies, gax.WithClientMetrics(metrics))
-		callOpts.AnalyzeOrgPolicyGovernedContainers = append(callOpts.AnalyzeOrgPolicyGovernedContainers, gax.WithClientMetrics(metrics))
-		callOpts.AnalyzeOrgPolicyGovernedAssets = append(callOpts.AnalyzeOrgPolicyGovernedAssets, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ExportAssets = append(client.CallOptions.ExportAssets, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListAssets = append(client.CallOptions.ListAssets, gax.WithClientMetrics(metrics))
+		client.CallOptions.BatchGetAssetsHistory = append(client.CallOptions.BatchGetAssetsHistory, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateFeed = append(client.CallOptions.CreateFeed, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetFeed = append(client.CallOptions.GetFeed, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListFeeds = append(client.CallOptions.ListFeeds, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateFeed = append(client.CallOptions.UpdateFeed, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteFeed = append(client.CallOptions.DeleteFeed, gax.WithClientMetrics(metrics))
+		client.CallOptions.SearchAllResources = append(client.CallOptions.SearchAllResources, gax.WithClientMetrics(metrics))
+		client.CallOptions.SearchAllIamPolicies = append(client.CallOptions.SearchAllIamPolicies, gax.WithClientMetrics(metrics))
+		client.CallOptions.AnalyzeIamPolicy = append(client.CallOptions.AnalyzeIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.AnalyzeIamPolicyLongrunning = append(client.CallOptions.AnalyzeIamPolicyLongrunning, gax.WithClientMetrics(metrics))
+		client.CallOptions.AnalyzeMove = append(client.CallOptions.AnalyzeMove, gax.WithClientMetrics(metrics))
+		client.CallOptions.QueryAssets = append(client.CallOptions.QueryAssets, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateSavedQuery = append(client.CallOptions.CreateSavedQuery, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetSavedQuery = append(client.CallOptions.GetSavedQuery, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListSavedQueries = append(client.CallOptions.ListSavedQueries, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateSavedQuery = append(client.CallOptions.UpdateSavedQuery, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteSavedQuery = append(client.CallOptions.DeleteSavedQuery, gax.WithClientMetrics(metrics))
+		client.CallOptions.BatchGetEffectiveIamPolicies = append(client.CallOptions.BatchGetEffectiveIamPolicies, gax.WithClientMetrics(metrics))
+		client.CallOptions.AnalyzeOrgPolicies = append(client.CallOptions.AnalyzeOrgPolicies, gax.WithClientMetrics(metrics))
+		client.CallOptions.AnalyzeOrgPolicyGovernedContainers = append(client.CallOptions.AnalyzeOrgPolicyGovernedContainers, gax.WithClientMetrics(metrics))
+		client.CallOptions.AnalyzeOrgPolicyGovernedAssets = append(client.CallOptions.AnalyzeOrgPolicyGovernedAssets, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -1192,30 +1192,30 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.ExportAssets = append(callOpts.ExportAssets, gax.WithClientTracing(tracing))
-		callOpts.ListAssets = append(callOpts.ListAssets, gax.WithClientTracing(tracing))
-		callOpts.BatchGetAssetsHistory = append(callOpts.BatchGetAssetsHistory, gax.WithClientTracing(tracing))
-		callOpts.CreateFeed = append(callOpts.CreateFeed, gax.WithClientTracing(tracing))
-		callOpts.GetFeed = append(callOpts.GetFeed, gax.WithClientTracing(tracing))
-		callOpts.ListFeeds = append(callOpts.ListFeeds, gax.WithClientTracing(tracing))
-		callOpts.UpdateFeed = append(callOpts.UpdateFeed, gax.WithClientTracing(tracing))
-		callOpts.DeleteFeed = append(callOpts.DeleteFeed, gax.WithClientTracing(tracing))
-		callOpts.SearchAllResources = append(callOpts.SearchAllResources, gax.WithClientTracing(tracing))
-		callOpts.SearchAllIamPolicies = append(callOpts.SearchAllIamPolicies, gax.WithClientTracing(tracing))
-		callOpts.AnalyzeIamPolicy = append(callOpts.AnalyzeIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.AnalyzeIamPolicyLongrunning = append(callOpts.AnalyzeIamPolicyLongrunning, gax.WithClientTracing(tracing))
-		callOpts.AnalyzeMove = append(callOpts.AnalyzeMove, gax.WithClientTracing(tracing))
-		callOpts.QueryAssets = append(callOpts.QueryAssets, gax.WithClientTracing(tracing))
-		callOpts.CreateSavedQuery = append(callOpts.CreateSavedQuery, gax.WithClientTracing(tracing))
-		callOpts.GetSavedQuery = append(callOpts.GetSavedQuery, gax.WithClientTracing(tracing))
-		callOpts.ListSavedQueries = append(callOpts.ListSavedQueries, gax.WithClientTracing(tracing))
-		callOpts.UpdateSavedQuery = append(callOpts.UpdateSavedQuery, gax.WithClientTracing(tracing))
-		callOpts.DeleteSavedQuery = append(callOpts.DeleteSavedQuery, gax.WithClientTracing(tracing))
-		callOpts.BatchGetEffectiveIamPolicies = append(callOpts.BatchGetEffectiveIamPolicies, gax.WithClientTracing(tracing))
-		callOpts.AnalyzeOrgPolicies = append(callOpts.AnalyzeOrgPolicies, gax.WithClientTracing(tracing))
-		callOpts.AnalyzeOrgPolicyGovernedContainers = append(callOpts.AnalyzeOrgPolicyGovernedContainers, gax.WithClientTracing(tracing))
-		callOpts.AnalyzeOrgPolicyGovernedAssets = append(callOpts.AnalyzeOrgPolicyGovernedAssets, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ExportAssets = append(client.CallOptions.ExportAssets, gax.WithClientTracing(tracing))
+		client.CallOptions.ListAssets = append(client.CallOptions.ListAssets, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchGetAssetsHistory = append(client.CallOptions.BatchGetAssetsHistory, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateFeed = append(client.CallOptions.CreateFeed, gax.WithClientTracing(tracing))
+		client.CallOptions.GetFeed = append(client.CallOptions.GetFeed, gax.WithClientTracing(tracing))
+		client.CallOptions.ListFeeds = append(client.CallOptions.ListFeeds, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateFeed = append(client.CallOptions.UpdateFeed, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteFeed = append(client.CallOptions.DeleteFeed, gax.WithClientTracing(tracing))
+		client.CallOptions.SearchAllResources = append(client.CallOptions.SearchAllResources, gax.WithClientTracing(tracing))
+		client.CallOptions.SearchAllIamPolicies = append(client.CallOptions.SearchAllIamPolicies, gax.WithClientTracing(tracing))
+		client.CallOptions.AnalyzeIamPolicy = append(client.CallOptions.AnalyzeIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.AnalyzeIamPolicyLongrunning = append(client.CallOptions.AnalyzeIamPolicyLongrunning, gax.WithClientTracing(tracing))
+		client.CallOptions.AnalyzeMove = append(client.CallOptions.AnalyzeMove, gax.WithClientTracing(tracing))
+		client.CallOptions.QueryAssets = append(client.CallOptions.QueryAssets, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateSavedQuery = append(client.CallOptions.CreateSavedQuery, gax.WithClientTracing(tracing))
+		client.CallOptions.GetSavedQuery = append(client.CallOptions.GetSavedQuery, gax.WithClientTracing(tracing))
+		client.CallOptions.ListSavedQueries = append(client.CallOptions.ListSavedQueries, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateSavedQuery = append(client.CallOptions.UpdateSavedQuery, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteSavedQuery = append(client.CallOptions.DeleteSavedQuery, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchGetEffectiveIamPolicies = append(client.CallOptions.BatchGetEffectiveIamPolicies, gax.WithClientTracing(tracing))
+		client.CallOptions.AnalyzeOrgPolicies = append(client.CallOptions.AnalyzeOrgPolicies, gax.WithClientTracing(tracing))
+		client.CallOptions.AnalyzeOrgPolicyGovernedContainers = append(client.CallOptions.AnalyzeOrgPolicyGovernedContainers, gax.WithClientTracing(tracing))
+		client.CallOptions.AnalyzeOrgPolicyGovernedAssets = append(client.CallOptions.AnalyzeOrgPolicyGovernedAssets, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -1229,30 +1229,30 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.ExportAssets = append(callOpts.ExportAssets, gax.WithClientLogging(logging))
-		callOpts.ListAssets = append(callOpts.ListAssets, gax.WithClientLogging(logging))
-		callOpts.BatchGetAssetsHistory = append(callOpts.BatchGetAssetsHistory, gax.WithClientLogging(logging))
-		callOpts.CreateFeed = append(callOpts.CreateFeed, gax.WithClientLogging(logging))
-		callOpts.GetFeed = append(callOpts.GetFeed, gax.WithClientLogging(logging))
-		callOpts.ListFeeds = append(callOpts.ListFeeds, gax.WithClientLogging(logging))
-		callOpts.UpdateFeed = append(callOpts.UpdateFeed, gax.WithClientLogging(logging))
-		callOpts.DeleteFeed = append(callOpts.DeleteFeed, gax.WithClientLogging(logging))
-		callOpts.SearchAllResources = append(callOpts.SearchAllResources, gax.WithClientLogging(logging))
-		callOpts.SearchAllIamPolicies = append(callOpts.SearchAllIamPolicies, gax.WithClientLogging(logging))
-		callOpts.AnalyzeIamPolicy = append(callOpts.AnalyzeIamPolicy, gax.WithClientLogging(logging))
-		callOpts.AnalyzeIamPolicyLongrunning = append(callOpts.AnalyzeIamPolicyLongrunning, gax.WithClientLogging(logging))
-		callOpts.AnalyzeMove = append(callOpts.AnalyzeMove, gax.WithClientLogging(logging))
-		callOpts.QueryAssets = append(callOpts.QueryAssets, gax.WithClientLogging(logging))
-		callOpts.CreateSavedQuery = append(callOpts.CreateSavedQuery, gax.WithClientLogging(logging))
-		callOpts.GetSavedQuery = append(callOpts.GetSavedQuery, gax.WithClientLogging(logging))
-		callOpts.ListSavedQueries = append(callOpts.ListSavedQueries, gax.WithClientLogging(logging))
-		callOpts.UpdateSavedQuery = append(callOpts.UpdateSavedQuery, gax.WithClientLogging(logging))
-		callOpts.DeleteSavedQuery = append(callOpts.DeleteSavedQuery, gax.WithClientLogging(logging))
-		callOpts.BatchGetEffectiveIamPolicies = append(callOpts.BatchGetEffectiveIamPolicies, gax.WithClientLogging(logging))
-		callOpts.AnalyzeOrgPolicies = append(callOpts.AnalyzeOrgPolicies, gax.WithClientLogging(logging))
-		callOpts.AnalyzeOrgPolicyGovernedContainers = append(callOpts.AnalyzeOrgPolicyGovernedContainers, gax.WithClientLogging(logging))
-		callOpts.AnalyzeOrgPolicyGovernedAssets = append(callOpts.AnalyzeOrgPolicyGovernedAssets, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ExportAssets = append(client.CallOptions.ExportAssets, gax.WithClientLogging(logging))
+		client.CallOptions.ListAssets = append(client.CallOptions.ListAssets, gax.WithClientLogging(logging))
+		client.CallOptions.BatchGetAssetsHistory = append(client.CallOptions.BatchGetAssetsHistory, gax.WithClientLogging(logging))
+		client.CallOptions.CreateFeed = append(client.CallOptions.CreateFeed, gax.WithClientLogging(logging))
+		client.CallOptions.GetFeed = append(client.CallOptions.GetFeed, gax.WithClientLogging(logging))
+		client.CallOptions.ListFeeds = append(client.CallOptions.ListFeeds, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateFeed = append(client.CallOptions.UpdateFeed, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteFeed = append(client.CallOptions.DeleteFeed, gax.WithClientLogging(logging))
+		client.CallOptions.SearchAllResources = append(client.CallOptions.SearchAllResources, gax.WithClientLogging(logging))
+		client.CallOptions.SearchAllIamPolicies = append(client.CallOptions.SearchAllIamPolicies, gax.WithClientLogging(logging))
+		client.CallOptions.AnalyzeIamPolicy = append(client.CallOptions.AnalyzeIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.AnalyzeIamPolicyLongrunning = append(client.CallOptions.AnalyzeIamPolicyLongrunning, gax.WithClientLogging(logging))
+		client.CallOptions.AnalyzeMove = append(client.CallOptions.AnalyzeMove, gax.WithClientLogging(logging))
+		client.CallOptions.QueryAssets = append(client.CallOptions.QueryAssets, gax.WithClientLogging(logging))
+		client.CallOptions.CreateSavedQuery = append(client.CallOptions.CreateSavedQuery, gax.WithClientLogging(logging))
+		client.CallOptions.GetSavedQuery = append(client.CallOptions.GetSavedQuery, gax.WithClientLogging(logging))
+		client.CallOptions.ListSavedQueries = append(client.CallOptions.ListSavedQueries, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateSavedQuery = append(client.CallOptions.UpdateSavedQuery, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteSavedQuery = append(client.CallOptions.DeleteSavedQuery, gax.WithClientLogging(logging))
+		client.CallOptions.BatchGetEffectiveIamPolicies = append(client.CallOptions.BatchGetEffectiveIamPolicies, gax.WithClientLogging(logging))
+		client.CallOptions.AnalyzeOrgPolicies = append(client.CallOptions.AnalyzeOrgPolicies, gax.WithClientLogging(logging))
+		client.CallOptions.AnalyzeOrgPolicyGovernedContainers = append(client.CallOptions.AnalyzeOrgPolicyGovernedContainers, gax.WithClientLogging(logging))
+		client.CallOptions.AnalyzeOrgPolicyGovernedAssets = append(client.CallOptions.AnalyzeOrgPolicyGovernedAssets, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
@@ -1266,7 +1266,8 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 	}
 	c.LROClient = &opClient
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRESTClientOptions() []option.ClientOption {
@@ -2054,6 +2055,7 @@ func (c *restClient) ExportAssets(ctx context.Context, req *assetpb.ExportAssets
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.asset.v1.AssetService/ExportAssets")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=*/*}:exportAssets")
 	}
+	opts = append((*c.CallOptions).ExportAssets[0:len((*c.CallOptions).ExportAssets):len((*c.CallOptions).ExportAssets)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2095,6 +2097,11 @@ func (c *restClient) ExportAssets(ctx context.Context, req *assetpb.ExportAssets
 // ListAssets lists assets with time and resource types and returns paged results in
 // response.
 func (c *restClient) ListAssets(ctx context.Context, req *assetpb.ListAssetsRequest, opts ...gax.CallOption) *AssetIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.asset.v1.AssetService/ListAssets")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=*/*}/assets")
+	}
+	opts = append((*c.CallOptions).ListAssets[0:len((*c.CallOptions).ListAssets):len((*c.CallOptions).ListAssets)], opts...)
 	it := &AssetIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2151,7 +2158,10 @@ func (c *restClient) ListAssets(ctx context.Context, req *assetpb.ListAssetsRequ
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2161,6 +2171,7 @@ func (c *restClient) ListAssets(ctx context.Context, req *assetpb.ListAssetsRequ
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListAssets")
@@ -2565,6 +2576,7 @@ func (c *restClient) DeleteFeed(ctx context.Context, req *assetpb.DeleteFeedRequ
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.asset.v1.AssetService/DeleteFeed")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=*/*/feeds/*}")
 	}
+	opts = append((*c.CallOptions).DeleteFeed[0:len((*c.CallOptions).DeleteFeed):len((*c.CallOptions).DeleteFeed)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2586,6 +2598,11 @@ func (c *restClient) DeleteFeed(ctx context.Context, req *assetpb.DeleteFeedRequ
 // cloudasset.assets.searchAllResources permission on the desired scope,
 // otherwise the request will be rejected.
 func (c *restClient) SearchAllResources(ctx context.Context, req *assetpb.SearchAllResourcesRequest, opts ...gax.CallOption) *ResourceSearchResultIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.asset.v1.AssetService/SearchAllResources")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{scope=*/*}:searchAllResources")
+	}
+	opts = append((*c.CallOptions).SearchAllResources[0:len((*c.CallOptions).SearchAllResources):len((*c.CallOptions).SearchAllResources)], opts...)
 	it := &ResourceSearchResultIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2640,7 +2657,10 @@ func (c *restClient) SearchAllResources(ctx context.Context, req *assetpb.Search
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "scope", url.QueryEscape(req.GetScope()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2650,6 +2670,7 @@ func (c *restClient) SearchAllResources(ctx context.Context, req *assetpb.Search
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "SearchAllResources")
@@ -2690,6 +2711,11 @@ func (c *restClient) SearchAllResources(ctx context.Context, req *assetpb.Search
 // cloudasset.assets.searchAllIamPolicies permission on the desired scope,
 // otherwise the request will be rejected.
 func (c *restClient) SearchAllIamPolicies(ctx context.Context, req *assetpb.SearchAllIamPoliciesRequest, opts ...gax.CallOption) *IamPolicySearchResultIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.asset.v1.AssetService/SearchAllIamPolicies")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{scope=*/*}:searchAllIamPolicies")
+	}
+	opts = append((*c.CallOptions).SearchAllIamPolicies[0:len((*c.CallOptions).SearchAllIamPolicies):len((*c.CallOptions).SearchAllIamPolicies)], opts...)
 	it := &IamPolicySearchResultIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2737,7 +2763,10 @@ func (c *restClient) SearchAllIamPolicies(ctx context.Context, req *assetpb.Sear
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "scope", url.QueryEscape(req.GetScope()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2747,6 +2776,7 @@ func (c *restClient) SearchAllIamPolicies(ctx context.Context, req *assetpb.Sear
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "SearchAllIamPolicies")
@@ -2932,6 +2962,7 @@ func (c *restClient) AnalyzeIamPolicyLongrunning(ctx context.Context, req *asset
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.asset.v1.AssetService/AnalyzeIamPolicyLongrunning")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{analysis_query.scope=*/*}:analyzeIamPolicyLongrunning")
 	}
+	opts = append((*c.CallOptions).AnalyzeIamPolicyLongrunning[0:len((*c.CallOptions).AnalyzeIamPolicyLongrunning):len((*c.CallOptions).AnalyzeIamPolicyLongrunning)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3241,6 +3272,11 @@ func (c *restClient) GetSavedQuery(ctx context.Context, req *assetpb.GetSavedQue
 
 // ListSavedQueries lists all saved queries in a parent project/folder/organization.
 func (c *restClient) ListSavedQueries(ctx context.Context, req *assetpb.ListSavedQueriesRequest, opts ...gax.CallOption) *SavedQueryIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.asset.v1.AssetService/ListSavedQueries")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=*/*}/savedQueries")
+	}
+	opts = append((*c.CallOptions).ListSavedQueries[0:len((*c.CallOptions).ListSavedQueries):len((*c.CallOptions).ListSavedQueries)], opts...)
 	it := &SavedQueryIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3280,7 +3316,10 @@ func (c *restClient) ListSavedQueries(ctx context.Context, req *assetpb.ListSave
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3290,6 +3329,7 @@ func (c *restClient) ListSavedQueries(ctx context.Context, req *assetpb.ListSave
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListSavedQueries")
@@ -3426,6 +3466,7 @@ func (c *restClient) DeleteSavedQuery(ctx context.Context, req *assetpb.DeleteSa
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.asset.v1.AssetService/DeleteSavedQuery")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=*/*/savedQueries/*}")
 	}
+	opts = append((*c.CallOptions).DeleteSavedQuery[0:len((*c.CallOptions).DeleteSavedQuery):len((*c.CallOptions).DeleteSavedQuery)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -3508,6 +3549,11 @@ func (c *restClient) BatchGetEffectiveIamPolicies(ctx context.Context, req *asse
 
 // AnalyzeOrgPolicies analyzes organization policies under a scope.
 func (c *restClient) AnalyzeOrgPolicies(ctx context.Context, req *assetpb.AnalyzeOrgPoliciesRequest, opts ...gax.CallOption) *AnalyzeOrgPoliciesResponse_OrgPolicyResultIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.asset.v1.AssetService/AnalyzeOrgPolicies")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{scope=*/*}:analyzeOrgPolicies")
+	}
+	opts = append((*c.CallOptions).AnalyzeOrgPolicies[0:len((*c.CallOptions).AnalyzeOrgPolicies):len((*c.CallOptions).AnalyzeOrgPolicies)], opts...)
 	it := &AnalyzeOrgPoliciesResponse_OrgPolicyResultIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3548,7 +3594,10 @@ func (c *restClient) AnalyzeOrgPolicies(ctx context.Context, req *assetpb.Analyz
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "scope", url.QueryEscape(req.GetScope()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3558,6 +3607,7 @@ func (c *restClient) AnalyzeOrgPolicies(ctx context.Context, req *assetpb.Analyz
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "AnalyzeOrgPolicies")
@@ -3596,6 +3646,11 @@ func (c *restClient) AnalyzeOrgPolicies(ctx context.Context, req *assetpb.Analyz
 // AnalyzeOrgPolicyGovernedContainers analyzes organization policies governed containers (projects, folders or
 // organization) under a scope.
 func (c *restClient) AnalyzeOrgPolicyGovernedContainers(ctx context.Context, req *assetpb.AnalyzeOrgPolicyGovernedContainersRequest, opts ...gax.CallOption) *AnalyzeOrgPolicyGovernedContainersResponse_GovernedContainerIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.asset.v1.AssetService/AnalyzeOrgPolicyGovernedContainers")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{scope=*/*}:analyzeOrgPolicyGovernedContainers")
+	}
+	opts = append((*c.CallOptions).AnalyzeOrgPolicyGovernedContainers[0:len((*c.CallOptions).AnalyzeOrgPolicyGovernedContainers):len((*c.CallOptions).AnalyzeOrgPolicyGovernedContainers)], opts...)
 	it := &AnalyzeOrgPolicyGovernedContainersResponse_GovernedContainerIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3636,7 +3691,10 @@ func (c *restClient) AnalyzeOrgPolicyGovernedContainers(ctx context.Context, req
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "scope", url.QueryEscape(req.GetScope()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3646,6 +3704,7 @@ func (c *restClient) AnalyzeOrgPolicyGovernedContainers(ctx context.Context, req
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "AnalyzeOrgPolicyGovernedContainers")
@@ -3771,6 +3830,11 @@ func (c *restClient) AnalyzeOrgPolicyGovernedContainers(ctx context.Context, req
 // APIs (at https://cloud.google.com/asset-inventory/docs/supported-asset-types)
 // or IAM policies.
 func (c *restClient) AnalyzeOrgPolicyGovernedAssets(ctx context.Context, req *assetpb.AnalyzeOrgPolicyGovernedAssetsRequest, opts ...gax.CallOption) *AnalyzeOrgPolicyGovernedAssetsResponse_GovernedAssetIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.asset.v1.AssetService/AnalyzeOrgPolicyGovernedAssets")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{scope=*/*}:analyzeOrgPolicyGovernedAssets")
+	}
+	opts = append((*c.CallOptions).AnalyzeOrgPolicyGovernedAssets[0:len((*c.CallOptions).AnalyzeOrgPolicyGovernedAssets):len((*c.CallOptions).AnalyzeOrgPolicyGovernedAssets)], opts...)
 	it := &AnalyzeOrgPolicyGovernedAssetsResponse_GovernedAssetIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3811,7 +3875,10 @@ func (c *restClient) AnalyzeOrgPolicyGovernedAssets(ctx context.Context, req *as
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "scope", url.QueryEscape(req.GetScope()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3821,6 +3888,7 @@ func (c *restClient) AnalyzeOrgPolicyGovernedAssets(ctx context.Context, req *as
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "AnalyzeOrgPolicyGovernedAssets")

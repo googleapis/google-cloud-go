@@ -309,11 +309,11 @@ func NewIsochroneRESTClient(ctx context.Context, opts ...option.ClientOption) (*
 		return nil, err
 	}
 
-	callOpts := defaultIsochroneRESTCallOptions()
+	client := IsochroneClient{CallOptions: defaultIsochroneRESTCallOptions()}
 	c := &isochroneRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -330,7 +330,7 @@ func NewIsochroneRESTClient(ctx context.Context, opts ...option.ClientOption) (*
 			}),
 		)
 
-		callOpts.GenerateIsochrone = append(callOpts.GenerateIsochrone, gax.WithClientMetrics(metrics))
+		client.CallOptions.GenerateIsochrone = append(client.CallOptions.GenerateIsochrone, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -343,7 +343,7 @@ func NewIsochroneRESTClient(ctx context.Context, opts ...option.ClientOption) (*
 			}),
 		)
 
-		callOpts.GenerateIsochrone = append(callOpts.GenerateIsochrone, gax.WithClientTracing(tracing))
+		client.CallOptions.GenerateIsochrone = append(client.CallOptions.GenerateIsochrone, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -357,10 +357,11 @@ func NewIsochroneRESTClient(ctx context.Context, opts ...option.ClientOption) (*
 			}),
 		)
 
-		callOpts.GenerateIsochrone = append(callOpts.GenerateIsochrone, gax.WithClientLogging(logging))
+		client.CallOptions.GenerateIsochrone = append(client.CallOptions.GenerateIsochrone, gax.WithClientLogging(logging))
 	}
 
-	return &IsochroneClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultIsochroneRESTClientOptions() []option.ClientOption {

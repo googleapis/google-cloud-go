@@ -535,11 +535,11 @@ func NewIngestionRESTClient(ctx context.Context, opts ...option.ClientOption) (*
 		return nil, err
 	}
 
-	callOpts := defaultIngestionRESTCallOptions()
+	client := IngestionClient{CallOptions: defaultIngestionRESTCallOptions()}
 	c := &ingestionRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -556,14 +556,14 @@ func NewIngestionRESTClient(ctx context.Context, opts ...option.ClientOption) (*
 			}),
 		)
 
-		callOpts.IngestAudienceMembers = append(callOpts.IngestAudienceMembers, gax.WithClientMetrics(metrics))
-		callOpts.RemoveAudienceMembers = append(callOpts.RemoveAudienceMembers, gax.WithClientMetrics(metrics))
-		callOpts.RemoveAllAudienceMembers = append(callOpts.RemoveAllAudienceMembers, gax.WithClientMetrics(metrics))
-		callOpts.IngestEvents = append(callOpts.IngestEvents, gax.WithClientMetrics(metrics))
-		callOpts.IngestUsers = append(callOpts.IngestUsers, gax.WithClientMetrics(metrics))
-		callOpts.RemoveUsers = append(callOpts.RemoveUsers, gax.WithClientMetrics(metrics))
-		callOpts.IngestAdEvents = append(callOpts.IngestAdEvents, gax.WithClientMetrics(metrics))
-		callOpts.RetrieveRequestStatus = append(callOpts.RetrieveRequestStatus, gax.WithClientMetrics(metrics))
+		client.CallOptions.IngestAudienceMembers = append(client.CallOptions.IngestAudienceMembers, gax.WithClientMetrics(metrics))
+		client.CallOptions.RemoveAudienceMembers = append(client.CallOptions.RemoveAudienceMembers, gax.WithClientMetrics(metrics))
+		client.CallOptions.RemoveAllAudienceMembers = append(client.CallOptions.RemoveAllAudienceMembers, gax.WithClientMetrics(metrics))
+		client.CallOptions.IngestEvents = append(client.CallOptions.IngestEvents, gax.WithClientMetrics(metrics))
+		client.CallOptions.IngestUsers = append(client.CallOptions.IngestUsers, gax.WithClientMetrics(metrics))
+		client.CallOptions.RemoveUsers = append(client.CallOptions.RemoveUsers, gax.WithClientMetrics(metrics))
+		client.CallOptions.IngestAdEvents = append(client.CallOptions.IngestAdEvents, gax.WithClientMetrics(metrics))
+		client.CallOptions.RetrieveRequestStatus = append(client.CallOptions.RetrieveRequestStatus, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -576,14 +576,14 @@ func NewIngestionRESTClient(ctx context.Context, opts ...option.ClientOption) (*
 			}),
 		)
 
-		callOpts.IngestAudienceMembers = append(callOpts.IngestAudienceMembers, gax.WithClientTracing(tracing))
-		callOpts.RemoveAudienceMembers = append(callOpts.RemoveAudienceMembers, gax.WithClientTracing(tracing))
-		callOpts.RemoveAllAudienceMembers = append(callOpts.RemoveAllAudienceMembers, gax.WithClientTracing(tracing))
-		callOpts.IngestEvents = append(callOpts.IngestEvents, gax.WithClientTracing(tracing))
-		callOpts.IngestUsers = append(callOpts.IngestUsers, gax.WithClientTracing(tracing))
-		callOpts.RemoveUsers = append(callOpts.RemoveUsers, gax.WithClientTracing(tracing))
-		callOpts.IngestAdEvents = append(callOpts.IngestAdEvents, gax.WithClientTracing(tracing))
-		callOpts.RetrieveRequestStatus = append(callOpts.RetrieveRequestStatus, gax.WithClientTracing(tracing))
+		client.CallOptions.IngestAudienceMembers = append(client.CallOptions.IngestAudienceMembers, gax.WithClientTracing(tracing))
+		client.CallOptions.RemoveAudienceMembers = append(client.CallOptions.RemoveAudienceMembers, gax.WithClientTracing(tracing))
+		client.CallOptions.RemoveAllAudienceMembers = append(client.CallOptions.RemoveAllAudienceMembers, gax.WithClientTracing(tracing))
+		client.CallOptions.IngestEvents = append(client.CallOptions.IngestEvents, gax.WithClientTracing(tracing))
+		client.CallOptions.IngestUsers = append(client.CallOptions.IngestUsers, gax.WithClientTracing(tracing))
+		client.CallOptions.RemoveUsers = append(client.CallOptions.RemoveUsers, gax.WithClientTracing(tracing))
+		client.CallOptions.IngestAdEvents = append(client.CallOptions.IngestAdEvents, gax.WithClientTracing(tracing))
+		client.CallOptions.RetrieveRequestStatus = append(client.CallOptions.RetrieveRequestStatus, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -597,17 +597,18 @@ func NewIngestionRESTClient(ctx context.Context, opts ...option.ClientOption) (*
 			}),
 		)
 
-		callOpts.IngestAudienceMembers = append(callOpts.IngestAudienceMembers, gax.WithClientLogging(logging))
-		callOpts.RemoveAudienceMembers = append(callOpts.RemoveAudienceMembers, gax.WithClientLogging(logging))
-		callOpts.RemoveAllAudienceMembers = append(callOpts.RemoveAllAudienceMembers, gax.WithClientLogging(logging))
-		callOpts.IngestEvents = append(callOpts.IngestEvents, gax.WithClientLogging(logging))
-		callOpts.IngestUsers = append(callOpts.IngestUsers, gax.WithClientLogging(logging))
-		callOpts.RemoveUsers = append(callOpts.RemoveUsers, gax.WithClientLogging(logging))
-		callOpts.IngestAdEvents = append(callOpts.IngestAdEvents, gax.WithClientLogging(logging))
-		callOpts.RetrieveRequestStatus = append(callOpts.RetrieveRequestStatus, gax.WithClientLogging(logging))
+		client.CallOptions.IngestAudienceMembers = append(client.CallOptions.IngestAudienceMembers, gax.WithClientLogging(logging))
+		client.CallOptions.RemoveAudienceMembers = append(client.CallOptions.RemoveAudienceMembers, gax.WithClientLogging(logging))
+		client.CallOptions.RemoveAllAudienceMembers = append(client.CallOptions.RemoveAllAudienceMembers, gax.WithClientLogging(logging))
+		client.CallOptions.IngestEvents = append(client.CallOptions.IngestEvents, gax.WithClientLogging(logging))
+		client.CallOptions.IngestUsers = append(client.CallOptions.IngestUsers, gax.WithClientLogging(logging))
+		client.CallOptions.RemoveUsers = append(client.CallOptions.RemoveUsers, gax.WithClientLogging(logging))
+		client.CallOptions.IngestAdEvents = append(client.CallOptions.IngestAdEvents, gax.WithClientLogging(logging))
+		client.CallOptions.RetrieveRequestStatus = append(client.CallOptions.RetrieveRequestStatus, gax.WithClientLogging(logging))
 	}
 
-	return &IngestionClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultIngestionRESTClientOptions() []option.ClientOption {

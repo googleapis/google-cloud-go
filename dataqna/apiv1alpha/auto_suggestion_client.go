@@ -331,11 +331,11 @@ func NewAutoSuggestionRESTClient(ctx context.Context, opts ...option.ClientOptio
 		return nil, err
 	}
 
-	callOpts := defaultAutoSuggestionRESTCallOptions()
+	client := AutoSuggestionClient{CallOptions: defaultAutoSuggestionRESTCallOptions()}
 	c := &autoSuggestionRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -352,7 +352,7 @@ func NewAutoSuggestionRESTClient(ctx context.Context, opts ...option.ClientOptio
 			}),
 		)
 
-		callOpts.SuggestQueries = append(callOpts.SuggestQueries, gax.WithClientMetrics(metrics))
+		client.CallOptions.SuggestQueries = append(client.CallOptions.SuggestQueries, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -365,7 +365,7 @@ func NewAutoSuggestionRESTClient(ctx context.Context, opts ...option.ClientOptio
 			}),
 		)
 
-		callOpts.SuggestQueries = append(callOpts.SuggestQueries, gax.WithClientTracing(tracing))
+		client.CallOptions.SuggestQueries = append(client.CallOptions.SuggestQueries, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -379,10 +379,11 @@ func NewAutoSuggestionRESTClient(ctx context.Context, opts ...option.ClientOptio
 			}),
 		)
 
-		callOpts.SuggestQueries = append(callOpts.SuggestQueries, gax.WithClientLogging(logging))
+		client.CallOptions.SuggestQueries = append(client.CallOptions.SuggestQueries, gax.WithClientLogging(logging))
 	}
 
-	return &AutoSuggestionClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultAutoSuggestionRESTClientOptions() []option.ClientOption {

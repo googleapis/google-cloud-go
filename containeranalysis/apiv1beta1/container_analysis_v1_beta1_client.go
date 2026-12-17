@@ -401,11 +401,11 @@ func NewContainerAnalysisV1Beta1RESTClient(ctx context.Context, opts ...option.C
 		return nil, err
 	}
 
-	callOpts := defaultContainerAnalysisV1Beta1RESTCallOptions()
+	client := ContainerAnalysisV1Beta1Client{CallOptions: defaultContainerAnalysisV1Beta1RESTCallOptions()}
 	c := &containerAnalysisV1Beta1RESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -422,11 +422,11 @@ func NewContainerAnalysisV1Beta1RESTClient(ctx context.Context, opts ...option.C
 			}),
 		)
 
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientMetrics(metrics))
-		callOpts.GeneratePackagesSummary = append(callOpts.GeneratePackagesSummary, gax.WithClientMetrics(metrics))
-		callOpts.ExportSBOM = append(callOpts.ExportSBOM, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientMetrics(metrics))
+		client.CallOptions.GeneratePackagesSummary = append(client.CallOptions.GeneratePackagesSummary, gax.WithClientMetrics(metrics))
+		client.CallOptions.ExportSBOM = append(client.CallOptions.ExportSBOM, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -439,11 +439,11 @@ func NewContainerAnalysisV1Beta1RESTClient(ctx context.Context, opts ...option.C
 			}),
 		)
 
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientTracing(tracing))
-		callOpts.GeneratePackagesSummary = append(callOpts.GeneratePackagesSummary, gax.WithClientTracing(tracing))
-		callOpts.ExportSBOM = append(callOpts.ExportSBOM, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
+		client.CallOptions.GeneratePackagesSummary = append(client.CallOptions.GeneratePackagesSummary, gax.WithClientTracing(tracing))
+		client.CallOptions.ExportSBOM = append(client.CallOptions.ExportSBOM, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -457,14 +457,15 @@ func NewContainerAnalysisV1Beta1RESTClient(ctx context.Context, opts ...option.C
 			}),
 		)
 
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientLogging(logging))
-		callOpts.GeneratePackagesSummary = append(callOpts.GeneratePackagesSummary, gax.WithClientLogging(logging))
-		callOpts.ExportSBOM = append(callOpts.ExportSBOM, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
+		client.CallOptions.GeneratePackagesSummary = append(client.CallOptions.GeneratePackagesSummary, gax.WithClientLogging(logging))
+		client.CallOptions.ExportSBOM = append(client.CallOptions.ExportSBOM, gax.WithClientLogging(logging))
 	}
 
-	return &ContainerAnalysisV1Beta1Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultContainerAnalysisV1Beta1RESTClientOptions() []option.ClientOption {

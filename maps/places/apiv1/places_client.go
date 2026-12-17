@@ -347,11 +347,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -368,11 +368,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.SearchNearby = append(callOpts.SearchNearby, gax.WithClientMetrics(metrics))
-		callOpts.SearchText = append(callOpts.SearchText, gax.WithClientMetrics(metrics))
-		callOpts.GetPhotoMedia = append(callOpts.GetPhotoMedia, gax.WithClientMetrics(metrics))
-		callOpts.GetPlace = append(callOpts.GetPlace, gax.WithClientMetrics(metrics))
-		callOpts.AutocompletePlaces = append(callOpts.AutocompletePlaces, gax.WithClientMetrics(metrics))
+		client.CallOptions.SearchNearby = append(client.CallOptions.SearchNearby, gax.WithClientMetrics(metrics))
+		client.CallOptions.SearchText = append(client.CallOptions.SearchText, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetPhotoMedia = append(client.CallOptions.GetPhotoMedia, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetPlace = append(client.CallOptions.GetPlace, gax.WithClientMetrics(metrics))
+		client.CallOptions.AutocompletePlaces = append(client.CallOptions.AutocompletePlaces, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -385,11 +385,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.SearchNearby = append(callOpts.SearchNearby, gax.WithClientTracing(tracing))
-		callOpts.SearchText = append(callOpts.SearchText, gax.WithClientTracing(tracing))
-		callOpts.GetPhotoMedia = append(callOpts.GetPhotoMedia, gax.WithClientTracing(tracing))
-		callOpts.GetPlace = append(callOpts.GetPlace, gax.WithClientTracing(tracing))
-		callOpts.AutocompletePlaces = append(callOpts.AutocompletePlaces, gax.WithClientTracing(tracing))
+		client.CallOptions.SearchNearby = append(client.CallOptions.SearchNearby, gax.WithClientTracing(tracing))
+		client.CallOptions.SearchText = append(client.CallOptions.SearchText, gax.WithClientTracing(tracing))
+		client.CallOptions.GetPhotoMedia = append(client.CallOptions.GetPhotoMedia, gax.WithClientTracing(tracing))
+		client.CallOptions.GetPlace = append(client.CallOptions.GetPlace, gax.WithClientTracing(tracing))
+		client.CallOptions.AutocompletePlaces = append(client.CallOptions.AutocompletePlaces, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -403,14 +403,15 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.SearchNearby = append(callOpts.SearchNearby, gax.WithClientLogging(logging))
-		callOpts.SearchText = append(callOpts.SearchText, gax.WithClientLogging(logging))
-		callOpts.GetPhotoMedia = append(callOpts.GetPhotoMedia, gax.WithClientLogging(logging))
-		callOpts.GetPlace = append(callOpts.GetPlace, gax.WithClientLogging(logging))
-		callOpts.AutocompletePlaces = append(callOpts.AutocompletePlaces, gax.WithClientLogging(logging))
+		client.CallOptions.SearchNearby = append(client.CallOptions.SearchNearby, gax.WithClientLogging(logging))
+		client.CallOptions.SearchText = append(client.CallOptions.SearchText, gax.WithClientLogging(logging))
+		client.CallOptions.GetPhotoMedia = append(client.CallOptions.GetPhotoMedia, gax.WithClientLogging(logging))
+		client.CallOptions.GetPlace = append(client.CallOptions.GetPlace, gax.WithClientLogging(logging))
+		client.CallOptions.AutocompletePlaces = append(client.CallOptions.AutocompletePlaces, gax.WithClientLogging(logging))
 	}
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRESTClientOptions() []option.ClientOption {

@@ -338,11 +338,11 @@ func NewSqlWorkloadCapturesRESTClient(ctx context.Context, opts ...option.Client
 		return nil, err
 	}
 
-	callOpts := defaultSqlWorkloadCapturesRESTCallOptions()
+	client := SqlWorkloadCapturesClient{CallOptions: defaultSqlWorkloadCapturesRESTCallOptions()}
 	c := &sqlWorkloadCapturesRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -359,11 +359,11 @@ func NewSqlWorkloadCapturesRESTClient(ctx context.Context, opts ...option.Client
 			}),
 		)
 
-		callOpts.Start = append(callOpts.Start, gax.WithClientMetrics(metrics))
-		callOpts.Stop = append(callOpts.Stop, gax.WithClientMetrics(metrics))
-		callOpts.StartReplay = append(callOpts.StartReplay, gax.WithClientMetrics(metrics))
-		callOpts.StopReplay = append(callOpts.StopReplay, gax.WithClientMetrics(metrics))
-		callOpts.List = append(callOpts.List, gax.WithClientMetrics(metrics))
+		client.CallOptions.Start = append(client.CallOptions.Start, gax.WithClientMetrics(metrics))
+		client.CallOptions.Stop = append(client.CallOptions.Stop, gax.WithClientMetrics(metrics))
+		client.CallOptions.StartReplay = append(client.CallOptions.StartReplay, gax.WithClientMetrics(metrics))
+		client.CallOptions.StopReplay = append(client.CallOptions.StopReplay, gax.WithClientMetrics(metrics))
+		client.CallOptions.List = append(client.CallOptions.List, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -376,11 +376,11 @@ func NewSqlWorkloadCapturesRESTClient(ctx context.Context, opts ...option.Client
 			}),
 		)
 
-		callOpts.Start = append(callOpts.Start, gax.WithClientTracing(tracing))
-		callOpts.Stop = append(callOpts.Stop, gax.WithClientTracing(tracing))
-		callOpts.StartReplay = append(callOpts.StartReplay, gax.WithClientTracing(tracing))
-		callOpts.StopReplay = append(callOpts.StopReplay, gax.WithClientTracing(tracing))
-		callOpts.List = append(callOpts.List, gax.WithClientTracing(tracing))
+		client.CallOptions.Start = append(client.CallOptions.Start, gax.WithClientTracing(tracing))
+		client.CallOptions.Stop = append(client.CallOptions.Stop, gax.WithClientTracing(tracing))
+		client.CallOptions.StartReplay = append(client.CallOptions.StartReplay, gax.WithClientTracing(tracing))
+		client.CallOptions.StopReplay = append(client.CallOptions.StopReplay, gax.WithClientTracing(tracing))
+		client.CallOptions.List = append(client.CallOptions.List, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -394,14 +394,15 @@ func NewSqlWorkloadCapturesRESTClient(ctx context.Context, opts ...option.Client
 			}),
 		)
 
-		callOpts.Start = append(callOpts.Start, gax.WithClientLogging(logging))
-		callOpts.Stop = append(callOpts.Stop, gax.WithClientLogging(logging))
-		callOpts.StartReplay = append(callOpts.StartReplay, gax.WithClientLogging(logging))
-		callOpts.StopReplay = append(callOpts.StopReplay, gax.WithClientLogging(logging))
-		callOpts.List = append(callOpts.List, gax.WithClientLogging(logging))
+		client.CallOptions.Start = append(client.CallOptions.Start, gax.WithClientLogging(logging))
+		client.CallOptions.Stop = append(client.CallOptions.Stop, gax.WithClientLogging(logging))
+		client.CallOptions.StartReplay = append(client.CallOptions.StartReplay, gax.WithClientLogging(logging))
+		client.CallOptions.StopReplay = append(client.CallOptions.StopReplay, gax.WithClientLogging(logging))
+		client.CallOptions.List = append(client.CallOptions.List, gax.WithClientLogging(logging))
 	}
 
-	return &SqlWorkloadCapturesClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultSqlWorkloadCapturesRESTClientOptions() []option.ClientOption {

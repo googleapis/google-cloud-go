@@ -47,9 +47,8 @@ type ExecuteExtensionRequest struct {
 	// `projects/{project}/locations/{location}/extensions/{extension}`
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Required. The desired ID of the operation to be executed in this extension
-	//
-	//	as defined in
-	//	[ExtensionOperation.operation_id][google.cloud.aiplatform.v1beta1.ExtensionOperation.operation_id].
+	//  as defined in
+	//  [ExtensionOperation.operation_id][google.cloud.aiplatform.v1beta1.ExtensionOperation.operation_id].
 	OperationId string `protobuf:"bytes,2,opt,name=operation_id,json=operationId,proto3" json:"operation_id,omitempty"`
 	// Optional. Request parameters that will be used for executing this
 	// operation.
@@ -298,19 +297,19 @@ var File_google_cloud_aiplatform_v1beta1_extension_execution_service_proto proto
 
 const file_google_cloud_aiplatform_v1beta1_extension_execution_service_proto_rawDesc = "" +
 	"\n" +
-	"Agoogle/cloud/aiplatform/v1beta1/extension_execution_service.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a-google/cloud/aiplatform/v1beta1/content.proto\x1a/google/cloud/aiplatform/v1beta1/extension.proto\x1a\x1cgoogle/protobuf/struct.proto\"\xad\x02\n" +
-	"\x17ExecuteExtensionRequest\x12?\n" +
-	"\x04name\x18\x01 \x01(\tB+\xe0A\x02\xfaA%\n" +
-	"#aiplatform.googleapis.com/ExtensionR\x04name\x12&\n" +
-	"\foperation_id\x18\x02 \x01(\tB\x03\xe0A\x02R\voperationId\x12G\n" +
-	"\x10operation_params\x18\x03 \x01(\v2\x17.google.protobuf.StructB\x03\xe0A\x01R\x0foperationParams\x12`\n" +
-	"\x13runtime_auth_config\x18\x04 \x01(\v2+.google.cloud.aiplatform.v1beta1.AuthConfigB\x03\xe0A\x01R\x11runtimeAuthConfig\"4\n" +
+	"Agoogle/cloud/aiplatform/v1beta1/extension_execution_service.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a-google/cloud/aiplatform/v1beta1/content.proto\x1a/google/cloud/aiplatform/v1beta1/extension.proto\x1a\x1cgoogle/protobuf/struct.proto\"\xb1\x02\n" +
+	"\x17ExecuteExtensionRequest\x12@\n" +
+	"\x04name\x18\x01 \x01(\tB,\xe2A\x01\x02\xfaA%\n" +
+	"#aiplatform.googleapis.com/ExtensionR\x04name\x12'\n" +
+	"\foperation_id\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\voperationId\x12H\n" +
+	"\x10operation_params\x18\x03 \x01(\v2\x17.google.protobuf.StructB\x04\xe2A\x01\x01R\x0foperationParams\x12a\n" +
+	"\x13runtime_auth_config\x18\x04 \x01(\v2+.google.cloud.aiplatform.v1beta1.AuthConfigB\x04\xe2A\x01\x01R\x11runtimeAuthConfig\"4\n" +
 	"\x18ExecuteExtensionResponse\x12\x18\n" +
-	"\acontent\x18\x02 \x01(\tR\acontent\"\xa3\x01\n" +
-	"\x15QueryExtensionRequest\x12?\n" +
-	"\x04name\x18\x01 \x01(\tB+\xe0A\x02\xfaA%\n" +
-	"#aiplatform.googleapis.com/ExtensionR\x04name\x12I\n" +
-	"\bcontents\x18\x02 \x03(\v2(.google.cloud.aiplatform.v1beta1.ContentB\x03\xe0A\x02R\bcontents\"\x81\x01\n" +
+	"\acontent\x18\x02 \x01(\tR\acontent\"\xa5\x01\n" +
+	"\x15QueryExtensionRequest\x12@\n" +
+	"\x04name\x18\x01 \x01(\tB,\xe2A\x01\x02\xfaA%\n" +
+	"#aiplatform.googleapis.com/ExtensionR\x04name\x12J\n" +
+	"\bcontents\x18\x02 \x03(\v2(.google.cloud.aiplatform.v1beta1.ContentB\x04\xe2A\x01\x02R\bcontents\"\x81\x01\n" +
 	"\x16QueryExtensionResponse\x12>\n" +
 	"\x05steps\x18\x01 \x03(\v2(.google.cloud.aiplatform.v1beta1.ContentR\x05steps\x12'\n" +
 	"\x0ffailure_message\x18\x02 \x01(\tR\x0efailureMessage2\xaa\x04\n" +

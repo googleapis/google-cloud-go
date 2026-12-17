@@ -407,11 +407,11 @@ func NewApiHubPluginRESTClient(ctx context.Context, opts ...option.ClientOption)
 		return nil, err
 	}
 
-	callOpts := defaultApiHubPluginRESTCallOptions()
+	client := ApiHubPluginClient{CallOptions: defaultApiHubPluginRESTCallOptions()}
 	c := &apiHubPluginRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -428,27 +428,27 @@ func NewApiHubPluginRESTClient(ctx context.Context, opts ...option.ClientOption)
 			}),
 		)
 
-		callOpts.GetPlugin = append(callOpts.GetPlugin, gax.WithClientMetrics(metrics))
-		callOpts.EnablePlugin = append(callOpts.EnablePlugin, gax.WithClientMetrics(metrics))
-		callOpts.DisablePlugin = append(callOpts.DisablePlugin, gax.WithClientMetrics(metrics))
-		callOpts.CreatePlugin = append(callOpts.CreatePlugin, gax.WithClientMetrics(metrics))
-		callOpts.ListPlugins = append(callOpts.ListPlugins, gax.WithClientMetrics(metrics))
-		callOpts.DeletePlugin = append(callOpts.DeletePlugin, gax.WithClientMetrics(metrics))
-		callOpts.CreatePluginInstance = append(callOpts.CreatePluginInstance, gax.WithClientMetrics(metrics))
-		callOpts.ExecutePluginInstanceAction = append(callOpts.ExecutePluginInstanceAction, gax.WithClientMetrics(metrics))
-		callOpts.GetPluginInstance = append(callOpts.GetPluginInstance, gax.WithClientMetrics(metrics))
-		callOpts.ListPluginInstances = append(callOpts.ListPluginInstances, gax.WithClientMetrics(metrics))
-		callOpts.EnablePluginInstanceAction = append(callOpts.EnablePluginInstanceAction, gax.WithClientMetrics(metrics))
-		callOpts.DisablePluginInstanceAction = append(callOpts.DisablePluginInstanceAction, gax.WithClientMetrics(metrics))
-		callOpts.UpdatePluginInstance = append(callOpts.UpdatePluginInstance, gax.WithClientMetrics(metrics))
-		callOpts.DeletePluginInstance = append(callOpts.DeletePluginInstance, gax.WithClientMetrics(metrics))
-		callOpts.ManagePluginInstanceSourceData = append(callOpts.ManagePluginInstanceSourceData, gax.WithClientMetrics(metrics))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientMetrics(metrics))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientMetrics(metrics))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientMetrics(metrics))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetPlugin = append(client.CallOptions.GetPlugin, gax.WithClientMetrics(metrics))
+		client.CallOptions.EnablePlugin = append(client.CallOptions.EnablePlugin, gax.WithClientMetrics(metrics))
+		client.CallOptions.DisablePlugin = append(client.CallOptions.DisablePlugin, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreatePlugin = append(client.CallOptions.CreatePlugin, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListPlugins = append(client.CallOptions.ListPlugins, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeletePlugin = append(client.CallOptions.DeletePlugin, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreatePluginInstance = append(client.CallOptions.CreatePluginInstance, gax.WithClientMetrics(metrics))
+		client.CallOptions.ExecutePluginInstanceAction = append(client.CallOptions.ExecutePluginInstanceAction, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetPluginInstance = append(client.CallOptions.GetPluginInstance, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListPluginInstances = append(client.CallOptions.ListPluginInstances, gax.WithClientMetrics(metrics))
+		client.CallOptions.EnablePluginInstanceAction = append(client.CallOptions.EnablePluginInstanceAction, gax.WithClientMetrics(metrics))
+		client.CallOptions.DisablePluginInstanceAction = append(client.CallOptions.DisablePluginInstanceAction, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdatePluginInstance = append(client.CallOptions.UpdatePluginInstance, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeletePluginInstance = append(client.CallOptions.DeletePluginInstance, gax.WithClientMetrics(metrics))
+		client.CallOptions.ManagePluginInstanceSourceData = append(client.CallOptions.ManagePluginInstanceSourceData, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -461,27 +461,27 @@ func NewApiHubPluginRESTClient(ctx context.Context, opts ...option.ClientOption)
 			}),
 		)
 
-		callOpts.GetPlugin = append(callOpts.GetPlugin, gax.WithClientTracing(tracing))
-		callOpts.EnablePlugin = append(callOpts.EnablePlugin, gax.WithClientTracing(tracing))
-		callOpts.DisablePlugin = append(callOpts.DisablePlugin, gax.WithClientTracing(tracing))
-		callOpts.CreatePlugin = append(callOpts.CreatePlugin, gax.WithClientTracing(tracing))
-		callOpts.ListPlugins = append(callOpts.ListPlugins, gax.WithClientTracing(tracing))
-		callOpts.DeletePlugin = append(callOpts.DeletePlugin, gax.WithClientTracing(tracing))
-		callOpts.CreatePluginInstance = append(callOpts.CreatePluginInstance, gax.WithClientTracing(tracing))
-		callOpts.ExecutePluginInstanceAction = append(callOpts.ExecutePluginInstanceAction, gax.WithClientTracing(tracing))
-		callOpts.GetPluginInstance = append(callOpts.GetPluginInstance, gax.WithClientTracing(tracing))
-		callOpts.ListPluginInstances = append(callOpts.ListPluginInstances, gax.WithClientTracing(tracing))
-		callOpts.EnablePluginInstanceAction = append(callOpts.EnablePluginInstanceAction, gax.WithClientTracing(tracing))
-		callOpts.DisablePluginInstanceAction = append(callOpts.DisablePluginInstanceAction, gax.WithClientTracing(tracing))
-		callOpts.UpdatePluginInstance = append(callOpts.UpdatePluginInstance, gax.WithClientTracing(tracing))
-		callOpts.DeletePluginInstance = append(callOpts.DeletePluginInstance, gax.WithClientTracing(tracing))
-		callOpts.ManagePluginInstanceSourceData = append(callOpts.ManagePluginInstanceSourceData, gax.WithClientTracing(tracing))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientTracing(tracing))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientTracing(tracing))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientTracing(tracing))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.GetPlugin = append(client.CallOptions.GetPlugin, gax.WithClientTracing(tracing))
+		client.CallOptions.EnablePlugin = append(client.CallOptions.EnablePlugin, gax.WithClientTracing(tracing))
+		client.CallOptions.DisablePlugin = append(client.CallOptions.DisablePlugin, gax.WithClientTracing(tracing))
+		client.CallOptions.CreatePlugin = append(client.CallOptions.CreatePlugin, gax.WithClientTracing(tracing))
+		client.CallOptions.ListPlugins = append(client.CallOptions.ListPlugins, gax.WithClientTracing(tracing))
+		client.CallOptions.DeletePlugin = append(client.CallOptions.DeletePlugin, gax.WithClientTracing(tracing))
+		client.CallOptions.CreatePluginInstance = append(client.CallOptions.CreatePluginInstance, gax.WithClientTracing(tracing))
+		client.CallOptions.ExecutePluginInstanceAction = append(client.CallOptions.ExecutePluginInstanceAction, gax.WithClientTracing(tracing))
+		client.CallOptions.GetPluginInstance = append(client.CallOptions.GetPluginInstance, gax.WithClientTracing(tracing))
+		client.CallOptions.ListPluginInstances = append(client.CallOptions.ListPluginInstances, gax.WithClientTracing(tracing))
+		client.CallOptions.EnablePluginInstanceAction = append(client.CallOptions.EnablePluginInstanceAction, gax.WithClientTracing(tracing))
+		client.CallOptions.DisablePluginInstanceAction = append(client.CallOptions.DisablePluginInstanceAction, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdatePluginInstance = append(client.CallOptions.UpdatePluginInstance, gax.WithClientTracing(tracing))
+		client.CallOptions.DeletePluginInstance = append(client.CallOptions.DeletePluginInstance, gax.WithClientTracing(tracing))
+		client.CallOptions.ManagePluginInstanceSourceData = append(client.CallOptions.ManagePluginInstanceSourceData, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -495,27 +495,27 @@ func NewApiHubPluginRESTClient(ctx context.Context, opts ...option.ClientOption)
 			}),
 		)
 
-		callOpts.GetPlugin = append(callOpts.GetPlugin, gax.WithClientLogging(logging))
-		callOpts.EnablePlugin = append(callOpts.EnablePlugin, gax.WithClientLogging(logging))
-		callOpts.DisablePlugin = append(callOpts.DisablePlugin, gax.WithClientLogging(logging))
-		callOpts.CreatePlugin = append(callOpts.CreatePlugin, gax.WithClientLogging(logging))
-		callOpts.ListPlugins = append(callOpts.ListPlugins, gax.WithClientLogging(logging))
-		callOpts.DeletePlugin = append(callOpts.DeletePlugin, gax.WithClientLogging(logging))
-		callOpts.CreatePluginInstance = append(callOpts.CreatePluginInstance, gax.WithClientLogging(logging))
-		callOpts.ExecutePluginInstanceAction = append(callOpts.ExecutePluginInstanceAction, gax.WithClientLogging(logging))
-		callOpts.GetPluginInstance = append(callOpts.GetPluginInstance, gax.WithClientLogging(logging))
-		callOpts.ListPluginInstances = append(callOpts.ListPluginInstances, gax.WithClientLogging(logging))
-		callOpts.EnablePluginInstanceAction = append(callOpts.EnablePluginInstanceAction, gax.WithClientLogging(logging))
-		callOpts.DisablePluginInstanceAction = append(callOpts.DisablePluginInstanceAction, gax.WithClientLogging(logging))
-		callOpts.UpdatePluginInstance = append(callOpts.UpdatePluginInstance, gax.WithClientLogging(logging))
-		callOpts.DeletePluginInstance = append(callOpts.DeletePluginInstance, gax.WithClientLogging(logging))
-		callOpts.ManagePluginInstanceSourceData = append(callOpts.ManagePluginInstanceSourceData, gax.WithClientLogging(logging))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientLogging(logging))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientLogging(logging))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientLogging(logging))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
+		client.CallOptions.GetPlugin = append(client.CallOptions.GetPlugin, gax.WithClientLogging(logging))
+		client.CallOptions.EnablePlugin = append(client.CallOptions.EnablePlugin, gax.WithClientLogging(logging))
+		client.CallOptions.DisablePlugin = append(client.CallOptions.DisablePlugin, gax.WithClientLogging(logging))
+		client.CallOptions.CreatePlugin = append(client.CallOptions.CreatePlugin, gax.WithClientLogging(logging))
+		client.CallOptions.ListPlugins = append(client.CallOptions.ListPlugins, gax.WithClientLogging(logging))
+		client.CallOptions.DeletePlugin = append(client.CallOptions.DeletePlugin, gax.WithClientLogging(logging))
+		client.CallOptions.CreatePluginInstance = append(client.CallOptions.CreatePluginInstance, gax.WithClientLogging(logging))
+		client.CallOptions.ExecutePluginInstanceAction = append(client.CallOptions.ExecutePluginInstanceAction, gax.WithClientLogging(logging))
+		client.CallOptions.GetPluginInstance = append(client.CallOptions.GetPluginInstance, gax.WithClientLogging(logging))
+		client.CallOptions.ListPluginInstances = append(client.CallOptions.ListPluginInstances, gax.WithClientLogging(logging))
+		client.CallOptions.EnablePluginInstanceAction = append(client.CallOptions.EnablePluginInstanceAction, gax.WithClientLogging(logging))
+		client.CallOptions.DisablePluginInstanceAction = append(client.CallOptions.DisablePluginInstanceAction, gax.WithClientLogging(logging))
+		client.CallOptions.UpdatePluginInstance = append(client.CallOptions.UpdatePluginInstance, gax.WithClientLogging(logging))
+		client.CallOptions.DeletePluginInstance = append(client.CallOptions.DeletePluginInstance, gax.WithClientLogging(logging))
+		client.CallOptions.ManagePluginInstanceSourceData = append(client.CallOptions.ManagePluginInstanceSourceData, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
@@ -529,7 +529,8 @@ func NewApiHubPluginRESTClient(ctx context.Context, opts ...option.ClientOption)
 	}
 	c.LROClient = &opClient
 
-	return &ApiHubPluginClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultApiHubPluginRESTClientOptions() []option.ClientOption {
@@ -833,6 +834,11 @@ func (c *apiHubPluginRESTClient) CreatePlugin(ctx context.Context, req *apihubpb
 
 // ListPlugins list all the plugins in a given project and location.
 func (c *apiHubPluginRESTClient) ListPlugins(ctx context.Context, req *apihubpb.ListPluginsRequest, opts ...gax.CallOption) *PluginIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.apihub.v1.ApiHubPlugin/ListPlugins")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/plugins")
+	}
+	opts = append((*c.CallOptions).ListPlugins[0:len((*c.CallOptions).ListPlugins):len((*c.CallOptions).ListPlugins)], opts...)
 	it := &PluginIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -872,7 +878,10 @@ func (c *apiHubPluginRESTClient) ListPlugins(ctx context.Context, req *apihubpb.
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -882,6 +891,7 @@ func (c *apiHubPluginRESTClient) ListPlugins(ctx context.Context, req *apihubpb.
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListPlugins")
@@ -946,6 +956,7 @@ func (c *apiHubPluginRESTClient) DeletePlugin(ctx context.Context, req *apihubpb
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.apihub.v1.ApiHubPlugin/DeletePlugin")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/plugins/*}")
 	}
+	opts = append((*c.CallOptions).DeletePlugin[0:len((*c.CallOptions).DeletePlugin):len((*c.CallOptions).DeletePlugin)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1022,6 +1033,7 @@ func (c *apiHubPluginRESTClient) CreatePluginInstance(ctx context.Context, req *
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.apihub.v1.ApiHubPlugin/CreatePluginInstance")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/plugins/*}/instances")
 	}
+	opts = append((*c.CallOptions).CreatePluginInstance[0:len((*c.CallOptions).CreatePluginInstance):len((*c.CallOptions).CreatePluginInstance)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1094,6 +1106,7 @@ func (c *apiHubPluginRESTClient) ExecutePluginInstanceAction(ctx context.Context
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.apihub.v1.ApiHubPlugin/ExecutePluginInstanceAction")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/plugins/*/instances/*}:executeAction")
 	}
+	opts = append((*c.CallOptions).ExecutePluginInstanceAction[0:len((*c.CallOptions).ExecutePluginInstanceAction):len((*c.CallOptions).ExecutePluginInstanceAction)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1194,6 +1207,11 @@ func (c *apiHubPluginRESTClient) GetPluginInstance(ctx context.Context, req *api
 // ListPluginInstances list all the plugins in a given project and location.
 // - can be used as wildcard value for {plugin_id}
 func (c *apiHubPluginRESTClient) ListPluginInstances(ctx context.Context, req *apihubpb.ListPluginInstancesRequest, opts ...gax.CallOption) *PluginInstanceIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.apihub.v1.ApiHubPlugin/ListPluginInstances")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/plugins/*}/instances")
+	}
+	opts = append((*c.CallOptions).ListPluginInstances[0:len((*c.CallOptions).ListPluginInstances):len((*c.CallOptions).ListPluginInstances)], opts...)
 	it := &PluginInstanceIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1233,7 +1251,10 @@ func (c *apiHubPluginRESTClient) ListPluginInstances(ctx context.Context, req *a
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1243,6 +1264,7 @@ func (c *apiHubPluginRESTClient) ListPluginInstances(ctx context.Context, req *a
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListPluginInstances")
@@ -1312,6 +1334,7 @@ func (c *apiHubPluginRESTClient) EnablePluginInstanceAction(ctx context.Context,
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.apihub.v1.ApiHubPlugin/EnablePluginInstanceAction")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/plugins/*/instances/*}:enableAction")
 	}
+	opts = append((*c.CallOptions).EnablePluginInstanceAction[0:len((*c.CallOptions).EnablePluginInstanceAction):len((*c.CallOptions).EnablePluginInstanceAction)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1384,6 +1407,7 @@ func (c *apiHubPluginRESTClient) DisablePluginInstanceAction(ctx context.Context
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.apihub.v1.ApiHubPlugin/DisablePluginInstanceAction")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/plugins/*/instances/*}:disableAction")
 	}
+	opts = append((*c.CallOptions).DisablePluginInstanceAction[0:len((*c.CallOptions).DisablePluginInstanceAction):len((*c.CallOptions).DisablePluginInstanceAction)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1541,6 +1565,7 @@ func (c *apiHubPluginRESTClient) DeletePluginInstance(ctx context.Context, req *
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.apihub.v1.ApiHubPlugin/DeletePluginInstance")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/plugins/*/instances/*}")
 	}
+	opts = append((*c.CallOptions).DeletePluginInstance[0:len((*c.CallOptions).DeletePluginInstance):len((*c.CallOptions).DeletePluginInstance)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1720,6 +1745,11 @@ func (c *apiHubPluginRESTClient) GetLocation(ctx context.Context, req *locationp
 // incorporated into the request path based on the specific service
 // implementation and version.
 func (c *apiHubPluginRESTClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.location.Locations/ListLocations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*}/locations")
+	}
+	opts = append((*c.CallOptions).ListLocations[0:len((*c.CallOptions).ListLocations):len((*c.CallOptions).ListLocations)], opts...)
 	it := &LocationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1759,7 +1789,10 @@ func (c *apiHubPluginRESTClient) ListLocations(ctx context.Context, req *locatio
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1769,6 +1802,7 @@ func (c *apiHubPluginRESTClient) ListLocations(ctx context.Context, req *locatio
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListLocations")
@@ -1838,6 +1872,7 @@ func (c *apiHubPluginRESTClient) CancelOperation(ctx context.Context, req *longr
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/CancelOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/operations/*}:cancel")
 	}
+	opts = append((*c.CallOptions).CancelOperation[0:len((*c.CallOptions).CancelOperation):len((*c.CallOptions).CancelOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1882,6 +1917,7 @@ func (c *apiHubPluginRESTClient) DeleteOperation(ctx context.Context, req *longr
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/DeleteOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/operations/*}")
 	}
+	opts = append((*c.CallOptions).DeleteOperation[0:len((*c.CallOptions).DeleteOperation):len((*c.CallOptions).DeleteOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1959,6 +1995,11 @@ func (c *apiHubPluginRESTClient) GetOperation(ctx context.Context, req *longrunn
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *apiHubPluginRESTClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*}/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2001,7 +2042,10 @@ func (c *apiHubPluginRESTClient) ListOperations(ctx context.Context, req *longru
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2011,6 +2055,7 @@ func (c *apiHubPluginRESTClient) ListOperations(ctx context.Context, req *longru
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

@@ -668,11 +668,11 @@ func NewIntentsRESTClient(ctx context.Context, opts ...option.ClientOption) (*In
 		return nil, err
 	}
 
-	callOpts := defaultIntentsRESTCallOptions()
+	client := IntentsClient{CallOptions: defaultIntentsRESTCallOptions()}
 	c := &intentsRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -689,18 +689,18 @@ func NewIntentsRESTClient(ctx context.Context, opts ...option.ClientOption) (*In
 			}),
 		)
 
-		callOpts.ListIntents = append(callOpts.ListIntents, gax.WithClientMetrics(metrics))
-		callOpts.GetIntent = append(callOpts.GetIntent, gax.WithClientMetrics(metrics))
-		callOpts.CreateIntent = append(callOpts.CreateIntent, gax.WithClientMetrics(metrics))
-		callOpts.UpdateIntent = append(callOpts.UpdateIntent, gax.WithClientMetrics(metrics))
-		callOpts.DeleteIntent = append(callOpts.DeleteIntent, gax.WithClientMetrics(metrics))
-		callOpts.ImportIntents = append(callOpts.ImportIntents, gax.WithClientMetrics(metrics))
-		callOpts.ExportIntents = append(callOpts.ExportIntents, gax.WithClientMetrics(metrics))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientMetrics(metrics))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientMetrics(metrics))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListIntents = append(client.CallOptions.ListIntents, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetIntent = append(client.CallOptions.GetIntent, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateIntent = append(client.CallOptions.CreateIntent, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateIntent = append(client.CallOptions.UpdateIntent, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteIntent = append(client.CallOptions.DeleteIntent, gax.WithClientMetrics(metrics))
+		client.CallOptions.ImportIntents = append(client.CallOptions.ImportIntents, gax.WithClientMetrics(metrics))
+		client.CallOptions.ExportIntents = append(client.CallOptions.ExportIntents, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -713,18 +713,18 @@ func NewIntentsRESTClient(ctx context.Context, opts ...option.ClientOption) (*In
 			}),
 		)
 
-		callOpts.ListIntents = append(callOpts.ListIntents, gax.WithClientTracing(tracing))
-		callOpts.GetIntent = append(callOpts.GetIntent, gax.WithClientTracing(tracing))
-		callOpts.CreateIntent = append(callOpts.CreateIntent, gax.WithClientTracing(tracing))
-		callOpts.UpdateIntent = append(callOpts.UpdateIntent, gax.WithClientTracing(tracing))
-		callOpts.DeleteIntent = append(callOpts.DeleteIntent, gax.WithClientTracing(tracing))
-		callOpts.ImportIntents = append(callOpts.ImportIntents, gax.WithClientTracing(tracing))
-		callOpts.ExportIntents = append(callOpts.ExportIntents, gax.WithClientTracing(tracing))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientTracing(tracing))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientTracing(tracing))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.ListIntents = append(client.CallOptions.ListIntents, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIntent = append(client.CallOptions.GetIntent, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateIntent = append(client.CallOptions.CreateIntent, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateIntent = append(client.CallOptions.UpdateIntent, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteIntent = append(client.CallOptions.DeleteIntent, gax.WithClientTracing(tracing))
+		client.CallOptions.ImportIntents = append(client.CallOptions.ImportIntents, gax.WithClientTracing(tracing))
+		client.CallOptions.ExportIntents = append(client.CallOptions.ExportIntents, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -738,18 +738,18 @@ func NewIntentsRESTClient(ctx context.Context, opts ...option.ClientOption) (*In
 			}),
 		)
 
-		callOpts.ListIntents = append(callOpts.ListIntents, gax.WithClientLogging(logging))
-		callOpts.GetIntent = append(callOpts.GetIntent, gax.WithClientLogging(logging))
-		callOpts.CreateIntent = append(callOpts.CreateIntent, gax.WithClientLogging(logging))
-		callOpts.UpdateIntent = append(callOpts.UpdateIntent, gax.WithClientLogging(logging))
-		callOpts.DeleteIntent = append(callOpts.DeleteIntent, gax.WithClientLogging(logging))
-		callOpts.ImportIntents = append(callOpts.ImportIntents, gax.WithClientLogging(logging))
-		callOpts.ExportIntents = append(callOpts.ExportIntents, gax.WithClientLogging(logging))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientLogging(logging))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientLogging(logging))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
+		client.CallOptions.ListIntents = append(client.CallOptions.ListIntents, gax.WithClientLogging(logging))
+		client.CallOptions.GetIntent = append(client.CallOptions.GetIntent, gax.WithClientLogging(logging))
+		client.CallOptions.CreateIntent = append(client.CallOptions.CreateIntent, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateIntent = append(client.CallOptions.UpdateIntent, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteIntent = append(client.CallOptions.DeleteIntent, gax.WithClientLogging(logging))
+		client.CallOptions.ImportIntents = append(client.CallOptions.ImportIntents, gax.WithClientLogging(logging))
+		client.CallOptions.ExportIntents = append(client.CallOptions.ExportIntents, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
@@ -763,7 +763,8 @@ func NewIntentsRESTClient(ctx context.Context, opts ...option.ClientOption) (*In
 	}
 	c.LROClient = &opClient
 
-	return &IntentsClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultIntentsRESTClientOptions() []option.ClientOption {
@@ -1145,6 +1146,11 @@ func (c *intentsGRPCClient) ListOperations(ctx context.Context, req *longrunning
 
 // ListIntents returns the list of all intents in the specified agent.
 func (c *intentsRESTClient) ListIntents(ctx context.Context, req *cxpb.ListIntentsRequest, opts ...gax.CallOption) *IntentIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dialogflow.cx.v3beta1.Intents/ListIntents")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3beta1/{parent=projects/*/locations/*/agents/*}/intents")
+	}
+	opts = append((*c.CallOptions).ListIntents[0:len((*c.CallOptions).ListIntents):len((*c.CallOptions).ListIntents)], opts...)
 	it := &IntentIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1187,7 +1193,10 @@ func (c *intentsRESTClient) ListIntents(ctx context.Context, req *cxpb.ListInten
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1197,6 +1206,7 @@ func (c *intentsRESTClient) ListIntents(ctx context.Context, req *cxpb.ListInten
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListIntents")
@@ -1479,6 +1489,7 @@ func (c *intentsRESTClient) DeleteIntent(ctx context.Context, req *cxpb.DeleteIn
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dialogflow.cx.v3beta1.Intents/DeleteIntent")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3beta1/{name=projects/*/locations/*/agents/*/intents/*}")
 	}
+	opts = append((*c.CallOptions).DeleteIntent[0:len((*c.CallOptions).DeleteIntent):len((*c.CallOptions).DeleteIntent)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1539,6 +1550,7 @@ func (c *intentsRESTClient) ImportIntents(ctx context.Context, req *cxpb.ImportI
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dialogflow.cx.v3beta1.Intents/ImportIntents")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3beta1/{parent=projects/*/locations/*/agents/*}/intents:import")
 	}
+	opts = append((*c.CallOptions).ImportIntents[0:len((*c.CallOptions).ImportIntents):len((*c.CallOptions).ImportIntents)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1621,6 +1633,7 @@ func (c *intentsRESTClient) ExportIntents(ctx context.Context, req *cxpb.ExportI
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dialogflow.cx.v3beta1.Intents/ExportIntents")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3beta1/{parent=projects/*/locations/*/agents/*}/intents:export")
 	}
+	opts = append((*c.CallOptions).ExportIntents[0:len((*c.CallOptions).ExportIntents):len((*c.CallOptions).ExportIntents)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1735,6 +1748,11 @@ func (c *intentsRESTClient) GetLocation(ctx context.Context, req *locationpb.Get
 // incorporated into the request path based on the specific service
 // implementation and version.
 func (c *intentsRESTClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.location.Locations/ListLocations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3beta1/{name=projects/*}/locations")
+	}
+	opts = append((*c.CallOptions).ListLocations[0:len((*c.CallOptions).ListLocations):len((*c.CallOptions).ListLocations)], opts...)
 	it := &LocationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1774,7 +1792,10 @@ func (c *intentsRESTClient) ListLocations(ctx context.Context, req *locationpb.L
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1784,6 +1805,7 @@ func (c *intentsRESTClient) ListLocations(ctx context.Context, req *locationpb.L
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListLocations")
@@ -1847,6 +1869,7 @@ func (c *intentsRESTClient) CancelOperation(ctx context.Context, req *longrunnin
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/CancelOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3beta1/{name=projects/*/operations/*}:cancel")
 	}
+	opts = append((*c.CallOptions).CancelOperation[0:len((*c.CallOptions).CancelOperation):len((*c.CallOptions).CancelOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1924,6 +1947,11 @@ func (c *intentsRESTClient) GetOperation(ctx context.Context, req *longrunningpb
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *intentsRESTClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3beta1/{name=projects/*}/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1966,7 +1994,10 @@ func (c *intentsRESTClient) ListOperations(ctx context.Context, req *longrunning
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1976,6 +2007,7 @@ func (c *intentsRESTClient) ListOperations(ctx context.Context, req *longrunning
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

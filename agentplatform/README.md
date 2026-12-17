@@ -1,8 +1,8 @@
-# Gemini Enterprise Agent Platform Go SDK
+# Gemini platform Go SDK
 
 [![Go Reference](https://pkg.go.dev/badge/cloud.google.com/go/agentplatform.svg)](https://pkg.go.dev/cloud.google.com/go/agentplatform)
 
-The Gemini Enterprise Agent Platform SDK for Go enables you to use Google's
+The Gemini platform SDK for Go enables you to use Google's
 state-of-the-art generative AI models (like Gemini) to build AI-powered features
 and applications.
 
@@ -16,7 +16,7 @@ Add the SDK to your module with `go get cloud.google.com/go/agentplatform`.
 
 ## Documentation
 
-You can find complete documentation for the Gemini Enterprise Agent Platform, on
+You can find complete documentation for Gemini platform, on
 [quickstart](https://docs.cloud.google.com/gemini-enterprise-agent-platform).
 
 For a list of the supported models and their capabilities, see

@@ -400,11 +400,11 @@ func NewPublisherRESTClient(ctx context.Context, opts ...option.ClientOption) (*
 		return nil, err
 	}
 
-	callOpts := defaultPublisherRESTCallOptions()
+	client := PublisherClient{CallOptions: defaultPublisherRESTCallOptions()}
 	c := &publisherRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -421,9 +421,9 @@ func NewPublisherRESTClient(ctx context.Context, opts ...option.ClientOption) (*
 			}),
 		)
 
-		callOpts.PublishChannelConnectionEvents = append(callOpts.PublishChannelConnectionEvents, gax.WithClientMetrics(metrics))
-		callOpts.PublishEvents = append(callOpts.PublishEvents, gax.WithClientMetrics(metrics))
-		callOpts.Publish = append(callOpts.Publish, gax.WithClientMetrics(metrics))
+		client.CallOptions.PublishChannelConnectionEvents = append(client.CallOptions.PublishChannelConnectionEvents, gax.WithClientMetrics(metrics))
+		client.CallOptions.PublishEvents = append(client.CallOptions.PublishEvents, gax.WithClientMetrics(metrics))
+		client.CallOptions.Publish = append(client.CallOptions.Publish, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -436,9 +436,9 @@ func NewPublisherRESTClient(ctx context.Context, opts ...option.ClientOption) (*
 			}),
 		)
 
-		callOpts.PublishChannelConnectionEvents = append(callOpts.PublishChannelConnectionEvents, gax.WithClientTracing(tracing))
-		callOpts.PublishEvents = append(callOpts.PublishEvents, gax.WithClientTracing(tracing))
-		callOpts.Publish = append(callOpts.Publish, gax.WithClientTracing(tracing))
+		client.CallOptions.PublishChannelConnectionEvents = append(client.CallOptions.PublishChannelConnectionEvents, gax.WithClientTracing(tracing))
+		client.CallOptions.PublishEvents = append(client.CallOptions.PublishEvents, gax.WithClientTracing(tracing))
+		client.CallOptions.Publish = append(client.CallOptions.Publish, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -452,12 +452,13 @@ func NewPublisherRESTClient(ctx context.Context, opts ...option.ClientOption) (*
 			}),
 		)
 
-		callOpts.PublishChannelConnectionEvents = append(callOpts.PublishChannelConnectionEvents, gax.WithClientLogging(logging))
-		callOpts.PublishEvents = append(callOpts.PublishEvents, gax.WithClientLogging(logging))
-		callOpts.Publish = append(callOpts.Publish, gax.WithClientLogging(logging))
+		client.CallOptions.PublishChannelConnectionEvents = append(client.CallOptions.PublishChannelConnectionEvents, gax.WithClientLogging(logging))
+		client.CallOptions.PublishEvents = append(client.CallOptions.PublishEvents, gax.WithClientLogging(logging))
+		client.CallOptions.Publish = append(client.CallOptions.Publish, gax.WithClientLogging(logging))
 	}
 
-	return &PublisherClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultPublisherRESTClientOptions() []option.ClientOption {

@@ -393,11 +393,11 @@ func NewErrorStatsRESTClient(ctx context.Context, opts ...option.ClientOption) (
 		return nil, err
 	}
 
-	callOpts := defaultErrorStatsRESTCallOptions()
+	client := ErrorStatsClient{CallOptions: defaultErrorStatsRESTCallOptions()}
 	c := &errorStatsRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -414,9 +414,9 @@ func NewErrorStatsRESTClient(ctx context.Context, opts ...option.ClientOption) (
 			}),
 		)
 
-		callOpts.ListGroupStats = append(callOpts.ListGroupStats, gax.WithClientMetrics(metrics))
-		callOpts.ListEvents = append(callOpts.ListEvents, gax.WithClientMetrics(metrics))
-		callOpts.DeleteEvents = append(callOpts.DeleteEvents, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListGroupStats = append(client.CallOptions.ListGroupStats, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListEvents = append(client.CallOptions.ListEvents, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteEvents = append(client.CallOptions.DeleteEvents, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -429,9 +429,9 @@ func NewErrorStatsRESTClient(ctx context.Context, opts ...option.ClientOption) (
 			}),
 		)
 
-		callOpts.ListGroupStats = append(callOpts.ListGroupStats, gax.WithClientTracing(tracing))
-		callOpts.ListEvents = append(callOpts.ListEvents, gax.WithClientTracing(tracing))
-		callOpts.DeleteEvents = append(callOpts.DeleteEvents, gax.WithClientTracing(tracing))
+		client.CallOptions.ListGroupStats = append(client.CallOptions.ListGroupStats, gax.WithClientTracing(tracing))
+		client.CallOptions.ListEvents = append(client.CallOptions.ListEvents, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteEvents = append(client.CallOptions.DeleteEvents, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -445,12 +445,13 @@ func NewErrorStatsRESTClient(ctx context.Context, opts ...option.ClientOption) (
 			}),
 		)
 
-		callOpts.ListGroupStats = append(callOpts.ListGroupStats, gax.WithClientLogging(logging))
-		callOpts.ListEvents = append(callOpts.ListEvents, gax.WithClientLogging(logging))
-		callOpts.DeleteEvents = append(callOpts.DeleteEvents, gax.WithClientLogging(logging))
+		client.CallOptions.ListGroupStats = append(client.CallOptions.ListGroupStats, gax.WithClientLogging(logging))
+		client.CallOptions.ListEvents = append(client.CallOptions.ListEvents, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteEvents = append(client.CallOptions.DeleteEvents, gax.WithClientLogging(logging))
 	}
 
-	return &ErrorStatsClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultErrorStatsRESTClientOptions() []option.ClientOption {
@@ -611,6 +612,11 @@ func (c *errorStatsGRPCClient) DeleteEvents(ctx context.Context, req *errorrepor
 
 // ListGroupStats lists the specified groups.
 func (c *errorStatsRESTClient) ListGroupStats(ctx context.Context, req *errorreportingpb.ListGroupStatsRequest, opts ...gax.CallOption) *ErrorGroupStatsIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.devtools.clouderrorreporting.v1beta1.ErrorStatsService/ListGroupStats")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{project_name=projects/*}/groupStats")
+	}
+	opts = append((*c.CallOptions).ListGroupStats[0:len((*c.CallOptions).ListGroupStats):len((*c.CallOptions).ListGroupStats)], opts...)
 	it := &ErrorGroupStatsIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -684,7 +690,10 @@ func (c *errorStatsRESTClient) ListGroupStats(ctx context.Context, req *errorrep
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "project_name", url.QueryEscape(req.GetProjectName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -694,6 +703,7 @@ func (c *errorStatsRESTClient) ListGroupStats(ctx context.Context, req *errorrep
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListGroupStats")
@@ -731,6 +741,11 @@ func (c *errorStatsRESTClient) ListGroupStats(ctx context.Context, req *errorrep
 
 // ListEvents lists the specified events.
 func (c *errorStatsRESTClient) ListEvents(ctx context.Context, req *errorreportingpb.ListEventsRequest, opts ...gax.CallOption) *ErrorEventIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.devtools.clouderrorreporting.v1beta1.ErrorStatsService/ListEvents")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{project_name=projects/*}/events")
+	}
+	opts = append((*c.CallOptions).ListEvents[0:len((*c.CallOptions).ListEvents):len((*c.CallOptions).ListEvents)], opts...)
 	it := &ErrorEventIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -780,7 +795,10 @@ func (c *errorStatsRESTClient) ListEvents(ctx context.Context, req *errorreporti
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "project_name", url.QueryEscape(req.GetProjectName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -790,6 +808,7 @@ func (c *errorStatsRESTClient) ListEvents(ctx context.Context, req *errorreporti
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListEvents")

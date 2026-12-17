@@ -118,10 +118,10 @@ func readTrustChain(trustChainPath string) ([]*x509.Certificate, error) {
 	}
 
 	// Split the file content into PEM certificate blocks.
-	certBlocks := strings.Split(string(trustChainData), pemCertificateHeader)
+	certBlocks := strings.SplitSeq(string(trustChainData), pemCertificateHeader)
 
 	// Iterate over each certificate block.
-	for _, certBlock := range certBlocks {
+	for certBlock := range certBlocks {
 		// Trim whitespace from the block.
 		certBlock = strings.TrimSpace(certBlock)
 

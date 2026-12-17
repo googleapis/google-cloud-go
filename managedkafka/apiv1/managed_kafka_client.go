@@ -825,11 +825,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -846,33 +846,33 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.ListClusters = append(callOpts.ListClusters, gax.WithClientMetrics(metrics))
-		callOpts.GetCluster = append(callOpts.GetCluster, gax.WithClientMetrics(metrics))
-		callOpts.CreateCluster = append(callOpts.CreateCluster, gax.WithClientMetrics(metrics))
-		callOpts.UpdateCluster = append(callOpts.UpdateCluster, gax.WithClientMetrics(metrics))
-		callOpts.DeleteCluster = append(callOpts.DeleteCluster, gax.WithClientMetrics(metrics))
-		callOpts.ListTopics = append(callOpts.ListTopics, gax.WithClientMetrics(metrics))
-		callOpts.GetTopic = append(callOpts.GetTopic, gax.WithClientMetrics(metrics))
-		callOpts.CreateTopic = append(callOpts.CreateTopic, gax.WithClientMetrics(metrics))
-		callOpts.UpdateTopic = append(callOpts.UpdateTopic, gax.WithClientMetrics(metrics))
-		callOpts.DeleteTopic = append(callOpts.DeleteTopic, gax.WithClientMetrics(metrics))
-		callOpts.ListConsumerGroups = append(callOpts.ListConsumerGroups, gax.WithClientMetrics(metrics))
-		callOpts.GetConsumerGroup = append(callOpts.GetConsumerGroup, gax.WithClientMetrics(metrics))
-		callOpts.UpdateConsumerGroup = append(callOpts.UpdateConsumerGroup, gax.WithClientMetrics(metrics))
-		callOpts.DeleteConsumerGroup = append(callOpts.DeleteConsumerGroup, gax.WithClientMetrics(metrics))
-		callOpts.ListAcls = append(callOpts.ListAcls, gax.WithClientMetrics(metrics))
-		callOpts.GetAcl = append(callOpts.GetAcl, gax.WithClientMetrics(metrics))
-		callOpts.CreateAcl = append(callOpts.CreateAcl, gax.WithClientMetrics(metrics))
-		callOpts.UpdateAcl = append(callOpts.UpdateAcl, gax.WithClientMetrics(metrics))
-		callOpts.DeleteAcl = append(callOpts.DeleteAcl, gax.WithClientMetrics(metrics))
-		callOpts.AddAclEntry = append(callOpts.AddAclEntry, gax.WithClientMetrics(metrics))
-		callOpts.RemoveAclEntry = append(callOpts.RemoveAclEntry, gax.WithClientMetrics(metrics))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientMetrics(metrics))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientMetrics(metrics))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientMetrics(metrics))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListClusters = append(client.CallOptions.ListClusters, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetCluster = append(client.CallOptions.GetCluster, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateCluster = append(client.CallOptions.CreateCluster, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateCluster = append(client.CallOptions.UpdateCluster, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteCluster = append(client.CallOptions.DeleteCluster, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListTopics = append(client.CallOptions.ListTopics, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetTopic = append(client.CallOptions.GetTopic, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateTopic = append(client.CallOptions.CreateTopic, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateTopic = append(client.CallOptions.UpdateTopic, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteTopic = append(client.CallOptions.DeleteTopic, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListConsumerGroups = append(client.CallOptions.ListConsumerGroups, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetConsumerGroup = append(client.CallOptions.GetConsumerGroup, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateConsumerGroup = append(client.CallOptions.UpdateConsumerGroup, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteConsumerGroup = append(client.CallOptions.DeleteConsumerGroup, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListAcls = append(client.CallOptions.ListAcls, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetAcl = append(client.CallOptions.GetAcl, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateAcl = append(client.CallOptions.CreateAcl, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateAcl = append(client.CallOptions.UpdateAcl, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteAcl = append(client.CallOptions.DeleteAcl, gax.WithClientMetrics(metrics))
+		client.CallOptions.AddAclEntry = append(client.CallOptions.AddAclEntry, gax.WithClientMetrics(metrics))
+		client.CallOptions.RemoveAclEntry = append(client.CallOptions.RemoveAclEntry, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -885,33 +885,33 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.ListClusters = append(callOpts.ListClusters, gax.WithClientTracing(tracing))
-		callOpts.GetCluster = append(callOpts.GetCluster, gax.WithClientTracing(tracing))
-		callOpts.CreateCluster = append(callOpts.CreateCluster, gax.WithClientTracing(tracing))
-		callOpts.UpdateCluster = append(callOpts.UpdateCluster, gax.WithClientTracing(tracing))
-		callOpts.DeleteCluster = append(callOpts.DeleteCluster, gax.WithClientTracing(tracing))
-		callOpts.ListTopics = append(callOpts.ListTopics, gax.WithClientTracing(tracing))
-		callOpts.GetTopic = append(callOpts.GetTopic, gax.WithClientTracing(tracing))
-		callOpts.CreateTopic = append(callOpts.CreateTopic, gax.WithClientTracing(tracing))
-		callOpts.UpdateTopic = append(callOpts.UpdateTopic, gax.WithClientTracing(tracing))
-		callOpts.DeleteTopic = append(callOpts.DeleteTopic, gax.WithClientTracing(tracing))
-		callOpts.ListConsumerGroups = append(callOpts.ListConsumerGroups, gax.WithClientTracing(tracing))
-		callOpts.GetConsumerGroup = append(callOpts.GetConsumerGroup, gax.WithClientTracing(tracing))
-		callOpts.UpdateConsumerGroup = append(callOpts.UpdateConsumerGroup, gax.WithClientTracing(tracing))
-		callOpts.DeleteConsumerGroup = append(callOpts.DeleteConsumerGroup, gax.WithClientTracing(tracing))
-		callOpts.ListAcls = append(callOpts.ListAcls, gax.WithClientTracing(tracing))
-		callOpts.GetAcl = append(callOpts.GetAcl, gax.WithClientTracing(tracing))
-		callOpts.CreateAcl = append(callOpts.CreateAcl, gax.WithClientTracing(tracing))
-		callOpts.UpdateAcl = append(callOpts.UpdateAcl, gax.WithClientTracing(tracing))
-		callOpts.DeleteAcl = append(callOpts.DeleteAcl, gax.WithClientTracing(tracing))
-		callOpts.AddAclEntry = append(callOpts.AddAclEntry, gax.WithClientTracing(tracing))
-		callOpts.RemoveAclEntry = append(callOpts.RemoveAclEntry, gax.WithClientTracing(tracing))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientTracing(tracing))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientTracing(tracing))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientTracing(tracing))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.ListClusters = append(client.CallOptions.ListClusters, gax.WithClientTracing(tracing))
+		client.CallOptions.GetCluster = append(client.CallOptions.GetCluster, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateCluster = append(client.CallOptions.CreateCluster, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateCluster = append(client.CallOptions.UpdateCluster, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteCluster = append(client.CallOptions.DeleteCluster, gax.WithClientTracing(tracing))
+		client.CallOptions.ListTopics = append(client.CallOptions.ListTopics, gax.WithClientTracing(tracing))
+		client.CallOptions.GetTopic = append(client.CallOptions.GetTopic, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateTopic = append(client.CallOptions.CreateTopic, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateTopic = append(client.CallOptions.UpdateTopic, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteTopic = append(client.CallOptions.DeleteTopic, gax.WithClientTracing(tracing))
+		client.CallOptions.ListConsumerGroups = append(client.CallOptions.ListConsumerGroups, gax.WithClientTracing(tracing))
+		client.CallOptions.GetConsumerGroup = append(client.CallOptions.GetConsumerGroup, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateConsumerGroup = append(client.CallOptions.UpdateConsumerGroup, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteConsumerGroup = append(client.CallOptions.DeleteConsumerGroup, gax.WithClientTracing(tracing))
+		client.CallOptions.ListAcls = append(client.CallOptions.ListAcls, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAcl = append(client.CallOptions.GetAcl, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateAcl = append(client.CallOptions.CreateAcl, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateAcl = append(client.CallOptions.UpdateAcl, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteAcl = append(client.CallOptions.DeleteAcl, gax.WithClientTracing(tracing))
+		client.CallOptions.AddAclEntry = append(client.CallOptions.AddAclEntry, gax.WithClientTracing(tracing))
+		client.CallOptions.RemoveAclEntry = append(client.CallOptions.RemoveAclEntry, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -925,33 +925,33 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.ListClusters = append(callOpts.ListClusters, gax.WithClientLogging(logging))
-		callOpts.GetCluster = append(callOpts.GetCluster, gax.WithClientLogging(logging))
-		callOpts.CreateCluster = append(callOpts.CreateCluster, gax.WithClientLogging(logging))
-		callOpts.UpdateCluster = append(callOpts.UpdateCluster, gax.WithClientLogging(logging))
-		callOpts.DeleteCluster = append(callOpts.DeleteCluster, gax.WithClientLogging(logging))
-		callOpts.ListTopics = append(callOpts.ListTopics, gax.WithClientLogging(logging))
-		callOpts.GetTopic = append(callOpts.GetTopic, gax.WithClientLogging(logging))
-		callOpts.CreateTopic = append(callOpts.CreateTopic, gax.WithClientLogging(logging))
-		callOpts.UpdateTopic = append(callOpts.UpdateTopic, gax.WithClientLogging(logging))
-		callOpts.DeleteTopic = append(callOpts.DeleteTopic, gax.WithClientLogging(logging))
-		callOpts.ListConsumerGroups = append(callOpts.ListConsumerGroups, gax.WithClientLogging(logging))
-		callOpts.GetConsumerGroup = append(callOpts.GetConsumerGroup, gax.WithClientLogging(logging))
-		callOpts.UpdateConsumerGroup = append(callOpts.UpdateConsumerGroup, gax.WithClientLogging(logging))
-		callOpts.DeleteConsumerGroup = append(callOpts.DeleteConsumerGroup, gax.WithClientLogging(logging))
-		callOpts.ListAcls = append(callOpts.ListAcls, gax.WithClientLogging(logging))
-		callOpts.GetAcl = append(callOpts.GetAcl, gax.WithClientLogging(logging))
-		callOpts.CreateAcl = append(callOpts.CreateAcl, gax.WithClientLogging(logging))
-		callOpts.UpdateAcl = append(callOpts.UpdateAcl, gax.WithClientLogging(logging))
-		callOpts.DeleteAcl = append(callOpts.DeleteAcl, gax.WithClientLogging(logging))
-		callOpts.AddAclEntry = append(callOpts.AddAclEntry, gax.WithClientLogging(logging))
-		callOpts.RemoveAclEntry = append(callOpts.RemoveAclEntry, gax.WithClientLogging(logging))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientLogging(logging))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientLogging(logging))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientLogging(logging))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
+		client.CallOptions.ListClusters = append(client.CallOptions.ListClusters, gax.WithClientLogging(logging))
+		client.CallOptions.GetCluster = append(client.CallOptions.GetCluster, gax.WithClientLogging(logging))
+		client.CallOptions.CreateCluster = append(client.CallOptions.CreateCluster, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateCluster = append(client.CallOptions.UpdateCluster, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteCluster = append(client.CallOptions.DeleteCluster, gax.WithClientLogging(logging))
+		client.CallOptions.ListTopics = append(client.CallOptions.ListTopics, gax.WithClientLogging(logging))
+		client.CallOptions.GetTopic = append(client.CallOptions.GetTopic, gax.WithClientLogging(logging))
+		client.CallOptions.CreateTopic = append(client.CallOptions.CreateTopic, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateTopic = append(client.CallOptions.UpdateTopic, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteTopic = append(client.CallOptions.DeleteTopic, gax.WithClientLogging(logging))
+		client.CallOptions.ListConsumerGroups = append(client.CallOptions.ListConsumerGroups, gax.WithClientLogging(logging))
+		client.CallOptions.GetConsumerGroup = append(client.CallOptions.GetConsumerGroup, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateConsumerGroup = append(client.CallOptions.UpdateConsumerGroup, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteConsumerGroup = append(client.CallOptions.DeleteConsumerGroup, gax.WithClientLogging(logging))
+		client.CallOptions.ListAcls = append(client.CallOptions.ListAcls, gax.WithClientLogging(logging))
+		client.CallOptions.GetAcl = append(client.CallOptions.GetAcl, gax.WithClientLogging(logging))
+		client.CallOptions.CreateAcl = append(client.CallOptions.CreateAcl, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateAcl = append(client.CallOptions.UpdateAcl, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteAcl = append(client.CallOptions.DeleteAcl, gax.WithClientLogging(logging))
+		client.CallOptions.AddAclEntry = append(client.CallOptions.AddAclEntry, gax.WithClientLogging(logging))
+		client.CallOptions.RemoveAclEntry = append(client.CallOptions.RemoveAclEntry, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
@@ -965,7 +965,8 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 	}
 	c.LROClient = &opClient
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRESTClientOptions() []option.ClientOption {
@@ -1740,6 +1741,11 @@ func (c *gRPCClient) ListOperations(ctx context.Context, req *longrunningpb.List
 
 // ListClusters lists the clusters in a given project and location.
 func (c *restClient) ListClusters(ctx context.Context, req *managedkafkapb.ListClustersRequest, opts ...gax.CallOption) *ClusterIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.managedkafka.v1.ManagedKafka/ListClusters")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/clusters")
+	}
+	opts = append((*c.CallOptions).ListClusters[0:len((*c.CallOptions).ListClusters):len((*c.CallOptions).ListClusters)], opts...)
 	it := &ClusterIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1782,7 +1788,10 @@ func (c *restClient) ListClusters(ctx context.Context, req *managedkafkapb.ListC
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1792,6 +1801,7 @@ func (c *restClient) ListClusters(ctx context.Context, req *managedkafkapb.ListC
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListClusters")
@@ -1925,6 +1935,7 @@ func (c *restClient) CreateCluster(ctx context.Context, req *managedkafkapb.Crea
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.managedkafka.v1.ManagedKafka/CreateCluster")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/clusters")
 	}
+	opts = append((*c.CallOptions).CreateCluster[0:len((*c.CallOptions).CreateCluster):len((*c.CallOptions).CreateCluster)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2008,6 +2019,7 @@ func (c *restClient) UpdateCluster(ctx context.Context, req *managedkafkapb.Upda
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.managedkafka.v1.ManagedKafka/UpdateCluster")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{cluster.name=projects/*/locations/*/clusters/*}")
 	}
+	opts = append((*c.CallOptions).UpdateCluster[0:len((*c.CallOptions).UpdateCluster):len((*c.CallOptions).UpdateCluster)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2077,6 +2089,7 @@ func (c *restClient) DeleteCluster(ctx context.Context, req *managedkafkapb.Dele
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.managedkafka.v1.ManagedKafka/DeleteCluster")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/clusters/*}")
 	}
+	opts = append((*c.CallOptions).DeleteCluster[0:len((*c.CallOptions).DeleteCluster):len((*c.CallOptions).DeleteCluster)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2117,6 +2130,11 @@ func (c *restClient) DeleteCluster(ctx context.Context, req *managedkafkapb.Dele
 
 // ListTopics lists the topics in a given cluster.
 func (c *restClient) ListTopics(ctx context.Context, req *managedkafkapb.ListTopicsRequest, opts ...gax.CallOption) *TopicIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.managedkafka.v1.ManagedKafka/ListTopics")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/clusters/*}/topics")
+	}
+	opts = append((*c.CallOptions).ListTopics[0:len((*c.CallOptions).ListTopics):len((*c.CallOptions).ListTopics)], opts...)
 	it := &TopicIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2153,7 +2171,10 @@ func (c *restClient) ListTopics(ctx context.Context, req *managedkafkapb.ListTop
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2163,6 +2184,7 @@ func (c *restClient) ListTopics(ctx context.Context, req *managedkafkapb.ListTop
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListTopics")
@@ -2425,6 +2447,7 @@ func (c *restClient) DeleteTopic(ctx context.Context, req *managedkafkapb.Delete
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.managedkafka.v1.ManagedKafka/DeleteTopic")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/clusters/*/topics/*}")
 	}
+	opts = append((*c.CallOptions).DeleteTopic[0:len((*c.CallOptions).DeleteTopic):len((*c.CallOptions).DeleteTopic)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2443,6 +2466,11 @@ func (c *restClient) DeleteTopic(ctx context.Context, req *managedkafkapb.Delete
 
 // ListConsumerGroups lists the consumer groups in a given cluster.
 func (c *restClient) ListConsumerGroups(ctx context.Context, req *managedkafkapb.ListConsumerGroupsRequest, opts ...gax.CallOption) *ConsumerGroupIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.managedkafka.v1.ManagedKafka/ListConsumerGroups")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/clusters/*}/consumerGroups")
+	}
+	opts = append((*c.CallOptions).ListConsumerGroups[0:len((*c.CallOptions).ListConsumerGroups):len((*c.CallOptions).ListConsumerGroups)], opts...)
 	it := &ConsumerGroupIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2479,7 +2507,10 @@ func (c *restClient) ListConsumerGroups(ctx context.Context, req *managedkafkapb
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2489,6 +2520,7 @@ func (c *restClient) ListConsumerGroups(ctx context.Context, req *managedkafkapb
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListConsumerGroups")
@@ -2684,6 +2716,7 @@ func (c *restClient) DeleteConsumerGroup(ctx context.Context, req *managedkafkap
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.managedkafka.v1.ManagedKafka/DeleteConsumerGroup")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/clusters/*/consumerGroups/**}")
 	}
+	opts = append((*c.CallOptions).DeleteConsumerGroup[0:len((*c.CallOptions).DeleteConsumerGroup):len((*c.CallOptions).DeleteConsumerGroup)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2702,6 +2735,11 @@ func (c *restClient) DeleteConsumerGroup(ctx context.Context, req *managedkafkap
 
 // ListAcls lists the acls in a given cluster.
 func (c *restClient) ListAcls(ctx context.Context, req *managedkafkapb.ListAclsRequest, opts ...gax.CallOption) *AclIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.managedkafka.v1.ManagedKafka/ListAcls")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/clusters/*}/acls")
+	}
+	opts = append((*c.CallOptions).ListAcls[0:len((*c.CallOptions).ListAcls):len((*c.CallOptions).ListAcls)], opts...)
 	it := &AclIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2738,7 +2776,10 @@ func (c *restClient) ListAcls(ctx context.Context, req *managedkafkapb.ListAclsR
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2748,6 +2789,7 @@ func (c *restClient) ListAcls(ctx context.Context, req *managedkafkapb.ListAclsR
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListAcls")
@@ -3010,6 +3052,7 @@ func (c *restClient) DeleteAcl(ctx context.Context, req *managedkafkapb.DeleteAc
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.managedkafka.v1.ManagedKafka/DeleteAcl")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/clusters/*/acls/**}")
 	}
+	opts = append((*c.CallOptions).DeleteAcl[0:len((*c.CallOptions).DeleteAcl):len((*c.CallOptions).DeleteAcl)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -3222,6 +3265,11 @@ func (c *restClient) GetLocation(ctx context.Context, req *locationpb.GetLocatio
 
 // ListLocations lists information about the supported locations for this service.
 func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.location.Locations/ListLocations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*}/locations")
+	}
+	opts = append((*c.CallOptions).ListLocations[0:len((*c.CallOptions).ListLocations):len((*c.CallOptions).ListLocations)], opts...)
 	it := &LocationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3261,7 +3309,10 @@ func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLoca
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3271,6 +3322,7 @@ func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLoca
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListLocations")
@@ -3340,6 +3392,7 @@ func (c *restClient) CancelOperation(ctx context.Context, req *longrunningpb.Can
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/CancelOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/operations/*}:cancel")
 	}
+	opts = append((*c.CallOptions).CancelOperation[0:len((*c.CallOptions).CancelOperation):len((*c.CallOptions).CancelOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -3384,6 +3437,7 @@ func (c *restClient) DeleteOperation(ctx context.Context, req *longrunningpb.Del
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/DeleteOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/operations/*}")
 	}
+	opts = append((*c.CallOptions).DeleteOperation[0:len((*c.CallOptions).DeleteOperation):len((*c.CallOptions).DeleteOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -3461,6 +3515,11 @@ func (c *restClient) GetOperation(ctx context.Context, req *longrunningpb.GetOpe
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*}/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3503,7 +3562,10 @@ func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.List
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3513,6 +3575,7 @@ func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.List
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

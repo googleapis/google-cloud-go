@@ -935,11 +935,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -956,26 +956,26 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.ListPostures = append(callOpts.ListPostures, gax.WithClientMetrics(metrics))
-		callOpts.ListPostureRevisions = append(callOpts.ListPostureRevisions, gax.WithClientMetrics(metrics))
-		callOpts.GetPosture = append(callOpts.GetPosture, gax.WithClientMetrics(metrics))
-		callOpts.CreatePosture = append(callOpts.CreatePosture, gax.WithClientMetrics(metrics))
-		callOpts.UpdatePosture = append(callOpts.UpdatePosture, gax.WithClientMetrics(metrics))
-		callOpts.DeletePosture = append(callOpts.DeletePosture, gax.WithClientMetrics(metrics))
-		callOpts.ExtractPosture = append(callOpts.ExtractPosture, gax.WithClientMetrics(metrics))
-		callOpts.ListPostureDeployments = append(callOpts.ListPostureDeployments, gax.WithClientMetrics(metrics))
-		callOpts.GetPostureDeployment = append(callOpts.GetPostureDeployment, gax.WithClientMetrics(metrics))
-		callOpts.CreatePostureDeployment = append(callOpts.CreatePostureDeployment, gax.WithClientMetrics(metrics))
-		callOpts.UpdatePostureDeployment = append(callOpts.UpdatePostureDeployment, gax.WithClientMetrics(metrics))
-		callOpts.DeletePostureDeployment = append(callOpts.DeletePostureDeployment, gax.WithClientMetrics(metrics))
-		callOpts.ListPostureTemplates = append(callOpts.ListPostureTemplates, gax.WithClientMetrics(metrics))
-		callOpts.GetPostureTemplate = append(callOpts.GetPostureTemplate, gax.WithClientMetrics(metrics))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientMetrics(metrics))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientMetrics(metrics))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientMetrics(metrics))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListPostures = append(client.CallOptions.ListPostures, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListPostureRevisions = append(client.CallOptions.ListPostureRevisions, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetPosture = append(client.CallOptions.GetPosture, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreatePosture = append(client.CallOptions.CreatePosture, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdatePosture = append(client.CallOptions.UpdatePosture, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeletePosture = append(client.CallOptions.DeletePosture, gax.WithClientMetrics(metrics))
+		client.CallOptions.ExtractPosture = append(client.CallOptions.ExtractPosture, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListPostureDeployments = append(client.CallOptions.ListPostureDeployments, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetPostureDeployment = append(client.CallOptions.GetPostureDeployment, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreatePostureDeployment = append(client.CallOptions.CreatePostureDeployment, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdatePostureDeployment = append(client.CallOptions.UpdatePostureDeployment, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeletePostureDeployment = append(client.CallOptions.DeletePostureDeployment, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListPostureTemplates = append(client.CallOptions.ListPostureTemplates, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetPostureTemplate = append(client.CallOptions.GetPostureTemplate, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -988,26 +988,26 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.ListPostures = append(callOpts.ListPostures, gax.WithClientTracing(tracing))
-		callOpts.ListPostureRevisions = append(callOpts.ListPostureRevisions, gax.WithClientTracing(tracing))
-		callOpts.GetPosture = append(callOpts.GetPosture, gax.WithClientTracing(tracing))
-		callOpts.CreatePosture = append(callOpts.CreatePosture, gax.WithClientTracing(tracing))
-		callOpts.UpdatePosture = append(callOpts.UpdatePosture, gax.WithClientTracing(tracing))
-		callOpts.DeletePosture = append(callOpts.DeletePosture, gax.WithClientTracing(tracing))
-		callOpts.ExtractPosture = append(callOpts.ExtractPosture, gax.WithClientTracing(tracing))
-		callOpts.ListPostureDeployments = append(callOpts.ListPostureDeployments, gax.WithClientTracing(tracing))
-		callOpts.GetPostureDeployment = append(callOpts.GetPostureDeployment, gax.WithClientTracing(tracing))
-		callOpts.CreatePostureDeployment = append(callOpts.CreatePostureDeployment, gax.WithClientTracing(tracing))
-		callOpts.UpdatePostureDeployment = append(callOpts.UpdatePostureDeployment, gax.WithClientTracing(tracing))
-		callOpts.DeletePostureDeployment = append(callOpts.DeletePostureDeployment, gax.WithClientTracing(tracing))
-		callOpts.ListPostureTemplates = append(callOpts.ListPostureTemplates, gax.WithClientTracing(tracing))
-		callOpts.GetPostureTemplate = append(callOpts.GetPostureTemplate, gax.WithClientTracing(tracing))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientTracing(tracing))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientTracing(tracing))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientTracing(tracing))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.ListPostures = append(client.CallOptions.ListPostures, gax.WithClientTracing(tracing))
+		client.CallOptions.ListPostureRevisions = append(client.CallOptions.ListPostureRevisions, gax.WithClientTracing(tracing))
+		client.CallOptions.GetPosture = append(client.CallOptions.GetPosture, gax.WithClientTracing(tracing))
+		client.CallOptions.CreatePosture = append(client.CallOptions.CreatePosture, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdatePosture = append(client.CallOptions.UpdatePosture, gax.WithClientTracing(tracing))
+		client.CallOptions.DeletePosture = append(client.CallOptions.DeletePosture, gax.WithClientTracing(tracing))
+		client.CallOptions.ExtractPosture = append(client.CallOptions.ExtractPosture, gax.WithClientTracing(tracing))
+		client.CallOptions.ListPostureDeployments = append(client.CallOptions.ListPostureDeployments, gax.WithClientTracing(tracing))
+		client.CallOptions.GetPostureDeployment = append(client.CallOptions.GetPostureDeployment, gax.WithClientTracing(tracing))
+		client.CallOptions.CreatePostureDeployment = append(client.CallOptions.CreatePostureDeployment, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdatePostureDeployment = append(client.CallOptions.UpdatePostureDeployment, gax.WithClientTracing(tracing))
+		client.CallOptions.DeletePostureDeployment = append(client.CallOptions.DeletePostureDeployment, gax.WithClientTracing(tracing))
+		client.CallOptions.ListPostureTemplates = append(client.CallOptions.ListPostureTemplates, gax.WithClientTracing(tracing))
+		client.CallOptions.GetPostureTemplate = append(client.CallOptions.GetPostureTemplate, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -1021,26 +1021,26 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.ListPostures = append(callOpts.ListPostures, gax.WithClientLogging(logging))
-		callOpts.ListPostureRevisions = append(callOpts.ListPostureRevisions, gax.WithClientLogging(logging))
-		callOpts.GetPosture = append(callOpts.GetPosture, gax.WithClientLogging(logging))
-		callOpts.CreatePosture = append(callOpts.CreatePosture, gax.WithClientLogging(logging))
-		callOpts.UpdatePosture = append(callOpts.UpdatePosture, gax.WithClientLogging(logging))
-		callOpts.DeletePosture = append(callOpts.DeletePosture, gax.WithClientLogging(logging))
-		callOpts.ExtractPosture = append(callOpts.ExtractPosture, gax.WithClientLogging(logging))
-		callOpts.ListPostureDeployments = append(callOpts.ListPostureDeployments, gax.WithClientLogging(logging))
-		callOpts.GetPostureDeployment = append(callOpts.GetPostureDeployment, gax.WithClientLogging(logging))
-		callOpts.CreatePostureDeployment = append(callOpts.CreatePostureDeployment, gax.WithClientLogging(logging))
-		callOpts.UpdatePostureDeployment = append(callOpts.UpdatePostureDeployment, gax.WithClientLogging(logging))
-		callOpts.DeletePostureDeployment = append(callOpts.DeletePostureDeployment, gax.WithClientLogging(logging))
-		callOpts.ListPostureTemplates = append(callOpts.ListPostureTemplates, gax.WithClientLogging(logging))
-		callOpts.GetPostureTemplate = append(callOpts.GetPostureTemplate, gax.WithClientLogging(logging))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientLogging(logging))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientLogging(logging))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientLogging(logging))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
+		client.CallOptions.ListPostures = append(client.CallOptions.ListPostures, gax.WithClientLogging(logging))
+		client.CallOptions.ListPostureRevisions = append(client.CallOptions.ListPostureRevisions, gax.WithClientLogging(logging))
+		client.CallOptions.GetPosture = append(client.CallOptions.GetPosture, gax.WithClientLogging(logging))
+		client.CallOptions.CreatePosture = append(client.CallOptions.CreatePosture, gax.WithClientLogging(logging))
+		client.CallOptions.UpdatePosture = append(client.CallOptions.UpdatePosture, gax.WithClientLogging(logging))
+		client.CallOptions.DeletePosture = append(client.CallOptions.DeletePosture, gax.WithClientLogging(logging))
+		client.CallOptions.ExtractPosture = append(client.CallOptions.ExtractPosture, gax.WithClientLogging(logging))
+		client.CallOptions.ListPostureDeployments = append(client.CallOptions.ListPostureDeployments, gax.WithClientLogging(logging))
+		client.CallOptions.GetPostureDeployment = append(client.CallOptions.GetPostureDeployment, gax.WithClientLogging(logging))
+		client.CallOptions.CreatePostureDeployment = append(client.CallOptions.CreatePostureDeployment, gax.WithClientLogging(logging))
+		client.CallOptions.UpdatePostureDeployment = append(client.CallOptions.UpdatePostureDeployment, gax.WithClientLogging(logging))
+		client.CallOptions.DeletePostureDeployment = append(client.CallOptions.DeletePostureDeployment, gax.WithClientLogging(logging))
+		client.CallOptions.ListPostureTemplates = append(client.CallOptions.ListPostureTemplates, gax.WithClientLogging(logging))
+		client.CallOptions.GetPostureTemplate = append(client.CallOptions.GetPostureTemplate, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
@@ -1054,7 +1054,8 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 	}
 	c.LROClient = &opClient
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRESTClientOptions() []option.ClientOption {
@@ -1724,6 +1725,11 @@ func (c *gRPCClient) ListOperations(ctx context.Context, req *longrunningpb.List
 // and location. In case a posture has multiple revisions, the latest revision
 // as per UpdateTime will be returned.
 func (c *restClient) ListPostures(ctx context.Context, req *securityposturepb.ListPosturesRequest, opts ...gax.CallOption) *PostureIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securityposture.v1.SecurityPosture/ListPostures")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=organizations/*/locations/*}/postures")
+	}
+	opts = append((*c.CallOptions).ListPostures[0:len((*c.CallOptions).ListPostures):len((*c.CallOptions).ListPostures)], opts...)
 	it := &PostureIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1760,7 +1766,10 @@ func (c *restClient) ListPostures(ctx context.Context, req *securityposturepb.Li
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1770,6 +1779,7 @@ func (c *restClient) ListPostures(ctx context.Context, req *securityposturepb.Li
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListPostures")
@@ -1807,6 +1817,11 @@ func (c *restClient) ListPostures(ctx context.Context, req *securityposturepb.Li
 
 // ListPostureRevisions lists revisions of a Posture in a given organization and location.
 func (c *restClient) ListPostureRevisions(ctx context.Context, req *securityposturepb.ListPostureRevisionsRequest, opts ...gax.CallOption) *PostureIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securityposture.v1.SecurityPosture/ListPostureRevisions")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=organizations/*/locations/*/postures/*}:listRevisions")
+	}
+	opts = append((*c.CallOptions).ListPostureRevisions[0:len((*c.CallOptions).ListPostureRevisions):len((*c.CallOptions).ListPostureRevisions)], opts...)
 	it := &PostureIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1843,7 +1858,10 @@ func (c *restClient) ListPostureRevisions(ctx context.Context, req *securitypost
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1853,6 +1871,7 @@ func (c *restClient) ListPostureRevisions(ctx context.Context, req *securitypost
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListPostureRevisions")
@@ -1994,6 +2013,7 @@ func (c *restClient) CreatePosture(ctx context.Context, req *securityposturepb.C
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securityposture.v1.SecurityPosture/CreatePosture")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=organizations/*/locations/*}/postures")
 	}
+	opts = append((*c.CallOptions).CreatePosture[0:len((*c.CallOptions).CreatePosture):len((*c.CallOptions).CreatePosture)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2086,6 +2106,7 @@ func (c *restClient) UpdatePosture(ctx context.Context, req *securityposturepb.U
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securityposture.v1.SecurityPosture/UpdatePosture")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{posture.name=organizations/*/locations/*/postures/*}")
 	}
+	opts = append((*c.CallOptions).UpdatePosture[0:len((*c.CallOptions).UpdatePosture):len((*c.CallOptions).UpdatePosture)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2157,6 +2178,7 @@ func (c *restClient) DeletePosture(ctx context.Context, req *securityposturepb.D
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securityposture.v1.SecurityPosture/DeletePosture")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=organizations/*/locations/*/postures/*}")
 	}
+	opts = append((*c.CallOptions).DeletePosture[0:len((*c.CallOptions).DeletePosture):len((*c.CallOptions).DeletePosture)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2231,6 +2253,7 @@ func (c *restClient) ExtractPosture(ctx context.Context, req *securityposturepb.
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securityposture.v1.SecurityPosture/ExtractPosture")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=organizations/*/locations/*}/postures:extract")
 	}
+	opts = append((*c.CallOptions).ExtractPosture[0:len((*c.CallOptions).ExtractPosture):len((*c.CallOptions).ExtractPosture)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2272,6 +2295,11 @@ func (c *restClient) ExtractPosture(ctx context.Context, req *securityposturepb.
 // ListPostureDeployments postureDeployments
 // Lists PostureDeployments in a given project and location.
 func (c *restClient) ListPostureDeployments(ctx context.Context, req *securityposturepb.ListPostureDeploymentsRequest, opts ...gax.CallOption) *PostureDeploymentIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securityposture.v1.SecurityPosture/ListPostureDeployments")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=organizations/*/locations/*}/postureDeployments")
+	}
+	opts = append((*c.CallOptions).ListPostureDeployments[0:len((*c.CallOptions).ListPostureDeployments):len((*c.CallOptions).ListPostureDeployments)], opts...)
 	it := &PostureDeploymentIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2311,7 +2339,10 @@ func (c *restClient) ListPostureDeployments(ctx context.Context, req *securitypo
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2321,6 +2352,7 @@ func (c *restClient) ListPostureDeployments(ctx context.Context, req *securitypo
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListPostureDeployments")
@@ -2451,6 +2483,7 @@ func (c *restClient) CreatePostureDeployment(ctx context.Context, req *securityp
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securityposture.v1.SecurityPosture/CreatePostureDeployment")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=organizations/*/locations/*}/postureDeployments")
 	}
+	opts = append((*c.CallOptions).CreatePostureDeployment[0:len((*c.CallOptions).CreatePostureDeployment):len((*c.CallOptions).CreatePostureDeployment)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2531,6 +2564,7 @@ func (c *restClient) UpdatePostureDeployment(ctx context.Context, req *securityp
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securityposture.v1.SecurityPosture/UpdatePostureDeployment")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{posture_deployment.name=organizations/*/locations/*/postureDeployments/*}")
 	}
+	opts = append((*c.CallOptions).UpdatePostureDeployment[0:len((*c.CallOptions).UpdatePostureDeployment):len((*c.CallOptions).UpdatePostureDeployment)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2600,6 +2634,7 @@ func (c *restClient) DeletePostureDeployment(ctx context.Context, req *securityp
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securityposture.v1.SecurityPosture/DeletePostureDeployment")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=organizations/*/locations/*/postureDeployments/*}")
 	}
+	opts = append((*c.CallOptions).DeletePostureDeployment[0:len((*c.CallOptions).DeletePostureDeployment):len((*c.CallOptions).DeletePostureDeployment)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2641,6 +2676,11 @@ func (c *restClient) DeletePostureDeployment(ctx context.Context, req *securityp
 // ListPostureTemplates postureTemplates
 // Lists all the PostureTemplates available to the user.
 func (c *restClient) ListPostureTemplates(ctx context.Context, req *securityposturepb.ListPostureTemplatesRequest, opts ...gax.CallOption) *PostureTemplateIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securityposture.v1.SecurityPosture/ListPostureTemplates")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=organizations/*/locations/*}/postureTemplates")
+	}
+	opts = append((*c.CallOptions).ListPostureTemplates[0:len((*c.CallOptions).ListPostureTemplates):len((*c.CallOptions).ListPostureTemplates)], opts...)
 	it := &PostureTemplateIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2680,7 +2720,10 @@ func (c *restClient) ListPostureTemplates(ctx context.Context, req *securitypost
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2690,6 +2733,7 @@ func (c *restClient) ListPostureTemplates(ctx context.Context, req *securitypost
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListPostureTemplates")
@@ -2853,6 +2897,11 @@ func (c *restClient) GetLocation(ctx context.Context, req *locationpb.GetLocatio
 
 // ListLocations lists information about the supported locations for this service.
 func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.location.Locations/ListLocations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=organizations/*}/locations")
+	}
+	opts = append((*c.CallOptions).ListLocations[0:len((*c.CallOptions).ListLocations):len((*c.CallOptions).ListLocations)], opts...)
 	it := &LocationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2892,7 +2941,10 @@ func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLoca
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2902,6 +2954,7 @@ func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLoca
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListLocations")
@@ -2971,6 +3024,7 @@ func (c *restClient) CancelOperation(ctx context.Context, req *longrunningpb.Can
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/CancelOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=organizations/*/locations/*/operations/*}:cancel")
 	}
+	opts = append((*c.CallOptions).CancelOperation[0:len((*c.CallOptions).CancelOperation):len((*c.CallOptions).CancelOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -3015,6 +3069,7 @@ func (c *restClient) DeleteOperation(ctx context.Context, req *longrunningpb.Del
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/DeleteOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=organizations/*/locations/*/operations/*}")
 	}
+	opts = append((*c.CallOptions).DeleteOperation[0:len((*c.CallOptions).DeleteOperation):len((*c.CallOptions).DeleteOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -3092,6 +3147,11 @@ func (c *restClient) GetOperation(ctx context.Context, req *longrunningpb.GetOpe
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=organizations/*/locations/*}/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3134,7 +3194,10 @@ func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.List
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3144,6 +3207,7 @@ func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.List
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

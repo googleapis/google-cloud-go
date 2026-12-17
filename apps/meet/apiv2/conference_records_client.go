@@ -758,11 +758,11 @@ func NewConferenceRecordsRESTClient(ctx context.Context, opts ...option.ClientOp
 		return nil, err
 	}
 
-	callOpts := defaultConferenceRecordsRESTCallOptions()
+	client := ConferenceRecordsClient{CallOptions: defaultConferenceRecordsRESTCallOptions()}
 	c := &conferenceRecordsRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -779,20 +779,20 @@ func NewConferenceRecordsRESTClient(ctx context.Context, opts ...option.ClientOp
 			}),
 		)
 
-		callOpts.GetConferenceRecord = append(callOpts.GetConferenceRecord, gax.WithClientMetrics(metrics))
-		callOpts.ListConferenceRecords = append(callOpts.ListConferenceRecords, gax.WithClientMetrics(metrics))
-		callOpts.GetParticipant = append(callOpts.GetParticipant, gax.WithClientMetrics(metrics))
-		callOpts.ListParticipants = append(callOpts.ListParticipants, gax.WithClientMetrics(metrics))
-		callOpts.GetParticipantSession = append(callOpts.GetParticipantSession, gax.WithClientMetrics(metrics))
-		callOpts.ListParticipantSessions = append(callOpts.ListParticipantSessions, gax.WithClientMetrics(metrics))
-		callOpts.GetRecording = append(callOpts.GetRecording, gax.WithClientMetrics(metrics))
-		callOpts.ListRecordings = append(callOpts.ListRecordings, gax.WithClientMetrics(metrics))
-		callOpts.GetTranscript = append(callOpts.GetTranscript, gax.WithClientMetrics(metrics))
-		callOpts.ListTranscripts = append(callOpts.ListTranscripts, gax.WithClientMetrics(metrics))
-		callOpts.GetTranscriptEntry = append(callOpts.GetTranscriptEntry, gax.WithClientMetrics(metrics))
-		callOpts.ListTranscriptEntries = append(callOpts.ListTranscriptEntries, gax.WithClientMetrics(metrics))
-		callOpts.GetSmartNote = append(callOpts.GetSmartNote, gax.WithClientMetrics(metrics))
-		callOpts.ListSmartNotes = append(callOpts.ListSmartNotes, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetConferenceRecord = append(client.CallOptions.GetConferenceRecord, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListConferenceRecords = append(client.CallOptions.ListConferenceRecords, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetParticipant = append(client.CallOptions.GetParticipant, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListParticipants = append(client.CallOptions.ListParticipants, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetParticipantSession = append(client.CallOptions.GetParticipantSession, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListParticipantSessions = append(client.CallOptions.ListParticipantSessions, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetRecording = append(client.CallOptions.GetRecording, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListRecordings = append(client.CallOptions.ListRecordings, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetTranscript = append(client.CallOptions.GetTranscript, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListTranscripts = append(client.CallOptions.ListTranscripts, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetTranscriptEntry = append(client.CallOptions.GetTranscriptEntry, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListTranscriptEntries = append(client.CallOptions.ListTranscriptEntries, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetSmartNote = append(client.CallOptions.GetSmartNote, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListSmartNotes = append(client.CallOptions.ListSmartNotes, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -805,20 +805,20 @@ func NewConferenceRecordsRESTClient(ctx context.Context, opts ...option.ClientOp
 			}),
 		)
 
-		callOpts.GetConferenceRecord = append(callOpts.GetConferenceRecord, gax.WithClientTracing(tracing))
-		callOpts.ListConferenceRecords = append(callOpts.ListConferenceRecords, gax.WithClientTracing(tracing))
-		callOpts.GetParticipant = append(callOpts.GetParticipant, gax.WithClientTracing(tracing))
-		callOpts.ListParticipants = append(callOpts.ListParticipants, gax.WithClientTracing(tracing))
-		callOpts.GetParticipantSession = append(callOpts.GetParticipantSession, gax.WithClientTracing(tracing))
-		callOpts.ListParticipantSessions = append(callOpts.ListParticipantSessions, gax.WithClientTracing(tracing))
-		callOpts.GetRecording = append(callOpts.GetRecording, gax.WithClientTracing(tracing))
-		callOpts.ListRecordings = append(callOpts.ListRecordings, gax.WithClientTracing(tracing))
-		callOpts.GetTranscript = append(callOpts.GetTranscript, gax.WithClientTracing(tracing))
-		callOpts.ListTranscripts = append(callOpts.ListTranscripts, gax.WithClientTracing(tracing))
-		callOpts.GetTranscriptEntry = append(callOpts.GetTranscriptEntry, gax.WithClientTracing(tracing))
-		callOpts.ListTranscriptEntries = append(callOpts.ListTranscriptEntries, gax.WithClientTracing(tracing))
-		callOpts.GetSmartNote = append(callOpts.GetSmartNote, gax.WithClientTracing(tracing))
-		callOpts.ListSmartNotes = append(callOpts.ListSmartNotes, gax.WithClientTracing(tracing))
+		client.CallOptions.GetConferenceRecord = append(client.CallOptions.GetConferenceRecord, gax.WithClientTracing(tracing))
+		client.CallOptions.ListConferenceRecords = append(client.CallOptions.ListConferenceRecords, gax.WithClientTracing(tracing))
+		client.CallOptions.GetParticipant = append(client.CallOptions.GetParticipant, gax.WithClientTracing(tracing))
+		client.CallOptions.ListParticipants = append(client.CallOptions.ListParticipants, gax.WithClientTracing(tracing))
+		client.CallOptions.GetParticipantSession = append(client.CallOptions.GetParticipantSession, gax.WithClientTracing(tracing))
+		client.CallOptions.ListParticipantSessions = append(client.CallOptions.ListParticipantSessions, gax.WithClientTracing(tracing))
+		client.CallOptions.GetRecording = append(client.CallOptions.GetRecording, gax.WithClientTracing(tracing))
+		client.CallOptions.ListRecordings = append(client.CallOptions.ListRecordings, gax.WithClientTracing(tracing))
+		client.CallOptions.GetTranscript = append(client.CallOptions.GetTranscript, gax.WithClientTracing(tracing))
+		client.CallOptions.ListTranscripts = append(client.CallOptions.ListTranscripts, gax.WithClientTracing(tracing))
+		client.CallOptions.GetTranscriptEntry = append(client.CallOptions.GetTranscriptEntry, gax.WithClientTracing(tracing))
+		client.CallOptions.ListTranscriptEntries = append(client.CallOptions.ListTranscriptEntries, gax.WithClientTracing(tracing))
+		client.CallOptions.GetSmartNote = append(client.CallOptions.GetSmartNote, gax.WithClientTracing(tracing))
+		client.CallOptions.ListSmartNotes = append(client.CallOptions.ListSmartNotes, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -832,23 +832,24 @@ func NewConferenceRecordsRESTClient(ctx context.Context, opts ...option.ClientOp
 			}),
 		)
 
-		callOpts.GetConferenceRecord = append(callOpts.GetConferenceRecord, gax.WithClientLogging(logging))
-		callOpts.ListConferenceRecords = append(callOpts.ListConferenceRecords, gax.WithClientLogging(logging))
-		callOpts.GetParticipant = append(callOpts.GetParticipant, gax.WithClientLogging(logging))
-		callOpts.ListParticipants = append(callOpts.ListParticipants, gax.WithClientLogging(logging))
-		callOpts.GetParticipantSession = append(callOpts.GetParticipantSession, gax.WithClientLogging(logging))
-		callOpts.ListParticipantSessions = append(callOpts.ListParticipantSessions, gax.WithClientLogging(logging))
-		callOpts.GetRecording = append(callOpts.GetRecording, gax.WithClientLogging(logging))
-		callOpts.ListRecordings = append(callOpts.ListRecordings, gax.WithClientLogging(logging))
-		callOpts.GetTranscript = append(callOpts.GetTranscript, gax.WithClientLogging(logging))
-		callOpts.ListTranscripts = append(callOpts.ListTranscripts, gax.WithClientLogging(logging))
-		callOpts.GetTranscriptEntry = append(callOpts.GetTranscriptEntry, gax.WithClientLogging(logging))
-		callOpts.ListTranscriptEntries = append(callOpts.ListTranscriptEntries, gax.WithClientLogging(logging))
-		callOpts.GetSmartNote = append(callOpts.GetSmartNote, gax.WithClientLogging(logging))
-		callOpts.ListSmartNotes = append(callOpts.ListSmartNotes, gax.WithClientLogging(logging))
+		client.CallOptions.GetConferenceRecord = append(client.CallOptions.GetConferenceRecord, gax.WithClientLogging(logging))
+		client.CallOptions.ListConferenceRecords = append(client.CallOptions.ListConferenceRecords, gax.WithClientLogging(logging))
+		client.CallOptions.GetParticipant = append(client.CallOptions.GetParticipant, gax.WithClientLogging(logging))
+		client.CallOptions.ListParticipants = append(client.CallOptions.ListParticipants, gax.WithClientLogging(logging))
+		client.CallOptions.GetParticipantSession = append(client.CallOptions.GetParticipantSession, gax.WithClientLogging(logging))
+		client.CallOptions.ListParticipantSessions = append(client.CallOptions.ListParticipantSessions, gax.WithClientLogging(logging))
+		client.CallOptions.GetRecording = append(client.CallOptions.GetRecording, gax.WithClientLogging(logging))
+		client.CallOptions.ListRecordings = append(client.CallOptions.ListRecordings, gax.WithClientLogging(logging))
+		client.CallOptions.GetTranscript = append(client.CallOptions.GetTranscript, gax.WithClientLogging(logging))
+		client.CallOptions.ListTranscripts = append(client.CallOptions.ListTranscripts, gax.WithClientLogging(logging))
+		client.CallOptions.GetTranscriptEntry = append(client.CallOptions.GetTranscriptEntry, gax.WithClientLogging(logging))
+		client.CallOptions.ListTranscriptEntries = append(client.CallOptions.ListTranscriptEntries, gax.WithClientLogging(logging))
+		client.CallOptions.GetSmartNote = append(client.CallOptions.GetSmartNote, gax.WithClientLogging(logging))
+		client.CallOptions.ListSmartNotes = append(client.CallOptions.ListSmartNotes, gax.WithClientLogging(logging))
 	}
 
-	return &ConferenceRecordsClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultConferenceRecordsRESTClientOptions() []option.ClientOption {
@@ -1437,6 +1438,11 @@ func (c *conferenceRecordsRESTClient) GetConferenceRecord(ctx context.Context, r
 // ListConferenceRecords lists the conference records. By default, ordered by start time and in
 // descending order.
 func (c *conferenceRecordsRESTClient) ListConferenceRecords(ctx context.Context, req *meetpb.ListConferenceRecordsRequest, opts ...gax.CallOption) *ConferenceRecordIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.apps.meet.v2.ConferenceRecordsService/ListConferenceRecords")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/conferenceRecords")
+	}
+	opts = append((*c.CallOptions).ListConferenceRecords[0:len((*c.CallOptions).ListConferenceRecords):len((*c.CallOptions).ListConferenceRecords)], opts...)
 	it := &ConferenceRecordIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1481,6 +1487,7 @@ func (c *conferenceRecordsRESTClient) ListConferenceRecords(ctx context.Context,
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListConferenceRecords")
@@ -1580,6 +1587,11 @@ func (c *conferenceRecordsRESTClient) GetParticipant(ctx context.Context, req *m
 // parameters like every other API. However, when the fields request
 // parameter is omitted, this API defaults to 'participants/*, next_page_token'.
 func (c *conferenceRecordsRESTClient) ListParticipants(ctx context.Context, req *meetpb.ListParticipantsRequest, opts ...gax.CallOption) *ParticipantIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.apps.meet.v2.ConferenceRecordsService/ListParticipants")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{parent=conferenceRecords/*}/participants")
+	}
+	opts = append((*c.CallOptions).ListParticipants[0:len((*c.CallOptions).ListParticipants):len((*c.CallOptions).ListParticipants)], opts...)
 	it := &ParticipantIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1619,7 +1631,10 @@ func (c *conferenceRecordsRESTClient) ListParticipants(ctx context.Context, req 
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1629,6 +1644,7 @@ func (c *conferenceRecordsRESTClient) ListParticipants(ctx context.Context, req 
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListParticipants")
@@ -1729,6 +1745,11 @@ func (c *conferenceRecordsRESTClient) GetParticipantSession(ctx context.Context,
 // fields request parameter is omitted this API defaults to
 // 'participantsessions/*, next_page_token'.
 func (c *conferenceRecordsRESTClient) ListParticipantSessions(ctx context.Context, req *meetpb.ListParticipantSessionsRequest, opts ...gax.CallOption) *ParticipantSessionIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.apps.meet.v2.ConferenceRecordsService/ListParticipantSessions")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{parent=conferenceRecords/*/participants/*}/participantSessions")
+	}
+	opts = append((*c.CallOptions).ListParticipantSessions[0:len((*c.CallOptions).ListParticipantSessions):len((*c.CallOptions).ListParticipantSessions)], opts...)
 	it := &ParticipantSessionIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1768,7 +1789,10 @@ func (c *conferenceRecordsRESTClient) ListParticipantSessions(ctx context.Contex
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1778,6 +1802,7 @@ func (c *conferenceRecordsRESTClient) ListParticipantSessions(ctx context.Contex
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListParticipantSessions")
@@ -1875,6 +1900,11 @@ func (c *conferenceRecordsRESTClient) GetRecording(ctx context.Context, req *mee
 // ListRecordings lists the recording resources from the conference record. By default,
 // ordered by start time and in ascending order.
 func (c *conferenceRecordsRESTClient) ListRecordings(ctx context.Context, req *meetpb.ListRecordingsRequest, opts ...gax.CallOption) *RecordingIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.apps.meet.v2.ConferenceRecordsService/ListRecordings")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{parent=conferenceRecords/*}/recordings")
+	}
+	opts = append((*c.CallOptions).ListRecordings[0:len((*c.CallOptions).ListRecordings):len((*c.CallOptions).ListRecordings)], opts...)
 	it := &RecordingIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1911,7 +1941,10 @@ func (c *conferenceRecordsRESTClient) ListRecordings(ctx context.Context, req *m
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1921,6 +1954,7 @@ func (c *conferenceRecordsRESTClient) ListRecordings(ctx context.Context, req *m
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListRecordings")
@@ -2018,6 +2052,11 @@ func (c *conferenceRecordsRESTClient) GetTranscript(ctx context.Context, req *me
 // ListTranscripts lists the set of transcripts from the conference record. By default,
 // ordered by start time and in ascending order.
 func (c *conferenceRecordsRESTClient) ListTranscripts(ctx context.Context, req *meetpb.ListTranscriptsRequest, opts ...gax.CallOption) *TranscriptIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.apps.meet.v2.ConferenceRecordsService/ListTranscripts")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{parent=conferenceRecords/*}/transcripts")
+	}
+	opts = append((*c.CallOptions).ListTranscripts[0:len((*c.CallOptions).ListTranscripts):len((*c.CallOptions).ListTranscripts)], opts...)
 	it := &TranscriptIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2054,7 +2093,10 @@ func (c *conferenceRecordsRESTClient) ListTranscripts(ctx context.Context, req *
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2064,6 +2106,7 @@ func (c *conferenceRecordsRESTClient) ListTranscripts(ctx context.Context, req *
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListTranscripts")
@@ -2171,6 +2214,11 @@ func (c *conferenceRecordsRESTClient) GetTranscriptEntry(ctx context.Context, re
 // occur when 1) we have interleaved speakers within milliseconds, or
 // 2) the Google Docs transcript file is modified after generation.
 func (c *conferenceRecordsRESTClient) ListTranscriptEntries(ctx context.Context, req *meetpb.ListTranscriptEntriesRequest, opts ...gax.CallOption) *TranscriptEntryIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.apps.meet.v2.ConferenceRecordsService/ListTranscriptEntries")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{parent=conferenceRecords/*/transcripts/*}/entries")
+	}
+	opts = append((*c.CallOptions).ListTranscriptEntries[0:len((*c.CallOptions).ListTranscriptEntries):len((*c.CallOptions).ListTranscriptEntries)], opts...)
 	it := &TranscriptEntryIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2207,7 +2255,10 @@ func (c *conferenceRecordsRESTClient) ListTranscriptEntries(ctx context.Context,
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2217,6 +2268,7 @@ func (c *conferenceRecordsRESTClient) ListTranscriptEntries(ctx context.Context,
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListTranscriptEntries")
@@ -2314,6 +2366,11 @@ func (c *conferenceRecordsRESTClient) GetSmartNote(ctx context.Context, req *mee
 // ListSmartNotes lists the set of smart notes from the conference record. By default,
 // ordered by start time and in ascending order.
 func (c *conferenceRecordsRESTClient) ListSmartNotes(ctx context.Context, req *meetpb.ListSmartNotesRequest, opts ...gax.CallOption) *SmartNoteIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.apps.meet.v2.ConferenceRecordsService/ListSmartNotes")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{parent=conferenceRecords/*}/smartNotes")
+	}
+	opts = append((*c.CallOptions).ListSmartNotes[0:len((*c.CallOptions).ListSmartNotes):len((*c.CallOptions).ListSmartNotes)], opts...)
 	it := &SmartNoteIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2350,7 +2407,10 @@ func (c *conferenceRecordsRESTClient) ListSmartNotes(ctx context.Context, req *m
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2360,6 +2420,7 @@ func (c *conferenceRecordsRESTClient) ListSmartNotes(ctx context.Context, req *m
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListSmartNotes")

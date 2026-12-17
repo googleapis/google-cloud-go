@@ -987,11 +987,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -1008,34 +1008,34 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.GetWorkstationCluster = append(callOpts.GetWorkstationCluster, gax.WithClientMetrics(metrics))
-		callOpts.ListWorkstationClusters = append(callOpts.ListWorkstationClusters, gax.WithClientMetrics(metrics))
-		callOpts.CreateWorkstationCluster = append(callOpts.CreateWorkstationCluster, gax.WithClientMetrics(metrics))
-		callOpts.UpdateWorkstationCluster = append(callOpts.UpdateWorkstationCluster, gax.WithClientMetrics(metrics))
-		callOpts.DeleteWorkstationCluster = append(callOpts.DeleteWorkstationCluster, gax.WithClientMetrics(metrics))
-		callOpts.GetWorkstationConfig = append(callOpts.GetWorkstationConfig, gax.WithClientMetrics(metrics))
-		callOpts.ListWorkstationConfigs = append(callOpts.ListWorkstationConfigs, gax.WithClientMetrics(metrics))
-		callOpts.ListUsableWorkstationConfigs = append(callOpts.ListUsableWorkstationConfigs, gax.WithClientMetrics(metrics))
-		callOpts.CreateWorkstationConfig = append(callOpts.CreateWorkstationConfig, gax.WithClientMetrics(metrics))
-		callOpts.UpdateWorkstationConfig = append(callOpts.UpdateWorkstationConfig, gax.WithClientMetrics(metrics))
-		callOpts.DeleteWorkstationConfig = append(callOpts.DeleteWorkstationConfig, gax.WithClientMetrics(metrics))
-		callOpts.GetWorkstation = append(callOpts.GetWorkstation, gax.WithClientMetrics(metrics))
-		callOpts.ListWorkstations = append(callOpts.ListWorkstations, gax.WithClientMetrics(metrics))
-		callOpts.ListUsableWorkstations = append(callOpts.ListUsableWorkstations, gax.WithClientMetrics(metrics))
-		callOpts.CreateWorkstation = append(callOpts.CreateWorkstation, gax.WithClientMetrics(metrics))
-		callOpts.UpdateWorkstation = append(callOpts.UpdateWorkstation, gax.WithClientMetrics(metrics))
-		callOpts.DeleteWorkstation = append(callOpts.DeleteWorkstation, gax.WithClientMetrics(metrics))
-		callOpts.StartWorkstation = append(callOpts.StartWorkstation, gax.WithClientMetrics(metrics))
-		callOpts.StopWorkstation = append(callOpts.StopWorkstation, gax.WithClientMetrics(metrics))
-		callOpts.GenerateAccessToken = append(callOpts.GenerateAccessToken, gax.WithClientMetrics(metrics))
-		callOpts.PushCredentials = append(callOpts.PushCredentials, gax.WithClientMetrics(metrics))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientMetrics(metrics))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientMetrics(metrics))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetWorkstationCluster = append(client.CallOptions.GetWorkstationCluster, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListWorkstationClusters = append(client.CallOptions.ListWorkstationClusters, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateWorkstationCluster = append(client.CallOptions.CreateWorkstationCluster, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateWorkstationCluster = append(client.CallOptions.UpdateWorkstationCluster, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteWorkstationCluster = append(client.CallOptions.DeleteWorkstationCluster, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetWorkstationConfig = append(client.CallOptions.GetWorkstationConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListWorkstationConfigs = append(client.CallOptions.ListWorkstationConfigs, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListUsableWorkstationConfigs = append(client.CallOptions.ListUsableWorkstationConfigs, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateWorkstationConfig = append(client.CallOptions.CreateWorkstationConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateWorkstationConfig = append(client.CallOptions.UpdateWorkstationConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteWorkstationConfig = append(client.CallOptions.DeleteWorkstationConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetWorkstation = append(client.CallOptions.GetWorkstation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListWorkstations = append(client.CallOptions.ListWorkstations, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListUsableWorkstations = append(client.CallOptions.ListUsableWorkstations, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateWorkstation = append(client.CallOptions.CreateWorkstation, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateWorkstation = append(client.CallOptions.UpdateWorkstation, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteWorkstation = append(client.CallOptions.DeleteWorkstation, gax.WithClientMetrics(metrics))
+		client.CallOptions.StartWorkstation = append(client.CallOptions.StartWorkstation, gax.WithClientMetrics(metrics))
+		client.CallOptions.StopWorkstation = append(client.CallOptions.StopWorkstation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GenerateAccessToken = append(client.CallOptions.GenerateAccessToken, gax.WithClientMetrics(metrics))
+		client.CallOptions.PushCredentials = append(client.CallOptions.PushCredentials, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -1048,34 +1048,34 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.GetWorkstationCluster = append(callOpts.GetWorkstationCluster, gax.WithClientTracing(tracing))
-		callOpts.ListWorkstationClusters = append(callOpts.ListWorkstationClusters, gax.WithClientTracing(tracing))
-		callOpts.CreateWorkstationCluster = append(callOpts.CreateWorkstationCluster, gax.WithClientTracing(tracing))
-		callOpts.UpdateWorkstationCluster = append(callOpts.UpdateWorkstationCluster, gax.WithClientTracing(tracing))
-		callOpts.DeleteWorkstationCluster = append(callOpts.DeleteWorkstationCluster, gax.WithClientTracing(tracing))
-		callOpts.GetWorkstationConfig = append(callOpts.GetWorkstationConfig, gax.WithClientTracing(tracing))
-		callOpts.ListWorkstationConfigs = append(callOpts.ListWorkstationConfigs, gax.WithClientTracing(tracing))
-		callOpts.ListUsableWorkstationConfigs = append(callOpts.ListUsableWorkstationConfigs, gax.WithClientTracing(tracing))
-		callOpts.CreateWorkstationConfig = append(callOpts.CreateWorkstationConfig, gax.WithClientTracing(tracing))
-		callOpts.UpdateWorkstationConfig = append(callOpts.UpdateWorkstationConfig, gax.WithClientTracing(tracing))
-		callOpts.DeleteWorkstationConfig = append(callOpts.DeleteWorkstationConfig, gax.WithClientTracing(tracing))
-		callOpts.GetWorkstation = append(callOpts.GetWorkstation, gax.WithClientTracing(tracing))
-		callOpts.ListWorkstations = append(callOpts.ListWorkstations, gax.WithClientTracing(tracing))
-		callOpts.ListUsableWorkstations = append(callOpts.ListUsableWorkstations, gax.WithClientTracing(tracing))
-		callOpts.CreateWorkstation = append(callOpts.CreateWorkstation, gax.WithClientTracing(tracing))
-		callOpts.UpdateWorkstation = append(callOpts.UpdateWorkstation, gax.WithClientTracing(tracing))
-		callOpts.DeleteWorkstation = append(callOpts.DeleteWorkstation, gax.WithClientTracing(tracing))
-		callOpts.StartWorkstation = append(callOpts.StartWorkstation, gax.WithClientTracing(tracing))
-		callOpts.StopWorkstation = append(callOpts.StopWorkstation, gax.WithClientTracing(tracing))
-		callOpts.GenerateAccessToken = append(callOpts.GenerateAccessToken, gax.WithClientTracing(tracing))
-		callOpts.PushCredentials = append(callOpts.PushCredentials, gax.WithClientTracing(tracing))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientTracing(tracing))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientTracing(tracing))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.GetWorkstationCluster = append(client.CallOptions.GetWorkstationCluster, gax.WithClientTracing(tracing))
+		client.CallOptions.ListWorkstationClusters = append(client.CallOptions.ListWorkstationClusters, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateWorkstationCluster = append(client.CallOptions.CreateWorkstationCluster, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateWorkstationCluster = append(client.CallOptions.UpdateWorkstationCluster, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteWorkstationCluster = append(client.CallOptions.DeleteWorkstationCluster, gax.WithClientTracing(tracing))
+		client.CallOptions.GetWorkstationConfig = append(client.CallOptions.GetWorkstationConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.ListWorkstationConfigs = append(client.CallOptions.ListWorkstationConfigs, gax.WithClientTracing(tracing))
+		client.CallOptions.ListUsableWorkstationConfigs = append(client.CallOptions.ListUsableWorkstationConfigs, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateWorkstationConfig = append(client.CallOptions.CreateWorkstationConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateWorkstationConfig = append(client.CallOptions.UpdateWorkstationConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteWorkstationConfig = append(client.CallOptions.DeleteWorkstationConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.GetWorkstation = append(client.CallOptions.GetWorkstation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListWorkstations = append(client.CallOptions.ListWorkstations, gax.WithClientTracing(tracing))
+		client.CallOptions.ListUsableWorkstations = append(client.CallOptions.ListUsableWorkstations, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateWorkstation = append(client.CallOptions.CreateWorkstation, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateWorkstation = append(client.CallOptions.UpdateWorkstation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteWorkstation = append(client.CallOptions.DeleteWorkstation, gax.WithClientTracing(tracing))
+		client.CallOptions.StartWorkstation = append(client.CallOptions.StartWorkstation, gax.WithClientTracing(tracing))
+		client.CallOptions.StopWorkstation = append(client.CallOptions.StopWorkstation, gax.WithClientTracing(tracing))
+		client.CallOptions.GenerateAccessToken = append(client.CallOptions.GenerateAccessToken, gax.WithClientTracing(tracing))
+		client.CallOptions.PushCredentials = append(client.CallOptions.PushCredentials, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -1089,34 +1089,34 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.GetWorkstationCluster = append(callOpts.GetWorkstationCluster, gax.WithClientLogging(logging))
-		callOpts.ListWorkstationClusters = append(callOpts.ListWorkstationClusters, gax.WithClientLogging(logging))
-		callOpts.CreateWorkstationCluster = append(callOpts.CreateWorkstationCluster, gax.WithClientLogging(logging))
-		callOpts.UpdateWorkstationCluster = append(callOpts.UpdateWorkstationCluster, gax.WithClientLogging(logging))
-		callOpts.DeleteWorkstationCluster = append(callOpts.DeleteWorkstationCluster, gax.WithClientLogging(logging))
-		callOpts.GetWorkstationConfig = append(callOpts.GetWorkstationConfig, gax.WithClientLogging(logging))
-		callOpts.ListWorkstationConfigs = append(callOpts.ListWorkstationConfigs, gax.WithClientLogging(logging))
-		callOpts.ListUsableWorkstationConfigs = append(callOpts.ListUsableWorkstationConfigs, gax.WithClientLogging(logging))
-		callOpts.CreateWorkstationConfig = append(callOpts.CreateWorkstationConfig, gax.WithClientLogging(logging))
-		callOpts.UpdateWorkstationConfig = append(callOpts.UpdateWorkstationConfig, gax.WithClientLogging(logging))
-		callOpts.DeleteWorkstationConfig = append(callOpts.DeleteWorkstationConfig, gax.WithClientLogging(logging))
-		callOpts.GetWorkstation = append(callOpts.GetWorkstation, gax.WithClientLogging(logging))
-		callOpts.ListWorkstations = append(callOpts.ListWorkstations, gax.WithClientLogging(logging))
-		callOpts.ListUsableWorkstations = append(callOpts.ListUsableWorkstations, gax.WithClientLogging(logging))
-		callOpts.CreateWorkstation = append(callOpts.CreateWorkstation, gax.WithClientLogging(logging))
-		callOpts.UpdateWorkstation = append(callOpts.UpdateWorkstation, gax.WithClientLogging(logging))
-		callOpts.DeleteWorkstation = append(callOpts.DeleteWorkstation, gax.WithClientLogging(logging))
-		callOpts.StartWorkstation = append(callOpts.StartWorkstation, gax.WithClientLogging(logging))
-		callOpts.StopWorkstation = append(callOpts.StopWorkstation, gax.WithClientLogging(logging))
-		callOpts.GenerateAccessToken = append(callOpts.GenerateAccessToken, gax.WithClientLogging(logging))
-		callOpts.PushCredentials = append(callOpts.PushCredentials, gax.WithClientLogging(logging))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientLogging(logging))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientLogging(logging))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
+		client.CallOptions.GetWorkstationCluster = append(client.CallOptions.GetWorkstationCluster, gax.WithClientLogging(logging))
+		client.CallOptions.ListWorkstationClusters = append(client.CallOptions.ListWorkstationClusters, gax.WithClientLogging(logging))
+		client.CallOptions.CreateWorkstationCluster = append(client.CallOptions.CreateWorkstationCluster, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateWorkstationCluster = append(client.CallOptions.UpdateWorkstationCluster, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteWorkstationCluster = append(client.CallOptions.DeleteWorkstationCluster, gax.WithClientLogging(logging))
+		client.CallOptions.GetWorkstationConfig = append(client.CallOptions.GetWorkstationConfig, gax.WithClientLogging(logging))
+		client.CallOptions.ListWorkstationConfigs = append(client.CallOptions.ListWorkstationConfigs, gax.WithClientLogging(logging))
+		client.CallOptions.ListUsableWorkstationConfigs = append(client.CallOptions.ListUsableWorkstationConfigs, gax.WithClientLogging(logging))
+		client.CallOptions.CreateWorkstationConfig = append(client.CallOptions.CreateWorkstationConfig, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateWorkstationConfig = append(client.CallOptions.UpdateWorkstationConfig, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteWorkstationConfig = append(client.CallOptions.DeleteWorkstationConfig, gax.WithClientLogging(logging))
+		client.CallOptions.GetWorkstation = append(client.CallOptions.GetWorkstation, gax.WithClientLogging(logging))
+		client.CallOptions.ListWorkstations = append(client.CallOptions.ListWorkstations, gax.WithClientLogging(logging))
+		client.CallOptions.ListUsableWorkstations = append(client.CallOptions.ListUsableWorkstations, gax.WithClientLogging(logging))
+		client.CallOptions.CreateWorkstation = append(client.CallOptions.CreateWorkstation, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateWorkstation = append(client.CallOptions.UpdateWorkstation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteWorkstation = append(client.CallOptions.DeleteWorkstation, gax.WithClientLogging(logging))
+		client.CallOptions.StartWorkstation = append(client.CallOptions.StartWorkstation, gax.WithClientLogging(logging))
+		client.CallOptions.StopWorkstation = append(client.CallOptions.StopWorkstation, gax.WithClientLogging(logging))
+		client.CallOptions.GenerateAccessToken = append(client.CallOptions.GenerateAccessToken, gax.WithClientLogging(logging))
+		client.CallOptions.PushCredentials = append(client.CallOptions.PushCredentials, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
@@ -1130,7 +1130,8 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 	}
 	c.LROClient = &opClient
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRESTClientOptions() []option.ClientOption {
@@ -2051,6 +2052,11 @@ func (c *restClient) GetWorkstationCluster(ctx context.Context, req *workstation
 
 // ListWorkstationClusters returns all workstation clusters in the specified location.
 func (c *restClient) ListWorkstationClusters(ctx context.Context, req *workstationspb.ListWorkstationClustersRequest, opts ...gax.CallOption) *WorkstationClusterIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.workstations.v1beta.Workstations/ListWorkstationClusters")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*}/workstationClusters")
+	}
+	opts = append((*c.CallOptions).ListWorkstationClusters[0:len((*c.CallOptions).ListWorkstationClusters):len((*c.CallOptions).ListWorkstationClusters)], opts...)
 	it := &WorkstationClusterIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2090,7 +2096,10 @@ func (c *restClient) ListWorkstationClusters(ctx context.Context, req *workstati
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2100,6 +2109,7 @@ func (c *restClient) ListWorkstationClusters(ctx context.Context, req *workstati
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListWorkstationClusters")
@@ -2174,6 +2184,7 @@ func (c *restClient) CreateWorkstationCluster(ctx context.Context, req *workstat
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.workstations.v1beta.Workstations/CreateWorkstationCluster")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*}/workstationClusters")
 	}
+	opts = append((*c.CallOptions).CreateWorkstationCluster[0:len((*c.CallOptions).CreateWorkstationCluster):len((*c.CallOptions).CreateWorkstationCluster)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2260,6 +2271,7 @@ func (c *restClient) UpdateWorkstationCluster(ctx context.Context, req *workstat
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.workstations.v1beta.Workstations/UpdateWorkstationCluster")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{workstation_cluster.name=projects/*/locations/*/workstationClusters/*}")
 	}
+	opts = append((*c.CallOptions).UpdateWorkstationCluster[0:len((*c.CallOptions).UpdateWorkstationCluster):len((*c.CallOptions).UpdateWorkstationCluster)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2335,6 +2347,7 @@ func (c *restClient) DeleteWorkstationCluster(ctx context.Context, req *workstat
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.workstations.v1beta.Workstations/DeleteWorkstationCluster")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/workstationClusters/*}")
 	}
+	opts = append((*c.CallOptions).DeleteWorkstationCluster[0:len((*c.CallOptions).DeleteWorkstationCluster):len((*c.CallOptions).DeleteWorkstationCluster)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2434,6 +2447,11 @@ func (c *restClient) GetWorkstationConfig(ctx context.Context, req *workstations
 
 // ListWorkstationConfigs returns all workstation configurations in the specified cluster.
 func (c *restClient) ListWorkstationConfigs(ctx context.Context, req *workstationspb.ListWorkstationConfigsRequest, opts ...gax.CallOption) *WorkstationConfigIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.workstations.v1beta.Workstations/ListWorkstationConfigs")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*/workstationClusters/*}/workstationConfigs")
+	}
+	opts = append((*c.CallOptions).ListWorkstationConfigs[0:len((*c.CallOptions).ListWorkstationConfigs):len((*c.CallOptions).ListWorkstationConfigs)], opts...)
 	it := &WorkstationConfigIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2473,7 +2491,10 @@ func (c *restClient) ListWorkstationConfigs(ctx context.Context, req *workstatio
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2483,6 +2504,7 @@ func (c *restClient) ListWorkstationConfigs(ctx context.Context, req *workstatio
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListWorkstationConfigs")
@@ -2521,6 +2543,11 @@ func (c *restClient) ListWorkstationConfigs(ctx context.Context, req *workstatio
 // ListUsableWorkstationConfigs returns all workstation configurations in the specified cluster on which
 // the caller has the “workstations.workstation.create” permission.
 func (c *restClient) ListUsableWorkstationConfigs(ctx context.Context, req *workstationspb.ListUsableWorkstationConfigsRequest, opts ...gax.CallOption) *WorkstationConfigIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.workstations.v1beta.Workstations/ListUsableWorkstationConfigs")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*/workstationClusters/*}/workstationConfigs:listUsable")
+	}
+	opts = append((*c.CallOptions).ListUsableWorkstationConfigs[0:len((*c.CallOptions).ListUsableWorkstationConfigs):len((*c.CallOptions).ListUsableWorkstationConfigs)], opts...)
 	it := &WorkstationConfigIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2557,7 +2584,10 @@ func (c *restClient) ListUsableWorkstationConfigs(ctx context.Context, req *work
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2567,6 +2597,7 @@ func (c *restClient) ListUsableWorkstationConfigs(ctx context.Context, req *work
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListUsableWorkstationConfigs")
@@ -2641,6 +2672,7 @@ func (c *restClient) CreateWorkstationConfig(ctx context.Context, req *workstati
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.workstations.v1beta.Workstations/CreateWorkstationConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*/workstationClusters/*}/workstationConfigs")
 	}
+	opts = append((*c.CallOptions).CreateWorkstationConfig[0:len((*c.CallOptions).CreateWorkstationConfig):len((*c.CallOptions).CreateWorkstationConfig)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2727,6 +2759,7 @@ func (c *restClient) UpdateWorkstationConfig(ctx context.Context, req *workstati
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.workstations.v1beta.Workstations/UpdateWorkstationConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{workstation_config.name=projects/*/locations/*/workstationClusters/*/workstationConfigs/*}")
 	}
+	opts = append((*c.CallOptions).UpdateWorkstationConfig[0:len((*c.CallOptions).UpdateWorkstationConfig):len((*c.CallOptions).UpdateWorkstationConfig)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2802,6 +2835,7 @@ func (c *restClient) DeleteWorkstationConfig(ctx context.Context, req *workstati
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.workstations.v1beta.Workstations/DeleteWorkstationConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/workstationClusters/*/workstationConfigs/*}")
 	}
+	opts = append((*c.CallOptions).DeleteWorkstationConfig[0:len((*c.CallOptions).DeleteWorkstationConfig):len((*c.CallOptions).DeleteWorkstationConfig)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2901,6 +2935,11 @@ func (c *restClient) GetWorkstation(ctx context.Context, req *workstationspb.Get
 
 // ListWorkstations returns all Workstations using the specified workstation configuration.
 func (c *restClient) ListWorkstations(ctx context.Context, req *workstationspb.ListWorkstationsRequest, opts ...gax.CallOption) *WorkstationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.workstations.v1beta.Workstations/ListWorkstations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*/workstationClusters/*/workstationConfigs/*}/workstations")
+	}
+	opts = append((*c.CallOptions).ListWorkstations[0:len((*c.CallOptions).ListWorkstations):len((*c.CallOptions).ListWorkstations)], opts...)
 	it := &WorkstationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2940,7 +2979,10 @@ func (c *restClient) ListWorkstations(ctx context.Context, req *workstationspb.L
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2950,6 +2992,7 @@ func (c *restClient) ListWorkstations(ctx context.Context, req *workstationspb.L
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListWorkstations")
@@ -2988,6 +3031,11 @@ func (c *restClient) ListWorkstations(ctx context.Context, req *workstationspb.L
 // ListUsableWorkstations returns all workstations using the specified workstation configuration
 // on which the caller has the “workstations.workstations.use” permission.
 func (c *restClient) ListUsableWorkstations(ctx context.Context, req *workstationspb.ListUsableWorkstationsRequest, opts ...gax.CallOption) *WorkstationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.workstations.v1beta.Workstations/ListUsableWorkstations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*/workstationClusters/*/workstationConfigs/*}/workstations:listUsable")
+	}
+	opts = append((*c.CallOptions).ListUsableWorkstations[0:len((*c.CallOptions).ListUsableWorkstations):len((*c.CallOptions).ListUsableWorkstations)], opts...)
 	it := &WorkstationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3024,7 +3072,10 @@ func (c *restClient) ListUsableWorkstations(ctx context.Context, req *workstatio
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3034,6 +3085,7 @@ func (c *restClient) ListUsableWorkstations(ctx context.Context, req *workstatio
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListUsableWorkstations")
@@ -3108,6 +3160,7 @@ func (c *restClient) CreateWorkstation(ctx context.Context, req *workstationspb.
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.workstations.v1beta.Workstations/CreateWorkstation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*/workstationClusters/*/workstationConfigs/*}/workstations")
 	}
+	opts = append((*c.CallOptions).CreateWorkstation[0:len((*c.CallOptions).CreateWorkstation):len((*c.CallOptions).CreateWorkstation)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3194,6 +3247,7 @@ func (c *restClient) UpdateWorkstation(ctx context.Context, req *workstationspb.
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.workstations.v1beta.Workstations/UpdateWorkstation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{workstation.name=projects/*/locations/*/workstationClusters/*/workstationConfigs/*/workstations/*}")
 	}
+	opts = append((*c.CallOptions).UpdateWorkstation[0:len((*c.CallOptions).UpdateWorkstation):len((*c.CallOptions).UpdateWorkstation)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3266,6 +3320,7 @@ func (c *restClient) DeleteWorkstation(ctx context.Context, req *workstationspb.
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.workstations.v1beta.Workstations/DeleteWorkstation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/workstationClusters/*/workstationConfigs/*/workstations/*}")
 	}
+	opts = append((*c.CallOptions).DeleteWorkstation[0:len((*c.CallOptions).DeleteWorkstation):len((*c.CallOptions).DeleteWorkstation)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3338,6 +3393,7 @@ func (c *restClient) StartWorkstation(ctx context.Context, req *workstationspb.S
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.workstations.v1beta.Workstations/StartWorkstation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/workstationClusters/*/workstationConfigs/*/workstations/*}:start")
 	}
+	opts = append((*c.CallOptions).StartWorkstation[0:len((*c.CallOptions).StartWorkstation):len((*c.CallOptions).StartWorkstation)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3410,6 +3466,7 @@ func (c *restClient) StopWorkstation(ctx context.Context, req *workstationspb.St
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.workstations.v1beta.Workstations/StopWorkstation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/workstationClusters/*/workstationConfigs/*/workstations/*}:stop")
 	}
+	opts = append((*c.CallOptions).StopWorkstation[0:len((*c.CallOptions).StopWorkstation):len((*c.CallOptions).StopWorkstation)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3552,6 +3609,7 @@ func (c *restClient) PushCredentials(ctx context.Context, req *workstationspb.Pu
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.workstations.v1beta.Workstations/PushCredentials")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{workstation=projects/*/locations/*/workstationClusters/*/workstationConfigs/*/workstations/*}:pushCredentials")
 	}
+	opts = append((*c.CallOptions).PushCredentials[0:len((*c.CallOptions).PushCredentials):len((*c.CallOptions).PushCredentials)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3827,6 +3885,7 @@ func (c *restClient) CancelOperation(ctx context.Context, req *longrunningpb.Can
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/CancelOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/operations/*}:cancel")
 	}
+	opts = append((*c.CallOptions).CancelOperation[0:len((*c.CallOptions).CancelOperation):len((*c.CallOptions).CancelOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -3871,6 +3930,7 @@ func (c *restClient) DeleteOperation(ctx context.Context, req *longrunningpb.Del
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/DeleteOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/operations/*}")
 	}
+	opts = append((*c.CallOptions).DeleteOperation[0:len((*c.CallOptions).DeleteOperation):len((*c.CallOptions).DeleteOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -3948,6 +4008,11 @@ func (c *restClient) GetOperation(ctx context.Context, req *longrunningpb.GetOpe
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*}/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3990,7 +4055,10 @@ func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.List
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -4000,6 +4068,7 @@ func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.List
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

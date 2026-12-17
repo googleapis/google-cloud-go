@@ -302,11 +302,11 @@ func NewQuotaControllerRESTClient(ctx context.Context, opts ...option.ClientOpti
 		return nil, err
 	}
 
-	callOpts := defaultQuotaControllerRESTCallOptions()
+	client := QuotaControllerClient{CallOptions: defaultQuotaControllerRESTCallOptions()}
 	c := &quotaControllerRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -323,7 +323,7 @@ func NewQuotaControllerRESTClient(ctx context.Context, opts ...option.ClientOpti
 			}),
 		)
 
-		callOpts.AllocateQuota = append(callOpts.AllocateQuota, gax.WithClientMetrics(metrics))
+		client.CallOptions.AllocateQuota = append(client.CallOptions.AllocateQuota, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -336,7 +336,7 @@ func NewQuotaControllerRESTClient(ctx context.Context, opts ...option.ClientOpti
 			}),
 		)
 
-		callOpts.AllocateQuota = append(callOpts.AllocateQuota, gax.WithClientTracing(tracing))
+		client.CallOptions.AllocateQuota = append(client.CallOptions.AllocateQuota, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -350,10 +350,11 @@ func NewQuotaControllerRESTClient(ctx context.Context, opts ...option.ClientOpti
 			}),
 		)
 
-		callOpts.AllocateQuota = append(callOpts.AllocateQuota, gax.WithClientLogging(logging))
+		client.CallOptions.AllocateQuota = append(client.CallOptions.AllocateQuota, gax.WithClientLogging(logging))
 	}
 
-	return &QuotaControllerClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultQuotaControllerRESTClientOptions() []option.ClientOption {

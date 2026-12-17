@@ -738,11 +738,11 @@ func NewBatchControllerRESTClient(ctx context.Context, opts ...option.ClientOpti
 		return nil, err
 	}
 
-	callOpts := defaultBatchControllerRESTCallOptions()
+	client := BatchControllerClient{CallOptions: defaultBatchControllerRESTCallOptions()}
 	c := &batchControllerRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -759,39 +759,39 @@ func NewBatchControllerRESTClient(ctx context.Context, opts ...option.ClientOpti
 			}),
 		)
 
-		callOpts.CreateBatch = append(callOpts.CreateBatch, gax.WithClientMetrics(metrics))
-		callOpts.GetBatch = append(callOpts.GetBatch, gax.WithClientMetrics(metrics))
-		callOpts.ListBatches = append(callOpts.ListBatches, gax.WithClientMetrics(metrics))
-		callOpts.DeleteBatch = append(callOpts.DeleteBatch, gax.WithClientMetrics(metrics))
-		callOpts.SearchSparkApplications = append(callOpts.SearchSparkApplications, gax.WithClientMetrics(metrics))
-		callOpts.AccessSparkApplication = append(callOpts.AccessSparkApplication, gax.WithClientMetrics(metrics))
-		callOpts.SearchSparkApplicationJobs = append(callOpts.SearchSparkApplicationJobs, gax.WithClientMetrics(metrics))
-		callOpts.AccessSparkApplicationJob = append(callOpts.AccessSparkApplicationJob, gax.WithClientMetrics(metrics))
-		callOpts.SearchSparkApplicationStages = append(callOpts.SearchSparkApplicationStages, gax.WithClientMetrics(metrics))
-		callOpts.SearchSparkApplicationStageAttempts = append(callOpts.SearchSparkApplicationStageAttempts, gax.WithClientMetrics(metrics))
-		callOpts.AccessSparkApplicationStageAttempt = append(callOpts.AccessSparkApplicationStageAttempt, gax.WithClientMetrics(metrics))
-		callOpts.SearchSparkApplicationStageAttemptTasks = append(callOpts.SearchSparkApplicationStageAttemptTasks, gax.WithClientMetrics(metrics))
-		callOpts.SearchSparkApplicationExecutors = append(callOpts.SearchSparkApplicationExecutors, gax.WithClientMetrics(metrics))
-		callOpts.SearchSparkApplicationExecutorStageSummary = append(callOpts.SearchSparkApplicationExecutorStageSummary, gax.WithClientMetrics(metrics))
-		callOpts.SearchSparkApplicationSqlQueries = append(callOpts.SearchSparkApplicationSqlQueries, gax.WithClientMetrics(metrics))
-		callOpts.AccessSparkApplicationSqlQuery = append(callOpts.AccessSparkApplicationSqlQuery, gax.WithClientMetrics(metrics))
-		callOpts.AccessSparkApplicationSqlSparkPlanGraph = append(callOpts.AccessSparkApplicationSqlSparkPlanGraph, gax.WithClientMetrics(metrics))
-		callOpts.AccessSparkApplicationStageRddOperationGraph = append(callOpts.AccessSparkApplicationStageRddOperationGraph, gax.WithClientMetrics(metrics))
-		callOpts.AccessSparkApplicationEnvironmentInfo = append(callOpts.AccessSparkApplicationEnvironmentInfo, gax.WithClientMetrics(metrics))
-		callOpts.SummarizeSparkApplicationJobs = append(callOpts.SummarizeSparkApplicationJobs, gax.WithClientMetrics(metrics))
-		callOpts.SummarizeSparkApplicationStages = append(callOpts.SummarizeSparkApplicationStages, gax.WithClientMetrics(metrics))
-		callOpts.SummarizeSparkApplicationStageAttemptTasks = append(callOpts.SummarizeSparkApplicationStageAttemptTasks, gax.WithClientMetrics(metrics))
-		callOpts.SummarizeSparkApplicationExecutors = append(callOpts.SummarizeSparkApplicationExecutors, gax.WithClientMetrics(metrics))
-		callOpts.SearchSparkApplicationNativeSqlQueries = append(callOpts.SearchSparkApplicationNativeSqlQueries, gax.WithClientMetrics(metrics))
-		callOpts.AccessSparkApplicationNativeSqlQuery = append(callOpts.AccessSparkApplicationNativeSqlQuery, gax.WithClientMetrics(metrics))
-		callOpts.AccessSparkApplicationNativeBuildInfo = append(callOpts.AccessSparkApplicationNativeBuildInfo, gax.WithClientMetrics(metrics))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientMetrics(metrics))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientMetrics(metrics))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateBatch = append(client.CallOptions.CreateBatch, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetBatch = append(client.CallOptions.GetBatch, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListBatches = append(client.CallOptions.ListBatches, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteBatch = append(client.CallOptions.DeleteBatch, gax.WithClientMetrics(metrics))
+		client.CallOptions.SearchSparkApplications = append(client.CallOptions.SearchSparkApplications, gax.WithClientMetrics(metrics))
+		client.CallOptions.AccessSparkApplication = append(client.CallOptions.AccessSparkApplication, gax.WithClientMetrics(metrics))
+		client.CallOptions.SearchSparkApplicationJobs = append(client.CallOptions.SearchSparkApplicationJobs, gax.WithClientMetrics(metrics))
+		client.CallOptions.AccessSparkApplicationJob = append(client.CallOptions.AccessSparkApplicationJob, gax.WithClientMetrics(metrics))
+		client.CallOptions.SearchSparkApplicationStages = append(client.CallOptions.SearchSparkApplicationStages, gax.WithClientMetrics(metrics))
+		client.CallOptions.SearchSparkApplicationStageAttempts = append(client.CallOptions.SearchSparkApplicationStageAttempts, gax.WithClientMetrics(metrics))
+		client.CallOptions.AccessSparkApplicationStageAttempt = append(client.CallOptions.AccessSparkApplicationStageAttempt, gax.WithClientMetrics(metrics))
+		client.CallOptions.SearchSparkApplicationStageAttemptTasks = append(client.CallOptions.SearchSparkApplicationStageAttemptTasks, gax.WithClientMetrics(metrics))
+		client.CallOptions.SearchSparkApplicationExecutors = append(client.CallOptions.SearchSparkApplicationExecutors, gax.WithClientMetrics(metrics))
+		client.CallOptions.SearchSparkApplicationExecutorStageSummary = append(client.CallOptions.SearchSparkApplicationExecutorStageSummary, gax.WithClientMetrics(metrics))
+		client.CallOptions.SearchSparkApplicationSqlQueries = append(client.CallOptions.SearchSparkApplicationSqlQueries, gax.WithClientMetrics(metrics))
+		client.CallOptions.AccessSparkApplicationSqlQuery = append(client.CallOptions.AccessSparkApplicationSqlQuery, gax.WithClientMetrics(metrics))
+		client.CallOptions.AccessSparkApplicationSqlSparkPlanGraph = append(client.CallOptions.AccessSparkApplicationSqlSparkPlanGraph, gax.WithClientMetrics(metrics))
+		client.CallOptions.AccessSparkApplicationStageRddOperationGraph = append(client.CallOptions.AccessSparkApplicationStageRddOperationGraph, gax.WithClientMetrics(metrics))
+		client.CallOptions.AccessSparkApplicationEnvironmentInfo = append(client.CallOptions.AccessSparkApplicationEnvironmentInfo, gax.WithClientMetrics(metrics))
+		client.CallOptions.SummarizeSparkApplicationJobs = append(client.CallOptions.SummarizeSparkApplicationJobs, gax.WithClientMetrics(metrics))
+		client.CallOptions.SummarizeSparkApplicationStages = append(client.CallOptions.SummarizeSparkApplicationStages, gax.WithClientMetrics(metrics))
+		client.CallOptions.SummarizeSparkApplicationStageAttemptTasks = append(client.CallOptions.SummarizeSparkApplicationStageAttemptTasks, gax.WithClientMetrics(metrics))
+		client.CallOptions.SummarizeSparkApplicationExecutors = append(client.CallOptions.SummarizeSparkApplicationExecutors, gax.WithClientMetrics(metrics))
+		client.CallOptions.SearchSparkApplicationNativeSqlQueries = append(client.CallOptions.SearchSparkApplicationNativeSqlQueries, gax.WithClientMetrics(metrics))
+		client.CallOptions.AccessSparkApplicationNativeSqlQuery = append(client.CallOptions.AccessSparkApplicationNativeSqlQuery, gax.WithClientMetrics(metrics))
+		client.CallOptions.AccessSparkApplicationNativeBuildInfo = append(client.CallOptions.AccessSparkApplicationNativeBuildInfo, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -804,39 +804,39 @@ func NewBatchControllerRESTClient(ctx context.Context, opts ...option.ClientOpti
 			}),
 		)
 
-		callOpts.CreateBatch = append(callOpts.CreateBatch, gax.WithClientTracing(tracing))
-		callOpts.GetBatch = append(callOpts.GetBatch, gax.WithClientTracing(tracing))
-		callOpts.ListBatches = append(callOpts.ListBatches, gax.WithClientTracing(tracing))
-		callOpts.DeleteBatch = append(callOpts.DeleteBatch, gax.WithClientTracing(tracing))
-		callOpts.SearchSparkApplications = append(callOpts.SearchSparkApplications, gax.WithClientTracing(tracing))
-		callOpts.AccessSparkApplication = append(callOpts.AccessSparkApplication, gax.WithClientTracing(tracing))
-		callOpts.SearchSparkApplicationJobs = append(callOpts.SearchSparkApplicationJobs, gax.WithClientTracing(tracing))
-		callOpts.AccessSparkApplicationJob = append(callOpts.AccessSparkApplicationJob, gax.WithClientTracing(tracing))
-		callOpts.SearchSparkApplicationStages = append(callOpts.SearchSparkApplicationStages, gax.WithClientTracing(tracing))
-		callOpts.SearchSparkApplicationStageAttempts = append(callOpts.SearchSparkApplicationStageAttempts, gax.WithClientTracing(tracing))
-		callOpts.AccessSparkApplicationStageAttempt = append(callOpts.AccessSparkApplicationStageAttempt, gax.WithClientTracing(tracing))
-		callOpts.SearchSparkApplicationStageAttemptTasks = append(callOpts.SearchSparkApplicationStageAttemptTasks, gax.WithClientTracing(tracing))
-		callOpts.SearchSparkApplicationExecutors = append(callOpts.SearchSparkApplicationExecutors, gax.WithClientTracing(tracing))
-		callOpts.SearchSparkApplicationExecutorStageSummary = append(callOpts.SearchSparkApplicationExecutorStageSummary, gax.WithClientTracing(tracing))
-		callOpts.SearchSparkApplicationSqlQueries = append(callOpts.SearchSparkApplicationSqlQueries, gax.WithClientTracing(tracing))
-		callOpts.AccessSparkApplicationSqlQuery = append(callOpts.AccessSparkApplicationSqlQuery, gax.WithClientTracing(tracing))
-		callOpts.AccessSparkApplicationSqlSparkPlanGraph = append(callOpts.AccessSparkApplicationSqlSparkPlanGraph, gax.WithClientTracing(tracing))
-		callOpts.AccessSparkApplicationStageRddOperationGraph = append(callOpts.AccessSparkApplicationStageRddOperationGraph, gax.WithClientTracing(tracing))
-		callOpts.AccessSparkApplicationEnvironmentInfo = append(callOpts.AccessSparkApplicationEnvironmentInfo, gax.WithClientTracing(tracing))
-		callOpts.SummarizeSparkApplicationJobs = append(callOpts.SummarizeSparkApplicationJobs, gax.WithClientTracing(tracing))
-		callOpts.SummarizeSparkApplicationStages = append(callOpts.SummarizeSparkApplicationStages, gax.WithClientTracing(tracing))
-		callOpts.SummarizeSparkApplicationStageAttemptTasks = append(callOpts.SummarizeSparkApplicationStageAttemptTasks, gax.WithClientTracing(tracing))
-		callOpts.SummarizeSparkApplicationExecutors = append(callOpts.SummarizeSparkApplicationExecutors, gax.WithClientTracing(tracing))
-		callOpts.SearchSparkApplicationNativeSqlQueries = append(callOpts.SearchSparkApplicationNativeSqlQueries, gax.WithClientTracing(tracing))
-		callOpts.AccessSparkApplicationNativeSqlQuery = append(callOpts.AccessSparkApplicationNativeSqlQuery, gax.WithClientTracing(tracing))
-		callOpts.AccessSparkApplicationNativeBuildInfo = append(callOpts.AccessSparkApplicationNativeBuildInfo, gax.WithClientTracing(tracing))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientTracing(tracing))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientTracing(tracing))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateBatch = append(client.CallOptions.CreateBatch, gax.WithClientTracing(tracing))
+		client.CallOptions.GetBatch = append(client.CallOptions.GetBatch, gax.WithClientTracing(tracing))
+		client.CallOptions.ListBatches = append(client.CallOptions.ListBatches, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteBatch = append(client.CallOptions.DeleteBatch, gax.WithClientTracing(tracing))
+		client.CallOptions.SearchSparkApplications = append(client.CallOptions.SearchSparkApplications, gax.WithClientTracing(tracing))
+		client.CallOptions.AccessSparkApplication = append(client.CallOptions.AccessSparkApplication, gax.WithClientTracing(tracing))
+		client.CallOptions.SearchSparkApplicationJobs = append(client.CallOptions.SearchSparkApplicationJobs, gax.WithClientTracing(tracing))
+		client.CallOptions.AccessSparkApplicationJob = append(client.CallOptions.AccessSparkApplicationJob, gax.WithClientTracing(tracing))
+		client.CallOptions.SearchSparkApplicationStages = append(client.CallOptions.SearchSparkApplicationStages, gax.WithClientTracing(tracing))
+		client.CallOptions.SearchSparkApplicationStageAttempts = append(client.CallOptions.SearchSparkApplicationStageAttempts, gax.WithClientTracing(tracing))
+		client.CallOptions.AccessSparkApplicationStageAttempt = append(client.CallOptions.AccessSparkApplicationStageAttempt, gax.WithClientTracing(tracing))
+		client.CallOptions.SearchSparkApplicationStageAttemptTasks = append(client.CallOptions.SearchSparkApplicationStageAttemptTasks, gax.WithClientTracing(tracing))
+		client.CallOptions.SearchSparkApplicationExecutors = append(client.CallOptions.SearchSparkApplicationExecutors, gax.WithClientTracing(tracing))
+		client.CallOptions.SearchSparkApplicationExecutorStageSummary = append(client.CallOptions.SearchSparkApplicationExecutorStageSummary, gax.WithClientTracing(tracing))
+		client.CallOptions.SearchSparkApplicationSqlQueries = append(client.CallOptions.SearchSparkApplicationSqlQueries, gax.WithClientTracing(tracing))
+		client.CallOptions.AccessSparkApplicationSqlQuery = append(client.CallOptions.AccessSparkApplicationSqlQuery, gax.WithClientTracing(tracing))
+		client.CallOptions.AccessSparkApplicationSqlSparkPlanGraph = append(client.CallOptions.AccessSparkApplicationSqlSparkPlanGraph, gax.WithClientTracing(tracing))
+		client.CallOptions.AccessSparkApplicationStageRddOperationGraph = append(client.CallOptions.AccessSparkApplicationStageRddOperationGraph, gax.WithClientTracing(tracing))
+		client.CallOptions.AccessSparkApplicationEnvironmentInfo = append(client.CallOptions.AccessSparkApplicationEnvironmentInfo, gax.WithClientTracing(tracing))
+		client.CallOptions.SummarizeSparkApplicationJobs = append(client.CallOptions.SummarizeSparkApplicationJobs, gax.WithClientTracing(tracing))
+		client.CallOptions.SummarizeSparkApplicationStages = append(client.CallOptions.SummarizeSparkApplicationStages, gax.WithClientTracing(tracing))
+		client.CallOptions.SummarizeSparkApplicationStageAttemptTasks = append(client.CallOptions.SummarizeSparkApplicationStageAttemptTasks, gax.WithClientTracing(tracing))
+		client.CallOptions.SummarizeSparkApplicationExecutors = append(client.CallOptions.SummarizeSparkApplicationExecutors, gax.WithClientTracing(tracing))
+		client.CallOptions.SearchSparkApplicationNativeSqlQueries = append(client.CallOptions.SearchSparkApplicationNativeSqlQueries, gax.WithClientTracing(tracing))
+		client.CallOptions.AccessSparkApplicationNativeSqlQuery = append(client.CallOptions.AccessSparkApplicationNativeSqlQuery, gax.WithClientTracing(tracing))
+		client.CallOptions.AccessSparkApplicationNativeBuildInfo = append(client.CallOptions.AccessSparkApplicationNativeBuildInfo, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -850,39 +850,39 @@ func NewBatchControllerRESTClient(ctx context.Context, opts ...option.ClientOpti
 			}),
 		)
 
-		callOpts.CreateBatch = append(callOpts.CreateBatch, gax.WithClientLogging(logging))
-		callOpts.GetBatch = append(callOpts.GetBatch, gax.WithClientLogging(logging))
-		callOpts.ListBatches = append(callOpts.ListBatches, gax.WithClientLogging(logging))
-		callOpts.DeleteBatch = append(callOpts.DeleteBatch, gax.WithClientLogging(logging))
-		callOpts.SearchSparkApplications = append(callOpts.SearchSparkApplications, gax.WithClientLogging(logging))
-		callOpts.AccessSparkApplication = append(callOpts.AccessSparkApplication, gax.WithClientLogging(logging))
-		callOpts.SearchSparkApplicationJobs = append(callOpts.SearchSparkApplicationJobs, gax.WithClientLogging(logging))
-		callOpts.AccessSparkApplicationJob = append(callOpts.AccessSparkApplicationJob, gax.WithClientLogging(logging))
-		callOpts.SearchSparkApplicationStages = append(callOpts.SearchSparkApplicationStages, gax.WithClientLogging(logging))
-		callOpts.SearchSparkApplicationStageAttempts = append(callOpts.SearchSparkApplicationStageAttempts, gax.WithClientLogging(logging))
-		callOpts.AccessSparkApplicationStageAttempt = append(callOpts.AccessSparkApplicationStageAttempt, gax.WithClientLogging(logging))
-		callOpts.SearchSparkApplicationStageAttemptTasks = append(callOpts.SearchSparkApplicationStageAttemptTasks, gax.WithClientLogging(logging))
-		callOpts.SearchSparkApplicationExecutors = append(callOpts.SearchSparkApplicationExecutors, gax.WithClientLogging(logging))
-		callOpts.SearchSparkApplicationExecutorStageSummary = append(callOpts.SearchSparkApplicationExecutorStageSummary, gax.WithClientLogging(logging))
-		callOpts.SearchSparkApplicationSqlQueries = append(callOpts.SearchSparkApplicationSqlQueries, gax.WithClientLogging(logging))
-		callOpts.AccessSparkApplicationSqlQuery = append(callOpts.AccessSparkApplicationSqlQuery, gax.WithClientLogging(logging))
-		callOpts.AccessSparkApplicationSqlSparkPlanGraph = append(callOpts.AccessSparkApplicationSqlSparkPlanGraph, gax.WithClientLogging(logging))
-		callOpts.AccessSparkApplicationStageRddOperationGraph = append(callOpts.AccessSparkApplicationStageRddOperationGraph, gax.WithClientLogging(logging))
-		callOpts.AccessSparkApplicationEnvironmentInfo = append(callOpts.AccessSparkApplicationEnvironmentInfo, gax.WithClientLogging(logging))
-		callOpts.SummarizeSparkApplicationJobs = append(callOpts.SummarizeSparkApplicationJobs, gax.WithClientLogging(logging))
-		callOpts.SummarizeSparkApplicationStages = append(callOpts.SummarizeSparkApplicationStages, gax.WithClientLogging(logging))
-		callOpts.SummarizeSparkApplicationStageAttemptTasks = append(callOpts.SummarizeSparkApplicationStageAttemptTasks, gax.WithClientLogging(logging))
-		callOpts.SummarizeSparkApplicationExecutors = append(callOpts.SummarizeSparkApplicationExecutors, gax.WithClientLogging(logging))
-		callOpts.SearchSparkApplicationNativeSqlQueries = append(callOpts.SearchSparkApplicationNativeSqlQueries, gax.WithClientLogging(logging))
-		callOpts.AccessSparkApplicationNativeSqlQuery = append(callOpts.AccessSparkApplicationNativeSqlQuery, gax.WithClientLogging(logging))
-		callOpts.AccessSparkApplicationNativeBuildInfo = append(callOpts.AccessSparkApplicationNativeBuildInfo, gax.WithClientLogging(logging))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientLogging(logging))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientLogging(logging))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
+		client.CallOptions.CreateBatch = append(client.CallOptions.CreateBatch, gax.WithClientLogging(logging))
+		client.CallOptions.GetBatch = append(client.CallOptions.GetBatch, gax.WithClientLogging(logging))
+		client.CallOptions.ListBatches = append(client.CallOptions.ListBatches, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteBatch = append(client.CallOptions.DeleteBatch, gax.WithClientLogging(logging))
+		client.CallOptions.SearchSparkApplications = append(client.CallOptions.SearchSparkApplications, gax.WithClientLogging(logging))
+		client.CallOptions.AccessSparkApplication = append(client.CallOptions.AccessSparkApplication, gax.WithClientLogging(logging))
+		client.CallOptions.SearchSparkApplicationJobs = append(client.CallOptions.SearchSparkApplicationJobs, gax.WithClientLogging(logging))
+		client.CallOptions.AccessSparkApplicationJob = append(client.CallOptions.AccessSparkApplicationJob, gax.WithClientLogging(logging))
+		client.CallOptions.SearchSparkApplicationStages = append(client.CallOptions.SearchSparkApplicationStages, gax.WithClientLogging(logging))
+		client.CallOptions.SearchSparkApplicationStageAttempts = append(client.CallOptions.SearchSparkApplicationStageAttempts, gax.WithClientLogging(logging))
+		client.CallOptions.AccessSparkApplicationStageAttempt = append(client.CallOptions.AccessSparkApplicationStageAttempt, gax.WithClientLogging(logging))
+		client.CallOptions.SearchSparkApplicationStageAttemptTasks = append(client.CallOptions.SearchSparkApplicationStageAttemptTasks, gax.WithClientLogging(logging))
+		client.CallOptions.SearchSparkApplicationExecutors = append(client.CallOptions.SearchSparkApplicationExecutors, gax.WithClientLogging(logging))
+		client.CallOptions.SearchSparkApplicationExecutorStageSummary = append(client.CallOptions.SearchSparkApplicationExecutorStageSummary, gax.WithClientLogging(logging))
+		client.CallOptions.SearchSparkApplicationSqlQueries = append(client.CallOptions.SearchSparkApplicationSqlQueries, gax.WithClientLogging(logging))
+		client.CallOptions.AccessSparkApplicationSqlQuery = append(client.CallOptions.AccessSparkApplicationSqlQuery, gax.WithClientLogging(logging))
+		client.CallOptions.AccessSparkApplicationSqlSparkPlanGraph = append(client.CallOptions.AccessSparkApplicationSqlSparkPlanGraph, gax.WithClientLogging(logging))
+		client.CallOptions.AccessSparkApplicationStageRddOperationGraph = append(client.CallOptions.AccessSparkApplicationStageRddOperationGraph, gax.WithClientLogging(logging))
+		client.CallOptions.AccessSparkApplicationEnvironmentInfo = append(client.CallOptions.AccessSparkApplicationEnvironmentInfo, gax.WithClientLogging(logging))
+		client.CallOptions.SummarizeSparkApplicationJobs = append(client.CallOptions.SummarizeSparkApplicationJobs, gax.WithClientLogging(logging))
+		client.CallOptions.SummarizeSparkApplicationStages = append(client.CallOptions.SummarizeSparkApplicationStages, gax.WithClientLogging(logging))
+		client.CallOptions.SummarizeSparkApplicationStageAttemptTasks = append(client.CallOptions.SummarizeSparkApplicationStageAttemptTasks, gax.WithClientLogging(logging))
+		client.CallOptions.SummarizeSparkApplicationExecutors = append(client.CallOptions.SummarizeSparkApplicationExecutors, gax.WithClientLogging(logging))
+		client.CallOptions.SearchSparkApplicationNativeSqlQueries = append(client.CallOptions.SearchSparkApplicationNativeSqlQueries, gax.WithClientLogging(logging))
+		client.CallOptions.AccessSparkApplicationNativeSqlQuery = append(client.CallOptions.AccessSparkApplicationNativeSqlQuery, gax.WithClientLogging(logging))
+		client.CallOptions.AccessSparkApplicationNativeBuildInfo = append(client.CallOptions.AccessSparkApplicationNativeBuildInfo, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
@@ -896,7 +896,8 @@ func NewBatchControllerRESTClient(ctx context.Context, opts ...option.ClientOpti
 	}
 	c.LROClient = &opClient
 
-	return &BatchControllerClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultBatchControllerRESTClientOptions() []option.ClientOption {
@@ -1972,6 +1973,7 @@ func (c *batchControllerRESTClient) CreateBatch(ctx context.Context, req *datapr
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataproc.v1.BatchController/CreateBatch")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/batches")
 	}
+	opts = append((*c.CallOptions).CreateBatch[0:len((*c.CallOptions).CreateBatch):len((*c.CallOptions).CreateBatch)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2071,6 +2073,11 @@ func (c *batchControllerRESTClient) GetBatch(ctx context.Context, req *dataprocp
 
 // ListBatches lists batch workloads.
 func (c *batchControllerRESTClient) ListBatches(ctx context.Context, req *dataprocpb.ListBatchesRequest, opts ...gax.CallOption) *BatchIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataproc.v1.BatchController/ListBatches")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/batches")
+	}
+	opts = append((*c.CallOptions).ListBatches[0:len((*c.CallOptions).ListBatches):len((*c.CallOptions).ListBatches)], opts...)
 	it := &BatchIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2113,7 +2120,10 @@ func (c *batchControllerRESTClient) ListBatches(ctx context.Context, req *datapr
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2123,6 +2133,7 @@ func (c *batchControllerRESTClient) ListBatches(ctx context.Context, req *datapr
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListBatches")
@@ -2189,6 +2200,7 @@ func (c *batchControllerRESTClient) DeleteBatch(ctx context.Context, req *datapr
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataproc.v1.BatchController/DeleteBatch")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/batches/*}")
 	}
+	opts = append((*c.CallOptions).DeleteBatch[0:len((*c.CallOptions).DeleteBatch):len((*c.CallOptions).DeleteBatch)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2208,6 +2220,11 @@ func (c *batchControllerRESTClient) DeleteBatch(ctx context.Context, req *datapr
 // SearchSparkApplications obtain high level information and list of Spark Applications corresponding
 // to a batch
 func (c *batchControllerRESTClient) SearchSparkApplications(ctx context.Context, req *dataprocpb.SearchSparkApplicationsRequest, opts ...gax.CallOption) *SparkApplicationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataproc.v1.BatchController/SearchSparkApplications")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/batches/*}/sparkApplications:search")
+	}
+	opts = append((*c.CallOptions).SearchSparkApplications[0:len((*c.CallOptions).SearchSparkApplications):len((*c.CallOptions).SearchSparkApplications)], opts...)
 	it := &SparkApplicationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2244,7 +2261,10 @@ func (c *batchControllerRESTClient) SearchSparkApplications(ctx context.Context,
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2254,6 +2274,7 @@ func (c *batchControllerRESTClient) SearchSparkApplications(ctx context.Context,
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "SearchSparkApplications")
@@ -2351,6 +2372,11 @@ func (c *batchControllerRESTClient) AccessSparkApplication(ctx context.Context, 
 
 // SearchSparkApplicationJobs obtain list of spark jobs corresponding to a Spark Application.
 func (c *batchControllerRESTClient) SearchSparkApplicationJobs(ctx context.Context, req *dataprocpb.SearchSparkApplicationJobsRequest, opts ...gax.CallOption) *JobDataIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataproc.v1.BatchController/SearchSparkApplicationJobs")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/batches/*/sparkApplications/*}:searchJobs")
+	}
+	opts = append((*c.CallOptions).SearchSparkApplicationJobs[0:len((*c.CallOptions).SearchSparkApplicationJobs):len((*c.CallOptions).SearchSparkApplicationJobs)], opts...)
 	it := &JobDataIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2391,7 +2417,10 @@ func (c *batchControllerRESTClient) SearchSparkApplicationJobs(ctx context.Conte
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2401,6 +2430,7 @@ func (c *batchControllerRESTClient) SearchSparkApplicationJobs(ctx context.Conte
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "SearchSparkApplicationJobs")
@@ -2499,6 +2529,11 @@ func (c *batchControllerRESTClient) AccessSparkApplicationJob(ctx context.Contex
 
 // SearchSparkApplicationStages obtain data corresponding to stages for a Spark Application.
 func (c *batchControllerRESTClient) SearchSparkApplicationStages(ctx context.Context, req *dataprocpb.SearchSparkApplicationStagesRequest, opts ...gax.CallOption) *StageDataIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataproc.v1.BatchController/SearchSparkApplicationStages")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/batches/*/sparkApplications/*}:searchStages")
+	}
+	opts = append((*c.CallOptions).SearchSparkApplicationStages[0:len((*c.CallOptions).SearchSparkApplicationStages):len((*c.CallOptions).SearchSparkApplicationStages)], opts...)
 	it := &StageDataIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2546,7 +2581,10 @@ func (c *batchControllerRESTClient) SearchSparkApplicationStages(ctx context.Con
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2556,6 +2594,7 @@ func (c *batchControllerRESTClient) SearchSparkApplicationStages(ctx context.Con
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "SearchSparkApplicationStages")
@@ -2594,6 +2633,11 @@ func (c *batchControllerRESTClient) SearchSparkApplicationStages(ctx context.Con
 // SearchSparkApplicationStageAttempts obtain data corresponding to a spark stage attempts for a Spark
 // Application.
 func (c *batchControllerRESTClient) SearchSparkApplicationStageAttempts(ctx context.Context, req *dataprocpb.SearchSparkApplicationStageAttemptsRequest, opts ...gax.CallOption) *StageDataIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataproc.v1.BatchController/SearchSparkApplicationStageAttempts")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/batches/*/sparkApplications/*}:searchStageAttempts")
+	}
+	opts = append((*c.CallOptions).SearchSparkApplicationStageAttempts[0:len((*c.CallOptions).SearchSparkApplicationStageAttempts):len((*c.CallOptions).SearchSparkApplicationStageAttempts)], opts...)
 	it := &StageDataIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2639,7 +2683,10 @@ func (c *batchControllerRESTClient) SearchSparkApplicationStageAttempts(ctx cont
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2649,6 +2696,7 @@ func (c *batchControllerRESTClient) SearchSparkApplicationStageAttempts(ctx cont
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "SearchSparkApplicationStageAttempts")
@@ -2756,6 +2804,11 @@ func (c *batchControllerRESTClient) AccessSparkApplicationStageAttempt(ctx conte
 // SearchSparkApplicationStageAttemptTasks obtain data corresponding to tasks for a spark stage attempt for a Spark
 // Application.
 func (c *batchControllerRESTClient) SearchSparkApplicationStageAttemptTasks(ctx context.Context, req *dataprocpb.SearchSparkApplicationStageAttemptTasksRequest, opts ...gax.CallOption) *TaskDataIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataproc.v1.BatchController/SearchSparkApplicationStageAttemptTasks")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/batches/*/sparkApplications/*}:searchStageAttemptTasks")
+	}
+	opts = append((*c.CallOptions).SearchSparkApplicationStageAttemptTasks[0:len((*c.CallOptions).SearchSparkApplicationStageAttemptTasks):len((*c.CallOptions).SearchSparkApplicationStageAttemptTasks)], opts...)
 	it := &TaskDataIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2795,7 +2848,10 @@ func (c *batchControllerRESTClient) SearchSparkApplicationStageAttemptTasks(ctx 
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2805,6 +2861,7 @@ func (c *batchControllerRESTClient) SearchSparkApplicationStageAttemptTasks(ctx 
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "SearchSparkApplicationStageAttemptTasks")
@@ -2842,6 +2899,11 @@ func (c *batchControllerRESTClient) SearchSparkApplicationStageAttemptTasks(ctx 
 
 // SearchSparkApplicationExecutors obtain data corresponding to executors for a Spark Application.
 func (c *batchControllerRESTClient) SearchSparkApplicationExecutors(ctx context.Context, req *dataprocpb.SearchSparkApplicationExecutorsRequest, opts ...gax.CallOption) *ExecutorSummaryIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataproc.v1.BatchController/SearchSparkApplicationExecutors")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/batches/*/sparkApplications/*}:searchExecutors")
+	}
+	opts = append((*c.CallOptions).SearchSparkApplicationExecutors[0:len((*c.CallOptions).SearchSparkApplicationExecutors):len((*c.CallOptions).SearchSparkApplicationExecutors)], opts...)
 	it := &ExecutorSummaryIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2882,7 +2944,10 @@ func (c *batchControllerRESTClient) SearchSparkApplicationExecutors(ctx context.
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2892,6 +2957,7 @@ func (c *batchControllerRESTClient) SearchSparkApplicationExecutors(ctx context.
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "SearchSparkApplicationExecutors")
@@ -2929,6 +2995,11 @@ func (c *batchControllerRESTClient) SearchSparkApplicationExecutors(ctx context.
 
 // SearchSparkApplicationExecutorStageSummary obtain executor summary with respect to a spark stage attempt.
 func (c *batchControllerRESTClient) SearchSparkApplicationExecutorStageSummary(ctx context.Context, req *dataprocpb.SearchSparkApplicationExecutorStageSummaryRequest, opts ...gax.CallOption) *ExecutorStageSummaryIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataproc.v1.BatchController/SearchSparkApplicationExecutorStageSummary")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/batches/*/sparkApplications/*}:searchExecutorStageSummary")
+	}
+	opts = append((*c.CallOptions).SearchSparkApplicationExecutorStageSummary[0:len((*c.CallOptions).SearchSparkApplicationExecutorStageSummary):len((*c.CallOptions).SearchSparkApplicationExecutorStageSummary)], opts...)
 	it := &ExecutorStageSummaryIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2968,7 +3039,10 @@ func (c *batchControllerRESTClient) SearchSparkApplicationExecutorStageSummary(c
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2978,6 +3052,7 @@ func (c *batchControllerRESTClient) SearchSparkApplicationExecutorStageSummary(c
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "SearchSparkApplicationExecutorStageSummary")
@@ -3015,6 +3090,11 @@ func (c *batchControllerRESTClient) SearchSparkApplicationExecutorStageSummary(c
 
 // SearchSparkApplicationSqlQueries obtain data corresponding to SQL Queries for a Spark Application.
 func (c *batchControllerRESTClient) SearchSparkApplicationSqlQueries(ctx context.Context, req *dataprocpb.SearchSparkApplicationSqlQueriesRequest, opts ...gax.CallOption) *SqlExecutionUiDataIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataproc.v1.BatchController/SearchSparkApplicationSqlQueries")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/batches/*/sparkApplications/*}:searchSqlQueries")
+	}
+	opts = append((*c.CallOptions).SearchSparkApplicationSqlQueries[0:len((*c.CallOptions).SearchSparkApplicationSqlQueries):len((*c.CallOptions).SearchSparkApplicationSqlQueries)], opts...)
 	it := &SqlExecutionUiDataIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3058,7 +3138,10 @@ func (c *batchControllerRESTClient) SearchSparkApplicationSqlQueries(ctx context
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3068,6 +3151,7 @@ func (c *batchControllerRESTClient) SearchSparkApplicationSqlQueries(ctx context
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "SearchSparkApplicationSqlQueries")
@@ -3599,6 +3683,11 @@ func (c *batchControllerRESTClient) SummarizeSparkApplicationExecutors(ctx conte
 
 // SearchSparkApplicationNativeSqlQueries obtain data corresponding to Native SQL Queries for a Spark Application.
 func (c *batchControllerRESTClient) SearchSparkApplicationNativeSqlQueries(ctx context.Context, req *dataprocpb.SearchSparkApplicationNativeSqlQueriesRequest, opts ...gax.CallOption) *NativeSqlExecutionUiDataIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataproc.v1.BatchController/SearchSparkApplicationNativeSqlQueries")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/batches/*/sparkApplications/*}:searchNativeSqlQueries")
+	}
+	opts = append((*c.CallOptions).SearchSparkApplicationNativeSqlQueries[0:len((*c.CallOptions).SearchSparkApplicationNativeSqlQueries):len((*c.CallOptions).SearchSparkApplicationNativeSqlQueries)], opts...)
 	it := &NativeSqlExecutionUiDataIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3636,7 +3725,10 @@ func (c *batchControllerRESTClient) SearchSparkApplicationNativeSqlQueries(ctx c
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3646,6 +3738,7 @@ func (c *batchControllerRESTClient) SearchSparkApplicationNativeSqlQueries(ctx c
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "SearchSparkApplicationNativeSqlQueries")
@@ -4037,6 +4130,7 @@ func (c *batchControllerRESTClient) CancelOperation(ctx context.Context, req *lo
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/CancelOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/regions/*/operations/*}:cancel")
 	}
+	opts = append((*c.CallOptions).CancelOperation[0:len((*c.CallOptions).CancelOperation):len((*c.CallOptions).CancelOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -4081,6 +4175,7 @@ func (c *batchControllerRESTClient) DeleteOperation(ctx context.Context, req *lo
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/DeleteOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/regions/*/operations/*}")
 	}
+	opts = append((*c.CallOptions).DeleteOperation[0:len((*c.CallOptions).DeleteOperation):len((*c.CallOptions).DeleteOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -4158,6 +4253,11 @@ func (c *batchControllerRESTClient) GetOperation(ctx context.Context, req *longr
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *batchControllerRESTClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/regions/*/operations}")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -4200,7 +4300,10 @@ func (c *batchControllerRESTClient) ListOperations(ctx context.Context, req *lon
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -4210,6 +4313,7 @@ func (c *batchControllerRESTClient) ListOperations(ctx context.Context, req *lon
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

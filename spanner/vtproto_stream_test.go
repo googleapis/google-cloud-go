@@ -164,7 +164,7 @@ func codecStreamIterator(t *testing.T, streams ...*codecStream) *RowIterator {
 // receives from the given streams, one per stream that it starts.
 func codecStreamIteratorWithContext(t *testing.T, ctx context.Context, streams ...*codecStream) *RowIterator {
 	t.Helper()
-	return streamWithTransactionCallbacks(ctx, nil, nil,
+	return streamWithTransactionCallbacks(ctx, nil, nil, nil,
 		func(ctx context.Context, resumeToken []byte, opts ...gax.CallOption) (streamingReceiver, error) {
 			if len(streams) == 0 {
 				t.Fatal("the iterator started too many streams")

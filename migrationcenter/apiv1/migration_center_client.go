@@ -1316,11 +1316,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -1337,60 +1337,60 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.ListAssets = append(callOpts.ListAssets, gax.WithClientMetrics(metrics))
-		callOpts.GetAsset = append(callOpts.GetAsset, gax.WithClientMetrics(metrics))
-		callOpts.UpdateAsset = append(callOpts.UpdateAsset, gax.WithClientMetrics(metrics))
-		callOpts.BatchUpdateAssets = append(callOpts.BatchUpdateAssets, gax.WithClientMetrics(metrics))
-		callOpts.DeleteAsset = append(callOpts.DeleteAsset, gax.WithClientMetrics(metrics))
-		callOpts.BatchDeleteAssets = append(callOpts.BatchDeleteAssets, gax.WithClientMetrics(metrics))
-		callOpts.ReportAssetFrames = append(callOpts.ReportAssetFrames, gax.WithClientMetrics(metrics))
-		callOpts.AggregateAssetsValues = append(callOpts.AggregateAssetsValues, gax.WithClientMetrics(metrics))
-		callOpts.CreateImportJob = append(callOpts.CreateImportJob, gax.WithClientMetrics(metrics))
-		callOpts.ListImportJobs = append(callOpts.ListImportJobs, gax.WithClientMetrics(metrics))
-		callOpts.GetImportJob = append(callOpts.GetImportJob, gax.WithClientMetrics(metrics))
-		callOpts.DeleteImportJob = append(callOpts.DeleteImportJob, gax.WithClientMetrics(metrics))
-		callOpts.UpdateImportJob = append(callOpts.UpdateImportJob, gax.WithClientMetrics(metrics))
-		callOpts.ValidateImportJob = append(callOpts.ValidateImportJob, gax.WithClientMetrics(metrics))
-		callOpts.RunImportJob = append(callOpts.RunImportJob, gax.WithClientMetrics(metrics))
-		callOpts.GetImportDataFile = append(callOpts.GetImportDataFile, gax.WithClientMetrics(metrics))
-		callOpts.ListImportDataFiles = append(callOpts.ListImportDataFiles, gax.WithClientMetrics(metrics))
-		callOpts.CreateImportDataFile = append(callOpts.CreateImportDataFile, gax.WithClientMetrics(metrics))
-		callOpts.DeleteImportDataFile = append(callOpts.DeleteImportDataFile, gax.WithClientMetrics(metrics))
-		callOpts.ListGroups = append(callOpts.ListGroups, gax.WithClientMetrics(metrics))
-		callOpts.GetGroup = append(callOpts.GetGroup, gax.WithClientMetrics(metrics))
-		callOpts.CreateGroup = append(callOpts.CreateGroup, gax.WithClientMetrics(metrics))
-		callOpts.UpdateGroup = append(callOpts.UpdateGroup, gax.WithClientMetrics(metrics))
-		callOpts.DeleteGroup = append(callOpts.DeleteGroup, gax.WithClientMetrics(metrics))
-		callOpts.AddAssetsToGroup = append(callOpts.AddAssetsToGroup, gax.WithClientMetrics(metrics))
-		callOpts.RemoveAssetsFromGroup = append(callOpts.RemoveAssetsFromGroup, gax.WithClientMetrics(metrics))
-		callOpts.ListErrorFrames = append(callOpts.ListErrorFrames, gax.WithClientMetrics(metrics))
-		callOpts.GetErrorFrame = append(callOpts.GetErrorFrame, gax.WithClientMetrics(metrics))
-		callOpts.ListSources = append(callOpts.ListSources, gax.WithClientMetrics(metrics))
-		callOpts.GetSource = append(callOpts.GetSource, gax.WithClientMetrics(metrics))
-		callOpts.CreateSource = append(callOpts.CreateSource, gax.WithClientMetrics(metrics))
-		callOpts.UpdateSource = append(callOpts.UpdateSource, gax.WithClientMetrics(metrics))
-		callOpts.DeleteSource = append(callOpts.DeleteSource, gax.WithClientMetrics(metrics))
-		callOpts.ListPreferenceSets = append(callOpts.ListPreferenceSets, gax.WithClientMetrics(metrics))
-		callOpts.GetPreferenceSet = append(callOpts.GetPreferenceSet, gax.WithClientMetrics(metrics))
-		callOpts.CreatePreferenceSet = append(callOpts.CreatePreferenceSet, gax.WithClientMetrics(metrics))
-		callOpts.UpdatePreferenceSet = append(callOpts.UpdatePreferenceSet, gax.WithClientMetrics(metrics))
-		callOpts.DeletePreferenceSet = append(callOpts.DeletePreferenceSet, gax.WithClientMetrics(metrics))
-		callOpts.GetSettings = append(callOpts.GetSettings, gax.WithClientMetrics(metrics))
-		callOpts.UpdateSettings = append(callOpts.UpdateSettings, gax.WithClientMetrics(metrics))
-		callOpts.CreateReportConfig = append(callOpts.CreateReportConfig, gax.WithClientMetrics(metrics))
-		callOpts.GetReportConfig = append(callOpts.GetReportConfig, gax.WithClientMetrics(metrics))
-		callOpts.ListReportConfigs = append(callOpts.ListReportConfigs, gax.WithClientMetrics(metrics))
-		callOpts.DeleteReportConfig = append(callOpts.DeleteReportConfig, gax.WithClientMetrics(metrics))
-		callOpts.CreateReport = append(callOpts.CreateReport, gax.WithClientMetrics(metrics))
-		callOpts.GetReport = append(callOpts.GetReport, gax.WithClientMetrics(metrics))
-		callOpts.ListReports = append(callOpts.ListReports, gax.WithClientMetrics(metrics))
-		callOpts.DeleteReport = append(callOpts.DeleteReport, gax.WithClientMetrics(metrics))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientMetrics(metrics))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientMetrics(metrics))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientMetrics(metrics))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListAssets = append(client.CallOptions.ListAssets, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetAsset = append(client.CallOptions.GetAsset, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateAsset = append(client.CallOptions.UpdateAsset, gax.WithClientMetrics(metrics))
+		client.CallOptions.BatchUpdateAssets = append(client.CallOptions.BatchUpdateAssets, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteAsset = append(client.CallOptions.DeleteAsset, gax.WithClientMetrics(metrics))
+		client.CallOptions.BatchDeleteAssets = append(client.CallOptions.BatchDeleteAssets, gax.WithClientMetrics(metrics))
+		client.CallOptions.ReportAssetFrames = append(client.CallOptions.ReportAssetFrames, gax.WithClientMetrics(metrics))
+		client.CallOptions.AggregateAssetsValues = append(client.CallOptions.AggregateAssetsValues, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateImportJob = append(client.CallOptions.CreateImportJob, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListImportJobs = append(client.CallOptions.ListImportJobs, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetImportJob = append(client.CallOptions.GetImportJob, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteImportJob = append(client.CallOptions.DeleteImportJob, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateImportJob = append(client.CallOptions.UpdateImportJob, gax.WithClientMetrics(metrics))
+		client.CallOptions.ValidateImportJob = append(client.CallOptions.ValidateImportJob, gax.WithClientMetrics(metrics))
+		client.CallOptions.RunImportJob = append(client.CallOptions.RunImportJob, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetImportDataFile = append(client.CallOptions.GetImportDataFile, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListImportDataFiles = append(client.CallOptions.ListImportDataFiles, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateImportDataFile = append(client.CallOptions.CreateImportDataFile, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteImportDataFile = append(client.CallOptions.DeleteImportDataFile, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListGroups = append(client.CallOptions.ListGroups, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetGroup = append(client.CallOptions.GetGroup, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateGroup = append(client.CallOptions.CreateGroup, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateGroup = append(client.CallOptions.UpdateGroup, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteGroup = append(client.CallOptions.DeleteGroup, gax.WithClientMetrics(metrics))
+		client.CallOptions.AddAssetsToGroup = append(client.CallOptions.AddAssetsToGroup, gax.WithClientMetrics(metrics))
+		client.CallOptions.RemoveAssetsFromGroup = append(client.CallOptions.RemoveAssetsFromGroup, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListErrorFrames = append(client.CallOptions.ListErrorFrames, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetErrorFrame = append(client.CallOptions.GetErrorFrame, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListSources = append(client.CallOptions.ListSources, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetSource = append(client.CallOptions.GetSource, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateSource = append(client.CallOptions.CreateSource, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateSource = append(client.CallOptions.UpdateSource, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteSource = append(client.CallOptions.DeleteSource, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListPreferenceSets = append(client.CallOptions.ListPreferenceSets, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetPreferenceSet = append(client.CallOptions.GetPreferenceSet, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreatePreferenceSet = append(client.CallOptions.CreatePreferenceSet, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdatePreferenceSet = append(client.CallOptions.UpdatePreferenceSet, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeletePreferenceSet = append(client.CallOptions.DeletePreferenceSet, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetSettings = append(client.CallOptions.GetSettings, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateSettings = append(client.CallOptions.UpdateSettings, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateReportConfig = append(client.CallOptions.CreateReportConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetReportConfig = append(client.CallOptions.GetReportConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListReportConfigs = append(client.CallOptions.ListReportConfigs, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteReportConfig = append(client.CallOptions.DeleteReportConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateReport = append(client.CallOptions.CreateReport, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetReport = append(client.CallOptions.GetReport, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListReports = append(client.CallOptions.ListReports, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteReport = append(client.CallOptions.DeleteReport, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -1403,60 +1403,60 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.ListAssets = append(callOpts.ListAssets, gax.WithClientTracing(tracing))
-		callOpts.GetAsset = append(callOpts.GetAsset, gax.WithClientTracing(tracing))
-		callOpts.UpdateAsset = append(callOpts.UpdateAsset, gax.WithClientTracing(tracing))
-		callOpts.BatchUpdateAssets = append(callOpts.BatchUpdateAssets, gax.WithClientTracing(tracing))
-		callOpts.DeleteAsset = append(callOpts.DeleteAsset, gax.WithClientTracing(tracing))
-		callOpts.BatchDeleteAssets = append(callOpts.BatchDeleteAssets, gax.WithClientTracing(tracing))
-		callOpts.ReportAssetFrames = append(callOpts.ReportAssetFrames, gax.WithClientTracing(tracing))
-		callOpts.AggregateAssetsValues = append(callOpts.AggregateAssetsValues, gax.WithClientTracing(tracing))
-		callOpts.CreateImportJob = append(callOpts.CreateImportJob, gax.WithClientTracing(tracing))
-		callOpts.ListImportJobs = append(callOpts.ListImportJobs, gax.WithClientTracing(tracing))
-		callOpts.GetImportJob = append(callOpts.GetImportJob, gax.WithClientTracing(tracing))
-		callOpts.DeleteImportJob = append(callOpts.DeleteImportJob, gax.WithClientTracing(tracing))
-		callOpts.UpdateImportJob = append(callOpts.UpdateImportJob, gax.WithClientTracing(tracing))
-		callOpts.ValidateImportJob = append(callOpts.ValidateImportJob, gax.WithClientTracing(tracing))
-		callOpts.RunImportJob = append(callOpts.RunImportJob, gax.WithClientTracing(tracing))
-		callOpts.GetImportDataFile = append(callOpts.GetImportDataFile, gax.WithClientTracing(tracing))
-		callOpts.ListImportDataFiles = append(callOpts.ListImportDataFiles, gax.WithClientTracing(tracing))
-		callOpts.CreateImportDataFile = append(callOpts.CreateImportDataFile, gax.WithClientTracing(tracing))
-		callOpts.DeleteImportDataFile = append(callOpts.DeleteImportDataFile, gax.WithClientTracing(tracing))
-		callOpts.ListGroups = append(callOpts.ListGroups, gax.WithClientTracing(tracing))
-		callOpts.GetGroup = append(callOpts.GetGroup, gax.WithClientTracing(tracing))
-		callOpts.CreateGroup = append(callOpts.CreateGroup, gax.WithClientTracing(tracing))
-		callOpts.UpdateGroup = append(callOpts.UpdateGroup, gax.WithClientTracing(tracing))
-		callOpts.DeleteGroup = append(callOpts.DeleteGroup, gax.WithClientTracing(tracing))
-		callOpts.AddAssetsToGroup = append(callOpts.AddAssetsToGroup, gax.WithClientTracing(tracing))
-		callOpts.RemoveAssetsFromGroup = append(callOpts.RemoveAssetsFromGroup, gax.WithClientTracing(tracing))
-		callOpts.ListErrorFrames = append(callOpts.ListErrorFrames, gax.WithClientTracing(tracing))
-		callOpts.GetErrorFrame = append(callOpts.GetErrorFrame, gax.WithClientTracing(tracing))
-		callOpts.ListSources = append(callOpts.ListSources, gax.WithClientTracing(tracing))
-		callOpts.GetSource = append(callOpts.GetSource, gax.WithClientTracing(tracing))
-		callOpts.CreateSource = append(callOpts.CreateSource, gax.WithClientTracing(tracing))
-		callOpts.UpdateSource = append(callOpts.UpdateSource, gax.WithClientTracing(tracing))
-		callOpts.DeleteSource = append(callOpts.DeleteSource, gax.WithClientTracing(tracing))
-		callOpts.ListPreferenceSets = append(callOpts.ListPreferenceSets, gax.WithClientTracing(tracing))
-		callOpts.GetPreferenceSet = append(callOpts.GetPreferenceSet, gax.WithClientTracing(tracing))
-		callOpts.CreatePreferenceSet = append(callOpts.CreatePreferenceSet, gax.WithClientTracing(tracing))
-		callOpts.UpdatePreferenceSet = append(callOpts.UpdatePreferenceSet, gax.WithClientTracing(tracing))
-		callOpts.DeletePreferenceSet = append(callOpts.DeletePreferenceSet, gax.WithClientTracing(tracing))
-		callOpts.GetSettings = append(callOpts.GetSettings, gax.WithClientTracing(tracing))
-		callOpts.UpdateSettings = append(callOpts.UpdateSettings, gax.WithClientTracing(tracing))
-		callOpts.CreateReportConfig = append(callOpts.CreateReportConfig, gax.WithClientTracing(tracing))
-		callOpts.GetReportConfig = append(callOpts.GetReportConfig, gax.WithClientTracing(tracing))
-		callOpts.ListReportConfigs = append(callOpts.ListReportConfigs, gax.WithClientTracing(tracing))
-		callOpts.DeleteReportConfig = append(callOpts.DeleteReportConfig, gax.WithClientTracing(tracing))
-		callOpts.CreateReport = append(callOpts.CreateReport, gax.WithClientTracing(tracing))
-		callOpts.GetReport = append(callOpts.GetReport, gax.WithClientTracing(tracing))
-		callOpts.ListReports = append(callOpts.ListReports, gax.WithClientTracing(tracing))
-		callOpts.DeleteReport = append(callOpts.DeleteReport, gax.WithClientTracing(tracing))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientTracing(tracing))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientTracing(tracing))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientTracing(tracing))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.ListAssets = append(client.CallOptions.ListAssets, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAsset = append(client.CallOptions.GetAsset, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateAsset = append(client.CallOptions.UpdateAsset, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchUpdateAssets = append(client.CallOptions.BatchUpdateAssets, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteAsset = append(client.CallOptions.DeleteAsset, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchDeleteAssets = append(client.CallOptions.BatchDeleteAssets, gax.WithClientTracing(tracing))
+		client.CallOptions.ReportAssetFrames = append(client.CallOptions.ReportAssetFrames, gax.WithClientTracing(tracing))
+		client.CallOptions.AggregateAssetsValues = append(client.CallOptions.AggregateAssetsValues, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateImportJob = append(client.CallOptions.CreateImportJob, gax.WithClientTracing(tracing))
+		client.CallOptions.ListImportJobs = append(client.CallOptions.ListImportJobs, gax.WithClientTracing(tracing))
+		client.CallOptions.GetImportJob = append(client.CallOptions.GetImportJob, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteImportJob = append(client.CallOptions.DeleteImportJob, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateImportJob = append(client.CallOptions.UpdateImportJob, gax.WithClientTracing(tracing))
+		client.CallOptions.ValidateImportJob = append(client.CallOptions.ValidateImportJob, gax.WithClientTracing(tracing))
+		client.CallOptions.RunImportJob = append(client.CallOptions.RunImportJob, gax.WithClientTracing(tracing))
+		client.CallOptions.GetImportDataFile = append(client.CallOptions.GetImportDataFile, gax.WithClientTracing(tracing))
+		client.CallOptions.ListImportDataFiles = append(client.CallOptions.ListImportDataFiles, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateImportDataFile = append(client.CallOptions.CreateImportDataFile, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteImportDataFile = append(client.CallOptions.DeleteImportDataFile, gax.WithClientTracing(tracing))
+		client.CallOptions.ListGroups = append(client.CallOptions.ListGroups, gax.WithClientTracing(tracing))
+		client.CallOptions.GetGroup = append(client.CallOptions.GetGroup, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateGroup = append(client.CallOptions.CreateGroup, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateGroup = append(client.CallOptions.UpdateGroup, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteGroup = append(client.CallOptions.DeleteGroup, gax.WithClientTracing(tracing))
+		client.CallOptions.AddAssetsToGroup = append(client.CallOptions.AddAssetsToGroup, gax.WithClientTracing(tracing))
+		client.CallOptions.RemoveAssetsFromGroup = append(client.CallOptions.RemoveAssetsFromGroup, gax.WithClientTracing(tracing))
+		client.CallOptions.ListErrorFrames = append(client.CallOptions.ListErrorFrames, gax.WithClientTracing(tracing))
+		client.CallOptions.GetErrorFrame = append(client.CallOptions.GetErrorFrame, gax.WithClientTracing(tracing))
+		client.CallOptions.ListSources = append(client.CallOptions.ListSources, gax.WithClientTracing(tracing))
+		client.CallOptions.GetSource = append(client.CallOptions.GetSource, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateSource = append(client.CallOptions.CreateSource, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateSource = append(client.CallOptions.UpdateSource, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteSource = append(client.CallOptions.DeleteSource, gax.WithClientTracing(tracing))
+		client.CallOptions.ListPreferenceSets = append(client.CallOptions.ListPreferenceSets, gax.WithClientTracing(tracing))
+		client.CallOptions.GetPreferenceSet = append(client.CallOptions.GetPreferenceSet, gax.WithClientTracing(tracing))
+		client.CallOptions.CreatePreferenceSet = append(client.CallOptions.CreatePreferenceSet, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdatePreferenceSet = append(client.CallOptions.UpdatePreferenceSet, gax.WithClientTracing(tracing))
+		client.CallOptions.DeletePreferenceSet = append(client.CallOptions.DeletePreferenceSet, gax.WithClientTracing(tracing))
+		client.CallOptions.GetSettings = append(client.CallOptions.GetSettings, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateSettings = append(client.CallOptions.UpdateSettings, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateReportConfig = append(client.CallOptions.CreateReportConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.GetReportConfig = append(client.CallOptions.GetReportConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.ListReportConfigs = append(client.CallOptions.ListReportConfigs, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteReportConfig = append(client.CallOptions.DeleteReportConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateReport = append(client.CallOptions.CreateReport, gax.WithClientTracing(tracing))
+		client.CallOptions.GetReport = append(client.CallOptions.GetReport, gax.WithClientTracing(tracing))
+		client.CallOptions.ListReports = append(client.CallOptions.ListReports, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteReport = append(client.CallOptions.DeleteReport, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -1470,60 +1470,60 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.ListAssets = append(callOpts.ListAssets, gax.WithClientLogging(logging))
-		callOpts.GetAsset = append(callOpts.GetAsset, gax.WithClientLogging(logging))
-		callOpts.UpdateAsset = append(callOpts.UpdateAsset, gax.WithClientLogging(logging))
-		callOpts.BatchUpdateAssets = append(callOpts.BatchUpdateAssets, gax.WithClientLogging(logging))
-		callOpts.DeleteAsset = append(callOpts.DeleteAsset, gax.WithClientLogging(logging))
-		callOpts.BatchDeleteAssets = append(callOpts.BatchDeleteAssets, gax.WithClientLogging(logging))
-		callOpts.ReportAssetFrames = append(callOpts.ReportAssetFrames, gax.WithClientLogging(logging))
-		callOpts.AggregateAssetsValues = append(callOpts.AggregateAssetsValues, gax.WithClientLogging(logging))
-		callOpts.CreateImportJob = append(callOpts.CreateImportJob, gax.WithClientLogging(logging))
-		callOpts.ListImportJobs = append(callOpts.ListImportJobs, gax.WithClientLogging(logging))
-		callOpts.GetImportJob = append(callOpts.GetImportJob, gax.WithClientLogging(logging))
-		callOpts.DeleteImportJob = append(callOpts.DeleteImportJob, gax.WithClientLogging(logging))
-		callOpts.UpdateImportJob = append(callOpts.UpdateImportJob, gax.WithClientLogging(logging))
-		callOpts.ValidateImportJob = append(callOpts.ValidateImportJob, gax.WithClientLogging(logging))
-		callOpts.RunImportJob = append(callOpts.RunImportJob, gax.WithClientLogging(logging))
-		callOpts.GetImportDataFile = append(callOpts.GetImportDataFile, gax.WithClientLogging(logging))
-		callOpts.ListImportDataFiles = append(callOpts.ListImportDataFiles, gax.WithClientLogging(logging))
-		callOpts.CreateImportDataFile = append(callOpts.CreateImportDataFile, gax.WithClientLogging(logging))
-		callOpts.DeleteImportDataFile = append(callOpts.DeleteImportDataFile, gax.WithClientLogging(logging))
-		callOpts.ListGroups = append(callOpts.ListGroups, gax.WithClientLogging(logging))
-		callOpts.GetGroup = append(callOpts.GetGroup, gax.WithClientLogging(logging))
-		callOpts.CreateGroup = append(callOpts.CreateGroup, gax.WithClientLogging(logging))
-		callOpts.UpdateGroup = append(callOpts.UpdateGroup, gax.WithClientLogging(logging))
-		callOpts.DeleteGroup = append(callOpts.DeleteGroup, gax.WithClientLogging(logging))
-		callOpts.AddAssetsToGroup = append(callOpts.AddAssetsToGroup, gax.WithClientLogging(logging))
-		callOpts.RemoveAssetsFromGroup = append(callOpts.RemoveAssetsFromGroup, gax.WithClientLogging(logging))
-		callOpts.ListErrorFrames = append(callOpts.ListErrorFrames, gax.WithClientLogging(logging))
-		callOpts.GetErrorFrame = append(callOpts.GetErrorFrame, gax.WithClientLogging(logging))
-		callOpts.ListSources = append(callOpts.ListSources, gax.WithClientLogging(logging))
-		callOpts.GetSource = append(callOpts.GetSource, gax.WithClientLogging(logging))
-		callOpts.CreateSource = append(callOpts.CreateSource, gax.WithClientLogging(logging))
-		callOpts.UpdateSource = append(callOpts.UpdateSource, gax.WithClientLogging(logging))
-		callOpts.DeleteSource = append(callOpts.DeleteSource, gax.WithClientLogging(logging))
-		callOpts.ListPreferenceSets = append(callOpts.ListPreferenceSets, gax.WithClientLogging(logging))
-		callOpts.GetPreferenceSet = append(callOpts.GetPreferenceSet, gax.WithClientLogging(logging))
-		callOpts.CreatePreferenceSet = append(callOpts.CreatePreferenceSet, gax.WithClientLogging(logging))
-		callOpts.UpdatePreferenceSet = append(callOpts.UpdatePreferenceSet, gax.WithClientLogging(logging))
-		callOpts.DeletePreferenceSet = append(callOpts.DeletePreferenceSet, gax.WithClientLogging(logging))
-		callOpts.GetSettings = append(callOpts.GetSettings, gax.WithClientLogging(logging))
-		callOpts.UpdateSettings = append(callOpts.UpdateSettings, gax.WithClientLogging(logging))
-		callOpts.CreateReportConfig = append(callOpts.CreateReportConfig, gax.WithClientLogging(logging))
-		callOpts.GetReportConfig = append(callOpts.GetReportConfig, gax.WithClientLogging(logging))
-		callOpts.ListReportConfigs = append(callOpts.ListReportConfigs, gax.WithClientLogging(logging))
-		callOpts.DeleteReportConfig = append(callOpts.DeleteReportConfig, gax.WithClientLogging(logging))
-		callOpts.CreateReport = append(callOpts.CreateReport, gax.WithClientLogging(logging))
-		callOpts.GetReport = append(callOpts.GetReport, gax.WithClientLogging(logging))
-		callOpts.ListReports = append(callOpts.ListReports, gax.WithClientLogging(logging))
-		callOpts.DeleteReport = append(callOpts.DeleteReport, gax.WithClientLogging(logging))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientLogging(logging))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientLogging(logging))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientLogging(logging))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
+		client.CallOptions.ListAssets = append(client.CallOptions.ListAssets, gax.WithClientLogging(logging))
+		client.CallOptions.GetAsset = append(client.CallOptions.GetAsset, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateAsset = append(client.CallOptions.UpdateAsset, gax.WithClientLogging(logging))
+		client.CallOptions.BatchUpdateAssets = append(client.CallOptions.BatchUpdateAssets, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteAsset = append(client.CallOptions.DeleteAsset, gax.WithClientLogging(logging))
+		client.CallOptions.BatchDeleteAssets = append(client.CallOptions.BatchDeleteAssets, gax.WithClientLogging(logging))
+		client.CallOptions.ReportAssetFrames = append(client.CallOptions.ReportAssetFrames, gax.WithClientLogging(logging))
+		client.CallOptions.AggregateAssetsValues = append(client.CallOptions.AggregateAssetsValues, gax.WithClientLogging(logging))
+		client.CallOptions.CreateImportJob = append(client.CallOptions.CreateImportJob, gax.WithClientLogging(logging))
+		client.CallOptions.ListImportJobs = append(client.CallOptions.ListImportJobs, gax.WithClientLogging(logging))
+		client.CallOptions.GetImportJob = append(client.CallOptions.GetImportJob, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteImportJob = append(client.CallOptions.DeleteImportJob, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateImportJob = append(client.CallOptions.UpdateImportJob, gax.WithClientLogging(logging))
+		client.CallOptions.ValidateImportJob = append(client.CallOptions.ValidateImportJob, gax.WithClientLogging(logging))
+		client.CallOptions.RunImportJob = append(client.CallOptions.RunImportJob, gax.WithClientLogging(logging))
+		client.CallOptions.GetImportDataFile = append(client.CallOptions.GetImportDataFile, gax.WithClientLogging(logging))
+		client.CallOptions.ListImportDataFiles = append(client.CallOptions.ListImportDataFiles, gax.WithClientLogging(logging))
+		client.CallOptions.CreateImportDataFile = append(client.CallOptions.CreateImportDataFile, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteImportDataFile = append(client.CallOptions.DeleteImportDataFile, gax.WithClientLogging(logging))
+		client.CallOptions.ListGroups = append(client.CallOptions.ListGroups, gax.WithClientLogging(logging))
+		client.CallOptions.GetGroup = append(client.CallOptions.GetGroup, gax.WithClientLogging(logging))
+		client.CallOptions.CreateGroup = append(client.CallOptions.CreateGroup, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateGroup = append(client.CallOptions.UpdateGroup, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteGroup = append(client.CallOptions.DeleteGroup, gax.WithClientLogging(logging))
+		client.CallOptions.AddAssetsToGroup = append(client.CallOptions.AddAssetsToGroup, gax.WithClientLogging(logging))
+		client.CallOptions.RemoveAssetsFromGroup = append(client.CallOptions.RemoveAssetsFromGroup, gax.WithClientLogging(logging))
+		client.CallOptions.ListErrorFrames = append(client.CallOptions.ListErrorFrames, gax.WithClientLogging(logging))
+		client.CallOptions.GetErrorFrame = append(client.CallOptions.GetErrorFrame, gax.WithClientLogging(logging))
+		client.CallOptions.ListSources = append(client.CallOptions.ListSources, gax.WithClientLogging(logging))
+		client.CallOptions.GetSource = append(client.CallOptions.GetSource, gax.WithClientLogging(logging))
+		client.CallOptions.CreateSource = append(client.CallOptions.CreateSource, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateSource = append(client.CallOptions.UpdateSource, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteSource = append(client.CallOptions.DeleteSource, gax.WithClientLogging(logging))
+		client.CallOptions.ListPreferenceSets = append(client.CallOptions.ListPreferenceSets, gax.WithClientLogging(logging))
+		client.CallOptions.GetPreferenceSet = append(client.CallOptions.GetPreferenceSet, gax.WithClientLogging(logging))
+		client.CallOptions.CreatePreferenceSet = append(client.CallOptions.CreatePreferenceSet, gax.WithClientLogging(logging))
+		client.CallOptions.UpdatePreferenceSet = append(client.CallOptions.UpdatePreferenceSet, gax.WithClientLogging(logging))
+		client.CallOptions.DeletePreferenceSet = append(client.CallOptions.DeletePreferenceSet, gax.WithClientLogging(logging))
+		client.CallOptions.GetSettings = append(client.CallOptions.GetSettings, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateSettings = append(client.CallOptions.UpdateSettings, gax.WithClientLogging(logging))
+		client.CallOptions.CreateReportConfig = append(client.CallOptions.CreateReportConfig, gax.WithClientLogging(logging))
+		client.CallOptions.GetReportConfig = append(client.CallOptions.GetReportConfig, gax.WithClientLogging(logging))
+		client.CallOptions.ListReportConfigs = append(client.CallOptions.ListReportConfigs, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteReportConfig = append(client.CallOptions.DeleteReportConfig, gax.WithClientLogging(logging))
+		client.CallOptions.CreateReport = append(client.CallOptions.CreateReport, gax.WithClientLogging(logging))
+		client.CallOptions.GetReport = append(client.CallOptions.GetReport, gax.WithClientLogging(logging))
+		client.CallOptions.ListReports = append(client.CallOptions.ListReports, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteReport = append(client.CallOptions.DeleteReport, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
@@ -1537,7 +1537,8 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 	}
 	c.LROClient = &opClient
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRESTClientOptions() []option.ClientOption {
@@ -3143,6 +3144,11 @@ func (c *gRPCClient) ListOperations(ctx context.Context, req *longrunningpb.List
 
 // ListAssets lists all the assets in a given project and location.
 func (c *restClient) ListAssets(ctx context.Context, req *migrationcenterpb.ListAssetsRequest, opts ...gax.CallOption) *AssetIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.migrationcenter.v1.MigrationCenter/ListAssets")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/assets")
+	}
+	opts = append((*c.CallOptions).ListAssets[0:len((*c.CallOptions).ListAssets):len((*c.CallOptions).ListAssets)], opts...)
 	it := &AssetIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3188,7 +3194,10 @@ func (c *restClient) ListAssets(ctx context.Context, req *migrationcenterpb.List
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3198,6 +3207,7 @@ func (c *restClient) ListAssets(ctx context.Context, req *migrationcenterpb.List
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListAssets")
@@ -3467,6 +3477,7 @@ func (c *restClient) DeleteAsset(ctx context.Context, req *migrationcenterpb.Del
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.migrationcenter.v1.MigrationCenter/DeleteAsset")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/assets/*}")
 	}
+	opts = append((*c.CallOptions).DeleteAsset[0:len((*c.CallOptions).DeleteAsset):len((*c.CallOptions).DeleteAsset)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -3517,6 +3528,7 @@ func (c *restClient) BatchDeleteAssets(ctx context.Context, req *migrationcenter
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.migrationcenter.v1.MigrationCenter/BatchDeleteAssets")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/assets:batchDelete")
 	}
+	opts = append((*c.CallOptions).BatchDeleteAssets[0:len((*c.CallOptions).BatchDeleteAssets):len((*c.CallOptions).BatchDeleteAssets)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -3704,6 +3716,7 @@ func (c *restClient) CreateImportJob(ctx context.Context, req *migrationcenterpb
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.migrationcenter.v1.MigrationCenter/CreateImportJob")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/importJobs")
 	}
+	opts = append((*c.CallOptions).CreateImportJob[0:len((*c.CallOptions).CreateImportJob):len((*c.CallOptions).CreateImportJob)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3744,6 +3757,11 @@ func (c *restClient) CreateImportJob(ctx context.Context, req *migrationcenterpb
 
 // ListImportJobs lists all import jobs.
 func (c *restClient) ListImportJobs(ctx context.Context, req *migrationcenterpb.ListImportJobsRequest, opts ...gax.CallOption) *ImportJobIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.migrationcenter.v1.MigrationCenter/ListImportJobs")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/importJobs")
+	}
+	opts = append((*c.CallOptions).ListImportJobs[0:len((*c.CallOptions).ListImportJobs):len((*c.CallOptions).ListImportJobs)], opts...)
 	it := &ImportJobIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3789,7 +3807,10 @@ func (c *restClient) ListImportJobs(ctx context.Context, req *migrationcenterpb.
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3799,6 +3820,7 @@ func (c *restClient) ListImportJobs(ctx context.Context, req *migrationcenterpb.
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListImportJobs")
@@ -3930,6 +3952,7 @@ func (c *restClient) DeleteImportJob(ctx context.Context, req *migrationcenterpb
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.migrationcenter.v1.MigrationCenter/DeleteImportJob")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/importJobs/*}")
 	}
+	opts = append((*c.CallOptions).DeleteImportJob[0:len((*c.CallOptions).DeleteImportJob):len((*c.CallOptions).DeleteImportJob)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -4013,6 +4036,7 @@ func (c *restClient) UpdateImportJob(ctx context.Context, req *migrationcenterpb
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.migrationcenter.v1.MigrationCenter/UpdateImportJob")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{import_job.name=projects/*/locations/*/importJobs/*}")
 	}
+	opts = append((*c.CallOptions).UpdateImportJob[0:len((*c.CallOptions).UpdateImportJob):len((*c.CallOptions).UpdateImportJob)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -4085,6 +4109,7 @@ func (c *restClient) ValidateImportJob(ctx context.Context, req *migrationcenter
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.migrationcenter.v1.MigrationCenter/ValidateImportJob")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/importJobs/*}:validate")
 	}
+	opts = append((*c.CallOptions).ValidateImportJob[0:len((*c.CallOptions).ValidateImportJob):len((*c.CallOptions).ValidateImportJob)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -4157,6 +4182,7 @@ func (c *restClient) RunImportJob(ctx context.Context, req *migrationcenterpb.Ru
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.migrationcenter.v1.MigrationCenter/RunImportJob")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/importJobs/*}:run")
 	}
+	opts = append((*c.CallOptions).RunImportJob[0:len((*c.CallOptions).RunImportJob):len((*c.CallOptions).RunImportJob)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -4256,6 +4282,11 @@ func (c *restClient) GetImportDataFile(ctx context.Context, req *migrationcenter
 
 // ListImportDataFiles list import data files.
 func (c *restClient) ListImportDataFiles(ctx context.Context, req *migrationcenterpb.ListImportDataFilesRequest, opts ...gax.CallOption) *ImportDataFileIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.migrationcenter.v1.MigrationCenter/ListImportDataFiles")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/importJobs/*}/importDataFiles")
+	}
+	opts = append((*c.CallOptions).ListImportDataFiles[0:len((*c.CallOptions).ListImportDataFiles):len((*c.CallOptions).ListImportDataFiles)], opts...)
 	it := &ImportDataFileIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -4298,7 +4329,10 @@ func (c *restClient) ListImportDataFiles(ctx context.Context, req *migrationcent
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -4308,6 +4342,7 @@ func (c *restClient) ListImportDataFiles(ctx context.Context, req *migrationcent
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListImportDataFiles")
@@ -4382,6 +4417,7 @@ func (c *restClient) CreateImportDataFile(ctx context.Context, req *migrationcen
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.migrationcenter.v1.MigrationCenter/CreateImportDataFile")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/importJobs/*}/importDataFiles")
 	}
+	opts = append((*c.CallOptions).CreateImportDataFile[0:len((*c.CallOptions).CreateImportDataFile):len((*c.CallOptions).CreateImportDataFile)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -4451,6 +4487,7 @@ func (c *restClient) DeleteImportDataFile(ctx context.Context, req *migrationcen
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.migrationcenter.v1.MigrationCenter/DeleteImportDataFile")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/importJobs/*/importDataFiles/*}")
 	}
+	opts = append((*c.CallOptions).DeleteImportDataFile[0:len((*c.CallOptions).DeleteImportDataFile):len((*c.CallOptions).DeleteImportDataFile)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -4491,6 +4528,11 @@ func (c *restClient) DeleteImportDataFile(ctx context.Context, req *migrationcen
 
 // ListGroups lists all groups in a given project and location.
 func (c *restClient) ListGroups(ctx context.Context, req *migrationcenterpb.ListGroupsRequest, opts ...gax.CallOption) *GroupIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.migrationcenter.v1.MigrationCenter/ListGroups")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/groups")
+	}
+	opts = append((*c.CallOptions).ListGroups[0:len((*c.CallOptions).ListGroups):len((*c.CallOptions).ListGroups)], opts...)
 	it := &GroupIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -4533,7 +4575,10 @@ func (c *restClient) ListGroups(ctx context.Context, req *migrationcenterpb.List
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -4543,6 +4588,7 @@ func (c *restClient) ListGroups(ctx context.Context, req *migrationcenterpb.List
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListGroups")
@@ -4676,6 +4722,7 @@ func (c *restClient) CreateGroup(ctx context.Context, req *migrationcenterpb.Cre
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.migrationcenter.v1.MigrationCenter/CreateGroup")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/groups")
 	}
+	opts = append((*c.CallOptions).CreateGroup[0:len((*c.CallOptions).CreateGroup):len((*c.CallOptions).CreateGroup)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -4759,6 +4806,7 @@ func (c *restClient) UpdateGroup(ctx context.Context, req *migrationcenterpb.Upd
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.migrationcenter.v1.MigrationCenter/UpdateGroup")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{group.name=projects/*/locations/*/groups/*}")
 	}
+	opts = append((*c.CallOptions).UpdateGroup[0:len((*c.CallOptions).UpdateGroup):len((*c.CallOptions).UpdateGroup)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -4828,6 +4876,7 @@ func (c *restClient) DeleteGroup(ctx context.Context, req *migrationcenterpb.Del
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.migrationcenter.v1.MigrationCenter/DeleteGroup")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/groups/*}")
 	}
+	opts = append((*c.CallOptions).DeleteGroup[0:len((*c.CallOptions).DeleteGroup):len((*c.CallOptions).DeleteGroup)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -4900,6 +4949,7 @@ func (c *restClient) AddAssetsToGroup(ctx context.Context, req *migrationcenterp
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.migrationcenter.v1.MigrationCenter/AddAssetsToGroup")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{group=projects/*/locations/*/groups/*}:addAssets")
 	}
+	opts = append((*c.CallOptions).AddAssetsToGroup[0:len((*c.CallOptions).AddAssetsToGroup):len((*c.CallOptions).AddAssetsToGroup)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -4972,6 +5022,7 @@ func (c *restClient) RemoveAssetsFromGroup(ctx context.Context, req *migrationce
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.migrationcenter.v1.MigrationCenter/RemoveAssetsFromGroup")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{group=projects/*/locations/*/groups/*}:removeAssets")
 	}
+	opts = append((*c.CallOptions).RemoveAssetsFromGroup[0:len((*c.CallOptions).RemoveAssetsFromGroup):len((*c.CallOptions).RemoveAssetsFromGroup)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -5012,6 +5063,11 @@ func (c *restClient) RemoveAssetsFromGroup(ctx context.Context, req *migrationce
 
 // ListErrorFrames lists all error frames in a given source and location.
 func (c *restClient) ListErrorFrames(ctx context.Context, req *migrationcenterpb.ListErrorFramesRequest, opts ...gax.CallOption) *ErrorFrameIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.migrationcenter.v1.MigrationCenter/ListErrorFrames")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/sources/*}/errorFrames")
+	}
+	opts = append((*c.CallOptions).ListErrorFrames[0:len((*c.CallOptions).ListErrorFrames):len((*c.CallOptions).ListErrorFrames)], opts...)
 	it := &ErrorFrameIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -5051,7 +5107,10 @@ func (c *restClient) ListErrorFrames(ctx context.Context, req *migrationcenterpb
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -5061,6 +5120,7 @@ func (c *restClient) ListErrorFrames(ctx context.Context, req *migrationcenterpb
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListErrorFrames")
@@ -5160,6 +5220,11 @@ func (c *restClient) GetErrorFrame(ctx context.Context, req *migrationcenterpb.G
 
 // ListSources lists all the sources in a given project and location.
 func (c *restClient) ListSources(ctx context.Context, req *migrationcenterpb.ListSourcesRequest, opts ...gax.CallOption) *SourceIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.migrationcenter.v1.MigrationCenter/ListSources")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/sources")
+	}
+	opts = append((*c.CallOptions).ListSources[0:len((*c.CallOptions).ListSources):len((*c.CallOptions).ListSources)], opts...)
 	it := &SourceIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -5202,7 +5267,10 @@ func (c *restClient) ListSources(ctx context.Context, req *migrationcenterpb.Lis
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -5212,6 +5280,7 @@ func (c *restClient) ListSources(ctx context.Context, req *migrationcenterpb.Lis
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListSources")
@@ -5345,6 +5414,7 @@ func (c *restClient) CreateSource(ctx context.Context, req *migrationcenterpb.Cr
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.migrationcenter.v1.MigrationCenter/CreateSource")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/sources")
 	}
+	opts = append((*c.CallOptions).CreateSource[0:len((*c.CallOptions).CreateSource):len((*c.CallOptions).CreateSource)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -5428,6 +5498,7 @@ func (c *restClient) UpdateSource(ctx context.Context, req *migrationcenterpb.Up
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.migrationcenter.v1.MigrationCenter/UpdateSource")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{source.name=projects/*/locations/*/sources/*}")
 	}
+	opts = append((*c.CallOptions).UpdateSource[0:len((*c.CallOptions).UpdateSource):len((*c.CallOptions).UpdateSource)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -5497,6 +5568,7 @@ func (c *restClient) DeleteSource(ctx context.Context, req *migrationcenterpb.De
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.migrationcenter.v1.MigrationCenter/DeleteSource")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/sources/*}")
 	}
+	opts = append((*c.CallOptions).DeleteSource[0:len((*c.CallOptions).DeleteSource):len((*c.CallOptions).DeleteSource)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -5537,6 +5609,11 @@ func (c *restClient) DeleteSource(ctx context.Context, req *migrationcenterpb.De
 
 // ListPreferenceSets lists all the preference sets in a given project and location.
 func (c *restClient) ListPreferenceSets(ctx context.Context, req *migrationcenterpb.ListPreferenceSetsRequest, opts ...gax.CallOption) *PreferenceSetIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.migrationcenter.v1.MigrationCenter/ListPreferenceSets")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/preferenceSets")
+	}
+	opts = append((*c.CallOptions).ListPreferenceSets[0:len((*c.CallOptions).ListPreferenceSets):len((*c.CallOptions).ListPreferenceSets)], opts...)
 	it := &PreferenceSetIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -5576,7 +5653,10 @@ func (c *restClient) ListPreferenceSets(ctx context.Context, req *migrationcente
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -5586,6 +5666,7 @@ func (c *restClient) ListPreferenceSets(ctx context.Context, req *migrationcente
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListPreferenceSets")
@@ -5719,6 +5800,7 @@ func (c *restClient) CreatePreferenceSet(ctx context.Context, req *migrationcent
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.migrationcenter.v1.MigrationCenter/CreatePreferenceSet")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/preferenceSets")
 	}
+	opts = append((*c.CallOptions).CreatePreferenceSet[0:len((*c.CallOptions).CreatePreferenceSet):len((*c.CallOptions).CreatePreferenceSet)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -5802,6 +5884,7 @@ func (c *restClient) UpdatePreferenceSet(ctx context.Context, req *migrationcent
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.migrationcenter.v1.MigrationCenter/UpdatePreferenceSet")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{preference_set.name=projects/*/locations/*/preferenceSets/*}")
 	}
+	opts = append((*c.CallOptions).UpdatePreferenceSet[0:len((*c.CallOptions).UpdatePreferenceSet):len((*c.CallOptions).UpdatePreferenceSet)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -5871,6 +5954,7 @@ func (c *restClient) DeletePreferenceSet(ctx context.Context, req *migrationcent
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.migrationcenter.v1.MigrationCenter/DeletePreferenceSet")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/preferenceSets/*}")
 	}
+	opts = append((*c.CallOptions).DeletePreferenceSet[0:len((*c.CallOptions).DeletePreferenceSet):len((*c.CallOptions).DeletePreferenceSet)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -6013,6 +6097,7 @@ func (c *restClient) UpdateSettings(ctx context.Context, req *migrationcenterpb.
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.migrationcenter.v1.MigrationCenter/UpdateSettings")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{settings.name=projects/*/locations/*/settings}")
 	}
+	opts = append((*c.CallOptions).UpdateSettings[0:len((*c.CallOptions).UpdateSettings):len((*c.CallOptions).UpdateSettings)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -6090,6 +6175,7 @@ func (c *restClient) CreateReportConfig(ctx context.Context, req *migrationcente
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.migrationcenter.v1.MigrationCenter/CreateReportConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/reportConfigs")
 	}
+	opts = append((*c.CallOptions).CreateReportConfig[0:len((*c.CallOptions).CreateReportConfig):len((*c.CallOptions).CreateReportConfig)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -6189,6 +6275,11 @@ func (c *restClient) GetReportConfig(ctx context.Context, req *migrationcenterpb
 
 // ListReportConfigs lists ReportConfigs in a given project and location.
 func (c *restClient) ListReportConfigs(ctx context.Context, req *migrationcenterpb.ListReportConfigsRequest, opts ...gax.CallOption) *ReportConfigIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.migrationcenter.v1.MigrationCenter/ListReportConfigs")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/reportConfigs")
+	}
+	opts = append((*c.CallOptions).ListReportConfigs[0:len((*c.CallOptions).ListReportConfigs):len((*c.CallOptions).ListReportConfigs)], opts...)
 	it := &ReportConfigIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -6231,7 +6322,10 @@ func (c *restClient) ListReportConfigs(ctx context.Context, req *migrationcenter
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -6241,6 +6335,7 @@ func (c *restClient) ListReportConfigs(ctx context.Context, req *migrationcenter
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListReportConfigs")
@@ -6310,6 +6405,7 @@ func (c *restClient) DeleteReportConfig(ctx context.Context, req *migrationcente
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.migrationcenter.v1.MigrationCenter/DeleteReportConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/reportConfigs/*}")
 	}
+	opts = append((*c.CallOptions).DeleteReportConfig[0:len((*c.CallOptions).DeleteReportConfig):len((*c.CallOptions).DeleteReportConfig)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -6387,6 +6483,7 @@ func (c *restClient) CreateReport(ctx context.Context, req *migrationcenterpb.Cr
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.migrationcenter.v1.MigrationCenter/CreateReport")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/reportConfigs/*}/reports")
 	}
+	opts = append((*c.CallOptions).CreateReport[0:len((*c.CallOptions).CreateReport):len((*c.CallOptions).CreateReport)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -6489,6 +6586,11 @@ func (c *restClient) GetReport(ctx context.Context, req *migrationcenterpb.GetRe
 
 // ListReports lists Reports in a given ReportConfig.
 func (c *restClient) ListReports(ctx context.Context, req *migrationcenterpb.ListReportsRequest, opts ...gax.CallOption) *ReportIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.migrationcenter.v1.MigrationCenter/ListReports")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/reportConfigs/*}/reports")
+	}
+	opts = append((*c.CallOptions).ListReports[0:len((*c.CallOptions).ListReports):len((*c.CallOptions).ListReports)], opts...)
 	it := &ReportIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -6534,7 +6636,10 @@ func (c *restClient) ListReports(ctx context.Context, req *migrationcenterpb.Lis
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -6544,6 +6649,7 @@ func (c *restClient) ListReports(ctx context.Context, req *migrationcenterpb.Lis
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListReports")
@@ -6610,6 +6716,7 @@ func (c *restClient) DeleteReport(ctx context.Context, req *migrationcenterpb.De
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.migrationcenter.v1.MigrationCenter/DeleteReport")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/reportConfigs/*/reports/*}")
 	}
+	opts = append((*c.CallOptions).DeleteReport[0:len((*c.CallOptions).DeleteReport):len((*c.CallOptions).DeleteReport)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -6709,6 +6816,11 @@ func (c *restClient) GetLocation(ctx context.Context, req *locationpb.GetLocatio
 
 // ListLocations lists information about the supported locations for this service.
 func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.location.Locations/ListLocations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*}/locations")
+	}
+	opts = append((*c.CallOptions).ListLocations[0:len((*c.CallOptions).ListLocations):len((*c.CallOptions).ListLocations)], opts...)
 	it := &LocationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -6748,7 +6860,10 @@ func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLoca
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -6758,6 +6873,7 @@ func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLoca
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListLocations")
@@ -6827,6 +6943,7 @@ func (c *restClient) CancelOperation(ctx context.Context, req *longrunningpb.Can
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/CancelOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/operations/*}:cancel")
 	}
+	opts = append((*c.CallOptions).CancelOperation[0:len((*c.CallOptions).CancelOperation):len((*c.CallOptions).CancelOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -6871,6 +6988,7 @@ func (c *restClient) DeleteOperation(ctx context.Context, req *longrunningpb.Del
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/DeleteOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/operations/*}")
 	}
+	opts = append((*c.CallOptions).DeleteOperation[0:len((*c.CallOptions).DeleteOperation):len((*c.CallOptions).DeleteOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -6948,6 +7066,11 @@ func (c *restClient) GetOperation(ctx context.Context, req *longrunningpb.GetOpe
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*}/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -6990,7 +7113,10 @@ func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.List
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -7000,6 +7126,7 @@ func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.List
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

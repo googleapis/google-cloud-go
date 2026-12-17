@@ -576,11 +576,11 @@ func NewSSERealmRESTClient(ctx context.Context, opts ...option.ClientOption) (*S
 		return nil, err
 	}
 
-	callOpts := defaultSSERealmRESTCallOptions()
+	client := SSERealmClient{CallOptions: defaultSSERealmRESTCallOptions()}
 	c := &sSERealmRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -597,23 +597,23 @@ func NewSSERealmRESTClient(ctx context.Context, opts ...option.ClientOption) (*S
 			}),
 		)
 
-		callOpts.ListSACRealms = append(callOpts.ListSACRealms, gax.WithClientMetrics(metrics))
-		callOpts.GetSACRealm = append(callOpts.GetSACRealm, gax.WithClientMetrics(metrics))
-		callOpts.CreateSACRealm = append(callOpts.CreateSACRealm, gax.WithClientMetrics(metrics))
-		callOpts.DeleteSACRealm = append(callOpts.DeleteSACRealm, gax.WithClientMetrics(metrics))
-		callOpts.ListSACAttachments = append(callOpts.ListSACAttachments, gax.WithClientMetrics(metrics))
-		callOpts.GetSACAttachment = append(callOpts.GetSACAttachment, gax.WithClientMetrics(metrics))
-		callOpts.CreateSACAttachment = append(callOpts.CreateSACAttachment, gax.WithClientMetrics(metrics))
-		callOpts.DeleteSACAttachment = append(callOpts.DeleteSACAttachment, gax.WithClientMetrics(metrics))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientMetrics(metrics))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientMetrics(metrics))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientMetrics(metrics))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientMetrics(metrics))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListSACRealms = append(client.CallOptions.ListSACRealms, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetSACRealm = append(client.CallOptions.GetSACRealm, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateSACRealm = append(client.CallOptions.CreateSACRealm, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteSACRealm = append(client.CallOptions.DeleteSACRealm, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListSACAttachments = append(client.CallOptions.ListSACAttachments, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetSACAttachment = append(client.CallOptions.GetSACAttachment, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateSACAttachment = append(client.CallOptions.CreateSACAttachment, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteSACAttachment = append(client.CallOptions.DeleteSACAttachment, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -626,23 +626,23 @@ func NewSSERealmRESTClient(ctx context.Context, opts ...option.ClientOption) (*S
 			}),
 		)
 
-		callOpts.ListSACRealms = append(callOpts.ListSACRealms, gax.WithClientTracing(tracing))
-		callOpts.GetSACRealm = append(callOpts.GetSACRealm, gax.WithClientTracing(tracing))
-		callOpts.CreateSACRealm = append(callOpts.CreateSACRealm, gax.WithClientTracing(tracing))
-		callOpts.DeleteSACRealm = append(callOpts.DeleteSACRealm, gax.WithClientTracing(tracing))
-		callOpts.ListSACAttachments = append(callOpts.ListSACAttachments, gax.WithClientTracing(tracing))
-		callOpts.GetSACAttachment = append(callOpts.GetSACAttachment, gax.WithClientTracing(tracing))
-		callOpts.CreateSACAttachment = append(callOpts.CreateSACAttachment, gax.WithClientTracing(tracing))
-		callOpts.DeleteSACAttachment = append(callOpts.DeleteSACAttachment, gax.WithClientTracing(tracing))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientTracing(tracing))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientTracing(tracing))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientTracing(tracing))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientTracing(tracing))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.ListSACRealms = append(client.CallOptions.ListSACRealms, gax.WithClientTracing(tracing))
+		client.CallOptions.GetSACRealm = append(client.CallOptions.GetSACRealm, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateSACRealm = append(client.CallOptions.CreateSACRealm, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteSACRealm = append(client.CallOptions.DeleteSACRealm, gax.WithClientTracing(tracing))
+		client.CallOptions.ListSACAttachments = append(client.CallOptions.ListSACAttachments, gax.WithClientTracing(tracing))
+		client.CallOptions.GetSACAttachment = append(client.CallOptions.GetSACAttachment, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateSACAttachment = append(client.CallOptions.CreateSACAttachment, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteSACAttachment = append(client.CallOptions.DeleteSACAttachment, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -656,23 +656,23 @@ func NewSSERealmRESTClient(ctx context.Context, opts ...option.ClientOption) (*S
 			}),
 		)
 
-		callOpts.ListSACRealms = append(callOpts.ListSACRealms, gax.WithClientLogging(logging))
-		callOpts.GetSACRealm = append(callOpts.GetSACRealm, gax.WithClientLogging(logging))
-		callOpts.CreateSACRealm = append(callOpts.CreateSACRealm, gax.WithClientLogging(logging))
-		callOpts.DeleteSACRealm = append(callOpts.DeleteSACRealm, gax.WithClientLogging(logging))
-		callOpts.ListSACAttachments = append(callOpts.ListSACAttachments, gax.WithClientLogging(logging))
-		callOpts.GetSACAttachment = append(callOpts.GetSACAttachment, gax.WithClientLogging(logging))
-		callOpts.CreateSACAttachment = append(callOpts.CreateSACAttachment, gax.WithClientLogging(logging))
-		callOpts.DeleteSACAttachment = append(callOpts.DeleteSACAttachment, gax.WithClientLogging(logging))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientLogging(logging))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientLogging(logging))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientLogging(logging))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientLogging(logging))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
+		client.CallOptions.ListSACRealms = append(client.CallOptions.ListSACRealms, gax.WithClientLogging(logging))
+		client.CallOptions.GetSACRealm = append(client.CallOptions.GetSACRealm, gax.WithClientLogging(logging))
+		client.CallOptions.CreateSACRealm = append(client.CallOptions.CreateSACRealm, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteSACRealm = append(client.CallOptions.DeleteSACRealm, gax.WithClientLogging(logging))
+		client.CallOptions.ListSACAttachments = append(client.CallOptions.ListSACAttachments, gax.WithClientLogging(logging))
+		client.CallOptions.GetSACAttachment = append(client.CallOptions.GetSACAttachment, gax.WithClientLogging(logging))
+		client.CallOptions.CreateSACAttachment = append(client.CallOptions.CreateSACAttachment, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteSACAttachment = append(client.CallOptions.DeleteSACAttachment, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
@@ -686,7 +686,8 @@ func NewSSERealmRESTClient(ctx context.Context, opts ...option.ClientOption) (*S
 	}
 	c.LROClient = &opClient
 
-	return &SSERealmClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultSSERealmRESTClientOptions() []option.ClientOption {
@@ -1213,6 +1214,11 @@ func (c *sSERealmGRPCClient) ListOperations(ctx context.Context, req *longrunnin
 
 // ListSACRealms lists SACRealms in a given project.
 func (c *sSERealmRESTClient) ListSACRealms(ctx context.Context, req *networksecuritypb.ListSACRealmsRequest, opts ...gax.CallOption) *SACRealmIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.SSERealmService/ListSACRealms")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/sacRealms")
+	}
+	opts = append((*c.CallOptions).ListSACRealms[0:len((*c.CallOptions).ListSACRealms):len((*c.CallOptions).ListSACRealms)], opts...)
 	it := &SACRealmIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1255,7 +1261,10 @@ func (c *sSERealmRESTClient) ListSACRealms(ctx context.Context, req *networksecu
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1265,6 +1274,7 @@ func (c *sSERealmRESTClient) ListSACRealms(ctx context.Context, req *networksecu
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListSACRealms")
@@ -1398,6 +1408,7 @@ func (c *sSERealmRESTClient) CreateSACRealm(ctx context.Context, req *networksec
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.SSERealmService/CreateSACRealm")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/sacRealms")
 	}
+	opts = append((*c.CallOptions).CreateSACRealm[0:len((*c.CallOptions).CreateSACRealm):len((*c.CallOptions).CreateSACRealm)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1467,6 +1478,7 @@ func (c *sSERealmRESTClient) DeleteSACRealm(ctx context.Context, req *networksec
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.SSERealmService/DeleteSACRealm")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/sacRealms/*}")
 	}
+	opts = append((*c.CallOptions).DeleteSACRealm[0:len((*c.CallOptions).DeleteSACRealm):len((*c.CallOptions).DeleteSACRealm)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1507,6 +1519,11 @@ func (c *sSERealmRESTClient) DeleteSACRealm(ctx context.Context, req *networksec
 
 // ListSACAttachments lists SACAttachments in a given project and location.
 func (c *sSERealmRESTClient) ListSACAttachments(ctx context.Context, req *networksecuritypb.ListSACAttachmentsRequest, opts ...gax.CallOption) *SACAttachmentIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.SSERealmService/ListSACAttachments")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/sacAttachments")
+	}
+	opts = append((*c.CallOptions).ListSACAttachments[0:len((*c.CallOptions).ListSACAttachments):len((*c.CallOptions).ListSACAttachments)], opts...)
 	it := &SACAttachmentIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1549,7 +1566,10 @@ func (c *sSERealmRESTClient) ListSACAttachments(ctx context.Context, req *networ
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1559,6 +1579,7 @@ func (c *sSERealmRESTClient) ListSACAttachments(ctx context.Context, req *networ
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListSACAttachments")
@@ -1692,6 +1713,7 @@ func (c *sSERealmRESTClient) CreateSACAttachment(ctx context.Context, req *netwo
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.SSERealmService/CreateSACAttachment")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/sacAttachments")
 	}
+	opts = append((*c.CallOptions).CreateSACAttachment[0:len((*c.CallOptions).CreateSACAttachment):len((*c.CallOptions).CreateSACAttachment)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1761,6 +1783,7 @@ func (c *sSERealmRESTClient) DeleteSACAttachment(ctx context.Context, req *netwo
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.SSERealmService/DeleteSACAttachment")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/sacAttachments/*}")
 	}
+	opts = append((*c.CallOptions).DeleteSACAttachment[0:len((*c.CallOptions).DeleteSACAttachment):len((*c.CallOptions).DeleteSACAttachment)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1875,6 +1898,11 @@ func (c *sSERealmRESTClient) GetLocation(ctx context.Context, req *locationpb.Ge
 // incorporated into the request path based on the specific service
 // implementation and version.
 func (c *sSERealmRESTClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.location.Locations/ListLocations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*}/locations")
+	}
+	opts = append((*c.CallOptions).ListLocations[0:len((*c.CallOptions).ListLocations):len((*c.CallOptions).ListLocations)], opts...)
 	it := &LocationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1914,7 +1942,10 @@ func (c *sSERealmRESTClient) ListLocations(ctx context.Context, req *locationpb.
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1924,6 +1955,7 @@ func (c *sSERealmRESTClient) ListLocations(ctx context.Context, req *locationpb.
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListLocations")
@@ -2196,6 +2228,7 @@ func (c *sSERealmRESTClient) CancelOperation(ctx context.Context, req *longrunni
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/CancelOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/operations/*}:cancel")
 	}
+	opts = append((*c.CallOptions).CancelOperation[0:len((*c.CallOptions).CancelOperation):len((*c.CallOptions).CancelOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2240,6 +2273,7 @@ func (c *sSERealmRESTClient) DeleteOperation(ctx context.Context, req *longrunni
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/DeleteOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/operations/*}")
 	}
+	opts = append((*c.CallOptions).DeleteOperation[0:len((*c.CallOptions).DeleteOperation):len((*c.CallOptions).DeleteOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2317,6 +2351,11 @@ func (c *sSERealmRESTClient) GetOperation(ctx context.Context, req *longrunningp
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *sSERealmRESTClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*}/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2359,7 +2398,10 @@ func (c *sSERealmRESTClient) ListOperations(ctx context.Context, req *longrunnin
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2369,6 +2411,7 @@ func (c *sSERealmRESTClient) ListOperations(ctx context.Context, req *longrunnin
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

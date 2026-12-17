@@ -266,28 +266,28 @@ type ListNotebookRuntimeTemplatesRequest struct {
 	// Optional. An expression for filtering the results of the request. For field
 	// names both snake_case and camelCase are supported.
 	//
-	//   - `notebookRuntimeTemplate` supports = and !=. `notebookRuntimeTemplate`
+	//   * `notebookRuntimeTemplate` supports = and !=. `notebookRuntimeTemplate`
 	//     represents the NotebookRuntimeTemplate ID,
 	//     i.e. the last segment of the NotebookRuntimeTemplate's [resource name]
 	//     [google.cloud.aiplatform.v1beta1.NotebookRuntimeTemplate.name].
-	//   - `display_name` supports = and !=
-	//   - `labels` supports general map functions that is:
-	//   - `labels.key=value` - key:value equality
-	//   - `labels.key:* or labels:key - key existence
-	//   - A key including a space must be quoted. `labels."a key"`.
-	//   - `notebookRuntimeType` supports = and !=. notebookRuntimeType enum:
-	//     [USER_DEFINED, ONE_CLICK].
-	//   - `machineType` supports = and !=.
-	//   - `acceleratorType` supports = and !=.
+	//   * `display_name` supports = and !=
+	//   * `labels` supports general map functions that is:
+	//     * `labels.key=value` - key:value equality
+	//     * `labels.key:* or labels:key - key existence
+	//     * A key including a space must be quoted. `labels."a key"`.
+	//   * `notebookRuntimeType` supports = and !=. notebookRuntimeType enum:
+	//   [USER_DEFINED, ONE_CLICK].
+	//   * `machineType` supports = and !=.
+	//   * `acceleratorType` supports = and !=.
 	//
 	// Some examples:
 	//
-	//   - `notebookRuntimeTemplate=notebookRuntimeTemplate123`
-	//   - `displayName="myDisplayName"`
-	//   - `labels.myKey="myValue"`
-	//   - `notebookRuntimeType=USER_DEFINED`
-	//   - `machineType=e2-standard-4`
-	//   - `acceleratorType=NVIDIA_TESLA_T4`
+	//   * `notebookRuntimeTemplate=notebookRuntimeTemplate123`
+	//   * `displayName="myDisplayName"`
+	//   * `labels.myKey="myValue"`
+	//   * `notebookRuntimeType=USER_DEFINED`
+	//   * `machineType=e2-standard-4`
+	//   * `acceleratorType=NVIDIA_TESLA_T4`
 	Filter string `protobuf:"bytes,2,opt,name=filter,proto3" json:"filter,omitempty"`
 	// Optional. The standard list page size.
 	PageSize int32 `protobuf:"varint,3,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
@@ -303,9 +303,9 @@ type ListNotebookRuntimeTemplatesRequest struct {
 	// Optional. A comma-separated list of fields to order by, sorted in ascending
 	// order. Use "desc" after a field name for descending. Supported fields:
 	//
-	//   - `display_name`
-	//   - `create_time`
-	//   - `update_time`
+	//   * `display_name`
+	//   * `create_time`
+	//   * `update_time`
 	//
 	// Example: `display_name, create_time desc`.
 	OrderBy       string `protobuf:"bytes,6,opt,name=order_by,json=orderBy,proto3" json:"order_by,omitempty"`
@@ -504,7 +504,7 @@ type UpdateNotebookRuntimeTemplateRequest struct {
 	// [google.protobuf.FieldMask][google.protobuf.FieldMask]. Input format:
 	// `{paths: "${updated_filed}"}` Updatable fields:
 	//
-	//   - `encryption_spec.kms_key_name`
+	//   * `encryption_spec.kms_key_name`
 	UpdateMask    *fieldmaskpb.FieldMask `protobuf:"bytes,2,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -749,42 +749,42 @@ type ListNotebookRuntimesRequest struct {
 	// Optional. An expression for filtering the results of the request. For field
 	// names both snake_case and camelCase are supported.
 	//
-	//   - `notebookRuntime` supports = and !=. `notebookRuntime` represents the
+	//   * `notebookRuntime` supports = and !=. `notebookRuntime` represents the
 	//     NotebookRuntime ID,
 	//     i.e. the last segment of the NotebookRuntime's [resource name]
 	//     [google.cloud.aiplatform.v1beta1.NotebookRuntime.name].
-	//   - `displayName` supports = and != and regex.
-	//   - `notebookRuntimeTemplate` supports = and !=. `notebookRuntimeTemplate`
+	//   * `displayName` supports = and != and regex.
+	//   * `notebookRuntimeTemplate` supports = and !=. `notebookRuntimeTemplate`
 	//     represents the NotebookRuntimeTemplate ID,
 	//     i.e. the last segment of the NotebookRuntimeTemplate's [resource name]
 	//     [google.cloud.aiplatform.v1beta1.NotebookRuntimeTemplate.name].
-	//   - `healthState` supports = and !=. healthState enum: [HEALTHY, UNHEALTHY,
-	//     HEALTH_STATE_UNSPECIFIED].
-	//   - `runtimeState` supports = and !=. runtimeState enum:
-	//     [RUNTIME_STATE_UNSPECIFIED, RUNNING, BEING_STARTED, BEING_STOPPED,
-	//     STOPPED, BEING_UPGRADED, ERROR, INVALID].
-	//   - `runtimeUser` supports = and !=.
-	//   - API version is UI only: `uiState` supports = and !=. uiState enum:
-	//     [UI_RESOURCE_STATE_UNSPECIFIED, UI_RESOURCE_STATE_BEING_CREATED,
-	//     UI_RESOURCE_STATE_ACTIVE, UI_RESOURCE_STATE_BEING_DELETED,
-	//     UI_RESOURCE_STATE_CREATION_FAILED].
-	//   - `notebookRuntimeType` supports = and !=. notebookRuntimeType enum:
-	//     [USER_DEFINED, ONE_CLICK].
-	//   - `machineType` supports = and !=.
-	//   - `acceleratorType` supports = and !=.
+	//   * `healthState` supports = and !=. healthState enum: [HEALTHY, UNHEALTHY,
+	//   HEALTH_STATE_UNSPECIFIED].
+	//   * `runtimeState` supports = and !=. runtimeState enum:
+	//   [RUNTIME_STATE_UNSPECIFIED, RUNNING, BEING_STARTED, BEING_STOPPED,
+	//   STOPPED, BEING_UPGRADED, ERROR, INVALID].
+	//   * `runtimeUser` supports = and !=.
+	//   * API version is UI only: `uiState` supports = and !=. uiState enum:
+	//   [UI_RESOURCE_STATE_UNSPECIFIED, UI_RESOURCE_STATE_BEING_CREATED,
+	//   UI_RESOURCE_STATE_ACTIVE, UI_RESOURCE_STATE_BEING_DELETED,
+	//   UI_RESOURCE_STATE_CREATION_FAILED].
+	//   * `notebookRuntimeType` supports = and !=. notebookRuntimeType enum:
+	//   [USER_DEFINED, ONE_CLICK].
+	//   * `machineType` supports = and !=.
+	//   * `acceleratorType` supports = and !=.
 	//
 	// Some examples:
 	//
-	//   - `notebookRuntime="notebookRuntime123"`
-	//   - `displayName="myDisplayName"` and `displayName=~"myDisplayNameRegex"`
-	//   - `notebookRuntimeTemplate="notebookRuntimeTemplate321"`
-	//   - `healthState=HEALTHY`
-	//   - `runtimeState=RUNNING`
-	//   - `runtimeUser="test@google.com"`
-	//   - `uiState=UI_RESOURCE_STATE_BEING_DELETED`
-	//   - `notebookRuntimeType=USER_DEFINED`
-	//   - `machineType=e2-standard-4`
-	//   - `acceleratorType=NVIDIA_TESLA_T4`
+	//   * `notebookRuntime="notebookRuntime123"`
+	//   * `displayName="myDisplayName"` and `displayName=~"myDisplayNameRegex"`
+	//   * `notebookRuntimeTemplate="notebookRuntimeTemplate321"`
+	//   * `healthState=HEALTHY`
+	//   * `runtimeState=RUNNING`
+	//   * `runtimeUser="test@google.com"`
+	//   * `uiState=UI_RESOURCE_STATE_BEING_DELETED`
+	//   * `notebookRuntimeType=USER_DEFINED`
+	//   * `machineType=e2-standard-4`
+	//   * `acceleratorType=NVIDIA_TESLA_T4`
 	Filter string `protobuf:"bytes,2,opt,name=filter,proto3" json:"filter,omitempty"`
 	// Optional. The standard list page size.
 	PageSize int32 `protobuf:"varint,3,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
@@ -800,9 +800,9 @@ type ListNotebookRuntimesRequest struct {
 	// Optional. A comma-separated list of fields to order by, sorted in ascending
 	// order. Use "desc" after a field name for descending. Supported fields:
 	//
-	//   - `display_name`
-	//   - `create_time`
-	//   - `update_time`
+	//   * `display_name`
+	//   * `create_time`
+	//   * `update_time`
 	//
 	// Example: `display_name, create_time desc`.
 	OrderBy       string `protobuf:"bytes,6,opt,name=order_by,json=orderBy,proto3" json:"order_by,omitempty"`
@@ -1603,15 +1603,15 @@ type ListNotebookExecutionJobsRequest struct {
 	// Optional. An expression for filtering the results of the request. For field
 	// names both snake_case and camelCase are supported.
 	//
-	//   - `notebookExecutionJob` supports = and !=. `notebookExecutionJob`
-	//     represents the NotebookExecutionJob ID.
-	//   - `displayName` supports = and != and regex.
-	//   - `schedule` supports = and != and regex.
+	//   * `notebookExecutionJob` supports = and !=. `notebookExecutionJob`
+	//   represents the NotebookExecutionJob ID.
+	//   * `displayName` supports = and != and regex.
+	//   * `schedule` supports = and != and regex.
 	//
 	// Some examples:
-	//   - `notebookExecutionJob="123"`
-	//   - `notebookExecutionJob="my-execution-job"`
-	//   - `displayName="myDisplayName"` and `displayName=~"myDisplayNameRegex"`
+	//   * `notebookExecutionJob="123"`
+	//   * `notebookExecutionJob="my-execution-job"`
+	//   * `displayName="myDisplayName"` and `displayName=~"myDisplayNameRegex"`
 	Filter string `protobuf:"bytes,2,opt,name=filter,proto3" json:"filter,omitempty"`
 	// Optional. The standard list page size.
 	PageSize int32 `protobuf:"varint,3,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
@@ -1625,9 +1625,9 @@ type ListNotebookExecutionJobsRequest struct {
 	// Optional. A comma-separated list of fields to order by, sorted in ascending
 	// order. Use "desc" after a field name for descending. Supported fields:
 	//
-	//   - `display_name`
-	//   - `create_time`
-	//   - `update_time`
+	//   * `display_name`
+	//   * `create_time`
+	//   * `update_time`
 	//
 	// Example: `display_name, create_time desc`.
 	OrderBy string `protobuf:"bytes,5,opt,name=order_by,json=orderBy,proto3" json:"order_by,omitempty"`
@@ -1817,110 +1817,110 @@ var File_google_cloud_aiplatform_v1beta1_notebook_service_proto protoreflect.Fil
 
 const file_google_cloud_aiplatform_v1beta1_notebook_service_proto_rawDesc = "" +
 	"\n" +
-	"6google/cloud/aiplatform/v1beta1/notebook_service.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a<google/cloud/aiplatform/v1beta1/notebook_execution_job.proto\x1a6google/cloud/aiplatform/v1beta1/notebook_runtime.proto\x1a/google/cloud/aiplatform/v1beta1/operation.proto\x1a#google/longrunning/operations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\"\xaa\x02\n" +
-	"$CreateNotebookRuntimeTemplateRequest\x12A\n" +
-	"\x06parent\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
-	"!locations.googleapis.com/LocationR\x06parent\x12y\n" +
-	"\x19notebook_runtime_template\x18\x02 \x01(\v28.google.cloud.aiplatform.v1beta1.NotebookRuntimeTemplateB\x03\xe0A\x02R\x17notebookRuntimeTemplate\x12D\n" +
-	"\x1cnotebook_runtime_template_id\x18\x03 \x01(\tB\x03\xe0A\x01R\x19notebookRuntimeTemplateId\"\x96\x01\n" +
+	"6google/cloud/aiplatform/v1beta1/notebook_service.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a<google/cloud/aiplatform/v1beta1/notebook_execution_job.proto\x1a6google/cloud/aiplatform/v1beta1/notebook_runtime.proto\x1a/google/cloud/aiplatform/v1beta1/operation.proto\x1a#google/longrunning/operations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\"\xad\x02\n" +
+	"$CreateNotebookRuntimeTemplateRequest\x12B\n" +
+	"\x06parent\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
+	"!locations.googleapis.com/LocationR\x06parent\x12z\n" +
+	"\x19notebook_runtime_template\x18\x02 \x01(\v28.google.cloud.aiplatform.v1beta1.NotebookRuntimeTemplateB\x04\xe2A\x01\x02R\x17notebookRuntimeTemplate\x12E\n" +
+	"\x1cnotebook_runtime_template_id\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\x19notebookRuntimeTemplateId\"\x96\x01\n" +
 	".CreateNotebookRuntimeTemplateOperationMetadata\x12d\n" +
-	"\x10generic_metadata\x18\x01 \x01(\v29.google.cloud.aiplatform.v1beta1.GenericOperationMetadataR\x0fgenericMetadata\"r\n" +
-	"!GetNotebookRuntimeTemplateRequest\x12M\n" +
-	"\x04name\x18\x01 \x01(\tB9\xe0A\x02\xfaA3\n" +
-	"1aiplatform.googleapis.com/NotebookRuntimeTemplateR\x04name\"\xa9\x02\n" +
-	"#ListNotebookRuntimeTemplatesRequest\x12A\n" +
-	"\x06parent\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
-	"!locations.googleapis.com/LocationR\x06parent\x12\x1b\n" +
-	"\x06filter\x18\x02 \x01(\tB\x03\xe0A\x01R\x06filter\x12 \n" +
-	"\tpage_size\x18\x03 \x01(\x05B\x03\xe0A\x01R\bpageSize\x12\"\n" +
+	"\x10generic_metadata\x18\x01 \x01(\v29.google.cloud.aiplatform.v1beta1.GenericOperationMetadataR\x0fgenericMetadata\"s\n" +
+	"!GetNotebookRuntimeTemplateRequest\x12N\n" +
+	"\x04name\x18\x01 \x01(\tB:\xe2A\x01\x02\xfaA3\n" +
+	"1aiplatform.googleapis.com/NotebookRuntimeTemplateR\x04name\"\xaf\x02\n" +
+	"#ListNotebookRuntimeTemplatesRequest\x12B\n" +
+	"\x06parent\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
+	"!locations.googleapis.com/LocationR\x06parent\x12\x1c\n" +
+	"\x06filter\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\x06filter\x12!\n" +
+	"\tpage_size\x18\x03 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
 	"\n" +
-	"page_token\x18\x04 \x01(\tB\x03\xe0A\x01R\tpageToken\x12<\n" +
-	"\tread_mask\x18\x05 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x01R\breadMask\x12\x1e\n" +
-	"\border_by\x18\x06 \x01(\tB\x03\xe0A\x01R\aorderBy\"\xc6\x01\n" +
+	"page_token\x18\x04 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\x12=\n" +
+	"\tread_mask\x18\x05 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x01R\breadMask\x12\x1f\n" +
+	"\border_by\x18\x06 \x01(\tB\x04\xe2A\x01\x01R\aorderBy\"\xc6\x01\n" +
 	"$ListNotebookRuntimeTemplatesResponse\x12v\n" +
 	"\x1anotebook_runtime_templates\x18\x01 \x03(\v28.google.cloud.aiplatform.v1beta1.NotebookRuntimeTemplateR\x18notebookRuntimeTemplates\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"u\n" +
-	"$DeleteNotebookRuntimeTemplateRequest\x12M\n" +
-	"\x04name\x18\x01 \x01(\tB9\xe0A\x02\xfaA3\n" +
-	"1aiplatform.googleapis.com/NotebookRuntimeTemplateR\x04name\"\xe3\x01\n" +
-	"$UpdateNotebookRuntimeTemplateRequest\x12y\n" +
-	"\x19notebook_runtime_template\x18\x01 \x01(\v28.google.cloud.aiplatform.v1beta1.NotebookRuntimeTemplateB\x03\xe0A\x02R\x17notebookRuntimeTemplate\x12@\n" +
-	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x02R\n" +
-	"updateMask\"\xef\x02\n" +
-	"\x1cAssignNotebookRuntimeRequest\x12A\n" +
-	"\x06parent\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
-	"!locations.googleapis.com/LocationR\x06parent\x12u\n" +
-	"\x19notebook_runtime_template\x18\x02 \x01(\tB9\xe0A\x02\xfaA3\n" +
-	"1aiplatform.googleapis.com/NotebookRuntimeTemplateR\x17notebookRuntimeTemplate\x12`\n" +
-	"\x10notebook_runtime\x18\x03 \x01(\v20.google.cloud.aiplatform.v1beta1.NotebookRuntimeB\x03\xe0A\x02R\x0fnotebookRuntime\x123\n" +
-	"\x13notebook_runtime_id\x18\x04 \x01(\tB\x03\xe0A\x01R\x11notebookRuntimeId\"\xb9\x01\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"v\n" +
+	"$DeleteNotebookRuntimeTemplateRequest\x12N\n" +
+	"\x04name\x18\x01 \x01(\tB:\xe2A\x01\x02\xfaA3\n" +
+	"1aiplatform.googleapis.com/NotebookRuntimeTemplateR\x04name\"\xe5\x01\n" +
+	"$UpdateNotebookRuntimeTemplateRequest\x12z\n" +
+	"\x19notebook_runtime_template\x18\x01 \x01(\v28.google.cloud.aiplatform.v1beta1.NotebookRuntimeTemplateB\x04\xe2A\x01\x02R\x17notebookRuntimeTemplate\x12A\n" +
+	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x02R\n" +
+	"updateMask\"\xf3\x02\n" +
+	"\x1cAssignNotebookRuntimeRequest\x12B\n" +
+	"\x06parent\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
+	"!locations.googleapis.com/LocationR\x06parent\x12v\n" +
+	"\x19notebook_runtime_template\x18\x02 \x01(\tB:\xe2A\x01\x02\xfaA3\n" +
+	"1aiplatform.googleapis.com/NotebookRuntimeTemplateR\x17notebookRuntimeTemplate\x12a\n" +
+	"\x10notebook_runtime\x18\x03 \x01(\v20.google.cloud.aiplatform.v1beta1.NotebookRuntimeB\x04\xe2A\x01\x02R\x0fnotebookRuntime\x124\n" +
+	"\x13notebook_runtime_id\x18\x04 \x01(\tB\x04\xe2A\x01\x01R\x11notebookRuntimeId\"\xb9\x01\n" +
 	"&AssignNotebookRuntimeOperationMetadata\x12d\n" +
 	"\x10generic_metadata\x18\x01 \x01(\v29.google.cloud.aiplatform.v1beta1.GenericOperationMetadataR\x0fgenericMetadata\x12)\n" +
-	"\x10progress_message\x18\x02 \x01(\tR\x0fprogressMessage\"b\n" +
-	"\x19GetNotebookRuntimeRequest\x12E\n" +
-	"\x04name\x18\x01 \x01(\tB1\xe0A\x02\xfaA+\n" +
-	")aiplatform.googleapis.com/NotebookRuntimeR\x04name\"\xa1\x02\n" +
-	"\x1bListNotebookRuntimesRequest\x12A\n" +
-	"\x06parent\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
-	"!locations.googleapis.com/LocationR\x06parent\x12\x1b\n" +
-	"\x06filter\x18\x02 \x01(\tB\x03\xe0A\x01R\x06filter\x12 \n" +
-	"\tpage_size\x18\x03 \x01(\x05B\x03\xe0A\x01R\bpageSize\x12\"\n" +
+	"\x10progress_message\x18\x02 \x01(\tR\x0fprogressMessage\"c\n" +
+	"\x19GetNotebookRuntimeRequest\x12F\n" +
+	"\x04name\x18\x01 \x01(\tB2\xe2A\x01\x02\xfaA+\n" +
+	")aiplatform.googleapis.com/NotebookRuntimeR\x04name\"\xa7\x02\n" +
+	"\x1bListNotebookRuntimesRequest\x12B\n" +
+	"\x06parent\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
+	"!locations.googleapis.com/LocationR\x06parent\x12\x1c\n" +
+	"\x06filter\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\x06filter\x12!\n" +
+	"\tpage_size\x18\x03 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
 	"\n" +
-	"page_token\x18\x04 \x01(\tB\x03\xe0A\x01R\tpageToken\x12<\n" +
-	"\tread_mask\x18\x05 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x01R\breadMask\x12\x1e\n" +
-	"\border_by\x18\x06 \x01(\tB\x03\xe0A\x01R\aorderBy\"\xa5\x01\n" +
+	"page_token\x18\x04 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\x12=\n" +
+	"\tread_mask\x18\x05 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x01R\breadMask\x12\x1f\n" +
+	"\border_by\x18\x06 \x01(\tB\x04\xe2A\x01\x01R\aorderBy\"\xa5\x01\n" +
 	"\x1cListNotebookRuntimesResponse\x12]\n" +
 	"\x11notebook_runtimes\x18\x01 \x03(\v20.google.cloud.aiplatform.v1beta1.NotebookRuntimeR\x10notebookRuntimes\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"e\n" +
-	"\x1cDeleteNotebookRuntimeRequest\x12E\n" +
-	"\x04name\x18\x01 \x01(\tB1\xe0A\x02\xfaA+\n" +
-	")aiplatform.googleapis.com/NotebookRuntimeR\x04name\"f\n" +
-	"\x1dUpgradeNotebookRuntimeRequest\x12E\n" +
-	"\x04name\x18\x01 \x01(\tB1\xe0A\x02\xfaA+\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"f\n" +
+	"\x1cDeleteNotebookRuntimeRequest\x12F\n" +
+	"\x04name\x18\x01 \x01(\tB2\xe2A\x01\x02\xfaA+\n" +
+	")aiplatform.googleapis.com/NotebookRuntimeR\x04name\"g\n" +
+	"\x1dUpgradeNotebookRuntimeRequest\x12F\n" +
+	"\x04name\x18\x01 \x01(\tB2\xe2A\x01\x02\xfaA+\n" +
 	")aiplatform.googleapis.com/NotebookRuntimeR\x04name\"\xba\x01\n" +
 	"'UpgradeNotebookRuntimeOperationMetadata\x12d\n" +
 	"\x10generic_metadata\x18\x01 \x01(\v29.google.cloud.aiplatform.v1beta1.GenericOperationMetadataR\x0fgenericMetadata\x12)\n" +
 	"\x10progress_message\x18\x02 \x01(\tR\x0fprogressMessage\" \n" +
-	"\x1eUpgradeNotebookRuntimeResponse\"d\n" +
-	"\x1bStartNotebookRuntimeRequest\x12E\n" +
-	"\x04name\x18\x01 \x01(\tB1\xe0A\x02\xfaA+\n" +
+	"\x1eUpgradeNotebookRuntimeResponse\"e\n" +
+	"\x1bStartNotebookRuntimeRequest\x12F\n" +
+	"\x04name\x18\x01 \x01(\tB2\xe2A\x01\x02\xfaA+\n" +
 	")aiplatform.googleapis.com/NotebookRuntimeR\x04name\"\xb8\x01\n" +
 	"%StartNotebookRuntimeOperationMetadata\x12d\n" +
 	"\x10generic_metadata\x18\x01 \x01(\v29.google.cloud.aiplatform.v1beta1.GenericOperationMetadataR\x0fgenericMetadata\x12)\n" +
 	"\x10progress_message\x18\x02 \x01(\tR\x0fprogressMessage\"\x1e\n" +
-	"\x1cStartNotebookRuntimeResponse\"c\n" +
-	"\x1aStopNotebookRuntimeRequest\x12E\n" +
-	"\x04name\x18\x01 \x01(\tB1\xe0A\x02\xfaA+\n" +
+	"\x1cStartNotebookRuntimeResponse\"d\n" +
+	"\x1aStopNotebookRuntimeRequest\x12F\n" +
+	"\x04name\x18\x01 \x01(\tB2\xe2A\x01\x02\xfaA+\n" +
 	")aiplatform.googleapis.com/NotebookRuntimeR\x04name\"\x8c\x01\n" +
 	"$StopNotebookRuntimeOperationMetadata\x12d\n" +
 	"\x10generic_metadata\x18\x01 \x01(\v29.google.cloud.aiplatform.v1beta1.GenericOperationMetadataR\x0fgenericMetadata\"\x1d\n" +
-	"\x1bStopNotebookRuntimeResponse\"\x98\x02\n" +
-	"!CreateNotebookExecutionJobRequest\x12A\n" +
-	"\x06parent\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
-	"!locations.googleapis.com/LocationR\x06parent\x12p\n" +
-	"\x16notebook_execution_job\x18\x02 \x01(\v25.google.cloud.aiplatform.v1beta1.NotebookExecutionJobB\x03\xe0A\x02R\x14notebookExecutionJob\x12>\n" +
-	"\x19notebook_execution_job_id\x18\x03 \x01(\tB\x03\xe0A\x01R\x16notebookExecutionJobId\"\xbe\x01\n" +
+	"\x1bStopNotebookRuntimeResponse\"\x9b\x02\n" +
+	"!CreateNotebookExecutionJobRequest\x12B\n" +
+	"\x06parent\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
+	"!locations.googleapis.com/LocationR\x06parent\x12q\n" +
+	"\x16notebook_execution_job\x18\x02 \x01(\v25.google.cloud.aiplatform.v1beta1.NotebookExecutionJobB\x04\xe2A\x01\x02R\x14notebookExecutionJob\x12?\n" +
+	"\x19notebook_execution_job_id\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\x16notebookExecutionJobId\"\xbe\x01\n" +
 	"+CreateNotebookExecutionJobOperationMetadata\x12d\n" +
 	"\x10generic_metadata\x18\x01 \x01(\v29.google.cloud.aiplatform.v1beta1.GenericOperationMetadataR\x0fgenericMetadata\x12)\n" +
-	"\x10progress_message\x18\x02 \x01(\tR\x0fprogressMessage\"\xc0\x01\n" +
-	"\x1eGetNotebookExecutionJobRequest\x12J\n" +
-	"\x04name\x18\x01 \x01(\tB6\xe0A\x02\xfaA0\n" +
-	".aiplatform.googleapis.com/NotebookExecutionJobR\x04name\x12R\n" +
-	"\x04view\x18\x06 \x01(\x0e29.google.cloud.aiplatform.v1beta1.NotebookExecutionJobViewB\x03\xe0A\x01R\x04view\"\xbc\x02\n" +
-	" ListNotebookExecutionJobsRequest\x12A\n" +
-	"\x06parent\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
-	"!locations.googleapis.com/LocationR\x06parent\x12\x1b\n" +
-	"\x06filter\x18\x02 \x01(\tB\x03\xe0A\x01R\x06filter\x12 \n" +
-	"\tpage_size\x18\x03 \x01(\x05B\x03\xe0A\x01R\bpageSize\x12\"\n" +
+	"\x10progress_message\x18\x02 \x01(\tR\x0fprogressMessage\"\xc2\x01\n" +
+	"\x1eGetNotebookExecutionJobRequest\x12K\n" +
+	"\x04name\x18\x01 \x01(\tB7\xe2A\x01\x02\xfaA0\n" +
+	".aiplatform.googleapis.com/NotebookExecutionJobR\x04name\x12S\n" +
+	"\x04view\x18\x06 \x01(\x0e29.google.cloud.aiplatform.v1beta1.NotebookExecutionJobViewB\x04\xe2A\x01\x01R\x04view\"\xc2\x02\n" +
+	" ListNotebookExecutionJobsRequest\x12B\n" +
+	"\x06parent\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
+	"!locations.googleapis.com/LocationR\x06parent\x12\x1c\n" +
+	"\x06filter\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\x06filter\x12!\n" +
+	"\tpage_size\x18\x03 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
 	"\n" +
-	"page_token\x18\x04 \x01(\tB\x03\xe0A\x01R\tpageToken\x12\x1e\n" +
-	"\border_by\x18\x05 \x01(\tB\x03\xe0A\x01R\aorderBy\x12R\n" +
-	"\x04view\x18\x06 \x01(\x0e29.google.cloud.aiplatform.v1beta1.NotebookExecutionJobViewB\x03\xe0A\x01R\x04view\"\xba\x01\n" +
+	"page_token\x18\x04 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\x12\x1f\n" +
+	"\border_by\x18\x05 \x01(\tB\x04\xe2A\x01\x01R\aorderBy\x12S\n" +
+	"\x04view\x18\x06 \x01(\x0e29.google.cloud.aiplatform.v1beta1.NotebookExecutionJobViewB\x04\xe2A\x01\x01R\x04view\"\xba\x01\n" +
 	"!ListNotebookExecutionJobsResponse\x12m\n" +
 	"\x17notebook_execution_jobs\x18\x01 \x03(\v25.google.cloud.aiplatform.v1beta1.NotebookExecutionJobR\x15notebookExecutionJobs\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"o\n" +
-	"!DeleteNotebookExecutionJobRequest\x12J\n" +
-	"\x04name\x18\x01 \x01(\tB6\xe0A\x02\xfaA0\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"p\n" +
+	"!DeleteNotebookExecutionJobRequest\x12K\n" +
+	"\x04name\x18\x01 \x01(\tB7\xe2A\x01\x02\xfaA0\n" +
 	".aiplatform.googleapis.com/NotebookExecutionJobR\x04name*\x94\x01\n" +
 	"\x18NotebookExecutionJobView\x12+\n" +
 	"'NOTEBOOK_EXECUTION_JOB_VIEW_UNSPECIFIED\x10\x00\x12%\n" +

@@ -741,8 +741,7 @@ type TrialContext struct {
 	// contexts, and if there are no matches, we generate suggestions in the
 	// subspace defined by the parameters specified here.
 	// NOTE: a Context without any Parameters matches the entire feasible search
-	//
-	//	space.
+	//   space.
 	Parameters    []*Trial_Parameter `protobuf:"bytes,2,rep,name=parameters,proto3" json:"parameters,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -2592,45 +2591,45 @@ var File_google_cloud_aiplatform_v1beta1_study_proto protoreflect.FileDescriptor
 
 const file_google_cloud_aiplatform_v1beta1_study_proto_rawDesc = "" +
 	"\n" +
-	"+google/cloud/aiplatform/v1beta1/study.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1egoogle/protobuf/wrappers.proto\"\xf9\x03\n" +
-	"\x05Study\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\x03R\x04name\x12&\n" +
-	"\fdisplay_name\x18\x02 \x01(\tB\x03\xe0A\x02R\vdisplayName\x12N\n" +
+	"+google/cloud/aiplatform/v1beta1/study.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1egoogle/protobuf/wrappers.proto\"\xff\x03\n" +
+	"\x05Study\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\x04name\x12'\n" +
+	"\fdisplay_name\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\vdisplayName\x12O\n" +
 	"\n" +
-	"study_spec\x18\x03 \x01(\v2*.google.cloud.aiplatform.v1beta1.StudySpecB\x03\xe0A\x02R\tstudySpec\x12G\n" +
-	"\x05state\x18\x04 \x01(\x0e2,.google.cloud.aiplatform.v1beta1.Study.StateB\x03\xe0A\x03R\x05state\x12@\n" +
-	"\vcreate_time\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"createTime\x12,\n" +
-	"\x0finactive_reason\x18\x06 \x01(\tB\x03\xe0A\x03R\x0einactiveReason\"G\n" +
+	"study_spec\x18\x03 \x01(\v2*.google.cloud.aiplatform.v1beta1.StudySpecB\x04\xe2A\x01\x02R\tstudySpec\x12H\n" +
+	"\x05state\x18\x04 \x01(\x0e2,.google.cloud.aiplatform.v1beta1.Study.StateB\x04\xe2A\x01\x03R\x05state\x12A\n" +
+	"\vcreate_time\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x12-\n" +
+	"\x0finactive_reason\x18\x06 \x01(\tB\x04\xe2A\x01\x03R\x0einactiveReason\"G\n" +
 	"\x05State\x12\x15\n" +
 	"\x11STATE_UNSPECIFIED\x10\x00\x12\n" +
 	"\n" +
 	"\x06ACTIVE\x10\x01\x12\f\n" +
 	"\bINACTIVE\x10\x02\x12\r\n" +
 	"\tCOMPLETED\x10\x03:]\xeaAZ\n" +
-	"\x1faiplatform.googleapis.com/Study\x127projects/{project}/locations/{location}/studies/{study}\"\x90\t\n" +
-	"\x05Trial\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\x03R\x04name\x12\x13\n" +
-	"\x02id\x18\x02 \x01(\tB\x03\xe0A\x03R\x02id\x12G\n" +
-	"\x05state\x18\x03 \x01(\x0e2,.google.cloud.aiplatform.v1beta1.Trial.StateB\x03\xe0A\x03R\x05state\x12U\n" +
+	"\x1faiplatform.googleapis.com/Study\x127projects/{project}/locations/{location}/studies/{study}\"\x9e\t\n" +
+	"\x05Trial\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\x04name\x12\x14\n" +
+	"\x02id\x18\x02 \x01(\tB\x04\xe2A\x01\x03R\x02id\x12H\n" +
+	"\x05state\x18\x03 \x01(\x0e2,.google.cloud.aiplatform.v1beta1.Trial.StateB\x04\xe2A\x01\x03R\x05state\x12V\n" +
 	"\n" +
-	"parameters\x18\x04 \x03(\v20.google.cloud.aiplatform.v1beta1.Trial.ParameterB\x03\xe0A\x03R\n" +
-	"parameters\x12^\n" +
-	"\x11final_measurement\x18\x05 \x01(\v2,.google.cloud.aiplatform.v1beta1.MeasurementB\x03\xe0A\x03R\x10finalMeasurement\x12U\n" +
-	"\fmeasurements\x18\x06 \x03(\v2,.google.cloud.aiplatform.v1beta1.MeasurementB\x03\xe0A\x03R\fmeasurements\x12>\n" +
+	"parameters\x18\x04 \x03(\v20.google.cloud.aiplatform.v1beta1.Trial.ParameterB\x04\xe2A\x01\x03R\n" +
+	"parameters\x12_\n" +
+	"\x11final_measurement\x18\x05 \x01(\v2,.google.cloud.aiplatform.v1beta1.MeasurementB\x04\xe2A\x01\x03R\x10finalMeasurement\x12V\n" +
+	"\fmeasurements\x18\x06 \x03(\v2,.google.cloud.aiplatform.v1beta1.MeasurementB\x04\xe2A\x01\x03R\fmeasurements\x12?\n" +
 	"\n" +
-	"start_time\x18\a \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\tstartTime\x12:\n" +
-	"\bend_time\x18\b \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\aendTime\x12 \n" +
-	"\tclient_id\x18\t \x01(\tB\x03\xe0A\x03R\bclientId\x120\n" +
+	"start_time\x18\a \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\tstartTime\x12;\n" +
+	"\bend_time\x18\b \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\aendTime\x12!\n" +
+	"\tclient_id\x18\t \x01(\tB\x04\xe2A\x01\x03R\bclientId\x121\n" +
 	"\x11infeasible_reason\x18\n" +
-	" \x01(\tB\x03\xe0A\x03R\x10infeasibleReason\x12J\n" +
+	" \x01(\tB\x04\xe2A\x01\x03R\x10infeasibleReason\x12K\n" +
 	"\n" +
-	"custom_job\x18\v \x01(\tB+\xe0A\x03\xfaA%\n" +
-	"#aiplatform.googleapis.com/CustomJobR\tcustomJob\x12f\n" +
-	"\x0fweb_access_uris\x18\f \x03(\v29.google.cloud.aiplatform.v1beta1.Trial.WebAccessUrisEntryB\x03\xe0A\x03R\rwebAccessUris\x1af\n" +
-	"\tParameter\x12&\n" +
-	"\fparameter_id\x18\x01 \x01(\tB\x03\xe0A\x03R\vparameterId\x121\n" +
-	"\x05value\x18\x02 \x01(\v2\x16.google.protobuf.ValueB\x03\xe0A\x03R\x05value\x1a@\n" +
+	"custom_job\x18\v \x01(\tB,\xe2A\x01\x03\xfaA%\n" +
+	"#aiplatform.googleapis.com/CustomJobR\tcustomJob\x12g\n" +
+	"\x0fweb_access_uris\x18\f \x03(\v29.google.cloud.aiplatform.v1beta1.Trial.WebAccessUrisEntryB\x04\xe2A\x01\x03R\rwebAccessUris\x1ah\n" +
+	"\tParameter\x12'\n" +
+	"\fparameter_id\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\vparameterId\x122\n" +
+	"\x05value\x18\x02 \x01(\v2\x16.google.protobuf.ValueB\x04\xe2A\x01\x03R\x05value\x1a@\n" +
 	"\x12WebAccessUrisEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"f\n" +
@@ -2653,26 +2652,26 @@ const file_google_cloud_aiplatform_v1beta1_study_proto_rawDesc = "" +
 	"\fmax_duration\x18\x01 \x01(\v2\x19.google.protobuf.DurationH\x00R\vmaxDuration\x127\n" +
 	"\bend_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampH\x00R\aendTimeB\f\n" +
 	"\n" +
-	"constraint\"\xc4.\n" +
+	"constraint\"\xd4.\n" +
 	"\tStudySpec\x12\x87\x01\n" +
 	"\x19decay_curve_stopping_spec\x18\x04 \x01(\v2J.google.cloud.aiplatform.v1beta1.StudySpec.DecayCurveAutomatedStoppingSpecH\x00R\x16decayCurveStoppingSpec\x12\x8d\x01\n" +
 	"\x1emedian_automated_stopping_spec\x18\x05 \x01(\v2F.google.cloud.aiplatform.v1beta1.StudySpec.MedianAutomatedStoppingSpecH\x00R\x1bmedianAutomatedStoppingSpec\x12o\n" +
 	"\x12convex_stop_config\x18\b \x01(\v2;.google.cloud.aiplatform.v1beta1.StudySpec.ConvexStopConfigB\x02\x18\x01H\x00R\x10convexStopConfig\x12\x8d\x01\n" +
-	"\x1econvex_automated_stopping_spec\x18\t \x01(\v2F.google.cloud.aiplatform.v1beta1.StudySpec.ConvexAutomatedStoppingSpecH\x00R\x1bconvexAutomatedStoppingSpec\x12T\n" +
-	"\ametrics\x18\x01 \x03(\v25.google.cloud.aiplatform.v1beta1.StudySpec.MetricSpecB\x03\xe0A\x02R\ametrics\x12]\n" +
+	"\x1econvex_automated_stopping_spec\x18\t \x01(\v2F.google.cloud.aiplatform.v1beta1.StudySpec.ConvexAutomatedStoppingSpecH\x00R\x1bconvexAutomatedStoppingSpec\x12U\n" +
+	"\ametrics\x18\x01 \x03(\v25.google.cloud.aiplatform.v1beta1.StudySpec.MetricSpecB\x04\xe2A\x01\x02R\ametrics\x12^\n" +
 	"\n" +
-	"parameters\x18\x02 \x03(\v28.google.cloud.aiplatform.v1beta1.StudySpec.ParameterSpecB\x03\xe0A\x02R\n" +
+	"parameters\x18\x02 \x03(\v28.google.cloud.aiplatform.v1beta1.StudySpec.ParameterSpecB\x04\xe2A\x01\x02R\n" +
 	"parameters\x12R\n" +
 	"\talgorithm\x18\x03 \x01(\x0e24.google.cloud.aiplatform.v1beta1.StudySpec.AlgorithmR\talgorithm\x12h\n" +
 	"\x11observation_noise\x18\x06 \x01(\x0e2;.google.cloud.aiplatform.v1beta1.StudySpec.ObservationNoiseR\x10observationNoise\x12\x81\x01\n" +
 	"\x1ameasurement_selection_type\x18\a \x01(\x0e2C.google.cloud.aiplatform.v1beta1.StudySpec.MeasurementSelectionTypeR\x18measurementSelectionType\x12{\n" +
 	"\x18transfer_learning_config\x18\n" +
 	" \x01(\v2A.google.cloud.aiplatform.v1beta1.StudySpec.TransferLearningConfigR\x16transferLearningConfig\x12w\n" +
-	"\x15study_stopping_config\x18\v \x01(\v2>.google.cloud.aiplatform.v1beta1.StudySpec.StudyStoppingConfigH\x01R\x13studyStoppingConfig\x88\x01\x01\x1a\x84\x04\n" +
+	"\x15study_stopping_config\x18\v \x01(\v2>.google.cloud.aiplatform.v1beta1.StudySpec.StudyStoppingConfigH\x01R\x13studyStoppingConfig\x88\x01\x01\x1a\x86\x04\n" +
 	"\n" +
-	"MetricSpec\x12 \n" +
-	"\tmetric_id\x18\x01 \x01(\tB\x03\xe0A\x02R\bmetricId\x12W\n" +
-	"\x04goal\x18\x02 \x01(\x0e2>.google.cloud.aiplatform.v1beta1.StudySpec.MetricSpec.GoalTypeB\x03\xe0A\x02R\x04goal\x12r\n" +
+	"MetricSpec\x12!\n" +
+	"\tmetric_id\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\bmetricId\x12X\n" +
+	"\x04goal\x18\x02 \x01(\x0e2>.google.cloud.aiplatform.v1beta1.StudySpec.MetricSpec.GoalTypeB\x04\xe2A\x01\x02R\x04goal\x12r\n" +
 	"\rsafety_config\x18\x03 \x01(\v2H.google.cloud.aiplatform.v1beta1.StudySpec.MetricSpec.SafetyMetricConfigH\x00R\fsafetyConfig\x88\x01\x01\x1a\xb1\x01\n" +
 	"\x12SafetyMetricConfig\x12)\n" +
 	"\x10safety_threshold\x18\x01 \x01(\x01R\x0fsafetyThreshold\x12K\n" +
@@ -2682,46 +2681,46 @@ const file_google_cloud_aiplatform_v1beta1_study_proto_rawDesc = "" +
 	"\x15GOAL_TYPE_UNSPECIFIED\x10\x00\x12\f\n" +
 	"\bMAXIMIZE\x10\x01\x12\f\n" +
 	"\bMINIMIZE\x10\x02B\x10\n" +
-	"\x0e_safety_config\x1a\xda\x11\n" +
+	"\x0e_safety_config\x1a\xe5\x11\n" +
 	"\rParameterSpec\x12v\n" +
 	"\x11double_value_spec\x18\x02 \x01(\v2H.google.cloud.aiplatform.v1beta1.StudySpec.ParameterSpec.DoubleValueSpecH\x00R\x0fdoubleValueSpec\x12y\n" +
 	"\x12integer_value_spec\x18\x03 \x01(\v2I.google.cloud.aiplatform.v1beta1.StudySpec.ParameterSpec.IntegerValueSpecH\x00R\x10integerValueSpec\x12\x85\x01\n" +
 	"\x16categorical_value_spec\x18\x04 \x01(\v2M.google.cloud.aiplatform.v1beta1.StudySpec.ParameterSpec.CategoricalValueSpecH\x00R\x14categoricalValueSpec\x12|\n" +
-	"\x13discrete_value_spec\x18\x05 \x01(\v2J.google.cloud.aiplatform.v1beta1.StudySpec.ParameterSpec.DiscreteValueSpecH\x00R\x11discreteValueSpec\x12&\n" +
-	"\fparameter_id\x18\x01 \x01(\tB\x03\xe0A\x02R\vparameterId\x12a\n" +
+	"\x13discrete_value_spec\x18\x05 \x01(\v2J.google.cloud.aiplatform.v1beta1.StudySpec.ParameterSpec.DiscreteValueSpecH\x00R\x11discreteValueSpec\x12'\n" +
+	"\fparameter_id\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\vparameterId\x12a\n" +
 	"\n" +
 	"scale_type\x18\x06 \x01(\x0e2B.google.cloud.aiplatform.v1beta1.StudySpec.ParameterSpec.ScaleTypeR\tscaleType\x12\x91\x01\n" +
 	"\x1bconditional_parameter_specs\x18\n" +
-	" \x03(\v2Q.google.cloud.aiplatform.v1beta1.StudySpec.ParameterSpec.ConditionalParameterSpecR\x19conditionalParameterSpecs\x1a\x91\x01\n" +
-	"\x0fDoubleValueSpec\x12 \n" +
-	"\tmin_value\x18\x01 \x01(\x01B\x03\xe0A\x02R\bminValue\x12 \n" +
-	"\tmax_value\x18\x02 \x01(\x01B\x03\xe0A\x02R\bmaxValue\x12(\n" +
+	" \x03(\v2Q.google.cloud.aiplatform.v1beta1.StudySpec.ParameterSpec.ConditionalParameterSpecR\x19conditionalParameterSpecs\x1a\x93\x01\n" +
+	"\x0fDoubleValueSpec\x12!\n" +
+	"\tmin_value\x18\x01 \x01(\x01B\x04\xe2A\x01\x02R\bminValue\x12!\n" +
+	"\tmax_value\x18\x02 \x01(\x01B\x04\xe2A\x01\x02R\bmaxValue\x12(\n" +
 	"\rdefault_value\x18\x04 \x01(\x01H\x00R\fdefaultValue\x88\x01\x01B\x10\n" +
-	"\x0e_default_value\x1a\x92\x01\n" +
-	"\x10IntegerValueSpec\x12 \n" +
-	"\tmin_value\x18\x01 \x01(\x03B\x03\xe0A\x02R\bminValue\x12 \n" +
-	"\tmax_value\x18\x02 \x01(\x03B\x03\xe0A\x02R\bmaxValue\x12(\n" +
+	"\x0e_default_value\x1a\x94\x01\n" +
+	"\x10IntegerValueSpec\x12!\n" +
+	"\tmin_value\x18\x01 \x01(\x03B\x04\xe2A\x01\x02R\bminValue\x12!\n" +
+	"\tmax_value\x18\x02 \x01(\x03B\x04\xe2A\x01\x02R\bmaxValue\x12(\n" +
 	"\rdefault_value\x18\x04 \x01(\x03H\x00R\fdefaultValue\x88\x01\x01B\x10\n" +
-	"\x0e_default_value\x1ao\n" +
-	"\x14CategoricalValueSpec\x12\x1b\n" +
-	"\x06values\x18\x01 \x03(\tB\x03\xe0A\x02R\x06values\x12(\n" +
+	"\x0e_default_value\x1ap\n" +
+	"\x14CategoricalValueSpec\x12\x1c\n" +
+	"\x06values\x18\x01 \x03(\tB\x04\xe2A\x01\x02R\x06values\x12(\n" +
 	"\rdefault_value\x18\x03 \x01(\tH\x00R\fdefaultValue\x88\x01\x01B\x10\n" +
-	"\x0e_default_value\x1al\n" +
-	"\x11DiscreteValueSpec\x12\x1b\n" +
-	"\x06values\x18\x01 \x03(\x01B\x03\xe0A\x02R\x06values\x12(\n" +
+	"\x0e_default_value\x1am\n" +
+	"\x11DiscreteValueSpec\x12\x1c\n" +
+	"\x06values\x18\x01 \x03(\x01B\x04\xe2A\x01\x02R\x06values\x12(\n" +
 	"\rdefault_value\x18\x03 \x01(\x01H\x00R\fdefaultValue\x88\x01\x01B\x10\n" +
-	"\x0e_default_value\x1a\xa0\x06\n" +
+	"\x0e_default_value\x1a\xa4\x06\n" +
 	"\x18ConditionalParameterSpec\x12\xa0\x01\n" +
 	"\x16parent_discrete_values\x18\x02 \x01(\v2h.google.cloud.aiplatform.v1beta1.StudySpec.ParameterSpec.ConditionalParameterSpec.DiscreteValueConditionH\x00R\x14parentDiscreteValues\x12\x91\x01\n" +
 	"\x11parent_int_values\x18\x03 \x01(\v2c.google.cloud.aiplatform.v1beta1.StudySpec.ParameterSpec.ConditionalParameterSpec.IntValueConditionH\x00R\x0fparentIntValues\x12\xa9\x01\n" +
-	"\x19parent_categorical_values\x18\x04 \x01(\v2k.google.cloud.aiplatform.v1beta1.StudySpec.ParameterSpec.ConditionalParameterSpec.CategoricalValueConditionH\x00R\x17parentCategoricalValues\x12d\n" +
-	"\x0eparameter_spec\x18\x01 \x01(\v28.google.cloud.aiplatform.v1beta1.StudySpec.ParameterSpecB\x03\xe0A\x02R\rparameterSpec\x1a5\n" +
-	"\x16DiscreteValueCondition\x12\x1b\n" +
-	"\x06values\x18\x01 \x03(\x01B\x03\xe0A\x02R\x06values\x1a0\n" +
-	"\x11IntValueCondition\x12\x1b\n" +
-	"\x06values\x18\x01 \x03(\x03B\x03\xe0A\x02R\x06values\x1a8\n" +
-	"\x19CategoricalValueCondition\x12\x1b\n" +
-	"\x06values\x18\x01 \x03(\tB\x03\xe0A\x02R\x06valuesB\x18\n" +
+	"\x19parent_categorical_values\x18\x04 \x01(\v2k.google.cloud.aiplatform.v1beta1.StudySpec.ParameterSpec.ConditionalParameterSpec.CategoricalValueConditionH\x00R\x17parentCategoricalValues\x12e\n" +
+	"\x0eparameter_spec\x18\x01 \x01(\v28.google.cloud.aiplatform.v1beta1.StudySpec.ParameterSpecB\x04\xe2A\x01\x02R\rparameterSpec\x1a6\n" +
+	"\x16DiscreteValueCondition\x12\x1c\n" +
+	"\x06values\x18\x01 \x03(\x01B\x04\xe2A\x01\x02R\x06values\x1a1\n" +
+	"\x11IntValueCondition\x12\x1c\n" +
+	"\x06values\x18\x01 \x03(\x03B\x04\xe2A\x01\x02R\x06values\x1a9\n" +
+	"\x19CategoricalValueCondition\x12\x1c\n" +
+	"\x06values\x18\x01 \x03(\tB\x04\xe2A\x01\x02R\x06valuesB\x18\n" +
 	"\x16parent_value_condition\"n\n" +
 	"\tScaleType\x12\x1a\n" +
 	"\x16SCALE_TYPE_UNSPECIFIED\x10\x00\x12\x15\n" +
@@ -2747,10 +2746,10 @@ const file_google_cloud_aiplatform_v1beta1_study_proto_rawDesc = "" +
 	"\x14autoregressive_order\x18\x03 \x01(\x03R\x13autoregressiveOrder\x12?\n" +
 	"\x1clearning_rate_parameter_name\x18\x04 \x01(\tR\x19learningRateParameterName\x12\x1f\n" +
 	"\vuse_seconds\x18\x05 \x01(\bR\n" +
-	"useSeconds:\x02\x18\x01\x1a\x85\x01\n" +
+	"useSeconds:\x02\x18\x01\x1a\x86\x01\n" +
 	"\x16TransferLearningConfig\x12:\n" +
-	"\x19disable_transfer_learning\x18\x01 \x01(\bR\x17disableTransferLearning\x12/\n" +
-	"\x11prior_study_names\x18\x02 \x03(\tB\x03\xe0A\x03R\x0fpriorStudyNames\x1a\xf6\x04\n" +
+	"\x19disable_transfer_learning\x18\x01 \x01(\bR\x17disableTransferLearning\x120\n" +
+	"\x11prior_study_names\x18\x02 \x03(\tB\x04\xe2A\x01\x03R\x0fpriorStudyNames\x1a\xf6\x04\n" +
 	"\x13StudyStoppingConfig\x12D\n" +
 	"\x10should_stop_asap\x18\x01 \x01(\v2\x1a.google.protobuf.BoolValueR\x0eshouldStopAsap\x12r\n" +
 	"\x1aminimum_runtime_constraint\x18\x02 \x01(\v24.google.cloud.aiplatform.v1beta1.StudyTimeConstraintR\x18minimumRuntimeConstraint\x12r\n" +
@@ -2772,15 +2771,15 @@ const file_google_cloud_aiplatform_v1beta1_study_proto_rawDesc = "" +
 	"\x10LAST_MEASUREMENT\x10\x01\x12\x14\n" +
 	"\x10BEST_MEASUREMENT\x10\x02B\x19\n" +
 	"\x17automated_stopping_specB\x18\n" +
-	"\x16_study_stopping_config\"\x97\x02\n" +
-	"\vMeasurement\x12I\n" +
-	"\x10elapsed_duration\x18\x01 \x01(\v2\x19.google.protobuf.DurationB\x03\xe0A\x03R\x0felapsedDuration\x12\"\n" +
+	"\x16_study_stopping_config\"\x9c\x02\n" +
+	"\vMeasurement\x12J\n" +
+	"\x10elapsed_duration\x18\x01 \x01(\v2\x19.google.protobuf.DurationB\x04\xe2A\x01\x03R\x0felapsedDuration\x12#\n" +
 	"\n" +
-	"step_count\x18\x02 \x01(\x03B\x03\xe0A\x03R\tstepCount\x12R\n" +
-	"\ametrics\x18\x03 \x03(\v23.google.cloud.aiplatform.v1beta1.Measurement.MetricB\x03\xe0A\x03R\ametrics\x1aE\n" +
-	"\x06Metric\x12 \n" +
-	"\tmetric_id\x18\x01 \x01(\tB\x03\xe0A\x03R\bmetricId\x12\x19\n" +
-	"\x05value\x18\x02 \x01(\x01B\x03\xe0A\x03R\x05valueB\xe1\x01\n" +
+	"step_count\x18\x02 \x01(\x03B\x04\xe2A\x01\x03R\tstepCount\x12S\n" +
+	"\ametrics\x18\x03 \x03(\v23.google.cloud.aiplatform.v1beta1.Measurement.MetricB\x04\xe2A\x01\x03R\ametrics\x1aG\n" +
+	"\x06Metric\x12!\n" +
+	"\tmetric_id\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\bmetricId\x12\x1a\n" +
+	"\x05value\x18\x02 \x01(\x01B\x04\xe2A\x01\x03R\x05valueB\xe1\x01\n" +
 	"#com.google.cloud.aiplatform.v1beta1B\n" +
 	"StudyProtoP\x01ZCcloud.google.com/go/aiplatform/apiv1beta1/aiplatformpb;aiplatformpb\xaa\x02\x1fGoogle.Cloud.AIPlatform.V1Beta1\xca\x02\x1fGoogle\\Cloud\\AIPlatform\\V1beta1\xea\x02\"Google::Cloud::AIPlatform::V1beta1b\x06proto3"
 

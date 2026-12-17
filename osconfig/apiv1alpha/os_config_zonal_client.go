@@ -844,11 +844,11 @@ func NewOsConfigZonalRESTClient(ctx context.Context, opts ...option.ClientOption
 		return nil, err
 	}
 
-	callOpts := defaultOsConfigZonalRESTCallOptions()
+	client := OsConfigZonalClient{CallOptions: defaultOsConfigZonalRESTCallOptions()}
 	c := &osConfigZonalRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -865,20 +865,20 @@ func NewOsConfigZonalRESTClient(ctx context.Context, opts ...option.ClientOption
 			}),
 		)
 
-		callOpts.CreateOSPolicyAssignment = append(callOpts.CreateOSPolicyAssignment, gax.WithClientMetrics(metrics))
-		callOpts.UpdateOSPolicyAssignment = append(callOpts.UpdateOSPolicyAssignment, gax.WithClientMetrics(metrics))
-		callOpts.GetOSPolicyAssignment = append(callOpts.GetOSPolicyAssignment, gax.WithClientMetrics(metrics))
-		callOpts.ListOSPolicyAssignments = append(callOpts.ListOSPolicyAssignments, gax.WithClientMetrics(metrics))
-		callOpts.ListOSPolicyAssignmentRevisions = append(callOpts.ListOSPolicyAssignmentRevisions, gax.WithClientMetrics(metrics))
-		callOpts.DeleteOSPolicyAssignment = append(callOpts.DeleteOSPolicyAssignment, gax.WithClientMetrics(metrics))
-		callOpts.GetInstanceOSPoliciesCompliance = append(callOpts.GetInstanceOSPoliciesCompliance, gax.WithClientMetrics(metrics))
-		callOpts.ListInstanceOSPoliciesCompliances = append(callOpts.ListInstanceOSPoliciesCompliances, gax.WithClientMetrics(metrics))
-		callOpts.GetOSPolicyAssignmentReport = append(callOpts.GetOSPolicyAssignmentReport, gax.WithClientMetrics(metrics))
-		callOpts.ListOSPolicyAssignmentReports = append(callOpts.ListOSPolicyAssignmentReports, gax.WithClientMetrics(metrics))
-		callOpts.GetInventory = append(callOpts.GetInventory, gax.WithClientMetrics(metrics))
-		callOpts.ListInventories = append(callOpts.ListInventories, gax.WithClientMetrics(metrics))
-		callOpts.GetVulnerabilityReport = append(callOpts.GetVulnerabilityReport, gax.WithClientMetrics(metrics))
-		callOpts.ListVulnerabilityReports = append(callOpts.ListVulnerabilityReports, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateOSPolicyAssignment = append(client.CallOptions.CreateOSPolicyAssignment, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateOSPolicyAssignment = append(client.CallOptions.UpdateOSPolicyAssignment, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOSPolicyAssignment = append(client.CallOptions.GetOSPolicyAssignment, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOSPolicyAssignments = append(client.CallOptions.ListOSPolicyAssignments, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOSPolicyAssignmentRevisions = append(client.CallOptions.ListOSPolicyAssignmentRevisions, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteOSPolicyAssignment = append(client.CallOptions.DeleteOSPolicyAssignment, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetInstanceOSPoliciesCompliance = append(client.CallOptions.GetInstanceOSPoliciesCompliance, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListInstanceOSPoliciesCompliances = append(client.CallOptions.ListInstanceOSPoliciesCompliances, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOSPolicyAssignmentReport = append(client.CallOptions.GetOSPolicyAssignmentReport, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOSPolicyAssignmentReports = append(client.CallOptions.ListOSPolicyAssignmentReports, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetInventory = append(client.CallOptions.GetInventory, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListInventories = append(client.CallOptions.ListInventories, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetVulnerabilityReport = append(client.CallOptions.GetVulnerabilityReport, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListVulnerabilityReports = append(client.CallOptions.ListVulnerabilityReports, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -891,20 +891,20 @@ func NewOsConfigZonalRESTClient(ctx context.Context, opts ...option.ClientOption
 			}),
 		)
 
-		callOpts.CreateOSPolicyAssignment = append(callOpts.CreateOSPolicyAssignment, gax.WithClientTracing(tracing))
-		callOpts.UpdateOSPolicyAssignment = append(callOpts.UpdateOSPolicyAssignment, gax.WithClientTracing(tracing))
-		callOpts.GetOSPolicyAssignment = append(callOpts.GetOSPolicyAssignment, gax.WithClientTracing(tracing))
-		callOpts.ListOSPolicyAssignments = append(callOpts.ListOSPolicyAssignments, gax.WithClientTracing(tracing))
-		callOpts.ListOSPolicyAssignmentRevisions = append(callOpts.ListOSPolicyAssignmentRevisions, gax.WithClientTracing(tracing))
-		callOpts.DeleteOSPolicyAssignment = append(callOpts.DeleteOSPolicyAssignment, gax.WithClientTracing(tracing))
-		callOpts.GetInstanceOSPoliciesCompliance = append(callOpts.GetInstanceOSPoliciesCompliance, gax.WithClientTracing(tracing))
-		callOpts.ListInstanceOSPoliciesCompliances = append(callOpts.ListInstanceOSPoliciesCompliances, gax.WithClientTracing(tracing))
-		callOpts.GetOSPolicyAssignmentReport = append(callOpts.GetOSPolicyAssignmentReport, gax.WithClientTracing(tracing))
-		callOpts.ListOSPolicyAssignmentReports = append(callOpts.ListOSPolicyAssignmentReports, gax.WithClientTracing(tracing))
-		callOpts.GetInventory = append(callOpts.GetInventory, gax.WithClientTracing(tracing))
-		callOpts.ListInventories = append(callOpts.ListInventories, gax.WithClientTracing(tracing))
-		callOpts.GetVulnerabilityReport = append(callOpts.GetVulnerabilityReport, gax.WithClientTracing(tracing))
-		callOpts.ListVulnerabilityReports = append(callOpts.ListVulnerabilityReports, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateOSPolicyAssignment = append(client.CallOptions.CreateOSPolicyAssignment, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateOSPolicyAssignment = append(client.CallOptions.UpdateOSPolicyAssignment, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOSPolicyAssignment = append(client.CallOptions.GetOSPolicyAssignment, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOSPolicyAssignments = append(client.CallOptions.ListOSPolicyAssignments, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOSPolicyAssignmentRevisions = append(client.CallOptions.ListOSPolicyAssignmentRevisions, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOSPolicyAssignment = append(client.CallOptions.DeleteOSPolicyAssignment, gax.WithClientTracing(tracing))
+		client.CallOptions.GetInstanceOSPoliciesCompliance = append(client.CallOptions.GetInstanceOSPoliciesCompliance, gax.WithClientTracing(tracing))
+		client.CallOptions.ListInstanceOSPoliciesCompliances = append(client.CallOptions.ListInstanceOSPoliciesCompliances, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOSPolicyAssignmentReport = append(client.CallOptions.GetOSPolicyAssignmentReport, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOSPolicyAssignmentReports = append(client.CallOptions.ListOSPolicyAssignmentReports, gax.WithClientTracing(tracing))
+		client.CallOptions.GetInventory = append(client.CallOptions.GetInventory, gax.WithClientTracing(tracing))
+		client.CallOptions.ListInventories = append(client.CallOptions.ListInventories, gax.WithClientTracing(tracing))
+		client.CallOptions.GetVulnerabilityReport = append(client.CallOptions.GetVulnerabilityReport, gax.WithClientTracing(tracing))
+		client.CallOptions.ListVulnerabilityReports = append(client.CallOptions.ListVulnerabilityReports, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -918,20 +918,20 @@ func NewOsConfigZonalRESTClient(ctx context.Context, opts ...option.ClientOption
 			}),
 		)
 
-		callOpts.CreateOSPolicyAssignment = append(callOpts.CreateOSPolicyAssignment, gax.WithClientLogging(logging))
-		callOpts.UpdateOSPolicyAssignment = append(callOpts.UpdateOSPolicyAssignment, gax.WithClientLogging(logging))
-		callOpts.GetOSPolicyAssignment = append(callOpts.GetOSPolicyAssignment, gax.WithClientLogging(logging))
-		callOpts.ListOSPolicyAssignments = append(callOpts.ListOSPolicyAssignments, gax.WithClientLogging(logging))
-		callOpts.ListOSPolicyAssignmentRevisions = append(callOpts.ListOSPolicyAssignmentRevisions, gax.WithClientLogging(logging))
-		callOpts.DeleteOSPolicyAssignment = append(callOpts.DeleteOSPolicyAssignment, gax.WithClientLogging(logging))
-		callOpts.GetInstanceOSPoliciesCompliance = append(callOpts.GetInstanceOSPoliciesCompliance, gax.WithClientLogging(logging))
-		callOpts.ListInstanceOSPoliciesCompliances = append(callOpts.ListInstanceOSPoliciesCompliances, gax.WithClientLogging(logging))
-		callOpts.GetOSPolicyAssignmentReport = append(callOpts.GetOSPolicyAssignmentReport, gax.WithClientLogging(logging))
-		callOpts.ListOSPolicyAssignmentReports = append(callOpts.ListOSPolicyAssignmentReports, gax.WithClientLogging(logging))
-		callOpts.GetInventory = append(callOpts.GetInventory, gax.WithClientLogging(logging))
-		callOpts.ListInventories = append(callOpts.ListInventories, gax.WithClientLogging(logging))
-		callOpts.GetVulnerabilityReport = append(callOpts.GetVulnerabilityReport, gax.WithClientLogging(logging))
-		callOpts.ListVulnerabilityReports = append(callOpts.ListVulnerabilityReports, gax.WithClientLogging(logging))
+		client.CallOptions.CreateOSPolicyAssignment = append(client.CallOptions.CreateOSPolicyAssignment, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateOSPolicyAssignment = append(client.CallOptions.UpdateOSPolicyAssignment, gax.WithClientLogging(logging))
+		client.CallOptions.GetOSPolicyAssignment = append(client.CallOptions.GetOSPolicyAssignment, gax.WithClientLogging(logging))
+		client.CallOptions.ListOSPolicyAssignments = append(client.CallOptions.ListOSPolicyAssignments, gax.WithClientLogging(logging))
+		client.CallOptions.ListOSPolicyAssignmentRevisions = append(client.CallOptions.ListOSPolicyAssignmentRevisions, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOSPolicyAssignment = append(client.CallOptions.DeleteOSPolicyAssignment, gax.WithClientLogging(logging))
+		client.CallOptions.GetInstanceOSPoliciesCompliance = append(client.CallOptions.GetInstanceOSPoliciesCompliance, gax.WithClientLogging(logging))
+		client.CallOptions.ListInstanceOSPoliciesCompliances = append(client.CallOptions.ListInstanceOSPoliciesCompliances, gax.WithClientLogging(logging))
+		client.CallOptions.GetOSPolicyAssignmentReport = append(client.CallOptions.GetOSPolicyAssignmentReport, gax.WithClientLogging(logging))
+		client.CallOptions.ListOSPolicyAssignmentReports = append(client.CallOptions.ListOSPolicyAssignmentReports, gax.WithClientLogging(logging))
+		client.CallOptions.GetInventory = append(client.CallOptions.GetInventory, gax.WithClientLogging(logging))
+		client.CallOptions.ListInventories = append(client.CallOptions.ListInventories, gax.WithClientLogging(logging))
+		client.CallOptions.GetVulnerabilityReport = append(client.CallOptions.GetVulnerabilityReport, gax.WithClientLogging(logging))
+		client.CallOptions.ListVulnerabilityReports = append(client.CallOptions.ListVulnerabilityReports, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
@@ -945,7 +945,8 @@ func NewOsConfigZonalRESTClient(ctx context.Context, opts ...option.ClientOption
 	}
 	c.LROClient = &opClient
 
-	return &OsConfigZonalClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultOsConfigZonalRESTClientOptions() []option.ClientOption {
@@ -1509,6 +1510,7 @@ func (c *osConfigZonalRESTClient) CreateOSPolicyAssignment(ctx context.Context, 
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.osconfig.v1alpha.OsConfigZonalService/CreateOSPolicyAssignment")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{parent=projects/*/locations/*}/osPolicyAssignments")
 	}
+	opts = append((*c.CallOptions).CreateOSPolicyAssignment[0:len((*c.CallOptions).CreateOSPolicyAssignment):len((*c.CallOptions).CreateOSPolicyAssignment)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1597,6 +1599,7 @@ func (c *osConfigZonalRESTClient) UpdateOSPolicyAssignment(ctx context.Context, 
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.osconfig.v1alpha.OsConfigZonalService/UpdateOSPolicyAssignment")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{os_policy_assignment.name=projects/*/locations/*/osPolicyAssignments/*}")
 	}
+	opts = append((*c.CallOptions).UpdateOSPolicyAssignment[0:len((*c.CallOptions).UpdateOSPolicyAssignment):len((*c.CallOptions).UpdateOSPolicyAssignment)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1702,6 +1705,11 @@ func (c *osConfigZonalRESTClient) GetOSPolicyAssignment(ctx context.Context, req
 //
 // For each OS policy assignment, the latest revision is returned.
 func (c *osConfigZonalRESTClient) ListOSPolicyAssignments(ctx context.Context, req *osconfigpb.ListOSPolicyAssignmentsRequest, opts ...gax.CallOption) *OSPolicyAssignmentIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.osconfig.v1alpha.OsConfigZonalService/ListOSPolicyAssignments")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{parent=projects/*/locations/*}/osPolicyAssignments")
+	}
+	opts = append((*c.CallOptions).ListOSPolicyAssignments[0:len((*c.CallOptions).ListOSPolicyAssignments):len((*c.CallOptions).ListOSPolicyAssignments)], opts...)
 	it := &OSPolicyAssignmentIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1738,7 +1746,10 @@ func (c *osConfigZonalRESTClient) ListOSPolicyAssignments(ctx context.Context, r
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1748,6 +1759,7 @@ func (c *osConfigZonalRESTClient) ListOSPolicyAssignments(ctx context.Context, r
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOSPolicyAssignments")
@@ -1785,6 +1797,11 @@ func (c *osConfigZonalRESTClient) ListOSPolicyAssignments(ctx context.Context, r
 
 // ListOSPolicyAssignmentRevisions list the OS policy assignment revisions for a given OS policy assignment.
 func (c *osConfigZonalRESTClient) ListOSPolicyAssignmentRevisions(ctx context.Context, req *osconfigpb.ListOSPolicyAssignmentRevisionsRequest, opts ...gax.CallOption) *OSPolicyAssignmentIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.osconfig.v1alpha.OsConfigZonalService/ListOSPolicyAssignmentRevisions")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{name=projects/*/locations/*/osPolicyAssignments/*}:listRevisions")
+	}
+	opts = append((*c.CallOptions).ListOSPolicyAssignmentRevisions[0:len((*c.CallOptions).ListOSPolicyAssignmentRevisions):len((*c.CallOptions).ListOSPolicyAssignmentRevisions)], opts...)
 	it := &OSPolicyAssignmentIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1821,7 +1838,10 @@ func (c *osConfigZonalRESTClient) ListOSPolicyAssignmentRevisions(ctx context.Co
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1831,6 +1851,7 @@ func (c *osConfigZonalRESTClient) ListOSPolicyAssignmentRevisions(ctx context.Co
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOSPolicyAssignmentRevisions")
@@ -1905,6 +1926,7 @@ func (c *osConfigZonalRESTClient) DeleteOSPolicyAssignment(ctx context.Context, 
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.osconfig.v1alpha.OsConfigZonalService/DeleteOSPolicyAssignment")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{name=projects/*/locations/*/osPolicyAssignments/*}")
 	}
+	opts = append((*c.CallOptions).DeleteOSPolicyAssignment[0:len((*c.CallOptions).DeleteOSPolicyAssignment):len((*c.CallOptions).DeleteOSPolicyAssignment)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2010,6 +2032,11 @@ func (c *osConfigZonalRESTClient) GetInstanceOSPoliciesCompliance(ctx context.Co
 //
 // Deprecated: ListInstanceOSPoliciesCompliances may be removed in a future version.
 func (c *osConfigZonalRESTClient) ListInstanceOSPoliciesCompliances(ctx context.Context, req *osconfigpb.ListInstanceOSPoliciesCompliancesRequest, opts ...gax.CallOption) *InstanceOSPoliciesComplianceIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.osconfig.v1alpha.OsConfigZonalService/ListInstanceOSPoliciesCompliances")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{parent=projects/*/locations/*}/instanceOSPoliciesCompliances")
+	}
+	opts = append((*c.CallOptions).ListInstanceOSPoliciesCompliances[0:len((*c.CallOptions).ListInstanceOSPoliciesCompliances):len((*c.CallOptions).ListInstanceOSPoliciesCompliances)], opts...)
 	it := &InstanceOSPoliciesComplianceIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2049,7 +2076,10 @@ func (c *osConfigZonalRESTClient) ListInstanceOSPoliciesCompliances(ctx context.
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2059,6 +2089,7 @@ func (c *osConfigZonalRESTClient) ListInstanceOSPoliciesCompliances(ctx context.
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListInstanceOSPoliciesCompliances")
@@ -2157,6 +2188,11 @@ func (c *osConfigZonalRESTClient) GetOSPolicyAssignmentReport(ctx context.Contex
 // ListOSPolicyAssignmentReports list OS policy asssignment reports for all Compute Engine VM instances in
 // the specified zone.
 func (c *osConfigZonalRESTClient) ListOSPolicyAssignmentReports(ctx context.Context, req *osconfigpb.ListOSPolicyAssignmentReportsRequest, opts ...gax.CallOption) *OSPolicyAssignmentReportIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.osconfig.v1alpha.OsConfigZonalService/ListOSPolicyAssignmentReports")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{parent=projects/*/locations/*/instances/*/osPolicyAssignments/*}/reports")
+	}
+	opts = append((*c.CallOptions).ListOSPolicyAssignmentReports[0:len((*c.CallOptions).ListOSPolicyAssignmentReports):len((*c.CallOptions).ListOSPolicyAssignmentReports)], opts...)
 	it := &OSPolicyAssignmentReportIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2196,7 +2232,10 @@ func (c *osConfigZonalRESTClient) ListOSPolicyAssignmentReports(ctx context.Cont
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2206,6 +2245,7 @@ func (c *osConfigZonalRESTClient) ListOSPolicyAssignmentReports(ctx context.Cont
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOSPolicyAssignmentReports")
@@ -2306,6 +2346,11 @@ func (c *osConfigZonalRESTClient) GetInventory(ctx context.Context, req *osconfi
 
 // ListInventories list inventory data for all VM instances in the specified zone.
 func (c *osConfigZonalRESTClient) ListInventories(ctx context.Context, req *osconfigpb.ListInventoriesRequest, opts ...gax.CallOption) *InventoryIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.osconfig.v1alpha.OsConfigZonalService/ListInventories")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{parent=projects/*/locations/*/instances/*}/inventories")
+	}
+	opts = append((*c.CallOptions).ListInventories[0:len((*c.CallOptions).ListInventories):len((*c.CallOptions).ListInventories)], opts...)
 	it := &InventoryIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2348,7 +2393,10 @@ func (c *osConfigZonalRESTClient) ListInventories(ctx context.Context, req *osco
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2358,6 +2406,7 @@ func (c *osConfigZonalRESTClient) ListInventories(ctx context.Context, req *osco
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListInventories")
@@ -2455,6 +2504,11 @@ func (c *osConfigZonalRESTClient) GetVulnerabilityReport(ctx context.Context, re
 
 // ListVulnerabilityReports list vulnerability reports for all VM instances in the specified zone.
 func (c *osConfigZonalRESTClient) ListVulnerabilityReports(ctx context.Context, req *osconfigpb.ListVulnerabilityReportsRequest, opts ...gax.CallOption) *VulnerabilityReportIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.osconfig.v1alpha.OsConfigZonalService/ListVulnerabilityReports")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1alpha/{parent=projects/*/locations/*/instances/*}/vulnerabilityReports")
+	}
+	opts = append((*c.CallOptions).ListVulnerabilityReports[0:len((*c.CallOptions).ListVulnerabilityReports):len((*c.CallOptions).ListVulnerabilityReports)], opts...)
 	it := &VulnerabilityReportIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2494,7 +2548,10 @@ func (c *osConfigZonalRESTClient) ListVulnerabilityReports(ctx context.Context, 
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2504,6 +2561,7 @@ func (c *osConfigZonalRESTClient) ListVulnerabilityReports(ctx context.Context, 
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListVulnerabilityReports")

@@ -334,11 +334,11 @@ func NewBlueGreenDeploymentsRESTClient(ctx context.Context, opts ...option.Clien
 		return nil, err
 	}
 
-	callOpts := defaultBlueGreenDeploymentsRESTCallOptions()
+	client := BlueGreenDeploymentsClient{CallOptions: defaultBlueGreenDeploymentsRESTCallOptions()}
 	c := &blueGreenDeploymentsRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -355,11 +355,11 @@ func NewBlueGreenDeploymentsRESTClient(ctx context.Context, opts ...option.Clien
 			}),
 		)
 
-		callOpts.CreateBlueGreenDeployment = append(callOpts.CreateBlueGreenDeployment, gax.WithClientMetrics(metrics))
-		callOpts.GetBlueGreenDeployment = append(callOpts.GetBlueGreenDeployment, gax.WithClientMetrics(metrics))
-		callOpts.SwitchoverBlueGreenDeployment = append(callOpts.SwitchoverBlueGreenDeployment, gax.WithClientMetrics(metrics))
-		callOpts.ListBlueGreenDeployments = append(callOpts.ListBlueGreenDeployments, gax.WithClientMetrics(metrics))
-		callOpts.DeleteBlueGreenDeployment = append(callOpts.DeleteBlueGreenDeployment, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateBlueGreenDeployment = append(client.CallOptions.CreateBlueGreenDeployment, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetBlueGreenDeployment = append(client.CallOptions.GetBlueGreenDeployment, gax.WithClientMetrics(metrics))
+		client.CallOptions.SwitchoverBlueGreenDeployment = append(client.CallOptions.SwitchoverBlueGreenDeployment, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListBlueGreenDeployments = append(client.CallOptions.ListBlueGreenDeployments, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteBlueGreenDeployment = append(client.CallOptions.DeleteBlueGreenDeployment, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -372,11 +372,11 @@ func NewBlueGreenDeploymentsRESTClient(ctx context.Context, opts ...option.Clien
 			}),
 		)
 
-		callOpts.CreateBlueGreenDeployment = append(callOpts.CreateBlueGreenDeployment, gax.WithClientTracing(tracing))
-		callOpts.GetBlueGreenDeployment = append(callOpts.GetBlueGreenDeployment, gax.WithClientTracing(tracing))
-		callOpts.SwitchoverBlueGreenDeployment = append(callOpts.SwitchoverBlueGreenDeployment, gax.WithClientTracing(tracing))
-		callOpts.ListBlueGreenDeployments = append(callOpts.ListBlueGreenDeployments, gax.WithClientTracing(tracing))
-		callOpts.DeleteBlueGreenDeployment = append(callOpts.DeleteBlueGreenDeployment, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateBlueGreenDeployment = append(client.CallOptions.CreateBlueGreenDeployment, gax.WithClientTracing(tracing))
+		client.CallOptions.GetBlueGreenDeployment = append(client.CallOptions.GetBlueGreenDeployment, gax.WithClientTracing(tracing))
+		client.CallOptions.SwitchoverBlueGreenDeployment = append(client.CallOptions.SwitchoverBlueGreenDeployment, gax.WithClientTracing(tracing))
+		client.CallOptions.ListBlueGreenDeployments = append(client.CallOptions.ListBlueGreenDeployments, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteBlueGreenDeployment = append(client.CallOptions.DeleteBlueGreenDeployment, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -390,14 +390,15 @@ func NewBlueGreenDeploymentsRESTClient(ctx context.Context, opts ...option.Clien
 			}),
 		)
 
-		callOpts.CreateBlueGreenDeployment = append(callOpts.CreateBlueGreenDeployment, gax.WithClientLogging(logging))
-		callOpts.GetBlueGreenDeployment = append(callOpts.GetBlueGreenDeployment, gax.WithClientLogging(logging))
-		callOpts.SwitchoverBlueGreenDeployment = append(callOpts.SwitchoverBlueGreenDeployment, gax.WithClientLogging(logging))
-		callOpts.ListBlueGreenDeployments = append(callOpts.ListBlueGreenDeployments, gax.WithClientLogging(logging))
-		callOpts.DeleteBlueGreenDeployment = append(callOpts.DeleteBlueGreenDeployment, gax.WithClientLogging(logging))
+		client.CallOptions.CreateBlueGreenDeployment = append(client.CallOptions.CreateBlueGreenDeployment, gax.WithClientLogging(logging))
+		client.CallOptions.GetBlueGreenDeployment = append(client.CallOptions.GetBlueGreenDeployment, gax.WithClientLogging(logging))
+		client.CallOptions.SwitchoverBlueGreenDeployment = append(client.CallOptions.SwitchoverBlueGreenDeployment, gax.WithClientLogging(logging))
+		client.CallOptions.ListBlueGreenDeployments = append(client.CallOptions.ListBlueGreenDeployments, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteBlueGreenDeployment = append(client.CallOptions.DeleteBlueGreenDeployment, gax.WithClientLogging(logging))
 	}
 
-	return &BlueGreenDeploymentsClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultBlueGreenDeploymentsRESTClientOptions() []option.ClientOption {
@@ -767,6 +768,11 @@ func (c *blueGreenDeploymentsRESTClient) SwitchoverBlueGreenDeployment(ctx conte
 
 // ListBlueGreenDeployments lists blue-green deployments under a given project.
 func (c *blueGreenDeploymentsRESTClient) ListBlueGreenDeployments(ctx context.Context, req *sqlpb.ListBlueGreenDeploymentsRequest, opts ...gax.CallOption) *BlueGreenDeploymentIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.sql.v1.BlueGreenDeploymentsService/ListBlueGreenDeployments")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/blueGreenDeployments")
+	}
+	opts = append((*c.CallOptions).ListBlueGreenDeployments[0:len((*c.CallOptions).ListBlueGreenDeployments):len((*c.CallOptions).ListBlueGreenDeployments)], opts...)
 	it := &BlueGreenDeploymentIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -809,7 +815,10 @@ func (c *blueGreenDeploymentsRESTClient) ListBlueGreenDeployments(ctx context.Co
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -819,6 +828,7 @@ func (c *blueGreenDeploymentsRESTClient) ListBlueGreenDeployments(ctx context.Co
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListBlueGreenDeployments")

@@ -1265,11 +1265,11 @@ func NewInstanceAdminRESTClient(ctx context.Context, opts ...option.ClientOption
 		return nil, err
 	}
 
-	callOpts := defaultInstanceAdminRESTCallOptions()
+	client := InstanceAdminClient{CallOptions: defaultInstanceAdminRESTCallOptions()}
 	c := &instanceAdminRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -1286,31 +1286,31 @@ func NewInstanceAdminRESTClient(ctx context.Context, opts ...option.ClientOption
 			}),
 		)
 
-		callOpts.ListInstanceConfigs = append(callOpts.ListInstanceConfigs, gax.WithClientMetrics(metrics))
-		callOpts.GetInstanceConfig = append(callOpts.GetInstanceConfig, gax.WithClientMetrics(metrics))
-		callOpts.CreateInstanceConfig = append(callOpts.CreateInstanceConfig, gax.WithClientMetrics(metrics))
-		callOpts.UpdateInstanceConfig = append(callOpts.UpdateInstanceConfig, gax.WithClientMetrics(metrics))
-		callOpts.DeleteInstanceConfig = append(callOpts.DeleteInstanceConfig, gax.WithClientMetrics(metrics))
-		callOpts.ListInstanceConfigOperations = append(callOpts.ListInstanceConfigOperations, gax.WithClientMetrics(metrics))
-		callOpts.ListInstances = append(callOpts.ListInstances, gax.WithClientMetrics(metrics))
-		callOpts.ListInstancePartitions = append(callOpts.ListInstancePartitions, gax.WithClientMetrics(metrics))
-		callOpts.GetInstance = append(callOpts.GetInstance, gax.WithClientMetrics(metrics))
-		callOpts.CreateInstance = append(callOpts.CreateInstance, gax.WithClientMetrics(metrics))
-		callOpts.UpdateInstance = append(callOpts.UpdateInstance, gax.WithClientMetrics(metrics))
-		callOpts.DeleteInstance = append(callOpts.DeleteInstance, gax.WithClientMetrics(metrics))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientMetrics(metrics))
-		callOpts.GetInstancePartition = append(callOpts.GetInstancePartition, gax.WithClientMetrics(metrics))
-		callOpts.CreateInstancePartition = append(callOpts.CreateInstancePartition, gax.WithClientMetrics(metrics))
-		callOpts.DeleteInstancePartition = append(callOpts.DeleteInstancePartition, gax.WithClientMetrics(metrics))
-		callOpts.UpdateInstancePartition = append(callOpts.UpdateInstancePartition, gax.WithClientMetrics(metrics))
-		callOpts.ListInstancePartitionOperations = append(callOpts.ListInstancePartitionOperations, gax.WithClientMetrics(metrics))
-		callOpts.MoveInstance = append(callOpts.MoveInstance, gax.WithClientMetrics(metrics))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientMetrics(metrics))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListInstanceConfigs = append(client.CallOptions.ListInstanceConfigs, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetInstanceConfig = append(client.CallOptions.GetInstanceConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateInstanceConfig = append(client.CallOptions.CreateInstanceConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateInstanceConfig = append(client.CallOptions.UpdateInstanceConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteInstanceConfig = append(client.CallOptions.DeleteInstanceConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListInstanceConfigOperations = append(client.CallOptions.ListInstanceConfigOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListInstances = append(client.CallOptions.ListInstances, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListInstancePartitions = append(client.CallOptions.ListInstancePartitions, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetInstance = append(client.CallOptions.GetInstance, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateInstance = append(client.CallOptions.CreateInstance, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateInstance = append(client.CallOptions.UpdateInstance, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteInstance = append(client.CallOptions.DeleteInstance, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetInstancePartition = append(client.CallOptions.GetInstancePartition, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateInstancePartition = append(client.CallOptions.CreateInstancePartition, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteInstancePartition = append(client.CallOptions.DeleteInstancePartition, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateInstancePartition = append(client.CallOptions.UpdateInstancePartition, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListInstancePartitionOperations = append(client.CallOptions.ListInstancePartitionOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.MoveInstance = append(client.CallOptions.MoveInstance, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -1323,31 +1323,31 @@ func NewInstanceAdminRESTClient(ctx context.Context, opts ...option.ClientOption
 			}),
 		)
 
-		callOpts.ListInstanceConfigs = append(callOpts.ListInstanceConfigs, gax.WithClientTracing(tracing))
-		callOpts.GetInstanceConfig = append(callOpts.GetInstanceConfig, gax.WithClientTracing(tracing))
-		callOpts.CreateInstanceConfig = append(callOpts.CreateInstanceConfig, gax.WithClientTracing(tracing))
-		callOpts.UpdateInstanceConfig = append(callOpts.UpdateInstanceConfig, gax.WithClientTracing(tracing))
-		callOpts.DeleteInstanceConfig = append(callOpts.DeleteInstanceConfig, gax.WithClientTracing(tracing))
-		callOpts.ListInstanceConfigOperations = append(callOpts.ListInstanceConfigOperations, gax.WithClientTracing(tracing))
-		callOpts.ListInstances = append(callOpts.ListInstances, gax.WithClientTracing(tracing))
-		callOpts.ListInstancePartitions = append(callOpts.ListInstancePartitions, gax.WithClientTracing(tracing))
-		callOpts.GetInstance = append(callOpts.GetInstance, gax.WithClientTracing(tracing))
-		callOpts.CreateInstance = append(callOpts.CreateInstance, gax.WithClientTracing(tracing))
-		callOpts.UpdateInstance = append(callOpts.UpdateInstance, gax.WithClientTracing(tracing))
-		callOpts.DeleteInstance = append(callOpts.DeleteInstance, gax.WithClientTracing(tracing))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientTracing(tracing))
-		callOpts.GetInstancePartition = append(callOpts.GetInstancePartition, gax.WithClientTracing(tracing))
-		callOpts.CreateInstancePartition = append(callOpts.CreateInstancePartition, gax.WithClientTracing(tracing))
-		callOpts.DeleteInstancePartition = append(callOpts.DeleteInstancePartition, gax.WithClientTracing(tracing))
-		callOpts.UpdateInstancePartition = append(callOpts.UpdateInstancePartition, gax.WithClientTracing(tracing))
-		callOpts.ListInstancePartitionOperations = append(callOpts.ListInstancePartitionOperations, gax.WithClientTracing(tracing))
-		callOpts.MoveInstance = append(callOpts.MoveInstance, gax.WithClientTracing(tracing))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientTracing(tracing))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.ListInstanceConfigs = append(client.CallOptions.ListInstanceConfigs, gax.WithClientTracing(tracing))
+		client.CallOptions.GetInstanceConfig = append(client.CallOptions.GetInstanceConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateInstanceConfig = append(client.CallOptions.CreateInstanceConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateInstanceConfig = append(client.CallOptions.UpdateInstanceConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteInstanceConfig = append(client.CallOptions.DeleteInstanceConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.ListInstanceConfigOperations = append(client.CallOptions.ListInstanceConfigOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.ListInstances = append(client.CallOptions.ListInstances, gax.WithClientTracing(tracing))
+		client.CallOptions.ListInstancePartitions = append(client.CallOptions.ListInstancePartitions, gax.WithClientTracing(tracing))
+		client.CallOptions.GetInstance = append(client.CallOptions.GetInstance, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateInstance = append(client.CallOptions.CreateInstance, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateInstance = append(client.CallOptions.UpdateInstance, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteInstance = append(client.CallOptions.DeleteInstance, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
+		client.CallOptions.GetInstancePartition = append(client.CallOptions.GetInstancePartition, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateInstancePartition = append(client.CallOptions.CreateInstancePartition, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteInstancePartition = append(client.CallOptions.DeleteInstancePartition, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateInstancePartition = append(client.CallOptions.UpdateInstancePartition, gax.WithClientTracing(tracing))
+		client.CallOptions.ListInstancePartitionOperations = append(client.CallOptions.ListInstancePartitionOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.MoveInstance = append(client.CallOptions.MoveInstance, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -1361,31 +1361,31 @@ func NewInstanceAdminRESTClient(ctx context.Context, opts ...option.ClientOption
 			}),
 		)
 
-		callOpts.ListInstanceConfigs = append(callOpts.ListInstanceConfigs, gax.WithClientLogging(logging))
-		callOpts.GetInstanceConfig = append(callOpts.GetInstanceConfig, gax.WithClientLogging(logging))
-		callOpts.CreateInstanceConfig = append(callOpts.CreateInstanceConfig, gax.WithClientLogging(logging))
-		callOpts.UpdateInstanceConfig = append(callOpts.UpdateInstanceConfig, gax.WithClientLogging(logging))
-		callOpts.DeleteInstanceConfig = append(callOpts.DeleteInstanceConfig, gax.WithClientLogging(logging))
-		callOpts.ListInstanceConfigOperations = append(callOpts.ListInstanceConfigOperations, gax.WithClientLogging(logging))
-		callOpts.ListInstances = append(callOpts.ListInstances, gax.WithClientLogging(logging))
-		callOpts.ListInstancePartitions = append(callOpts.ListInstancePartitions, gax.WithClientLogging(logging))
-		callOpts.GetInstance = append(callOpts.GetInstance, gax.WithClientLogging(logging))
-		callOpts.CreateInstance = append(callOpts.CreateInstance, gax.WithClientLogging(logging))
-		callOpts.UpdateInstance = append(callOpts.UpdateInstance, gax.WithClientLogging(logging))
-		callOpts.DeleteInstance = append(callOpts.DeleteInstance, gax.WithClientLogging(logging))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientLogging(logging))
-		callOpts.GetInstancePartition = append(callOpts.GetInstancePartition, gax.WithClientLogging(logging))
-		callOpts.CreateInstancePartition = append(callOpts.CreateInstancePartition, gax.WithClientLogging(logging))
-		callOpts.DeleteInstancePartition = append(callOpts.DeleteInstancePartition, gax.WithClientLogging(logging))
-		callOpts.UpdateInstancePartition = append(callOpts.UpdateInstancePartition, gax.WithClientLogging(logging))
-		callOpts.ListInstancePartitionOperations = append(callOpts.ListInstancePartitionOperations, gax.WithClientLogging(logging))
-		callOpts.MoveInstance = append(callOpts.MoveInstance, gax.WithClientLogging(logging))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientLogging(logging))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
+		client.CallOptions.ListInstanceConfigs = append(client.CallOptions.ListInstanceConfigs, gax.WithClientLogging(logging))
+		client.CallOptions.GetInstanceConfig = append(client.CallOptions.GetInstanceConfig, gax.WithClientLogging(logging))
+		client.CallOptions.CreateInstanceConfig = append(client.CallOptions.CreateInstanceConfig, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateInstanceConfig = append(client.CallOptions.UpdateInstanceConfig, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteInstanceConfig = append(client.CallOptions.DeleteInstanceConfig, gax.WithClientLogging(logging))
+		client.CallOptions.ListInstanceConfigOperations = append(client.CallOptions.ListInstanceConfigOperations, gax.WithClientLogging(logging))
+		client.CallOptions.ListInstances = append(client.CallOptions.ListInstances, gax.WithClientLogging(logging))
+		client.CallOptions.ListInstancePartitions = append(client.CallOptions.ListInstancePartitions, gax.WithClientLogging(logging))
+		client.CallOptions.GetInstance = append(client.CallOptions.GetInstance, gax.WithClientLogging(logging))
+		client.CallOptions.CreateInstance = append(client.CallOptions.CreateInstance, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateInstance = append(client.CallOptions.UpdateInstance, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteInstance = append(client.CallOptions.DeleteInstance, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
+		client.CallOptions.GetInstancePartition = append(client.CallOptions.GetInstancePartition, gax.WithClientLogging(logging))
+		client.CallOptions.CreateInstancePartition = append(client.CallOptions.CreateInstancePartition, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteInstancePartition = append(client.CallOptions.DeleteInstancePartition, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateInstancePartition = append(client.CallOptions.UpdateInstancePartition, gax.WithClientLogging(logging))
+		client.CallOptions.ListInstancePartitionOperations = append(client.CallOptions.ListInstancePartitionOperations, gax.WithClientLogging(logging))
+		client.CallOptions.MoveInstance = append(client.CallOptions.MoveInstance, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
@@ -1399,7 +1399,8 @@ func NewInstanceAdminRESTClient(ctx context.Context, opts ...option.ClientOption
 	}
 	c.LROClient = &opClient
 
-	return &InstanceAdminClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultInstanceAdminRESTClientOptions() []option.ClientOption {
@@ -2159,6 +2160,11 @@ func (c *instanceAdminGRPCClient) ListOperations(ctx context.Context, req *longr
 // Returns both Google-managed configurations and user-managed
 // configurations.
 func (c *instanceAdminRESTClient) ListInstanceConfigs(ctx context.Context, req *instancepb.ListInstanceConfigsRequest, opts ...gax.CallOption) *InstanceConfigIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.spanner.admin.instance.v1.InstanceAdmin/ListInstanceConfigs")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*}/instanceConfigs")
+	}
+	opts = append((*c.CallOptions).ListInstanceConfigs[0:len((*c.CallOptions).ListInstanceConfigs):len((*c.CallOptions).ListInstanceConfigs)], opts...)
 	it := &InstanceConfigIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2195,7 +2201,10 @@ func (c *instanceAdminRESTClient) ListInstanceConfigs(ctx context.Context, req *
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2205,6 +2214,7 @@ func (c *instanceAdminRESTClient) ListInstanceConfigs(ctx context.Context, req *
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListInstanceConfigs")
@@ -2375,6 +2385,7 @@ func (c *instanceAdminRESTClient) CreateInstanceConfig(ctx context.Context, req 
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.spanner.admin.instance.v1.InstanceAdmin/CreateInstanceConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*}/instanceConfigs")
 	}
+	opts = append((*c.CallOptions).CreateInstanceConfig[0:len((*c.CallOptions).CreateInstanceConfig):len((*c.CallOptions).CreateInstanceConfig)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2494,6 +2505,7 @@ func (c *instanceAdminRESTClient) UpdateInstanceConfig(ctx context.Context, req 
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.spanner.admin.instance.v1.InstanceAdmin/UpdateInstanceConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{instance_config.name=projects/*/instanceConfigs/*}")
 	}
+	opts = append((*c.CallOptions).UpdateInstanceConfig[0:len((*c.CallOptions).UpdateInstanceConfig):len((*c.CallOptions).UpdateInstanceConfig)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2573,6 +2585,7 @@ func (c *instanceAdminRESTClient) DeleteInstanceConfig(ctx context.Context, req 
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.spanner.admin.instance.v1.InstanceAdmin/DeleteInstanceConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/instanceConfigs/*}")
 	}
+	opts = append((*c.CallOptions).DeleteInstanceConfig[0:len((*c.CallOptions).DeleteInstanceConfig):len((*c.CallOptions).DeleteInstanceConfig)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2601,6 +2614,11 @@ func (c *instanceAdminRESTClient) DeleteInstanceConfig(ctx context.Context, req 
 // operation.metadata.value.start_time in descending order starting
 // from the most recently started operation.
 func (c *instanceAdminRESTClient) ListInstanceConfigOperations(ctx context.Context, req *instancepb.ListInstanceConfigOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.spanner.admin.instance.v1.InstanceAdmin/ListInstanceConfigOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*}/instanceConfigOperations")
+	}
+	opts = append((*c.CallOptions).ListInstanceConfigOperations[0:len((*c.CallOptions).ListInstanceConfigOperations):len((*c.CallOptions).ListInstanceConfigOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2640,7 +2658,10 @@ func (c *instanceAdminRESTClient) ListInstanceConfigOperations(ctx context.Conte
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2650,6 +2671,7 @@ func (c *instanceAdminRESTClient) ListInstanceConfigOperations(ctx context.Conte
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListInstanceConfigOperations")
@@ -2687,6 +2709,11 @@ func (c *instanceAdminRESTClient) ListInstanceConfigOperations(ctx context.Conte
 
 // ListInstances lists all instances in the given project.
 func (c *instanceAdminRESTClient) ListInstances(ctx context.Context, req *instancepb.ListInstancesRequest, opts ...gax.CallOption) *InstanceIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.spanner.admin.instance.v1.InstanceAdmin/ListInstances")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*}/instances")
+	}
+	opts = append((*c.CallOptions).ListInstances[0:len((*c.CallOptions).ListInstances):len((*c.CallOptions).ListInstances)], opts...)
 	it := &InstanceIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2733,7 +2760,10 @@ func (c *instanceAdminRESTClient) ListInstances(ctx context.Context, req *instan
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2743,6 +2773,7 @@ func (c *instanceAdminRESTClient) ListInstances(ctx context.Context, req *instan
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListInstances")
@@ -2780,6 +2811,11 @@ func (c *instanceAdminRESTClient) ListInstances(ctx context.Context, req *instan
 
 // ListInstancePartitions lists all instance partitions for the given instance.
 func (c *instanceAdminRESTClient) ListInstancePartitions(ctx context.Context, req *instancepb.ListInstancePartitionsRequest, opts ...gax.CallOption) *InstancePartitionIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.spanner.admin.instance.v1.InstanceAdmin/ListInstancePartitions")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/instances/*}/instancePartitions")
+	}
+	opts = append((*c.CallOptions).ListInstancePartitions[0:len((*c.CallOptions).ListInstancePartitions):len((*c.CallOptions).ListInstancePartitions)], opts...)
 	it := &InstancePartitionIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2823,7 +2859,10 @@ func (c *instanceAdminRESTClient) ListInstancePartitions(ctx context.Context, re
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2833,6 +2872,7 @@ func (c *instanceAdminRESTClient) ListInstancePartitions(ctx context.Context, re
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListInstancePartitions")
@@ -3006,6 +3046,7 @@ func (c *instanceAdminRESTClient) CreateInstance(ctx context.Context, req *insta
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.spanner.admin.instance.v1.InstanceAdmin/CreateInstance")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*}/instances")
 	}
+	opts = append((*c.CallOptions).CreateInstance[0:len((*c.CallOptions).CreateInstance):len((*c.CallOptions).CreateInstance)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3120,6 +3161,7 @@ func (c *instanceAdminRESTClient) UpdateInstance(ctx context.Context, req *insta
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.spanner.admin.instance.v1.InstanceAdmin/UpdateInstance")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{instance.name=projects/*/instances/*}")
 	}
+	opts = append((*c.CallOptions).UpdateInstance[0:len((*c.CallOptions).UpdateInstance):len((*c.CallOptions).UpdateInstance)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3196,6 +3238,7 @@ func (c *instanceAdminRESTClient) DeleteInstance(ctx context.Context, req *insta
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.spanner.admin.instance.v1.InstanceAdmin/DeleteInstance")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/instances/*}")
 	}
+	opts = append((*c.CallOptions).DeleteInstance[0:len((*c.CallOptions).DeleteInstance):len((*c.CallOptions).DeleteInstance)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -3554,6 +3597,7 @@ func (c *instanceAdminRESTClient) CreateInstancePartition(ctx context.Context, r
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.spanner.admin.instance.v1.InstanceAdmin/CreateInstancePartition")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/instances/*}/instancePartitions")
 	}
+	opts = append((*c.CallOptions).CreateInstancePartition[0:len((*c.CallOptions).CreateInstancePartition):len((*c.CallOptions).CreateInstancePartition)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3629,6 +3673,7 @@ func (c *instanceAdminRESTClient) DeleteInstancePartition(ctx context.Context, r
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.spanner.admin.instance.v1.InstanceAdmin/DeleteInstancePartition")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/instances/*/instancePartitions/*}")
 	}
+	opts = append((*c.CallOptions).DeleteInstancePartition[0:len((*c.CallOptions).DeleteInstancePartition):len((*c.CallOptions).DeleteInstancePartition)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -3725,6 +3770,7 @@ func (c *instanceAdminRESTClient) UpdateInstancePartition(ctx context.Context, r
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.spanner.admin.instance.v1.InstanceAdmin/UpdateInstancePartition")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{instance_partition.name=projects/*/instances/*/instancePartitions/*}")
 	}
+	opts = append((*c.CallOptions).UpdateInstancePartition[0:len((*c.CallOptions).UpdateInstancePartition):len((*c.CallOptions).UpdateInstancePartition)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3778,6 +3824,11 @@ func (c *instanceAdminRESTClient) UpdateInstancePartition(ctx context.Context, r
 // permission on the resource
 // parent.
 func (c *instanceAdminRESTClient) ListInstancePartitionOperations(ctx context.Context, req *instancepb.ListInstancePartitionOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.spanner.admin.instance.v1.InstanceAdmin/ListInstancePartitionOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/instances/*}/instancePartitionOperations")
+	}
+	opts = append((*c.CallOptions).ListInstancePartitionOperations[0:len((*c.CallOptions).ListInstancePartitionOperations):len((*c.CallOptions).ListInstancePartitionOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3824,7 +3875,10 @@ func (c *instanceAdminRESTClient) ListInstancePartitionOperations(ctx context.Co
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3834,6 +3888,7 @@ func (c *instanceAdminRESTClient) ListInstancePartitionOperations(ctx context.Co
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListInstancePartitionOperations")
@@ -3974,6 +4029,7 @@ func (c *instanceAdminRESTClient) MoveInstance(ctx context.Context, req *instanc
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.spanner.admin.instance.v1.InstanceAdmin/MoveInstance")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/instances/*}:move")
 	}
+	opts = append((*c.CallOptions).MoveInstance[0:len((*c.CallOptions).MoveInstance):len((*c.CallOptions).MoveInstance)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -4040,6 +4096,7 @@ func (c *instanceAdminRESTClient) CancelOperation(ctx context.Context, req *long
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/CancelOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/instances/*/databases/*/operations/*}:cancel")
 	}
+	opts = append((*c.CallOptions).CancelOperation[0:len((*c.CallOptions).CancelOperation):len((*c.CallOptions).CancelOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -4084,6 +4141,7 @@ func (c *instanceAdminRESTClient) DeleteOperation(ctx context.Context, req *long
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/DeleteOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/instances/*/databases/*/operations/*}")
 	}
+	opts = append((*c.CallOptions).DeleteOperation[0:len((*c.CallOptions).DeleteOperation):len((*c.CallOptions).DeleteOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -4161,6 +4219,11 @@ func (c *instanceAdminRESTClient) GetOperation(ctx context.Context, req *longrun
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *instanceAdminRESTClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/instances/*/databases/*/operations}")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -4203,7 +4266,10 @@ func (c *instanceAdminRESTClient) ListOperations(ctx context.Context, req *longr
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -4213,6 +4279,7 @@ func (c *instanceAdminRESTClient) ListOperations(ctx context.Context, req *longr
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")
