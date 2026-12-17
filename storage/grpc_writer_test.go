@@ -4325,7 +4325,7 @@ func TestGRPCWriter_TerminalWriteErrorsNotRetried(t *testing.T) {
 					return tc.firstErr
 				}
 				return nil
-			}, w.writerRetryConfig(), w.settings.idempotent, withOperation("WriteObject"))
+			}, w.writerRetryConfig(), w.settings.idempotent, append([]runOption{withOperation("WriteObject")}, w.redirectRunOptions()...)...)
 			if !errors.Is(err, tc.wantErr) {
 				t.Errorf("run() error = %v, want %v", err, tc.wantErr)
 			}

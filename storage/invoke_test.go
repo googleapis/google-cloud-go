@@ -989,8 +989,10 @@ func TestInvokeWithAlwaysRetry(t *testing.T) {
 	growingBackoff := &gax.Backoff{Initial: time.Millisecond, Multiplier: 1e7, Max: time.Hour}
 	for _, tc := range []struct {
 		desc string
-		// policy is RetryAlways if unset.
-		policy RetryPolicy
+		// policy is RetryIdempotent if unset (idempotent unless nonIdempotent
+		// is true).
+		policy        RetryPolicy
+		nonIdempotent bool
 		// maxAttempts is 1 if unset.
 		maxAttempts int
 		// backoff is an hour if unset.
@@ -1035,6 +1037,24 @@ func TestInvokeWithAlwaysRetry(t *testing.T) {
 			wantCalls:     2,
 		},
 		{
+			desc:          "followed with non-idempotent RetryIdempotent",
+			policy:        RetryIdempotent,
+			nonIdempotent: true,
+			errs:          []error{errRedirect, nil},
+			wantCalls:     2,
+		},
+		{
+			desc:          "non-idempotent RetryIdempotent returns other errors as is",
+			policy:        RetryIdempotent,
+			nonIdempotent: true,
+			maxAttempts:   2,
+			backoff:       growingBackoff,
+			errs:          []error{errRedirect, errTransient, nil},
+			wantErr:       errTransient,
+			wantErrPrefix: "rpc error",
+			wantCalls:     2,
+		},
+		{
 			desc:      "backs off after consecutive retries",
 			errs:      append(slices.Repeat([]error{errRedirect}, maxAlwaysRetriesBeforeBackoff+1), nil),
 			timeout:   200 * time.Millisecond,
@@ -1074,12 +1094,9 @@ func TestInvokeWithAlwaysRetry(t *testing.T) {
 			// An hour of backoff makes the test time out if run() backs off
 			// when it should not.
 			retry := &retryConfig{
-				policy:      RetryAlways,
+				policy:      tc.policy,
 				maxAttempts: intPointer(1),
 				backoff:     &gax.Backoff{Initial: time.Hour, Max: time.Hour},
-			}
-			if tc.policy != 0 {
-				retry.policy = tc.policy
 			}
 			if tc.maxAttempts != 0 {
 				retry.maxAttempts = intPointer(tc.maxAttempts)
@@ -1106,7 +1123,7 @@ func TestInvokeWithAlwaysRetry(t *testing.T) {
 					cancel()
 				}
 				return tc.errs[calls-1]
-			}, retry, true, opts...)
+			}, retry, !tc.nonIdempotent, opts...)
 			if tc.wantErr == nil && err != nil {
 				t.Errorf("run: got %v, want nil", err)
 			}

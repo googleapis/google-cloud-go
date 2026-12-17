@@ -2373,11 +2373,10 @@ func (w *gRPCWriter) redirectRunOptions() []runOption {
 	return []runOption{withAlwaysRetry(isAppendRedirect)}
 }
 
-// isAppendRedirect reports whether err is a redirect to follow. A
-// chunkRetryDeadlineError is not followed even if it wraps a redirect, because
-// the chunk's retry budget is spent.
+// isAppendRedirect reports whether err is a redirect to follow. Terminal write
+// errors are not followed even if they wrap a redirect.
 func isAppendRedirect(err error) bool {
-	return !isChunkRetryDeadlineError(err) && errors.Is(err, bidiWriteObjectRedirectionError{})
+	return !isTerminalWriteError(err) && errors.Is(err, bidiWriteObjectRedirectionError{})
 }
 
 // pickStreamError determines the final error to be reported by prioritizing recvErr.
