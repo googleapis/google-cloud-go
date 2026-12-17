@@ -161,9 +161,11 @@ func getAtField(v reflect.Value, k string) (reflect.Value, error) {
 			return reflect.Value{}, err
 		}
 		if f, ok := fm[k]; ok {
-			if fv, err := v.FieldByIndexErr(f.Index); err == nil {
-				return fv, nil
+			fv, err := v.FieldByIndexErr(f.Index)
+			if err != nil {
+				return reflect.Value{}, err
 			}
+			return fv, nil
 		}
 
 	case reflect.Interface:
