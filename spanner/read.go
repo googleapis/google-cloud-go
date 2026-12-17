@@ -71,36 +71,6 @@ func errEarlyReadEnd() error {
 	return ToSpannerError(internalstream.ErrEarlyReadEnd)
 }
 
-// stream is the internal fault tolerant method for streaming data from Cloud
-// Spanner.
-func stream(
-	ctx context.Context,
-	logger *log.Logger,
-	meterTracerFactory *builtinMetricsTracerFactory,
-	rpc func(ct context.Context, resumeToken []byte, opts ...gax.CallOption) (streamingReceiver, error),
-	setTimestamp func(time.Time),
-	release func(error),
-	reqIDProvider requestIDHeaderProvider,
-) *RowIterator {
-	return streamWithTransactionCallbacks(
-		ctx,
-		logger,
-		meterTracerFactory,
-		rpc,
-		nil,
-		func(err error) error {
-			return err
-		},
-		nil,
-		setTimestamp,
-		release,
-		reqIDProvider,
-		true,
-		false,
-		false,
-	)
-}
-
 // streamWithTransactionCallbacks creates a RowIterator for streaming results with
 // transaction-specific callbacks for setting transaction ID, updating state, and precommit tokens.
 // With borrowRows, a client built with the spanner_vtproto build tag decodes the
@@ -109,6 +79,7 @@ func streamWithTransactionCallbacks(
 	ctx context.Context,
 	logger *log.Logger,
 	meterTracerFactory *builtinMetricsTracerFactory,
+	spanTracer otrace.Tracer,
 	rpc func(ct context.Context, resumeToken []byte, opts ...gax.CallOption) (streamingReceiver, error),
 	setTransactionID func(transactionID),
 	updateTxState func(err error) error,
@@ -122,7 +93,7 @@ func streamWithTransactionCallbacks(
 ) *RowIterator {
 	ctx, cancelCause := context.WithCancelCause(ctx)
 	cancel := func() { cancelCause(errStreamStoppedByReader) }
-	ctx, _ = startSpan(ctx, "RowIterator")
+	ctx, _ = startSpan(ctx, spanTracer, "RowIterator")
 	var vt *vtStream
 	if borrowRows {
 		vt = newVTStream()
