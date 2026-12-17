@@ -28,6 +28,7 @@ import (
 	"time"
 
 	"cloud.google.com/go/auth/internal/jwt"
+	"cloud.google.com/go/auth/internal/regionalaccessboundary"
 )
 
 var jwtJSONKey = []byte(`{
@@ -217,4 +218,90 @@ func setupFakeKey() (*rsa.PrivateKey, []byte, error) {
 		return nil, nil, err
 	}
 	return pk, bytes.Replace(jwtJSONKey, []byte(`"super secret key"`), enc, 1), nil
+}
+
+func TestHandleServiceAccount_SelfSignedRABWrapper(t *testing.T) {
+	_, jsonKey, err := setupFakeKey()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	tests := []struct {
+		name    string
+		envVal  string
+		wantRAB bool
+	}{
+		{
+			name:    "enabled with 1",
+			envVal:  "1",
+			wantRAB: true,
+		},
+		{
+			name:    "disabled with 0",
+			envVal:  "0",
+			wantRAB: false,
+		},
+		{
+			name:    "disabled when empty",
+			envVal:  "",
+			wantRAB: false,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Setenv("GOOGLE_AUTH_TRUST_BOUNDARY_ENABLED", tt.envVal)
+			tp, err := DetectDefault(&DetectOptions{
+				CredentialsJSON:  jsonKey,
+				Audience:         "audience",
+				UseSelfSignedJWT: true,
+			})
+			if err != nil {
+				t.Fatalf("DetectDefault(): %v", err)
+			}
+			tok, err := tp.Token(context.Background())
+			if err != nil {
+				t.Fatalf("Token(): %v", err)
+			}
+			rawWrapper, exists := tok.Metadata[regionalaccessboundary.ProviderKey]
+			if tt.wantRAB {
+				if !exists {
+					t.Fatalf("tok.Metadata[%q] is missing, want RAB wrapper", regionalaccessboundary.ProviderKey)
+				}
+				if _, ok := rawWrapper.(*regionalaccessboundary.DataProvider); !ok {
+					t.Errorf("Metadata[%q] = %T, want *regionalaccessboundary.DataProvider", regionalaccessboundary.ProviderKey, rawWrapper)
+				}
+			} else if exists {
+				t.Errorf("tok.Metadata[%q] is present when RAB is disabled, want raw provider", regionalaccessboundary.ProviderKey)
+			}
+		})
+	}
+}
+
+func TestHandleServiceAccount_NonGDUDoesNotMutateDetectOptions(t *testing.T) {
+	privateKey, jsonKey, err := setupFakeKey()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	opts := &DetectOptions{
+		CredentialsJSON: jsonKey,
+		Scopes:          []string{"scope1"},
+		UniverseDomain:  "example.com",
+	}
+	creds, err := DetectDefault(opts)
+	if err != nil {
+		t.Fatalf("DetectDefault(): %v", err)
+	}
+	if opts.UseSelfSignedJWT {
+		t.Errorf("opts.UseSelfSignedJWT = true, want false (caller options should not be mutated)")
+	}
+
+	tok, err := creds.Token(context.Background())
+	if err != nil {
+		t.Fatalf("Token(): %v", err)
+	}
+	if err := jwt.VerifyJWS(tok.Value, &privateKey.PublicKey); err != nil {
+		t.Errorf("jwt.VerifyJWS(): %v", err)
+	}
 }
