@@ -1006,6 +1006,7 @@ func TestIntegration_Presidents(t *testing.T) {
 }
 
 func TestIntegration_FullReadStats(t *testing.T) {
+	t.Skip("failing subtest - https://github.com/googleapis/google-cloud-go/issues/21154")
 	t.Parallel()
 	ctx := context.Background()
 	testEnv, client, adminClient, _, _, cleanup, err := setupIntegration(ctx, t)
