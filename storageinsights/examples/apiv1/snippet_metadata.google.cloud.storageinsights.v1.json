@@ -8,7 +8,7 @@
     ],
     "language": "GO",
     "name": "cloud.google.com/go/storageinsights/apiv1",
-    "version": "1.10.1"
+    "version": "1.11.0"
   },
   "snippets": [
     {
@@ -134,7 +134,7 @@
         "resultType": "*storageinsightspb.ReportConfig",
         "shortName": "CreateReportConfig"
       },
-      "description": "CreateReportConfig creates a new ReportConfig in a given project and location.",
+      "description": "CreateReportConfig creates a new inventory report configuration in a given project for a given\nlocation.",
       "file": "Client/CreateReportConfig/main.go",
       "language": "GO",
       "origin": "API_DEFINITION",
@@ -270,7 +270,7 @@
         ],
         "shortName": "DeleteReportConfig"
       },
-      "description": "DeleteReportConfig deletes a single ReportConfig.",
+      "description": "DeleteReportConfig deletes an existing inventory report configuration in a given project for a\ngiven location.",
       "file": "Client/DeleteReportConfig/main.go",
       "language": "GO",
       "origin": "API_DEFINITION",
@@ -454,7 +454,7 @@
         "resultType": "*storageinsightspb.ReportConfig",
         "shortName": "GetReportConfig"
       },
-      "description": "GetReportConfig gets details of a single ReportConfig.",
+      "description": "GetReportConfig gets the inventory report configuration in a given project for a given\nlocation.",
       "file": "Client/GetReportConfig/main.go",
       "language": "GO",
       "origin": "API_DEFINITION",
@@ -500,7 +500,7 @@
         "resultType": "*storageinsightspb.ReportDetail",
         "shortName": "GetReportDetail"
       },
-      "description": "GetReportDetail gets details of a single ReportDetail.",
+      "description": "GetReportDetail gets an existing inventory report in a given project for a given location.",
       "file": "Client/GetReportDetail/main.go",
       "language": "GO",
       "origin": "API_DEFINITION",
@@ -638,7 +638,7 @@
         "resultType": "LocationIterator",
         "shortName": "ListLocations"
       },
-      "description": "ListLocations lists information about the supported locations for this service.",
+      "description": "ListLocations lists information about the supported locations for this service.\n\nThis method lists locations based on the resource scope provided in\nthe [ListLocationsRequest.name][google.cloud.location.ListLocationsRequest.name] field: *\n**Global locations**: If `name` is empty, the method lists the\npublic locations available to all projects. * **Project-specific\nlocations**: If `name` follows the format\n`projects/{project}`, the method lists locations visible to that\nspecific project. This includes public, private, or other\nproject-specific locations enabled for the project.\n\nFor gRPC and client library implementations, the resource name is\npassed as the `name` field. For direct service calls, the resource\nname is\nincorporated into the request path based on the specific service\nimplementation and version.",
       "file": "Client/ListLocations/main.go",
       "language": "GO",
       "origin": "API_DEFINITION",
@@ -730,7 +730,7 @@
         "resultType": "ReportConfigIterator",
         "shortName": "ListReportConfigs"
       },
-      "description": "ListReportConfigs lists ReportConfigs in a given project and location.",
+      "description": "ListReportConfigs lists the inventory report configurations in a given project for a given\nlocation.",
       "file": "Client/ListReportConfigs/main.go",
       "language": "GO",
       "origin": "API_DEFINITION",
@@ -776,7 +776,7 @@
         "resultType": "ReportDetailIterator",
         "shortName": "ListReportDetails"
       },
-      "description": "ListReportDetails lists ReportDetails in a given project and location.",
+      "description": "ListReportDetails lists the inventory reports in a given project for a given location.",
       "file": "Client/ListReportDetails/main.go",
       "language": "GO",
       "origin": "API_DEFINITION",
@@ -914,7 +914,7 @@
         "resultType": "*storageinsightspb.ReportConfig",
         "shortName": "UpdateReportConfig"
       },
-      "description": "UpdateReportConfig updates the parameters of a single ReportConfig.",
+      "description": "UpdateReportConfig updates an existing inventory report configuration in a given project for a\ngiven location.",
       "file": "Client/UpdateReportConfig/main.go",
       "language": "GO",
       "origin": "API_DEFINITION",

@@ -434,8 +434,7 @@ type DenseVectorField struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Dimensionality of the vector field.
 	Dimensions int32 `protobuf:"varint,1,opt,name=dimensions,proto3" json:"dimensions,omitempty"`
-	// Optional. Configuration for generating embeddings for the vector field. If
-	// not specified, the embedding field must be populated in the DataObject.
+	// Optional. Configuration for generating embeddings for the vector field.
 	VertexEmbeddingConfig *VertexEmbeddingConfig `protobuf:"bytes,3,opt,name=vertex_embedding_config,json=vertexEmbeddingConfig,proto3" json:"vertex_embedding_config,omitempty"`
 	unknownFields         protoimpl.UnknownFields
 	sizeCache             protoimpl.SizeCache
@@ -1273,11 +1272,11 @@ type UpdateIndexRequest struct {
 	// request with non-empty values will be overwritten.
 	//
 	// The following fields support update:
-	//   - `display_name`
-	//   - `description`
-	//   - `labels`
-	//   - `dedicated_infrastructure.autoscaling_spec.min_replica_count`
-	//   - `dedicated_infrastructure.autoscaling_spec.max_replica_count`
+	//   * `display_name`
+	//   * `description`
+	//   * `labels`
+	//   * `dedicated_infrastructure.autoscaling_spec.min_replica_count`
+	//   * `dedicated_infrastructure.autoscaling_spec.max_replica_count`
 	//
 	// If `*` is provided in the `update_mask`, full replacement of mutable fields
 	// will be performed.
@@ -2731,7 +2730,7 @@ const file_google_cloud_vectorsearch_v1beta_vectorsearch_service_proto_rawDesc =
 	"\x0fFeatureNormType\x12!\n" +
 	"\x1dFEATURE_NORM_TYPE_UNSPECIFIED\x10\x00\x12\b\n" +
 	"\x04NONE\x10\x01\x12\x10\n" +
-	"\fUNIT_L2_NORM\x10\x022\xff\x15\n" +
+	"\fUNIT_L2_NORM\x10\x022\xe4\x16\n" +
 	"\x13VectorSearchService\x12\xcc\x01\n" +
 	"\x0fListCollections\x128.google.cloud.vectorsearch.v1beta.ListCollectionsRequest\x1a9.google.cloud.vectorsearch.v1beta.ListCollectionsResponse\"D\xdaA\x06parent\x82\xd3\xe4\x93\x025\x123/v1beta/{parent=projects/*/locations/*}/collections\x12\xb9\x01\n" +
 	"\rGetCollection\x126.google.cloud.vectorsearch.v1beta.GetCollectionRequest\x1a,.google.cloud.vectorsearch.v1beta.Collection\"B\xdaA\x04name\x82\xd3\xe4\x93\x025\x123/v1beta/{name=projects/*/locations/*/collections/*}\x12\xfa\x01\n" +
@@ -2756,7 +2755,7 @@ const file_google_cloud_vectorsearch_v1beta_vectorsearch_service_proto_rawDesc =
 	"\x11ImportDataObjects\x12:.google.cloud.vectorsearch.v1beta.ImportDataObjectsRequest\x1a\x1d.google.longrunning.Operation\"\x89\x01\xcaA6\n" +
 	"\x19ImportDataObjectsResponse\x12\x19ImportDataObjectsMetadata\x82\xd3\xe4\x93\x02J:\x01*\"E/v1beta/{name=projects/*/locations/*/collections/*}:importDataObjects\x12\xfa\x01\n" +
 	"\x11ExportDataObjects\x12:.google.cloud.vectorsearch.v1beta.ExportDataObjectsRequest\x1a\x1d.google.longrunning.Operation\"\x89\x01\xcaA6\n" +
-	"\x19ExportDataObjectsResponse\x12\x19ExportDataObjectsMetadata\x82\xd3\xe4\x93\x02J:\x01*\"E/v1beta/{name=projects/*/locations/*/collections/*}:exportDataObjects\x1aO\xcaA\x1bvectorsearch.googleapis.com\xd2A.https://www.googleapis.com/auth/cloud-platformB\xf8\x01\n" +
+	"\x19ExportDataObjectsResponse\x12\x19ExportDataObjectsMetadata\x82\xd3\xe4\x93\x02J:\x01*\"E/v1beta/{name=projects/*/locations/*/collections/*}:exportDataObjects\x1a\xb3\x01\xcaA\x1bvectorsearch.googleapis.com\xd2A\x91\x01https://www.googleapis.com/auth/cloud-platform,https://www.googleapis.com/auth/vectorsearch,https://www.googleapis.com/auth/vectorsearch.readonlyB\xf8\x01\n" +
 	"$com.google.cloud.vectorsearch.v1betaB\x18VectorSearchServiceProtoP\x01ZHcloud.google.com/go/vectorsearch/apiv1beta/vectorsearchpb;vectorsearchpb\xaa\x02 Google.Cloud.VectorSearch.V1Beta\xca\x02 Google\\Cloud\\VectorSearch\\V1beta\xea\x02#Google::Cloud::VectorSearch::V1betab\x06proto3"
 
 var (

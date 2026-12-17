@@ -1165,8 +1165,8 @@ type AuthzPolicy_AuthzRule_StringMatch struct {
 	//	*AuthzPolicy_AuthzRule_StringMatch_Contains
 	MatchPattern isAuthzPolicy_AuthzRule_StringMatch_MatchPattern `protobuf_oneof:"match_pattern"`
 	// If true, indicates the exact/prefix/suffix/contains matching should be
-	// case insensitive. For example, the matcher “data“ will match both
-	// input string “Data“ and “data“ if set to true.
+	// case insensitive. For example, the matcher ``data`` will match both
+	// input string ``Data`` and ``data`` if set to true.
 	IgnoreCase    bool `protobuf:"varint,5,opt,name=ignore_case,json=ignoreCase,proto3" json:"ignore_case,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1261,7 +1261,7 @@ type AuthzPolicy_AuthzRule_StringMatch_Exact struct {
 	//
 	// Examples:
 	//
-	// * “abc“ only matches the value “abc“.
+	// * ``abc`` only matches the value ``abc``.
 	Exact string `protobuf:"bytes,1,opt,name=exact,proto3,oneof"`
 }
 
@@ -1271,7 +1271,7 @@ type AuthzPolicy_AuthzRule_StringMatch_Prefix struct {
 	//
 	// Examples:
 	//
-	// * “abc“ matches the value “abc.xyz“
+	// * ``abc`` matches the value ``abc.xyz``
 	Prefix string `protobuf:"bytes,2,opt,name=prefix,proto3,oneof"`
 }
 
@@ -1281,7 +1281,7 @@ type AuthzPolicy_AuthzRule_StringMatch_Suffix struct {
 	//
 	// Examples:
 	//
-	// * “abc“ matches the value “xyz.abc“
+	// * ``abc`` matches the value ``xyz.abc``
 	Suffix string `protobuf:"bytes,3,opt,name=suffix,proto3,oneof"`
 }
 
@@ -1291,7 +1291,7 @@ type AuthzPolicy_AuthzRule_StringMatch_Contains struct {
 	//
 	// Examples:
 	//
-	// * “abc“ matches the value “xyz.abc.def“
+	// * ``abc`` matches the value ``xyz.abc.def``
 	Contains string `protobuf:"bytes,4,opt,name=contains,proto3,oneof"`
 }
 
@@ -1955,13 +1955,12 @@ type AuthzPolicy_AuthzRule_To_RequestOperation_MCPMethod struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The MCP method to match against. Allowed values are as
 	// follows:
-	//  1. `tools`, `prompts`, `resources` - these will match against all
-	//     sub methods under the respective methods.
-	//  2. `prompts/list`, `tools/list`, `resources/list`,
-	//     `resources/templates/list`
-	//  3. `prompts/get`, `tools/call`, `resources/subscribe`,
-	//     `resources/unsubscribe`, `resources/read`
-	//
+	// 1. `tools`, `prompts`, `resources` - these will match against all
+	//    sub methods under the respective methods.
+	// 2. `prompts/list`, `tools/list`, `resources/list`,
+	//    `resources/templates/list`
+	// 3. `prompts/get`, `tools/call`, `resources/subscribe`,
+	//    `resources/unsubscribe`, `resources/read`
 	// Params cannot be specified for categories 1 and 2.
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Optional. A list of MCP method parameters to match against. The

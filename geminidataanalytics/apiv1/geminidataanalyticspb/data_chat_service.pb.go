@@ -285,8 +285,8 @@ type ListMessagesRequest struct {
 	// syntax.
 	//
 	// ListMessages allows filtering by:
-	//   - create_time (e.g., `createTime > "2025-01-28T06:51:56-08:00"`)
-	//   - update_time
+	//  * create_time (e.g., `createTime > "2025-01-28T06:51:56-08:00"`)
+	//  * update_time
 	Filter string `protobuf:"bytes,5,opt,name=filter,proto3" json:"filter,omitempty"`
 	// Optional. If true, the wait for in-flight writes on the most recent turn is
 	// skipped. By default ListMessages waits for those writes to become durable

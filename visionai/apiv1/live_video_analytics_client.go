@@ -800,7 +800,11 @@ func NewLiveVideoAnalyticsClient(ctx context.Context, opts ...option.ClientOptio
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -882,11 +886,11 @@ func NewLiveVideoAnalyticsRESTClient(ctx context.Context, opts ...option.ClientO
 		return nil, err
 	}
 
-	callOpts := defaultLiveVideoAnalyticsRESTCallOptions()
+	client := LiveVideoAnalyticsClient{CallOptions: defaultLiveVideoAnalyticsRESTCallOptions()}
 	c := &liveVideoAnalyticsRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -903,30 +907,30 @@ func NewLiveVideoAnalyticsRESTClient(ctx context.Context, opts ...option.ClientO
 			}),
 		)
 
-		callOpts.ListPublicOperators = append(callOpts.ListPublicOperators, gax.WithClientMetrics(metrics))
-		callOpts.ResolveOperatorInfo = append(callOpts.ResolveOperatorInfo, gax.WithClientMetrics(metrics))
-		callOpts.ListOperators = append(callOpts.ListOperators, gax.WithClientMetrics(metrics))
-		callOpts.GetOperator = append(callOpts.GetOperator, gax.WithClientMetrics(metrics))
-		callOpts.CreateOperator = append(callOpts.CreateOperator, gax.WithClientMetrics(metrics))
-		callOpts.UpdateOperator = append(callOpts.UpdateOperator, gax.WithClientMetrics(metrics))
-		callOpts.DeleteOperator = append(callOpts.DeleteOperator, gax.WithClientMetrics(metrics))
-		callOpts.ListAnalyses = append(callOpts.ListAnalyses, gax.WithClientMetrics(metrics))
-		callOpts.GetAnalysis = append(callOpts.GetAnalysis, gax.WithClientMetrics(metrics))
-		callOpts.CreateAnalysis = append(callOpts.CreateAnalysis, gax.WithClientMetrics(metrics))
-		callOpts.UpdateAnalysis = append(callOpts.UpdateAnalysis, gax.WithClientMetrics(metrics))
-		callOpts.DeleteAnalysis = append(callOpts.DeleteAnalysis, gax.WithClientMetrics(metrics))
-		callOpts.ListProcesses = append(callOpts.ListProcesses, gax.WithClientMetrics(metrics))
-		callOpts.GetProcess = append(callOpts.GetProcess, gax.WithClientMetrics(metrics))
-		callOpts.CreateProcess = append(callOpts.CreateProcess, gax.WithClientMetrics(metrics))
-		callOpts.UpdateProcess = append(callOpts.UpdateProcess, gax.WithClientMetrics(metrics))
-		callOpts.DeleteProcess = append(callOpts.DeleteProcess, gax.WithClientMetrics(metrics))
-		callOpts.BatchRunProcess = append(callOpts.BatchRunProcess, gax.WithClientMetrics(metrics))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientMetrics(metrics))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientMetrics(metrics))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientMetrics(metrics))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListPublicOperators = append(client.CallOptions.ListPublicOperators, gax.WithClientMetrics(metrics))
+		client.CallOptions.ResolveOperatorInfo = append(client.CallOptions.ResolveOperatorInfo, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperators = append(client.CallOptions.ListOperators, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperator = append(client.CallOptions.GetOperator, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateOperator = append(client.CallOptions.CreateOperator, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateOperator = append(client.CallOptions.UpdateOperator, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteOperator = append(client.CallOptions.DeleteOperator, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListAnalyses = append(client.CallOptions.ListAnalyses, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetAnalysis = append(client.CallOptions.GetAnalysis, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateAnalysis = append(client.CallOptions.CreateAnalysis, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateAnalysis = append(client.CallOptions.UpdateAnalysis, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteAnalysis = append(client.CallOptions.DeleteAnalysis, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListProcesses = append(client.CallOptions.ListProcesses, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetProcess = append(client.CallOptions.GetProcess, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateProcess = append(client.CallOptions.CreateProcess, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateProcess = append(client.CallOptions.UpdateProcess, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteProcess = append(client.CallOptions.DeleteProcess, gax.WithClientMetrics(metrics))
+		client.CallOptions.BatchRunProcess = append(client.CallOptions.BatchRunProcess, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -939,30 +943,30 @@ func NewLiveVideoAnalyticsRESTClient(ctx context.Context, opts ...option.ClientO
 			}),
 		)
 
-		callOpts.ListPublicOperators = append(callOpts.ListPublicOperators, gax.WithClientTracing(tracing))
-		callOpts.ResolveOperatorInfo = append(callOpts.ResolveOperatorInfo, gax.WithClientTracing(tracing))
-		callOpts.ListOperators = append(callOpts.ListOperators, gax.WithClientTracing(tracing))
-		callOpts.GetOperator = append(callOpts.GetOperator, gax.WithClientTracing(tracing))
-		callOpts.CreateOperator = append(callOpts.CreateOperator, gax.WithClientTracing(tracing))
-		callOpts.UpdateOperator = append(callOpts.UpdateOperator, gax.WithClientTracing(tracing))
-		callOpts.DeleteOperator = append(callOpts.DeleteOperator, gax.WithClientTracing(tracing))
-		callOpts.ListAnalyses = append(callOpts.ListAnalyses, gax.WithClientTracing(tracing))
-		callOpts.GetAnalysis = append(callOpts.GetAnalysis, gax.WithClientTracing(tracing))
-		callOpts.CreateAnalysis = append(callOpts.CreateAnalysis, gax.WithClientTracing(tracing))
-		callOpts.UpdateAnalysis = append(callOpts.UpdateAnalysis, gax.WithClientTracing(tracing))
-		callOpts.DeleteAnalysis = append(callOpts.DeleteAnalysis, gax.WithClientTracing(tracing))
-		callOpts.ListProcesses = append(callOpts.ListProcesses, gax.WithClientTracing(tracing))
-		callOpts.GetProcess = append(callOpts.GetProcess, gax.WithClientTracing(tracing))
-		callOpts.CreateProcess = append(callOpts.CreateProcess, gax.WithClientTracing(tracing))
-		callOpts.UpdateProcess = append(callOpts.UpdateProcess, gax.WithClientTracing(tracing))
-		callOpts.DeleteProcess = append(callOpts.DeleteProcess, gax.WithClientTracing(tracing))
-		callOpts.BatchRunProcess = append(callOpts.BatchRunProcess, gax.WithClientTracing(tracing))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientTracing(tracing))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientTracing(tracing))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientTracing(tracing))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.ListPublicOperators = append(client.CallOptions.ListPublicOperators, gax.WithClientTracing(tracing))
+		client.CallOptions.ResolveOperatorInfo = append(client.CallOptions.ResolveOperatorInfo, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperators = append(client.CallOptions.ListOperators, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperator = append(client.CallOptions.GetOperator, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateOperator = append(client.CallOptions.CreateOperator, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateOperator = append(client.CallOptions.UpdateOperator, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperator = append(client.CallOptions.DeleteOperator, gax.WithClientTracing(tracing))
+		client.CallOptions.ListAnalyses = append(client.CallOptions.ListAnalyses, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAnalysis = append(client.CallOptions.GetAnalysis, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateAnalysis = append(client.CallOptions.CreateAnalysis, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateAnalysis = append(client.CallOptions.UpdateAnalysis, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteAnalysis = append(client.CallOptions.DeleteAnalysis, gax.WithClientTracing(tracing))
+		client.CallOptions.ListProcesses = append(client.CallOptions.ListProcesses, gax.WithClientTracing(tracing))
+		client.CallOptions.GetProcess = append(client.CallOptions.GetProcess, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateProcess = append(client.CallOptions.CreateProcess, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateProcess = append(client.CallOptions.UpdateProcess, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteProcess = append(client.CallOptions.DeleteProcess, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchRunProcess = append(client.CallOptions.BatchRunProcess, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -976,35 +980,36 @@ func NewLiveVideoAnalyticsRESTClient(ctx context.Context, opts ...option.ClientO
 			}),
 		)
 
-		callOpts.ListPublicOperators = append(callOpts.ListPublicOperators, gax.WithClientLogging(logging))
-		callOpts.ResolveOperatorInfo = append(callOpts.ResolveOperatorInfo, gax.WithClientLogging(logging))
-		callOpts.ListOperators = append(callOpts.ListOperators, gax.WithClientLogging(logging))
-		callOpts.GetOperator = append(callOpts.GetOperator, gax.WithClientLogging(logging))
-		callOpts.CreateOperator = append(callOpts.CreateOperator, gax.WithClientLogging(logging))
-		callOpts.UpdateOperator = append(callOpts.UpdateOperator, gax.WithClientLogging(logging))
-		callOpts.DeleteOperator = append(callOpts.DeleteOperator, gax.WithClientLogging(logging))
-		callOpts.ListAnalyses = append(callOpts.ListAnalyses, gax.WithClientLogging(logging))
-		callOpts.GetAnalysis = append(callOpts.GetAnalysis, gax.WithClientLogging(logging))
-		callOpts.CreateAnalysis = append(callOpts.CreateAnalysis, gax.WithClientLogging(logging))
-		callOpts.UpdateAnalysis = append(callOpts.UpdateAnalysis, gax.WithClientLogging(logging))
-		callOpts.DeleteAnalysis = append(callOpts.DeleteAnalysis, gax.WithClientLogging(logging))
-		callOpts.ListProcesses = append(callOpts.ListProcesses, gax.WithClientLogging(logging))
-		callOpts.GetProcess = append(callOpts.GetProcess, gax.WithClientLogging(logging))
-		callOpts.CreateProcess = append(callOpts.CreateProcess, gax.WithClientLogging(logging))
-		callOpts.UpdateProcess = append(callOpts.UpdateProcess, gax.WithClientLogging(logging))
-		callOpts.DeleteProcess = append(callOpts.DeleteProcess, gax.WithClientLogging(logging))
-		callOpts.BatchRunProcess = append(callOpts.BatchRunProcess, gax.WithClientLogging(logging))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientLogging(logging))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientLogging(logging))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientLogging(logging))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
+		client.CallOptions.ListPublicOperators = append(client.CallOptions.ListPublicOperators, gax.WithClientLogging(logging))
+		client.CallOptions.ResolveOperatorInfo = append(client.CallOptions.ResolveOperatorInfo, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperators = append(client.CallOptions.ListOperators, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperator = append(client.CallOptions.GetOperator, gax.WithClientLogging(logging))
+		client.CallOptions.CreateOperator = append(client.CallOptions.CreateOperator, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateOperator = append(client.CallOptions.UpdateOperator, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperator = append(client.CallOptions.DeleteOperator, gax.WithClientLogging(logging))
+		client.CallOptions.ListAnalyses = append(client.CallOptions.ListAnalyses, gax.WithClientLogging(logging))
+		client.CallOptions.GetAnalysis = append(client.CallOptions.GetAnalysis, gax.WithClientLogging(logging))
+		client.CallOptions.CreateAnalysis = append(client.CallOptions.CreateAnalysis, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateAnalysis = append(client.CallOptions.UpdateAnalysis, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteAnalysis = append(client.CallOptions.DeleteAnalysis, gax.WithClientLogging(logging))
+		client.CallOptions.ListProcesses = append(client.CallOptions.ListProcesses, gax.WithClientLogging(logging))
+		client.CallOptions.GetProcess = append(client.CallOptions.GetProcess, gax.WithClientLogging(logging))
+		client.CallOptions.CreateProcess = append(client.CallOptions.CreateProcess, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateProcess = append(client.CallOptions.UpdateProcess, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteProcess = append(client.CallOptions.DeleteProcess, gax.WithClientLogging(logging))
+		client.CallOptions.BatchRunProcess = append(client.CallOptions.BatchRunProcess, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -1012,7 +1017,8 @@ func NewLiveVideoAnalyticsRESTClient(ctx context.Context, opts ...option.ClientO
 	}
 	c.LROClient = &opClient
 
-	return &LiveVideoAnalyticsClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultLiveVideoAnalyticsRESTClientOptions() []option.ClientOption {
@@ -1778,6 +1784,11 @@ func (c *liveVideoAnalyticsGRPCClient) ListOperations(ctx context.Context, req *
 
 // ListPublicOperators listPublicOperators returns all the operators in public registry.
 func (c *liveVideoAnalyticsRESTClient) ListPublicOperators(ctx context.Context, req *visionaipb.ListPublicOperatorsRequest, opts ...gax.CallOption) *OperatorIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.visionai.v1.LiveVideoAnalytics/ListPublicOperators")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}:listPublicOperators")
+	}
+	opts = append((*c.CallOptions).ListPublicOperators[0:len((*c.CallOptions).ListPublicOperators):len((*c.CallOptions).ListPublicOperators)], opts...)
 	it := &OperatorIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1820,7 +1831,10 @@ func (c *liveVideoAnalyticsRESTClient) ListPublicOperators(ctx context.Context, 
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1830,6 +1844,7 @@ func (c *liveVideoAnalyticsRESTClient) ListPublicOperators(ctx context.Context, 
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListPublicOperators")
@@ -1932,6 +1947,11 @@ func (c *liveVideoAnalyticsRESTClient) ResolveOperatorInfo(ctx context.Context, 
 
 // ListOperators lists Operators in a given project and location.
 func (c *liveVideoAnalyticsRESTClient) ListOperators(ctx context.Context, req *visionaipb.ListOperatorsRequest, opts ...gax.CallOption) *OperatorIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.visionai.v1.LiveVideoAnalytics/ListOperators")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/operators")
+	}
+	opts = append((*c.CallOptions).ListOperators[0:len((*c.CallOptions).ListOperators):len((*c.CallOptions).ListOperators)], opts...)
 	it := &OperatorIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1974,7 +1994,10 @@ func (c *liveVideoAnalyticsRESTClient) ListOperators(ctx context.Context, req *v
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1984,6 +2007,7 @@ func (c *liveVideoAnalyticsRESTClient) ListOperators(ctx context.Context, req *v
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperators")
@@ -2117,6 +2141,7 @@ func (c *liveVideoAnalyticsRESTClient) CreateOperator(ctx context.Context, req *
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.visionai.v1.LiveVideoAnalytics/CreateOperator")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/operators")
 	}
+	opts = append((*c.CallOptions).CreateOperator[0:len((*c.CallOptions).CreateOperator):len((*c.CallOptions).CreateOperator)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2200,6 +2225,7 @@ func (c *liveVideoAnalyticsRESTClient) UpdateOperator(ctx context.Context, req *
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.visionai.v1.LiveVideoAnalytics/UpdateOperator")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{operator.name=projects/*/locations/*/operators/*}")
 	}
+	opts = append((*c.CallOptions).UpdateOperator[0:len((*c.CallOptions).UpdateOperator):len((*c.CallOptions).UpdateOperator)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2269,6 +2295,7 @@ func (c *liveVideoAnalyticsRESTClient) DeleteOperator(ctx context.Context, req *
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.visionai.v1.LiveVideoAnalytics/DeleteOperator")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/operators/*}")
 	}
+	opts = append((*c.CallOptions).DeleteOperator[0:len((*c.CallOptions).DeleteOperator):len((*c.CallOptions).DeleteOperator)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2309,6 +2336,11 @@ func (c *liveVideoAnalyticsRESTClient) DeleteOperator(ctx context.Context, req *
 
 // ListAnalyses lists Analyses in a given project and location.
 func (c *liveVideoAnalyticsRESTClient) ListAnalyses(ctx context.Context, req *visionaipb.ListAnalysesRequest, opts ...gax.CallOption) *AnalysisIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.visionai.v1.LiveVideoAnalytics/ListAnalyses")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/clusters/*}/analyses")
+	}
+	opts = append((*c.CallOptions).ListAnalyses[0:len((*c.CallOptions).ListAnalyses):len((*c.CallOptions).ListAnalyses)], opts...)
 	it := &AnalysisIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2351,7 +2383,10 @@ func (c *liveVideoAnalyticsRESTClient) ListAnalyses(ctx context.Context, req *vi
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2361,6 +2396,7 @@ func (c *liveVideoAnalyticsRESTClient) ListAnalyses(ctx context.Context, req *vi
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListAnalyses")
@@ -2494,6 +2530,7 @@ func (c *liveVideoAnalyticsRESTClient) CreateAnalysis(ctx context.Context, req *
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.visionai.v1.LiveVideoAnalytics/CreateAnalysis")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/clusters/*}/analyses")
 	}
+	opts = append((*c.CallOptions).CreateAnalysis[0:len((*c.CallOptions).CreateAnalysis):len((*c.CallOptions).CreateAnalysis)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2577,6 +2614,7 @@ func (c *liveVideoAnalyticsRESTClient) UpdateAnalysis(ctx context.Context, req *
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.visionai.v1.LiveVideoAnalytics/UpdateAnalysis")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{analysis.name=projects/*/locations/*/clusters/*/analyses/*}")
 	}
+	opts = append((*c.CallOptions).UpdateAnalysis[0:len((*c.CallOptions).UpdateAnalysis):len((*c.CallOptions).UpdateAnalysis)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2646,6 +2684,7 @@ func (c *liveVideoAnalyticsRESTClient) DeleteAnalysis(ctx context.Context, req *
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.visionai.v1.LiveVideoAnalytics/DeleteAnalysis")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/clusters/*/analyses/*}")
 	}
+	opts = append((*c.CallOptions).DeleteAnalysis[0:len((*c.CallOptions).DeleteAnalysis):len((*c.CallOptions).DeleteAnalysis)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2686,6 +2725,11 @@ func (c *liveVideoAnalyticsRESTClient) DeleteAnalysis(ctx context.Context, req *
 
 // ListProcesses lists Processes in a given project and location.
 func (c *liveVideoAnalyticsRESTClient) ListProcesses(ctx context.Context, req *visionaipb.ListProcessesRequest, opts ...gax.CallOption) *ProcessIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.visionai.v1.LiveVideoAnalytics/ListProcesses")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/clusters/*}/processes")
+	}
+	opts = append((*c.CallOptions).ListProcesses[0:len((*c.CallOptions).ListProcesses):len((*c.CallOptions).ListProcesses)], opts...)
 	it := &ProcessIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2728,7 +2772,10 @@ func (c *liveVideoAnalyticsRESTClient) ListProcesses(ctx context.Context, req *v
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2738,6 +2785,7 @@ func (c *liveVideoAnalyticsRESTClient) ListProcesses(ctx context.Context, req *v
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListProcesses")
@@ -2871,6 +2919,7 @@ func (c *liveVideoAnalyticsRESTClient) CreateProcess(ctx context.Context, req *v
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.visionai.v1.LiveVideoAnalytics/CreateProcess")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/clusters/*}/processes")
 	}
+	opts = append((*c.CallOptions).CreateProcess[0:len((*c.CallOptions).CreateProcess):len((*c.CallOptions).CreateProcess)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2954,6 +3003,7 @@ func (c *liveVideoAnalyticsRESTClient) UpdateProcess(ctx context.Context, req *v
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.visionai.v1.LiveVideoAnalytics/UpdateProcess")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{process.name=projects/*/locations/*/clusters/*/processes/*}")
 	}
+	opts = append((*c.CallOptions).UpdateProcess[0:len((*c.CallOptions).UpdateProcess):len((*c.CallOptions).UpdateProcess)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3023,6 +3073,7 @@ func (c *liveVideoAnalyticsRESTClient) DeleteProcess(ctx context.Context, req *v
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.visionai.v1.LiveVideoAnalytics/DeleteProcess")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/clusters/*/processes/*}")
 	}
+	opts = append((*c.CallOptions).DeleteProcess[0:len((*c.CallOptions).DeleteProcess):len((*c.CallOptions).DeleteProcess)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3096,6 +3147,7 @@ func (c *liveVideoAnalyticsRESTClient) BatchRunProcess(ctx context.Context, req 
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.visionai.v1.LiveVideoAnalytics/BatchRunProcess")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/clusters/*}/processes:batchRun")
 	}
+	opts = append((*c.CallOptions).BatchRunProcess[0:len((*c.CallOptions).BatchRunProcess):len((*c.CallOptions).BatchRunProcess)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3195,6 +3247,11 @@ func (c *liveVideoAnalyticsRESTClient) GetLocation(ctx context.Context, req *loc
 
 // ListLocations lists information about the supported locations for this service.
 func (c *liveVideoAnalyticsRESTClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.location.Locations/ListLocations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*}/locations")
+	}
+	opts = append((*c.CallOptions).ListLocations[0:len((*c.CallOptions).ListLocations):len((*c.CallOptions).ListLocations)], opts...)
 	it := &LocationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3234,7 +3291,10 @@ func (c *liveVideoAnalyticsRESTClient) ListLocations(ctx context.Context, req *l
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3244,6 +3304,7 @@ func (c *liveVideoAnalyticsRESTClient) ListLocations(ctx context.Context, req *l
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListLocations")
@@ -3313,6 +3374,7 @@ func (c *liveVideoAnalyticsRESTClient) CancelOperation(ctx context.Context, req 
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/CancelOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/operations/*}:cancel")
 	}
+	opts = append((*c.CallOptions).CancelOperation[0:len((*c.CallOptions).CancelOperation):len((*c.CallOptions).CancelOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -3357,6 +3419,7 @@ func (c *liveVideoAnalyticsRESTClient) DeleteOperation(ctx context.Context, req 
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/DeleteOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/operations/*}")
 	}
+	opts = append((*c.CallOptions).DeleteOperation[0:len((*c.CallOptions).DeleteOperation):len((*c.CallOptions).DeleteOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -3434,6 +3497,11 @@ func (c *liveVideoAnalyticsRESTClient) GetOperation(ctx context.Context, req *lo
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *liveVideoAnalyticsRESTClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*}/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3476,7 +3544,10 @@ func (c *liveVideoAnalyticsRESTClient) ListOperations(ctx context.Context, req *
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3486,6 +3557,7 @@ func (c *liveVideoAnalyticsRESTClient) ListOperations(ctx context.Context, req *
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

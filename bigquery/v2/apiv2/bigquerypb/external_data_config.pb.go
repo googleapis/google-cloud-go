@@ -281,14 +281,14 @@ type CsvOptions struct {
 	// useful if you have header rows in the file that should be skipped.
 	// When autodetect is on, the behavior is the following:
 	//
-	//   - skipLeadingRows unspecified - Autodetect tries to detect headers in the
-	//     first row. If they are not detected, the row is read as data. Otherwise
-	//     data is read starting from the second row.
-	//   - skipLeadingRows is 0 - Instructs autodetect that there are no headers and
-	//     data should be read starting from the first row.
-	//   - skipLeadingRows = N > 0 - Autodetect skips N-1 rows and tries to detect
-	//     headers in row N. If headers are not detected, row N is just skipped.
-	//     Otherwise row N is used to extract column names for the detected schema.
+	// * skipLeadingRows unspecified - Autodetect tries to detect headers in the
+	//   first row. If they are not detected, the row is read as data. Otherwise
+	//   data is read starting from the second row.
+	// * skipLeadingRows is 0 - Instructs autodetect that there are no headers and
+	//   data should be read starting from the first row.
+	// * skipLeadingRows = N > 0 - Autodetect skips N-1 rows and tries to detect
+	//   headers in row N. If headers are not detected, row N is just skipped.
+	//   Otherwise row N is used to extract column names for the detected schema.
 	SkipLeadingRows *wrapperspb.Int64Value `protobuf:"bytes,2,opt,name=skip_leading_rows,json=skipLeadingRows,proto3" json:"skip_leading_rows,omitempty"`
 	// Optional. The value that is used to quote data sections in a CSV file.
 	// BigQuery converts the string to ISO-8859-1 encoding, and then uses the
@@ -346,11 +346,10 @@ type CsvOptions struct {
 	// provided. If autodetect is used, then columns are matched by name.
 	// Otherwise, columns are matched by position. This is done to keep the
 	// behavior backward-compatible. Acceptable values are:
-	//
-	//	POSITION - matches by position. This assumes that the columns are ordered
-	//	           the same way as the schema.
-	//	NAME - matches by name. This reads the header row as column names and
-	//	       reorders columns to match the field names in the schema.
+	//   POSITION - matches by position. This assumes that the columns are ordered
+	//              the same way as the schema.
+	//   NAME - matches by name. This reads the header row as column names and
+	//          reorders columns to match the field names in the schema.
 	SourceColumnMatch string `protobuf:"bytes,10,opt,name=source_column_match,json=sourceColumnMatch,proto3" json:"source_column_match,omitempty"`
 	unknownFields     protoimpl.UnknownFields
 	sizeCache         protoimpl.SizeCache
@@ -602,21 +601,17 @@ type BigtableColumn struct {
 	Type string `protobuf:"bytes,4,opt,name=type,proto3" json:"type,omitempty"`
 	// Optional. The encoding of the values when the type is not STRING.
 	// Acceptable encoding values are:
-	//
-	//	TEXT - indicates values are alphanumeric text strings.
-	//	BINARY - indicates values are encoded using HBase Bytes.toBytes family of
-	//	         functions.
-	//	PROTO_BINARY - indicates values are encoded using serialized proto
-	//	         messages. This can only be used in combination with JSON
-	//	         type.
-	//
+	//   TEXT - indicates values are alphanumeric text strings.
+	//   BINARY - indicates values are encoded using HBase Bytes.toBytes family of
+	//            functions.
+	//   PROTO_BINARY - indicates values are encoded using serialized proto
+	//            messages. This can only be used in combination with JSON
+	//            type.
 	// 'encoding' can also be set at the column family level. However, the setting
 	// at this level takes precedence if 'encoding' is set at both levels.
 	Encoding string `protobuf:"bytes,5,opt,name=encoding,proto3" json:"encoding,omitempty"`
 	// Optional. If this is set, only the latest version of value in this column
-	//
-	//	are exposed.
-	//
+	//             are exposed.
 	// 'onlyReadLatest' can also be set at the column family level. However, the
 	// setting at this level takes precedence if 'onlyReadLatest' is set at both
 	// levels.
@@ -730,14 +725,12 @@ type BigtableColumnFamily struct {
 	Type string `protobuf:"bytes,2,opt,name=type,proto3" json:"type,omitempty"`
 	// Optional. The encoding of the values when the type is not STRING.
 	// Acceptable encoding values are:
-	//
-	//	TEXT - indicates values are alphanumeric text strings.
-	//	BINARY - indicates values are encoded using HBase Bytes.toBytes family of
-	//	         functions.
-	//	PROTO_BINARY - indicates values are encoded using serialized proto
-	//	         messages. This can only be used in combination with JSON
-	//	         type.
-	//
+	//   TEXT - indicates values are alphanumeric text strings.
+	//   BINARY - indicates values are encoded using HBase Bytes.toBytes family of
+	//            functions.
+	//   PROTO_BINARY - indicates values are encoded using serialized proto
+	//            messages. This can only be used in combination with JSON
+	//            type.
 	// This can be overridden for a specific column by listing that column in
 	// 'columns' and specifying an encoding for it.
 	Encoding string `protobuf:"bytes,3,opt,name=encoding,proto3" json:"encoding,omitempty"`
@@ -930,14 +923,14 @@ type GoogleSheetsOptions struct {
 	// when reading the data. The default value is 0. This property is useful if
 	// you have header rows that should be skipped. When autodetect is on,
 	// the behavior is the following:
-	//   - skipLeadingRows unspecified - Autodetect tries to detect headers in the
-	//     first row. If they are not detected, the row is read as data. Otherwise
-	//     data is read starting from the second row.
-	//   - skipLeadingRows is 0 - Instructs autodetect that there are no headers and
-	//     data should be read starting from the first row.
-	//   - skipLeadingRows = N > 0 - Autodetect skips N-1 rows and tries to detect
-	//     headers in row N. If headers are not detected, row N is just skipped.
-	//     Otherwise row N is used to extract column names for the detected schema.
+	// * skipLeadingRows unspecified - Autodetect tries to detect headers in the
+	//   first row. If they are not detected, the row is read as data. Otherwise
+	//   data is read starting from the second row.
+	// * skipLeadingRows is 0 - Instructs autodetect that there are no headers and
+	//   data should be read starting from the first row.
+	// * skipLeadingRows = N > 0 - Autodetect skips N-1 rows and tries to detect
+	//   headers in row N. If headers are not detected, row N is just skipped.
+	//   Otherwise row N is used to extract column names for the detected schema.
 	SkipLeadingRows *wrapperspb.Int64Value `protobuf:"bytes,1,opt,name=skip_leading_rows,json=skipLeadingRows,proto3" json:"skip_leading_rows,omitempty"`
 	// Optional. Range of a sheet to query from. Only used when non-empty.
 	// Typical format: sheet_name!top_left_cell_id:bottom_right_cell_id
@@ -995,16 +988,12 @@ type ExternalDataConfiguration struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// [Required] The fully-qualified URIs that point to your data in Google
 	// Cloud. For Google Cloud Storage URIs:
-	//
-	//	Each URI can contain one '*' wildcard character and it must come after
-	//	the 'bucket' name.
-	//	Size limits related to load jobs apply to external data sources.
-	//
+	//   Each URI can contain one '*' wildcard character and it must come after
+	//   the 'bucket' name.
+	//   Size limits related to load jobs apply to external data sources.
 	// For Google Cloud Bigtable URIs:
-	//
-	//	Exactly one URI can be specified and it has be a fully specified and
-	//	valid HTTPS URL for a Google Cloud Bigtable table.
-	//
+	//   Exactly one URI can be specified and it has be a fully specified and
+	//   valid HTTPS URL for a Google Cloud Bigtable table.
 	// For Google Cloud Datastore backups, exactly one URI can be specified. Also,
 	// the '*' wildcard character is not allowed.
 	SourceUris []string `protobuf:"bytes,1,rep,name=source_uris,json=sourceUris,proto3" json:"source_uris,omitempty"`
@@ -1047,14 +1036,13 @@ type ExternalDataConfiguration struct {
 	// The default value is false.
 	// The sourceFormat property determines what BigQuery treats as an extra
 	// value:
-	//
-	//	CSV: Trailing columns
-	//	JSON: Named values that don't match any column names
-	//	Google Cloud Bigtable: This setting is ignored.
-	//	Google Cloud Datastore backups: This setting is ignored.
-	//	Avro: This setting is ignored.
-	//	ORC: This setting is ignored.
-	//	Parquet: This setting is ignored.
+	//   CSV: Trailing columns
+	//   JSON: Named values that don't match any column names
+	//   Google Cloud Bigtable: This setting is ignored.
+	//   Google Cloud Datastore backups: This setting is ignored.
+	//   Avro: This setting is ignored.
+	//   ORC: This setting is ignored.
+	//   Parquet: This setting is ignored.
 	IgnoreUnknownValues *wrapperspb.BoolValue `protobuf:"bytes,6,opt,name=ignore_unknown_values,json=ignoreUnknownValues,proto3" json:"ignore_unknown_values,omitempty"`
 	// Optional. The compression type of the data source.
 	// Possible values include GZIP and NONE. The default value is NONE.
@@ -1157,10 +1145,8 @@ type ExternalDataConfiguration struct {
 	// columns
 	// [6, 12]: timestamp(6) for all auto detected TIMESTAMP columns that have
 	// less than 6 digits of subseconds.
-	//
-	//	timestamp(12) for all auto detected TIMESTAMP columns that have
-	//	more than 6 digits of subseconds.
-	//
+	//          timestamp(12) for all auto detected TIMESTAMP columns that have
+	//          more than 6 digits of subseconds.
 	// [12]: timestamp(12) for all auto detected TIMESTAMP columns.
 	//
 	// The order of the elements in this array is ignored.

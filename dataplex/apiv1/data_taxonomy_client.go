@@ -649,7 +649,11 @@ func NewDataTaxonomyClient(ctx context.Context, opts ...option.ClientOption) (*D
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -733,11 +737,11 @@ func NewDataTaxonomyRESTClient(ctx context.Context, opts ...option.ClientOption)
 		return nil, err
 	}
 
-	callOpts := defaultDataTaxonomyRESTCallOptions()
+	client := DataTaxonomyClient{CallOptions: defaultDataTaxonomyRESTCallOptions()}
 	c := &dataTaxonomyRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -754,30 +758,30 @@ func NewDataTaxonomyRESTClient(ctx context.Context, opts ...option.ClientOption)
 			}),
 		)
 
-		callOpts.CreateDataTaxonomy = append(callOpts.CreateDataTaxonomy, gax.WithClientMetrics(metrics))
-		callOpts.UpdateDataTaxonomy = append(callOpts.UpdateDataTaxonomy, gax.WithClientMetrics(metrics))
-		callOpts.DeleteDataTaxonomy = append(callOpts.DeleteDataTaxonomy, gax.WithClientMetrics(metrics))
-		callOpts.ListDataTaxonomies = append(callOpts.ListDataTaxonomies, gax.WithClientMetrics(metrics))
-		callOpts.GetDataTaxonomy = append(callOpts.GetDataTaxonomy, gax.WithClientMetrics(metrics))
-		callOpts.CreateDataAttributeBinding = append(callOpts.CreateDataAttributeBinding, gax.WithClientMetrics(metrics))
-		callOpts.UpdateDataAttributeBinding = append(callOpts.UpdateDataAttributeBinding, gax.WithClientMetrics(metrics))
-		callOpts.DeleteDataAttributeBinding = append(callOpts.DeleteDataAttributeBinding, gax.WithClientMetrics(metrics))
-		callOpts.ListDataAttributeBindings = append(callOpts.ListDataAttributeBindings, gax.WithClientMetrics(metrics))
-		callOpts.GetDataAttributeBinding = append(callOpts.GetDataAttributeBinding, gax.WithClientMetrics(metrics))
-		callOpts.CreateDataAttribute = append(callOpts.CreateDataAttribute, gax.WithClientMetrics(metrics))
-		callOpts.UpdateDataAttribute = append(callOpts.UpdateDataAttribute, gax.WithClientMetrics(metrics))
-		callOpts.DeleteDataAttribute = append(callOpts.DeleteDataAttribute, gax.WithClientMetrics(metrics))
-		callOpts.ListDataAttributes = append(callOpts.ListDataAttributes, gax.WithClientMetrics(metrics))
-		callOpts.GetDataAttribute = append(callOpts.GetDataAttribute, gax.WithClientMetrics(metrics))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientMetrics(metrics))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientMetrics(metrics))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientMetrics(metrics))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientMetrics(metrics))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateDataTaxonomy = append(client.CallOptions.CreateDataTaxonomy, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateDataTaxonomy = append(client.CallOptions.UpdateDataTaxonomy, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteDataTaxonomy = append(client.CallOptions.DeleteDataTaxonomy, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListDataTaxonomies = append(client.CallOptions.ListDataTaxonomies, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetDataTaxonomy = append(client.CallOptions.GetDataTaxonomy, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateDataAttributeBinding = append(client.CallOptions.CreateDataAttributeBinding, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateDataAttributeBinding = append(client.CallOptions.UpdateDataAttributeBinding, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteDataAttributeBinding = append(client.CallOptions.DeleteDataAttributeBinding, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListDataAttributeBindings = append(client.CallOptions.ListDataAttributeBindings, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetDataAttributeBinding = append(client.CallOptions.GetDataAttributeBinding, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateDataAttribute = append(client.CallOptions.CreateDataAttribute, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateDataAttribute = append(client.CallOptions.UpdateDataAttribute, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteDataAttribute = append(client.CallOptions.DeleteDataAttribute, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListDataAttributes = append(client.CallOptions.ListDataAttributes, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetDataAttribute = append(client.CallOptions.GetDataAttribute, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -790,30 +794,30 @@ func NewDataTaxonomyRESTClient(ctx context.Context, opts ...option.ClientOption)
 			}),
 		)
 
-		callOpts.CreateDataTaxonomy = append(callOpts.CreateDataTaxonomy, gax.WithClientTracing(tracing))
-		callOpts.UpdateDataTaxonomy = append(callOpts.UpdateDataTaxonomy, gax.WithClientTracing(tracing))
-		callOpts.DeleteDataTaxonomy = append(callOpts.DeleteDataTaxonomy, gax.WithClientTracing(tracing))
-		callOpts.ListDataTaxonomies = append(callOpts.ListDataTaxonomies, gax.WithClientTracing(tracing))
-		callOpts.GetDataTaxonomy = append(callOpts.GetDataTaxonomy, gax.WithClientTracing(tracing))
-		callOpts.CreateDataAttributeBinding = append(callOpts.CreateDataAttributeBinding, gax.WithClientTracing(tracing))
-		callOpts.UpdateDataAttributeBinding = append(callOpts.UpdateDataAttributeBinding, gax.WithClientTracing(tracing))
-		callOpts.DeleteDataAttributeBinding = append(callOpts.DeleteDataAttributeBinding, gax.WithClientTracing(tracing))
-		callOpts.ListDataAttributeBindings = append(callOpts.ListDataAttributeBindings, gax.WithClientTracing(tracing))
-		callOpts.GetDataAttributeBinding = append(callOpts.GetDataAttributeBinding, gax.WithClientTracing(tracing))
-		callOpts.CreateDataAttribute = append(callOpts.CreateDataAttribute, gax.WithClientTracing(tracing))
-		callOpts.UpdateDataAttribute = append(callOpts.UpdateDataAttribute, gax.WithClientTracing(tracing))
-		callOpts.DeleteDataAttribute = append(callOpts.DeleteDataAttribute, gax.WithClientTracing(tracing))
-		callOpts.ListDataAttributes = append(callOpts.ListDataAttributes, gax.WithClientTracing(tracing))
-		callOpts.GetDataAttribute = append(callOpts.GetDataAttribute, gax.WithClientTracing(tracing))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientTracing(tracing))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientTracing(tracing))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientTracing(tracing))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientTracing(tracing))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateDataTaxonomy = append(client.CallOptions.CreateDataTaxonomy, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateDataTaxonomy = append(client.CallOptions.UpdateDataTaxonomy, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteDataTaxonomy = append(client.CallOptions.DeleteDataTaxonomy, gax.WithClientTracing(tracing))
+		client.CallOptions.ListDataTaxonomies = append(client.CallOptions.ListDataTaxonomies, gax.WithClientTracing(tracing))
+		client.CallOptions.GetDataTaxonomy = append(client.CallOptions.GetDataTaxonomy, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateDataAttributeBinding = append(client.CallOptions.CreateDataAttributeBinding, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateDataAttributeBinding = append(client.CallOptions.UpdateDataAttributeBinding, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteDataAttributeBinding = append(client.CallOptions.DeleteDataAttributeBinding, gax.WithClientTracing(tracing))
+		client.CallOptions.ListDataAttributeBindings = append(client.CallOptions.ListDataAttributeBindings, gax.WithClientTracing(tracing))
+		client.CallOptions.GetDataAttributeBinding = append(client.CallOptions.GetDataAttributeBinding, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateDataAttribute = append(client.CallOptions.CreateDataAttribute, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateDataAttribute = append(client.CallOptions.UpdateDataAttribute, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteDataAttribute = append(client.CallOptions.DeleteDataAttribute, gax.WithClientTracing(tracing))
+		client.CallOptions.ListDataAttributes = append(client.CallOptions.ListDataAttributes, gax.WithClientTracing(tracing))
+		client.CallOptions.GetDataAttribute = append(client.CallOptions.GetDataAttribute, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -827,35 +831,36 @@ func NewDataTaxonomyRESTClient(ctx context.Context, opts ...option.ClientOption)
 			}),
 		)
 
-		callOpts.CreateDataTaxonomy = append(callOpts.CreateDataTaxonomy, gax.WithClientLogging(logging))
-		callOpts.UpdateDataTaxonomy = append(callOpts.UpdateDataTaxonomy, gax.WithClientLogging(logging))
-		callOpts.DeleteDataTaxonomy = append(callOpts.DeleteDataTaxonomy, gax.WithClientLogging(logging))
-		callOpts.ListDataTaxonomies = append(callOpts.ListDataTaxonomies, gax.WithClientLogging(logging))
-		callOpts.GetDataTaxonomy = append(callOpts.GetDataTaxonomy, gax.WithClientLogging(logging))
-		callOpts.CreateDataAttributeBinding = append(callOpts.CreateDataAttributeBinding, gax.WithClientLogging(logging))
-		callOpts.UpdateDataAttributeBinding = append(callOpts.UpdateDataAttributeBinding, gax.WithClientLogging(logging))
-		callOpts.DeleteDataAttributeBinding = append(callOpts.DeleteDataAttributeBinding, gax.WithClientLogging(logging))
-		callOpts.ListDataAttributeBindings = append(callOpts.ListDataAttributeBindings, gax.WithClientLogging(logging))
-		callOpts.GetDataAttributeBinding = append(callOpts.GetDataAttributeBinding, gax.WithClientLogging(logging))
-		callOpts.CreateDataAttribute = append(callOpts.CreateDataAttribute, gax.WithClientLogging(logging))
-		callOpts.UpdateDataAttribute = append(callOpts.UpdateDataAttribute, gax.WithClientLogging(logging))
-		callOpts.DeleteDataAttribute = append(callOpts.DeleteDataAttribute, gax.WithClientLogging(logging))
-		callOpts.ListDataAttributes = append(callOpts.ListDataAttributes, gax.WithClientLogging(logging))
-		callOpts.GetDataAttribute = append(callOpts.GetDataAttribute, gax.WithClientLogging(logging))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientLogging(logging))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientLogging(logging))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientLogging(logging))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientLogging(logging))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
+		client.CallOptions.CreateDataTaxonomy = append(client.CallOptions.CreateDataTaxonomy, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateDataTaxonomy = append(client.CallOptions.UpdateDataTaxonomy, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteDataTaxonomy = append(client.CallOptions.DeleteDataTaxonomy, gax.WithClientLogging(logging))
+		client.CallOptions.ListDataTaxonomies = append(client.CallOptions.ListDataTaxonomies, gax.WithClientLogging(logging))
+		client.CallOptions.GetDataTaxonomy = append(client.CallOptions.GetDataTaxonomy, gax.WithClientLogging(logging))
+		client.CallOptions.CreateDataAttributeBinding = append(client.CallOptions.CreateDataAttributeBinding, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateDataAttributeBinding = append(client.CallOptions.UpdateDataAttributeBinding, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteDataAttributeBinding = append(client.CallOptions.DeleteDataAttributeBinding, gax.WithClientLogging(logging))
+		client.CallOptions.ListDataAttributeBindings = append(client.CallOptions.ListDataAttributeBindings, gax.WithClientLogging(logging))
+		client.CallOptions.GetDataAttributeBinding = append(client.CallOptions.GetDataAttributeBinding, gax.WithClientLogging(logging))
+		client.CallOptions.CreateDataAttribute = append(client.CallOptions.CreateDataAttribute, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateDataAttribute = append(client.CallOptions.UpdateDataAttribute, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteDataAttribute = append(client.CallOptions.DeleteDataAttribute, gax.WithClientLogging(logging))
+		client.CallOptions.ListDataAttributes = append(client.CallOptions.ListDataAttributes, gax.WithClientLogging(logging))
+		client.CallOptions.GetDataAttribute = append(client.CallOptions.GetDataAttribute, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -863,7 +868,8 @@ func NewDataTaxonomyRESTClient(ctx context.Context, opts ...option.ClientOption)
 	}
 	c.LROClient = &opClient
 
-	return &DataTaxonomyClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultDataTaxonomyRESTClientOptions() []option.ClientOption {
@@ -1634,6 +1640,7 @@ func (c *dataTaxonomyRESTClient) CreateDataTaxonomy(ctx context.Context, req *da
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataplex.v1.DataTaxonomyService/CreateDataTaxonomy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/dataTaxonomies")
 	}
+	opts = append((*c.CallOptions).CreateDataTaxonomy[0:len((*c.CallOptions).CreateDataTaxonomy):len((*c.CallOptions).CreateDataTaxonomy)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1719,6 +1726,7 @@ func (c *dataTaxonomyRESTClient) UpdateDataTaxonomy(ctx context.Context, req *da
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataplex.v1.DataTaxonomyService/UpdateDataTaxonomy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{data_taxonomy.name=projects/*/locations/*/dataTaxonomies/*}")
 	}
+	opts = append((*c.CallOptions).UpdateDataTaxonomy[0:len((*c.CallOptions).UpdateDataTaxonomy):len((*c.CallOptions).UpdateDataTaxonomy)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1791,6 +1799,7 @@ func (c *dataTaxonomyRESTClient) DeleteDataTaxonomy(ctx context.Context, req *da
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataplex.v1.DataTaxonomyService/DeleteDataTaxonomy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/dataTaxonomies/*}")
 	}
+	opts = append((*c.CallOptions).DeleteDataTaxonomy[0:len((*c.CallOptions).DeleteDataTaxonomy):len((*c.CallOptions).DeleteDataTaxonomy)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1833,6 +1842,11 @@ func (c *dataTaxonomyRESTClient) DeleteDataTaxonomy(ctx context.Context, req *da
 //
 // Deprecated: ListDataTaxonomies may be removed in a future version.
 func (c *dataTaxonomyRESTClient) ListDataTaxonomies(ctx context.Context, req *dataplexpb.ListDataTaxonomiesRequest, opts ...gax.CallOption) *DataTaxonomyIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataplex.v1.DataTaxonomyService/ListDataTaxonomies")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/dataTaxonomies")
+	}
+	opts = append((*c.CallOptions).ListDataTaxonomies[0:len((*c.CallOptions).ListDataTaxonomies):len((*c.CallOptions).ListDataTaxonomies)], opts...)
 	it := &DataTaxonomyIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1875,7 +1889,10 @@ func (c *dataTaxonomyRESTClient) ListDataTaxonomies(ctx context.Context, req *da
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1885,6 +1902,7 @@ func (c *dataTaxonomyRESTClient) ListDataTaxonomies(ctx context.Context, req *da
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListDataTaxonomies")
@@ -2022,6 +2040,7 @@ func (c *dataTaxonomyRESTClient) CreateDataAttributeBinding(ctx context.Context,
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataplex.v1.DataTaxonomyService/CreateDataAttributeBinding")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/dataAttributeBindings")
 	}
+	opts = append((*c.CallOptions).CreateDataAttributeBinding[0:len((*c.CallOptions).CreateDataAttributeBinding):len((*c.CallOptions).CreateDataAttributeBinding)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2107,6 +2126,7 @@ func (c *dataTaxonomyRESTClient) UpdateDataAttributeBinding(ctx context.Context,
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataplex.v1.DataTaxonomyService/UpdateDataAttributeBinding")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{data_attribute_binding.name=projects/*/locations/*/dataAttributeBindings/*}")
 	}
+	opts = append((*c.CallOptions).UpdateDataAttributeBinding[0:len((*c.CallOptions).UpdateDataAttributeBinding):len((*c.CallOptions).UpdateDataAttributeBinding)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2178,6 +2198,7 @@ func (c *dataTaxonomyRESTClient) DeleteDataAttributeBinding(ctx context.Context,
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataplex.v1.DataTaxonomyService/DeleteDataAttributeBinding")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/dataAttributeBindings/*}")
 	}
+	opts = append((*c.CallOptions).DeleteDataAttributeBinding[0:len((*c.CallOptions).DeleteDataAttributeBinding):len((*c.CallOptions).DeleteDataAttributeBinding)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2220,6 +2241,11 @@ func (c *dataTaxonomyRESTClient) DeleteDataAttributeBinding(ctx context.Context,
 //
 // Deprecated: ListDataAttributeBindings may be removed in a future version.
 func (c *dataTaxonomyRESTClient) ListDataAttributeBindings(ctx context.Context, req *dataplexpb.ListDataAttributeBindingsRequest, opts ...gax.CallOption) *DataAttributeBindingIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataplex.v1.DataTaxonomyService/ListDataAttributeBindings")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/dataAttributeBindings")
+	}
+	opts = append((*c.CallOptions).ListDataAttributeBindings[0:len((*c.CallOptions).ListDataAttributeBindings):len((*c.CallOptions).ListDataAttributeBindings)], opts...)
 	it := &DataAttributeBindingIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2262,7 +2288,10 @@ func (c *dataTaxonomyRESTClient) ListDataAttributeBindings(ctx context.Context, 
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2272,6 +2301,7 @@ func (c *dataTaxonomyRESTClient) ListDataAttributeBindings(ctx context.Context, 
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListDataAttributeBindings")
@@ -2409,6 +2439,7 @@ func (c *dataTaxonomyRESTClient) CreateDataAttribute(ctx context.Context, req *d
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataplex.v1.DataTaxonomyService/CreateDataAttribute")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/dataTaxonomies/*}/attributes")
 	}
+	opts = append((*c.CallOptions).CreateDataAttribute[0:len((*c.CallOptions).CreateDataAttribute):len((*c.CallOptions).CreateDataAttribute)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2494,6 +2525,7 @@ func (c *dataTaxonomyRESTClient) UpdateDataAttribute(ctx context.Context, req *d
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataplex.v1.DataTaxonomyService/UpdateDataAttribute")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{data_attribute.name=projects/*/locations/*/dataTaxonomies/*/attributes/*}")
 	}
+	opts = append((*c.CallOptions).UpdateDataAttribute[0:len((*c.CallOptions).UpdateDataAttribute):len((*c.CallOptions).UpdateDataAttribute)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2565,6 +2597,7 @@ func (c *dataTaxonomyRESTClient) DeleteDataAttribute(ctx context.Context, req *d
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataplex.v1.DataTaxonomyService/DeleteDataAttribute")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/dataTaxonomies/*/attributes/*}")
 	}
+	opts = append((*c.CallOptions).DeleteDataAttribute[0:len((*c.CallOptions).DeleteDataAttribute):len((*c.CallOptions).DeleteDataAttribute)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2607,6 +2640,11 @@ func (c *dataTaxonomyRESTClient) DeleteDataAttribute(ctx context.Context, req *d
 //
 // Deprecated: ListDataAttributes may be removed in a future version.
 func (c *dataTaxonomyRESTClient) ListDataAttributes(ctx context.Context, req *dataplexpb.ListDataAttributesRequest, opts ...gax.CallOption) *DataAttributeIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dataplex.v1.DataTaxonomyService/ListDataAttributes")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/dataTaxonomies/*}/attributes")
+	}
+	opts = append((*c.CallOptions).ListDataAttributes[0:len((*c.CallOptions).ListDataAttributes):len((*c.CallOptions).ListDataAttributes)], opts...)
 	it := &DataAttributeIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2649,7 +2687,10 @@ func (c *dataTaxonomyRESTClient) ListDataAttributes(ctx context.Context, req *da
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2659,6 +2700,7 @@ func (c *dataTaxonomyRESTClient) ListDataAttributes(ctx context.Context, req *da
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListDataAttributes")
@@ -2831,6 +2873,11 @@ func (c *dataTaxonomyRESTClient) GetLocation(ctx context.Context, req *locationp
 // incorporated into the request path based on the specific service
 // implementation and version.
 func (c *dataTaxonomyRESTClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.location.Locations/ListLocations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*}/locations")
+	}
+	opts = append((*c.CallOptions).ListLocations[0:len((*c.CallOptions).ListLocations):len((*c.CallOptions).ListLocations)], opts...)
 	it := &LocationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2870,7 +2917,10 @@ func (c *dataTaxonomyRESTClient) ListLocations(ctx context.Context, req *locatio
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2880,6 +2930,7 @@ func (c *dataTaxonomyRESTClient) ListLocations(ctx context.Context, req *locatio
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListLocations")
@@ -3152,6 +3203,7 @@ func (c *dataTaxonomyRESTClient) CancelOperation(ctx context.Context, req *longr
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/CancelOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/operations/*}:cancel")
 	}
+	opts = append((*c.CallOptions).CancelOperation[0:len((*c.CallOptions).CancelOperation):len((*c.CallOptions).CancelOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -3196,6 +3248,7 @@ func (c *dataTaxonomyRESTClient) DeleteOperation(ctx context.Context, req *longr
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/DeleteOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/operations/*}")
 	}
+	opts = append((*c.CallOptions).DeleteOperation[0:len((*c.CallOptions).DeleteOperation):len((*c.CallOptions).DeleteOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -3273,6 +3326,11 @@ func (c *dataTaxonomyRESTClient) GetOperation(ctx context.Context, req *longrunn
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *dataTaxonomyRESTClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*}/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3315,7 +3373,10 @@ func (c *dataTaxonomyRESTClient) ListOperations(ctx context.Context, req *longru
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3325,6 +3386,7 @@ func (c *dataTaxonomyRESTClient) ListOperations(ctx context.Context, req *longru
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

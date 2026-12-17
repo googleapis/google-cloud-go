@@ -322,7 +322,11 @@ func NewInstancesClient(ctx context.Context, opts ...option.ClientOption) (*Inst
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -403,11 +407,11 @@ func NewInstancesRESTClient(ctx context.Context, opts ...option.ClientOption) (*
 		return nil, err
 	}
 
-	callOpts := defaultInstancesRESTCallOptions()
+	client := InstancesClient{CallOptions: defaultInstancesRESTCallOptions()}
 	c := &instancesRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -424,10 +428,10 @@ func NewInstancesRESTClient(ctx context.Context, opts ...option.ClientOption) (*
 			}),
 		)
 
-		callOpts.ListInstances = append(callOpts.ListInstances, gax.WithClientMetrics(metrics))
-		callOpts.GetInstance = append(callOpts.GetInstance, gax.WithClientMetrics(metrics))
-		callOpts.DeleteInstance = append(callOpts.DeleteInstance, gax.WithClientMetrics(metrics))
-		callOpts.DebugInstance = append(callOpts.DebugInstance, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListInstances = append(client.CallOptions.ListInstances, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetInstance = append(client.CallOptions.GetInstance, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteInstance = append(client.CallOptions.DeleteInstance, gax.WithClientMetrics(metrics))
+		client.CallOptions.DebugInstance = append(client.CallOptions.DebugInstance, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -440,10 +444,10 @@ func NewInstancesRESTClient(ctx context.Context, opts ...option.ClientOption) (*
 			}),
 		)
 
-		callOpts.ListInstances = append(callOpts.ListInstances, gax.WithClientTracing(tracing))
-		callOpts.GetInstance = append(callOpts.GetInstance, gax.WithClientTracing(tracing))
-		callOpts.DeleteInstance = append(callOpts.DeleteInstance, gax.WithClientTracing(tracing))
-		callOpts.DebugInstance = append(callOpts.DebugInstance, gax.WithClientTracing(tracing))
+		client.CallOptions.ListInstances = append(client.CallOptions.ListInstances, gax.WithClientTracing(tracing))
+		client.CallOptions.GetInstance = append(client.CallOptions.GetInstance, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteInstance = append(client.CallOptions.DeleteInstance, gax.WithClientTracing(tracing))
+		client.CallOptions.DebugInstance = append(client.CallOptions.DebugInstance, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -457,15 +461,16 @@ func NewInstancesRESTClient(ctx context.Context, opts ...option.ClientOption) (*
 			}),
 		)
 
-		callOpts.ListInstances = append(callOpts.ListInstances, gax.WithClientLogging(logging))
-		callOpts.GetInstance = append(callOpts.GetInstance, gax.WithClientLogging(logging))
-		callOpts.DeleteInstance = append(callOpts.DeleteInstance, gax.WithClientLogging(logging))
-		callOpts.DebugInstance = append(callOpts.DebugInstance, gax.WithClientLogging(logging))
+		client.CallOptions.ListInstances = append(client.CallOptions.ListInstances, gax.WithClientLogging(logging))
+		client.CallOptions.GetInstance = append(client.CallOptions.GetInstance, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteInstance = append(client.CallOptions.DeleteInstance, gax.WithClientLogging(logging))
+		client.CallOptions.DebugInstance = append(client.CallOptions.DebugInstance, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -473,7 +478,8 @@ func NewInstancesRESTClient(ctx context.Context, opts ...option.ClientOption) (*
 	}
 	c.LROClient = &opClient
 
-	return &InstancesClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultInstancesRESTClientOptions() []option.ClientOption {
@@ -642,6 +648,11 @@ func (c *instancesGRPCClient) DebugInstance(ctx context.Context, req *appenginep
 // Tip: To aggregate details about instances over time, see the
 // Stackdriver Monitoring API (at https://cloud.google.com/monitoring/api/ref_v3/rest/v3/projects.timeSeries/list).
 func (c *instancesRESTClient) ListInstances(ctx context.Context, req *appenginepb.ListInstancesRequest, opts ...gax.CallOption) *InstanceIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.appengine.v1.Instances/ListInstances")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=apps/*/services/*/versions/*}/instances")
+	}
+	opts = append((*c.CallOptions).ListInstances[0:len((*c.CallOptions).ListInstances):len((*c.CallOptions).ListInstances)], opts...)
 	it := &InstanceIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -678,7 +689,10 @@ func (c *instancesRESTClient) ListInstances(ctx context.Context, req *appenginep
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -688,6 +702,7 @@ func (c *instancesRESTClient) ListInstances(ctx context.Context, req *appenginep
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListInstances")
@@ -821,6 +836,7 @@ func (c *instancesRESTClient) DeleteInstance(ctx context.Context, req *appengine
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.appengine.v1.Instances/DeleteInstance")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=apps/*/services/*/versions/*/instances/*}")
 	}
+	opts = append((*c.CallOptions).DeleteInstance[0:len((*c.CallOptions).DeleteInstance):len((*c.CallOptions).DeleteInstance)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -900,6 +916,7 @@ func (c *instancesRESTClient) DebugInstance(ctx context.Context, req *appenginep
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.appengine.v1.Instances/DebugInstance")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=apps/*/services/*/versions/*/instances/*}:debug")
 	}
+	opts = append((*c.CallOptions).DebugInstance[0:len((*c.CallOptions).DebugInstance):len((*c.CallOptions).DebugInstance)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {

@@ -641,7 +641,11 @@ func NewEnvironmentsClient(ctx context.Context, opts ...option.ClientOption) (*E
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -722,11 +726,11 @@ func NewEnvironmentsRESTClient(ctx context.Context, opts ...option.ClientOption)
 		return nil, err
 	}
 
-	callOpts := defaultEnvironmentsRESTCallOptions()
+	client := EnvironmentsClient{CallOptions: defaultEnvironmentsRESTCallOptions()}
 	c := &environmentsRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -743,33 +747,33 @@ func NewEnvironmentsRESTClient(ctx context.Context, opts ...option.ClientOption)
 			}),
 		)
 
-		callOpts.CreateEnvironment = append(callOpts.CreateEnvironment, gax.WithClientMetrics(metrics))
-		callOpts.GetEnvironment = append(callOpts.GetEnvironment, gax.WithClientMetrics(metrics))
-		callOpts.ListEnvironments = append(callOpts.ListEnvironments, gax.WithClientMetrics(metrics))
-		callOpts.UpdateEnvironment = append(callOpts.UpdateEnvironment, gax.WithClientMetrics(metrics))
-		callOpts.DeleteEnvironment = append(callOpts.DeleteEnvironment, gax.WithClientMetrics(metrics))
-		callOpts.ExecuteAirflowCommand = append(callOpts.ExecuteAirflowCommand, gax.WithClientMetrics(metrics))
-		callOpts.StopAirflowCommand = append(callOpts.StopAirflowCommand, gax.WithClientMetrics(metrics))
-		callOpts.PollAirflowCommand = append(callOpts.PollAirflowCommand, gax.WithClientMetrics(metrics))
-		callOpts.ListWorkloads = append(callOpts.ListWorkloads, gax.WithClientMetrics(metrics))
-		callOpts.CheckUpgrade = append(callOpts.CheckUpgrade, gax.WithClientMetrics(metrics))
-		callOpts.CreateUserWorkloadsSecret = append(callOpts.CreateUserWorkloadsSecret, gax.WithClientMetrics(metrics))
-		callOpts.GetUserWorkloadsSecret = append(callOpts.GetUserWorkloadsSecret, gax.WithClientMetrics(metrics))
-		callOpts.ListUserWorkloadsSecrets = append(callOpts.ListUserWorkloadsSecrets, gax.WithClientMetrics(metrics))
-		callOpts.UpdateUserWorkloadsSecret = append(callOpts.UpdateUserWorkloadsSecret, gax.WithClientMetrics(metrics))
-		callOpts.DeleteUserWorkloadsSecret = append(callOpts.DeleteUserWorkloadsSecret, gax.WithClientMetrics(metrics))
-		callOpts.CreateUserWorkloadsConfigMap = append(callOpts.CreateUserWorkloadsConfigMap, gax.WithClientMetrics(metrics))
-		callOpts.GetUserWorkloadsConfigMap = append(callOpts.GetUserWorkloadsConfigMap, gax.WithClientMetrics(metrics))
-		callOpts.ListUserWorkloadsConfigMaps = append(callOpts.ListUserWorkloadsConfigMaps, gax.WithClientMetrics(metrics))
-		callOpts.UpdateUserWorkloadsConfigMap = append(callOpts.UpdateUserWorkloadsConfigMap, gax.WithClientMetrics(metrics))
-		callOpts.DeleteUserWorkloadsConfigMap = append(callOpts.DeleteUserWorkloadsConfigMap, gax.WithClientMetrics(metrics))
-		callOpts.SaveSnapshot = append(callOpts.SaveSnapshot, gax.WithClientMetrics(metrics))
-		callOpts.LoadSnapshot = append(callOpts.LoadSnapshot, gax.WithClientMetrics(metrics))
-		callOpts.DatabaseFailover = append(callOpts.DatabaseFailover, gax.WithClientMetrics(metrics))
-		callOpts.FetchDatabaseProperties = append(callOpts.FetchDatabaseProperties, gax.WithClientMetrics(metrics))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateEnvironment = append(client.CallOptions.CreateEnvironment, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetEnvironment = append(client.CallOptions.GetEnvironment, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListEnvironments = append(client.CallOptions.ListEnvironments, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateEnvironment = append(client.CallOptions.UpdateEnvironment, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteEnvironment = append(client.CallOptions.DeleteEnvironment, gax.WithClientMetrics(metrics))
+		client.CallOptions.ExecuteAirflowCommand = append(client.CallOptions.ExecuteAirflowCommand, gax.WithClientMetrics(metrics))
+		client.CallOptions.StopAirflowCommand = append(client.CallOptions.StopAirflowCommand, gax.WithClientMetrics(metrics))
+		client.CallOptions.PollAirflowCommand = append(client.CallOptions.PollAirflowCommand, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListWorkloads = append(client.CallOptions.ListWorkloads, gax.WithClientMetrics(metrics))
+		client.CallOptions.CheckUpgrade = append(client.CallOptions.CheckUpgrade, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateUserWorkloadsSecret = append(client.CallOptions.CreateUserWorkloadsSecret, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetUserWorkloadsSecret = append(client.CallOptions.GetUserWorkloadsSecret, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListUserWorkloadsSecrets = append(client.CallOptions.ListUserWorkloadsSecrets, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateUserWorkloadsSecret = append(client.CallOptions.UpdateUserWorkloadsSecret, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteUserWorkloadsSecret = append(client.CallOptions.DeleteUserWorkloadsSecret, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateUserWorkloadsConfigMap = append(client.CallOptions.CreateUserWorkloadsConfigMap, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetUserWorkloadsConfigMap = append(client.CallOptions.GetUserWorkloadsConfigMap, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListUserWorkloadsConfigMaps = append(client.CallOptions.ListUserWorkloadsConfigMaps, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateUserWorkloadsConfigMap = append(client.CallOptions.UpdateUserWorkloadsConfigMap, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteUserWorkloadsConfigMap = append(client.CallOptions.DeleteUserWorkloadsConfigMap, gax.WithClientMetrics(metrics))
+		client.CallOptions.SaveSnapshot = append(client.CallOptions.SaveSnapshot, gax.WithClientMetrics(metrics))
+		client.CallOptions.LoadSnapshot = append(client.CallOptions.LoadSnapshot, gax.WithClientMetrics(metrics))
+		client.CallOptions.DatabaseFailover = append(client.CallOptions.DatabaseFailover, gax.WithClientMetrics(metrics))
+		client.CallOptions.FetchDatabaseProperties = append(client.CallOptions.FetchDatabaseProperties, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -782,33 +786,33 @@ func NewEnvironmentsRESTClient(ctx context.Context, opts ...option.ClientOption)
 			}),
 		)
 
-		callOpts.CreateEnvironment = append(callOpts.CreateEnvironment, gax.WithClientTracing(tracing))
-		callOpts.GetEnvironment = append(callOpts.GetEnvironment, gax.WithClientTracing(tracing))
-		callOpts.ListEnvironments = append(callOpts.ListEnvironments, gax.WithClientTracing(tracing))
-		callOpts.UpdateEnvironment = append(callOpts.UpdateEnvironment, gax.WithClientTracing(tracing))
-		callOpts.DeleteEnvironment = append(callOpts.DeleteEnvironment, gax.WithClientTracing(tracing))
-		callOpts.ExecuteAirflowCommand = append(callOpts.ExecuteAirflowCommand, gax.WithClientTracing(tracing))
-		callOpts.StopAirflowCommand = append(callOpts.StopAirflowCommand, gax.WithClientTracing(tracing))
-		callOpts.PollAirflowCommand = append(callOpts.PollAirflowCommand, gax.WithClientTracing(tracing))
-		callOpts.ListWorkloads = append(callOpts.ListWorkloads, gax.WithClientTracing(tracing))
-		callOpts.CheckUpgrade = append(callOpts.CheckUpgrade, gax.WithClientTracing(tracing))
-		callOpts.CreateUserWorkloadsSecret = append(callOpts.CreateUserWorkloadsSecret, gax.WithClientTracing(tracing))
-		callOpts.GetUserWorkloadsSecret = append(callOpts.GetUserWorkloadsSecret, gax.WithClientTracing(tracing))
-		callOpts.ListUserWorkloadsSecrets = append(callOpts.ListUserWorkloadsSecrets, gax.WithClientTracing(tracing))
-		callOpts.UpdateUserWorkloadsSecret = append(callOpts.UpdateUserWorkloadsSecret, gax.WithClientTracing(tracing))
-		callOpts.DeleteUserWorkloadsSecret = append(callOpts.DeleteUserWorkloadsSecret, gax.WithClientTracing(tracing))
-		callOpts.CreateUserWorkloadsConfigMap = append(callOpts.CreateUserWorkloadsConfigMap, gax.WithClientTracing(tracing))
-		callOpts.GetUserWorkloadsConfigMap = append(callOpts.GetUserWorkloadsConfigMap, gax.WithClientTracing(tracing))
-		callOpts.ListUserWorkloadsConfigMaps = append(callOpts.ListUserWorkloadsConfigMaps, gax.WithClientTracing(tracing))
-		callOpts.UpdateUserWorkloadsConfigMap = append(callOpts.UpdateUserWorkloadsConfigMap, gax.WithClientTracing(tracing))
-		callOpts.DeleteUserWorkloadsConfigMap = append(callOpts.DeleteUserWorkloadsConfigMap, gax.WithClientTracing(tracing))
-		callOpts.SaveSnapshot = append(callOpts.SaveSnapshot, gax.WithClientTracing(tracing))
-		callOpts.LoadSnapshot = append(callOpts.LoadSnapshot, gax.WithClientTracing(tracing))
-		callOpts.DatabaseFailover = append(callOpts.DatabaseFailover, gax.WithClientTracing(tracing))
-		callOpts.FetchDatabaseProperties = append(callOpts.FetchDatabaseProperties, gax.WithClientTracing(tracing))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateEnvironment = append(client.CallOptions.CreateEnvironment, gax.WithClientTracing(tracing))
+		client.CallOptions.GetEnvironment = append(client.CallOptions.GetEnvironment, gax.WithClientTracing(tracing))
+		client.CallOptions.ListEnvironments = append(client.CallOptions.ListEnvironments, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateEnvironment = append(client.CallOptions.UpdateEnvironment, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteEnvironment = append(client.CallOptions.DeleteEnvironment, gax.WithClientTracing(tracing))
+		client.CallOptions.ExecuteAirflowCommand = append(client.CallOptions.ExecuteAirflowCommand, gax.WithClientTracing(tracing))
+		client.CallOptions.StopAirflowCommand = append(client.CallOptions.StopAirflowCommand, gax.WithClientTracing(tracing))
+		client.CallOptions.PollAirflowCommand = append(client.CallOptions.PollAirflowCommand, gax.WithClientTracing(tracing))
+		client.CallOptions.ListWorkloads = append(client.CallOptions.ListWorkloads, gax.WithClientTracing(tracing))
+		client.CallOptions.CheckUpgrade = append(client.CallOptions.CheckUpgrade, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateUserWorkloadsSecret = append(client.CallOptions.CreateUserWorkloadsSecret, gax.WithClientTracing(tracing))
+		client.CallOptions.GetUserWorkloadsSecret = append(client.CallOptions.GetUserWorkloadsSecret, gax.WithClientTracing(tracing))
+		client.CallOptions.ListUserWorkloadsSecrets = append(client.CallOptions.ListUserWorkloadsSecrets, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateUserWorkloadsSecret = append(client.CallOptions.UpdateUserWorkloadsSecret, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteUserWorkloadsSecret = append(client.CallOptions.DeleteUserWorkloadsSecret, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateUserWorkloadsConfigMap = append(client.CallOptions.CreateUserWorkloadsConfigMap, gax.WithClientTracing(tracing))
+		client.CallOptions.GetUserWorkloadsConfigMap = append(client.CallOptions.GetUserWorkloadsConfigMap, gax.WithClientTracing(tracing))
+		client.CallOptions.ListUserWorkloadsConfigMaps = append(client.CallOptions.ListUserWorkloadsConfigMaps, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateUserWorkloadsConfigMap = append(client.CallOptions.UpdateUserWorkloadsConfigMap, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteUserWorkloadsConfigMap = append(client.CallOptions.DeleteUserWorkloadsConfigMap, gax.WithClientTracing(tracing))
+		client.CallOptions.SaveSnapshot = append(client.CallOptions.SaveSnapshot, gax.WithClientTracing(tracing))
+		client.CallOptions.LoadSnapshot = append(client.CallOptions.LoadSnapshot, gax.WithClientTracing(tracing))
+		client.CallOptions.DatabaseFailover = append(client.CallOptions.DatabaseFailover, gax.WithClientTracing(tracing))
+		client.CallOptions.FetchDatabaseProperties = append(client.CallOptions.FetchDatabaseProperties, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -822,38 +826,39 @@ func NewEnvironmentsRESTClient(ctx context.Context, opts ...option.ClientOption)
 			}),
 		)
 
-		callOpts.CreateEnvironment = append(callOpts.CreateEnvironment, gax.WithClientLogging(logging))
-		callOpts.GetEnvironment = append(callOpts.GetEnvironment, gax.WithClientLogging(logging))
-		callOpts.ListEnvironments = append(callOpts.ListEnvironments, gax.WithClientLogging(logging))
-		callOpts.UpdateEnvironment = append(callOpts.UpdateEnvironment, gax.WithClientLogging(logging))
-		callOpts.DeleteEnvironment = append(callOpts.DeleteEnvironment, gax.WithClientLogging(logging))
-		callOpts.ExecuteAirflowCommand = append(callOpts.ExecuteAirflowCommand, gax.WithClientLogging(logging))
-		callOpts.StopAirflowCommand = append(callOpts.StopAirflowCommand, gax.WithClientLogging(logging))
-		callOpts.PollAirflowCommand = append(callOpts.PollAirflowCommand, gax.WithClientLogging(logging))
-		callOpts.ListWorkloads = append(callOpts.ListWorkloads, gax.WithClientLogging(logging))
-		callOpts.CheckUpgrade = append(callOpts.CheckUpgrade, gax.WithClientLogging(logging))
-		callOpts.CreateUserWorkloadsSecret = append(callOpts.CreateUserWorkloadsSecret, gax.WithClientLogging(logging))
-		callOpts.GetUserWorkloadsSecret = append(callOpts.GetUserWorkloadsSecret, gax.WithClientLogging(logging))
-		callOpts.ListUserWorkloadsSecrets = append(callOpts.ListUserWorkloadsSecrets, gax.WithClientLogging(logging))
-		callOpts.UpdateUserWorkloadsSecret = append(callOpts.UpdateUserWorkloadsSecret, gax.WithClientLogging(logging))
-		callOpts.DeleteUserWorkloadsSecret = append(callOpts.DeleteUserWorkloadsSecret, gax.WithClientLogging(logging))
-		callOpts.CreateUserWorkloadsConfigMap = append(callOpts.CreateUserWorkloadsConfigMap, gax.WithClientLogging(logging))
-		callOpts.GetUserWorkloadsConfigMap = append(callOpts.GetUserWorkloadsConfigMap, gax.WithClientLogging(logging))
-		callOpts.ListUserWorkloadsConfigMaps = append(callOpts.ListUserWorkloadsConfigMaps, gax.WithClientLogging(logging))
-		callOpts.UpdateUserWorkloadsConfigMap = append(callOpts.UpdateUserWorkloadsConfigMap, gax.WithClientLogging(logging))
-		callOpts.DeleteUserWorkloadsConfigMap = append(callOpts.DeleteUserWorkloadsConfigMap, gax.WithClientLogging(logging))
-		callOpts.SaveSnapshot = append(callOpts.SaveSnapshot, gax.WithClientLogging(logging))
-		callOpts.LoadSnapshot = append(callOpts.LoadSnapshot, gax.WithClientLogging(logging))
-		callOpts.DatabaseFailover = append(callOpts.DatabaseFailover, gax.WithClientLogging(logging))
-		callOpts.FetchDatabaseProperties = append(callOpts.FetchDatabaseProperties, gax.WithClientLogging(logging))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
+		client.CallOptions.CreateEnvironment = append(client.CallOptions.CreateEnvironment, gax.WithClientLogging(logging))
+		client.CallOptions.GetEnvironment = append(client.CallOptions.GetEnvironment, gax.WithClientLogging(logging))
+		client.CallOptions.ListEnvironments = append(client.CallOptions.ListEnvironments, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateEnvironment = append(client.CallOptions.UpdateEnvironment, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteEnvironment = append(client.CallOptions.DeleteEnvironment, gax.WithClientLogging(logging))
+		client.CallOptions.ExecuteAirflowCommand = append(client.CallOptions.ExecuteAirflowCommand, gax.WithClientLogging(logging))
+		client.CallOptions.StopAirflowCommand = append(client.CallOptions.StopAirflowCommand, gax.WithClientLogging(logging))
+		client.CallOptions.PollAirflowCommand = append(client.CallOptions.PollAirflowCommand, gax.WithClientLogging(logging))
+		client.CallOptions.ListWorkloads = append(client.CallOptions.ListWorkloads, gax.WithClientLogging(logging))
+		client.CallOptions.CheckUpgrade = append(client.CallOptions.CheckUpgrade, gax.WithClientLogging(logging))
+		client.CallOptions.CreateUserWorkloadsSecret = append(client.CallOptions.CreateUserWorkloadsSecret, gax.WithClientLogging(logging))
+		client.CallOptions.GetUserWorkloadsSecret = append(client.CallOptions.GetUserWorkloadsSecret, gax.WithClientLogging(logging))
+		client.CallOptions.ListUserWorkloadsSecrets = append(client.CallOptions.ListUserWorkloadsSecrets, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateUserWorkloadsSecret = append(client.CallOptions.UpdateUserWorkloadsSecret, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteUserWorkloadsSecret = append(client.CallOptions.DeleteUserWorkloadsSecret, gax.WithClientLogging(logging))
+		client.CallOptions.CreateUserWorkloadsConfigMap = append(client.CallOptions.CreateUserWorkloadsConfigMap, gax.WithClientLogging(logging))
+		client.CallOptions.GetUserWorkloadsConfigMap = append(client.CallOptions.GetUserWorkloadsConfigMap, gax.WithClientLogging(logging))
+		client.CallOptions.ListUserWorkloadsConfigMaps = append(client.CallOptions.ListUserWorkloadsConfigMaps, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateUserWorkloadsConfigMap = append(client.CallOptions.UpdateUserWorkloadsConfigMap, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteUserWorkloadsConfigMap = append(client.CallOptions.DeleteUserWorkloadsConfigMap, gax.WithClientLogging(logging))
+		client.CallOptions.SaveSnapshot = append(client.CallOptions.SaveSnapshot, gax.WithClientLogging(logging))
+		client.CallOptions.LoadSnapshot = append(client.CallOptions.LoadSnapshot, gax.WithClientLogging(logging))
+		client.CallOptions.DatabaseFailover = append(client.CallOptions.DatabaseFailover, gax.WithClientLogging(logging))
+		client.CallOptions.FetchDatabaseProperties = append(client.CallOptions.FetchDatabaseProperties, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -861,7 +866,8 @@ func NewEnvironmentsRESTClient(ctx context.Context, opts ...option.ClientOption)
 	}
 	c.LROClient = &opClient
 
-	return &EnvironmentsClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultEnvironmentsRESTClientOptions() []option.ClientOption {
@@ -1673,6 +1679,7 @@ func (c *environmentsRESTClient) CreateEnvironment(ctx context.Context, req *ser
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.orchestration.airflow.service.v1.Environments/CreateEnvironment")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/environments")
 	}
+	opts = append((*c.CallOptions).CreateEnvironment[0:len((*c.CallOptions).CreateEnvironment):len((*c.CallOptions).CreateEnvironment)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1772,6 +1779,11 @@ func (c *environmentsRESTClient) GetEnvironment(ctx context.Context, req *servic
 
 // ListEnvironments list environments.
 func (c *environmentsRESTClient) ListEnvironments(ctx context.Context, req *servicepb.ListEnvironmentsRequest, opts ...gax.CallOption) *EnvironmentIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.orchestration.airflow.service.v1.Environments/ListEnvironments")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/environments")
+	}
+	opts = append((*c.CallOptions).ListEnvironments[0:len((*c.CallOptions).ListEnvironments):len((*c.CallOptions).ListEnvironments)], opts...)
 	it := &EnvironmentIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1808,7 +1820,10 @@ func (c *environmentsRESTClient) ListEnvironments(ctx context.Context, req *serv
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1818,6 +1833,7 @@ func (c *environmentsRESTClient) ListEnvironments(ctx context.Context, req *serv
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListEnvironments")
@@ -1895,6 +1911,7 @@ func (c *environmentsRESTClient) UpdateEnvironment(ctx context.Context, req *ser
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.orchestration.airflow.service.v1.Environments/UpdateEnvironment")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/environments/*}")
 	}
+	opts = append((*c.CallOptions).UpdateEnvironment[0:len((*c.CallOptions).UpdateEnvironment):len((*c.CallOptions).UpdateEnvironment)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1961,6 +1978,7 @@ func (c *environmentsRESTClient) DeleteEnvironment(ctx context.Context, req *ser
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.orchestration.airflow.service.v1.Environments/DeleteEnvironment")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/environments/*}")
 	}
+	opts = append((*c.CallOptions).DeleteEnvironment[0:len((*c.CallOptions).DeleteEnvironment):len((*c.CallOptions).DeleteEnvironment)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2200,6 +2218,11 @@ func (c *environmentsRESTClient) PollAirflowCommand(ctx context.Context, req *se
 // This method is supported for Cloud Composer environments in versions
 // composer-2..-airflow-..* and newer.
 func (c *environmentsRESTClient) ListWorkloads(ctx context.Context, req *servicepb.ListWorkloadsRequest, opts ...gax.CallOption) *ListWorkloadsResponse_ComposerWorkloadIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.orchestration.airflow.service.v1.Environments/ListWorkloads")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/environments/*}/workloads")
+	}
+	opts = append((*c.CallOptions).ListWorkloads[0:len((*c.CallOptions).ListWorkloads):len((*c.CallOptions).ListWorkloads)], opts...)
 	it := &ListWorkloadsResponse_ComposerWorkloadIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2239,7 +2262,10 @@ func (c *environmentsRESTClient) ListWorkloads(ctx context.Context, req *service
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2249,6 +2275,7 @@ func (c *environmentsRESTClient) ListWorkloads(ctx context.Context, req *service
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListWorkloads")
@@ -2320,6 +2347,7 @@ func (c *environmentsRESTClient) CheckUpgrade(ctx context.Context, req *servicep
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.orchestration.airflow.service.v1.Environments/CheckUpgrade")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{environment=projects/*/locations/*/environments/*}:checkUpgrade")
 	}
+	opts = append((*c.CallOptions).CheckUpgrade[0:len((*c.CallOptions).CheckUpgrade):len((*c.CallOptions).CheckUpgrade)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2495,6 +2523,11 @@ func (c *environmentsRESTClient) GetUserWorkloadsSecret(ctx context.Context, req
 // This method is supported for Cloud Composer environments in versions
 // composer-3-airflow-..-build. and newer.
 func (c *environmentsRESTClient) ListUserWorkloadsSecrets(ctx context.Context, req *servicepb.ListUserWorkloadsSecretsRequest, opts ...gax.CallOption) *UserWorkloadsSecretIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.orchestration.airflow.service.v1.Environments/ListUserWorkloadsSecrets")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/environments/*}/userWorkloadsSecrets")
+	}
+	opts = append((*c.CallOptions).ListUserWorkloadsSecrets[0:len((*c.CallOptions).ListUserWorkloadsSecrets):len((*c.CallOptions).ListUserWorkloadsSecrets)], opts...)
 	it := &UserWorkloadsSecretIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2531,7 +2564,10 @@ func (c *environmentsRESTClient) ListUserWorkloadsSecrets(ctx context.Context, r
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2541,6 +2577,7 @@ func (c *environmentsRESTClient) ListUserWorkloadsSecrets(ctx context.Context, r
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListUserWorkloadsSecrets")
@@ -2676,6 +2713,7 @@ func (c *environmentsRESTClient) DeleteUserWorkloadsSecret(ctx context.Context, 
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.orchestration.airflow.service.v1.Environments/DeleteUserWorkloadsSecret")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/environments/*/userWorkloadsSecrets/*}")
 	}
+	opts = append((*c.CallOptions).DeleteUserWorkloadsSecret[0:len((*c.CallOptions).DeleteUserWorkloadsSecret):len((*c.CallOptions).DeleteUserWorkloadsSecret)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2828,6 +2866,11 @@ func (c *environmentsRESTClient) GetUserWorkloadsConfigMap(ctx context.Context, 
 // This method is supported for Cloud Composer environments in versions
 // composer-3-airflow-..-build. and newer.
 func (c *environmentsRESTClient) ListUserWorkloadsConfigMaps(ctx context.Context, req *servicepb.ListUserWorkloadsConfigMapsRequest, opts ...gax.CallOption) *UserWorkloadsConfigMapIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.orchestration.airflow.service.v1.Environments/ListUserWorkloadsConfigMaps")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/environments/*}/userWorkloadsConfigMaps")
+	}
+	opts = append((*c.CallOptions).ListUserWorkloadsConfigMaps[0:len((*c.CallOptions).ListUserWorkloadsConfigMaps):len((*c.CallOptions).ListUserWorkloadsConfigMaps)], opts...)
 	it := &UserWorkloadsConfigMapIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2864,7 +2907,10 @@ func (c *environmentsRESTClient) ListUserWorkloadsConfigMaps(ctx context.Context
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2874,6 +2920,7 @@ func (c *environmentsRESTClient) ListUserWorkloadsConfigMaps(ctx context.Context
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListUserWorkloadsConfigMaps")
@@ -3009,6 +3056,7 @@ func (c *environmentsRESTClient) DeleteUserWorkloadsConfigMap(ctx context.Contex
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.orchestration.airflow.service.v1.Environments/DeleteUserWorkloadsConfigMap")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/environments/*/userWorkloadsConfigMaps/*}")
 	}
+	opts = append((*c.CallOptions).DeleteUserWorkloadsConfigMap[0:len((*c.CallOptions).DeleteUserWorkloadsConfigMap):len((*c.CallOptions).DeleteUserWorkloadsConfigMap)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -3062,6 +3110,7 @@ func (c *environmentsRESTClient) SaveSnapshot(ctx context.Context, req *servicep
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.orchestration.airflow.service.v1.Environments/SaveSnapshot")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{environment=projects/*/locations/*/environments/*}:saveSnapshot")
 	}
+	opts = append((*c.CallOptions).SaveSnapshot[0:len((*c.CallOptions).SaveSnapshot):len((*c.CallOptions).SaveSnapshot)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3137,6 +3186,7 @@ func (c *environmentsRESTClient) LoadSnapshot(ctx context.Context, req *servicep
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.orchestration.airflow.service.v1.Environments/LoadSnapshot")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{environment=projects/*/locations/*/environments/*}:loadSnapshot")
 	}
+	opts = append((*c.CallOptions).LoadSnapshot[0:len((*c.CallOptions).LoadSnapshot):len((*c.CallOptions).LoadSnapshot)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3209,6 +3259,7 @@ func (c *environmentsRESTClient) DatabaseFailover(ctx context.Context, req *serv
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.orchestration.airflow.service.v1.Environments/DatabaseFailover")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{environment=projects/*/locations/*/environments/*}:databaseFailover")
 	}
+	opts = append((*c.CallOptions).DatabaseFailover[0:len((*c.CallOptions).DatabaseFailover):len((*c.CallOptions).DatabaseFailover)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3334,6 +3385,7 @@ func (c *environmentsRESTClient) DeleteOperation(ctx context.Context, req *longr
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/DeleteOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/operations/*}")
 	}
+	opts = append((*c.CallOptions).DeleteOperation[0:len((*c.CallOptions).DeleteOperation):len((*c.CallOptions).DeleteOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -3411,6 +3463,11 @@ func (c *environmentsRESTClient) GetOperation(ctx context.Context, req *longrunn
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *environmentsRESTClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*}/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3453,7 +3510,10 @@ func (c *environmentsRESTClient) ListOperations(ctx context.Context, req *longru
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3463,6 +3523,7 @@ func (c *environmentsRESTClient) ListOperations(ctx context.Context, req *longru
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

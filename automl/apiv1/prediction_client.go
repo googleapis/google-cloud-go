@@ -321,7 +321,11 @@ func NewPredictionClient(ctx context.Context, opts ...option.ClientOption) (*Pre
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -405,11 +409,11 @@ func NewPredictionRESTClient(ctx context.Context, opts ...option.ClientOption) (
 		return nil, err
 	}
 
-	callOpts := defaultPredictionRESTCallOptions()
+	client := PredictionClient{CallOptions: defaultPredictionRESTCallOptions()}
 	c := &predictionRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -426,8 +430,8 @@ func NewPredictionRESTClient(ctx context.Context, opts ...option.ClientOption) (
 			}),
 		)
 
-		callOpts.Predict = append(callOpts.Predict, gax.WithClientMetrics(metrics))
-		callOpts.BatchPredict = append(callOpts.BatchPredict, gax.WithClientMetrics(metrics))
+		client.CallOptions.Predict = append(client.CallOptions.Predict, gax.WithClientMetrics(metrics))
+		client.CallOptions.BatchPredict = append(client.CallOptions.BatchPredict, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -440,8 +444,8 @@ func NewPredictionRESTClient(ctx context.Context, opts ...option.ClientOption) (
 			}),
 		)
 
-		callOpts.Predict = append(callOpts.Predict, gax.WithClientTracing(tracing))
-		callOpts.BatchPredict = append(callOpts.BatchPredict, gax.WithClientTracing(tracing))
+		client.CallOptions.Predict = append(client.CallOptions.Predict, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchPredict = append(client.CallOptions.BatchPredict, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -455,13 +459,14 @@ func NewPredictionRESTClient(ctx context.Context, opts ...option.ClientOption) (
 			}),
 		)
 
-		callOpts.Predict = append(callOpts.Predict, gax.WithClientLogging(logging))
-		callOpts.BatchPredict = append(callOpts.BatchPredict, gax.WithClientLogging(logging))
+		client.CallOptions.Predict = append(client.CallOptions.Predict, gax.WithClientLogging(logging))
+		client.CallOptions.BatchPredict = append(client.CallOptions.BatchPredict, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -469,7 +474,8 @@ func NewPredictionRESTClient(ctx context.Context, opts ...option.ClientOption) (
 	}
 	c.LROClient = &opClient
 
-	return &PredictionClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultPredictionRESTClientOptions() []option.ClientOption {
@@ -711,6 +717,7 @@ func (c *predictionRESTClient) BatchPredict(ctx context.Context, req *automlpb.B
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.automl.v1.PredictionService/BatchPredict")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/models/*}:batchPredict")
 	}
+	opts = append((*c.CallOptions).BatchPredict[0:len((*c.CallOptions).BatchPredict):len((*c.CallOptions).BatchPredict)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {

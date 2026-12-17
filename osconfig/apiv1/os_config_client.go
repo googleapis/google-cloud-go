@@ -684,11 +684,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -705,18 +705,18 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.ExecutePatchJob = append(callOpts.ExecutePatchJob, gax.WithClientMetrics(metrics))
-		callOpts.GetPatchJob = append(callOpts.GetPatchJob, gax.WithClientMetrics(metrics))
-		callOpts.CancelPatchJob = append(callOpts.CancelPatchJob, gax.WithClientMetrics(metrics))
-		callOpts.ListPatchJobs = append(callOpts.ListPatchJobs, gax.WithClientMetrics(metrics))
-		callOpts.ListPatchJobInstanceDetails = append(callOpts.ListPatchJobInstanceDetails, gax.WithClientMetrics(metrics))
-		callOpts.CreatePatchDeployment = append(callOpts.CreatePatchDeployment, gax.WithClientMetrics(metrics))
-		callOpts.GetPatchDeployment = append(callOpts.GetPatchDeployment, gax.WithClientMetrics(metrics))
-		callOpts.ListPatchDeployments = append(callOpts.ListPatchDeployments, gax.WithClientMetrics(metrics))
-		callOpts.DeletePatchDeployment = append(callOpts.DeletePatchDeployment, gax.WithClientMetrics(metrics))
-		callOpts.UpdatePatchDeployment = append(callOpts.UpdatePatchDeployment, gax.WithClientMetrics(metrics))
-		callOpts.PausePatchDeployment = append(callOpts.PausePatchDeployment, gax.WithClientMetrics(metrics))
-		callOpts.ResumePatchDeployment = append(callOpts.ResumePatchDeployment, gax.WithClientMetrics(metrics))
+		client.CallOptions.ExecutePatchJob = append(client.CallOptions.ExecutePatchJob, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetPatchJob = append(client.CallOptions.GetPatchJob, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelPatchJob = append(client.CallOptions.CancelPatchJob, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListPatchJobs = append(client.CallOptions.ListPatchJobs, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListPatchJobInstanceDetails = append(client.CallOptions.ListPatchJobInstanceDetails, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreatePatchDeployment = append(client.CallOptions.CreatePatchDeployment, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetPatchDeployment = append(client.CallOptions.GetPatchDeployment, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListPatchDeployments = append(client.CallOptions.ListPatchDeployments, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeletePatchDeployment = append(client.CallOptions.DeletePatchDeployment, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdatePatchDeployment = append(client.CallOptions.UpdatePatchDeployment, gax.WithClientMetrics(metrics))
+		client.CallOptions.PausePatchDeployment = append(client.CallOptions.PausePatchDeployment, gax.WithClientMetrics(metrics))
+		client.CallOptions.ResumePatchDeployment = append(client.CallOptions.ResumePatchDeployment, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -729,18 +729,18 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.ExecutePatchJob = append(callOpts.ExecutePatchJob, gax.WithClientTracing(tracing))
-		callOpts.GetPatchJob = append(callOpts.GetPatchJob, gax.WithClientTracing(tracing))
-		callOpts.CancelPatchJob = append(callOpts.CancelPatchJob, gax.WithClientTracing(tracing))
-		callOpts.ListPatchJobs = append(callOpts.ListPatchJobs, gax.WithClientTracing(tracing))
-		callOpts.ListPatchJobInstanceDetails = append(callOpts.ListPatchJobInstanceDetails, gax.WithClientTracing(tracing))
-		callOpts.CreatePatchDeployment = append(callOpts.CreatePatchDeployment, gax.WithClientTracing(tracing))
-		callOpts.GetPatchDeployment = append(callOpts.GetPatchDeployment, gax.WithClientTracing(tracing))
-		callOpts.ListPatchDeployments = append(callOpts.ListPatchDeployments, gax.WithClientTracing(tracing))
-		callOpts.DeletePatchDeployment = append(callOpts.DeletePatchDeployment, gax.WithClientTracing(tracing))
-		callOpts.UpdatePatchDeployment = append(callOpts.UpdatePatchDeployment, gax.WithClientTracing(tracing))
-		callOpts.PausePatchDeployment = append(callOpts.PausePatchDeployment, gax.WithClientTracing(tracing))
-		callOpts.ResumePatchDeployment = append(callOpts.ResumePatchDeployment, gax.WithClientTracing(tracing))
+		client.CallOptions.ExecutePatchJob = append(client.CallOptions.ExecutePatchJob, gax.WithClientTracing(tracing))
+		client.CallOptions.GetPatchJob = append(client.CallOptions.GetPatchJob, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelPatchJob = append(client.CallOptions.CancelPatchJob, gax.WithClientTracing(tracing))
+		client.CallOptions.ListPatchJobs = append(client.CallOptions.ListPatchJobs, gax.WithClientTracing(tracing))
+		client.CallOptions.ListPatchJobInstanceDetails = append(client.CallOptions.ListPatchJobInstanceDetails, gax.WithClientTracing(tracing))
+		client.CallOptions.CreatePatchDeployment = append(client.CallOptions.CreatePatchDeployment, gax.WithClientTracing(tracing))
+		client.CallOptions.GetPatchDeployment = append(client.CallOptions.GetPatchDeployment, gax.WithClientTracing(tracing))
+		client.CallOptions.ListPatchDeployments = append(client.CallOptions.ListPatchDeployments, gax.WithClientTracing(tracing))
+		client.CallOptions.DeletePatchDeployment = append(client.CallOptions.DeletePatchDeployment, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdatePatchDeployment = append(client.CallOptions.UpdatePatchDeployment, gax.WithClientTracing(tracing))
+		client.CallOptions.PausePatchDeployment = append(client.CallOptions.PausePatchDeployment, gax.WithClientTracing(tracing))
+		client.CallOptions.ResumePatchDeployment = append(client.CallOptions.ResumePatchDeployment, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -754,21 +754,22 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.ExecutePatchJob = append(callOpts.ExecutePatchJob, gax.WithClientLogging(logging))
-		callOpts.GetPatchJob = append(callOpts.GetPatchJob, gax.WithClientLogging(logging))
-		callOpts.CancelPatchJob = append(callOpts.CancelPatchJob, gax.WithClientLogging(logging))
-		callOpts.ListPatchJobs = append(callOpts.ListPatchJobs, gax.WithClientLogging(logging))
-		callOpts.ListPatchJobInstanceDetails = append(callOpts.ListPatchJobInstanceDetails, gax.WithClientLogging(logging))
-		callOpts.CreatePatchDeployment = append(callOpts.CreatePatchDeployment, gax.WithClientLogging(logging))
-		callOpts.GetPatchDeployment = append(callOpts.GetPatchDeployment, gax.WithClientLogging(logging))
-		callOpts.ListPatchDeployments = append(callOpts.ListPatchDeployments, gax.WithClientLogging(logging))
-		callOpts.DeletePatchDeployment = append(callOpts.DeletePatchDeployment, gax.WithClientLogging(logging))
-		callOpts.UpdatePatchDeployment = append(callOpts.UpdatePatchDeployment, gax.WithClientLogging(logging))
-		callOpts.PausePatchDeployment = append(callOpts.PausePatchDeployment, gax.WithClientLogging(logging))
-		callOpts.ResumePatchDeployment = append(callOpts.ResumePatchDeployment, gax.WithClientLogging(logging))
+		client.CallOptions.ExecutePatchJob = append(client.CallOptions.ExecutePatchJob, gax.WithClientLogging(logging))
+		client.CallOptions.GetPatchJob = append(client.CallOptions.GetPatchJob, gax.WithClientLogging(logging))
+		client.CallOptions.CancelPatchJob = append(client.CallOptions.CancelPatchJob, gax.WithClientLogging(logging))
+		client.CallOptions.ListPatchJobs = append(client.CallOptions.ListPatchJobs, gax.WithClientLogging(logging))
+		client.CallOptions.ListPatchJobInstanceDetails = append(client.CallOptions.ListPatchJobInstanceDetails, gax.WithClientLogging(logging))
+		client.CallOptions.CreatePatchDeployment = append(client.CallOptions.CreatePatchDeployment, gax.WithClientLogging(logging))
+		client.CallOptions.GetPatchDeployment = append(client.CallOptions.GetPatchDeployment, gax.WithClientLogging(logging))
+		client.CallOptions.ListPatchDeployments = append(client.CallOptions.ListPatchDeployments, gax.WithClientLogging(logging))
+		client.CallOptions.DeletePatchDeployment = append(client.CallOptions.DeletePatchDeployment, gax.WithClientLogging(logging))
+		client.CallOptions.UpdatePatchDeployment = append(client.CallOptions.UpdatePatchDeployment, gax.WithClientLogging(logging))
+		client.CallOptions.PausePatchDeployment = append(client.CallOptions.PausePatchDeployment, gax.WithClientLogging(logging))
+		client.CallOptions.ResumePatchDeployment = append(client.CallOptions.ResumePatchDeployment, gax.WithClientLogging(logging))
 	}
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRESTClientOptions() []option.ClientOption {
@@ -1333,6 +1334,11 @@ func (c *restClient) CancelPatchJob(ctx context.Context, req *osconfigpb.CancelP
 
 // ListPatchJobs get a list of patch jobs.
 func (c *restClient) ListPatchJobs(ctx context.Context, req *osconfigpb.ListPatchJobsRequest, opts ...gax.CallOption) *PatchJobIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.osconfig.v1.OsConfigService/ListPatchJobs")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*}/patchJobs")
+	}
+	opts = append((*c.CallOptions).ListPatchJobs[0:len((*c.CallOptions).ListPatchJobs):len((*c.CallOptions).ListPatchJobs)], opts...)
 	it := &PatchJobIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1372,7 +1378,10 @@ func (c *restClient) ListPatchJobs(ctx context.Context, req *osconfigpb.ListPatc
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1382,6 +1391,7 @@ func (c *restClient) ListPatchJobs(ctx context.Context, req *osconfigpb.ListPatc
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListPatchJobs")
@@ -1419,6 +1429,11 @@ func (c *restClient) ListPatchJobs(ctx context.Context, req *osconfigpb.ListPatc
 
 // ListPatchJobInstanceDetails get a list of instance details for a given patch job.
 func (c *restClient) ListPatchJobInstanceDetails(ctx context.Context, req *osconfigpb.ListPatchJobInstanceDetailsRequest, opts ...gax.CallOption) *PatchJobInstanceDetailsIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.osconfig.v1.OsConfigService/ListPatchJobInstanceDetails")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/patchJobs/*}/instanceDetails")
+	}
+	opts = append((*c.CallOptions).ListPatchJobInstanceDetails[0:len((*c.CallOptions).ListPatchJobInstanceDetails):len((*c.CallOptions).ListPatchJobInstanceDetails)], opts...)
 	it := &PatchJobInstanceDetailsIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1458,7 +1473,10 @@ func (c *restClient) ListPatchJobInstanceDetails(ctx context.Context, req *oscon
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1468,6 +1486,7 @@ func (c *restClient) ListPatchJobInstanceDetails(ctx context.Context, req *oscon
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListPatchJobInstanceDetails")
@@ -1631,6 +1650,11 @@ func (c *restClient) GetPatchDeployment(ctx context.Context, req *osconfigpb.Get
 
 // ListPatchDeployments get a page of OS Config patch deployments.
 func (c *restClient) ListPatchDeployments(ctx context.Context, req *osconfigpb.ListPatchDeploymentsRequest, opts ...gax.CallOption) *PatchDeploymentIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.osconfig.v1.OsConfigService/ListPatchDeployments")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*}/patchDeployments")
+	}
+	opts = append((*c.CallOptions).ListPatchDeployments[0:len((*c.CallOptions).ListPatchDeployments):len((*c.CallOptions).ListPatchDeployments)], opts...)
 	it := &PatchDeploymentIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1667,7 +1691,10 @@ func (c *restClient) ListPatchDeployments(ctx context.Context, req *osconfigpb.L
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1677,6 +1704,7 @@ func (c *restClient) ListPatchDeployments(ctx context.Context, req *osconfigpb.L
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListPatchDeployments")
@@ -1740,6 +1768,7 @@ func (c *restClient) DeletePatchDeployment(ctx context.Context, req *osconfigpb.
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.osconfig.v1.OsConfigService/DeletePatchDeployment")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/patchDeployments/*}")
 	}
+	opts = append((*c.CallOptions).DeletePatchDeployment[0:len((*c.CallOptions).DeletePatchDeployment):len((*c.CallOptions).DeletePatchDeployment)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path

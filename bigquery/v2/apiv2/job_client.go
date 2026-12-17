@@ -603,11 +603,11 @@ func NewJobRESTClient(ctx context.Context, opts ...option.ClientOption) (*JobCli
 		return nil, err
 	}
 
-	callOpts := defaultJobRESTCallOptions()
+	client := JobClient{CallOptions: defaultJobRESTCallOptions()}
 	c := &jobRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -624,13 +624,13 @@ func NewJobRESTClient(ctx context.Context, opts ...option.ClientOption) (*JobCli
 			}),
 		)
 
-		callOpts.CancelJob = append(callOpts.CancelJob, gax.WithClientMetrics(metrics))
-		callOpts.GetJob = append(callOpts.GetJob, gax.WithClientMetrics(metrics))
-		callOpts.InsertJob = append(callOpts.InsertJob, gax.WithClientMetrics(metrics))
-		callOpts.DeleteJob = append(callOpts.DeleteJob, gax.WithClientMetrics(metrics))
-		callOpts.ListJobs = append(callOpts.ListJobs, gax.WithClientMetrics(metrics))
-		callOpts.GetQueryResults = append(callOpts.GetQueryResults, gax.WithClientMetrics(metrics))
-		callOpts.Query = append(callOpts.Query, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelJob = append(client.CallOptions.CancelJob, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetJob = append(client.CallOptions.GetJob, gax.WithClientMetrics(metrics))
+		client.CallOptions.InsertJob = append(client.CallOptions.InsertJob, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteJob = append(client.CallOptions.DeleteJob, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListJobs = append(client.CallOptions.ListJobs, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetQueryResults = append(client.CallOptions.GetQueryResults, gax.WithClientMetrics(metrics))
+		client.CallOptions.Query = append(client.CallOptions.Query, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -643,13 +643,13 @@ func NewJobRESTClient(ctx context.Context, opts ...option.ClientOption) (*JobCli
 			}),
 		)
 
-		callOpts.CancelJob = append(callOpts.CancelJob, gax.WithClientTracing(tracing))
-		callOpts.GetJob = append(callOpts.GetJob, gax.WithClientTracing(tracing))
-		callOpts.InsertJob = append(callOpts.InsertJob, gax.WithClientTracing(tracing))
-		callOpts.DeleteJob = append(callOpts.DeleteJob, gax.WithClientTracing(tracing))
-		callOpts.ListJobs = append(callOpts.ListJobs, gax.WithClientTracing(tracing))
-		callOpts.GetQueryResults = append(callOpts.GetQueryResults, gax.WithClientTracing(tracing))
-		callOpts.Query = append(callOpts.Query, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelJob = append(client.CallOptions.CancelJob, gax.WithClientTracing(tracing))
+		client.CallOptions.GetJob = append(client.CallOptions.GetJob, gax.WithClientTracing(tracing))
+		client.CallOptions.InsertJob = append(client.CallOptions.InsertJob, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteJob = append(client.CallOptions.DeleteJob, gax.WithClientTracing(tracing))
+		client.CallOptions.ListJobs = append(client.CallOptions.ListJobs, gax.WithClientTracing(tracing))
+		client.CallOptions.GetQueryResults = append(client.CallOptions.GetQueryResults, gax.WithClientTracing(tracing))
+		client.CallOptions.Query = append(client.CallOptions.Query, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -663,16 +663,17 @@ func NewJobRESTClient(ctx context.Context, opts ...option.ClientOption) (*JobCli
 			}),
 		)
 
-		callOpts.CancelJob = append(callOpts.CancelJob, gax.WithClientLogging(logging))
-		callOpts.GetJob = append(callOpts.GetJob, gax.WithClientLogging(logging))
-		callOpts.InsertJob = append(callOpts.InsertJob, gax.WithClientLogging(logging))
-		callOpts.DeleteJob = append(callOpts.DeleteJob, gax.WithClientLogging(logging))
-		callOpts.ListJobs = append(callOpts.ListJobs, gax.WithClientLogging(logging))
-		callOpts.GetQueryResults = append(callOpts.GetQueryResults, gax.WithClientLogging(logging))
-		callOpts.Query = append(callOpts.Query, gax.WithClientLogging(logging))
+		client.CallOptions.CancelJob = append(client.CallOptions.CancelJob, gax.WithClientLogging(logging))
+		client.CallOptions.GetJob = append(client.CallOptions.GetJob, gax.WithClientLogging(logging))
+		client.CallOptions.InsertJob = append(client.CallOptions.InsertJob, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteJob = append(client.CallOptions.DeleteJob, gax.WithClientLogging(logging))
+		client.CallOptions.ListJobs = append(client.CallOptions.ListJobs, gax.WithClientLogging(logging))
+		client.CallOptions.GetQueryResults = append(client.CallOptions.GetQueryResults, gax.WithClientLogging(logging))
+		client.CallOptions.Query = append(client.CallOptions.Query, gax.WithClientLogging(logging))
 	}
 
-	return &JobClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultJobRESTClientOptions() []option.ClientOption {
@@ -1139,6 +1140,7 @@ func (c *jobRESTClient) DeleteJob(ctx context.Context, req *bigquerypb.DeleteJob
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.v2.JobService/DeleteJob")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/bigquery/v2/projects/{project_id=*}/jobs/{job_id=*}/delete")
 	}
+	opts = append((*c.CallOptions).DeleteJob[0:len((*c.CallOptions).DeleteJob):len((*c.CallOptions).DeleteJob)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1172,6 +1174,11 @@ func (c *jobRESTClient) DeleteJob(ctx context.Context, req *bigquerypb.DeleteJob
 //	Users with the bigquery.jobs.list permission can list all jobs, but
 //	with redacted information for jobs they did not create.
 func (c *jobRESTClient) ListJobs(ctx context.Context, req *bigquerypb.ListJobsRequest, opts ...gax.CallOption) *ListFormatJobIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.v2.JobService/ListJobs")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/bigquery/v2/projects/{project_id=*}/jobs")
+	}
+	opts = append((*c.CallOptions).ListJobs[0:len((*c.CallOptions).ListJobs):len((*c.CallOptions).ListJobs)], opts...)
 	it := &ListFormatJobIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1235,7 +1242,10 @@ func (c *jobRESTClient) ListJobs(ctx context.Context, req *bigquerypb.ListJobsRe
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "project_id", url.QueryEscape(req.GetProjectId()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1245,6 +1255,7 @@ func (c *jobRESTClient) ListJobs(ctx context.Context, req *bigquerypb.ListJobsRe
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListJobs")

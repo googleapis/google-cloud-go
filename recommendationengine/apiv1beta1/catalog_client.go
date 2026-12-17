@@ -447,7 +447,11 @@ func NewCatalogClient(ctx context.Context, opts ...option.ClientOption) (*Catalo
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -528,11 +532,11 @@ func NewCatalogRESTClient(ctx context.Context, opts ...option.ClientOption) (*Ca
 		return nil, err
 	}
 
-	callOpts := defaultCatalogRESTCallOptions()
+	client := CatalogClient{CallOptions: defaultCatalogRESTCallOptions()}
 	c := &catalogRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -549,12 +553,12 @@ func NewCatalogRESTClient(ctx context.Context, opts ...option.ClientOption) (*Ca
 			}),
 		)
 
-		callOpts.CreateCatalogItem = append(callOpts.CreateCatalogItem, gax.WithClientMetrics(metrics))
-		callOpts.GetCatalogItem = append(callOpts.GetCatalogItem, gax.WithClientMetrics(metrics))
-		callOpts.ListCatalogItems = append(callOpts.ListCatalogItems, gax.WithClientMetrics(metrics))
-		callOpts.UpdateCatalogItem = append(callOpts.UpdateCatalogItem, gax.WithClientMetrics(metrics))
-		callOpts.DeleteCatalogItem = append(callOpts.DeleteCatalogItem, gax.WithClientMetrics(metrics))
-		callOpts.ImportCatalogItems = append(callOpts.ImportCatalogItems, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateCatalogItem = append(client.CallOptions.CreateCatalogItem, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetCatalogItem = append(client.CallOptions.GetCatalogItem, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListCatalogItems = append(client.CallOptions.ListCatalogItems, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateCatalogItem = append(client.CallOptions.UpdateCatalogItem, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteCatalogItem = append(client.CallOptions.DeleteCatalogItem, gax.WithClientMetrics(metrics))
+		client.CallOptions.ImportCatalogItems = append(client.CallOptions.ImportCatalogItems, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -567,12 +571,12 @@ func NewCatalogRESTClient(ctx context.Context, opts ...option.ClientOption) (*Ca
 			}),
 		)
 
-		callOpts.CreateCatalogItem = append(callOpts.CreateCatalogItem, gax.WithClientTracing(tracing))
-		callOpts.GetCatalogItem = append(callOpts.GetCatalogItem, gax.WithClientTracing(tracing))
-		callOpts.ListCatalogItems = append(callOpts.ListCatalogItems, gax.WithClientTracing(tracing))
-		callOpts.UpdateCatalogItem = append(callOpts.UpdateCatalogItem, gax.WithClientTracing(tracing))
-		callOpts.DeleteCatalogItem = append(callOpts.DeleteCatalogItem, gax.WithClientTracing(tracing))
-		callOpts.ImportCatalogItems = append(callOpts.ImportCatalogItems, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateCatalogItem = append(client.CallOptions.CreateCatalogItem, gax.WithClientTracing(tracing))
+		client.CallOptions.GetCatalogItem = append(client.CallOptions.GetCatalogItem, gax.WithClientTracing(tracing))
+		client.CallOptions.ListCatalogItems = append(client.CallOptions.ListCatalogItems, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateCatalogItem = append(client.CallOptions.UpdateCatalogItem, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteCatalogItem = append(client.CallOptions.DeleteCatalogItem, gax.WithClientTracing(tracing))
+		client.CallOptions.ImportCatalogItems = append(client.CallOptions.ImportCatalogItems, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -586,17 +590,18 @@ func NewCatalogRESTClient(ctx context.Context, opts ...option.ClientOption) (*Ca
 			}),
 		)
 
-		callOpts.CreateCatalogItem = append(callOpts.CreateCatalogItem, gax.WithClientLogging(logging))
-		callOpts.GetCatalogItem = append(callOpts.GetCatalogItem, gax.WithClientLogging(logging))
-		callOpts.ListCatalogItems = append(callOpts.ListCatalogItems, gax.WithClientLogging(logging))
-		callOpts.UpdateCatalogItem = append(callOpts.UpdateCatalogItem, gax.WithClientLogging(logging))
-		callOpts.DeleteCatalogItem = append(callOpts.DeleteCatalogItem, gax.WithClientLogging(logging))
-		callOpts.ImportCatalogItems = append(callOpts.ImportCatalogItems, gax.WithClientLogging(logging))
+		client.CallOptions.CreateCatalogItem = append(client.CallOptions.CreateCatalogItem, gax.WithClientLogging(logging))
+		client.CallOptions.GetCatalogItem = append(client.CallOptions.GetCatalogItem, gax.WithClientLogging(logging))
+		client.CallOptions.ListCatalogItems = append(client.CallOptions.ListCatalogItems, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateCatalogItem = append(client.CallOptions.UpdateCatalogItem, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteCatalogItem = append(client.CallOptions.DeleteCatalogItem, gax.WithClientLogging(logging))
+		client.CallOptions.ImportCatalogItems = append(client.CallOptions.ImportCatalogItems, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -604,7 +609,8 @@ func NewCatalogRESTClient(ctx context.Context, opts ...option.ClientOption) (*Ca
 	}
 	c.LROClient = &opClient
 
-	return &CatalogClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultCatalogRESTClientOptions() []option.ClientOption {
@@ -927,6 +933,11 @@ func (c *catalogRESTClient) GetCatalogItem(ctx context.Context, req *recommendat
 
 // ListCatalogItems gets a list of catalog items.
 func (c *catalogRESTClient) ListCatalogItems(ctx context.Context, req *recommendationenginepb.ListCatalogItemsRequest, opts ...gax.CallOption) *CatalogItemIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.recommendationengine.v1beta1.CatalogService/ListCatalogItems")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*/catalogs/*}/catalogItems")
+	}
+	opts = append((*c.CallOptions).ListCatalogItems[0:len((*c.CallOptions).ListCatalogItems):len((*c.CallOptions).ListCatalogItems)], opts...)
 	it := &CatalogItemIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -966,7 +977,10 @@ func (c *catalogRESTClient) ListCatalogItems(ctx context.Context, req *recommend
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -976,6 +990,7 @@ func (c *catalogRESTClient) ListCatalogItems(ctx context.Context, req *recommend
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListCatalogItems")
@@ -1113,6 +1128,7 @@ func (c *catalogRESTClient) DeleteCatalogItem(ctx context.Context, req *recommen
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.recommendationengine.v1beta1.CatalogService/DeleteCatalogItem")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/catalogs/*/catalogItems/**}")
 	}
+	opts = append((*c.CallOptions).DeleteCatalogItem[0:len((*c.CallOptions).DeleteCatalogItem):len((*c.CallOptions).DeleteCatalogItem)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1168,6 +1184,7 @@ func (c *catalogRESTClient) ImportCatalogItems(ctx context.Context, req *recomme
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.recommendationengine.v1beta1.CatalogService/ImportCatalogItems")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*/catalogs/*}/catalogItems:import")
 	}
+	opts = append((*c.CallOptions).ImportCatalogItems[0:len((*c.CallOptions).ImportCatalogItems):len((*c.CallOptions).ImportCatalogItems)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {

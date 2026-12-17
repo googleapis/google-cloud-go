@@ -973,7 +973,11 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -1070,11 +1074,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -1091,33 +1095,33 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.ImportAptArtifacts = append(callOpts.ImportAptArtifacts, gax.WithClientMetrics(metrics))
-		callOpts.ImportYumArtifacts = append(callOpts.ImportYumArtifacts, gax.WithClientMetrics(metrics))
-		callOpts.ListRepositories = append(callOpts.ListRepositories, gax.WithClientMetrics(metrics))
-		callOpts.GetRepository = append(callOpts.GetRepository, gax.WithClientMetrics(metrics))
-		callOpts.CreateRepository = append(callOpts.CreateRepository, gax.WithClientMetrics(metrics))
-		callOpts.UpdateRepository = append(callOpts.UpdateRepository, gax.WithClientMetrics(metrics))
-		callOpts.DeleteRepository = append(callOpts.DeleteRepository, gax.WithClientMetrics(metrics))
-		callOpts.ListPackages = append(callOpts.ListPackages, gax.WithClientMetrics(metrics))
-		callOpts.GetPackage = append(callOpts.GetPackage, gax.WithClientMetrics(metrics))
-		callOpts.DeletePackage = append(callOpts.DeletePackage, gax.WithClientMetrics(metrics))
-		callOpts.ListVersions = append(callOpts.ListVersions, gax.WithClientMetrics(metrics))
-		callOpts.GetVersion = append(callOpts.GetVersion, gax.WithClientMetrics(metrics))
-		callOpts.DeleteVersion = append(callOpts.DeleteVersion, gax.WithClientMetrics(metrics))
-		callOpts.ListFiles = append(callOpts.ListFiles, gax.WithClientMetrics(metrics))
-		callOpts.GetFile = append(callOpts.GetFile, gax.WithClientMetrics(metrics))
-		callOpts.ListTags = append(callOpts.ListTags, gax.WithClientMetrics(metrics))
-		callOpts.GetTag = append(callOpts.GetTag, gax.WithClientMetrics(metrics))
-		callOpts.CreateTag = append(callOpts.CreateTag, gax.WithClientMetrics(metrics))
-		callOpts.UpdateTag = append(callOpts.UpdateTag, gax.WithClientMetrics(metrics))
-		callOpts.DeleteTag = append(callOpts.DeleteTag, gax.WithClientMetrics(metrics))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientMetrics(metrics))
-		callOpts.GetProjectSettings = append(callOpts.GetProjectSettings, gax.WithClientMetrics(metrics))
-		callOpts.UpdateProjectSettings = append(callOpts.UpdateProjectSettings, gax.WithClientMetrics(metrics))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientMetrics(metrics))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientMetrics(metrics))
+		client.CallOptions.ImportAptArtifacts = append(client.CallOptions.ImportAptArtifacts, gax.WithClientMetrics(metrics))
+		client.CallOptions.ImportYumArtifacts = append(client.CallOptions.ImportYumArtifacts, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListRepositories = append(client.CallOptions.ListRepositories, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetRepository = append(client.CallOptions.GetRepository, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateRepository = append(client.CallOptions.CreateRepository, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateRepository = append(client.CallOptions.UpdateRepository, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteRepository = append(client.CallOptions.DeleteRepository, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListPackages = append(client.CallOptions.ListPackages, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetPackage = append(client.CallOptions.GetPackage, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeletePackage = append(client.CallOptions.DeletePackage, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListVersions = append(client.CallOptions.ListVersions, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetVersion = append(client.CallOptions.GetVersion, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteVersion = append(client.CallOptions.DeleteVersion, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListFiles = append(client.CallOptions.ListFiles, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetFile = append(client.CallOptions.GetFile, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListTags = append(client.CallOptions.ListTags, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetTag = append(client.CallOptions.GetTag, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateTag = append(client.CallOptions.CreateTag, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateTag = append(client.CallOptions.UpdateTag, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteTag = append(client.CallOptions.DeleteTag, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetProjectSettings = append(client.CallOptions.GetProjectSettings, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateProjectSettings = append(client.CallOptions.UpdateProjectSettings, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -1130,33 +1134,33 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.ImportAptArtifacts = append(callOpts.ImportAptArtifacts, gax.WithClientTracing(tracing))
-		callOpts.ImportYumArtifacts = append(callOpts.ImportYumArtifacts, gax.WithClientTracing(tracing))
-		callOpts.ListRepositories = append(callOpts.ListRepositories, gax.WithClientTracing(tracing))
-		callOpts.GetRepository = append(callOpts.GetRepository, gax.WithClientTracing(tracing))
-		callOpts.CreateRepository = append(callOpts.CreateRepository, gax.WithClientTracing(tracing))
-		callOpts.UpdateRepository = append(callOpts.UpdateRepository, gax.WithClientTracing(tracing))
-		callOpts.DeleteRepository = append(callOpts.DeleteRepository, gax.WithClientTracing(tracing))
-		callOpts.ListPackages = append(callOpts.ListPackages, gax.WithClientTracing(tracing))
-		callOpts.GetPackage = append(callOpts.GetPackage, gax.WithClientTracing(tracing))
-		callOpts.DeletePackage = append(callOpts.DeletePackage, gax.WithClientTracing(tracing))
-		callOpts.ListVersions = append(callOpts.ListVersions, gax.WithClientTracing(tracing))
-		callOpts.GetVersion = append(callOpts.GetVersion, gax.WithClientTracing(tracing))
-		callOpts.DeleteVersion = append(callOpts.DeleteVersion, gax.WithClientTracing(tracing))
-		callOpts.ListFiles = append(callOpts.ListFiles, gax.WithClientTracing(tracing))
-		callOpts.GetFile = append(callOpts.GetFile, gax.WithClientTracing(tracing))
-		callOpts.ListTags = append(callOpts.ListTags, gax.WithClientTracing(tracing))
-		callOpts.GetTag = append(callOpts.GetTag, gax.WithClientTracing(tracing))
-		callOpts.CreateTag = append(callOpts.CreateTag, gax.WithClientTracing(tracing))
-		callOpts.UpdateTag = append(callOpts.UpdateTag, gax.WithClientTracing(tracing))
-		callOpts.DeleteTag = append(callOpts.DeleteTag, gax.WithClientTracing(tracing))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientTracing(tracing))
-		callOpts.GetProjectSettings = append(callOpts.GetProjectSettings, gax.WithClientTracing(tracing))
-		callOpts.UpdateProjectSettings = append(callOpts.UpdateProjectSettings, gax.WithClientTracing(tracing))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientTracing(tracing))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.ImportAptArtifacts = append(client.CallOptions.ImportAptArtifacts, gax.WithClientTracing(tracing))
+		client.CallOptions.ImportYumArtifacts = append(client.CallOptions.ImportYumArtifacts, gax.WithClientTracing(tracing))
+		client.CallOptions.ListRepositories = append(client.CallOptions.ListRepositories, gax.WithClientTracing(tracing))
+		client.CallOptions.GetRepository = append(client.CallOptions.GetRepository, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateRepository = append(client.CallOptions.CreateRepository, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateRepository = append(client.CallOptions.UpdateRepository, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteRepository = append(client.CallOptions.DeleteRepository, gax.WithClientTracing(tracing))
+		client.CallOptions.ListPackages = append(client.CallOptions.ListPackages, gax.WithClientTracing(tracing))
+		client.CallOptions.GetPackage = append(client.CallOptions.GetPackage, gax.WithClientTracing(tracing))
+		client.CallOptions.DeletePackage = append(client.CallOptions.DeletePackage, gax.WithClientTracing(tracing))
+		client.CallOptions.ListVersions = append(client.CallOptions.ListVersions, gax.WithClientTracing(tracing))
+		client.CallOptions.GetVersion = append(client.CallOptions.GetVersion, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteVersion = append(client.CallOptions.DeleteVersion, gax.WithClientTracing(tracing))
+		client.CallOptions.ListFiles = append(client.CallOptions.ListFiles, gax.WithClientTracing(tracing))
+		client.CallOptions.GetFile = append(client.CallOptions.GetFile, gax.WithClientTracing(tracing))
+		client.CallOptions.ListTags = append(client.CallOptions.ListTags, gax.WithClientTracing(tracing))
+		client.CallOptions.GetTag = append(client.CallOptions.GetTag, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateTag = append(client.CallOptions.CreateTag, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateTag = append(client.CallOptions.UpdateTag, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteTag = append(client.CallOptions.DeleteTag, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
+		client.CallOptions.GetProjectSettings = append(client.CallOptions.GetProjectSettings, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateProjectSettings = append(client.CallOptions.UpdateProjectSettings, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -1170,38 +1174,39 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.ImportAptArtifacts = append(callOpts.ImportAptArtifacts, gax.WithClientLogging(logging))
-		callOpts.ImportYumArtifacts = append(callOpts.ImportYumArtifacts, gax.WithClientLogging(logging))
-		callOpts.ListRepositories = append(callOpts.ListRepositories, gax.WithClientLogging(logging))
-		callOpts.GetRepository = append(callOpts.GetRepository, gax.WithClientLogging(logging))
-		callOpts.CreateRepository = append(callOpts.CreateRepository, gax.WithClientLogging(logging))
-		callOpts.UpdateRepository = append(callOpts.UpdateRepository, gax.WithClientLogging(logging))
-		callOpts.DeleteRepository = append(callOpts.DeleteRepository, gax.WithClientLogging(logging))
-		callOpts.ListPackages = append(callOpts.ListPackages, gax.WithClientLogging(logging))
-		callOpts.GetPackage = append(callOpts.GetPackage, gax.WithClientLogging(logging))
-		callOpts.DeletePackage = append(callOpts.DeletePackage, gax.WithClientLogging(logging))
-		callOpts.ListVersions = append(callOpts.ListVersions, gax.WithClientLogging(logging))
-		callOpts.GetVersion = append(callOpts.GetVersion, gax.WithClientLogging(logging))
-		callOpts.DeleteVersion = append(callOpts.DeleteVersion, gax.WithClientLogging(logging))
-		callOpts.ListFiles = append(callOpts.ListFiles, gax.WithClientLogging(logging))
-		callOpts.GetFile = append(callOpts.GetFile, gax.WithClientLogging(logging))
-		callOpts.ListTags = append(callOpts.ListTags, gax.WithClientLogging(logging))
-		callOpts.GetTag = append(callOpts.GetTag, gax.WithClientLogging(logging))
-		callOpts.CreateTag = append(callOpts.CreateTag, gax.WithClientLogging(logging))
-		callOpts.UpdateTag = append(callOpts.UpdateTag, gax.WithClientLogging(logging))
-		callOpts.DeleteTag = append(callOpts.DeleteTag, gax.WithClientLogging(logging))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientLogging(logging))
-		callOpts.GetProjectSettings = append(callOpts.GetProjectSettings, gax.WithClientLogging(logging))
-		callOpts.UpdateProjectSettings = append(callOpts.UpdateProjectSettings, gax.WithClientLogging(logging))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientLogging(logging))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.ImportAptArtifacts = append(client.CallOptions.ImportAptArtifacts, gax.WithClientLogging(logging))
+		client.CallOptions.ImportYumArtifacts = append(client.CallOptions.ImportYumArtifacts, gax.WithClientLogging(logging))
+		client.CallOptions.ListRepositories = append(client.CallOptions.ListRepositories, gax.WithClientLogging(logging))
+		client.CallOptions.GetRepository = append(client.CallOptions.GetRepository, gax.WithClientLogging(logging))
+		client.CallOptions.CreateRepository = append(client.CallOptions.CreateRepository, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateRepository = append(client.CallOptions.UpdateRepository, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteRepository = append(client.CallOptions.DeleteRepository, gax.WithClientLogging(logging))
+		client.CallOptions.ListPackages = append(client.CallOptions.ListPackages, gax.WithClientLogging(logging))
+		client.CallOptions.GetPackage = append(client.CallOptions.GetPackage, gax.WithClientLogging(logging))
+		client.CallOptions.DeletePackage = append(client.CallOptions.DeletePackage, gax.WithClientLogging(logging))
+		client.CallOptions.ListVersions = append(client.CallOptions.ListVersions, gax.WithClientLogging(logging))
+		client.CallOptions.GetVersion = append(client.CallOptions.GetVersion, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteVersion = append(client.CallOptions.DeleteVersion, gax.WithClientLogging(logging))
+		client.CallOptions.ListFiles = append(client.CallOptions.ListFiles, gax.WithClientLogging(logging))
+		client.CallOptions.GetFile = append(client.CallOptions.GetFile, gax.WithClientLogging(logging))
+		client.CallOptions.ListTags = append(client.CallOptions.ListTags, gax.WithClientLogging(logging))
+		client.CallOptions.GetTag = append(client.CallOptions.GetTag, gax.WithClientLogging(logging))
+		client.CallOptions.CreateTag = append(client.CallOptions.CreateTag, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateTag = append(client.CallOptions.UpdateTag, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteTag = append(client.CallOptions.DeleteTag, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
+		client.CallOptions.GetProjectSettings = append(client.CallOptions.GetProjectSettings, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateProjectSettings = append(client.CallOptions.UpdateProjectSettings, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -1209,7 +1214,8 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 	}
 	c.LROClient = &opClient
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRESTClientOptions() []option.ClientOption {
@@ -2053,6 +2059,7 @@ func (c *restClient) ImportAptArtifacts(ctx context.Context, req *artifactregist
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.devtools.artifactregistry.v1beta2.ArtifactRegistry/ImportAptArtifacts")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta2/{parent=projects/*/locations/*/repositories/*}/aptArtifacts:import")
 	}
+	opts = append((*c.CallOptions).ImportAptArtifacts[0:len((*c.CallOptions).ImportAptArtifacts):len((*c.CallOptions).ImportAptArtifacts)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2128,6 +2135,7 @@ func (c *restClient) ImportYumArtifacts(ctx context.Context, req *artifactregist
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.devtools.artifactregistry.v1beta2.ArtifactRegistry/ImportYumArtifacts")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta2/{parent=projects/*/locations/*/repositories/*}/yumArtifacts:import")
 	}
+	opts = append((*c.CallOptions).ImportYumArtifacts[0:len((*c.CallOptions).ImportYumArtifacts):len((*c.CallOptions).ImportYumArtifacts)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2168,6 +2176,11 @@ func (c *restClient) ImportYumArtifacts(ctx context.Context, req *artifactregist
 
 // ListRepositories lists repositories.
 func (c *restClient) ListRepositories(ctx context.Context, req *artifactregistrypb.ListRepositoriesRequest, opts ...gax.CallOption) *RepositoryIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.devtools.artifactregistry.v1beta2.ArtifactRegistry/ListRepositories")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta2/{parent=projects/*/locations/*}/repositories")
+	}
+	opts = append((*c.CallOptions).ListRepositories[0:len((*c.CallOptions).ListRepositories):len((*c.CallOptions).ListRepositories)], opts...)
 	it := &RepositoryIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2204,7 +2217,10 @@ func (c *restClient) ListRepositories(ctx context.Context, req *artifactregistry
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2214,6 +2230,7 @@ func (c *restClient) ListRepositories(ctx context.Context, req *artifactregistry
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListRepositories")
@@ -2347,6 +2364,7 @@ func (c *restClient) CreateRepository(ctx context.Context, req *artifactregistry
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.devtools.artifactregistry.v1beta2.ArtifactRegistry/CreateRepository")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta2/{parent=projects/*/locations/*}/repositories")
 	}
+	opts = append((*c.CallOptions).CreateRepository[0:len((*c.CallOptions).CreateRepository):len((*c.CallOptions).CreateRepository)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2488,6 +2506,7 @@ func (c *restClient) DeleteRepository(ctx context.Context, req *artifactregistry
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.devtools.artifactregistry.v1beta2.ArtifactRegistry/DeleteRepository")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta2/{name=projects/*/locations/*/repositories/*}")
 	}
+	opts = append((*c.CallOptions).DeleteRepository[0:len((*c.CallOptions).DeleteRepository):len((*c.CallOptions).DeleteRepository)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2528,6 +2547,11 @@ func (c *restClient) DeleteRepository(ctx context.Context, req *artifactregistry
 
 // ListPackages lists packages.
 func (c *restClient) ListPackages(ctx context.Context, req *artifactregistrypb.ListPackagesRequest, opts ...gax.CallOption) *PackageIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.devtools.artifactregistry.v1beta2.ArtifactRegistry/ListPackages")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta2/{parent=projects/*/locations/*/repositories/*}/packages")
+	}
+	opts = append((*c.CallOptions).ListPackages[0:len((*c.CallOptions).ListPackages):len((*c.CallOptions).ListPackages)], opts...)
 	it := &PackageIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2564,7 +2588,10 @@ func (c *restClient) ListPackages(ctx context.Context, req *artifactregistrypb.L
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2574,6 +2601,7 @@ func (c *restClient) ListPackages(ctx context.Context, req *artifactregistrypb.L
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListPackages")
@@ -2697,6 +2725,7 @@ func (c *restClient) DeletePackage(ctx context.Context, req *artifactregistrypb.
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.devtools.artifactregistry.v1beta2.ArtifactRegistry/DeletePackage")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta2/{name=projects/*/locations/*/repositories/*/packages/*}")
 	}
+	opts = append((*c.CallOptions).DeletePackage[0:len((*c.CallOptions).DeletePackage):len((*c.CallOptions).DeletePackage)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2737,6 +2766,11 @@ func (c *restClient) DeletePackage(ctx context.Context, req *artifactregistrypb.
 
 // ListVersions lists versions.
 func (c *restClient) ListVersions(ctx context.Context, req *artifactregistrypb.ListVersionsRequest, opts ...gax.CallOption) *VersionIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.devtools.artifactregistry.v1beta2.ArtifactRegistry/ListVersions")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta2/{parent=projects/*/locations/*/repositories/*/packages/*}/versions")
+	}
+	opts = append((*c.CallOptions).ListVersions[0:len((*c.CallOptions).ListVersions):len((*c.CallOptions).ListVersions)], opts...)
 	it := &VersionIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2773,13 +2807,16 @@ func (c *restClient) ListVersions(ctx context.Context, req *artifactregistrypb.L
 			params.Add("pageToken", fmt.Sprintf("%v", req.GetPageToken()))
 		}
 		if req.GetView() != 0 {
-			params.Add("view", fmt.Sprintf("%v", req.GetView()))
+			params.Add("view", fmt.Sprintf("%v", int32(req.GetView())))
 		}
 
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2789,6 +2826,7 @@ func (c *restClient) ListVersions(ctx context.Context, req *artifactregistrypb.L
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListVersions")
@@ -2840,7 +2878,7 @@ func (c *restClient) GetVersion(ctx context.Context, req *artifactregistrypb.Get
 	params := url.Values{}
 	params.Add("$alt", "json;enum-encoding=int")
 	if req.GetView() != 0 {
-		params.Add("view", fmt.Sprintf("%v", req.GetView()))
+		params.Add("view", fmt.Sprintf("%v", int32(req.GetView())))
 	}
 
 	baseUrl.RawQuery = params.Encode()
@@ -2918,6 +2956,7 @@ func (c *restClient) DeleteVersion(ctx context.Context, req *artifactregistrypb.
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.devtools.artifactregistry.v1beta2.ArtifactRegistry/DeleteVersion")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta2/{name=projects/*/locations/*/repositories/*/packages/*/versions/*}")
 	}
+	opts = append((*c.CallOptions).DeleteVersion[0:len((*c.CallOptions).DeleteVersion):len((*c.CallOptions).DeleteVersion)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2958,6 +2997,11 @@ func (c *restClient) DeleteVersion(ctx context.Context, req *artifactregistrypb.
 
 // ListFiles lists files.
 func (c *restClient) ListFiles(ctx context.Context, req *artifactregistrypb.ListFilesRequest, opts ...gax.CallOption) *FileIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.devtools.artifactregistry.v1beta2.ArtifactRegistry/ListFiles")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta2/{parent=projects/*/locations/*/repositories/*}/files")
+	}
+	opts = append((*c.CallOptions).ListFiles[0:len((*c.CallOptions).ListFiles):len((*c.CallOptions).ListFiles)], opts...)
 	it := &FileIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2997,7 +3041,10 @@ func (c *restClient) ListFiles(ctx context.Context, req *artifactregistrypb.List
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3007,6 +3054,7 @@ func (c *restClient) ListFiles(ctx context.Context, req *artifactregistrypb.List
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListFiles")
@@ -3103,6 +3151,11 @@ func (c *restClient) GetFile(ctx context.Context, req *artifactregistrypb.GetFil
 
 // ListTags lists tags.
 func (c *restClient) ListTags(ctx context.Context, req *artifactregistrypb.ListTagsRequest, opts ...gax.CallOption) *TagIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.devtools.artifactregistry.v1beta2.ArtifactRegistry/ListTags")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta2/{parent=projects/*/locations/*/repositories/*/packages/*}/tags")
+	}
+	opts = append((*c.CallOptions).ListTags[0:len((*c.CallOptions).ListTags):len((*c.CallOptions).ListTags)], opts...)
 	it := &TagIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3142,7 +3195,10 @@ func (c *restClient) ListTags(ctx context.Context, req *artifactregistrypb.ListT
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3152,6 +3208,7 @@ func (c *restClient) ListTags(ctx context.Context, req *artifactregistrypb.ListT
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListTags")
@@ -3416,6 +3473,7 @@ func (c *restClient) DeleteTag(ctx context.Context, req *artifactregistrypb.Dele
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.devtools.artifactregistry.v1beta2.ArtifactRegistry/DeleteTag")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta2/{name=projects/*/locations/*/repositories/*/packages/*/tags/*}")
 	}
+	opts = append((*c.CallOptions).DeleteTag[0:len((*c.CallOptions).DeleteTag):len((*c.CallOptions).DeleteTag)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -3817,6 +3875,11 @@ func (c *restClient) GetLocation(ctx context.Context, req *locationpb.GetLocatio
 
 // ListLocations lists information about the supported locations for this service.
 func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.location.Locations/ListLocations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta2/{name=projects/*}/locations")
+	}
+	opts = append((*c.CallOptions).ListLocations[0:len((*c.CallOptions).ListLocations):len((*c.CallOptions).ListLocations)], opts...)
 	it := &LocationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3856,7 +3919,10 @@ func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLoca
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3866,6 +3932,7 @@ func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLoca
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListLocations")

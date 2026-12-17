@@ -1257,7 +1257,6 @@ func defaultWarehouseRESTCallOptions() *WarehouseCallOptions {
 			}),
 		},
 		IngestAsset: []gax.CallOption{
-			gax.WithTimeout(120000 * time.Millisecond),
 			gax.WithRetry(func() gax.Retryer {
 				return gax.OnHTTPCodes(gax.Backoff{
 					Initial:    1000 * time.Millisecond,
@@ -2581,7 +2580,11 @@ func NewWarehouseClient(ctx context.Context, opts ...option.ClientOption) (*Ware
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -2662,11 +2665,11 @@ func NewWarehouseRESTClient(ctx context.Context, opts ...option.ClientOption) (*
 		return nil, err
 	}
 
-	callOpts := defaultWarehouseRESTCallOptions()
+	client := WarehouseClient{CallOptions: defaultWarehouseRESTCallOptions()}
 	c := &warehouseRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -2683,75 +2686,75 @@ func NewWarehouseRESTClient(ctx context.Context, opts ...option.ClientOption) (*
 			}),
 		)
 
-		callOpts.CreateAsset = append(callOpts.CreateAsset, gax.WithClientMetrics(metrics))
-		callOpts.UpdateAsset = append(callOpts.UpdateAsset, gax.WithClientMetrics(metrics))
-		callOpts.GetAsset = append(callOpts.GetAsset, gax.WithClientMetrics(metrics))
-		callOpts.ListAssets = append(callOpts.ListAssets, gax.WithClientMetrics(metrics))
-		callOpts.DeleteAsset = append(callOpts.DeleteAsset, gax.WithClientMetrics(metrics))
-		callOpts.UploadAsset = append(callOpts.UploadAsset, gax.WithClientMetrics(metrics))
-		callOpts.GenerateRetrievalUrl = append(callOpts.GenerateRetrievalUrl, gax.WithClientMetrics(metrics))
-		callOpts.AnalyzeAsset = append(callOpts.AnalyzeAsset, gax.WithClientMetrics(metrics))
-		callOpts.IndexAsset = append(callOpts.IndexAsset, gax.WithClientMetrics(metrics))
-		callOpts.RemoveIndexAsset = append(callOpts.RemoveIndexAsset, gax.WithClientMetrics(metrics))
-		callOpts.ViewIndexedAssets = append(callOpts.ViewIndexedAssets, gax.WithClientMetrics(metrics))
-		callOpts.CreateIndex = append(callOpts.CreateIndex, gax.WithClientMetrics(metrics))
-		callOpts.UpdateIndex = append(callOpts.UpdateIndex, gax.WithClientMetrics(metrics))
-		callOpts.GetIndex = append(callOpts.GetIndex, gax.WithClientMetrics(metrics))
-		callOpts.ListIndexes = append(callOpts.ListIndexes, gax.WithClientMetrics(metrics))
-		callOpts.DeleteIndex = append(callOpts.DeleteIndex, gax.WithClientMetrics(metrics))
-		callOpts.CreateCorpus = append(callOpts.CreateCorpus, gax.WithClientMetrics(metrics))
-		callOpts.GetCorpus = append(callOpts.GetCorpus, gax.WithClientMetrics(metrics))
-		callOpts.UpdateCorpus = append(callOpts.UpdateCorpus, gax.WithClientMetrics(metrics))
-		callOpts.ListCorpora = append(callOpts.ListCorpora, gax.WithClientMetrics(metrics))
-		callOpts.DeleteCorpus = append(callOpts.DeleteCorpus, gax.WithClientMetrics(metrics))
-		callOpts.AnalyzeCorpus = append(callOpts.AnalyzeCorpus, gax.WithClientMetrics(metrics))
-		callOpts.CreateDataSchema = append(callOpts.CreateDataSchema, gax.WithClientMetrics(metrics))
-		callOpts.UpdateDataSchema = append(callOpts.UpdateDataSchema, gax.WithClientMetrics(metrics))
-		callOpts.GetDataSchema = append(callOpts.GetDataSchema, gax.WithClientMetrics(metrics))
-		callOpts.DeleteDataSchema = append(callOpts.DeleteDataSchema, gax.WithClientMetrics(metrics))
-		callOpts.ListDataSchemas = append(callOpts.ListDataSchemas, gax.WithClientMetrics(metrics))
-		callOpts.CreateAnnotation = append(callOpts.CreateAnnotation, gax.WithClientMetrics(metrics))
-		callOpts.GetAnnotation = append(callOpts.GetAnnotation, gax.WithClientMetrics(metrics))
-		callOpts.ListAnnotations = append(callOpts.ListAnnotations, gax.WithClientMetrics(metrics))
-		callOpts.UpdateAnnotation = append(callOpts.UpdateAnnotation, gax.WithClientMetrics(metrics))
-		callOpts.DeleteAnnotation = append(callOpts.DeleteAnnotation, gax.WithClientMetrics(metrics))
-		callOpts.IngestAsset = append(callOpts.IngestAsset, gax.WithClientMetrics(metrics))
-		callOpts.ClipAsset = append(callOpts.ClipAsset, gax.WithClientMetrics(metrics))
-		callOpts.GenerateHlsUri = append(callOpts.GenerateHlsUri, gax.WithClientMetrics(metrics))
-		callOpts.ImportAssets = append(callOpts.ImportAssets, gax.WithClientMetrics(metrics))
-		callOpts.CreateSearchConfig = append(callOpts.CreateSearchConfig, gax.WithClientMetrics(metrics))
-		callOpts.UpdateSearchConfig = append(callOpts.UpdateSearchConfig, gax.WithClientMetrics(metrics))
-		callOpts.GetSearchConfig = append(callOpts.GetSearchConfig, gax.WithClientMetrics(metrics))
-		callOpts.DeleteSearchConfig = append(callOpts.DeleteSearchConfig, gax.WithClientMetrics(metrics))
-		callOpts.ListSearchConfigs = append(callOpts.ListSearchConfigs, gax.WithClientMetrics(metrics))
-		callOpts.CreateSearchHypernym = append(callOpts.CreateSearchHypernym, gax.WithClientMetrics(metrics))
-		callOpts.UpdateSearchHypernym = append(callOpts.UpdateSearchHypernym, gax.WithClientMetrics(metrics))
-		callOpts.GetSearchHypernym = append(callOpts.GetSearchHypernym, gax.WithClientMetrics(metrics))
-		callOpts.DeleteSearchHypernym = append(callOpts.DeleteSearchHypernym, gax.WithClientMetrics(metrics))
-		callOpts.ListSearchHypernyms = append(callOpts.ListSearchHypernyms, gax.WithClientMetrics(metrics))
-		callOpts.SearchAssets = append(callOpts.SearchAssets, gax.WithClientMetrics(metrics))
-		callOpts.SearchIndexEndpoint = append(callOpts.SearchIndexEndpoint, gax.WithClientMetrics(metrics))
-		callOpts.CreateIndexEndpoint = append(callOpts.CreateIndexEndpoint, gax.WithClientMetrics(metrics))
-		callOpts.GetIndexEndpoint = append(callOpts.GetIndexEndpoint, gax.WithClientMetrics(metrics))
-		callOpts.ListIndexEndpoints = append(callOpts.ListIndexEndpoints, gax.WithClientMetrics(metrics))
-		callOpts.UpdateIndexEndpoint = append(callOpts.UpdateIndexEndpoint, gax.WithClientMetrics(metrics))
-		callOpts.DeleteIndexEndpoint = append(callOpts.DeleteIndexEndpoint, gax.WithClientMetrics(metrics))
-		callOpts.DeployIndex = append(callOpts.DeployIndex, gax.WithClientMetrics(metrics))
-		callOpts.UndeployIndex = append(callOpts.UndeployIndex, gax.WithClientMetrics(metrics))
-		callOpts.CreateCollection = append(callOpts.CreateCollection, gax.WithClientMetrics(metrics))
-		callOpts.DeleteCollection = append(callOpts.DeleteCollection, gax.WithClientMetrics(metrics))
-		callOpts.GetCollection = append(callOpts.GetCollection, gax.WithClientMetrics(metrics))
-		callOpts.UpdateCollection = append(callOpts.UpdateCollection, gax.WithClientMetrics(metrics))
-		callOpts.ListCollections = append(callOpts.ListCollections, gax.WithClientMetrics(metrics))
-		callOpts.AddCollectionItem = append(callOpts.AddCollectionItem, gax.WithClientMetrics(metrics))
-		callOpts.RemoveCollectionItem = append(callOpts.RemoveCollectionItem, gax.WithClientMetrics(metrics))
-		callOpts.ViewCollectionItems = append(callOpts.ViewCollectionItems, gax.WithClientMetrics(metrics))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientMetrics(metrics))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientMetrics(metrics))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientMetrics(metrics))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateAsset = append(client.CallOptions.CreateAsset, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateAsset = append(client.CallOptions.UpdateAsset, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetAsset = append(client.CallOptions.GetAsset, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListAssets = append(client.CallOptions.ListAssets, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteAsset = append(client.CallOptions.DeleteAsset, gax.WithClientMetrics(metrics))
+		client.CallOptions.UploadAsset = append(client.CallOptions.UploadAsset, gax.WithClientMetrics(metrics))
+		client.CallOptions.GenerateRetrievalUrl = append(client.CallOptions.GenerateRetrievalUrl, gax.WithClientMetrics(metrics))
+		client.CallOptions.AnalyzeAsset = append(client.CallOptions.AnalyzeAsset, gax.WithClientMetrics(metrics))
+		client.CallOptions.IndexAsset = append(client.CallOptions.IndexAsset, gax.WithClientMetrics(metrics))
+		client.CallOptions.RemoveIndexAsset = append(client.CallOptions.RemoveIndexAsset, gax.WithClientMetrics(metrics))
+		client.CallOptions.ViewIndexedAssets = append(client.CallOptions.ViewIndexedAssets, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateIndex = append(client.CallOptions.CreateIndex, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateIndex = append(client.CallOptions.UpdateIndex, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetIndex = append(client.CallOptions.GetIndex, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListIndexes = append(client.CallOptions.ListIndexes, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteIndex = append(client.CallOptions.DeleteIndex, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateCorpus = append(client.CallOptions.CreateCorpus, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetCorpus = append(client.CallOptions.GetCorpus, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateCorpus = append(client.CallOptions.UpdateCorpus, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListCorpora = append(client.CallOptions.ListCorpora, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteCorpus = append(client.CallOptions.DeleteCorpus, gax.WithClientMetrics(metrics))
+		client.CallOptions.AnalyzeCorpus = append(client.CallOptions.AnalyzeCorpus, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateDataSchema = append(client.CallOptions.CreateDataSchema, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateDataSchema = append(client.CallOptions.UpdateDataSchema, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetDataSchema = append(client.CallOptions.GetDataSchema, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteDataSchema = append(client.CallOptions.DeleteDataSchema, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListDataSchemas = append(client.CallOptions.ListDataSchemas, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateAnnotation = append(client.CallOptions.CreateAnnotation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetAnnotation = append(client.CallOptions.GetAnnotation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListAnnotations = append(client.CallOptions.ListAnnotations, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateAnnotation = append(client.CallOptions.UpdateAnnotation, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteAnnotation = append(client.CallOptions.DeleteAnnotation, gax.WithClientMetrics(metrics))
+		client.CallOptions.IngestAsset = append(client.CallOptions.IngestAsset, gax.WithClientMetrics(metrics))
+		client.CallOptions.ClipAsset = append(client.CallOptions.ClipAsset, gax.WithClientMetrics(metrics))
+		client.CallOptions.GenerateHlsUri = append(client.CallOptions.GenerateHlsUri, gax.WithClientMetrics(metrics))
+		client.CallOptions.ImportAssets = append(client.CallOptions.ImportAssets, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateSearchConfig = append(client.CallOptions.CreateSearchConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateSearchConfig = append(client.CallOptions.UpdateSearchConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetSearchConfig = append(client.CallOptions.GetSearchConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteSearchConfig = append(client.CallOptions.DeleteSearchConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListSearchConfigs = append(client.CallOptions.ListSearchConfigs, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateSearchHypernym = append(client.CallOptions.CreateSearchHypernym, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateSearchHypernym = append(client.CallOptions.UpdateSearchHypernym, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetSearchHypernym = append(client.CallOptions.GetSearchHypernym, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteSearchHypernym = append(client.CallOptions.DeleteSearchHypernym, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListSearchHypernyms = append(client.CallOptions.ListSearchHypernyms, gax.WithClientMetrics(metrics))
+		client.CallOptions.SearchAssets = append(client.CallOptions.SearchAssets, gax.WithClientMetrics(metrics))
+		client.CallOptions.SearchIndexEndpoint = append(client.CallOptions.SearchIndexEndpoint, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateIndexEndpoint = append(client.CallOptions.CreateIndexEndpoint, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetIndexEndpoint = append(client.CallOptions.GetIndexEndpoint, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListIndexEndpoints = append(client.CallOptions.ListIndexEndpoints, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateIndexEndpoint = append(client.CallOptions.UpdateIndexEndpoint, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteIndexEndpoint = append(client.CallOptions.DeleteIndexEndpoint, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeployIndex = append(client.CallOptions.DeployIndex, gax.WithClientMetrics(metrics))
+		client.CallOptions.UndeployIndex = append(client.CallOptions.UndeployIndex, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateCollection = append(client.CallOptions.CreateCollection, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteCollection = append(client.CallOptions.DeleteCollection, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetCollection = append(client.CallOptions.GetCollection, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateCollection = append(client.CallOptions.UpdateCollection, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListCollections = append(client.CallOptions.ListCollections, gax.WithClientMetrics(metrics))
+		client.CallOptions.AddCollectionItem = append(client.CallOptions.AddCollectionItem, gax.WithClientMetrics(metrics))
+		client.CallOptions.RemoveCollectionItem = append(client.CallOptions.RemoveCollectionItem, gax.WithClientMetrics(metrics))
+		client.CallOptions.ViewCollectionItems = append(client.CallOptions.ViewCollectionItems, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -2764,75 +2767,75 @@ func NewWarehouseRESTClient(ctx context.Context, opts ...option.ClientOption) (*
 			}),
 		)
 
-		callOpts.CreateAsset = append(callOpts.CreateAsset, gax.WithClientTracing(tracing))
-		callOpts.UpdateAsset = append(callOpts.UpdateAsset, gax.WithClientTracing(tracing))
-		callOpts.GetAsset = append(callOpts.GetAsset, gax.WithClientTracing(tracing))
-		callOpts.ListAssets = append(callOpts.ListAssets, gax.WithClientTracing(tracing))
-		callOpts.DeleteAsset = append(callOpts.DeleteAsset, gax.WithClientTracing(tracing))
-		callOpts.UploadAsset = append(callOpts.UploadAsset, gax.WithClientTracing(tracing))
-		callOpts.GenerateRetrievalUrl = append(callOpts.GenerateRetrievalUrl, gax.WithClientTracing(tracing))
-		callOpts.AnalyzeAsset = append(callOpts.AnalyzeAsset, gax.WithClientTracing(tracing))
-		callOpts.IndexAsset = append(callOpts.IndexAsset, gax.WithClientTracing(tracing))
-		callOpts.RemoveIndexAsset = append(callOpts.RemoveIndexAsset, gax.WithClientTracing(tracing))
-		callOpts.ViewIndexedAssets = append(callOpts.ViewIndexedAssets, gax.WithClientTracing(tracing))
-		callOpts.CreateIndex = append(callOpts.CreateIndex, gax.WithClientTracing(tracing))
-		callOpts.UpdateIndex = append(callOpts.UpdateIndex, gax.WithClientTracing(tracing))
-		callOpts.GetIndex = append(callOpts.GetIndex, gax.WithClientTracing(tracing))
-		callOpts.ListIndexes = append(callOpts.ListIndexes, gax.WithClientTracing(tracing))
-		callOpts.DeleteIndex = append(callOpts.DeleteIndex, gax.WithClientTracing(tracing))
-		callOpts.CreateCorpus = append(callOpts.CreateCorpus, gax.WithClientTracing(tracing))
-		callOpts.GetCorpus = append(callOpts.GetCorpus, gax.WithClientTracing(tracing))
-		callOpts.UpdateCorpus = append(callOpts.UpdateCorpus, gax.WithClientTracing(tracing))
-		callOpts.ListCorpora = append(callOpts.ListCorpora, gax.WithClientTracing(tracing))
-		callOpts.DeleteCorpus = append(callOpts.DeleteCorpus, gax.WithClientTracing(tracing))
-		callOpts.AnalyzeCorpus = append(callOpts.AnalyzeCorpus, gax.WithClientTracing(tracing))
-		callOpts.CreateDataSchema = append(callOpts.CreateDataSchema, gax.WithClientTracing(tracing))
-		callOpts.UpdateDataSchema = append(callOpts.UpdateDataSchema, gax.WithClientTracing(tracing))
-		callOpts.GetDataSchema = append(callOpts.GetDataSchema, gax.WithClientTracing(tracing))
-		callOpts.DeleteDataSchema = append(callOpts.DeleteDataSchema, gax.WithClientTracing(tracing))
-		callOpts.ListDataSchemas = append(callOpts.ListDataSchemas, gax.WithClientTracing(tracing))
-		callOpts.CreateAnnotation = append(callOpts.CreateAnnotation, gax.WithClientTracing(tracing))
-		callOpts.GetAnnotation = append(callOpts.GetAnnotation, gax.WithClientTracing(tracing))
-		callOpts.ListAnnotations = append(callOpts.ListAnnotations, gax.WithClientTracing(tracing))
-		callOpts.UpdateAnnotation = append(callOpts.UpdateAnnotation, gax.WithClientTracing(tracing))
-		callOpts.DeleteAnnotation = append(callOpts.DeleteAnnotation, gax.WithClientTracing(tracing))
-		callOpts.IngestAsset = append(callOpts.IngestAsset, gax.WithClientTracing(tracing))
-		callOpts.ClipAsset = append(callOpts.ClipAsset, gax.WithClientTracing(tracing))
-		callOpts.GenerateHlsUri = append(callOpts.GenerateHlsUri, gax.WithClientTracing(tracing))
-		callOpts.ImportAssets = append(callOpts.ImportAssets, gax.WithClientTracing(tracing))
-		callOpts.CreateSearchConfig = append(callOpts.CreateSearchConfig, gax.WithClientTracing(tracing))
-		callOpts.UpdateSearchConfig = append(callOpts.UpdateSearchConfig, gax.WithClientTracing(tracing))
-		callOpts.GetSearchConfig = append(callOpts.GetSearchConfig, gax.WithClientTracing(tracing))
-		callOpts.DeleteSearchConfig = append(callOpts.DeleteSearchConfig, gax.WithClientTracing(tracing))
-		callOpts.ListSearchConfigs = append(callOpts.ListSearchConfigs, gax.WithClientTracing(tracing))
-		callOpts.CreateSearchHypernym = append(callOpts.CreateSearchHypernym, gax.WithClientTracing(tracing))
-		callOpts.UpdateSearchHypernym = append(callOpts.UpdateSearchHypernym, gax.WithClientTracing(tracing))
-		callOpts.GetSearchHypernym = append(callOpts.GetSearchHypernym, gax.WithClientTracing(tracing))
-		callOpts.DeleteSearchHypernym = append(callOpts.DeleteSearchHypernym, gax.WithClientTracing(tracing))
-		callOpts.ListSearchHypernyms = append(callOpts.ListSearchHypernyms, gax.WithClientTracing(tracing))
-		callOpts.SearchAssets = append(callOpts.SearchAssets, gax.WithClientTracing(tracing))
-		callOpts.SearchIndexEndpoint = append(callOpts.SearchIndexEndpoint, gax.WithClientTracing(tracing))
-		callOpts.CreateIndexEndpoint = append(callOpts.CreateIndexEndpoint, gax.WithClientTracing(tracing))
-		callOpts.GetIndexEndpoint = append(callOpts.GetIndexEndpoint, gax.WithClientTracing(tracing))
-		callOpts.ListIndexEndpoints = append(callOpts.ListIndexEndpoints, gax.WithClientTracing(tracing))
-		callOpts.UpdateIndexEndpoint = append(callOpts.UpdateIndexEndpoint, gax.WithClientTracing(tracing))
-		callOpts.DeleteIndexEndpoint = append(callOpts.DeleteIndexEndpoint, gax.WithClientTracing(tracing))
-		callOpts.DeployIndex = append(callOpts.DeployIndex, gax.WithClientTracing(tracing))
-		callOpts.UndeployIndex = append(callOpts.UndeployIndex, gax.WithClientTracing(tracing))
-		callOpts.CreateCollection = append(callOpts.CreateCollection, gax.WithClientTracing(tracing))
-		callOpts.DeleteCollection = append(callOpts.DeleteCollection, gax.WithClientTracing(tracing))
-		callOpts.GetCollection = append(callOpts.GetCollection, gax.WithClientTracing(tracing))
-		callOpts.UpdateCollection = append(callOpts.UpdateCollection, gax.WithClientTracing(tracing))
-		callOpts.ListCollections = append(callOpts.ListCollections, gax.WithClientTracing(tracing))
-		callOpts.AddCollectionItem = append(callOpts.AddCollectionItem, gax.WithClientTracing(tracing))
-		callOpts.RemoveCollectionItem = append(callOpts.RemoveCollectionItem, gax.WithClientTracing(tracing))
-		callOpts.ViewCollectionItems = append(callOpts.ViewCollectionItems, gax.WithClientTracing(tracing))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientTracing(tracing))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientTracing(tracing))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientTracing(tracing))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateAsset = append(client.CallOptions.CreateAsset, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateAsset = append(client.CallOptions.UpdateAsset, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAsset = append(client.CallOptions.GetAsset, gax.WithClientTracing(tracing))
+		client.CallOptions.ListAssets = append(client.CallOptions.ListAssets, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteAsset = append(client.CallOptions.DeleteAsset, gax.WithClientTracing(tracing))
+		client.CallOptions.UploadAsset = append(client.CallOptions.UploadAsset, gax.WithClientTracing(tracing))
+		client.CallOptions.GenerateRetrievalUrl = append(client.CallOptions.GenerateRetrievalUrl, gax.WithClientTracing(tracing))
+		client.CallOptions.AnalyzeAsset = append(client.CallOptions.AnalyzeAsset, gax.WithClientTracing(tracing))
+		client.CallOptions.IndexAsset = append(client.CallOptions.IndexAsset, gax.WithClientTracing(tracing))
+		client.CallOptions.RemoveIndexAsset = append(client.CallOptions.RemoveIndexAsset, gax.WithClientTracing(tracing))
+		client.CallOptions.ViewIndexedAssets = append(client.CallOptions.ViewIndexedAssets, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateIndex = append(client.CallOptions.CreateIndex, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateIndex = append(client.CallOptions.UpdateIndex, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIndex = append(client.CallOptions.GetIndex, gax.WithClientTracing(tracing))
+		client.CallOptions.ListIndexes = append(client.CallOptions.ListIndexes, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteIndex = append(client.CallOptions.DeleteIndex, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateCorpus = append(client.CallOptions.CreateCorpus, gax.WithClientTracing(tracing))
+		client.CallOptions.GetCorpus = append(client.CallOptions.GetCorpus, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateCorpus = append(client.CallOptions.UpdateCorpus, gax.WithClientTracing(tracing))
+		client.CallOptions.ListCorpora = append(client.CallOptions.ListCorpora, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteCorpus = append(client.CallOptions.DeleteCorpus, gax.WithClientTracing(tracing))
+		client.CallOptions.AnalyzeCorpus = append(client.CallOptions.AnalyzeCorpus, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateDataSchema = append(client.CallOptions.CreateDataSchema, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateDataSchema = append(client.CallOptions.UpdateDataSchema, gax.WithClientTracing(tracing))
+		client.CallOptions.GetDataSchema = append(client.CallOptions.GetDataSchema, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteDataSchema = append(client.CallOptions.DeleteDataSchema, gax.WithClientTracing(tracing))
+		client.CallOptions.ListDataSchemas = append(client.CallOptions.ListDataSchemas, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateAnnotation = append(client.CallOptions.CreateAnnotation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAnnotation = append(client.CallOptions.GetAnnotation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListAnnotations = append(client.CallOptions.ListAnnotations, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateAnnotation = append(client.CallOptions.UpdateAnnotation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteAnnotation = append(client.CallOptions.DeleteAnnotation, gax.WithClientTracing(tracing))
+		client.CallOptions.IngestAsset = append(client.CallOptions.IngestAsset, gax.WithClientTracing(tracing))
+		client.CallOptions.ClipAsset = append(client.CallOptions.ClipAsset, gax.WithClientTracing(tracing))
+		client.CallOptions.GenerateHlsUri = append(client.CallOptions.GenerateHlsUri, gax.WithClientTracing(tracing))
+		client.CallOptions.ImportAssets = append(client.CallOptions.ImportAssets, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateSearchConfig = append(client.CallOptions.CreateSearchConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateSearchConfig = append(client.CallOptions.UpdateSearchConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.GetSearchConfig = append(client.CallOptions.GetSearchConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteSearchConfig = append(client.CallOptions.DeleteSearchConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.ListSearchConfigs = append(client.CallOptions.ListSearchConfigs, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateSearchHypernym = append(client.CallOptions.CreateSearchHypernym, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateSearchHypernym = append(client.CallOptions.UpdateSearchHypernym, gax.WithClientTracing(tracing))
+		client.CallOptions.GetSearchHypernym = append(client.CallOptions.GetSearchHypernym, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteSearchHypernym = append(client.CallOptions.DeleteSearchHypernym, gax.WithClientTracing(tracing))
+		client.CallOptions.ListSearchHypernyms = append(client.CallOptions.ListSearchHypernyms, gax.WithClientTracing(tracing))
+		client.CallOptions.SearchAssets = append(client.CallOptions.SearchAssets, gax.WithClientTracing(tracing))
+		client.CallOptions.SearchIndexEndpoint = append(client.CallOptions.SearchIndexEndpoint, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateIndexEndpoint = append(client.CallOptions.CreateIndexEndpoint, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIndexEndpoint = append(client.CallOptions.GetIndexEndpoint, gax.WithClientTracing(tracing))
+		client.CallOptions.ListIndexEndpoints = append(client.CallOptions.ListIndexEndpoints, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateIndexEndpoint = append(client.CallOptions.UpdateIndexEndpoint, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteIndexEndpoint = append(client.CallOptions.DeleteIndexEndpoint, gax.WithClientTracing(tracing))
+		client.CallOptions.DeployIndex = append(client.CallOptions.DeployIndex, gax.WithClientTracing(tracing))
+		client.CallOptions.UndeployIndex = append(client.CallOptions.UndeployIndex, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateCollection = append(client.CallOptions.CreateCollection, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteCollection = append(client.CallOptions.DeleteCollection, gax.WithClientTracing(tracing))
+		client.CallOptions.GetCollection = append(client.CallOptions.GetCollection, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateCollection = append(client.CallOptions.UpdateCollection, gax.WithClientTracing(tracing))
+		client.CallOptions.ListCollections = append(client.CallOptions.ListCollections, gax.WithClientTracing(tracing))
+		client.CallOptions.AddCollectionItem = append(client.CallOptions.AddCollectionItem, gax.WithClientTracing(tracing))
+		client.CallOptions.RemoveCollectionItem = append(client.CallOptions.RemoveCollectionItem, gax.WithClientTracing(tracing))
+		client.CallOptions.ViewCollectionItems = append(client.CallOptions.ViewCollectionItems, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -2846,80 +2849,81 @@ func NewWarehouseRESTClient(ctx context.Context, opts ...option.ClientOption) (*
 			}),
 		)
 
-		callOpts.CreateAsset = append(callOpts.CreateAsset, gax.WithClientLogging(logging))
-		callOpts.UpdateAsset = append(callOpts.UpdateAsset, gax.WithClientLogging(logging))
-		callOpts.GetAsset = append(callOpts.GetAsset, gax.WithClientLogging(logging))
-		callOpts.ListAssets = append(callOpts.ListAssets, gax.WithClientLogging(logging))
-		callOpts.DeleteAsset = append(callOpts.DeleteAsset, gax.WithClientLogging(logging))
-		callOpts.UploadAsset = append(callOpts.UploadAsset, gax.WithClientLogging(logging))
-		callOpts.GenerateRetrievalUrl = append(callOpts.GenerateRetrievalUrl, gax.WithClientLogging(logging))
-		callOpts.AnalyzeAsset = append(callOpts.AnalyzeAsset, gax.WithClientLogging(logging))
-		callOpts.IndexAsset = append(callOpts.IndexAsset, gax.WithClientLogging(logging))
-		callOpts.RemoveIndexAsset = append(callOpts.RemoveIndexAsset, gax.WithClientLogging(logging))
-		callOpts.ViewIndexedAssets = append(callOpts.ViewIndexedAssets, gax.WithClientLogging(logging))
-		callOpts.CreateIndex = append(callOpts.CreateIndex, gax.WithClientLogging(logging))
-		callOpts.UpdateIndex = append(callOpts.UpdateIndex, gax.WithClientLogging(logging))
-		callOpts.GetIndex = append(callOpts.GetIndex, gax.WithClientLogging(logging))
-		callOpts.ListIndexes = append(callOpts.ListIndexes, gax.WithClientLogging(logging))
-		callOpts.DeleteIndex = append(callOpts.DeleteIndex, gax.WithClientLogging(logging))
-		callOpts.CreateCorpus = append(callOpts.CreateCorpus, gax.WithClientLogging(logging))
-		callOpts.GetCorpus = append(callOpts.GetCorpus, gax.WithClientLogging(logging))
-		callOpts.UpdateCorpus = append(callOpts.UpdateCorpus, gax.WithClientLogging(logging))
-		callOpts.ListCorpora = append(callOpts.ListCorpora, gax.WithClientLogging(logging))
-		callOpts.DeleteCorpus = append(callOpts.DeleteCorpus, gax.WithClientLogging(logging))
-		callOpts.AnalyzeCorpus = append(callOpts.AnalyzeCorpus, gax.WithClientLogging(logging))
-		callOpts.CreateDataSchema = append(callOpts.CreateDataSchema, gax.WithClientLogging(logging))
-		callOpts.UpdateDataSchema = append(callOpts.UpdateDataSchema, gax.WithClientLogging(logging))
-		callOpts.GetDataSchema = append(callOpts.GetDataSchema, gax.WithClientLogging(logging))
-		callOpts.DeleteDataSchema = append(callOpts.DeleteDataSchema, gax.WithClientLogging(logging))
-		callOpts.ListDataSchemas = append(callOpts.ListDataSchemas, gax.WithClientLogging(logging))
-		callOpts.CreateAnnotation = append(callOpts.CreateAnnotation, gax.WithClientLogging(logging))
-		callOpts.GetAnnotation = append(callOpts.GetAnnotation, gax.WithClientLogging(logging))
-		callOpts.ListAnnotations = append(callOpts.ListAnnotations, gax.WithClientLogging(logging))
-		callOpts.UpdateAnnotation = append(callOpts.UpdateAnnotation, gax.WithClientLogging(logging))
-		callOpts.DeleteAnnotation = append(callOpts.DeleteAnnotation, gax.WithClientLogging(logging))
-		callOpts.IngestAsset = append(callOpts.IngestAsset, gax.WithClientLogging(logging))
-		callOpts.ClipAsset = append(callOpts.ClipAsset, gax.WithClientLogging(logging))
-		callOpts.GenerateHlsUri = append(callOpts.GenerateHlsUri, gax.WithClientLogging(logging))
-		callOpts.ImportAssets = append(callOpts.ImportAssets, gax.WithClientLogging(logging))
-		callOpts.CreateSearchConfig = append(callOpts.CreateSearchConfig, gax.WithClientLogging(logging))
-		callOpts.UpdateSearchConfig = append(callOpts.UpdateSearchConfig, gax.WithClientLogging(logging))
-		callOpts.GetSearchConfig = append(callOpts.GetSearchConfig, gax.WithClientLogging(logging))
-		callOpts.DeleteSearchConfig = append(callOpts.DeleteSearchConfig, gax.WithClientLogging(logging))
-		callOpts.ListSearchConfigs = append(callOpts.ListSearchConfigs, gax.WithClientLogging(logging))
-		callOpts.CreateSearchHypernym = append(callOpts.CreateSearchHypernym, gax.WithClientLogging(logging))
-		callOpts.UpdateSearchHypernym = append(callOpts.UpdateSearchHypernym, gax.WithClientLogging(logging))
-		callOpts.GetSearchHypernym = append(callOpts.GetSearchHypernym, gax.WithClientLogging(logging))
-		callOpts.DeleteSearchHypernym = append(callOpts.DeleteSearchHypernym, gax.WithClientLogging(logging))
-		callOpts.ListSearchHypernyms = append(callOpts.ListSearchHypernyms, gax.WithClientLogging(logging))
-		callOpts.SearchAssets = append(callOpts.SearchAssets, gax.WithClientLogging(logging))
-		callOpts.SearchIndexEndpoint = append(callOpts.SearchIndexEndpoint, gax.WithClientLogging(logging))
-		callOpts.CreateIndexEndpoint = append(callOpts.CreateIndexEndpoint, gax.WithClientLogging(logging))
-		callOpts.GetIndexEndpoint = append(callOpts.GetIndexEndpoint, gax.WithClientLogging(logging))
-		callOpts.ListIndexEndpoints = append(callOpts.ListIndexEndpoints, gax.WithClientLogging(logging))
-		callOpts.UpdateIndexEndpoint = append(callOpts.UpdateIndexEndpoint, gax.WithClientLogging(logging))
-		callOpts.DeleteIndexEndpoint = append(callOpts.DeleteIndexEndpoint, gax.WithClientLogging(logging))
-		callOpts.DeployIndex = append(callOpts.DeployIndex, gax.WithClientLogging(logging))
-		callOpts.UndeployIndex = append(callOpts.UndeployIndex, gax.WithClientLogging(logging))
-		callOpts.CreateCollection = append(callOpts.CreateCollection, gax.WithClientLogging(logging))
-		callOpts.DeleteCollection = append(callOpts.DeleteCollection, gax.WithClientLogging(logging))
-		callOpts.GetCollection = append(callOpts.GetCollection, gax.WithClientLogging(logging))
-		callOpts.UpdateCollection = append(callOpts.UpdateCollection, gax.WithClientLogging(logging))
-		callOpts.ListCollections = append(callOpts.ListCollections, gax.WithClientLogging(logging))
-		callOpts.AddCollectionItem = append(callOpts.AddCollectionItem, gax.WithClientLogging(logging))
-		callOpts.RemoveCollectionItem = append(callOpts.RemoveCollectionItem, gax.WithClientLogging(logging))
-		callOpts.ViewCollectionItems = append(callOpts.ViewCollectionItems, gax.WithClientLogging(logging))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientLogging(logging))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientLogging(logging))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientLogging(logging))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
+		client.CallOptions.CreateAsset = append(client.CallOptions.CreateAsset, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateAsset = append(client.CallOptions.UpdateAsset, gax.WithClientLogging(logging))
+		client.CallOptions.GetAsset = append(client.CallOptions.GetAsset, gax.WithClientLogging(logging))
+		client.CallOptions.ListAssets = append(client.CallOptions.ListAssets, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteAsset = append(client.CallOptions.DeleteAsset, gax.WithClientLogging(logging))
+		client.CallOptions.UploadAsset = append(client.CallOptions.UploadAsset, gax.WithClientLogging(logging))
+		client.CallOptions.GenerateRetrievalUrl = append(client.CallOptions.GenerateRetrievalUrl, gax.WithClientLogging(logging))
+		client.CallOptions.AnalyzeAsset = append(client.CallOptions.AnalyzeAsset, gax.WithClientLogging(logging))
+		client.CallOptions.IndexAsset = append(client.CallOptions.IndexAsset, gax.WithClientLogging(logging))
+		client.CallOptions.RemoveIndexAsset = append(client.CallOptions.RemoveIndexAsset, gax.WithClientLogging(logging))
+		client.CallOptions.ViewIndexedAssets = append(client.CallOptions.ViewIndexedAssets, gax.WithClientLogging(logging))
+		client.CallOptions.CreateIndex = append(client.CallOptions.CreateIndex, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateIndex = append(client.CallOptions.UpdateIndex, gax.WithClientLogging(logging))
+		client.CallOptions.GetIndex = append(client.CallOptions.GetIndex, gax.WithClientLogging(logging))
+		client.CallOptions.ListIndexes = append(client.CallOptions.ListIndexes, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteIndex = append(client.CallOptions.DeleteIndex, gax.WithClientLogging(logging))
+		client.CallOptions.CreateCorpus = append(client.CallOptions.CreateCorpus, gax.WithClientLogging(logging))
+		client.CallOptions.GetCorpus = append(client.CallOptions.GetCorpus, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateCorpus = append(client.CallOptions.UpdateCorpus, gax.WithClientLogging(logging))
+		client.CallOptions.ListCorpora = append(client.CallOptions.ListCorpora, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteCorpus = append(client.CallOptions.DeleteCorpus, gax.WithClientLogging(logging))
+		client.CallOptions.AnalyzeCorpus = append(client.CallOptions.AnalyzeCorpus, gax.WithClientLogging(logging))
+		client.CallOptions.CreateDataSchema = append(client.CallOptions.CreateDataSchema, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateDataSchema = append(client.CallOptions.UpdateDataSchema, gax.WithClientLogging(logging))
+		client.CallOptions.GetDataSchema = append(client.CallOptions.GetDataSchema, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteDataSchema = append(client.CallOptions.DeleteDataSchema, gax.WithClientLogging(logging))
+		client.CallOptions.ListDataSchemas = append(client.CallOptions.ListDataSchemas, gax.WithClientLogging(logging))
+		client.CallOptions.CreateAnnotation = append(client.CallOptions.CreateAnnotation, gax.WithClientLogging(logging))
+		client.CallOptions.GetAnnotation = append(client.CallOptions.GetAnnotation, gax.WithClientLogging(logging))
+		client.CallOptions.ListAnnotations = append(client.CallOptions.ListAnnotations, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateAnnotation = append(client.CallOptions.UpdateAnnotation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteAnnotation = append(client.CallOptions.DeleteAnnotation, gax.WithClientLogging(logging))
+		client.CallOptions.IngestAsset = append(client.CallOptions.IngestAsset, gax.WithClientLogging(logging))
+		client.CallOptions.ClipAsset = append(client.CallOptions.ClipAsset, gax.WithClientLogging(logging))
+		client.CallOptions.GenerateHlsUri = append(client.CallOptions.GenerateHlsUri, gax.WithClientLogging(logging))
+		client.CallOptions.ImportAssets = append(client.CallOptions.ImportAssets, gax.WithClientLogging(logging))
+		client.CallOptions.CreateSearchConfig = append(client.CallOptions.CreateSearchConfig, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateSearchConfig = append(client.CallOptions.UpdateSearchConfig, gax.WithClientLogging(logging))
+		client.CallOptions.GetSearchConfig = append(client.CallOptions.GetSearchConfig, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteSearchConfig = append(client.CallOptions.DeleteSearchConfig, gax.WithClientLogging(logging))
+		client.CallOptions.ListSearchConfigs = append(client.CallOptions.ListSearchConfigs, gax.WithClientLogging(logging))
+		client.CallOptions.CreateSearchHypernym = append(client.CallOptions.CreateSearchHypernym, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateSearchHypernym = append(client.CallOptions.UpdateSearchHypernym, gax.WithClientLogging(logging))
+		client.CallOptions.GetSearchHypernym = append(client.CallOptions.GetSearchHypernym, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteSearchHypernym = append(client.CallOptions.DeleteSearchHypernym, gax.WithClientLogging(logging))
+		client.CallOptions.ListSearchHypernyms = append(client.CallOptions.ListSearchHypernyms, gax.WithClientLogging(logging))
+		client.CallOptions.SearchAssets = append(client.CallOptions.SearchAssets, gax.WithClientLogging(logging))
+		client.CallOptions.SearchIndexEndpoint = append(client.CallOptions.SearchIndexEndpoint, gax.WithClientLogging(logging))
+		client.CallOptions.CreateIndexEndpoint = append(client.CallOptions.CreateIndexEndpoint, gax.WithClientLogging(logging))
+		client.CallOptions.GetIndexEndpoint = append(client.CallOptions.GetIndexEndpoint, gax.WithClientLogging(logging))
+		client.CallOptions.ListIndexEndpoints = append(client.CallOptions.ListIndexEndpoints, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateIndexEndpoint = append(client.CallOptions.UpdateIndexEndpoint, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteIndexEndpoint = append(client.CallOptions.DeleteIndexEndpoint, gax.WithClientLogging(logging))
+		client.CallOptions.DeployIndex = append(client.CallOptions.DeployIndex, gax.WithClientLogging(logging))
+		client.CallOptions.UndeployIndex = append(client.CallOptions.UndeployIndex, gax.WithClientLogging(logging))
+		client.CallOptions.CreateCollection = append(client.CallOptions.CreateCollection, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteCollection = append(client.CallOptions.DeleteCollection, gax.WithClientLogging(logging))
+		client.CallOptions.GetCollection = append(client.CallOptions.GetCollection, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateCollection = append(client.CallOptions.UpdateCollection, gax.WithClientLogging(logging))
+		client.CallOptions.ListCollections = append(client.CallOptions.ListCollections, gax.WithClientLogging(logging))
+		client.CallOptions.AddCollectionItem = append(client.CallOptions.AddCollectionItem, gax.WithClientLogging(logging))
+		client.CallOptions.RemoveCollectionItem = append(client.CallOptions.RemoveCollectionItem, gax.WithClientLogging(logging))
+		client.CallOptions.ViewCollectionItems = append(client.CallOptions.ViewCollectionItems, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -2927,7 +2931,8 @@ func NewWarehouseRESTClient(ctx context.Context, opts ...option.ClientOption) (*
 	}
 	c.LROClient = &opClient
 
-	return &WarehouseClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultWarehouseRESTClientOptions() []option.ClientOption {
@@ -5118,6 +5123,11 @@ func (c *warehouseRESTClient) GetAsset(ctx context.Context, req *visionaipb.GetA
 
 // ListAssets lists an list of assets inside corpus.
 func (c *warehouseRESTClient) ListAssets(ctx context.Context, req *visionaipb.ListAssetsRequest, opts ...gax.CallOption) *AssetIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.visionai.v1.Warehouse/ListAssets")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/corpora/*}/assets")
+	}
+	opts = append((*c.CallOptions).ListAssets[0:len((*c.CallOptions).ListAssets):len((*c.CallOptions).ListAssets)], opts...)
 	it := &AssetIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -5157,7 +5167,10 @@ func (c *warehouseRESTClient) ListAssets(ctx context.Context, req *visionaipb.Li
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -5167,6 +5180,7 @@ func (c *warehouseRESTClient) ListAssets(ctx context.Context, req *visionaipb.Li
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListAssets")
@@ -5230,6 +5244,7 @@ func (c *warehouseRESTClient) DeleteAsset(ctx context.Context, req *visionaipb.D
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.visionai.v1.Warehouse/DeleteAsset")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/corpora/*/assets/*}")
 	}
+	opts = append((*c.CallOptions).DeleteAsset[0:len((*c.CallOptions).DeleteAsset):len((*c.CallOptions).DeleteAsset)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -5311,6 +5326,7 @@ func (c *warehouseRESTClient) UploadAsset(ctx context.Context, req *visionaipb.U
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.visionai.v1.Warehouse/UploadAsset")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/corpora/*/assets/*}:upload")
 	}
+	opts = append((*c.CallOptions).UploadAsset[0:len((*c.CallOptions).UploadAsset):len((*c.CallOptions).UploadAsset)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -5450,6 +5466,7 @@ func (c *warehouseRESTClient) AnalyzeAsset(ctx context.Context, req *visionaipb.
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.visionai.v1.Warehouse/AnalyzeAsset")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/corpora/*/assets/*}:analyze")
 	}
+	opts = append((*c.CallOptions).AnalyzeAsset[0:len((*c.CallOptions).AnalyzeAsset):len((*c.CallOptions).AnalyzeAsset)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -5523,6 +5540,7 @@ func (c *warehouseRESTClient) IndexAsset(ctx context.Context, req *visionaipb.In
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.visionai.v1.Warehouse/IndexAsset")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/corpora/*/assets/*}:index")
 	}
+	opts = append((*c.CallOptions).IndexAsset[0:len((*c.CallOptions).IndexAsset):len((*c.CallOptions).IndexAsset)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -5596,6 +5614,7 @@ func (c *warehouseRESTClient) RemoveIndexAsset(ctx context.Context, req *visiona
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.visionai.v1.Warehouse/RemoveIndexAsset")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/corpora/*/assets/*}:removeIndex")
 	}
+	opts = append((*c.CallOptions).RemoveIndexAsset[0:len((*c.CallOptions).RemoveIndexAsset):len((*c.CallOptions).RemoveIndexAsset)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -5636,6 +5655,11 @@ func (c *warehouseRESTClient) RemoveIndexAsset(ctx context.Context, req *visiona
 
 // ViewIndexedAssets lists assets inside an index.
 func (c *warehouseRESTClient) ViewIndexedAssets(ctx context.Context, req *visionaipb.ViewIndexedAssetsRequest, opts ...gax.CallOption) *IndexedAssetIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.visionai.v1.Warehouse/ViewIndexedAssets")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{index=projects/*/locations/*/corpora/*/indexes/*}:viewAssets")
+	}
+	opts = append((*c.CallOptions).ViewIndexedAssets[0:len((*c.CallOptions).ViewIndexedAssets):len((*c.CallOptions).ViewIndexedAssets)], opts...)
 	it := &IndexedAssetIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -5675,7 +5699,10 @@ func (c *warehouseRESTClient) ViewIndexedAssets(ctx context.Context, req *vision
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "index", url.QueryEscape(req.GetIndex()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -5685,6 +5712,7 @@ func (c *warehouseRESTClient) ViewIndexedAssets(ctx context.Context, req *vision
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ViewIndexedAssets")
@@ -5758,6 +5786,7 @@ func (c *warehouseRESTClient) CreateIndex(ctx context.Context, req *visionaipb.C
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.visionai.v1.Warehouse/CreateIndex")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/corpora/*}/indexes")
 	}
+	opts = append((*c.CallOptions).CreateIndex[0:len((*c.CallOptions).CreateIndex):len((*c.CallOptions).CreateIndex)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -5840,6 +5869,7 @@ func (c *warehouseRESTClient) UpdateIndex(ctx context.Context, req *visionaipb.U
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.visionai.v1.Warehouse/UpdateIndex")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{index.name=projects/*/locations/*/corpora/*/indexes/*}")
 	}
+	opts = append((*c.CallOptions).UpdateIndex[0:len((*c.CallOptions).UpdateIndex):len((*c.CallOptions).UpdateIndex)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -5939,6 +5969,11 @@ func (c *warehouseRESTClient) GetIndex(ctx context.Context, req *visionaipb.GetI
 
 // ListIndexes list all Indexes in a given Corpus.
 func (c *warehouseRESTClient) ListIndexes(ctx context.Context, req *visionaipb.ListIndexesRequest, opts ...gax.CallOption) *IndexIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.visionai.v1.Warehouse/ListIndexes")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/corpora/*}/indexes")
+	}
+	opts = append((*c.CallOptions).ListIndexes[0:len((*c.CallOptions).ListIndexes):len((*c.CallOptions).ListIndexes)], opts...)
 	it := &IndexIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -5975,7 +6010,10 @@ func (c *warehouseRESTClient) ListIndexes(ctx context.Context, req *visionaipb.L
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -5985,6 +6023,7 @@ func (c *warehouseRESTClient) ListIndexes(ctx context.Context, req *visionaipb.L
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListIndexes")
@@ -6049,6 +6088,7 @@ func (c *warehouseRESTClient) DeleteIndex(ctx context.Context, req *visionaipb.D
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.visionai.v1.Warehouse/DeleteIndex")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/corpora/*/indexes/*}")
 	}
+	opts = append((*c.CallOptions).DeleteIndex[0:len((*c.CallOptions).DeleteIndex):len((*c.CallOptions).DeleteIndex)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -6122,6 +6162,7 @@ func (c *warehouseRESTClient) CreateCorpus(ctx context.Context, req *visionaipb.
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.visionai.v1.Warehouse/CreateCorpus")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/corpora")
 	}
+	opts = append((*c.CallOptions).CreateCorpus[0:len((*c.CallOptions).CreateCorpus):len((*c.CallOptions).CreateCorpus)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -6294,6 +6335,11 @@ func (c *warehouseRESTClient) UpdateCorpus(ctx context.Context, req *visionaipb.
 
 // ListCorpora lists all corpora in a project.
 func (c *warehouseRESTClient) ListCorpora(ctx context.Context, req *visionaipb.ListCorporaRequest, opts ...gax.CallOption) *CorpusIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.visionai.v1.Warehouse/ListCorpora")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/corpora")
+	}
+	opts = append((*c.CallOptions).ListCorpora[0:len((*c.CallOptions).ListCorpora):len((*c.CallOptions).ListCorpora)], opts...)
 	it := &CorpusIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -6333,7 +6379,10 @@ func (c *warehouseRESTClient) ListCorpora(ctx context.Context, req *visionaipb.L
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -6343,6 +6392,7 @@ func (c *warehouseRESTClient) ListCorpora(ctx context.Context, req *visionaipb.L
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListCorpora")
@@ -6407,6 +6457,7 @@ func (c *warehouseRESTClient) DeleteCorpus(ctx context.Context, req *visionaipb.
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.visionai.v1.Warehouse/DeleteCorpus")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/corpora/*}")
 	}
+	opts = append((*c.CallOptions).DeleteCorpus[0:len((*c.CallOptions).DeleteCorpus):len((*c.CallOptions).DeleteCorpus)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -6457,6 +6508,7 @@ func (c *warehouseRESTClient) AnalyzeCorpus(ctx context.Context, req *visionaipb
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.visionai.v1.Warehouse/AnalyzeCorpus")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/corpora/*}:analyze")
 	}
+	opts = append((*c.CallOptions).AnalyzeCorpus[0:len((*c.CallOptions).AnalyzeCorpus):len((*c.CallOptions).AnalyzeCorpus)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -6721,6 +6773,7 @@ func (c *warehouseRESTClient) DeleteDataSchema(ctx context.Context, req *visiona
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.visionai.v1.Warehouse/DeleteDataSchema")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/corpora/*/dataSchemas/*}")
 	}
+	opts = append((*c.CallOptions).DeleteDataSchema[0:len((*c.CallOptions).DeleteDataSchema):len((*c.CallOptions).DeleteDataSchema)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -6739,6 +6792,11 @@ func (c *warehouseRESTClient) DeleteDataSchema(ctx context.Context, req *visiona
 
 // ListDataSchemas lists a list of data schemas inside corpus.
 func (c *warehouseRESTClient) ListDataSchemas(ctx context.Context, req *visionaipb.ListDataSchemasRequest, opts ...gax.CallOption) *DataSchemaIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.visionai.v1.Warehouse/ListDataSchemas")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/corpora/*}/dataSchemas")
+	}
+	opts = append((*c.CallOptions).ListDataSchemas[0:len((*c.CallOptions).ListDataSchemas):len((*c.CallOptions).ListDataSchemas)], opts...)
 	it := &DataSchemaIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -6775,7 +6833,10 @@ func (c *warehouseRESTClient) ListDataSchemas(ctx context.Context, req *visionai
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -6785,6 +6846,7 @@ func (c *warehouseRESTClient) ListDataSchemas(ctx context.Context, req *visionai
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListDataSchemas")
@@ -6950,6 +7012,11 @@ func (c *warehouseRESTClient) GetAnnotation(ctx context.Context, req *visionaipb
 
 // ListAnnotations lists a list of annotations inside asset.
 func (c *warehouseRESTClient) ListAnnotations(ctx context.Context, req *visionaipb.ListAnnotationsRequest, opts ...gax.CallOption) *AnnotationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.visionai.v1.Warehouse/ListAnnotations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/corpora/*/assets/*}/annotations")
+	}
+	opts = append((*c.CallOptions).ListAnnotations[0:len((*c.CallOptions).ListAnnotations):len((*c.CallOptions).ListAnnotations)], opts...)
 	it := &AnnotationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -6989,7 +7056,10 @@ func (c *warehouseRESTClient) ListAnnotations(ctx context.Context, req *visionai
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -6999,6 +7069,7 @@ func (c *warehouseRESTClient) ListAnnotations(ctx context.Context, req *visionai
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListAnnotations")
@@ -7135,6 +7206,7 @@ func (c *warehouseRESTClient) DeleteAnnotation(ctx context.Context, req *visiona
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.visionai.v1.Warehouse/DeleteAnnotation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/corpora/*/assets/*/annotations/*}")
 	}
+	opts = append((*c.CallOptions).DeleteAnnotation[0:len((*c.CallOptions).DeleteAnnotation):len((*c.CallOptions).DeleteAnnotation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -7334,6 +7406,7 @@ func (c *warehouseRESTClient) ImportAssets(ctx context.Context, req *visionaipb.
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.visionai.v1.Warehouse/ImportAssets")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/corpora/*}/assets:import")
 	}
+	opts = append((*c.CallOptions).ImportAssets[0:len((*c.CallOptions).ImportAssets):len((*c.CallOptions).ImportAssets)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -7641,6 +7714,7 @@ func (c *warehouseRESTClient) DeleteSearchConfig(ctx context.Context, req *visio
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.visionai.v1.Warehouse/DeleteSearchConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/corpora/*/searchConfigs/*}")
 	}
+	opts = append((*c.CallOptions).DeleteSearchConfig[0:len((*c.CallOptions).DeleteSearchConfig):len((*c.CallOptions).DeleteSearchConfig)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -7659,6 +7733,11 @@ func (c *warehouseRESTClient) DeleteSearchConfig(ctx context.Context, req *visio
 
 // ListSearchConfigs lists all search configurations inside a corpus.
 func (c *warehouseRESTClient) ListSearchConfigs(ctx context.Context, req *visionaipb.ListSearchConfigsRequest, opts ...gax.CallOption) *SearchConfigIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.visionai.v1.Warehouse/ListSearchConfigs")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/corpora/*}/searchConfigs")
+	}
+	opts = append((*c.CallOptions).ListSearchConfigs[0:len((*c.CallOptions).ListSearchConfigs):len((*c.CallOptions).ListSearchConfigs)], opts...)
 	it := &SearchConfigIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -7695,7 +7774,10 @@ func (c *warehouseRESTClient) ListSearchConfigs(ctx context.Context, req *vision
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -7705,6 +7787,7 @@ func (c *warehouseRESTClient) ListSearchConfigs(ctx context.Context, req *vision
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListSearchConfigs")
@@ -7969,6 +8052,7 @@ func (c *warehouseRESTClient) DeleteSearchHypernym(ctx context.Context, req *vis
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.visionai.v1.Warehouse/DeleteSearchHypernym")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/corpora/*/searchHypernyms/*}")
 	}
+	opts = append((*c.CallOptions).DeleteSearchHypernym[0:len((*c.CallOptions).DeleteSearchHypernym):len((*c.CallOptions).DeleteSearchHypernym)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -7987,6 +8071,11 @@ func (c *warehouseRESTClient) DeleteSearchHypernym(ctx context.Context, req *vis
 
 // ListSearchHypernyms lists SearchHypernyms inside a corpus.
 func (c *warehouseRESTClient) ListSearchHypernyms(ctx context.Context, req *visionaipb.ListSearchHypernymsRequest, opts ...gax.CallOption) *SearchHypernymIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.visionai.v1.Warehouse/ListSearchHypernyms")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/corpora/*}/searchHypernyms")
+	}
+	opts = append((*c.CallOptions).ListSearchHypernyms[0:len((*c.CallOptions).ListSearchHypernyms):len((*c.CallOptions).ListSearchHypernyms)], opts...)
 	it := &SearchHypernymIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -8023,7 +8112,10 @@ func (c *warehouseRESTClient) ListSearchHypernyms(ctx context.Context, req *visi
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -8033,6 +8125,7 @@ func (c *warehouseRESTClient) ListSearchHypernyms(ctx context.Context, req *visi
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListSearchHypernyms")
@@ -8070,6 +8163,11 @@ func (c *warehouseRESTClient) ListSearchHypernyms(ctx context.Context, req *visi
 
 // SearchAssets search media asset.
 func (c *warehouseRESTClient) SearchAssets(ctx context.Context, req *visionaipb.SearchAssetsRequest, opts ...gax.CallOption) *SearchResultItemIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.visionai.v1.Warehouse/SearchAssets")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{corpus=projects/*/locations/*/corpora/*}:searchAssets")
+	}
+	opts = append((*c.CallOptions).SearchAssets[0:len((*c.CallOptions).SearchAssets):len((*c.CallOptions).SearchAssets)], opts...)
 	it := &SearchResultItemIterator{}
 	req = proto.CloneOf(req)
 	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
@@ -8106,7 +8204,10 @@ func (c *warehouseRESTClient) SearchAssets(ctx context.Context, req *visionaipb.
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "corpus", url.QueryEscape(req.GetCorpus()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -8116,6 +8217,7 @@ func (c *warehouseRESTClient) SearchAssets(ctx context.Context, req *visionaipb.
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, jsonReq, "SearchAssets")
@@ -8153,6 +8255,11 @@ func (c *warehouseRESTClient) SearchAssets(ctx context.Context, req *visionaipb.
 
 // SearchIndexEndpoint search a deployed index endpoint (IMAGE corpus type only).
 func (c *warehouseRESTClient) SearchIndexEndpoint(ctx context.Context, req *visionaipb.SearchIndexEndpointRequest, opts ...gax.CallOption) *SearchResultItemIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.visionai.v1.Warehouse/SearchIndexEndpoint")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{index_endpoint=projects/*/locations/*/indexEndpoints/*}:searchIndexEndpoint")
+	}
+	opts = append((*c.CallOptions).SearchIndexEndpoint[0:len((*c.CallOptions).SearchIndexEndpoint):len((*c.CallOptions).SearchIndexEndpoint)], opts...)
 	it := &SearchResultItemIterator{}
 	req = proto.CloneOf(req)
 	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
@@ -8189,7 +8296,10 @@ func (c *warehouseRESTClient) SearchIndexEndpoint(ctx context.Context, req *visi
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "index_endpoint", url.QueryEscape(req.GetIndexEndpoint()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -8199,6 +8309,7 @@ func (c *warehouseRESTClient) SearchIndexEndpoint(ctx context.Context, req *visi
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, jsonReq, "SearchIndexEndpoint")
@@ -8272,6 +8383,7 @@ func (c *warehouseRESTClient) CreateIndexEndpoint(ctx context.Context, req *visi
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.visionai.v1.Warehouse/CreateIndexEndpoint")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/indexEndpoints")
 	}
+	opts = append((*c.CallOptions).CreateIndexEndpoint[0:len((*c.CallOptions).CreateIndexEndpoint):len((*c.CallOptions).CreateIndexEndpoint)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -8371,6 +8483,11 @@ func (c *warehouseRESTClient) GetIndexEndpoint(ctx context.Context, req *visiona
 
 // ListIndexEndpoints lists all IndexEndpoints in a project.
 func (c *warehouseRESTClient) ListIndexEndpoints(ctx context.Context, req *visionaipb.ListIndexEndpointsRequest, opts ...gax.CallOption) *IndexEndpointIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.visionai.v1.Warehouse/ListIndexEndpoints")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/indexEndpoints")
+	}
+	opts = append((*c.CallOptions).ListIndexEndpoints[0:len((*c.CallOptions).ListIndexEndpoints):len((*c.CallOptions).ListIndexEndpoints)], opts...)
 	it := &IndexEndpointIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -8410,7 +8527,10 @@ func (c *warehouseRESTClient) ListIndexEndpoints(ctx context.Context, req *visio
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -8420,6 +8540,7 @@ func (c *warehouseRESTClient) ListIndexEndpoints(ctx context.Context, req *visio
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListIndexEndpoints")
@@ -8497,6 +8618,7 @@ func (c *warehouseRESTClient) UpdateIndexEndpoint(ctx context.Context, req *visi
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.visionai.v1.Warehouse/UpdateIndexEndpoint")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{index_endpoint.name=projects/*/locations/*/indexEndpoints/*}")
 	}
+	opts = append((*c.CallOptions).UpdateIndexEndpoint[0:len((*c.CallOptions).UpdateIndexEndpoint):len((*c.CallOptions).UpdateIndexEndpoint)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -8563,6 +8685,7 @@ func (c *warehouseRESTClient) DeleteIndexEndpoint(ctx context.Context, req *visi
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.visionai.v1.Warehouse/DeleteIndexEndpoint")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/indexEndpoints/*}")
 	}
+	opts = append((*c.CallOptions).DeleteIndexEndpoint[0:len((*c.CallOptions).DeleteIndexEndpoint):len((*c.CallOptions).DeleteIndexEndpoint)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -8635,6 +8758,7 @@ func (c *warehouseRESTClient) DeployIndex(ctx context.Context, req *visionaipb.D
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.visionai.v1.Warehouse/DeployIndex")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{index_endpoint=projects/*/locations/*/indexEndpoints/*}:deployIndex")
 	}
+	opts = append((*c.CallOptions).DeployIndex[0:len((*c.CallOptions).DeployIndex):len((*c.CallOptions).DeployIndex)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -8707,6 +8831,7 @@ func (c *warehouseRESTClient) UndeployIndex(ctx context.Context, req *visionaipb
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.visionai.v1.Warehouse/UndeployIndex")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{index_endpoint=projects/*/locations/*/indexEndpoints/*}:undeployIndex")
 	}
+	opts = append((*c.CallOptions).UndeployIndex[0:len((*c.CallOptions).UndeployIndex):len((*c.CallOptions).UndeployIndex)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -8783,6 +8908,7 @@ func (c *warehouseRESTClient) CreateCollection(ctx context.Context, req *visiona
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.visionai.v1.Warehouse/CreateCollection")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/corpora/*}/collections")
 	}
+	opts = append((*c.CallOptions).CreateCollection[0:len((*c.CallOptions).CreateCollection):len((*c.CallOptions).CreateCollection)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -8849,6 +8975,7 @@ func (c *warehouseRESTClient) DeleteCollection(ctx context.Context, req *visiona
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.visionai.v1.Warehouse/DeleteCollection")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/corpora/*/collections/*}")
 	}
+	opts = append((*c.CallOptions).DeleteCollection[0:len((*c.CallOptions).DeleteCollection):len((*c.CallOptions).DeleteCollection)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -9021,6 +9148,11 @@ func (c *warehouseRESTClient) UpdateCollection(ctx context.Context, req *visiona
 
 // ListCollections lists collections inside a corpus.
 func (c *warehouseRESTClient) ListCollections(ctx context.Context, req *visionaipb.ListCollectionsRequest, opts ...gax.CallOption) *CollectionIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.visionai.v1.Warehouse/ListCollections")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/corpora/*}/collections")
+	}
+	opts = append((*c.CallOptions).ListCollections[0:len((*c.CallOptions).ListCollections):len((*c.CallOptions).ListCollections)], opts...)
 	it := &CollectionIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -9057,7 +9189,10 @@ func (c *warehouseRESTClient) ListCollections(ctx context.Context, req *visionai
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -9067,6 +9202,7 @@ func (c *warehouseRESTClient) ListCollections(ctx context.Context, req *visionai
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListCollections")
@@ -9234,6 +9370,11 @@ func (c *warehouseRESTClient) RemoveCollectionItem(ctx context.Context, req *vis
 
 // ViewCollectionItems view items inside a collection.
 func (c *warehouseRESTClient) ViewCollectionItems(ctx context.Context, req *visionaipb.ViewCollectionItemsRequest, opts ...gax.CallOption) *CollectionItemIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.visionai.v1.Warehouse/ViewCollectionItems")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{collection=projects/*/locations/*/corpora/*/collections/*}:viewCollectionItems")
+	}
+	opts = append((*c.CallOptions).ViewCollectionItems[0:len((*c.CallOptions).ViewCollectionItems):len((*c.CallOptions).ViewCollectionItems)], opts...)
 	it := &CollectionItemIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -9270,7 +9411,10 @@ func (c *warehouseRESTClient) ViewCollectionItems(ctx context.Context, req *visi
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "collection", url.QueryEscape(req.GetCollection()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -9280,6 +9424,7 @@ func (c *warehouseRESTClient) ViewCollectionItems(ctx context.Context, req *visi
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ViewCollectionItems")
@@ -9376,6 +9521,11 @@ func (c *warehouseRESTClient) GetLocation(ctx context.Context, req *locationpb.G
 
 // ListLocations lists information about the supported locations for this service.
 func (c *warehouseRESTClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.location.Locations/ListLocations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*}/locations")
+	}
+	opts = append((*c.CallOptions).ListLocations[0:len((*c.CallOptions).ListLocations):len((*c.CallOptions).ListLocations)], opts...)
 	it := &LocationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -9415,7 +9565,10 @@ func (c *warehouseRESTClient) ListLocations(ctx context.Context, req *locationpb
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -9425,6 +9578,7 @@ func (c *warehouseRESTClient) ListLocations(ctx context.Context, req *locationpb
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListLocations")
@@ -9494,6 +9648,7 @@ func (c *warehouseRESTClient) CancelOperation(ctx context.Context, req *longrunn
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/CancelOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/operations/*}:cancel")
 	}
+	opts = append((*c.CallOptions).CancelOperation[0:len((*c.CallOptions).CancelOperation):len((*c.CallOptions).CancelOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -9538,6 +9693,7 @@ func (c *warehouseRESTClient) DeleteOperation(ctx context.Context, req *longrunn
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/DeleteOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/operations/*}")
 	}
+	opts = append((*c.CallOptions).DeleteOperation[0:len((*c.CallOptions).DeleteOperation):len((*c.CallOptions).DeleteOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -9615,6 +9771,11 @@ func (c *warehouseRESTClient) GetOperation(ctx context.Context, req *longrunning
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *warehouseRESTClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*}/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -9657,7 +9818,10 @@ func (c *warehouseRESTClient) ListOperations(ctx context.Context, req *longrunni
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -9667,6 +9831,7 @@ func (c *warehouseRESTClient) ListOperations(ctx context.Context, req *longrunni
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

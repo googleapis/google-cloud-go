@@ -1671,17 +1671,17 @@ type GroupAssetsRequest struct {
 	// * name: `=`
 	// * update_time: `=`, `>`, `<`, `>=`, `<=`
 	//
-	//	Usage: This should be milliseconds since epoch or an RFC3339 string.
-	//	Examples:
-	//	  `update_time = "2019-06-10T16:07:18-07:00"`
-	//	  `update_time = 1560208038000`
+	//   Usage: This should be milliseconds since epoch or an RFC3339 string.
+	//   Examples:
+	//     `update_time = "2019-06-10T16:07:18-07:00"`
+	//     `update_time = 1560208038000`
 	//
 	// * create_time: `=`, `>`, `<`, `>=`, `<=`
 	//
-	//	Usage: This should be milliseconds since epoch or an RFC3339 string.
-	//	Examples:
-	//	  `create_time = "2019-06-10T16:07:18-07:00"`
-	//	  `create_time = 1560208038000`
+	//   Usage: This should be milliseconds since epoch or an RFC3339 string.
+	//   Examples:
+	//     `create_time = "2019-06-10T16:07:18-07:00"`
+	//     `create_time = 1560208038000`
 	//
 	// * iam_policy.policy_blob: `=`, `:`
 	// * resource_properties: `=`, `:`, `>`, `<`, `>=`, `<=`
@@ -1735,13 +1735,13 @@ type GroupAssetsRequest struct {
 	//
 	// Possible "state_change" values when compare_duration is specified:
 	//
-	//   - "ADDED":   indicates that the asset was not present at the start of
-	//     compare_duration, but present at reference_time.
-	//   - "REMOVED": indicates that the asset was present at the start of
-	//     compare_duration, but not present at reference_time.
-	//   - "ACTIVE":  indicates that the asset was present at both the
-	//     start and the end of the time period defined by
-	//     compare_duration and reference_time.
+	// * "ADDED":   indicates that the asset was not present at the start of
+	//                compare_duration, but present at reference_time.
+	// * "REMOVED": indicates that the asset was present at the start of
+	//                compare_duration, but not present at reference_time.
+	// * "ACTIVE":  indicates that the asset was present at both the
+	//                start and the end of the time period defined by
+	//                compare_duration and reference_time.
 	//
 	// If compare_duration is not specified, then the only possible state_change
 	// is "UNUSED", which will be the state_change set for all assets present at
@@ -1940,9 +1940,9 @@ type GroupFindingsRequest struct {
 	// Restrictions have the form `<field> <operator> <value>` and may have a `-`
 	// character in front of them to indicate negation. Examples include:
 	//
-	//   - name
-	//   - source_properties.a_property
-	//   - security_marks.marks.marka
+	//  * name
+	//  * source_properties.a_property
+	//  * security_marks.marks.marka
 	//
 	// The supported operators are:
 	//
@@ -1966,31 +1966,31 @@ type GroupFindingsRequest struct {
 	// * external_uri: `=`, `:`
 	// * event_time: `=`, `>`, `<`, `>=`, `<=`
 	//
-	//	Usage: This should be milliseconds since epoch or an RFC3339 string.
-	//	Examples:
-	//	  `event_time = "2019-06-10T16:07:18-07:00"`
-	//	  `event_time = 1560208038000`
+	//   Usage: This should be milliseconds since epoch or an RFC3339 string.
+	//   Examples:
+	//     `event_time = "2019-06-10T16:07:18-07:00"`
+	//     `event_time = 1560208038000`
 	//
 	// * severity: `=`, `:`
 	// * workflow_state: `=`, `:`
 	// * security_marks.marks: `=`, `:`
 	// * source_properties: `=`, `:`, `>`, `<`, `>=`, `<=`
 	//
-	//	For example, `source_properties.size = 100` is a valid filter string.
+	//   For example, `source_properties.size = 100` is a valid filter string.
 	//
-	//	Use a partial match on the empty string to filter based on a property
-	//	existing: `source_properties.my_property : ""`
+	//   Use a partial match on the empty string to filter based on a property
+	//   existing: `source_properties.my_property : ""`
 	//
-	//	Use a negated partial match on the empty string to filter based on a
-	//	property not existing: `-source_properties.my_property : ""`
+	//   Use a negated partial match on the empty string to filter based on a
+	//   property not existing: `-source_properties.my_property : ""`
 	//
 	// * resource:
-	//   - resource.name: `=`, `:`
-	//   - resource.parent_name: `=`, `:`
-	//   - resource.parent_display_name: `=`, `:`
-	//   - resource.project_name: `=`, `:`
-	//   - resource.project_display_name: `=`, `:`
-	//   - resource.type: `=`, `:`
+	//   * resource.name: `=`, `:`
+	//   * resource.parent_name: `=`, `:`
+	//   * resource.parent_display_name: `=`, `:`
+	//   * resource.project_name: `=`, `:`
+	//   * resource.project_display_name: `=`, `:`
+	//   * resource.type: `=`, `:`
 	Filter string `protobuf:"bytes,2,opt,name=filter,proto3" json:"filter,omitempty"`
 	// Required. Expression that defines what assets fields to use for grouping
 	// (including `state_change`). The string value should follow SQL syntax:
@@ -2018,18 +2018,18 @@ type GroupFindingsRequest struct {
 	//
 	// Possible "state_change" values when compare_duration is specified:
 	//
-	//   - "CHANGED":   indicates that the finding was present and matched the given
-	//     filter at the start of compare_duration, but changed its
-	//     state at read_time.
-	//   - "UNCHANGED": indicates that the finding was present and matched the given
-	//     filter at the start of compare_duration and did not change
-	//     state at read_time.
-	//   - "ADDED":     indicates that the finding did not match the given filter or
-	//     was not present at the start of compare_duration, but was
-	//     present at read_time.
-	//   - "REMOVED":   indicates that the finding was present and matched the
-	//     filter at the start of compare_duration, but did not match
-	//     the filter at read_time.
+	// * "CHANGED":   indicates that the finding was present and matched the given
+	//                  filter at the start of compare_duration, but changed its
+	//                  state at read_time.
+	// * "UNCHANGED": indicates that the finding was present and matched the given
+	//                  filter at the start of compare_duration and did not change
+	//                  state at read_time.
+	// * "ADDED":     indicates that the finding did not match the given filter or
+	//                  was not present at the start of compare_duration, but was
+	//                  present at read_time.
+	// * "REMOVED":   indicates that the finding was present and matched the
+	//                  filter at the start of compare_duration, but did not match
+	//                  the filter at read_time.
 	//
 	// If compare_duration is not specified, then the only possible state_change
 	// is "UNUSED",  which will be the state_change set for all findings present
@@ -2398,8 +2398,8 @@ type ListValuedResourcesRequest struct {
 	// The filter expression that filters the valued resources in the response.
 	// Supported fields:
 	//
-	//   - `resource_value` supports =
-	//   - `resource_type` supports =
+	//   * `resource_value` supports =
+	//   * `resource_type` supports =
 	Filter string `protobuf:"bytes,2,opt,name=filter,proto3" json:"filter,omitempty"`
 	// The value returned by the last `ListValuedResourcesResponse`; indicates
 	// that this is a continuation of a prior `ListValuedResources` call, and
@@ -2412,15 +2412,15 @@ type ListValuedResourcesRequest struct {
 	//
 	// Supported fields:
 	//
-	//   - `exposed_score`
+	//   * `exposed_score`
 	//
-	//   - `resource_value`
+	//   * `resource_value`
 	//
-	//   - `resource_type`
+	//   * `resource_type`
 	//
-	//   - `resource`
+	//   * `resource`
 	//
-	//   - `display_name`
+	//   * `display_name`
 	//
 	// Values should be a comma separated list of fields. For example:
 	// `exposed_score,resource_value`.
@@ -2578,7 +2578,7 @@ type ListAttackPathsRequest struct {
 	// The filter expression that filters the attack path in the response.
 	// Supported fields:
 	//
-	//   - `valued_resources` supports =
+	//   * `valued_resources` supports =
 	Filter string `protobuf:"bytes,2,opt,name=filter,proto3" json:"filter,omitempty"`
 	// The value returned by the last `ListAttackPathsResponse`; indicates
 	// that this is a continuation of a prior `ListAttackPaths` call, and
@@ -3477,17 +3477,17 @@ type ListAssetsRequest struct {
 	// * name: `=`
 	// * update_time: `=`, `>`, `<`, `>=`, `<=`
 	//
-	//	Usage: This should be milliseconds since epoch or an RFC3339 string.
-	//	Examples:
-	//	  `update_time = "2019-06-10T16:07:18-07:00"`
-	//	  `update_time = 1560208038000`
+	//   Usage: This should be milliseconds since epoch or an RFC3339 string.
+	//   Examples:
+	//     `update_time = "2019-06-10T16:07:18-07:00"`
+	//     `update_time = 1560208038000`
 	//
 	// * create_time: `=`, `>`, `<`, `>=`, `<=`
 	//
-	//	Usage: This should be milliseconds since epoch or an RFC3339 string.
-	//	Examples:
-	//	  `create_time = "2019-06-10T16:07:18-07:00"`
-	//	  `create_time = 1560208038000`
+	//   Usage: This should be milliseconds since epoch or an RFC3339 string.
+	//   Examples:
+	//     `create_time = "2019-06-10T16:07:18-07:00"`
+	//     `create_time = 1560208038000`
 	//
 	// * iam_policy.policy_blob: `=`, `:`
 	// * resource_properties: `=`, `:`, `>`, `<`, `>=`, `<=`
@@ -3549,13 +3549,13 @@ type ListAssetsRequest struct {
 	//
 	// Possible "state_change" values when compare_duration is specified:
 	//
-	//   - "ADDED":   indicates that the asset was not present at the start of
-	//     compare_duration, but present at read_time.
-	//   - "REMOVED": indicates that the asset was present at the start of
-	//     compare_duration, but not present at read_time.
-	//   - "ACTIVE":  indicates that the asset was present at both the
-	//     start and the end of the time period defined by
-	//     compare_duration and read_time.
+	// * "ADDED":   indicates that the asset was not present at the start of
+	//                compare_duration, but present at read_time.
+	// * "REMOVED": indicates that the asset was present at the start of
+	//                compare_duration, but not present at read_time.
+	// * "ACTIVE":  indicates that the asset was present at both the
+	//                start and the end of the time period defined by
+	//                compare_duration and read_time.
 	//
 	// If compare_duration is not specified, then the only possible state_change
 	// is "UNUSED",  which will be the state_change set for all assets present at
@@ -3755,9 +3755,9 @@ type ListFindingsRequest struct {
 	// Restrictions have the form `<field> <operator> <value>` and may have a `-`
 	// character in front of them to indicate negation. Examples include:
 	//
-	//   - name
-	//   - source_properties.a_property
-	//   - security_marks.marks.marka
+	//  * name
+	//  * source_properties.a_property
+	//  * security_marks.marks.marka
 	//
 	// The supported operators are:
 	//
@@ -3781,33 +3781,33 @@ type ListFindingsRequest struct {
 	// * external_uri: `=`, `:`
 	// * event_time: `=`, `>`, `<`, `>=`, `<=`
 	//
-	//	Usage: This should be milliseconds since epoch or an RFC3339 string.
-	//	Examples:
-	//	  `event_time = "2019-06-10T16:07:18-07:00"`
-	//	  `event_time = 1560208038000`
+	//   Usage: This should be milliseconds since epoch or an RFC3339 string.
+	//   Examples:
+	//     `event_time = "2019-06-10T16:07:18-07:00"`
+	//     `event_time = 1560208038000`
 	//
 	// * severity: `=`, `:`
 	// * workflow_state: `=`, `:`
 	// * security_marks.marks: `=`, `:`
 	// * source_properties: `=`, `:`, `>`, `<`, `>=`, `<=`
 	//
-	//	For example, `source_properties.size = 100` is a valid filter string.
+	//   For example, `source_properties.size = 100` is a valid filter string.
 	//
-	//	Use a partial match on the empty string to filter based on a property
-	//	existing: `source_properties.my_property : ""`
+	//   Use a partial match on the empty string to filter based on a property
+	//   existing: `source_properties.my_property : ""`
 	//
-	//	Use a negated partial match on the empty string to filter based on a
-	//	property not existing: `-source_properties.my_property : ""`
+	//   Use a negated partial match on the empty string to filter based on a
+	//   property not existing: `-source_properties.my_property : ""`
 	//
 	// * resource:
-	//   - resource.name: `=`, `:`
-	//   - resource.parent_name: `=`, `:`
-	//   - resource.parent_display_name: `=`, `:`
-	//   - resource.project_name: `=`, `:`
-	//   - resource.project_display_name: `=`, `:`
-	//   - resource.type: `=`, `:`
-	//   - resource.folders.resource_folder: `=`, `:`
-	//   - resource.display_name: `=`, `:`
+	//   * resource.name: `=`, `:`
+	//   * resource.parent_name: `=`, `:`
+	//   * resource.parent_display_name: `=`, `:`
+	//   * resource.project_name: `=`, `:`
+	//   * resource.project_display_name: `=`, `:`
+	//   * resource.type: `=`, `:`
+	//   * resource.folders.resource_folder: `=`, `:`
+	//   * resource.display_name: `=`, `:`
 	Filter string `protobuf:"bytes,2,opt,name=filter,proto3" json:"filter,omitempty"`
 	// Expression that defines what fields and order to use for sorting. The
 	// string value should follow SQL syntax: comma separated list of fields. For
@@ -3847,18 +3847,18 @@ type ListFindingsRequest struct {
 	//
 	// Possible "state_change" values when compare_duration is specified:
 	//
-	//   - "CHANGED":   indicates that the finding was present and matched the given
-	//     filter at the start of compare_duration, but changed its
-	//     state at read_time.
-	//   - "UNCHANGED": indicates that the finding was present and matched the given
-	//     filter at the start of compare_duration and did not change
-	//     state at read_time.
-	//   - "ADDED":     indicates that the finding did not match the given filter or
-	//     was not present at the start of compare_duration, but was
-	//     present at read_time.
-	//   - "REMOVED":   indicates that the finding was present and matched the
-	//     filter at the start of compare_duration, but did not match
-	//     the filter at read_time.
+	// * "CHANGED":   indicates that the finding was present and matched the given
+	//                  filter at the start of compare_duration, but changed its
+	//                  state at read_time.
+	// * "UNCHANGED": indicates that the finding was present and matched the given
+	//                  filter at the start of compare_duration and did not change
+	//                  state at read_time.
+	// * "ADDED":     indicates that the finding did not match the given filter or
+	//                  was not present at the start of compare_duration, but was
+	//                  present at read_time.
+	// * "REMOVED":   indicates that the finding was present and matched the
+	//                  filter at the start of compare_duration, but did not match
+	//                  the filter at read_time.
 	//
 	// If compare_duration is not specified, then the only possible state_change
 	// is "UNUSED", which will be the state_change set for all findings present at
@@ -5118,9 +5118,9 @@ type CreateEventThreatDetectionCustomModuleRequest struct {
 	//
 	// Its format is:
 	//
-	//   - `organizations/{organization}/eventThreatDetectionSettings`.
-	//   - `folders/{folder}/eventThreatDetectionSettings`.
-	//   - `projects/{project}/eventThreatDetectionSettings`.
+	//   * `organizations/{organization}/eventThreatDetectionSettings`.
+	//   * `folders/{folder}/eventThreatDetectionSettings`.
+	//   * `projects/{project}/eventThreatDetectionSettings`.
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Required. The module to create. The
 	// event_threat_detection_custom_module.name will be ignored and server
@@ -5181,9 +5181,9 @@ type ValidateEventThreatDetectionCustomModuleRequest struct {
 	//
 	// Its format is:
 	//
-	//   - `organizations/{organization}/eventThreatDetectionSettings`.
-	//   - `folders/{folder}/eventThreatDetectionSettings`.
-	//   - `projects/{project}/eventThreatDetectionSettings`.
+	//   * `organizations/{organization}/eventThreatDetectionSettings`.
+	//   * `folders/{folder}/eventThreatDetectionSettings`.
+	//   * `projects/{project}/eventThreatDetectionSettings`.
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Required. The raw text of the module's contents. Used to generate error
 	// messages.
@@ -5404,9 +5404,9 @@ type ListDescendantEventThreatDetectionCustomModulesRequest struct {
 	//
 	// Its format is:
 	//
-	//   - `organizations/{organization}/eventThreatDetectionSettings`.
-	//   - `folders/{folder}/eventThreatDetectionSettings`.
-	//   - `projects/{project}/eventThreatDetectionSettings`.
+	//   * `organizations/{organization}/eventThreatDetectionSettings`.
+	//   * `folders/{folder}/eventThreatDetectionSettings`.
+	//   * `projects/{project}/eventThreatDetectionSettings`.
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// A page token, received from a previous
 	// `ListDescendantEventThreatDetectionCustomModules` call. Provide this to
@@ -5540,9 +5540,9 @@ type ListEventThreatDetectionCustomModulesRequest struct {
 	//
 	// Its format is:
 	//
-	//   - `organizations/{organization}/eventThreatDetectionSettings`.
-	//   - `folders/{folder}/eventThreatDetectionSettings`.
-	//   - `projects/{project}/eventThreatDetectionSettings`.
+	//   * `organizations/{organization}/eventThreatDetectionSettings`.
+	//   * `folders/{folder}/eventThreatDetectionSettings`.
+	//   * `projects/{project}/eventThreatDetectionSettings`.
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// A page token, received from a previous
 	// `ListEventThreatDetectionCustomModules` call. Provide this to retrieve the
@@ -5732,9 +5732,9 @@ type GetEffectiveEventThreatDetectionCustomModuleRequest struct {
 	//
 	// Its format is:
 	//
-	//   - `organizations/{organization}/eventThreatDetectionSettings/effectiveCustomModules/{module}`.
-	//   - `folders/{folder}/eventThreatDetectionSettings/effectiveCustomModules/{module}`.
-	//   - `projects/{project}/eventThreatDetectionSettings/effectiveCustomModules/{module}`.
+	//   * `organizations/{organization}/eventThreatDetectionSettings/effectiveCustomModules/{module}`.
+	//   * `folders/{folder}/eventThreatDetectionSettings/effectiveCustomModules/{module}`.
+	//   * `projects/{project}/eventThreatDetectionSettings/effectiveCustomModules/{module}`.
 	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -5784,9 +5784,9 @@ type ListEffectiveEventThreatDetectionCustomModulesRequest struct {
 	//
 	// Its format is:
 	//
-	//   - `organizations/{organization}/eventThreatDetectionSettings`.
-	//   - `folders/{folder}/eventThreatDetectionSettings`.
-	//   - `projects/{project}/eventThreatDetectionSettings`.
+	//   * `organizations/{organization}/eventThreatDetectionSettings`.
+	//   * `folders/{folder}/eventThreatDetectionSettings`.
+	//   * `projects/{project}/eventThreatDetectionSettings`.
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// A page token, received from a previous
 	// `ListEffectiveEventThreatDetectionCustomModules` call. Provide this to

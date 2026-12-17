@@ -599,8 +599,7 @@ type ListFindingSummariesRequest struct {
 	// Required. The parent scope for the framework overview page.
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Optional. The requested page size. The server might return fewer items than
-	//
-	//	requested. If unspecified, the server picks an appropriate default.
+	//  requested. If unspecified, the server picks an appropriate default.
 	PageSize int32 `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
 	// Optional. A token that identifies the page of results that the server
 	// should return.

@@ -16,8 +16,12 @@ package storage
 
 import (
 	"context"
+	"crypto/rand"
+	"crypto/rsa"
 	"crypto/tls"
+	"crypto/x509"
 	"encoding/json"
+	"encoding/pem"
 	"errors"
 	"fmt"
 	"io"
@@ -636,6 +640,37 @@ func TestSignedURL_UniverseDomain(t *testing.T) {
 			})
 		}
 	})
+}
+
+func TestSignedURL_RejectsInvalidBucket(t *testing.T) {
+	t.Parallel()
+
+	for _, tc := range []struct {
+		name    string
+		bucket  string
+		wantErr string
+	}{
+		{name: "empty", bucket: "", wantErr: "bucket must be non-empty"},
+		{name: "slash", bucket: "other-bucket/prefix", wantErr: "must not contain '/'"},
+		{name: "dot", bucket: ".", wantErr: `bucket name "." is not valid`},
+		{name: "dotdot", bucket: "..", wantErr: `bucket name ".." is not valid`},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			_, err := SignedURL(tc.bucket, "obj", &SignedURLOptions{
+				GoogleAccessID: "xxx@clientid",
+				SignBytes:      func(b []byte) ([]byte, error) { return []byte("sig"), nil },
+				Method:         "GET",
+				Expires:        time.Now().Add(time.Hour),
+				Scheme:         SigningSchemeV4,
+			})
+			if err == nil {
+				t.Fatalf("SignedURL(%q) = nil, want error", tc.bucket)
+			}
+			if !strings.Contains(err.Error(), tc.wantErr) {
+				t.Errorf("SignedURL(%q) err = %q, want substring %q", tc.bucket, err.Error(), tc.wantErr)
+			}
+		})
+	}
 }
 
 func TestSignedURL_MissingOptions(t *testing.T) {
@@ -2200,7 +2235,7 @@ func newTestServer(handler func(w http.ResponseWriter, r *http.Request)) (*http.
 			return tls.Dial("tcp", ts.Listener.Addr().String(), tlsConf)
 		},
 	}
-	return &http.Client{Transport: tr}, func() {
+	return &http.Client{Transport: tr, CheckRedirect: TestCheckRedirectFn}, func() {
 		tr.CloseIdleConnections()
 		ts.Close()
 	}
@@ -2226,6 +2261,7 @@ func TestRawObjectToObjectAttrs(t *testing.T) {
 				Name:                    "foo.mp4",
 				RetentionExpirationTime: "2019-03-31T19:33:36Z",
 				Size:                    1 << 20,
+				StorageClass:            standardEnterpriseClass,
 				TimeCreated:             "2019-03-31T19:32:10Z",
 				TimeFinalized:           "2019-03-31T19:32:10Z",
 				TimeDeleted:             "2019-03-31T19:33:39Z",
@@ -2247,6 +2283,7 @@ func TestRawObjectToObjectAttrs(t *testing.T) {
 				Name:                    "foo.mp4",
 				RetentionExpirationTime: time.Date(2019, 3, 31, 19, 33, 36, 0, time.UTC),
 				Size:                    1 << 20,
+				StorageClass:            standardEnterpriseClass,
 				TemporaryHold:           true,
 				ComponentCount:          2,
 			},
@@ -2278,6 +2315,7 @@ func TestObjectAttrsToRawObject(t *testing.T) {
 		Name:                    "foo.mp4",
 		RetentionExpirationTime: time.Date(2019, 3, 31, 19, 33, 36, 0, time.UTC),
 		Size:                    1 << 20,
+		StorageClass:            standardEnterpriseClass,
 		TemporaryHold:           true,
 	}
 	want := &raw.Object{
@@ -2287,6 +2325,7 @@ func TestObjectAttrsToRawObject(t *testing.T) {
 		EventBasedHold:          false,
 		Name:                    "foo.mp4",
 		RetentionExpirationTime: "2019-03-31T19:33:36Z",
+		StorageClass:            standardEnterpriseClass,
 		TemporaryHold:           true,
 	}
 	got := in.toRawObject(bucketName)
@@ -2317,6 +2356,7 @@ func TestProtoObjectToObjectAttrs(t *testing.T) {
 				Name:                "foo.mp4",
 				RetentionExpireTime: timestamppb.New(now),
 				Size:                1 << 20,
+				StorageClass:        standardEnterpriseClass,
 				CreateTime:          timestamppb.New(now),
 				FinalizeTime:        timestamppb.New(now),
 				DeleteTime:          timestamppb.New(now),
@@ -2337,6 +2377,7 @@ func TestProtoObjectToObjectAttrs(t *testing.T) {
 				Name:                    "foo.mp4",
 				RetentionExpirationTime: now,
 				Size:                    1 << 20,
+				StorageClass:            standardEnterpriseClass,
 				TemporaryHold:           true,
 				ComponentCount:          2,
 			},
@@ -2366,6 +2407,7 @@ func TestObjectAttrsToProtoObject(t *testing.T) {
 		Name:                "foo.mp4",
 		RetentionExpireTime: timestamppb.New(now),
 		Size:                1 << 20,
+		StorageClass:        standardEnterpriseClass,
 		CreateTime:          timestamppb.New(now),
 		FinalizeTime:        timestamppb.New(now),
 		DeleteTime:          timestamppb.New(now),
@@ -2383,6 +2425,7 @@ func TestObjectAttrsToProtoObject(t *testing.T) {
 		Name:                    "foo.mp4",
 		RetentionExpirationTime: now,
 		Size:                    1 << 20,
+		StorageClass:            standardEnterpriseClass,
 		TemporaryHold:           true,
 	}
 
@@ -2940,5 +2983,83 @@ func isZeroValue(v reflect.Value) (bool, error) {
 		return true, nil
 	default:
 		return false, fmt.Errorf("unable to check kind %s", v.Kind())
+	}
+}
+
+func TestGRPCClientSignedURLUsesClientCredentials(t *testing.T) {
+	t.Setenv("STORAGE_EMULATOR_HOST", "")
+	t.Setenv("STORAGE_EMULATOR_HOST_GRPC", "")
+	t.Setenv(directPathDisableEnvVar, "true")
+
+	key, err := rsa.GenerateKey(rand.Reader, 2048)
+	if err != nil {
+		t.Fatalf("rsa.GenerateKey: %v", err)
+	}
+	pemKey := pem.EncodeToMemory(&pem.Block{
+		Type:  "RSA PRIVATE KEY",
+		Bytes: x509.MarshalPKCS1PrivateKey(key),
+	})
+	saJSON, err := json.Marshal(map[string]string{
+		"type":         "service_account",
+		"client_email": "grpc-signer@example.iam.gserviceaccount.com",
+		"private_key":  string(pemKey),
+		"token_uri":    "https://oauth2.googleapis.com/token",
+	})
+	if err != nil {
+		t.Fatalf("json.Marshal: %v", err)
+	}
+
+	c, err := NewGRPCClient(context.Background(),
+		option.WithAuthCredentialsJSON(option.ServiceAccount, saJSON),
+		WithDisabledClientMetrics(),
+	)
+	if err != nil {
+		t.Fatalf("NewGRPCClient: %v", err)
+	}
+	defer c.Close()
+
+	if c.creds == nil {
+		t.Fatal("NewGRPCClient did not populate Client.creds")
+	}
+
+	t.Run("SignedURL", func(t *testing.T) {
+		u, err := c.Bucket("test-bucket").SignedURL("test-obj", &SignedURLOptions{
+			Scheme:  SigningSchemeV4,
+			Method:  "GET",
+			Expires: time.Now().Add(15 * time.Minute),
+		})
+		if err != nil {
+			t.Fatalf("Bucket.SignedURL: %v", err)
+		}
+		if !strings.Contains(u, "grpc-signer%40example.iam.gserviceaccount.com") {
+			t.Errorf("SignedURL = %q, want credential email grpc-signer@example.iam.gserviceaccount.com", u)
+		}
+	})
+
+	t.Run("GenerateSignedPostPolicyV4", func(t *testing.T) {
+		p, err := c.Bucket("test-bucket").GenerateSignedPostPolicyV4("test-obj", &PostPolicyV4Options{
+			Expires: time.Now().Add(15 * time.Minute),
+		})
+		if err != nil {
+			t.Fatalf("Bucket.GenerateSignedPostPolicyV4: %v", err)
+		}
+		if cred := p.Fields["x-goog-credential"]; !strings.Contains(cred, "grpc-signer@example.iam.gserviceaccount.com") {
+			t.Errorf("x-goog-credential = %q, want credential email grpc-signer@example.iam.gserviceaccount.com", cred)
+		}
+	})
+}
+
+func TestGRPCClientWithoutAuthenticationCredsNil(t *testing.T) {
+	unauth, err := NewGRPCClient(context.Background(),
+		option.WithoutAuthentication(),
+		WithDisabledClientMetrics(),
+	)
+	if err != nil {
+		t.Fatalf("NewGRPCClient(WithoutAuthentication): %v", err)
+	}
+	defer unauth.Close()
+
+	if unauth.creds != nil {
+		t.Errorf("NewGRPCClient(WithoutAuthentication) populated Client.creds = %v, want nil", unauth.creds)
 	}
 }

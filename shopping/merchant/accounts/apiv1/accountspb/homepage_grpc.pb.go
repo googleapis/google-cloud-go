@@ -58,17 +58,17 @@ type HomepageServiceClient interface {
 	//
 	// In case of failure, a canonical error message is returned:
 	//
-	//   - PERMISSION_DENIED: User doesn't have the necessary permissions on this
-	//     Merchant Center account.
+	//    * PERMISSION_DENIED: User doesn't have the necessary permissions on this
+	//    Merchant Center account.
 	//
-	//   - FAILED_PRECONDITION:
+	//    * FAILED_PRECONDITION:
 	//
-	//   - The account is not a Merchant Center account.
+	//      - The account is not a Merchant Center account.
 	//
-	//   - Merchant Center account doesn't have a homepage.
+	//      - Merchant Center account doesn't have a homepage.
 	//
-	//   - Claiming failed (in this case the error message contains more
-	//     details).
+	//      - Claiming failed (in this case the error message contains more
+	//      details).
 	ClaimHomepage(ctx context.Context, in *ClaimHomepageRequest, opts ...grpc.CallOption) (*Homepage, error)
 	// Unclaims a store's homepage. Executing this method requires admin access.
 	UnclaimHomepage(ctx context.Context, in *UnclaimHomepageRequest, opts ...grpc.CallOption) (*Homepage, error)
@@ -136,17 +136,17 @@ type HomepageServiceServer interface {
 	//
 	// In case of failure, a canonical error message is returned:
 	//
-	//   - PERMISSION_DENIED: User doesn't have the necessary permissions on this
-	//     Merchant Center account.
+	//    * PERMISSION_DENIED: User doesn't have the necessary permissions on this
+	//    Merchant Center account.
 	//
-	//   - FAILED_PRECONDITION:
+	//    * FAILED_PRECONDITION:
 	//
-	//   - The account is not a Merchant Center account.
+	//      - The account is not a Merchant Center account.
 	//
-	//   - Merchant Center account doesn't have a homepage.
+	//      - Merchant Center account doesn't have a homepage.
 	//
-	//   - Claiming failed (in this case the error message contains more
-	//     details).
+	//      - Claiming failed (in this case the error message contains more
+	//      details).
 	ClaimHomepage(context.Context, *ClaimHomepageRequest) (*Homepage, error)
 	// Unclaims a store's homepage. Executing this method requires admin access.
 	UnclaimHomepage(context.Context, *UnclaimHomepageRequest) (*Homepage, error)

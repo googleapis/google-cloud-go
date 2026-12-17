@@ -94,3 +94,29 @@ func ExampleReportingClient_RetrievePartnerMatchReport() {
 		_ = it.Response.(*datamanagerpb.RetrievePartnerMatchReportResponse)
 	}
 }
+
+func ExampleReportingClient_RetrievePartnerMatchReport_all() {
+	ctx := context.Background()
+	// This snippet has been automatically generated and should be regarded as a code template only.
+	// It will require modifications to work:
+	// - It may require correct/in-range values for request initialization.
+	// - It may require specifying regional endpoints when creating the service client as shown in:
+	//   https://pkg.go.dev/cloud.google.com/go#hdr-Client_Options
+	c, err := datamanager.NewReportingClient(ctx)
+	if err != nil {
+		// TODO: Handle error.
+	}
+	defer c.Close()
+
+	req := &datamanagerpb.RetrievePartnerMatchReportRequest{
+		// TODO: Fill request struct fields.
+		// See https://pkg.go.dev/cloud.google.com/go/datamanager/apiv1/datamanagerpb#RetrievePartnerMatchReportRequest.
+	}
+	for resp, err := range c.RetrievePartnerMatchReport(ctx, req).All() {
+		if err != nil {
+			// TODO: Handle error and break/return/continue. Iteration will stop after any error.
+		}
+		// TODO: Use resp.
+		_ = resp
+	}
+}

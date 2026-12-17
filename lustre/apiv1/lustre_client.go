@@ -648,7 +648,11 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -729,11 +733,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -750,32 +754,32 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.ListInstances = append(callOpts.ListInstances, gax.WithClientMetrics(metrics))
-		callOpts.GetInstance = append(callOpts.GetInstance, gax.WithClientMetrics(metrics))
-		callOpts.CreateInstance = append(callOpts.CreateInstance, gax.WithClientMetrics(metrics))
-		callOpts.UpdateInstance = append(callOpts.UpdateInstance, gax.WithClientMetrics(metrics))
-		callOpts.DeleteInstance = append(callOpts.DeleteInstance, gax.WithClientMetrics(metrics))
-		callOpts.RescheduleMaintenance = append(callOpts.RescheduleMaintenance, gax.WithClientMetrics(metrics))
-		callOpts.ImportData = append(callOpts.ImportData, gax.WithClientMetrics(metrics))
-		callOpts.ExportData = append(callOpts.ExportData, gax.WithClientMetrics(metrics))
-		callOpts.CreateMirror = append(callOpts.CreateMirror, gax.WithClientMetrics(metrics))
-		callOpts.UpdateMirror = append(callOpts.UpdateMirror, gax.WithClientMetrics(metrics))
-		callOpts.DeleteMirror = append(callOpts.DeleteMirror, gax.WithClientMetrics(metrics))
-		callOpts.GetMirror = append(callOpts.GetMirror, gax.WithClientMetrics(metrics))
-		callOpts.ListMirrors = append(callOpts.ListMirrors, gax.WithClientMetrics(metrics))
-		callOpts.CreateDirectoryPolicy = append(callOpts.CreateDirectoryPolicy, gax.WithClientMetrics(metrics))
-		callOpts.DeleteDirectoryPolicy = append(callOpts.DeleteDirectoryPolicy, gax.WithClientMetrics(metrics))
-		callOpts.GetDirectoryPolicy = append(callOpts.GetDirectoryPolicy, gax.WithClientMetrics(metrics))
-		callOpts.ListDirectoryPolicies = append(callOpts.ListDirectoryPolicies, gax.WithClientMetrics(metrics))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientMetrics(metrics))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientMetrics(metrics))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientMetrics(metrics))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientMetrics(metrics))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListInstances = append(client.CallOptions.ListInstances, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetInstance = append(client.CallOptions.GetInstance, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateInstance = append(client.CallOptions.CreateInstance, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateInstance = append(client.CallOptions.UpdateInstance, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteInstance = append(client.CallOptions.DeleteInstance, gax.WithClientMetrics(metrics))
+		client.CallOptions.RescheduleMaintenance = append(client.CallOptions.RescheduleMaintenance, gax.WithClientMetrics(metrics))
+		client.CallOptions.ImportData = append(client.CallOptions.ImportData, gax.WithClientMetrics(metrics))
+		client.CallOptions.ExportData = append(client.CallOptions.ExportData, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateMirror = append(client.CallOptions.CreateMirror, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateMirror = append(client.CallOptions.UpdateMirror, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteMirror = append(client.CallOptions.DeleteMirror, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetMirror = append(client.CallOptions.GetMirror, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListMirrors = append(client.CallOptions.ListMirrors, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateDirectoryPolicy = append(client.CallOptions.CreateDirectoryPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteDirectoryPolicy = append(client.CallOptions.DeleteDirectoryPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetDirectoryPolicy = append(client.CallOptions.GetDirectoryPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListDirectoryPolicies = append(client.CallOptions.ListDirectoryPolicies, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -788,32 +792,32 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.ListInstances = append(callOpts.ListInstances, gax.WithClientTracing(tracing))
-		callOpts.GetInstance = append(callOpts.GetInstance, gax.WithClientTracing(tracing))
-		callOpts.CreateInstance = append(callOpts.CreateInstance, gax.WithClientTracing(tracing))
-		callOpts.UpdateInstance = append(callOpts.UpdateInstance, gax.WithClientTracing(tracing))
-		callOpts.DeleteInstance = append(callOpts.DeleteInstance, gax.WithClientTracing(tracing))
-		callOpts.RescheduleMaintenance = append(callOpts.RescheduleMaintenance, gax.WithClientTracing(tracing))
-		callOpts.ImportData = append(callOpts.ImportData, gax.WithClientTracing(tracing))
-		callOpts.ExportData = append(callOpts.ExportData, gax.WithClientTracing(tracing))
-		callOpts.CreateMirror = append(callOpts.CreateMirror, gax.WithClientTracing(tracing))
-		callOpts.UpdateMirror = append(callOpts.UpdateMirror, gax.WithClientTracing(tracing))
-		callOpts.DeleteMirror = append(callOpts.DeleteMirror, gax.WithClientTracing(tracing))
-		callOpts.GetMirror = append(callOpts.GetMirror, gax.WithClientTracing(tracing))
-		callOpts.ListMirrors = append(callOpts.ListMirrors, gax.WithClientTracing(tracing))
-		callOpts.CreateDirectoryPolicy = append(callOpts.CreateDirectoryPolicy, gax.WithClientTracing(tracing))
-		callOpts.DeleteDirectoryPolicy = append(callOpts.DeleteDirectoryPolicy, gax.WithClientTracing(tracing))
-		callOpts.GetDirectoryPolicy = append(callOpts.GetDirectoryPolicy, gax.WithClientTracing(tracing))
-		callOpts.ListDirectoryPolicies = append(callOpts.ListDirectoryPolicies, gax.WithClientTracing(tracing))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientTracing(tracing))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientTracing(tracing))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientTracing(tracing))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientTracing(tracing))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.ListInstances = append(client.CallOptions.ListInstances, gax.WithClientTracing(tracing))
+		client.CallOptions.GetInstance = append(client.CallOptions.GetInstance, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateInstance = append(client.CallOptions.CreateInstance, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateInstance = append(client.CallOptions.UpdateInstance, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteInstance = append(client.CallOptions.DeleteInstance, gax.WithClientTracing(tracing))
+		client.CallOptions.RescheduleMaintenance = append(client.CallOptions.RescheduleMaintenance, gax.WithClientTracing(tracing))
+		client.CallOptions.ImportData = append(client.CallOptions.ImportData, gax.WithClientTracing(tracing))
+		client.CallOptions.ExportData = append(client.CallOptions.ExportData, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateMirror = append(client.CallOptions.CreateMirror, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateMirror = append(client.CallOptions.UpdateMirror, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteMirror = append(client.CallOptions.DeleteMirror, gax.WithClientTracing(tracing))
+		client.CallOptions.GetMirror = append(client.CallOptions.GetMirror, gax.WithClientTracing(tracing))
+		client.CallOptions.ListMirrors = append(client.CallOptions.ListMirrors, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateDirectoryPolicy = append(client.CallOptions.CreateDirectoryPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteDirectoryPolicy = append(client.CallOptions.DeleteDirectoryPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.GetDirectoryPolicy = append(client.CallOptions.GetDirectoryPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.ListDirectoryPolicies = append(client.CallOptions.ListDirectoryPolicies, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -827,37 +831,38 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.ListInstances = append(callOpts.ListInstances, gax.WithClientLogging(logging))
-		callOpts.GetInstance = append(callOpts.GetInstance, gax.WithClientLogging(logging))
-		callOpts.CreateInstance = append(callOpts.CreateInstance, gax.WithClientLogging(logging))
-		callOpts.UpdateInstance = append(callOpts.UpdateInstance, gax.WithClientLogging(logging))
-		callOpts.DeleteInstance = append(callOpts.DeleteInstance, gax.WithClientLogging(logging))
-		callOpts.RescheduleMaintenance = append(callOpts.RescheduleMaintenance, gax.WithClientLogging(logging))
-		callOpts.ImportData = append(callOpts.ImportData, gax.WithClientLogging(logging))
-		callOpts.ExportData = append(callOpts.ExportData, gax.WithClientLogging(logging))
-		callOpts.CreateMirror = append(callOpts.CreateMirror, gax.WithClientLogging(logging))
-		callOpts.UpdateMirror = append(callOpts.UpdateMirror, gax.WithClientLogging(logging))
-		callOpts.DeleteMirror = append(callOpts.DeleteMirror, gax.WithClientLogging(logging))
-		callOpts.GetMirror = append(callOpts.GetMirror, gax.WithClientLogging(logging))
-		callOpts.ListMirrors = append(callOpts.ListMirrors, gax.WithClientLogging(logging))
-		callOpts.CreateDirectoryPolicy = append(callOpts.CreateDirectoryPolicy, gax.WithClientLogging(logging))
-		callOpts.DeleteDirectoryPolicy = append(callOpts.DeleteDirectoryPolicy, gax.WithClientLogging(logging))
-		callOpts.GetDirectoryPolicy = append(callOpts.GetDirectoryPolicy, gax.WithClientLogging(logging))
-		callOpts.ListDirectoryPolicies = append(callOpts.ListDirectoryPolicies, gax.WithClientLogging(logging))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientLogging(logging))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientLogging(logging))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientLogging(logging))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientLogging(logging))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
+		client.CallOptions.ListInstances = append(client.CallOptions.ListInstances, gax.WithClientLogging(logging))
+		client.CallOptions.GetInstance = append(client.CallOptions.GetInstance, gax.WithClientLogging(logging))
+		client.CallOptions.CreateInstance = append(client.CallOptions.CreateInstance, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateInstance = append(client.CallOptions.UpdateInstance, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteInstance = append(client.CallOptions.DeleteInstance, gax.WithClientLogging(logging))
+		client.CallOptions.RescheduleMaintenance = append(client.CallOptions.RescheduleMaintenance, gax.WithClientLogging(logging))
+		client.CallOptions.ImportData = append(client.CallOptions.ImportData, gax.WithClientLogging(logging))
+		client.CallOptions.ExportData = append(client.CallOptions.ExportData, gax.WithClientLogging(logging))
+		client.CallOptions.CreateMirror = append(client.CallOptions.CreateMirror, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateMirror = append(client.CallOptions.UpdateMirror, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteMirror = append(client.CallOptions.DeleteMirror, gax.WithClientLogging(logging))
+		client.CallOptions.GetMirror = append(client.CallOptions.GetMirror, gax.WithClientLogging(logging))
+		client.CallOptions.ListMirrors = append(client.CallOptions.ListMirrors, gax.WithClientLogging(logging))
+		client.CallOptions.CreateDirectoryPolicy = append(client.CallOptions.CreateDirectoryPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteDirectoryPolicy = append(client.CallOptions.DeleteDirectoryPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.GetDirectoryPolicy = append(client.CallOptions.GetDirectoryPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.ListDirectoryPolicies = append(client.CallOptions.ListDirectoryPolicies, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -865,7 +870,8 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 	}
 	c.LROClient = &opClient
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRESTClientOptions() []option.ClientOption {
@@ -1651,6 +1657,11 @@ func (c *gRPCClient) ListOperations(ctx context.Context, req *longrunningpb.List
 
 // ListInstances lists instances in a given project and location.
 func (c *restClient) ListInstances(ctx context.Context, req *lustrepb.ListInstancesRequest, opts ...gax.CallOption) *InstanceIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.lustre.v1.Lustre/ListInstances")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/instances")
+	}
+	opts = append((*c.CallOptions).ListInstances[0:len((*c.CallOptions).ListInstances):len((*c.CallOptions).ListInstances)], opts...)
 	it := &InstanceIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1693,7 +1704,10 @@ func (c *restClient) ListInstances(ctx context.Context, req *lustrepb.ListInstan
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1703,6 +1717,7 @@ func (c *restClient) ListInstances(ctx context.Context, req *lustrepb.ListInstan
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListInstances")
@@ -1836,6 +1851,7 @@ func (c *restClient) CreateInstance(ctx context.Context, req *lustrepb.CreateIns
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.lustre.v1.Lustre/CreateInstance")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/instances")
 	}
+	opts = append((*c.CallOptions).CreateInstance[0:len((*c.CallOptions).CreateInstance):len((*c.CallOptions).CreateInstance)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1919,6 +1935,7 @@ func (c *restClient) UpdateInstance(ctx context.Context, req *lustrepb.UpdateIns
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.lustre.v1.Lustre/UpdateInstance")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{instance.name=projects/*/locations/*/instances/*}")
 	}
+	opts = append((*c.CallOptions).UpdateInstance[0:len((*c.CallOptions).UpdateInstance):len((*c.CallOptions).UpdateInstance)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1991,6 +2008,7 @@ func (c *restClient) DeleteInstance(ctx context.Context, req *lustrepb.DeleteIns
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.lustre.v1.Lustre/DeleteInstance")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/instances/*}")
 	}
+	opts = append((*c.CallOptions).DeleteInstance[0:len((*c.CallOptions).DeleteInstance):len((*c.CallOptions).DeleteInstance)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2063,6 +2081,7 @@ func (c *restClient) RescheduleMaintenance(ctx context.Context, req *lustrepb.Re
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.lustre.v1.Lustre/RescheduleMaintenance")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/instances/*}:rescheduleMaintenance")
 	}
+	opts = append((*c.CallOptions).RescheduleMaintenance[0:len((*c.CallOptions).RescheduleMaintenance):len((*c.CallOptions).RescheduleMaintenance)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2135,6 +2154,7 @@ func (c *restClient) ImportData(ctx context.Context, req *lustrepb.ImportDataReq
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.lustre.v1.Lustre/ImportData")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/instances/*}:importData")
 	}
+	opts = append((*c.CallOptions).ImportData[0:len((*c.CallOptions).ImportData):len((*c.CallOptions).ImportData)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2207,6 +2227,7 @@ func (c *restClient) ExportData(ctx context.Context, req *lustrepb.ExportDataReq
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.lustre.v1.Lustre/ExportData")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/instances/*}:exportData")
 	}
+	opts = append((*c.CallOptions).ExportData[0:len((*c.CallOptions).ExportData):len((*c.CallOptions).ExportData)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2284,6 +2305,7 @@ func (c *restClient) CreateMirror(ctx context.Context, req *lustrepb.CreateMirro
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.lustre.v1.Lustre/CreateMirror")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/instances/*}/mirrors")
 	}
+	opts = append((*c.CallOptions).CreateMirror[0:len((*c.CallOptions).CreateMirror):len((*c.CallOptions).CreateMirror)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2367,6 +2389,7 @@ func (c *restClient) UpdateMirror(ctx context.Context, req *lustrepb.UpdateMirro
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.lustre.v1.Lustre/UpdateMirror")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{mirror.name=projects/*/locations/*/instances/*/mirrors/*}")
 	}
+	opts = append((*c.CallOptions).UpdateMirror[0:len((*c.CallOptions).UpdateMirror):len((*c.CallOptions).UpdateMirror)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2436,6 +2459,7 @@ func (c *restClient) DeleteMirror(ctx context.Context, req *lustrepb.DeleteMirro
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.lustre.v1.Lustre/DeleteMirror")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/instances/*/mirrors/*}")
 	}
+	opts = append((*c.CallOptions).DeleteMirror[0:len((*c.CallOptions).DeleteMirror):len((*c.CallOptions).DeleteMirror)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2535,6 +2559,11 @@ func (c *restClient) GetMirror(ctx context.Context, req *lustrepb.GetMirrorReque
 
 // ListMirrors gets details of multiple mirrors under a given instance.
 func (c *restClient) ListMirrors(ctx context.Context, req *lustrepb.ListMirrorsRequest, opts ...gax.CallOption) *MirrorIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.lustre.v1.Lustre/ListMirrors")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/instances/*}/mirrors")
+	}
+	opts = append((*c.CallOptions).ListMirrors[0:len((*c.CallOptions).ListMirrors):len((*c.CallOptions).ListMirrors)], opts...)
 	it := &MirrorIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2577,7 +2606,10 @@ func (c *restClient) ListMirrors(ctx context.Context, req *lustrepb.ListMirrorsR
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2587,6 +2619,7 @@ func (c *restClient) ListMirrors(ctx context.Context, req *lustrepb.ListMirrorsR
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListMirrors")
@@ -2658,6 +2691,7 @@ func (c *restClient) CreateDirectoryPolicy(ctx context.Context, req *lustrepb.Cr
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.lustre.v1.Lustre/CreateDirectoryPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/instances/*}/directoryPolicies")
 	}
+	opts = append((*c.CallOptions).CreateDirectoryPolicy[0:len((*c.CallOptions).CreateDirectoryPolicy):len((*c.CallOptions).CreateDirectoryPolicy)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2724,6 +2758,7 @@ func (c *restClient) DeleteDirectoryPolicy(ctx context.Context, req *lustrepb.De
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.lustre.v1.Lustre/DeleteDirectoryPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/instances/*/directoryPolicies/*}")
 	}
+	opts = append((*c.CallOptions).DeleteDirectoryPolicy[0:len((*c.CallOptions).DeleteDirectoryPolicy):len((*c.CallOptions).DeleteDirectoryPolicy)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2823,6 +2858,11 @@ func (c *restClient) GetDirectoryPolicy(ctx context.Context, req *lustrepb.GetDi
 
 // ListDirectoryPolicies gets details of multiple directory policies under a given instance.
 func (c *restClient) ListDirectoryPolicies(ctx context.Context, req *lustrepb.ListDirectoryPoliciesRequest, opts ...gax.CallOption) *DirectoryPolicyIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.lustre.v1.Lustre/ListDirectoryPolicies")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/instances/*}/directoryPolicies")
+	}
+	opts = append((*c.CallOptions).ListDirectoryPolicies[0:len((*c.CallOptions).ListDirectoryPolicies):len((*c.CallOptions).ListDirectoryPolicies)], opts...)
 	it := &DirectoryPolicyIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2859,7 +2899,10 @@ func (c *restClient) ListDirectoryPolicies(ctx context.Context, req *lustrepb.Li
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2869,6 +2912,7 @@ func (c *restClient) ListDirectoryPolicies(ctx context.Context, req *lustrepb.Li
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListDirectoryPolicies")
@@ -2980,6 +3024,11 @@ func (c *restClient) GetLocation(ctx context.Context, req *locationpb.GetLocatio
 // incorporated into the request path based on the specific service
 // implementation and version.
 func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.location.Locations/ListLocations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*}/locations")
+	}
+	opts = append((*c.CallOptions).ListLocations[0:len((*c.CallOptions).ListLocations):len((*c.CallOptions).ListLocations)], opts...)
 	it := &LocationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3019,7 +3068,10 @@ func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLoca
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3029,6 +3081,7 @@ func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLoca
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListLocations")
@@ -3295,6 +3348,7 @@ func (c *restClient) CancelOperation(ctx context.Context, req *longrunningpb.Can
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/CancelOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/operations/*}:cancel")
 	}
+	opts = append((*c.CallOptions).CancelOperation[0:len((*c.CallOptions).CancelOperation):len((*c.CallOptions).CancelOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -3339,6 +3393,7 @@ func (c *restClient) DeleteOperation(ctx context.Context, req *longrunningpb.Del
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/DeleteOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/operations/*}")
 	}
+	opts = append((*c.CallOptions).DeleteOperation[0:len((*c.CallOptions).DeleteOperation):len((*c.CallOptions).DeleteOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -3416,6 +3471,11 @@ func (c *restClient) GetOperation(ctx context.Context, req *longrunningpb.GetOpe
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*}/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3458,7 +3518,10 @@ func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.List
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3468,6 +3531,7 @@ func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.List
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

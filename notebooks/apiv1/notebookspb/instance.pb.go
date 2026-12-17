@@ -658,12 +658,10 @@ type Instance struct {
 	// If not specified, the following
 	// [scopes](https://cloud.google.com/compute/docs/access/service-accounts#accesscopesiam)
 	// are defined:
-	//   - https://www.googleapis.com/auth/cloud-platform
-	//   - https://www.googleapis.com/auth/userinfo.email
-	//
+	//  - https://www.googleapis.com/auth/cloud-platform
+	//  - https://www.googleapis.com/auth/userinfo.email
 	// If not using default scopes, you need at least:
-	//
-	//	https://www.googleapis.com/auth/compute
+	//    https://www.googleapis.com/auth/compute
 	ServiceAccountScopes []string `protobuf:"bytes,31,rep,name=service_account_scopes,json=serviceAccountScopes,proto3" json:"service_account_scopes,omitempty"`
 	// Required. The [Compute Engine machine
 	// type](https://cloud.google.com/compute/docs/machine-types) of this

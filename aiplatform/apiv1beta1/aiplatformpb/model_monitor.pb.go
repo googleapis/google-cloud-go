@@ -253,27 +253,27 @@ type ModelMonitoringSchema struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Feature names of the model. Vertex AI will try to match the features from
 	// your dataset as follows:
-	//   - For 'csv' files, the header names are required, and we will extract the
-	//     corresponding feature values when the header names align with the
-	//     feature names.
-	//   - For 'jsonl' files, we will extract the corresponding feature values if
-	//     the key names match the feature names.
-	//     Note: Nested features are not supported, so please ensure your features
-	//     are flattened. Ensure the feature values are scalar or an array of
-	//     scalars.
-	//   - For 'bigquery' dataset, we will extract the corresponding feature values
-	//     if the column names match the feature names.
-	//     Note: The column type can be a scalar or an array of scalars. STRUCT or
-	//     JSON types are not supported. You may use SQL queries to select or
-	//     aggregate the relevant features from your original table. However,
-	//     ensure that the 'schema' of the query results meets our requirements.
-	//   - For the Vertex AI Endpoint Request Response Logging table or Vertex AI
-	//     Batch Prediction Job results. If the
-	//     [instance_type][google.cloud.aiplatform.v1beta1.ModelMonitoringSchema.instance_type]
-	//     is an array, ensure that the sequence in
-	//     [feature_fields][google.cloud.aiplatform.v1beta1.ModelMonitoringSchema.feature_fields]
-	//     matches the order of features in the prediction instance. We will match
-	//     the feature with the array in the order specified in [feature_fields].
+	//  * For 'csv' files, the header names are required, and we will extract the
+	//    corresponding feature values when the header names align with the
+	//    feature names.
+	//  * For 'jsonl' files, we will extract the corresponding feature values if
+	//    the key names match the feature names.
+	//    Note: Nested features are not supported, so please ensure your features
+	//    are flattened. Ensure the feature values are scalar or an array of
+	//    scalars.
+	//  * For 'bigquery' dataset, we will extract the corresponding feature values
+	//    if the column names match the feature names.
+	//    Note: The column type can be a scalar or an array of scalars. STRUCT or
+	//    JSON types are not supported. You may use SQL queries to select or
+	//    aggregate the relevant features from your original table. However,
+	//    ensure that the 'schema' of the query results meets our requirements.
+	//  * For the Vertex AI Endpoint Request Response Logging table or Vertex AI
+	//    Batch Prediction Job results. If the
+	//    [instance_type][google.cloud.aiplatform.v1beta1.ModelMonitoringSchema.instance_type]
+	//    is an array, ensure that the sequence in
+	//    [feature_fields][google.cloud.aiplatform.v1beta1.ModelMonitoringSchema.feature_fields]
+	//    matches the order of features in the prediction instance. We will match
+	//    the feature with the array in the order specified in [feature_fields].
 	FeatureFields []*ModelMonitoringSchema_FieldSchema `protobuf:"bytes,1,rep,name=feature_fields,json=featureFields,proto3" json:"feature_fields,omitempty"`
 	// Prediction output names of the model. The requirements are the same as the
 	// [feature_fields][google.cloud.aiplatform.v1beta1.ModelMonitoringSchema.feature_fields].
@@ -281,9 +281,9 @@ type ModelMonitoringSchema struct {
 	// `predicted_{target_column}`, the `target_column` is the one you specified
 	// when you train the model.
 	// For Prediction output drift analysis:
-	//   - AutoML Classification, the distribution of the argmax label will be
-	//     analyzed.
-	//   - AutoML Regression, the distribution of the value will be analyzed.
+	//  * AutoML Classification, the distribution of the argmax label will be
+	//    analyzed.
+	//  * AutoML Regression, the distribution of the value will be analyzed.
 	PredictionFields []*ModelMonitoringSchema_FieldSchema `protobuf:"bytes,2,rep,name=prediction_fields,json=predictionFields,proto3" json:"prediction_fields,omitempty"`
 	// Target /ground truth names of the model.
 	GroundTruthFields []*ModelMonitoringSchema_FieldSchema `protobuf:"bytes,3,rep,name=ground_truth_fields,json=groundTruthFields,proto3" json:"ground_truth_fields,omitempty"`
@@ -541,10 +541,10 @@ var File_google_cloud_aiplatform_v1beta1_model_monitor_proto protoreflect.FileDe
 
 const file_google_cloud_aiplatform_v1beta1_model_monitor_proto_rawDesc = "" +
 	"\n" +
-	"3google/cloud/aiplatform/v1beta1/model_monitor.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a5google/cloud/aiplatform/v1beta1/encryption_spec.proto\x1a1google/cloud/aiplatform/v1beta1/explanation.proto\x1a;google/cloud/aiplatform/v1beta1/model_monitoring_spec.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x97\f\n" +
+	"3google/cloud/aiplatform/v1beta1/model_monitor.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a5google/cloud/aiplatform/v1beta1/encryption_spec.proto\x1a1google/cloud/aiplatform/v1beta1/explanation.proto\x1a;google/cloud/aiplatform/v1beta1/model_monitoring_spec.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x9c\f\n" +
 	"\fModelMonitor\x12}\n" +
-	"\x11tabular_objective\x18\v \x01(\v2N.google.cloud.aiplatform.v1beta1.ModelMonitoringObjectiveSpec.TabularObjectiveH\x00R\x10tabularObjective\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\x05R\x04name\x12!\n" +
+	"\x11tabular_objective\x18\v \x01(\v2N.google.cloud.aiplatform.v1beta1.ModelMonitoringObjectiveSpec.TabularObjectiveH\x00R\x10tabularObjective\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\x05R\x04name\x12!\n" +
 	"\fdisplay_name\x18\x02 \x01(\tR\vdisplayName\x12{\n" +
 	"\x17model_monitoring_target\x18\x03 \x01(\v2C.google.cloud.aiplatform.v1beta1.ModelMonitor.ModelMonitoringTargetR\x15modelMonitoringTarget\x12`\n" +
 	"\x10training_dataset\x18\n" +
@@ -554,13 +554,13 @@ const file_google_cloud_aiplatform_v1beta1_model_monitor_proto_rawDesc = "" +
 	"outputSpec\x12[\n" +
 	"\x10explanation_spec\x18\x10 \x01(\v20.google.cloud.aiplatform.v1beta1.ExplanationSpecR\x0fexplanationSpec\x12n\n" +
 	"\x17model_monitoring_schema\x18\t \x01(\v26.google.cloud.aiplatform.v1beta1.ModelMonitoringSchemaR\x15modelMonitoringSchema\x12X\n" +
-	"\x0fencryption_spec\x18\x05 \x01(\v2/.google.cloud.aiplatform.v1beta1.EncryptionSpecR\x0eencryptionSpec\x12@\n" +
-	"\vcreate_time\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"createTime\x12@\n" +
-	"\vupdate_time\x18\a \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"updateTime\x12(\n" +
-	"\rsatisfies_pzs\x18\x11 \x01(\bB\x03\xe0A\x03R\fsatisfiesPzs\x12(\n" +
-	"\rsatisfies_pzi\x18\x12 \x01(\bB\x03\xe0A\x03R\fsatisfiesPzi\x1a\x98\x02\n" +
+	"\x0fencryption_spec\x18\x05 \x01(\v2/.google.cloud.aiplatform.v1beta1.EncryptionSpecR\x0eencryptionSpec\x12A\n" +
+	"\vcreate_time\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x12A\n" +
+	"\vupdate_time\x18\a \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"updateTime\x12)\n" +
+	"\rsatisfies_pzs\x18\x11 \x01(\bB\x04\xe2A\x01\x03R\fsatisfiesPzs\x12)\n" +
+	"\rsatisfies_pzi\x18\x12 \x01(\bB\x04\xe2A\x01\x03R\fsatisfiesPzi\x1a\x98\x02\n" +
 	"\x15ModelMonitoringTarget\x12z\n" +
 	"\fvertex_model\x18\x01 \x01(\v2U.google.cloud.aiplatform.v1beta1.ModelMonitor.ModelMonitoringTarget.VertexModelSourceH\x00R\vvertexModel\x1ay\n" +
 	"\x11VertexModelSource\x12:\n" +

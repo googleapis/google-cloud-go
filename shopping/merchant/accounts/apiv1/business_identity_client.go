@@ -343,11 +343,11 @@ func NewBusinessIdentityRESTClient(ctx context.Context, opts ...option.ClientOpt
 		return nil, err
 	}
 
-	callOpts := defaultBusinessIdentityRESTCallOptions()
+	client := BusinessIdentityClient{CallOptions: defaultBusinessIdentityRESTCallOptions()}
 	c := &businessIdentityRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -364,8 +364,8 @@ func NewBusinessIdentityRESTClient(ctx context.Context, opts ...option.ClientOpt
 			}),
 		)
 
-		callOpts.GetBusinessIdentity = append(callOpts.GetBusinessIdentity, gax.WithClientMetrics(metrics))
-		callOpts.UpdateBusinessIdentity = append(callOpts.UpdateBusinessIdentity, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetBusinessIdentity = append(client.CallOptions.GetBusinessIdentity, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateBusinessIdentity = append(client.CallOptions.UpdateBusinessIdentity, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -378,8 +378,8 @@ func NewBusinessIdentityRESTClient(ctx context.Context, opts ...option.ClientOpt
 			}),
 		)
 
-		callOpts.GetBusinessIdentity = append(callOpts.GetBusinessIdentity, gax.WithClientTracing(tracing))
-		callOpts.UpdateBusinessIdentity = append(callOpts.UpdateBusinessIdentity, gax.WithClientTracing(tracing))
+		client.CallOptions.GetBusinessIdentity = append(client.CallOptions.GetBusinessIdentity, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateBusinessIdentity = append(client.CallOptions.UpdateBusinessIdentity, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -393,11 +393,12 @@ func NewBusinessIdentityRESTClient(ctx context.Context, opts ...option.ClientOpt
 			}),
 		)
 
-		callOpts.GetBusinessIdentity = append(callOpts.GetBusinessIdentity, gax.WithClientLogging(logging))
-		callOpts.UpdateBusinessIdentity = append(callOpts.UpdateBusinessIdentity, gax.WithClientLogging(logging))
+		client.CallOptions.GetBusinessIdentity = append(client.CallOptions.GetBusinessIdentity, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateBusinessIdentity = append(client.CallOptions.UpdateBusinessIdentity, gax.WithClientLogging(logging))
 	}
 
-	return &BusinessIdentityClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultBusinessIdentityRESTClientOptions() []option.ClientOption {

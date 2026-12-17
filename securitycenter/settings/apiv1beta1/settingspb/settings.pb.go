@@ -117,12 +117,12 @@ type Settings struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The relative resource name of the settings resource.
 	// Formats:
-	//   - `organizations/{organization}/settings`
-	//   - `folders/{folder}/settings`
-	//   - `projects/{project}/settings`
-	//   - `projects/{project}/locations/{location}/clusters/{cluster}/settings`
-	//   - `projects/{project}/regions/{region}/clusters/{cluster}/settings`
-	//   - `projects/{project}/zones/{zone}/clusters/{cluster}/settings`
+	//  * `organizations/{organization}/settings`
+	//  * `folders/{folder}/settings`
+	//  * `projects/{project}/settings`
+	//  * `projects/{project}/locations/{location}/clusters/{cluster}/settings`
+	//  * `projects/{project}/regions/{region}/clusters/{cluster}/settings`
+	//  * `projects/{project}/zones/{zone}/clusters/{cluster}/settings`
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// Billing settings
 	BillingSettings *BillingSettings `protobuf:"bytes,2,opt,name=billing_settings,json=billingSettings,proto3" json:"billing_settings,omitempty"`

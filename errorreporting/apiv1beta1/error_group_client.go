@@ -355,11 +355,11 @@ func NewErrorGroupRESTClient(ctx context.Context, opts ...option.ClientOption) (
 		return nil, err
 	}
 
-	callOpts := defaultErrorGroupRESTCallOptions()
+	client := ErrorGroupClient{CallOptions: defaultErrorGroupRESTCallOptions()}
 	c := &errorGroupRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -376,8 +376,8 @@ func NewErrorGroupRESTClient(ctx context.Context, opts ...option.ClientOption) (
 			}),
 		)
 
-		callOpts.GetGroup = append(callOpts.GetGroup, gax.WithClientMetrics(metrics))
-		callOpts.UpdateGroup = append(callOpts.UpdateGroup, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetGroup = append(client.CallOptions.GetGroup, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateGroup = append(client.CallOptions.UpdateGroup, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -390,8 +390,8 @@ func NewErrorGroupRESTClient(ctx context.Context, opts ...option.ClientOption) (
 			}),
 		)
 
-		callOpts.GetGroup = append(callOpts.GetGroup, gax.WithClientTracing(tracing))
-		callOpts.UpdateGroup = append(callOpts.UpdateGroup, gax.WithClientTracing(tracing))
+		client.CallOptions.GetGroup = append(client.CallOptions.GetGroup, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateGroup = append(client.CallOptions.UpdateGroup, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -405,11 +405,12 @@ func NewErrorGroupRESTClient(ctx context.Context, opts ...option.ClientOption) (
 			}),
 		)
 
-		callOpts.GetGroup = append(callOpts.GetGroup, gax.WithClientLogging(logging))
-		callOpts.UpdateGroup = append(callOpts.UpdateGroup, gax.WithClientLogging(logging))
+		client.CallOptions.GetGroup = append(client.CallOptions.GetGroup, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateGroup = append(client.CallOptions.UpdateGroup, gax.WithClientLogging(logging))
 	}
 
-	return &ErrorGroupClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultErrorGroupRESTClientOptions() []option.ClientOption {

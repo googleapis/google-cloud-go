@@ -569,7 +569,11 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -673,11 +677,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -694,25 +698,25 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.CheckOnboardingStatus = append(callOpts.CheckOnboardingStatus, gax.WithClientMetrics(metrics))
-		callOpts.ListEntitlements = append(callOpts.ListEntitlements, gax.WithClientMetrics(metrics))
-		callOpts.SearchEntitlements = append(callOpts.SearchEntitlements, gax.WithClientMetrics(metrics))
-		callOpts.GetEntitlement = append(callOpts.GetEntitlement, gax.WithClientMetrics(metrics))
-		callOpts.CreateEntitlement = append(callOpts.CreateEntitlement, gax.WithClientMetrics(metrics))
-		callOpts.DeleteEntitlement = append(callOpts.DeleteEntitlement, gax.WithClientMetrics(metrics))
-		callOpts.UpdateEntitlement = append(callOpts.UpdateEntitlement, gax.WithClientMetrics(metrics))
-		callOpts.ListGrants = append(callOpts.ListGrants, gax.WithClientMetrics(metrics))
-		callOpts.SearchGrants = append(callOpts.SearchGrants, gax.WithClientMetrics(metrics))
-		callOpts.GetGrant = append(callOpts.GetGrant, gax.WithClientMetrics(metrics))
-		callOpts.CreateGrant = append(callOpts.CreateGrant, gax.WithClientMetrics(metrics))
-		callOpts.ApproveGrant = append(callOpts.ApproveGrant, gax.WithClientMetrics(metrics))
-		callOpts.DenyGrant = append(callOpts.DenyGrant, gax.WithClientMetrics(metrics))
-		callOpts.RevokeGrant = append(callOpts.RevokeGrant, gax.WithClientMetrics(metrics))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientMetrics(metrics))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientMetrics(metrics))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.CheckOnboardingStatus = append(client.CallOptions.CheckOnboardingStatus, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListEntitlements = append(client.CallOptions.ListEntitlements, gax.WithClientMetrics(metrics))
+		client.CallOptions.SearchEntitlements = append(client.CallOptions.SearchEntitlements, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetEntitlement = append(client.CallOptions.GetEntitlement, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateEntitlement = append(client.CallOptions.CreateEntitlement, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteEntitlement = append(client.CallOptions.DeleteEntitlement, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateEntitlement = append(client.CallOptions.UpdateEntitlement, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListGrants = append(client.CallOptions.ListGrants, gax.WithClientMetrics(metrics))
+		client.CallOptions.SearchGrants = append(client.CallOptions.SearchGrants, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetGrant = append(client.CallOptions.GetGrant, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateGrant = append(client.CallOptions.CreateGrant, gax.WithClientMetrics(metrics))
+		client.CallOptions.ApproveGrant = append(client.CallOptions.ApproveGrant, gax.WithClientMetrics(metrics))
+		client.CallOptions.DenyGrant = append(client.CallOptions.DenyGrant, gax.WithClientMetrics(metrics))
+		client.CallOptions.RevokeGrant = append(client.CallOptions.RevokeGrant, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -725,25 +729,25 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.CheckOnboardingStatus = append(callOpts.CheckOnboardingStatus, gax.WithClientTracing(tracing))
-		callOpts.ListEntitlements = append(callOpts.ListEntitlements, gax.WithClientTracing(tracing))
-		callOpts.SearchEntitlements = append(callOpts.SearchEntitlements, gax.WithClientTracing(tracing))
-		callOpts.GetEntitlement = append(callOpts.GetEntitlement, gax.WithClientTracing(tracing))
-		callOpts.CreateEntitlement = append(callOpts.CreateEntitlement, gax.WithClientTracing(tracing))
-		callOpts.DeleteEntitlement = append(callOpts.DeleteEntitlement, gax.WithClientTracing(tracing))
-		callOpts.UpdateEntitlement = append(callOpts.UpdateEntitlement, gax.WithClientTracing(tracing))
-		callOpts.ListGrants = append(callOpts.ListGrants, gax.WithClientTracing(tracing))
-		callOpts.SearchGrants = append(callOpts.SearchGrants, gax.WithClientTracing(tracing))
-		callOpts.GetGrant = append(callOpts.GetGrant, gax.WithClientTracing(tracing))
-		callOpts.CreateGrant = append(callOpts.CreateGrant, gax.WithClientTracing(tracing))
-		callOpts.ApproveGrant = append(callOpts.ApproveGrant, gax.WithClientTracing(tracing))
-		callOpts.DenyGrant = append(callOpts.DenyGrant, gax.WithClientTracing(tracing))
-		callOpts.RevokeGrant = append(callOpts.RevokeGrant, gax.WithClientTracing(tracing))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientTracing(tracing))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientTracing(tracing))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.CheckOnboardingStatus = append(client.CallOptions.CheckOnboardingStatus, gax.WithClientTracing(tracing))
+		client.CallOptions.ListEntitlements = append(client.CallOptions.ListEntitlements, gax.WithClientTracing(tracing))
+		client.CallOptions.SearchEntitlements = append(client.CallOptions.SearchEntitlements, gax.WithClientTracing(tracing))
+		client.CallOptions.GetEntitlement = append(client.CallOptions.GetEntitlement, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateEntitlement = append(client.CallOptions.CreateEntitlement, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteEntitlement = append(client.CallOptions.DeleteEntitlement, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateEntitlement = append(client.CallOptions.UpdateEntitlement, gax.WithClientTracing(tracing))
+		client.CallOptions.ListGrants = append(client.CallOptions.ListGrants, gax.WithClientTracing(tracing))
+		client.CallOptions.SearchGrants = append(client.CallOptions.SearchGrants, gax.WithClientTracing(tracing))
+		client.CallOptions.GetGrant = append(client.CallOptions.GetGrant, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateGrant = append(client.CallOptions.CreateGrant, gax.WithClientTracing(tracing))
+		client.CallOptions.ApproveGrant = append(client.CallOptions.ApproveGrant, gax.WithClientTracing(tracing))
+		client.CallOptions.DenyGrant = append(client.CallOptions.DenyGrant, gax.WithClientTracing(tracing))
+		client.CallOptions.RevokeGrant = append(client.CallOptions.RevokeGrant, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -757,30 +761,31 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.CheckOnboardingStatus = append(callOpts.CheckOnboardingStatus, gax.WithClientLogging(logging))
-		callOpts.ListEntitlements = append(callOpts.ListEntitlements, gax.WithClientLogging(logging))
-		callOpts.SearchEntitlements = append(callOpts.SearchEntitlements, gax.WithClientLogging(logging))
-		callOpts.GetEntitlement = append(callOpts.GetEntitlement, gax.WithClientLogging(logging))
-		callOpts.CreateEntitlement = append(callOpts.CreateEntitlement, gax.WithClientLogging(logging))
-		callOpts.DeleteEntitlement = append(callOpts.DeleteEntitlement, gax.WithClientLogging(logging))
-		callOpts.UpdateEntitlement = append(callOpts.UpdateEntitlement, gax.WithClientLogging(logging))
-		callOpts.ListGrants = append(callOpts.ListGrants, gax.WithClientLogging(logging))
-		callOpts.SearchGrants = append(callOpts.SearchGrants, gax.WithClientLogging(logging))
-		callOpts.GetGrant = append(callOpts.GetGrant, gax.WithClientLogging(logging))
-		callOpts.CreateGrant = append(callOpts.CreateGrant, gax.WithClientLogging(logging))
-		callOpts.ApproveGrant = append(callOpts.ApproveGrant, gax.WithClientLogging(logging))
-		callOpts.DenyGrant = append(callOpts.DenyGrant, gax.WithClientLogging(logging))
-		callOpts.RevokeGrant = append(callOpts.RevokeGrant, gax.WithClientLogging(logging))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientLogging(logging))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientLogging(logging))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
+		client.CallOptions.CheckOnboardingStatus = append(client.CallOptions.CheckOnboardingStatus, gax.WithClientLogging(logging))
+		client.CallOptions.ListEntitlements = append(client.CallOptions.ListEntitlements, gax.WithClientLogging(logging))
+		client.CallOptions.SearchEntitlements = append(client.CallOptions.SearchEntitlements, gax.WithClientLogging(logging))
+		client.CallOptions.GetEntitlement = append(client.CallOptions.GetEntitlement, gax.WithClientLogging(logging))
+		client.CallOptions.CreateEntitlement = append(client.CallOptions.CreateEntitlement, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteEntitlement = append(client.CallOptions.DeleteEntitlement, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateEntitlement = append(client.CallOptions.UpdateEntitlement, gax.WithClientLogging(logging))
+		client.CallOptions.ListGrants = append(client.CallOptions.ListGrants, gax.WithClientLogging(logging))
+		client.CallOptions.SearchGrants = append(client.CallOptions.SearchGrants, gax.WithClientLogging(logging))
+		client.CallOptions.GetGrant = append(client.CallOptions.GetGrant, gax.WithClientLogging(logging))
+		client.CallOptions.CreateGrant = append(client.CallOptions.CreateGrant, gax.WithClientLogging(logging))
+		client.CallOptions.ApproveGrant = append(client.CallOptions.ApproveGrant, gax.WithClientLogging(logging))
+		client.CallOptions.DenyGrant = append(client.CallOptions.DenyGrant, gax.WithClientLogging(logging))
+		client.CallOptions.RevokeGrant = append(client.CallOptions.RevokeGrant, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -788,7 +793,8 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 	}
 	c.LROClient = &opClient
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRESTClientOptions() []option.ClientOption {
@@ -1478,6 +1484,11 @@ func (c *restClient) CheckOnboardingStatus(ctx context.Context, req *privilegeda
 
 // ListEntitlements lists entitlements in a given project/folder/organization and location.
 func (c *restClient) ListEntitlements(ctx context.Context, req *privilegedaccessmanagerpb.ListEntitlementsRequest, opts ...gax.CallOption) *EntitlementIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.privilegedaccessmanager.v1.PrivilegedAccessManager/ListEntitlements")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/entitlements")
+	}
+	opts = append((*c.CallOptions).ListEntitlements[0:len((*c.CallOptions).ListEntitlements):len((*c.CallOptions).ListEntitlements)], opts...)
 	it := &EntitlementIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1520,7 +1531,10 @@ func (c *restClient) ListEntitlements(ctx context.Context, req *privilegedaccess
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1530,6 +1544,7 @@ func (c *restClient) ListEntitlements(ctx context.Context, req *privilegedaccess
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListEntitlements")
@@ -1568,6 +1583,11 @@ func (c *restClient) ListEntitlements(ctx context.Context, req *privilegedaccess
 // SearchEntitlements SearchEntitlements returns entitlements on which the caller has the
 // specified access.
 func (c *restClient) SearchEntitlements(ctx context.Context, req *privilegedaccessmanagerpb.SearchEntitlementsRequest, opts ...gax.CallOption) *EntitlementIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.privilegedaccessmanager.v1.PrivilegedAccessManager/SearchEntitlements")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/entitlements:search")
+	}
+	opts = append((*c.CallOptions).SearchEntitlements[0:len((*c.CallOptions).SearchEntitlements):len((*c.CallOptions).SearchEntitlements)], opts...)
 	it := &EntitlementIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1594,7 +1614,7 @@ func (c *restClient) SearchEntitlements(ctx context.Context, req *privilegedacce
 
 		params := url.Values{}
 		params.Add("$alt", "json;enum-encoding=int")
-		params.Add("callerAccessType", fmt.Sprintf("%v", req.GetCallerAccessType()))
+		params.Add("callerAccessType", fmt.Sprintf("%v", int32(req.GetCallerAccessType())))
 		if req.GetFilter() != "" {
 			params.Add("filter", fmt.Sprintf("%v", req.GetFilter()))
 		}
@@ -1608,7 +1628,10 @@ func (c *restClient) SearchEntitlements(ctx context.Context, req *privilegedacce
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1618,6 +1641,7 @@ func (c *restClient) SearchEntitlements(ctx context.Context, req *privilegedacce
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "SearchEntitlements")
@@ -1752,6 +1776,7 @@ func (c *restClient) CreateEntitlement(ctx context.Context, req *privilegedacces
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.privilegedaccessmanager.v1.PrivilegedAccessManager/CreateEntitlement")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/entitlements")
 	}
+	opts = append((*c.CallOptions).CreateEntitlement[0:len((*c.CallOptions).CreateEntitlement):len((*c.CallOptions).CreateEntitlement)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1826,6 +1851,7 @@ func (c *restClient) DeleteEntitlement(ctx context.Context, req *privilegedacces
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.privilegedaccessmanager.v1.PrivilegedAccessManager/DeleteEntitlement")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/entitlements/*}")
 	}
+	opts = append((*c.CallOptions).DeleteEntitlement[0:len((*c.CallOptions).DeleteEntitlement):len((*c.CallOptions).DeleteEntitlement)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1931,6 +1957,7 @@ func (c *restClient) UpdateEntitlement(ctx context.Context, req *privilegedacces
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.privilegedaccessmanager.v1.PrivilegedAccessManager/UpdateEntitlement")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{entitlement.name=projects/*/locations/*/entitlements/*}")
 	}
+	opts = append((*c.CallOptions).UpdateEntitlement[0:len((*c.CallOptions).UpdateEntitlement):len((*c.CallOptions).UpdateEntitlement)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1971,6 +1998,11 @@ func (c *restClient) UpdateEntitlement(ctx context.Context, req *privilegedacces
 
 // ListGrants lists grants for a given entitlement.
 func (c *restClient) ListGrants(ctx context.Context, req *privilegedaccessmanagerpb.ListGrantsRequest, opts ...gax.CallOption) *GrantIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.privilegedaccessmanager.v1.PrivilegedAccessManager/ListGrants")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/entitlements/*}/grants")
+	}
+	opts = append((*c.CallOptions).ListGrants[0:len((*c.CallOptions).ListGrants):len((*c.CallOptions).ListGrants)], opts...)
 	it := &GrantIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2013,7 +2045,10 @@ func (c *restClient) ListGrants(ctx context.Context, req *privilegedaccessmanage
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2023,6 +2058,7 @@ func (c *restClient) ListGrants(ctx context.Context, req *privilegedaccessmanage
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListGrants")
@@ -2061,6 +2097,11 @@ func (c *restClient) ListGrants(ctx context.Context, req *privilegedaccessmanage
 // SearchGrants SearchGrants returns grants that are related to the calling user in the
 // specified way.
 func (c *restClient) SearchGrants(ctx context.Context, req *privilegedaccessmanagerpb.SearchGrantsRequest, opts ...gax.CallOption) *GrantIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.privilegedaccessmanager.v1.PrivilegedAccessManager/SearchGrants")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/entitlements/*}/grants:search")
+	}
+	opts = append((*c.CallOptions).SearchGrants[0:len((*c.CallOptions).SearchGrants):len((*c.CallOptions).SearchGrants)], opts...)
 	it := &GrantIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2087,7 +2128,7 @@ func (c *restClient) SearchGrants(ctx context.Context, req *privilegedaccessmana
 
 		params := url.Values{}
 		params.Add("$alt", "json;enum-encoding=int")
-		params.Add("callerRelationship", fmt.Sprintf("%v", req.GetCallerRelationship()))
+		params.Add("callerRelationship", fmt.Sprintf("%v", int32(req.GetCallerRelationship())))
 		if req.GetFilter() != "" {
 			params.Add("filter", fmt.Sprintf("%v", req.GetFilter()))
 		}
@@ -2101,7 +2142,10 @@ func (c *restClient) SearchGrants(ctx context.Context, req *privilegedaccessmana
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2111,6 +2155,7 @@ func (c *restClient) SearchGrants(ctx context.Context, req *privilegedaccessmana
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "SearchGrants")
@@ -2444,6 +2489,7 @@ func (c *restClient) RevokeGrant(ctx context.Context, req *privilegedaccessmanag
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.privilegedaccessmanager.v1.PrivilegedAccessManager/RevokeGrant")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/entitlements/*/grants/*}:revoke")
 	}
+	opts = append((*c.CallOptions).RevokeGrant[0:len((*c.CallOptions).RevokeGrant):len((*c.CallOptions).RevokeGrant)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2543,6 +2589,11 @@ func (c *restClient) GetLocation(ctx context.Context, req *locationpb.GetLocatio
 
 // ListLocations lists information about the supported locations for this service.
 func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.location.Locations/ListLocations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*}/locations")
+	}
+	opts = append((*c.CallOptions).ListLocations[0:len((*c.CallOptions).ListLocations):len((*c.CallOptions).ListLocations)], opts...)
 	it := &LocationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2582,7 +2633,10 @@ func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLoca
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2592,6 +2646,7 @@ func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLoca
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListLocations")
@@ -2655,6 +2710,7 @@ func (c *restClient) DeleteOperation(ctx context.Context, req *longrunningpb.Del
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/DeleteOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/operations/*}")
 	}
+	opts = append((*c.CallOptions).DeleteOperation[0:len((*c.CallOptions).DeleteOperation):len((*c.CallOptions).DeleteOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2732,6 +2788,11 @@ func (c *restClient) GetOperation(ctx context.Context, req *longrunningpb.GetOpe
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*}/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2774,7 +2835,10 @@ func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.List
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2784,6 +2848,7 @@ func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.List
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

@@ -294,11 +294,11 @@ func NewPhishingProtectionServiceV1Beta1RESTClient(ctx context.Context, opts ...
 		return nil, err
 	}
 
-	callOpts := defaultPhishingProtectionServiceV1Beta1RESTCallOptions()
+	client := PhishingProtectionServiceV1Beta1Client{CallOptions: defaultPhishingProtectionServiceV1Beta1RESTCallOptions()}
 	c := &phishingProtectionServiceV1Beta1RESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -315,7 +315,7 @@ func NewPhishingProtectionServiceV1Beta1RESTClient(ctx context.Context, opts ...
 			}),
 		)
 
-		callOpts.ReportPhishing = append(callOpts.ReportPhishing, gax.WithClientMetrics(metrics))
+		client.CallOptions.ReportPhishing = append(client.CallOptions.ReportPhishing, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -328,7 +328,7 @@ func NewPhishingProtectionServiceV1Beta1RESTClient(ctx context.Context, opts ...
 			}),
 		)
 
-		callOpts.ReportPhishing = append(callOpts.ReportPhishing, gax.WithClientTracing(tracing))
+		client.CallOptions.ReportPhishing = append(client.CallOptions.ReportPhishing, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -342,10 +342,11 @@ func NewPhishingProtectionServiceV1Beta1RESTClient(ctx context.Context, opts ...
 			}),
 		)
 
-		callOpts.ReportPhishing = append(callOpts.ReportPhishing, gax.WithClientLogging(logging))
+		client.CallOptions.ReportPhishing = append(client.CallOptions.ReportPhishing, gax.WithClientLogging(logging))
 	}
 
-	return &PhishingProtectionServiceV1Beta1Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultPhishingProtectionServiceV1Beta1RESTClientOptions() []option.ClientOption {

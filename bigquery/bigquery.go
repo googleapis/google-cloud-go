@@ -261,7 +261,7 @@ var (
 
 	// These reasons are used exclusively for enqueuing jobs (jobs.insert and jobs.query).
 	// Using them for polling may cause unwanted retries until context deadline/cancellation/etc.
-	jobRetryReasons = []string{"backendError", "rateLimitExceeded", "jobRateLimitExceeded", "internalError"}
+	jobRetryReasons = []string{"backendError", "rateLimitExceeded", "jobRateLimitExceeded", "jobInternalError", "internalError"}
 
 	retry5xxCodes = []int{
 		http.StatusInternalServerError,

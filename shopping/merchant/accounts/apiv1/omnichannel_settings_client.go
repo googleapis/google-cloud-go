@@ -446,11 +446,11 @@ func NewOmnichannelSettingsRESTClient(ctx context.Context, opts ...option.Client
 		return nil, err
 	}
 
-	callOpts := defaultOmnichannelSettingsRESTCallOptions()
+	client := OmnichannelSettingsClient{CallOptions: defaultOmnichannelSettingsRESTCallOptions()}
 	c := &omnichannelSettingsRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -467,11 +467,11 @@ func NewOmnichannelSettingsRESTClient(ctx context.Context, opts ...option.Client
 			}),
 		)
 
-		callOpts.GetOmnichannelSetting = append(callOpts.GetOmnichannelSetting, gax.WithClientMetrics(metrics))
-		callOpts.ListOmnichannelSettings = append(callOpts.ListOmnichannelSettings, gax.WithClientMetrics(metrics))
-		callOpts.CreateOmnichannelSetting = append(callOpts.CreateOmnichannelSetting, gax.WithClientMetrics(metrics))
-		callOpts.UpdateOmnichannelSetting = append(callOpts.UpdateOmnichannelSetting, gax.WithClientMetrics(metrics))
-		callOpts.RequestInventoryVerification = append(callOpts.RequestInventoryVerification, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOmnichannelSetting = append(client.CallOptions.GetOmnichannelSetting, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOmnichannelSettings = append(client.CallOptions.ListOmnichannelSettings, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateOmnichannelSetting = append(client.CallOptions.CreateOmnichannelSetting, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateOmnichannelSetting = append(client.CallOptions.UpdateOmnichannelSetting, gax.WithClientMetrics(metrics))
+		client.CallOptions.RequestInventoryVerification = append(client.CallOptions.RequestInventoryVerification, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -484,11 +484,11 @@ func NewOmnichannelSettingsRESTClient(ctx context.Context, opts ...option.Client
 			}),
 		)
 
-		callOpts.GetOmnichannelSetting = append(callOpts.GetOmnichannelSetting, gax.WithClientTracing(tracing))
-		callOpts.ListOmnichannelSettings = append(callOpts.ListOmnichannelSettings, gax.WithClientTracing(tracing))
-		callOpts.CreateOmnichannelSetting = append(callOpts.CreateOmnichannelSetting, gax.WithClientTracing(tracing))
-		callOpts.UpdateOmnichannelSetting = append(callOpts.UpdateOmnichannelSetting, gax.WithClientTracing(tracing))
-		callOpts.RequestInventoryVerification = append(callOpts.RequestInventoryVerification, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOmnichannelSetting = append(client.CallOptions.GetOmnichannelSetting, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOmnichannelSettings = append(client.CallOptions.ListOmnichannelSettings, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateOmnichannelSetting = append(client.CallOptions.CreateOmnichannelSetting, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateOmnichannelSetting = append(client.CallOptions.UpdateOmnichannelSetting, gax.WithClientTracing(tracing))
+		client.CallOptions.RequestInventoryVerification = append(client.CallOptions.RequestInventoryVerification, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -502,14 +502,15 @@ func NewOmnichannelSettingsRESTClient(ctx context.Context, opts ...option.Client
 			}),
 		)
 
-		callOpts.GetOmnichannelSetting = append(callOpts.GetOmnichannelSetting, gax.WithClientLogging(logging))
-		callOpts.ListOmnichannelSettings = append(callOpts.ListOmnichannelSettings, gax.WithClientLogging(logging))
-		callOpts.CreateOmnichannelSetting = append(callOpts.CreateOmnichannelSetting, gax.WithClientLogging(logging))
-		callOpts.UpdateOmnichannelSetting = append(callOpts.UpdateOmnichannelSetting, gax.WithClientLogging(logging))
-		callOpts.RequestInventoryVerification = append(callOpts.RequestInventoryVerification, gax.WithClientLogging(logging))
+		client.CallOptions.GetOmnichannelSetting = append(client.CallOptions.GetOmnichannelSetting, gax.WithClientLogging(logging))
+		client.CallOptions.ListOmnichannelSettings = append(client.CallOptions.ListOmnichannelSettings, gax.WithClientLogging(logging))
+		client.CallOptions.CreateOmnichannelSetting = append(client.CallOptions.CreateOmnichannelSetting, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateOmnichannelSetting = append(client.CallOptions.UpdateOmnichannelSetting, gax.WithClientLogging(logging))
+		client.CallOptions.RequestInventoryVerification = append(client.CallOptions.RequestInventoryVerification, gax.WithClientLogging(logging))
 	}
 
-	return &OmnichannelSettingsClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultOmnichannelSettingsRESTClientOptions() []option.ClientOption {
@@ -743,6 +744,11 @@ func (c *omnichannelSettingsRESTClient) GetOmnichannelSetting(ctx context.Contex
 
 // ListOmnichannelSettings list all the omnichannel settings for a given merchant.
 func (c *omnichannelSettingsRESTClient) ListOmnichannelSettings(ctx context.Context, req *accountspb.ListOmnichannelSettingsRequest, opts ...gax.CallOption) *OmnichannelSettingIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.shopping.merchant.accounts.v1.OmnichannelSettingsService/ListOmnichannelSettings")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/accounts/v1/{parent=accounts/*}/omnichannelSettings")
+	}
+	opts = append((*c.CallOptions).ListOmnichannelSettings[0:len((*c.CallOptions).ListOmnichannelSettings):len((*c.CallOptions).ListOmnichannelSettings)], opts...)
 	it := &OmnichannelSettingIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -779,7 +785,10 @@ func (c *omnichannelSettingsRESTClient) ListOmnichannelSettings(ctx context.Cont
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -789,6 +798,7 @@ func (c *omnichannelSettingsRESTClient) ListOmnichannelSettings(ctx context.Cont
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOmnichannelSettings")

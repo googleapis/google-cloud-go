@@ -608,7 +608,11 @@ func NewServiceManagerClient(ctx context.Context, opts ...option.ClientOption) (
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -690,11 +694,11 @@ func NewServiceManagerRESTClient(ctx context.Context, opts ...option.ClientOptio
 		return nil, err
 	}
 
-	callOpts := defaultServiceManagerRESTCallOptions()
+	client := ServiceManagerClient{CallOptions: defaultServiceManagerRESTCallOptions()}
 	c := &serviceManagerRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -711,23 +715,23 @@ func NewServiceManagerRESTClient(ctx context.Context, opts ...option.ClientOptio
 			}),
 		)
 
-		callOpts.ListServices = append(callOpts.ListServices, gax.WithClientMetrics(metrics))
-		callOpts.GetService = append(callOpts.GetService, gax.WithClientMetrics(metrics))
-		callOpts.CreateService = append(callOpts.CreateService, gax.WithClientMetrics(metrics))
-		callOpts.DeleteService = append(callOpts.DeleteService, gax.WithClientMetrics(metrics))
-		callOpts.UndeleteService = append(callOpts.UndeleteService, gax.WithClientMetrics(metrics))
-		callOpts.ListServiceConfigs = append(callOpts.ListServiceConfigs, gax.WithClientMetrics(metrics))
-		callOpts.GetServiceConfig = append(callOpts.GetServiceConfig, gax.WithClientMetrics(metrics))
-		callOpts.CreateServiceConfig = append(callOpts.CreateServiceConfig, gax.WithClientMetrics(metrics))
-		callOpts.SubmitConfigSource = append(callOpts.SubmitConfigSource, gax.WithClientMetrics(metrics))
-		callOpts.ListServiceRollouts = append(callOpts.ListServiceRollouts, gax.WithClientMetrics(metrics))
-		callOpts.GetServiceRollout = append(callOpts.GetServiceRollout, gax.WithClientMetrics(metrics))
-		callOpts.CreateServiceRollout = append(callOpts.CreateServiceRollout, gax.WithClientMetrics(metrics))
-		callOpts.GenerateConfigReport = append(callOpts.GenerateConfigReport, gax.WithClientMetrics(metrics))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListServices = append(client.CallOptions.ListServices, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetService = append(client.CallOptions.GetService, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateService = append(client.CallOptions.CreateService, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteService = append(client.CallOptions.DeleteService, gax.WithClientMetrics(metrics))
+		client.CallOptions.UndeleteService = append(client.CallOptions.UndeleteService, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListServiceConfigs = append(client.CallOptions.ListServiceConfigs, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetServiceConfig = append(client.CallOptions.GetServiceConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateServiceConfig = append(client.CallOptions.CreateServiceConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.SubmitConfigSource = append(client.CallOptions.SubmitConfigSource, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListServiceRollouts = append(client.CallOptions.ListServiceRollouts, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetServiceRollout = append(client.CallOptions.GetServiceRollout, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateServiceRollout = append(client.CallOptions.CreateServiceRollout, gax.WithClientMetrics(metrics))
+		client.CallOptions.GenerateConfigReport = append(client.CallOptions.GenerateConfigReport, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -740,23 +744,23 @@ func NewServiceManagerRESTClient(ctx context.Context, opts ...option.ClientOptio
 			}),
 		)
 
-		callOpts.ListServices = append(callOpts.ListServices, gax.WithClientTracing(tracing))
-		callOpts.GetService = append(callOpts.GetService, gax.WithClientTracing(tracing))
-		callOpts.CreateService = append(callOpts.CreateService, gax.WithClientTracing(tracing))
-		callOpts.DeleteService = append(callOpts.DeleteService, gax.WithClientTracing(tracing))
-		callOpts.UndeleteService = append(callOpts.UndeleteService, gax.WithClientTracing(tracing))
-		callOpts.ListServiceConfigs = append(callOpts.ListServiceConfigs, gax.WithClientTracing(tracing))
-		callOpts.GetServiceConfig = append(callOpts.GetServiceConfig, gax.WithClientTracing(tracing))
-		callOpts.CreateServiceConfig = append(callOpts.CreateServiceConfig, gax.WithClientTracing(tracing))
-		callOpts.SubmitConfigSource = append(callOpts.SubmitConfigSource, gax.WithClientTracing(tracing))
-		callOpts.ListServiceRollouts = append(callOpts.ListServiceRollouts, gax.WithClientTracing(tracing))
-		callOpts.GetServiceRollout = append(callOpts.GetServiceRollout, gax.WithClientTracing(tracing))
-		callOpts.CreateServiceRollout = append(callOpts.CreateServiceRollout, gax.WithClientTracing(tracing))
-		callOpts.GenerateConfigReport = append(callOpts.GenerateConfigReport, gax.WithClientTracing(tracing))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientTracing(tracing))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.ListServices = append(client.CallOptions.ListServices, gax.WithClientTracing(tracing))
+		client.CallOptions.GetService = append(client.CallOptions.GetService, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateService = append(client.CallOptions.CreateService, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteService = append(client.CallOptions.DeleteService, gax.WithClientTracing(tracing))
+		client.CallOptions.UndeleteService = append(client.CallOptions.UndeleteService, gax.WithClientTracing(tracing))
+		client.CallOptions.ListServiceConfigs = append(client.CallOptions.ListServiceConfigs, gax.WithClientTracing(tracing))
+		client.CallOptions.GetServiceConfig = append(client.CallOptions.GetServiceConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateServiceConfig = append(client.CallOptions.CreateServiceConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.SubmitConfigSource = append(client.CallOptions.SubmitConfigSource, gax.WithClientTracing(tracing))
+		client.CallOptions.ListServiceRollouts = append(client.CallOptions.ListServiceRollouts, gax.WithClientTracing(tracing))
+		client.CallOptions.GetServiceRollout = append(client.CallOptions.GetServiceRollout, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateServiceRollout = append(client.CallOptions.CreateServiceRollout, gax.WithClientTracing(tracing))
+		client.CallOptions.GenerateConfigReport = append(client.CallOptions.GenerateConfigReport, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -770,28 +774,29 @@ func NewServiceManagerRESTClient(ctx context.Context, opts ...option.ClientOptio
 			}),
 		)
 
-		callOpts.ListServices = append(callOpts.ListServices, gax.WithClientLogging(logging))
-		callOpts.GetService = append(callOpts.GetService, gax.WithClientLogging(logging))
-		callOpts.CreateService = append(callOpts.CreateService, gax.WithClientLogging(logging))
-		callOpts.DeleteService = append(callOpts.DeleteService, gax.WithClientLogging(logging))
-		callOpts.UndeleteService = append(callOpts.UndeleteService, gax.WithClientLogging(logging))
-		callOpts.ListServiceConfigs = append(callOpts.ListServiceConfigs, gax.WithClientLogging(logging))
-		callOpts.GetServiceConfig = append(callOpts.GetServiceConfig, gax.WithClientLogging(logging))
-		callOpts.CreateServiceConfig = append(callOpts.CreateServiceConfig, gax.WithClientLogging(logging))
-		callOpts.SubmitConfigSource = append(callOpts.SubmitConfigSource, gax.WithClientLogging(logging))
-		callOpts.ListServiceRollouts = append(callOpts.ListServiceRollouts, gax.WithClientLogging(logging))
-		callOpts.GetServiceRollout = append(callOpts.GetServiceRollout, gax.WithClientLogging(logging))
-		callOpts.CreateServiceRollout = append(callOpts.CreateServiceRollout, gax.WithClientLogging(logging))
-		callOpts.GenerateConfigReport = append(callOpts.GenerateConfigReport, gax.WithClientLogging(logging))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientLogging(logging))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
+		client.CallOptions.ListServices = append(client.CallOptions.ListServices, gax.WithClientLogging(logging))
+		client.CallOptions.GetService = append(client.CallOptions.GetService, gax.WithClientLogging(logging))
+		client.CallOptions.CreateService = append(client.CallOptions.CreateService, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteService = append(client.CallOptions.DeleteService, gax.WithClientLogging(logging))
+		client.CallOptions.UndeleteService = append(client.CallOptions.UndeleteService, gax.WithClientLogging(logging))
+		client.CallOptions.ListServiceConfigs = append(client.CallOptions.ListServiceConfigs, gax.WithClientLogging(logging))
+		client.CallOptions.GetServiceConfig = append(client.CallOptions.GetServiceConfig, gax.WithClientLogging(logging))
+		client.CallOptions.CreateServiceConfig = append(client.CallOptions.CreateServiceConfig, gax.WithClientLogging(logging))
+		client.CallOptions.SubmitConfigSource = append(client.CallOptions.SubmitConfigSource, gax.WithClientLogging(logging))
+		client.CallOptions.ListServiceRollouts = append(client.CallOptions.ListServiceRollouts, gax.WithClientLogging(logging))
+		client.CallOptions.GetServiceRollout = append(client.CallOptions.GetServiceRollout, gax.WithClientLogging(logging))
+		client.CallOptions.CreateServiceRollout = append(client.CallOptions.CreateServiceRollout, gax.WithClientLogging(logging))
+		client.CallOptions.GenerateConfigReport = append(client.CallOptions.GenerateConfigReport, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -799,7 +804,8 @@ func NewServiceManagerRESTClient(ctx context.Context, opts ...option.ClientOptio
 	}
 	c.LROClient = &opClient
 
-	return &ServiceManagerClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultServiceManagerRESTClientOptions() []option.ClientOption {
@@ -1332,6 +1338,11 @@ func (c *serviceManagerGRPCClient) ListOperations(ctx context.Context, req *long
 // services the calling user has “servicemanagement.services.get” permission
 // for.
 func (c *serviceManagerRESTClient) ListServices(ctx context.Context, req *servicemanagementpb.ListServicesRequest, opts ...gax.CallOption) *ManagedServiceIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.api.servicemanagement.v1.ServiceManager/ListServices")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/services")
+	}
+	opts = append((*c.CallOptions).ListServices[0:len((*c.CallOptions).ListServices):len((*c.CallOptions).ListServices)], opts...)
 	it := &ManagedServiceIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1379,6 +1390,7 @@ func (c *serviceManagerRESTClient) ListServices(ctx context.Context, req *servic
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListServices")
@@ -1511,6 +1523,7 @@ func (c *serviceManagerRESTClient) CreateService(ctx context.Context, req *servi
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.api.servicemanagement.v1.ServiceManager/CreateService")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/services")
 	}
+	opts = append((*c.CallOptions).CreateService[0:len((*c.CallOptions).CreateService):len((*c.CallOptions).CreateService)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1584,6 +1597,7 @@ func (c *serviceManagerRESTClient) DeleteService(ctx context.Context, req *servi
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.api.servicemanagement.v1.ServiceManager/DeleteService")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/services/{service_name}")
 	}
+	opts = append((*c.CallOptions).DeleteService[0:len((*c.CallOptions).DeleteService):len((*c.CallOptions).DeleteService)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1655,6 +1669,7 @@ func (c *serviceManagerRESTClient) UndeleteService(ctx context.Context, req *ser
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.api.servicemanagement.v1.ServiceManager/UndeleteService")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/services/{service_name}:undelete")
 	}
+	opts = append((*c.CallOptions).UndeleteService[0:len((*c.CallOptions).UndeleteService):len((*c.CallOptions).UndeleteService)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1696,6 +1711,11 @@ func (c *serviceManagerRESTClient) UndeleteService(ctx context.Context, req *ser
 // ListServiceConfigs lists the history of the service configuration for a managed service,
 // from the newest to the oldest.
 func (c *serviceManagerRESTClient) ListServiceConfigs(ctx context.Context, req *servicemanagementpb.ListServiceConfigsRequest, opts ...gax.CallOption) *ServiceIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.api.servicemanagement.v1.ServiceManager/ListServiceConfigs")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/services/{service_name}/configs")
+	}
+	opts = append((*c.CallOptions).ListServiceConfigs[0:len((*c.CallOptions).ListServiceConfigs):len((*c.CallOptions).ListServiceConfigs)], opts...)
 	it := &ServiceIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1732,7 +1752,10 @@ func (c *serviceManagerRESTClient) ListServiceConfigs(ctx context.Context, req *
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "service_name", url.QueryEscape(req.GetServiceName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1742,6 +1765,7 @@ func (c *serviceManagerRESTClient) ListServiceConfigs(ctx context.Context, req *
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListServiceConfigs")
@@ -1794,7 +1818,7 @@ func (c *serviceManagerRESTClient) GetServiceConfig(ctx context.Context, req *se
 	params := url.Values{}
 	params.Add("$alt", "json;enum-encoding=int")
 	if req.GetView() != 0 {
-		params.Add("view", fmt.Sprintf("%v", req.GetView()))
+		params.Add("view", fmt.Sprintf("%v", int32(req.GetView())))
 	}
 
 	baseUrl.RawQuery = params.Encode()
@@ -1960,6 +1984,7 @@ func (c *serviceManagerRESTClient) SubmitConfigSource(ctx context.Context, req *
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.api.servicemanagement.v1.ServiceManager/SubmitConfigSource")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/services/{service_name}/configs:submit")
 	}
+	opts = append((*c.CallOptions).SubmitConfigSource[0:len((*c.CallOptions).SubmitConfigSource):len((*c.CallOptions).SubmitConfigSource)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2001,6 +2026,11 @@ func (c *serviceManagerRESTClient) SubmitConfigSource(ctx context.Context, req *
 // ListServiceRollouts lists the history of the service configuration rollouts for a managed
 // service, from the newest to the oldest.
 func (c *serviceManagerRESTClient) ListServiceRollouts(ctx context.Context, req *servicemanagementpb.ListServiceRolloutsRequest, opts ...gax.CallOption) *RolloutIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.api.servicemanagement.v1.ServiceManager/ListServiceRollouts")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/services/{service_name}/rollouts")
+	}
+	opts = append((*c.CallOptions).ListServiceRollouts[0:len((*c.CallOptions).ListServiceRollouts):len((*c.CallOptions).ListServiceRollouts)], opts...)
 	it := &RolloutIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2038,7 +2068,10 @@ func (c *serviceManagerRESTClient) ListServiceRollouts(ctx context.Context, req 
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "service_name", url.QueryEscape(req.GetServiceName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2048,6 +2081,7 @@ func (c *serviceManagerRESTClient) ListServiceRollouts(ctx context.Context, req 
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListServiceRollouts")
@@ -2192,6 +2226,7 @@ func (c *serviceManagerRESTClient) CreateServiceRollout(ctx context.Context, req
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.api.servicemanagement.v1.ServiceManager/CreateServiceRollout")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/services/{service_name}/rollouts")
 	}
+	opts = append((*c.CallOptions).CreateServiceRollout[0:len((*c.CallOptions).CreateServiceRollout):len((*c.CallOptions).CreateServiceRollout)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2505,6 +2540,11 @@ func (c *serviceManagerRESTClient) TestIamPermissions(ctx context.Context, req *
 
 // ListOperations lists service operations that match the specified filter in the request.
 func (c *serviceManagerRESTClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2555,6 +2595,7 @@ func (c *serviceManagerRESTClient) ListOperations(ctx context.Context, req *long
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

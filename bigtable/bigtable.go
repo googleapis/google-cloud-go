@@ -454,6 +454,16 @@ func (r RowList) retainRowsAfter(lastRowKey string) RowSet {
 }
 
 func (r RowList) retainRowsBefore(lastRowKey string) RowSet {
+	// Mirror the sentinel guard in RowRange.retainRowsBefore and
+	// RowRangeList.retainRowsBefore: an empty lastRowKey means no row has
+	// been received yet (e.g. a reversed scan whose first attempt errored
+	// before any chunk arrived). Without this guard the loop below filters
+	// every key out -- no key is lexicographically less than "" -- and the
+	// retry closure's `!arg.valid()` short-circuit then returns success
+	// with zero rows, silently losing the entire result set.
+	if lastRowKey == "" {
+		return r
+	}
 	var retryKeys RowList
 	for _, key := range r {
 		if key < lastRowKey {
@@ -797,16 +807,19 @@ type FullReadStats struct {
 // REQUEST_STATS_FULL. That is the only stats view currently supported.
 func makeFullReadStats(reqStats *btpb.RequestStats) FullReadStats {
 	statsView := reqStats.GetFullReadStatsView()
-	readStats := statsView.ReadIterationStats
-	latencyStats := statsView.RequestLatencyStats
+	readStats := statsView.GetReadIterationStats()
+	latencyStats := statsView.GetRequestLatencyStats()
 	return FullReadStats{
 		ReadIterationStats: ReadIterationStats{
-			CellsReturnedCount: readStats.CellsReturnedCount,
-			CellsSeenCount:     readStats.CellsSeenCount,
-			RowsReturnedCount:  readStats.RowsReturnedCount,
-			RowsSeenCount:      readStats.RowsSeenCount},
+			CellsReturnedCount: readStats.GetCellsReturnedCount(),
+			CellsSeenCount:     readStats.GetCellsSeenCount(),
+			RowsReturnedCount:  readStats.GetRowsReturnedCount(),
+			RowsSeenCount:      readStats.GetRowsSeenCount(),
+		},
 		RequestLatencyStats: RequestLatencyStats{
-			FrontendServerLatency: latencyStats.FrontendServerLatency.AsDuration()}}
+			FrontendServerLatency: latencyStats.GetFrontendServerLatency().AsDuration(),
+		},
+	}
 }
 
 // FullReadStatsFunc describes a callback that receives a FullReadStats for evaluation.
@@ -883,13 +896,17 @@ func (rs reverseScan) set(settings *readSettings) {
 }
 
 // mutationsAreRetryable returns true if all mutations are idempotent
-// and therefore retryable. A mutation is idempotent iff all cell timestamps
-// have an explicit timestamp set and do not rely on the timestamp being set on the server.
+// and therefore safe to retry. A mutation set is idempotent iff:
+//   - every SetCell carries an explicit timestamp (not ServerTime), and
+//   - no AddToCell or MergeToCell operations are present (replaying
+//     aggregate mutations changes the result).
 func mutationsAreRetryable(muts []*btpb.Mutation) bool {
 	serverTime := int64(ServerTime)
 	for _, mut := range muts {
-		setCell := mut.GetSetCell()
-		if setCell != nil && setCell.TimestampMicros == serverTime {
+		if setCell := mut.GetSetCell(); setCell != nil && setCell.TimestampMicros == serverTime {
+			return false
+		}
+		if mut.GetAddToCell() != nil || mut.GetMergeToCell() != nil {
 			return false
 		}
 	}
@@ -1126,7 +1143,7 @@ func (m *Mutation) addToCell(family, column string, ts Timestamp, value *btpb.Va
 
 // MergeBytesToCell merges a bytes accumulator value to a cell in an aggregate column family.
 func (m *Mutation) MergeBytesToCell(family, column string, ts Timestamp, value []byte) {
-	m.mergeToCell(family, column, ts, &btpb.Value{Kind: &btpb.Value_RawValue{RawValue: value}})
+	m.mergeToCell(family, column, ts, &btpb.Value{Kind: &btpb.Value_BytesValue{BytesValue: value}})
 }
 
 func (m *Mutation) mergeToCell(family, column string, ts Timestamp, value *btpb.Value) {

@@ -92,9 +92,9 @@ var File_google_cloud_aiplatform_v1beta1_encryption_spec_proto protoreflect.File
 
 const file_google_cloud_aiplatform_v1beta1_encryption_spec_proto_rawDesc = "" +
 	"\n" +
-	"5google/cloud/aiplatform/v1beta1/encryption_spec.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\"7\n" +
-	"\x0eEncryptionSpec\x12%\n" +
-	"\fkms_key_name\x18\x01 \x01(\tB\x03\xe0A\x02R\n" +
+	"5google/cloud/aiplatform/v1beta1/encryption_spec.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\"8\n" +
+	"\x0eEncryptionSpec\x12&\n" +
+	"\fkms_key_name\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\n" +
 	"kmsKeyNameB\xea\x01\n" +
 	"#com.google.cloud.aiplatform.v1beta1B\x13EncryptionSpecProtoP\x01ZCcloud.google.com/go/aiplatform/apiv1beta1/aiplatformpb;aiplatformpb\xaa\x02\x1fGoogle.Cloud.AIPlatform.V1Beta1\xca\x02\x1fGoogle\\Cloud\\AIPlatform\\V1beta1\xea\x02\"Google::Cloud::AIPlatform::V1beta1b\x06proto3"
 

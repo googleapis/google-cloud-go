@@ -340,11 +340,11 @@ func NewTemplatesRESTClient(ctx context.Context, opts ...option.ClientOption) (*
 		return nil, err
 	}
 
-	callOpts := defaultTemplatesRESTCallOptions()
+	client := TemplatesClient{CallOptions: defaultTemplatesRESTCallOptions()}
 	c := &templatesRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -361,9 +361,9 @@ func NewTemplatesRESTClient(ctx context.Context, opts ...option.ClientOption) (*
 			}),
 		)
 
-		callOpts.CreateJobFromTemplate = append(callOpts.CreateJobFromTemplate, gax.WithClientMetrics(metrics))
-		callOpts.LaunchTemplate = append(callOpts.LaunchTemplate, gax.WithClientMetrics(metrics))
-		callOpts.GetTemplate = append(callOpts.GetTemplate, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateJobFromTemplate = append(client.CallOptions.CreateJobFromTemplate, gax.WithClientMetrics(metrics))
+		client.CallOptions.LaunchTemplate = append(client.CallOptions.LaunchTemplate, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetTemplate = append(client.CallOptions.GetTemplate, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -376,9 +376,9 @@ func NewTemplatesRESTClient(ctx context.Context, opts ...option.ClientOption) (*
 			}),
 		)
 
-		callOpts.CreateJobFromTemplate = append(callOpts.CreateJobFromTemplate, gax.WithClientTracing(tracing))
-		callOpts.LaunchTemplate = append(callOpts.LaunchTemplate, gax.WithClientTracing(tracing))
-		callOpts.GetTemplate = append(callOpts.GetTemplate, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateJobFromTemplate = append(client.CallOptions.CreateJobFromTemplate, gax.WithClientTracing(tracing))
+		client.CallOptions.LaunchTemplate = append(client.CallOptions.LaunchTemplate, gax.WithClientTracing(tracing))
+		client.CallOptions.GetTemplate = append(client.CallOptions.GetTemplate, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -392,12 +392,13 @@ func NewTemplatesRESTClient(ctx context.Context, opts ...option.ClientOption) (*
 			}),
 		)
 
-		callOpts.CreateJobFromTemplate = append(callOpts.CreateJobFromTemplate, gax.WithClientLogging(logging))
-		callOpts.LaunchTemplate = append(callOpts.LaunchTemplate, gax.WithClientLogging(logging))
-		callOpts.GetTemplate = append(callOpts.GetTemplate, gax.WithClientLogging(logging))
+		client.CallOptions.CreateJobFromTemplate = append(client.CallOptions.CreateJobFromTemplate, gax.WithClientLogging(logging))
+		client.CallOptions.LaunchTemplate = append(client.CallOptions.LaunchTemplate, gax.WithClientLogging(logging))
+		client.CallOptions.GetTemplate = append(client.CallOptions.GetTemplate, gax.WithClientLogging(logging))
 	}
 
-	return &TemplatesClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultTemplatesRESTClientOptions() []option.ClientOption {
@@ -684,7 +685,7 @@ func (c *templatesRESTClient) GetTemplate(ctx context.Context, req *dataflowpb.G
 		params.Add("gcsPath", fmt.Sprintf("%v", req.GetGcsPath()))
 	}
 	if req.GetView() != 0 {
-		params.Add("view", fmt.Sprintf("%v", req.GetView()))
+		params.Add("view", fmt.Sprintf("%v", int32(req.GetView())))
 	}
 
 	baseUrl.RawQuery = params.Encode()

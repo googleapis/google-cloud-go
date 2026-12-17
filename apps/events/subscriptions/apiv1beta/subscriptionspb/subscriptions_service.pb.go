@@ -241,14 +241,11 @@ type UpdateSubscriptionRequest struct {
 	//
 	// You can update one of the following fields in a subscription:
 	//
-	//   - [`expire_time`][google.apps.events.subscriptions.v1beta.Subscription.expire_time]: The timestamp when the
-	//     subscription expires.
-	//   - [`ttl`][google.apps.events.subscriptions.v1beta.Subscription.ttl]: The
-	//
+	// * [`expire_time`][google.apps.events.subscriptions.v1beta.Subscription.expire_time]: The timestamp when the
+	//   subscription expires.
+	// * [`ttl`][google.apps.events.subscriptions.v1beta.Subscription.ttl]: The
 	// time-to-live (TTL) or duration of the
-	//
-	//	subscription.
-	//
+	//   subscription.
 	// * [`event_types`][google.apps.events.subscriptions.v1beta.Subscription.event_types]: The list of event types to
 	// receive about the target resource.
 	//
@@ -396,18 +393,14 @@ type ListSubscriptionsRequest struct {
 	//
 	// ```
 	// event_types:"google.workspace.chat.membership.v1.updated" OR
-	//
-	//	event_types:"google.workspace.chat.message.v1.created"
+	//   event_types:"google.workspace.chat.message.v1.created"
 	//
 	// event_types:"google.workspace.chat.message.v1.created" AND
-	//
-	//	target_resource="//chat.googleapis.com/spaces/{space}"
+	//   target_resource="//chat.googleapis.com/spaces/{space}"
 	//
 	// ( event_types:"google.workspace.chat.membership.v1.updated" OR
-	//
-	//	event_types:"google.workspace.chat.message.v1.created" ) AND
-	//	target_resource="//chat.googleapis.com/spaces/{space}"
-	//
+	//   event_types:"google.workspace.chat.message.v1.created" ) AND
+	//   target_resource="//chat.googleapis.com/spaces/{space}"
 	// ```
 	//
 	// The server rejects invalid queries with an `INVALID_ARGUMENT`

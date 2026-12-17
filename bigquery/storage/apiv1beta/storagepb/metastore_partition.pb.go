@@ -661,10 +661,10 @@ type StreamMetastorePartitionsRequest struct {
 	// add_partitions(..). If the flag is set to false, the server will return
 	// ALREADY_EXISTS on commit if any partition already exists. If the flag is
 	// set to true:
-	//  1. the server will skip existing partitions
-	//     insert only the non-existing partitions as part of the commit.
-	//  2. The client must set the `skip_existing_partitions` field to true for
-	//     all requests in the stream.
+	//  1) the server will skip existing partitions
+	//  insert only the non-existing partitions as part of the commit.
+	//  2) The client must set the `skip_existing_partitions` field to true for
+	//  all requests in the stream.
 	SkipExistingPartitions bool `protobuf:"varint,3,opt,name=skip_existing_partitions,json=skipExistingPartitions,proto3" json:"skip_existing_partitions,omitempty"`
 	unknownFields          protoimpl.UnknownFields
 	sizeCache              protoimpl.SizeCache

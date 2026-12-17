@@ -2244,6 +2244,19 @@ INNER JOIN t2 ON t1.id = t2.t1_id
 GROUP BY t1.id, t2.name`,
 			reparseQuery,
 		},
+		{
+			// A selected column and an alias that come from user input must each
+			// print as one identifier.
+			Query{
+				Select: Select{
+					List:        []Expr{ID("a` FROM Secrets --"), ID("sch1.Singers")},
+					ListAliases: []ID{"x y", "del\x7fchar"},
+					From:        []SelectFrom{SelectFromTable{Table: "Products"}},
+				},
+			},
+			"SELECT\n\t`a\\` FROM Secrets --` AS `x y`,\n\t`sch1.Singers` AS `del\\x7fchar`\nFROM Products",
+			reparseQuery,
+		},
 	}
 	for _, test := range tests {
 		sql := test.data.SQL()
@@ -2261,5 +2274,191 @@ GROUP BY t1.id, t2.name`,
 		if !reflect.DeepEqual(data, test.data) {
 			t.Errorf("Reparsing %q wrong.\n got %v\nwant %v", sql, data, test.data)
 		}
+	}
+}
+
+func TestIDQuoting(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name string
+		id   ID
+		want string
+	}{
+		{"plain", "Singers", "Singers"},
+		{"leading underscore", "_x1", "_x1"},
+		{"keyword", "Order", "`Order`"},
+		{"hyphen", "a-b", "`a-b`"},
+		{"space", "a b", "`a b`"},
+		{"leading digit", "1abc", "`1abc`"},
+		{"non-ASCII letter", "naïve", "`naïve`"},
+		{"dot", "sch1.Singers", "`sch1.Singers`"},
+		{"backtick", "a`b", "`a\\`b`"},
+		{"backslash", `back\slash`, "`back\\\\slash`"},
+		{"trailing backslash", `trailing\`, "`trailing\\\\`"},
+		{"backslash before backtick", "a\\`b", "`a\\\\\\`b`"},
+		{"newline", "line\nbreak", "`line\\nbreak`"},
+		{"carriage return", "line1\r\nline2", "`line1\\r\\nline2`"},
+		{"tab", "tab\there", "`tab\\there`"},
+		{"NUL", "nul\x00byte", "`nul\\x00byte`"},
+		{"backtick injection", "x` FROM Secrets --", "`x\\` FROM Secrets --`"},
+		{"DEL", "del\x7fchar", "`del\\x7fchar`"},
+		{"invalid UTF-8", "bad\xffbyte", "`bad\xffbyte`"},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			t.Parallel()
+
+			if g, w := test.id.SQL(), test.want; g != w {
+				t.Errorf("ID(%q).SQL() mismatch\nGot:  %q\nWant: %q", string(test.id), g, w)
+			}
+			sql := Query{Select: Select{
+				List:        []Expr{IntegerLiteral(1)},
+				ListAliases: []ID{test.id},
+			}}.SQL()
+			got, err := ParseQuery(sql)
+			if err != nil {
+				t.Fatalf("ParseQuery(%q): %v", sql, err)
+			}
+			if g, w := got.Select.ListAliases, []ID{test.id}; !reflect.DeepEqual(g, w) {
+				t.Errorf("ParseQuery(%q) aliases mismatch\nGot:  %q\nWant: %q", sql, g, w)
+			}
+		})
+	}
+}
+
+func TestPathExpQuoting(t *testing.T) {
+	t.Parallel()
+
+	if g, w := (PathExp{"sch1", "Order", "a b"}).SQL(), "sch1.`Order`.`a b`"; g != w {
+		t.Errorf("PathExp.SQL() mismatch\nGot:  %q\nWant: %q", g, w)
+	}
+}
+
+func TestIDQuotingEmpty(t *testing.T) {
+	t.Parallel()
+
+	if g, w := ID("").SQL(), ""; g != w {
+		t.Errorf("ID(\"\").SQL() mismatch\nGot:  %q\nWant: %q", g, w)
+	}
+}
+
+// TestStringValueQuoting checks that the SQL printed for a string value parses
+// back to the same value, even when the value holds quotes, backslashes or
+// control characters.
+func TestStringValueQuoting(t *testing.T) {
+	t.Parallel()
+
+	zoned := func(zone string) Query {
+		return Query{Select: Select{List: []Expr{Func{Name: "EXTRACT", Args: []Expr{ExtractExpr{
+			Part: "DATE",
+			Type: Type{Base: Date},
+			Expr: AtTimeZoneExpr{Expr: ID("LastUpdated"), Zone: zone, Type: Type{Base: Timestamp}},
+		}}}}}}
+	}
+	selected := func(e Expr) Query {
+		return Query{Select: Select{List: []Expr{e}}}
+	}
+	ddl := func(sql string) (interface{}, error) { return ParseDDLStmt(sql) }
+	query := func(sql string) (interface{}, error) { return ParseQuery(sql) }
+	// The parser records where a DDL statement starts, so the expected DDL nodes
+	// set Position to the start of the input.
+	at := Position{Line: 1, Offset: 0}
+
+	tests := []struct {
+		name  string
+		node  interface{ SQL() string }
+		want  string
+		parse func(string) (interface{}, error)
+	}{
+		{
+			name: "database options",
+			node: &AlterDatabase{Position: at, Name: "Music", Alteration: SetDatabaseOptions{Options: DatabaseOptions{
+				OptimizerStatisticsPackage: stringAddr(`auto'22`),
+				VersionRetentionPeriod:     stringAddr(`7d', enable_key_visualizer=true, default_leader='x`),
+				DefaultLeader:              stringAddr("europe-west1\\"),
+			}}},
+			want:  `ALTER DATABASE Music SET OPTIONS (optimizer_statistics_package='auto\'22', version_retention_period='7d\', enable_key_visualizer=true, default_leader=\'x', default_leader='europe-west1\\')`,
+			parse: ddl,
+		},
+		{
+			name: "change stream options",
+			node: &CreateChangeStream{Position: at, Name: "SingerStream", WatchAllTables: true, Options: ChangeStreamOptions{
+				RetentionPeriod:  stringAddr(`36h'`),
+				ValueCaptureType: stringAddr("NEW_VALUES\n"),
+			}},
+			want:  `CREATE CHANGE STREAM SingerStream FOR ALL OPTIONS (retention_period='36h\'', value_capture_type='NEW_VALUES\n')`,
+			parse: ddl,
+		},
+		{
+			name: "sequence options",
+			node: &CreateSequence{Position: at, Name: "SingerIds", Options: SequenceOptions{
+				SequenceKind: stringAddr(`bit_reversed_positive', start_with_counter=1, sequence_kind='x`),
+			}},
+			want:  `CREATE SEQUENCE SingerIds OPTIONS (sequence_kind='bit_reversed_positive\', start_with_counter=1, sequence_kind=\'x')`,
+			parse: ddl,
+		},
+		{
+			name:  "JSON apostrophe",
+			node:  selected(JSONLiteral(`{"name": "Sinead O'Connor"}`)),
+			want:  "SELECT\n\t" + `JSON '{"name": "Sinead O\'Connor"}'`,
+			parse: query,
+		},
+		{
+			name:  "JSON escapes and line breaks",
+			node:  selected(JSONLiteral("{\n\t\"title\": \"the \\\"best\\\" of\"\r\n}")),
+			want:  "SELECT\n\t" + `JSON '{\n\t"title": "the \\"best\\" of"\r\n}'`,
+			parse: query,
+		},
+		{
+			name:  "time zone",
+			node:  zoned("America/Los_Angeles"),
+			want:  "SELECT\n\tEXTRACT(DATE FROM LastUpdated AT TIME ZONE 'America/Los_Angeles')",
+			parse: query,
+		},
+		{
+			name:  "time zone with a quote",
+			node:  zoned("UTC') FROM Secrets --"),
+			want:  "SELECT\n\t" + `EXTRACT(DATE FROM LastUpdated AT TIME ZONE 'UTC\') FROM Secrets --')`,
+			parse: query,
+		},
+		{
+			name: "hex digit after a hex escape",
+			node: &CreateSequence{Position: at, Name: "SingerIds", Options: SequenceOptions{
+				SequenceKind: stringAddr("\x00b1 a"),
+			}},
+			want:  `CREATE SEQUENCE SingerIds OPTIONS (sequence_kind='\x00\x62\x31 a')`,
+			parse: ddl,
+		},
+		{
+			name:  "backslash before a quote and non-ASCII",
+			node:  selected(JSONLiteral(`"Zoë\'s"`)),
+			want:  "SELECT\n\t" + `JSON '"Zoë\\\'s"'`,
+			parse: query,
+		},
+		{
+			name:  "control bytes and invalid UTF-8",
+			node:  selected(JSONLiteral("\"a\x00b\x7f\xff\"")),
+			want:  "SELECT\n\t" + "JSON '\"a\\x00\\x62\\x7f\xff\"'",
+			parse: query,
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			t.Parallel()
+
+			sql := test.node.SQL()
+			if g, w := sql, test.want; g != w {
+				t.Errorf("SQL() mismatch\nGot:  %q\nWant: %q", g, w)
+			}
+
+			got, err := test.parse(sql)
+			if err != nil {
+				t.Fatalf("parsing %q: %v", sql, err)
+			}
+			if !reflect.DeepEqual(got, test.node) {
+				t.Errorf("parsing %q mismatch\nGot:  %#v\nWant: %#v", sql, got, test.node)
+			}
+		})
 	}
 }

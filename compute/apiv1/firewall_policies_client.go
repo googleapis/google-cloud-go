@@ -205,7 +205,7 @@ type internalFirewallPoliciesClient interface {
 //
 // The FirewallPolicies API.
 //
-// This client uses FirewallPolicies version 2026-09-01.
+// This client uses FirewallPolicies version 2026-11-01.
 type FirewallPoliciesClient struct {
 	// The internal transport-dependent client.
 	internalClient internalFirewallPoliciesClient
@@ -371,11 +371,11 @@ func NewFirewallPoliciesRESTClient(ctx context.Context, opts ...option.ClientOpt
 		return nil, err
 	}
 
-	callOpts := defaultFirewallPoliciesRESTCallOptions()
+	client := FirewallPoliciesClient{CallOptions: defaultFirewallPoliciesRESTCallOptions()}
 	c := &firewallPoliciesRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -392,24 +392,24 @@ func NewFirewallPoliciesRESTClient(ctx context.Context, opts ...option.ClientOpt
 			}),
 		)
 
-		callOpts.AddAssociation = append(callOpts.AddAssociation, gax.WithClientMetrics(metrics))
-		callOpts.AddRule = append(callOpts.AddRule, gax.WithClientMetrics(metrics))
-		callOpts.CloneRules = append(callOpts.CloneRules, gax.WithClientMetrics(metrics))
-		callOpts.Delete = append(callOpts.Delete, gax.WithClientMetrics(metrics))
-		callOpts.Get = append(callOpts.Get, gax.WithClientMetrics(metrics))
-		callOpts.GetAssociation = append(callOpts.GetAssociation, gax.WithClientMetrics(metrics))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.GetRule = append(callOpts.GetRule, gax.WithClientMetrics(metrics))
-		callOpts.Insert = append(callOpts.Insert, gax.WithClientMetrics(metrics))
-		callOpts.List = append(callOpts.List, gax.WithClientMetrics(metrics))
-		callOpts.ListAssociations = append(callOpts.ListAssociations, gax.WithClientMetrics(metrics))
-		callOpts.Move = append(callOpts.Move, gax.WithClientMetrics(metrics))
-		callOpts.Patch = append(callOpts.Patch, gax.WithClientMetrics(metrics))
-		callOpts.PatchRule = append(callOpts.PatchRule, gax.WithClientMetrics(metrics))
-		callOpts.RemoveAssociation = append(callOpts.RemoveAssociation, gax.WithClientMetrics(metrics))
-		callOpts.RemoveRule = append(callOpts.RemoveRule, gax.WithClientMetrics(metrics))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientMetrics(metrics))
+		client.CallOptions.AddAssociation = append(client.CallOptions.AddAssociation, gax.WithClientMetrics(metrics))
+		client.CallOptions.AddRule = append(client.CallOptions.AddRule, gax.WithClientMetrics(metrics))
+		client.CallOptions.CloneRules = append(client.CallOptions.CloneRules, gax.WithClientMetrics(metrics))
+		client.CallOptions.Delete = append(client.CallOptions.Delete, gax.WithClientMetrics(metrics))
+		client.CallOptions.Get = append(client.CallOptions.Get, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetAssociation = append(client.CallOptions.GetAssociation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetRule = append(client.CallOptions.GetRule, gax.WithClientMetrics(metrics))
+		client.CallOptions.Insert = append(client.CallOptions.Insert, gax.WithClientMetrics(metrics))
+		client.CallOptions.List = append(client.CallOptions.List, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListAssociations = append(client.CallOptions.ListAssociations, gax.WithClientMetrics(metrics))
+		client.CallOptions.Move = append(client.CallOptions.Move, gax.WithClientMetrics(metrics))
+		client.CallOptions.Patch = append(client.CallOptions.Patch, gax.WithClientMetrics(metrics))
+		client.CallOptions.PatchRule = append(client.CallOptions.PatchRule, gax.WithClientMetrics(metrics))
+		client.CallOptions.RemoveAssociation = append(client.CallOptions.RemoveAssociation, gax.WithClientMetrics(metrics))
+		client.CallOptions.RemoveRule = append(client.CallOptions.RemoveRule, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -422,24 +422,24 @@ func NewFirewallPoliciesRESTClient(ctx context.Context, opts ...option.ClientOpt
 			}),
 		)
 
-		callOpts.AddAssociation = append(callOpts.AddAssociation, gax.WithClientTracing(tracing))
-		callOpts.AddRule = append(callOpts.AddRule, gax.WithClientTracing(tracing))
-		callOpts.CloneRules = append(callOpts.CloneRules, gax.WithClientTracing(tracing))
-		callOpts.Delete = append(callOpts.Delete, gax.WithClientTracing(tracing))
-		callOpts.Get = append(callOpts.Get, gax.WithClientTracing(tracing))
-		callOpts.GetAssociation = append(callOpts.GetAssociation, gax.WithClientTracing(tracing))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.GetRule = append(callOpts.GetRule, gax.WithClientTracing(tracing))
-		callOpts.Insert = append(callOpts.Insert, gax.WithClientTracing(tracing))
-		callOpts.List = append(callOpts.List, gax.WithClientTracing(tracing))
-		callOpts.ListAssociations = append(callOpts.ListAssociations, gax.WithClientTracing(tracing))
-		callOpts.Move = append(callOpts.Move, gax.WithClientTracing(tracing))
-		callOpts.Patch = append(callOpts.Patch, gax.WithClientTracing(tracing))
-		callOpts.PatchRule = append(callOpts.PatchRule, gax.WithClientTracing(tracing))
-		callOpts.RemoveAssociation = append(callOpts.RemoveAssociation, gax.WithClientTracing(tracing))
-		callOpts.RemoveRule = append(callOpts.RemoveRule, gax.WithClientTracing(tracing))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientTracing(tracing))
+		client.CallOptions.AddAssociation = append(client.CallOptions.AddAssociation, gax.WithClientTracing(tracing))
+		client.CallOptions.AddRule = append(client.CallOptions.AddRule, gax.WithClientTracing(tracing))
+		client.CallOptions.CloneRules = append(client.CallOptions.CloneRules, gax.WithClientTracing(tracing))
+		client.CallOptions.Delete = append(client.CallOptions.Delete, gax.WithClientTracing(tracing))
+		client.CallOptions.Get = append(client.CallOptions.Get, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAssociation = append(client.CallOptions.GetAssociation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.GetRule = append(client.CallOptions.GetRule, gax.WithClientTracing(tracing))
+		client.CallOptions.Insert = append(client.CallOptions.Insert, gax.WithClientTracing(tracing))
+		client.CallOptions.List = append(client.CallOptions.List, gax.WithClientTracing(tracing))
+		client.CallOptions.ListAssociations = append(client.CallOptions.ListAssociations, gax.WithClientTracing(tracing))
+		client.CallOptions.Move = append(client.CallOptions.Move, gax.WithClientTracing(tracing))
+		client.CallOptions.Patch = append(client.CallOptions.Patch, gax.WithClientTracing(tracing))
+		client.CallOptions.PatchRule = append(client.CallOptions.PatchRule, gax.WithClientTracing(tracing))
+		client.CallOptions.RemoveAssociation = append(client.CallOptions.RemoveAssociation, gax.WithClientTracing(tracing))
+		client.CallOptions.RemoveRule = append(client.CallOptions.RemoveRule, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -453,29 +453,30 @@ func NewFirewallPoliciesRESTClient(ctx context.Context, opts ...option.ClientOpt
 			}),
 		)
 
-		callOpts.AddAssociation = append(callOpts.AddAssociation, gax.WithClientLogging(logging))
-		callOpts.AddRule = append(callOpts.AddRule, gax.WithClientLogging(logging))
-		callOpts.CloneRules = append(callOpts.CloneRules, gax.WithClientLogging(logging))
-		callOpts.Delete = append(callOpts.Delete, gax.WithClientLogging(logging))
-		callOpts.Get = append(callOpts.Get, gax.WithClientLogging(logging))
-		callOpts.GetAssociation = append(callOpts.GetAssociation, gax.WithClientLogging(logging))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.GetRule = append(callOpts.GetRule, gax.WithClientLogging(logging))
-		callOpts.Insert = append(callOpts.Insert, gax.WithClientLogging(logging))
-		callOpts.List = append(callOpts.List, gax.WithClientLogging(logging))
-		callOpts.ListAssociations = append(callOpts.ListAssociations, gax.WithClientLogging(logging))
-		callOpts.Move = append(callOpts.Move, gax.WithClientLogging(logging))
-		callOpts.Patch = append(callOpts.Patch, gax.WithClientLogging(logging))
-		callOpts.PatchRule = append(callOpts.PatchRule, gax.WithClientLogging(logging))
-		callOpts.RemoveAssociation = append(callOpts.RemoveAssociation, gax.WithClientLogging(logging))
-		callOpts.RemoveRule = append(callOpts.RemoveRule, gax.WithClientLogging(logging))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientLogging(logging))
+		client.CallOptions.AddAssociation = append(client.CallOptions.AddAssociation, gax.WithClientLogging(logging))
+		client.CallOptions.AddRule = append(client.CallOptions.AddRule, gax.WithClientLogging(logging))
+		client.CallOptions.CloneRules = append(client.CallOptions.CloneRules, gax.WithClientLogging(logging))
+		client.CallOptions.Delete = append(client.CallOptions.Delete, gax.WithClientLogging(logging))
+		client.CallOptions.Get = append(client.CallOptions.Get, gax.WithClientLogging(logging))
+		client.CallOptions.GetAssociation = append(client.CallOptions.GetAssociation, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.GetRule = append(client.CallOptions.GetRule, gax.WithClientLogging(logging))
+		client.CallOptions.Insert = append(client.CallOptions.Insert, gax.WithClientLogging(logging))
+		client.CallOptions.List = append(client.CallOptions.List, gax.WithClientLogging(logging))
+		client.CallOptions.ListAssociations = append(client.CallOptions.ListAssociations, gax.WithClientLogging(logging))
+		client.CallOptions.Move = append(client.CallOptions.Move, gax.WithClientLogging(logging))
+		client.CallOptions.Patch = append(client.CallOptions.Patch, gax.WithClientLogging(logging))
+		client.CallOptions.PatchRule = append(client.CallOptions.PatchRule, gax.WithClientLogging(logging))
+		client.CallOptions.RemoveAssociation = append(client.CallOptions.RemoveAssociation, gax.WithClientLogging(logging))
+		client.CallOptions.RemoveRule = append(client.CallOptions.RemoveRule, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
 	}
 
 	o := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opC, err := NewGlobalOrganizationOperationsRESTClient(ctx, o...)
 	if err != nil {
@@ -483,7 +484,8 @@ func NewFirewallPoliciesRESTClient(ctx context.Context, opts ...option.ClientOpt
 	}
 	c.operationClient = opC
 
-	return &FirewallPoliciesClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultFirewallPoliciesRESTClientOptions() []option.ClientOption {
@@ -506,7 +508,7 @@ func (c *firewallPoliciesRESTClient) setGoogleClientInfo(keyval ...string) {
 	kv = append(kv, "gapic", getVersionClient(), "gax", gax.Version, "rest", "UNKNOWN", "pb", protoVersion)
 	c.xGoogHeaders = []string{
 		"x-goog-api-client", gax.XGoogHeader(kv...),
-		"x-goog-api-version", "2026-09-01",
+		"x-goog-api-version", "2026-11-01",
 	}
 }
 
@@ -1127,6 +1129,11 @@ func (c *firewallPoliciesRESTClient) Insert(ctx context.Context, req *computepb.
 // List lists all the policies that have been configured for the specified
 // folder or organization.
 func (c *firewallPoliciesRESTClient) List(ctx context.Context, req *computepb.ListFirewallPoliciesRequest, opts ...gax.CallOption) *FirewallPolicyIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.compute.v1.FirewallPolicies/List")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/compute/v1/locations/global/firewallPolicies")
+	}
+	opts = append((*c.CallOptions).List[0:len((*c.CallOptions).List):len((*c.CallOptions).List)], opts...)
 	it := &FirewallPolicyIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1176,6 +1183,7 @@ func (c *firewallPoliciesRESTClient) List(ctx context.Context, req *computepb.Li
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "List")

@@ -1284,7 +1284,11 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -1367,11 +1371,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -1388,60 +1392,60 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.ListAuthorizationPolicies = append(callOpts.ListAuthorizationPolicies, gax.WithClientMetrics(metrics))
-		callOpts.GetAuthorizationPolicy = append(callOpts.GetAuthorizationPolicy, gax.WithClientMetrics(metrics))
-		callOpts.CreateAuthorizationPolicy = append(callOpts.CreateAuthorizationPolicy, gax.WithClientMetrics(metrics))
-		callOpts.UpdateAuthorizationPolicy = append(callOpts.UpdateAuthorizationPolicy, gax.WithClientMetrics(metrics))
-		callOpts.DeleteAuthorizationPolicy = append(callOpts.DeleteAuthorizationPolicy, gax.WithClientMetrics(metrics))
-		callOpts.ListBackendAuthenticationConfigs = append(callOpts.ListBackendAuthenticationConfigs, gax.WithClientMetrics(metrics))
-		callOpts.GetBackendAuthenticationConfig = append(callOpts.GetBackendAuthenticationConfig, gax.WithClientMetrics(metrics))
-		callOpts.CreateBackendAuthenticationConfig = append(callOpts.CreateBackendAuthenticationConfig, gax.WithClientMetrics(metrics))
-		callOpts.UpdateBackendAuthenticationConfig = append(callOpts.UpdateBackendAuthenticationConfig, gax.WithClientMetrics(metrics))
-		callOpts.DeleteBackendAuthenticationConfig = append(callOpts.DeleteBackendAuthenticationConfig, gax.WithClientMetrics(metrics))
-		callOpts.ListServerTlsPolicies = append(callOpts.ListServerTlsPolicies, gax.WithClientMetrics(metrics))
-		callOpts.GetServerTlsPolicy = append(callOpts.GetServerTlsPolicy, gax.WithClientMetrics(metrics))
-		callOpts.CreateServerTlsPolicy = append(callOpts.CreateServerTlsPolicy, gax.WithClientMetrics(metrics))
-		callOpts.UpdateServerTlsPolicy = append(callOpts.UpdateServerTlsPolicy, gax.WithClientMetrics(metrics))
-		callOpts.DeleteServerTlsPolicy = append(callOpts.DeleteServerTlsPolicy, gax.WithClientMetrics(metrics))
-		callOpts.ListClientTlsPolicies = append(callOpts.ListClientTlsPolicies, gax.WithClientMetrics(metrics))
-		callOpts.GetClientTlsPolicy = append(callOpts.GetClientTlsPolicy, gax.WithClientMetrics(metrics))
-		callOpts.CreateClientTlsPolicy = append(callOpts.CreateClientTlsPolicy, gax.WithClientMetrics(metrics))
-		callOpts.UpdateClientTlsPolicy = append(callOpts.UpdateClientTlsPolicy, gax.WithClientMetrics(metrics))
-		callOpts.DeleteClientTlsPolicy = append(callOpts.DeleteClientTlsPolicy, gax.WithClientMetrics(metrics))
-		callOpts.ListGatewaySecurityPolicies = append(callOpts.ListGatewaySecurityPolicies, gax.WithClientMetrics(metrics))
-		callOpts.GetGatewaySecurityPolicy = append(callOpts.GetGatewaySecurityPolicy, gax.WithClientMetrics(metrics))
-		callOpts.CreateGatewaySecurityPolicy = append(callOpts.CreateGatewaySecurityPolicy, gax.WithClientMetrics(metrics))
-		callOpts.UpdateGatewaySecurityPolicy = append(callOpts.UpdateGatewaySecurityPolicy, gax.WithClientMetrics(metrics))
-		callOpts.DeleteGatewaySecurityPolicy = append(callOpts.DeleteGatewaySecurityPolicy, gax.WithClientMetrics(metrics))
-		callOpts.ListGatewaySecurityPolicyRules = append(callOpts.ListGatewaySecurityPolicyRules, gax.WithClientMetrics(metrics))
-		callOpts.GetGatewaySecurityPolicyRule = append(callOpts.GetGatewaySecurityPolicyRule, gax.WithClientMetrics(metrics))
-		callOpts.CreateGatewaySecurityPolicyRule = append(callOpts.CreateGatewaySecurityPolicyRule, gax.WithClientMetrics(metrics))
-		callOpts.UpdateGatewaySecurityPolicyRule = append(callOpts.UpdateGatewaySecurityPolicyRule, gax.WithClientMetrics(metrics))
-		callOpts.DeleteGatewaySecurityPolicyRule = append(callOpts.DeleteGatewaySecurityPolicyRule, gax.WithClientMetrics(metrics))
-		callOpts.ListUrlLists = append(callOpts.ListUrlLists, gax.WithClientMetrics(metrics))
-		callOpts.GetUrlList = append(callOpts.GetUrlList, gax.WithClientMetrics(metrics))
-		callOpts.CreateUrlList = append(callOpts.CreateUrlList, gax.WithClientMetrics(metrics))
-		callOpts.UpdateUrlList = append(callOpts.UpdateUrlList, gax.WithClientMetrics(metrics))
-		callOpts.DeleteUrlList = append(callOpts.DeleteUrlList, gax.WithClientMetrics(metrics))
-		callOpts.ListTlsInspectionPolicies = append(callOpts.ListTlsInspectionPolicies, gax.WithClientMetrics(metrics))
-		callOpts.GetTlsInspectionPolicy = append(callOpts.GetTlsInspectionPolicy, gax.WithClientMetrics(metrics))
-		callOpts.CreateTlsInspectionPolicy = append(callOpts.CreateTlsInspectionPolicy, gax.WithClientMetrics(metrics))
-		callOpts.UpdateTlsInspectionPolicy = append(callOpts.UpdateTlsInspectionPolicy, gax.WithClientMetrics(metrics))
-		callOpts.DeleteTlsInspectionPolicy = append(callOpts.DeleteTlsInspectionPolicy, gax.WithClientMetrics(metrics))
-		callOpts.ListAuthzPolicies = append(callOpts.ListAuthzPolicies, gax.WithClientMetrics(metrics))
-		callOpts.GetAuthzPolicy = append(callOpts.GetAuthzPolicy, gax.WithClientMetrics(metrics))
-		callOpts.CreateAuthzPolicy = append(callOpts.CreateAuthzPolicy, gax.WithClientMetrics(metrics))
-		callOpts.UpdateAuthzPolicy = append(callOpts.UpdateAuthzPolicy, gax.WithClientMetrics(metrics))
-		callOpts.DeleteAuthzPolicy = append(callOpts.DeleteAuthzPolicy, gax.WithClientMetrics(metrics))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientMetrics(metrics))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientMetrics(metrics))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientMetrics(metrics))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientMetrics(metrics))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListAuthorizationPolicies = append(client.CallOptions.ListAuthorizationPolicies, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetAuthorizationPolicy = append(client.CallOptions.GetAuthorizationPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateAuthorizationPolicy = append(client.CallOptions.CreateAuthorizationPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateAuthorizationPolicy = append(client.CallOptions.UpdateAuthorizationPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteAuthorizationPolicy = append(client.CallOptions.DeleteAuthorizationPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListBackendAuthenticationConfigs = append(client.CallOptions.ListBackendAuthenticationConfigs, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetBackendAuthenticationConfig = append(client.CallOptions.GetBackendAuthenticationConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateBackendAuthenticationConfig = append(client.CallOptions.CreateBackendAuthenticationConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateBackendAuthenticationConfig = append(client.CallOptions.UpdateBackendAuthenticationConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteBackendAuthenticationConfig = append(client.CallOptions.DeleteBackendAuthenticationConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListServerTlsPolicies = append(client.CallOptions.ListServerTlsPolicies, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetServerTlsPolicy = append(client.CallOptions.GetServerTlsPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateServerTlsPolicy = append(client.CallOptions.CreateServerTlsPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateServerTlsPolicy = append(client.CallOptions.UpdateServerTlsPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteServerTlsPolicy = append(client.CallOptions.DeleteServerTlsPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListClientTlsPolicies = append(client.CallOptions.ListClientTlsPolicies, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetClientTlsPolicy = append(client.CallOptions.GetClientTlsPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateClientTlsPolicy = append(client.CallOptions.CreateClientTlsPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateClientTlsPolicy = append(client.CallOptions.UpdateClientTlsPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteClientTlsPolicy = append(client.CallOptions.DeleteClientTlsPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListGatewaySecurityPolicies = append(client.CallOptions.ListGatewaySecurityPolicies, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetGatewaySecurityPolicy = append(client.CallOptions.GetGatewaySecurityPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateGatewaySecurityPolicy = append(client.CallOptions.CreateGatewaySecurityPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateGatewaySecurityPolicy = append(client.CallOptions.UpdateGatewaySecurityPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteGatewaySecurityPolicy = append(client.CallOptions.DeleteGatewaySecurityPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListGatewaySecurityPolicyRules = append(client.CallOptions.ListGatewaySecurityPolicyRules, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetGatewaySecurityPolicyRule = append(client.CallOptions.GetGatewaySecurityPolicyRule, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateGatewaySecurityPolicyRule = append(client.CallOptions.CreateGatewaySecurityPolicyRule, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateGatewaySecurityPolicyRule = append(client.CallOptions.UpdateGatewaySecurityPolicyRule, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteGatewaySecurityPolicyRule = append(client.CallOptions.DeleteGatewaySecurityPolicyRule, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListUrlLists = append(client.CallOptions.ListUrlLists, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetUrlList = append(client.CallOptions.GetUrlList, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateUrlList = append(client.CallOptions.CreateUrlList, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateUrlList = append(client.CallOptions.UpdateUrlList, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteUrlList = append(client.CallOptions.DeleteUrlList, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListTlsInspectionPolicies = append(client.CallOptions.ListTlsInspectionPolicies, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetTlsInspectionPolicy = append(client.CallOptions.GetTlsInspectionPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateTlsInspectionPolicy = append(client.CallOptions.CreateTlsInspectionPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateTlsInspectionPolicy = append(client.CallOptions.UpdateTlsInspectionPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteTlsInspectionPolicy = append(client.CallOptions.DeleteTlsInspectionPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListAuthzPolicies = append(client.CallOptions.ListAuthzPolicies, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetAuthzPolicy = append(client.CallOptions.GetAuthzPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateAuthzPolicy = append(client.CallOptions.CreateAuthzPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateAuthzPolicy = append(client.CallOptions.UpdateAuthzPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteAuthzPolicy = append(client.CallOptions.DeleteAuthzPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -1454,60 +1458,60 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.ListAuthorizationPolicies = append(callOpts.ListAuthorizationPolicies, gax.WithClientTracing(tracing))
-		callOpts.GetAuthorizationPolicy = append(callOpts.GetAuthorizationPolicy, gax.WithClientTracing(tracing))
-		callOpts.CreateAuthorizationPolicy = append(callOpts.CreateAuthorizationPolicy, gax.WithClientTracing(tracing))
-		callOpts.UpdateAuthorizationPolicy = append(callOpts.UpdateAuthorizationPolicy, gax.WithClientTracing(tracing))
-		callOpts.DeleteAuthorizationPolicy = append(callOpts.DeleteAuthorizationPolicy, gax.WithClientTracing(tracing))
-		callOpts.ListBackendAuthenticationConfigs = append(callOpts.ListBackendAuthenticationConfigs, gax.WithClientTracing(tracing))
-		callOpts.GetBackendAuthenticationConfig = append(callOpts.GetBackendAuthenticationConfig, gax.WithClientTracing(tracing))
-		callOpts.CreateBackendAuthenticationConfig = append(callOpts.CreateBackendAuthenticationConfig, gax.WithClientTracing(tracing))
-		callOpts.UpdateBackendAuthenticationConfig = append(callOpts.UpdateBackendAuthenticationConfig, gax.WithClientTracing(tracing))
-		callOpts.DeleteBackendAuthenticationConfig = append(callOpts.DeleteBackendAuthenticationConfig, gax.WithClientTracing(tracing))
-		callOpts.ListServerTlsPolicies = append(callOpts.ListServerTlsPolicies, gax.WithClientTracing(tracing))
-		callOpts.GetServerTlsPolicy = append(callOpts.GetServerTlsPolicy, gax.WithClientTracing(tracing))
-		callOpts.CreateServerTlsPolicy = append(callOpts.CreateServerTlsPolicy, gax.WithClientTracing(tracing))
-		callOpts.UpdateServerTlsPolicy = append(callOpts.UpdateServerTlsPolicy, gax.WithClientTracing(tracing))
-		callOpts.DeleteServerTlsPolicy = append(callOpts.DeleteServerTlsPolicy, gax.WithClientTracing(tracing))
-		callOpts.ListClientTlsPolicies = append(callOpts.ListClientTlsPolicies, gax.WithClientTracing(tracing))
-		callOpts.GetClientTlsPolicy = append(callOpts.GetClientTlsPolicy, gax.WithClientTracing(tracing))
-		callOpts.CreateClientTlsPolicy = append(callOpts.CreateClientTlsPolicy, gax.WithClientTracing(tracing))
-		callOpts.UpdateClientTlsPolicy = append(callOpts.UpdateClientTlsPolicy, gax.WithClientTracing(tracing))
-		callOpts.DeleteClientTlsPolicy = append(callOpts.DeleteClientTlsPolicy, gax.WithClientTracing(tracing))
-		callOpts.ListGatewaySecurityPolicies = append(callOpts.ListGatewaySecurityPolicies, gax.WithClientTracing(tracing))
-		callOpts.GetGatewaySecurityPolicy = append(callOpts.GetGatewaySecurityPolicy, gax.WithClientTracing(tracing))
-		callOpts.CreateGatewaySecurityPolicy = append(callOpts.CreateGatewaySecurityPolicy, gax.WithClientTracing(tracing))
-		callOpts.UpdateGatewaySecurityPolicy = append(callOpts.UpdateGatewaySecurityPolicy, gax.WithClientTracing(tracing))
-		callOpts.DeleteGatewaySecurityPolicy = append(callOpts.DeleteGatewaySecurityPolicy, gax.WithClientTracing(tracing))
-		callOpts.ListGatewaySecurityPolicyRules = append(callOpts.ListGatewaySecurityPolicyRules, gax.WithClientTracing(tracing))
-		callOpts.GetGatewaySecurityPolicyRule = append(callOpts.GetGatewaySecurityPolicyRule, gax.WithClientTracing(tracing))
-		callOpts.CreateGatewaySecurityPolicyRule = append(callOpts.CreateGatewaySecurityPolicyRule, gax.WithClientTracing(tracing))
-		callOpts.UpdateGatewaySecurityPolicyRule = append(callOpts.UpdateGatewaySecurityPolicyRule, gax.WithClientTracing(tracing))
-		callOpts.DeleteGatewaySecurityPolicyRule = append(callOpts.DeleteGatewaySecurityPolicyRule, gax.WithClientTracing(tracing))
-		callOpts.ListUrlLists = append(callOpts.ListUrlLists, gax.WithClientTracing(tracing))
-		callOpts.GetUrlList = append(callOpts.GetUrlList, gax.WithClientTracing(tracing))
-		callOpts.CreateUrlList = append(callOpts.CreateUrlList, gax.WithClientTracing(tracing))
-		callOpts.UpdateUrlList = append(callOpts.UpdateUrlList, gax.WithClientTracing(tracing))
-		callOpts.DeleteUrlList = append(callOpts.DeleteUrlList, gax.WithClientTracing(tracing))
-		callOpts.ListTlsInspectionPolicies = append(callOpts.ListTlsInspectionPolicies, gax.WithClientTracing(tracing))
-		callOpts.GetTlsInspectionPolicy = append(callOpts.GetTlsInspectionPolicy, gax.WithClientTracing(tracing))
-		callOpts.CreateTlsInspectionPolicy = append(callOpts.CreateTlsInspectionPolicy, gax.WithClientTracing(tracing))
-		callOpts.UpdateTlsInspectionPolicy = append(callOpts.UpdateTlsInspectionPolicy, gax.WithClientTracing(tracing))
-		callOpts.DeleteTlsInspectionPolicy = append(callOpts.DeleteTlsInspectionPolicy, gax.WithClientTracing(tracing))
-		callOpts.ListAuthzPolicies = append(callOpts.ListAuthzPolicies, gax.WithClientTracing(tracing))
-		callOpts.GetAuthzPolicy = append(callOpts.GetAuthzPolicy, gax.WithClientTracing(tracing))
-		callOpts.CreateAuthzPolicy = append(callOpts.CreateAuthzPolicy, gax.WithClientTracing(tracing))
-		callOpts.UpdateAuthzPolicy = append(callOpts.UpdateAuthzPolicy, gax.WithClientTracing(tracing))
-		callOpts.DeleteAuthzPolicy = append(callOpts.DeleteAuthzPolicy, gax.WithClientTracing(tracing))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientTracing(tracing))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientTracing(tracing))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientTracing(tracing))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientTracing(tracing))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.ListAuthorizationPolicies = append(client.CallOptions.ListAuthorizationPolicies, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAuthorizationPolicy = append(client.CallOptions.GetAuthorizationPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateAuthorizationPolicy = append(client.CallOptions.CreateAuthorizationPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateAuthorizationPolicy = append(client.CallOptions.UpdateAuthorizationPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteAuthorizationPolicy = append(client.CallOptions.DeleteAuthorizationPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.ListBackendAuthenticationConfigs = append(client.CallOptions.ListBackendAuthenticationConfigs, gax.WithClientTracing(tracing))
+		client.CallOptions.GetBackendAuthenticationConfig = append(client.CallOptions.GetBackendAuthenticationConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateBackendAuthenticationConfig = append(client.CallOptions.CreateBackendAuthenticationConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateBackendAuthenticationConfig = append(client.CallOptions.UpdateBackendAuthenticationConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteBackendAuthenticationConfig = append(client.CallOptions.DeleteBackendAuthenticationConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.ListServerTlsPolicies = append(client.CallOptions.ListServerTlsPolicies, gax.WithClientTracing(tracing))
+		client.CallOptions.GetServerTlsPolicy = append(client.CallOptions.GetServerTlsPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateServerTlsPolicy = append(client.CallOptions.CreateServerTlsPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateServerTlsPolicy = append(client.CallOptions.UpdateServerTlsPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteServerTlsPolicy = append(client.CallOptions.DeleteServerTlsPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.ListClientTlsPolicies = append(client.CallOptions.ListClientTlsPolicies, gax.WithClientTracing(tracing))
+		client.CallOptions.GetClientTlsPolicy = append(client.CallOptions.GetClientTlsPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateClientTlsPolicy = append(client.CallOptions.CreateClientTlsPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateClientTlsPolicy = append(client.CallOptions.UpdateClientTlsPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteClientTlsPolicy = append(client.CallOptions.DeleteClientTlsPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.ListGatewaySecurityPolicies = append(client.CallOptions.ListGatewaySecurityPolicies, gax.WithClientTracing(tracing))
+		client.CallOptions.GetGatewaySecurityPolicy = append(client.CallOptions.GetGatewaySecurityPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateGatewaySecurityPolicy = append(client.CallOptions.CreateGatewaySecurityPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateGatewaySecurityPolicy = append(client.CallOptions.UpdateGatewaySecurityPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteGatewaySecurityPolicy = append(client.CallOptions.DeleteGatewaySecurityPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.ListGatewaySecurityPolicyRules = append(client.CallOptions.ListGatewaySecurityPolicyRules, gax.WithClientTracing(tracing))
+		client.CallOptions.GetGatewaySecurityPolicyRule = append(client.CallOptions.GetGatewaySecurityPolicyRule, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateGatewaySecurityPolicyRule = append(client.CallOptions.CreateGatewaySecurityPolicyRule, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateGatewaySecurityPolicyRule = append(client.CallOptions.UpdateGatewaySecurityPolicyRule, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteGatewaySecurityPolicyRule = append(client.CallOptions.DeleteGatewaySecurityPolicyRule, gax.WithClientTracing(tracing))
+		client.CallOptions.ListUrlLists = append(client.CallOptions.ListUrlLists, gax.WithClientTracing(tracing))
+		client.CallOptions.GetUrlList = append(client.CallOptions.GetUrlList, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateUrlList = append(client.CallOptions.CreateUrlList, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateUrlList = append(client.CallOptions.UpdateUrlList, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteUrlList = append(client.CallOptions.DeleteUrlList, gax.WithClientTracing(tracing))
+		client.CallOptions.ListTlsInspectionPolicies = append(client.CallOptions.ListTlsInspectionPolicies, gax.WithClientTracing(tracing))
+		client.CallOptions.GetTlsInspectionPolicy = append(client.CallOptions.GetTlsInspectionPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateTlsInspectionPolicy = append(client.CallOptions.CreateTlsInspectionPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateTlsInspectionPolicy = append(client.CallOptions.UpdateTlsInspectionPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteTlsInspectionPolicy = append(client.CallOptions.DeleteTlsInspectionPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.ListAuthzPolicies = append(client.CallOptions.ListAuthzPolicies, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAuthzPolicy = append(client.CallOptions.GetAuthzPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateAuthzPolicy = append(client.CallOptions.CreateAuthzPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateAuthzPolicy = append(client.CallOptions.UpdateAuthzPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteAuthzPolicy = append(client.CallOptions.DeleteAuthzPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -1521,65 +1525,66 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.ListAuthorizationPolicies = append(callOpts.ListAuthorizationPolicies, gax.WithClientLogging(logging))
-		callOpts.GetAuthorizationPolicy = append(callOpts.GetAuthorizationPolicy, gax.WithClientLogging(logging))
-		callOpts.CreateAuthorizationPolicy = append(callOpts.CreateAuthorizationPolicy, gax.WithClientLogging(logging))
-		callOpts.UpdateAuthorizationPolicy = append(callOpts.UpdateAuthorizationPolicy, gax.WithClientLogging(logging))
-		callOpts.DeleteAuthorizationPolicy = append(callOpts.DeleteAuthorizationPolicy, gax.WithClientLogging(logging))
-		callOpts.ListBackendAuthenticationConfigs = append(callOpts.ListBackendAuthenticationConfigs, gax.WithClientLogging(logging))
-		callOpts.GetBackendAuthenticationConfig = append(callOpts.GetBackendAuthenticationConfig, gax.WithClientLogging(logging))
-		callOpts.CreateBackendAuthenticationConfig = append(callOpts.CreateBackendAuthenticationConfig, gax.WithClientLogging(logging))
-		callOpts.UpdateBackendAuthenticationConfig = append(callOpts.UpdateBackendAuthenticationConfig, gax.WithClientLogging(logging))
-		callOpts.DeleteBackendAuthenticationConfig = append(callOpts.DeleteBackendAuthenticationConfig, gax.WithClientLogging(logging))
-		callOpts.ListServerTlsPolicies = append(callOpts.ListServerTlsPolicies, gax.WithClientLogging(logging))
-		callOpts.GetServerTlsPolicy = append(callOpts.GetServerTlsPolicy, gax.WithClientLogging(logging))
-		callOpts.CreateServerTlsPolicy = append(callOpts.CreateServerTlsPolicy, gax.WithClientLogging(logging))
-		callOpts.UpdateServerTlsPolicy = append(callOpts.UpdateServerTlsPolicy, gax.WithClientLogging(logging))
-		callOpts.DeleteServerTlsPolicy = append(callOpts.DeleteServerTlsPolicy, gax.WithClientLogging(logging))
-		callOpts.ListClientTlsPolicies = append(callOpts.ListClientTlsPolicies, gax.WithClientLogging(logging))
-		callOpts.GetClientTlsPolicy = append(callOpts.GetClientTlsPolicy, gax.WithClientLogging(logging))
-		callOpts.CreateClientTlsPolicy = append(callOpts.CreateClientTlsPolicy, gax.WithClientLogging(logging))
-		callOpts.UpdateClientTlsPolicy = append(callOpts.UpdateClientTlsPolicy, gax.WithClientLogging(logging))
-		callOpts.DeleteClientTlsPolicy = append(callOpts.DeleteClientTlsPolicy, gax.WithClientLogging(logging))
-		callOpts.ListGatewaySecurityPolicies = append(callOpts.ListGatewaySecurityPolicies, gax.WithClientLogging(logging))
-		callOpts.GetGatewaySecurityPolicy = append(callOpts.GetGatewaySecurityPolicy, gax.WithClientLogging(logging))
-		callOpts.CreateGatewaySecurityPolicy = append(callOpts.CreateGatewaySecurityPolicy, gax.WithClientLogging(logging))
-		callOpts.UpdateGatewaySecurityPolicy = append(callOpts.UpdateGatewaySecurityPolicy, gax.WithClientLogging(logging))
-		callOpts.DeleteGatewaySecurityPolicy = append(callOpts.DeleteGatewaySecurityPolicy, gax.WithClientLogging(logging))
-		callOpts.ListGatewaySecurityPolicyRules = append(callOpts.ListGatewaySecurityPolicyRules, gax.WithClientLogging(logging))
-		callOpts.GetGatewaySecurityPolicyRule = append(callOpts.GetGatewaySecurityPolicyRule, gax.WithClientLogging(logging))
-		callOpts.CreateGatewaySecurityPolicyRule = append(callOpts.CreateGatewaySecurityPolicyRule, gax.WithClientLogging(logging))
-		callOpts.UpdateGatewaySecurityPolicyRule = append(callOpts.UpdateGatewaySecurityPolicyRule, gax.WithClientLogging(logging))
-		callOpts.DeleteGatewaySecurityPolicyRule = append(callOpts.DeleteGatewaySecurityPolicyRule, gax.WithClientLogging(logging))
-		callOpts.ListUrlLists = append(callOpts.ListUrlLists, gax.WithClientLogging(logging))
-		callOpts.GetUrlList = append(callOpts.GetUrlList, gax.WithClientLogging(logging))
-		callOpts.CreateUrlList = append(callOpts.CreateUrlList, gax.WithClientLogging(logging))
-		callOpts.UpdateUrlList = append(callOpts.UpdateUrlList, gax.WithClientLogging(logging))
-		callOpts.DeleteUrlList = append(callOpts.DeleteUrlList, gax.WithClientLogging(logging))
-		callOpts.ListTlsInspectionPolicies = append(callOpts.ListTlsInspectionPolicies, gax.WithClientLogging(logging))
-		callOpts.GetTlsInspectionPolicy = append(callOpts.GetTlsInspectionPolicy, gax.WithClientLogging(logging))
-		callOpts.CreateTlsInspectionPolicy = append(callOpts.CreateTlsInspectionPolicy, gax.WithClientLogging(logging))
-		callOpts.UpdateTlsInspectionPolicy = append(callOpts.UpdateTlsInspectionPolicy, gax.WithClientLogging(logging))
-		callOpts.DeleteTlsInspectionPolicy = append(callOpts.DeleteTlsInspectionPolicy, gax.WithClientLogging(logging))
-		callOpts.ListAuthzPolicies = append(callOpts.ListAuthzPolicies, gax.WithClientLogging(logging))
-		callOpts.GetAuthzPolicy = append(callOpts.GetAuthzPolicy, gax.WithClientLogging(logging))
-		callOpts.CreateAuthzPolicy = append(callOpts.CreateAuthzPolicy, gax.WithClientLogging(logging))
-		callOpts.UpdateAuthzPolicy = append(callOpts.UpdateAuthzPolicy, gax.WithClientLogging(logging))
-		callOpts.DeleteAuthzPolicy = append(callOpts.DeleteAuthzPolicy, gax.WithClientLogging(logging))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientLogging(logging))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientLogging(logging))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientLogging(logging))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientLogging(logging))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
+		client.CallOptions.ListAuthorizationPolicies = append(client.CallOptions.ListAuthorizationPolicies, gax.WithClientLogging(logging))
+		client.CallOptions.GetAuthorizationPolicy = append(client.CallOptions.GetAuthorizationPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.CreateAuthorizationPolicy = append(client.CallOptions.CreateAuthorizationPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateAuthorizationPolicy = append(client.CallOptions.UpdateAuthorizationPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteAuthorizationPolicy = append(client.CallOptions.DeleteAuthorizationPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.ListBackendAuthenticationConfigs = append(client.CallOptions.ListBackendAuthenticationConfigs, gax.WithClientLogging(logging))
+		client.CallOptions.GetBackendAuthenticationConfig = append(client.CallOptions.GetBackendAuthenticationConfig, gax.WithClientLogging(logging))
+		client.CallOptions.CreateBackendAuthenticationConfig = append(client.CallOptions.CreateBackendAuthenticationConfig, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateBackendAuthenticationConfig = append(client.CallOptions.UpdateBackendAuthenticationConfig, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteBackendAuthenticationConfig = append(client.CallOptions.DeleteBackendAuthenticationConfig, gax.WithClientLogging(logging))
+		client.CallOptions.ListServerTlsPolicies = append(client.CallOptions.ListServerTlsPolicies, gax.WithClientLogging(logging))
+		client.CallOptions.GetServerTlsPolicy = append(client.CallOptions.GetServerTlsPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.CreateServerTlsPolicy = append(client.CallOptions.CreateServerTlsPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateServerTlsPolicy = append(client.CallOptions.UpdateServerTlsPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteServerTlsPolicy = append(client.CallOptions.DeleteServerTlsPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.ListClientTlsPolicies = append(client.CallOptions.ListClientTlsPolicies, gax.WithClientLogging(logging))
+		client.CallOptions.GetClientTlsPolicy = append(client.CallOptions.GetClientTlsPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.CreateClientTlsPolicy = append(client.CallOptions.CreateClientTlsPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateClientTlsPolicy = append(client.CallOptions.UpdateClientTlsPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteClientTlsPolicy = append(client.CallOptions.DeleteClientTlsPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.ListGatewaySecurityPolicies = append(client.CallOptions.ListGatewaySecurityPolicies, gax.WithClientLogging(logging))
+		client.CallOptions.GetGatewaySecurityPolicy = append(client.CallOptions.GetGatewaySecurityPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.CreateGatewaySecurityPolicy = append(client.CallOptions.CreateGatewaySecurityPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateGatewaySecurityPolicy = append(client.CallOptions.UpdateGatewaySecurityPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteGatewaySecurityPolicy = append(client.CallOptions.DeleteGatewaySecurityPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.ListGatewaySecurityPolicyRules = append(client.CallOptions.ListGatewaySecurityPolicyRules, gax.WithClientLogging(logging))
+		client.CallOptions.GetGatewaySecurityPolicyRule = append(client.CallOptions.GetGatewaySecurityPolicyRule, gax.WithClientLogging(logging))
+		client.CallOptions.CreateGatewaySecurityPolicyRule = append(client.CallOptions.CreateGatewaySecurityPolicyRule, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateGatewaySecurityPolicyRule = append(client.CallOptions.UpdateGatewaySecurityPolicyRule, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteGatewaySecurityPolicyRule = append(client.CallOptions.DeleteGatewaySecurityPolicyRule, gax.WithClientLogging(logging))
+		client.CallOptions.ListUrlLists = append(client.CallOptions.ListUrlLists, gax.WithClientLogging(logging))
+		client.CallOptions.GetUrlList = append(client.CallOptions.GetUrlList, gax.WithClientLogging(logging))
+		client.CallOptions.CreateUrlList = append(client.CallOptions.CreateUrlList, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateUrlList = append(client.CallOptions.UpdateUrlList, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteUrlList = append(client.CallOptions.DeleteUrlList, gax.WithClientLogging(logging))
+		client.CallOptions.ListTlsInspectionPolicies = append(client.CallOptions.ListTlsInspectionPolicies, gax.WithClientLogging(logging))
+		client.CallOptions.GetTlsInspectionPolicy = append(client.CallOptions.GetTlsInspectionPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.CreateTlsInspectionPolicy = append(client.CallOptions.CreateTlsInspectionPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateTlsInspectionPolicy = append(client.CallOptions.UpdateTlsInspectionPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteTlsInspectionPolicy = append(client.CallOptions.DeleteTlsInspectionPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.ListAuthzPolicies = append(client.CallOptions.ListAuthzPolicies, gax.WithClientLogging(logging))
+		client.CallOptions.GetAuthzPolicy = append(client.CallOptions.GetAuthzPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.CreateAuthzPolicy = append(client.CallOptions.CreateAuthzPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateAuthzPolicy = append(client.CallOptions.UpdateAuthzPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteAuthzPolicy = append(client.CallOptions.DeleteAuthzPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -1587,7 +1592,8 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 	}
 	c.LROClient = &opClient
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRESTClientOptions() []option.ClientOption {
@@ -3225,6 +3231,11 @@ func (c *gRPCClient) ListOperations(ctx context.Context, req *longrunningpb.List
 
 // ListAuthorizationPolicies lists AuthorizationPolicies in a given project and location.
 func (c *restClient) ListAuthorizationPolicies(ctx context.Context, req *networksecuritypb.ListAuthorizationPoliciesRequest, opts ...gax.CallOption) *AuthorizationPolicyIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.NetworkSecurity/ListAuthorizationPolicies")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/authorizationPolicies")
+	}
+	opts = append((*c.CallOptions).ListAuthorizationPolicies[0:len((*c.CallOptions).ListAuthorizationPolicies):len((*c.CallOptions).ListAuthorizationPolicies)], opts...)
 	it := &AuthorizationPolicyIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3261,7 +3272,10 @@ func (c *restClient) ListAuthorizationPolicies(ctx context.Context, req *network
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3271,6 +3285,7 @@ func (c *restClient) ListAuthorizationPolicies(ctx context.Context, req *network
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListAuthorizationPolicies")
@@ -3401,6 +3416,7 @@ func (c *restClient) CreateAuthorizationPolicy(ctx context.Context, req *network
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.NetworkSecurity/CreateAuthorizationPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/authorizationPolicies")
 	}
+	opts = append((*c.CallOptions).CreateAuthorizationPolicy[0:len((*c.CallOptions).CreateAuthorizationPolicy):len((*c.CallOptions).CreateAuthorizationPolicy)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3481,6 +3497,7 @@ func (c *restClient) UpdateAuthorizationPolicy(ctx context.Context, req *network
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.NetworkSecurity/UpdateAuthorizationPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{authorization_policy.name=projects/*/locations/*/authorizationPolicies/*}")
 	}
+	opts = append((*c.CallOptions).UpdateAuthorizationPolicy[0:len((*c.CallOptions).UpdateAuthorizationPolicy):len((*c.CallOptions).UpdateAuthorizationPolicy)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3547,6 +3564,7 @@ func (c *restClient) DeleteAuthorizationPolicy(ctx context.Context, req *network
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.NetworkSecurity/DeleteAuthorizationPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/authorizationPolicies/*}")
 	}
+	opts = append((*c.CallOptions).DeleteAuthorizationPolicy[0:len((*c.CallOptions).DeleteAuthorizationPolicy):len((*c.CallOptions).DeleteAuthorizationPolicy)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3587,6 +3605,11 @@ func (c *restClient) DeleteAuthorizationPolicy(ctx context.Context, req *network
 
 // ListBackendAuthenticationConfigs lists BackendAuthenticationConfigs in a given project and location.
 func (c *restClient) ListBackendAuthenticationConfigs(ctx context.Context, req *networksecuritypb.ListBackendAuthenticationConfigsRequest, opts ...gax.CallOption) *BackendAuthenticationConfigIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.NetworkSecurity/ListBackendAuthenticationConfigs")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/backendAuthenticationConfigs")
+	}
+	opts = append((*c.CallOptions).ListBackendAuthenticationConfigs[0:len((*c.CallOptions).ListBackendAuthenticationConfigs):len((*c.CallOptions).ListBackendAuthenticationConfigs)], opts...)
 	it := &BackendAuthenticationConfigIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3623,7 +3646,10 @@ func (c *restClient) ListBackendAuthenticationConfigs(ctx context.Context, req *
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3633,6 +3659,7 @@ func (c *restClient) ListBackendAuthenticationConfigs(ctx context.Context, req *
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListBackendAuthenticationConfigs")
@@ -3764,6 +3791,7 @@ func (c *restClient) CreateBackendAuthenticationConfig(ctx context.Context, req 
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.NetworkSecurity/CreateBackendAuthenticationConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/backendAuthenticationConfigs")
 	}
+	opts = append((*c.CallOptions).CreateBackendAuthenticationConfig[0:len((*c.CallOptions).CreateBackendAuthenticationConfig):len((*c.CallOptions).CreateBackendAuthenticationConfig)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3845,6 +3873,7 @@ func (c *restClient) UpdateBackendAuthenticationConfig(ctx context.Context, req 
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.NetworkSecurity/UpdateBackendAuthenticationConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{backend_authentication_config.name=projects/*/locations/*/backendAuthenticationConfigs/*}")
 	}
+	opts = append((*c.CallOptions).UpdateBackendAuthenticationConfig[0:len((*c.CallOptions).UpdateBackendAuthenticationConfig):len((*c.CallOptions).UpdateBackendAuthenticationConfig)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3915,6 +3944,7 @@ func (c *restClient) DeleteBackendAuthenticationConfig(ctx context.Context, req 
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.NetworkSecurity/DeleteBackendAuthenticationConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/backendAuthenticationConfigs/*}")
 	}
+	opts = append((*c.CallOptions).DeleteBackendAuthenticationConfig[0:len((*c.CallOptions).DeleteBackendAuthenticationConfig):len((*c.CallOptions).DeleteBackendAuthenticationConfig)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3955,6 +3985,11 @@ func (c *restClient) DeleteBackendAuthenticationConfig(ctx context.Context, req 
 
 // ListServerTlsPolicies lists ServerTlsPolicies in a given project and location.
 func (c *restClient) ListServerTlsPolicies(ctx context.Context, req *networksecuritypb.ListServerTlsPoliciesRequest, opts ...gax.CallOption) *ServerTlsPolicyIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.NetworkSecurity/ListServerTlsPolicies")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/serverTlsPolicies")
+	}
+	opts = append((*c.CallOptions).ListServerTlsPolicies[0:len((*c.CallOptions).ListServerTlsPolicies):len((*c.CallOptions).ListServerTlsPolicies)], opts...)
 	it := &ServerTlsPolicyIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3994,7 +4029,10 @@ func (c *restClient) ListServerTlsPolicies(ctx context.Context, req *networksecu
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -4004,6 +4042,7 @@ func (c *restClient) ListServerTlsPolicies(ctx context.Context, req *networksecu
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListServerTlsPolicies")
@@ -4134,6 +4173,7 @@ func (c *restClient) CreateServerTlsPolicy(ctx context.Context, req *networksecu
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.NetworkSecurity/CreateServerTlsPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/serverTlsPolicies")
 	}
+	opts = append((*c.CallOptions).CreateServerTlsPolicy[0:len((*c.CallOptions).CreateServerTlsPolicy):len((*c.CallOptions).CreateServerTlsPolicy)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -4214,6 +4254,7 @@ func (c *restClient) UpdateServerTlsPolicy(ctx context.Context, req *networksecu
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.NetworkSecurity/UpdateServerTlsPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{server_tls_policy.name=projects/*/locations/*/serverTlsPolicies/*}")
 	}
+	opts = append((*c.CallOptions).UpdateServerTlsPolicy[0:len((*c.CallOptions).UpdateServerTlsPolicy):len((*c.CallOptions).UpdateServerTlsPolicy)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -4280,6 +4321,7 @@ func (c *restClient) DeleteServerTlsPolicy(ctx context.Context, req *networksecu
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.NetworkSecurity/DeleteServerTlsPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/serverTlsPolicies/*}")
 	}
+	opts = append((*c.CallOptions).DeleteServerTlsPolicy[0:len((*c.CallOptions).DeleteServerTlsPolicy):len((*c.CallOptions).DeleteServerTlsPolicy)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -4320,6 +4362,11 @@ func (c *restClient) DeleteServerTlsPolicy(ctx context.Context, req *networksecu
 
 // ListClientTlsPolicies lists ClientTlsPolicies in a given project and location.
 func (c *restClient) ListClientTlsPolicies(ctx context.Context, req *networksecuritypb.ListClientTlsPoliciesRequest, opts ...gax.CallOption) *ClientTlsPolicyIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.NetworkSecurity/ListClientTlsPolicies")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/clientTlsPolicies")
+	}
+	opts = append((*c.CallOptions).ListClientTlsPolicies[0:len((*c.CallOptions).ListClientTlsPolicies):len((*c.CallOptions).ListClientTlsPolicies)], opts...)
 	it := &ClientTlsPolicyIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -4356,7 +4403,10 @@ func (c *restClient) ListClientTlsPolicies(ctx context.Context, req *networksecu
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -4366,6 +4416,7 @@ func (c *restClient) ListClientTlsPolicies(ctx context.Context, req *networksecu
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListClientTlsPolicies")
@@ -4496,6 +4547,7 @@ func (c *restClient) CreateClientTlsPolicy(ctx context.Context, req *networksecu
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.NetworkSecurity/CreateClientTlsPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/clientTlsPolicies")
 	}
+	opts = append((*c.CallOptions).CreateClientTlsPolicy[0:len((*c.CallOptions).CreateClientTlsPolicy):len((*c.CallOptions).CreateClientTlsPolicy)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -4576,6 +4628,7 @@ func (c *restClient) UpdateClientTlsPolicy(ctx context.Context, req *networksecu
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.NetworkSecurity/UpdateClientTlsPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{client_tls_policy.name=projects/*/locations/*/clientTlsPolicies/*}")
 	}
+	opts = append((*c.CallOptions).UpdateClientTlsPolicy[0:len((*c.CallOptions).UpdateClientTlsPolicy):len((*c.CallOptions).UpdateClientTlsPolicy)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -4642,6 +4695,7 @@ func (c *restClient) DeleteClientTlsPolicy(ctx context.Context, req *networksecu
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.NetworkSecurity/DeleteClientTlsPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/clientTlsPolicies/*}")
 	}
+	opts = append((*c.CallOptions).DeleteClientTlsPolicy[0:len((*c.CallOptions).DeleteClientTlsPolicy):len((*c.CallOptions).DeleteClientTlsPolicy)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -4682,6 +4736,11 @@ func (c *restClient) DeleteClientTlsPolicy(ctx context.Context, req *networksecu
 
 // ListGatewaySecurityPolicies lists GatewaySecurityPolicies in a given project and location.
 func (c *restClient) ListGatewaySecurityPolicies(ctx context.Context, req *networksecuritypb.ListGatewaySecurityPoliciesRequest, opts ...gax.CallOption) *GatewaySecurityPolicyIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.NetworkSecurity/ListGatewaySecurityPolicies")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/gatewaySecurityPolicies")
+	}
+	opts = append((*c.CallOptions).ListGatewaySecurityPolicies[0:len((*c.CallOptions).ListGatewaySecurityPolicies):len((*c.CallOptions).ListGatewaySecurityPolicies)], opts...)
 	it := &GatewaySecurityPolicyIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -4718,7 +4777,10 @@ func (c *restClient) ListGatewaySecurityPolicies(ctx context.Context, req *netwo
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -4728,6 +4790,7 @@ func (c *restClient) ListGatewaySecurityPolicies(ctx context.Context, req *netwo
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListGatewaySecurityPolicies")
@@ -4858,6 +4921,7 @@ func (c *restClient) CreateGatewaySecurityPolicy(ctx context.Context, req *netwo
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.NetworkSecurity/CreateGatewaySecurityPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/gatewaySecurityPolicies")
 	}
+	opts = append((*c.CallOptions).CreateGatewaySecurityPolicy[0:len((*c.CallOptions).CreateGatewaySecurityPolicy):len((*c.CallOptions).CreateGatewaySecurityPolicy)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -4938,6 +5002,7 @@ func (c *restClient) UpdateGatewaySecurityPolicy(ctx context.Context, req *netwo
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.NetworkSecurity/UpdateGatewaySecurityPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{gateway_security_policy.name=projects/*/locations/*/gatewaySecurityPolicies/*}")
 	}
+	opts = append((*c.CallOptions).UpdateGatewaySecurityPolicy[0:len((*c.CallOptions).UpdateGatewaySecurityPolicy):len((*c.CallOptions).UpdateGatewaySecurityPolicy)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -5004,6 +5069,7 @@ func (c *restClient) DeleteGatewaySecurityPolicy(ctx context.Context, req *netwo
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.NetworkSecurity/DeleteGatewaySecurityPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/gatewaySecurityPolicies/*}")
 	}
+	opts = append((*c.CallOptions).DeleteGatewaySecurityPolicy[0:len((*c.CallOptions).DeleteGatewaySecurityPolicy):len((*c.CallOptions).DeleteGatewaySecurityPolicy)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -5044,6 +5110,11 @@ func (c *restClient) DeleteGatewaySecurityPolicy(ctx context.Context, req *netwo
 
 // ListGatewaySecurityPolicyRules lists GatewaySecurityPolicyRules in a given project and location.
 func (c *restClient) ListGatewaySecurityPolicyRules(ctx context.Context, req *networksecuritypb.ListGatewaySecurityPolicyRulesRequest, opts ...gax.CallOption) *GatewaySecurityPolicyRuleIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.NetworkSecurity/ListGatewaySecurityPolicyRules")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/gatewaySecurityPolicies/*}/rules")
+	}
+	opts = append((*c.CallOptions).ListGatewaySecurityPolicyRules[0:len((*c.CallOptions).ListGatewaySecurityPolicyRules):len((*c.CallOptions).ListGatewaySecurityPolicyRules)], opts...)
 	it := &GatewaySecurityPolicyRuleIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -5080,7 +5151,10 @@ func (c *restClient) ListGatewaySecurityPolicyRules(ctx context.Context, req *ne
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -5090,6 +5164,7 @@ func (c *restClient) ListGatewaySecurityPolicyRules(ctx context.Context, req *ne
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListGatewaySecurityPolicyRules")
@@ -5222,6 +5297,7 @@ func (c *restClient) CreateGatewaySecurityPolicyRule(ctx context.Context, req *n
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.NetworkSecurity/CreateGatewaySecurityPolicyRule")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/gatewaySecurityPolicies/*}/rules")
 	}
+	opts = append((*c.CallOptions).CreateGatewaySecurityPolicyRule[0:len((*c.CallOptions).CreateGatewaySecurityPolicyRule):len((*c.CallOptions).CreateGatewaySecurityPolicyRule)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -5302,6 +5378,7 @@ func (c *restClient) UpdateGatewaySecurityPolicyRule(ctx context.Context, req *n
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.NetworkSecurity/UpdateGatewaySecurityPolicyRule")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{gateway_security_policy_rule.name=projects/*/locations/*/gatewaySecurityPolicies/*/rules/*}")
 	}
+	opts = append((*c.CallOptions).UpdateGatewaySecurityPolicyRule[0:len((*c.CallOptions).UpdateGatewaySecurityPolicyRule):len((*c.CallOptions).UpdateGatewaySecurityPolicyRule)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -5368,6 +5445,7 @@ func (c *restClient) DeleteGatewaySecurityPolicyRule(ctx context.Context, req *n
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.NetworkSecurity/DeleteGatewaySecurityPolicyRule")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/gatewaySecurityPolicies/*/rules/*}")
 	}
+	opts = append((*c.CallOptions).DeleteGatewaySecurityPolicyRule[0:len((*c.CallOptions).DeleteGatewaySecurityPolicyRule):len((*c.CallOptions).DeleteGatewaySecurityPolicyRule)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -5408,6 +5486,11 @@ func (c *restClient) DeleteGatewaySecurityPolicyRule(ctx context.Context, req *n
 
 // ListUrlLists lists UrlLists in a given project and location.
 func (c *restClient) ListUrlLists(ctx context.Context, req *networksecuritypb.ListUrlListsRequest, opts ...gax.CallOption) *UrlListIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.NetworkSecurity/ListUrlLists")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/urlLists")
+	}
+	opts = append((*c.CallOptions).ListUrlLists[0:len((*c.CallOptions).ListUrlLists):len((*c.CallOptions).ListUrlLists)], opts...)
 	it := &UrlListIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -5444,7 +5527,10 @@ func (c *restClient) ListUrlLists(ctx context.Context, req *networksecuritypb.Li
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -5454,6 +5540,7 @@ func (c *restClient) ListUrlLists(ctx context.Context, req *networksecuritypb.Li
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListUrlLists")
@@ -5584,6 +5671,7 @@ func (c *restClient) CreateUrlList(ctx context.Context, req *networksecuritypb.C
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.NetworkSecurity/CreateUrlList")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/urlLists")
 	}
+	opts = append((*c.CallOptions).CreateUrlList[0:len((*c.CallOptions).CreateUrlList):len((*c.CallOptions).CreateUrlList)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -5664,6 +5752,7 @@ func (c *restClient) UpdateUrlList(ctx context.Context, req *networksecuritypb.U
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.NetworkSecurity/UpdateUrlList")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{url_list.name=projects/*/locations/*/urlLists/*}")
 	}
+	opts = append((*c.CallOptions).UpdateUrlList[0:len((*c.CallOptions).UpdateUrlList):len((*c.CallOptions).UpdateUrlList)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -5730,6 +5819,7 @@ func (c *restClient) DeleteUrlList(ctx context.Context, req *networksecuritypb.D
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.NetworkSecurity/DeleteUrlList")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/urlLists/*}")
 	}
+	opts = append((*c.CallOptions).DeleteUrlList[0:len((*c.CallOptions).DeleteUrlList):len((*c.CallOptions).DeleteUrlList)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -5770,6 +5860,11 @@ func (c *restClient) DeleteUrlList(ctx context.Context, req *networksecuritypb.D
 
 // ListTlsInspectionPolicies lists TlsInspectionPolicies in a given project and location.
 func (c *restClient) ListTlsInspectionPolicies(ctx context.Context, req *networksecuritypb.ListTlsInspectionPoliciesRequest, opts ...gax.CallOption) *TlsInspectionPolicyIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.NetworkSecurity/ListTlsInspectionPolicies")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/tlsInspectionPolicies")
+	}
+	opts = append((*c.CallOptions).ListTlsInspectionPolicies[0:len((*c.CallOptions).ListTlsInspectionPolicies):len((*c.CallOptions).ListTlsInspectionPolicies)], opts...)
 	it := &TlsInspectionPolicyIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -5806,7 +5901,10 @@ func (c *restClient) ListTlsInspectionPolicies(ctx context.Context, req *network
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -5816,6 +5914,7 @@ func (c *restClient) ListTlsInspectionPolicies(ctx context.Context, req *network
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListTlsInspectionPolicies")
@@ -5946,6 +6045,7 @@ func (c *restClient) CreateTlsInspectionPolicy(ctx context.Context, req *network
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.NetworkSecurity/CreateTlsInspectionPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/tlsInspectionPolicies")
 	}
+	opts = append((*c.CallOptions).CreateTlsInspectionPolicy[0:len((*c.CallOptions).CreateTlsInspectionPolicy):len((*c.CallOptions).CreateTlsInspectionPolicy)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -6026,6 +6126,7 @@ func (c *restClient) UpdateTlsInspectionPolicy(ctx context.Context, req *network
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.NetworkSecurity/UpdateTlsInspectionPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{tls_inspection_policy.name=projects/*/locations/*/tlsInspectionPolicies/*}")
 	}
+	opts = append((*c.CallOptions).UpdateTlsInspectionPolicy[0:len((*c.CallOptions).UpdateTlsInspectionPolicy):len((*c.CallOptions).UpdateTlsInspectionPolicy)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -6095,6 +6196,7 @@ func (c *restClient) DeleteTlsInspectionPolicy(ctx context.Context, req *network
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.NetworkSecurity/DeleteTlsInspectionPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/tlsInspectionPolicies/*}")
 	}
+	opts = append((*c.CallOptions).DeleteTlsInspectionPolicy[0:len((*c.CallOptions).DeleteTlsInspectionPolicy):len((*c.CallOptions).DeleteTlsInspectionPolicy)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -6135,6 +6237,11 @@ func (c *restClient) DeleteTlsInspectionPolicy(ctx context.Context, req *network
 
 // ListAuthzPolicies lists AuthzPolicies in a given project and location.
 func (c *restClient) ListAuthzPolicies(ctx context.Context, req *networksecuritypb.ListAuthzPoliciesRequest, opts ...gax.CallOption) *AuthzPolicyIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.NetworkSecurity/ListAuthzPolicies")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/authzPolicies")
+	}
+	opts = append((*c.CallOptions).ListAuthzPolicies[0:len((*c.CallOptions).ListAuthzPolicies):len((*c.CallOptions).ListAuthzPolicies)], opts...)
 	it := &AuthzPolicyIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -6177,7 +6284,10 @@ func (c *restClient) ListAuthzPolicies(ctx context.Context, req *networksecurity
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -6187,6 +6297,7 @@ func (c *restClient) ListAuthzPolicies(ctx context.Context, req *networksecurity
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListAuthzPolicies")
@@ -6320,6 +6431,7 @@ func (c *restClient) CreateAuthzPolicy(ctx context.Context, req *networksecurity
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.NetworkSecurity/CreateAuthzPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/authzPolicies")
 	}
+	opts = append((*c.CallOptions).CreateAuthzPolicy[0:len((*c.CallOptions).CreateAuthzPolicy):len((*c.CallOptions).CreateAuthzPolicy)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -6403,6 +6515,7 @@ func (c *restClient) UpdateAuthzPolicy(ctx context.Context, req *networksecurity
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.NetworkSecurity/UpdateAuthzPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{authz_policy.name=projects/*/locations/*/authzPolicies/*}")
 	}
+	opts = append((*c.CallOptions).UpdateAuthzPolicy[0:len((*c.CallOptions).UpdateAuthzPolicy):len((*c.CallOptions).UpdateAuthzPolicy)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -6472,6 +6585,7 @@ func (c *restClient) DeleteAuthzPolicy(ctx context.Context, req *networksecurity
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networksecurity.v1.NetworkSecurity/DeleteAuthzPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/authzPolicies/*}")
 	}
+	opts = append((*c.CallOptions).DeleteAuthzPolicy[0:len((*c.CallOptions).DeleteAuthzPolicy):len((*c.CallOptions).DeleteAuthzPolicy)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -6586,6 +6700,11 @@ func (c *restClient) GetLocation(ctx context.Context, req *locationpb.GetLocatio
 // incorporated into the request path based on the specific service
 // implementation and version.
 func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.location.Locations/ListLocations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*}/locations")
+	}
+	opts = append((*c.CallOptions).ListLocations[0:len((*c.CallOptions).ListLocations):len((*c.CallOptions).ListLocations)], opts...)
 	it := &LocationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -6625,7 +6744,10 @@ func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLoca
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -6635,6 +6757,7 @@ func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLoca
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListLocations")
@@ -6907,6 +7030,7 @@ func (c *restClient) CancelOperation(ctx context.Context, req *longrunningpb.Can
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/CancelOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/operations/*}:cancel")
 	}
+	opts = append((*c.CallOptions).CancelOperation[0:len((*c.CallOptions).CancelOperation):len((*c.CallOptions).CancelOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -6951,6 +7075,7 @@ func (c *restClient) DeleteOperation(ctx context.Context, req *longrunningpb.Del
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/DeleteOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/operations/*}")
 	}
+	opts = append((*c.CallOptions).DeleteOperation[0:len((*c.CallOptions).DeleteOperation):len((*c.CallOptions).DeleteOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -7028,6 +7153,11 @@ func (c *restClient) GetOperation(ctx context.Context, req *longrunningpb.GetOpe
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*}/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -7070,7 +7200,10 @@ func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.List
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -7080,6 +7213,7 @@ func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.List
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

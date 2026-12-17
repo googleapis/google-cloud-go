@@ -57,11 +57,9 @@ type CommentServiceClient interface {
 	//
 	// ```shell
 	// comment="projects/some-project/cases/43595344/comments/234567890"
-	//
-	//	curl \
-	//	  --header "Authorization: Bearer $(gcloud auth print-access-token)" \
-	//	  "https://cloudsupport.googleapis.com/v2/$comment"
-	//
+	// curl \
+	//   --header "Authorization: Bearer $(gcloud auth print-access-token)" \
+	//   "https://cloudsupport.googleapis.com/v2/$comment"
 	// ```
 	//
 	// Python:
@@ -71,17 +69,13 @@ type CommentServiceClient interface {
 	//
 	// api_version = "v2"
 	// supportApiService = googleapiclient.discovery.build(
-	//
-	//	serviceName="cloudsupport",
-	//	version=api_version,
-	//	discoveryServiceUrl=f"https://cloudsupport.googleapis.com/$discovery/rest?version={api_version}",
-	//
+	//     serviceName="cloudsupport",
+	//     version=api_version,
+	//     discoveryServiceUrl=f"https://cloudsupport.googleapis.com/$discovery/rest?version={api_version}",
 	// )
 	//
 	// request = supportApiService.cases().comments().get(
-	//
-	//	name="projects/some-project/cases/43595344/comments/234567890",
-	//
+	//     name="projects/some-project/cases/43595344/comments/234567890",
 	// )
 	// print(request.execute())
 	// ```
@@ -141,11 +135,9 @@ type CommentServiceServer interface {
 	//
 	// ```shell
 	// comment="projects/some-project/cases/43595344/comments/234567890"
-	//
-	//	curl \
-	//	  --header "Authorization: Bearer $(gcloud auth print-access-token)" \
-	//	  "https://cloudsupport.googleapis.com/v2/$comment"
-	//
+	// curl \
+	//   --header "Authorization: Bearer $(gcloud auth print-access-token)" \
+	//   "https://cloudsupport.googleapis.com/v2/$comment"
 	// ```
 	//
 	// Python:
@@ -155,17 +147,13 @@ type CommentServiceServer interface {
 	//
 	// api_version = "v2"
 	// supportApiService = googleapiclient.discovery.build(
-	//
-	//	serviceName="cloudsupport",
-	//	version=api_version,
-	//	discoveryServiceUrl=f"https://cloudsupport.googleapis.com/$discovery/rest?version={api_version}",
-	//
+	//     serviceName="cloudsupport",
+	//     version=api_version,
+	//     discoveryServiceUrl=f"https://cloudsupport.googleapis.com/$discovery/rest?version={api_version}",
 	// )
 	//
 	// request = supportApiService.cases().comments().get(
-	//
-	//	name="projects/some-project/cases/43595344/comments/234567890",
-	//
+	//     name="projects/some-project/cases/43595344/comments/234567890",
 	// )
 	// print(request.execute())
 	// ```

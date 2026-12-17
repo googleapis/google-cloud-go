@@ -68,16 +68,15 @@ type SqlDataServiceClient interface {
 	//
 	// Use this format for the request params header:
 	//
-	//	  `x-goog-request-params`:
-	//	      location_id={location_path}&instance_id={instance_path}`
+	//    `x-goog-request-params`:
+	//        location_id={location_path}&instance_id={instance_path}`
 	//
-	//	`location_path` is `locations/{location_name}`
-	//	`instance_path` is `projects/{project_name}/instances/{instance_name}`
+	//  `location_path` is `locations/{location_name}`
+	//  `instance_path` is `projects/{project_name}/instances/{instance_name}`
 	//
 	// for example:
-	//
-	//	`x-goog-request-params`:
-	//	`location_id=locations/us-central1&instance_id=projects/myproject/instances/instancename`
+	//     `x-goog-request-params`:
+	//     `location_id=locations/us-central1&instance_id=projects/myproject/instances/instancename`
 	StreamSqlData(ctx context.Context, opts ...grpc.CallOption) (SqlDataService_StreamSqlDataClient, error)
 }
 
@@ -151,16 +150,15 @@ type SqlDataServiceServer interface {
 	//
 	// Use this format for the request params header:
 	//
-	//	  `x-goog-request-params`:
-	//	      location_id={location_path}&instance_id={instance_path}`
+	//    `x-goog-request-params`:
+	//        location_id={location_path}&instance_id={instance_path}`
 	//
-	//	`location_path` is `locations/{location_name}`
-	//	`instance_path` is `projects/{project_name}/instances/{instance_name}`
+	//  `location_path` is `locations/{location_name}`
+	//  `instance_path` is `projects/{project_name}/instances/{instance_name}`
 	//
 	// for example:
-	//
-	//	`x-goog-request-params`:
-	//	`location_id=locations/us-central1&instance_id=projects/myproject/instances/instancename`
+	//     `x-goog-request-params`:
+	//     `location_id=locations/us-central1&instance_id=projects/myproject/instances/instancename`
 	StreamSqlData(SqlDataService_StreamSqlDataServer) error
 }
 

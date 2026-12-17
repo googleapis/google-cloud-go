@@ -583,7 +583,11 @@ func NewSiteSearchEngineClient(ctx context.Context, opts ...option.ClientOption)
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -664,11 +668,11 @@ func NewSiteSearchEngineRESTClient(ctx context.Context, opts ...option.ClientOpt
 		return nil, err
 	}
 
-	callOpts := defaultSiteSearchEngineRESTCallOptions()
+	client := SiteSearchEngineClient{CallOptions: defaultSiteSearchEngineRESTCallOptions()}
 	c := &siteSearchEngineRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -685,24 +689,24 @@ func NewSiteSearchEngineRESTClient(ctx context.Context, opts ...option.ClientOpt
 			}),
 		)
 
-		callOpts.GetSiteSearchEngine = append(callOpts.GetSiteSearchEngine, gax.WithClientMetrics(metrics))
-		callOpts.CreateTargetSite = append(callOpts.CreateTargetSite, gax.WithClientMetrics(metrics))
-		callOpts.BatchCreateTargetSites = append(callOpts.BatchCreateTargetSites, gax.WithClientMetrics(metrics))
-		callOpts.GetTargetSite = append(callOpts.GetTargetSite, gax.WithClientMetrics(metrics))
-		callOpts.UpdateTargetSite = append(callOpts.UpdateTargetSite, gax.WithClientMetrics(metrics))
-		callOpts.DeleteTargetSite = append(callOpts.DeleteTargetSite, gax.WithClientMetrics(metrics))
-		callOpts.ListTargetSites = append(callOpts.ListTargetSites, gax.WithClientMetrics(metrics))
-		callOpts.CreateSitemap = append(callOpts.CreateSitemap, gax.WithClientMetrics(metrics))
-		callOpts.DeleteSitemap = append(callOpts.DeleteSitemap, gax.WithClientMetrics(metrics))
-		callOpts.FetchSitemaps = append(callOpts.FetchSitemaps, gax.WithClientMetrics(metrics))
-		callOpts.EnableAdvancedSiteSearch = append(callOpts.EnableAdvancedSiteSearch, gax.WithClientMetrics(metrics))
-		callOpts.DisableAdvancedSiteSearch = append(callOpts.DisableAdvancedSiteSearch, gax.WithClientMetrics(metrics))
-		callOpts.RecrawlUris = append(callOpts.RecrawlUris, gax.WithClientMetrics(metrics))
-		callOpts.BatchVerifyTargetSites = append(callOpts.BatchVerifyTargetSites, gax.WithClientMetrics(metrics))
-		callOpts.FetchDomainVerificationStatus = append(callOpts.FetchDomainVerificationStatus, gax.WithClientMetrics(metrics))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetSiteSearchEngine = append(client.CallOptions.GetSiteSearchEngine, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateTargetSite = append(client.CallOptions.CreateTargetSite, gax.WithClientMetrics(metrics))
+		client.CallOptions.BatchCreateTargetSites = append(client.CallOptions.BatchCreateTargetSites, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetTargetSite = append(client.CallOptions.GetTargetSite, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateTargetSite = append(client.CallOptions.UpdateTargetSite, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteTargetSite = append(client.CallOptions.DeleteTargetSite, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListTargetSites = append(client.CallOptions.ListTargetSites, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateSitemap = append(client.CallOptions.CreateSitemap, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteSitemap = append(client.CallOptions.DeleteSitemap, gax.WithClientMetrics(metrics))
+		client.CallOptions.FetchSitemaps = append(client.CallOptions.FetchSitemaps, gax.WithClientMetrics(metrics))
+		client.CallOptions.EnableAdvancedSiteSearch = append(client.CallOptions.EnableAdvancedSiteSearch, gax.WithClientMetrics(metrics))
+		client.CallOptions.DisableAdvancedSiteSearch = append(client.CallOptions.DisableAdvancedSiteSearch, gax.WithClientMetrics(metrics))
+		client.CallOptions.RecrawlUris = append(client.CallOptions.RecrawlUris, gax.WithClientMetrics(metrics))
+		client.CallOptions.BatchVerifyTargetSites = append(client.CallOptions.BatchVerifyTargetSites, gax.WithClientMetrics(metrics))
+		client.CallOptions.FetchDomainVerificationStatus = append(client.CallOptions.FetchDomainVerificationStatus, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -715,24 +719,24 @@ func NewSiteSearchEngineRESTClient(ctx context.Context, opts ...option.ClientOpt
 			}),
 		)
 
-		callOpts.GetSiteSearchEngine = append(callOpts.GetSiteSearchEngine, gax.WithClientTracing(tracing))
-		callOpts.CreateTargetSite = append(callOpts.CreateTargetSite, gax.WithClientTracing(tracing))
-		callOpts.BatchCreateTargetSites = append(callOpts.BatchCreateTargetSites, gax.WithClientTracing(tracing))
-		callOpts.GetTargetSite = append(callOpts.GetTargetSite, gax.WithClientTracing(tracing))
-		callOpts.UpdateTargetSite = append(callOpts.UpdateTargetSite, gax.WithClientTracing(tracing))
-		callOpts.DeleteTargetSite = append(callOpts.DeleteTargetSite, gax.WithClientTracing(tracing))
-		callOpts.ListTargetSites = append(callOpts.ListTargetSites, gax.WithClientTracing(tracing))
-		callOpts.CreateSitemap = append(callOpts.CreateSitemap, gax.WithClientTracing(tracing))
-		callOpts.DeleteSitemap = append(callOpts.DeleteSitemap, gax.WithClientTracing(tracing))
-		callOpts.FetchSitemaps = append(callOpts.FetchSitemaps, gax.WithClientTracing(tracing))
-		callOpts.EnableAdvancedSiteSearch = append(callOpts.EnableAdvancedSiteSearch, gax.WithClientTracing(tracing))
-		callOpts.DisableAdvancedSiteSearch = append(callOpts.DisableAdvancedSiteSearch, gax.WithClientTracing(tracing))
-		callOpts.RecrawlUris = append(callOpts.RecrawlUris, gax.WithClientTracing(tracing))
-		callOpts.BatchVerifyTargetSites = append(callOpts.BatchVerifyTargetSites, gax.WithClientTracing(tracing))
-		callOpts.FetchDomainVerificationStatus = append(callOpts.FetchDomainVerificationStatus, gax.WithClientTracing(tracing))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.GetSiteSearchEngine = append(client.CallOptions.GetSiteSearchEngine, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateTargetSite = append(client.CallOptions.CreateTargetSite, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchCreateTargetSites = append(client.CallOptions.BatchCreateTargetSites, gax.WithClientTracing(tracing))
+		client.CallOptions.GetTargetSite = append(client.CallOptions.GetTargetSite, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateTargetSite = append(client.CallOptions.UpdateTargetSite, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteTargetSite = append(client.CallOptions.DeleteTargetSite, gax.WithClientTracing(tracing))
+		client.CallOptions.ListTargetSites = append(client.CallOptions.ListTargetSites, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateSitemap = append(client.CallOptions.CreateSitemap, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteSitemap = append(client.CallOptions.DeleteSitemap, gax.WithClientTracing(tracing))
+		client.CallOptions.FetchSitemaps = append(client.CallOptions.FetchSitemaps, gax.WithClientTracing(tracing))
+		client.CallOptions.EnableAdvancedSiteSearch = append(client.CallOptions.EnableAdvancedSiteSearch, gax.WithClientTracing(tracing))
+		client.CallOptions.DisableAdvancedSiteSearch = append(client.CallOptions.DisableAdvancedSiteSearch, gax.WithClientTracing(tracing))
+		client.CallOptions.RecrawlUris = append(client.CallOptions.RecrawlUris, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchVerifyTargetSites = append(client.CallOptions.BatchVerifyTargetSites, gax.WithClientTracing(tracing))
+		client.CallOptions.FetchDomainVerificationStatus = append(client.CallOptions.FetchDomainVerificationStatus, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -746,29 +750,30 @@ func NewSiteSearchEngineRESTClient(ctx context.Context, opts ...option.ClientOpt
 			}),
 		)
 
-		callOpts.GetSiteSearchEngine = append(callOpts.GetSiteSearchEngine, gax.WithClientLogging(logging))
-		callOpts.CreateTargetSite = append(callOpts.CreateTargetSite, gax.WithClientLogging(logging))
-		callOpts.BatchCreateTargetSites = append(callOpts.BatchCreateTargetSites, gax.WithClientLogging(logging))
-		callOpts.GetTargetSite = append(callOpts.GetTargetSite, gax.WithClientLogging(logging))
-		callOpts.UpdateTargetSite = append(callOpts.UpdateTargetSite, gax.WithClientLogging(logging))
-		callOpts.DeleteTargetSite = append(callOpts.DeleteTargetSite, gax.WithClientLogging(logging))
-		callOpts.ListTargetSites = append(callOpts.ListTargetSites, gax.WithClientLogging(logging))
-		callOpts.CreateSitemap = append(callOpts.CreateSitemap, gax.WithClientLogging(logging))
-		callOpts.DeleteSitemap = append(callOpts.DeleteSitemap, gax.WithClientLogging(logging))
-		callOpts.FetchSitemaps = append(callOpts.FetchSitemaps, gax.WithClientLogging(logging))
-		callOpts.EnableAdvancedSiteSearch = append(callOpts.EnableAdvancedSiteSearch, gax.WithClientLogging(logging))
-		callOpts.DisableAdvancedSiteSearch = append(callOpts.DisableAdvancedSiteSearch, gax.WithClientLogging(logging))
-		callOpts.RecrawlUris = append(callOpts.RecrawlUris, gax.WithClientLogging(logging))
-		callOpts.BatchVerifyTargetSites = append(callOpts.BatchVerifyTargetSites, gax.WithClientLogging(logging))
-		callOpts.FetchDomainVerificationStatus = append(callOpts.FetchDomainVerificationStatus, gax.WithClientLogging(logging))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
+		client.CallOptions.GetSiteSearchEngine = append(client.CallOptions.GetSiteSearchEngine, gax.WithClientLogging(logging))
+		client.CallOptions.CreateTargetSite = append(client.CallOptions.CreateTargetSite, gax.WithClientLogging(logging))
+		client.CallOptions.BatchCreateTargetSites = append(client.CallOptions.BatchCreateTargetSites, gax.WithClientLogging(logging))
+		client.CallOptions.GetTargetSite = append(client.CallOptions.GetTargetSite, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateTargetSite = append(client.CallOptions.UpdateTargetSite, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteTargetSite = append(client.CallOptions.DeleteTargetSite, gax.WithClientLogging(logging))
+		client.CallOptions.ListTargetSites = append(client.CallOptions.ListTargetSites, gax.WithClientLogging(logging))
+		client.CallOptions.CreateSitemap = append(client.CallOptions.CreateSitemap, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteSitemap = append(client.CallOptions.DeleteSitemap, gax.WithClientLogging(logging))
+		client.CallOptions.FetchSitemaps = append(client.CallOptions.FetchSitemaps, gax.WithClientLogging(logging))
+		client.CallOptions.EnableAdvancedSiteSearch = append(client.CallOptions.EnableAdvancedSiteSearch, gax.WithClientLogging(logging))
+		client.CallOptions.DisableAdvancedSiteSearch = append(client.CallOptions.DisableAdvancedSiteSearch, gax.WithClientLogging(logging))
+		client.CallOptions.RecrawlUris = append(client.CallOptions.RecrawlUris, gax.WithClientLogging(logging))
+		client.CallOptions.BatchVerifyTargetSites = append(client.CallOptions.BatchVerifyTargetSites, gax.WithClientLogging(logging))
+		client.CallOptions.FetchDomainVerificationStatus = append(client.CallOptions.FetchDomainVerificationStatus, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -776,7 +781,8 @@ func NewSiteSearchEngineRESTClient(ctx context.Context, opts ...option.ClientOpt
 	}
 	c.LROClient = &opClient
 
-	return &SiteSearchEngineClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultSiteSearchEngineRESTClientOptions() []option.ClientOption {
@@ -1429,6 +1435,7 @@ func (c *siteSearchEngineRESTClient) CreateTargetSite(ctx context.Context, req *
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.discoveryengine.v1.SiteSearchEngineService/CreateTargetSite")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/dataStores/*/siteSearchEngine}/targetSites")
 	}
+	opts = append((*c.CallOptions).CreateTargetSite[0:len((*c.CallOptions).CreateTargetSite):len((*c.CallOptions).CreateTargetSite)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1502,6 +1509,7 @@ func (c *siteSearchEngineRESTClient) BatchCreateTargetSites(ctx context.Context,
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.discoveryengine.v1.SiteSearchEngineService/BatchCreateTargetSites")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/dataStores/*/siteSearchEngine}/targetSites:batchCreate")
 	}
+	opts = append((*c.CallOptions).BatchCreateTargetSites[0:len((*c.CallOptions).BatchCreateTargetSites):len((*c.CallOptions).BatchCreateTargetSites)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1634,6 +1642,7 @@ func (c *siteSearchEngineRESTClient) UpdateTargetSite(ctx context.Context, req *
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.discoveryengine.v1.SiteSearchEngineService/UpdateTargetSite")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{target_site.name=projects/*/locations/*/dataStores/*/siteSearchEngine/targetSites/*}")
 	}
+	opts = append((*c.CallOptions).UpdateTargetSite[0:len((*c.CallOptions).UpdateTargetSite):len((*c.CallOptions).UpdateTargetSite)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1700,6 +1709,7 @@ func (c *siteSearchEngineRESTClient) DeleteTargetSite(ctx context.Context, req *
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.discoveryengine.v1.SiteSearchEngineService/DeleteTargetSite")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/dataStores/*/siteSearchEngine/targetSites/*}")
 	}
+	opts = append((*c.CallOptions).DeleteTargetSite[0:len((*c.CallOptions).DeleteTargetSite):len((*c.CallOptions).DeleteTargetSite)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1740,6 +1750,11 @@ func (c *siteSearchEngineRESTClient) DeleteTargetSite(ctx context.Context, req *
 
 // ListTargetSites gets a list of TargetSites.
 func (c *siteSearchEngineRESTClient) ListTargetSites(ctx context.Context, req *discoveryenginepb.ListTargetSitesRequest, opts ...gax.CallOption) *TargetSiteIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.discoveryengine.v1.SiteSearchEngineService/ListTargetSites")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/dataStores/*/siteSearchEngine}/targetSites")
+	}
+	opts = append((*c.CallOptions).ListTargetSites[0:len((*c.CallOptions).ListTargetSites):len((*c.CallOptions).ListTargetSites)], opts...)
 	it := &TargetSiteIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1776,7 +1791,10 @@ func (c *siteSearchEngineRESTClient) ListTargetSites(ctx context.Context, req *d
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1786,6 +1804,7 @@ func (c *siteSearchEngineRESTClient) ListTargetSites(ctx context.Context, req *d
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListTargetSites")
@@ -1856,6 +1875,7 @@ func (c *siteSearchEngineRESTClient) CreateSitemap(ctx context.Context, req *dis
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.discoveryengine.v1.SiteSearchEngineService/CreateSitemap")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/dataStores/*/siteSearchEngine}/sitemaps")
 	}
+	opts = append((*c.CallOptions).CreateSitemap[0:len((*c.CallOptions).CreateSitemap):len((*c.CallOptions).CreateSitemap)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1922,6 +1942,7 @@ func (c *siteSearchEngineRESTClient) DeleteSitemap(ctx context.Context, req *dis
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.discoveryengine.v1.SiteSearchEngineService/DeleteSitemap")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/dataStores/*/siteSearchEngine/sitemaps/*}")
 	}
+	opts = append((*c.CallOptions).DeleteSitemap[0:len((*c.CallOptions).DeleteSitemap):len((*c.CallOptions).DeleteSitemap)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2059,6 +2080,7 @@ func (c *siteSearchEngineRESTClient) EnableAdvancedSiteSearch(ctx context.Contex
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.discoveryengine.v1.SiteSearchEngineService/EnableAdvancedSiteSearch")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{site_search_engine=projects/*/locations/*/dataStores/*/siteSearchEngine}:enableAdvancedSiteSearch")
 	}
+	opts = append((*c.CallOptions).EnableAdvancedSiteSearch[0:len((*c.CallOptions).EnableAdvancedSiteSearch):len((*c.CallOptions).EnableAdvancedSiteSearch)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2131,6 +2153,7 @@ func (c *siteSearchEngineRESTClient) DisableAdvancedSiteSearch(ctx context.Conte
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.discoveryengine.v1.SiteSearchEngineService/DisableAdvancedSiteSearch")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{site_search_engine=projects/*/locations/*/dataStores/*/siteSearchEngine}:disableAdvancedSiteSearch")
 	}
+	opts = append((*c.CallOptions).DisableAdvancedSiteSearch[0:len((*c.CallOptions).DisableAdvancedSiteSearch):len((*c.CallOptions).DisableAdvancedSiteSearch)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2203,6 +2226,7 @@ func (c *siteSearchEngineRESTClient) RecrawlUris(ctx context.Context, req *disco
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.discoveryengine.v1.SiteSearchEngineService/RecrawlUris")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{site_search_engine=projects/*/locations/*/dataStores/*/siteSearchEngine}:recrawlUris")
 	}
+	opts = append((*c.CallOptions).RecrawlUris[0:len((*c.CallOptions).RecrawlUris):len((*c.CallOptions).RecrawlUris)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2277,6 +2301,7 @@ func (c *siteSearchEngineRESTClient) BatchVerifyTargetSites(ctx context.Context,
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.discoveryengine.v1.SiteSearchEngineService/BatchVerifyTargetSites")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/collections/*/dataStores/*/siteSearchEngine}:batchVerifyTargetSites")
 	}
+	opts = append((*c.CallOptions).BatchVerifyTargetSites[0:len((*c.CallOptions).BatchVerifyTargetSites):len((*c.CallOptions).BatchVerifyTargetSites)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2319,6 +2344,11 @@ func (c *siteSearchEngineRESTClient) BatchVerifyTargetSites(ctx context.Context,
 // This method can only be called under data store with BASIC_SITE_SEARCH
 // state at the moment.
 func (c *siteSearchEngineRESTClient) FetchDomainVerificationStatus(ctx context.Context, req *discoveryenginepb.FetchDomainVerificationStatusRequest, opts ...gax.CallOption) *TargetSiteIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.discoveryengine.v1.SiteSearchEngineService/FetchDomainVerificationStatus")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{site_search_engine=projects/*/locations/*/collections/*/dataStores/*/siteSearchEngine}:fetchDomainVerificationStatus")
+	}
+	opts = append((*c.CallOptions).FetchDomainVerificationStatus[0:len((*c.CallOptions).FetchDomainVerificationStatus):len((*c.CallOptions).FetchDomainVerificationStatus)], opts...)
 	it := &TargetSiteIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2355,7 +2385,10 @@ func (c *siteSearchEngineRESTClient) FetchDomainVerificationStatus(ctx context.C
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "site_search_engine", url.QueryEscape(req.GetSiteSearchEngine()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2365,6 +2398,7 @@ func (c *siteSearchEngineRESTClient) FetchDomainVerificationStatus(ctx context.C
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "FetchDomainVerificationStatus")
@@ -2434,6 +2468,7 @@ func (c *siteSearchEngineRESTClient) CancelOperation(ctx context.Context, req *l
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/CancelOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/operations/*}:cancel")
 	}
+	opts = append((*c.CallOptions).CancelOperation[0:len((*c.CallOptions).CancelOperation):len((*c.CallOptions).CancelOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2511,6 +2546,11 @@ func (c *siteSearchEngineRESTClient) GetOperation(ctx context.Context, req *long
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *siteSearchEngineRESTClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*}/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2553,7 +2593,10 @@ func (c *siteSearchEngineRESTClient) ListOperations(ctx context.Context, req *lo
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2563,6 +2606,7 @@ func (c *siteSearchEngineRESTClient) ListOperations(ctx context.Context, req *lo
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

@@ -610,7 +610,11 @@ func NewFoldersClient(ctx context.Context, opts ...option.ClientOption) (*Folder
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -693,11 +697,11 @@ func NewFoldersRESTClient(ctx context.Context, opts ...option.ClientOption) (*Fo
 		return nil, err
 	}
 
-	callOpts := defaultFoldersRESTCallOptions()
+	client := FoldersClient{CallOptions: defaultFoldersRESTCallOptions()}
 	c := &foldersRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -714,18 +718,18 @@ func NewFoldersRESTClient(ctx context.Context, opts ...option.ClientOption) (*Fo
 			}),
 		)
 
-		callOpts.GetFolder = append(callOpts.GetFolder, gax.WithClientMetrics(metrics))
-		callOpts.ListFolders = append(callOpts.ListFolders, gax.WithClientMetrics(metrics))
-		callOpts.SearchFolders = append(callOpts.SearchFolders, gax.WithClientMetrics(metrics))
-		callOpts.CreateFolder = append(callOpts.CreateFolder, gax.WithClientMetrics(metrics))
-		callOpts.UpdateFolder = append(callOpts.UpdateFolder, gax.WithClientMetrics(metrics))
-		callOpts.MoveFolder = append(callOpts.MoveFolder, gax.WithClientMetrics(metrics))
-		callOpts.DeleteFolder = append(callOpts.DeleteFolder, gax.WithClientMetrics(metrics))
-		callOpts.UndeleteFolder = append(callOpts.UndeleteFolder, gax.WithClientMetrics(metrics))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetFolder = append(client.CallOptions.GetFolder, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListFolders = append(client.CallOptions.ListFolders, gax.WithClientMetrics(metrics))
+		client.CallOptions.SearchFolders = append(client.CallOptions.SearchFolders, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateFolder = append(client.CallOptions.CreateFolder, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateFolder = append(client.CallOptions.UpdateFolder, gax.WithClientMetrics(metrics))
+		client.CallOptions.MoveFolder = append(client.CallOptions.MoveFolder, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteFolder = append(client.CallOptions.DeleteFolder, gax.WithClientMetrics(metrics))
+		client.CallOptions.UndeleteFolder = append(client.CallOptions.UndeleteFolder, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -738,18 +742,18 @@ func NewFoldersRESTClient(ctx context.Context, opts ...option.ClientOption) (*Fo
 			}),
 		)
 
-		callOpts.GetFolder = append(callOpts.GetFolder, gax.WithClientTracing(tracing))
-		callOpts.ListFolders = append(callOpts.ListFolders, gax.WithClientTracing(tracing))
-		callOpts.SearchFolders = append(callOpts.SearchFolders, gax.WithClientTracing(tracing))
-		callOpts.CreateFolder = append(callOpts.CreateFolder, gax.WithClientTracing(tracing))
-		callOpts.UpdateFolder = append(callOpts.UpdateFolder, gax.WithClientTracing(tracing))
-		callOpts.MoveFolder = append(callOpts.MoveFolder, gax.WithClientTracing(tracing))
-		callOpts.DeleteFolder = append(callOpts.DeleteFolder, gax.WithClientTracing(tracing))
-		callOpts.UndeleteFolder = append(callOpts.UndeleteFolder, gax.WithClientTracing(tracing))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetFolder = append(client.CallOptions.GetFolder, gax.WithClientTracing(tracing))
+		client.CallOptions.ListFolders = append(client.CallOptions.ListFolders, gax.WithClientTracing(tracing))
+		client.CallOptions.SearchFolders = append(client.CallOptions.SearchFolders, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateFolder = append(client.CallOptions.CreateFolder, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateFolder = append(client.CallOptions.UpdateFolder, gax.WithClientTracing(tracing))
+		client.CallOptions.MoveFolder = append(client.CallOptions.MoveFolder, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteFolder = append(client.CallOptions.DeleteFolder, gax.WithClientTracing(tracing))
+		client.CallOptions.UndeleteFolder = append(client.CallOptions.UndeleteFolder, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -763,23 +767,24 @@ func NewFoldersRESTClient(ctx context.Context, opts ...option.ClientOption) (*Fo
 			}),
 		)
 
-		callOpts.GetFolder = append(callOpts.GetFolder, gax.WithClientLogging(logging))
-		callOpts.ListFolders = append(callOpts.ListFolders, gax.WithClientLogging(logging))
-		callOpts.SearchFolders = append(callOpts.SearchFolders, gax.WithClientLogging(logging))
-		callOpts.CreateFolder = append(callOpts.CreateFolder, gax.WithClientLogging(logging))
-		callOpts.UpdateFolder = append(callOpts.UpdateFolder, gax.WithClientLogging(logging))
-		callOpts.MoveFolder = append(callOpts.MoveFolder, gax.WithClientLogging(logging))
-		callOpts.DeleteFolder = append(callOpts.DeleteFolder, gax.WithClientLogging(logging))
-		callOpts.UndeleteFolder = append(callOpts.UndeleteFolder, gax.WithClientLogging(logging))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetFolder = append(client.CallOptions.GetFolder, gax.WithClientLogging(logging))
+		client.CallOptions.ListFolders = append(client.CallOptions.ListFolders, gax.WithClientLogging(logging))
+		client.CallOptions.SearchFolders = append(client.CallOptions.SearchFolders, gax.WithClientLogging(logging))
+		client.CallOptions.CreateFolder = append(client.CallOptions.CreateFolder, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateFolder = append(client.CallOptions.UpdateFolder, gax.WithClientLogging(logging))
+		client.CallOptions.MoveFolder = append(client.CallOptions.MoveFolder, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteFolder = append(client.CallOptions.DeleteFolder, gax.WithClientLogging(logging))
+		client.CallOptions.UndeleteFolder = append(client.CallOptions.UndeleteFolder, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -787,7 +792,8 @@ func NewFoldersRESTClient(ctx context.Context, opts ...option.ClientOption) (*Fo
 	}
 	c.LROClient = &opClient
 
-	return &FoldersClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultFoldersRESTClientOptions() []option.ClientOption {
@@ -1227,6 +1233,11 @@ func (c *foldersRESTClient) GetFolder(ctx context.Context, req *resourcemanagerp
 // The caller must have resourcemanager.folders.list permission on the
 // identified parent.
 func (c *foldersRESTClient) ListFolders(ctx context.Context, req *resourcemanagerpb.ListFoldersRequest, opts ...gax.CallOption) *FolderIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.resourcemanager.v3.Folders/ListFolders")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3/folders")
+	}
+	opts = append((*c.CallOptions).ListFolders[0:len((*c.CallOptions).ListFolders):len((*c.CallOptions).ListFolders)], opts...)
 	it := &FolderIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1272,6 +1283,7 @@ func (c *foldersRESTClient) ListFolders(ctx context.Context, req *resourcemanage
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListFolders")
@@ -1314,6 +1326,11 @@ func (c *foldersRESTClient) ListFolders(ctx context.Context, req *resourcemanage
 // This will only return folders on which the caller has the
 // permission resourcemanager.folders.get.
 func (c *foldersRESTClient) SearchFolders(ctx context.Context, req *resourcemanagerpb.SearchFoldersRequest, opts ...gax.CallOption) *FolderIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.resourcemanager.v3.Folders/SearchFolders")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3/folders:search")
+	}
+	opts = append((*c.CallOptions).SearchFolders[0:len((*c.CallOptions).SearchFolders):len((*c.CallOptions).SearchFolders)], opts...)
 	it := &FolderIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1358,6 +1375,7 @@ func (c *foldersRESTClient) SearchFolders(ctx context.Context, req *resourcemana
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "SearchFolders")
@@ -1448,6 +1466,7 @@ func (c *foldersRESTClient) CreateFolder(ctx context.Context, req *resourcemanag
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.resourcemanager.v3.Folders/CreateFolder")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3/folders")
 	}
+	opts = append((*c.CallOptions).CreateFolder[0:len((*c.CallOptions).CreateFolder):len((*c.CallOptions).CreateFolder)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1544,6 +1563,7 @@ func (c *foldersRESTClient) UpdateFolder(ctx context.Context, req *resourcemanag
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.resourcemanager.v3.Folders/UpdateFolder")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3/{folder.name=folders/*}")
 	}
+	opts = append((*c.CallOptions).UpdateFolder[0:len((*c.CallOptions).UpdateFolder):len((*c.CallOptions).UpdateFolder)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1632,6 +1652,7 @@ func (c *foldersRESTClient) MoveFolder(ctx context.Context, req *resourcemanager
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.resourcemanager.v3.Folders/MoveFolder")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3/{name=folders/*}:move")
 	}
+	opts = append((*c.CallOptions).MoveFolder[0:len((*c.CallOptions).MoveFolder):len((*c.CallOptions).MoveFolder)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1708,6 +1729,7 @@ func (c *foldersRESTClient) DeleteFolder(ctx context.Context, req *resourcemanag
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.resourcemanager.v3.Folders/DeleteFolder")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3/{name=folders/*}")
 	}
+	opts = append((*c.CallOptions).DeleteFolder[0:len((*c.CallOptions).DeleteFolder):len((*c.CallOptions).DeleteFolder)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1790,6 +1812,7 @@ func (c *foldersRESTClient) UndeleteFolder(ctx context.Context, req *resourceman
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.resourcemanager.v3.Folders/UndeleteFolder")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3/{name=folders/*}:undelete")
 	}
+	opts = append((*c.CallOptions).UndeleteFolder[0:len((*c.CallOptions).UndeleteFolder):len((*c.CallOptions).UndeleteFolder)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {

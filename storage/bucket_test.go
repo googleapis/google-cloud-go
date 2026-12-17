@@ -16,9 +16,12 @@ package storage
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"net/http"
 	"strings"
+	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -816,6 +819,16 @@ func TestNewBucketFromProto(t *testing.T) {
 						AgeDays: proto.Int32(int32(10)),
 					},
 				},
+				{
+					Action: &storagepb.Bucket_Lifecycle_Rule_Action{
+						Type:         SetStorageClassAction,
+						StorageClass: standardEnterpriseClass,
+					},
+					Condition: &storagepb.Bucket_Lifecycle_Rule_Condition{
+						AgeDays:             proto.Int32(int32(20)),
+						MatchesStorageClass: []string{"STANDARD", standardEnterpriseClass},
+					},
+				},
 			},
 		},
 		Owner: &storagepb.Owner{Entity: "project-owner-projectId"},
@@ -859,14 +872,26 @@ func TestNewBucketFromProto(t *testing.T) {
 			Enabled: true,
 		},
 		Lifecycle: Lifecycle{
-			Rules: []LifecycleRule{{
-				Action: LifecycleAction{
-					Type: DeleteAction,
+			Rules: []LifecycleRule{
+				{
+					Action: LifecycleAction{
+						Type: DeleteAction,
+					},
+					Condition: LifecycleCondition{
+						AgeInDays: 10,
+					},
 				},
-				Condition: LifecycleCondition{
-					AgeInDays: 10,
+				{
+					Action: LifecycleAction{
+						Type:         SetStorageClassAction,
+						StorageClass: standardEnterpriseClass,
+					},
+					Condition: LifecycleCondition{
+						AgeInDays:             20,
+						MatchesStorageClasses: []string{"STANDARD", standardEnterpriseClass},
+					},
 				},
-			}},
+			},
 		},
 		OwnerEntity: "project-owner-projectId",
 	}
@@ -910,14 +935,26 @@ func TestBucketAttrsToProtoBucket(t *testing.T) {
 		SoftDeletePolicy:      &SoftDeletePolicy{RetentionDuration: time.Hour * 2},
 		HierarchicalNamespace: &HierarchicalNamespace{Enabled: true},
 		Lifecycle: Lifecycle{
-			Rules: []LifecycleRule{{
-				Action: LifecycleAction{
-					Type: DeleteAction,
+			Rules: []LifecycleRule{
+				{
+					Action: LifecycleAction{
+						Type: DeleteAction,
+					},
+					Condition: LifecycleCondition{
+						AgeInDays: 10,
+					},
 				},
-				Condition: LifecycleCondition{
-					AgeInDays: 10,
+				{
+					Action: LifecycleAction{
+						Type:         SetStorageClassAction,
+						StorageClass: standardEnterpriseClass,
+					},
+					Condition: LifecycleCondition{
+						AgeInDays:             20,
+						MatchesStorageClasses: []string{"STANDARD", standardEnterpriseClass},
+					},
 				},
-			}},
+			},
 		},
 		// Below fields should be ignored.
 		MetaGeneration: 39,
@@ -967,6 +1004,19 @@ func TestBucketAttrsToProtoBucket(t *testing.T) {
 					Action: &storagepb.Bucket_Lifecycle_Rule_Action{Type: "Delete"},
 					Condition: &storagepb.Bucket_Lifecycle_Rule_Condition{
 						AgeDays:                 proto.Int32(int32(10)),
+						NumNewerVersions:        proto.Int32(int32(0)),
+						DaysSinceCustomTime:     proto.Int32(int32(0)),
+						DaysSinceNoncurrentTime: proto.Int32(int32(0)),
+					},
+				},
+				{
+					Action: &storagepb.Bucket_Lifecycle_Rule_Action{
+						Type:         SetStorageClassAction,
+						StorageClass: standardEnterpriseClass,
+					},
+					Condition: &storagepb.Bucket_Lifecycle_Rule_Condition{
+						AgeDays:                 proto.Int32(int32(20)),
+						MatchesStorageClass:     []string{"STANDARD", standardEnterpriseClass},
 						NumNewerVersions:        proto.Int32(int32(0)),
 						DaysSinceCustomTime:     proto.Int32(int32(0)),
 						DaysSinceNoncurrentTime: proto.Int32(int32(0)),
@@ -1675,7 +1725,7 @@ func TestDefaultSignBlobRetry(t *testing.T) {
 	mt.addResult(&http.Response{StatusCode: 503, Body: bodyReader("")}, nil)
 	mt.addResult(&http.Response{StatusCode: 200, Body: bodyReader("{}")}, nil)
 
-	client, err := NewClient(ctx, option.WithHTTPClient(&http.Client{Transport: &mt}))
+	client, err := NewClient(ctx, option.WithHTTPClient(&http.Client{Transport: &mt, CheckRedirect: TestCheckRedirectFn}))
 	if err != nil {
 		t.Fatalf("NewClient: %v", err)
 	}
@@ -1785,6 +1835,7 @@ func TestDefaultSignBlob_UniverseDomain(t *testing.T) {
 						Body:       bodyReader(`{"signedBlob":"c2ln"}`),
 					}, nil
 				}),
+				CheckRedirect: TestCheckRedirectFn,
 			}
 
 			opts := append([]option.ClientOption{option.WithHTTPClient(hc)}, tc.clientOpts...)
@@ -1826,6 +1877,53 @@ func TestDefaultSignBlob_UniverseDomain(t *testing.T) {
 				t.Errorf("SignBlob host = %q, want %q", gotHost, tc.wantHost)
 			}
 		})
+	}
+}
+
+type tokenProviderFunc func(context.Context) (*auth.Token, error)
+
+func (f tokenProviderFunc) Token(ctx context.Context) (*auth.Token, error) {
+	return f(ctx)
+}
+
+func TestDefaultSignBytesFuncWithCredsOnly(t *testing.T) {
+	t.Parallel()
+
+	errCustomProvider := errors.New("custom token provider invoked")
+	var calls atomic.Int32
+	creds := auth.NewCredentials(&auth.CredentialsOptions{
+		TokenProvider: tokenProviderFunc(func(context.Context) (*auth.Token, error) {
+			calls.Add(1)
+			return nil, errCustomProvider
+		}),
+	})
+
+	// Simulate a gRPC client where hc is nil and only creds is populated.
+	client := &Client{
+		creds:          creds,
+		universeDomain: defaultUniverseDomain,
+	}
+	signFn := client.Bucket("fakebucket").Retryer(WithPolicy(RetryNever)).defaultSignBytesFunc("example@example.com")
+
+	// Invoke concurrently to verify b.c.creds is cloned safely without data races.
+	var wg sync.WaitGroup
+	errs := make([]error, 4)
+	for i := range errs {
+		wg.Add(1)
+		go func(idx int) {
+			defer wg.Done()
+			_, errs[idx] = signFn([]byte("payload"))
+		}(i)
+	}
+	wg.Wait()
+
+	for i, err := range errs {
+		if !errors.Is(err, errCustomProvider) {
+			t.Errorf("call %d: defaultSignBytesFunc() err = %v, want errors.Is(_, %v)", i, err, errCustomProvider)
+		}
+	}
+	if got := calls.Load(); got != int32(len(errs)) {
+		t.Errorf("custom TokenProvider called %d times, want %d", got, len(errs))
 	}
 }
 
@@ -1901,7 +1999,7 @@ func TestBucketIterator_PartialSuccess(t *testing.T) {
 				Header:     http.Header{"Content-Type": []string{"application/json"}},
 			}, nil)
 
-			client, err := NewClient(ctx, option.WithHTTPClient(&http.Client{Transport: &mt}))
+			client, err := NewClient(ctx, option.WithHTTPClient(&http.Client{Transport: &mt, CheckRedirect: TestCheckRedirectFn}))
 			if err != nil {
 				t.Fatalf("NewClient: %v", err)
 			}

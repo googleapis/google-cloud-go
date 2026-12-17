@@ -45,8 +45,7 @@ type ExternalDatasetReference struct {
 	// Required. The connection id that is used to access the external_source.
 	//
 	// Format:
-	//
-	//	projects/{project_id}/locations/{location_id}/connections/{connection_id}
+	//   projects/{project_id}/locations/{location_id}/connections/{connection_id}
 	Connection    string `protobuf:"bytes,3,opt,name=connection,proto3" json:"connection,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

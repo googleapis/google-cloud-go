@@ -774,11 +774,11 @@ func NewSecurityCenterSettingsRESTClient(ctx context.Context, opts ...option.Cli
 		return nil, err
 	}
 
-	callOpts := defaultSecurityCenterSettingsRESTCallOptions()
+	client := SecurityCenterSettingsClient{CallOptions: defaultSecurityCenterSettingsRESTCallOptions()}
 	c := &securityCenterSettingsRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -795,19 +795,19 @@ func NewSecurityCenterSettingsRESTClient(ctx context.Context, opts ...option.Cli
 			}),
 		)
 
-		callOpts.GetServiceAccount = append(callOpts.GetServiceAccount, gax.WithClientMetrics(metrics))
-		callOpts.GetSettings = append(callOpts.GetSettings, gax.WithClientMetrics(metrics))
-		callOpts.UpdateSettings = append(callOpts.UpdateSettings, gax.WithClientMetrics(metrics))
-		callOpts.ResetSettings = append(callOpts.ResetSettings, gax.WithClientMetrics(metrics))
-		callOpts.BatchGetSettings = append(callOpts.BatchGetSettings, gax.WithClientMetrics(metrics))
-		callOpts.CalculateEffectiveSettings = append(callOpts.CalculateEffectiveSettings, gax.WithClientMetrics(metrics))
-		callOpts.BatchCalculateEffectiveSettings = append(callOpts.BatchCalculateEffectiveSettings, gax.WithClientMetrics(metrics))
-		callOpts.GetComponentSettings = append(callOpts.GetComponentSettings, gax.WithClientMetrics(metrics))
-		callOpts.UpdateComponentSettings = append(callOpts.UpdateComponentSettings, gax.WithClientMetrics(metrics))
-		callOpts.ResetComponentSettings = append(callOpts.ResetComponentSettings, gax.WithClientMetrics(metrics))
-		callOpts.CalculateEffectiveComponentSettings = append(callOpts.CalculateEffectiveComponentSettings, gax.WithClientMetrics(metrics))
-		callOpts.ListDetectors = append(callOpts.ListDetectors, gax.WithClientMetrics(metrics))
-		callOpts.ListComponents = append(callOpts.ListComponents, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetServiceAccount = append(client.CallOptions.GetServiceAccount, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetSettings = append(client.CallOptions.GetSettings, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateSettings = append(client.CallOptions.UpdateSettings, gax.WithClientMetrics(metrics))
+		client.CallOptions.ResetSettings = append(client.CallOptions.ResetSettings, gax.WithClientMetrics(metrics))
+		client.CallOptions.BatchGetSettings = append(client.CallOptions.BatchGetSettings, gax.WithClientMetrics(metrics))
+		client.CallOptions.CalculateEffectiveSettings = append(client.CallOptions.CalculateEffectiveSettings, gax.WithClientMetrics(metrics))
+		client.CallOptions.BatchCalculateEffectiveSettings = append(client.CallOptions.BatchCalculateEffectiveSettings, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetComponentSettings = append(client.CallOptions.GetComponentSettings, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateComponentSettings = append(client.CallOptions.UpdateComponentSettings, gax.WithClientMetrics(metrics))
+		client.CallOptions.ResetComponentSettings = append(client.CallOptions.ResetComponentSettings, gax.WithClientMetrics(metrics))
+		client.CallOptions.CalculateEffectiveComponentSettings = append(client.CallOptions.CalculateEffectiveComponentSettings, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListDetectors = append(client.CallOptions.ListDetectors, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListComponents = append(client.CallOptions.ListComponents, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -820,19 +820,19 @@ func NewSecurityCenterSettingsRESTClient(ctx context.Context, opts ...option.Cli
 			}),
 		)
 
-		callOpts.GetServiceAccount = append(callOpts.GetServiceAccount, gax.WithClientTracing(tracing))
-		callOpts.GetSettings = append(callOpts.GetSettings, gax.WithClientTracing(tracing))
-		callOpts.UpdateSettings = append(callOpts.UpdateSettings, gax.WithClientTracing(tracing))
-		callOpts.ResetSettings = append(callOpts.ResetSettings, gax.WithClientTracing(tracing))
-		callOpts.BatchGetSettings = append(callOpts.BatchGetSettings, gax.WithClientTracing(tracing))
-		callOpts.CalculateEffectiveSettings = append(callOpts.CalculateEffectiveSettings, gax.WithClientTracing(tracing))
-		callOpts.BatchCalculateEffectiveSettings = append(callOpts.BatchCalculateEffectiveSettings, gax.WithClientTracing(tracing))
-		callOpts.GetComponentSettings = append(callOpts.GetComponentSettings, gax.WithClientTracing(tracing))
-		callOpts.UpdateComponentSettings = append(callOpts.UpdateComponentSettings, gax.WithClientTracing(tracing))
-		callOpts.ResetComponentSettings = append(callOpts.ResetComponentSettings, gax.WithClientTracing(tracing))
-		callOpts.CalculateEffectiveComponentSettings = append(callOpts.CalculateEffectiveComponentSettings, gax.WithClientTracing(tracing))
-		callOpts.ListDetectors = append(callOpts.ListDetectors, gax.WithClientTracing(tracing))
-		callOpts.ListComponents = append(callOpts.ListComponents, gax.WithClientTracing(tracing))
+		client.CallOptions.GetServiceAccount = append(client.CallOptions.GetServiceAccount, gax.WithClientTracing(tracing))
+		client.CallOptions.GetSettings = append(client.CallOptions.GetSettings, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateSettings = append(client.CallOptions.UpdateSettings, gax.WithClientTracing(tracing))
+		client.CallOptions.ResetSettings = append(client.CallOptions.ResetSettings, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchGetSettings = append(client.CallOptions.BatchGetSettings, gax.WithClientTracing(tracing))
+		client.CallOptions.CalculateEffectiveSettings = append(client.CallOptions.CalculateEffectiveSettings, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchCalculateEffectiveSettings = append(client.CallOptions.BatchCalculateEffectiveSettings, gax.WithClientTracing(tracing))
+		client.CallOptions.GetComponentSettings = append(client.CallOptions.GetComponentSettings, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateComponentSettings = append(client.CallOptions.UpdateComponentSettings, gax.WithClientTracing(tracing))
+		client.CallOptions.ResetComponentSettings = append(client.CallOptions.ResetComponentSettings, gax.WithClientTracing(tracing))
+		client.CallOptions.CalculateEffectiveComponentSettings = append(client.CallOptions.CalculateEffectiveComponentSettings, gax.WithClientTracing(tracing))
+		client.CallOptions.ListDetectors = append(client.CallOptions.ListDetectors, gax.WithClientTracing(tracing))
+		client.CallOptions.ListComponents = append(client.CallOptions.ListComponents, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -846,22 +846,23 @@ func NewSecurityCenterSettingsRESTClient(ctx context.Context, opts ...option.Cli
 			}),
 		)
 
-		callOpts.GetServiceAccount = append(callOpts.GetServiceAccount, gax.WithClientLogging(logging))
-		callOpts.GetSettings = append(callOpts.GetSettings, gax.WithClientLogging(logging))
-		callOpts.UpdateSettings = append(callOpts.UpdateSettings, gax.WithClientLogging(logging))
-		callOpts.ResetSettings = append(callOpts.ResetSettings, gax.WithClientLogging(logging))
-		callOpts.BatchGetSettings = append(callOpts.BatchGetSettings, gax.WithClientLogging(logging))
-		callOpts.CalculateEffectiveSettings = append(callOpts.CalculateEffectiveSettings, gax.WithClientLogging(logging))
-		callOpts.BatchCalculateEffectiveSettings = append(callOpts.BatchCalculateEffectiveSettings, gax.WithClientLogging(logging))
-		callOpts.GetComponentSettings = append(callOpts.GetComponentSettings, gax.WithClientLogging(logging))
-		callOpts.UpdateComponentSettings = append(callOpts.UpdateComponentSettings, gax.WithClientLogging(logging))
-		callOpts.ResetComponentSettings = append(callOpts.ResetComponentSettings, gax.WithClientLogging(logging))
-		callOpts.CalculateEffectiveComponentSettings = append(callOpts.CalculateEffectiveComponentSettings, gax.WithClientLogging(logging))
-		callOpts.ListDetectors = append(callOpts.ListDetectors, gax.WithClientLogging(logging))
-		callOpts.ListComponents = append(callOpts.ListComponents, gax.WithClientLogging(logging))
+		client.CallOptions.GetServiceAccount = append(client.CallOptions.GetServiceAccount, gax.WithClientLogging(logging))
+		client.CallOptions.GetSettings = append(client.CallOptions.GetSettings, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateSettings = append(client.CallOptions.UpdateSettings, gax.WithClientLogging(logging))
+		client.CallOptions.ResetSettings = append(client.CallOptions.ResetSettings, gax.WithClientLogging(logging))
+		client.CallOptions.BatchGetSettings = append(client.CallOptions.BatchGetSettings, gax.WithClientLogging(logging))
+		client.CallOptions.CalculateEffectiveSettings = append(client.CallOptions.CalculateEffectiveSettings, gax.WithClientLogging(logging))
+		client.CallOptions.BatchCalculateEffectiveSettings = append(client.CallOptions.BatchCalculateEffectiveSettings, gax.WithClientLogging(logging))
+		client.CallOptions.GetComponentSettings = append(client.CallOptions.GetComponentSettings, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateComponentSettings = append(client.CallOptions.UpdateComponentSettings, gax.WithClientLogging(logging))
+		client.CallOptions.ResetComponentSettings = append(client.CallOptions.ResetComponentSettings, gax.WithClientLogging(logging))
+		client.CallOptions.CalculateEffectiveComponentSettings = append(client.CallOptions.CalculateEffectiveComponentSettings, gax.WithClientLogging(logging))
+		client.CallOptions.ListDetectors = append(client.CallOptions.ListDetectors, gax.WithClientLogging(logging))
+		client.CallOptions.ListComponents = append(client.CallOptions.ListComponents, gax.WithClientLogging(logging))
 	}
 
-	return &SecurityCenterSettingsClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultSecurityCenterSettingsRESTClientOptions() []option.ClientOption {
@@ -1449,6 +1450,7 @@ func (c *securityCenterSettingsRESTClient) ResetSettings(ctx context.Context, re
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.settings.v1beta1.SecurityCenterSettingsService/ResetSettings")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/settings/v1beta1/{name=organizations/*/settings}:reset")
 	}
+	opts = append((*c.CallOptions).ResetSettings[0:len((*c.CallOptions).ResetSettings):len((*c.CallOptions).ResetSettings)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1814,6 +1816,7 @@ func (c *securityCenterSettingsRESTClient) ResetComponentSettings(ctx context.Co
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.settings.v1beta1.SecurityCenterSettingsService/ResetComponentSettings")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/settings/v1beta1/{name=organizations/*/components/*/settings}:reset")
 	}
+	opts = append((*c.CallOptions).ResetComponentSettings[0:len((*c.CallOptions).ResetComponentSettings):len((*c.CallOptions).ResetComponentSettings)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1886,6 +1889,11 @@ func (c *securityCenterSettingsRESTClient) CalculateEffectiveComponentSettings(c
 
 // ListDetectors retrieves an unordered list of available detectors.
 func (c *securityCenterSettingsRESTClient) ListDetectors(ctx context.Context, req *settingspb.ListDetectorsRequest, opts ...gax.CallOption) *DetectorIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.settings.v1beta1.SecurityCenterSettingsService/ListDetectors")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/settings/v1beta1/{parent=organizations/*}/detectors")
+	}
+	opts = append((*c.CallOptions).ListDetectors[0:len((*c.CallOptions).ListDetectors):len((*c.CallOptions).ListDetectors)], opts...)
 	it := &DetectorIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1924,7 +1932,10 @@ func (c *securityCenterSettingsRESTClient) ListDetectors(ctx context.Context, re
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1934,6 +1945,7 @@ func (c *securityCenterSettingsRESTClient) ListDetectors(ctx context.Context, re
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListDetectors")
@@ -1971,6 +1983,11 @@ func (c *securityCenterSettingsRESTClient) ListDetectors(ctx context.Context, re
 
 // ListComponents retrieves an unordered list of available SCC components.
 func (c *securityCenterSettingsRESTClient) ListComponents(ctx context.Context, req *settingspb.ListComponentsRequest, opts ...gax.CallOption) *StringIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.settings.v1beta1.SecurityCenterSettingsService/ListComponents")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/settings/v1beta1/{parent=organizations/*}/components")
+	}
+	opts = append((*c.CallOptions).ListComponents[0:len((*c.CallOptions).ListComponents):len((*c.CallOptions).ListComponents)], opts...)
 	it := &StringIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2006,7 +2023,10 @@ func (c *securityCenterSettingsRESTClient) ListComponents(ctx context.Context, r
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2016,6 +2036,7 @@ func (c *securityCenterSettingsRESTClient) ListComponents(ctx context.Context, r
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListComponents")

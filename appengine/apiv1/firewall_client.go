@@ -401,11 +401,11 @@ func NewFirewallRESTClient(ctx context.Context, opts ...option.ClientOption) (*F
 		return nil, err
 	}
 
-	callOpts := defaultFirewallRESTCallOptions()
+	client := FirewallClient{CallOptions: defaultFirewallRESTCallOptions()}
 	c := &firewallRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -422,12 +422,12 @@ func NewFirewallRESTClient(ctx context.Context, opts ...option.ClientOption) (*F
 			}),
 		)
 
-		callOpts.ListIngressRules = append(callOpts.ListIngressRules, gax.WithClientMetrics(metrics))
-		callOpts.BatchUpdateIngressRules = append(callOpts.BatchUpdateIngressRules, gax.WithClientMetrics(metrics))
-		callOpts.CreateIngressRule = append(callOpts.CreateIngressRule, gax.WithClientMetrics(metrics))
-		callOpts.GetIngressRule = append(callOpts.GetIngressRule, gax.WithClientMetrics(metrics))
-		callOpts.UpdateIngressRule = append(callOpts.UpdateIngressRule, gax.WithClientMetrics(metrics))
-		callOpts.DeleteIngressRule = append(callOpts.DeleteIngressRule, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListIngressRules = append(client.CallOptions.ListIngressRules, gax.WithClientMetrics(metrics))
+		client.CallOptions.BatchUpdateIngressRules = append(client.CallOptions.BatchUpdateIngressRules, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateIngressRule = append(client.CallOptions.CreateIngressRule, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetIngressRule = append(client.CallOptions.GetIngressRule, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateIngressRule = append(client.CallOptions.UpdateIngressRule, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteIngressRule = append(client.CallOptions.DeleteIngressRule, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -440,12 +440,12 @@ func NewFirewallRESTClient(ctx context.Context, opts ...option.ClientOption) (*F
 			}),
 		)
 
-		callOpts.ListIngressRules = append(callOpts.ListIngressRules, gax.WithClientTracing(tracing))
-		callOpts.BatchUpdateIngressRules = append(callOpts.BatchUpdateIngressRules, gax.WithClientTracing(tracing))
-		callOpts.CreateIngressRule = append(callOpts.CreateIngressRule, gax.WithClientTracing(tracing))
-		callOpts.GetIngressRule = append(callOpts.GetIngressRule, gax.WithClientTracing(tracing))
-		callOpts.UpdateIngressRule = append(callOpts.UpdateIngressRule, gax.WithClientTracing(tracing))
-		callOpts.DeleteIngressRule = append(callOpts.DeleteIngressRule, gax.WithClientTracing(tracing))
+		client.CallOptions.ListIngressRules = append(client.CallOptions.ListIngressRules, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchUpdateIngressRules = append(client.CallOptions.BatchUpdateIngressRules, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateIngressRule = append(client.CallOptions.CreateIngressRule, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIngressRule = append(client.CallOptions.GetIngressRule, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateIngressRule = append(client.CallOptions.UpdateIngressRule, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteIngressRule = append(client.CallOptions.DeleteIngressRule, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -459,15 +459,16 @@ func NewFirewallRESTClient(ctx context.Context, opts ...option.ClientOption) (*F
 			}),
 		)
 
-		callOpts.ListIngressRules = append(callOpts.ListIngressRules, gax.WithClientLogging(logging))
-		callOpts.BatchUpdateIngressRules = append(callOpts.BatchUpdateIngressRules, gax.WithClientLogging(logging))
-		callOpts.CreateIngressRule = append(callOpts.CreateIngressRule, gax.WithClientLogging(logging))
-		callOpts.GetIngressRule = append(callOpts.GetIngressRule, gax.WithClientLogging(logging))
-		callOpts.UpdateIngressRule = append(callOpts.UpdateIngressRule, gax.WithClientLogging(logging))
-		callOpts.DeleteIngressRule = append(callOpts.DeleteIngressRule, gax.WithClientLogging(logging))
+		client.CallOptions.ListIngressRules = append(client.CallOptions.ListIngressRules, gax.WithClientLogging(logging))
+		client.CallOptions.BatchUpdateIngressRules = append(client.CallOptions.BatchUpdateIngressRules, gax.WithClientLogging(logging))
+		client.CallOptions.CreateIngressRule = append(client.CallOptions.CreateIngressRule, gax.WithClientLogging(logging))
+		client.CallOptions.GetIngressRule = append(client.CallOptions.GetIngressRule, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateIngressRule = append(client.CallOptions.UpdateIngressRule, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteIngressRule = append(client.CallOptions.DeleteIngressRule, gax.WithClientLogging(logging))
 	}
 
-	return &FirewallClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultFirewallRESTClientOptions() []option.ClientOption {
@@ -659,6 +660,11 @@ func (c *firewallGRPCClient) DeleteIngressRule(ctx context.Context, req *appengi
 
 // ListIngressRules lists the firewall rules of an application.
 func (c *firewallRESTClient) ListIngressRules(ctx context.Context, req *appenginepb.ListIngressRulesRequest, opts ...gax.CallOption) *FirewallRuleIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.appengine.v1.Firewall/ListIngressRules")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=apps/*}/firewall/ingressRules")
+	}
+	opts = append((*c.CallOptions).ListIngressRules[0:len((*c.CallOptions).ListIngressRules):len((*c.CallOptions).ListIngressRules)], opts...)
 	it := &FirewallRuleIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -698,7 +704,10 @@ func (c *firewallRESTClient) ListIngressRules(ctx context.Context, req *appengin
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -708,6 +717,7 @@ func (c *firewallRESTClient) ListIngressRules(ctx context.Context, req *appengin
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListIngressRules")
@@ -1038,6 +1048,7 @@ func (c *firewallRESTClient) DeleteIngressRule(ctx context.Context, req *appengi
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.appengine.v1.Firewall/DeleteIngressRule")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=apps/*/firewall/ingressRules/*}")
 	}
+	opts = append((*c.CallOptions).DeleteIngressRule[0:len((*c.CallOptions).DeleteIngressRule):len((*c.CallOptions).DeleteIngressRule)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path

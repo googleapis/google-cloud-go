@@ -398,11 +398,11 @@ func NewDisksRESTClient(ctx context.Context, opts ...option.ClientOption) (*Disk
 		return nil, err
 	}
 
-	callOpts := defaultDisksRESTCallOptions()
+	client := DisksClient{CallOptions: defaultDisksRESTCallOptions()}
 	c := &disksRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -419,26 +419,26 @@ func NewDisksRESTClient(ctx context.Context, opts ...option.ClientOption) (*Disk
 			}),
 		)
 
-		callOpts.AddResourcePolicies = append(callOpts.AddResourcePolicies, gax.WithClientMetrics(metrics))
-		callOpts.AggregatedList = append(callOpts.AggregatedList, gax.WithClientMetrics(metrics))
-		callOpts.BulkInsert = append(callOpts.BulkInsert, gax.WithClientMetrics(metrics))
-		callOpts.BulkSetLabels = append(callOpts.BulkSetLabels, gax.WithClientMetrics(metrics))
-		callOpts.CreateSnapshot = append(callOpts.CreateSnapshot, gax.WithClientMetrics(metrics))
-		callOpts.Delete = append(callOpts.Delete, gax.WithClientMetrics(metrics))
-		callOpts.Get = append(callOpts.Get, gax.WithClientMetrics(metrics))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.Insert = append(callOpts.Insert, gax.WithClientMetrics(metrics))
-		callOpts.List = append(callOpts.List, gax.WithClientMetrics(metrics))
-		callOpts.RemoveResourcePolicies = append(callOpts.RemoveResourcePolicies, gax.WithClientMetrics(metrics))
-		callOpts.Resize = append(callOpts.Resize, gax.WithClientMetrics(metrics))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.SetLabels = append(callOpts.SetLabels, gax.WithClientMetrics(metrics))
-		callOpts.StartAsyncReplication = append(callOpts.StartAsyncReplication, gax.WithClientMetrics(metrics))
-		callOpts.StopAsyncReplication = append(callOpts.StopAsyncReplication, gax.WithClientMetrics(metrics))
-		callOpts.StopGroupAsyncReplication = append(callOpts.StopGroupAsyncReplication, gax.WithClientMetrics(metrics))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientMetrics(metrics))
-		callOpts.Update = append(callOpts.Update, gax.WithClientMetrics(metrics))
-		callOpts.UpdateKmsKey = append(callOpts.UpdateKmsKey, gax.WithClientMetrics(metrics))
+		client.CallOptions.AddResourcePolicies = append(client.CallOptions.AddResourcePolicies, gax.WithClientMetrics(metrics))
+		client.CallOptions.AggregatedList = append(client.CallOptions.AggregatedList, gax.WithClientMetrics(metrics))
+		client.CallOptions.BulkInsert = append(client.CallOptions.BulkInsert, gax.WithClientMetrics(metrics))
+		client.CallOptions.BulkSetLabels = append(client.CallOptions.BulkSetLabels, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateSnapshot = append(client.CallOptions.CreateSnapshot, gax.WithClientMetrics(metrics))
+		client.CallOptions.Delete = append(client.CallOptions.Delete, gax.WithClientMetrics(metrics))
+		client.CallOptions.Get = append(client.CallOptions.Get, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.Insert = append(client.CallOptions.Insert, gax.WithClientMetrics(metrics))
+		client.CallOptions.List = append(client.CallOptions.List, gax.WithClientMetrics(metrics))
+		client.CallOptions.RemoveResourcePolicies = append(client.CallOptions.RemoveResourcePolicies, gax.WithClientMetrics(metrics))
+		client.CallOptions.Resize = append(client.CallOptions.Resize, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetLabels = append(client.CallOptions.SetLabels, gax.WithClientMetrics(metrics))
+		client.CallOptions.StartAsyncReplication = append(client.CallOptions.StartAsyncReplication, gax.WithClientMetrics(metrics))
+		client.CallOptions.StopAsyncReplication = append(client.CallOptions.StopAsyncReplication, gax.WithClientMetrics(metrics))
+		client.CallOptions.StopGroupAsyncReplication = append(client.CallOptions.StopGroupAsyncReplication, gax.WithClientMetrics(metrics))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientMetrics(metrics))
+		client.CallOptions.Update = append(client.CallOptions.Update, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateKmsKey = append(client.CallOptions.UpdateKmsKey, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -451,26 +451,26 @@ func NewDisksRESTClient(ctx context.Context, opts ...option.ClientOption) (*Disk
 			}),
 		)
 
-		callOpts.AddResourcePolicies = append(callOpts.AddResourcePolicies, gax.WithClientTracing(tracing))
-		callOpts.AggregatedList = append(callOpts.AggregatedList, gax.WithClientTracing(tracing))
-		callOpts.BulkInsert = append(callOpts.BulkInsert, gax.WithClientTracing(tracing))
-		callOpts.BulkSetLabels = append(callOpts.BulkSetLabels, gax.WithClientTracing(tracing))
-		callOpts.CreateSnapshot = append(callOpts.CreateSnapshot, gax.WithClientTracing(tracing))
-		callOpts.Delete = append(callOpts.Delete, gax.WithClientTracing(tracing))
-		callOpts.Get = append(callOpts.Get, gax.WithClientTracing(tracing))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.Insert = append(callOpts.Insert, gax.WithClientTracing(tracing))
-		callOpts.List = append(callOpts.List, gax.WithClientTracing(tracing))
-		callOpts.RemoveResourcePolicies = append(callOpts.RemoveResourcePolicies, gax.WithClientTracing(tracing))
-		callOpts.Resize = append(callOpts.Resize, gax.WithClientTracing(tracing))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.SetLabels = append(callOpts.SetLabels, gax.WithClientTracing(tracing))
-		callOpts.StartAsyncReplication = append(callOpts.StartAsyncReplication, gax.WithClientTracing(tracing))
-		callOpts.StopAsyncReplication = append(callOpts.StopAsyncReplication, gax.WithClientTracing(tracing))
-		callOpts.StopGroupAsyncReplication = append(callOpts.StopGroupAsyncReplication, gax.WithClientTracing(tracing))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientTracing(tracing))
-		callOpts.Update = append(callOpts.Update, gax.WithClientTracing(tracing))
-		callOpts.UpdateKmsKey = append(callOpts.UpdateKmsKey, gax.WithClientTracing(tracing))
+		client.CallOptions.AddResourcePolicies = append(client.CallOptions.AddResourcePolicies, gax.WithClientTracing(tracing))
+		client.CallOptions.AggregatedList = append(client.CallOptions.AggregatedList, gax.WithClientTracing(tracing))
+		client.CallOptions.BulkInsert = append(client.CallOptions.BulkInsert, gax.WithClientTracing(tracing))
+		client.CallOptions.BulkSetLabels = append(client.CallOptions.BulkSetLabels, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateSnapshot = append(client.CallOptions.CreateSnapshot, gax.WithClientTracing(tracing))
+		client.CallOptions.Delete = append(client.CallOptions.Delete, gax.WithClientTracing(tracing))
+		client.CallOptions.Get = append(client.CallOptions.Get, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.Insert = append(client.CallOptions.Insert, gax.WithClientTracing(tracing))
+		client.CallOptions.List = append(client.CallOptions.List, gax.WithClientTracing(tracing))
+		client.CallOptions.RemoveResourcePolicies = append(client.CallOptions.RemoveResourcePolicies, gax.WithClientTracing(tracing))
+		client.CallOptions.Resize = append(client.CallOptions.Resize, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.SetLabels = append(client.CallOptions.SetLabels, gax.WithClientTracing(tracing))
+		client.CallOptions.StartAsyncReplication = append(client.CallOptions.StartAsyncReplication, gax.WithClientTracing(tracing))
+		client.CallOptions.StopAsyncReplication = append(client.CallOptions.StopAsyncReplication, gax.WithClientTracing(tracing))
+		client.CallOptions.StopGroupAsyncReplication = append(client.CallOptions.StopGroupAsyncReplication, gax.WithClientTracing(tracing))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
+		client.CallOptions.Update = append(client.CallOptions.Update, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateKmsKey = append(client.CallOptions.UpdateKmsKey, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -484,31 +484,32 @@ func NewDisksRESTClient(ctx context.Context, opts ...option.ClientOption) (*Disk
 			}),
 		)
 
-		callOpts.AddResourcePolicies = append(callOpts.AddResourcePolicies, gax.WithClientLogging(logging))
-		callOpts.AggregatedList = append(callOpts.AggregatedList, gax.WithClientLogging(logging))
-		callOpts.BulkInsert = append(callOpts.BulkInsert, gax.WithClientLogging(logging))
-		callOpts.BulkSetLabels = append(callOpts.BulkSetLabels, gax.WithClientLogging(logging))
-		callOpts.CreateSnapshot = append(callOpts.CreateSnapshot, gax.WithClientLogging(logging))
-		callOpts.Delete = append(callOpts.Delete, gax.WithClientLogging(logging))
-		callOpts.Get = append(callOpts.Get, gax.WithClientLogging(logging))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.Insert = append(callOpts.Insert, gax.WithClientLogging(logging))
-		callOpts.List = append(callOpts.List, gax.WithClientLogging(logging))
-		callOpts.RemoveResourcePolicies = append(callOpts.RemoveResourcePolicies, gax.WithClientLogging(logging))
-		callOpts.Resize = append(callOpts.Resize, gax.WithClientLogging(logging))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.SetLabels = append(callOpts.SetLabels, gax.WithClientLogging(logging))
-		callOpts.StartAsyncReplication = append(callOpts.StartAsyncReplication, gax.WithClientLogging(logging))
-		callOpts.StopAsyncReplication = append(callOpts.StopAsyncReplication, gax.WithClientLogging(logging))
-		callOpts.StopGroupAsyncReplication = append(callOpts.StopGroupAsyncReplication, gax.WithClientLogging(logging))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientLogging(logging))
-		callOpts.Update = append(callOpts.Update, gax.WithClientLogging(logging))
-		callOpts.UpdateKmsKey = append(callOpts.UpdateKmsKey, gax.WithClientLogging(logging))
+		client.CallOptions.AddResourcePolicies = append(client.CallOptions.AddResourcePolicies, gax.WithClientLogging(logging))
+		client.CallOptions.AggregatedList = append(client.CallOptions.AggregatedList, gax.WithClientLogging(logging))
+		client.CallOptions.BulkInsert = append(client.CallOptions.BulkInsert, gax.WithClientLogging(logging))
+		client.CallOptions.BulkSetLabels = append(client.CallOptions.BulkSetLabels, gax.WithClientLogging(logging))
+		client.CallOptions.CreateSnapshot = append(client.CallOptions.CreateSnapshot, gax.WithClientLogging(logging))
+		client.CallOptions.Delete = append(client.CallOptions.Delete, gax.WithClientLogging(logging))
+		client.CallOptions.Get = append(client.CallOptions.Get, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.Insert = append(client.CallOptions.Insert, gax.WithClientLogging(logging))
+		client.CallOptions.List = append(client.CallOptions.List, gax.WithClientLogging(logging))
+		client.CallOptions.RemoveResourcePolicies = append(client.CallOptions.RemoveResourcePolicies, gax.WithClientLogging(logging))
+		client.CallOptions.Resize = append(client.CallOptions.Resize, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.SetLabels = append(client.CallOptions.SetLabels, gax.WithClientLogging(logging))
+		client.CallOptions.StartAsyncReplication = append(client.CallOptions.StartAsyncReplication, gax.WithClientLogging(logging))
+		client.CallOptions.StopAsyncReplication = append(client.CallOptions.StopAsyncReplication, gax.WithClientLogging(logging))
+		client.CallOptions.StopGroupAsyncReplication = append(client.CallOptions.StopGroupAsyncReplication, gax.WithClientLogging(logging))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
+		client.CallOptions.Update = append(client.CallOptions.Update, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateKmsKey = append(client.CallOptions.UpdateKmsKey, gax.WithClientLogging(logging))
 	}
 
 	o := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opC, err := NewZoneOperationsRESTClient(ctx, o...)
 	if err != nil {
@@ -516,7 +517,8 @@ func NewDisksRESTClient(ctx context.Context, opts ...option.ClientOption) (*Disk
 	}
 	c.operationClient = opC
 
-	return &DisksClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultDisksRESTClientOptions() []option.ClientOption {
@@ -646,6 +648,11 @@ func (c *disksRESTClient) AddResourcePolicies(ctx context.Context, req *computep
 // To prevent failure, it is recommended that you set the
 // returnPartialSuccess parameter to true.
 func (c *disksRESTClient) AggregatedList(ctx context.Context, req *computepb.AggregatedListDisksRequest, opts ...gax.CallOption) *DisksScopedListPairIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.compute.v1.Disks/AggregatedList")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/compute/v1/projects/{project}/aggregated/disks")
+	}
+	opts = append((*c.CallOptions).AggregatedList[0:len((*c.CallOptions).AggregatedList):len((*c.CallOptions).AggregatedList)], opts...)
 	it := &DisksScopedListPairIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -693,7 +700,10 @@ func (c *disksRESTClient) AggregatedList(ctx context.Context, req *computepb.Agg
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "project", url.QueryEscape(req.GetProject()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -703,6 +713,7 @@ func (c *disksRESTClient) AggregatedList(ctx context.Context, req *computepb.Agg
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "AggregatedList")
@@ -1269,6 +1280,11 @@ func (c *disksRESTClient) Insert(ctx context.Context, req *computepb.InsertDiskR
 // List retrieves a list of persistent disks contained within
 // the specified zone.
 func (c *disksRESTClient) List(ctx context.Context, req *computepb.ListDisksRequest, opts ...gax.CallOption) *DiskIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.compute.v1.Disks/List")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/compute/v1/projects/{project}/zones/{zone}/disks")
+	}
+	opts = append((*c.CallOptions).List[0:len((*c.CallOptions).List):len((*c.CallOptions).List)], opts...)
 	it := &DiskIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1311,7 +1327,10 @@ func (c *disksRESTClient) List(ctx context.Context, req *computepb.ListDisksRequ
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v&%s=%v", "project", url.QueryEscape(req.GetProject()), "zone", url.QueryEscape(req.GetZone()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1321,6 +1340,7 @@ func (c *disksRESTClient) List(ctx context.Context, req *computepb.ListDisksRequ
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "List")

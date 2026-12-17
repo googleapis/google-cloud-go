@@ -398,8 +398,8 @@ var file_google_cloud_commerceproducer_v1beta_service_proto_msgTypes = make([]pr
 var file_google_cloud_commerceproducer_v1beta_service_proto_goTypes = []any{
 	(Service_ProductType)(0), // 0: google.cloud.commerceproducer.v1beta.Service.ProductType
 	(Service_DocumentRequirement_DocumentTypeRequirement_RequirementLevel)(0), // 1: google.cloud.commerceproducer.v1beta.Service.DocumentRequirement.DocumentTypeRequirement.RequirementLevel
-	(*Service)(nil),                     // 2: google.cloud.commerceproducer.v1beta.Service
-	(*Service_DocumentRequirement)(nil), // 3: google.cloud.commerceproducer.v1beta.Service.DocumentRequirement
+	(*Service)(nil),                                             // 2: google.cloud.commerceproducer.v1beta.Service
+	(*Service_DocumentRequirement)(nil),                         // 3: google.cloud.commerceproducer.v1beta.Service.DocumentRequirement
 	(*Service_DocumentRequirement_DocumentTypeRequirement)(nil), // 4: google.cloud.commerceproducer.v1beta.Service.DocumentRequirement.DocumentTypeRequirement
 	(PrivateOfferDocument_DocumentType)(0),                      // 5: google.cloud.commerceproducer.v1beta.PrivateOfferDocument.DocumentType
 }

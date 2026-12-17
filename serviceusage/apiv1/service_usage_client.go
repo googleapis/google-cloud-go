@@ -396,7 +396,11 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -481,11 +485,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -502,14 +506,14 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.EnableService = append(callOpts.EnableService, gax.WithClientMetrics(metrics))
-		callOpts.DisableService = append(callOpts.DisableService, gax.WithClientMetrics(metrics))
-		callOpts.GetService = append(callOpts.GetService, gax.WithClientMetrics(metrics))
-		callOpts.ListServices = append(callOpts.ListServices, gax.WithClientMetrics(metrics))
-		callOpts.BatchEnableServices = append(callOpts.BatchEnableServices, gax.WithClientMetrics(metrics))
-		callOpts.BatchGetServices = append(callOpts.BatchGetServices, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.EnableService = append(client.CallOptions.EnableService, gax.WithClientMetrics(metrics))
+		client.CallOptions.DisableService = append(client.CallOptions.DisableService, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetService = append(client.CallOptions.GetService, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListServices = append(client.CallOptions.ListServices, gax.WithClientMetrics(metrics))
+		client.CallOptions.BatchEnableServices = append(client.CallOptions.BatchEnableServices, gax.WithClientMetrics(metrics))
+		client.CallOptions.BatchGetServices = append(client.CallOptions.BatchGetServices, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -522,14 +526,14 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.EnableService = append(callOpts.EnableService, gax.WithClientTracing(tracing))
-		callOpts.DisableService = append(callOpts.DisableService, gax.WithClientTracing(tracing))
-		callOpts.GetService = append(callOpts.GetService, gax.WithClientTracing(tracing))
-		callOpts.ListServices = append(callOpts.ListServices, gax.WithClientTracing(tracing))
-		callOpts.BatchEnableServices = append(callOpts.BatchEnableServices, gax.WithClientTracing(tracing))
-		callOpts.BatchGetServices = append(callOpts.BatchGetServices, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.EnableService = append(client.CallOptions.EnableService, gax.WithClientTracing(tracing))
+		client.CallOptions.DisableService = append(client.CallOptions.DisableService, gax.WithClientTracing(tracing))
+		client.CallOptions.GetService = append(client.CallOptions.GetService, gax.WithClientTracing(tracing))
+		client.CallOptions.ListServices = append(client.CallOptions.ListServices, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchEnableServices = append(client.CallOptions.BatchEnableServices, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchGetServices = append(client.CallOptions.BatchGetServices, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -543,19 +547,20 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.EnableService = append(callOpts.EnableService, gax.WithClientLogging(logging))
-		callOpts.DisableService = append(callOpts.DisableService, gax.WithClientLogging(logging))
-		callOpts.GetService = append(callOpts.GetService, gax.WithClientLogging(logging))
-		callOpts.ListServices = append(callOpts.ListServices, gax.WithClientLogging(logging))
-		callOpts.BatchEnableServices = append(callOpts.BatchEnableServices, gax.WithClientLogging(logging))
-		callOpts.BatchGetServices = append(callOpts.BatchGetServices, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
+		client.CallOptions.EnableService = append(client.CallOptions.EnableService, gax.WithClientLogging(logging))
+		client.CallOptions.DisableService = append(client.CallOptions.DisableService, gax.WithClientLogging(logging))
+		client.CallOptions.GetService = append(client.CallOptions.GetService, gax.WithClientLogging(logging))
+		client.CallOptions.ListServices = append(client.CallOptions.ListServices, gax.WithClientLogging(logging))
+		client.CallOptions.BatchEnableServices = append(client.CallOptions.BatchEnableServices, gax.WithClientLogging(logging))
+		client.CallOptions.BatchGetServices = append(client.CallOptions.BatchGetServices, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -563,7 +568,8 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 	}
 	c.LROClient = &opClient
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRESTClientOptions() []option.ClientOption {
@@ -871,6 +877,7 @@ func (c *restClient) EnableService(ctx context.Context, req *serviceusagepb.Enab
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.api.serviceusage.v1.ServiceUsage/EnableService")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=*/*/services/*}:enable")
 	}
+	opts = append((*c.CallOptions).EnableService[0:len((*c.CallOptions).EnableService):len((*c.CallOptions).EnableService)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -944,6 +951,7 @@ func (c *restClient) DisableService(ctx context.Context, req *serviceusagepb.Dis
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.api.serviceusage.v1.ServiceUsage/DisableService")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=*/*/services/*}:disable")
 	}
+	opts = append((*c.CallOptions).DisableService[0:len((*c.CallOptions).DisableService):len((*c.CallOptions).DisableService)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1050,6 +1058,11 @@ func (c *restClient) GetService(ctx context.Context, req *serviceusagepb.GetServ
 // API (at https://cloud.google.com/asset-inventory/docs/apis), which provides
 // higher throughput and richer filtering capability.
 func (c *restClient) ListServices(ctx context.Context, req *serviceusagepb.ListServicesRequest, opts ...gax.CallOption) *ServiceIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.api.serviceusage.v1.ServiceUsage/ListServices")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=*/*}/services")
+	}
+	opts = append((*c.CallOptions).ListServices[0:len((*c.CallOptions).ListServices):len((*c.CallOptions).ListServices)], opts...)
 	it := &ServiceIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1088,7 +1101,10 @@ func (c *restClient) ListServices(ctx context.Context, req *serviceusagepb.ListS
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1098,6 +1114,7 @@ func (c *restClient) ListServices(ctx context.Context, req *serviceusagepb.ListS
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListServices")
@@ -1164,6 +1181,7 @@ func (c *restClient) BatchEnableServices(ctx context.Context, req *serviceusagep
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.api.serviceusage.v1.ServiceUsage/BatchEnableServices")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=*/*}/services:batchEnable")
 	}
+	opts = append((*c.CallOptions).BatchEnableServices[0:len((*c.CallOptions).BatchEnableServices):len((*c.CallOptions).BatchEnableServices)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1322,6 +1340,11 @@ func (c *restClient) GetOperation(ctx context.Context, req *longrunningpb.GetOpe
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1371,6 +1394,7 @@ func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.List
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

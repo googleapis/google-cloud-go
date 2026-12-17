@@ -672,7 +672,11 @@ func NewDepClient(ctx context.Context, opts ...option.ClientOption) (*DepClient,
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -753,11 +757,11 @@ func NewDepRESTClient(ctx context.Context, opts ...option.ClientOption) (*DepCli
 		return nil, err
 	}
 
-	callOpts := defaultDepRESTCallOptions()
+	client := DepClient{CallOptions: defaultDepRESTCallOptions()}
 	c := &depRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -774,30 +778,30 @@ func NewDepRESTClient(ctx context.Context, opts ...option.ClientOption) (*DepCli
 			}),
 		)
 
-		callOpts.ListLbTrafficExtensions = append(callOpts.ListLbTrafficExtensions, gax.WithClientMetrics(metrics))
-		callOpts.GetLbTrafficExtension = append(callOpts.GetLbTrafficExtension, gax.WithClientMetrics(metrics))
-		callOpts.CreateLbTrafficExtension = append(callOpts.CreateLbTrafficExtension, gax.WithClientMetrics(metrics))
-		callOpts.UpdateLbTrafficExtension = append(callOpts.UpdateLbTrafficExtension, gax.WithClientMetrics(metrics))
-		callOpts.DeleteLbTrafficExtension = append(callOpts.DeleteLbTrafficExtension, gax.WithClientMetrics(metrics))
-		callOpts.ListLbRouteExtensions = append(callOpts.ListLbRouteExtensions, gax.WithClientMetrics(metrics))
-		callOpts.GetLbRouteExtension = append(callOpts.GetLbRouteExtension, gax.WithClientMetrics(metrics))
-		callOpts.CreateLbRouteExtension = append(callOpts.CreateLbRouteExtension, gax.WithClientMetrics(metrics))
-		callOpts.UpdateLbRouteExtension = append(callOpts.UpdateLbRouteExtension, gax.WithClientMetrics(metrics))
-		callOpts.DeleteLbRouteExtension = append(callOpts.DeleteLbRouteExtension, gax.WithClientMetrics(metrics))
-		callOpts.ListExtensionBindings = append(callOpts.ListExtensionBindings, gax.WithClientMetrics(metrics))
-		callOpts.GetExtensionBinding = append(callOpts.GetExtensionBinding, gax.WithClientMetrics(metrics))
-		callOpts.CreateExtensionBinding = append(callOpts.CreateExtensionBinding, gax.WithClientMetrics(metrics))
-		callOpts.UpdateExtensionBinding = append(callOpts.UpdateExtensionBinding, gax.WithClientMetrics(metrics))
-		callOpts.DeleteExtensionBinding = append(callOpts.DeleteExtensionBinding, gax.WithClientMetrics(metrics))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientMetrics(metrics))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientMetrics(metrics))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientMetrics(metrics))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientMetrics(metrics))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListLbTrafficExtensions = append(client.CallOptions.ListLbTrafficExtensions, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLbTrafficExtension = append(client.CallOptions.GetLbTrafficExtension, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateLbTrafficExtension = append(client.CallOptions.CreateLbTrafficExtension, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateLbTrafficExtension = append(client.CallOptions.UpdateLbTrafficExtension, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteLbTrafficExtension = append(client.CallOptions.DeleteLbTrafficExtension, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListLbRouteExtensions = append(client.CallOptions.ListLbRouteExtensions, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLbRouteExtension = append(client.CallOptions.GetLbRouteExtension, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateLbRouteExtension = append(client.CallOptions.CreateLbRouteExtension, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateLbRouteExtension = append(client.CallOptions.UpdateLbRouteExtension, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteLbRouteExtension = append(client.CallOptions.DeleteLbRouteExtension, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListExtensionBindings = append(client.CallOptions.ListExtensionBindings, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetExtensionBinding = append(client.CallOptions.GetExtensionBinding, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateExtensionBinding = append(client.CallOptions.CreateExtensionBinding, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateExtensionBinding = append(client.CallOptions.UpdateExtensionBinding, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteExtensionBinding = append(client.CallOptions.DeleteExtensionBinding, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -810,30 +814,30 @@ func NewDepRESTClient(ctx context.Context, opts ...option.ClientOption) (*DepCli
 			}),
 		)
 
-		callOpts.ListLbTrafficExtensions = append(callOpts.ListLbTrafficExtensions, gax.WithClientTracing(tracing))
-		callOpts.GetLbTrafficExtension = append(callOpts.GetLbTrafficExtension, gax.WithClientTracing(tracing))
-		callOpts.CreateLbTrafficExtension = append(callOpts.CreateLbTrafficExtension, gax.WithClientTracing(tracing))
-		callOpts.UpdateLbTrafficExtension = append(callOpts.UpdateLbTrafficExtension, gax.WithClientTracing(tracing))
-		callOpts.DeleteLbTrafficExtension = append(callOpts.DeleteLbTrafficExtension, gax.WithClientTracing(tracing))
-		callOpts.ListLbRouteExtensions = append(callOpts.ListLbRouteExtensions, gax.WithClientTracing(tracing))
-		callOpts.GetLbRouteExtension = append(callOpts.GetLbRouteExtension, gax.WithClientTracing(tracing))
-		callOpts.CreateLbRouteExtension = append(callOpts.CreateLbRouteExtension, gax.WithClientTracing(tracing))
-		callOpts.UpdateLbRouteExtension = append(callOpts.UpdateLbRouteExtension, gax.WithClientTracing(tracing))
-		callOpts.DeleteLbRouteExtension = append(callOpts.DeleteLbRouteExtension, gax.WithClientTracing(tracing))
-		callOpts.ListExtensionBindings = append(callOpts.ListExtensionBindings, gax.WithClientTracing(tracing))
-		callOpts.GetExtensionBinding = append(callOpts.GetExtensionBinding, gax.WithClientTracing(tracing))
-		callOpts.CreateExtensionBinding = append(callOpts.CreateExtensionBinding, gax.WithClientTracing(tracing))
-		callOpts.UpdateExtensionBinding = append(callOpts.UpdateExtensionBinding, gax.WithClientTracing(tracing))
-		callOpts.DeleteExtensionBinding = append(callOpts.DeleteExtensionBinding, gax.WithClientTracing(tracing))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientTracing(tracing))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientTracing(tracing))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientTracing(tracing))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientTracing(tracing))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLbTrafficExtensions = append(client.CallOptions.ListLbTrafficExtensions, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLbTrafficExtension = append(client.CallOptions.GetLbTrafficExtension, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateLbTrafficExtension = append(client.CallOptions.CreateLbTrafficExtension, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateLbTrafficExtension = append(client.CallOptions.UpdateLbTrafficExtension, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteLbTrafficExtension = append(client.CallOptions.DeleteLbTrafficExtension, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLbRouteExtensions = append(client.CallOptions.ListLbRouteExtensions, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLbRouteExtension = append(client.CallOptions.GetLbRouteExtension, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateLbRouteExtension = append(client.CallOptions.CreateLbRouteExtension, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateLbRouteExtension = append(client.CallOptions.UpdateLbRouteExtension, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteLbRouteExtension = append(client.CallOptions.DeleteLbRouteExtension, gax.WithClientTracing(tracing))
+		client.CallOptions.ListExtensionBindings = append(client.CallOptions.ListExtensionBindings, gax.WithClientTracing(tracing))
+		client.CallOptions.GetExtensionBinding = append(client.CallOptions.GetExtensionBinding, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateExtensionBinding = append(client.CallOptions.CreateExtensionBinding, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateExtensionBinding = append(client.CallOptions.UpdateExtensionBinding, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteExtensionBinding = append(client.CallOptions.DeleteExtensionBinding, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -847,35 +851,36 @@ func NewDepRESTClient(ctx context.Context, opts ...option.ClientOption) (*DepCli
 			}),
 		)
 
-		callOpts.ListLbTrafficExtensions = append(callOpts.ListLbTrafficExtensions, gax.WithClientLogging(logging))
-		callOpts.GetLbTrafficExtension = append(callOpts.GetLbTrafficExtension, gax.WithClientLogging(logging))
-		callOpts.CreateLbTrafficExtension = append(callOpts.CreateLbTrafficExtension, gax.WithClientLogging(logging))
-		callOpts.UpdateLbTrafficExtension = append(callOpts.UpdateLbTrafficExtension, gax.WithClientLogging(logging))
-		callOpts.DeleteLbTrafficExtension = append(callOpts.DeleteLbTrafficExtension, gax.WithClientLogging(logging))
-		callOpts.ListLbRouteExtensions = append(callOpts.ListLbRouteExtensions, gax.WithClientLogging(logging))
-		callOpts.GetLbRouteExtension = append(callOpts.GetLbRouteExtension, gax.WithClientLogging(logging))
-		callOpts.CreateLbRouteExtension = append(callOpts.CreateLbRouteExtension, gax.WithClientLogging(logging))
-		callOpts.UpdateLbRouteExtension = append(callOpts.UpdateLbRouteExtension, gax.WithClientLogging(logging))
-		callOpts.DeleteLbRouteExtension = append(callOpts.DeleteLbRouteExtension, gax.WithClientLogging(logging))
-		callOpts.ListExtensionBindings = append(callOpts.ListExtensionBindings, gax.WithClientLogging(logging))
-		callOpts.GetExtensionBinding = append(callOpts.GetExtensionBinding, gax.WithClientLogging(logging))
-		callOpts.CreateExtensionBinding = append(callOpts.CreateExtensionBinding, gax.WithClientLogging(logging))
-		callOpts.UpdateExtensionBinding = append(callOpts.UpdateExtensionBinding, gax.WithClientLogging(logging))
-		callOpts.DeleteExtensionBinding = append(callOpts.DeleteExtensionBinding, gax.WithClientLogging(logging))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientLogging(logging))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientLogging(logging))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientLogging(logging))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientLogging(logging))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
+		client.CallOptions.ListLbTrafficExtensions = append(client.CallOptions.ListLbTrafficExtensions, gax.WithClientLogging(logging))
+		client.CallOptions.GetLbTrafficExtension = append(client.CallOptions.GetLbTrafficExtension, gax.WithClientLogging(logging))
+		client.CallOptions.CreateLbTrafficExtension = append(client.CallOptions.CreateLbTrafficExtension, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateLbTrafficExtension = append(client.CallOptions.UpdateLbTrafficExtension, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteLbTrafficExtension = append(client.CallOptions.DeleteLbTrafficExtension, gax.WithClientLogging(logging))
+		client.CallOptions.ListLbRouteExtensions = append(client.CallOptions.ListLbRouteExtensions, gax.WithClientLogging(logging))
+		client.CallOptions.GetLbRouteExtension = append(client.CallOptions.GetLbRouteExtension, gax.WithClientLogging(logging))
+		client.CallOptions.CreateLbRouteExtension = append(client.CallOptions.CreateLbRouteExtension, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateLbRouteExtension = append(client.CallOptions.UpdateLbRouteExtension, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteLbRouteExtension = append(client.CallOptions.DeleteLbRouteExtension, gax.WithClientLogging(logging))
+		client.CallOptions.ListExtensionBindings = append(client.CallOptions.ListExtensionBindings, gax.WithClientLogging(logging))
+		client.CallOptions.GetExtensionBinding = append(client.CallOptions.GetExtensionBinding, gax.WithClientLogging(logging))
+		client.CallOptions.CreateExtensionBinding = append(client.CallOptions.CreateExtensionBinding, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateExtensionBinding = append(client.CallOptions.UpdateExtensionBinding, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteExtensionBinding = append(client.CallOptions.DeleteExtensionBinding, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -883,7 +888,8 @@ func NewDepRESTClient(ctx context.Context, opts ...option.ClientOption) (*DepCli
 	}
 	c.LROClient = &opClient
 
-	return &DepClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultDepRESTClientOptions() []option.ClientOption {
@@ -1615,6 +1621,11 @@ func (c *depGRPCClient) ListOperations(ctx context.Context, req *longrunningpb.L
 
 // ListLbTrafficExtensions lists LbTrafficExtension resources in a given project and location.
 func (c *depRESTClient) ListLbTrafficExtensions(ctx context.Context, req *networkservicespb.ListLbTrafficExtensionsRequest, opts ...gax.CallOption) *LbTrafficExtensionIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networkservices.v1beta1.DepService/ListLbTrafficExtensions")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*}/lbTrafficExtensions")
+	}
+	opts = append((*c.CallOptions).ListLbTrafficExtensions[0:len((*c.CallOptions).ListLbTrafficExtensions):len((*c.CallOptions).ListLbTrafficExtensions)], opts...)
 	it := &LbTrafficExtensionIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1657,7 +1668,10 @@ func (c *depRESTClient) ListLbTrafficExtensions(ctx context.Context, req *networ
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1667,6 +1681,7 @@ func (c *depRESTClient) ListLbTrafficExtensions(ctx context.Context, req *networ
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListLbTrafficExtensions")
@@ -1801,6 +1816,7 @@ func (c *depRESTClient) CreateLbTrafficExtension(ctx context.Context, req *netwo
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networkservices.v1beta1.DepService/CreateLbTrafficExtension")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*}/lbTrafficExtensions")
 	}
+	opts = append((*c.CallOptions).CreateLbTrafficExtension[0:len((*c.CallOptions).CreateLbTrafficExtension):len((*c.CallOptions).CreateLbTrafficExtension)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1884,6 +1900,7 @@ func (c *depRESTClient) UpdateLbTrafficExtension(ctx context.Context, req *netwo
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networkservices.v1beta1.DepService/UpdateLbTrafficExtension")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{lb_traffic_extension.name=projects/*/locations/*/lbTrafficExtensions/*}")
 	}
+	opts = append((*c.CallOptions).UpdateLbTrafficExtension[0:len((*c.CallOptions).UpdateLbTrafficExtension):len((*c.CallOptions).UpdateLbTrafficExtension)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1953,6 +1970,7 @@ func (c *depRESTClient) DeleteLbTrafficExtension(ctx context.Context, req *netwo
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networkservices.v1beta1.DepService/DeleteLbTrafficExtension")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/lbTrafficExtensions/*}")
 	}
+	opts = append((*c.CallOptions).DeleteLbTrafficExtension[0:len((*c.CallOptions).DeleteLbTrafficExtension):len((*c.CallOptions).DeleteLbTrafficExtension)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1993,6 +2011,11 @@ func (c *depRESTClient) DeleteLbTrafficExtension(ctx context.Context, req *netwo
 
 // ListLbRouteExtensions lists LbRouteExtension resources in a given project and location.
 func (c *depRESTClient) ListLbRouteExtensions(ctx context.Context, req *networkservicespb.ListLbRouteExtensionsRequest, opts ...gax.CallOption) *LbRouteExtensionIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networkservices.v1beta1.DepService/ListLbRouteExtensions")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*}/lbRouteExtensions")
+	}
+	opts = append((*c.CallOptions).ListLbRouteExtensions[0:len((*c.CallOptions).ListLbRouteExtensions):len((*c.CallOptions).ListLbRouteExtensions)], opts...)
 	it := &LbRouteExtensionIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2035,7 +2058,10 @@ func (c *depRESTClient) ListLbRouteExtensions(ctx context.Context, req *networks
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2045,6 +2071,7 @@ func (c *depRESTClient) ListLbRouteExtensions(ctx context.Context, req *networks
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListLbRouteExtensions")
@@ -2178,6 +2205,7 @@ func (c *depRESTClient) CreateLbRouteExtension(ctx context.Context, req *network
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networkservices.v1beta1.DepService/CreateLbRouteExtension")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*}/lbRouteExtensions")
 	}
+	opts = append((*c.CallOptions).CreateLbRouteExtension[0:len((*c.CallOptions).CreateLbRouteExtension):len((*c.CallOptions).CreateLbRouteExtension)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2261,6 +2289,7 @@ func (c *depRESTClient) UpdateLbRouteExtension(ctx context.Context, req *network
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networkservices.v1beta1.DepService/UpdateLbRouteExtension")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{lb_route_extension.name=projects/*/locations/*/lbRouteExtensions/*}")
 	}
+	opts = append((*c.CallOptions).UpdateLbRouteExtension[0:len((*c.CallOptions).UpdateLbRouteExtension):len((*c.CallOptions).UpdateLbRouteExtension)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2330,6 +2359,7 @@ func (c *depRESTClient) DeleteLbRouteExtension(ctx context.Context, req *network
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networkservices.v1beta1.DepService/DeleteLbRouteExtension")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/lbRouteExtensions/*}")
 	}
+	opts = append((*c.CallOptions).DeleteLbRouteExtension[0:len((*c.CallOptions).DeleteLbRouteExtension):len((*c.CallOptions).DeleteLbRouteExtension)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2370,6 +2400,11 @@ func (c *depRESTClient) DeleteLbRouteExtension(ctx context.Context, req *network
 
 // ListExtensionBindings lists ExtensionBinding resources in a given project and location.
 func (c *depRESTClient) ListExtensionBindings(ctx context.Context, req *networkservicespb.ListExtensionBindingsRequest, opts ...gax.CallOption) *ExtensionBindingIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networkservices.v1beta1.DepService/ListExtensionBindings")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*}/extensionBindings")
+	}
+	opts = append((*c.CallOptions).ListExtensionBindings[0:len((*c.CallOptions).ListExtensionBindings):len((*c.CallOptions).ListExtensionBindings)], opts...)
 	it := &ExtensionBindingIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2406,7 +2441,10 @@ func (c *depRESTClient) ListExtensionBindings(ctx context.Context, req *networks
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2416,6 +2454,7 @@ func (c *depRESTClient) ListExtensionBindings(ctx context.Context, req *networks
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListExtensionBindings")
@@ -2546,6 +2585,7 @@ func (c *depRESTClient) CreateExtensionBinding(ctx context.Context, req *network
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networkservices.v1beta1.DepService/CreateExtensionBinding")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*}/extensionBindings")
 	}
+	opts = append((*c.CallOptions).CreateExtensionBinding[0:len((*c.CallOptions).CreateExtensionBinding):len((*c.CallOptions).CreateExtensionBinding)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2626,6 +2666,7 @@ func (c *depRESTClient) UpdateExtensionBinding(ctx context.Context, req *network
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networkservices.v1beta1.DepService/UpdateExtensionBinding")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{extension_binding.name=projects/*/locations/*/extensionBindings/*}")
 	}
+	opts = append((*c.CallOptions).UpdateExtensionBinding[0:len((*c.CallOptions).UpdateExtensionBinding):len((*c.CallOptions).UpdateExtensionBinding)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2695,6 +2736,7 @@ func (c *depRESTClient) DeleteExtensionBinding(ctx context.Context, req *network
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.networkservices.v1beta1.DepService/DeleteExtensionBinding")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/extensionBindings/*}")
 	}
+	opts = append((*c.CallOptions).DeleteExtensionBinding[0:len((*c.CallOptions).DeleteExtensionBinding):len((*c.CallOptions).DeleteExtensionBinding)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2809,6 +2851,11 @@ func (c *depRESTClient) GetLocation(ctx context.Context, req *locationpb.GetLoca
 // incorporated into the request path based on the specific service
 // implementation and version.
 func (c *depRESTClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.location.Locations/ListLocations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*}/locations")
+	}
+	opts = append((*c.CallOptions).ListLocations[0:len((*c.CallOptions).ListLocations):len((*c.CallOptions).ListLocations)], opts...)
 	it := &LocationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2848,7 +2895,10 @@ func (c *depRESTClient) ListLocations(ctx context.Context, req *locationpb.ListL
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2858,6 +2908,7 @@ func (c *depRESTClient) ListLocations(ctx context.Context, req *locationpb.ListL
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListLocations")
@@ -3130,6 +3181,7 @@ func (c *depRESTClient) CancelOperation(ctx context.Context, req *longrunningpb.
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/CancelOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/operations/*}:cancel")
 	}
+	opts = append((*c.CallOptions).CancelOperation[0:len((*c.CallOptions).CancelOperation):len((*c.CallOptions).CancelOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -3174,6 +3226,7 @@ func (c *depRESTClient) DeleteOperation(ctx context.Context, req *longrunningpb.
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/DeleteOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/operations/*}")
 	}
+	opts = append((*c.CallOptions).DeleteOperation[0:len((*c.CallOptions).DeleteOperation):len((*c.CallOptions).DeleteOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -3251,6 +3304,11 @@ func (c *depRESTClient) GetOperation(ctx context.Context, req *longrunningpb.Get
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *depRESTClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*}/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3293,7 +3351,10 @@ func (c *depRESTClient) ListOperations(ctx context.Context, req *longrunningpb.L
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3303,6 +3364,7 @@ func (c *depRESTClient) ListOperations(ctx context.Context, req *longrunningpb.L
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

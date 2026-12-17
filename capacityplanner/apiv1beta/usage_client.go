@@ -471,7 +471,11 @@ func NewUsageClient(ctx context.Context, opts ...option.ClientOption) (*UsageCli
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -552,11 +556,11 @@ func NewUsageRESTClient(ctx context.Context, opts ...option.ClientOption) (*Usag
 		return nil, err
 	}
 
-	callOpts := defaultUsageRESTCallOptions()
+	client := UsageClient{CallOptions: defaultUsageRESTCallOptions()}
 	c := &usageRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -573,12 +577,12 @@ func NewUsageRESTClient(ctx context.Context, opts ...option.ClientOption) (*Usag
 			}),
 		)
 
-		callOpts.QueryUsageHistories = append(callOpts.QueryUsageHistories, gax.WithClientMetrics(metrics))
-		callOpts.QueryForecasts = append(callOpts.QueryForecasts, gax.WithClientMetrics(metrics))
-		callOpts.QueryReservations = append(callOpts.QueryReservations, gax.WithClientMetrics(metrics))
-		callOpts.ExportUsageHistories = append(callOpts.ExportUsageHistories, gax.WithClientMetrics(metrics))
-		callOpts.ExportForecasts = append(callOpts.ExportForecasts, gax.WithClientMetrics(metrics))
-		callOpts.ExportReservationsUsage = append(callOpts.ExportReservationsUsage, gax.WithClientMetrics(metrics))
+		client.CallOptions.QueryUsageHistories = append(client.CallOptions.QueryUsageHistories, gax.WithClientMetrics(metrics))
+		client.CallOptions.QueryForecasts = append(client.CallOptions.QueryForecasts, gax.WithClientMetrics(metrics))
+		client.CallOptions.QueryReservations = append(client.CallOptions.QueryReservations, gax.WithClientMetrics(metrics))
+		client.CallOptions.ExportUsageHistories = append(client.CallOptions.ExportUsageHistories, gax.WithClientMetrics(metrics))
+		client.CallOptions.ExportForecasts = append(client.CallOptions.ExportForecasts, gax.WithClientMetrics(metrics))
+		client.CallOptions.ExportReservationsUsage = append(client.CallOptions.ExportReservationsUsage, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -591,12 +595,12 @@ func NewUsageRESTClient(ctx context.Context, opts ...option.ClientOption) (*Usag
 			}),
 		)
 
-		callOpts.QueryUsageHistories = append(callOpts.QueryUsageHistories, gax.WithClientTracing(tracing))
-		callOpts.QueryForecasts = append(callOpts.QueryForecasts, gax.WithClientTracing(tracing))
-		callOpts.QueryReservations = append(callOpts.QueryReservations, gax.WithClientTracing(tracing))
-		callOpts.ExportUsageHistories = append(callOpts.ExportUsageHistories, gax.WithClientTracing(tracing))
-		callOpts.ExportForecasts = append(callOpts.ExportForecasts, gax.WithClientTracing(tracing))
-		callOpts.ExportReservationsUsage = append(callOpts.ExportReservationsUsage, gax.WithClientTracing(tracing))
+		client.CallOptions.QueryUsageHistories = append(client.CallOptions.QueryUsageHistories, gax.WithClientTracing(tracing))
+		client.CallOptions.QueryForecasts = append(client.CallOptions.QueryForecasts, gax.WithClientTracing(tracing))
+		client.CallOptions.QueryReservations = append(client.CallOptions.QueryReservations, gax.WithClientTracing(tracing))
+		client.CallOptions.ExportUsageHistories = append(client.CallOptions.ExportUsageHistories, gax.WithClientTracing(tracing))
+		client.CallOptions.ExportForecasts = append(client.CallOptions.ExportForecasts, gax.WithClientTracing(tracing))
+		client.CallOptions.ExportReservationsUsage = append(client.CallOptions.ExportReservationsUsage, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -610,17 +614,18 @@ func NewUsageRESTClient(ctx context.Context, opts ...option.ClientOption) (*Usag
 			}),
 		)
 
-		callOpts.QueryUsageHistories = append(callOpts.QueryUsageHistories, gax.WithClientLogging(logging))
-		callOpts.QueryForecasts = append(callOpts.QueryForecasts, gax.WithClientLogging(logging))
-		callOpts.QueryReservations = append(callOpts.QueryReservations, gax.WithClientLogging(logging))
-		callOpts.ExportUsageHistories = append(callOpts.ExportUsageHistories, gax.WithClientLogging(logging))
-		callOpts.ExportForecasts = append(callOpts.ExportForecasts, gax.WithClientLogging(logging))
-		callOpts.ExportReservationsUsage = append(callOpts.ExportReservationsUsage, gax.WithClientLogging(logging))
+		client.CallOptions.QueryUsageHistories = append(client.CallOptions.QueryUsageHistories, gax.WithClientLogging(logging))
+		client.CallOptions.QueryForecasts = append(client.CallOptions.QueryForecasts, gax.WithClientLogging(logging))
+		client.CallOptions.QueryReservations = append(client.CallOptions.QueryReservations, gax.WithClientLogging(logging))
+		client.CallOptions.ExportUsageHistories = append(client.CallOptions.ExportUsageHistories, gax.WithClientLogging(logging))
+		client.CallOptions.ExportForecasts = append(client.CallOptions.ExportForecasts, gax.WithClientLogging(logging))
+		client.CallOptions.ExportReservationsUsage = append(client.CallOptions.ExportReservationsUsage, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -628,7 +633,8 @@ func NewUsageRESTClient(ctx context.Context, opts ...option.ClientOption) (*Usag
 	}
 	c.LROClient = &opClient
 
-	return &UsageClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultUsageRESTClientOptions() []option.ClientOption {
@@ -961,7 +967,7 @@ func (c *usageRESTClient) QueryReservations(ctx context.Context, req *capacitypl
 	params := url.Values{}
 	params.Add("$alt", "json;enum-encoding=int")
 	if req.GetAggregationMethod() != 0 {
-		params.Add("aggregationMethod", fmt.Sprintf("%v", req.GetAggregationMethod()))
+		params.Add("aggregationMethod", fmt.Sprintf("%v", int32(req.GetAggregationMethod())))
 	}
 	params.Add("cloudResourceType", fmt.Sprintf("%v", req.GetCloudResourceType()))
 	if req.GetEndDate().GetDay() != 0 {
@@ -980,7 +986,7 @@ func (c *usageRESTClient) QueryReservations(ctx context.Context, req *capacitypl
 		params.Add("includeUnapprovedReservations", fmt.Sprintf("%v", req.GetIncludeUnapprovedReservations()))
 	}
 	if req.GetLocationLevel() != 0 {
-		params.Add("locationLevel", fmt.Sprintf("%v", req.GetLocationLevel()))
+		params.Add("locationLevel", fmt.Sprintf("%v", int32(req.GetLocationLevel())))
 	}
 	if req.GetMachineFamily() != "" {
 		params.Add("machineFamily", fmt.Sprintf("%v", req.GetMachineFamily()))
@@ -1022,12 +1028,12 @@ func (c *usageRESTClient) QueryReservations(ctx context.Context, req *capacitypl
 		params.Add("machineShape.minCpuPlatform", fmt.Sprintf("%v", req.GetMachineShape().GetMinCpuPlatform()))
 	}
 	if req.GetOwnershipType() != 0 {
-		params.Add("ownershipType", fmt.Sprintf("%v", req.GetOwnershipType()))
+		params.Add("ownershipType", fmt.Sprintf("%v", int32(req.GetOwnershipType())))
 	}
-	params.Add("reservationDataLevel", fmt.Sprintf("%v", req.GetReservationDataLevel()))
-	params.Add("reservationType", fmt.Sprintf("%v", req.GetReservationType()))
+	params.Add("reservationDataLevel", fmt.Sprintf("%v", int32(req.GetReservationDataLevel())))
+	params.Add("reservationType", fmt.Sprintf("%v", int32(req.GetReservationType())))
 	if req.GetShareType() != 0 {
-		params.Add("shareType", fmt.Sprintf("%v", req.GetShareType()))
+		params.Add("shareType", fmt.Sprintf("%v", int32(req.GetShareType())))
 	}
 	if req.GetStartDate().GetDay() != 0 {
 		params.Add("startDate.day", fmt.Sprintf("%v", req.GetStartDate().GetDay()))
@@ -1117,6 +1123,7 @@ func (c *usageRESTClient) ExportUsageHistories(ctx context.Context, req *capacit
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.capacityplanner.v1beta.UsageService/ExportUsageHistories")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*}/usageHistories:export")
 	}
+	opts = append((*c.CallOptions).ExportUsageHistories[0:len((*c.CallOptions).ExportUsageHistories):len((*c.CallOptions).ExportUsageHistories)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1190,6 +1197,7 @@ func (c *usageRESTClient) ExportForecasts(ctx context.Context, req *capacityplan
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.capacityplanner.v1beta.UsageService/ExportForecasts")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*}/forecasts:export")
 	}
+	opts = append((*c.CallOptions).ExportForecasts[0:len((*c.CallOptions).ExportForecasts):len((*c.CallOptions).ExportForecasts)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1263,6 +1271,7 @@ func (c *usageRESTClient) ExportReservationsUsage(ctx context.Context, req *capa
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.capacityplanner.v1beta.UsageService/ExportReservationsUsage")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*}/reservationsUsage:export")
 	}
+	opts = append((*c.CallOptions).ExportReservationsUsage[0:len((*c.CallOptions).ExportReservationsUsage):len((*c.CallOptions).ExportReservationsUsage)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {

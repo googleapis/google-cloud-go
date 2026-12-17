@@ -388,16 +388,16 @@ type ListAnswerRecordsRequest struct {
 	// Optional. Filters to restrict results to specific answer records. The
 	// expression has the following syntax:
 	//
-	//	<field> <operator> <value> [AND <field> <operator> <value>] ...
+	//     <field> <operator> <value> [AND <field> <operator> <value>] ...
 	//
 	// The following fields and operators are supported:
 	// * conversation_id with equals(=) operator
 	//
 	// Examples:
 	//
-	//   - `conversation_id=bar` matches answer records in the
-	//     `projects/foo/locations/global/conversations/bar` conversation
-	//     (assuming the parent is `projects/foo/locations/global`).
+	// * `conversation_id=bar` matches answer records in the
+	//   `projects/foo/locations/global/conversations/bar` conversation
+	//   (assuming the parent is `projects/foo/locations/global`).
 	//
 	// For more information about filtering, see
 	// [API Filtering](https://aip.dev/160).
@@ -717,20 +717,20 @@ type AgentAssistantFeedback struct {
 	//
 	// For example:
 	//
-	//   - Query: "Can I change my mailing address?"
-	//   - Suggested document says: "Items must be returned/exchanged within 60
-	//     days of the purchase date."
-	//   - [answer_relevance][google.cloud.dialogflow.v2.AgentAssistantFeedback.answer_relevance]: [AnswerRelevance.IRRELEVANT][google.cloud.dialogflow.v2.AgentAssistantFeedback.AnswerRelevance.IRRELEVANT]
+	// * Query: "Can I change my mailing address?"
+	// * Suggested document says: "Items must be returned/exchanged within 60
+	//   days of the purchase date."
+	// * [answer_relevance][google.cloud.dialogflow.v2.AgentAssistantFeedback.answer_relevance]: [AnswerRelevance.IRRELEVANT][google.cloud.dialogflow.v2.AgentAssistantFeedback.AnswerRelevance.IRRELEVANT]
 	AnswerRelevance AgentAssistantFeedback_AnswerRelevance `protobuf:"varint,1,opt,name=answer_relevance,json=answerRelevance,proto3,enum=google.cloud.dialogflow.v2.AgentAssistantFeedback_AnswerRelevance" json:"answer_relevance,omitempty"`
 	// Optional. Whether or not the information in the document is correct.
 	//
 	// For example:
 	//
-	//   - Query: "Can I return the package in 2 days once received?"
-	//   - Suggested document says: "Items must be returned/exchanged within 60
-	//     days of the purchase date."
-	//   - Ground truth: "No return or exchange is allowed."
-	//   - [document_correctness][google.cloud.dialogflow.v2.AgentAssistantFeedback.document_correctness]: [INCORRECT][google.cloud.dialogflow.v2.AgentAssistantFeedback.DocumentCorrectness.INCORRECT]
+	// * Query: "Can I return the package in 2 days once received?"
+	// * Suggested document says: "Items must be returned/exchanged within 60
+	//   days of the purchase date."
+	// * Ground truth: "No return or exchange is allowed."
+	// * [document_correctness][google.cloud.dialogflow.v2.AgentAssistantFeedback.document_correctness]: [INCORRECT][google.cloud.dialogflow.v2.AgentAssistantFeedback.DocumentCorrectness.INCORRECT]
 	DocumentCorrectness AgentAssistantFeedback_DocumentCorrectness `protobuf:"varint,2,opt,name=document_correctness,json=documentCorrectness,proto3,enum=google.cloud.dialogflow.v2.AgentAssistantFeedback_DocumentCorrectness" json:"document_correctness,omitempty"`
 	// Optional. Whether or not the suggested document is efficient. For example,
 	// if the document is poorly written, hard to understand, hard to use or

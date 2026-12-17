@@ -449,8 +449,8 @@ type ManagementServer struct {
 	Description string `protobuf:"bytes,9,opt,name=description,proto3" json:"description,omitempty"`
 	// Optional. Resource labels to represent user provided metadata.
 	// Labels currently defined:
-	//  1. migrate_from_go=<false|true>
-	//     If set to true, the MS is created in migration ready mode.
+	// 1. migrate_from_go=<false|true>
+	//    If set to true, the MS is created in migration ready mode.
 	Labels map[string]string `protobuf:"bytes,4,rep,name=labels,proto3" json:"labels,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// Output only. The time when the instance was created.
 	CreateTime *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`

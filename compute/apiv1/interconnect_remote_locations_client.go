@@ -88,7 +88,7 @@ type internalInterconnectRemoteLocationsClient interface {
 //
 // The InterconnectRemoteLocations API.
 //
-// This client uses InterconnectRemoteLocations version 2026-09-01.
+// This client uses InterconnectRemoteLocations version 2026-11-01.
 type InterconnectRemoteLocationsClient struct {
 	// The internal transport-dependent client.
 	internalClient internalInterconnectRemoteLocationsClient
@@ -169,11 +169,11 @@ func NewInterconnectRemoteLocationsRESTClient(ctx context.Context, opts ...optio
 		return nil, err
 	}
 
-	callOpts := defaultInterconnectRemoteLocationsRESTCallOptions()
+	client := InterconnectRemoteLocationsClient{CallOptions: defaultInterconnectRemoteLocationsRESTCallOptions()}
 	c := &interconnectRemoteLocationsRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -190,8 +190,8 @@ func NewInterconnectRemoteLocationsRESTClient(ctx context.Context, opts ...optio
 			}),
 		)
 
-		callOpts.Get = append(callOpts.Get, gax.WithClientMetrics(metrics))
-		callOpts.List = append(callOpts.List, gax.WithClientMetrics(metrics))
+		client.CallOptions.Get = append(client.CallOptions.Get, gax.WithClientMetrics(metrics))
+		client.CallOptions.List = append(client.CallOptions.List, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -204,8 +204,8 @@ func NewInterconnectRemoteLocationsRESTClient(ctx context.Context, opts ...optio
 			}),
 		)
 
-		callOpts.Get = append(callOpts.Get, gax.WithClientTracing(tracing))
-		callOpts.List = append(callOpts.List, gax.WithClientTracing(tracing))
+		client.CallOptions.Get = append(client.CallOptions.Get, gax.WithClientTracing(tracing))
+		client.CallOptions.List = append(client.CallOptions.List, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -219,11 +219,12 @@ func NewInterconnectRemoteLocationsRESTClient(ctx context.Context, opts ...optio
 			}),
 		)
 
-		callOpts.Get = append(callOpts.Get, gax.WithClientLogging(logging))
-		callOpts.List = append(callOpts.List, gax.WithClientLogging(logging))
+		client.CallOptions.Get = append(client.CallOptions.Get, gax.WithClientLogging(logging))
+		client.CallOptions.List = append(client.CallOptions.List, gax.WithClientLogging(logging))
 	}
 
-	return &InterconnectRemoteLocationsClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultInterconnectRemoteLocationsRESTClientOptions() []option.ClientOption {
@@ -246,7 +247,7 @@ func (c *interconnectRemoteLocationsRESTClient) setGoogleClientInfo(keyval ...st
 	kv = append(kv, "gapic", getVersionClient(), "gax", gax.Version, "rest", "UNKNOWN", "pb", protoVersion)
 	c.xGoogHeaders = []string{
 		"x-goog-api-client", gax.XGoogHeader(kv...),
-		"x-goog-api-version", "2026-09-01",
+		"x-goog-api-version", "2026-11-01",
 	}
 }
 
@@ -324,6 +325,11 @@ func (c *interconnectRemoteLocationsRESTClient) Get(ctx context.Context, req *co
 // List retrieves the list of interconnect remote locations available to the
 // specified project.
 func (c *interconnectRemoteLocationsRESTClient) List(ctx context.Context, req *computepb.ListInterconnectRemoteLocationsRequest, opts ...gax.CallOption) *InterconnectRemoteLocationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.compute.v1.InterconnectRemoteLocations/List")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/compute/v1/projects/{project}/global/interconnectRemoteLocations")
+	}
+	opts = append((*c.CallOptions).List[0:len((*c.CallOptions).List):len((*c.CallOptions).List)], opts...)
 	it := &InterconnectRemoteLocationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -365,7 +371,10 @@ func (c *interconnectRemoteLocationsRESTClient) List(ctx context.Context, req *c
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "project", url.QueryEscape(req.GetProject()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -375,6 +384,7 @@ func (c *interconnectRemoteLocationsRESTClient) List(ctx context.Context, req *c
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "List")

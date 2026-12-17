@@ -338,7 +338,11 @@ func NewTagBindingsClient(ctx context.Context, opts ...option.ClientOption) (*Ta
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -420,11 +424,11 @@ func NewTagBindingsRESTClient(ctx context.Context, opts ...option.ClientOption) 
 		return nil, err
 	}
 
-	callOpts := defaultTagBindingsRESTCallOptions()
+	client := TagBindingsClient{CallOptions: defaultTagBindingsRESTCallOptions()}
 	c := &tagBindingsRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -441,11 +445,11 @@ func NewTagBindingsRESTClient(ctx context.Context, opts ...option.ClientOption) 
 			}),
 		)
 
-		callOpts.ListTagBindings = append(callOpts.ListTagBindings, gax.WithClientMetrics(metrics))
-		callOpts.CreateTagBinding = append(callOpts.CreateTagBinding, gax.WithClientMetrics(metrics))
-		callOpts.DeleteTagBinding = append(callOpts.DeleteTagBinding, gax.WithClientMetrics(metrics))
-		callOpts.ListEffectiveTags = append(callOpts.ListEffectiveTags, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListTagBindings = append(client.CallOptions.ListTagBindings, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateTagBinding = append(client.CallOptions.CreateTagBinding, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteTagBinding = append(client.CallOptions.DeleteTagBinding, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListEffectiveTags = append(client.CallOptions.ListEffectiveTags, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -458,11 +462,11 @@ func NewTagBindingsRESTClient(ctx context.Context, opts ...option.ClientOption) 
 			}),
 		)
 
-		callOpts.ListTagBindings = append(callOpts.ListTagBindings, gax.WithClientTracing(tracing))
-		callOpts.CreateTagBinding = append(callOpts.CreateTagBinding, gax.WithClientTracing(tracing))
-		callOpts.DeleteTagBinding = append(callOpts.DeleteTagBinding, gax.WithClientTracing(tracing))
-		callOpts.ListEffectiveTags = append(callOpts.ListEffectiveTags, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListTagBindings = append(client.CallOptions.ListTagBindings, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateTagBinding = append(client.CallOptions.CreateTagBinding, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteTagBinding = append(client.CallOptions.DeleteTagBinding, gax.WithClientTracing(tracing))
+		client.CallOptions.ListEffectiveTags = append(client.CallOptions.ListEffectiveTags, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -476,16 +480,17 @@ func NewTagBindingsRESTClient(ctx context.Context, opts ...option.ClientOption) 
 			}),
 		)
 
-		callOpts.ListTagBindings = append(callOpts.ListTagBindings, gax.WithClientLogging(logging))
-		callOpts.CreateTagBinding = append(callOpts.CreateTagBinding, gax.WithClientLogging(logging))
-		callOpts.DeleteTagBinding = append(callOpts.DeleteTagBinding, gax.WithClientLogging(logging))
-		callOpts.ListEffectiveTags = append(callOpts.ListEffectiveTags, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListTagBindings = append(client.CallOptions.ListTagBindings, gax.WithClientLogging(logging))
+		client.CallOptions.CreateTagBinding = append(client.CallOptions.CreateTagBinding, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteTagBinding = append(client.CallOptions.DeleteTagBinding, gax.WithClientLogging(logging))
+		client.CallOptions.ListEffectiveTags = append(client.CallOptions.ListEffectiveTags, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -493,7 +498,8 @@ func NewTagBindingsRESTClient(ctx context.Context, opts ...option.ClientOption) 
 	}
 	c.LROClient = &opClient
 
-	return &TagBindingsClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultTagBindingsRESTClientOptions() []option.ClientOption {
@@ -703,6 +709,11 @@ func (c *tagBindingsGRPCClient) GetOperation(ctx context.Context, req *longrunni
 // NOTE: The parent field is expected to be a full resource name:
 // https://cloud.google.com/apis/design/resource_names#full_resource_name (at https://cloud.google.com/apis/design/resource_names#full_resource_name)
 func (c *tagBindingsRESTClient) ListTagBindings(ctx context.Context, req *resourcemanagerpb.ListTagBindingsRequest, opts ...gax.CallOption) *TagBindingIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.resourcemanager.v3.TagBindings/ListTagBindings")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3/tagBindings")
+	}
+	opts = append((*c.CallOptions).ListTagBindings[0:len((*c.CallOptions).ListTagBindings):len((*c.CallOptions).ListTagBindings)], opts...)
 	it := &TagBindingIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -745,6 +756,7 @@ func (c *tagBindingsRESTClient) ListTagBindings(ctx context.Context, req *resour
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListTagBindings")
@@ -810,6 +822,7 @@ func (c *tagBindingsRESTClient) CreateTagBinding(ctx context.Context, req *resou
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.resourcemanager.v3.TagBindings/CreateTagBinding")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3/tagBindings")
 	}
+	opts = append((*c.CallOptions).CreateTagBinding[0:len((*c.CallOptions).CreateTagBinding):len((*c.CallOptions).CreateTagBinding)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -876,6 +889,7 @@ func (c *tagBindingsRESTClient) DeleteTagBinding(ctx context.Context, req *resou
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.resourcemanager.v3.TagBindings/DeleteTagBinding")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3/{name=tagBindings/**}")
 	}
+	opts = append((*c.CallOptions).DeleteTagBinding[0:len((*c.CallOptions).DeleteTagBinding):len((*c.CallOptions).DeleteTagBinding)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -917,6 +931,11 @@ func (c *tagBindingsRESTClient) DeleteTagBinding(ctx context.Context, req *resou
 // ListEffectiveTags return a list of effective tags for the given Google Cloud resource, as
 // specified in parent.
 func (c *tagBindingsRESTClient) ListEffectiveTags(ctx context.Context, req *resourcemanagerpb.ListEffectiveTagsRequest, opts ...gax.CallOption) *EffectiveTagIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.resourcemanager.v3.TagBindings/ListEffectiveTags")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v3/effectiveTags")
+	}
+	opts = append((*c.CallOptions).ListEffectiveTags[0:len((*c.CallOptions).ListEffectiveTags):len((*c.CallOptions).ListEffectiveTags)], opts...)
 	it := &EffectiveTagIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -959,6 +978,7 @@ func (c *tagBindingsRESTClient) ListEffectiveTags(ctx context.Context, req *reso
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListEffectiveTags")

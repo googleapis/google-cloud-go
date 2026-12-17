@@ -1401,8 +1401,7 @@ type Repository struct {
 	CleanupPolicies map[string]*CleanupPolicy `protobuf:"bytes,12,rep,name=cleanup_policies,json=cleanupPolicies,proto3" json:"cleanup_policies,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// Output only. The size, in bytes, of all artifact storage in this
 	// repository. Repositories that are generally available or in public preview
-	//
-	//	use this to calculate storage costs.
+	//  use this to calculate storage costs.
 	SizeBytes int64 `protobuf:"varint,13,opt,name=size_bytes,json=sizeBytes,proto3" json:"size_bytes,omitempty"`
 	// Output only. Whether or not this repository satisfies PZS.
 	SatisfiesPzs bool `protobuf:"varint,16,opt,name=satisfies_pzs,json=satisfiesPzs,proto3" json:"satisfies_pzs,omitempty"`
@@ -1667,24 +1666,22 @@ type ListRepositoriesRequest struct {
 	// Optional. An expression for filtering the results of the request. Filter
 	// rules are case insensitive. The fields eligible for filtering are:
 	//
-	//   - `name`
+	//   * `name`
 	//
-	//     Examples of using a filter:
+	//  Examples of using a filter:
 	//
 	// To filter the results of your request to repositories with the name
 	// `my-repo` in project `my-project` in the `us-central` region, append the
 	// following filter expression to your request:
 	//
-	//   - `name="projects/my-project/locations/us-central1/repositories/my-repo"`
+	//   * `name="projects/my-project/locations/us-central1/repositories/my-repo"`
 	//
-	//     You can also use wildcards to match any number of characters before or
-	//     after the value:
+	//  You can also use wildcards to match any number of characters before or
+	//  after the value:
 	//
-	//   - `name="projects/my-project/locations/us-central1/repositories/my-*"`
-	//
-	//   - `name="projects/my-project/locations/us-central1/repositories/*repo"`
-	//
-	//   - `name="projects/my-project/locations/us-central1/repositories/*repo*"`
+	//   * `name="projects/my-project/locations/us-central1/repositories/my-*"`
+	//   * `name="projects/my-project/locations/us-central1/repositories/*repo"`
+	//   * `name="projects/my-project/locations/us-central1/repositories/*repo*"`
 	Filter string `protobuf:"bytes,4,opt,name=filter,proto3" json:"filter,omitempty"`
 	// Optional. The field to order the results by.
 	OrderBy       string `protobuf:"bytes,5,opt,name=order_by,json=orderBy,proto3" json:"order_by,omitempty"`

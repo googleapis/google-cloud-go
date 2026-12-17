@@ -1535,7 +1535,11 @@ func NewStorageControlClient(ctx context.Context, opts ...option.ClientOption) (
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -1616,11 +1620,11 @@ func NewStorageControlRESTClient(ctx context.Context, opts ...option.ClientOptio
 		return nil, err
 	}
 
-	callOpts := defaultStorageControlRESTCallOptions()
+	client := StorageControlClient{CallOptions: defaultStorageControlRESTCallOptions()}
 	c := &storageControlRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -1637,45 +1641,45 @@ func NewStorageControlRESTClient(ctx context.Context, opts ...option.ClientOptio
 			}),
 		)
 
-		callOpts.CreateFolder = append(callOpts.CreateFolder, gax.WithClientMetrics(metrics))
-		callOpts.DeleteFolder = append(callOpts.DeleteFolder, gax.WithClientMetrics(metrics))
-		callOpts.GetFolder = append(callOpts.GetFolder, gax.WithClientMetrics(metrics))
-		callOpts.ListFolders = append(callOpts.ListFolders, gax.WithClientMetrics(metrics))
-		callOpts.RenameFolder = append(callOpts.RenameFolder, gax.WithClientMetrics(metrics))
-		callOpts.DeleteFolderRecursive = append(callOpts.DeleteFolderRecursive, gax.WithClientMetrics(metrics))
-		callOpts.GetStorageLayout = append(callOpts.GetStorageLayout, gax.WithClientMetrics(metrics))
-		callOpts.CreateManagedFolder = append(callOpts.CreateManagedFolder, gax.WithClientMetrics(metrics))
-		callOpts.DeleteManagedFolder = append(callOpts.DeleteManagedFolder, gax.WithClientMetrics(metrics))
-		callOpts.GetManagedFolder = append(callOpts.GetManagedFolder, gax.WithClientMetrics(metrics))
-		callOpts.ListManagedFolders = append(callOpts.ListManagedFolders, gax.WithClientMetrics(metrics))
-		callOpts.UpdateManagedFolder = append(callOpts.UpdateManagedFolder, gax.WithClientMetrics(metrics))
-		callOpts.CreateAnywhereCache = append(callOpts.CreateAnywhereCache, gax.WithClientMetrics(metrics))
-		callOpts.UpdateAnywhereCache = append(callOpts.UpdateAnywhereCache, gax.WithClientMetrics(metrics))
-		callOpts.DisableAnywhereCache = append(callOpts.DisableAnywhereCache, gax.WithClientMetrics(metrics))
-		callOpts.PauseAnywhereCache = append(callOpts.PauseAnywhereCache, gax.WithClientMetrics(metrics))
-		callOpts.ResumeAnywhereCache = append(callOpts.ResumeAnywhereCache, gax.WithClientMetrics(metrics))
-		callOpts.GetAnywhereCache = append(callOpts.GetAnywhereCache, gax.WithClientMetrics(metrics))
-		callOpts.ListAnywhereCaches = append(callOpts.ListAnywhereCaches, gax.WithClientMetrics(metrics))
-		callOpts.CreateRapidCache = append(callOpts.CreateRapidCache, gax.WithClientMetrics(metrics))
-		callOpts.UpdateRapidCache = append(callOpts.UpdateRapidCache, gax.WithClientMetrics(metrics))
-		callOpts.DisableRapidCache = append(callOpts.DisableRapidCache, gax.WithClientMetrics(metrics))
-		callOpts.GetRapidCache = append(callOpts.GetRapidCache, gax.WithClientMetrics(metrics))
-		callOpts.ListRapidCaches = append(callOpts.ListRapidCaches, gax.WithClientMetrics(metrics))
-		callOpts.GetProjectIntelligenceConfig = append(callOpts.GetProjectIntelligenceConfig, gax.WithClientMetrics(metrics))
-		callOpts.UpdateProjectIntelligenceConfig = append(callOpts.UpdateProjectIntelligenceConfig, gax.WithClientMetrics(metrics))
-		callOpts.GetFolderIntelligenceConfig = append(callOpts.GetFolderIntelligenceConfig, gax.WithClientMetrics(metrics))
-		callOpts.UpdateFolderIntelligenceConfig = append(callOpts.UpdateFolderIntelligenceConfig, gax.WithClientMetrics(metrics))
-		callOpts.GetOrganizationIntelligenceConfig = append(callOpts.GetOrganizationIntelligenceConfig, gax.WithClientMetrics(metrics))
-		callOpts.UpdateOrganizationIntelligenceConfig = append(callOpts.UpdateOrganizationIntelligenceConfig, gax.WithClientMetrics(metrics))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientMetrics(metrics))
-		callOpts.GetIntelligenceFinding = append(callOpts.GetIntelligenceFinding, gax.WithClientMetrics(metrics))
-		callOpts.ListIntelligenceFindings = append(callOpts.ListIntelligenceFindings, gax.WithClientMetrics(metrics))
-		callOpts.SummarizeIntelligenceFindings = append(callOpts.SummarizeIntelligenceFindings, gax.WithClientMetrics(metrics))
-		callOpts.GetIntelligenceFindingRevision = append(callOpts.GetIntelligenceFindingRevision, gax.WithClientMetrics(metrics))
-		callOpts.ListIntelligenceFindingRevisions = append(callOpts.ListIntelligenceFindingRevisions, gax.WithClientMetrics(metrics))
-		callOpts.ViewObjectFullContext = append(callOpts.ViewObjectFullContext, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateFolder = append(client.CallOptions.CreateFolder, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteFolder = append(client.CallOptions.DeleteFolder, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetFolder = append(client.CallOptions.GetFolder, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListFolders = append(client.CallOptions.ListFolders, gax.WithClientMetrics(metrics))
+		client.CallOptions.RenameFolder = append(client.CallOptions.RenameFolder, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteFolderRecursive = append(client.CallOptions.DeleteFolderRecursive, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetStorageLayout = append(client.CallOptions.GetStorageLayout, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateManagedFolder = append(client.CallOptions.CreateManagedFolder, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteManagedFolder = append(client.CallOptions.DeleteManagedFolder, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetManagedFolder = append(client.CallOptions.GetManagedFolder, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListManagedFolders = append(client.CallOptions.ListManagedFolders, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateManagedFolder = append(client.CallOptions.UpdateManagedFolder, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateAnywhereCache = append(client.CallOptions.CreateAnywhereCache, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateAnywhereCache = append(client.CallOptions.UpdateAnywhereCache, gax.WithClientMetrics(metrics))
+		client.CallOptions.DisableAnywhereCache = append(client.CallOptions.DisableAnywhereCache, gax.WithClientMetrics(metrics))
+		client.CallOptions.PauseAnywhereCache = append(client.CallOptions.PauseAnywhereCache, gax.WithClientMetrics(metrics))
+		client.CallOptions.ResumeAnywhereCache = append(client.CallOptions.ResumeAnywhereCache, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetAnywhereCache = append(client.CallOptions.GetAnywhereCache, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListAnywhereCaches = append(client.CallOptions.ListAnywhereCaches, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateRapidCache = append(client.CallOptions.CreateRapidCache, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateRapidCache = append(client.CallOptions.UpdateRapidCache, gax.WithClientMetrics(metrics))
+		client.CallOptions.DisableRapidCache = append(client.CallOptions.DisableRapidCache, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetRapidCache = append(client.CallOptions.GetRapidCache, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListRapidCaches = append(client.CallOptions.ListRapidCaches, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetProjectIntelligenceConfig = append(client.CallOptions.GetProjectIntelligenceConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateProjectIntelligenceConfig = append(client.CallOptions.UpdateProjectIntelligenceConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetFolderIntelligenceConfig = append(client.CallOptions.GetFolderIntelligenceConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateFolderIntelligenceConfig = append(client.CallOptions.UpdateFolderIntelligenceConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOrganizationIntelligenceConfig = append(client.CallOptions.GetOrganizationIntelligenceConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateOrganizationIntelligenceConfig = append(client.CallOptions.UpdateOrganizationIntelligenceConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetIntelligenceFinding = append(client.CallOptions.GetIntelligenceFinding, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListIntelligenceFindings = append(client.CallOptions.ListIntelligenceFindings, gax.WithClientMetrics(metrics))
+		client.CallOptions.SummarizeIntelligenceFindings = append(client.CallOptions.SummarizeIntelligenceFindings, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetIntelligenceFindingRevision = append(client.CallOptions.GetIntelligenceFindingRevision, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListIntelligenceFindingRevisions = append(client.CallOptions.ListIntelligenceFindingRevisions, gax.WithClientMetrics(metrics))
+		client.CallOptions.ViewObjectFullContext = append(client.CallOptions.ViewObjectFullContext, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -1688,45 +1692,45 @@ func NewStorageControlRESTClient(ctx context.Context, opts ...option.ClientOptio
 			}),
 		)
 
-		callOpts.CreateFolder = append(callOpts.CreateFolder, gax.WithClientTracing(tracing))
-		callOpts.DeleteFolder = append(callOpts.DeleteFolder, gax.WithClientTracing(tracing))
-		callOpts.GetFolder = append(callOpts.GetFolder, gax.WithClientTracing(tracing))
-		callOpts.ListFolders = append(callOpts.ListFolders, gax.WithClientTracing(tracing))
-		callOpts.RenameFolder = append(callOpts.RenameFolder, gax.WithClientTracing(tracing))
-		callOpts.DeleteFolderRecursive = append(callOpts.DeleteFolderRecursive, gax.WithClientTracing(tracing))
-		callOpts.GetStorageLayout = append(callOpts.GetStorageLayout, gax.WithClientTracing(tracing))
-		callOpts.CreateManagedFolder = append(callOpts.CreateManagedFolder, gax.WithClientTracing(tracing))
-		callOpts.DeleteManagedFolder = append(callOpts.DeleteManagedFolder, gax.WithClientTracing(tracing))
-		callOpts.GetManagedFolder = append(callOpts.GetManagedFolder, gax.WithClientTracing(tracing))
-		callOpts.ListManagedFolders = append(callOpts.ListManagedFolders, gax.WithClientTracing(tracing))
-		callOpts.UpdateManagedFolder = append(callOpts.UpdateManagedFolder, gax.WithClientTracing(tracing))
-		callOpts.CreateAnywhereCache = append(callOpts.CreateAnywhereCache, gax.WithClientTracing(tracing))
-		callOpts.UpdateAnywhereCache = append(callOpts.UpdateAnywhereCache, gax.WithClientTracing(tracing))
-		callOpts.DisableAnywhereCache = append(callOpts.DisableAnywhereCache, gax.WithClientTracing(tracing))
-		callOpts.PauseAnywhereCache = append(callOpts.PauseAnywhereCache, gax.WithClientTracing(tracing))
-		callOpts.ResumeAnywhereCache = append(callOpts.ResumeAnywhereCache, gax.WithClientTracing(tracing))
-		callOpts.GetAnywhereCache = append(callOpts.GetAnywhereCache, gax.WithClientTracing(tracing))
-		callOpts.ListAnywhereCaches = append(callOpts.ListAnywhereCaches, gax.WithClientTracing(tracing))
-		callOpts.CreateRapidCache = append(callOpts.CreateRapidCache, gax.WithClientTracing(tracing))
-		callOpts.UpdateRapidCache = append(callOpts.UpdateRapidCache, gax.WithClientTracing(tracing))
-		callOpts.DisableRapidCache = append(callOpts.DisableRapidCache, gax.WithClientTracing(tracing))
-		callOpts.GetRapidCache = append(callOpts.GetRapidCache, gax.WithClientTracing(tracing))
-		callOpts.ListRapidCaches = append(callOpts.ListRapidCaches, gax.WithClientTracing(tracing))
-		callOpts.GetProjectIntelligenceConfig = append(callOpts.GetProjectIntelligenceConfig, gax.WithClientTracing(tracing))
-		callOpts.UpdateProjectIntelligenceConfig = append(callOpts.UpdateProjectIntelligenceConfig, gax.WithClientTracing(tracing))
-		callOpts.GetFolderIntelligenceConfig = append(callOpts.GetFolderIntelligenceConfig, gax.WithClientTracing(tracing))
-		callOpts.UpdateFolderIntelligenceConfig = append(callOpts.UpdateFolderIntelligenceConfig, gax.WithClientTracing(tracing))
-		callOpts.GetOrganizationIntelligenceConfig = append(callOpts.GetOrganizationIntelligenceConfig, gax.WithClientTracing(tracing))
-		callOpts.UpdateOrganizationIntelligenceConfig = append(callOpts.UpdateOrganizationIntelligenceConfig, gax.WithClientTracing(tracing))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientTracing(tracing))
-		callOpts.GetIntelligenceFinding = append(callOpts.GetIntelligenceFinding, gax.WithClientTracing(tracing))
-		callOpts.ListIntelligenceFindings = append(callOpts.ListIntelligenceFindings, gax.WithClientTracing(tracing))
-		callOpts.SummarizeIntelligenceFindings = append(callOpts.SummarizeIntelligenceFindings, gax.WithClientTracing(tracing))
-		callOpts.GetIntelligenceFindingRevision = append(callOpts.GetIntelligenceFindingRevision, gax.WithClientTracing(tracing))
-		callOpts.ListIntelligenceFindingRevisions = append(callOpts.ListIntelligenceFindingRevisions, gax.WithClientTracing(tracing))
-		callOpts.ViewObjectFullContext = append(callOpts.ViewObjectFullContext, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateFolder = append(client.CallOptions.CreateFolder, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteFolder = append(client.CallOptions.DeleteFolder, gax.WithClientTracing(tracing))
+		client.CallOptions.GetFolder = append(client.CallOptions.GetFolder, gax.WithClientTracing(tracing))
+		client.CallOptions.ListFolders = append(client.CallOptions.ListFolders, gax.WithClientTracing(tracing))
+		client.CallOptions.RenameFolder = append(client.CallOptions.RenameFolder, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteFolderRecursive = append(client.CallOptions.DeleteFolderRecursive, gax.WithClientTracing(tracing))
+		client.CallOptions.GetStorageLayout = append(client.CallOptions.GetStorageLayout, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateManagedFolder = append(client.CallOptions.CreateManagedFolder, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteManagedFolder = append(client.CallOptions.DeleteManagedFolder, gax.WithClientTracing(tracing))
+		client.CallOptions.GetManagedFolder = append(client.CallOptions.GetManagedFolder, gax.WithClientTracing(tracing))
+		client.CallOptions.ListManagedFolders = append(client.CallOptions.ListManagedFolders, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateManagedFolder = append(client.CallOptions.UpdateManagedFolder, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateAnywhereCache = append(client.CallOptions.CreateAnywhereCache, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateAnywhereCache = append(client.CallOptions.UpdateAnywhereCache, gax.WithClientTracing(tracing))
+		client.CallOptions.DisableAnywhereCache = append(client.CallOptions.DisableAnywhereCache, gax.WithClientTracing(tracing))
+		client.CallOptions.PauseAnywhereCache = append(client.CallOptions.PauseAnywhereCache, gax.WithClientTracing(tracing))
+		client.CallOptions.ResumeAnywhereCache = append(client.CallOptions.ResumeAnywhereCache, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAnywhereCache = append(client.CallOptions.GetAnywhereCache, gax.WithClientTracing(tracing))
+		client.CallOptions.ListAnywhereCaches = append(client.CallOptions.ListAnywhereCaches, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateRapidCache = append(client.CallOptions.CreateRapidCache, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateRapidCache = append(client.CallOptions.UpdateRapidCache, gax.WithClientTracing(tracing))
+		client.CallOptions.DisableRapidCache = append(client.CallOptions.DisableRapidCache, gax.WithClientTracing(tracing))
+		client.CallOptions.GetRapidCache = append(client.CallOptions.GetRapidCache, gax.WithClientTracing(tracing))
+		client.CallOptions.ListRapidCaches = append(client.CallOptions.ListRapidCaches, gax.WithClientTracing(tracing))
+		client.CallOptions.GetProjectIntelligenceConfig = append(client.CallOptions.GetProjectIntelligenceConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateProjectIntelligenceConfig = append(client.CallOptions.UpdateProjectIntelligenceConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.GetFolderIntelligenceConfig = append(client.CallOptions.GetFolderIntelligenceConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateFolderIntelligenceConfig = append(client.CallOptions.UpdateFolderIntelligenceConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOrganizationIntelligenceConfig = append(client.CallOptions.GetOrganizationIntelligenceConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateOrganizationIntelligenceConfig = append(client.CallOptions.UpdateOrganizationIntelligenceConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIntelligenceFinding = append(client.CallOptions.GetIntelligenceFinding, gax.WithClientTracing(tracing))
+		client.CallOptions.ListIntelligenceFindings = append(client.CallOptions.ListIntelligenceFindings, gax.WithClientTracing(tracing))
+		client.CallOptions.SummarizeIntelligenceFindings = append(client.CallOptions.SummarizeIntelligenceFindings, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIntelligenceFindingRevision = append(client.CallOptions.GetIntelligenceFindingRevision, gax.WithClientTracing(tracing))
+		client.CallOptions.ListIntelligenceFindingRevisions = append(client.CallOptions.ListIntelligenceFindingRevisions, gax.WithClientTracing(tracing))
+		client.CallOptions.ViewObjectFullContext = append(client.CallOptions.ViewObjectFullContext, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -1740,50 +1744,51 @@ func NewStorageControlRESTClient(ctx context.Context, opts ...option.ClientOptio
 			}),
 		)
 
-		callOpts.CreateFolder = append(callOpts.CreateFolder, gax.WithClientLogging(logging))
-		callOpts.DeleteFolder = append(callOpts.DeleteFolder, gax.WithClientLogging(logging))
-		callOpts.GetFolder = append(callOpts.GetFolder, gax.WithClientLogging(logging))
-		callOpts.ListFolders = append(callOpts.ListFolders, gax.WithClientLogging(logging))
-		callOpts.RenameFolder = append(callOpts.RenameFolder, gax.WithClientLogging(logging))
-		callOpts.DeleteFolderRecursive = append(callOpts.DeleteFolderRecursive, gax.WithClientLogging(logging))
-		callOpts.GetStorageLayout = append(callOpts.GetStorageLayout, gax.WithClientLogging(logging))
-		callOpts.CreateManagedFolder = append(callOpts.CreateManagedFolder, gax.WithClientLogging(logging))
-		callOpts.DeleteManagedFolder = append(callOpts.DeleteManagedFolder, gax.WithClientLogging(logging))
-		callOpts.GetManagedFolder = append(callOpts.GetManagedFolder, gax.WithClientLogging(logging))
-		callOpts.ListManagedFolders = append(callOpts.ListManagedFolders, gax.WithClientLogging(logging))
-		callOpts.UpdateManagedFolder = append(callOpts.UpdateManagedFolder, gax.WithClientLogging(logging))
-		callOpts.CreateAnywhereCache = append(callOpts.CreateAnywhereCache, gax.WithClientLogging(logging))
-		callOpts.UpdateAnywhereCache = append(callOpts.UpdateAnywhereCache, gax.WithClientLogging(logging))
-		callOpts.DisableAnywhereCache = append(callOpts.DisableAnywhereCache, gax.WithClientLogging(logging))
-		callOpts.PauseAnywhereCache = append(callOpts.PauseAnywhereCache, gax.WithClientLogging(logging))
-		callOpts.ResumeAnywhereCache = append(callOpts.ResumeAnywhereCache, gax.WithClientLogging(logging))
-		callOpts.GetAnywhereCache = append(callOpts.GetAnywhereCache, gax.WithClientLogging(logging))
-		callOpts.ListAnywhereCaches = append(callOpts.ListAnywhereCaches, gax.WithClientLogging(logging))
-		callOpts.CreateRapidCache = append(callOpts.CreateRapidCache, gax.WithClientLogging(logging))
-		callOpts.UpdateRapidCache = append(callOpts.UpdateRapidCache, gax.WithClientLogging(logging))
-		callOpts.DisableRapidCache = append(callOpts.DisableRapidCache, gax.WithClientLogging(logging))
-		callOpts.GetRapidCache = append(callOpts.GetRapidCache, gax.WithClientLogging(logging))
-		callOpts.ListRapidCaches = append(callOpts.ListRapidCaches, gax.WithClientLogging(logging))
-		callOpts.GetProjectIntelligenceConfig = append(callOpts.GetProjectIntelligenceConfig, gax.WithClientLogging(logging))
-		callOpts.UpdateProjectIntelligenceConfig = append(callOpts.UpdateProjectIntelligenceConfig, gax.WithClientLogging(logging))
-		callOpts.GetFolderIntelligenceConfig = append(callOpts.GetFolderIntelligenceConfig, gax.WithClientLogging(logging))
-		callOpts.UpdateFolderIntelligenceConfig = append(callOpts.UpdateFolderIntelligenceConfig, gax.WithClientLogging(logging))
-		callOpts.GetOrganizationIntelligenceConfig = append(callOpts.GetOrganizationIntelligenceConfig, gax.WithClientLogging(logging))
-		callOpts.UpdateOrganizationIntelligenceConfig = append(callOpts.UpdateOrganizationIntelligenceConfig, gax.WithClientLogging(logging))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientLogging(logging))
-		callOpts.GetIntelligenceFinding = append(callOpts.GetIntelligenceFinding, gax.WithClientLogging(logging))
-		callOpts.ListIntelligenceFindings = append(callOpts.ListIntelligenceFindings, gax.WithClientLogging(logging))
-		callOpts.SummarizeIntelligenceFindings = append(callOpts.SummarizeIntelligenceFindings, gax.WithClientLogging(logging))
-		callOpts.GetIntelligenceFindingRevision = append(callOpts.GetIntelligenceFindingRevision, gax.WithClientLogging(logging))
-		callOpts.ListIntelligenceFindingRevisions = append(callOpts.ListIntelligenceFindingRevisions, gax.WithClientLogging(logging))
-		callOpts.ViewObjectFullContext = append(callOpts.ViewObjectFullContext, gax.WithClientLogging(logging))
+		client.CallOptions.CreateFolder = append(client.CallOptions.CreateFolder, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteFolder = append(client.CallOptions.DeleteFolder, gax.WithClientLogging(logging))
+		client.CallOptions.GetFolder = append(client.CallOptions.GetFolder, gax.WithClientLogging(logging))
+		client.CallOptions.ListFolders = append(client.CallOptions.ListFolders, gax.WithClientLogging(logging))
+		client.CallOptions.RenameFolder = append(client.CallOptions.RenameFolder, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteFolderRecursive = append(client.CallOptions.DeleteFolderRecursive, gax.WithClientLogging(logging))
+		client.CallOptions.GetStorageLayout = append(client.CallOptions.GetStorageLayout, gax.WithClientLogging(logging))
+		client.CallOptions.CreateManagedFolder = append(client.CallOptions.CreateManagedFolder, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteManagedFolder = append(client.CallOptions.DeleteManagedFolder, gax.WithClientLogging(logging))
+		client.CallOptions.GetManagedFolder = append(client.CallOptions.GetManagedFolder, gax.WithClientLogging(logging))
+		client.CallOptions.ListManagedFolders = append(client.CallOptions.ListManagedFolders, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateManagedFolder = append(client.CallOptions.UpdateManagedFolder, gax.WithClientLogging(logging))
+		client.CallOptions.CreateAnywhereCache = append(client.CallOptions.CreateAnywhereCache, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateAnywhereCache = append(client.CallOptions.UpdateAnywhereCache, gax.WithClientLogging(logging))
+		client.CallOptions.DisableAnywhereCache = append(client.CallOptions.DisableAnywhereCache, gax.WithClientLogging(logging))
+		client.CallOptions.PauseAnywhereCache = append(client.CallOptions.PauseAnywhereCache, gax.WithClientLogging(logging))
+		client.CallOptions.ResumeAnywhereCache = append(client.CallOptions.ResumeAnywhereCache, gax.WithClientLogging(logging))
+		client.CallOptions.GetAnywhereCache = append(client.CallOptions.GetAnywhereCache, gax.WithClientLogging(logging))
+		client.CallOptions.ListAnywhereCaches = append(client.CallOptions.ListAnywhereCaches, gax.WithClientLogging(logging))
+		client.CallOptions.CreateRapidCache = append(client.CallOptions.CreateRapidCache, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateRapidCache = append(client.CallOptions.UpdateRapidCache, gax.WithClientLogging(logging))
+		client.CallOptions.DisableRapidCache = append(client.CallOptions.DisableRapidCache, gax.WithClientLogging(logging))
+		client.CallOptions.GetRapidCache = append(client.CallOptions.GetRapidCache, gax.WithClientLogging(logging))
+		client.CallOptions.ListRapidCaches = append(client.CallOptions.ListRapidCaches, gax.WithClientLogging(logging))
+		client.CallOptions.GetProjectIntelligenceConfig = append(client.CallOptions.GetProjectIntelligenceConfig, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateProjectIntelligenceConfig = append(client.CallOptions.UpdateProjectIntelligenceConfig, gax.WithClientLogging(logging))
+		client.CallOptions.GetFolderIntelligenceConfig = append(client.CallOptions.GetFolderIntelligenceConfig, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateFolderIntelligenceConfig = append(client.CallOptions.UpdateFolderIntelligenceConfig, gax.WithClientLogging(logging))
+		client.CallOptions.GetOrganizationIntelligenceConfig = append(client.CallOptions.GetOrganizationIntelligenceConfig, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateOrganizationIntelligenceConfig = append(client.CallOptions.UpdateOrganizationIntelligenceConfig, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
+		client.CallOptions.GetIntelligenceFinding = append(client.CallOptions.GetIntelligenceFinding, gax.WithClientLogging(logging))
+		client.CallOptions.ListIntelligenceFindings = append(client.CallOptions.ListIntelligenceFindings, gax.WithClientLogging(logging))
+		client.CallOptions.SummarizeIntelligenceFindings = append(client.CallOptions.SummarizeIntelligenceFindings, gax.WithClientLogging(logging))
+		client.CallOptions.GetIntelligenceFindingRevision = append(client.CallOptions.GetIntelligenceFindingRevision, gax.WithClientLogging(logging))
+		client.CallOptions.ListIntelligenceFindingRevisions = append(client.CallOptions.ListIntelligenceFindingRevisions, gax.WithClientLogging(logging))
+		client.CallOptions.ViewObjectFullContext = append(client.CallOptions.ViewObjectFullContext, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -1791,7 +1796,8 @@ func NewStorageControlRESTClient(ctx context.Context, opts ...option.ClientOptio
 	}
 	c.LROClient = &opClient
 
-	return &StorageControlClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultStorageControlRESTClientOptions() []option.ClientOption {
@@ -3349,6 +3355,7 @@ func (c *storageControlRESTClient) DeleteFolder(ctx context.Context, req *contro
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/DeleteFolder")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=projects/*/buckets/*/folders/**}")
 	}
+	opts = append((*c.CallOptions).DeleteFolder[0:len((*c.CallOptions).DeleteFolder):len((*c.CallOptions).DeleteFolder)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -3449,6 +3456,11 @@ func (c *storageControlRESTClient) GetFolder(ctx context.Context, req *controlpb
 // ListFolders retrieves a list of folders. This operation is only applicable to a
 // hierarchical namespace enabled bucket.
 func (c *storageControlRESTClient) ListFolders(ctx context.Context, req *controlpb.ListFoldersRequest, opts ...gax.CallOption) *FolderIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/ListFolders")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{parent=projects/*/buckets/*}/folders")
+	}
+	opts = append((*c.CallOptions).ListFolders[0:len((*c.CallOptions).ListFolders):len((*c.CallOptions).ListFolders)], opts...)
 	it := &FolderIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3500,7 +3512,19 @@ func (c *storageControlRESTClient) ListFolders(ctx context.Context, req *control
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		routingHeaders := ""
+		routingHeadersMap := make(map[string]string)
+		if reg := regexp.MustCompile("(?P<bucket>.*)"); reg.MatchString(req.GetParent()) && len(url.QueryEscape(reg.FindStringSubmatch(req.GetParent())[1])) > 0 {
+			routingHeadersMap["bucket"] = url.QueryEscape(reg.FindStringSubmatch(req.GetParent())[1])
+		}
+		for headerName, headerValue := range routingHeadersMap {
+			routingHeaders = fmt.Sprintf("%s%s=%s&", routingHeaders, headerName, headerValue)
+		}
+		routingHeaders = strings.TrimSuffix(routingHeaders, "&")
+		hds := []string{"x-goog-request-params", routingHeaders}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3510,6 +3534,7 @@ func (c *storageControlRESTClient) ListFolders(ctx context.Context, req *control
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListFolders")
@@ -3594,6 +3619,7 @@ func (c *storageControlRESTClient) RenameFolder(ctx context.Context, req *contro
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/RenameFolder")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=projects/*/buckets/*/folders/**}:rename")
 	}
+	opts = append((*c.CallOptions).RenameFolder[0:len((*c.CallOptions).RenameFolder):len((*c.CallOptions).RenameFolder)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3679,6 +3705,7 @@ func (c *storageControlRESTClient) DeleteFolderRecursive(ctx context.Context, re
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/DeleteFolderRecursive")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=projects/*/buckets/*/folders/**}:deleteRecursive")
 	}
+	opts = append((*c.CallOptions).DeleteFolderRecursive[0:len((*c.CallOptions).DeleteFolderRecursive):len((*c.CallOptions).DeleteFolderRecursive)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3931,6 +3958,7 @@ func (c *storageControlRESTClient) DeleteManagedFolder(ctx context.Context, req 
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/DeleteManagedFolder")
 	}
+	opts = append((*c.CallOptions).DeleteManagedFolder[0:len((*c.CallOptions).DeleteManagedFolder):len((*c.CallOptions).DeleteManagedFolder)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -4024,6 +4052,10 @@ func (c *storageControlRESTClient) GetManagedFolder(ctx context.Context, req *co
 
 // ListManagedFolders retrieves a list of managed folders for a given bucket.
 func (c *storageControlRESTClient) ListManagedFolders(ctx context.Context, req *controlpb.ListManagedFoldersRequest, opts ...gax.CallOption) *ManagedFolderIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/ListManagedFolders")
+	}
+	opts = append((*c.CallOptions).ListManagedFolders[0:len((*c.CallOptions).ListManagedFolders):len((*c.CallOptions).ListManagedFolders)], opts...)
 	it := &ManagedFolderIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -4062,7 +4094,19 @@ func (c *storageControlRESTClient) ListManagedFolders(ctx context.Context, req *
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		routingHeaders := ""
+		routingHeadersMap := make(map[string]string)
+		if reg := regexp.MustCompile("(?P<bucket>.*)"); reg.MatchString(req.GetParent()) && len(url.QueryEscape(reg.FindStringSubmatch(req.GetParent())[1])) > 0 {
+			routingHeadersMap["bucket"] = url.QueryEscape(reg.FindStringSubmatch(req.GetParent())[1])
+		}
+		for headerName, headerValue := range routingHeadersMap {
+			routingHeaders = fmt.Sprintf("%s%s=%s&", routingHeaders, headerName, headerValue)
+		}
+		routingHeaders = strings.TrimSuffix(routingHeaders, "&")
+		hds := []string{"x-goog-request-params", routingHeaders}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -4072,6 +4116,7 @@ func (c *storageControlRESTClient) ListManagedFolders(ctx context.Context, req *
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListManagedFolders")
@@ -4286,6 +4331,7 @@ func (c *storageControlRESTClient) CreateAnywhereCache(ctx context.Context, req 
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/CreateAnywhereCache")
 	}
+	opts = append((*c.CallOptions).CreateAnywhereCache[0:len((*c.CallOptions).CreateAnywhereCache):len((*c.CallOptions).CreateAnywhereCache)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -4408,6 +4454,7 @@ func (c *storageControlRESTClient) UpdateAnywhereCache(ctx context.Context, req 
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/UpdateAnywhereCache")
 	}
+	opts = append((*c.CallOptions).UpdateAnywhereCache[0:len((*c.CallOptions).UpdateAnywhereCache):len((*c.CallOptions).UpdateAnywhereCache)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -4727,6 +4774,10 @@ func (c *storageControlRESTClient) GetAnywhereCache(ctx context.Context, req *co
 
 // ListAnywhereCaches lists Anywhere Cache instances for a given bucket.
 func (c *storageControlRESTClient) ListAnywhereCaches(ctx context.Context, req *controlpb.ListAnywhereCachesRequest, opts ...gax.CallOption) *AnywhereCacheIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/ListAnywhereCaches")
+	}
+	opts = append((*c.CallOptions).ListAnywhereCaches[0:len((*c.CallOptions).ListAnywhereCaches):len((*c.CallOptions).ListAnywhereCaches)], opts...)
 	it := &AnywhereCacheIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -4762,7 +4813,19 @@ func (c *storageControlRESTClient) ListAnywhereCaches(ctx context.Context, req *
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		routingHeaders := ""
+		routingHeadersMap := make(map[string]string)
+		if reg := regexp.MustCompile("(?P<bucket>.*)"); reg.MatchString(req.GetParent()) && len(url.QueryEscape(reg.FindStringSubmatch(req.GetParent())[1])) > 0 {
+			routingHeadersMap["bucket"] = url.QueryEscape(reg.FindStringSubmatch(req.GetParent())[1])
+		}
+		for headerName, headerValue := range routingHeadersMap {
+			routingHeaders = fmt.Sprintf("%s%s=%s&", routingHeaders, headerName, headerValue)
+		}
+		routingHeaders = strings.TrimSuffix(routingHeaders, "&")
+		hds := []string{"x-goog-request-params", routingHeaders}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -4772,6 +4835,7 @@ func (c *storageControlRESTClient) ListAnywhereCaches(ctx context.Context, req *
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListAnywhereCaches")
@@ -4884,6 +4948,7 @@ func (c *storageControlRESTClient) CreateRapidCache(ctx context.Context, req *co
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/CreateRapidCache")
 	}
+	opts = append((*c.CallOptions).CreateRapidCache[0:len((*c.CallOptions).CreateRapidCache):len((*c.CallOptions).CreateRapidCache)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -5005,6 +5070,7 @@ func (c *storageControlRESTClient) UpdateRapidCache(ctx context.Context, req *co
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/UpdateRapidCache")
 	}
+	opts = append((*c.CallOptions).UpdateRapidCache[0:len((*c.CallOptions).UpdateRapidCache):len((*c.CallOptions).UpdateRapidCache)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -5081,6 +5147,7 @@ func (c *storageControlRESTClient) DisableRapidCache(ctx context.Context, req *c
 	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/DisableRapidCache")
 	}
+	opts = append((*c.CallOptions).DisableRapidCache[0:len((*c.CallOptions).DisableRapidCache):len((*c.CallOptions).DisableRapidCache)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -5190,6 +5257,10 @@ func (c *storageControlRESTClient) GetRapidCache(ctx context.Context, req *contr
 
 // ListRapidCaches lists Rapid Cache instances for a given bucket.
 func (c *storageControlRESTClient) ListRapidCaches(ctx context.Context, req *controlpb.ListRapidCachesRequest, opts ...gax.CallOption) *RapidCacheIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/ListRapidCaches")
+	}
+	opts = append((*c.CallOptions).ListRapidCaches[0:len((*c.CallOptions).ListRapidCaches):len((*c.CallOptions).ListRapidCaches)], opts...)
 	it := &RapidCacheIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -5225,7 +5296,19 @@ func (c *storageControlRESTClient) ListRapidCaches(ctx context.Context, req *con
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		routingHeaders := ""
+		routingHeadersMap := make(map[string]string)
+		if reg := regexp.MustCompile("(?P<bucket>.*)"); reg.MatchString(req.GetParent()) && len(url.QueryEscape(reg.FindStringSubmatch(req.GetParent())[1])) > 0 {
+			routingHeadersMap["bucket"] = url.QueryEscape(reg.FindStringSubmatch(req.GetParent())[1])
+		}
+		for headerName, headerValue := range routingHeadersMap {
+			routingHeaders = fmt.Sprintf("%s%s=%s&", routingHeaders, headerName, headerValue)
+		}
+		routingHeaders = strings.TrimSuffix(routingHeaders, "&")
+		hds := []string{"x-goog-request-params", routingHeaders}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -5235,6 +5318,7 @@ func (c *storageControlRESTClient) ListRapidCaches(ctx context.Context, req *con
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListRapidCaches")
@@ -5981,6 +6065,11 @@ func (c *storageControlRESTClient) GetIntelligenceFinding(ctx context.Context, r
 
 // ListIntelligenceFindings lists the IntelligenceFinding resources for the specified the project.
 func (c *storageControlRESTClient) ListIntelligenceFindings(ctx context.Context, req *controlpb.ListIntelligenceFindingsRequest, opts ...gax.CallOption) *IntelligenceFindingIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/ListIntelligenceFindings")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{parent=projects/*/locations/*}/intelligenceFindings")
+	}
+	opts = append((*c.CallOptions).ListIntelligenceFindings[0:len((*c.CallOptions).ListIntelligenceFindings):len((*c.CallOptions).ListIntelligenceFindings)], opts...)
 	it := &IntelligenceFindingIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -6020,7 +6109,10 @@ func (c *storageControlRESTClient) ListIntelligenceFindings(ctx context.Context,
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -6030,6 +6122,7 @@ func (c *storageControlRESTClient) ListIntelligenceFindings(ctx context.Context,
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListIntelligenceFindings")
@@ -6068,6 +6161,11 @@ func (c *storageControlRESTClient) ListIntelligenceFindings(ctx context.Context,
 // SummarizeIntelligenceFindings summarizes the intelligence findings for the specified scope (organization,
 // folder or project).
 func (c *storageControlRESTClient) SummarizeIntelligenceFindings(ctx context.Context, req *controlpb.SummarizeIntelligenceFindingsRequest, opts ...gax.CallOption) *FindingSummaryIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/SummarizeIntelligenceFindings")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{parent=projects/*/locations/*}/intelligenceFindings:summarize")
+	}
+	opts = append((*c.CallOptions).SummarizeIntelligenceFindings[0:len((*c.CallOptions).SummarizeIntelligenceFindings):len((*c.CallOptions).SummarizeIntelligenceFindings)], opts...)
 	it := &FindingSummaryIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -6104,13 +6202,16 @@ func (c *storageControlRESTClient) SummarizeIntelligenceFindings(ctx context.Con
 			params.Add("pageToken", fmt.Sprintf("%v", req.GetPageToken()))
 		}
 		if req.GetResourceScope() != 0 {
-			params.Add("resourceScope", fmt.Sprintf("%v", req.GetResourceScope()))
+			params.Add("resourceScope", fmt.Sprintf("%v", int32(req.GetResourceScope())))
 		}
 
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -6120,6 +6221,7 @@ func (c *storageControlRESTClient) SummarizeIntelligenceFindings(ctx context.Con
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "SummarizeIntelligenceFindings")
@@ -6216,6 +6318,11 @@ func (c *storageControlRESTClient) GetIntelligenceFindingRevision(ctx context.Co
 
 // ListIntelligenceFindingRevisions lists all the revisions of an IntelligenceFinding resource.
 func (c *storageControlRESTClient) ListIntelligenceFindingRevisions(ctx context.Context, req *controlpb.ListIntelligenceFindingRevisionsRequest, opts ...gax.CallOption) *IntelligenceFindingRevisionIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storage.control.v2.StorageControl/ListIntelligenceFindingRevisions")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{parent=projects/*/locations/*/intelligenceFindings/*}/revisions")
+	}
+	opts = append((*c.CallOptions).ListIntelligenceFindingRevisions[0:len((*c.CallOptions).ListIntelligenceFindingRevisions):len((*c.CallOptions).ListIntelligenceFindingRevisions)], opts...)
 	it := &IntelligenceFindingRevisionIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -6252,7 +6359,10 @@ func (c *storageControlRESTClient) ListIntelligenceFindingRevisions(ctx context.
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -6262,6 +6372,7 @@ func (c *storageControlRESTClient) ListIntelligenceFindingRevisions(ctx context.
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListIntelligenceFindingRevisions")

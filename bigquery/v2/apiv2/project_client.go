@@ -313,11 +313,11 @@ func NewProjectRESTClient(ctx context.Context, opts ...option.ClientOption) (*Pr
 		return nil, err
 	}
 
-	callOpts := defaultProjectRESTCallOptions()
+	client := ProjectClient{CallOptions: defaultProjectRESTCallOptions()}
 	c := &projectRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -334,7 +334,7 @@ func NewProjectRESTClient(ctx context.Context, opts ...option.ClientOption) (*Pr
 			}),
 		)
 
-		callOpts.GetServiceAccount = append(callOpts.GetServiceAccount, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetServiceAccount = append(client.CallOptions.GetServiceAccount, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -347,7 +347,7 @@ func NewProjectRESTClient(ctx context.Context, opts ...option.ClientOption) (*Pr
 			}),
 		)
 
-		callOpts.GetServiceAccount = append(callOpts.GetServiceAccount, gax.WithClientTracing(tracing))
+		client.CallOptions.GetServiceAccount = append(client.CallOptions.GetServiceAccount, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -361,10 +361,11 @@ func NewProjectRESTClient(ctx context.Context, opts ...option.ClientOption) (*Pr
 			}),
 		)
 
-		callOpts.GetServiceAccount = append(callOpts.GetServiceAccount, gax.WithClientLogging(logging))
+		client.CallOptions.GetServiceAccount = append(client.CallOptions.GetServiceAccount, gax.WithClientLogging(logging))
 	}
 
-	return &ProjectClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultProjectRESTClientOptions() []option.ClientOption {

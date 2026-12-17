@@ -643,11 +643,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -664,18 +664,18 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.CreateDeliveryVehicle = append(callOpts.CreateDeliveryVehicle, gax.WithClientMetrics(metrics))
-		callOpts.GetDeliveryVehicle = append(callOpts.GetDeliveryVehicle, gax.WithClientMetrics(metrics))
-		callOpts.DeleteDeliveryVehicle = append(callOpts.DeleteDeliveryVehicle, gax.WithClientMetrics(metrics))
-		callOpts.UpdateDeliveryVehicle = append(callOpts.UpdateDeliveryVehicle, gax.WithClientMetrics(metrics))
-		callOpts.BatchCreateTasks = append(callOpts.BatchCreateTasks, gax.WithClientMetrics(metrics))
-		callOpts.CreateTask = append(callOpts.CreateTask, gax.WithClientMetrics(metrics))
-		callOpts.GetTask = append(callOpts.GetTask, gax.WithClientMetrics(metrics))
-		callOpts.DeleteTask = append(callOpts.DeleteTask, gax.WithClientMetrics(metrics))
-		callOpts.UpdateTask = append(callOpts.UpdateTask, gax.WithClientMetrics(metrics))
-		callOpts.ListTasks = append(callOpts.ListTasks, gax.WithClientMetrics(metrics))
-		callOpts.GetTaskTrackingInfo = append(callOpts.GetTaskTrackingInfo, gax.WithClientMetrics(metrics))
-		callOpts.ListDeliveryVehicles = append(callOpts.ListDeliveryVehicles, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateDeliveryVehicle = append(client.CallOptions.CreateDeliveryVehicle, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetDeliveryVehicle = append(client.CallOptions.GetDeliveryVehicle, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteDeliveryVehicle = append(client.CallOptions.DeleteDeliveryVehicle, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateDeliveryVehicle = append(client.CallOptions.UpdateDeliveryVehicle, gax.WithClientMetrics(metrics))
+		client.CallOptions.BatchCreateTasks = append(client.CallOptions.BatchCreateTasks, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateTask = append(client.CallOptions.CreateTask, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetTask = append(client.CallOptions.GetTask, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteTask = append(client.CallOptions.DeleteTask, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateTask = append(client.CallOptions.UpdateTask, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListTasks = append(client.CallOptions.ListTasks, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetTaskTrackingInfo = append(client.CallOptions.GetTaskTrackingInfo, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListDeliveryVehicles = append(client.CallOptions.ListDeliveryVehicles, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -688,18 +688,18 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.CreateDeliveryVehicle = append(callOpts.CreateDeliveryVehicle, gax.WithClientTracing(tracing))
-		callOpts.GetDeliveryVehicle = append(callOpts.GetDeliveryVehicle, gax.WithClientTracing(tracing))
-		callOpts.DeleteDeliveryVehicle = append(callOpts.DeleteDeliveryVehicle, gax.WithClientTracing(tracing))
-		callOpts.UpdateDeliveryVehicle = append(callOpts.UpdateDeliveryVehicle, gax.WithClientTracing(tracing))
-		callOpts.BatchCreateTasks = append(callOpts.BatchCreateTasks, gax.WithClientTracing(tracing))
-		callOpts.CreateTask = append(callOpts.CreateTask, gax.WithClientTracing(tracing))
-		callOpts.GetTask = append(callOpts.GetTask, gax.WithClientTracing(tracing))
-		callOpts.DeleteTask = append(callOpts.DeleteTask, gax.WithClientTracing(tracing))
-		callOpts.UpdateTask = append(callOpts.UpdateTask, gax.WithClientTracing(tracing))
-		callOpts.ListTasks = append(callOpts.ListTasks, gax.WithClientTracing(tracing))
-		callOpts.GetTaskTrackingInfo = append(callOpts.GetTaskTrackingInfo, gax.WithClientTracing(tracing))
-		callOpts.ListDeliveryVehicles = append(callOpts.ListDeliveryVehicles, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateDeliveryVehicle = append(client.CallOptions.CreateDeliveryVehicle, gax.WithClientTracing(tracing))
+		client.CallOptions.GetDeliveryVehicle = append(client.CallOptions.GetDeliveryVehicle, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteDeliveryVehicle = append(client.CallOptions.DeleteDeliveryVehicle, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateDeliveryVehicle = append(client.CallOptions.UpdateDeliveryVehicle, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchCreateTasks = append(client.CallOptions.BatchCreateTasks, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateTask = append(client.CallOptions.CreateTask, gax.WithClientTracing(tracing))
+		client.CallOptions.GetTask = append(client.CallOptions.GetTask, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteTask = append(client.CallOptions.DeleteTask, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateTask = append(client.CallOptions.UpdateTask, gax.WithClientTracing(tracing))
+		client.CallOptions.ListTasks = append(client.CallOptions.ListTasks, gax.WithClientTracing(tracing))
+		client.CallOptions.GetTaskTrackingInfo = append(client.CallOptions.GetTaskTrackingInfo, gax.WithClientTracing(tracing))
+		client.CallOptions.ListDeliveryVehicles = append(client.CallOptions.ListDeliveryVehicles, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -713,21 +713,22 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.CreateDeliveryVehicle = append(callOpts.CreateDeliveryVehicle, gax.WithClientLogging(logging))
-		callOpts.GetDeliveryVehicle = append(callOpts.GetDeliveryVehicle, gax.WithClientLogging(logging))
-		callOpts.DeleteDeliveryVehicle = append(callOpts.DeleteDeliveryVehicle, gax.WithClientLogging(logging))
-		callOpts.UpdateDeliveryVehicle = append(callOpts.UpdateDeliveryVehicle, gax.WithClientLogging(logging))
-		callOpts.BatchCreateTasks = append(callOpts.BatchCreateTasks, gax.WithClientLogging(logging))
-		callOpts.CreateTask = append(callOpts.CreateTask, gax.WithClientLogging(logging))
-		callOpts.GetTask = append(callOpts.GetTask, gax.WithClientLogging(logging))
-		callOpts.DeleteTask = append(callOpts.DeleteTask, gax.WithClientLogging(logging))
-		callOpts.UpdateTask = append(callOpts.UpdateTask, gax.WithClientLogging(logging))
-		callOpts.ListTasks = append(callOpts.ListTasks, gax.WithClientLogging(logging))
-		callOpts.GetTaskTrackingInfo = append(callOpts.GetTaskTrackingInfo, gax.WithClientLogging(logging))
-		callOpts.ListDeliveryVehicles = append(callOpts.ListDeliveryVehicles, gax.WithClientLogging(logging))
+		client.CallOptions.CreateDeliveryVehicle = append(client.CallOptions.CreateDeliveryVehicle, gax.WithClientLogging(logging))
+		client.CallOptions.GetDeliveryVehicle = append(client.CallOptions.GetDeliveryVehicle, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteDeliveryVehicle = append(client.CallOptions.DeleteDeliveryVehicle, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateDeliveryVehicle = append(client.CallOptions.UpdateDeliveryVehicle, gax.WithClientLogging(logging))
+		client.CallOptions.BatchCreateTasks = append(client.CallOptions.BatchCreateTasks, gax.WithClientLogging(logging))
+		client.CallOptions.CreateTask = append(client.CallOptions.CreateTask, gax.WithClientLogging(logging))
+		client.CallOptions.GetTask = append(client.CallOptions.GetTask, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteTask = append(client.CallOptions.DeleteTask, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateTask = append(client.CallOptions.UpdateTask, gax.WithClientLogging(logging))
+		client.CallOptions.ListTasks = append(client.CallOptions.ListTasks, gax.WithClientLogging(logging))
+		client.CallOptions.GetTaskTrackingInfo = append(client.CallOptions.GetTaskTrackingInfo, gax.WithClientLogging(logging))
+		client.CallOptions.ListDeliveryVehicles = append(client.CallOptions.ListDeliveryVehicles, gax.WithClientLogging(logging))
 	}
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRESTClientOptions() []option.ClientOption {
@@ -1220,11 +1221,11 @@ func (c *restClient) CreateDeliveryVehicle(ctx context.Context, req *deliverypb.
 		params.Add("header.osVersion", fmt.Sprintf("%v", req.GetHeader().GetOsVersion()))
 	}
 	if req.GetHeader().GetPlatform() != 0 {
-		params.Add("header.platform", fmt.Sprintf("%v", req.GetHeader().GetPlatform()))
+		params.Add("header.platform", fmt.Sprintf("%v", int32(req.GetHeader().GetPlatform())))
 	}
 	params.Add("header.regionCode", fmt.Sprintf("%v", req.GetHeader().GetRegionCode()))
 	if req.GetHeader().GetSdkType() != 0 {
-		params.Add("header.sdkType", fmt.Sprintf("%v", req.GetHeader().GetSdkType()))
+		params.Add("header.sdkType", fmt.Sprintf("%v", int32(req.GetHeader().GetSdkType())))
 	}
 	if req.GetHeader().GetSdkVersion() != "" {
 		params.Add("header.sdkVersion", fmt.Sprintf("%v", req.GetHeader().GetSdkVersion()))
@@ -1322,11 +1323,11 @@ func (c *restClient) GetDeliveryVehicle(ctx context.Context, req *deliverypb.Get
 		params.Add("header.osVersion", fmt.Sprintf("%v", req.GetHeader().GetOsVersion()))
 	}
 	if req.GetHeader().GetPlatform() != 0 {
-		params.Add("header.platform", fmt.Sprintf("%v", req.GetHeader().GetPlatform()))
+		params.Add("header.platform", fmt.Sprintf("%v", int32(req.GetHeader().GetPlatform())))
 	}
 	params.Add("header.regionCode", fmt.Sprintf("%v", req.GetHeader().GetRegionCode()))
 	if req.GetHeader().GetSdkType() != 0 {
-		params.Add("header.sdkType", fmt.Sprintf("%v", req.GetHeader().GetSdkType()))
+		params.Add("header.sdkType", fmt.Sprintf("%v", int32(req.GetHeader().GetSdkType())))
 	}
 	if req.GetHeader().GetSdkVersion() != "" {
 		params.Add("header.sdkVersion", fmt.Sprintf("%v", req.GetHeader().GetSdkVersion()))
@@ -1427,11 +1428,11 @@ func (c *restClient) DeleteDeliveryVehicle(ctx context.Context, req *deliverypb.
 		params.Add("header.osVersion", fmt.Sprintf("%v", req.GetHeader().GetOsVersion()))
 	}
 	if req.GetHeader().GetPlatform() != 0 {
-		params.Add("header.platform", fmt.Sprintf("%v", req.GetHeader().GetPlatform()))
+		params.Add("header.platform", fmt.Sprintf("%v", int32(req.GetHeader().GetPlatform())))
 	}
 	params.Add("header.regionCode", fmt.Sprintf("%v", req.GetHeader().GetRegionCode()))
 	if req.GetHeader().GetSdkType() != 0 {
-		params.Add("header.sdkType", fmt.Sprintf("%v", req.GetHeader().GetSdkType()))
+		params.Add("header.sdkType", fmt.Sprintf("%v", int32(req.GetHeader().GetSdkType())))
 	}
 	if req.GetHeader().GetSdkVersion() != "" {
 		params.Add("header.sdkVersion", fmt.Sprintf("%v", req.GetHeader().GetSdkVersion()))
@@ -1461,6 +1462,7 @@ func (c *restClient) DeleteDeliveryVehicle(ctx context.Context, req *deliverypb.
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "maps.fleetengine.delivery.v1.DeliveryService/DeleteDeliveryVehicle")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=providers/*/deliveryVehicles/*}")
 	}
+	opts = append((*c.CallOptions).DeleteDeliveryVehicle[0:len((*c.CallOptions).DeleteDeliveryVehicle):len((*c.CallOptions).DeleteDeliveryVehicle)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1527,11 +1529,11 @@ func (c *restClient) UpdateDeliveryVehicle(ctx context.Context, req *deliverypb.
 		params.Add("header.osVersion", fmt.Sprintf("%v", req.GetHeader().GetOsVersion()))
 	}
 	if req.GetHeader().GetPlatform() != 0 {
-		params.Add("header.platform", fmt.Sprintf("%v", req.GetHeader().GetPlatform()))
+		params.Add("header.platform", fmt.Sprintf("%v", int32(req.GetHeader().GetPlatform())))
 	}
 	params.Add("header.regionCode", fmt.Sprintf("%v", req.GetHeader().GetRegionCode()))
 	if req.GetHeader().GetSdkType() != 0 {
-		params.Add("header.sdkType", fmt.Sprintf("%v", req.GetHeader().GetSdkType()))
+		params.Add("header.sdkType", fmt.Sprintf("%v", int32(req.GetHeader().GetSdkType())))
 	}
 	if req.GetHeader().GetSdkVersion() != "" {
 		params.Add("header.sdkVersion", fmt.Sprintf("%v", req.GetHeader().GetSdkVersion()))
@@ -1717,11 +1719,11 @@ func (c *restClient) CreateTask(ctx context.Context, req *deliverypb.CreateTaskR
 		params.Add("header.osVersion", fmt.Sprintf("%v", req.GetHeader().GetOsVersion()))
 	}
 	if req.GetHeader().GetPlatform() != 0 {
-		params.Add("header.platform", fmt.Sprintf("%v", req.GetHeader().GetPlatform()))
+		params.Add("header.platform", fmt.Sprintf("%v", int32(req.GetHeader().GetPlatform())))
 	}
 	params.Add("header.regionCode", fmt.Sprintf("%v", req.GetHeader().GetRegionCode()))
 	if req.GetHeader().GetSdkType() != 0 {
-		params.Add("header.sdkType", fmt.Sprintf("%v", req.GetHeader().GetSdkType()))
+		params.Add("header.sdkType", fmt.Sprintf("%v", int32(req.GetHeader().GetSdkType())))
 	}
 	if req.GetHeader().GetSdkVersion() != "" {
 		params.Add("header.sdkVersion", fmt.Sprintf("%v", req.GetHeader().GetSdkVersion()))
@@ -1820,11 +1822,11 @@ func (c *restClient) GetTask(ctx context.Context, req *deliverypb.GetTaskRequest
 		params.Add("header.osVersion", fmt.Sprintf("%v", req.GetHeader().GetOsVersion()))
 	}
 	if req.GetHeader().GetPlatform() != 0 {
-		params.Add("header.platform", fmt.Sprintf("%v", req.GetHeader().GetPlatform()))
+		params.Add("header.platform", fmt.Sprintf("%v", int32(req.GetHeader().GetPlatform())))
 	}
 	params.Add("header.regionCode", fmt.Sprintf("%v", req.GetHeader().GetRegionCode()))
 	if req.GetHeader().GetSdkType() != 0 {
-		params.Add("header.sdkType", fmt.Sprintf("%v", req.GetHeader().GetSdkType()))
+		params.Add("header.sdkType", fmt.Sprintf("%v", int32(req.GetHeader().GetSdkType())))
 	}
 	if req.GetHeader().GetSdkVersion() != "" {
 		params.Add("header.sdkVersion", fmt.Sprintf("%v", req.GetHeader().GetSdkVersion()))
@@ -1925,11 +1927,11 @@ func (c *restClient) DeleteTask(ctx context.Context, req *deliverypb.DeleteTaskR
 		params.Add("header.osVersion", fmt.Sprintf("%v", req.GetHeader().GetOsVersion()))
 	}
 	if req.GetHeader().GetPlatform() != 0 {
-		params.Add("header.platform", fmt.Sprintf("%v", req.GetHeader().GetPlatform()))
+		params.Add("header.platform", fmt.Sprintf("%v", int32(req.GetHeader().GetPlatform())))
 	}
 	params.Add("header.regionCode", fmt.Sprintf("%v", req.GetHeader().GetRegionCode()))
 	if req.GetHeader().GetSdkType() != 0 {
-		params.Add("header.sdkType", fmt.Sprintf("%v", req.GetHeader().GetSdkType()))
+		params.Add("header.sdkType", fmt.Sprintf("%v", int32(req.GetHeader().GetSdkType())))
 	}
 	if req.GetHeader().GetSdkVersion() != "" {
 		params.Add("header.sdkVersion", fmt.Sprintf("%v", req.GetHeader().GetSdkVersion()))
@@ -1959,6 +1961,7 @@ func (c *restClient) DeleteTask(ctx context.Context, req *deliverypb.DeleteTaskR
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "maps.fleetengine.delivery.v1.DeliveryService/DeleteTask")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=providers/*/tasks/*}")
 	}
+	opts = append((*c.CallOptions).DeleteTask[0:len((*c.CallOptions).DeleteTask):len((*c.CallOptions).DeleteTask)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2019,11 +2022,11 @@ func (c *restClient) UpdateTask(ctx context.Context, req *deliverypb.UpdateTaskR
 		params.Add("header.osVersion", fmt.Sprintf("%v", req.GetHeader().GetOsVersion()))
 	}
 	if req.GetHeader().GetPlatform() != 0 {
-		params.Add("header.platform", fmt.Sprintf("%v", req.GetHeader().GetPlatform()))
+		params.Add("header.platform", fmt.Sprintf("%v", int32(req.GetHeader().GetPlatform())))
 	}
 	params.Add("header.regionCode", fmt.Sprintf("%v", req.GetHeader().GetRegionCode()))
 	if req.GetHeader().GetSdkType() != 0 {
-		params.Add("header.sdkType", fmt.Sprintf("%v", req.GetHeader().GetSdkType()))
+		params.Add("header.sdkType", fmt.Sprintf("%v", int32(req.GetHeader().GetSdkType())))
 	}
 	if req.GetHeader().GetSdkVersion() != "" {
 		params.Add("header.sdkVersion", fmt.Sprintf("%v", req.GetHeader().GetSdkVersion()))
@@ -2093,6 +2096,11 @@ func (c *restClient) UpdateTask(ctx context.Context, req *deliverypb.UpdateTaskR
 
 // ListTasks gets all Tasks that meet the specified filtering criteria.
 func (c *restClient) ListTasks(ctx context.Context, req *deliverypb.ListTasksRequest, opts ...gax.CallOption) *TaskIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "maps.fleetengine.delivery.v1.DeliveryService/ListTasks")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=providers/*}/tasks")
+	}
+	opts = append((*c.CallOptions).ListTasks[0:len((*c.CallOptions).ListTasks):len((*c.CallOptions).ListTasks)], opts...)
 	it := &TaskIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2144,11 +2152,11 @@ func (c *restClient) ListTasks(ctx context.Context, req *deliverypb.ListTasksReq
 			params.Add("header.osVersion", fmt.Sprintf("%v", req.GetHeader().GetOsVersion()))
 		}
 		if req.GetHeader().GetPlatform() != 0 {
-			params.Add("header.platform", fmt.Sprintf("%v", req.GetHeader().GetPlatform()))
+			params.Add("header.platform", fmt.Sprintf("%v", int32(req.GetHeader().GetPlatform())))
 		}
 		params.Add("header.regionCode", fmt.Sprintf("%v", req.GetHeader().GetRegionCode()))
 		if req.GetHeader().GetSdkType() != 0 {
-			params.Add("header.sdkType", fmt.Sprintf("%v", req.GetHeader().GetSdkType()))
+			params.Add("header.sdkType", fmt.Sprintf("%v", int32(req.GetHeader().GetSdkType())))
 		}
 		if req.GetHeader().GetSdkVersion() != "" {
 			params.Add("header.sdkVersion", fmt.Sprintf("%v", req.GetHeader().GetSdkVersion()))
@@ -2166,7 +2174,19 @@ func (c *restClient) ListTasks(ctx context.Context, req *deliverypb.ListTasksReq
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		routingHeaders := ""
+		routingHeadersMap := make(map[string]string)
+		if reg := regexp.MustCompile("(?P<provider_id>providers/[^/]+)"); reg.MatchString(req.GetParent()) && len(url.QueryEscape(reg.FindStringSubmatch(req.GetParent())[1])) > 0 {
+			routingHeadersMap["provider_id"] = url.QueryEscape(reg.FindStringSubmatch(req.GetParent())[1])
+		}
+		for headerName, headerValue := range routingHeadersMap {
+			routingHeaders = fmt.Sprintf("%s%s=%s&", routingHeaders, headerName, headerValue)
+		}
+		routingHeaders = strings.TrimSuffix(routingHeaders, "&")
+		hds := []string{"x-goog-request-params", routingHeaders}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2176,6 +2196,7 @@ func (c *restClient) ListTasks(ctx context.Context, req *deliverypb.ListTasksReq
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListTasks")
@@ -2248,11 +2269,11 @@ func (c *restClient) GetTaskTrackingInfo(ctx context.Context, req *deliverypb.Ge
 		params.Add("header.osVersion", fmt.Sprintf("%v", req.GetHeader().GetOsVersion()))
 	}
 	if req.GetHeader().GetPlatform() != 0 {
-		params.Add("header.platform", fmt.Sprintf("%v", req.GetHeader().GetPlatform()))
+		params.Add("header.platform", fmt.Sprintf("%v", int32(req.GetHeader().GetPlatform())))
 	}
 	params.Add("header.regionCode", fmt.Sprintf("%v", req.GetHeader().GetRegionCode()))
 	if req.GetHeader().GetSdkType() != 0 {
-		params.Add("header.sdkType", fmt.Sprintf("%v", req.GetHeader().GetSdkType()))
+		params.Add("header.sdkType", fmt.Sprintf("%v", int32(req.GetHeader().GetSdkType())))
 	}
 	if req.GetHeader().GetSdkVersion() != "" {
 		params.Add("header.sdkVersion", fmt.Sprintf("%v", req.GetHeader().GetSdkVersion()))
@@ -2315,6 +2336,11 @@ func (c *restClient) GetTaskTrackingInfo(ctx context.Context, req *deliverypb.Ge
 
 // ListDeliveryVehicles gets all DeliveryVehicles that meet the specified filtering criteria.
 func (c *restClient) ListDeliveryVehicles(ctx context.Context, req *deliverypb.ListDeliveryVehiclesRequest, opts ...gax.CallOption) *DeliveryVehicleIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "maps.fleetengine.delivery.v1.DeliveryService/ListDeliveryVehicles")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=providers/*}/deliveryVehicles")
+	}
+	opts = append((*c.CallOptions).ListDeliveryVehicles[0:len((*c.CallOptions).ListDeliveryVehicles):len((*c.CallOptions).ListDeliveryVehicles)], opts...)
 	it := &DeliveryVehicleIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2366,11 +2392,11 @@ func (c *restClient) ListDeliveryVehicles(ctx context.Context, req *deliverypb.L
 			params.Add("header.osVersion", fmt.Sprintf("%v", req.GetHeader().GetOsVersion()))
 		}
 		if req.GetHeader().GetPlatform() != 0 {
-			params.Add("header.platform", fmt.Sprintf("%v", req.GetHeader().GetPlatform()))
+			params.Add("header.platform", fmt.Sprintf("%v", int32(req.GetHeader().GetPlatform())))
 		}
 		params.Add("header.regionCode", fmt.Sprintf("%v", req.GetHeader().GetRegionCode()))
 		if req.GetHeader().GetSdkType() != 0 {
-			params.Add("header.sdkType", fmt.Sprintf("%v", req.GetHeader().GetSdkType()))
+			params.Add("header.sdkType", fmt.Sprintf("%v", int32(req.GetHeader().GetSdkType())))
 		}
 		if req.GetHeader().GetSdkVersion() != "" {
 			params.Add("header.sdkVersion", fmt.Sprintf("%v", req.GetHeader().GetSdkVersion()))
@@ -2400,7 +2426,19 @@ func (c *restClient) ListDeliveryVehicles(ctx context.Context, req *deliverypb.L
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		routingHeaders := ""
+		routingHeadersMap := make(map[string]string)
+		if reg := regexp.MustCompile("(?P<provider_id>providers/[^/]+)"); reg.MatchString(req.GetParent()) && len(url.QueryEscape(reg.FindStringSubmatch(req.GetParent())[1])) > 0 {
+			routingHeadersMap["provider_id"] = url.QueryEscape(reg.FindStringSubmatch(req.GetParent())[1])
+		}
+		for headerName, headerValue := range routingHeadersMap {
+			routingHeaders = fmt.Sprintf("%s%s=%s&", routingHeaders, headerName, headerValue)
+		}
+		routingHeaders = strings.TrimSuffix(routingHeaders, "&")
+		hds := []string{"x-goog-request-params", routingHeaders}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2410,6 +2448,7 @@ func (c *restClient) ListDeliveryVehicles(ctx context.Context, req *deliverypb.L
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListDeliveryVehicles")

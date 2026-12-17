@@ -296,11 +296,11 @@ func NewMessagesV1Beta3RESTClient(ctx context.Context, opts ...option.ClientOpti
 		return nil, err
 	}
 
-	callOpts := defaultMessagesV1Beta3RESTCallOptions()
+	client := MessagesV1Beta3Client{CallOptions: defaultMessagesV1Beta3RESTCallOptions()}
 	c := &messagesV1Beta3RESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -317,7 +317,7 @@ func NewMessagesV1Beta3RESTClient(ctx context.Context, opts ...option.ClientOpti
 			}),
 		)
 
-		callOpts.ListJobMessages = append(callOpts.ListJobMessages, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListJobMessages = append(client.CallOptions.ListJobMessages, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -330,7 +330,7 @@ func NewMessagesV1Beta3RESTClient(ctx context.Context, opts ...option.ClientOpti
 			}),
 		)
 
-		callOpts.ListJobMessages = append(callOpts.ListJobMessages, gax.WithClientTracing(tracing))
+		client.CallOptions.ListJobMessages = append(client.CallOptions.ListJobMessages, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -344,10 +344,11 @@ func NewMessagesV1Beta3RESTClient(ctx context.Context, opts ...option.ClientOpti
 			}),
 		)
 
-		callOpts.ListJobMessages = append(callOpts.ListJobMessages, gax.WithClientLogging(logging))
+		client.CallOptions.ListJobMessages = append(client.CallOptions.ListJobMessages, gax.WithClientLogging(logging))
 	}
 
-	return &MessagesV1Beta3Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultMessagesV1Beta3RESTClientOptions() []option.ClientOption {
@@ -444,6 +445,11 @@ func (c *messagesV1Beta3GRPCClient) ListJobMessages(ctx context.Context, req *da
 // projects.jobs.messages.list is not recommended, as you can only request
 // the status of jobs that are running in us-central1.
 func (c *messagesV1Beta3RESTClient) ListJobMessages(ctx context.Context, req *dataflowpb.ListJobMessagesRequest, opts ...gax.CallOption) *JobMessageIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.dataflow.v1beta3.MessagesV1Beta3/ListJobMessages")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1b3/projects/{project_id}/locations/{location}/jobs/{job_id}/messages")
+	}
+	opts = append((*c.CallOptions).ListJobMessages[0:len((*c.CallOptions).ListJobMessages):len((*c.CallOptions).ListJobMessages)], opts...)
 	it := &JobMessageIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -480,7 +486,7 @@ func (c *messagesV1Beta3RESTClient) ListJobMessages(ctx context.Context, req *da
 			params.Add("endTime", string(field[1:len(field)-1]))
 		}
 		if req.GetMinimumImportance() != 0 {
-			params.Add("minimumImportance", fmt.Sprintf("%v", req.GetMinimumImportance()))
+			params.Add("minimumImportance", fmt.Sprintf("%v", int32(req.GetMinimumImportance())))
 		}
 		if req.GetPageSize() != 0 {
 			params.Add("pageSize", fmt.Sprintf("%v", req.GetPageSize()))
@@ -499,7 +505,10 @@ func (c *messagesV1Beta3RESTClient) ListJobMessages(ctx context.Context, req *da
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v&%s=%v&%s=%v", "project_id", url.QueryEscape(req.GetProjectId()), "location", url.QueryEscape(req.GetLocation()), "job_id", url.QueryEscape(req.GetJobId()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -509,6 +518,7 @@ func (c *messagesV1Beta3RESTClient) ListJobMessages(ctx context.Context, req *da
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListJobMessages")

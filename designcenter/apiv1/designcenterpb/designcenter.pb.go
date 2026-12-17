@@ -919,7 +919,7 @@ const file_google_cloud_designcenter_v1_designcenter_proto_rawDesc = "" +
 	"\x19DeploymentAttemptMetadata\x12\x18\n" +
 	"\aattempt\x18\x01 \x01(\x05R\aattempt\x12!\n" +
 	"\ferror_detail\x18\x02 \x01(\tR\verrorDetail\x12\x14\n" +
-	"\x05build\x18\x03 \x01(\tR\x05build2ۗ\x01\n" +
+	"\x05build\x18\x03 \x01(\tR\x05build2\xeb\x9c\x01\n" +
 	"\fDesignCenter\x12\x99\x01\n" +
 	"\bGetSpace\x12-.google.cloud.designcenter.v1.GetSpaceRequest\x1a#.google.cloud.designcenter.v1.Space\"9\xdaA\x04name\x82\xd3\xe4\x93\x02,\x12*/v1/{name=projects/*/locations/*/spaces/*}\x12\xac\x01\n" +
 	"\n" +
@@ -982,11 +982,13 @@ const file_google_cloud_designcenter_v1_designcenter_proto_rawDesc = "" +
 	"\x11GetSharedTemplate\x126.google.cloud.designcenter.v1.GetSharedTemplateRequest\x1a,.google.cloud.designcenter.v1.SharedTemplate\"K\xdaA\x04name\x82\xd3\xe4\x93\x02>\x12</v1/{name=projects/*/locations/*/spaces/*/sharedTemplates/*}\x12\xd9\x01\n" +
 	"\x13ListSharedTemplates\x128.google.cloud.designcenter.v1.ListSharedTemplatesRequest\x1a9.google.cloud.designcenter.v1.ListSharedTemplatesResponse\"M\xdaA\x06parent\x82\xd3\xe4\x93\x02>\x12</v1/{parent=projects/*/locations/*/spaces/*}/sharedTemplates\x12\xea\x01\n" +
 	"\x19GetSharedTemplateRevision\x12>.google.cloud.designcenter.v1.GetSharedTemplateRevisionRequest\x1a4.google.cloud.designcenter.v1.SharedTemplateRevision\"W\xdaA\x04name\x82\xd3\xe4\x93\x02J\x12H/v1/{name=projects/*/locations/*/spaces/*/sharedTemplates/*/revisions/*}\x12\xfd\x01\n" +
-	"\x1bListSharedTemplateRevisions\x12@.google.cloud.designcenter.v1.ListSharedTemplateRevisionsRequest\x1aA.google.cloud.designcenter.v1.ListSharedTemplateRevisionsResponse\"Y\xdaA\x06parent\x82\xd3\xe4\x93\x02J\x12H/v1/{parent=projects/*/locations/*/spaces/*/sharedTemplates/*}/revisions\x12\xe4\x02\n" +
+	"\x1bListSharedTemplateRevisions\x12@.google.cloud.designcenter.v1.ListSharedTemplateRevisionsRequest\x1aA.google.cloud.designcenter.v1.ListSharedTemplateRevisionsResponse\"Y\xdaA\x06parent\x82\xd3\xe4\x93\x02J\x12H/v1/{parent=projects/*/locations/*/spaces/*/sharedTemplates/*}/revisions\x12\xc1\x02\n" +
+	"+FetchSharedTemplateRevisionAssessmentReport\x12P.google.cloud.designcenter.v1.FetchSharedTemplateRevisionAssessmentReportRequest\x1aQ.google.cloud.designcenter.v1.FetchSharedTemplateRevisionAssessmentReportResponse\"m\xdaA\x04name\x82\xd3\xe4\x93\x02`\x12^/v1/{name=projects/*/locations/*/spaces/*/sharedTemplates/*/revisions/*}:fetchAssessmentReport\x12\xe4\x02\n" +
 	"\x1dCreateCatalogTemplateRevision\x12B.google.cloud.designcenter.v1.CreateCatalogTemplateRevisionRequest\x1a\x1d.google.longrunning.Operation\"\xdf\x01\xcaA,\n" +
 	"\x17CatalogTemplateRevision\x12\x11OperationMetadata\xdaA=parent,catalog_template_revision,catalog_template_revision_id\x82\xd3\xe4\x93\x02j:\x19catalog_template_revision\"M/v1/{parent=projects/*/locations/*/spaces/*/catalogs/*/templates/*}/revisions\x12\xf2\x01\n" +
 	"\x1aGetCatalogTemplateRevision\x12?.google.cloud.designcenter.v1.GetCatalogTemplateRevisionRequest\x1a5.google.cloud.designcenter.v1.CatalogTemplateRevision\"\\\xdaA\x04name\x82\xd3\xe4\x93\x02O\x12M/v1/{name=projects/*/locations/*/spaces/*/catalogs/*/templates/*/revisions/*}\x12\x85\x02\n" +
-	"\x1cListCatalogTemplateRevisions\x12A.google.cloud.designcenter.v1.ListCatalogTemplateRevisionsRequest\x1aB.google.cloud.designcenter.v1.ListCatalogTemplateRevisionsResponse\"^\xdaA\x06parent\x82\xd3\xe4\x93\x02O\x12M/v1/{parent=projects/*/locations/*/spaces/*/catalogs/*/templates/*}/revisions\x12\x8e\x02\n" +
+	"\x1cListCatalogTemplateRevisions\x12A.google.cloud.designcenter.v1.ListCatalogTemplateRevisionsRequest\x1aB.google.cloud.designcenter.v1.ListCatalogTemplateRevisionsResponse\"^\xdaA\x06parent\x82\xd3\xe4\x93\x02O\x12M/v1/{parent=projects/*/locations/*/spaces/*/catalogs/*/templates/*}/revisions\x12\xc9\x02\n" +
+	",FetchCatalogTemplateRevisionAssessmentReport\x12Q.google.cloud.designcenter.v1.FetchCatalogTemplateRevisionAssessmentReportRequest\x1aR.google.cloud.designcenter.v1.FetchCatalogTemplateRevisionAssessmentReportResponse\"r\xdaA\x04name\x82\xd3\xe4\x93\x02e\x12c/v1/{name=projects/*/locations/*/spaces/*/catalogs/*/templates/*/revisions/*}:fetchAssessmentReport\x12\x8e\x02\n" +
 	"\x1dDeleteCatalogTemplateRevision\x12B.google.cloud.designcenter.v1.DeleteCatalogTemplateRevisionRequest\x1a\x1d.google.longrunning.Operation\"\x89\x01\xcaA*\n" +
 	"\x15google.protobuf.Empty\x12\x11OperationMetadata\xdaA\x04name\x82\xd3\xe4\x93\x02O*M/v1/{name=projects/*/locations/*/spaces/*/catalogs/*/templates/*/revisions/*}\x12\xea\x01\n" +
 	"\x11CreateApplication\x126.google.cloud.designcenter.v1.CreateApplicationRequest\x1a).google.cloud.designcenter.v1.Application\"r\xdaA!parent,application,application_id\x82\xd3\xe4\x93\x02H:\vapplication\"9/v1/{parent=projects/*/locations/*/spaces/*}/applications\x12\xba\x01\n" +
@@ -1108,74 +1110,78 @@ var file_google_cloud_designcenter_v1_designcenter_proto_goTypes = []any{
 	(*ListSharedTemplatesRequest)(nil),                            // 58: google.cloud.designcenter.v1.ListSharedTemplatesRequest
 	(*GetSharedTemplateRevisionRequest)(nil),                      // 59: google.cloud.designcenter.v1.GetSharedTemplateRevisionRequest
 	(*ListSharedTemplateRevisionsRequest)(nil),                    // 60: google.cloud.designcenter.v1.ListSharedTemplateRevisionsRequest
-	(*CreateCatalogTemplateRevisionRequest)(nil),                  // 61: google.cloud.designcenter.v1.CreateCatalogTemplateRevisionRequest
-	(*GetCatalogTemplateRevisionRequest)(nil),                     // 62: google.cloud.designcenter.v1.GetCatalogTemplateRevisionRequest
-	(*ListCatalogTemplateRevisionsRequest)(nil),                   // 63: google.cloud.designcenter.v1.ListCatalogTemplateRevisionsRequest
-	(*DeleteCatalogTemplateRevisionRequest)(nil),                  // 64: google.cloud.designcenter.v1.DeleteCatalogTemplateRevisionRequest
-	(*CreateApplicationRequest)(nil),                              // 65: google.cloud.designcenter.v1.CreateApplicationRequest
-	(*GetApplicationRequest)(nil),                                 // 66: google.cloud.designcenter.v1.GetApplicationRequest
-	(*ListApplicationsRequest)(nil),                               // 67: google.cloud.designcenter.v1.ListApplicationsRequest
-	(*UpdateApplicationRequest)(nil),                              // 68: google.cloud.designcenter.v1.UpdateApplicationRequest
-	(*DeleteApplicationRequest)(nil),                              // 69: google.cloud.designcenter.v1.DeleteApplicationRequest
-	(*DeployApplicationRequest)(nil),                              // 70: google.cloud.designcenter.v1.DeployApplicationRequest
-	(*PreviewApplicationRequest)(nil),                             // 71: google.cloud.designcenter.v1.PreviewApplicationRequest
-	(*FetchApplicationAssessmentReportRequest)(nil),               // 72: google.cloud.designcenter.v1.FetchApplicationAssessmentReportRequest
-	(*GenerateApplicationAssessmentReportRequest)(nil),            // 73: google.cloud.designcenter.v1.GenerateApplicationAssessmentReportRequest
-	(*GenerateApplicationTemplateAssessmentReportRequest)(nil),    // 74: google.cloud.designcenter.v1.GenerateApplicationTemplateAssessmentReportRequest
-	(*GenerateAssessmentReportRequest)(nil),                       // 75: google.cloud.designcenter.v1.GenerateAssessmentReportRequest
-	(*GenerateTerraformPlanAssessmentReportRequest)(nil),          // 76: google.cloud.designcenter.v1.GenerateTerraformPlanAssessmentReportRequest
-	(*GetPolicyRequest)(nil),                                      // 77: google.cloud.designcenter.v1.GetPolicyRequest
-	(*ListPoliciesRequest)(nil),                                   // 78: google.cloud.designcenter.v1.ListPoliciesRequest
-	(*CreatePolicyRequest)(nil),                                   // 79: google.cloud.designcenter.v1.CreatePolicyRequest
-	(*UpdatePolicyRequest)(nil),                                   // 80: google.cloud.designcenter.v1.UpdatePolicyRequest
-	(*DeletePolicyRequest)(nil),                                   // 81: google.cloud.designcenter.v1.DeletePolicyRequest
-	(*FetchFrameworksRequest)(nil),                                // 82: google.cloud.designcenter.v1.FetchFrameworksRequest
-	(*GenerateApplicationIaCRequest)(nil),                         // 83: google.cloud.designcenter.v1.GenerateApplicationIaCRequest
-	(*ExportApplicationIaCRequest)(nil),                           // 84: google.cloud.designcenter.v1.ExportApplicationIaCRequest
-	(*ImportApplicationTemplateIaCRequest)(nil),                   // 85: google.cloud.designcenter.v1.ImportApplicationTemplateIaCRequest
-	(*IngestApplicationTemplateIaCRequest)(nil),                   // 86: google.cloud.designcenter.v1.IngestApplicationTemplateIaCRequest
-	(*ImportApplicationIaCRequest)(nil),                           // 87: google.cloud.designcenter.v1.ImportApplicationIaCRequest
-	(*RegisterAppHubApplicationResourcesRequest)(nil),             // 88: google.cloud.designcenter.v1.RegisterAppHubApplicationResourcesRequest
-	(*ListApplicationTemplateSystemRevisionsRequest)(nil),         // 89: google.cloud.designcenter.v1.ListApplicationTemplateSystemRevisionsRequest
-	(*GetApplicationTemplateSystemRevisionRequest)(nil),           // 90: google.cloud.designcenter.v1.GetApplicationTemplateSystemRevisionRequest
-	(*RecommendIAMRolesRequest)(nil),                              // 91: google.cloud.designcenter.v1.RecommendIAMRolesRequest
-	(*Space)(nil),                                                 // 92: google.cloud.designcenter.v1.Space
-	(*ListSpacesResponse)(nil),                                    // 93: google.cloud.designcenter.v1.ListSpacesResponse
-	(*emptypb.Empty)(nil),                                         // 94: google.protobuf.Empty
-	(*ApplicationTemplate)(nil),                                   // 95: google.cloud.designcenter.v1.ApplicationTemplate
-	(*ListApplicationTemplatesResponse)(nil),                      // 96: google.cloud.designcenter.v1.ListApplicationTemplatesResponse
-	(*ApplicationTemplateRevision)(nil),                           // 97: google.cloud.designcenter.v1.ApplicationTemplateRevision
-	(*longrunningpb.Operation)(nil),                               // 98: google.longrunning.Operation
-	(*GenerateApplicationTemplateIaCResponse)(nil),                // 99: google.cloud.designcenter.v1.GenerateApplicationTemplateIaCResponse
-	(*GenerateApplicationTemplateRevisionIaCResponse)(nil),        // 100: google.cloud.designcenter.v1.GenerateApplicationTemplateRevisionIaCResponse
-	(*Component)(nil),                                             // 101: google.cloud.designcenter.v1.Component
-	(*ListComponentsResponse)(nil),                                // 102: google.cloud.designcenter.v1.ListComponentsResponse
-	(*Connection)(nil),                                            // 103: google.cloud.designcenter.v1.Connection
-	(*ListConnectionsResponse)(nil),                               // 104: google.cloud.designcenter.v1.ListConnectionsResponse
-	(*ListApplicationTemplateRevisionsResponse)(nil),              // 105: google.cloud.designcenter.v1.ListApplicationTemplateRevisionsResponse
-	(*Catalog)(nil),                                               // 106: google.cloud.designcenter.v1.Catalog
-	(*ListCatalogsResponse)(nil),                                  // 107: google.cloud.designcenter.v1.ListCatalogsResponse
-	(*CatalogTemplate)(nil),                                       // 108: google.cloud.designcenter.v1.CatalogTemplate
-	(*ListCatalogTemplatesResponse)(nil),                          // 109: google.cloud.designcenter.v1.ListCatalogTemplatesResponse
-	(*ListSharesResponse)(nil),                                    // 110: google.cloud.designcenter.v1.ListSharesResponse
-	(*Share)(nil),                                                 // 111: google.cloud.designcenter.v1.Share
-	(*SharedTemplate)(nil),                                        // 112: google.cloud.designcenter.v1.SharedTemplate
-	(*ListSharedTemplatesResponse)(nil),                           // 113: google.cloud.designcenter.v1.ListSharedTemplatesResponse
-	(*SharedTemplateRevision)(nil),                                // 114: google.cloud.designcenter.v1.SharedTemplateRevision
-	(*ListSharedTemplateRevisionsResponse)(nil),                   // 115: google.cloud.designcenter.v1.ListSharedTemplateRevisionsResponse
-	(*CatalogTemplateRevision)(nil),                               // 116: google.cloud.designcenter.v1.CatalogTemplateRevision
-	(*ListCatalogTemplateRevisionsResponse)(nil),                  // 117: google.cloud.designcenter.v1.ListCatalogTemplateRevisionsResponse
-	(*Application)(nil),                                           // 118: google.cloud.designcenter.v1.Application
-	(*ListApplicationsResponse)(nil),                              // 119: google.cloud.designcenter.v1.ListApplicationsResponse
-	(*FetchApplicationAssessmentReportResponse)(nil),              // 120: google.cloud.designcenter.v1.FetchApplicationAssessmentReportResponse
-	(*Policy)(nil),                                                // 121: google.cloud.designcenter.v1.Policy
-	(*ListPoliciesResponse)(nil),                                  // 122: google.cloud.designcenter.v1.ListPoliciesResponse
-	(*FetchFrameworksResponse)(nil),                               // 123: google.cloud.designcenter.v1.FetchFrameworksResponse
-	(*GenerateApplicationIaCResponse)(nil),                        // 124: google.cloud.designcenter.v1.GenerateApplicationIaCResponse
-	(*ImportApplicationTemplateIaCResponse)(nil),                  // 125: google.cloud.designcenter.v1.ImportApplicationTemplateIaCResponse
-	(*ImportApplicationIaCResponse)(nil),                          // 126: google.cloud.designcenter.v1.ImportApplicationIaCResponse
-	(*ListApplicationTemplateSystemRevisionsResponse)(nil),        // 127: google.cloud.designcenter.v1.ListApplicationTemplateSystemRevisionsResponse
-	(*ApplicationTemplateSystemRevision)(nil),                     // 128: google.cloud.designcenter.v1.ApplicationTemplateSystemRevision
+	(*FetchSharedTemplateRevisionAssessmentReportRequest)(nil),    // 61: google.cloud.designcenter.v1.FetchSharedTemplateRevisionAssessmentReportRequest
+	(*CreateCatalogTemplateRevisionRequest)(nil),                  // 62: google.cloud.designcenter.v1.CreateCatalogTemplateRevisionRequest
+	(*GetCatalogTemplateRevisionRequest)(nil),                     // 63: google.cloud.designcenter.v1.GetCatalogTemplateRevisionRequest
+	(*ListCatalogTemplateRevisionsRequest)(nil),                   // 64: google.cloud.designcenter.v1.ListCatalogTemplateRevisionsRequest
+	(*FetchCatalogTemplateRevisionAssessmentReportRequest)(nil),   // 65: google.cloud.designcenter.v1.FetchCatalogTemplateRevisionAssessmentReportRequest
+	(*DeleteCatalogTemplateRevisionRequest)(nil),                  // 66: google.cloud.designcenter.v1.DeleteCatalogTemplateRevisionRequest
+	(*CreateApplicationRequest)(nil),                              // 67: google.cloud.designcenter.v1.CreateApplicationRequest
+	(*GetApplicationRequest)(nil),                                 // 68: google.cloud.designcenter.v1.GetApplicationRequest
+	(*ListApplicationsRequest)(nil),                               // 69: google.cloud.designcenter.v1.ListApplicationsRequest
+	(*UpdateApplicationRequest)(nil),                              // 70: google.cloud.designcenter.v1.UpdateApplicationRequest
+	(*DeleteApplicationRequest)(nil),                              // 71: google.cloud.designcenter.v1.DeleteApplicationRequest
+	(*DeployApplicationRequest)(nil),                              // 72: google.cloud.designcenter.v1.DeployApplicationRequest
+	(*PreviewApplicationRequest)(nil),                             // 73: google.cloud.designcenter.v1.PreviewApplicationRequest
+	(*FetchApplicationAssessmentReportRequest)(nil),               // 74: google.cloud.designcenter.v1.FetchApplicationAssessmentReportRequest
+	(*GenerateApplicationAssessmentReportRequest)(nil),            // 75: google.cloud.designcenter.v1.GenerateApplicationAssessmentReportRequest
+	(*GenerateApplicationTemplateAssessmentReportRequest)(nil),    // 76: google.cloud.designcenter.v1.GenerateApplicationTemplateAssessmentReportRequest
+	(*GenerateAssessmentReportRequest)(nil),                       // 77: google.cloud.designcenter.v1.GenerateAssessmentReportRequest
+	(*GenerateTerraformPlanAssessmentReportRequest)(nil),          // 78: google.cloud.designcenter.v1.GenerateTerraformPlanAssessmentReportRequest
+	(*GetPolicyRequest)(nil),                                      // 79: google.cloud.designcenter.v1.GetPolicyRequest
+	(*ListPoliciesRequest)(nil),                                   // 80: google.cloud.designcenter.v1.ListPoliciesRequest
+	(*CreatePolicyRequest)(nil),                                   // 81: google.cloud.designcenter.v1.CreatePolicyRequest
+	(*UpdatePolicyRequest)(nil),                                   // 82: google.cloud.designcenter.v1.UpdatePolicyRequest
+	(*DeletePolicyRequest)(nil),                                   // 83: google.cloud.designcenter.v1.DeletePolicyRequest
+	(*FetchFrameworksRequest)(nil),                                // 84: google.cloud.designcenter.v1.FetchFrameworksRequest
+	(*GenerateApplicationIaCRequest)(nil),                         // 85: google.cloud.designcenter.v1.GenerateApplicationIaCRequest
+	(*ExportApplicationIaCRequest)(nil),                           // 86: google.cloud.designcenter.v1.ExportApplicationIaCRequest
+	(*ImportApplicationTemplateIaCRequest)(nil),                   // 87: google.cloud.designcenter.v1.ImportApplicationTemplateIaCRequest
+	(*IngestApplicationTemplateIaCRequest)(nil),                   // 88: google.cloud.designcenter.v1.IngestApplicationTemplateIaCRequest
+	(*ImportApplicationIaCRequest)(nil),                           // 89: google.cloud.designcenter.v1.ImportApplicationIaCRequest
+	(*RegisterAppHubApplicationResourcesRequest)(nil),             // 90: google.cloud.designcenter.v1.RegisterAppHubApplicationResourcesRequest
+	(*ListApplicationTemplateSystemRevisionsRequest)(nil),         // 91: google.cloud.designcenter.v1.ListApplicationTemplateSystemRevisionsRequest
+	(*GetApplicationTemplateSystemRevisionRequest)(nil),           // 92: google.cloud.designcenter.v1.GetApplicationTemplateSystemRevisionRequest
+	(*RecommendIAMRolesRequest)(nil),                              // 93: google.cloud.designcenter.v1.RecommendIAMRolesRequest
+	(*Space)(nil),                                                 // 94: google.cloud.designcenter.v1.Space
+	(*ListSpacesResponse)(nil),                                    // 95: google.cloud.designcenter.v1.ListSpacesResponse
+	(*emptypb.Empty)(nil),                                         // 96: google.protobuf.Empty
+	(*ApplicationTemplate)(nil),                                   // 97: google.cloud.designcenter.v1.ApplicationTemplate
+	(*ListApplicationTemplatesResponse)(nil),                      // 98: google.cloud.designcenter.v1.ListApplicationTemplatesResponse
+	(*ApplicationTemplateRevision)(nil),                           // 99: google.cloud.designcenter.v1.ApplicationTemplateRevision
+	(*longrunningpb.Operation)(nil),                               // 100: google.longrunning.Operation
+	(*GenerateApplicationTemplateIaCResponse)(nil),                // 101: google.cloud.designcenter.v1.GenerateApplicationTemplateIaCResponse
+	(*GenerateApplicationTemplateRevisionIaCResponse)(nil),        // 102: google.cloud.designcenter.v1.GenerateApplicationTemplateRevisionIaCResponse
+	(*Component)(nil),                                             // 103: google.cloud.designcenter.v1.Component
+	(*ListComponentsResponse)(nil),                                // 104: google.cloud.designcenter.v1.ListComponentsResponse
+	(*Connection)(nil),                                            // 105: google.cloud.designcenter.v1.Connection
+	(*ListConnectionsResponse)(nil),                               // 106: google.cloud.designcenter.v1.ListConnectionsResponse
+	(*ListApplicationTemplateRevisionsResponse)(nil),              // 107: google.cloud.designcenter.v1.ListApplicationTemplateRevisionsResponse
+	(*Catalog)(nil),                                               // 108: google.cloud.designcenter.v1.Catalog
+	(*ListCatalogsResponse)(nil),                                  // 109: google.cloud.designcenter.v1.ListCatalogsResponse
+	(*CatalogTemplate)(nil),                                       // 110: google.cloud.designcenter.v1.CatalogTemplate
+	(*ListCatalogTemplatesResponse)(nil),                          // 111: google.cloud.designcenter.v1.ListCatalogTemplatesResponse
+	(*ListSharesResponse)(nil),                                    // 112: google.cloud.designcenter.v1.ListSharesResponse
+	(*Share)(nil),                                                 // 113: google.cloud.designcenter.v1.Share
+	(*SharedTemplate)(nil),                                        // 114: google.cloud.designcenter.v1.SharedTemplate
+	(*ListSharedTemplatesResponse)(nil),                           // 115: google.cloud.designcenter.v1.ListSharedTemplatesResponse
+	(*SharedTemplateRevision)(nil),                                // 116: google.cloud.designcenter.v1.SharedTemplateRevision
+	(*ListSharedTemplateRevisionsResponse)(nil),                   // 117: google.cloud.designcenter.v1.ListSharedTemplateRevisionsResponse
+	(*FetchSharedTemplateRevisionAssessmentReportResponse)(nil),   // 118: google.cloud.designcenter.v1.FetchSharedTemplateRevisionAssessmentReportResponse
+	(*CatalogTemplateRevision)(nil),                               // 119: google.cloud.designcenter.v1.CatalogTemplateRevision
+	(*ListCatalogTemplateRevisionsResponse)(nil),                  // 120: google.cloud.designcenter.v1.ListCatalogTemplateRevisionsResponse
+	(*FetchCatalogTemplateRevisionAssessmentReportResponse)(nil),  // 121: google.cloud.designcenter.v1.FetchCatalogTemplateRevisionAssessmentReportResponse
+	(*Application)(nil),                                           // 122: google.cloud.designcenter.v1.Application
+	(*ListApplicationsResponse)(nil),                              // 123: google.cloud.designcenter.v1.ListApplicationsResponse
+	(*FetchApplicationAssessmentReportResponse)(nil),              // 124: google.cloud.designcenter.v1.FetchApplicationAssessmentReportResponse
+	(*Policy)(nil),                                                // 125: google.cloud.designcenter.v1.Policy
+	(*ListPoliciesResponse)(nil),                                  // 126: google.cloud.designcenter.v1.ListPoliciesResponse
+	(*FetchFrameworksResponse)(nil),                               // 127: google.cloud.designcenter.v1.FetchFrameworksResponse
+	(*GenerateApplicationIaCResponse)(nil),                        // 128: google.cloud.designcenter.v1.GenerateApplicationIaCResponse
+	(*ImportApplicationTemplateIaCResponse)(nil),                  // 129: google.cloud.designcenter.v1.ImportApplicationTemplateIaCResponse
+	(*ImportApplicationIaCResponse)(nil),                          // 130: google.cloud.designcenter.v1.ImportApplicationIaCResponse
+	(*ListApplicationTemplateSystemRevisionsResponse)(nil),        // 131: google.cloud.designcenter.v1.ListApplicationTemplateSystemRevisionsResponse
+	(*ApplicationTemplateSystemRevision)(nil),                     // 132: google.cloud.designcenter.v1.ApplicationTemplateSystemRevision
 }
 var file_google_cloud_designcenter_v1_designcenter_proto_depIdxs = []int32{
 	8,   // 0: google.cloud.designcenter.v1.OperationMetadata.deployment_metadata:type_name -> google.cloud.designcenter.v1.DeploymentOperationMetadata
@@ -1240,119 +1246,123 @@ var file_google_cloud_designcenter_v1_designcenter_proto_depIdxs = []int32{
 	58,  // 59: google.cloud.designcenter.v1.DesignCenter.ListSharedTemplates:input_type -> google.cloud.designcenter.v1.ListSharedTemplatesRequest
 	59,  // 60: google.cloud.designcenter.v1.DesignCenter.GetSharedTemplateRevision:input_type -> google.cloud.designcenter.v1.GetSharedTemplateRevisionRequest
 	60,  // 61: google.cloud.designcenter.v1.DesignCenter.ListSharedTemplateRevisions:input_type -> google.cloud.designcenter.v1.ListSharedTemplateRevisionsRequest
-	61,  // 62: google.cloud.designcenter.v1.DesignCenter.CreateCatalogTemplateRevision:input_type -> google.cloud.designcenter.v1.CreateCatalogTemplateRevisionRequest
-	62,  // 63: google.cloud.designcenter.v1.DesignCenter.GetCatalogTemplateRevision:input_type -> google.cloud.designcenter.v1.GetCatalogTemplateRevisionRequest
-	63,  // 64: google.cloud.designcenter.v1.DesignCenter.ListCatalogTemplateRevisions:input_type -> google.cloud.designcenter.v1.ListCatalogTemplateRevisionsRequest
-	64,  // 65: google.cloud.designcenter.v1.DesignCenter.DeleteCatalogTemplateRevision:input_type -> google.cloud.designcenter.v1.DeleteCatalogTemplateRevisionRequest
-	65,  // 66: google.cloud.designcenter.v1.DesignCenter.CreateApplication:input_type -> google.cloud.designcenter.v1.CreateApplicationRequest
-	66,  // 67: google.cloud.designcenter.v1.DesignCenter.GetApplication:input_type -> google.cloud.designcenter.v1.GetApplicationRequest
-	67,  // 68: google.cloud.designcenter.v1.DesignCenter.ListApplications:input_type -> google.cloud.designcenter.v1.ListApplicationsRequest
-	68,  // 69: google.cloud.designcenter.v1.DesignCenter.UpdateApplication:input_type -> google.cloud.designcenter.v1.UpdateApplicationRequest
-	69,  // 70: google.cloud.designcenter.v1.DesignCenter.DeleteApplication:input_type -> google.cloud.designcenter.v1.DeleteApplicationRequest
-	70,  // 71: google.cloud.designcenter.v1.DesignCenter.DeployApplication:input_type -> google.cloud.designcenter.v1.DeployApplicationRequest
-	71,  // 72: google.cloud.designcenter.v1.DesignCenter.PreviewApplication:input_type -> google.cloud.designcenter.v1.PreviewApplicationRequest
-	72,  // 73: google.cloud.designcenter.v1.DesignCenter.FetchApplicationAssessmentReport:input_type -> google.cloud.designcenter.v1.FetchApplicationAssessmentReportRequest
-	73,  // 74: google.cloud.designcenter.v1.DesignCenter.GenerateApplicationAssessmentReport:input_type -> google.cloud.designcenter.v1.GenerateApplicationAssessmentReportRequest
-	74,  // 75: google.cloud.designcenter.v1.DesignCenter.GenerateApplicationTemplateAssessmentReport:input_type -> google.cloud.designcenter.v1.GenerateApplicationTemplateAssessmentReportRequest
-	75,  // 76: google.cloud.designcenter.v1.DesignCenter.GenerateAssessmentReport:input_type -> google.cloud.designcenter.v1.GenerateAssessmentReportRequest
-	76,  // 77: google.cloud.designcenter.v1.DesignCenter.GenerateTerraformPlanAssessmentReport:input_type -> google.cloud.designcenter.v1.GenerateTerraformPlanAssessmentReportRequest
-	77,  // 78: google.cloud.designcenter.v1.DesignCenter.GetPolicy:input_type -> google.cloud.designcenter.v1.GetPolicyRequest
-	78,  // 79: google.cloud.designcenter.v1.DesignCenter.ListPolicies:input_type -> google.cloud.designcenter.v1.ListPoliciesRequest
-	79,  // 80: google.cloud.designcenter.v1.DesignCenter.CreatePolicy:input_type -> google.cloud.designcenter.v1.CreatePolicyRequest
-	80,  // 81: google.cloud.designcenter.v1.DesignCenter.UpdatePolicy:input_type -> google.cloud.designcenter.v1.UpdatePolicyRequest
-	81,  // 82: google.cloud.designcenter.v1.DesignCenter.DeletePolicy:input_type -> google.cloud.designcenter.v1.DeletePolicyRequest
-	82,  // 83: google.cloud.designcenter.v1.DesignCenter.FetchFrameworks:input_type -> google.cloud.designcenter.v1.FetchFrameworksRequest
-	83,  // 84: google.cloud.designcenter.v1.DesignCenter.GenerateApplicationIaC:input_type -> google.cloud.designcenter.v1.GenerateApplicationIaCRequest
-	84,  // 85: google.cloud.designcenter.v1.DesignCenter.ExportApplicationIaC:input_type -> google.cloud.designcenter.v1.ExportApplicationIaCRequest
-	85,  // 86: google.cloud.designcenter.v1.DesignCenter.ImportApplicationTemplateIaC:input_type -> google.cloud.designcenter.v1.ImportApplicationTemplateIaCRequest
-	86,  // 87: google.cloud.designcenter.v1.DesignCenter.IngestApplicationTemplateIaC:input_type -> google.cloud.designcenter.v1.IngestApplicationTemplateIaCRequest
-	87,  // 88: google.cloud.designcenter.v1.DesignCenter.ImportApplicationIaC:input_type -> google.cloud.designcenter.v1.ImportApplicationIaCRequest
-	88,  // 89: google.cloud.designcenter.v1.DesignCenter.RegisterAppHubApplicationResources:input_type -> google.cloud.designcenter.v1.RegisterAppHubApplicationResourcesRequest
-	89,  // 90: google.cloud.designcenter.v1.DesignCenter.ListApplicationTemplateSystemRevisions:input_type -> google.cloud.designcenter.v1.ListApplicationTemplateSystemRevisionsRequest
-	90,  // 91: google.cloud.designcenter.v1.DesignCenter.GetApplicationTemplateSystemRevision:input_type -> google.cloud.designcenter.v1.GetApplicationTemplateSystemRevisionRequest
-	91,  // 92: google.cloud.designcenter.v1.DesignCenter.RecommendIAMRoles:input_type -> google.cloud.designcenter.v1.RecommendIAMRolesRequest
-	92,  // 93: google.cloud.designcenter.v1.DesignCenter.GetSpace:output_type -> google.cloud.designcenter.v1.Space
-	93,  // 94: google.cloud.designcenter.v1.DesignCenter.ListSpaces:output_type -> google.cloud.designcenter.v1.ListSpacesResponse
-	92,  // 95: google.cloud.designcenter.v1.DesignCenter.CreateSpace:output_type -> google.cloud.designcenter.v1.Space
-	92,  // 96: google.cloud.designcenter.v1.DesignCenter.UpdateSpace:output_type -> google.cloud.designcenter.v1.Space
-	94,  // 97: google.cloud.designcenter.v1.DesignCenter.DeleteSpace:output_type -> google.protobuf.Empty
-	95,  // 98: google.cloud.designcenter.v1.DesignCenter.GetApplicationTemplate:output_type -> google.cloud.designcenter.v1.ApplicationTemplate
-	96,  // 99: google.cloud.designcenter.v1.DesignCenter.ListApplicationTemplates:output_type -> google.cloud.designcenter.v1.ListApplicationTemplatesResponse
-	95,  // 100: google.cloud.designcenter.v1.DesignCenter.CreateApplicationTemplate:output_type -> google.cloud.designcenter.v1.ApplicationTemplate
-	95,  // 101: google.cloud.designcenter.v1.DesignCenter.UpdateApplicationTemplate:output_type -> google.cloud.designcenter.v1.ApplicationTemplate
-	95,  // 102: google.cloud.designcenter.v1.DesignCenter.ImportApplicationTemplate:output_type -> google.cloud.designcenter.v1.ApplicationTemplate
-	94,  // 103: google.cloud.designcenter.v1.DesignCenter.DeleteApplicationTemplate:output_type -> google.protobuf.Empty
-	97,  // 104: google.cloud.designcenter.v1.DesignCenter.CommitApplicationTemplate:output_type -> google.cloud.designcenter.v1.ApplicationTemplateRevision
-	98,  // 105: google.cloud.designcenter.v1.DesignCenter.SnapshotApplicationTemplate:output_type -> google.longrunning.Operation
-	99,  // 106: google.cloud.designcenter.v1.DesignCenter.GenerateApplicationTemplateIaC:output_type -> google.cloud.designcenter.v1.GenerateApplicationTemplateIaCResponse
-	98,  // 107: google.cloud.designcenter.v1.DesignCenter.ExportApplicationTemplateIaC:output_type -> google.longrunning.Operation
-	100, // 108: google.cloud.designcenter.v1.DesignCenter.GenerateApplicationTemplateRevisionIaC:output_type -> google.cloud.designcenter.v1.GenerateApplicationTemplateRevisionIaCResponse
-	98,  // 109: google.cloud.designcenter.v1.DesignCenter.ExportApplicationTemplateRevisionIaC:output_type -> google.longrunning.Operation
-	101, // 110: google.cloud.designcenter.v1.DesignCenter.GetComponent:output_type -> google.cloud.designcenter.v1.Component
-	102, // 111: google.cloud.designcenter.v1.DesignCenter.ListComponents:output_type -> google.cloud.designcenter.v1.ListComponentsResponse
-	101, // 112: google.cloud.designcenter.v1.DesignCenter.CreateComponent:output_type -> google.cloud.designcenter.v1.Component
-	101, // 113: google.cloud.designcenter.v1.DesignCenter.UpdateComponent:output_type -> google.cloud.designcenter.v1.Component
-	94,  // 114: google.cloud.designcenter.v1.DesignCenter.DeleteComponent:output_type -> google.protobuf.Empty
-	103, // 115: google.cloud.designcenter.v1.DesignCenter.GetConnection:output_type -> google.cloud.designcenter.v1.Connection
-	104, // 116: google.cloud.designcenter.v1.DesignCenter.ListConnections:output_type -> google.cloud.designcenter.v1.ListConnectionsResponse
-	103, // 117: google.cloud.designcenter.v1.DesignCenter.CreateConnection:output_type -> google.cloud.designcenter.v1.Connection
-	103, // 118: google.cloud.designcenter.v1.DesignCenter.UpdateConnection:output_type -> google.cloud.designcenter.v1.Connection
-	94,  // 119: google.cloud.designcenter.v1.DesignCenter.DeleteConnection:output_type -> google.protobuf.Empty
-	97,  // 120: google.cloud.designcenter.v1.DesignCenter.GetApplicationTemplateRevision:output_type -> google.cloud.designcenter.v1.ApplicationTemplateRevision
-	105, // 121: google.cloud.designcenter.v1.DesignCenter.ListApplicationTemplateRevisions:output_type -> google.cloud.designcenter.v1.ListApplicationTemplateRevisionsResponse
-	94,  // 122: google.cloud.designcenter.v1.DesignCenter.DeleteApplicationTemplateRevision:output_type -> google.protobuf.Empty
-	106, // 123: google.cloud.designcenter.v1.DesignCenter.GetCatalog:output_type -> google.cloud.designcenter.v1.Catalog
-	107, // 124: google.cloud.designcenter.v1.DesignCenter.ListCatalogs:output_type -> google.cloud.designcenter.v1.ListCatalogsResponse
-	106, // 125: google.cloud.designcenter.v1.DesignCenter.CreateCatalog:output_type -> google.cloud.designcenter.v1.Catalog
-	106, // 126: google.cloud.designcenter.v1.DesignCenter.UpdateCatalog:output_type -> google.cloud.designcenter.v1.Catalog
-	98,  // 127: google.cloud.designcenter.v1.DesignCenter.DeleteCatalog:output_type -> google.longrunning.Operation
-	108, // 128: google.cloud.designcenter.v1.DesignCenter.CreateCatalogTemplate:output_type -> google.cloud.designcenter.v1.CatalogTemplate
-	108, // 129: google.cloud.designcenter.v1.DesignCenter.GetCatalogTemplate:output_type -> google.cloud.designcenter.v1.CatalogTemplate
-	109, // 130: google.cloud.designcenter.v1.DesignCenter.ListCatalogTemplates:output_type -> google.cloud.designcenter.v1.ListCatalogTemplatesResponse
-	108, // 131: google.cloud.designcenter.v1.DesignCenter.UpdateCatalogTemplate:output_type -> google.cloud.designcenter.v1.CatalogTemplate
-	98,  // 132: google.cloud.designcenter.v1.DesignCenter.DeleteCatalogTemplate:output_type -> google.longrunning.Operation
-	98,  // 133: google.cloud.designcenter.v1.DesignCenter.CreateShare:output_type -> google.longrunning.Operation
-	110, // 134: google.cloud.designcenter.v1.DesignCenter.ListShares:output_type -> google.cloud.designcenter.v1.ListSharesResponse
-	111, // 135: google.cloud.designcenter.v1.DesignCenter.GetShare:output_type -> google.cloud.designcenter.v1.Share
-	98,  // 136: google.cloud.designcenter.v1.DesignCenter.DeleteShare:output_type -> google.longrunning.Operation
-	98,  // 137: google.cloud.designcenter.v1.DesignCenter.SyncShare:output_type -> google.longrunning.Operation
-	112, // 138: google.cloud.designcenter.v1.DesignCenter.GetSharedTemplate:output_type -> google.cloud.designcenter.v1.SharedTemplate
-	113, // 139: google.cloud.designcenter.v1.DesignCenter.ListSharedTemplates:output_type -> google.cloud.designcenter.v1.ListSharedTemplatesResponse
-	114, // 140: google.cloud.designcenter.v1.DesignCenter.GetSharedTemplateRevision:output_type -> google.cloud.designcenter.v1.SharedTemplateRevision
-	115, // 141: google.cloud.designcenter.v1.DesignCenter.ListSharedTemplateRevisions:output_type -> google.cloud.designcenter.v1.ListSharedTemplateRevisionsResponse
-	98,  // 142: google.cloud.designcenter.v1.DesignCenter.CreateCatalogTemplateRevision:output_type -> google.longrunning.Operation
-	116, // 143: google.cloud.designcenter.v1.DesignCenter.GetCatalogTemplateRevision:output_type -> google.cloud.designcenter.v1.CatalogTemplateRevision
-	117, // 144: google.cloud.designcenter.v1.DesignCenter.ListCatalogTemplateRevisions:output_type -> google.cloud.designcenter.v1.ListCatalogTemplateRevisionsResponse
-	98,  // 145: google.cloud.designcenter.v1.DesignCenter.DeleteCatalogTemplateRevision:output_type -> google.longrunning.Operation
-	118, // 146: google.cloud.designcenter.v1.DesignCenter.CreateApplication:output_type -> google.cloud.designcenter.v1.Application
-	118, // 147: google.cloud.designcenter.v1.DesignCenter.GetApplication:output_type -> google.cloud.designcenter.v1.Application
-	119, // 148: google.cloud.designcenter.v1.DesignCenter.ListApplications:output_type -> google.cloud.designcenter.v1.ListApplicationsResponse
-	118, // 149: google.cloud.designcenter.v1.DesignCenter.UpdateApplication:output_type -> google.cloud.designcenter.v1.Application
-	98,  // 150: google.cloud.designcenter.v1.DesignCenter.DeleteApplication:output_type -> google.longrunning.Operation
-	98,  // 151: google.cloud.designcenter.v1.DesignCenter.DeployApplication:output_type -> google.longrunning.Operation
-	98,  // 152: google.cloud.designcenter.v1.DesignCenter.PreviewApplication:output_type -> google.longrunning.Operation
-	120, // 153: google.cloud.designcenter.v1.DesignCenter.FetchApplicationAssessmentReport:output_type -> google.cloud.designcenter.v1.FetchApplicationAssessmentReportResponse
-	98,  // 154: google.cloud.designcenter.v1.DesignCenter.GenerateApplicationAssessmentReport:output_type -> google.longrunning.Operation
-	98,  // 155: google.cloud.designcenter.v1.DesignCenter.GenerateApplicationTemplateAssessmentReport:output_type -> google.longrunning.Operation
-	98,  // 156: google.cloud.designcenter.v1.DesignCenter.GenerateAssessmentReport:output_type -> google.longrunning.Operation
-	98,  // 157: google.cloud.designcenter.v1.DesignCenter.GenerateTerraformPlanAssessmentReport:output_type -> google.longrunning.Operation
-	121, // 158: google.cloud.designcenter.v1.DesignCenter.GetPolicy:output_type -> google.cloud.designcenter.v1.Policy
-	122, // 159: google.cloud.designcenter.v1.DesignCenter.ListPolicies:output_type -> google.cloud.designcenter.v1.ListPoliciesResponse
-	121, // 160: google.cloud.designcenter.v1.DesignCenter.CreatePolicy:output_type -> google.cloud.designcenter.v1.Policy
-	121, // 161: google.cloud.designcenter.v1.DesignCenter.UpdatePolicy:output_type -> google.cloud.designcenter.v1.Policy
-	94,  // 162: google.cloud.designcenter.v1.DesignCenter.DeletePolicy:output_type -> google.protobuf.Empty
-	123, // 163: google.cloud.designcenter.v1.DesignCenter.FetchFrameworks:output_type -> google.cloud.designcenter.v1.FetchFrameworksResponse
-	124, // 164: google.cloud.designcenter.v1.DesignCenter.GenerateApplicationIaC:output_type -> google.cloud.designcenter.v1.GenerateApplicationIaCResponse
-	98,  // 165: google.cloud.designcenter.v1.DesignCenter.ExportApplicationIaC:output_type -> google.longrunning.Operation
-	125, // 166: google.cloud.designcenter.v1.DesignCenter.ImportApplicationTemplateIaC:output_type -> google.cloud.designcenter.v1.ImportApplicationTemplateIaCResponse
-	98,  // 167: google.cloud.designcenter.v1.DesignCenter.IngestApplicationTemplateIaC:output_type -> google.longrunning.Operation
-	126, // 168: google.cloud.designcenter.v1.DesignCenter.ImportApplicationIaC:output_type -> google.cloud.designcenter.v1.ImportApplicationIaCResponse
-	98,  // 169: google.cloud.designcenter.v1.DesignCenter.RegisterAppHubApplicationResources:output_type -> google.longrunning.Operation
-	127, // 170: google.cloud.designcenter.v1.DesignCenter.ListApplicationTemplateSystemRevisions:output_type -> google.cloud.designcenter.v1.ListApplicationTemplateSystemRevisionsResponse
-	128, // 171: google.cloud.designcenter.v1.DesignCenter.GetApplicationTemplateSystemRevision:output_type -> google.cloud.designcenter.v1.ApplicationTemplateSystemRevision
-	98,  // 172: google.cloud.designcenter.v1.DesignCenter.RecommendIAMRoles:output_type -> google.longrunning.Operation
-	93,  // [93:173] is the sub-list for method output_type
-	13,  // [13:93] is the sub-list for method input_type
+	61,  // 62: google.cloud.designcenter.v1.DesignCenter.FetchSharedTemplateRevisionAssessmentReport:input_type -> google.cloud.designcenter.v1.FetchSharedTemplateRevisionAssessmentReportRequest
+	62,  // 63: google.cloud.designcenter.v1.DesignCenter.CreateCatalogTemplateRevision:input_type -> google.cloud.designcenter.v1.CreateCatalogTemplateRevisionRequest
+	63,  // 64: google.cloud.designcenter.v1.DesignCenter.GetCatalogTemplateRevision:input_type -> google.cloud.designcenter.v1.GetCatalogTemplateRevisionRequest
+	64,  // 65: google.cloud.designcenter.v1.DesignCenter.ListCatalogTemplateRevisions:input_type -> google.cloud.designcenter.v1.ListCatalogTemplateRevisionsRequest
+	65,  // 66: google.cloud.designcenter.v1.DesignCenter.FetchCatalogTemplateRevisionAssessmentReport:input_type -> google.cloud.designcenter.v1.FetchCatalogTemplateRevisionAssessmentReportRequest
+	66,  // 67: google.cloud.designcenter.v1.DesignCenter.DeleteCatalogTemplateRevision:input_type -> google.cloud.designcenter.v1.DeleteCatalogTemplateRevisionRequest
+	67,  // 68: google.cloud.designcenter.v1.DesignCenter.CreateApplication:input_type -> google.cloud.designcenter.v1.CreateApplicationRequest
+	68,  // 69: google.cloud.designcenter.v1.DesignCenter.GetApplication:input_type -> google.cloud.designcenter.v1.GetApplicationRequest
+	69,  // 70: google.cloud.designcenter.v1.DesignCenter.ListApplications:input_type -> google.cloud.designcenter.v1.ListApplicationsRequest
+	70,  // 71: google.cloud.designcenter.v1.DesignCenter.UpdateApplication:input_type -> google.cloud.designcenter.v1.UpdateApplicationRequest
+	71,  // 72: google.cloud.designcenter.v1.DesignCenter.DeleteApplication:input_type -> google.cloud.designcenter.v1.DeleteApplicationRequest
+	72,  // 73: google.cloud.designcenter.v1.DesignCenter.DeployApplication:input_type -> google.cloud.designcenter.v1.DeployApplicationRequest
+	73,  // 74: google.cloud.designcenter.v1.DesignCenter.PreviewApplication:input_type -> google.cloud.designcenter.v1.PreviewApplicationRequest
+	74,  // 75: google.cloud.designcenter.v1.DesignCenter.FetchApplicationAssessmentReport:input_type -> google.cloud.designcenter.v1.FetchApplicationAssessmentReportRequest
+	75,  // 76: google.cloud.designcenter.v1.DesignCenter.GenerateApplicationAssessmentReport:input_type -> google.cloud.designcenter.v1.GenerateApplicationAssessmentReportRequest
+	76,  // 77: google.cloud.designcenter.v1.DesignCenter.GenerateApplicationTemplateAssessmentReport:input_type -> google.cloud.designcenter.v1.GenerateApplicationTemplateAssessmentReportRequest
+	77,  // 78: google.cloud.designcenter.v1.DesignCenter.GenerateAssessmentReport:input_type -> google.cloud.designcenter.v1.GenerateAssessmentReportRequest
+	78,  // 79: google.cloud.designcenter.v1.DesignCenter.GenerateTerraformPlanAssessmentReport:input_type -> google.cloud.designcenter.v1.GenerateTerraformPlanAssessmentReportRequest
+	79,  // 80: google.cloud.designcenter.v1.DesignCenter.GetPolicy:input_type -> google.cloud.designcenter.v1.GetPolicyRequest
+	80,  // 81: google.cloud.designcenter.v1.DesignCenter.ListPolicies:input_type -> google.cloud.designcenter.v1.ListPoliciesRequest
+	81,  // 82: google.cloud.designcenter.v1.DesignCenter.CreatePolicy:input_type -> google.cloud.designcenter.v1.CreatePolicyRequest
+	82,  // 83: google.cloud.designcenter.v1.DesignCenter.UpdatePolicy:input_type -> google.cloud.designcenter.v1.UpdatePolicyRequest
+	83,  // 84: google.cloud.designcenter.v1.DesignCenter.DeletePolicy:input_type -> google.cloud.designcenter.v1.DeletePolicyRequest
+	84,  // 85: google.cloud.designcenter.v1.DesignCenter.FetchFrameworks:input_type -> google.cloud.designcenter.v1.FetchFrameworksRequest
+	85,  // 86: google.cloud.designcenter.v1.DesignCenter.GenerateApplicationIaC:input_type -> google.cloud.designcenter.v1.GenerateApplicationIaCRequest
+	86,  // 87: google.cloud.designcenter.v1.DesignCenter.ExportApplicationIaC:input_type -> google.cloud.designcenter.v1.ExportApplicationIaCRequest
+	87,  // 88: google.cloud.designcenter.v1.DesignCenter.ImportApplicationTemplateIaC:input_type -> google.cloud.designcenter.v1.ImportApplicationTemplateIaCRequest
+	88,  // 89: google.cloud.designcenter.v1.DesignCenter.IngestApplicationTemplateIaC:input_type -> google.cloud.designcenter.v1.IngestApplicationTemplateIaCRequest
+	89,  // 90: google.cloud.designcenter.v1.DesignCenter.ImportApplicationIaC:input_type -> google.cloud.designcenter.v1.ImportApplicationIaCRequest
+	90,  // 91: google.cloud.designcenter.v1.DesignCenter.RegisterAppHubApplicationResources:input_type -> google.cloud.designcenter.v1.RegisterAppHubApplicationResourcesRequest
+	91,  // 92: google.cloud.designcenter.v1.DesignCenter.ListApplicationTemplateSystemRevisions:input_type -> google.cloud.designcenter.v1.ListApplicationTemplateSystemRevisionsRequest
+	92,  // 93: google.cloud.designcenter.v1.DesignCenter.GetApplicationTemplateSystemRevision:input_type -> google.cloud.designcenter.v1.GetApplicationTemplateSystemRevisionRequest
+	93,  // 94: google.cloud.designcenter.v1.DesignCenter.RecommendIAMRoles:input_type -> google.cloud.designcenter.v1.RecommendIAMRolesRequest
+	94,  // 95: google.cloud.designcenter.v1.DesignCenter.GetSpace:output_type -> google.cloud.designcenter.v1.Space
+	95,  // 96: google.cloud.designcenter.v1.DesignCenter.ListSpaces:output_type -> google.cloud.designcenter.v1.ListSpacesResponse
+	94,  // 97: google.cloud.designcenter.v1.DesignCenter.CreateSpace:output_type -> google.cloud.designcenter.v1.Space
+	94,  // 98: google.cloud.designcenter.v1.DesignCenter.UpdateSpace:output_type -> google.cloud.designcenter.v1.Space
+	96,  // 99: google.cloud.designcenter.v1.DesignCenter.DeleteSpace:output_type -> google.protobuf.Empty
+	97,  // 100: google.cloud.designcenter.v1.DesignCenter.GetApplicationTemplate:output_type -> google.cloud.designcenter.v1.ApplicationTemplate
+	98,  // 101: google.cloud.designcenter.v1.DesignCenter.ListApplicationTemplates:output_type -> google.cloud.designcenter.v1.ListApplicationTemplatesResponse
+	97,  // 102: google.cloud.designcenter.v1.DesignCenter.CreateApplicationTemplate:output_type -> google.cloud.designcenter.v1.ApplicationTemplate
+	97,  // 103: google.cloud.designcenter.v1.DesignCenter.UpdateApplicationTemplate:output_type -> google.cloud.designcenter.v1.ApplicationTemplate
+	97,  // 104: google.cloud.designcenter.v1.DesignCenter.ImportApplicationTemplate:output_type -> google.cloud.designcenter.v1.ApplicationTemplate
+	96,  // 105: google.cloud.designcenter.v1.DesignCenter.DeleteApplicationTemplate:output_type -> google.protobuf.Empty
+	99,  // 106: google.cloud.designcenter.v1.DesignCenter.CommitApplicationTemplate:output_type -> google.cloud.designcenter.v1.ApplicationTemplateRevision
+	100, // 107: google.cloud.designcenter.v1.DesignCenter.SnapshotApplicationTemplate:output_type -> google.longrunning.Operation
+	101, // 108: google.cloud.designcenter.v1.DesignCenter.GenerateApplicationTemplateIaC:output_type -> google.cloud.designcenter.v1.GenerateApplicationTemplateIaCResponse
+	100, // 109: google.cloud.designcenter.v1.DesignCenter.ExportApplicationTemplateIaC:output_type -> google.longrunning.Operation
+	102, // 110: google.cloud.designcenter.v1.DesignCenter.GenerateApplicationTemplateRevisionIaC:output_type -> google.cloud.designcenter.v1.GenerateApplicationTemplateRevisionIaCResponse
+	100, // 111: google.cloud.designcenter.v1.DesignCenter.ExportApplicationTemplateRevisionIaC:output_type -> google.longrunning.Operation
+	103, // 112: google.cloud.designcenter.v1.DesignCenter.GetComponent:output_type -> google.cloud.designcenter.v1.Component
+	104, // 113: google.cloud.designcenter.v1.DesignCenter.ListComponents:output_type -> google.cloud.designcenter.v1.ListComponentsResponse
+	103, // 114: google.cloud.designcenter.v1.DesignCenter.CreateComponent:output_type -> google.cloud.designcenter.v1.Component
+	103, // 115: google.cloud.designcenter.v1.DesignCenter.UpdateComponent:output_type -> google.cloud.designcenter.v1.Component
+	96,  // 116: google.cloud.designcenter.v1.DesignCenter.DeleteComponent:output_type -> google.protobuf.Empty
+	105, // 117: google.cloud.designcenter.v1.DesignCenter.GetConnection:output_type -> google.cloud.designcenter.v1.Connection
+	106, // 118: google.cloud.designcenter.v1.DesignCenter.ListConnections:output_type -> google.cloud.designcenter.v1.ListConnectionsResponse
+	105, // 119: google.cloud.designcenter.v1.DesignCenter.CreateConnection:output_type -> google.cloud.designcenter.v1.Connection
+	105, // 120: google.cloud.designcenter.v1.DesignCenter.UpdateConnection:output_type -> google.cloud.designcenter.v1.Connection
+	96,  // 121: google.cloud.designcenter.v1.DesignCenter.DeleteConnection:output_type -> google.protobuf.Empty
+	99,  // 122: google.cloud.designcenter.v1.DesignCenter.GetApplicationTemplateRevision:output_type -> google.cloud.designcenter.v1.ApplicationTemplateRevision
+	107, // 123: google.cloud.designcenter.v1.DesignCenter.ListApplicationTemplateRevisions:output_type -> google.cloud.designcenter.v1.ListApplicationTemplateRevisionsResponse
+	96,  // 124: google.cloud.designcenter.v1.DesignCenter.DeleteApplicationTemplateRevision:output_type -> google.protobuf.Empty
+	108, // 125: google.cloud.designcenter.v1.DesignCenter.GetCatalog:output_type -> google.cloud.designcenter.v1.Catalog
+	109, // 126: google.cloud.designcenter.v1.DesignCenter.ListCatalogs:output_type -> google.cloud.designcenter.v1.ListCatalogsResponse
+	108, // 127: google.cloud.designcenter.v1.DesignCenter.CreateCatalog:output_type -> google.cloud.designcenter.v1.Catalog
+	108, // 128: google.cloud.designcenter.v1.DesignCenter.UpdateCatalog:output_type -> google.cloud.designcenter.v1.Catalog
+	100, // 129: google.cloud.designcenter.v1.DesignCenter.DeleteCatalog:output_type -> google.longrunning.Operation
+	110, // 130: google.cloud.designcenter.v1.DesignCenter.CreateCatalogTemplate:output_type -> google.cloud.designcenter.v1.CatalogTemplate
+	110, // 131: google.cloud.designcenter.v1.DesignCenter.GetCatalogTemplate:output_type -> google.cloud.designcenter.v1.CatalogTemplate
+	111, // 132: google.cloud.designcenter.v1.DesignCenter.ListCatalogTemplates:output_type -> google.cloud.designcenter.v1.ListCatalogTemplatesResponse
+	110, // 133: google.cloud.designcenter.v1.DesignCenter.UpdateCatalogTemplate:output_type -> google.cloud.designcenter.v1.CatalogTemplate
+	100, // 134: google.cloud.designcenter.v1.DesignCenter.DeleteCatalogTemplate:output_type -> google.longrunning.Operation
+	100, // 135: google.cloud.designcenter.v1.DesignCenter.CreateShare:output_type -> google.longrunning.Operation
+	112, // 136: google.cloud.designcenter.v1.DesignCenter.ListShares:output_type -> google.cloud.designcenter.v1.ListSharesResponse
+	113, // 137: google.cloud.designcenter.v1.DesignCenter.GetShare:output_type -> google.cloud.designcenter.v1.Share
+	100, // 138: google.cloud.designcenter.v1.DesignCenter.DeleteShare:output_type -> google.longrunning.Operation
+	100, // 139: google.cloud.designcenter.v1.DesignCenter.SyncShare:output_type -> google.longrunning.Operation
+	114, // 140: google.cloud.designcenter.v1.DesignCenter.GetSharedTemplate:output_type -> google.cloud.designcenter.v1.SharedTemplate
+	115, // 141: google.cloud.designcenter.v1.DesignCenter.ListSharedTemplates:output_type -> google.cloud.designcenter.v1.ListSharedTemplatesResponse
+	116, // 142: google.cloud.designcenter.v1.DesignCenter.GetSharedTemplateRevision:output_type -> google.cloud.designcenter.v1.SharedTemplateRevision
+	117, // 143: google.cloud.designcenter.v1.DesignCenter.ListSharedTemplateRevisions:output_type -> google.cloud.designcenter.v1.ListSharedTemplateRevisionsResponse
+	118, // 144: google.cloud.designcenter.v1.DesignCenter.FetchSharedTemplateRevisionAssessmentReport:output_type -> google.cloud.designcenter.v1.FetchSharedTemplateRevisionAssessmentReportResponse
+	100, // 145: google.cloud.designcenter.v1.DesignCenter.CreateCatalogTemplateRevision:output_type -> google.longrunning.Operation
+	119, // 146: google.cloud.designcenter.v1.DesignCenter.GetCatalogTemplateRevision:output_type -> google.cloud.designcenter.v1.CatalogTemplateRevision
+	120, // 147: google.cloud.designcenter.v1.DesignCenter.ListCatalogTemplateRevisions:output_type -> google.cloud.designcenter.v1.ListCatalogTemplateRevisionsResponse
+	121, // 148: google.cloud.designcenter.v1.DesignCenter.FetchCatalogTemplateRevisionAssessmentReport:output_type -> google.cloud.designcenter.v1.FetchCatalogTemplateRevisionAssessmentReportResponse
+	100, // 149: google.cloud.designcenter.v1.DesignCenter.DeleteCatalogTemplateRevision:output_type -> google.longrunning.Operation
+	122, // 150: google.cloud.designcenter.v1.DesignCenter.CreateApplication:output_type -> google.cloud.designcenter.v1.Application
+	122, // 151: google.cloud.designcenter.v1.DesignCenter.GetApplication:output_type -> google.cloud.designcenter.v1.Application
+	123, // 152: google.cloud.designcenter.v1.DesignCenter.ListApplications:output_type -> google.cloud.designcenter.v1.ListApplicationsResponse
+	122, // 153: google.cloud.designcenter.v1.DesignCenter.UpdateApplication:output_type -> google.cloud.designcenter.v1.Application
+	100, // 154: google.cloud.designcenter.v1.DesignCenter.DeleteApplication:output_type -> google.longrunning.Operation
+	100, // 155: google.cloud.designcenter.v1.DesignCenter.DeployApplication:output_type -> google.longrunning.Operation
+	100, // 156: google.cloud.designcenter.v1.DesignCenter.PreviewApplication:output_type -> google.longrunning.Operation
+	124, // 157: google.cloud.designcenter.v1.DesignCenter.FetchApplicationAssessmentReport:output_type -> google.cloud.designcenter.v1.FetchApplicationAssessmentReportResponse
+	100, // 158: google.cloud.designcenter.v1.DesignCenter.GenerateApplicationAssessmentReport:output_type -> google.longrunning.Operation
+	100, // 159: google.cloud.designcenter.v1.DesignCenter.GenerateApplicationTemplateAssessmentReport:output_type -> google.longrunning.Operation
+	100, // 160: google.cloud.designcenter.v1.DesignCenter.GenerateAssessmentReport:output_type -> google.longrunning.Operation
+	100, // 161: google.cloud.designcenter.v1.DesignCenter.GenerateTerraformPlanAssessmentReport:output_type -> google.longrunning.Operation
+	125, // 162: google.cloud.designcenter.v1.DesignCenter.GetPolicy:output_type -> google.cloud.designcenter.v1.Policy
+	126, // 163: google.cloud.designcenter.v1.DesignCenter.ListPolicies:output_type -> google.cloud.designcenter.v1.ListPoliciesResponse
+	125, // 164: google.cloud.designcenter.v1.DesignCenter.CreatePolicy:output_type -> google.cloud.designcenter.v1.Policy
+	125, // 165: google.cloud.designcenter.v1.DesignCenter.UpdatePolicy:output_type -> google.cloud.designcenter.v1.Policy
+	96,  // 166: google.cloud.designcenter.v1.DesignCenter.DeletePolicy:output_type -> google.protobuf.Empty
+	127, // 167: google.cloud.designcenter.v1.DesignCenter.FetchFrameworks:output_type -> google.cloud.designcenter.v1.FetchFrameworksResponse
+	128, // 168: google.cloud.designcenter.v1.DesignCenter.GenerateApplicationIaC:output_type -> google.cloud.designcenter.v1.GenerateApplicationIaCResponse
+	100, // 169: google.cloud.designcenter.v1.DesignCenter.ExportApplicationIaC:output_type -> google.longrunning.Operation
+	129, // 170: google.cloud.designcenter.v1.DesignCenter.ImportApplicationTemplateIaC:output_type -> google.cloud.designcenter.v1.ImportApplicationTemplateIaCResponse
+	100, // 171: google.cloud.designcenter.v1.DesignCenter.IngestApplicationTemplateIaC:output_type -> google.longrunning.Operation
+	130, // 172: google.cloud.designcenter.v1.DesignCenter.ImportApplicationIaC:output_type -> google.cloud.designcenter.v1.ImportApplicationIaCResponse
+	100, // 173: google.cloud.designcenter.v1.DesignCenter.RegisterAppHubApplicationResources:output_type -> google.longrunning.Operation
+	131, // 174: google.cloud.designcenter.v1.DesignCenter.ListApplicationTemplateSystemRevisions:output_type -> google.cloud.designcenter.v1.ListApplicationTemplateSystemRevisionsResponse
+	132, // 175: google.cloud.designcenter.v1.DesignCenter.GetApplicationTemplateSystemRevision:output_type -> google.cloud.designcenter.v1.ApplicationTemplateSystemRevision
+	100, // 176: google.cloud.designcenter.v1.DesignCenter.RecommendIAMRoles:output_type -> google.longrunning.Operation
+	95,  // [95:177] is the sub-list for method output_type
+	13,  // [13:95] is the sub-list for method input_type
 	13,  // [13:13] is the sub-list for extension type_name
 	13,  // [13:13] is the sub-list for extension extendee
 	0,   // [0:13] is the sub-list for field type_name

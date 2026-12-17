@@ -392,11 +392,11 @@ func NewPredictionApiKeyRegistryRESTClient(ctx context.Context, opts ...option.C
 		return nil, err
 	}
 
-	callOpts := defaultPredictionApiKeyRegistryRESTCallOptions()
+	client := PredictionApiKeyRegistryClient{CallOptions: defaultPredictionApiKeyRegistryRESTCallOptions()}
 	c := &predictionApiKeyRegistryRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -413,9 +413,9 @@ func NewPredictionApiKeyRegistryRESTClient(ctx context.Context, opts ...option.C
 			}),
 		)
 
-		callOpts.CreatePredictionApiKeyRegistration = append(callOpts.CreatePredictionApiKeyRegistration, gax.WithClientMetrics(metrics))
-		callOpts.ListPredictionApiKeyRegistrations = append(callOpts.ListPredictionApiKeyRegistrations, gax.WithClientMetrics(metrics))
-		callOpts.DeletePredictionApiKeyRegistration = append(callOpts.DeletePredictionApiKeyRegistration, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreatePredictionApiKeyRegistration = append(client.CallOptions.CreatePredictionApiKeyRegistration, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListPredictionApiKeyRegistrations = append(client.CallOptions.ListPredictionApiKeyRegistrations, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeletePredictionApiKeyRegistration = append(client.CallOptions.DeletePredictionApiKeyRegistration, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -428,9 +428,9 @@ func NewPredictionApiKeyRegistryRESTClient(ctx context.Context, opts ...option.C
 			}),
 		)
 
-		callOpts.CreatePredictionApiKeyRegistration = append(callOpts.CreatePredictionApiKeyRegistration, gax.WithClientTracing(tracing))
-		callOpts.ListPredictionApiKeyRegistrations = append(callOpts.ListPredictionApiKeyRegistrations, gax.WithClientTracing(tracing))
-		callOpts.DeletePredictionApiKeyRegistration = append(callOpts.DeletePredictionApiKeyRegistration, gax.WithClientTracing(tracing))
+		client.CallOptions.CreatePredictionApiKeyRegistration = append(client.CallOptions.CreatePredictionApiKeyRegistration, gax.WithClientTracing(tracing))
+		client.CallOptions.ListPredictionApiKeyRegistrations = append(client.CallOptions.ListPredictionApiKeyRegistrations, gax.WithClientTracing(tracing))
+		client.CallOptions.DeletePredictionApiKeyRegistration = append(client.CallOptions.DeletePredictionApiKeyRegistration, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -444,12 +444,13 @@ func NewPredictionApiKeyRegistryRESTClient(ctx context.Context, opts ...option.C
 			}),
 		)
 
-		callOpts.CreatePredictionApiKeyRegistration = append(callOpts.CreatePredictionApiKeyRegistration, gax.WithClientLogging(logging))
-		callOpts.ListPredictionApiKeyRegistrations = append(callOpts.ListPredictionApiKeyRegistrations, gax.WithClientLogging(logging))
-		callOpts.DeletePredictionApiKeyRegistration = append(callOpts.DeletePredictionApiKeyRegistration, gax.WithClientLogging(logging))
+		client.CallOptions.CreatePredictionApiKeyRegistration = append(client.CallOptions.CreatePredictionApiKeyRegistration, gax.WithClientLogging(logging))
+		client.CallOptions.ListPredictionApiKeyRegistrations = append(client.CallOptions.ListPredictionApiKeyRegistrations, gax.WithClientLogging(logging))
+		client.CallOptions.DeletePredictionApiKeyRegistration = append(client.CallOptions.DeletePredictionApiKeyRegistration, gax.WithClientLogging(logging))
 	}
 
-	return &PredictionApiKeyRegistryClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultPredictionApiKeyRegistryRESTClientOptions() []option.ClientOption {
@@ -643,6 +644,11 @@ func (c *predictionApiKeyRegistryRESTClient) CreatePredictionApiKeyRegistration(
 
 // ListPredictionApiKeyRegistrations list the registered apiKeys for use with predict method.
 func (c *predictionApiKeyRegistryRESTClient) ListPredictionApiKeyRegistrations(ctx context.Context, req *recommendationenginepb.ListPredictionApiKeyRegistrationsRequest, opts ...gax.CallOption) *PredictionApiKeyRegistrationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.recommendationengine.v1beta1.PredictionApiKeyRegistry/ListPredictionApiKeyRegistrations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*/catalogs/*/eventStores/*}/predictionApiKeyRegistrations")
+	}
+	opts = append((*c.CallOptions).ListPredictionApiKeyRegistrations[0:len((*c.CallOptions).ListPredictionApiKeyRegistrations):len((*c.CallOptions).ListPredictionApiKeyRegistrations)], opts...)
 	it := &PredictionApiKeyRegistrationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -679,7 +685,10 @@ func (c *predictionApiKeyRegistryRESTClient) ListPredictionApiKeyRegistrations(c
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -689,6 +698,7 @@ func (c *predictionApiKeyRegistryRESTClient) ListPredictionApiKeyRegistrations(c
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListPredictionApiKeyRegistrations")
@@ -752,6 +762,7 @@ func (c *predictionApiKeyRegistryRESTClient) DeletePredictionApiKeyRegistration(
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.recommendationengine.v1beta1.PredictionApiKeyRegistry/DeletePredictionApiKeyRegistration")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/catalogs/*/eventStores/*/predictionApiKeyRegistrations/*}")
 	}
+	opts = append((*c.CallOptions).DeletePredictionApiKeyRegistration[0:len((*c.CallOptions).DeletePredictionApiKeyRegistration):len((*c.CallOptions).DeletePredictionApiKeyRegistration)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path

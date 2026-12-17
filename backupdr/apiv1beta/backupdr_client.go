@@ -2040,7 +2040,11 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -2121,11 +2125,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -2142,82 +2146,82 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.ListManagementServers = append(callOpts.ListManagementServers, gax.WithClientMetrics(metrics))
-		callOpts.GetManagementServer = append(callOpts.GetManagementServer, gax.WithClientMetrics(metrics))
-		callOpts.CreateManagementServer = append(callOpts.CreateManagementServer, gax.WithClientMetrics(metrics))
-		callOpts.DeleteManagementServer = append(callOpts.DeleteManagementServer, gax.WithClientMetrics(metrics))
-		callOpts.CreateRestoreTemplate = append(callOpts.CreateRestoreTemplate, gax.WithClientMetrics(metrics))
-		callOpts.GetRestoreTemplate = append(callOpts.GetRestoreTemplate, gax.WithClientMetrics(metrics))
-		callOpts.ListRestoreTemplates = append(callOpts.ListRestoreTemplates, gax.WithClientMetrics(metrics))
-		callOpts.UpdateRestoreTemplate = append(callOpts.UpdateRestoreTemplate, gax.WithClientMetrics(metrics))
-		callOpts.DeleteRestoreTemplate = append(callOpts.DeleteRestoreTemplate, gax.WithClientMetrics(metrics))
-		callOpts.RunRestoreTemplate = append(callOpts.RunRestoreTemplate, gax.WithClientMetrics(metrics))
-		callOpts.GetRestoreTemplateExecution = append(callOpts.GetRestoreTemplateExecution, gax.WithClientMetrics(metrics))
-		callOpts.ListRestoreTemplateExecutions = append(callOpts.ListRestoreTemplateExecutions, gax.WithClientMetrics(metrics))
-		callOpts.TriggerRestoreCleanup = append(callOpts.TriggerRestoreCleanup, gax.WithClientMetrics(metrics))
-		callOpts.CreateRestoreVerificationPlan = append(callOpts.CreateRestoreVerificationPlan, gax.WithClientMetrics(metrics))
-		callOpts.CreateRestoreVerificationPlanAssociation = append(callOpts.CreateRestoreVerificationPlanAssociation, gax.WithClientMetrics(metrics))
-		callOpts.GetRestoreVerificationPlanAssociation = append(callOpts.GetRestoreVerificationPlanAssociation, gax.WithClientMetrics(metrics))
-		callOpts.ListRestoreVerificationPlanAssociations = append(callOpts.ListRestoreVerificationPlanAssociations, gax.WithClientMetrics(metrics))
-		callOpts.DeleteRestoreVerificationPlanAssociation = append(callOpts.DeleteRestoreVerificationPlanAssociation, gax.WithClientMetrics(metrics))
-		callOpts.TriggerRestoreVerification = append(callOpts.TriggerRestoreVerification, gax.WithClientMetrics(metrics))
-		callOpts.GetRestoreVerificationPlan = append(callOpts.GetRestoreVerificationPlan, gax.WithClientMetrics(metrics))
-		callOpts.ListRestoreVerificationPlans = append(callOpts.ListRestoreVerificationPlans, gax.WithClientMetrics(metrics))
-		callOpts.DeleteRestoreVerificationPlan = append(callOpts.DeleteRestoreVerificationPlan, gax.WithClientMetrics(metrics))
-		callOpts.CreateBackupVault = append(callOpts.CreateBackupVault, gax.WithClientMetrics(metrics))
-		callOpts.ListBackupVaults = append(callOpts.ListBackupVaults, gax.WithClientMetrics(metrics))
-		callOpts.FetchUsableBackupVaults = append(callOpts.FetchUsableBackupVaults, gax.WithClientMetrics(metrics))
-		callOpts.GetBackupVault = append(callOpts.GetBackupVault, gax.WithClientMetrics(metrics))
-		callOpts.UpdateBackupVault = append(callOpts.UpdateBackupVault, gax.WithClientMetrics(metrics))
-		callOpts.DeleteBackupVault = append(callOpts.DeleteBackupVault, gax.WithClientMetrics(metrics))
-		callOpts.ListDataSources = append(callOpts.ListDataSources, gax.WithClientMetrics(metrics))
-		callOpts.GetDataSource = append(callOpts.GetDataSource, gax.WithClientMetrics(metrics))
-		callOpts.UpdateDataSource = append(callOpts.UpdateDataSource, gax.WithClientMetrics(metrics))
-		callOpts.ListBackups = append(callOpts.ListBackups, gax.WithClientMetrics(metrics))
-		callOpts.FetchBackupsForResourceType = append(callOpts.FetchBackupsForResourceType, gax.WithClientMetrics(metrics))
-		callOpts.GetBackup = append(callOpts.GetBackup, gax.WithClientMetrics(metrics))
-		callOpts.UpdateBackup = append(callOpts.UpdateBackup, gax.WithClientMetrics(metrics))
-		callOpts.DeleteBackup = append(callOpts.DeleteBackup, gax.WithClientMetrics(metrics))
-		callOpts.RestoreBackup = append(callOpts.RestoreBackup, gax.WithClientMetrics(metrics))
-		callOpts.CreateBackupPlan = append(callOpts.CreateBackupPlan, gax.WithClientMetrics(metrics))
-		callOpts.UpdateBackupPlan = append(callOpts.UpdateBackupPlan, gax.WithClientMetrics(metrics))
-		callOpts.GetBackupPlan = append(callOpts.GetBackupPlan, gax.WithClientMetrics(metrics))
-		callOpts.ListBackupPlans = append(callOpts.ListBackupPlans, gax.WithClientMetrics(metrics))
-		callOpts.DeleteBackupPlan = append(callOpts.DeleteBackupPlan, gax.WithClientMetrics(metrics))
-		callOpts.GetBackupPlanRevision = append(callOpts.GetBackupPlanRevision, gax.WithClientMetrics(metrics))
-		callOpts.ListBackupPlanRevisions = append(callOpts.ListBackupPlanRevisions, gax.WithClientMetrics(metrics))
-		callOpts.CreateBackupPlanAssociation = append(callOpts.CreateBackupPlanAssociation, gax.WithClientMetrics(metrics))
-		callOpts.UpdateBackupPlanAssociation = append(callOpts.UpdateBackupPlanAssociation, gax.WithClientMetrics(metrics))
-		callOpts.GetBackupPlanAssociation = append(callOpts.GetBackupPlanAssociation, gax.WithClientMetrics(metrics))
-		callOpts.ListBackupPlanAssociations = append(callOpts.ListBackupPlanAssociations, gax.WithClientMetrics(metrics))
-		callOpts.FetchBackupPlanAssociationsForResourceType = append(callOpts.FetchBackupPlanAssociationsForResourceType, gax.WithClientMetrics(metrics))
-		callOpts.DeleteBackupPlanAssociation = append(callOpts.DeleteBackupPlanAssociation, gax.WithClientMetrics(metrics))
-		callOpts.TriggerBackup = append(callOpts.TriggerBackup, gax.WithClientMetrics(metrics))
-		callOpts.GetDataSourceReference = append(callOpts.GetDataSourceReference, gax.WithClientMetrics(metrics))
-		callOpts.ListDataSourceReferences = append(callOpts.ListDataSourceReferences, gax.WithClientMetrics(metrics))
-		callOpts.FetchDataSourceReferencesForResourceType = append(callOpts.FetchDataSourceReferencesForResourceType, gax.WithClientMetrics(metrics))
-		callOpts.InitializeService = append(callOpts.InitializeService, gax.WithClientMetrics(metrics))
-		callOpts.CreateAutoProtectionPolicy = append(callOpts.CreateAutoProtectionPolicy, gax.WithClientMetrics(metrics))
-		callOpts.ListAutoProtectionPolicies = append(callOpts.ListAutoProtectionPolicies, gax.WithClientMetrics(metrics))
-		callOpts.GetAutoProtectionPolicy = append(callOpts.GetAutoProtectionPolicy, gax.WithClientMetrics(metrics))
-		callOpts.UpdateAutoProtectionPolicy = append(callOpts.UpdateAutoProtectionPolicy, gax.WithClientMetrics(metrics))
-		callOpts.DeleteAutoProtectionPolicy = append(callOpts.DeleteAutoProtectionPolicy, gax.WithClientMetrics(metrics))
-		callOpts.CreateAutoProtectionPolicyBinding = append(callOpts.CreateAutoProtectionPolicyBinding, gax.WithClientMetrics(metrics))
-		callOpts.GetAutoProtectionPolicyBinding = append(callOpts.GetAutoProtectionPolicyBinding, gax.WithClientMetrics(metrics))
-		callOpts.ListAutoProtectionPolicyBindings = append(callOpts.ListAutoProtectionPolicyBindings, gax.WithClientMetrics(metrics))
-		callOpts.ListAppliedAutoProtectionPolicies = append(callOpts.ListAppliedAutoProtectionPolicies, gax.WithClientMetrics(metrics))
-		callOpts.InitiateDeleteAutoProtectionPolicyBinding = append(callOpts.InitiateDeleteAutoProtectionPolicyBinding, gax.WithClientMetrics(metrics))
-		callOpts.GetBindingMatchingResource = append(callOpts.GetBindingMatchingResource, gax.WithClientMetrics(metrics))
-		callOpts.ListBindingMatchingResources = append(callOpts.ListBindingMatchingResources, gax.WithClientMetrics(metrics))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientMetrics(metrics))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientMetrics(metrics))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientMetrics(metrics))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientMetrics(metrics))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListManagementServers = append(client.CallOptions.ListManagementServers, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetManagementServer = append(client.CallOptions.GetManagementServer, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateManagementServer = append(client.CallOptions.CreateManagementServer, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteManagementServer = append(client.CallOptions.DeleteManagementServer, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateRestoreTemplate = append(client.CallOptions.CreateRestoreTemplate, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetRestoreTemplate = append(client.CallOptions.GetRestoreTemplate, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListRestoreTemplates = append(client.CallOptions.ListRestoreTemplates, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateRestoreTemplate = append(client.CallOptions.UpdateRestoreTemplate, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteRestoreTemplate = append(client.CallOptions.DeleteRestoreTemplate, gax.WithClientMetrics(metrics))
+		client.CallOptions.RunRestoreTemplate = append(client.CallOptions.RunRestoreTemplate, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetRestoreTemplateExecution = append(client.CallOptions.GetRestoreTemplateExecution, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListRestoreTemplateExecutions = append(client.CallOptions.ListRestoreTemplateExecutions, gax.WithClientMetrics(metrics))
+		client.CallOptions.TriggerRestoreCleanup = append(client.CallOptions.TriggerRestoreCleanup, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateRestoreVerificationPlan = append(client.CallOptions.CreateRestoreVerificationPlan, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateRestoreVerificationPlanAssociation = append(client.CallOptions.CreateRestoreVerificationPlanAssociation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetRestoreVerificationPlanAssociation = append(client.CallOptions.GetRestoreVerificationPlanAssociation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListRestoreVerificationPlanAssociations = append(client.CallOptions.ListRestoreVerificationPlanAssociations, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteRestoreVerificationPlanAssociation = append(client.CallOptions.DeleteRestoreVerificationPlanAssociation, gax.WithClientMetrics(metrics))
+		client.CallOptions.TriggerRestoreVerification = append(client.CallOptions.TriggerRestoreVerification, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetRestoreVerificationPlan = append(client.CallOptions.GetRestoreVerificationPlan, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListRestoreVerificationPlans = append(client.CallOptions.ListRestoreVerificationPlans, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteRestoreVerificationPlan = append(client.CallOptions.DeleteRestoreVerificationPlan, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateBackupVault = append(client.CallOptions.CreateBackupVault, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListBackupVaults = append(client.CallOptions.ListBackupVaults, gax.WithClientMetrics(metrics))
+		client.CallOptions.FetchUsableBackupVaults = append(client.CallOptions.FetchUsableBackupVaults, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetBackupVault = append(client.CallOptions.GetBackupVault, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateBackupVault = append(client.CallOptions.UpdateBackupVault, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteBackupVault = append(client.CallOptions.DeleteBackupVault, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListDataSources = append(client.CallOptions.ListDataSources, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetDataSource = append(client.CallOptions.GetDataSource, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateDataSource = append(client.CallOptions.UpdateDataSource, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListBackups = append(client.CallOptions.ListBackups, gax.WithClientMetrics(metrics))
+		client.CallOptions.FetchBackupsForResourceType = append(client.CallOptions.FetchBackupsForResourceType, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetBackup = append(client.CallOptions.GetBackup, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateBackup = append(client.CallOptions.UpdateBackup, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteBackup = append(client.CallOptions.DeleteBackup, gax.WithClientMetrics(metrics))
+		client.CallOptions.RestoreBackup = append(client.CallOptions.RestoreBackup, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateBackupPlan = append(client.CallOptions.CreateBackupPlan, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateBackupPlan = append(client.CallOptions.UpdateBackupPlan, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetBackupPlan = append(client.CallOptions.GetBackupPlan, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListBackupPlans = append(client.CallOptions.ListBackupPlans, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteBackupPlan = append(client.CallOptions.DeleteBackupPlan, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetBackupPlanRevision = append(client.CallOptions.GetBackupPlanRevision, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListBackupPlanRevisions = append(client.CallOptions.ListBackupPlanRevisions, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateBackupPlanAssociation = append(client.CallOptions.CreateBackupPlanAssociation, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateBackupPlanAssociation = append(client.CallOptions.UpdateBackupPlanAssociation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetBackupPlanAssociation = append(client.CallOptions.GetBackupPlanAssociation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListBackupPlanAssociations = append(client.CallOptions.ListBackupPlanAssociations, gax.WithClientMetrics(metrics))
+		client.CallOptions.FetchBackupPlanAssociationsForResourceType = append(client.CallOptions.FetchBackupPlanAssociationsForResourceType, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteBackupPlanAssociation = append(client.CallOptions.DeleteBackupPlanAssociation, gax.WithClientMetrics(metrics))
+		client.CallOptions.TriggerBackup = append(client.CallOptions.TriggerBackup, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetDataSourceReference = append(client.CallOptions.GetDataSourceReference, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListDataSourceReferences = append(client.CallOptions.ListDataSourceReferences, gax.WithClientMetrics(metrics))
+		client.CallOptions.FetchDataSourceReferencesForResourceType = append(client.CallOptions.FetchDataSourceReferencesForResourceType, gax.WithClientMetrics(metrics))
+		client.CallOptions.InitializeService = append(client.CallOptions.InitializeService, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateAutoProtectionPolicy = append(client.CallOptions.CreateAutoProtectionPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListAutoProtectionPolicies = append(client.CallOptions.ListAutoProtectionPolicies, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetAutoProtectionPolicy = append(client.CallOptions.GetAutoProtectionPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateAutoProtectionPolicy = append(client.CallOptions.UpdateAutoProtectionPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteAutoProtectionPolicy = append(client.CallOptions.DeleteAutoProtectionPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateAutoProtectionPolicyBinding = append(client.CallOptions.CreateAutoProtectionPolicyBinding, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetAutoProtectionPolicyBinding = append(client.CallOptions.GetAutoProtectionPolicyBinding, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListAutoProtectionPolicyBindings = append(client.CallOptions.ListAutoProtectionPolicyBindings, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListAppliedAutoProtectionPolicies = append(client.CallOptions.ListAppliedAutoProtectionPolicies, gax.WithClientMetrics(metrics))
+		client.CallOptions.InitiateDeleteAutoProtectionPolicyBinding = append(client.CallOptions.InitiateDeleteAutoProtectionPolicyBinding, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetBindingMatchingResource = append(client.CallOptions.GetBindingMatchingResource, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListBindingMatchingResources = append(client.CallOptions.ListBindingMatchingResources, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -2230,82 +2234,82 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.ListManagementServers = append(callOpts.ListManagementServers, gax.WithClientTracing(tracing))
-		callOpts.GetManagementServer = append(callOpts.GetManagementServer, gax.WithClientTracing(tracing))
-		callOpts.CreateManagementServer = append(callOpts.CreateManagementServer, gax.WithClientTracing(tracing))
-		callOpts.DeleteManagementServer = append(callOpts.DeleteManagementServer, gax.WithClientTracing(tracing))
-		callOpts.CreateRestoreTemplate = append(callOpts.CreateRestoreTemplate, gax.WithClientTracing(tracing))
-		callOpts.GetRestoreTemplate = append(callOpts.GetRestoreTemplate, gax.WithClientTracing(tracing))
-		callOpts.ListRestoreTemplates = append(callOpts.ListRestoreTemplates, gax.WithClientTracing(tracing))
-		callOpts.UpdateRestoreTemplate = append(callOpts.UpdateRestoreTemplate, gax.WithClientTracing(tracing))
-		callOpts.DeleteRestoreTemplate = append(callOpts.DeleteRestoreTemplate, gax.WithClientTracing(tracing))
-		callOpts.RunRestoreTemplate = append(callOpts.RunRestoreTemplate, gax.WithClientTracing(tracing))
-		callOpts.GetRestoreTemplateExecution = append(callOpts.GetRestoreTemplateExecution, gax.WithClientTracing(tracing))
-		callOpts.ListRestoreTemplateExecutions = append(callOpts.ListRestoreTemplateExecutions, gax.WithClientTracing(tracing))
-		callOpts.TriggerRestoreCleanup = append(callOpts.TriggerRestoreCleanup, gax.WithClientTracing(tracing))
-		callOpts.CreateRestoreVerificationPlan = append(callOpts.CreateRestoreVerificationPlan, gax.WithClientTracing(tracing))
-		callOpts.CreateRestoreVerificationPlanAssociation = append(callOpts.CreateRestoreVerificationPlanAssociation, gax.WithClientTracing(tracing))
-		callOpts.GetRestoreVerificationPlanAssociation = append(callOpts.GetRestoreVerificationPlanAssociation, gax.WithClientTracing(tracing))
-		callOpts.ListRestoreVerificationPlanAssociations = append(callOpts.ListRestoreVerificationPlanAssociations, gax.WithClientTracing(tracing))
-		callOpts.DeleteRestoreVerificationPlanAssociation = append(callOpts.DeleteRestoreVerificationPlanAssociation, gax.WithClientTracing(tracing))
-		callOpts.TriggerRestoreVerification = append(callOpts.TriggerRestoreVerification, gax.WithClientTracing(tracing))
-		callOpts.GetRestoreVerificationPlan = append(callOpts.GetRestoreVerificationPlan, gax.WithClientTracing(tracing))
-		callOpts.ListRestoreVerificationPlans = append(callOpts.ListRestoreVerificationPlans, gax.WithClientTracing(tracing))
-		callOpts.DeleteRestoreVerificationPlan = append(callOpts.DeleteRestoreVerificationPlan, gax.WithClientTracing(tracing))
-		callOpts.CreateBackupVault = append(callOpts.CreateBackupVault, gax.WithClientTracing(tracing))
-		callOpts.ListBackupVaults = append(callOpts.ListBackupVaults, gax.WithClientTracing(tracing))
-		callOpts.FetchUsableBackupVaults = append(callOpts.FetchUsableBackupVaults, gax.WithClientTracing(tracing))
-		callOpts.GetBackupVault = append(callOpts.GetBackupVault, gax.WithClientTracing(tracing))
-		callOpts.UpdateBackupVault = append(callOpts.UpdateBackupVault, gax.WithClientTracing(tracing))
-		callOpts.DeleteBackupVault = append(callOpts.DeleteBackupVault, gax.WithClientTracing(tracing))
-		callOpts.ListDataSources = append(callOpts.ListDataSources, gax.WithClientTracing(tracing))
-		callOpts.GetDataSource = append(callOpts.GetDataSource, gax.WithClientTracing(tracing))
-		callOpts.UpdateDataSource = append(callOpts.UpdateDataSource, gax.WithClientTracing(tracing))
-		callOpts.ListBackups = append(callOpts.ListBackups, gax.WithClientTracing(tracing))
-		callOpts.FetchBackupsForResourceType = append(callOpts.FetchBackupsForResourceType, gax.WithClientTracing(tracing))
-		callOpts.GetBackup = append(callOpts.GetBackup, gax.WithClientTracing(tracing))
-		callOpts.UpdateBackup = append(callOpts.UpdateBackup, gax.WithClientTracing(tracing))
-		callOpts.DeleteBackup = append(callOpts.DeleteBackup, gax.WithClientTracing(tracing))
-		callOpts.RestoreBackup = append(callOpts.RestoreBackup, gax.WithClientTracing(tracing))
-		callOpts.CreateBackupPlan = append(callOpts.CreateBackupPlan, gax.WithClientTracing(tracing))
-		callOpts.UpdateBackupPlan = append(callOpts.UpdateBackupPlan, gax.WithClientTracing(tracing))
-		callOpts.GetBackupPlan = append(callOpts.GetBackupPlan, gax.WithClientTracing(tracing))
-		callOpts.ListBackupPlans = append(callOpts.ListBackupPlans, gax.WithClientTracing(tracing))
-		callOpts.DeleteBackupPlan = append(callOpts.DeleteBackupPlan, gax.WithClientTracing(tracing))
-		callOpts.GetBackupPlanRevision = append(callOpts.GetBackupPlanRevision, gax.WithClientTracing(tracing))
-		callOpts.ListBackupPlanRevisions = append(callOpts.ListBackupPlanRevisions, gax.WithClientTracing(tracing))
-		callOpts.CreateBackupPlanAssociation = append(callOpts.CreateBackupPlanAssociation, gax.WithClientTracing(tracing))
-		callOpts.UpdateBackupPlanAssociation = append(callOpts.UpdateBackupPlanAssociation, gax.WithClientTracing(tracing))
-		callOpts.GetBackupPlanAssociation = append(callOpts.GetBackupPlanAssociation, gax.WithClientTracing(tracing))
-		callOpts.ListBackupPlanAssociations = append(callOpts.ListBackupPlanAssociations, gax.WithClientTracing(tracing))
-		callOpts.FetchBackupPlanAssociationsForResourceType = append(callOpts.FetchBackupPlanAssociationsForResourceType, gax.WithClientTracing(tracing))
-		callOpts.DeleteBackupPlanAssociation = append(callOpts.DeleteBackupPlanAssociation, gax.WithClientTracing(tracing))
-		callOpts.TriggerBackup = append(callOpts.TriggerBackup, gax.WithClientTracing(tracing))
-		callOpts.GetDataSourceReference = append(callOpts.GetDataSourceReference, gax.WithClientTracing(tracing))
-		callOpts.ListDataSourceReferences = append(callOpts.ListDataSourceReferences, gax.WithClientTracing(tracing))
-		callOpts.FetchDataSourceReferencesForResourceType = append(callOpts.FetchDataSourceReferencesForResourceType, gax.WithClientTracing(tracing))
-		callOpts.InitializeService = append(callOpts.InitializeService, gax.WithClientTracing(tracing))
-		callOpts.CreateAutoProtectionPolicy = append(callOpts.CreateAutoProtectionPolicy, gax.WithClientTracing(tracing))
-		callOpts.ListAutoProtectionPolicies = append(callOpts.ListAutoProtectionPolicies, gax.WithClientTracing(tracing))
-		callOpts.GetAutoProtectionPolicy = append(callOpts.GetAutoProtectionPolicy, gax.WithClientTracing(tracing))
-		callOpts.UpdateAutoProtectionPolicy = append(callOpts.UpdateAutoProtectionPolicy, gax.WithClientTracing(tracing))
-		callOpts.DeleteAutoProtectionPolicy = append(callOpts.DeleteAutoProtectionPolicy, gax.WithClientTracing(tracing))
-		callOpts.CreateAutoProtectionPolicyBinding = append(callOpts.CreateAutoProtectionPolicyBinding, gax.WithClientTracing(tracing))
-		callOpts.GetAutoProtectionPolicyBinding = append(callOpts.GetAutoProtectionPolicyBinding, gax.WithClientTracing(tracing))
-		callOpts.ListAutoProtectionPolicyBindings = append(callOpts.ListAutoProtectionPolicyBindings, gax.WithClientTracing(tracing))
-		callOpts.ListAppliedAutoProtectionPolicies = append(callOpts.ListAppliedAutoProtectionPolicies, gax.WithClientTracing(tracing))
-		callOpts.InitiateDeleteAutoProtectionPolicyBinding = append(callOpts.InitiateDeleteAutoProtectionPolicyBinding, gax.WithClientTracing(tracing))
-		callOpts.GetBindingMatchingResource = append(callOpts.GetBindingMatchingResource, gax.WithClientTracing(tracing))
-		callOpts.ListBindingMatchingResources = append(callOpts.ListBindingMatchingResources, gax.WithClientTracing(tracing))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientTracing(tracing))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientTracing(tracing))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientTracing(tracing))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientTracing(tracing))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.ListManagementServers = append(client.CallOptions.ListManagementServers, gax.WithClientTracing(tracing))
+		client.CallOptions.GetManagementServer = append(client.CallOptions.GetManagementServer, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateManagementServer = append(client.CallOptions.CreateManagementServer, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteManagementServer = append(client.CallOptions.DeleteManagementServer, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateRestoreTemplate = append(client.CallOptions.CreateRestoreTemplate, gax.WithClientTracing(tracing))
+		client.CallOptions.GetRestoreTemplate = append(client.CallOptions.GetRestoreTemplate, gax.WithClientTracing(tracing))
+		client.CallOptions.ListRestoreTemplates = append(client.CallOptions.ListRestoreTemplates, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateRestoreTemplate = append(client.CallOptions.UpdateRestoreTemplate, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteRestoreTemplate = append(client.CallOptions.DeleteRestoreTemplate, gax.WithClientTracing(tracing))
+		client.CallOptions.RunRestoreTemplate = append(client.CallOptions.RunRestoreTemplate, gax.WithClientTracing(tracing))
+		client.CallOptions.GetRestoreTemplateExecution = append(client.CallOptions.GetRestoreTemplateExecution, gax.WithClientTracing(tracing))
+		client.CallOptions.ListRestoreTemplateExecutions = append(client.CallOptions.ListRestoreTemplateExecutions, gax.WithClientTracing(tracing))
+		client.CallOptions.TriggerRestoreCleanup = append(client.CallOptions.TriggerRestoreCleanup, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateRestoreVerificationPlan = append(client.CallOptions.CreateRestoreVerificationPlan, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateRestoreVerificationPlanAssociation = append(client.CallOptions.CreateRestoreVerificationPlanAssociation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetRestoreVerificationPlanAssociation = append(client.CallOptions.GetRestoreVerificationPlanAssociation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListRestoreVerificationPlanAssociations = append(client.CallOptions.ListRestoreVerificationPlanAssociations, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteRestoreVerificationPlanAssociation = append(client.CallOptions.DeleteRestoreVerificationPlanAssociation, gax.WithClientTracing(tracing))
+		client.CallOptions.TriggerRestoreVerification = append(client.CallOptions.TriggerRestoreVerification, gax.WithClientTracing(tracing))
+		client.CallOptions.GetRestoreVerificationPlan = append(client.CallOptions.GetRestoreVerificationPlan, gax.WithClientTracing(tracing))
+		client.CallOptions.ListRestoreVerificationPlans = append(client.CallOptions.ListRestoreVerificationPlans, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteRestoreVerificationPlan = append(client.CallOptions.DeleteRestoreVerificationPlan, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateBackupVault = append(client.CallOptions.CreateBackupVault, gax.WithClientTracing(tracing))
+		client.CallOptions.ListBackupVaults = append(client.CallOptions.ListBackupVaults, gax.WithClientTracing(tracing))
+		client.CallOptions.FetchUsableBackupVaults = append(client.CallOptions.FetchUsableBackupVaults, gax.WithClientTracing(tracing))
+		client.CallOptions.GetBackupVault = append(client.CallOptions.GetBackupVault, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateBackupVault = append(client.CallOptions.UpdateBackupVault, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteBackupVault = append(client.CallOptions.DeleteBackupVault, gax.WithClientTracing(tracing))
+		client.CallOptions.ListDataSources = append(client.CallOptions.ListDataSources, gax.WithClientTracing(tracing))
+		client.CallOptions.GetDataSource = append(client.CallOptions.GetDataSource, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateDataSource = append(client.CallOptions.UpdateDataSource, gax.WithClientTracing(tracing))
+		client.CallOptions.ListBackups = append(client.CallOptions.ListBackups, gax.WithClientTracing(tracing))
+		client.CallOptions.FetchBackupsForResourceType = append(client.CallOptions.FetchBackupsForResourceType, gax.WithClientTracing(tracing))
+		client.CallOptions.GetBackup = append(client.CallOptions.GetBackup, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateBackup = append(client.CallOptions.UpdateBackup, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteBackup = append(client.CallOptions.DeleteBackup, gax.WithClientTracing(tracing))
+		client.CallOptions.RestoreBackup = append(client.CallOptions.RestoreBackup, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateBackupPlan = append(client.CallOptions.CreateBackupPlan, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateBackupPlan = append(client.CallOptions.UpdateBackupPlan, gax.WithClientTracing(tracing))
+		client.CallOptions.GetBackupPlan = append(client.CallOptions.GetBackupPlan, gax.WithClientTracing(tracing))
+		client.CallOptions.ListBackupPlans = append(client.CallOptions.ListBackupPlans, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteBackupPlan = append(client.CallOptions.DeleteBackupPlan, gax.WithClientTracing(tracing))
+		client.CallOptions.GetBackupPlanRevision = append(client.CallOptions.GetBackupPlanRevision, gax.WithClientTracing(tracing))
+		client.CallOptions.ListBackupPlanRevisions = append(client.CallOptions.ListBackupPlanRevisions, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateBackupPlanAssociation = append(client.CallOptions.CreateBackupPlanAssociation, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateBackupPlanAssociation = append(client.CallOptions.UpdateBackupPlanAssociation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetBackupPlanAssociation = append(client.CallOptions.GetBackupPlanAssociation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListBackupPlanAssociations = append(client.CallOptions.ListBackupPlanAssociations, gax.WithClientTracing(tracing))
+		client.CallOptions.FetchBackupPlanAssociationsForResourceType = append(client.CallOptions.FetchBackupPlanAssociationsForResourceType, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteBackupPlanAssociation = append(client.CallOptions.DeleteBackupPlanAssociation, gax.WithClientTracing(tracing))
+		client.CallOptions.TriggerBackup = append(client.CallOptions.TriggerBackup, gax.WithClientTracing(tracing))
+		client.CallOptions.GetDataSourceReference = append(client.CallOptions.GetDataSourceReference, gax.WithClientTracing(tracing))
+		client.CallOptions.ListDataSourceReferences = append(client.CallOptions.ListDataSourceReferences, gax.WithClientTracing(tracing))
+		client.CallOptions.FetchDataSourceReferencesForResourceType = append(client.CallOptions.FetchDataSourceReferencesForResourceType, gax.WithClientTracing(tracing))
+		client.CallOptions.InitializeService = append(client.CallOptions.InitializeService, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateAutoProtectionPolicy = append(client.CallOptions.CreateAutoProtectionPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.ListAutoProtectionPolicies = append(client.CallOptions.ListAutoProtectionPolicies, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAutoProtectionPolicy = append(client.CallOptions.GetAutoProtectionPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateAutoProtectionPolicy = append(client.CallOptions.UpdateAutoProtectionPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteAutoProtectionPolicy = append(client.CallOptions.DeleteAutoProtectionPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateAutoProtectionPolicyBinding = append(client.CallOptions.CreateAutoProtectionPolicyBinding, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAutoProtectionPolicyBinding = append(client.CallOptions.GetAutoProtectionPolicyBinding, gax.WithClientTracing(tracing))
+		client.CallOptions.ListAutoProtectionPolicyBindings = append(client.CallOptions.ListAutoProtectionPolicyBindings, gax.WithClientTracing(tracing))
+		client.CallOptions.ListAppliedAutoProtectionPolicies = append(client.CallOptions.ListAppliedAutoProtectionPolicies, gax.WithClientTracing(tracing))
+		client.CallOptions.InitiateDeleteAutoProtectionPolicyBinding = append(client.CallOptions.InitiateDeleteAutoProtectionPolicyBinding, gax.WithClientTracing(tracing))
+		client.CallOptions.GetBindingMatchingResource = append(client.CallOptions.GetBindingMatchingResource, gax.WithClientTracing(tracing))
+		client.CallOptions.ListBindingMatchingResources = append(client.CallOptions.ListBindingMatchingResources, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -2319,87 +2323,88 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.ListManagementServers = append(callOpts.ListManagementServers, gax.WithClientLogging(logging))
-		callOpts.GetManagementServer = append(callOpts.GetManagementServer, gax.WithClientLogging(logging))
-		callOpts.CreateManagementServer = append(callOpts.CreateManagementServer, gax.WithClientLogging(logging))
-		callOpts.DeleteManagementServer = append(callOpts.DeleteManagementServer, gax.WithClientLogging(logging))
-		callOpts.CreateRestoreTemplate = append(callOpts.CreateRestoreTemplate, gax.WithClientLogging(logging))
-		callOpts.GetRestoreTemplate = append(callOpts.GetRestoreTemplate, gax.WithClientLogging(logging))
-		callOpts.ListRestoreTemplates = append(callOpts.ListRestoreTemplates, gax.WithClientLogging(logging))
-		callOpts.UpdateRestoreTemplate = append(callOpts.UpdateRestoreTemplate, gax.WithClientLogging(logging))
-		callOpts.DeleteRestoreTemplate = append(callOpts.DeleteRestoreTemplate, gax.WithClientLogging(logging))
-		callOpts.RunRestoreTemplate = append(callOpts.RunRestoreTemplate, gax.WithClientLogging(logging))
-		callOpts.GetRestoreTemplateExecution = append(callOpts.GetRestoreTemplateExecution, gax.WithClientLogging(logging))
-		callOpts.ListRestoreTemplateExecutions = append(callOpts.ListRestoreTemplateExecutions, gax.WithClientLogging(logging))
-		callOpts.TriggerRestoreCleanup = append(callOpts.TriggerRestoreCleanup, gax.WithClientLogging(logging))
-		callOpts.CreateRestoreVerificationPlan = append(callOpts.CreateRestoreVerificationPlan, gax.WithClientLogging(logging))
-		callOpts.CreateRestoreVerificationPlanAssociation = append(callOpts.CreateRestoreVerificationPlanAssociation, gax.WithClientLogging(logging))
-		callOpts.GetRestoreVerificationPlanAssociation = append(callOpts.GetRestoreVerificationPlanAssociation, gax.WithClientLogging(logging))
-		callOpts.ListRestoreVerificationPlanAssociations = append(callOpts.ListRestoreVerificationPlanAssociations, gax.WithClientLogging(logging))
-		callOpts.DeleteRestoreVerificationPlanAssociation = append(callOpts.DeleteRestoreVerificationPlanAssociation, gax.WithClientLogging(logging))
-		callOpts.TriggerRestoreVerification = append(callOpts.TriggerRestoreVerification, gax.WithClientLogging(logging))
-		callOpts.GetRestoreVerificationPlan = append(callOpts.GetRestoreVerificationPlan, gax.WithClientLogging(logging))
-		callOpts.ListRestoreVerificationPlans = append(callOpts.ListRestoreVerificationPlans, gax.WithClientLogging(logging))
-		callOpts.DeleteRestoreVerificationPlan = append(callOpts.DeleteRestoreVerificationPlan, gax.WithClientLogging(logging))
-		callOpts.CreateBackupVault = append(callOpts.CreateBackupVault, gax.WithClientLogging(logging))
-		callOpts.ListBackupVaults = append(callOpts.ListBackupVaults, gax.WithClientLogging(logging))
-		callOpts.FetchUsableBackupVaults = append(callOpts.FetchUsableBackupVaults, gax.WithClientLogging(logging))
-		callOpts.GetBackupVault = append(callOpts.GetBackupVault, gax.WithClientLogging(logging))
-		callOpts.UpdateBackupVault = append(callOpts.UpdateBackupVault, gax.WithClientLogging(logging))
-		callOpts.DeleteBackupVault = append(callOpts.DeleteBackupVault, gax.WithClientLogging(logging))
-		callOpts.ListDataSources = append(callOpts.ListDataSources, gax.WithClientLogging(logging))
-		callOpts.GetDataSource = append(callOpts.GetDataSource, gax.WithClientLogging(logging))
-		callOpts.UpdateDataSource = append(callOpts.UpdateDataSource, gax.WithClientLogging(logging))
-		callOpts.ListBackups = append(callOpts.ListBackups, gax.WithClientLogging(logging))
-		callOpts.FetchBackupsForResourceType = append(callOpts.FetchBackupsForResourceType, gax.WithClientLogging(logging))
-		callOpts.GetBackup = append(callOpts.GetBackup, gax.WithClientLogging(logging))
-		callOpts.UpdateBackup = append(callOpts.UpdateBackup, gax.WithClientLogging(logging))
-		callOpts.DeleteBackup = append(callOpts.DeleteBackup, gax.WithClientLogging(logging))
-		callOpts.RestoreBackup = append(callOpts.RestoreBackup, gax.WithClientLogging(logging))
-		callOpts.CreateBackupPlan = append(callOpts.CreateBackupPlan, gax.WithClientLogging(logging))
-		callOpts.UpdateBackupPlan = append(callOpts.UpdateBackupPlan, gax.WithClientLogging(logging))
-		callOpts.GetBackupPlan = append(callOpts.GetBackupPlan, gax.WithClientLogging(logging))
-		callOpts.ListBackupPlans = append(callOpts.ListBackupPlans, gax.WithClientLogging(logging))
-		callOpts.DeleteBackupPlan = append(callOpts.DeleteBackupPlan, gax.WithClientLogging(logging))
-		callOpts.GetBackupPlanRevision = append(callOpts.GetBackupPlanRevision, gax.WithClientLogging(logging))
-		callOpts.ListBackupPlanRevisions = append(callOpts.ListBackupPlanRevisions, gax.WithClientLogging(logging))
-		callOpts.CreateBackupPlanAssociation = append(callOpts.CreateBackupPlanAssociation, gax.WithClientLogging(logging))
-		callOpts.UpdateBackupPlanAssociation = append(callOpts.UpdateBackupPlanAssociation, gax.WithClientLogging(logging))
-		callOpts.GetBackupPlanAssociation = append(callOpts.GetBackupPlanAssociation, gax.WithClientLogging(logging))
-		callOpts.ListBackupPlanAssociations = append(callOpts.ListBackupPlanAssociations, gax.WithClientLogging(logging))
-		callOpts.FetchBackupPlanAssociationsForResourceType = append(callOpts.FetchBackupPlanAssociationsForResourceType, gax.WithClientLogging(logging))
-		callOpts.DeleteBackupPlanAssociation = append(callOpts.DeleteBackupPlanAssociation, gax.WithClientLogging(logging))
-		callOpts.TriggerBackup = append(callOpts.TriggerBackup, gax.WithClientLogging(logging))
-		callOpts.GetDataSourceReference = append(callOpts.GetDataSourceReference, gax.WithClientLogging(logging))
-		callOpts.ListDataSourceReferences = append(callOpts.ListDataSourceReferences, gax.WithClientLogging(logging))
-		callOpts.FetchDataSourceReferencesForResourceType = append(callOpts.FetchDataSourceReferencesForResourceType, gax.WithClientLogging(logging))
-		callOpts.InitializeService = append(callOpts.InitializeService, gax.WithClientLogging(logging))
-		callOpts.CreateAutoProtectionPolicy = append(callOpts.CreateAutoProtectionPolicy, gax.WithClientLogging(logging))
-		callOpts.ListAutoProtectionPolicies = append(callOpts.ListAutoProtectionPolicies, gax.WithClientLogging(logging))
-		callOpts.GetAutoProtectionPolicy = append(callOpts.GetAutoProtectionPolicy, gax.WithClientLogging(logging))
-		callOpts.UpdateAutoProtectionPolicy = append(callOpts.UpdateAutoProtectionPolicy, gax.WithClientLogging(logging))
-		callOpts.DeleteAutoProtectionPolicy = append(callOpts.DeleteAutoProtectionPolicy, gax.WithClientLogging(logging))
-		callOpts.CreateAutoProtectionPolicyBinding = append(callOpts.CreateAutoProtectionPolicyBinding, gax.WithClientLogging(logging))
-		callOpts.GetAutoProtectionPolicyBinding = append(callOpts.GetAutoProtectionPolicyBinding, gax.WithClientLogging(logging))
-		callOpts.ListAutoProtectionPolicyBindings = append(callOpts.ListAutoProtectionPolicyBindings, gax.WithClientLogging(logging))
-		callOpts.ListAppliedAutoProtectionPolicies = append(callOpts.ListAppliedAutoProtectionPolicies, gax.WithClientLogging(logging))
-		callOpts.InitiateDeleteAutoProtectionPolicyBinding = append(callOpts.InitiateDeleteAutoProtectionPolicyBinding, gax.WithClientLogging(logging))
-		callOpts.GetBindingMatchingResource = append(callOpts.GetBindingMatchingResource, gax.WithClientLogging(logging))
-		callOpts.ListBindingMatchingResources = append(callOpts.ListBindingMatchingResources, gax.WithClientLogging(logging))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientLogging(logging))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientLogging(logging))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientLogging(logging))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientLogging(logging))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
+		client.CallOptions.ListManagementServers = append(client.CallOptions.ListManagementServers, gax.WithClientLogging(logging))
+		client.CallOptions.GetManagementServer = append(client.CallOptions.GetManagementServer, gax.WithClientLogging(logging))
+		client.CallOptions.CreateManagementServer = append(client.CallOptions.CreateManagementServer, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteManagementServer = append(client.CallOptions.DeleteManagementServer, gax.WithClientLogging(logging))
+		client.CallOptions.CreateRestoreTemplate = append(client.CallOptions.CreateRestoreTemplate, gax.WithClientLogging(logging))
+		client.CallOptions.GetRestoreTemplate = append(client.CallOptions.GetRestoreTemplate, gax.WithClientLogging(logging))
+		client.CallOptions.ListRestoreTemplates = append(client.CallOptions.ListRestoreTemplates, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateRestoreTemplate = append(client.CallOptions.UpdateRestoreTemplate, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteRestoreTemplate = append(client.CallOptions.DeleteRestoreTemplate, gax.WithClientLogging(logging))
+		client.CallOptions.RunRestoreTemplate = append(client.CallOptions.RunRestoreTemplate, gax.WithClientLogging(logging))
+		client.CallOptions.GetRestoreTemplateExecution = append(client.CallOptions.GetRestoreTemplateExecution, gax.WithClientLogging(logging))
+		client.CallOptions.ListRestoreTemplateExecutions = append(client.CallOptions.ListRestoreTemplateExecutions, gax.WithClientLogging(logging))
+		client.CallOptions.TriggerRestoreCleanup = append(client.CallOptions.TriggerRestoreCleanup, gax.WithClientLogging(logging))
+		client.CallOptions.CreateRestoreVerificationPlan = append(client.CallOptions.CreateRestoreVerificationPlan, gax.WithClientLogging(logging))
+		client.CallOptions.CreateRestoreVerificationPlanAssociation = append(client.CallOptions.CreateRestoreVerificationPlanAssociation, gax.WithClientLogging(logging))
+		client.CallOptions.GetRestoreVerificationPlanAssociation = append(client.CallOptions.GetRestoreVerificationPlanAssociation, gax.WithClientLogging(logging))
+		client.CallOptions.ListRestoreVerificationPlanAssociations = append(client.CallOptions.ListRestoreVerificationPlanAssociations, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteRestoreVerificationPlanAssociation = append(client.CallOptions.DeleteRestoreVerificationPlanAssociation, gax.WithClientLogging(logging))
+		client.CallOptions.TriggerRestoreVerification = append(client.CallOptions.TriggerRestoreVerification, gax.WithClientLogging(logging))
+		client.CallOptions.GetRestoreVerificationPlan = append(client.CallOptions.GetRestoreVerificationPlan, gax.WithClientLogging(logging))
+		client.CallOptions.ListRestoreVerificationPlans = append(client.CallOptions.ListRestoreVerificationPlans, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteRestoreVerificationPlan = append(client.CallOptions.DeleteRestoreVerificationPlan, gax.WithClientLogging(logging))
+		client.CallOptions.CreateBackupVault = append(client.CallOptions.CreateBackupVault, gax.WithClientLogging(logging))
+		client.CallOptions.ListBackupVaults = append(client.CallOptions.ListBackupVaults, gax.WithClientLogging(logging))
+		client.CallOptions.FetchUsableBackupVaults = append(client.CallOptions.FetchUsableBackupVaults, gax.WithClientLogging(logging))
+		client.CallOptions.GetBackupVault = append(client.CallOptions.GetBackupVault, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateBackupVault = append(client.CallOptions.UpdateBackupVault, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteBackupVault = append(client.CallOptions.DeleteBackupVault, gax.WithClientLogging(logging))
+		client.CallOptions.ListDataSources = append(client.CallOptions.ListDataSources, gax.WithClientLogging(logging))
+		client.CallOptions.GetDataSource = append(client.CallOptions.GetDataSource, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateDataSource = append(client.CallOptions.UpdateDataSource, gax.WithClientLogging(logging))
+		client.CallOptions.ListBackups = append(client.CallOptions.ListBackups, gax.WithClientLogging(logging))
+		client.CallOptions.FetchBackupsForResourceType = append(client.CallOptions.FetchBackupsForResourceType, gax.WithClientLogging(logging))
+		client.CallOptions.GetBackup = append(client.CallOptions.GetBackup, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateBackup = append(client.CallOptions.UpdateBackup, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteBackup = append(client.CallOptions.DeleteBackup, gax.WithClientLogging(logging))
+		client.CallOptions.RestoreBackup = append(client.CallOptions.RestoreBackup, gax.WithClientLogging(logging))
+		client.CallOptions.CreateBackupPlan = append(client.CallOptions.CreateBackupPlan, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateBackupPlan = append(client.CallOptions.UpdateBackupPlan, gax.WithClientLogging(logging))
+		client.CallOptions.GetBackupPlan = append(client.CallOptions.GetBackupPlan, gax.WithClientLogging(logging))
+		client.CallOptions.ListBackupPlans = append(client.CallOptions.ListBackupPlans, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteBackupPlan = append(client.CallOptions.DeleteBackupPlan, gax.WithClientLogging(logging))
+		client.CallOptions.GetBackupPlanRevision = append(client.CallOptions.GetBackupPlanRevision, gax.WithClientLogging(logging))
+		client.CallOptions.ListBackupPlanRevisions = append(client.CallOptions.ListBackupPlanRevisions, gax.WithClientLogging(logging))
+		client.CallOptions.CreateBackupPlanAssociation = append(client.CallOptions.CreateBackupPlanAssociation, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateBackupPlanAssociation = append(client.CallOptions.UpdateBackupPlanAssociation, gax.WithClientLogging(logging))
+		client.CallOptions.GetBackupPlanAssociation = append(client.CallOptions.GetBackupPlanAssociation, gax.WithClientLogging(logging))
+		client.CallOptions.ListBackupPlanAssociations = append(client.CallOptions.ListBackupPlanAssociations, gax.WithClientLogging(logging))
+		client.CallOptions.FetchBackupPlanAssociationsForResourceType = append(client.CallOptions.FetchBackupPlanAssociationsForResourceType, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteBackupPlanAssociation = append(client.CallOptions.DeleteBackupPlanAssociation, gax.WithClientLogging(logging))
+		client.CallOptions.TriggerBackup = append(client.CallOptions.TriggerBackup, gax.WithClientLogging(logging))
+		client.CallOptions.GetDataSourceReference = append(client.CallOptions.GetDataSourceReference, gax.WithClientLogging(logging))
+		client.CallOptions.ListDataSourceReferences = append(client.CallOptions.ListDataSourceReferences, gax.WithClientLogging(logging))
+		client.CallOptions.FetchDataSourceReferencesForResourceType = append(client.CallOptions.FetchDataSourceReferencesForResourceType, gax.WithClientLogging(logging))
+		client.CallOptions.InitializeService = append(client.CallOptions.InitializeService, gax.WithClientLogging(logging))
+		client.CallOptions.CreateAutoProtectionPolicy = append(client.CallOptions.CreateAutoProtectionPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.ListAutoProtectionPolicies = append(client.CallOptions.ListAutoProtectionPolicies, gax.WithClientLogging(logging))
+		client.CallOptions.GetAutoProtectionPolicy = append(client.CallOptions.GetAutoProtectionPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateAutoProtectionPolicy = append(client.CallOptions.UpdateAutoProtectionPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteAutoProtectionPolicy = append(client.CallOptions.DeleteAutoProtectionPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.CreateAutoProtectionPolicyBinding = append(client.CallOptions.CreateAutoProtectionPolicyBinding, gax.WithClientLogging(logging))
+		client.CallOptions.GetAutoProtectionPolicyBinding = append(client.CallOptions.GetAutoProtectionPolicyBinding, gax.WithClientLogging(logging))
+		client.CallOptions.ListAutoProtectionPolicyBindings = append(client.CallOptions.ListAutoProtectionPolicyBindings, gax.WithClientLogging(logging))
+		client.CallOptions.ListAppliedAutoProtectionPolicies = append(client.CallOptions.ListAppliedAutoProtectionPolicies, gax.WithClientLogging(logging))
+		client.CallOptions.InitiateDeleteAutoProtectionPolicyBinding = append(client.CallOptions.InitiateDeleteAutoProtectionPolicyBinding, gax.WithClientLogging(logging))
+		client.CallOptions.GetBindingMatchingResource = append(client.CallOptions.GetBindingMatchingResource, gax.WithClientLogging(logging))
+		client.CallOptions.ListBindingMatchingResources = append(client.CallOptions.ListBindingMatchingResources, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -2407,7 +2412,8 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 	}
 	c.LROClient = &opClient
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRESTClientOptions() []option.ClientOption {
@@ -4845,6 +4851,11 @@ func (c *gRPCClient) ListOperations(ctx context.Context, req *longrunningpb.List
 
 // ListManagementServers lists ManagementServers in a given project and location.
 func (c *restClient) ListManagementServers(ctx context.Context, req *backupdrpb.ListManagementServersRequest, opts ...gax.CallOption) *ManagementServerIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.backupdr.v1beta.BackupDR/ListManagementServers")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*}/managementServers")
+	}
+	opts = append((*c.CallOptions).ListManagementServers[0:len((*c.CallOptions).ListManagementServers):len((*c.CallOptions).ListManagementServers)], opts...)
 	it := &ManagementServerIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -4887,7 +4898,10 @@ func (c *restClient) ListManagementServers(ctx context.Context, req *backupdrpb.
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -4897,6 +4911,7 @@ func (c *restClient) ListManagementServers(ctx context.Context, req *backupdrpb.
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListManagementServers")
@@ -5030,6 +5045,7 @@ func (c *restClient) CreateManagementServer(ctx context.Context, req *backupdrpb
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.backupdr.v1beta.BackupDR/CreateManagementServer")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*}/managementServers")
 	}
+	opts = append((*c.CallOptions).CreateManagementServer[0:len((*c.CallOptions).CreateManagementServer):len((*c.CallOptions).CreateManagementServer)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -5099,6 +5115,7 @@ func (c *restClient) DeleteManagementServer(ctx context.Context, req *backupdrpb
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.backupdr.v1beta.BackupDR/DeleteManagementServer")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/managementServers/*}")
 	}
+	opts = append((*c.CallOptions).DeleteManagementServer[0:len((*c.CallOptions).DeleteManagementServer):len((*c.CallOptions).DeleteManagementServer)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -5176,6 +5193,7 @@ func (c *restClient) CreateRestoreTemplate(ctx context.Context, req *backupdrpb.
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.backupdr.v1beta.BackupDR/CreateRestoreTemplate")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*}/restoreTemplates")
 	}
+	opts = append((*c.CallOptions).CreateRestoreTemplate[0:len((*c.CallOptions).CreateRestoreTemplate):len((*c.CallOptions).CreateRestoreTemplate)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -5275,6 +5293,11 @@ func (c *restClient) GetRestoreTemplate(ctx context.Context, req *backupdrpb.Get
 
 // ListRestoreTemplates lists RestoreTemplates in a given project and location.
 func (c *restClient) ListRestoreTemplates(ctx context.Context, req *backupdrpb.ListRestoreTemplatesRequest, opts ...gax.CallOption) *RestoreTemplateIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.backupdr.v1beta.BackupDR/ListRestoreTemplates")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*}/restoreTemplates")
+	}
+	opts = append((*c.CallOptions).ListRestoreTemplates[0:len((*c.CallOptions).ListRestoreTemplates):len((*c.CallOptions).ListRestoreTemplates)], opts...)
 	it := &RestoreTemplateIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -5317,7 +5340,10 @@ func (c *restClient) ListRestoreTemplates(ctx context.Context, req *backupdrpb.L
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -5327,6 +5353,7 @@ func (c *restClient) ListRestoreTemplates(ctx context.Context, req *backupdrpb.L
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListRestoreTemplates")
@@ -5410,6 +5437,7 @@ func (c *restClient) UpdateRestoreTemplate(ctx context.Context, req *backupdrpb.
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.backupdr.v1beta.BackupDR/UpdateRestoreTemplate")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{restore_template.name=projects/*/locations/*/restoreTemplates/*}")
 	}
+	opts = append((*c.CallOptions).UpdateRestoreTemplate[0:len((*c.CallOptions).UpdateRestoreTemplate):len((*c.CallOptions).UpdateRestoreTemplate)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -5482,6 +5510,7 @@ func (c *restClient) DeleteRestoreTemplate(ctx context.Context, req *backupdrpb.
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.backupdr.v1beta.BackupDR/DeleteRestoreTemplate")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/restoreTemplates/*}")
 	}
+	opts = append((*c.CallOptions).DeleteRestoreTemplate[0:len((*c.CallOptions).DeleteRestoreTemplate):len((*c.CallOptions).DeleteRestoreTemplate)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -5554,6 +5583,7 @@ func (c *restClient) RunRestoreTemplate(ctx context.Context, req *backupdrpb.Run
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.backupdr.v1beta.BackupDR/RunRestoreTemplate")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/restoreTemplates/*}:run")
 	}
+	opts = append((*c.CallOptions).RunRestoreTemplate[0:len((*c.CallOptions).RunRestoreTemplate):len((*c.CallOptions).RunRestoreTemplate)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -5654,6 +5684,11 @@ func (c *restClient) GetRestoreTemplateExecution(ctx context.Context, req *backu
 // ListRestoreTemplateExecutions lists RestoreTemplateExecutions in a given project, location and restore
 // template.
 func (c *restClient) ListRestoreTemplateExecutions(ctx context.Context, req *backupdrpb.ListRestoreTemplateExecutionsRequest, opts ...gax.CallOption) *RestoreTemplateExecutionIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.backupdr.v1beta.BackupDR/ListRestoreTemplateExecutions")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*/restoreTemplates/*}/executions")
+	}
+	opts = append((*c.CallOptions).ListRestoreTemplateExecutions[0:len((*c.CallOptions).ListRestoreTemplateExecutions):len((*c.CallOptions).ListRestoreTemplateExecutions)], opts...)
 	it := &RestoreTemplateExecutionIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -5696,7 +5731,10 @@ func (c *restClient) ListRestoreTemplateExecutions(ctx context.Context, req *bac
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -5706,6 +5744,7 @@ func (c *restClient) ListRestoreTemplateExecutions(ctx context.Context, req *bac
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListRestoreTemplateExecutions")
@@ -5775,6 +5814,7 @@ func (c *restClient) TriggerRestoreCleanup(ctx context.Context, req *backupdrpb.
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.backupdr.v1beta.BackupDR/TriggerRestoreCleanup")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/restoreTemplates/*/executions/*}:triggerRestoreCleanup")
 	}
+	opts = append((*c.CallOptions).TriggerRestoreCleanup[0:len((*c.CallOptions).TriggerRestoreCleanup):len((*c.CallOptions).TriggerRestoreCleanup)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -5852,6 +5892,7 @@ func (c *restClient) CreateRestoreVerificationPlan(ctx context.Context, req *bac
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.backupdr.v1beta.BackupDR/CreateRestoreVerificationPlan")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*}/restoreVerificationPlans")
 	}
+	opts = append((*c.CallOptions).CreateRestoreVerificationPlan[0:len((*c.CallOptions).CreateRestoreVerificationPlan):len((*c.CallOptions).CreateRestoreVerificationPlan)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -5930,6 +5971,7 @@ func (c *restClient) CreateRestoreVerificationPlanAssociation(ctx context.Contex
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.backupdr.v1beta.BackupDR/CreateRestoreVerificationPlanAssociation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*/restoreVerificationPlans/*}/associations")
 	}
+	opts = append((*c.CallOptions).CreateRestoreVerificationPlanAssociation[0:len((*c.CallOptions).CreateRestoreVerificationPlanAssociation):len((*c.CallOptions).CreateRestoreVerificationPlanAssociation)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -6031,6 +6073,11 @@ func (c *restClient) GetRestoreVerificationPlanAssociation(ctx context.Context, 
 // ListRestoreVerificationPlanAssociations lists RestoreVerificationPlanAssociations in a given
 // RestoreVerificationPlan.
 func (c *restClient) ListRestoreVerificationPlanAssociations(ctx context.Context, req *backupdrpb.ListRestoreVerificationPlanAssociationsRequest, opts ...gax.CallOption) *RestoreVerificationPlanAssociationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.backupdr.v1beta.BackupDR/ListRestoreVerificationPlanAssociations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*/restoreVerificationPlans/*}/associations")
+	}
+	opts = append((*c.CallOptions).ListRestoreVerificationPlanAssociations[0:len((*c.CallOptions).ListRestoreVerificationPlanAssociations):len((*c.CallOptions).ListRestoreVerificationPlanAssociations)], opts...)
 	it := &RestoreVerificationPlanAssociationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -6073,7 +6120,10 @@ func (c *restClient) ListRestoreVerificationPlanAssociations(ctx context.Context
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -6083,6 +6133,7 @@ func (c *restClient) ListRestoreVerificationPlanAssociations(ctx context.Context
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListRestoreVerificationPlanAssociations")
@@ -6150,6 +6201,7 @@ func (c *restClient) DeleteRestoreVerificationPlanAssociation(ctx context.Contex
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.backupdr.v1beta.BackupDR/DeleteRestoreVerificationPlanAssociation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/restoreVerificationPlans/*/associations/*}")
 	}
+	opts = append((*c.CallOptions).DeleteRestoreVerificationPlanAssociation[0:len((*c.CallOptions).DeleteRestoreVerificationPlanAssociation):len((*c.CallOptions).DeleteRestoreVerificationPlanAssociation)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -6223,6 +6275,7 @@ func (c *restClient) TriggerRestoreVerification(ctx context.Context, req *backup
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.backupdr.v1beta.BackupDR/TriggerRestoreVerification")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/restoreVerificationPlans/*/associations/*}:triggerRestoreVerification")
 	}
+	opts = append((*c.CallOptions).TriggerRestoreVerification[0:len((*c.CallOptions).TriggerRestoreVerification):len((*c.CallOptions).TriggerRestoreVerification)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -6323,6 +6376,11 @@ func (c *restClient) GetRestoreVerificationPlan(ctx context.Context, req *backup
 
 // ListRestoreVerificationPlans lists RestoreVerificationPlans in a given project and location.
 func (c *restClient) ListRestoreVerificationPlans(ctx context.Context, req *backupdrpb.ListRestoreVerificationPlansRequest, opts ...gax.CallOption) *RestoreVerificationPlanIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.backupdr.v1beta.BackupDR/ListRestoreVerificationPlans")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*}/restoreVerificationPlans")
+	}
+	opts = append((*c.CallOptions).ListRestoreVerificationPlans[0:len((*c.CallOptions).ListRestoreVerificationPlans):len((*c.CallOptions).ListRestoreVerificationPlans)], opts...)
 	it := &RestoreVerificationPlanIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -6365,7 +6423,10 @@ func (c *restClient) ListRestoreVerificationPlans(ctx context.Context, req *back
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -6375,6 +6436,7 @@ func (c *restClient) ListRestoreVerificationPlans(ctx context.Context, req *back
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListRestoreVerificationPlans")
@@ -6446,6 +6508,7 @@ func (c *restClient) DeleteRestoreVerificationPlan(ctx context.Context, req *bac
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.backupdr.v1beta.BackupDR/DeleteRestoreVerificationPlan")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/restoreVerificationPlans/*}")
 	}
+	opts = append((*c.CallOptions).DeleteRestoreVerificationPlan[0:len((*c.CallOptions).DeleteRestoreVerificationPlan):len((*c.CallOptions).DeleteRestoreVerificationPlan)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -6526,6 +6589,7 @@ func (c *restClient) CreateBackupVault(ctx context.Context, req *backupdrpb.Crea
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.backupdr.v1beta.BackupDR/CreateBackupVault")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*}/backupVaults")
 	}
+	opts = append((*c.CallOptions).CreateBackupVault[0:len((*c.CallOptions).CreateBackupVault):len((*c.CallOptions).CreateBackupVault)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -6566,6 +6630,11 @@ func (c *restClient) CreateBackupVault(ctx context.Context, req *backupdrpb.Crea
 
 // ListBackupVaults lists BackupVaults in a given project and location.
 func (c *restClient) ListBackupVaults(ctx context.Context, req *backupdrpb.ListBackupVaultsRequest, opts ...gax.CallOption) *BackupVaultIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.backupdr.v1beta.BackupDR/ListBackupVaults")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*}/backupVaults")
+	}
+	opts = append((*c.CallOptions).ListBackupVaults[0:len((*c.CallOptions).ListBackupVaults):len((*c.CallOptions).ListBackupVaults)], opts...)
 	it := &BackupVaultIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -6605,13 +6674,16 @@ func (c *restClient) ListBackupVaults(ctx context.Context, req *backupdrpb.ListB
 			params.Add("pageToken", fmt.Sprintf("%v", req.GetPageToken()))
 		}
 		if req.GetView() != 0 {
-			params.Add("view", fmt.Sprintf("%v", req.GetView()))
+			params.Add("view", fmt.Sprintf("%v", int32(req.GetView())))
 		}
 
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -6621,6 +6693,7 @@ func (c *restClient) ListBackupVaults(ctx context.Context, req *backupdrpb.ListB
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListBackupVaults")
@@ -6660,6 +6733,11 @@ func (c *restClient) ListBackupVaults(ctx context.Context, req *backupdrpb.ListB
 // location. Usable BackupVault are the ones that user has
 // backupdr.backupVaults.get permission.
 func (c *restClient) FetchUsableBackupVaults(ctx context.Context, req *backupdrpb.FetchUsableBackupVaultsRequest, opts ...gax.CallOption) *BackupVaultIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.backupdr.v1beta.BackupDR/FetchUsableBackupVaults")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*}/backupVaults:fetchUsable")
+	}
+	opts = append((*c.CallOptions).FetchUsableBackupVaults[0:len((*c.CallOptions).FetchUsableBackupVaults):len((*c.CallOptions).FetchUsableBackupVaults)], opts...)
 	it := &BackupVaultIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -6702,7 +6780,10 @@ func (c *restClient) FetchUsableBackupVaults(ctx context.Context, req *backupdrp
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -6712,6 +6793,7 @@ func (c *restClient) FetchUsableBackupVaults(ctx context.Context, req *backupdrp
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "FetchUsableBackupVaults")
@@ -6763,7 +6845,7 @@ func (c *restClient) GetBackupVault(ctx context.Context, req *backupdrpb.GetBack
 	params := url.Values{}
 	params.Add("$alt", "json;enum-encoding=int")
 	if req.GetView() != 0 {
-		params.Add("view", fmt.Sprintf("%v", req.GetView()))
+		params.Add("view", fmt.Sprintf("%v", int32(req.GetView())))
 	}
 
 	baseUrl.RawQuery = params.Encode()
@@ -6863,6 +6945,7 @@ func (c *restClient) UpdateBackupVault(ctx context.Context, req *backupdrpb.Upda
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.backupdr.v1beta.BackupDR/UpdateBackupVault")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{backup_vault.name=projects/*/locations/*/backupVaults/*}")
 	}
+	opts = append((*c.CallOptions).UpdateBackupVault[0:len((*c.CallOptions).UpdateBackupVault):len((*c.CallOptions).UpdateBackupVault)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -6947,6 +7030,7 @@ func (c *restClient) DeleteBackupVault(ctx context.Context, req *backupdrpb.Dele
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.backupdr.v1beta.BackupDR/DeleteBackupVault")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/backupVaults/*}")
 	}
+	opts = append((*c.CallOptions).DeleteBackupVault[0:len((*c.CallOptions).DeleteBackupVault):len((*c.CallOptions).DeleteBackupVault)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -6987,6 +7071,11 @@ func (c *restClient) DeleteBackupVault(ctx context.Context, req *backupdrpb.Dele
 
 // ListDataSources lists DataSources in a given project and location.
 func (c *restClient) ListDataSources(ctx context.Context, req *backupdrpb.ListDataSourcesRequest, opts ...gax.CallOption) *DataSourceIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.backupdr.v1beta.BackupDR/ListDataSources")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*/backupVaults/*}/dataSources")
+	}
+	opts = append((*c.CallOptions).ListDataSources[0:len((*c.CallOptions).ListDataSources):len((*c.CallOptions).ListDataSources)], opts...)
 	it := &DataSourceIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -7029,7 +7118,10 @@ func (c *restClient) ListDataSources(ctx context.Context, req *backupdrpb.ListDa
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -7039,6 +7131,7 @@ func (c *restClient) ListDataSources(ctx context.Context, req *backupdrpb.ListDa
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListDataSources")
@@ -7181,6 +7274,7 @@ func (c *restClient) UpdateDataSource(ctx context.Context, req *backupdrpb.Updat
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.backupdr.v1beta.BackupDR/UpdateDataSource")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{data_source.name=projects/*/locations/*/backupVaults/*/dataSources/*}")
 	}
+	opts = append((*c.CallOptions).UpdateDataSource[0:len((*c.CallOptions).UpdateDataSource):len((*c.CallOptions).UpdateDataSource)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -7221,6 +7315,11 @@ func (c *restClient) UpdateDataSource(ctx context.Context, req *backupdrpb.Updat
 
 // ListBackups lists Backups in a given project and location.
 func (c *restClient) ListBackups(ctx context.Context, req *backupdrpb.ListBackupsRequest, opts ...gax.CallOption) *BackupIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.backupdr.v1beta.BackupDR/ListBackups")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*/backupVaults/*/dataSources/*}/backups")
+	}
+	opts = append((*c.CallOptions).ListBackups[0:len((*c.CallOptions).ListBackups):len((*c.CallOptions).ListBackups)], opts...)
 	it := &BackupIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -7260,13 +7359,16 @@ func (c *restClient) ListBackups(ctx context.Context, req *backupdrpb.ListBackup
 			params.Add("pageToken", fmt.Sprintf("%v", req.GetPageToken()))
 		}
 		if req.GetView() != 0 {
-			params.Add("view", fmt.Sprintf("%v", req.GetView()))
+			params.Add("view", fmt.Sprintf("%v", int32(req.GetView())))
 		}
 
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -7276,6 +7378,7 @@ func (c *restClient) ListBackups(ctx context.Context, req *backupdrpb.ListBackup
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListBackups")
@@ -7313,6 +7416,11 @@ func (c *restClient) ListBackups(ctx context.Context, req *backupdrpb.ListBackup
 
 // FetchBackupsForResourceType fetch Backups for a given resource type.
 func (c *restClient) FetchBackupsForResourceType(ctx context.Context, req *backupdrpb.FetchBackupsForResourceTypeRequest, opts ...gax.CallOption) *BackupIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.backupdr.v1beta.BackupDR/FetchBackupsForResourceType")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*/backupVaults/*/dataSources/*}/backups:fetchForResourceType")
+	}
+	opts = append((*c.CallOptions).FetchBackupsForResourceType[0:len((*c.CallOptions).FetchBackupsForResourceType):len((*c.CallOptions).FetchBackupsForResourceType)], opts...)
 	it := &BackupIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -7353,13 +7461,16 @@ func (c *restClient) FetchBackupsForResourceType(ctx context.Context, req *backu
 		}
 		params.Add("resourceType", fmt.Sprintf("%v", req.GetResourceType()))
 		if req.GetView() != 0 {
-			params.Add("view", fmt.Sprintf("%v", req.GetView()))
+			params.Add("view", fmt.Sprintf("%v", int32(req.GetView())))
 		}
 
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -7369,6 +7480,7 @@ func (c *restClient) FetchBackupsForResourceType(ctx context.Context, req *backu
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "FetchBackupsForResourceType")
@@ -7420,7 +7532,7 @@ func (c *restClient) GetBackup(ctx context.Context, req *backupdrpb.GetBackupReq
 	params := url.Values{}
 	params.Add("$alt", "json;enum-encoding=int")
 	if req.GetView() != 0 {
-		params.Add("view", fmt.Sprintf("%v", req.GetView()))
+		params.Add("view", fmt.Sprintf("%v", int32(req.GetView())))
 	}
 
 	baseUrl.RawQuery = params.Encode()
@@ -7511,6 +7623,7 @@ func (c *restClient) UpdateBackup(ctx context.Context, req *backupdrpb.UpdateBac
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.backupdr.v1beta.BackupDR/UpdateBackup")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{backup.name=projects/*/locations/*/backupVaults/*/dataSources/*/backups/*}")
 	}
+	opts = append((*c.CallOptions).UpdateBackup[0:len((*c.CallOptions).UpdateBackup):len((*c.CallOptions).UpdateBackup)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -7580,6 +7693,7 @@ func (c *restClient) DeleteBackup(ctx context.Context, req *backupdrpb.DeleteBac
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.backupdr.v1beta.BackupDR/DeleteBackup")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/backupVaults/*/dataSources/*/backups/*}")
 	}
+	opts = append((*c.CallOptions).DeleteBackup[0:len((*c.CallOptions).DeleteBackup):len((*c.CallOptions).DeleteBackup)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -7652,6 +7766,7 @@ func (c *restClient) RestoreBackup(ctx context.Context, req *backupdrpb.RestoreB
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.backupdr.v1beta.BackupDR/RestoreBackup")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/backupVaults/*/dataSources/*/backups/*}:restore")
 	}
+	opts = append((*c.CallOptions).RestoreBackup[0:len((*c.CallOptions).RestoreBackup):len((*c.CallOptions).RestoreBackup)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -7729,6 +7844,7 @@ func (c *restClient) CreateBackupPlan(ctx context.Context, req *backupdrpb.Creat
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.backupdr.v1beta.BackupDR/CreateBackupPlan")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*}/backupPlans")
 	}
+	opts = append((*c.CallOptions).CreateBackupPlan[0:len((*c.CallOptions).CreateBackupPlan):len((*c.CallOptions).CreateBackupPlan)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -7812,6 +7928,7 @@ func (c *restClient) UpdateBackupPlan(ctx context.Context, req *backupdrpb.Updat
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.backupdr.v1beta.BackupDR/UpdateBackupPlan")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{backup_plan.name=projects/*/locations/*/backupPlans/*}")
 	}
+	opts = append((*c.CallOptions).UpdateBackupPlan[0:len((*c.CallOptions).UpdateBackupPlan):len((*c.CallOptions).UpdateBackupPlan)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -7911,6 +8028,11 @@ func (c *restClient) GetBackupPlan(ctx context.Context, req *backupdrpb.GetBacku
 
 // ListBackupPlans lists BackupPlans in a given project and location.
 func (c *restClient) ListBackupPlans(ctx context.Context, req *backupdrpb.ListBackupPlansRequest, opts ...gax.CallOption) *BackupPlanIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.backupdr.v1beta.BackupDR/ListBackupPlans")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*}/backupPlans")
+	}
+	opts = append((*c.CallOptions).ListBackupPlans[0:len((*c.CallOptions).ListBackupPlans):len((*c.CallOptions).ListBackupPlans)], opts...)
 	it := &BackupPlanIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -7953,7 +8075,10 @@ func (c *restClient) ListBackupPlans(ctx context.Context, req *backupdrpb.ListBa
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -7963,6 +8088,7 @@ func (c *restClient) ListBackupPlans(ctx context.Context, req *backupdrpb.ListBa
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListBackupPlans")
@@ -8029,6 +8155,7 @@ func (c *restClient) DeleteBackupPlan(ctx context.Context, req *backupdrpb.Delet
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.backupdr.v1beta.BackupDR/DeleteBackupPlan")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/backupPlans/*}")
 	}
+	opts = append((*c.CallOptions).DeleteBackupPlan[0:len((*c.CallOptions).DeleteBackupPlan):len((*c.CallOptions).DeleteBackupPlan)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -8128,6 +8255,11 @@ func (c *restClient) GetBackupPlanRevision(ctx context.Context, req *backupdrpb.
 
 // ListBackupPlanRevisions lists BackupPlanRevisions in a given project and location.
 func (c *restClient) ListBackupPlanRevisions(ctx context.Context, req *backupdrpb.ListBackupPlanRevisionsRequest, opts ...gax.CallOption) *BackupPlanRevisionIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.backupdr.v1beta.BackupDR/ListBackupPlanRevisions")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*/backupPlans/*}/revisions")
+	}
+	opts = append((*c.CallOptions).ListBackupPlanRevisions[0:len((*c.CallOptions).ListBackupPlanRevisions):len((*c.CallOptions).ListBackupPlanRevisions)], opts...)
 	it := &BackupPlanRevisionIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -8164,7 +8296,10 @@ func (c *restClient) ListBackupPlanRevisions(ctx context.Context, req *backupdrp
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -8174,6 +8309,7 @@ func (c *restClient) ListBackupPlanRevisions(ctx context.Context, req *backupdrp
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListBackupPlanRevisions")
@@ -8248,6 +8384,7 @@ func (c *restClient) CreateBackupPlanAssociation(ctx context.Context, req *backu
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.backupdr.v1beta.BackupDR/CreateBackupPlanAssociation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*}/backupPlanAssociations")
 	}
+	opts = append((*c.CallOptions).CreateBackupPlanAssociation[0:len((*c.CallOptions).CreateBackupPlanAssociation):len((*c.CallOptions).CreateBackupPlanAssociation)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -8331,6 +8468,7 @@ func (c *restClient) UpdateBackupPlanAssociation(ctx context.Context, req *backu
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.backupdr.v1beta.BackupDR/UpdateBackupPlanAssociation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{backup_plan_association.name=projects/*/locations/*/backupPlanAssociations/*}")
 	}
+	opts = append((*c.CallOptions).UpdateBackupPlanAssociation[0:len((*c.CallOptions).UpdateBackupPlanAssociation):len((*c.CallOptions).UpdateBackupPlanAssociation)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -8430,6 +8568,11 @@ func (c *restClient) GetBackupPlanAssociation(ctx context.Context, req *backupdr
 
 // ListBackupPlanAssociations lists BackupPlanAssociations in a given project and location.
 func (c *restClient) ListBackupPlanAssociations(ctx context.Context, req *backupdrpb.ListBackupPlanAssociationsRequest, opts ...gax.CallOption) *BackupPlanAssociationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.backupdr.v1beta.BackupDR/ListBackupPlanAssociations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*}/backupPlanAssociations")
+	}
+	opts = append((*c.CallOptions).ListBackupPlanAssociations[0:len((*c.CallOptions).ListBackupPlanAssociations):len((*c.CallOptions).ListBackupPlanAssociations)], opts...)
 	it := &BackupPlanAssociationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -8469,7 +8612,10 @@ func (c *restClient) ListBackupPlanAssociations(ctx context.Context, req *backup
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -8479,6 +8625,7 @@ func (c *restClient) ListBackupPlanAssociations(ctx context.Context, req *backup
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListBackupPlanAssociations")
@@ -8516,6 +8663,11 @@ func (c *restClient) ListBackupPlanAssociations(ctx context.Context, req *backup
 
 // FetchBackupPlanAssociationsForResourceType list BackupPlanAssociations for a given resource type.
 func (c *restClient) FetchBackupPlanAssociationsForResourceType(ctx context.Context, req *backupdrpb.FetchBackupPlanAssociationsForResourceTypeRequest, opts ...gax.CallOption) *BackupPlanAssociationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.backupdr.v1beta.BackupDR/FetchBackupPlanAssociationsForResourceType")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*}/backupPlanAssociations:fetchForResourceType")
+	}
+	opts = append((*c.CallOptions).FetchBackupPlanAssociationsForResourceType[0:len((*c.CallOptions).FetchBackupPlanAssociationsForResourceType):len((*c.CallOptions).FetchBackupPlanAssociationsForResourceType)], opts...)
 	it := &BackupPlanAssociationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -8559,7 +8711,10 @@ func (c *restClient) FetchBackupPlanAssociationsForResourceType(ctx context.Cont
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -8569,6 +8724,7 @@ func (c *restClient) FetchBackupPlanAssociationsForResourceType(ctx context.Cont
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "FetchBackupPlanAssociationsForResourceType")
@@ -8638,6 +8794,7 @@ func (c *restClient) DeleteBackupPlanAssociation(ctx context.Context, req *backu
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.backupdr.v1beta.BackupDR/DeleteBackupPlanAssociation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/backupPlanAssociations/*}")
 	}
+	opts = append((*c.CallOptions).DeleteBackupPlanAssociation[0:len((*c.CallOptions).DeleteBackupPlanAssociation):len((*c.CallOptions).DeleteBackupPlanAssociation)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -8710,6 +8867,7 @@ func (c *restClient) TriggerBackup(ctx context.Context, req *backupdrpb.TriggerB
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.backupdr.v1beta.BackupDR/TriggerBackup")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/backupPlanAssociations/*}:triggerBackup")
 	}
+	opts = append((*c.CallOptions).TriggerBackup[0:len((*c.CallOptions).TriggerBackup):len((*c.CallOptions).TriggerBackup)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -8809,6 +8967,11 @@ func (c *restClient) GetDataSourceReference(ctx context.Context, req *backupdrpb
 
 // ListDataSourceReferences lists DataSourceReferences for a given project and location.
 func (c *restClient) ListDataSourceReferences(ctx context.Context, req *backupdrpb.ListDataSourceReferencesRequest, opts ...gax.CallOption) *DataSourceReferenceIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.backupdr.v1beta.BackupDR/ListDataSourceReferences")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*}/dataSourceReferences")
+	}
+	opts = append((*c.CallOptions).ListDataSourceReferences[0:len((*c.CallOptions).ListDataSourceReferences):len((*c.CallOptions).ListDataSourceReferences)], opts...)
 	it := &DataSourceReferenceIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -8851,7 +9014,10 @@ func (c *restClient) ListDataSourceReferences(ctx context.Context, req *backupdr
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -8861,6 +9027,7 @@ func (c *restClient) ListDataSourceReferences(ctx context.Context, req *backupdr
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListDataSourceReferences")
@@ -8898,6 +9065,11 @@ func (c *restClient) ListDataSourceReferences(ctx context.Context, req *backupdr
 
 // FetchDataSourceReferencesForResourceType fetch DataSourceReferences for a given project, location and resource type.
 func (c *restClient) FetchDataSourceReferencesForResourceType(ctx context.Context, req *backupdrpb.FetchDataSourceReferencesForResourceTypeRequest, opts ...gax.CallOption) *DataSourceReferenceIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.backupdr.v1beta.BackupDR/FetchDataSourceReferencesForResourceType")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*}/dataSourceReferences:fetchForResourceType")
+	}
+	opts = append((*c.CallOptions).FetchDataSourceReferencesForResourceType[0:len((*c.CallOptions).FetchDataSourceReferencesForResourceType):len((*c.CallOptions).FetchDataSourceReferencesForResourceType)], opts...)
 	it := &DataSourceReferenceIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -8941,7 +9113,10 @@ func (c *restClient) FetchDataSourceReferencesForResourceType(ctx context.Contex
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -8951,6 +9126,7 @@ func (c *restClient) FetchDataSourceReferencesForResourceType(ctx context.Contex
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "FetchDataSourceReferencesForResourceType")
@@ -9020,6 +9196,7 @@ func (c *restClient) InitializeService(ctx context.Context, req *backupdrpb.Init
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.backupdr.v1beta.BackupDR/InitializeService")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/serviceConfig}:initialize")
 	}
+	opts = append((*c.CallOptions).InitializeService[0:len((*c.CallOptions).InitializeService):len((*c.CallOptions).InitializeService)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -9097,6 +9274,7 @@ func (c *restClient) CreateAutoProtectionPolicy(ctx context.Context, req *backup
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.backupdr.v1beta.BackupDR/CreateAutoProtectionPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*}/autoProtectionPolicies")
 	}
+	opts = append((*c.CallOptions).CreateAutoProtectionPolicy[0:len((*c.CallOptions).CreateAutoProtectionPolicy):len((*c.CallOptions).CreateAutoProtectionPolicy)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -9137,6 +9315,11 @@ func (c *restClient) CreateAutoProtectionPolicy(ctx context.Context, req *backup
 
 // ListAutoProtectionPolicies lists AutoProtectionPolicies for a given project and location.
 func (c *restClient) ListAutoProtectionPolicies(ctx context.Context, req *backupdrpb.ListAutoProtectionPoliciesRequest, opts ...gax.CallOption) *AutoProtectionPolicyIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.backupdr.v1beta.BackupDR/ListAutoProtectionPolicies")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*}/autoProtectionPolicies")
+	}
+	opts = append((*c.CallOptions).ListAutoProtectionPolicies[0:len((*c.CallOptions).ListAutoProtectionPolicies):len((*c.CallOptions).ListAutoProtectionPolicies)], opts...)
 	it := &AutoProtectionPolicyIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -9179,7 +9362,10 @@ func (c *restClient) ListAutoProtectionPolicies(ctx context.Context, req *backup
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -9189,6 +9375,7 @@ func (c *restClient) ListAutoProtectionPolicies(ctx context.Context, req *backup
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListAutoProtectionPolicies")
@@ -9328,6 +9515,7 @@ func (c *restClient) UpdateAutoProtectionPolicy(ctx context.Context, req *backup
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.backupdr.v1beta.BackupDR/UpdateAutoProtectionPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{auto_protection_policy.name=projects/*/locations/*/autoProtectionPolicies/*}")
 	}
+	opts = append((*c.CallOptions).UpdateAutoProtectionPolicy[0:len((*c.CallOptions).UpdateAutoProtectionPolicy):len((*c.CallOptions).UpdateAutoProtectionPolicy)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -9400,6 +9588,7 @@ func (c *restClient) DeleteAutoProtectionPolicy(ctx context.Context, req *backup
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.backupdr.v1beta.BackupDR/DeleteAutoProtectionPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/autoProtectionPolicies/*}")
 	}
+	opts = append((*c.CallOptions).DeleteAutoProtectionPolicy[0:len((*c.CallOptions).DeleteAutoProtectionPolicy):len((*c.CallOptions).DeleteAutoProtectionPolicy)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -9478,6 +9667,7 @@ func (c *restClient) CreateAutoProtectionPolicyBinding(ctx context.Context, req 
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.backupdr.v1beta.BackupDR/CreateAutoProtectionPolicyBinding")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*/autoProtectionPolicies/*}/bindings")
 	}
+	opts = append((*c.CallOptions).CreateAutoProtectionPolicyBinding[0:len((*c.CallOptions).CreateAutoProtectionPolicyBinding):len((*c.CallOptions).CreateAutoProtectionPolicyBinding)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -9577,6 +9767,11 @@ func (c *restClient) GetAutoProtectionPolicyBinding(ctx context.Context, req *ba
 
 // ListAutoProtectionPolicyBindings returns the auto protection policy bindings read from the CCFE tables.
 func (c *restClient) ListAutoProtectionPolicyBindings(ctx context.Context, req *backupdrpb.ListAutoProtectionPolicyBindingsRequest, opts ...gax.CallOption) *AutoProtectionPolicyBindingIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.backupdr.v1beta.BackupDR/ListAutoProtectionPolicyBindings")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*/autoProtectionPolicies/*}/bindings")
+	}
+	opts = append((*c.CallOptions).ListAutoProtectionPolicyBindings[0:len((*c.CallOptions).ListAutoProtectionPolicyBindings):len((*c.CallOptions).ListAutoProtectionPolicyBindings)], opts...)
 	it := &AutoProtectionPolicyBindingIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -9619,7 +9814,10 @@ func (c *restClient) ListAutoProtectionPolicyBindings(ctx context.Context, req *
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -9629,6 +9827,7 @@ func (c *restClient) ListAutoProtectionPolicyBindings(ctx context.Context, req *
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListAutoProtectionPolicyBindings")
@@ -9666,6 +9865,11 @@ func (c *restClient) ListAutoProtectionPolicyBindings(ctx context.Context, req *
 
 // ListAppliedAutoProtectionPolicies lists AppliedAutoProtectionPolicies in a given project and location.
 func (c *restClient) ListAppliedAutoProtectionPolicies(ctx context.Context, req *backupdrpb.ListAppliedAutoProtectionPoliciesRequest, opts ...gax.CallOption) *AppliedAutoProtectionPolicyIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.backupdr.v1beta.BackupDR/ListAppliedAutoProtectionPolicies")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*}/appliedAutoProtectionPolicies")
+	}
+	opts = append((*c.CallOptions).ListAppliedAutoProtectionPolicies[0:len((*c.CallOptions).ListAppliedAutoProtectionPolicies):len((*c.CallOptions).ListAppliedAutoProtectionPolicies)], opts...)
 	it := &AppliedAutoProtectionPolicyIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -9708,7 +9912,10 @@ func (c *restClient) ListAppliedAutoProtectionPolicies(ctx context.Context, req 
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -9718,6 +9925,7 @@ func (c *restClient) ListAppliedAutoProtectionPolicies(ctx context.Context, req 
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListAppliedAutoProtectionPolicies")
@@ -9788,6 +9996,7 @@ func (c *restClient) InitiateDeleteAutoProtectionPolicyBinding(ctx context.Conte
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.backupdr.v1beta.BackupDR/InitiateDeleteAutoProtectionPolicyBinding")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/autoProtectionPolicies/*/bindings/*}:initiateDelete")
 	}
+	opts = append((*c.CallOptions).InitiateDeleteAutoProtectionPolicyBinding[0:len((*c.CallOptions).InitiateDeleteAutoProtectionPolicyBinding):len((*c.CallOptions).InitiateDeleteAutoProtectionPolicyBinding)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -9887,6 +10096,11 @@ func (c *restClient) GetBindingMatchingResource(ctx context.Context, req *backup
 
 // ListBindingMatchingResources lists Binding Matching Resources for a given AutoProtectionPolicyBinding.
 func (c *restClient) ListBindingMatchingResources(ctx context.Context, req *backupdrpb.ListBindingMatchingResourcesRequest, opts ...gax.CallOption) *BindingMatchingResourceIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.backupdr.v1beta.BackupDR/ListBindingMatchingResources")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*/autoProtectionPolicies/*/bindings/*}/matchingResources")
+	}
+	opts = append((*c.CallOptions).ListBindingMatchingResources[0:len((*c.CallOptions).ListBindingMatchingResources):len((*c.CallOptions).ListBindingMatchingResources)], opts...)
 	it := &BindingMatchingResourceIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -9929,7 +10143,10 @@ func (c *restClient) ListBindingMatchingResources(ctx context.Context, req *back
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -9939,6 +10156,7 @@ func (c *restClient) ListBindingMatchingResources(ctx context.Context, req *back
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListBindingMatchingResources")
@@ -10050,6 +10268,11 @@ func (c *restClient) GetLocation(ctx context.Context, req *locationpb.GetLocatio
 // incorporated into the request path based on the specific service
 // implementation and version.
 func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.location.Locations/ListLocations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*}/locations")
+	}
+	opts = append((*c.CallOptions).ListLocations[0:len((*c.CallOptions).ListLocations):len((*c.CallOptions).ListLocations)], opts...)
 	it := &LocationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -10089,7 +10312,10 @@ func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLoca
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -10099,6 +10325,7 @@ func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLoca
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListLocations")
@@ -10371,6 +10598,7 @@ func (c *restClient) CancelOperation(ctx context.Context, req *longrunningpb.Can
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/CancelOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/operations/*}:cancel")
 	}
+	opts = append((*c.CallOptions).CancelOperation[0:len((*c.CallOptions).CancelOperation):len((*c.CallOptions).CancelOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -10415,6 +10643,7 @@ func (c *restClient) DeleteOperation(ctx context.Context, req *longrunningpb.Del
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/DeleteOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/operations/*}")
 	}
+	opts = append((*c.CallOptions).DeleteOperation[0:len((*c.CallOptions).DeleteOperation):len((*c.CallOptions).DeleteOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -10492,6 +10721,11 @@ func (c *restClient) GetOperation(ctx context.Context, req *longrunningpb.GetOpe
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*}/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -10534,7 +10768,10 @@ func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.List
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -10544,6 +10781,7 @@ func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.List
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

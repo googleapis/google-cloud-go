@@ -1035,7 +1035,11 @@ func NewProductSearchClient(ctx context.Context, opts ...option.ClientOption) (*
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -1131,11 +1135,11 @@ func NewProductSearchRESTClient(ctx context.Context, opts ...option.ClientOption
 		return nil, err
 	}
 
-	callOpts := defaultProductSearchRESTCallOptions()
+	client := ProductSearchClient{CallOptions: defaultProductSearchRESTCallOptions()}
 	c := &productSearchRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -1152,26 +1156,26 @@ func NewProductSearchRESTClient(ctx context.Context, opts ...option.ClientOption
 			}),
 		)
 
-		callOpts.CreateProductSet = append(callOpts.CreateProductSet, gax.WithClientMetrics(metrics))
-		callOpts.ListProductSets = append(callOpts.ListProductSets, gax.WithClientMetrics(metrics))
-		callOpts.GetProductSet = append(callOpts.GetProductSet, gax.WithClientMetrics(metrics))
-		callOpts.UpdateProductSet = append(callOpts.UpdateProductSet, gax.WithClientMetrics(metrics))
-		callOpts.DeleteProductSet = append(callOpts.DeleteProductSet, gax.WithClientMetrics(metrics))
-		callOpts.CreateProduct = append(callOpts.CreateProduct, gax.WithClientMetrics(metrics))
-		callOpts.ListProducts = append(callOpts.ListProducts, gax.WithClientMetrics(metrics))
-		callOpts.GetProduct = append(callOpts.GetProduct, gax.WithClientMetrics(metrics))
-		callOpts.UpdateProduct = append(callOpts.UpdateProduct, gax.WithClientMetrics(metrics))
-		callOpts.DeleteProduct = append(callOpts.DeleteProduct, gax.WithClientMetrics(metrics))
-		callOpts.CreateReferenceImage = append(callOpts.CreateReferenceImage, gax.WithClientMetrics(metrics))
-		callOpts.DeleteReferenceImage = append(callOpts.DeleteReferenceImage, gax.WithClientMetrics(metrics))
-		callOpts.ListReferenceImages = append(callOpts.ListReferenceImages, gax.WithClientMetrics(metrics))
-		callOpts.GetReferenceImage = append(callOpts.GetReferenceImage, gax.WithClientMetrics(metrics))
-		callOpts.AddProductToProductSet = append(callOpts.AddProductToProductSet, gax.WithClientMetrics(metrics))
-		callOpts.RemoveProductFromProductSet = append(callOpts.RemoveProductFromProductSet, gax.WithClientMetrics(metrics))
-		callOpts.ListProductsInProductSet = append(callOpts.ListProductsInProductSet, gax.WithClientMetrics(metrics))
-		callOpts.ImportProductSets = append(callOpts.ImportProductSets, gax.WithClientMetrics(metrics))
-		callOpts.PurgeProducts = append(callOpts.PurgeProducts, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateProductSet = append(client.CallOptions.CreateProductSet, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListProductSets = append(client.CallOptions.ListProductSets, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetProductSet = append(client.CallOptions.GetProductSet, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateProductSet = append(client.CallOptions.UpdateProductSet, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteProductSet = append(client.CallOptions.DeleteProductSet, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateProduct = append(client.CallOptions.CreateProduct, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListProducts = append(client.CallOptions.ListProducts, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetProduct = append(client.CallOptions.GetProduct, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateProduct = append(client.CallOptions.UpdateProduct, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteProduct = append(client.CallOptions.DeleteProduct, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateReferenceImage = append(client.CallOptions.CreateReferenceImage, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteReferenceImage = append(client.CallOptions.DeleteReferenceImage, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListReferenceImages = append(client.CallOptions.ListReferenceImages, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetReferenceImage = append(client.CallOptions.GetReferenceImage, gax.WithClientMetrics(metrics))
+		client.CallOptions.AddProductToProductSet = append(client.CallOptions.AddProductToProductSet, gax.WithClientMetrics(metrics))
+		client.CallOptions.RemoveProductFromProductSet = append(client.CallOptions.RemoveProductFromProductSet, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListProductsInProductSet = append(client.CallOptions.ListProductsInProductSet, gax.WithClientMetrics(metrics))
+		client.CallOptions.ImportProductSets = append(client.CallOptions.ImportProductSets, gax.WithClientMetrics(metrics))
+		client.CallOptions.PurgeProducts = append(client.CallOptions.PurgeProducts, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -1184,26 +1188,26 @@ func NewProductSearchRESTClient(ctx context.Context, opts ...option.ClientOption
 			}),
 		)
 
-		callOpts.CreateProductSet = append(callOpts.CreateProductSet, gax.WithClientTracing(tracing))
-		callOpts.ListProductSets = append(callOpts.ListProductSets, gax.WithClientTracing(tracing))
-		callOpts.GetProductSet = append(callOpts.GetProductSet, gax.WithClientTracing(tracing))
-		callOpts.UpdateProductSet = append(callOpts.UpdateProductSet, gax.WithClientTracing(tracing))
-		callOpts.DeleteProductSet = append(callOpts.DeleteProductSet, gax.WithClientTracing(tracing))
-		callOpts.CreateProduct = append(callOpts.CreateProduct, gax.WithClientTracing(tracing))
-		callOpts.ListProducts = append(callOpts.ListProducts, gax.WithClientTracing(tracing))
-		callOpts.GetProduct = append(callOpts.GetProduct, gax.WithClientTracing(tracing))
-		callOpts.UpdateProduct = append(callOpts.UpdateProduct, gax.WithClientTracing(tracing))
-		callOpts.DeleteProduct = append(callOpts.DeleteProduct, gax.WithClientTracing(tracing))
-		callOpts.CreateReferenceImage = append(callOpts.CreateReferenceImage, gax.WithClientTracing(tracing))
-		callOpts.DeleteReferenceImage = append(callOpts.DeleteReferenceImage, gax.WithClientTracing(tracing))
-		callOpts.ListReferenceImages = append(callOpts.ListReferenceImages, gax.WithClientTracing(tracing))
-		callOpts.GetReferenceImage = append(callOpts.GetReferenceImage, gax.WithClientTracing(tracing))
-		callOpts.AddProductToProductSet = append(callOpts.AddProductToProductSet, gax.WithClientTracing(tracing))
-		callOpts.RemoveProductFromProductSet = append(callOpts.RemoveProductFromProductSet, gax.WithClientTracing(tracing))
-		callOpts.ListProductsInProductSet = append(callOpts.ListProductsInProductSet, gax.WithClientTracing(tracing))
-		callOpts.ImportProductSets = append(callOpts.ImportProductSets, gax.WithClientTracing(tracing))
-		callOpts.PurgeProducts = append(callOpts.PurgeProducts, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateProductSet = append(client.CallOptions.CreateProductSet, gax.WithClientTracing(tracing))
+		client.CallOptions.ListProductSets = append(client.CallOptions.ListProductSets, gax.WithClientTracing(tracing))
+		client.CallOptions.GetProductSet = append(client.CallOptions.GetProductSet, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateProductSet = append(client.CallOptions.UpdateProductSet, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteProductSet = append(client.CallOptions.DeleteProductSet, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateProduct = append(client.CallOptions.CreateProduct, gax.WithClientTracing(tracing))
+		client.CallOptions.ListProducts = append(client.CallOptions.ListProducts, gax.WithClientTracing(tracing))
+		client.CallOptions.GetProduct = append(client.CallOptions.GetProduct, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateProduct = append(client.CallOptions.UpdateProduct, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteProduct = append(client.CallOptions.DeleteProduct, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateReferenceImage = append(client.CallOptions.CreateReferenceImage, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteReferenceImage = append(client.CallOptions.DeleteReferenceImage, gax.WithClientTracing(tracing))
+		client.CallOptions.ListReferenceImages = append(client.CallOptions.ListReferenceImages, gax.WithClientTracing(tracing))
+		client.CallOptions.GetReferenceImage = append(client.CallOptions.GetReferenceImage, gax.WithClientTracing(tracing))
+		client.CallOptions.AddProductToProductSet = append(client.CallOptions.AddProductToProductSet, gax.WithClientTracing(tracing))
+		client.CallOptions.RemoveProductFromProductSet = append(client.CallOptions.RemoveProductFromProductSet, gax.WithClientTracing(tracing))
+		client.CallOptions.ListProductsInProductSet = append(client.CallOptions.ListProductsInProductSet, gax.WithClientTracing(tracing))
+		client.CallOptions.ImportProductSets = append(client.CallOptions.ImportProductSets, gax.WithClientTracing(tracing))
+		client.CallOptions.PurgeProducts = append(client.CallOptions.PurgeProducts, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -1217,31 +1221,32 @@ func NewProductSearchRESTClient(ctx context.Context, opts ...option.ClientOption
 			}),
 		)
 
-		callOpts.CreateProductSet = append(callOpts.CreateProductSet, gax.WithClientLogging(logging))
-		callOpts.ListProductSets = append(callOpts.ListProductSets, gax.WithClientLogging(logging))
-		callOpts.GetProductSet = append(callOpts.GetProductSet, gax.WithClientLogging(logging))
-		callOpts.UpdateProductSet = append(callOpts.UpdateProductSet, gax.WithClientLogging(logging))
-		callOpts.DeleteProductSet = append(callOpts.DeleteProductSet, gax.WithClientLogging(logging))
-		callOpts.CreateProduct = append(callOpts.CreateProduct, gax.WithClientLogging(logging))
-		callOpts.ListProducts = append(callOpts.ListProducts, gax.WithClientLogging(logging))
-		callOpts.GetProduct = append(callOpts.GetProduct, gax.WithClientLogging(logging))
-		callOpts.UpdateProduct = append(callOpts.UpdateProduct, gax.WithClientLogging(logging))
-		callOpts.DeleteProduct = append(callOpts.DeleteProduct, gax.WithClientLogging(logging))
-		callOpts.CreateReferenceImage = append(callOpts.CreateReferenceImage, gax.WithClientLogging(logging))
-		callOpts.DeleteReferenceImage = append(callOpts.DeleteReferenceImage, gax.WithClientLogging(logging))
-		callOpts.ListReferenceImages = append(callOpts.ListReferenceImages, gax.WithClientLogging(logging))
-		callOpts.GetReferenceImage = append(callOpts.GetReferenceImage, gax.WithClientLogging(logging))
-		callOpts.AddProductToProductSet = append(callOpts.AddProductToProductSet, gax.WithClientLogging(logging))
-		callOpts.RemoveProductFromProductSet = append(callOpts.RemoveProductFromProductSet, gax.WithClientLogging(logging))
-		callOpts.ListProductsInProductSet = append(callOpts.ListProductsInProductSet, gax.WithClientLogging(logging))
-		callOpts.ImportProductSets = append(callOpts.ImportProductSets, gax.WithClientLogging(logging))
-		callOpts.PurgeProducts = append(callOpts.PurgeProducts, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.CreateProductSet = append(client.CallOptions.CreateProductSet, gax.WithClientLogging(logging))
+		client.CallOptions.ListProductSets = append(client.CallOptions.ListProductSets, gax.WithClientLogging(logging))
+		client.CallOptions.GetProductSet = append(client.CallOptions.GetProductSet, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateProductSet = append(client.CallOptions.UpdateProductSet, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteProductSet = append(client.CallOptions.DeleteProductSet, gax.WithClientLogging(logging))
+		client.CallOptions.CreateProduct = append(client.CallOptions.CreateProduct, gax.WithClientLogging(logging))
+		client.CallOptions.ListProducts = append(client.CallOptions.ListProducts, gax.WithClientLogging(logging))
+		client.CallOptions.GetProduct = append(client.CallOptions.GetProduct, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateProduct = append(client.CallOptions.UpdateProduct, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteProduct = append(client.CallOptions.DeleteProduct, gax.WithClientLogging(logging))
+		client.CallOptions.CreateReferenceImage = append(client.CallOptions.CreateReferenceImage, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteReferenceImage = append(client.CallOptions.DeleteReferenceImage, gax.WithClientLogging(logging))
+		client.CallOptions.ListReferenceImages = append(client.CallOptions.ListReferenceImages, gax.WithClientLogging(logging))
+		client.CallOptions.GetReferenceImage = append(client.CallOptions.GetReferenceImage, gax.WithClientLogging(logging))
+		client.CallOptions.AddProductToProductSet = append(client.CallOptions.AddProductToProductSet, gax.WithClientLogging(logging))
+		client.CallOptions.RemoveProductFromProductSet = append(client.CallOptions.RemoveProductFromProductSet, gax.WithClientLogging(logging))
+		client.CallOptions.ListProductsInProductSet = append(client.CallOptions.ListProductsInProductSet, gax.WithClientLogging(logging))
+		client.CallOptions.ImportProductSets = append(client.CallOptions.ImportProductSets, gax.WithClientLogging(logging))
+		client.CallOptions.PurgeProducts = append(client.CallOptions.PurgeProducts, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -1249,7 +1254,8 @@ func NewProductSearchRESTClient(ctx context.Context, opts ...option.ClientOption
 	}
 	c.LROClient = &opClient
 
-	return &ProductSearchClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultProductSearchRESTClientOptions() []option.ClientOption {
@@ -1894,6 +1900,11 @@ func (c *productSearchRESTClient) CreateProductSet(ctx context.Context, req *vis
 //	Returns INVALID_ARGUMENT if page_size is greater than 100, or less
 //	than 1.
 func (c *productSearchRESTClient) ListProductSets(ctx context.Context, req *visionpb.ListProductSetsRequest, opts ...gax.CallOption) *ProductSetIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vision.v1.ProductSearch/ListProductSets")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/productSets")
+	}
+	opts = append((*c.CallOptions).ListProductSets[0:len((*c.CallOptions).ListProductSets):len((*c.CallOptions).ListProductSets)], opts...)
 	it := &ProductSetIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1930,7 +1941,10 @@ func (c *productSearchRESTClient) ListProductSets(ctx context.Context, req *visi
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1940,6 +1954,7 @@ func (c *productSearchRESTClient) ListProductSets(ctx context.Context, req *visi
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListProductSets")
@@ -2150,6 +2165,7 @@ func (c *productSearchRESTClient) DeleteProductSet(ctx context.Context, req *vis
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vision.v1.ProductSearch/DeleteProductSet")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/productSets/*}")
 	}
+	opts = append((*c.CallOptions).DeleteProductSet[0:len((*c.CallOptions).DeleteProductSet):len((*c.CallOptions).DeleteProductSet)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2250,6 +2266,11 @@ func (c *productSearchRESTClient) CreateProduct(ctx context.Context, req *vision
 //
 //	Returns INVALID_ARGUMENT if page_size is greater than 100 or less than 1.
 func (c *productSearchRESTClient) ListProducts(ctx context.Context, req *visionpb.ListProductsRequest, opts ...gax.CallOption) *ProductIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vision.v1.ProductSearch/ListProducts")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/products")
+	}
+	opts = append((*c.CallOptions).ListProducts[0:len((*c.CallOptions).ListProducts):len((*c.CallOptions).ListProducts)], opts...)
 	it := &ProductIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2286,7 +2307,10 @@ func (c *productSearchRESTClient) ListProducts(ctx context.Context, req *visionp
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2296,6 +2320,7 @@ func (c *productSearchRESTClient) ListProducts(ctx context.Context, req *visionp
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListProducts")
@@ -2516,6 +2541,7 @@ func (c *productSearchRESTClient) DeleteProduct(ctx context.Context, req *vision
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vision.v1.ProductSearch/DeleteProduct")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/products/*}")
 	}
+	opts = append((*c.CallOptions).DeleteProduct[0:len((*c.CallOptions).DeleteProduct):len((*c.CallOptions).DeleteProduct)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2656,6 +2682,7 @@ func (c *productSearchRESTClient) DeleteReferenceImage(ctx context.Context, req 
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vision.v1.ProductSearch/DeleteReferenceImage")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/products/*/referenceImages/*}")
 	}
+	opts = append((*c.CallOptions).DeleteReferenceImage[0:len((*c.CallOptions).DeleteReferenceImage):len((*c.CallOptions).DeleteReferenceImage)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2681,6 +2708,11 @@ func (c *productSearchRESTClient) DeleteReferenceImage(ctx context.Context, req 
 //	Returns INVALID_ARGUMENT if the page_size is greater than 100, or less
 //	than 1.
 func (c *productSearchRESTClient) ListReferenceImages(ctx context.Context, req *visionpb.ListReferenceImagesRequest, opts ...gax.CallOption) *ReferenceImageIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vision.v1.ProductSearch/ListReferenceImages")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/products/*}/referenceImages")
+	}
+	opts = append((*c.CallOptions).ListReferenceImages[0:len((*c.CallOptions).ListReferenceImages):len((*c.CallOptions).ListReferenceImages)], opts...)
 	it := &ReferenceImageIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2717,7 +2749,10 @@ func (c *productSearchRESTClient) ListReferenceImages(ctx context.Context, req *
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2727,6 +2762,7 @@ func (c *productSearchRESTClient) ListReferenceImages(ctx context.Context, req *
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListReferenceImages")
@@ -2866,6 +2902,7 @@ func (c *productSearchRESTClient) AddProductToProductSet(ctx context.Context, re
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vision.v1.ProductSearch/AddProductToProductSet")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/productSets/*}:addProduct")
 	}
+	opts = append((*c.CallOptions).AddProductToProductSet[0:len((*c.CallOptions).AddProductToProductSet):len((*c.CallOptions).AddProductToProductSet)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2916,6 +2953,7 @@ func (c *productSearchRESTClient) RemoveProductFromProductSet(ctx context.Contex
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vision.v1.ProductSearch/RemoveProductFromProductSet")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/productSets/*}:removeProduct")
 	}
+	opts = append((*c.CallOptions).RemoveProductFromProductSet[0:len((*c.CallOptions).RemoveProductFromProductSet):len((*c.CallOptions).RemoveProductFromProductSet)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2940,6 +2978,11 @@ func (c *productSearchRESTClient) RemoveProductFromProductSet(ctx context.Contex
 //
 //	Returns INVALID_ARGUMENT if page_size is greater than 100 or less than 1.
 func (c *productSearchRESTClient) ListProductsInProductSet(ctx context.Context, req *visionpb.ListProductsInProductSetRequest, opts ...gax.CallOption) *ProductIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vision.v1.ProductSearch/ListProductsInProductSet")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/productSets/*}/products")
+	}
+	opts = append((*c.CallOptions).ListProductsInProductSet[0:len((*c.CallOptions).ListProductsInProductSet):len((*c.CallOptions).ListProductsInProductSet)], opts...)
 	it := &ProductIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2976,7 +3019,10 @@ func (c *productSearchRESTClient) ListProductsInProductSet(ctx context.Context, 
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2986,6 +3032,7 @@ func (c *productSearchRESTClient) ListProductsInProductSet(ctx context.Context, 
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListProductsInProductSet")
@@ -3065,6 +3112,7 @@ func (c *productSearchRESTClient) ImportProductSets(ctx context.Context, req *vi
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vision.v1.ProductSearch/ImportProductSets")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/productSets:import")
 	}
+	opts = append((*c.CallOptions).ImportProductSets[0:len((*c.CallOptions).ImportProductSets):len((*c.CallOptions).ImportProductSets)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3160,6 +3208,7 @@ func (c *productSearchRESTClient) PurgeProducts(ctx context.Context, req *vision
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.vision.v1.ProductSearch/PurgeProducts")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/products:purge")
 	}
+	opts = append((*c.CallOptions).PurgeProducts[0:len((*c.CallOptions).PurgeProducts):len((*c.CallOptions).PurgeProducts)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {

@@ -437,13 +437,13 @@ type Attribution struct {
 	//
 	// The format of the value is determined by the feature's input format:
 	//
-	//   - If the feature is a scalar value, the attribution value is a
+	//   * If the feature is a scalar value, the attribution value is a
 	//     [floating number][google.protobuf.Value.number_value].
 	//
-	//   - If the feature is an array of scalar values, the attribution value is
+	//   * If the feature is an array of scalar values, the attribution value is
 	//     an [array][google.protobuf.Value.list_value].
 	//
-	//   - If the feature is a struct, the attribution value is a
+	//   * If the feature is a struct, the attribution value is a
 	//     [struct][google.protobuf.Value.struct_value]. The keys in the
 	//     attribution value struct are the same as the keys in the feature
 	//     struct. The formats of the values in the attribution struct are
@@ -1943,30 +1943,30 @@ var File_google_cloud_aiplatform_v1beta1_explanation_proto protoreflect.FileDesc
 
 const file_google_cloud_aiplatform_v1beta1_explanation_proto_rawDesc = "" +
 	"\n" +
-	"1google/cloud/aiplatform/v1beta1/explanation.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a:google/cloud/aiplatform/v1beta1/explanation_metadata.proto\x1a(google/cloud/aiplatform/v1beta1/io.proto\x1a\x1cgoogle/protobuf/struct.proto\"\xb2\x01\n" +
-	"\vExplanation\x12U\n" +
-	"\fattributions\x18\x01 \x03(\v2,.google.cloud.aiplatform.v1beta1.AttributionB\x03\xe0A\x03R\fattributions\x12L\n" +
-	"\tneighbors\x18\x02 \x03(\v2).google.cloud.aiplatform.v1beta1.NeighborB\x03\xe0A\x03R\tneighbors\"r\n" +
-	"\x10ModelExplanation\x12^\n" +
-	"\x11mean_attributions\x18\x01 \x03(\v2,.google.cloud.aiplatform.v1beta1.AttributionB\x03\xe0A\x03R\x10meanAttributions\"\x88\x03\n" +
-	"\vAttribution\x127\n" +
-	"\x15baseline_output_value\x18\x01 \x01(\x01B\x03\xe0A\x03R\x13baselineOutputValue\x127\n" +
-	"\x15instance_output_value\x18\x02 \x01(\x01B\x03\xe0A\x03R\x13instanceOutputValue\x12N\n" +
-	"\x14feature_attributions\x18\x03 \x01(\v2\x16.google.protobuf.ValueB\x03\xe0A\x03R\x13featureAttributions\x12&\n" +
-	"\foutput_index\x18\x04 \x03(\x05B\x03\xe0A\x03R\voutputIndex\x123\n" +
-	"\x13output_display_name\x18\x05 \x01(\tB\x03\xe0A\x03R\x11outputDisplayName\x124\n" +
-	"\x13approximation_error\x18\x06 \x01(\x01B\x03\xe0A\x03R\x12approximationError\x12$\n" +
-	"\voutput_name\x18\a \x01(\tB\x03\xe0A\x03R\n" +
-	"outputName\"b\n" +
-	"\bNeighbor\x12$\n" +
-	"\vneighbor_id\x18\x01 \x01(\tB\x03\xe0A\x03R\n" +
-	"neighborId\x120\n" +
-	"\x11neighbor_distance\x18\x02 \x01(\x01B\x03\xe0A\x03R\x10neighborDistance\"\xc5\x01\n" +
-	"\x0fExplanationSpec\x12[\n" +
+	"1google/cloud/aiplatform/v1beta1/explanation.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a:google/cloud/aiplatform/v1beta1/explanation_metadata.proto\x1a(google/cloud/aiplatform/v1beta1/io.proto\x1a\x1cgoogle/protobuf/struct.proto\"\xb4\x01\n" +
+	"\vExplanation\x12V\n" +
+	"\fattributions\x18\x01 \x03(\v2,.google.cloud.aiplatform.v1beta1.AttributionB\x04\xe2A\x01\x03R\fattributions\x12M\n" +
+	"\tneighbors\x18\x02 \x03(\v2).google.cloud.aiplatform.v1beta1.NeighborB\x04\xe2A\x01\x03R\tneighbors\"s\n" +
+	"\x10ModelExplanation\x12_\n" +
+	"\x11mean_attributions\x18\x01 \x03(\v2,.google.cloud.aiplatform.v1beta1.AttributionB\x04\xe2A\x01\x03R\x10meanAttributions\"\x8f\x03\n" +
+	"\vAttribution\x128\n" +
+	"\x15baseline_output_value\x18\x01 \x01(\x01B\x04\xe2A\x01\x03R\x13baselineOutputValue\x128\n" +
+	"\x15instance_output_value\x18\x02 \x01(\x01B\x04\xe2A\x01\x03R\x13instanceOutputValue\x12O\n" +
+	"\x14feature_attributions\x18\x03 \x01(\v2\x16.google.protobuf.ValueB\x04\xe2A\x01\x03R\x13featureAttributions\x12'\n" +
+	"\foutput_index\x18\x04 \x03(\x05B\x04\xe2A\x01\x03R\voutputIndex\x124\n" +
+	"\x13output_display_name\x18\x05 \x01(\tB\x04\xe2A\x01\x03R\x11outputDisplayName\x125\n" +
+	"\x13approximation_error\x18\x06 \x01(\x01B\x04\xe2A\x01\x03R\x12approximationError\x12%\n" +
+	"\voutput_name\x18\a \x01(\tB\x04\xe2A\x01\x03R\n" +
+	"outputName\"d\n" +
+	"\bNeighbor\x12%\n" +
+	"\vneighbor_id\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\n" +
+	"neighborId\x121\n" +
+	"\x11neighbor_distance\x18\x02 \x01(\x01B\x04\xe2A\x01\x03R\x10neighborDistance\"\xc7\x01\n" +
+	"\x0fExplanationSpec\x12\\\n" +
 	"\n" +
-	"parameters\x18\x01 \x01(\v26.google.cloud.aiplatform.v1beta1.ExplanationParametersB\x03\xe0A\x02R\n" +
-	"parameters\x12U\n" +
-	"\bmetadata\x18\x02 \x01(\v24.google.cloud.aiplatform.v1beta1.ExplanationMetadataB\x03\xe0A\x01R\bmetadata\"\xad\x04\n" +
+	"parameters\x18\x01 \x01(\v26.google.cloud.aiplatform.v1beta1.ExplanationParametersB\x04\xe2A\x01\x02R\n" +
+	"parameters\x12V\n" +
+	"\bmetadata\x18\x02 \x01(\v24.google.cloud.aiplatform.v1beta1.ExplanationMetadataB\x04\xe2A\x01\x01R\bmetadata\"\xad\x04\n" +
 	"\x15ExplanationParameters\x12|\n" +
 	"\x1bsampled_shapley_attribution\x18\x01 \x01(\v2:.google.cloud.aiplatform.v1beta1.SampledShapleyAttributionH\x00R\x19sampledShapleyAttribution\x12\x8b\x01\n" +
 	" integrated_gradients_attribution\x18\x02 \x01(\v2?.google.cloud.aiplatform.v1beta1.IntegratedGradientsAttributionH\x00R\x1eintegratedGradientsAttribution\x12]\n" +
@@ -1974,18 +1974,18 @@ const file_google_cloud_aiplatform_v1beta1_explanation_proto_rawDesc = "" +
 	"\bexamples\x18\a \x01(\v2).google.cloud.aiplatform.v1beta1.ExamplesH\x00R\bexamples\x12\x13\n" +
 	"\x05top_k\x18\x04 \x01(\x05R\x04topK\x12A\n" +
 	"\x0eoutput_indices\x18\x05 \x01(\v2\x1a.google.protobuf.ListValueR\routputIndicesB\b\n" +
-	"\x06method\"?\n" +
-	"\x19SampledShapleyAttribution\x12\"\n" +
+	"\x06method\"@\n" +
+	"\x19SampledShapleyAttribution\x12#\n" +
 	"\n" +
-	"path_count\x18\x01 \x01(\x05B\x03\xe0A\x02R\tpathCount\"\x8c\x02\n" +
-	"\x1eIntegratedGradientsAttribution\x12\"\n" +
+	"path_count\x18\x01 \x01(\x05B\x04\xe2A\x01\x02R\tpathCount\"\x8d\x02\n" +
+	"\x1eIntegratedGradientsAttribution\x12#\n" +
 	"\n" +
-	"step_count\x18\x01 \x01(\x05B\x03\xe0A\x02R\tstepCount\x12_\n" +
+	"step_count\x18\x01 \x01(\x05B\x04\xe2A\x01\x02R\tstepCount\x12_\n" +
 	"\x12smooth_grad_config\x18\x02 \x01(\v21.google.cloud.aiplatform.v1beta1.SmoothGradConfigR\x10smoothGradConfig\x12e\n" +
-	"\x14blur_baseline_config\x18\x03 \x01(\v23.google.cloud.aiplatform.v1beta1.BlurBaselineConfigR\x12blurBaselineConfig\"\xfd\x01\n" +
-	"\x0fXraiAttribution\x12\"\n" +
+	"\x14blur_baseline_config\x18\x03 \x01(\v23.google.cloud.aiplatform.v1beta1.BlurBaselineConfigR\x12blurBaselineConfig\"\xfe\x01\n" +
+	"\x0fXraiAttribution\x12#\n" +
 	"\n" +
-	"step_count\x18\x01 \x01(\x05B\x03\xe0A\x02R\tstepCount\x12_\n" +
+	"step_count\x18\x01 \x01(\x05B\x04\xe2A\x01\x02R\tstepCount\x12_\n" +
 	"\x12smooth_grad_config\x18\x02 \x01(\v21.google.cloud.aiplatform.v1beta1.SmoothGradConfigR\x10smoothGradConfig\x12e\n" +
 	"\x14blur_baseline_config\x18\x03 \x01(\v23.google.cloud.aiplatform.v1beta1.BlurBaselineConfigR\x12blurBaselineConfig\"\xdf\x01\n" +
 	"\x10SmoothGradConfig\x12!\n" +
@@ -2037,9 +2037,9 @@ const file_google_cloud_aiplatform_v1beta1_explanation_proto_rawDesc = "" +
 	"parameters\x18\x01 \x01(\v26.google.cloud.aiplatform.v1beta1.ExplanationParametersR\n" +
 	"parameters\x12X\n" +
 	"\bmetadata\x18\x02 \x01(\v2<.google.cloud.aiplatform.v1beta1.ExplanationMetadataOverrideR\bmetadata\x12^\n" +
-	"\x11examples_override\x18\x03 \x01(\v21.google.cloud.aiplatform.v1beta1.ExamplesOverrideR\x10examplesOverride\"\xee\x02\n" +
-	"\x1bExplanationMetadataOverride\x12e\n" +
-	"\x06inputs\x18\x01 \x03(\v2H.google.cloud.aiplatform.v1beta1.ExplanationMetadataOverride.InputsEntryB\x03\xe0A\x02R\x06inputs\x1aX\n" +
+	"\x11examples_override\x18\x03 \x01(\v21.google.cloud.aiplatform.v1beta1.ExamplesOverrideR\x10examplesOverride\"\xef\x02\n" +
+	"\x1bExplanationMetadataOverride\x12f\n" +
+	"\x06inputs\x18\x01 \x03(\v2H.google.cloud.aiplatform.v1beta1.ExplanationMetadataOverride.InputsEntryB\x04\xe2A\x01\x02R\x06inputs\x1aX\n" +
 	"\x15InputMetadataOverride\x12?\n" +
 	"\x0finput_baselines\x18\x01 \x03(\v2\x16.google.protobuf.ValueR\x0einputBaselines\x1a\x8d\x01\n" +
 	"\vInputsEntry\x12\x10\n" +

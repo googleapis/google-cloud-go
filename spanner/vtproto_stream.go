@@ -74,6 +74,7 @@ import (
 	"unsafe"
 
 	sppb "cloud.google.com/go/spanner/apiv1/spannerpb"
+	"cloud.google.com/go/spanner/internal/transport"
 	"cloud.google.com/go/spanner/internal/vtpb"
 	"github.com/googleapis/gax-go/v2"
 	vtstructpb "github.com/planetscale/vtprotobuf/types/known/structpb"
@@ -115,20 +116,10 @@ func newVTStream() *vtStream { return &vtStream{} }
 
 // withCodec returns rpc with s as the gRPC codec of the streams it starts.
 func (s *vtStream) withCodec(rpc streamRPC) streamRPC {
-	codec := codecCallOption{grpc.ForceCodecV2(s)}
+	codec := transport.AppendGRPCCallOption(grpc.ForceCodecV2(s))
 	return func(ctx context.Context, resumeToken []byte, opts ...gax.CallOption) (streamingReceiver, error) {
 		return rpc(ctx, resumeToken, append(opts[:len(opts):len(opts)], codec)...)
 	}
-}
-
-// codecCallOption adds a gRPC call option. Unlike gax.WithGRPCOptions, it
-// keeps the gRPC call options of the other gax call options.
-type codecCallOption struct {
-	opt grpc.CallOption
-}
-
-func (o codecCallOption) Resolve(s *gax.CallSettings) {
-	s.GRPC = append(s.GRPC[:len(s.GRPC):len(s.GRPC)], o.opt)
 }
 
 var protoCodec = encoding.GetCodecV2(grpcproto.Name)

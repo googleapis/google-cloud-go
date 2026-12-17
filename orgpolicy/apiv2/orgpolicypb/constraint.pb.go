@@ -609,7 +609,7 @@ type CustomConstraint struct {
 	// Immutable. The resource instance type on which this policy applies. Format
 	// will be of the form : `<service name>/<type>` Example:
 	//
-	//   - `compute.googleapis.com/Instance`.
+	//  * `compute.googleapis.com/Instance`.
 	ResourceTypes []string `protobuf:"bytes,2,rep,name=resource_types,json=resourceTypes,proto3" json:"resource_types,omitempty"`
 	// All the operations being applied for this constraint.
 	MethodTypes []CustomConstraint_MethodType `protobuf:"varint,3,rep,packed,name=method_types,json=methodTypes,proto3,enum=google.cloud.orgpolicy.v2.CustomConstraint_MethodType" json:"method_types,omitempty"`
@@ -790,7 +790,7 @@ type Constraint_CustomConstraintDefinition struct {
 	// The resource instance type on which this policy applies. Format will be
 	// of the form : `<service name>/<type>` Example:
 	//
-	//   - `compute.googleapis.com/Instance`.
+	//  * `compute.googleapis.com/Instance`.
 	ResourceTypes []string `protobuf:"bytes,1,rep,name=resource_types,json=resourceTypes,proto3" json:"resource_types,omitempty"`
 	// All the operations being applied for this constraint.
 	MethodTypes []Constraint_CustomConstraintDefinition_MethodType `protobuf:"varint,2,rep,packed,name=method_types,json=methodTypes,proto3,enum=google.cloud.orgpolicy.v2.Constraint_CustomConstraintDefinition_MethodType" json:"method_types,omitempty"`

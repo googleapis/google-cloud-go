@@ -232,18 +232,18 @@ var File_google_cloud_aiplatform_v1_llm_utility_service_proto protoreflect.FileD
 
 const file_google_cloud_aiplatform_v1_llm_utility_service_proto_rawDesc = "" +
 	"\n" +
-	"4google/cloud/aiplatform/v1/llm_utility_service.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a(google/cloud/aiplatform/v1/content.proto\x1a3google/cloud/aiplatform/v1/prediction_service.proto\x1a\x1cgoogle/protobuf/struct.proto\"\xfa\x01\n" +
-	"\x14ComputeTokensRequest\x12F\n" +
-	"\bendpoint\x18\x01 \x01(\tB*\xe0A\x02\xfaA$\n" +
-	"\"aiplatform.googleapis.com/EndpointR\bendpoint\x129\n" +
-	"\tinstances\x18\x02 \x03(\v2\x16.google.protobuf.ValueB\x03\xe0A\x01R\tinstances\x12\x19\n" +
-	"\x05model\x18\x03 \x01(\tB\x03\xe0A\x01R\x05model\x12D\n" +
-	"\bcontents\x18\x04 \x03(\v2#.google.cloud.aiplatform.v1.ContentB\x03\xe0A\x01R\bcontents\"Z\n" +
+	"4google/cloud/aiplatform/v1/llm_utility_service.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a(google/cloud/aiplatform/v1/content.proto\x1a3google/cloud/aiplatform/v1/prediction_service.proto\x1a\x1cgoogle/protobuf/struct.proto\"\xfe\x01\n" +
+	"\x14ComputeTokensRequest\x12G\n" +
+	"\bendpoint\x18\x01 \x01(\tB+\xe2A\x01\x02\xfaA$\n" +
+	"\"aiplatform.googleapis.com/EndpointR\bendpoint\x12:\n" +
+	"\tinstances\x18\x02 \x03(\v2\x16.google.protobuf.ValueB\x04\xe2A\x01\x01R\tinstances\x12\x1a\n" +
+	"\x05model\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\x05model\x12E\n" +
+	"\bcontents\x18\x04 \x03(\v2#.google.cloud.aiplatform.v1.ContentB\x04\xe2A\x01\x01R\bcontents\"[\n" +
 	"\n" +
 	"TokensInfo\x12\x16\n" +
 	"\x06tokens\x18\x01 \x03(\fR\x06tokens\x12\x1b\n" +
-	"\ttoken_ids\x18\x02 \x03(\x03R\btokenIds\x12\x17\n" +
-	"\x04role\x18\x03 \x01(\tB\x03\xe0A\x01R\x04role\"`\n" +
+	"\ttoken_ids\x18\x02 \x03(\x03R\btokenIds\x12\x18\n" +
+	"\x04role\x18\x03 \x01(\tB\x04\xe2A\x01\x01R\x04role\"`\n" +
 	"\x15ComputeTokensResponse\x12G\n" +
 	"\vtokens_info\x18\x01 \x03(\v2&.google.cloud.aiplatform.v1.TokensInfoR\n" +
 	"tokensInfo2\xf8\x06\n" +

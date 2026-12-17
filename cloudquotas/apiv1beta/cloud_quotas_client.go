@@ -501,11 +501,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -522,12 +522,12 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.ListQuotaInfos = append(callOpts.ListQuotaInfos, gax.WithClientMetrics(metrics))
-		callOpts.GetQuotaInfo = append(callOpts.GetQuotaInfo, gax.WithClientMetrics(metrics))
-		callOpts.ListQuotaPreferences = append(callOpts.ListQuotaPreferences, gax.WithClientMetrics(metrics))
-		callOpts.GetQuotaPreference = append(callOpts.GetQuotaPreference, gax.WithClientMetrics(metrics))
-		callOpts.CreateQuotaPreference = append(callOpts.CreateQuotaPreference, gax.WithClientMetrics(metrics))
-		callOpts.UpdateQuotaPreference = append(callOpts.UpdateQuotaPreference, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListQuotaInfos = append(client.CallOptions.ListQuotaInfos, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetQuotaInfo = append(client.CallOptions.GetQuotaInfo, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListQuotaPreferences = append(client.CallOptions.ListQuotaPreferences, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetQuotaPreference = append(client.CallOptions.GetQuotaPreference, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateQuotaPreference = append(client.CallOptions.CreateQuotaPreference, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateQuotaPreference = append(client.CallOptions.UpdateQuotaPreference, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -540,12 +540,12 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.ListQuotaInfos = append(callOpts.ListQuotaInfos, gax.WithClientTracing(tracing))
-		callOpts.GetQuotaInfo = append(callOpts.GetQuotaInfo, gax.WithClientTracing(tracing))
-		callOpts.ListQuotaPreferences = append(callOpts.ListQuotaPreferences, gax.WithClientTracing(tracing))
-		callOpts.GetQuotaPreference = append(callOpts.GetQuotaPreference, gax.WithClientTracing(tracing))
-		callOpts.CreateQuotaPreference = append(callOpts.CreateQuotaPreference, gax.WithClientTracing(tracing))
-		callOpts.UpdateQuotaPreference = append(callOpts.UpdateQuotaPreference, gax.WithClientTracing(tracing))
+		client.CallOptions.ListQuotaInfos = append(client.CallOptions.ListQuotaInfos, gax.WithClientTracing(tracing))
+		client.CallOptions.GetQuotaInfo = append(client.CallOptions.GetQuotaInfo, gax.WithClientTracing(tracing))
+		client.CallOptions.ListQuotaPreferences = append(client.CallOptions.ListQuotaPreferences, gax.WithClientTracing(tracing))
+		client.CallOptions.GetQuotaPreference = append(client.CallOptions.GetQuotaPreference, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateQuotaPreference = append(client.CallOptions.CreateQuotaPreference, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateQuotaPreference = append(client.CallOptions.UpdateQuotaPreference, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -559,15 +559,16 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.ListQuotaInfos = append(callOpts.ListQuotaInfos, gax.WithClientLogging(logging))
-		callOpts.GetQuotaInfo = append(callOpts.GetQuotaInfo, gax.WithClientLogging(logging))
-		callOpts.ListQuotaPreferences = append(callOpts.ListQuotaPreferences, gax.WithClientLogging(logging))
-		callOpts.GetQuotaPreference = append(callOpts.GetQuotaPreference, gax.WithClientLogging(logging))
-		callOpts.CreateQuotaPreference = append(callOpts.CreateQuotaPreference, gax.WithClientLogging(logging))
-		callOpts.UpdateQuotaPreference = append(callOpts.UpdateQuotaPreference, gax.WithClientLogging(logging))
+		client.CallOptions.ListQuotaInfos = append(client.CallOptions.ListQuotaInfos, gax.WithClientLogging(logging))
+		client.CallOptions.GetQuotaInfo = append(client.CallOptions.GetQuotaInfo, gax.WithClientLogging(logging))
+		client.CallOptions.ListQuotaPreferences = append(client.CallOptions.ListQuotaPreferences, gax.WithClientLogging(logging))
+		client.CallOptions.GetQuotaPreference = append(client.CallOptions.GetQuotaPreference, gax.WithClientLogging(logging))
+		client.CallOptions.CreateQuotaPreference = append(client.CallOptions.CreateQuotaPreference, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateQuotaPreference = append(client.CallOptions.UpdateQuotaPreference, gax.WithClientLogging(logging))
 	}
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRESTClientOptions() []option.ClientOption {
@@ -791,6 +792,11 @@ func (c *gRPCClient) UpdateQuotaPreference(ctx context.Context, req *cloudquotas
 
 // ListQuotaInfos lists QuotaInfos of all quotas for a given project, folder or organization.
 func (c *restClient) ListQuotaInfos(ctx context.Context, req *cloudquotaspb.ListQuotaInfosRequest, opts ...gax.CallOption) *QuotaInfoIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.api.cloudquotas.v1beta.CloudQuotas/ListQuotaInfos")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*/services/*}/quotaInfos")
+	}
+	opts = append((*c.CallOptions).ListQuotaInfos[0:len((*c.CallOptions).ListQuotaInfos):len((*c.CallOptions).ListQuotaInfos)], opts...)
 	it := &QuotaInfoIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -827,7 +833,10 @@ func (c *restClient) ListQuotaInfos(ctx context.Context, req *cloudquotaspb.List
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -837,6 +846,7 @@ func (c *restClient) ListQuotaInfos(ctx context.Context, req *cloudquotaspb.List
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListQuotaInfos")
@@ -933,6 +943,11 @@ func (c *restClient) GetQuotaInfo(ctx context.Context, req *cloudquotaspb.GetQuo
 
 // ListQuotaPreferences lists QuotaPreferences in a given project, folder or organization.
 func (c *restClient) ListQuotaPreferences(ctx context.Context, req *cloudquotaspb.ListQuotaPreferencesRequest, opts ...gax.CallOption) *QuotaPreferenceIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.api.cloudquotas.v1beta.CloudQuotas/ListQuotaPreferences")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*}/quotaPreferences")
+	}
+	opts = append((*c.CallOptions).ListQuotaPreferences[0:len((*c.CallOptions).ListQuotaPreferences):len((*c.CallOptions).ListQuotaPreferences)], opts...)
 	it := &QuotaPreferenceIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -975,7 +990,10 @@ func (c *restClient) ListQuotaPreferences(ctx context.Context, req *cloudquotasp
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -985,6 +1003,7 @@ func (c *restClient) ListQuotaPreferences(ctx context.Context, req *cloudquotasp
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListQuotaPreferences")
@@ -1103,7 +1122,7 @@ func (c *restClient) CreateQuotaPreference(ctx context.Context, req *cloudquotas
 	params.Add("$alt", "json;enum-encoding=int")
 	if items := req.GetIgnoreSafetyChecks(); len(items) > 0 {
 		for _, item := range items {
-			params.Add("ignoreSafetyChecks", fmt.Sprintf("%v", item))
+			params.Add("ignoreSafetyChecks", fmt.Sprintf("%v", int32(item)))
 		}
 	}
 	if req.GetQuotaPreferenceId() != "" {
@@ -1181,7 +1200,7 @@ func (c *restClient) UpdateQuotaPreference(ctx context.Context, req *cloudquotas
 	}
 	if items := req.GetIgnoreSafetyChecks(); len(items) > 0 {
 		for _, item := range items {
-			params.Add("ignoreSafetyChecks", fmt.Sprintf("%v", item))
+			params.Add("ignoreSafetyChecks", fmt.Sprintf("%v", int32(item)))
 		}
 	}
 	if req.GetUpdateMask() != nil {

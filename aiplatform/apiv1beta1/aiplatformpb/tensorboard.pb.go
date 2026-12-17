@@ -218,25 +218,25 @@ var File_google_cloud_aiplatform_v1beta1_tensorboard_proto protoreflect.FileDesc
 
 const file_google_cloud_aiplatform_v1beta1_tensorboard_proto_rawDesc = "" +
 	"\n" +
-	"1google/cloud/aiplatform/v1beta1/tensorboard.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a5google/cloud/aiplatform/v1beta1/encryption_spec.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xb2\x06\n" +
-	"\vTensorboard\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\x03R\x04name\x12&\n" +
-	"\fdisplay_name\x18\x02 \x01(\tB\x03\xe0A\x02R\vdisplayName\x12 \n" +
+	"1google/cloud/aiplatform/v1beta1/tensorboard.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a5google/cloud/aiplatform/v1beta1/encryption_spec.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xba\x06\n" +
+	"\vTensorboard\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\x04name\x12'\n" +
+	"\fdisplay_name\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\vdisplayName\x12 \n" +
 	"\vdescription\x18\x03 \x01(\tR\vdescription\x12X\n" +
-	"\x0fencryption_spec\x18\v \x01(\v2/.google.cloud.aiplatform.v1beta1.EncryptionSpecR\x0eencryptionSpec\x12<\n" +
+	"\x0fencryption_spec\x18\v \x01(\v2/.google.cloud.aiplatform.v1beta1.EncryptionSpecR\x0eencryptionSpec\x12=\n" +
 	"\x18blob_storage_path_prefix\x18\n" +
-	" \x01(\tB\x03\xe0A\x03R\x15blobStoragePathPrefix\x12 \n" +
-	"\trun_count\x18\x05 \x01(\x05B\x03\xe0A\x03R\brunCount\x12@\n" +
-	"\vcreate_time\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"createTime\x12@\n" +
-	"\vupdate_time\x18\a \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
+	" \x01(\tB\x04\xe2A\x01\x03R\x15blobStoragePathPrefix\x12!\n" +
+	"\trun_count\x18\x05 \x01(\x05B\x04\xe2A\x01\x03R\brunCount\x12A\n" +
+	"\vcreate_time\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x12A\n" +
+	"\vupdate_time\x18\a \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
 	"updateTime\x12P\n" +
 	"\x06labels\x18\b \x03(\v28.google.cloud.aiplatform.v1beta1.Tensorboard.LabelsEntryR\x06labels\x12\x12\n" +
 	"\x04etag\x18\t \x01(\tR\x04etag\x12\x1d\n" +
 	"\n" +
-	"is_default\x18\f \x01(\bR\tisDefault\x12(\n" +
-	"\rsatisfies_pzs\x18\r \x01(\bB\x03\xe0A\x03R\fsatisfiesPzs\x12(\n" +
-	"\rsatisfies_pzi\x18\x0e \x01(\bB\x03\xe0A\x03R\fsatisfiesPzi\x1a9\n" +
+	"is_default\x18\f \x01(\bR\tisDefault\x12)\n" +
+	"\rsatisfies_pzs\x18\r \x01(\bB\x04\xe2A\x01\x03R\fsatisfiesPzs\x12)\n" +
+	"\rsatisfies_pzi\x18\x0e \x01(\bB\x04\xe2A\x01\x03R\fsatisfiesPzi\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:n\xeaAk\n" +

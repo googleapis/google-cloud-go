@@ -44,9 +44,8 @@ type CreatePermissionRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The parent resource of the `Permission`.
 	// Formats:
-	//
-	//	`tunedModels/{tuned_model}`
-	//	`corpora/{corpus}`
+	//    `tunedModels/{tuned_model}`
+	//    `corpora/{corpus}`
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Required. The permission to create.
 	Permission    *Permission `protobuf:"bytes,2,opt,name=permission,proto3" json:"permission,omitempty"`
@@ -104,9 +103,8 @@ type GetPermissionRequest struct {
 	// Required. The resource name of the permission.
 	//
 	// Formats:
-	//
-	//	`tunedModels/{tuned_model}/permissions/{permission}`
-	//	`corpora/{corpus}/permissions/{permission}`
+	//    `tunedModels/{tuned_model}/permissions/{permission}`
+	//    `corpora/{corpus}/permissions/{permission}`
 	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -154,9 +152,8 @@ type ListPermissionsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The parent resource of the permissions.
 	// Formats:
-	//
-	//	`tunedModels/{tuned_model}`
-	//	`corpora/{corpus}`
+	//    `tunedModels/{tuned_model}`
+	//    `corpora/{corpus}`
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Optional. The maximum number of `Permission`s to return (per page).
 	// The service may return fewer permissions.
@@ -294,7 +291,7 @@ type UpdatePermissionRequest struct {
 	// The permission's `name` field is used to identify the permission to update.
 	Permission *Permission `protobuf:"bytes,1,opt,name=permission,proto3" json:"permission,omitempty"`
 	// Required. The list of fields to update. Accepted ones:
-	//   - role (`Permission.role` field)
+	//  - role (`Permission.role` field)
 	UpdateMask    *fieldmaskpb.FieldMask `protobuf:"bytes,2,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -349,9 +346,8 @@ type DeletePermissionRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The resource name of the permission.
 	// Formats:
-	//
-	//	`tunedModels/{tuned_model}/permissions/{permission}`
-	//	`corpora/{corpus}/permissions/{permission}`
+	//    `tunedModels/{tuned_model}/permissions/{permission}`
+	//    `corpora/{corpus}/permissions/{permission}`
 	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

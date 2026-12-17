@@ -821,7 +821,11 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -904,11 +908,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -925,23 +929,23 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.GetGoogleServiceAccount = append(callOpts.GetGoogleServiceAccount, gax.WithClientMetrics(metrics))
-		callOpts.CreateTransferJob = append(callOpts.CreateTransferJob, gax.WithClientMetrics(metrics))
-		callOpts.UpdateTransferJob = append(callOpts.UpdateTransferJob, gax.WithClientMetrics(metrics))
-		callOpts.GetTransferJob = append(callOpts.GetTransferJob, gax.WithClientMetrics(metrics))
-		callOpts.ListTransferJobs = append(callOpts.ListTransferJobs, gax.WithClientMetrics(metrics))
-		callOpts.PauseTransferOperation = append(callOpts.PauseTransferOperation, gax.WithClientMetrics(metrics))
-		callOpts.ResumeTransferOperation = append(callOpts.ResumeTransferOperation, gax.WithClientMetrics(metrics))
-		callOpts.RunTransferJob = append(callOpts.RunTransferJob, gax.WithClientMetrics(metrics))
-		callOpts.DeleteTransferJob = append(callOpts.DeleteTransferJob, gax.WithClientMetrics(metrics))
-		callOpts.CreateAgentPool = append(callOpts.CreateAgentPool, gax.WithClientMetrics(metrics))
-		callOpts.UpdateAgentPool = append(callOpts.UpdateAgentPool, gax.WithClientMetrics(metrics))
-		callOpts.GetAgentPool = append(callOpts.GetAgentPool, gax.WithClientMetrics(metrics))
-		callOpts.ListAgentPools = append(callOpts.ListAgentPools, gax.WithClientMetrics(metrics))
-		callOpts.DeleteAgentPool = append(callOpts.DeleteAgentPool, gax.WithClientMetrics(metrics))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetGoogleServiceAccount = append(client.CallOptions.GetGoogleServiceAccount, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateTransferJob = append(client.CallOptions.CreateTransferJob, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateTransferJob = append(client.CallOptions.UpdateTransferJob, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetTransferJob = append(client.CallOptions.GetTransferJob, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListTransferJobs = append(client.CallOptions.ListTransferJobs, gax.WithClientMetrics(metrics))
+		client.CallOptions.PauseTransferOperation = append(client.CallOptions.PauseTransferOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ResumeTransferOperation = append(client.CallOptions.ResumeTransferOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.RunTransferJob = append(client.CallOptions.RunTransferJob, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteTransferJob = append(client.CallOptions.DeleteTransferJob, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateAgentPool = append(client.CallOptions.CreateAgentPool, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateAgentPool = append(client.CallOptions.UpdateAgentPool, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetAgentPool = append(client.CallOptions.GetAgentPool, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListAgentPools = append(client.CallOptions.ListAgentPools, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteAgentPool = append(client.CallOptions.DeleteAgentPool, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -954,23 +958,23 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.GetGoogleServiceAccount = append(callOpts.GetGoogleServiceAccount, gax.WithClientTracing(tracing))
-		callOpts.CreateTransferJob = append(callOpts.CreateTransferJob, gax.WithClientTracing(tracing))
-		callOpts.UpdateTransferJob = append(callOpts.UpdateTransferJob, gax.WithClientTracing(tracing))
-		callOpts.GetTransferJob = append(callOpts.GetTransferJob, gax.WithClientTracing(tracing))
-		callOpts.ListTransferJobs = append(callOpts.ListTransferJobs, gax.WithClientTracing(tracing))
-		callOpts.PauseTransferOperation = append(callOpts.PauseTransferOperation, gax.WithClientTracing(tracing))
-		callOpts.ResumeTransferOperation = append(callOpts.ResumeTransferOperation, gax.WithClientTracing(tracing))
-		callOpts.RunTransferJob = append(callOpts.RunTransferJob, gax.WithClientTracing(tracing))
-		callOpts.DeleteTransferJob = append(callOpts.DeleteTransferJob, gax.WithClientTracing(tracing))
-		callOpts.CreateAgentPool = append(callOpts.CreateAgentPool, gax.WithClientTracing(tracing))
-		callOpts.UpdateAgentPool = append(callOpts.UpdateAgentPool, gax.WithClientTracing(tracing))
-		callOpts.GetAgentPool = append(callOpts.GetAgentPool, gax.WithClientTracing(tracing))
-		callOpts.ListAgentPools = append(callOpts.ListAgentPools, gax.WithClientTracing(tracing))
-		callOpts.DeleteAgentPool = append(callOpts.DeleteAgentPool, gax.WithClientTracing(tracing))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.GetGoogleServiceAccount = append(client.CallOptions.GetGoogleServiceAccount, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateTransferJob = append(client.CallOptions.CreateTransferJob, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateTransferJob = append(client.CallOptions.UpdateTransferJob, gax.WithClientTracing(tracing))
+		client.CallOptions.GetTransferJob = append(client.CallOptions.GetTransferJob, gax.WithClientTracing(tracing))
+		client.CallOptions.ListTransferJobs = append(client.CallOptions.ListTransferJobs, gax.WithClientTracing(tracing))
+		client.CallOptions.PauseTransferOperation = append(client.CallOptions.PauseTransferOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ResumeTransferOperation = append(client.CallOptions.ResumeTransferOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.RunTransferJob = append(client.CallOptions.RunTransferJob, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteTransferJob = append(client.CallOptions.DeleteTransferJob, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateAgentPool = append(client.CallOptions.CreateAgentPool, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateAgentPool = append(client.CallOptions.UpdateAgentPool, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAgentPool = append(client.CallOptions.GetAgentPool, gax.WithClientTracing(tracing))
+		client.CallOptions.ListAgentPools = append(client.CallOptions.ListAgentPools, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteAgentPool = append(client.CallOptions.DeleteAgentPool, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -984,28 +988,29 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.GetGoogleServiceAccount = append(callOpts.GetGoogleServiceAccount, gax.WithClientLogging(logging))
-		callOpts.CreateTransferJob = append(callOpts.CreateTransferJob, gax.WithClientLogging(logging))
-		callOpts.UpdateTransferJob = append(callOpts.UpdateTransferJob, gax.WithClientLogging(logging))
-		callOpts.GetTransferJob = append(callOpts.GetTransferJob, gax.WithClientLogging(logging))
-		callOpts.ListTransferJobs = append(callOpts.ListTransferJobs, gax.WithClientLogging(logging))
-		callOpts.PauseTransferOperation = append(callOpts.PauseTransferOperation, gax.WithClientLogging(logging))
-		callOpts.ResumeTransferOperation = append(callOpts.ResumeTransferOperation, gax.WithClientLogging(logging))
-		callOpts.RunTransferJob = append(callOpts.RunTransferJob, gax.WithClientLogging(logging))
-		callOpts.DeleteTransferJob = append(callOpts.DeleteTransferJob, gax.WithClientLogging(logging))
-		callOpts.CreateAgentPool = append(callOpts.CreateAgentPool, gax.WithClientLogging(logging))
-		callOpts.UpdateAgentPool = append(callOpts.UpdateAgentPool, gax.WithClientLogging(logging))
-		callOpts.GetAgentPool = append(callOpts.GetAgentPool, gax.WithClientLogging(logging))
-		callOpts.ListAgentPools = append(callOpts.ListAgentPools, gax.WithClientLogging(logging))
-		callOpts.DeleteAgentPool = append(callOpts.DeleteAgentPool, gax.WithClientLogging(logging))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
+		client.CallOptions.GetGoogleServiceAccount = append(client.CallOptions.GetGoogleServiceAccount, gax.WithClientLogging(logging))
+		client.CallOptions.CreateTransferJob = append(client.CallOptions.CreateTransferJob, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateTransferJob = append(client.CallOptions.UpdateTransferJob, gax.WithClientLogging(logging))
+		client.CallOptions.GetTransferJob = append(client.CallOptions.GetTransferJob, gax.WithClientLogging(logging))
+		client.CallOptions.ListTransferJobs = append(client.CallOptions.ListTransferJobs, gax.WithClientLogging(logging))
+		client.CallOptions.PauseTransferOperation = append(client.CallOptions.PauseTransferOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ResumeTransferOperation = append(client.CallOptions.ResumeTransferOperation, gax.WithClientLogging(logging))
+		client.CallOptions.RunTransferJob = append(client.CallOptions.RunTransferJob, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteTransferJob = append(client.CallOptions.DeleteTransferJob, gax.WithClientLogging(logging))
+		client.CallOptions.CreateAgentPool = append(client.CallOptions.CreateAgentPool, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateAgentPool = append(client.CallOptions.UpdateAgentPool, gax.WithClientLogging(logging))
+		client.CallOptions.GetAgentPool = append(client.CallOptions.GetAgentPool, gax.WithClientLogging(logging))
+		client.CallOptions.ListAgentPools = append(client.CallOptions.ListAgentPools, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteAgentPool = append(client.CallOptions.DeleteAgentPool, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -1013,7 +1018,8 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 	}
 	c.LROClient = &opClient
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRESTClientOptions() []option.ClientOption {
@@ -1732,6 +1738,11 @@ func (c *restClient) GetTransferJob(ctx context.Context, req *storagetransferpb.
 
 // ListTransferJobs lists transfer jobs.
 func (c *restClient) ListTransferJobs(ctx context.Context, req *storagetransferpb.ListTransferJobsRequest, opts ...gax.CallOption) *TransferJobIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storagetransfer.v1.StorageTransferService/ListTransferJobs")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/transferJobs")
+	}
+	opts = append((*c.CallOptions).ListTransferJobs[0:len((*c.CallOptions).ListTransferJobs):len((*c.CallOptions).ListTransferJobs)], opts...)
 	it := &TransferJobIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1774,6 +1785,7 @@ func (c *restClient) ListTransferJobs(ctx context.Context, req *storagetransferp
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListTransferJobs")
@@ -1843,6 +1855,7 @@ func (c *restClient) PauseTransferOperation(ctx context.Context, req *storagetra
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storagetransfer.v1.StorageTransferService/PauseTransferOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=transferOperations/**}:pause")
 	}
+	opts = append((*c.CallOptions).PauseTransferOperation[0:len((*c.CallOptions).PauseTransferOperation):len((*c.CallOptions).PauseTransferOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1893,6 +1906,7 @@ func (c *restClient) ResumeTransferOperation(ctx context.Context, req *storagetr
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storagetransfer.v1.StorageTransferService/ResumeTransferOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=transferOperations/**}:resume")
 	}
+	opts = append((*c.CallOptions).ResumeTransferOperation[0:len((*c.CallOptions).ResumeTransferOperation):len((*c.CallOptions).ResumeTransferOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1946,6 +1960,7 @@ func (c *restClient) RunTransferJob(ctx context.Context, req *storagetransferpb.
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storagetransfer.v1.StorageTransferService/RunTransferJob")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{job_name=transferJobs/**}:run")
 	}
+	opts = append((*c.CallOptions).RunTransferJob[0:len((*c.CallOptions).RunTransferJob):len((*c.CallOptions).RunTransferJob)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2014,6 +2029,7 @@ func (c *restClient) DeleteTransferJob(ctx context.Context, req *storagetransfer
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storagetransfer.v1.StorageTransferService/DeleteTransferJob")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{job_name=transferJobs/**}")
 	}
+	opts = append((*c.CallOptions).DeleteTransferJob[0:len((*c.CallOptions).DeleteTransferJob):len((*c.CallOptions).DeleteTransferJob)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2231,6 +2247,11 @@ func (c *restClient) GetAgentPool(ctx context.Context, req *storagetransferpb.Ge
 
 // ListAgentPools lists agent pools.
 func (c *restClient) ListAgentPools(ctx context.Context, req *storagetransferpb.ListAgentPoolsRequest, opts ...gax.CallOption) *AgentPoolIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storagetransfer.v1.StorageTransferService/ListAgentPools")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/projects/{project_id=*}/agentPools")
+	}
+	opts = append((*c.CallOptions).ListAgentPools[0:len((*c.CallOptions).ListAgentPools):len((*c.CallOptions).ListAgentPools)], opts...)
 	it := &AgentPoolIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2270,7 +2291,10 @@ func (c *restClient) ListAgentPools(ctx context.Context, req *storagetransferpb.
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "project_id", url.QueryEscape(req.GetProjectId()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2280,6 +2304,7 @@ func (c *restClient) ListAgentPools(ctx context.Context, req *storagetransferpb.
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListAgentPools")
@@ -2343,6 +2368,7 @@ func (c *restClient) DeleteAgentPool(ctx context.Context, req *storagetransferpb
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.storagetransfer.v1.StorageTransferService/DeleteAgentPool")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/agentPools/*}")
 	}
+	opts = append((*c.CallOptions).DeleteAgentPool[0:len((*c.CallOptions).DeleteAgentPool):len((*c.CallOptions).DeleteAgentPool)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2413,6 +2439,7 @@ func (c *restClient) CancelOperation(ctx context.Context, req *longrunningpb.Can
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/CancelOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=transferOperations/**}:cancel")
 	}
+	opts = append((*c.CallOptions).CancelOperation[0:len((*c.CallOptions).CancelOperation):len((*c.CallOptions).CancelOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2491,6 +2518,11 @@ func (c *restClient) GetOperation(ctx context.Context, req *longrunningpb.GetOpe
 // ListOperations lists transfer operations. Operations are ordered by their creation
 // time in reverse chronological order.
 func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=transferOperations}")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2533,7 +2565,10 @@ func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.List
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2543,6 +2578,7 @@ func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.List
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

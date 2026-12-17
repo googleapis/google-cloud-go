@@ -71,7 +71,7 @@ type internalImageFamilyViewsClient interface {
 //
 // The ImageFamilyViews API.
 //
-// This client uses ImageFamilyViews version 2026-09-01.
+// This client uses ImageFamilyViews version 2026-11-01.
 type ImageFamilyViewsClient struct {
 	// The internal transport-dependent client.
 	internalClient internalImageFamilyViewsClient
@@ -146,11 +146,11 @@ func NewImageFamilyViewsRESTClient(ctx context.Context, opts ...option.ClientOpt
 		return nil, err
 	}
 
-	callOpts := defaultImageFamilyViewsRESTCallOptions()
+	client := ImageFamilyViewsClient{CallOptions: defaultImageFamilyViewsRESTCallOptions()}
 	c := &imageFamilyViewsRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -167,7 +167,7 @@ func NewImageFamilyViewsRESTClient(ctx context.Context, opts ...option.ClientOpt
 			}),
 		)
 
-		callOpts.Get = append(callOpts.Get, gax.WithClientMetrics(metrics))
+		client.CallOptions.Get = append(client.CallOptions.Get, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -180,7 +180,7 @@ func NewImageFamilyViewsRESTClient(ctx context.Context, opts ...option.ClientOpt
 			}),
 		)
 
-		callOpts.Get = append(callOpts.Get, gax.WithClientTracing(tracing))
+		client.CallOptions.Get = append(client.CallOptions.Get, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -194,10 +194,11 @@ func NewImageFamilyViewsRESTClient(ctx context.Context, opts ...option.ClientOpt
 			}),
 		)
 
-		callOpts.Get = append(callOpts.Get, gax.WithClientLogging(logging))
+		client.CallOptions.Get = append(client.CallOptions.Get, gax.WithClientLogging(logging))
 	}
 
-	return &ImageFamilyViewsClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultImageFamilyViewsRESTClientOptions() []option.ClientOption {
@@ -220,7 +221,7 @@ func (c *imageFamilyViewsRESTClient) setGoogleClientInfo(keyval ...string) {
 	kv = append(kv, "gapic", getVersionClient(), "gax", gax.Version, "rest", "UNKNOWN", "pb", protoVersion)
 	c.xGoogHeaders = []string{
 		"x-goog-api-client", gax.XGoogHeader(kv...),
-		"x-goog-api-version", "2026-09-01",
+		"x-goog-api-version", "2026-11-01",
 	}
 }
 

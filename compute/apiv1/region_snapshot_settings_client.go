@@ -77,7 +77,7 @@ type internalRegionSnapshotSettingsClient interface {
 //
 // The RegionSnapshotSettings API.
 //
-// This client uses RegionSnapshotSettings version 2026-09-01.
+// This client uses RegionSnapshotSettings version 2026-11-01.
 type RegionSnapshotSettingsClient struct {
 	// The internal transport-dependent client.
 	internalClient internalRegionSnapshotSettingsClient
@@ -159,11 +159,11 @@ func NewRegionSnapshotSettingsRESTClient(ctx context.Context, opts ...option.Cli
 		return nil, err
 	}
 
-	callOpts := defaultRegionSnapshotSettingsRESTCallOptions()
+	client := RegionSnapshotSettingsClient{CallOptions: defaultRegionSnapshotSettingsRESTCallOptions()}
 	c := &regionSnapshotSettingsRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -180,8 +180,8 @@ func NewRegionSnapshotSettingsRESTClient(ctx context.Context, opts ...option.Cli
 			}),
 		)
 
-		callOpts.Get = append(callOpts.Get, gax.WithClientMetrics(metrics))
-		callOpts.Patch = append(callOpts.Patch, gax.WithClientMetrics(metrics))
+		client.CallOptions.Get = append(client.CallOptions.Get, gax.WithClientMetrics(metrics))
+		client.CallOptions.Patch = append(client.CallOptions.Patch, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -194,8 +194,8 @@ func NewRegionSnapshotSettingsRESTClient(ctx context.Context, opts ...option.Cli
 			}),
 		)
 
-		callOpts.Get = append(callOpts.Get, gax.WithClientTracing(tracing))
-		callOpts.Patch = append(callOpts.Patch, gax.WithClientTracing(tracing))
+		client.CallOptions.Get = append(client.CallOptions.Get, gax.WithClientTracing(tracing))
+		client.CallOptions.Patch = append(client.CallOptions.Patch, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -209,13 +209,14 @@ func NewRegionSnapshotSettingsRESTClient(ctx context.Context, opts ...option.Cli
 			}),
 		)
 
-		callOpts.Get = append(callOpts.Get, gax.WithClientLogging(logging))
-		callOpts.Patch = append(callOpts.Patch, gax.WithClientLogging(logging))
+		client.CallOptions.Get = append(client.CallOptions.Get, gax.WithClientLogging(logging))
+		client.CallOptions.Patch = append(client.CallOptions.Patch, gax.WithClientLogging(logging))
 	}
 
 	o := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opC, err := NewRegionOperationsRESTClient(ctx, o...)
 	if err != nil {
@@ -223,7 +224,8 @@ func NewRegionSnapshotSettingsRESTClient(ctx context.Context, opts ...option.Cli
 	}
 	c.operationClient = opC
 
-	return &RegionSnapshotSettingsClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRegionSnapshotSettingsRESTClientOptions() []option.ClientOption {
@@ -246,7 +248,7 @@ func (c *regionSnapshotSettingsRESTClient) setGoogleClientInfo(keyval ...string)
 	kv = append(kv, "gapic", getVersionClient(), "gax", gax.Version, "rest", "UNKNOWN", "pb", protoVersion)
 	c.xGoogHeaders = []string{
 		"x-goog-api-client", gax.XGoogHeader(kv...),
-		"x-goog-api-version", "2026-09-01",
+		"x-goog-api-version", "2026-11-01",
 	}
 }
 

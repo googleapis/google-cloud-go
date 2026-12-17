@@ -237,7 +237,7 @@ func NewSessionPoolImpl(id uint64, poolName string, streamFactory func(ctx conte
 		sl:                 newSessionList(),
 		debugEnabled:       debugEnabled,
 	}
-	pool.m.afePickCounts = make(map[AfeID]int64)
+	pool.m.afePickCounts = make(map[AfeID]afePickStat)
 
 	defaultCfg := defaultPoolConfig()
 	fetcher := func() *PoolStats { return pool.Stats() }
@@ -454,10 +454,16 @@ func (p *SessionPoolImpl) UpdateConfig(config *spb.SessionClientConfiguration_Se
 	// its own atomics.
 	p.sizer.UpdateConfig(config)
 
-	// Budget was bootstrapped with a placeholder; UpdateConfig on
+	// Budget was bootstrapped with defaultPoolConfig(); UpdateConfig on
 	// registration replaces it with the server-driven ceiling + penalty.
+	// When NewSessionCreationPenalty is omitted (nil), pass -1 so
+	// AdaptiveSessionThrottler preserves its current penalty instead of
+	// zeroing it out via nil.AsDuration() == 0.
 	if budget := int(config.GetNewSessionCreationBudget()); budget > 0 {
-		penalty := config.GetNewSessionCreationPenalty().AsDuration()
+		penalty := time.Duration(-1)
+		if pProto := config.GetNewSessionCreationPenalty(); pProto != nil {
+			penalty = pProto.AsDuration()
+		}
 		p.budget.UpdateConfig(budget, penalty)
 	}
 
@@ -517,7 +523,9 @@ func (p *SessionPoolImpl) Invoke(ctx context.Context, desc VRpcDescriptor, req i
 	if err != nil {
 		// Record checkout failure so pool-exhaustion incidents show up
 		// in sessionz's slow-vRPC table and latency histograms.
-		p.recordCheckoutFailure(checkoutStart, desc, err)
+		if p.debugEnabled {
+			p.recordCheckoutFailure(checkoutStart, desc, err)
+		}
 		return InvokeResult{}, err
 	}
 	// poolWait is the queue-time spent inside CheckoutSession waiting

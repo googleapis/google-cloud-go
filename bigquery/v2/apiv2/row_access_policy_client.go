@@ -529,11 +529,11 @@ func NewRowAccessPolicyRESTClient(ctx context.Context, opts ...option.ClientOpti
 		return nil, err
 	}
 
-	callOpts := defaultRowAccessPolicyRESTCallOptions()
+	client := RowAccessPolicyClient{CallOptions: defaultRowAccessPolicyRESTCallOptions()}
 	c := &rowAccessPolicyRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -550,12 +550,12 @@ func NewRowAccessPolicyRESTClient(ctx context.Context, opts ...option.ClientOpti
 			}),
 		)
 
-		callOpts.ListRowAccessPolicies = append(callOpts.ListRowAccessPolicies, gax.WithClientMetrics(metrics))
-		callOpts.GetRowAccessPolicy = append(callOpts.GetRowAccessPolicy, gax.WithClientMetrics(metrics))
-		callOpts.CreateRowAccessPolicy = append(callOpts.CreateRowAccessPolicy, gax.WithClientMetrics(metrics))
-		callOpts.UpdateRowAccessPolicy = append(callOpts.UpdateRowAccessPolicy, gax.WithClientMetrics(metrics))
-		callOpts.DeleteRowAccessPolicy = append(callOpts.DeleteRowAccessPolicy, gax.WithClientMetrics(metrics))
-		callOpts.BatchDeleteRowAccessPolicies = append(callOpts.BatchDeleteRowAccessPolicies, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListRowAccessPolicies = append(client.CallOptions.ListRowAccessPolicies, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetRowAccessPolicy = append(client.CallOptions.GetRowAccessPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateRowAccessPolicy = append(client.CallOptions.CreateRowAccessPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateRowAccessPolicy = append(client.CallOptions.UpdateRowAccessPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteRowAccessPolicy = append(client.CallOptions.DeleteRowAccessPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.BatchDeleteRowAccessPolicies = append(client.CallOptions.BatchDeleteRowAccessPolicies, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -568,12 +568,12 @@ func NewRowAccessPolicyRESTClient(ctx context.Context, opts ...option.ClientOpti
 			}),
 		)
 
-		callOpts.ListRowAccessPolicies = append(callOpts.ListRowAccessPolicies, gax.WithClientTracing(tracing))
-		callOpts.GetRowAccessPolicy = append(callOpts.GetRowAccessPolicy, gax.WithClientTracing(tracing))
-		callOpts.CreateRowAccessPolicy = append(callOpts.CreateRowAccessPolicy, gax.WithClientTracing(tracing))
-		callOpts.UpdateRowAccessPolicy = append(callOpts.UpdateRowAccessPolicy, gax.WithClientTracing(tracing))
-		callOpts.DeleteRowAccessPolicy = append(callOpts.DeleteRowAccessPolicy, gax.WithClientTracing(tracing))
-		callOpts.BatchDeleteRowAccessPolicies = append(callOpts.BatchDeleteRowAccessPolicies, gax.WithClientTracing(tracing))
+		client.CallOptions.ListRowAccessPolicies = append(client.CallOptions.ListRowAccessPolicies, gax.WithClientTracing(tracing))
+		client.CallOptions.GetRowAccessPolicy = append(client.CallOptions.GetRowAccessPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateRowAccessPolicy = append(client.CallOptions.CreateRowAccessPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateRowAccessPolicy = append(client.CallOptions.UpdateRowAccessPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteRowAccessPolicy = append(client.CallOptions.DeleteRowAccessPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchDeleteRowAccessPolicies = append(client.CallOptions.BatchDeleteRowAccessPolicies, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -587,15 +587,16 @@ func NewRowAccessPolicyRESTClient(ctx context.Context, opts ...option.ClientOpti
 			}),
 		)
 
-		callOpts.ListRowAccessPolicies = append(callOpts.ListRowAccessPolicies, gax.WithClientLogging(logging))
-		callOpts.GetRowAccessPolicy = append(callOpts.GetRowAccessPolicy, gax.WithClientLogging(logging))
-		callOpts.CreateRowAccessPolicy = append(callOpts.CreateRowAccessPolicy, gax.WithClientLogging(logging))
-		callOpts.UpdateRowAccessPolicy = append(callOpts.UpdateRowAccessPolicy, gax.WithClientLogging(logging))
-		callOpts.DeleteRowAccessPolicy = append(callOpts.DeleteRowAccessPolicy, gax.WithClientLogging(logging))
-		callOpts.BatchDeleteRowAccessPolicies = append(callOpts.BatchDeleteRowAccessPolicies, gax.WithClientLogging(logging))
+		client.CallOptions.ListRowAccessPolicies = append(client.CallOptions.ListRowAccessPolicies, gax.WithClientLogging(logging))
+		client.CallOptions.GetRowAccessPolicy = append(client.CallOptions.GetRowAccessPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.CreateRowAccessPolicy = append(client.CallOptions.CreateRowAccessPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateRowAccessPolicy = append(client.CallOptions.UpdateRowAccessPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteRowAccessPolicy = append(client.CallOptions.DeleteRowAccessPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.BatchDeleteRowAccessPolicies = append(client.CallOptions.BatchDeleteRowAccessPolicies, gax.WithClientLogging(logging))
 	}
 
-	return &RowAccessPolicyClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRowAccessPolicyRESTClientOptions() []option.ClientOption {
@@ -785,6 +786,11 @@ func (c *rowAccessPolicyGRPCClient) BatchDeleteRowAccessPolicies(ctx context.Con
 //
 // IAM PermissionsRequires the bigquery.rowAccessPolicies.list permission on the table.
 func (c *rowAccessPolicyRESTClient) ListRowAccessPolicies(ctx context.Context, req *bigquerypb.ListRowAccessPoliciesRequest, opts ...gax.CallOption) *RowAccessPolicyIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.v2.RowAccessPolicyService/ListRowAccessPolicies")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/bigquery/v2/projects/{project_id=*}/datasets/{dataset_id=*}/tables/{table_id=*}/rowAccessPolicies")
+	}
+	opts = append((*c.CallOptions).ListRowAccessPolicies[0:len((*c.CallOptions).ListRowAccessPolicies):len((*c.CallOptions).ListRowAccessPolicies)], opts...)
 	it := &RowAccessPolicyIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -822,7 +828,10 @@ func (c *rowAccessPolicyRESTClient) ListRowAccessPolicies(ctx context.Context, r
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v&%s=%v&%s=%v", "project_id", url.QueryEscape(req.GetProjectId()), "dataset_id", url.QueryEscape(req.GetDatasetId()), "table_id", url.QueryEscape(req.GetTableId()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -832,6 +841,7 @@ func (c *rowAccessPolicyRESTClient) ListRowAccessPolicies(ctx context.Context, r
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListRowAccessPolicies")
@@ -1108,6 +1118,7 @@ func (c *rowAccessPolicyRESTClient) DeleteRowAccessPolicy(ctx context.Context, r
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.v2.RowAccessPolicyService/DeleteRowAccessPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/bigquery/v2/projects/{project_id=*}/datasets/{dataset_id=*}/tables/{table_id=*}/rowAccessPolicies/{policy_id=*}")
 	}
+	opts = append((*c.CallOptions).DeleteRowAccessPolicy[0:len((*c.CallOptions).DeleteRowAccessPolicy):len((*c.CallOptions).DeleteRowAccessPolicy)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1161,6 +1172,7 @@ func (c *rowAccessPolicyRESTClient) BatchDeleteRowAccessPolicies(ctx context.Con
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.v2.RowAccessPolicyService/BatchDeleteRowAccessPolicies")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/bigquery/v2/projects/{project_id=*}/datasets/{dataset_id=*}/tables/{table_id=*}/rowAccessPolicies:batchDelete")
 	}
+	opts = append((*c.CallOptions).BatchDeleteRowAccessPolicies[0:len((*c.CallOptions).BatchDeleteRowAccessPolicies):len((*c.CallOptions).BatchDeleteRowAccessPolicies)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path

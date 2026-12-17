@@ -494,11 +494,11 @@ func NewCaseRESTClient(ctx context.Context, opts ...option.ClientOption) (*CaseC
 		return nil, err
 	}
 
-	callOpts := defaultCaseRESTCallOptions()
+	client := CaseClient{CallOptions: defaultCaseRESTCallOptions()}
 	c := &caseRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -515,14 +515,14 @@ func NewCaseRESTClient(ctx context.Context, opts ...option.ClientOption) (*CaseC
 			}),
 		)
 
-		callOpts.GetCase = append(callOpts.GetCase, gax.WithClientMetrics(metrics))
-		callOpts.ListCases = append(callOpts.ListCases, gax.WithClientMetrics(metrics))
-		callOpts.SearchCases = append(callOpts.SearchCases, gax.WithClientMetrics(metrics))
-		callOpts.CreateCase = append(callOpts.CreateCase, gax.WithClientMetrics(metrics))
-		callOpts.UpdateCase = append(callOpts.UpdateCase, gax.WithClientMetrics(metrics))
-		callOpts.EscalateCase = append(callOpts.EscalateCase, gax.WithClientMetrics(metrics))
-		callOpts.CloseCase = append(callOpts.CloseCase, gax.WithClientMetrics(metrics))
-		callOpts.SearchCaseClassifications = append(callOpts.SearchCaseClassifications, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetCase = append(client.CallOptions.GetCase, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListCases = append(client.CallOptions.ListCases, gax.WithClientMetrics(metrics))
+		client.CallOptions.SearchCases = append(client.CallOptions.SearchCases, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateCase = append(client.CallOptions.CreateCase, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateCase = append(client.CallOptions.UpdateCase, gax.WithClientMetrics(metrics))
+		client.CallOptions.EscalateCase = append(client.CallOptions.EscalateCase, gax.WithClientMetrics(metrics))
+		client.CallOptions.CloseCase = append(client.CallOptions.CloseCase, gax.WithClientMetrics(metrics))
+		client.CallOptions.SearchCaseClassifications = append(client.CallOptions.SearchCaseClassifications, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -535,14 +535,14 @@ func NewCaseRESTClient(ctx context.Context, opts ...option.ClientOption) (*CaseC
 			}),
 		)
 
-		callOpts.GetCase = append(callOpts.GetCase, gax.WithClientTracing(tracing))
-		callOpts.ListCases = append(callOpts.ListCases, gax.WithClientTracing(tracing))
-		callOpts.SearchCases = append(callOpts.SearchCases, gax.WithClientTracing(tracing))
-		callOpts.CreateCase = append(callOpts.CreateCase, gax.WithClientTracing(tracing))
-		callOpts.UpdateCase = append(callOpts.UpdateCase, gax.WithClientTracing(tracing))
-		callOpts.EscalateCase = append(callOpts.EscalateCase, gax.WithClientTracing(tracing))
-		callOpts.CloseCase = append(callOpts.CloseCase, gax.WithClientTracing(tracing))
-		callOpts.SearchCaseClassifications = append(callOpts.SearchCaseClassifications, gax.WithClientTracing(tracing))
+		client.CallOptions.GetCase = append(client.CallOptions.GetCase, gax.WithClientTracing(tracing))
+		client.CallOptions.ListCases = append(client.CallOptions.ListCases, gax.WithClientTracing(tracing))
+		client.CallOptions.SearchCases = append(client.CallOptions.SearchCases, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateCase = append(client.CallOptions.CreateCase, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateCase = append(client.CallOptions.UpdateCase, gax.WithClientTracing(tracing))
+		client.CallOptions.EscalateCase = append(client.CallOptions.EscalateCase, gax.WithClientTracing(tracing))
+		client.CallOptions.CloseCase = append(client.CallOptions.CloseCase, gax.WithClientTracing(tracing))
+		client.CallOptions.SearchCaseClassifications = append(client.CallOptions.SearchCaseClassifications, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -556,17 +556,18 @@ func NewCaseRESTClient(ctx context.Context, opts ...option.ClientOption) (*CaseC
 			}),
 		)
 
-		callOpts.GetCase = append(callOpts.GetCase, gax.WithClientLogging(logging))
-		callOpts.ListCases = append(callOpts.ListCases, gax.WithClientLogging(logging))
-		callOpts.SearchCases = append(callOpts.SearchCases, gax.WithClientLogging(logging))
-		callOpts.CreateCase = append(callOpts.CreateCase, gax.WithClientLogging(logging))
-		callOpts.UpdateCase = append(callOpts.UpdateCase, gax.WithClientLogging(logging))
-		callOpts.EscalateCase = append(callOpts.EscalateCase, gax.WithClientLogging(logging))
-		callOpts.CloseCase = append(callOpts.CloseCase, gax.WithClientLogging(logging))
-		callOpts.SearchCaseClassifications = append(callOpts.SearchCaseClassifications, gax.WithClientLogging(logging))
+		client.CallOptions.GetCase = append(client.CallOptions.GetCase, gax.WithClientLogging(logging))
+		client.CallOptions.ListCases = append(client.CallOptions.ListCases, gax.WithClientLogging(logging))
+		client.CallOptions.SearchCases = append(client.CallOptions.SearchCases, gax.WithClientLogging(logging))
+		client.CallOptions.CreateCase = append(client.CallOptions.CreateCase, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateCase = append(client.CallOptions.UpdateCase, gax.WithClientLogging(logging))
+		client.CallOptions.EscalateCase = append(client.CallOptions.EscalateCase, gax.WithClientLogging(logging))
+		client.CallOptions.CloseCase = append(client.CallOptions.CloseCase, gax.WithClientLogging(logging))
+		client.CallOptions.SearchCaseClassifications = append(client.CallOptions.SearchCaseClassifications, gax.WithClientLogging(logging))
 	}
 
-	return &CaseClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultCaseRESTClientOptions() []option.ClientOption {
@@ -920,6 +921,11 @@ func (c *caseRESTClient) GetCase(ctx context.Context, req *supportpb.GetCaseRequ
 // that are directly parented by that organization. To retrieve cases
 // under an organization and its projects, use cases.search.
 func (c *caseRESTClient) ListCases(ctx context.Context, req *supportpb.ListCasesRequest, opts ...gax.CallOption) *CaseIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.support.v2beta.CaseService/ListCases")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2beta/{parent=projects/*}/cases")
+	}
+	opts = append((*c.CallOptions).ListCases[0:len((*c.CallOptions).ListCases):len((*c.CallOptions).ListCases)], opts...)
 	it := &CaseIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -956,13 +962,16 @@ func (c *caseRESTClient) ListCases(ctx context.Context, req *supportpb.ListCases
 			params.Add("pageToken", fmt.Sprintf("%v", req.GetPageToken()))
 		}
 		if req != nil && req.ProductLine != nil {
-			params.Add("productLine", fmt.Sprintf("%v", req.GetProductLine()))
+			params.Add("productLine", fmt.Sprintf("%v", int32(req.GetProductLine())))
 		}
 
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -972,6 +981,7 @@ func (c *caseRESTClient) ListCases(ctx context.Context, req *supportpb.ListCases
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListCases")
@@ -1009,6 +1019,11 @@ func (c *caseRESTClient) ListCases(ctx context.Context, req *supportpb.ListCases
 
 // SearchCases search for cases using a query.
 func (c *caseRESTClient) SearchCases(ctx context.Context, req *supportpb.SearchCasesRequest, opts ...gax.CallOption) *CaseIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.support.v2beta.CaseService/SearchCases")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2beta/{parent=projects/*}/cases:search")
+	}
+	opts = append((*c.CallOptions).SearchCases[0:len((*c.CallOptions).SearchCases):len((*c.CallOptions).SearchCases)], opts...)
 	it := &CaseIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1048,7 +1063,10 @@ func (c *caseRESTClient) SearchCases(ctx context.Context, req *supportpb.SearchC
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1058,6 +1076,7 @@ func (c *caseRESTClient) SearchCases(ctx context.Context, req *supportpb.SearchC
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "SearchCases")
@@ -1383,6 +1402,11 @@ func (c *caseRESTClient) CloseCase(ctx context.Context, req *supportpb.CloseCase
 // stops returning it. After six months, case.create requests using the
 // classification will fail.
 func (c *caseRESTClient) SearchCaseClassifications(ctx context.Context, req *supportpb.SearchCaseClassificationsRequest, opts ...gax.CallOption) *CaseClassificationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.support.v2beta.CaseService/SearchCaseClassifications")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2beta/caseClassifications:search")
+	}
+	opts = append((*c.CallOptions).SearchCaseClassifications[0:len((*c.CallOptions).SearchCaseClassifications):len((*c.CallOptions).SearchCaseClassifications)], opts...)
 	it := &CaseClassificationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1411,7 +1435,7 @@ func (c *caseRESTClient) SearchCaseClassifications(ctx context.Context, req *sup
 			params.Add("pageToken", fmt.Sprintf("%v", req.GetPageToken()))
 		}
 		if req.GetProduct().GetProductLine() != 0 {
-			params.Add("product.productLine", fmt.Sprintf("%v", req.GetProduct().GetProductLine()))
+			params.Add("product.productLine", fmt.Sprintf("%v", int32(req.GetProduct().GetProductLine())))
 		}
 		if req.GetQuery() != "" {
 			params.Add("query", fmt.Sprintf("%v", req.GetQuery()))
@@ -1430,6 +1454,7 @@ func (c *caseRESTClient) SearchCaseClassifications(ctx context.Context, req *sup
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "SearchCaseClassifications")

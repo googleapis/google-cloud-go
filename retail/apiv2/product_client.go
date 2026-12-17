@@ -925,7 +925,11 @@ func NewProductClient(ctx context.Context, opts ...option.ClientOption) (*Produc
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -1007,11 +1011,11 @@ func NewProductRESTClient(ctx context.Context, opts ...option.ClientOption) (*Pr
 		return nil, err
 	}
 
-	callOpts := defaultProductRESTCallOptions()
+	client := ProductClient{CallOptions: defaultProductRESTCallOptions()}
 	c := &productRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -1028,20 +1032,20 @@ func NewProductRESTClient(ctx context.Context, opts ...option.ClientOption) (*Pr
 			}),
 		)
 
-		callOpts.CreateProduct = append(callOpts.CreateProduct, gax.WithClientMetrics(metrics))
-		callOpts.GetProduct = append(callOpts.GetProduct, gax.WithClientMetrics(metrics))
-		callOpts.ListProducts = append(callOpts.ListProducts, gax.WithClientMetrics(metrics))
-		callOpts.UpdateProduct = append(callOpts.UpdateProduct, gax.WithClientMetrics(metrics))
-		callOpts.DeleteProduct = append(callOpts.DeleteProduct, gax.WithClientMetrics(metrics))
-		callOpts.PurgeProducts = append(callOpts.PurgeProducts, gax.WithClientMetrics(metrics))
-		callOpts.ImportProducts = append(callOpts.ImportProducts, gax.WithClientMetrics(metrics))
-		callOpts.SetInventory = append(callOpts.SetInventory, gax.WithClientMetrics(metrics))
-		callOpts.AddFulfillmentPlaces = append(callOpts.AddFulfillmentPlaces, gax.WithClientMetrics(metrics))
-		callOpts.RemoveFulfillmentPlaces = append(callOpts.RemoveFulfillmentPlaces, gax.WithClientMetrics(metrics))
-		callOpts.AddLocalInventories = append(callOpts.AddLocalInventories, gax.WithClientMetrics(metrics))
-		callOpts.RemoveLocalInventories = append(callOpts.RemoveLocalInventories, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateProduct = append(client.CallOptions.CreateProduct, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetProduct = append(client.CallOptions.GetProduct, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListProducts = append(client.CallOptions.ListProducts, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateProduct = append(client.CallOptions.UpdateProduct, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteProduct = append(client.CallOptions.DeleteProduct, gax.WithClientMetrics(metrics))
+		client.CallOptions.PurgeProducts = append(client.CallOptions.PurgeProducts, gax.WithClientMetrics(metrics))
+		client.CallOptions.ImportProducts = append(client.CallOptions.ImportProducts, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetInventory = append(client.CallOptions.SetInventory, gax.WithClientMetrics(metrics))
+		client.CallOptions.AddFulfillmentPlaces = append(client.CallOptions.AddFulfillmentPlaces, gax.WithClientMetrics(metrics))
+		client.CallOptions.RemoveFulfillmentPlaces = append(client.CallOptions.RemoveFulfillmentPlaces, gax.WithClientMetrics(metrics))
+		client.CallOptions.AddLocalInventories = append(client.CallOptions.AddLocalInventories, gax.WithClientMetrics(metrics))
+		client.CallOptions.RemoveLocalInventories = append(client.CallOptions.RemoveLocalInventories, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -1054,20 +1058,20 @@ func NewProductRESTClient(ctx context.Context, opts ...option.ClientOption) (*Pr
 			}),
 		)
 
-		callOpts.CreateProduct = append(callOpts.CreateProduct, gax.WithClientTracing(tracing))
-		callOpts.GetProduct = append(callOpts.GetProduct, gax.WithClientTracing(tracing))
-		callOpts.ListProducts = append(callOpts.ListProducts, gax.WithClientTracing(tracing))
-		callOpts.UpdateProduct = append(callOpts.UpdateProduct, gax.WithClientTracing(tracing))
-		callOpts.DeleteProduct = append(callOpts.DeleteProduct, gax.WithClientTracing(tracing))
-		callOpts.PurgeProducts = append(callOpts.PurgeProducts, gax.WithClientTracing(tracing))
-		callOpts.ImportProducts = append(callOpts.ImportProducts, gax.WithClientTracing(tracing))
-		callOpts.SetInventory = append(callOpts.SetInventory, gax.WithClientTracing(tracing))
-		callOpts.AddFulfillmentPlaces = append(callOpts.AddFulfillmentPlaces, gax.WithClientTracing(tracing))
-		callOpts.RemoveFulfillmentPlaces = append(callOpts.RemoveFulfillmentPlaces, gax.WithClientTracing(tracing))
-		callOpts.AddLocalInventories = append(callOpts.AddLocalInventories, gax.WithClientTracing(tracing))
-		callOpts.RemoveLocalInventories = append(callOpts.RemoveLocalInventories, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateProduct = append(client.CallOptions.CreateProduct, gax.WithClientTracing(tracing))
+		client.CallOptions.GetProduct = append(client.CallOptions.GetProduct, gax.WithClientTracing(tracing))
+		client.CallOptions.ListProducts = append(client.CallOptions.ListProducts, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateProduct = append(client.CallOptions.UpdateProduct, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteProduct = append(client.CallOptions.DeleteProduct, gax.WithClientTracing(tracing))
+		client.CallOptions.PurgeProducts = append(client.CallOptions.PurgeProducts, gax.WithClientTracing(tracing))
+		client.CallOptions.ImportProducts = append(client.CallOptions.ImportProducts, gax.WithClientTracing(tracing))
+		client.CallOptions.SetInventory = append(client.CallOptions.SetInventory, gax.WithClientTracing(tracing))
+		client.CallOptions.AddFulfillmentPlaces = append(client.CallOptions.AddFulfillmentPlaces, gax.WithClientTracing(tracing))
+		client.CallOptions.RemoveFulfillmentPlaces = append(client.CallOptions.RemoveFulfillmentPlaces, gax.WithClientTracing(tracing))
+		client.CallOptions.AddLocalInventories = append(client.CallOptions.AddLocalInventories, gax.WithClientTracing(tracing))
+		client.CallOptions.RemoveLocalInventories = append(client.CallOptions.RemoveLocalInventories, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -1081,25 +1085,26 @@ func NewProductRESTClient(ctx context.Context, opts ...option.ClientOption) (*Pr
 			}),
 		)
 
-		callOpts.CreateProduct = append(callOpts.CreateProduct, gax.WithClientLogging(logging))
-		callOpts.GetProduct = append(callOpts.GetProduct, gax.WithClientLogging(logging))
-		callOpts.ListProducts = append(callOpts.ListProducts, gax.WithClientLogging(logging))
-		callOpts.UpdateProduct = append(callOpts.UpdateProduct, gax.WithClientLogging(logging))
-		callOpts.DeleteProduct = append(callOpts.DeleteProduct, gax.WithClientLogging(logging))
-		callOpts.PurgeProducts = append(callOpts.PurgeProducts, gax.WithClientLogging(logging))
-		callOpts.ImportProducts = append(callOpts.ImportProducts, gax.WithClientLogging(logging))
-		callOpts.SetInventory = append(callOpts.SetInventory, gax.WithClientLogging(logging))
-		callOpts.AddFulfillmentPlaces = append(callOpts.AddFulfillmentPlaces, gax.WithClientLogging(logging))
-		callOpts.RemoveFulfillmentPlaces = append(callOpts.RemoveFulfillmentPlaces, gax.WithClientLogging(logging))
-		callOpts.AddLocalInventories = append(callOpts.AddLocalInventories, gax.WithClientLogging(logging))
-		callOpts.RemoveLocalInventories = append(callOpts.RemoveLocalInventories, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
+		client.CallOptions.CreateProduct = append(client.CallOptions.CreateProduct, gax.WithClientLogging(logging))
+		client.CallOptions.GetProduct = append(client.CallOptions.GetProduct, gax.WithClientLogging(logging))
+		client.CallOptions.ListProducts = append(client.CallOptions.ListProducts, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateProduct = append(client.CallOptions.UpdateProduct, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteProduct = append(client.CallOptions.DeleteProduct, gax.WithClientLogging(logging))
+		client.CallOptions.PurgeProducts = append(client.CallOptions.PurgeProducts, gax.WithClientLogging(logging))
+		client.CallOptions.ImportProducts = append(client.CallOptions.ImportProducts, gax.WithClientLogging(logging))
+		client.CallOptions.SetInventory = append(client.CallOptions.SetInventory, gax.WithClientLogging(logging))
+		client.CallOptions.AddFulfillmentPlaces = append(client.CallOptions.AddFulfillmentPlaces, gax.WithClientLogging(logging))
+		client.CallOptions.RemoveFulfillmentPlaces = append(client.CallOptions.RemoveFulfillmentPlaces, gax.WithClientLogging(logging))
+		client.CallOptions.AddLocalInventories = append(client.CallOptions.AddLocalInventories, gax.WithClientLogging(logging))
+		client.CallOptions.RemoveLocalInventories = append(client.CallOptions.RemoveLocalInventories, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -1107,7 +1112,8 @@ func NewProductRESTClient(ctx context.Context, opts ...option.ClientOption) (*Pr
 	}
 	c.LROClient = &opClient
 
-	return &ProductClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultProductRESTClientOptions() []option.ClientOption {
@@ -1663,6 +1669,11 @@ func (c *productRESTClient) GetProduct(ctx context.Context, req *retailpb.GetPro
 
 // ListProducts gets a list of Products.
 func (c *productRESTClient) ListProducts(ctx context.Context, req *retailpb.ListProductsRequest, opts ...gax.CallOption) *ProductIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.retail.v2.ProductService/ListProducts")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{parent=projects/*/locations/*/catalogs/*/branches/*}/products")
+	}
+	opts = append((*c.CallOptions).ListProducts[0:len((*c.CallOptions).ListProducts):len((*c.CallOptions).ListProducts)], opts...)
 	it := &ProductIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1709,7 +1720,10 @@ func (c *productRESTClient) ListProducts(ctx context.Context, req *retailpb.List
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1719,6 +1733,7 @@ func (c *productRESTClient) ListProducts(ctx context.Context, req *retailpb.List
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListProducts")
@@ -1858,6 +1873,7 @@ func (c *productRESTClient) DeleteProduct(ctx context.Context, req *retailpb.Del
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.retail.v2.ProductService/DeleteProduct")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=projects/*/locations/*/catalogs/*/branches/*/products/**}")
 	}
+	opts = append((*c.CallOptions).DeleteProduct[0:len((*c.CallOptions).DeleteProduct):len((*c.CallOptions).DeleteProduct)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1924,6 +1940,7 @@ func (c *productRESTClient) PurgeProducts(ctx context.Context, req *retailpb.Pur
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.retail.v2.ProductService/PurgeProducts")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{parent=projects/*/locations/*/catalogs/*/branches/*}/products:purge")
 	}
+	opts = append((*c.CallOptions).PurgeProducts[0:len((*c.CallOptions).PurgeProducts):len((*c.CallOptions).PurgeProducts)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2002,6 +2019,7 @@ func (c *productRESTClient) ImportProducts(ctx context.Context, req *retailpb.Im
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.retail.v2.ProductService/ImportProducts")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{parent=projects/*/locations/*/catalogs/*/branches/*}/products:import")
 	}
+	opts = append((*c.CallOptions).ImportProducts[0:len((*c.CallOptions).ImportProducts):len((*c.CallOptions).ImportProducts)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2122,6 +2140,7 @@ func (c *productRESTClient) SetInventory(ctx context.Context, req *retailpb.SetI
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.retail.v2.ProductService/SetInventory")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{inventory.name=projects/*/locations/*/catalogs/*/branches/*/products/**}:setInventory")
 	}
+	opts = append((*c.CallOptions).SetInventory[0:len((*c.CallOptions).SetInventory):len((*c.CallOptions).SetInventory)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2223,6 +2242,7 @@ func (c *productRESTClient) AddFulfillmentPlaces(ctx context.Context, req *retai
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.retail.v2.ProductService/AddFulfillmentPlaces")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{product=projects/*/locations/*/catalogs/*/branches/*/products/**}:addFulfillmentPlaces")
 	}
+	opts = append((*c.CallOptions).AddFulfillmentPlaces[0:len((*c.CallOptions).AddFulfillmentPlaces):len((*c.CallOptions).AddFulfillmentPlaces)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2324,6 +2344,7 @@ func (c *productRESTClient) RemoveFulfillmentPlaces(ctx context.Context, req *re
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.retail.v2.ProductService/RemoveFulfillmentPlaces")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{product=projects/*/locations/*/catalogs/*/branches/*/products/**}:removeFulfillmentPlaces")
 	}
+	opts = append((*c.CallOptions).RemoveFulfillmentPlaces[0:len((*c.CallOptions).RemoveFulfillmentPlaces):len((*c.CallOptions).RemoveFulfillmentPlaces)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2423,6 +2444,7 @@ func (c *productRESTClient) AddLocalInventories(ctx context.Context, req *retail
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.retail.v2.ProductService/AddLocalInventories")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{product=projects/*/locations/*/catalogs/*/branches/*/products/**}:addLocalInventories")
 	}
+	opts = append((*c.CallOptions).AddLocalInventories[0:len((*c.CallOptions).AddLocalInventories):len((*c.CallOptions).AddLocalInventories)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2520,6 +2542,7 @@ func (c *productRESTClient) RemoveLocalInventories(ctx context.Context, req *ret
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.retail.v2.ProductService/RemoveLocalInventories")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{product=projects/*/locations/*/catalogs/*/branches/*/products/**}:removeLocalInventories")
 	}
+	opts = append((*c.CallOptions).RemoveLocalInventories[0:len((*c.CallOptions).RemoveLocalInventories):len((*c.CallOptions).RemoveLocalInventories)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2619,6 +2642,11 @@ func (c *productRESTClient) GetOperation(ctx context.Context, req *longrunningpb
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *productRESTClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=projects/*/locations/*}/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2661,7 +2689,10 @@ func (c *productRESTClient) ListOperations(ctx context.Context, req *longrunning
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2671,6 +2702,7 @@ func (c *productRESTClient) ListOperations(ctx context.Context, req *longrunning
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

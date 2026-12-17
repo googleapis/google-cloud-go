@@ -408,7 +408,11 @@ func NewOrgPolicyViolationsPreviewClient(ctx context.Context, opts ...option.Cli
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -499,11 +503,11 @@ func NewOrgPolicyViolationsPreviewRESTClient(ctx context.Context, opts ...option
 		return nil, err
 	}
 
-	callOpts := defaultOrgPolicyViolationsPreviewRESTCallOptions()
+	client := OrgPolicyViolationsPreviewClient{CallOptions: defaultOrgPolicyViolationsPreviewRESTCallOptions()}
 	c := &orgPolicyViolationsPreviewRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -520,12 +524,12 @@ func NewOrgPolicyViolationsPreviewRESTClient(ctx context.Context, opts ...option
 			}),
 		)
 
-		callOpts.ListOrgPolicyViolationsPreviews = append(callOpts.ListOrgPolicyViolationsPreviews, gax.WithClientMetrics(metrics))
-		callOpts.GetOrgPolicyViolationsPreview = append(callOpts.GetOrgPolicyViolationsPreview, gax.WithClientMetrics(metrics))
-		callOpts.CreateOrgPolicyViolationsPreview = append(callOpts.CreateOrgPolicyViolationsPreview, gax.WithClientMetrics(metrics))
-		callOpts.ListOrgPolicyViolations = append(callOpts.ListOrgPolicyViolations, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOrgPolicyViolationsPreviews = append(client.CallOptions.ListOrgPolicyViolationsPreviews, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOrgPolicyViolationsPreview = append(client.CallOptions.GetOrgPolicyViolationsPreview, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateOrgPolicyViolationsPreview = append(client.CallOptions.CreateOrgPolicyViolationsPreview, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOrgPolicyViolations = append(client.CallOptions.ListOrgPolicyViolations, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -538,12 +542,12 @@ func NewOrgPolicyViolationsPreviewRESTClient(ctx context.Context, opts ...option
 			}),
 		)
 
-		callOpts.ListOrgPolicyViolationsPreviews = append(callOpts.ListOrgPolicyViolationsPreviews, gax.WithClientTracing(tracing))
-		callOpts.GetOrgPolicyViolationsPreview = append(callOpts.GetOrgPolicyViolationsPreview, gax.WithClientTracing(tracing))
-		callOpts.CreateOrgPolicyViolationsPreview = append(callOpts.CreateOrgPolicyViolationsPreview, gax.WithClientTracing(tracing))
-		callOpts.ListOrgPolicyViolations = append(callOpts.ListOrgPolicyViolations, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOrgPolicyViolationsPreviews = append(client.CallOptions.ListOrgPolicyViolationsPreviews, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOrgPolicyViolationsPreview = append(client.CallOptions.GetOrgPolicyViolationsPreview, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateOrgPolicyViolationsPreview = append(client.CallOptions.CreateOrgPolicyViolationsPreview, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOrgPolicyViolations = append(client.CallOptions.ListOrgPolicyViolations, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -557,17 +561,18 @@ func NewOrgPolicyViolationsPreviewRESTClient(ctx context.Context, opts ...option
 			}),
 		)
 
-		callOpts.ListOrgPolicyViolationsPreviews = append(callOpts.ListOrgPolicyViolationsPreviews, gax.WithClientLogging(logging))
-		callOpts.GetOrgPolicyViolationsPreview = append(callOpts.GetOrgPolicyViolationsPreview, gax.WithClientLogging(logging))
-		callOpts.CreateOrgPolicyViolationsPreview = append(callOpts.CreateOrgPolicyViolationsPreview, gax.WithClientLogging(logging))
-		callOpts.ListOrgPolicyViolations = append(callOpts.ListOrgPolicyViolations, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
+		client.CallOptions.ListOrgPolicyViolationsPreviews = append(client.CallOptions.ListOrgPolicyViolationsPreviews, gax.WithClientLogging(logging))
+		client.CallOptions.GetOrgPolicyViolationsPreview = append(client.CallOptions.GetOrgPolicyViolationsPreview, gax.WithClientLogging(logging))
+		client.CallOptions.CreateOrgPolicyViolationsPreview = append(client.CallOptions.CreateOrgPolicyViolationsPreview, gax.WithClientLogging(logging))
+		client.CallOptions.ListOrgPolicyViolations = append(client.CallOptions.ListOrgPolicyViolations, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -575,7 +580,8 @@ func NewOrgPolicyViolationsPreviewRESTClient(ctx context.Context, opts ...option
 	}
 	c.LROClient = &opClient
 
-	return &OrgPolicyViolationsPreviewClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultOrgPolicyViolationsPreviewRESTClientOptions() []option.ClientOption {
@@ -837,6 +843,11 @@ func (c *orgPolicyViolationsPreviewGRPCClient) ListOperations(ctx context.Contex
 // OrgPolicyViolationsPreview
 // is available for at least 7 days.
 func (c *orgPolicyViolationsPreviewRESTClient) ListOrgPolicyViolationsPreviews(ctx context.Context, req *policysimulatorpb.ListOrgPolicyViolationsPreviewsRequest, opts ...gax.CallOption) *OrgPolicyViolationsPreviewIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.policysimulator.v1.OrgPolicyViolationsPreviewService/ListOrgPolicyViolationsPreviews")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=organizations/*/locations/*}/orgPolicyViolationsPreviews")
+	}
+	opts = append((*c.CallOptions).ListOrgPolicyViolationsPreviews[0:len((*c.CallOptions).ListOrgPolicyViolationsPreviews):len((*c.CallOptions).ListOrgPolicyViolationsPreviews)], opts...)
 	it := &OrgPolicyViolationsPreviewIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -873,7 +884,10 @@ func (c *orgPolicyViolationsPreviewRESTClient) ListOrgPolicyViolationsPreviews(c
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -883,6 +897,7 @@ func (c *orgPolicyViolationsPreviewRESTClient) ListOrgPolicyViolationsPreviews(c
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOrgPolicyViolationsPreviews")
@@ -1024,6 +1039,7 @@ func (c *orgPolicyViolationsPreviewRESTClient) CreateOrgPolicyViolationsPreview(
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.policysimulator.v1.OrgPolicyViolationsPreviewService/CreateOrgPolicyViolationsPreview")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=organizations/*/locations/*}/orgPolicyViolationsPreviews")
 	}
+	opts = append((*c.CallOptions).CreateOrgPolicyViolationsPreview[0:len((*c.CallOptions).CreateOrgPolicyViolationsPreview):len((*c.CallOptions).CreateOrgPolicyViolationsPreview)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1066,6 +1082,11 @@ func (c *orgPolicyViolationsPreviewRESTClient) CreateOrgPolicyViolationsPreview(
 // in an
 // OrgPolicyViolationsPreview.
 func (c *orgPolicyViolationsPreviewRESTClient) ListOrgPolicyViolations(ctx context.Context, req *policysimulatorpb.ListOrgPolicyViolationsRequest, opts ...gax.CallOption) *OrgPolicyViolationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.policysimulator.v1.OrgPolicyViolationsPreviewService/ListOrgPolicyViolations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=organizations/*/locations/*/orgPolicyViolationsPreviews/*}/orgPolicyViolations")
+	}
+	opts = append((*c.CallOptions).ListOrgPolicyViolations[0:len((*c.CallOptions).ListOrgPolicyViolations):len((*c.CallOptions).ListOrgPolicyViolations)], opts...)
 	it := &OrgPolicyViolationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1102,7 +1123,10 @@ func (c *orgPolicyViolationsPreviewRESTClient) ListOrgPolicyViolations(ctx conte
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1112,6 +1136,7 @@ func (c *orgPolicyViolationsPreviewRESTClient) ListOrgPolicyViolations(ctx conte
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOrgPolicyViolations")
@@ -1208,6 +1233,11 @@ func (c *orgPolicyViolationsPreviewRESTClient) GetOperation(ctx context.Context,
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *orgPolicyViolationsPreviewRESTClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=operations}")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1250,7 +1280,10 @@ func (c *orgPolicyViolationsPreviewRESTClient) ListOperations(ctx context.Contex
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1260,6 +1293,7 @@ func (c *orgPolicyViolationsPreviewRESTClient) ListOperations(ctx context.Contex
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

@@ -541,7 +541,11 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -622,11 +626,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -643,21 +647,21 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.SearchDomains = append(callOpts.SearchDomains, gax.WithClientMetrics(metrics))
-		callOpts.RetrieveRegisterParameters = append(callOpts.RetrieveRegisterParameters, gax.WithClientMetrics(metrics))
-		callOpts.RegisterDomain = append(callOpts.RegisterDomain, gax.WithClientMetrics(metrics))
-		callOpts.RetrieveTransferParameters = append(callOpts.RetrieveTransferParameters, gax.WithClientMetrics(metrics))
-		callOpts.TransferDomain = append(callOpts.TransferDomain, gax.WithClientMetrics(metrics))
-		callOpts.ListRegistrations = append(callOpts.ListRegistrations, gax.WithClientMetrics(metrics))
-		callOpts.GetRegistration = append(callOpts.GetRegistration, gax.WithClientMetrics(metrics))
-		callOpts.UpdateRegistration = append(callOpts.UpdateRegistration, gax.WithClientMetrics(metrics))
-		callOpts.ConfigureManagementSettings = append(callOpts.ConfigureManagementSettings, gax.WithClientMetrics(metrics))
-		callOpts.ConfigureDnsSettings = append(callOpts.ConfigureDnsSettings, gax.WithClientMetrics(metrics))
-		callOpts.ConfigureContactSettings = append(callOpts.ConfigureContactSettings, gax.WithClientMetrics(metrics))
-		callOpts.ExportRegistration = append(callOpts.ExportRegistration, gax.WithClientMetrics(metrics))
-		callOpts.DeleteRegistration = append(callOpts.DeleteRegistration, gax.WithClientMetrics(metrics))
-		callOpts.RetrieveAuthorizationCode = append(callOpts.RetrieveAuthorizationCode, gax.WithClientMetrics(metrics))
-		callOpts.ResetAuthorizationCode = append(callOpts.ResetAuthorizationCode, gax.WithClientMetrics(metrics))
+		client.CallOptions.SearchDomains = append(client.CallOptions.SearchDomains, gax.WithClientMetrics(metrics))
+		client.CallOptions.RetrieveRegisterParameters = append(client.CallOptions.RetrieveRegisterParameters, gax.WithClientMetrics(metrics))
+		client.CallOptions.RegisterDomain = append(client.CallOptions.RegisterDomain, gax.WithClientMetrics(metrics))
+		client.CallOptions.RetrieveTransferParameters = append(client.CallOptions.RetrieveTransferParameters, gax.WithClientMetrics(metrics))
+		client.CallOptions.TransferDomain = append(client.CallOptions.TransferDomain, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListRegistrations = append(client.CallOptions.ListRegistrations, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetRegistration = append(client.CallOptions.GetRegistration, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateRegistration = append(client.CallOptions.UpdateRegistration, gax.WithClientMetrics(metrics))
+		client.CallOptions.ConfigureManagementSettings = append(client.CallOptions.ConfigureManagementSettings, gax.WithClientMetrics(metrics))
+		client.CallOptions.ConfigureDnsSettings = append(client.CallOptions.ConfigureDnsSettings, gax.WithClientMetrics(metrics))
+		client.CallOptions.ConfigureContactSettings = append(client.CallOptions.ConfigureContactSettings, gax.WithClientMetrics(metrics))
+		client.CallOptions.ExportRegistration = append(client.CallOptions.ExportRegistration, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteRegistration = append(client.CallOptions.DeleteRegistration, gax.WithClientMetrics(metrics))
+		client.CallOptions.RetrieveAuthorizationCode = append(client.CallOptions.RetrieveAuthorizationCode, gax.WithClientMetrics(metrics))
+		client.CallOptions.ResetAuthorizationCode = append(client.CallOptions.ResetAuthorizationCode, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -670,21 +674,21 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.SearchDomains = append(callOpts.SearchDomains, gax.WithClientTracing(tracing))
-		callOpts.RetrieveRegisterParameters = append(callOpts.RetrieveRegisterParameters, gax.WithClientTracing(tracing))
-		callOpts.RegisterDomain = append(callOpts.RegisterDomain, gax.WithClientTracing(tracing))
-		callOpts.RetrieveTransferParameters = append(callOpts.RetrieveTransferParameters, gax.WithClientTracing(tracing))
-		callOpts.TransferDomain = append(callOpts.TransferDomain, gax.WithClientTracing(tracing))
-		callOpts.ListRegistrations = append(callOpts.ListRegistrations, gax.WithClientTracing(tracing))
-		callOpts.GetRegistration = append(callOpts.GetRegistration, gax.WithClientTracing(tracing))
-		callOpts.UpdateRegistration = append(callOpts.UpdateRegistration, gax.WithClientTracing(tracing))
-		callOpts.ConfigureManagementSettings = append(callOpts.ConfigureManagementSettings, gax.WithClientTracing(tracing))
-		callOpts.ConfigureDnsSettings = append(callOpts.ConfigureDnsSettings, gax.WithClientTracing(tracing))
-		callOpts.ConfigureContactSettings = append(callOpts.ConfigureContactSettings, gax.WithClientTracing(tracing))
-		callOpts.ExportRegistration = append(callOpts.ExportRegistration, gax.WithClientTracing(tracing))
-		callOpts.DeleteRegistration = append(callOpts.DeleteRegistration, gax.WithClientTracing(tracing))
-		callOpts.RetrieveAuthorizationCode = append(callOpts.RetrieveAuthorizationCode, gax.WithClientTracing(tracing))
-		callOpts.ResetAuthorizationCode = append(callOpts.ResetAuthorizationCode, gax.WithClientTracing(tracing))
+		client.CallOptions.SearchDomains = append(client.CallOptions.SearchDomains, gax.WithClientTracing(tracing))
+		client.CallOptions.RetrieveRegisterParameters = append(client.CallOptions.RetrieveRegisterParameters, gax.WithClientTracing(tracing))
+		client.CallOptions.RegisterDomain = append(client.CallOptions.RegisterDomain, gax.WithClientTracing(tracing))
+		client.CallOptions.RetrieveTransferParameters = append(client.CallOptions.RetrieveTransferParameters, gax.WithClientTracing(tracing))
+		client.CallOptions.TransferDomain = append(client.CallOptions.TransferDomain, gax.WithClientTracing(tracing))
+		client.CallOptions.ListRegistrations = append(client.CallOptions.ListRegistrations, gax.WithClientTracing(tracing))
+		client.CallOptions.GetRegistration = append(client.CallOptions.GetRegistration, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateRegistration = append(client.CallOptions.UpdateRegistration, gax.WithClientTracing(tracing))
+		client.CallOptions.ConfigureManagementSettings = append(client.CallOptions.ConfigureManagementSettings, gax.WithClientTracing(tracing))
+		client.CallOptions.ConfigureDnsSettings = append(client.CallOptions.ConfigureDnsSettings, gax.WithClientTracing(tracing))
+		client.CallOptions.ConfigureContactSettings = append(client.CallOptions.ConfigureContactSettings, gax.WithClientTracing(tracing))
+		client.CallOptions.ExportRegistration = append(client.CallOptions.ExportRegistration, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteRegistration = append(client.CallOptions.DeleteRegistration, gax.WithClientTracing(tracing))
+		client.CallOptions.RetrieveAuthorizationCode = append(client.CallOptions.RetrieveAuthorizationCode, gax.WithClientTracing(tracing))
+		client.CallOptions.ResetAuthorizationCode = append(client.CallOptions.ResetAuthorizationCode, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -698,26 +702,27 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.SearchDomains = append(callOpts.SearchDomains, gax.WithClientLogging(logging))
-		callOpts.RetrieveRegisterParameters = append(callOpts.RetrieveRegisterParameters, gax.WithClientLogging(logging))
-		callOpts.RegisterDomain = append(callOpts.RegisterDomain, gax.WithClientLogging(logging))
-		callOpts.RetrieveTransferParameters = append(callOpts.RetrieveTransferParameters, gax.WithClientLogging(logging))
-		callOpts.TransferDomain = append(callOpts.TransferDomain, gax.WithClientLogging(logging))
-		callOpts.ListRegistrations = append(callOpts.ListRegistrations, gax.WithClientLogging(logging))
-		callOpts.GetRegistration = append(callOpts.GetRegistration, gax.WithClientLogging(logging))
-		callOpts.UpdateRegistration = append(callOpts.UpdateRegistration, gax.WithClientLogging(logging))
-		callOpts.ConfigureManagementSettings = append(callOpts.ConfigureManagementSettings, gax.WithClientLogging(logging))
-		callOpts.ConfigureDnsSettings = append(callOpts.ConfigureDnsSettings, gax.WithClientLogging(logging))
-		callOpts.ConfigureContactSettings = append(callOpts.ConfigureContactSettings, gax.WithClientLogging(logging))
-		callOpts.ExportRegistration = append(callOpts.ExportRegistration, gax.WithClientLogging(logging))
-		callOpts.DeleteRegistration = append(callOpts.DeleteRegistration, gax.WithClientLogging(logging))
-		callOpts.RetrieveAuthorizationCode = append(callOpts.RetrieveAuthorizationCode, gax.WithClientLogging(logging))
-		callOpts.ResetAuthorizationCode = append(callOpts.ResetAuthorizationCode, gax.WithClientLogging(logging))
+		client.CallOptions.SearchDomains = append(client.CallOptions.SearchDomains, gax.WithClientLogging(logging))
+		client.CallOptions.RetrieveRegisterParameters = append(client.CallOptions.RetrieveRegisterParameters, gax.WithClientLogging(logging))
+		client.CallOptions.RegisterDomain = append(client.CallOptions.RegisterDomain, gax.WithClientLogging(logging))
+		client.CallOptions.RetrieveTransferParameters = append(client.CallOptions.RetrieveTransferParameters, gax.WithClientLogging(logging))
+		client.CallOptions.TransferDomain = append(client.CallOptions.TransferDomain, gax.WithClientLogging(logging))
+		client.CallOptions.ListRegistrations = append(client.CallOptions.ListRegistrations, gax.WithClientLogging(logging))
+		client.CallOptions.GetRegistration = append(client.CallOptions.GetRegistration, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateRegistration = append(client.CallOptions.UpdateRegistration, gax.WithClientLogging(logging))
+		client.CallOptions.ConfigureManagementSettings = append(client.CallOptions.ConfigureManagementSettings, gax.WithClientLogging(logging))
+		client.CallOptions.ConfigureDnsSettings = append(client.CallOptions.ConfigureDnsSettings, gax.WithClientLogging(logging))
+		client.CallOptions.ConfigureContactSettings = append(client.CallOptions.ConfigureContactSettings, gax.WithClientLogging(logging))
+		client.CallOptions.ExportRegistration = append(client.CallOptions.ExportRegistration, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteRegistration = append(client.CallOptions.DeleteRegistration, gax.WithClientLogging(logging))
+		client.CallOptions.RetrieveAuthorizationCode = append(client.CallOptions.RetrieveAuthorizationCode, gax.WithClientLogging(logging))
+		client.CallOptions.ResetAuthorizationCode = append(client.CallOptions.ResetAuthorizationCode, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -725,7 +730,8 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 	}
 	c.LROClient = &opClient
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRESTClientOptions() []option.ClientOption {
@@ -1327,6 +1333,7 @@ func (c *restClient) RegisterDomain(ctx context.Context, req *domainspb.Register
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.domains.v1beta1.Domains/RegisterDomain")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*}/registrations:register")
 	}
+	opts = append((*c.CallOptions).RegisterDomain[0:len((*c.CallOptions).RegisterDomain):len((*c.CallOptions).RegisterDomain)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1482,6 +1489,7 @@ func (c *restClient) TransferDomain(ctx context.Context, req *domainspb.Transfer
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.domains.v1beta1.Domains/TransferDomain")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*}/registrations:transfer")
 	}
+	opts = append((*c.CallOptions).TransferDomain[0:len((*c.CallOptions).TransferDomain):len((*c.CallOptions).TransferDomain)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1522,6 +1530,11 @@ func (c *restClient) TransferDomain(ctx context.Context, req *domainspb.Transfer
 
 // ListRegistrations lists the Registration resources in a project.
 func (c *restClient) ListRegistrations(ctx context.Context, req *domainspb.ListRegistrationsRequest, opts ...gax.CallOption) *RegistrationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.domains.v1beta1.Domains/ListRegistrations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*}/registrations")
+	}
+	opts = append((*c.CallOptions).ListRegistrations[0:len((*c.CallOptions).ListRegistrations):len((*c.CallOptions).ListRegistrations)], opts...)
 	it := &RegistrationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1561,7 +1574,10 @@ func (c *restClient) ListRegistrations(ctx context.Context, req *domainspb.ListR
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1571,6 +1587,7 @@ func (c *restClient) ListRegistrations(ctx context.Context, req *domainspb.ListR
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListRegistrations")
@@ -1714,6 +1731,7 @@ func (c *restClient) UpdateRegistration(ctx context.Context, req *domainspb.Upda
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.domains.v1beta1.Domains/UpdateRegistration")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{registration.name=projects/*/locations/*/registrations/*}")
 	}
+	opts = append((*c.CallOptions).UpdateRegistration[0:len((*c.CallOptions).UpdateRegistration):len((*c.CallOptions).UpdateRegistration)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1786,6 +1804,7 @@ func (c *restClient) ConfigureManagementSettings(ctx context.Context, req *domai
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.domains.v1beta1.Domains/ConfigureManagementSettings")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{registration=projects/*/locations/*/registrations/*}:configureManagementSettings")
 	}
+	opts = append((*c.CallOptions).ConfigureManagementSettings[0:len((*c.CallOptions).ConfigureManagementSettings):len((*c.CallOptions).ConfigureManagementSettings)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1858,6 +1877,7 @@ func (c *restClient) ConfigureDnsSettings(ctx context.Context, req *domainspb.Co
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.domains.v1beta1.Domains/ConfigureDnsSettings")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{registration=projects/*/locations/*/registrations/*}:configureDnsSettings")
 	}
+	opts = append((*c.CallOptions).ConfigureDnsSettings[0:len((*c.CallOptions).ConfigureDnsSettings):len((*c.CallOptions).ConfigureDnsSettings)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1931,6 +1951,7 @@ func (c *restClient) ConfigureContactSettings(ctx context.Context, req *domainsp
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.domains.v1beta1.Domains/ConfigureContactSettings")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{registration=projects/*/locations/*/registrations/*}:configureContactSettings")
 	}
+	opts = append((*c.CallOptions).ConfigureContactSettings[0:len((*c.CallOptions).ConfigureContactSettings):len((*c.CallOptions).ConfigureContactSettings)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2011,6 +2032,7 @@ func (c *restClient) ExportRegistration(ctx context.Context, req *domainspb.Expo
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.domains.v1beta1.Domains/ExportRegistration")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/registrations/*}:export")
 	}
+	opts = append((*c.CallOptions).ExportRegistration[0:len((*c.CallOptions).ExportRegistration):len((*c.CallOptions).ExportRegistration)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2097,6 +2119,7 @@ func (c *restClient) DeleteRegistration(ctx context.Context, req *domainspb.Dele
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.domains.v1beta1.Domains/DeleteRegistration")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/registrations/*}")
 	}
+	opts = append((*c.CallOptions).DeleteRegistration[0:len((*c.CallOptions).DeleteRegistration):len((*c.CallOptions).DeleteRegistration)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {

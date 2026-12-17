@@ -1494,7 +1494,11 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -1604,11 +1608,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -1625,42 +1629,42 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.ListCertificates = append(callOpts.ListCertificates, gax.WithClientMetrics(metrics))
-		callOpts.GetCertificate = append(callOpts.GetCertificate, gax.WithClientMetrics(metrics))
-		callOpts.CreateCertificate = append(callOpts.CreateCertificate, gax.WithClientMetrics(metrics))
-		callOpts.UpdateCertificate = append(callOpts.UpdateCertificate, gax.WithClientMetrics(metrics))
-		callOpts.DeleteCertificate = append(callOpts.DeleteCertificate, gax.WithClientMetrics(metrics))
-		callOpts.ListCertificateMaps = append(callOpts.ListCertificateMaps, gax.WithClientMetrics(metrics))
-		callOpts.GetCertificateMap = append(callOpts.GetCertificateMap, gax.WithClientMetrics(metrics))
-		callOpts.CreateCertificateMap = append(callOpts.CreateCertificateMap, gax.WithClientMetrics(metrics))
-		callOpts.UpdateCertificateMap = append(callOpts.UpdateCertificateMap, gax.WithClientMetrics(metrics))
-		callOpts.DeleteCertificateMap = append(callOpts.DeleteCertificateMap, gax.WithClientMetrics(metrics))
-		callOpts.ListCertificateMapEntries = append(callOpts.ListCertificateMapEntries, gax.WithClientMetrics(metrics))
-		callOpts.GetCertificateMapEntry = append(callOpts.GetCertificateMapEntry, gax.WithClientMetrics(metrics))
-		callOpts.CreateCertificateMapEntry = append(callOpts.CreateCertificateMapEntry, gax.WithClientMetrics(metrics))
-		callOpts.UpdateCertificateMapEntry = append(callOpts.UpdateCertificateMapEntry, gax.WithClientMetrics(metrics))
-		callOpts.DeleteCertificateMapEntry = append(callOpts.DeleteCertificateMapEntry, gax.WithClientMetrics(metrics))
-		callOpts.ListDnsAuthorizations = append(callOpts.ListDnsAuthorizations, gax.WithClientMetrics(metrics))
-		callOpts.GetDnsAuthorization = append(callOpts.GetDnsAuthorization, gax.WithClientMetrics(metrics))
-		callOpts.CreateDnsAuthorization = append(callOpts.CreateDnsAuthorization, gax.WithClientMetrics(metrics))
-		callOpts.UpdateDnsAuthorization = append(callOpts.UpdateDnsAuthorization, gax.WithClientMetrics(metrics))
-		callOpts.DeleteDnsAuthorization = append(callOpts.DeleteDnsAuthorization, gax.WithClientMetrics(metrics))
-		callOpts.ListCertificateIssuanceConfigs = append(callOpts.ListCertificateIssuanceConfigs, gax.WithClientMetrics(metrics))
-		callOpts.GetCertificateIssuanceConfig = append(callOpts.GetCertificateIssuanceConfig, gax.WithClientMetrics(metrics))
-		callOpts.CreateCertificateIssuanceConfig = append(callOpts.CreateCertificateIssuanceConfig, gax.WithClientMetrics(metrics))
-		callOpts.UpdateCertificateIssuanceConfig = append(callOpts.UpdateCertificateIssuanceConfig, gax.WithClientMetrics(metrics))
-		callOpts.DeleteCertificateIssuanceConfig = append(callOpts.DeleteCertificateIssuanceConfig, gax.WithClientMetrics(metrics))
-		callOpts.ListTrustConfigs = append(callOpts.ListTrustConfigs, gax.WithClientMetrics(metrics))
-		callOpts.GetTrustConfig = append(callOpts.GetTrustConfig, gax.WithClientMetrics(metrics))
-		callOpts.CreateTrustConfig = append(callOpts.CreateTrustConfig, gax.WithClientMetrics(metrics))
-		callOpts.UpdateTrustConfig = append(callOpts.UpdateTrustConfig, gax.WithClientMetrics(metrics))
-		callOpts.DeleteTrustConfig = append(callOpts.DeleteTrustConfig, gax.WithClientMetrics(metrics))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientMetrics(metrics))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientMetrics(metrics))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientMetrics(metrics))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListCertificates = append(client.CallOptions.ListCertificates, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetCertificate = append(client.CallOptions.GetCertificate, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateCertificate = append(client.CallOptions.CreateCertificate, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateCertificate = append(client.CallOptions.UpdateCertificate, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteCertificate = append(client.CallOptions.DeleteCertificate, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListCertificateMaps = append(client.CallOptions.ListCertificateMaps, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetCertificateMap = append(client.CallOptions.GetCertificateMap, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateCertificateMap = append(client.CallOptions.CreateCertificateMap, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateCertificateMap = append(client.CallOptions.UpdateCertificateMap, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteCertificateMap = append(client.CallOptions.DeleteCertificateMap, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListCertificateMapEntries = append(client.CallOptions.ListCertificateMapEntries, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetCertificateMapEntry = append(client.CallOptions.GetCertificateMapEntry, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateCertificateMapEntry = append(client.CallOptions.CreateCertificateMapEntry, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateCertificateMapEntry = append(client.CallOptions.UpdateCertificateMapEntry, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteCertificateMapEntry = append(client.CallOptions.DeleteCertificateMapEntry, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListDnsAuthorizations = append(client.CallOptions.ListDnsAuthorizations, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetDnsAuthorization = append(client.CallOptions.GetDnsAuthorization, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateDnsAuthorization = append(client.CallOptions.CreateDnsAuthorization, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateDnsAuthorization = append(client.CallOptions.UpdateDnsAuthorization, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteDnsAuthorization = append(client.CallOptions.DeleteDnsAuthorization, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListCertificateIssuanceConfigs = append(client.CallOptions.ListCertificateIssuanceConfigs, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetCertificateIssuanceConfig = append(client.CallOptions.GetCertificateIssuanceConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateCertificateIssuanceConfig = append(client.CallOptions.CreateCertificateIssuanceConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateCertificateIssuanceConfig = append(client.CallOptions.UpdateCertificateIssuanceConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteCertificateIssuanceConfig = append(client.CallOptions.DeleteCertificateIssuanceConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListTrustConfigs = append(client.CallOptions.ListTrustConfigs, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetTrustConfig = append(client.CallOptions.GetTrustConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateTrustConfig = append(client.CallOptions.CreateTrustConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateTrustConfig = append(client.CallOptions.UpdateTrustConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteTrustConfig = append(client.CallOptions.DeleteTrustConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -1673,42 +1677,42 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.ListCertificates = append(callOpts.ListCertificates, gax.WithClientTracing(tracing))
-		callOpts.GetCertificate = append(callOpts.GetCertificate, gax.WithClientTracing(tracing))
-		callOpts.CreateCertificate = append(callOpts.CreateCertificate, gax.WithClientTracing(tracing))
-		callOpts.UpdateCertificate = append(callOpts.UpdateCertificate, gax.WithClientTracing(tracing))
-		callOpts.DeleteCertificate = append(callOpts.DeleteCertificate, gax.WithClientTracing(tracing))
-		callOpts.ListCertificateMaps = append(callOpts.ListCertificateMaps, gax.WithClientTracing(tracing))
-		callOpts.GetCertificateMap = append(callOpts.GetCertificateMap, gax.WithClientTracing(tracing))
-		callOpts.CreateCertificateMap = append(callOpts.CreateCertificateMap, gax.WithClientTracing(tracing))
-		callOpts.UpdateCertificateMap = append(callOpts.UpdateCertificateMap, gax.WithClientTracing(tracing))
-		callOpts.DeleteCertificateMap = append(callOpts.DeleteCertificateMap, gax.WithClientTracing(tracing))
-		callOpts.ListCertificateMapEntries = append(callOpts.ListCertificateMapEntries, gax.WithClientTracing(tracing))
-		callOpts.GetCertificateMapEntry = append(callOpts.GetCertificateMapEntry, gax.WithClientTracing(tracing))
-		callOpts.CreateCertificateMapEntry = append(callOpts.CreateCertificateMapEntry, gax.WithClientTracing(tracing))
-		callOpts.UpdateCertificateMapEntry = append(callOpts.UpdateCertificateMapEntry, gax.WithClientTracing(tracing))
-		callOpts.DeleteCertificateMapEntry = append(callOpts.DeleteCertificateMapEntry, gax.WithClientTracing(tracing))
-		callOpts.ListDnsAuthorizations = append(callOpts.ListDnsAuthorizations, gax.WithClientTracing(tracing))
-		callOpts.GetDnsAuthorization = append(callOpts.GetDnsAuthorization, gax.WithClientTracing(tracing))
-		callOpts.CreateDnsAuthorization = append(callOpts.CreateDnsAuthorization, gax.WithClientTracing(tracing))
-		callOpts.UpdateDnsAuthorization = append(callOpts.UpdateDnsAuthorization, gax.WithClientTracing(tracing))
-		callOpts.DeleteDnsAuthorization = append(callOpts.DeleteDnsAuthorization, gax.WithClientTracing(tracing))
-		callOpts.ListCertificateIssuanceConfigs = append(callOpts.ListCertificateIssuanceConfigs, gax.WithClientTracing(tracing))
-		callOpts.GetCertificateIssuanceConfig = append(callOpts.GetCertificateIssuanceConfig, gax.WithClientTracing(tracing))
-		callOpts.CreateCertificateIssuanceConfig = append(callOpts.CreateCertificateIssuanceConfig, gax.WithClientTracing(tracing))
-		callOpts.UpdateCertificateIssuanceConfig = append(callOpts.UpdateCertificateIssuanceConfig, gax.WithClientTracing(tracing))
-		callOpts.DeleteCertificateIssuanceConfig = append(callOpts.DeleteCertificateIssuanceConfig, gax.WithClientTracing(tracing))
-		callOpts.ListTrustConfigs = append(callOpts.ListTrustConfigs, gax.WithClientTracing(tracing))
-		callOpts.GetTrustConfig = append(callOpts.GetTrustConfig, gax.WithClientTracing(tracing))
-		callOpts.CreateTrustConfig = append(callOpts.CreateTrustConfig, gax.WithClientTracing(tracing))
-		callOpts.UpdateTrustConfig = append(callOpts.UpdateTrustConfig, gax.WithClientTracing(tracing))
-		callOpts.DeleteTrustConfig = append(callOpts.DeleteTrustConfig, gax.WithClientTracing(tracing))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientTracing(tracing))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientTracing(tracing))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientTracing(tracing))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.ListCertificates = append(client.CallOptions.ListCertificates, gax.WithClientTracing(tracing))
+		client.CallOptions.GetCertificate = append(client.CallOptions.GetCertificate, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateCertificate = append(client.CallOptions.CreateCertificate, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateCertificate = append(client.CallOptions.UpdateCertificate, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteCertificate = append(client.CallOptions.DeleteCertificate, gax.WithClientTracing(tracing))
+		client.CallOptions.ListCertificateMaps = append(client.CallOptions.ListCertificateMaps, gax.WithClientTracing(tracing))
+		client.CallOptions.GetCertificateMap = append(client.CallOptions.GetCertificateMap, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateCertificateMap = append(client.CallOptions.CreateCertificateMap, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateCertificateMap = append(client.CallOptions.UpdateCertificateMap, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteCertificateMap = append(client.CallOptions.DeleteCertificateMap, gax.WithClientTracing(tracing))
+		client.CallOptions.ListCertificateMapEntries = append(client.CallOptions.ListCertificateMapEntries, gax.WithClientTracing(tracing))
+		client.CallOptions.GetCertificateMapEntry = append(client.CallOptions.GetCertificateMapEntry, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateCertificateMapEntry = append(client.CallOptions.CreateCertificateMapEntry, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateCertificateMapEntry = append(client.CallOptions.UpdateCertificateMapEntry, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteCertificateMapEntry = append(client.CallOptions.DeleteCertificateMapEntry, gax.WithClientTracing(tracing))
+		client.CallOptions.ListDnsAuthorizations = append(client.CallOptions.ListDnsAuthorizations, gax.WithClientTracing(tracing))
+		client.CallOptions.GetDnsAuthorization = append(client.CallOptions.GetDnsAuthorization, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateDnsAuthorization = append(client.CallOptions.CreateDnsAuthorization, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateDnsAuthorization = append(client.CallOptions.UpdateDnsAuthorization, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteDnsAuthorization = append(client.CallOptions.DeleteDnsAuthorization, gax.WithClientTracing(tracing))
+		client.CallOptions.ListCertificateIssuanceConfigs = append(client.CallOptions.ListCertificateIssuanceConfigs, gax.WithClientTracing(tracing))
+		client.CallOptions.GetCertificateIssuanceConfig = append(client.CallOptions.GetCertificateIssuanceConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateCertificateIssuanceConfig = append(client.CallOptions.CreateCertificateIssuanceConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateCertificateIssuanceConfig = append(client.CallOptions.UpdateCertificateIssuanceConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteCertificateIssuanceConfig = append(client.CallOptions.DeleteCertificateIssuanceConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.ListTrustConfigs = append(client.CallOptions.ListTrustConfigs, gax.WithClientTracing(tracing))
+		client.CallOptions.GetTrustConfig = append(client.CallOptions.GetTrustConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateTrustConfig = append(client.CallOptions.CreateTrustConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateTrustConfig = append(client.CallOptions.UpdateTrustConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteTrustConfig = append(client.CallOptions.DeleteTrustConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -1722,47 +1726,48 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.ListCertificates = append(callOpts.ListCertificates, gax.WithClientLogging(logging))
-		callOpts.GetCertificate = append(callOpts.GetCertificate, gax.WithClientLogging(logging))
-		callOpts.CreateCertificate = append(callOpts.CreateCertificate, gax.WithClientLogging(logging))
-		callOpts.UpdateCertificate = append(callOpts.UpdateCertificate, gax.WithClientLogging(logging))
-		callOpts.DeleteCertificate = append(callOpts.DeleteCertificate, gax.WithClientLogging(logging))
-		callOpts.ListCertificateMaps = append(callOpts.ListCertificateMaps, gax.WithClientLogging(logging))
-		callOpts.GetCertificateMap = append(callOpts.GetCertificateMap, gax.WithClientLogging(logging))
-		callOpts.CreateCertificateMap = append(callOpts.CreateCertificateMap, gax.WithClientLogging(logging))
-		callOpts.UpdateCertificateMap = append(callOpts.UpdateCertificateMap, gax.WithClientLogging(logging))
-		callOpts.DeleteCertificateMap = append(callOpts.DeleteCertificateMap, gax.WithClientLogging(logging))
-		callOpts.ListCertificateMapEntries = append(callOpts.ListCertificateMapEntries, gax.WithClientLogging(logging))
-		callOpts.GetCertificateMapEntry = append(callOpts.GetCertificateMapEntry, gax.WithClientLogging(logging))
-		callOpts.CreateCertificateMapEntry = append(callOpts.CreateCertificateMapEntry, gax.WithClientLogging(logging))
-		callOpts.UpdateCertificateMapEntry = append(callOpts.UpdateCertificateMapEntry, gax.WithClientLogging(logging))
-		callOpts.DeleteCertificateMapEntry = append(callOpts.DeleteCertificateMapEntry, gax.WithClientLogging(logging))
-		callOpts.ListDnsAuthorizations = append(callOpts.ListDnsAuthorizations, gax.WithClientLogging(logging))
-		callOpts.GetDnsAuthorization = append(callOpts.GetDnsAuthorization, gax.WithClientLogging(logging))
-		callOpts.CreateDnsAuthorization = append(callOpts.CreateDnsAuthorization, gax.WithClientLogging(logging))
-		callOpts.UpdateDnsAuthorization = append(callOpts.UpdateDnsAuthorization, gax.WithClientLogging(logging))
-		callOpts.DeleteDnsAuthorization = append(callOpts.DeleteDnsAuthorization, gax.WithClientLogging(logging))
-		callOpts.ListCertificateIssuanceConfigs = append(callOpts.ListCertificateIssuanceConfigs, gax.WithClientLogging(logging))
-		callOpts.GetCertificateIssuanceConfig = append(callOpts.GetCertificateIssuanceConfig, gax.WithClientLogging(logging))
-		callOpts.CreateCertificateIssuanceConfig = append(callOpts.CreateCertificateIssuanceConfig, gax.WithClientLogging(logging))
-		callOpts.UpdateCertificateIssuanceConfig = append(callOpts.UpdateCertificateIssuanceConfig, gax.WithClientLogging(logging))
-		callOpts.DeleteCertificateIssuanceConfig = append(callOpts.DeleteCertificateIssuanceConfig, gax.WithClientLogging(logging))
-		callOpts.ListTrustConfigs = append(callOpts.ListTrustConfigs, gax.WithClientLogging(logging))
-		callOpts.GetTrustConfig = append(callOpts.GetTrustConfig, gax.WithClientLogging(logging))
-		callOpts.CreateTrustConfig = append(callOpts.CreateTrustConfig, gax.WithClientLogging(logging))
-		callOpts.UpdateTrustConfig = append(callOpts.UpdateTrustConfig, gax.WithClientLogging(logging))
-		callOpts.DeleteTrustConfig = append(callOpts.DeleteTrustConfig, gax.WithClientLogging(logging))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientLogging(logging))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientLogging(logging))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientLogging(logging))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
+		client.CallOptions.ListCertificates = append(client.CallOptions.ListCertificates, gax.WithClientLogging(logging))
+		client.CallOptions.GetCertificate = append(client.CallOptions.GetCertificate, gax.WithClientLogging(logging))
+		client.CallOptions.CreateCertificate = append(client.CallOptions.CreateCertificate, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateCertificate = append(client.CallOptions.UpdateCertificate, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteCertificate = append(client.CallOptions.DeleteCertificate, gax.WithClientLogging(logging))
+		client.CallOptions.ListCertificateMaps = append(client.CallOptions.ListCertificateMaps, gax.WithClientLogging(logging))
+		client.CallOptions.GetCertificateMap = append(client.CallOptions.GetCertificateMap, gax.WithClientLogging(logging))
+		client.CallOptions.CreateCertificateMap = append(client.CallOptions.CreateCertificateMap, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateCertificateMap = append(client.CallOptions.UpdateCertificateMap, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteCertificateMap = append(client.CallOptions.DeleteCertificateMap, gax.WithClientLogging(logging))
+		client.CallOptions.ListCertificateMapEntries = append(client.CallOptions.ListCertificateMapEntries, gax.WithClientLogging(logging))
+		client.CallOptions.GetCertificateMapEntry = append(client.CallOptions.GetCertificateMapEntry, gax.WithClientLogging(logging))
+		client.CallOptions.CreateCertificateMapEntry = append(client.CallOptions.CreateCertificateMapEntry, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateCertificateMapEntry = append(client.CallOptions.UpdateCertificateMapEntry, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteCertificateMapEntry = append(client.CallOptions.DeleteCertificateMapEntry, gax.WithClientLogging(logging))
+		client.CallOptions.ListDnsAuthorizations = append(client.CallOptions.ListDnsAuthorizations, gax.WithClientLogging(logging))
+		client.CallOptions.GetDnsAuthorization = append(client.CallOptions.GetDnsAuthorization, gax.WithClientLogging(logging))
+		client.CallOptions.CreateDnsAuthorization = append(client.CallOptions.CreateDnsAuthorization, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateDnsAuthorization = append(client.CallOptions.UpdateDnsAuthorization, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteDnsAuthorization = append(client.CallOptions.DeleteDnsAuthorization, gax.WithClientLogging(logging))
+		client.CallOptions.ListCertificateIssuanceConfigs = append(client.CallOptions.ListCertificateIssuanceConfigs, gax.WithClientLogging(logging))
+		client.CallOptions.GetCertificateIssuanceConfig = append(client.CallOptions.GetCertificateIssuanceConfig, gax.WithClientLogging(logging))
+		client.CallOptions.CreateCertificateIssuanceConfig = append(client.CallOptions.CreateCertificateIssuanceConfig, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateCertificateIssuanceConfig = append(client.CallOptions.UpdateCertificateIssuanceConfig, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteCertificateIssuanceConfig = append(client.CallOptions.DeleteCertificateIssuanceConfig, gax.WithClientLogging(logging))
+		client.CallOptions.ListTrustConfigs = append(client.CallOptions.ListTrustConfigs, gax.WithClientLogging(logging))
+		client.CallOptions.GetTrustConfig = append(client.CallOptions.GetTrustConfig, gax.WithClientLogging(logging))
+		client.CallOptions.CreateTrustConfig = append(client.CallOptions.CreateTrustConfig, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateTrustConfig = append(client.CallOptions.UpdateTrustConfig, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteTrustConfig = append(client.CallOptions.DeleteTrustConfig, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -1770,7 +1775,8 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 	}
 	c.LROClient = &opClient
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRESTClientOptions() []option.ClientOption {
@@ -2892,6 +2898,11 @@ func (c *gRPCClient) ListOperations(ctx context.Context, req *longrunningpb.List
 
 // ListCertificates lists Certificates in a given project and location.
 func (c *restClient) ListCertificates(ctx context.Context, req *certificatemanagerpb.ListCertificatesRequest, opts ...gax.CallOption) *CertificateIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.certificatemanager.v1.CertificateManager/ListCertificates")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/certificates")
+	}
+	opts = append((*c.CallOptions).ListCertificates[0:len((*c.CallOptions).ListCertificates):len((*c.CallOptions).ListCertificates)], opts...)
 	it := &CertificateIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2934,7 +2945,10 @@ func (c *restClient) ListCertificates(ctx context.Context, req *certificatemanag
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2944,6 +2958,7 @@ func (c *restClient) ListCertificates(ctx context.Context, req *certificatemanag
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListCertificates")
@@ -3074,6 +3089,7 @@ func (c *restClient) CreateCertificate(ctx context.Context, req *certificatemana
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.certificatemanager.v1.CertificateManager/CreateCertificate")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/certificates")
 	}
+	opts = append((*c.CallOptions).CreateCertificate[0:len((*c.CallOptions).CreateCertificate):len((*c.CallOptions).CreateCertificate)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3154,6 +3170,7 @@ func (c *restClient) UpdateCertificate(ctx context.Context, req *certificatemana
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.certificatemanager.v1.CertificateManager/UpdateCertificate")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{certificate.name=projects/*/locations/*/certificates/*}")
 	}
+	opts = append((*c.CallOptions).UpdateCertificate[0:len((*c.CallOptions).UpdateCertificate):len((*c.CallOptions).UpdateCertificate)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3220,6 +3237,7 @@ func (c *restClient) DeleteCertificate(ctx context.Context, req *certificatemana
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.certificatemanager.v1.CertificateManager/DeleteCertificate")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/certificates/*}")
 	}
+	opts = append((*c.CallOptions).DeleteCertificate[0:len((*c.CallOptions).DeleteCertificate):len((*c.CallOptions).DeleteCertificate)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3260,6 +3278,11 @@ func (c *restClient) DeleteCertificate(ctx context.Context, req *certificatemana
 
 // ListCertificateMaps lists CertificateMaps in a given project and location.
 func (c *restClient) ListCertificateMaps(ctx context.Context, req *certificatemanagerpb.ListCertificateMapsRequest, opts ...gax.CallOption) *CertificateMapIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.certificatemanager.v1.CertificateManager/ListCertificateMaps")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/certificateMaps")
+	}
+	opts = append((*c.CallOptions).ListCertificateMaps[0:len((*c.CallOptions).ListCertificateMaps):len((*c.CallOptions).ListCertificateMaps)], opts...)
 	it := &CertificateMapIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3302,7 +3325,10 @@ func (c *restClient) ListCertificateMaps(ctx context.Context, req *certificatema
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3312,6 +3338,7 @@ func (c *restClient) ListCertificateMaps(ctx context.Context, req *certificatema
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListCertificateMaps")
@@ -3442,6 +3469,7 @@ func (c *restClient) CreateCertificateMap(ctx context.Context, req *certificatem
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.certificatemanager.v1.CertificateManager/CreateCertificateMap")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/certificateMaps")
 	}
+	opts = append((*c.CallOptions).CreateCertificateMap[0:len((*c.CallOptions).CreateCertificateMap):len((*c.CallOptions).CreateCertificateMap)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3522,6 +3550,7 @@ func (c *restClient) UpdateCertificateMap(ctx context.Context, req *certificatem
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.certificatemanager.v1.CertificateManager/UpdateCertificateMap")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{certificate_map.name=projects/*/locations/*/certificateMaps/*}")
 	}
+	opts = append((*c.CallOptions).UpdateCertificateMap[0:len((*c.CallOptions).UpdateCertificateMap):len((*c.CallOptions).UpdateCertificateMap)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3590,6 +3619,7 @@ func (c *restClient) DeleteCertificateMap(ctx context.Context, req *certificatem
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.certificatemanager.v1.CertificateManager/DeleteCertificateMap")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/certificateMaps/*}")
 	}
+	opts = append((*c.CallOptions).DeleteCertificateMap[0:len((*c.CallOptions).DeleteCertificateMap):len((*c.CallOptions).DeleteCertificateMap)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3630,6 +3660,11 @@ func (c *restClient) DeleteCertificateMap(ctx context.Context, req *certificatem
 
 // ListCertificateMapEntries lists CertificateMapEntries in a given project and location.
 func (c *restClient) ListCertificateMapEntries(ctx context.Context, req *certificatemanagerpb.ListCertificateMapEntriesRequest, opts ...gax.CallOption) *CertificateMapEntryIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.certificatemanager.v1.CertificateManager/ListCertificateMapEntries")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/certificateMaps/*}/certificateMapEntries")
+	}
+	opts = append((*c.CallOptions).ListCertificateMapEntries[0:len((*c.CallOptions).ListCertificateMapEntries):len((*c.CallOptions).ListCertificateMapEntries)], opts...)
 	it := &CertificateMapEntryIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3672,7 +3707,10 @@ func (c *restClient) ListCertificateMapEntries(ctx context.Context, req *certifi
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3682,6 +3720,7 @@ func (c *restClient) ListCertificateMapEntries(ctx context.Context, req *certifi
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListCertificateMapEntries")
@@ -3812,6 +3851,7 @@ func (c *restClient) CreateCertificateMapEntry(ctx context.Context, req *certifi
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.certificatemanager.v1.CertificateManager/CreateCertificateMapEntry")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/certificateMaps/*}/certificateMapEntries")
 	}
+	opts = append((*c.CallOptions).CreateCertificateMapEntry[0:len((*c.CallOptions).CreateCertificateMapEntry):len((*c.CallOptions).CreateCertificateMapEntry)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3892,6 +3932,7 @@ func (c *restClient) UpdateCertificateMapEntry(ctx context.Context, req *certifi
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.certificatemanager.v1.CertificateManager/UpdateCertificateMapEntry")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{certificate_map_entry.name=projects/*/locations/*/certificateMaps/*/certificateMapEntries/*}")
 	}
+	opts = append((*c.CallOptions).UpdateCertificateMapEntry[0:len((*c.CallOptions).UpdateCertificateMapEntry):len((*c.CallOptions).UpdateCertificateMapEntry)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3958,6 +3999,7 @@ func (c *restClient) DeleteCertificateMapEntry(ctx context.Context, req *certifi
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.certificatemanager.v1.CertificateManager/DeleteCertificateMapEntry")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/certificateMaps/*/certificateMapEntries/*}")
 	}
+	opts = append((*c.CallOptions).DeleteCertificateMapEntry[0:len((*c.CallOptions).DeleteCertificateMapEntry):len((*c.CallOptions).DeleteCertificateMapEntry)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3998,6 +4040,11 @@ func (c *restClient) DeleteCertificateMapEntry(ctx context.Context, req *certifi
 
 // ListDnsAuthorizations lists DnsAuthorizations in a given project and location.
 func (c *restClient) ListDnsAuthorizations(ctx context.Context, req *certificatemanagerpb.ListDnsAuthorizationsRequest, opts ...gax.CallOption) *DnsAuthorizationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.certificatemanager.v1.CertificateManager/ListDnsAuthorizations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/dnsAuthorizations")
+	}
+	opts = append((*c.CallOptions).ListDnsAuthorizations[0:len((*c.CallOptions).ListDnsAuthorizations):len((*c.CallOptions).ListDnsAuthorizations)], opts...)
 	it := &DnsAuthorizationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -4040,7 +4087,10 @@ func (c *restClient) ListDnsAuthorizations(ctx context.Context, req *certificate
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -4050,6 +4100,7 @@ func (c *restClient) ListDnsAuthorizations(ctx context.Context, req *certificate
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListDnsAuthorizations")
@@ -4180,6 +4231,7 @@ func (c *restClient) CreateDnsAuthorization(ctx context.Context, req *certificat
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.certificatemanager.v1.CertificateManager/CreateDnsAuthorization")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/dnsAuthorizations")
 	}
+	opts = append((*c.CallOptions).CreateDnsAuthorization[0:len((*c.CallOptions).CreateDnsAuthorization):len((*c.CallOptions).CreateDnsAuthorization)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -4260,6 +4312,7 @@ func (c *restClient) UpdateDnsAuthorization(ctx context.Context, req *certificat
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.certificatemanager.v1.CertificateManager/UpdateDnsAuthorization")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{dns_authorization.name=projects/*/locations/*/dnsAuthorizations/*}")
 	}
+	opts = append((*c.CallOptions).UpdateDnsAuthorization[0:len((*c.CallOptions).UpdateDnsAuthorization):len((*c.CallOptions).UpdateDnsAuthorization)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -4326,6 +4379,7 @@ func (c *restClient) DeleteDnsAuthorization(ctx context.Context, req *certificat
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.certificatemanager.v1.CertificateManager/DeleteDnsAuthorization")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/dnsAuthorizations/*}")
 	}
+	opts = append((*c.CallOptions).DeleteDnsAuthorization[0:len((*c.CallOptions).DeleteDnsAuthorization):len((*c.CallOptions).DeleteDnsAuthorization)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -4366,6 +4420,11 @@ func (c *restClient) DeleteDnsAuthorization(ctx context.Context, req *certificat
 
 // ListCertificateIssuanceConfigs lists CertificateIssuanceConfigs in a given project and location.
 func (c *restClient) ListCertificateIssuanceConfigs(ctx context.Context, req *certificatemanagerpb.ListCertificateIssuanceConfigsRequest, opts ...gax.CallOption) *CertificateIssuanceConfigIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.certificatemanager.v1.CertificateManager/ListCertificateIssuanceConfigs")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/certificateIssuanceConfigs")
+	}
+	opts = append((*c.CallOptions).ListCertificateIssuanceConfigs[0:len((*c.CallOptions).ListCertificateIssuanceConfigs):len((*c.CallOptions).ListCertificateIssuanceConfigs)], opts...)
 	it := &CertificateIssuanceConfigIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -4408,7 +4467,10 @@ func (c *restClient) ListCertificateIssuanceConfigs(ctx context.Context, req *ce
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -4418,6 +4480,7 @@ func (c *restClient) ListCertificateIssuanceConfigs(ctx context.Context, req *ce
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListCertificateIssuanceConfigs")
@@ -4548,6 +4611,7 @@ func (c *restClient) CreateCertificateIssuanceConfig(ctx context.Context, req *c
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.certificatemanager.v1.CertificateManager/CreateCertificateIssuanceConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/certificateIssuanceConfigs")
 	}
+	opts = append((*c.CallOptions).CreateCertificateIssuanceConfig[0:len((*c.CallOptions).CreateCertificateIssuanceConfig):len((*c.CallOptions).CreateCertificateIssuanceConfig)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -4628,6 +4692,7 @@ func (c *restClient) UpdateCertificateIssuanceConfig(ctx context.Context, req *c
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.certificatemanager.v1.CertificateManager/UpdateCertificateIssuanceConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{certificate_issuance_config.name=projects/*/locations/*/certificateIssuanceConfigs/*}")
 	}
+	opts = append((*c.CallOptions).UpdateCertificateIssuanceConfig[0:len((*c.CallOptions).UpdateCertificateIssuanceConfig):len((*c.CallOptions).UpdateCertificateIssuanceConfig)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -4694,6 +4759,7 @@ func (c *restClient) DeleteCertificateIssuanceConfig(ctx context.Context, req *c
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.certificatemanager.v1.CertificateManager/DeleteCertificateIssuanceConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/certificateIssuanceConfigs/*}")
 	}
+	opts = append((*c.CallOptions).DeleteCertificateIssuanceConfig[0:len((*c.CallOptions).DeleteCertificateIssuanceConfig):len((*c.CallOptions).DeleteCertificateIssuanceConfig)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -4734,6 +4800,11 @@ func (c *restClient) DeleteCertificateIssuanceConfig(ctx context.Context, req *c
 
 // ListTrustConfigs lists TrustConfigs in a given project and location.
 func (c *restClient) ListTrustConfigs(ctx context.Context, req *certificatemanagerpb.ListTrustConfigsRequest, opts ...gax.CallOption) *TrustConfigIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.certificatemanager.v1.CertificateManager/ListTrustConfigs")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/trustConfigs")
+	}
+	opts = append((*c.CallOptions).ListTrustConfigs[0:len((*c.CallOptions).ListTrustConfigs):len((*c.CallOptions).ListTrustConfigs)], opts...)
 	it := &TrustConfigIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -4776,7 +4847,10 @@ func (c *restClient) ListTrustConfigs(ctx context.Context, req *certificatemanag
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -4786,6 +4860,7 @@ func (c *restClient) ListTrustConfigs(ctx context.Context, req *certificatemanag
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListTrustConfigs")
@@ -4916,6 +4991,7 @@ func (c *restClient) CreateTrustConfig(ctx context.Context, req *certificatemana
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.certificatemanager.v1.CertificateManager/CreateTrustConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/trustConfigs")
 	}
+	opts = append((*c.CallOptions).CreateTrustConfig[0:len((*c.CallOptions).CreateTrustConfig):len((*c.CallOptions).CreateTrustConfig)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -4996,6 +5072,7 @@ func (c *restClient) UpdateTrustConfig(ctx context.Context, req *certificatemana
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.certificatemanager.v1.CertificateManager/UpdateTrustConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{trust_config.name=projects/*/locations/*/trustConfigs/*}")
 	}
+	opts = append((*c.CallOptions).UpdateTrustConfig[0:len((*c.CallOptions).UpdateTrustConfig):len((*c.CallOptions).UpdateTrustConfig)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -5065,6 +5142,7 @@ func (c *restClient) DeleteTrustConfig(ctx context.Context, req *certificatemana
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.certificatemanager.v1.CertificateManager/DeleteTrustConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/trustConfigs/*}")
 	}
+	opts = append((*c.CallOptions).DeleteTrustConfig[0:len((*c.CallOptions).DeleteTrustConfig):len((*c.CallOptions).DeleteTrustConfig)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -5179,6 +5257,11 @@ func (c *restClient) GetLocation(ctx context.Context, req *locationpb.GetLocatio
 // incorporated into the request path based on the specific service
 // implementation and version.
 func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.location.Locations/ListLocations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*}/locations")
+	}
+	opts = append((*c.CallOptions).ListLocations[0:len((*c.CallOptions).ListLocations):len((*c.CallOptions).ListLocations)], opts...)
 	it := &LocationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -5218,7 +5301,10 @@ func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLoca
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -5228,6 +5314,7 @@ func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLoca
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListLocations")
@@ -5297,6 +5384,7 @@ func (c *restClient) CancelOperation(ctx context.Context, req *longrunningpb.Can
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/CancelOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/operations/*}:cancel")
 	}
+	opts = append((*c.CallOptions).CancelOperation[0:len((*c.CallOptions).CancelOperation):len((*c.CallOptions).CancelOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -5341,6 +5429,7 @@ func (c *restClient) DeleteOperation(ctx context.Context, req *longrunningpb.Del
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/DeleteOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/operations/*}")
 	}
+	opts = append((*c.CallOptions).DeleteOperation[0:len((*c.CallOptions).DeleteOperation):len((*c.CallOptions).DeleteOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -5418,6 +5507,11 @@ func (c *restClient) GetOperation(ctx context.Context, req *longrunningpb.GetOpe
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*}/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -5460,7 +5554,10 @@ func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.List
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -5470,6 +5567,7 @@ func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.List
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

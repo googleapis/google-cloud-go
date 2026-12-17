@@ -755,11 +755,11 @@ func NewConversationsRESTClient(ctx context.Context, opts ...option.ClientOption
 		return nil, err
 	}
 
-	callOpts := defaultConversationsRESTCallOptions()
+	client := ConversationsClient{CallOptions: defaultConversationsRESTCallOptions()}
 	c := &conversationsRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -776,22 +776,22 @@ func NewConversationsRESTClient(ctx context.Context, opts ...option.ClientOption
 			}),
 		)
 
-		callOpts.CreateConversation = append(callOpts.CreateConversation, gax.WithClientMetrics(metrics))
-		callOpts.ListConversations = append(callOpts.ListConversations, gax.WithClientMetrics(metrics))
-		callOpts.GetConversation = append(callOpts.GetConversation, gax.WithClientMetrics(metrics))
-		callOpts.CompleteConversation = append(callOpts.CompleteConversation, gax.WithClientMetrics(metrics))
-		callOpts.IngestContextReferences = append(callOpts.IngestContextReferences, gax.WithClientMetrics(metrics))
-		callOpts.ListMessages = append(callOpts.ListMessages, gax.WithClientMetrics(metrics))
-		callOpts.SuggestConversationSummary = append(callOpts.SuggestConversationSummary, gax.WithClientMetrics(metrics))
-		callOpts.GenerateStatelessSummary = append(callOpts.GenerateStatelessSummary, gax.WithClientMetrics(metrics))
-		callOpts.GenerateStatelessSuggestion = append(callOpts.GenerateStatelessSuggestion, gax.WithClientMetrics(metrics))
-		callOpts.SearchKnowledge = append(callOpts.SearchKnowledge, gax.WithClientMetrics(metrics))
-		callOpts.GenerateSuggestions = append(callOpts.GenerateSuggestions, gax.WithClientMetrics(metrics))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientMetrics(metrics))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientMetrics(metrics))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateConversation = append(client.CallOptions.CreateConversation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListConversations = append(client.CallOptions.ListConversations, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetConversation = append(client.CallOptions.GetConversation, gax.WithClientMetrics(metrics))
+		client.CallOptions.CompleteConversation = append(client.CallOptions.CompleteConversation, gax.WithClientMetrics(metrics))
+		client.CallOptions.IngestContextReferences = append(client.CallOptions.IngestContextReferences, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListMessages = append(client.CallOptions.ListMessages, gax.WithClientMetrics(metrics))
+		client.CallOptions.SuggestConversationSummary = append(client.CallOptions.SuggestConversationSummary, gax.WithClientMetrics(metrics))
+		client.CallOptions.GenerateStatelessSummary = append(client.CallOptions.GenerateStatelessSummary, gax.WithClientMetrics(metrics))
+		client.CallOptions.GenerateStatelessSuggestion = append(client.CallOptions.GenerateStatelessSuggestion, gax.WithClientMetrics(metrics))
+		client.CallOptions.SearchKnowledge = append(client.CallOptions.SearchKnowledge, gax.WithClientMetrics(metrics))
+		client.CallOptions.GenerateSuggestions = append(client.CallOptions.GenerateSuggestions, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -804,22 +804,22 @@ func NewConversationsRESTClient(ctx context.Context, opts ...option.ClientOption
 			}),
 		)
 
-		callOpts.CreateConversation = append(callOpts.CreateConversation, gax.WithClientTracing(tracing))
-		callOpts.ListConversations = append(callOpts.ListConversations, gax.WithClientTracing(tracing))
-		callOpts.GetConversation = append(callOpts.GetConversation, gax.WithClientTracing(tracing))
-		callOpts.CompleteConversation = append(callOpts.CompleteConversation, gax.WithClientTracing(tracing))
-		callOpts.IngestContextReferences = append(callOpts.IngestContextReferences, gax.WithClientTracing(tracing))
-		callOpts.ListMessages = append(callOpts.ListMessages, gax.WithClientTracing(tracing))
-		callOpts.SuggestConversationSummary = append(callOpts.SuggestConversationSummary, gax.WithClientTracing(tracing))
-		callOpts.GenerateStatelessSummary = append(callOpts.GenerateStatelessSummary, gax.WithClientTracing(tracing))
-		callOpts.GenerateStatelessSuggestion = append(callOpts.GenerateStatelessSuggestion, gax.WithClientTracing(tracing))
-		callOpts.SearchKnowledge = append(callOpts.SearchKnowledge, gax.WithClientTracing(tracing))
-		callOpts.GenerateSuggestions = append(callOpts.GenerateSuggestions, gax.WithClientTracing(tracing))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientTracing(tracing))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientTracing(tracing))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateConversation = append(client.CallOptions.CreateConversation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListConversations = append(client.CallOptions.ListConversations, gax.WithClientTracing(tracing))
+		client.CallOptions.GetConversation = append(client.CallOptions.GetConversation, gax.WithClientTracing(tracing))
+		client.CallOptions.CompleteConversation = append(client.CallOptions.CompleteConversation, gax.WithClientTracing(tracing))
+		client.CallOptions.IngestContextReferences = append(client.CallOptions.IngestContextReferences, gax.WithClientTracing(tracing))
+		client.CallOptions.ListMessages = append(client.CallOptions.ListMessages, gax.WithClientTracing(tracing))
+		client.CallOptions.SuggestConversationSummary = append(client.CallOptions.SuggestConversationSummary, gax.WithClientTracing(tracing))
+		client.CallOptions.GenerateStatelessSummary = append(client.CallOptions.GenerateStatelessSummary, gax.WithClientTracing(tracing))
+		client.CallOptions.GenerateStatelessSuggestion = append(client.CallOptions.GenerateStatelessSuggestion, gax.WithClientTracing(tracing))
+		client.CallOptions.SearchKnowledge = append(client.CallOptions.SearchKnowledge, gax.WithClientTracing(tracing))
+		client.CallOptions.GenerateSuggestions = append(client.CallOptions.GenerateSuggestions, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -833,25 +833,26 @@ func NewConversationsRESTClient(ctx context.Context, opts ...option.ClientOption
 			}),
 		)
 
-		callOpts.CreateConversation = append(callOpts.CreateConversation, gax.WithClientLogging(logging))
-		callOpts.ListConversations = append(callOpts.ListConversations, gax.WithClientLogging(logging))
-		callOpts.GetConversation = append(callOpts.GetConversation, gax.WithClientLogging(logging))
-		callOpts.CompleteConversation = append(callOpts.CompleteConversation, gax.WithClientLogging(logging))
-		callOpts.IngestContextReferences = append(callOpts.IngestContextReferences, gax.WithClientLogging(logging))
-		callOpts.ListMessages = append(callOpts.ListMessages, gax.WithClientLogging(logging))
-		callOpts.SuggestConversationSummary = append(callOpts.SuggestConversationSummary, gax.WithClientLogging(logging))
-		callOpts.GenerateStatelessSummary = append(callOpts.GenerateStatelessSummary, gax.WithClientLogging(logging))
-		callOpts.GenerateStatelessSuggestion = append(callOpts.GenerateStatelessSuggestion, gax.WithClientLogging(logging))
-		callOpts.SearchKnowledge = append(callOpts.SearchKnowledge, gax.WithClientLogging(logging))
-		callOpts.GenerateSuggestions = append(callOpts.GenerateSuggestions, gax.WithClientLogging(logging))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientLogging(logging))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientLogging(logging))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
+		client.CallOptions.CreateConversation = append(client.CallOptions.CreateConversation, gax.WithClientLogging(logging))
+		client.CallOptions.ListConversations = append(client.CallOptions.ListConversations, gax.WithClientLogging(logging))
+		client.CallOptions.GetConversation = append(client.CallOptions.GetConversation, gax.WithClientLogging(logging))
+		client.CallOptions.CompleteConversation = append(client.CallOptions.CompleteConversation, gax.WithClientLogging(logging))
+		client.CallOptions.IngestContextReferences = append(client.CallOptions.IngestContextReferences, gax.WithClientLogging(logging))
+		client.CallOptions.ListMessages = append(client.CallOptions.ListMessages, gax.WithClientLogging(logging))
+		client.CallOptions.SuggestConversationSummary = append(client.CallOptions.SuggestConversationSummary, gax.WithClientLogging(logging))
+		client.CallOptions.GenerateStatelessSummary = append(client.CallOptions.GenerateStatelessSummary, gax.WithClientLogging(logging))
+		client.CallOptions.GenerateStatelessSuggestion = append(client.CallOptions.GenerateStatelessSuggestion, gax.WithClientLogging(logging))
+		client.CallOptions.SearchKnowledge = append(client.CallOptions.SearchKnowledge, gax.WithClientLogging(logging))
+		client.CallOptions.GenerateSuggestions = append(client.CallOptions.GenerateSuggestions, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
-	return &ConversationsClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultConversationsRESTClientOptions() []option.ClientOption {
@@ -1426,6 +1427,11 @@ func (c *conversationsRESTClient) CreateConversation(ctx context.Context, req *d
 
 // ListConversations returns the list of all conversations in the specified project.
 func (c *conversationsRESTClient) ListConversations(ctx context.Context, req *dialogflowpb.ListConversationsRequest, opts ...gax.CallOption) *ConversationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dialogflow.v2.Conversations/ListConversations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{parent=projects/*}/conversations")
+	}
+	opts = append((*c.CallOptions).ListConversations[0:len((*c.CallOptions).ListConversations):len((*c.CallOptions).ListConversations)], opts...)
 	it := &ConversationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1465,7 +1471,10 @@ func (c *conversationsRESTClient) ListConversations(ctx context.Context, req *di
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1475,6 +1484,7 @@ func (c *conversationsRESTClient) ListConversations(ctx context.Context, req *di
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListConversations")
@@ -1706,6 +1716,11 @@ func (c *conversationsRESTClient) IngestContextReferences(ctx context.Context, r
 // updates without duplication, send request with filter
 // create_time_epoch_microseconds > [first item's create_time of previous request] and empty page_token.
 func (c *conversationsRESTClient) ListMessages(ctx context.Context, req *dialogflowpb.ListMessagesRequest, opts ...gax.CallOption) *MessageIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.dialogflow.v2.Conversations/ListMessages")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{parent=projects/*/conversations/*}/messages")
+	}
+	opts = append((*c.CallOptions).ListMessages[0:len((*c.CallOptions).ListMessages):len((*c.CallOptions).ListMessages)], opts...)
 	it := &MessageIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1745,7 +1760,10 @@ func (c *conversationsRESTClient) ListMessages(ctx context.Context, req *dialogf
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1755,6 +1773,7 @@ func (c *conversationsRESTClient) ListMessages(ctx context.Context, req *dialogf
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListMessages")
@@ -2197,6 +2216,11 @@ func (c *conversationsRESTClient) GetLocation(ctx context.Context, req *location
 // incorporated into the request path based on the specific service
 // implementation and version.
 func (c *conversationsRESTClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.location.Locations/ListLocations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=projects/*}/locations")
+	}
+	opts = append((*c.CallOptions).ListLocations[0:len((*c.CallOptions).ListLocations):len((*c.CallOptions).ListLocations)], opts...)
 	it := &LocationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2236,7 +2260,10 @@ func (c *conversationsRESTClient) ListLocations(ctx context.Context, req *locati
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2246,6 +2273,7 @@ func (c *conversationsRESTClient) ListLocations(ctx context.Context, req *locati
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListLocations")
@@ -2309,6 +2337,7 @@ func (c *conversationsRESTClient) CancelOperation(ctx context.Context, req *long
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/CancelOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=projects/*/operations/*}:cancel")
 	}
+	opts = append((*c.CallOptions).CancelOperation[0:len((*c.CallOptions).CancelOperation):len((*c.CallOptions).CancelOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2386,6 +2415,11 @@ func (c *conversationsRESTClient) GetOperation(ctx context.Context, req *longrun
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *conversationsRESTClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=projects/*}/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2428,7 +2462,10 @@ func (c *conversationsRESTClient) ListOperations(ctx context.Context, req *longr
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2438,6 +2475,7 @@ func (c *conversationsRESTClient) ListOperations(ctx context.Context, req *longr
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

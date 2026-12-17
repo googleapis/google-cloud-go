@@ -157,11 +157,11 @@ func NewOrganizationSnapshotRecycleBinPolicyRESTClient(ctx context.Context, opts
 		return nil, err
 	}
 
-	callOpts := defaultOrganizationSnapshotRecycleBinPolicyRESTCallOptions()
+	client := OrganizationSnapshotRecycleBinPolicyClient{CallOptions: defaultOrganizationSnapshotRecycleBinPolicyRESTCallOptions()}
 	c := &organizationSnapshotRecycleBinPolicyRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -178,8 +178,8 @@ func NewOrganizationSnapshotRecycleBinPolicyRESTClient(ctx context.Context, opts
 			}),
 		)
 
-		callOpts.Get = append(callOpts.Get, gax.WithClientMetrics(metrics))
-		callOpts.Patch = append(callOpts.Patch, gax.WithClientMetrics(metrics))
+		client.CallOptions.Get = append(client.CallOptions.Get, gax.WithClientMetrics(metrics))
+		client.CallOptions.Patch = append(client.CallOptions.Patch, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -192,8 +192,8 @@ func NewOrganizationSnapshotRecycleBinPolicyRESTClient(ctx context.Context, opts
 			}),
 		)
 
-		callOpts.Get = append(callOpts.Get, gax.WithClientTracing(tracing))
-		callOpts.Patch = append(callOpts.Patch, gax.WithClientTracing(tracing))
+		client.CallOptions.Get = append(client.CallOptions.Get, gax.WithClientTracing(tracing))
+		client.CallOptions.Patch = append(client.CallOptions.Patch, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -207,13 +207,14 @@ func NewOrganizationSnapshotRecycleBinPolicyRESTClient(ctx context.Context, opts
 			}),
 		)
 
-		callOpts.Get = append(callOpts.Get, gax.WithClientLogging(logging))
-		callOpts.Patch = append(callOpts.Patch, gax.WithClientLogging(logging))
+		client.CallOptions.Get = append(client.CallOptions.Get, gax.WithClientLogging(logging))
+		client.CallOptions.Patch = append(client.CallOptions.Patch, gax.WithClientLogging(logging))
 	}
 
 	o := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opC, err := NewGlobalOrganizationOperationsRESTClient(ctx, o...)
 	if err != nil {
@@ -221,7 +222,8 @@ func NewOrganizationSnapshotRecycleBinPolicyRESTClient(ctx context.Context, opts
 	}
 	c.operationClient = opC
 
-	return &OrganizationSnapshotRecycleBinPolicyClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultOrganizationSnapshotRecycleBinPolicyRESTClientOptions() []option.ClientOption {

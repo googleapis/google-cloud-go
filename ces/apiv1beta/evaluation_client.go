@@ -1602,7 +1602,11 @@ func NewEvaluationClient(ctx context.Context, opts ...option.ClientOption) (*Eva
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -1683,11 +1687,11 @@ func NewEvaluationRESTClient(ctx context.Context, opts ...option.ClientOption) (
 		return nil, err
 	}
 
-	callOpts := defaultEvaluationRESTCallOptions()
+	client := EvaluationClient{CallOptions: defaultEvaluationRESTCallOptions()}
 	c := &evaluationRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -1704,47 +1708,47 @@ func NewEvaluationRESTClient(ctx context.Context, opts ...option.ClientOption) (
 			}),
 		)
 
-		callOpts.RunEvaluation = append(callOpts.RunEvaluation, gax.WithClientMetrics(metrics))
-		callOpts.UploadEvaluationAudio = append(callOpts.UploadEvaluationAudio, gax.WithClientMetrics(metrics))
-		callOpts.CreateEvaluation = append(callOpts.CreateEvaluation, gax.WithClientMetrics(metrics))
-		callOpts.GenerateEvaluation = append(callOpts.GenerateEvaluation, gax.WithClientMetrics(metrics))
-		callOpts.ImportEvaluations = append(callOpts.ImportEvaluations, gax.WithClientMetrics(metrics))
-		callOpts.CreateEvaluationDataset = append(callOpts.CreateEvaluationDataset, gax.WithClientMetrics(metrics))
-		callOpts.UpdateEvaluation = append(callOpts.UpdateEvaluation, gax.WithClientMetrics(metrics))
-		callOpts.UpdateEvaluationDataset = append(callOpts.UpdateEvaluationDataset, gax.WithClientMetrics(metrics))
-		callOpts.DeleteEvaluation = append(callOpts.DeleteEvaluation, gax.WithClientMetrics(metrics))
-		callOpts.DeleteEvaluationResult = append(callOpts.DeleteEvaluationResult, gax.WithClientMetrics(metrics))
-		callOpts.DeleteEvaluationDataset = append(callOpts.DeleteEvaluationDataset, gax.WithClientMetrics(metrics))
-		callOpts.DeleteEvaluationRun = append(callOpts.DeleteEvaluationRun, gax.WithClientMetrics(metrics))
-		callOpts.GetEvaluation = append(callOpts.GetEvaluation, gax.WithClientMetrics(metrics))
-		callOpts.GetEvaluationResult = append(callOpts.GetEvaluationResult, gax.WithClientMetrics(metrics))
-		callOpts.GetEvaluationDataset = append(callOpts.GetEvaluationDataset, gax.WithClientMetrics(metrics))
-		callOpts.GetEvaluationRun = append(callOpts.GetEvaluationRun, gax.WithClientMetrics(metrics))
-		callOpts.ListEvaluations = append(callOpts.ListEvaluations, gax.WithClientMetrics(metrics))
-		callOpts.ListEvaluationResults = append(callOpts.ListEvaluationResults, gax.WithClientMetrics(metrics))
-		callOpts.ListEvaluationDatasets = append(callOpts.ListEvaluationDatasets, gax.WithClientMetrics(metrics))
-		callOpts.ListEvaluationRuns = append(callOpts.ListEvaluationRuns, gax.WithClientMetrics(metrics))
-		callOpts.ListEvaluationExpectations = append(callOpts.ListEvaluationExpectations, gax.WithClientMetrics(metrics))
-		callOpts.GetEvaluationExpectation = append(callOpts.GetEvaluationExpectation, gax.WithClientMetrics(metrics))
-		callOpts.CreateEvaluationExpectation = append(callOpts.CreateEvaluationExpectation, gax.WithClientMetrics(metrics))
-		callOpts.UpdateEvaluationExpectation = append(callOpts.UpdateEvaluationExpectation, gax.WithClientMetrics(metrics))
-		callOpts.DeleteEvaluationExpectation = append(callOpts.DeleteEvaluationExpectation, gax.WithClientMetrics(metrics))
-		callOpts.CreateScheduledEvaluationRun = append(callOpts.CreateScheduledEvaluationRun, gax.WithClientMetrics(metrics))
-		callOpts.GetScheduledEvaluationRun = append(callOpts.GetScheduledEvaluationRun, gax.WithClientMetrics(metrics))
-		callOpts.ListScheduledEvaluationRuns = append(callOpts.ListScheduledEvaluationRuns, gax.WithClientMetrics(metrics))
-		callOpts.UpdateScheduledEvaluationRun = append(callOpts.UpdateScheduledEvaluationRun, gax.WithClientMetrics(metrics))
-		callOpts.DeleteScheduledEvaluationRun = append(callOpts.DeleteScheduledEvaluationRun, gax.WithClientMetrics(metrics))
-		callOpts.TestPersonaVoice = append(callOpts.TestPersonaVoice, gax.WithClientMetrics(metrics))
-		callOpts.ExportEvaluations = append(callOpts.ExportEvaluations, gax.WithClientMetrics(metrics))
-		callOpts.ExportEvaluationRuns = append(callOpts.ExportEvaluationRuns, gax.WithClientMetrics(metrics))
-		callOpts.ExportEvaluationResults = append(callOpts.ExportEvaluationResults, gax.WithClientMetrics(metrics))
-		callOpts.RunEvaluationResultMetrics = append(callOpts.RunEvaluationResultMetrics, gax.WithClientMetrics(metrics))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientMetrics(metrics))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientMetrics(metrics))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientMetrics(metrics))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.RunEvaluation = append(client.CallOptions.RunEvaluation, gax.WithClientMetrics(metrics))
+		client.CallOptions.UploadEvaluationAudio = append(client.CallOptions.UploadEvaluationAudio, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateEvaluation = append(client.CallOptions.CreateEvaluation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GenerateEvaluation = append(client.CallOptions.GenerateEvaluation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ImportEvaluations = append(client.CallOptions.ImportEvaluations, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateEvaluationDataset = append(client.CallOptions.CreateEvaluationDataset, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateEvaluation = append(client.CallOptions.UpdateEvaluation, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateEvaluationDataset = append(client.CallOptions.UpdateEvaluationDataset, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteEvaluation = append(client.CallOptions.DeleteEvaluation, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteEvaluationResult = append(client.CallOptions.DeleteEvaluationResult, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteEvaluationDataset = append(client.CallOptions.DeleteEvaluationDataset, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteEvaluationRun = append(client.CallOptions.DeleteEvaluationRun, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetEvaluation = append(client.CallOptions.GetEvaluation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetEvaluationResult = append(client.CallOptions.GetEvaluationResult, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetEvaluationDataset = append(client.CallOptions.GetEvaluationDataset, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetEvaluationRun = append(client.CallOptions.GetEvaluationRun, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListEvaluations = append(client.CallOptions.ListEvaluations, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListEvaluationResults = append(client.CallOptions.ListEvaluationResults, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListEvaluationDatasets = append(client.CallOptions.ListEvaluationDatasets, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListEvaluationRuns = append(client.CallOptions.ListEvaluationRuns, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListEvaluationExpectations = append(client.CallOptions.ListEvaluationExpectations, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetEvaluationExpectation = append(client.CallOptions.GetEvaluationExpectation, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateEvaluationExpectation = append(client.CallOptions.CreateEvaluationExpectation, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateEvaluationExpectation = append(client.CallOptions.UpdateEvaluationExpectation, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteEvaluationExpectation = append(client.CallOptions.DeleteEvaluationExpectation, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateScheduledEvaluationRun = append(client.CallOptions.CreateScheduledEvaluationRun, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetScheduledEvaluationRun = append(client.CallOptions.GetScheduledEvaluationRun, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListScheduledEvaluationRuns = append(client.CallOptions.ListScheduledEvaluationRuns, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateScheduledEvaluationRun = append(client.CallOptions.UpdateScheduledEvaluationRun, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteScheduledEvaluationRun = append(client.CallOptions.DeleteScheduledEvaluationRun, gax.WithClientMetrics(metrics))
+		client.CallOptions.TestPersonaVoice = append(client.CallOptions.TestPersonaVoice, gax.WithClientMetrics(metrics))
+		client.CallOptions.ExportEvaluations = append(client.CallOptions.ExportEvaluations, gax.WithClientMetrics(metrics))
+		client.CallOptions.ExportEvaluationRuns = append(client.CallOptions.ExportEvaluationRuns, gax.WithClientMetrics(metrics))
+		client.CallOptions.ExportEvaluationResults = append(client.CallOptions.ExportEvaluationResults, gax.WithClientMetrics(metrics))
+		client.CallOptions.RunEvaluationResultMetrics = append(client.CallOptions.RunEvaluationResultMetrics, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -1757,47 +1761,47 @@ func NewEvaluationRESTClient(ctx context.Context, opts ...option.ClientOption) (
 			}),
 		)
 
-		callOpts.RunEvaluation = append(callOpts.RunEvaluation, gax.WithClientTracing(tracing))
-		callOpts.UploadEvaluationAudio = append(callOpts.UploadEvaluationAudio, gax.WithClientTracing(tracing))
-		callOpts.CreateEvaluation = append(callOpts.CreateEvaluation, gax.WithClientTracing(tracing))
-		callOpts.GenerateEvaluation = append(callOpts.GenerateEvaluation, gax.WithClientTracing(tracing))
-		callOpts.ImportEvaluations = append(callOpts.ImportEvaluations, gax.WithClientTracing(tracing))
-		callOpts.CreateEvaluationDataset = append(callOpts.CreateEvaluationDataset, gax.WithClientTracing(tracing))
-		callOpts.UpdateEvaluation = append(callOpts.UpdateEvaluation, gax.WithClientTracing(tracing))
-		callOpts.UpdateEvaluationDataset = append(callOpts.UpdateEvaluationDataset, gax.WithClientTracing(tracing))
-		callOpts.DeleteEvaluation = append(callOpts.DeleteEvaluation, gax.WithClientTracing(tracing))
-		callOpts.DeleteEvaluationResult = append(callOpts.DeleteEvaluationResult, gax.WithClientTracing(tracing))
-		callOpts.DeleteEvaluationDataset = append(callOpts.DeleteEvaluationDataset, gax.WithClientTracing(tracing))
-		callOpts.DeleteEvaluationRun = append(callOpts.DeleteEvaluationRun, gax.WithClientTracing(tracing))
-		callOpts.GetEvaluation = append(callOpts.GetEvaluation, gax.WithClientTracing(tracing))
-		callOpts.GetEvaluationResult = append(callOpts.GetEvaluationResult, gax.WithClientTracing(tracing))
-		callOpts.GetEvaluationDataset = append(callOpts.GetEvaluationDataset, gax.WithClientTracing(tracing))
-		callOpts.GetEvaluationRun = append(callOpts.GetEvaluationRun, gax.WithClientTracing(tracing))
-		callOpts.ListEvaluations = append(callOpts.ListEvaluations, gax.WithClientTracing(tracing))
-		callOpts.ListEvaluationResults = append(callOpts.ListEvaluationResults, gax.WithClientTracing(tracing))
-		callOpts.ListEvaluationDatasets = append(callOpts.ListEvaluationDatasets, gax.WithClientTracing(tracing))
-		callOpts.ListEvaluationRuns = append(callOpts.ListEvaluationRuns, gax.WithClientTracing(tracing))
-		callOpts.ListEvaluationExpectations = append(callOpts.ListEvaluationExpectations, gax.WithClientTracing(tracing))
-		callOpts.GetEvaluationExpectation = append(callOpts.GetEvaluationExpectation, gax.WithClientTracing(tracing))
-		callOpts.CreateEvaluationExpectation = append(callOpts.CreateEvaluationExpectation, gax.WithClientTracing(tracing))
-		callOpts.UpdateEvaluationExpectation = append(callOpts.UpdateEvaluationExpectation, gax.WithClientTracing(tracing))
-		callOpts.DeleteEvaluationExpectation = append(callOpts.DeleteEvaluationExpectation, gax.WithClientTracing(tracing))
-		callOpts.CreateScheduledEvaluationRun = append(callOpts.CreateScheduledEvaluationRun, gax.WithClientTracing(tracing))
-		callOpts.GetScheduledEvaluationRun = append(callOpts.GetScheduledEvaluationRun, gax.WithClientTracing(tracing))
-		callOpts.ListScheduledEvaluationRuns = append(callOpts.ListScheduledEvaluationRuns, gax.WithClientTracing(tracing))
-		callOpts.UpdateScheduledEvaluationRun = append(callOpts.UpdateScheduledEvaluationRun, gax.WithClientTracing(tracing))
-		callOpts.DeleteScheduledEvaluationRun = append(callOpts.DeleteScheduledEvaluationRun, gax.WithClientTracing(tracing))
-		callOpts.TestPersonaVoice = append(callOpts.TestPersonaVoice, gax.WithClientTracing(tracing))
-		callOpts.ExportEvaluations = append(callOpts.ExportEvaluations, gax.WithClientTracing(tracing))
-		callOpts.ExportEvaluationRuns = append(callOpts.ExportEvaluationRuns, gax.WithClientTracing(tracing))
-		callOpts.ExportEvaluationResults = append(callOpts.ExportEvaluationResults, gax.WithClientTracing(tracing))
-		callOpts.RunEvaluationResultMetrics = append(callOpts.RunEvaluationResultMetrics, gax.WithClientTracing(tracing))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientTracing(tracing))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientTracing(tracing))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientTracing(tracing))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.RunEvaluation = append(client.CallOptions.RunEvaluation, gax.WithClientTracing(tracing))
+		client.CallOptions.UploadEvaluationAudio = append(client.CallOptions.UploadEvaluationAudio, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateEvaluation = append(client.CallOptions.CreateEvaluation, gax.WithClientTracing(tracing))
+		client.CallOptions.GenerateEvaluation = append(client.CallOptions.GenerateEvaluation, gax.WithClientTracing(tracing))
+		client.CallOptions.ImportEvaluations = append(client.CallOptions.ImportEvaluations, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateEvaluationDataset = append(client.CallOptions.CreateEvaluationDataset, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateEvaluation = append(client.CallOptions.UpdateEvaluation, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateEvaluationDataset = append(client.CallOptions.UpdateEvaluationDataset, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteEvaluation = append(client.CallOptions.DeleteEvaluation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteEvaluationResult = append(client.CallOptions.DeleteEvaluationResult, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteEvaluationDataset = append(client.CallOptions.DeleteEvaluationDataset, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteEvaluationRun = append(client.CallOptions.DeleteEvaluationRun, gax.WithClientTracing(tracing))
+		client.CallOptions.GetEvaluation = append(client.CallOptions.GetEvaluation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetEvaluationResult = append(client.CallOptions.GetEvaluationResult, gax.WithClientTracing(tracing))
+		client.CallOptions.GetEvaluationDataset = append(client.CallOptions.GetEvaluationDataset, gax.WithClientTracing(tracing))
+		client.CallOptions.GetEvaluationRun = append(client.CallOptions.GetEvaluationRun, gax.WithClientTracing(tracing))
+		client.CallOptions.ListEvaluations = append(client.CallOptions.ListEvaluations, gax.WithClientTracing(tracing))
+		client.CallOptions.ListEvaluationResults = append(client.CallOptions.ListEvaluationResults, gax.WithClientTracing(tracing))
+		client.CallOptions.ListEvaluationDatasets = append(client.CallOptions.ListEvaluationDatasets, gax.WithClientTracing(tracing))
+		client.CallOptions.ListEvaluationRuns = append(client.CallOptions.ListEvaluationRuns, gax.WithClientTracing(tracing))
+		client.CallOptions.ListEvaluationExpectations = append(client.CallOptions.ListEvaluationExpectations, gax.WithClientTracing(tracing))
+		client.CallOptions.GetEvaluationExpectation = append(client.CallOptions.GetEvaluationExpectation, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateEvaluationExpectation = append(client.CallOptions.CreateEvaluationExpectation, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateEvaluationExpectation = append(client.CallOptions.UpdateEvaluationExpectation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteEvaluationExpectation = append(client.CallOptions.DeleteEvaluationExpectation, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateScheduledEvaluationRun = append(client.CallOptions.CreateScheduledEvaluationRun, gax.WithClientTracing(tracing))
+		client.CallOptions.GetScheduledEvaluationRun = append(client.CallOptions.GetScheduledEvaluationRun, gax.WithClientTracing(tracing))
+		client.CallOptions.ListScheduledEvaluationRuns = append(client.CallOptions.ListScheduledEvaluationRuns, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateScheduledEvaluationRun = append(client.CallOptions.UpdateScheduledEvaluationRun, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteScheduledEvaluationRun = append(client.CallOptions.DeleteScheduledEvaluationRun, gax.WithClientTracing(tracing))
+		client.CallOptions.TestPersonaVoice = append(client.CallOptions.TestPersonaVoice, gax.WithClientTracing(tracing))
+		client.CallOptions.ExportEvaluations = append(client.CallOptions.ExportEvaluations, gax.WithClientTracing(tracing))
+		client.CallOptions.ExportEvaluationRuns = append(client.CallOptions.ExportEvaluationRuns, gax.WithClientTracing(tracing))
+		client.CallOptions.ExportEvaluationResults = append(client.CallOptions.ExportEvaluationResults, gax.WithClientTracing(tracing))
+		client.CallOptions.RunEvaluationResultMetrics = append(client.CallOptions.RunEvaluationResultMetrics, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -1811,52 +1815,53 @@ func NewEvaluationRESTClient(ctx context.Context, opts ...option.ClientOption) (
 			}),
 		)
 
-		callOpts.RunEvaluation = append(callOpts.RunEvaluation, gax.WithClientLogging(logging))
-		callOpts.UploadEvaluationAudio = append(callOpts.UploadEvaluationAudio, gax.WithClientLogging(logging))
-		callOpts.CreateEvaluation = append(callOpts.CreateEvaluation, gax.WithClientLogging(logging))
-		callOpts.GenerateEvaluation = append(callOpts.GenerateEvaluation, gax.WithClientLogging(logging))
-		callOpts.ImportEvaluations = append(callOpts.ImportEvaluations, gax.WithClientLogging(logging))
-		callOpts.CreateEvaluationDataset = append(callOpts.CreateEvaluationDataset, gax.WithClientLogging(logging))
-		callOpts.UpdateEvaluation = append(callOpts.UpdateEvaluation, gax.WithClientLogging(logging))
-		callOpts.UpdateEvaluationDataset = append(callOpts.UpdateEvaluationDataset, gax.WithClientLogging(logging))
-		callOpts.DeleteEvaluation = append(callOpts.DeleteEvaluation, gax.WithClientLogging(logging))
-		callOpts.DeleteEvaluationResult = append(callOpts.DeleteEvaluationResult, gax.WithClientLogging(logging))
-		callOpts.DeleteEvaluationDataset = append(callOpts.DeleteEvaluationDataset, gax.WithClientLogging(logging))
-		callOpts.DeleteEvaluationRun = append(callOpts.DeleteEvaluationRun, gax.WithClientLogging(logging))
-		callOpts.GetEvaluation = append(callOpts.GetEvaluation, gax.WithClientLogging(logging))
-		callOpts.GetEvaluationResult = append(callOpts.GetEvaluationResult, gax.WithClientLogging(logging))
-		callOpts.GetEvaluationDataset = append(callOpts.GetEvaluationDataset, gax.WithClientLogging(logging))
-		callOpts.GetEvaluationRun = append(callOpts.GetEvaluationRun, gax.WithClientLogging(logging))
-		callOpts.ListEvaluations = append(callOpts.ListEvaluations, gax.WithClientLogging(logging))
-		callOpts.ListEvaluationResults = append(callOpts.ListEvaluationResults, gax.WithClientLogging(logging))
-		callOpts.ListEvaluationDatasets = append(callOpts.ListEvaluationDatasets, gax.WithClientLogging(logging))
-		callOpts.ListEvaluationRuns = append(callOpts.ListEvaluationRuns, gax.WithClientLogging(logging))
-		callOpts.ListEvaluationExpectations = append(callOpts.ListEvaluationExpectations, gax.WithClientLogging(logging))
-		callOpts.GetEvaluationExpectation = append(callOpts.GetEvaluationExpectation, gax.WithClientLogging(logging))
-		callOpts.CreateEvaluationExpectation = append(callOpts.CreateEvaluationExpectation, gax.WithClientLogging(logging))
-		callOpts.UpdateEvaluationExpectation = append(callOpts.UpdateEvaluationExpectation, gax.WithClientLogging(logging))
-		callOpts.DeleteEvaluationExpectation = append(callOpts.DeleteEvaluationExpectation, gax.WithClientLogging(logging))
-		callOpts.CreateScheduledEvaluationRun = append(callOpts.CreateScheduledEvaluationRun, gax.WithClientLogging(logging))
-		callOpts.GetScheduledEvaluationRun = append(callOpts.GetScheduledEvaluationRun, gax.WithClientLogging(logging))
-		callOpts.ListScheduledEvaluationRuns = append(callOpts.ListScheduledEvaluationRuns, gax.WithClientLogging(logging))
-		callOpts.UpdateScheduledEvaluationRun = append(callOpts.UpdateScheduledEvaluationRun, gax.WithClientLogging(logging))
-		callOpts.DeleteScheduledEvaluationRun = append(callOpts.DeleteScheduledEvaluationRun, gax.WithClientLogging(logging))
-		callOpts.TestPersonaVoice = append(callOpts.TestPersonaVoice, gax.WithClientLogging(logging))
-		callOpts.ExportEvaluations = append(callOpts.ExportEvaluations, gax.WithClientLogging(logging))
-		callOpts.ExportEvaluationRuns = append(callOpts.ExportEvaluationRuns, gax.WithClientLogging(logging))
-		callOpts.ExportEvaluationResults = append(callOpts.ExportEvaluationResults, gax.WithClientLogging(logging))
-		callOpts.RunEvaluationResultMetrics = append(callOpts.RunEvaluationResultMetrics, gax.WithClientLogging(logging))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientLogging(logging))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientLogging(logging))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientLogging(logging))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
+		client.CallOptions.RunEvaluation = append(client.CallOptions.RunEvaluation, gax.WithClientLogging(logging))
+		client.CallOptions.UploadEvaluationAudio = append(client.CallOptions.UploadEvaluationAudio, gax.WithClientLogging(logging))
+		client.CallOptions.CreateEvaluation = append(client.CallOptions.CreateEvaluation, gax.WithClientLogging(logging))
+		client.CallOptions.GenerateEvaluation = append(client.CallOptions.GenerateEvaluation, gax.WithClientLogging(logging))
+		client.CallOptions.ImportEvaluations = append(client.CallOptions.ImportEvaluations, gax.WithClientLogging(logging))
+		client.CallOptions.CreateEvaluationDataset = append(client.CallOptions.CreateEvaluationDataset, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateEvaluation = append(client.CallOptions.UpdateEvaluation, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateEvaluationDataset = append(client.CallOptions.UpdateEvaluationDataset, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteEvaluation = append(client.CallOptions.DeleteEvaluation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteEvaluationResult = append(client.CallOptions.DeleteEvaluationResult, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteEvaluationDataset = append(client.CallOptions.DeleteEvaluationDataset, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteEvaluationRun = append(client.CallOptions.DeleteEvaluationRun, gax.WithClientLogging(logging))
+		client.CallOptions.GetEvaluation = append(client.CallOptions.GetEvaluation, gax.WithClientLogging(logging))
+		client.CallOptions.GetEvaluationResult = append(client.CallOptions.GetEvaluationResult, gax.WithClientLogging(logging))
+		client.CallOptions.GetEvaluationDataset = append(client.CallOptions.GetEvaluationDataset, gax.WithClientLogging(logging))
+		client.CallOptions.GetEvaluationRun = append(client.CallOptions.GetEvaluationRun, gax.WithClientLogging(logging))
+		client.CallOptions.ListEvaluations = append(client.CallOptions.ListEvaluations, gax.WithClientLogging(logging))
+		client.CallOptions.ListEvaluationResults = append(client.CallOptions.ListEvaluationResults, gax.WithClientLogging(logging))
+		client.CallOptions.ListEvaluationDatasets = append(client.CallOptions.ListEvaluationDatasets, gax.WithClientLogging(logging))
+		client.CallOptions.ListEvaluationRuns = append(client.CallOptions.ListEvaluationRuns, gax.WithClientLogging(logging))
+		client.CallOptions.ListEvaluationExpectations = append(client.CallOptions.ListEvaluationExpectations, gax.WithClientLogging(logging))
+		client.CallOptions.GetEvaluationExpectation = append(client.CallOptions.GetEvaluationExpectation, gax.WithClientLogging(logging))
+		client.CallOptions.CreateEvaluationExpectation = append(client.CallOptions.CreateEvaluationExpectation, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateEvaluationExpectation = append(client.CallOptions.UpdateEvaluationExpectation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteEvaluationExpectation = append(client.CallOptions.DeleteEvaluationExpectation, gax.WithClientLogging(logging))
+		client.CallOptions.CreateScheduledEvaluationRun = append(client.CallOptions.CreateScheduledEvaluationRun, gax.WithClientLogging(logging))
+		client.CallOptions.GetScheduledEvaluationRun = append(client.CallOptions.GetScheduledEvaluationRun, gax.WithClientLogging(logging))
+		client.CallOptions.ListScheduledEvaluationRuns = append(client.CallOptions.ListScheduledEvaluationRuns, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateScheduledEvaluationRun = append(client.CallOptions.UpdateScheduledEvaluationRun, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteScheduledEvaluationRun = append(client.CallOptions.DeleteScheduledEvaluationRun, gax.WithClientLogging(logging))
+		client.CallOptions.TestPersonaVoice = append(client.CallOptions.TestPersonaVoice, gax.WithClientLogging(logging))
+		client.CallOptions.ExportEvaluations = append(client.CallOptions.ExportEvaluations, gax.WithClientLogging(logging))
+		client.CallOptions.ExportEvaluationRuns = append(client.CallOptions.ExportEvaluationRuns, gax.WithClientLogging(logging))
+		client.CallOptions.ExportEvaluationResults = append(client.CallOptions.ExportEvaluationResults, gax.WithClientLogging(logging))
+		client.CallOptions.RunEvaluationResultMetrics = append(client.CallOptions.RunEvaluationResultMetrics, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -1864,7 +1869,8 @@ func NewEvaluationRESTClient(ctx context.Context, opts ...option.ClientOption) (
 	}
 	c.LROClient = &opClient
 
-	return &EvaluationClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultEvaluationRESTClientOptions() []option.ClientOption {
@@ -3043,6 +3049,7 @@ func (c *evaluationRESTClient) RunEvaluation(ctx context.Context, req *cespb.Run
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.EvaluationService/RunEvaluation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{app=projects/*/locations/*/apps/*}:runEvaluation")
 	}
+	opts = append((*c.CallOptions).RunEvaluation[0:len((*c.CallOptions).RunEvaluation):len((*c.CallOptions).RunEvaluation)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3252,6 +3259,7 @@ func (c *evaluationRESTClient) GenerateEvaluation(ctx context.Context, req *cesp
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.EvaluationService/GenerateEvaluation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{conversation=projects/*/locations/*/apps/*/conversations/*}:generateEvaluation")
 	}
+	opts = append((*c.CallOptions).GenerateEvaluation[0:len((*c.CallOptions).GenerateEvaluation):len((*c.CallOptions).GenerateEvaluation)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3324,6 +3332,7 @@ func (c *evaluationRESTClient) ImportEvaluations(ctx context.Context, req *cespb
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.EvaluationService/ImportEvaluations")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*/apps/*}:importEvaluations")
 	}
+	opts = append((*c.CallOptions).ImportEvaluations[0:len((*c.CallOptions).ImportEvaluations):len((*c.CallOptions).ImportEvaluations)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3611,6 +3620,7 @@ func (c *evaluationRESTClient) DeleteEvaluation(ctx context.Context, req *cespb.
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.EvaluationService/DeleteEvaluation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/apps/*/evaluations/*}")
 	}
+	opts = append((*c.CallOptions).DeleteEvaluation[0:len((*c.CallOptions).DeleteEvaluation):len((*c.CallOptions).DeleteEvaluation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -3655,6 +3665,7 @@ func (c *evaluationRESTClient) DeleteEvaluationResult(ctx context.Context, req *
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.EvaluationService/DeleteEvaluationResult")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/apps/*/evaluations/*/results/*}")
 	}
+	opts = append((*c.CallOptions).DeleteEvaluationResult[0:len((*c.CallOptions).DeleteEvaluationResult):len((*c.CallOptions).DeleteEvaluationResult)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -3702,6 +3713,7 @@ func (c *evaluationRESTClient) DeleteEvaluationDataset(ctx context.Context, req 
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.EvaluationService/DeleteEvaluationDataset")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/apps/*/evaluationDatasets/*}")
 	}
+	opts = append((*c.CallOptions).DeleteEvaluationDataset[0:len((*c.CallOptions).DeleteEvaluationDataset):len((*c.CallOptions).DeleteEvaluationDataset)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -3746,6 +3758,7 @@ func (c *evaluationRESTClient) DeleteEvaluationRun(ctx context.Context, req *ces
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.EvaluationService/DeleteEvaluationRun")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/apps/*/evaluationRuns/*}")
 	}
+	opts = append((*c.CallOptions).DeleteEvaluationRun[0:len((*c.CallOptions).DeleteEvaluationRun):len((*c.CallOptions).DeleteEvaluationRun)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -4022,6 +4035,11 @@ func (c *evaluationRESTClient) GetEvaluationRun(ctx context.Context, req *cespb.
 
 // ListEvaluations lists all evaluations in the given app.
 func (c *evaluationRESTClient) ListEvaluations(ctx context.Context, req *cespb.ListEvaluationsRequest, opts ...gax.CallOption) *EvaluationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.EvaluationService/ListEvaluations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*/apps/*}/evaluations")
+	}
+	opts = append((*c.CallOptions).ListEvaluations[0:len((*c.CallOptions).ListEvaluations):len((*c.CallOptions).ListEvaluations)], opts...)
 	it := &EvaluationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -4073,7 +4091,10 @@ func (c *evaluationRESTClient) ListEvaluations(ctx context.Context, req *cespb.L
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -4083,6 +4104,7 @@ func (c *evaluationRESTClient) ListEvaluations(ctx context.Context, req *cespb.L
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListEvaluations")
@@ -4120,6 +4142,11 @@ func (c *evaluationRESTClient) ListEvaluations(ctx context.Context, req *cespb.L
 
 // ListEvaluationResults lists all evaluation results for a given evaluation.
 func (c *evaluationRESTClient) ListEvaluationResults(ctx context.Context, req *cespb.ListEvaluationResultsRequest, opts ...gax.CallOption) *EvaluationResultIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.EvaluationService/ListEvaluationResults")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*/apps/*/evaluations/*}/results")
+	}
+	opts = append((*c.CallOptions).ListEvaluationResults[0:len((*c.CallOptions).ListEvaluationResults):len((*c.CallOptions).ListEvaluationResults)], opts...)
 	it := &EvaluationResultIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -4162,7 +4189,10 @@ func (c *evaluationRESTClient) ListEvaluationResults(ctx context.Context, req *c
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -4172,6 +4202,7 @@ func (c *evaluationRESTClient) ListEvaluationResults(ctx context.Context, req *c
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListEvaluationResults")
@@ -4209,6 +4240,11 @@ func (c *evaluationRESTClient) ListEvaluationResults(ctx context.Context, req *c
 
 // ListEvaluationDatasets lists all evaluation datasets in the given app.
 func (c *evaluationRESTClient) ListEvaluationDatasets(ctx context.Context, req *cespb.ListEvaluationDatasetsRequest, opts ...gax.CallOption) *EvaluationDatasetIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.EvaluationService/ListEvaluationDatasets")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*/apps/*}/evaluationDatasets")
+	}
+	opts = append((*c.CallOptions).ListEvaluationDatasets[0:len((*c.CallOptions).ListEvaluationDatasets):len((*c.CallOptions).ListEvaluationDatasets)], opts...)
 	it := &EvaluationDatasetIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -4251,7 +4287,10 @@ func (c *evaluationRESTClient) ListEvaluationDatasets(ctx context.Context, req *
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -4261,6 +4300,7 @@ func (c *evaluationRESTClient) ListEvaluationDatasets(ctx context.Context, req *
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListEvaluationDatasets")
@@ -4298,6 +4338,11 @@ func (c *evaluationRESTClient) ListEvaluationDatasets(ctx context.Context, req *
 
 // ListEvaluationRuns lists all evaluation runs in the given app.
 func (c *evaluationRESTClient) ListEvaluationRuns(ctx context.Context, req *cespb.ListEvaluationRunsRequest, opts ...gax.CallOption) *EvaluationRunIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.EvaluationService/ListEvaluationRuns")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*/apps/*}/evaluationRuns")
+	}
+	opts = append((*c.CallOptions).ListEvaluationRuns[0:len((*c.CallOptions).ListEvaluationRuns):len((*c.CallOptions).ListEvaluationRuns)], opts...)
 	it := &EvaluationRunIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -4340,7 +4385,10 @@ func (c *evaluationRESTClient) ListEvaluationRuns(ctx context.Context, req *cesp
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -4350,6 +4398,7 @@ func (c *evaluationRESTClient) ListEvaluationRuns(ctx context.Context, req *cesp
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListEvaluationRuns")
@@ -4387,6 +4436,11 @@ func (c *evaluationRESTClient) ListEvaluationRuns(ctx context.Context, req *cesp
 
 // ListEvaluationExpectations lists all evaluation expectations in the given app.
 func (c *evaluationRESTClient) ListEvaluationExpectations(ctx context.Context, req *cespb.ListEvaluationExpectationsRequest, opts ...gax.CallOption) *EvaluationExpectationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.EvaluationService/ListEvaluationExpectations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*/apps/*}/evaluationExpectations")
+	}
+	opts = append((*c.CallOptions).ListEvaluationExpectations[0:len((*c.CallOptions).ListEvaluationExpectations):len((*c.CallOptions).ListEvaluationExpectations)], opts...)
 	it := &EvaluationExpectationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -4429,7 +4483,10 @@ func (c *evaluationRESTClient) ListEvaluationExpectations(ctx context.Context, r
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -4439,6 +4496,7 @@ func (c *evaluationRESTClient) ListEvaluationExpectations(ctx context.Context, r
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListEvaluationExpectations")
@@ -4706,6 +4764,7 @@ func (c *evaluationRESTClient) DeleteEvaluationExpectation(ctx context.Context, 
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.EvaluationService/DeleteEvaluationExpectation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/apps/*/evaluationExpectations/*}")
 	}
+	opts = append((*c.CallOptions).DeleteEvaluationExpectation[0:len((*c.CallOptions).DeleteEvaluationExpectation):len((*c.CallOptions).DeleteEvaluationExpectation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -4852,6 +4911,11 @@ func (c *evaluationRESTClient) GetScheduledEvaluationRun(ctx context.Context, re
 
 // ListScheduledEvaluationRuns lists all scheduled evaluation runs in the given app.
 func (c *evaluationRESTClient) ListScheduledEvaluationRuns(ctx context.Context, req *cespb.ListScheduledEvaluationRunsRequest, opts ...gax.CallOption) *ScheduledEvaluationRunIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.EvaluationService/ListScheduledEvaluationRuns")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*/apps/*}/scheduledEvaluationRuns")
+	}
+	opts = append((*c.CallOptions).ListScheduledEvaluationRuns[0:len((*c.CallOptions).ListScheduledEvaluationRuns):len((*c.CallOptions).ListScheduledEvaluationRuns)], opts...)
 	it := &ScheduledEvaluationRunIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -4894,7 +4958,10 @@ func (c *evaluationRESTClient) ListScheduledEvaluationRuns(ctx context.Context, 
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -4904,6 +4971,7 @@ func (c *evaluationRESTClient) ListScheduledEvaluationRuns(ctx context.Context, 
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListScheduledEvaluationRuns")
@@ -5043,6 +5111,7 @@ func (c *evaluationRESTClient) DeleteScheduledEvaluationRun(ctx context.Context,
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.EvaluationService/DeleteScheduledEvaluationRun")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/apps/*/scheduledEvaluationRuns/*}")
 	}
+	opts = append((*c.CallOptions).DeleteScheduledEvaluationRun[0:len((*c.CallOptions).DeleteScheduledEvaluationRun):len((*c.CallOptions).DeleteScheduledEvaluationRun)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -5158,6 +5227,7 @@ func (c *evaluationRESTClient) ExportEvaluations(ctx context.Context, req *cespb
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.EvaluationService/ExportEvaluations")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*/apps/*}/evaluations:export")
 	}
+	opts = append((*c.CallOptions).ExportEvaluations[0:len((*c.CallOptions).ExportEvaluations):len((*c.CallOptions).ExportEvaluations)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -5230,6 +5300,7 @@ func (c *evaluationRESTClient) ExportEvaluationRuns(ctx context.Context, req *ce
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.EvaluationService/ExportEvaluationRuns")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*/apps/*}/evaluationRuns:export")
 	}
+	opts = append((*c.CallOptions).ExportEvaluationRuns[0:len((*c.CallOptions).ExportEvaluationRuns):len((*c.CallOptions).ExportEvaluationRuns)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -5302,6 +5373,7 @@ func (c *evaluationRESTClient) ExportEvaluationResults(ctx context.Context, req 
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.EvaluationService/ExportEvaluationResults")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*/apps/*/evaluations/*}/results:export")
 	}
+	opts = append((*c.CallOptions).ExportEvaluationResults[0:len((*c.CallOptions).ExportEvaluationResults):len((*c.CallOptions).ExportEvaluationResults)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -5374,6 +5446,7 @@ func (c *evaluationRESTClient) RunEvaluationResultMetrics(ctx context.Context, r
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.ces.v1beta.EvaluationService/RunEvaluationResultMetrics")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{evaluation_result_id=projects/*/locations/*/apps/*/evaluations/*/results/*}:runEvaluationResultMetrics")
 	}
+	opts = append((*c.CallOptions).RunEvaluationResultMetrics[0:len((*c.CallOptions).RunEvaluationResultMetrics):len((*c.CallOptions).RunEvaluationResultMetrics)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -5488,6 +5561,11 @@ func (c *evaluationRESTClient) GetLocation(ctx context.Context, req *locationpb.
 // incorporated into the request path based on the specific service
 // implementation and version.
 func (c *evaluationRESTClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.location.Locations/ListLocations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*}/locations")
+	}
+	opts = append((*c.CallOptions).ListLocations[0:len((*c.CallOptions).ListLocations):len((*c.CallOptions).ListLocations)], opts...)
 	it := &LocationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -5527,7 +5605,10 @@ func (c *evaluationRESTClient) ListLocations(ctx context.Context, req *locationp
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -5537,6 +5618,7 @@ func (c *evaluationRESTClient) ListLocations(ctx context.Context, req *locationp
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListLocations")
@@ -5606,6 +5688,7 @@ func (c *evaluationRESTClient) CancelOperation(ctx context.Context, req *longrun
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/CancelOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/operations/*}:cancel")
 	}
+	opts = append((*c.CallOptions).CancelOperation[0:len((*c.CallOptions).CancelOperation):len((*c.CallOptions).CancelOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -5650,6 +5733,7 @@ func (c *evaluationRESTClient) DeleteOperation(ctx context.Context, req *longrun
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/DeleteOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*/operations/*}")
 	}
+	opts = append((*c.CallOptions).DeleteOperation[0:len((*c.CallOptions).DeleteOperation):len((*c.CallOptions).DeleteOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -5727,6 +5811,11 @@ func (c *evaluationRESTClient) GetOperation(ctx context.Context, req *longrunnin
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *evaluationRESTClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*/locations/*}/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -5769,7 +5858,10 @@ func (c *evaluationRESTClient) ListOperations(ctx context.Context, req *longrunn
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -5779,6 +5871,7 @@ func (c *evaluationRESTClient) ListOperations(ctx context.Context, req *longrunn
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

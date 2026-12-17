@@ -839,11 +839,11 @@ func NewMetastoreRESTClient(ctx context.Context, opts ...option.ClientOption) (*
 		return nil, err
 	}
 
-	callOpts := defaultMetastoreRESTCallOptions()
+	client := MetastoreClient{CallOptions: defaultMetastoreRESTCallOptions()}
 	c := &metastoreRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -860,21 +860,21 @@ func NewMetastoreRESTClient(ctx context.Context, opts ...option.ClientOption) (*
 			}),
 		)
 
-		callOpts.CreateCatalog = append(callOpts.CreateCatalog, gax.WithClientMetrics(metrics))
-		callOpts.DeleteCatalog = append(callOpts.DeleteCatalog, gax.WithClientMetrics(metrics))
-		callOpts.GetCatalog = append(callOpts.GetCatalog, gax.WithClientMetrics(metrics))
-		callOpts.ListCatalogs = append(callOpts.ListCatalogs, gax.WithClientMetrics(metrics))
-		callOpts.CreateDatabase = append(callOpts.CreateDatabase, gax.WithClientMetrics(metrics))
-		callOpts.DeleteDatabase = append(callOpts.DeleteDatabase, gax.WithClientMetrics(metrics))
-		callOpts.UpdateDatabase = append(callOpts.UpdateDatabase, gax.WithClientMetrics(metrics))
-		callOpts.GetDatabase = append(callOpts.GetDatabase, gax.WithClientMetrics(metrics))
-		callOpts.ListDatabases = append(callOpts.ListDatabases, gax.WithClientMetrics(metrics))
-		callOpts.CreateTable = append(callOpts.CreateTable, gax.WithClientMetrics(metrics))
-		callOpts.DeleteTable = append(callOpts.DeleteTable, gax.WithClientMetrics(metrics))
-		callOpts.UpdateTable = append(callOpts.UpdateTable, gax.WithClientMetrics(metrics))
-		callOpts.RenameTable = append(callOpts.RenameTable, gax.WithClientMetrics(metrics))
-		callOpts.GetTable = append(callOpts.GetTable, gax.WithClientMetrics(metrics))
-		callOpts.ListTables = append(callOpts.ListTables, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateCatalog = append(client.CallOptions.CreateCatalog, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteCatalog = append(client.CallOptions.DeleteCatalog, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetCatalog = append(client.CallOptions.GetCatalog, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListCatalogs = append(client.CallOptions.ListCatalogs, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateDatabase = append(client.CallOptions.CreateDatabase, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteDatabase = append(client.CallOptions.DeleteDatabase, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateDatabase = append(client.CallOptions.UpdateDatabase, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetDatabase = append(client.CallOptions.GetDatabase, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListDatabases = append(client.CallOptions.ListDatabases, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateTable = append(client.CallOptions.CreateTable, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteTable = append(client.CallOptions.DeleteTable, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateTable = append(client.CallOptions.UpdateTable, gax.WithClientMetrics(metrics))
+		client.CallOptions.RenameTable = append(client.CallOptions.RenameTable, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetTable = append(client.CallOptions.GetTable, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListTables = append(client.CallOptions.ListTables, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -887,21 +887,21 @@ func NewMetastoreRESTClient(ctx context.Context, opts ...option.ClientOption) (*
 			}),
 		)
 
-		callOpts.CreateCatalog = append(callOpts.CreateCatalog, gax.WithClientTracing(tracing))
-		callOpts.DeleteCatalog = append(callOpts.DeleteCatalog, gax.WithClientTracing(tracing))
-		callOpts.GetCatalog = append(callOpts.GetCatalog, gax.WithClientTracing(tracing))
-		callOpts.ListCatalogs = append(callOpts.ListCatalogs, gax.WithClientTracing(tracing))
-		callOpts.CreateDatabase = append(callOpts.CreateDatabase, gax.WithClientTracing(tracing))
-		callOpts.DeleteDatabase = append(callOpts.DeleteDatabase, gax.WithClientTracing(tracing))
-		callOpts.UpdateDatabase = append(callOpts.UpdateDatabase, gax.WithClientTracing(tracing))
-		callOpts.GetDatabase = append(callOpts.GetDatabase, gax.WithClientTracing(tracing))
-		callOpts.ListDatabases = append(callOpts.ListDatabases, gax.WithClientTracing(tracing))
-		callOpts.CreateTable = append(callOpts.CreateTable, gax.WithClientTracing(tracing))
-		callOpts.DeleteTable = append(callOpts.DeleteTable, gax.WithClientTracing(tracing))
-		callOpts.UpdateTable = append(callOpts.UpdateTable, gax.WithClientTracing(tracing))
-		callOpts.RenameTable = append(callOpts.RenameTable, gax.WithClientTracing(tracing))
-		callOpts.GetTable = append(callOpts.GetTable, gax.WithClientTracing(tracing))
-		callOpts.ListTables = append(callOpts.ListTables, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateCatalog = append(client.CallOptions.CreateCatalog, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteCatalog = append(client.CallOptions.DeleteCatalog, gax.WithClientTracing(tracing))
+		client.CallOptions.GetCatalog = append(client.CallOptions.GetCatalog, gax.WithClientTracing(tracing))
+		client.CallOptions.ListCatalogs = append(client.CallOptions.ListCatalogs, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateDatabase = append(client.CallOptions.CreateDatabase, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteDatabase = append(client.CallOptions.DeleteDatabase, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateDatabase = append(client.CallOptions.UpdateDatabase, gax.WithClientTracing(tracing))
+		client.CallOptions.GetDatabase = append(client.CallOptions.GetDatabase, gax.WithClientTracing(tracing))
+		client.CallOptions.ListDatabases = append(client.CallOptions.ListDatabases, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateTable = append(client.CallOptions.CreateTable, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteTable = append(client.CallOptions.DeleteTable, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateTable = append(client.CallOptions.UpdateTable, gax.WithClientTracing(tracing))
+		client.CallOptions.RenameTable = append(client.CallOptions.RenameTable, gax.WithClientTracing(tracing))
+		client.CallOptions.GetTable = append(client.CallOptions.GetTable, gax.WithClientTracing(tracing))
+		client.CallOptions.ListTables = append(client.CallOptions.ListTables, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -915,24 +915,25 @@ func NewMetastoreRESTClient(ctx context.Context, opts ...option.ClientOption) (*
 			}),
 		)
 
-		callOpts.CreateCatalog = append(callOpts.CreateCatalog, gax.WithClientLogging(logging))
-		callOpts.DeleteCatalog = append(callOpts.DeleteCatalog, gax.WithClientLogging(logging))
-		callOpts.GetCatalog = append(callOpts.GetCatalog, gax.WithClientLogging(logging))
-		callOpts.ListCatalogs = append(callOpts.ListCatalogs, gax.WithClientLogging(logging))
-		callOpts.CreateDatabase = append(callOpts.CreateDatabase, gax.WithClientLogging(logging))
-		callOpts.DeleteDatabase = append(callOpts.DeleteDatabase, gax.WithClientLogging(logging))
-		callOpts.UpdateDatabase = append(callOpts.UpdateDatabase, gax.WithClientLogging(logging))
-		callOpts.GetDatabase = append(callOpts.GetDatabase, gax.WithClientLogging(logging))
-		callOpts.ListDatabases = append(callOpts.ListDatabases, gax.WithClientLogging(logging))
-		callOpts.CreateTable = append(callOpts.CreateTable, gax.WithClientLogging(logging))
-		callOpts.DeleteTable = append(callOpts.DeleteTable, gax.WithClientLogging(logging))
-		callOpts.UpdateTable = append(callOpts.UpdateTable, gax.WithClientLogging(logging))
-		callOpts.RenameTable = append(callOpts.RenameTable, gax.WithClientLogging(logging))
-		callOpts.GetTable = append(callOpts.GetTable, gax.WithClientLogging(logging))
-		callOpts.ListTables = append(callOpts.ListTables, gax.WithClientLogging(logging))
+		client.CallOptions.CreateCatalog = append(client.CallOptions.CreateCatalog, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteCatalog = append(client.CallOptions.DeleteCatalog, gax.WithClientLogging(logging))
+		client.CallOptions.GetCatalog = append(client.CallOptions.GetCatalog, gax.WithClientLogging(logging))
+		client.CallOptions.ListCatalogs = append(client.CallOptions.ListCatalogs, gax.WithClientLogging(logging))
+		client.CallOptions.CreateDatabase = append(client.CallOptions.CreateDatabase, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteDatabase = append(client.CallOptions.DeleteDatabase, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateDatabase = append(client.CallOptions.UpdateDatabase, gax.WithClientLogging(logging))
+		client.CallOptions.GetDatabase = append(client.CallOptions.GetDatabase, gax.WithClientLogging(logging))
+		client.CallOptions.ListDatabases = append(client.CallOptions.ListDatabases, gax.WithClientLogging(logging))
+		client.CallOptions.CreateTable = append(client.CallOptions.CreateTable, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteTable = append(client.CallOptions.DeleteTable, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateTable = append(client.CallOptions.UpdateTable, gax.WithClientLogging(logging))
+		client.CallOptions.RenameTable = append(client.CallOptions.RenameTable, gax.WithClientLogging(logging))
+		client.CallOptions.GetTable = append(client.CallOptions.GetTable, gax.WithClientLogging(logging))
+		client.CallOptions.ListTables = append(client.CallOptions.ListTables, gax.WithClientLogging(logging))
 	}
 
-	return &MetastoreClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultMetastoreRESTClientOptions() []option.ClientOption {
@@ -1558,6 +1559,11 @@ func (c *metastoreRESTClient) GetCatalog(ctx context.Context, req *biglakepb.Get
 
 // ListCatalogs list all catalogs in a specified project.
 func (c *metastoreRESTClient) ListCatalogs(ctx context.Context, req *biglakepb.ListCatalogsRequest, opts ...gax.CallOption) *CatalogIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.biglake.v1.MetastoreService/ListCatalogs")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/catalogs")
+	}
+	opts = append((*c.CallOptions).ListCatalogs[0:len((*c.CallOptions).ListCatalogs):len((*c.CallOptions).ListCatalogs)], opts...)
 	it := &CatalogIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1594,7 +1600,10 @@ func (c *metastoreRESTClient) ListCatalogs(ctx context.Context, req *biglakepb.L
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1604,6 +1613,7 @@ func (c *metastoreRESTClient) ListCatalogs(ctx context.Context, req *biglakepb.L
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListCatalogs")
@@ -1899,6 +1909,11 @@ func (c *metastoreRESTClient) GetDatabase(ctx context.Context, req *biglakepb.Ge
 
 // ListDatabases list all databases in a specified catalog.
 func (c *metastoreRESTClient) ListDatabases(ctx context.Context, req *biglakepb.ListDatabasesRequest, opts ...gax.CallOption) *DatabaseIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.biglake.v1.MetastoreService/ListDatabases")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/catalogs/*}/databases")
+	}
+	opts = append((*c.CallOptions).ListDatabases[0:len((*c.CallOptions).ListDatabases):len((*c.CallOptions).ListDatabases)], opts...)
 	it := &DatabaseIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1935,7 +1950,10 @@ func (c *metastoreRESTClient) ListDatabases(ctx context.Context, req *biglakepb.
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1945,6 +1963,7 @@ func (c *metastoreRESTClient) ListDatabases(ctx context.Context, req *biglakepb.
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListDatabases")
@@ -2305,6 +2324,11 @@ func (c *metastoreRESTClient) GetTable(ctx context.Context, req *biglakepb.GetTa
 
 // ListTables list all tables in a specified database.
 func (c *metastoreRESTClient) ListTables(ctx context.Context, req *biglakepb.ListTablesRequest, opts ...gax.CallOption) *TableIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.biglake.v1.MetastoreService/ListTables")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/catalogs/*/databases/*}/tables")
+	}
+	opts = append((*c.CallOptions).ListTables[0:len((*c.CallOptions).ListTables):len((*c.CallOptions).ListTables)], opts...)
 	it := &TableIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2338,13 +2362,16 @@ func (c *metastoreRESTClient) ListTables(ctx context.Context, req *biglakepb.Lis
 			params.Add("pageToken", fmt.Sprintf("%v", req.GetPageToken()))
 		}
 		if req.GetView() != 0 {
-			params.Add("view", fmt.Sprintf("%v", req.GetView()))
+			params.Add("view", fmt.Sprintf("%v", int32(req.GetView())))
 		}
 
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2354,6 +2381,7 @@ func (c *metastoreRESTClient) ListTables(ctx context.Context, req *biglakepb.Lis
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListTables")

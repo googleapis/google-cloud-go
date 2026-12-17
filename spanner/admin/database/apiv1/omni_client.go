@@ -47,22 +47,26 @@ func NewDatabaseAdminClientWithConfig(ctx context.Context, config OmniClientConf
 		return nil, status.Error(codes.InvalidArgument, "config cannot be nil")
 	}
 
-	if config.GetInstanceType() != omniInstanceType && hasOmniConnectionOptions(config) {
-		return nil, status.Errorf(codes.InvalidArgument, "UsePlainText, CaCertificateFile, ClientCertificateFile, and ClientKeyFile can only be set when Type is OMNI")
+	if config.GetInstanceType() != omniInstanceType && hasOmniOptions(config) {
+		return nil, status.Errorf(codes.InvalidArgument, "UsePlainText, CaCertificateFile, ClientCertificateFile, ClientKeyFile, Username, and Password can only be set when Type is OMNI")
 	}
 
 	if config.GetInstanceType() == omniInstanceType {
+		hasUsername := config.GetUsername() != ""
+		hasPassword := len(config.GetPassword()) > 0
+		if config.GetUsePlainText() && (hasUsername || hasPassword) {
+			return nil, status.Errorf(codes.InvalidArgument, "cannot use plain text with Username and Password authentication")
+		}
+		if hasUsername != hasPassword {
+			return nil, status.Errorf(codes.InvalidArgument, "both Username and Password must be specified for Omni authentication")
+		}
+
 		omniOpts, err := omni.ConnectionOptions(config.GetUsePlainText(), config.GetCaCertificateFile(), config.GetClientCertificateFile(), config.GetClientKeyFile())
 		if err != nil {
 			return nil, err
 		}
 		opts = append(opts, omniOpts...)
 
-		hasUsername := config.GetUsername() != ""
-		hasPassword := len(config.GetPassword()) > 0
-		if hasUsername != hasPassword {
-			return nil, status.Errorf(codes.InvalidArgument, "both Username and Password must be specified for Omni authentication")
-		}
 		if hasUsername && hasPassword {
 			tsOpts := append([]option.ClientOption(nil), opts...)
 			opts = append(opts, option.WithTokenSource(omni.NewTokenSource(ctx, config.GetUsername(), config.GetPassword(), tsOpts)))
@@ -74,9 +78,13 @@ func NewDatabaseAdminClientWithConfig(ctx context.Context, config OmniClientConf
 	return NewDatabaseAdminClient(ctx, opts...)
 }
 
-func hasOmniConnectionOptions(config OmniClientConfig) bool {
+// hasOmniOptions reports whether config sets any Spanner Omni transport or
+// credential option.
+func hasOmniOptions(config OmniClientConfig) bool {
 	return config.GetUsePlainText() ||
 		config.GetCaCertificateFile() != "" ||
 		config.GetClientCertificateFile() != "" ||
-		config.GetClientKeyFile() != ""
+		config.GetClientKeyFile() != "" ||
+		config.GetUsername() != "" ||
+		len(config.GetPassword()) > 0
 }

@@ -203,11 +203,11 @@ type UpdateExtensionRequest struct {
 	// Required. Mask specifying which fields to update.
 	// Supported fields:
 	//
-	//   - `display_name`
-	//   - `description`
-	//   - `runtime_config`
-	//   - `tool_use_examples`
-	//   - `manifest.description`
+	//    * `display_name`
+	//    * `description`
+	//    * `runtime_config`
+	//    * `tool_use_examples`
+	//    * `manifest.description`
 	UpdateMask    *fieldmaskpb.FieldMask `protobuf:"bytes,2,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -266,9 +266,9 @@ type ListExtensionsRequest struct {
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`
 	// Optional. The standard list filter.
 	// Supported fields:
-	//   - `display_name`
-	//   - `create_time`
-	//   - `update_time`
+	//    * `display_name`
+	//    * `create_time`
+	//    * `update_time`
 	//
 	// More detail in [AIP-160](https://google.aip.dev/160).
 	Filter string `protobuf:"bytes,2,opt,name=filter,proto3" json:"filter,omitempty"`
@@ -278,9 +278,9 @@ type ListExtensionsRequest struct {
 	PageToken string `protobuf:"bytes,4,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
 	// Optional. A comma-separated list of fields to order by, sorted in ascending
 	// order. Use "desc" after a field name for descending. Supported fields:
-	//   - `display_name`
-	//   - `create_time`
-	//   - `update_time`
+	//   * `display_name`
+	//   * `create_time`
+	//   * `update_time`
 	//
 	// Example: `display_name, create_time desc`.
 	OrderBy       string `protobuf:"bytes,6,opt,name=order_by,json=orderBy,proto3" json:"order_by,omitempty"`
@@ -465,35 +465,35 @@ var File_google_cloud_aiplatform_v1beta1_extension_registry_service_proto protor
 
 const file_google_cloud_aiplatform_v1beta1_extension_registry_service_proto_rawDesc = "" +
 	"\n" +
-	"@google/cloud/aiplatform/v1beta1/extension_registry_service.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a/google/cloud/aiplatform/v1beta1/extension.proto\x1a/google/cloud/aiplatform/v1beta1/operation.proto\x1a#google/longrunning/operations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\"\xaa\x01\n" +
-	"\x16ImportExtensionRequest\x12A\n" +
-	"\x06parent\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
-	"!locations.googleapis.com/LocationR\x06parent\x12M\n" +
-	"\textension\x18\x02 \x01(\v2*.google.cloud.aiplatform.v1beta1.ExtensionB\x03\xe0A\x02R\textension\"\x88\x01\n" +
+	"@google/cloud/aiplatform/v1beta1/extension_registry_service.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a/google/cloud/aiplatform/v1beta1/extension.proto\x1a/google/cloud/aiplatform/v1beta1/operation.proto\x1a#google/longrunning/operations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\"\xac\x01\n" +
+	"\x16ImportExtensionRequest\x12B\n" +
+	"\x06parent\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
+	"!locations.googleapis.com/LocationR\x06parent\x12N\n" +
+	"\textension\x18\x02 \x01(\v2*.google.cloud.aiplatform.v1beta1.ExtensionB\x04\xe2A\x01\x02R\textension\"\x88\x01\n" +
 	" ImportExtensionOperationMetadata\x12d\n" +
-	"\x10generic_metadata\x18\x01 \x01(\v29.google.cloud.aiplatform.v1beta1.GenericOperationMetadataR\x0fgenericMetadata\"V\n" +
-	"\x13GetExtensionRequest\x12?\n" +
-	"\x04name\x18\x01 \x01(\tB+\xe0A\x02\xfaA%\n" +
-	"#aiplatform.googleapis.com/ExtensionR\x04name\"\xa9\x01\n" +
-	"\x16UpdateExtensionRequest\x12M\n" +
-	"\textension\x18\x01 \x01(\v2*.google.cloud.aiplatform.v1beta1.ExtensionB\x03\xe0A\x02R\textension\x12@\n" +
-	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x02R\n" +
-	"updateMask\"\xdd\x01\n" +
-	"\x15ListExtensionsRequest\x12A\n" +
-	"\x06parent\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
-	"!locations.googleapis.com/LocationR\x06parent\x12\x1b\n" +
-	"\x06filter\x18\x02 \x01(\tB\x03\xe0A\x01R\x06filter\x12 \n" +
-	"\tpage_size\x18\x03 \x01(\x05B\x03\xe0A\x01R\bpageSize\x12\"\n" +
+	"\x10generic_metadata\x18\x01 \x01(\v29.google.cloud.aiplatform.v1beta1.GenericOperationMetadataR\x0fgenericMetadata\"W\n" +
+	"\x13GetExtensionRequest\x12@\n" +
+	"\x04name\x18\x01 \x01(\tB,\xe2A\x01\x02\xfaA%\n" +
+	"#aiplatform.googleapis.com/ExtensionR\x04name\"\xab\x01\n" +
+	"\x16UpdateExtensionRequest\x12N\n" +
+	"\textension\x18\x01 \x01(\v2*.google.cloud.aiplatform.v1beta1.ExtensionB\x04\xe2A\x01\x02R\textension\x12A\n" +
+	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x02R\n" +
+	"updateMask\"\xe2\x01\n" +
+	"\x15ListExtensionsRequest\x12B\n" +
+	"\x06parent\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
+	"!locations.googleapis.com/LocationR\x06parent\x12\x1c\n" +
+	"\x06filter\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\x06filter\x12!\n" +
+	"\tpage_size\x18\x03 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
 	"\n" +
-	"page_token\x18\x04 \x01(\tB\x03\xe0A\x01R\tpageToken\x12\x1e\n" +
-	"\border_by\x18\x06 \x01(\tB\x03\xe0A\x01R\aorderBy\"\x8c\x01\n" +
+	"page_token\x18\x04 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\x12\x1f\n" +
+	"\border_by\x18\x06 \x01(\tB\x04\xe2A\x01\x01R\aorderBy\"\x8c\x01\n" +
 	"\x16ListExtensionsResponse\x12J\n" +
 	"\n" +
 	"extensions\x18\x01 \x03(\v2*.google.cloud.aiplatform.v1beta1.ExtensionR\n" +
 	"extensions\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"Y\n" +
-	"\x16DeleteExtensionRequest\x12?\n" +
-	"\x04name\x18\x01 \x01(\tB+\xe0A\x02\xfaA%\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"Z\n" +
+	"\x16DeleteExtensionRequest\x12@\n" +
+	"\x04name\x18\x01 \x01(\tB,\xe2A\x01\x02\xfaA%\n" +
 	"#aiplatform.googleapis.com/ExtensionR\x04name2\xaf\t\n" +
 	"\x18ExtensionRegistryService\x12\xfc\x01\n" +
 	"\x0fImportExtension\x127.google.cloud.aiplatform.v1beta1.ImportExtensionRequest\x1a\x1d.google.longrunning.Operation\"\x90\x01\xcaA-\n" +

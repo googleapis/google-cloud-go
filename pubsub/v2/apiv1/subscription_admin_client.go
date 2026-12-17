@@ -401,7 +401,6 @@ func defaultSubscriptionAdminRESTCallOptions() *SubscriptionAdminCallOptions {
 			}),
 		},
 		StreamingPull: []gax.CallOption{
-			gax.WithTimeout(1800000 * time.Millisecond),
 			gax.WithRetry(func() gax.Retryer {
 				return gax.OnHTTPCodes(gax.Backoff{
 					Initial:    100 * time.Millisecond,
@@ -989,11 +988,11 @@ func NewSubscriptionAdminRESTClient(ctx context.Context, opts ...option.ClientOp
 		return nil, err
 	}
 
-	callOpts := defaultSubscriptionAdminRESTCallOptions()
+	client := SubscriptionAdminClient{CallOptions: defaultSubscriptionAdminRESTCallOptions()}
 	c := &subscriptionAdminRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -1010,25 +1009,25 @@ func NewSubscriptionAdminRESTClient(ctx context.Context, opts ...option.ClientOp
 			}),
 		)
 
-		callOpts.CreateSubscription = append(callOpts.CreateSubscription, gax.WithClientMetrics(metrics))
-		callOpts.GetSubscription = append(callOpts.GetSubscription, gax.WithClientMetrics(metrics))
-		callOpts.UpdateSubscription = append(callOpts.UpdateSubscription, gax.WithClientMetrics(metrics))
-		callOpts.ListSubscriptions = append(callOpts.ListSubscriptions, gax.WithClientMetrics(metrics))
-		callOpts.DeleteSubscription = append(callOpts.DeleteSubscription, gax.WithClientMetrics(metrics))
-		callOpts.ModifyAckDeadline = append(callOpts.ModifyAckDeadline, gax.WithClientMetrics(metrics))
-		callOpts.Acknowledge = append(callOpts.Acknowledge, gax.WithClientMetrics(metrics))
-		callOpts.Pull = append(callOpts.Pull, gax.WithClientMetrics(metrics))
-		callOpts.StreamingPull = append(callOpts.StreamingPull, gax.WithClientMetrics(metrics))
-		callOpts.ModifyPushConfig = append(callOpts.ModifyPushConfig, gax.WithClientMetrics(metrics))
-		callOpts.GetSnapshot = append(callOpts.GetSnapshot, gax.WithClientMetrics(metrics))
-		callOpts.ListSnapshots = append(callOpts.ListSnapshots, gax.WithClientMetrics(metrics))
-		callOpts.CreateSnapshot = append(callOpts.CreateSnapshot, gax.WithClientMetrics(metrics))
-		callOpts.UpdateSnapshot = append(callOpts.UpdateSnapshot, gax.WithClientMetrics(metrics))
-		callOpts.DeleteSnapshot = append(callOpts.DeleteSnapshot, gax.WithClientMetrics(metrics))
-		callOpts.Seek = append(callOpts.Seek, gax.WithClientMetrics(metrics))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateSubscription = append(client.CallOptions.CreateSubscription, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetSubscription = append(client.CallOptions.GetSubscription, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateSubscription = append(client.CallOptions.UpdateSubscription, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListSubscriptions = append(client.CallOptions.ListSubscriptions, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteSubscription = append(client.CallOptions.DeleteSubscription, gax.WithClientMetrics(metrics))
+		client.CallOptions.ModifyAckDeadline = append(client.CallOptions.ModifyAckDeadline, gax.WithClientMetrics(metrics))
+		client.CallOptions.Acknowledge = append(client.CallOptions.Acknowledge, gax.WithClientMetrics(metrics))
+		client.CallOptions.Pull = append(client.CallOptions.Pull, gax.WithClientMetrics(metrics))
+		client.CallOptions.StreamingPull = append(client.CallOptions.StreamingPull, gax.WithClientMetrics(metrics))
+		client.CallOptions.ModifyPushConfig = append(client.CallOptions.ModifyPushConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetSnapshot = append(client.CallOptions.GetSnapshot, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListSnapshots = append(client.CallOptions.ListSnapshots, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateSnapshot = append(client.CallOptions.CreateSnapshot, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateSnapshot = append(client.CallOptions.UpdateSnapshot, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteSnapshot = append(client.CallOptions.DeleteSnapshot, gax.WithClientMetrics(metrics))
+		client.CallOptions.Seek = append(client.CallOptions.Seek, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -1041,25 +1040,25 @@ func NewSubscriptionAdminRESTClient(ctx context.Context, opts ...option.ClientOp
 			}),
 		)
 
-		callOpts.CreateSubscription = append(callOpts.CreateSubscription, gax.WithClientTracing(tracing))
-		callOpts.GetSubscription = append(callOpts.GetSubscription, gax.WithClientTracing(tracing))
-		callOpts.UpdateSubscription = append(callOpts.UpdateSubscription, gax.WithClientTracing(tracing))
-		callOpts.ListSubscriptions = append(callOpts.ListSubscriptions, gax.WithClientTracing(tracing))
-		callOpts.DeleteSubscription = append(callOpts.DeleteSubscription, gax.WithClientTracing(tracing))
-		callOpts.ModifyAckDeadline = append(callOpts.ModifyAckDeadline, gax.WithClientTracing(tracing))
-		callOpts.Acknowledge = append(callOpts.Acknowledge, gax.WithClientTracing(tracing))
-		callOpts.Pull = append(callOpts.Pull, gax.WithClientTracing(tracing))
-		callOpts.StreamingPull = append(callOpts.StreamingPull, gax.WithClientTracing(tracing))
-		callOpts.ModifyPushConfig = append(callOpts.ModifyPushConfig, gax.WithClientTracing(tracing))
-		callOpts.GetSnapshot = append(callOpts.GetSnapshot, gax.WithClientTracing(tracing))
-		callOpts.ListSnapshots = append(callOpts.ListSnapshots, gax.WithClientTracing(tracing))
-		callOpts.CreateSnapshot = append(callOpts.CreateSnapshot, gax.WithClientTracing(tracing))
-		callOpts.UpdateSnapshot = append(callOpts.UpdateSnapshot, gax.WithClientTracing(tracing))
-		callOpts.DeleteSnapshot = append(callOpts.DeleteSnapshot, gax.WithClientTracing(tracing))
-		callOpts.Seek = append(callOpts.Seek, gax.WithClientTracing(tracing))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateSubscription = append(client.CallOptions.CreateSubscription, gax.WithClientTracing(tracing))
+		client.CallOptions.GetSubscription = append(client.CallOptions.GetSubscription, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateSubscription = append(client.CallOptions.UpdateSubscription, gax.WithClientTracing(tracing))
+		client.CallOptions.ListSubscriptions = append(client.CallOptions.ListSubscriptions, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteSubscription = append(client.CallOptions.DeleteSubscription, gax.WithClientTracing(tracing))
+		client.CallOptions.ModifyAckDeadline = append(client.CallOptions.ModifyAckDeadline, gax.WithClientTracing(tracing))
+		client.CallOptions.Acknowledge = append(client.CallOptions.Acknowledge, gax.WithClientTracing(tracing))
+		client.CallOptions.Pull = append(client.CallOptions.Pull, gax.WithClientTracing(tracing))
+		client.CallOptions.StreamingPull = append(client.CallOptions.StreamingPull, gax.WithClientTracing(tracing))
+		client.CallOptions.ModifyPushConfig = append(client.CallOptions.ModifyPushConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.GetSnapshot = append(client.CallOptions.GetSnapshot, gax.WithClientTracing(tracing))
+		client.CallOptions.ListSnapshots = append(client.CallOptions.ListSnapshots, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateSnapshot = append(client.CallOptions.CreateSnapshot, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateSnapshot = append(client.CallOptions.UpdateSnapshot, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteSnapshot = append(client.CallOptions.DeleteSnapshot, gax.WithClientTracing(tracing))
+		client.CallOptions.Seek = append(client.CallOptions.Seek, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -1073,28 +1072,29 @@ func NewSubscriptionAdminRESTClient(ctx context.Context, opts ...option.ClientOp
 			}),
 		)
 
-		callOpts.CreateSubscription = append(callOpts.CreateSubscription, gax.WithClientLogging(logging))
-		callOpts.GetSubscription = append(callOpts.GetSubscription, gax.WithClientLogging(logging))
-		callOpts.UpdateSubscription = append(callOpts.UpdateSubscription, gax.WithClientLogging(logging))
-		callOpts.ListSubscriptions = append(callOpts.ListSubscriptions, gax.WithClientLogging(logging))
-		callOpts.DeleteSubscription = append(callOpts.DeleteSubscription, gax.WithClientLogging(logging))
-		callOpts.ModifyAckDeadline = append(callOpts.ModifyAckDeadline, gax.WithClientLogging(logging))
-		callOpts.Acknowledge = append(callOpts.Acknowledge, gax.WithClientLogging(logging))
-		callOpts.Pull = append(callOpts.Pull, gax.WithClientLogging(logging))
-		callOpts.StreamingPull = append(callOpts.StreamingPull, gax.WithClientLogging(logging))
-		callOpts.ModifyPushConfig = append(callOpts.ModifyPushConfig, gax.WithClientLogging(logging))
-		callOpts.GetSnapshot = append(callOpts.GetSnapshot, gax.WithClientLogging(logging))
-		callOpts.ListSnapshots = append(callOpts.ListSnapshots, gax.WithClientLogging(logging))
-		callOpts.CreateSnapshot = append(callOpts.CreateSnapshot, gax.WithClientLogging(logging))
-		callOpts.UpdateSnapshot = append(callOpts.UpdateSnapshot, gax.WithClientLogging(logging))
-		callOpts.DeleteSnapshot = append(callOpts.DeleteSnapshot, gax.WithClientLogging(logging))
-		callOpts.Seek = append(callOpts.Seek, gax.WithClientLogging(logging))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientLogging(logging))
+		client.CallOptions.CreateSubscription = append(client.CallOptions.CreateSubscription, gax.WithClientLogging(logging))
+		client.CallOptions.GetSubscription = append(client.CallOptions.GetSubscription, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateSubscription = append(client.CallOptions.UpdateSubscription, gax.WithClientLogging(logging))
+		client.CallOptions.ListSubscriptions = append(client.CallOptions.ListSubscriptions, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteSubscription = append(client.CallOptions.DeleteSubscription, gax.WithClientLogging(logging))
+		client.CallOptions.ModifyAckDeadline = append(client.CallOptions.ModifyAckDeadline, gax.WithClientLogging(logging))
+		client.CallOptions.Acknowledge = append(client.CallOptions.Acknowledge, gax.WithClientLogging(logging))
+		client.CallOptions.Pull = append(client.CallOptions.Pull, gax.WithClientLogging(logging))
+		client.CallOptions.StreamingPull = append(client.CallOptions.StreamingPull, gax.WithClientLogging(logging))
+		client.CallOptions.ModifyPushConfig = append(client.CallOptions.ModifyPushConfig, gax.WithClientLogging(logging))
+		client.CallOptions.GetSnapshot = append(client.CallOptions.GetSnapshot, gax.WithClientLogging(logging))
+		client.CallOptions.ListSnapshots = append(client.CallOptions.ListSnapshots, gax.WithClientLogging(logging))
+		client.CallOptions.CreateSnapshot = append(client.CallOptions.CreateSnapshot, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateSnapshot = append(client.CallOptions.UpdateSnapshot, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteSnapshot = append(client.CallOptions.DeleteSnapshot, gax.WithClientLogging(logging))
+		client.CallOptions.Seek = append(client.CallOptions.Seek, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
 	}
 
-	return &SubscriptionAdminClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultSubscriptionAdminRESTClientOptions() []option.ClientOption {
@@ -1771,6 +1771,11 @@ func (c *subscriptionAdminRESTClient) UpdateSubscription(ctx context.Context, re
 
 // ListSubscriptions lists matching subscriptions.
 func (c *subscriptionAdminRESTClient) ListSubscriptions(ctx context.Context, req *pubsubpb.ListSubscriptionsRequest, opts ...gax.CallOption) *SubscriptionIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.pubsub.v1.Subscriber/ListSubscriptions")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{project=projects/*}/subscriptions")
+	}
+	opts = append((*c.CallOptions).ListSubscriptions[0:len((*c.CallOptions).ListSubscriptions):len((*c.CallOptions).ListSubscriptions)], opts...)
 	it := &SubscriptionIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1807,7 +1812,10 @@ func (c *subscriptionAdminRESTClient) ListSubscriptions(ctx context.Context, req
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "project", url.QueryEscape(req.GetProject()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1817,6 +1825,7 @@ func (c *subscriptionAdminRESTClient) ListSubscriptions(ctx context.Context, req
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListSubscriptions")
@@ -1884,6 +1893,7 @@ func (c *subscriptionAdminRESTClient) DeleteSubscription(ctx context.Context, re
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.pubsub.v1.Subscriber/DeleteSubscription")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{subscription=projects/*/subscriptions/*}")
 	}
+	opts = append((*c.CallOptions).DeleteSubscription[0:len((*c.CallOptions).DeleteSubscription):len((*c.CallOptions).DeleteSubscription)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1938,6 +1948,7 @@ func (c *subscriptionAdminRESTClient) ModifyAckDeadline(ctx context.Context, req
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.pubsub.v1.Subscriber/ModifyAckDeadline")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{subscription=projects/*/subscriptions/*}:modifyAckDeadline")
 	}
+	opts = append((*c.CallOptions).ModifyAckDeadline[0:len((*c.CallOptions).ModifyAckDeadline):len((*c.CallOptions).ModifyAckDeadline)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1994,6 +2005,7 @@ func (c *subscriptionAdminRESTClient) Acknowledge(ctx context.Context, req *pubs
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.pubsub.v1.Subscriber/Acknowledge")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{subscription=projects/*/subscriptions/*}:acknowledge")
 	}
+	opts = append((*c.CallOptions).Acknowledge[0:len((*c.CallOptions).Acknowledge):len((*c.CallOptions).Acknowledge)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2127,6 +2139,7 @@ func (c *subscriptionAdminRESTClient) ModifyPushConfig(ctx context.Context, req 
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.pubsub.v1.Subscriber/ModifyPushConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{subscription=projects/*/subscriptions/*}:modifyPushConfig")
 	}
+	opts = append((*c.CallOptions).ModifyPushConfig[0:len((*c.CallOptions).ModifyPushConfig):len((*c.CallOptions).ModifyPushConfig)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2211,6 +2224,11 @@ func (c *subscriptionAdminRESTClient) GetSnapshot(ctx context.Context, req *pubs
 // the acknowledgment state of messages in an existing subscription to the
 // state captured by a snapshot.
 func (c *subscriptionAdminRESTClient) ListSnapshots(ctx context.Context, req *pubsubpb.ListSnapshotsRequest, opts ...gax.CallOption) *SnapshotIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.pubsub.v1.Subscriber/ListSnapshots")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{project=projects/*}/snapshots")
+	}
+	opts = append((*c.CallOptions).ListSnapshots[0:len((*c.CallOptions).ListSnapshots):len((*c.CallOptions).ListSnapshots)], opts...)
 	it := &SnapshotIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2247,7 +2265,10 @@ func (c *subscriptionAdminRESTClient) ListSnapshots(ctx context.Context, req *pu
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "project", url.QueryEscape(req.GetProject()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2257,6 +2278,7 @@ func (c *subscriptionAdminRESTClient) ListSnapshots(ctx context.Context, req *pu
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListSnapshots")
@@ -2478,6 +2500,7 @@ func (c *subscriptionAdminRESTClient) DeleteSnapshot(ctx context.Context, req *p
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.pubsub.v1.Subscriber/DeleteSnapshot")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{snapshot=projects/*/snapshots/*}")
 	}
+	opts = append((*c.CallOptions).DeleteSnapshot[0:len((*c.CallOptions).DeleteSnapshot):len((*c.CallOptions).DeleteSnapshot)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path

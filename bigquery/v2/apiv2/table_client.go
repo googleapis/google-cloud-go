@@ -526,11 +526,11 @@ func NewTableRESTClient(ctx context.Context, opts ...option.ClientOption) (*Tabl
 		return nil, err
 	}
 
-	callOpts := defaultTableRESTCallOptions()
+	client := TableClient{CallOptions: defaultTableRESTCallOptions()}
 	c := &tableRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -547,12 +547,12 @@ func NewTableRESTClient(ctx context.Context, opts ...option.ClientOption) (*Tabl
 			}),
 		)
 
-		callOpts.GetTable = append(callOpts.GetTable, gax.WithClientMetrics(metrics))
-		callOpts.InsertTable = append(callOpts.InsertTable, gax.WithClientMetrics(metrics))
-		callOpts.PatchTable = append(callOpts.PatchTable, gax.WithClientMetrics(metrics))
-		callOpts.UpdateTable = append(callOpts.UpdateTable, gax.WithClientMetrics(metrics))
-		callOpts.DeleteTable = append(callOpts.DeleteTable, gax.WithClientMetrics(metrics))
-		callOpts.ListTables = append(callOpts.ListTables, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetTable = append(client.CallOptions.GetTable, gax.WithClientMetrics(metrics))
+		client.CallOptions.InsertTable = append(client.CallOptions.InsertTable, gax.WithClientMetrics(metrics))
+		client.CallOptions.PatchTable = append(client.CallOptions.PatchTable, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateTable = append(client.CallOptions.UpdateTable, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteTable = append(client.CallOptions.DeleteTable, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListTables = append(client.CallOptions.ListTables, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -565,12 +565,12 @@ func NewTableRESTClient(ctx context.Context, opts ...option.ClientOption) (*Tabl
 			}),
 		)
 
-		callOpts.GetTable = append(callOpts.GetTable, gax.WithClientTracing(tracing))
-		callOpts.InsertTable = append(callOpts.InsertTable, gax.WithClientTracing(tracing))
-		callOpts.PatchTable = append(callOpts.PatchTable, gax.WithClientTracing(tracing))
-		callOpts.UpdateTable = append(callOpts.UpdateTable, gax.WithClientTracing(tracing))
-		callOpts.DeleteTable = append(callOpts.DeleteTable, gax.WithClientTracing(tracing))
-		callOpts.ListTables = append(callOpts.ListTables, gax.WithClientTracing(tracing))
+		client.CallOptions.GetTable = append(client.CallOptions.GetTable, gax.WithClientTracing(tracing))
+		client.CallOptions.InsertTable = append(client.CallOptions.InsertTable, gax.WithClientTracing(tracing))
+		client.CallOptions.PatchTable = append(client.CallOptions.PatchTable, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateTable = append(client.CallOptions.UpdateTable, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteTable = append(client.CallOptions.DeleteTable, gax.WithClientTracing(tracing))
+		client.CallOptions.ListTables = append(client.CallOptions.ListTables, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -584,15 +584,16 @@ func NewTableRESTClient(ctx context.Context, opts ...option.ClientOption) (*Tabl
 			}),
 		)
 
-		callOpts.GetTable = append(callOpts.GetTable, gax.WithClientLogging(logging))
-		callOpts.InsertTable = append(callOpts.InsertTable, gax.WithClientLogging(logging))
-		callOpts.PatchTable = append(callOpts.PatchTable, gax.WithClientLogging(logging))
-		callOpts.UpdateTable = append(callOpts.UpdateTable, gax.WithClientLogging(logging))
-		callOpts.DeleteTable = append(callOpts.DeleteTable, gax.WithClientLogging(logging))
-		callOpts.ListTables = append(callOpts.ListTables, gax.WithClientLogging(logging))
+		client.CallOptions.GetTable = append(client.CallOptions.GetTable, gax.WithClientLogging(logging))
+		client.CallOptions.InsertTable = append(client.CallOptions.InsertTable, gax.WithClientLogging(logging))
+		client.CallOptions.PatchTable = append(client.CallOptions.PatchTable, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateTable = append(client.CallOptions.UpdateTable, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteTable = append(client.CallOptions.DeleteTable, gax.WithClientLogging(logging))
+		client.CallOptions.ListTables = append(client.CallOptions.ListTables, gax.WithClientLogging(logging))
 	}
 
-	return &TableClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultTableRESTClientOptions() []option.ClientOption {
@@ -1099,6 +1100,7 @@ func (c *tableRESTClient) DeleteTable(ctx context.Context, req *bigquerypb.Delet
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.v2.TableService/DeleteTable")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/bigquery/v2/projects/{project_id=*}/datasets/{dataset_id=*}/tables/{table_id=*}")
 	}
+	opts = append((*c.CallOptions).DeleteTable[0:len((*c.CallOptions).DeleteTable):len((*c.CallOptions).DeleteTable)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1120,6 +1122,11 @@ func (c *tableRESTClient) DeleteTable(ctx context.Context, req *bigquerypb.Delet
 //
 // IAM PermissionsRequires the bigquery.tables.list permission on the dataset.
 func (c *tableRESTClient) ListTables(ctx context.Context, req *bigquerypb.ListTablesRequest, opts ...gax.CallOption) *ListFormatTableIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.v2.TableService/ListTables")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/bigquery/v2/projects/{project_id=*}/datasets/{dataset_id=*}/tables")
+	}
+	opts = append((*c.CallOptions).ListTables[0:len((*c.CallOptions).ListTables):len((*c.CallOptions).ListTables)], opts...)
 	it := &ListFormatTableIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1160,7 +1167,10 @@ func (c *tableRESTClient) ListTables(ctx context.Context, req *bigquerypb.ListTa
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v&%s=%v", "project_id", url.QueryEscape(req.GetProjectId()), "dataset_id", url.QueryEscape(req.GetDatasetId()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1170,6 +1180,7 @@ func (c *tableRESTClient) ListTables(ctx context.Context, req *bigquerypb.ListTa
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListTables")

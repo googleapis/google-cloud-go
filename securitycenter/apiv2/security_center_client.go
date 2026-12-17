@@ -811,7 +811,11 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -892,11 +896,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -913,50 +917,50 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.BatchCreateResourceValueConfigs = append(callOpts.BatchCreateResourceValueConfigs, gax.WithClientMetrics(metrics))
-		callOpts.BulkMuteFindings = append(callOpts.BulkMuteFindings, gax.WithClientMetrics(metrics))
-		callOpts.CreateBigQueryExport = append(callOpts.CreateBigQueryExport, gax.WithClientMetrics(metrics))
-		callOpts.CreateFinding = append(callOpts.CreateFinding, gax.WithClientMetrics(metrics))
-		callOpts.CreateMuteConfig = append(callOpts.CreateMuteConfig, gax.WithClientMetrics(metrics))
-		callOpts.CreateNotificationConfig = append(callOpts.CreateNotificationConfig, gax.WithClientMetrics(metrics))
-		callOpts.CreateSource = append(callOpts.CreateSource, gax.WithClientMetrics(metrics))
-		callOpts.DeleteBigQueryExport = append(callOpts.DeleteBigQueryExport, gax.WithClientMetrics(metrics))
-		callOpts.DeleteMuteConfig = append(callOpts.DeleteMuteConfig, gax.WithClientMetrics(metrics))
-		callOpts.DeleteNotificationConfig = append(callOpts.DeleteNotificationConfig, gax.WithClientMetrics(metrics))
-		callOpts.DeleteResourceValueConfig = append(callOpts.DeleteResourceValueConfig, gax.WithClientMetrics(metrics))
-		callOpts.GetBigQueryExport = append(callOpts.GetBigQueryExport, gax.WithClientMetrics(metrics))
-		callOpts.GetSimulation = append(callOpts.GetSimulation, gax.WithClientMetrics(metrics))
-		callOpts.GetValuedResource = append(callOpts.GetValuedResource, gax.WithClientMetrics(metrics))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.GetMuteConfig = append(callOpts.GetMuteConfig, gax.WithClientMetrics(metrics))
-		callOpts.GetNotificationConfig = append(callOpts.GetNotificationConfig, gax.WithClientMetrics(metrics))
-		callOpts.GetResourceValueConfig = append(callOpts.GetResourceValueConfig, gax.WithClientMetrics(metrics))
-		callOpts.GetSource = append(callOpts.GetSource, gax.WithClientMetrics(metrics))
-		callOpts.GroupFindings = append(callOpts.GroupFindings, gax.WithClientMetrics(metrics))
-		callOpts.ListAttackPaths = append(callOpts.ListAttackPaths, gax.WithClientMetrics(metrics))
-		callOpts.ListBigQueryExports = append(callOpts.ListBigQueryExports, gax.WithClientMetrics(metrics))
-		callOpts.ListFindings = append(callOpts.ListFindings, gax.WithClientMetrics(metrics))
-		callOpts.ListMuteConfigs = append(callOpts.ListMuteConfigs, gax.WithClientMetrics(metrics))
-		callOpts.ListNotificationConfigs = append(callOpts.ListNotificationConfigs, gax.WithClientMetrics(metrics))
-		callOpts.ListResourceValueConfigs = append(callOpts.ListResourceValueConfigs, gax.WithClientMetrics(metrics))
-		callOpts.ListSources = append(callOpts.ListSources, gax.WithClientMetrics(metrics))
-		callOpts.ListValuedResources = append(callOpts.ListValuedResources, gax.WithClientMetrics(metrics))
-		callOpts.SetFindingState = append(callOpts.SetFindingState, gax.WithClientMetrics(metrics))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.SetMute = append(callOpts.SetMute, gax.WithClientMetrics(metrics))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientMetrics(metrics))
-		callOpts.UpdateBigQueryExport = append(callOpts.UpdateBigQueryExport, gax.WithClientMetrics(metrics))
-		callOpts.UpdateExternalSystem = append(callOpts.UpdateExternalSystem, gax.WithClientMetrics(metrics))
-		callOpts.UpdateFinding = append(callOpts.UpdateFinding, gax.WithClientMetrics(metrics))
-		callOpts.UpdateMuteConfig = append(callOpts.UpdateMuteConfig, gax.WithClientMetrics(metrics))
-		callOpts.UpdateNotificationConfig = append(callOpts.UpdateNotificationConfig, gax.WithClientMetrics(metrics))
-		callOpts.UpdateResourceValueConfig = append(callOpts.UpdateResourceValueConfig, gax.WithClientMetrics(metrics))
-		callOpts.UpdateSecurityMarks = append(callOpts.UpdateSecurityMarks, gax.WithClientMetrics(metrics))
-		callOpts.UpdateSource = append(callOpts.UpdateSource, gax.WithClientMetrics(metrics))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientMetrics(metrics))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.BatchCreateResourceValueConfigs = append(client.CallOptions.BatchCreateResourceValueConfigs, gax.WithClientMetrics(metrics))
+		client.CallOptions.BulkMuteFindings = append(client.CallOptions.BulkMuteFindings, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateBigQueryExport = append(client.CallOptions.CreateBigQueryExport, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateFinding = append(client.CallOptions.CreateFinding, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateMuteConfig = append(client.CallOptions.CreateMuteConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateNotificationConfig = append(client.CallOptions.CreateNotificationConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateSource = append(client.CallOptions.CreateSource, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteBigQueryExport = append(client.CallOptions.DeleteBigQueryExport, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteMuteConfig = append(client.CallOptions.DeleteMuteConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteNotificationConfig = append(client.CallOptions.DeleteNotificationConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteResourceValueConfig = append(client.CallOptions.DeleteResourceValueConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetBigQueryExport = append(client.CallOptions.GetBigQueryExport, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetSimulation = append(client.CallOptions.GetSimulation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetValuedResource = append(client.CallOptions.GetValuedResource, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetMuteConfig = append(client.CallOptions.GetMuteConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetNotificationConfig = append(client.CallOptions.GetNotificationConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetResourceValueConfig = append(client.CallOptions.GetResourceValueConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetSource = append(client.CallOptions.GetSource, gax.WithClientMetrics(metrics))
+		client.CallOptions.GroupFindings = append(client.CallOptions.GroupFindings, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListAttackPaths = append(client.CallOptions.ListAttackPaths, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListBigQueryExports = append(client.CallOptions.ListBigQueryExports, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListFindings = append(client.CallOptions.ListFindings, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListMuteConfigs = append(client.CallOptions.ListMuteConfigs, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListNotificationConfigs = append(client.CallOptions.ListNotificationConfigs, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListResourceValueConfigs = append(client.CallOptions.ListResourceValueConfigs, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListSources = append(client.CallOptions.ListSources, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListValuedResources = append(client.CallOptions.ListValuedResources, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetFindingState = append(client.CallOptions.SetFindingState, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetMute = append(client.CallOptions.SetMute, gax.WithClientMetrics(metrics))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateBigQueryExport = append(client.CallOptions.UpdateBigQueryExport, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateExternalSystem = append(client.CallOptions.UpdateExternalSystem, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateFinding = append(client.CallOptions.UpdateFinding, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateMuteConfig = append(client.CallOptions.UpdateMuteConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateNotificationConfig = append(client.CallOptions.UpdateNotificationConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateResourceValueConfig = append(client.CallOptions.UpdateResourceValueConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateSecurityMarks = append(client.CallOptions.UpdateSecurityMarks, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateSource = append(client.CallOptions.UpdateSource, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -969,50 +973,50 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.BatchCreateResourceValueConfigs = append(callOpts.BatchCreateResourceValueConfigs, gax.WithClientTracing(tracing))
-		callOpts.BulkMuteFindings = append(callOpts.BulkMuteFindings, gax.WithClientTracing(tracing))
-		callOpts.CreateBigQueryExport = append(callOpts.CreateBigQueryExport, gax.WithClientTracing(tracing))
-		callOpts.CreateFinding = append(callOpts.CreateFinding, gax.WithClientTracing(tracing))
-		callOpts.CreateMuteConfig = append(callOpts.CreateMuteConfig, gax.WithClientTracing(tracing))
-		callOpts.CreateNotificationConfig = append(callOpts.CreateNotificationConfig, gax.WithClientTracing(tracing))
-		callOpts.CreateSource = append(callOpts.CreateSource, gax.WithClientTracing(tracing))
-		callOpts.DeleteBigQueryExport = append(callOpts.DeleteBigQueryExport, gax.WithClientTracing(tracing))
-		callOpts.DeleteMuteConfig = append(callOpts.DeleteMuteConfig, gax.WithClientTracing(tracing))
-		callOpts.DeleteNotificationConfig = append(callOpts.DeleteNotificationConfig, gax.WithClientTracing(tracing))
-		callOpts.DeleteResourceValueConfig = append(callOpts.DeleteResourceValueConfig, gax.WithClientTracing(tracing))
-		callOpts.GetBigQueryExport = append(callOpts.GetBigQueryExport, gax.WithClientTracing(tracing))
-		callOpts.GetSimulation = append(callOpts.GetSimulation, gax.WithClientTracing(tracing))
-		callOpts.GetValuedResource = append(callOpts.GetValuedResource, gax.WithClientTracing(tracing))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.GetMuteConfig = append(callOpts.GetMuteConfig, gax.WithClientTracing(tracing))
-		callOpts.GetNotificationConfig = append(callOpts.GetNotificationConfig, gax.WithClientTracing(tracing))
-		callOpts.GetResourceValueConfig = append(callOpts.GetResourceValueConfig, gax.WithClientTracing(tracing))
-		callOpts.GetSource = append(callOpts.GetSource, gax.WithClientTracing(tracing))
-		callOpts.GroupFindings = append(callOpts.GroupFindings, gax.WithClientTracing(tracing))
-		callOpts.ListAttackPaths = append(callOpts.ListAttackPaths, gax.WithClientTracing(tracing))
-		callOpts.ListBigQueryExports = append(callOpts.ListBigQueryExports, gax.WithClientTracing(tracing))
-		callOpts.ListFindings = append(callOpts.ListFindings, gax.WithClientTracing(tracing))
-		callOpts.ListMuteConfigs = append(callOpts.ListMuteConfigs, gax.WithClientTracing(tracing))
-		callOpts.ListNotificationConfigs = append(callOpts.ListNotificationConfigs, gax.WithClientTracing(tracing))
-		callOpts.ListResourceValueConfigs = append(callOpts.ListResourceValueConfigs, gax.WithClientTracing(tracing))
-		callOpts.ListSources = append(callOpts.ListSources, gax.WithClientTracing(tracing))
-		callOpts.ListValuedResources = append(callOpts.ListValuedResources, gax.WithClientTracing(tracing))
-		callOpts.SetFindingState = append(callOpts.SetFindingState, gax.WithClientTracing(tracing))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.SetMute = append(callOpts.SetMute, gax.WithClientTracing(tracing))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientTracing(tracing))
-		callOpts.UpdateBigQueryExport = append(callOpts.UpdateBigQueryExport, gax.WithClientTracing(tracing))
-		callOpts.UpdateExternalSystem = append(callOpts.UpdateExternalSystem, gax.WithClientTracing(tracing))
-		callOpts.UpdateFinding = append(callOpts.UpdateFinding, gax.WithClientTracing(tracing))
-		callOpts.UpdateMuteConfig = append(callOpts.UpdateMuteConfig, gax.WithClientTracing(tracing))
-		callOpts.UpdateNotificationConfig = append(callOpts.UpdateNotificationConfig, gax.WithClientTracing(tracing))
-		callOpts.UpdateResourceValueConfig = append(callOpts.UpdateResourceValueConfig, gax.WithClientTracing(tracing))
-		callOpts.UpdateSecurityMarks = append(callOpts.UpdateSecurityMarks, gax.WithClientTracing(tracing))
-		callOpts.UpdateSource = append(callOpts.UpdateSource, gax.WithClientTracing(tracing))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientTracing(tracing))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchCreateResourceValueConfigs = append(client.CallOptions.BatchCreateResourceValueConfigs, gax.WithClientTracing(tracing))
+		client.CallOptions.BulkMuteFindings = append(client.CallOptions.BulkMuteFindings, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateBigQueryExport = append(client.CallOptions.CreateBigQueryExport, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateFinding = append(client.CallOptions.CreateFinding, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateMuteConfig = append(client.CallOptions.CreateMuteConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateNotificationConfig = append(client.CallOptions.CreateNotificationConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateSource = append(client.CallOptions.CreateSource, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteBigQueryExport = append(client.CallOptions.DeleteBigQueryExport, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteMuteConfig = append(client.CallOptions.DeleteMuteConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteNotificationConfig = append(client.CallOptions.DeleteNotificationConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteResourceValueConfig = append(client.CallOptions.DeleteResourceValueConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.GetBigQueryExport = append(client.CallOptions.GetBigQueryExport, gax.WithClientTracing(tracing))
+		client.CallOptions.GetSimulation = append(client.CallOptions.GetSimulation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetValuedResource = append(client.CallOptions.GetValuedResource, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.GetMuteConfig = append(client.CallOptions.GetMuteConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.GetNotificationConfig = append(client.CallOptions.GetNotificationConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.GetResourceValueConfig = append(client.CallOptions.GetResourceValueConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.GetSource = append(client.CallOptions.GetSource, gax.WithClientTracing(tracing))
+		client.CallOptions.GroupFindings = append(client.CallOptions.GroupFindings, gax.WithClientTracing(tracing))
+		client.CallOptions.ListAttackPaths = append(client.CallOptions.ListAttackPaths, gax.WithClientTracing(tracing))
+		client.CallOptions.ListBigQueryExports = append(client.CallOptions.ListBigQueryExports, gax.WithClientTracing(tracing))
+		client.CallOptions.ListFindings = append(client.CallOptions.ListFindings, gax.WithClientTracing(tracing))
+		client.CallOptions.ListMuteConfigs = append(client.CallOptions.ListMuteConfigs, gax.WithClientTracing(tracing))
+		client.CallOptions.ListNotificationConfigs = append(client.CallOptions.ListNotificationConfigs, gax.WithClientTracing(tracing))
+		client.CallOptions.ListResourceValueConfigs = append(client.CallOptions.ListResourceValueConfigs, gax.WithClientTracing(tracing))
+		client.CallOptions.ListSources = append(client.CallOptions.ListSources, gax.WithClientTracing(tracing))
+		client.CallOptions.ListValuedResources = append(client.CallOptions.ListValuedResources, gax.WithClientTracing(tracing))
+		client.CallOptions.SetFindingState = append(client.CallOptions.SetFindingState, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.SetMute = append(client.CallOptions.SetMute, gax.WithClientTracing(tracing))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateBigQueryExport = append(client.CallOptions.UpdateBigQueryExport, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateExternalSystem = append(client.CallOptions.UpdateExternalSystem, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateFinding = append(client.CallOptions.UpdateFinding, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateMuteConfig = append(client.CallOptions.UpdateMuteConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateNotificationConfig = append(client.CallOptions.UpdateNotificationConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateResourceValueConfig = append(client.CallOptions.UpdateResourceValueConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateSecurityMarks = append(client.CallOptions.UpdateSecurityMarks, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateSource = append(client.CallOptions.UpdateSource, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -1026,55 +1030,56 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.BatchCreateResourceValueConfigs = append(callOpts.BatchCreateResourceValueConfigs, gax.WithClientLogging(logging))
-		callOpts.BulkMuteFindings = append(callOpts.BulkMuteFindings, gax.WithClientLogging(logging))
-		callOpts.CreateBigQueryExport = append(callOpts.CreateBigQueryExport, gax.WithClientLogging(logging))
-		callOpts.CreateFinding = append(callOpts.CreateFinding, gax.WithClientLogging(logging))
-		callOpts.CreateMuteConfig = append(callOpts.CreateMuteConfig, gax.WithClientLogging(logging))
-		callOpts.CreateNotificationConfig = append(callOpts.CreateNotificationConfig, gax.WithClientLogging(logging))
-		callOpts.CreateSource = append(callOpts.CreateSource, gax.WithClientLogging(logging))
-		callOpts.DeleteBigQueryExport = append(callOpts.DeleteBigQueryExport, gax.WithClientLogging(logging))
-		callOpts.DeleteMuteConfig = append(callOpts.DeleteMuteConfig, gax.WithClientLogging(logging))
-		callOpts.DeleteNotificationConfig = append(callOpts.DeleteNotificationConfig, gax.WithClientLogging(logging))
-		callOpts.DeleteResourceValueConfig = append(callOpts.DeleteResourceValueConfig, gax.WithClientLogging(logging))
-		callOpts.GetBigQueryExport = append(callOpts.GetBigQueryExport, gax.WithClientLogging(logging))
-		callOpts.GetSimulation = append(callOpts.GetSimulation, gax.WithClientLogging(logging))
-		callOpts.GetValuedResource = append(callOpts.GetValuedResource, gax.WithClientLogging(logging))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.GetMuteConfig = append(callOpts.GetMuteConfig, gax.WithClientLogging(logging))
-		callOpts.GetNotificationConfig = append(callOpts.GetNotificationConfig, gax.WithClientLogging(logging))
-		callOpts.GetResourceValueConfig = append(callOpts.GetResourceValueConfig, gax.WithClientLogging(logging))
-		callOpts.GetSource = append(callOpts.GetSource, gax.WithClientLogging(logging))
-		callOpts.GroupFindings = append(callOpts.GroupFindings, gax.WithClientLogging(logging))
-		callOpts.ListAttackPaths = append(callOpts.ListAttackPaths, gax.WithClientLogging(logging))
-		callOpts.ListBigQueryExports = append(callOpts.ListBigQueryExports, gax.WithClientLogging(logging))
-		callOpts.ListFindings = append(callOpts.ListFindings, gax.WithClientLogging(logging))
-		callOpts.ListMuteConfigs = append(callOpts.ListMuteConfigs, gax.WithClientLogging(logging))
-		callOpts.ListNotificationConfigs = append(callOpts.ListNotificationConfigs, gax.WithClientLogging(logging))
-		callOpts.ListResourceValueConfigs = append(callOpts.ListResourceValueConfigs, gax.WithClientLogging(logging))
-		callOpts.ListSources = append(callOpts.ListSources, gax.WithClientLogging(logging))
-		callOpts.ListValuedResources = append(callOpts.ListValuedResources, gax.WithClientLogging(logging))
-		callOpts.SetFindingState = append(callOpts.SetFindingState, gax.WithClientLogging(logging))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.SetMute = append(callOpts.SetMute, gax.WithClientLogging(logging))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientLogging(logging))
-		callOpts.UpdateBigQueryExport = append(callOpts.UpdateBigQueryExport, gax.WithClientLogging(logging))
-		callOpts.UpdateExternalSystem = append(callOpts.UpdateExternalSystem, gax.WithClientLogging(logging))
-		callOpts.UpdateFinding = append(callOpts.UpdateFinding, gax.WithClientLogging(logging))
-		callOpts.UpdateMuteConfig = append(callOpts.UpdateMuteConfig, gax.WithClientLogging(logging))
-		callOpts.UpdateNotificationConfig = append(callOpts.UpdateNotificationConfig, gax.WithClientLogging(logging))
-		callOpts.UpdateResourceValueConfig = append(callOpts.UpdateResourceValueConfig, gax.WithClientLogging(logging))
-		callOpts.UpdateSecurityMarks = append(callOpts.UpdateSecurityMarks, gax.WithClientLogging(logging))
-		callOpts.UpdateSource = append(callOpts.UpdateSource, gax.WithClientLogging(logging))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientLogging(logging))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
+		client.CallOptions.BatchCreateResourceValueConfigs = append(client.CallOptions.BatchCreateResourceValueConfigs, gax.WithClientLogging(logging))
+		client.CallOptions.BulkMuteFindings = append(client.CallOptions.BulkMuteFindings, gax.WithClientLogging(logging))
+		client.CallOptions.CreateBigQueryExport = append(client.CallOptions.CreateBigQueryExport, gax.WithClientLogging(logging))
+		client.CallOptions.CreateFinding = append(client.CallOptions.CreateFinding, gax.WithClientLogging(logging))
+		client.CallOptions.CreateMuteConfig = append(client.CallOptions.CreateMuteConfig, gax.WithClientLogging(logging))
+		client.CallOptions.CreateNotificationConfig = append(client.CallOptions.CreateNotificationConfig, gax.WithClientLogging(logging))
+		client.CallOptions.CreateSource = append(client.CallOptions.CreateSource, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteBigQueryExport = append(client.CallOptions.DeleteBigQueryExport, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteMuteConfig = append(client.CallOptions.DeleteMuteConfig, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteNotificationConfig = append(client.CallOptions.DeleteNotificationConfig, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteResourceValueConfig = append(client.CallOptions.DeleteResourceValueConfig, gax.WithClientLogging(logging))
+		client.CallOptions.GetBigQueryExport = append(client.CallOptions.GetBigQueryExport, gax.WithClientLogging(logging))
+		client.CallOptions.GetSimulation = append(client.CallOptions.GetSimulation, gax.WithClientLogging(logging))
+		client.CallOptions.GetValuedResource = append(client.CallOptions.GetValuedResource, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.GetMuteConfig = append(client.CallOptions.GetMuteConfig, gax.WithClientLogging(logging))
+		client.CallOptions.GetNotificationConfig = append(client.CallOptions.GetNotificationConfig, gax.WithClientLogging(logging))
+		client.CallOptions.GetResourceValueConfig = append(client.CallOptions.GetResourceValueConfig, gax.WithClientLogging(logging))
+		client.CallOptions.GetSource = append(client.CallOptions.GetSource, gax.WithClientLogging(logging))
+		client.CallOptions.GroupFindings = append(client.CallOptions.GroupFindings, gax.WithClientLogging(logging))
+		client.CallOptions.ListAttackPaths = append(client.CallOptions.ListAttackPaths, gax.WithClientLogging(logging))
+		client.CallOptions.ListBigQueryExports = append(client.CallOptions.ListBigQueryExports, gax.WithClientLogging(logging))
+		client.CallOptions.ListFindings = append(client.CallOptions.ListFindings, gax.WithClientLogging(logging))
+		client.CallOptions.ListMuteConfigs = append(client.CallOptions.ListMuteConfigs, gax.WithClientLogging(logging))
+		client.CallOptions.ListNotificationConfigs = append(client.CallOptions.ListNotificationConfigs, gax.WithClientLogging(logging))
+		client.CallOptions.ListResourceValueConfigs = append(client.CallOptions.ListResourceValueConfigs, gax.WithClientLogging(logging))
+		client.CallOptions.ListSources = append(client.CallOptions.ListSources, gax.WithClientLogging(logging))
+		client.CallOptions.ListValuedResources = append(client.CallOptions.ListValuedResources, gax.WithClientLogging(logging))
+		client.CallOptions.SetFindingState = append(client.CallOptions.SetFindingState, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.SetMute = append(client.CallOptions.SetMute, gax.WithClientLogging(logging))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateBigQueryExport = append(client.CallOptions.UpdateBigQueryExport, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateExternalSystem = append(client.CallOptions.UpdateExternalSystem, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateFinding = append(client.CallOptions.UpdateFinding, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateMuteConfig = append(client.CallOptions.UpdateMuteConfig, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateNotificationConfig = append(client.CallOptions.UpdateNotificationConfig, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateResourceValueConfig = append(client.CallOptions.UpdateResourceValueConfig, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateSecurityMarks = append(client.CallOptions.UpdateSecurityMarks, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateSource = append(client.CallOptions.UpdateSource, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -1082,7 +1087,8 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 	}
 	c.LROClient = &opClient
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRESTClientOptions() []option.ClientOption {
@@ -2486,6 +2492,7 @@ func (c *restClient) BulkMuteFindings(ctx context.Context, req *securitycenterpb
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v2.SecurityCenter/BulkMuteFindings")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{parent=organizations/*}/findings:bulkMute")
 	}
+	opts = append((*c.CallOptions).BulkMuteFindings[0:len((*c.CallOptions).BulkMuteFindings):len((*c.CallOptions).BulkMuteFindings)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2902,6 +2909,7 @@ func (c *restClient) DeleteBigQueryExport(ctx context.Context, req *securitycent
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v2.SecurityCenter/DeleteBigQueryExport")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=organizations/*/locations/*/bigQueryExports/*}")
 	}
+	opts = append((*c.CallOptions).DeleteBigQueryExport[0:len((*c.CallOptions).DeleteBigQueryExport):len((*c.CallOptions).DeleteBigQueryExport)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2962,6 +2970,7 @@ func (c *restClient) DeleteMuteConfig(ctx context.Context, req *securitycenterpb
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v2.SecurityCenter/DeleteMuteConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=organizations/*/muteConfigs/*}")
 	}
+	opts = append((*c.CallOptions).DeleteMuteConfig[0:len((*c.CallOptions).DeleteMuteConfig):len((*c.CallOptions).DeleteMuteConfig)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -3006,6 +3015,7 @@ func (c *restClient) DeleteNotificationConfig(ctx context.Context, req *security
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v2.SecurityCenter/DeleteNotificationConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=organizations/*/locations/*/notificationConfigs/*}")
 	}
+	opts = append((*c.CallOptions).DeleteNotificationConfig[0:len((*c.CallOptions).DeleteNotificationConfig):len((*c.CallOptions).DeleteNotificationConfig)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -3050,6 +3060,7 @@ func (c *restClient) DeleteResourceValueConfig(ctx context.Context, req *securit
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v2.SecurityCenter/DeleteResourceValueConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=organizations/*/resourceValueConfigs/*}")
 	}
+	opts = append((*c.CallOptions).DeleteResourceValueConfig[0:len((*c.CallOptions).DeleteResourceValueConfig):len((*c.CallOptions).DeleteResourceValueConfig)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -3580,6 +3591,11 @@ func (c *restClient) GetSource(ctx context.Context, req *securitycenterpb.GetSou
 //
 //	/v2/projects/{project_id}/sources/-/locations/{location_id}/findings
 func (c *restClient) GroupFindings(ctx context.Context, req *securitycenterpb.GroupFindingsRequest, opts ...gax.CallOption) *GroupResultIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v2.SecurityCenter/GroupFindings")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{parent=organizations/*/sources/*}/findings:group")
+	}
+	opts = append((*c.CallOptions).GroupFindings[0:len((*c.CallOptions).GroupFindings):len((*c.CallOptions).GroupFindings)], opts...)
 	it := &GroupResultIterator{}
 	req = proto.CloneOf(req)
 	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
@@ -3616,7 +3632,10 @@ func (c *restClient) GroupFindings(ctx context.Context, req *securitycenterpb.Gr
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3626,6 +3645,7 @@ func (c *restClient) GroupFindings(ctx context.Context, req *securitycenterpb.Gr
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, jsonReq, "GroupFindings")
@@ -3664,6 +3684,11 @@ func (c *restClient) GroupFindings(ctx context.Context, req *securitycenterpb.Gr
 // ListAttackPaths lists the attack paths for a set of simulation results or valued resources
 // and filter.
 func (c *restClient) ListAttackPaths(ctx context.Context, req *securitycenterpb.ListAttackPathsRequest, opts ...gax.CallOption) *AttackPathIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v2.SecurityCenter/ListAttackPaths")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{parent=organizations/*/simulations/*}/attackPaths")
+	}
+	opts = append((*c.CallOptions).ListAttackPaths[0:len((*c.CallOptions).ListAttackPaths):len((*c.CallOptions).ListAttackPaths)], opts...)
 	it := &AttackPathIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3703,7 +3728,10 @@ func (c *restClient) ListAttackPaths(ctx context.Context, req *securitycenterpb.
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3713,6 +3741,7 @@ func (c *restClient) ListAttackPaths(ctx context.Context, req *securitycenterpb.
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListAttackPaths")
@@ -3754,6 +3783,11 @@ func (c *restClient) ListAttackPaths(ctx context.Context, req *securitycenterpb.
 // immediately under the folder plus the ones created under the projects
 // within the folder are returned.
 func (c *restClient) ListBigQueryExports(ctx context.Context, req *securitycenterpb.ListBigQueryExportsRequest, opts ...gax.CallOption) *BigQueryExportIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v2.SecurityCenter/ListBigQueryExports")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{parent=organizations/*/locations/*}/bigQueryExports")
+	}
+	opts = append((*c.CallOptions).ListBigQueryExports[0:len((*c.CallOptions).ListBigQueryExports):len((*c.CallOptions).ListBigQueryExports)], opts...)
 	it := &BigQueryExportIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3790,7 +3824,10 @@ func (c *restClient) ListBigQueryExports(ctx context.Context, req *securitycente
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3800,6 +3837,7 @@ func (c *restClient) ListBigQueryExports(ctx context.Context, req *securitycente
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListBigQueryExports")
@@ -3845,6 +3883,11 @@ func (c *restClient) ListBigQueryExports(ctx context.Context, req *securitycente
 //
 //	/v2/organizations/{organization_id}/sources/-/locations/{location_id}/findings
 func (c *restClient) ListFindings(ctx context.Context, req *securitycenterpb.ListFindingsRequest, opts ...gax.CallOption) *ListFindingsResponse_ListFindingsResultIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v2.SecurityCenter/ListFindings")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{parent=organizations/*/sources/*}/findings")
+	}
+	opts = append((*c.CallOptions).ListFindings[0:len((*c.CallOptions).ListFindings):len((*c.CallOptions).ListFindings)], opts...)
 	it := &ListFindingsResponse_ListFindingsResultIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3894,7 +3937,10 @@ func (c *restClient) ListFindings(ctx context.Context, req *securitycenterpb.Lis
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3904,6 +3950,7 @@ func (c *restClient) ListFindings(ctx context.Context, req *securitycenterpb.Lis
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListFindings")
@@ -3942,6 +3989,11 @@ func (c *restClient) ListFindings(ctx context.Context, req *securitycenterpb.Lis
 // ListMuteConfigs lists mute configs. If no location is specified, default is
 // global.
 func (c *restClient) ListMuteConfigs(ctx context.Context, req *securitycenterpb.ListMuteConfigsRequest, opts ...gax.CallOption) *MuteConfigIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v2.SecurityCenter/ListMuteConfigs")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{parent=organizations/*}/muteConfigs")
+	}
+	opts = append((*c.CallOptions).ListMuteConfigs[0:len((*c.CallOptions).ListMuteConfigs):len((*c.CallOptions).ListMuteConfigs)], opts...)
 	it := &MuteConfigIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3978,7 +4030,25 @@ func (c *restClient) ListMuteConfigs(ctx context.Context, req *securitycenterpb.
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		routingHeaders := ""
+		routingHeadersMap := make(map[string]string)
+		if reg := regexp.MustCompile("projects/[^/]+/locations/(?P<location>[^/]+)/muteConfigs"); reg.MatchString(req.GetParent()) && len(url.QueryEscape(reg.FindStringSubmatch(req.GetParent())[1])) > 0 {
+			routingHeadersMap["location"] = url.QueryEscape(reg.FindStringSubmatch(req.GetParent())[1])
+		}
+		if reg := regexp.MustCompile("organizations/[^/]+/locations/(?P<location>[^/]+)/muteConfigs"); reg.MatchString(req.GetParent()) && len(url.QueryEscape(reg.FindStringSubmatch(req.GetParent())[1])) > 0 {
+			routingHeadersMap["location"] = url.QueryEscape(reg.FindStringSubmatch(req.GetParent())[1])
+		}
+		if reg := regexp.MustCompile("folders/[^/]+/locations/(?P<location>[^/]+)/muteConfigs"); reg.MatchString(req.GetParent()) && len(url.QueryEscape(reg.FindStringSubmatch(req.GetParent())[1])) > 0 {
+			routingHeadersMap["location"] = url.QueryEscape(reg.FindStringSubmatch(req.GetParent())[1])
+		}
+		for headerName, headerValue := range routingHeadersMap {
+			routingHeaders = fmt.Sprintf("%s%s=%s&", routingHeaders, headerName, headerValue)
+		}
+		routingHeaders = strings.TrimSuffix(routingHeaders, "&")
+		hds := []string{"x-goog-request-params", routingHeaders}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3988,6 +4058,7 @@ func (c *restClient) ListMuteConfigs(ctx context.Context, req *securitycenterpb.
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListMuteConfigs")
@@ -4025,6 +4096,11 @@ func (c *restClient) ListMuteConfigs(ctx context.Context, req *securitycenterpb.
 
 // ListNotificationConfigs lists notification configs.
 func (c *restClient) ListNotificationConfigs(ctx context.Context, req *securitycenterpb.ListNotificationConfigsRequest, opts ...gax.CallOption) *NotificationConfigIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v2.SecurityCenter/ListNotificationConfigs")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{parent=organizations/*/locations/*}/notificationConfigs")
+	}
+	opts = append((*c.CallOptions).ListNotificationConfigs[0:len((*c.CallOptions).ListNotificationConfigs):len((*c.CallOptions).ListNotificationConfigs)], opts...)
 	it := &NotificationConfigIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -4061,7 +4137,10 @@ func (c *restClient) ListNotificationConfigs(ctx context.Context, req *securityc
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -4071,6 +4150,7 @@ func (c *restClient) ListNotificationConfigs(ctx context.Context, req *securityc
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListNotificationConfigs")
@@ -4108,6 +4188,11 @@ func (c *restClient) ListNotificationConfigs(ctx context.Context, req *securityc
 
 // ListResourceValueConfigs lists all ResourceValueConfigs.
 func (c *restClient) ListResourceValueConfigs(ctx context.Context, req *securitycenterpb.ListResourceValueConfigsRequest, opts ...gax.CallOption) *ResourceValueConfigIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v2.SecurityCenter/ListResourceValueConfigs")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{parent=organizations/*}/resourceValueConfigs")
+	}
+	opts = append((*c.CallOptions).ListResourceValueConfigs[0:len((*c.CallOptions).ListResourceValueConfigs):len((*c.CallOptions).ListResourceValueConfigs)], opts...)
 	it := &ResourceValueConfigIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -4144,7 +4229,10 @@ func (c *restClient) ListResourceValueConfigs(ctx context.Context, req *security
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -4154,6 +4242,7 @@ func (c *restClient) ListResourceValueConfigs(ctx context.Context, req *security
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListResourceValueConfigs")
@@ -4191,6 +4280,11 @@ func (c *restClient) ListResourceValueConfigs(ctx context.Context, req *security
 
 // ListSources lists all sources belonging to an organization.
 func (c *restClient) ListSources(ctx context.Context, req *securitycenterpb.ListSourcesRequest, opts ...gax.CallOption) *SourceIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v2.SecurityCenter/ListSources")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{parent=organizations/*}/sources")
+	}
+	opts = append((*c.CallOptions).ListSources[0:len((*c.CallOptions).ListSources):len((*c.CallOptions).ListSources)], opts...)
 	it := &SourceIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -4227,7 +4321,10 @@ func (c *restClient) ListSources(ctx context.Context, req *securitycenterpb.List
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -4237,6 +4334,7 @@ func (c *restClient) ListSources(ctx context.Context, req *securitycenterpb.List
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListSources")
@@ -4274,6 +4372,11 @@ func (c *restClient) ListSources(ctx context.Context, req *securitycenterpb.List
 
 // ListValuedResources lists the valued resources for a set of simulation results and filter.
 func (c *restClient) ListValuedResources(ctx context.Context, req *securitycenterpb.ListValuedResourcesRequest, opts ...gax.CallOption) *ValuedResourceIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycenter.v2.SecurityCenter/ListValuedResources")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{parent=organizations/*/simulations/*}/valuedResources")
+	}
+	opts = append((*c.CallOptions).ListValuedResources[0:len((*c.CallOptions).ListValuedResources):len((*c.CallOptions).ListValuedResources)], opts...)
 	it := &ValuedResourceIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -4316,7 +4419,10 @@ func (c *restClient) ListValuedResources(ctx context.Context, req *securitycente
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -4326,6 +4432,7 @@ func (c *restClient) ListValuedResources(ctx context.Context, req *securitycente
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListValuedResources")
@@ -5257,6 +5364,7 @@ func (c *restClient) CancelOperation(ctx context.Context, req *longrunningpb.Can
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/CancelOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=organizations/*/operations/*}:cancel")
 	}
+	opts = append((*c.CallOptions).CancelOperation[0:len((*c.CallOptions).CancelOperation):len((*c.CallOptions).CancelOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -5301,6 +5409,7 @@ func (c *restClient) DeleteOperation(ctx context.Context, req *longrunningpb.Del
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/DeleteOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=organizations/*/operations/*}")
 	}
+	opts = append((*c.CallOptions).DeleteOperation[0:len((*c.CallOptions).DeleteOperation):len((*c.CallOptions).DeleteOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -5378,6 +5487,11 @@ func (c *restClient) GetOperation(ctx context.Context, req *longrunningpb.GetOpe
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{name=organizations/*/operations}")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -5420,7 +5534,10 @@ func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.List
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -5430,6 +5547,7 @@ func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.List
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

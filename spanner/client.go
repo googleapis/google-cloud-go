@@ -40,6 +40,7 @@ import (
 	otrace "go.opentelemetry.io/otel/trace"
 	"google.golang.org/api/iterator"
 	"google.golang.org/api/option"
+	"google.golang.org/api/option/internaloption"
 	gtransport "google.golang.org/api/transport/grpc"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
@@ -75,11 +76,6 @@ const (
 	// numChannels is the default value for NumChannels of client.
 	numChannels = transport.DefaultNumChannels
 
-	// Server timing header constants
-	serverTimingHeaderKey = "server-timing"
-	gfeTimingHeader       = "gfet4t7"
-	afeTimingHeader       = "afe"
-
 	// MinSessions for Experimental Host connection
 	experimentalHostMinSessions = 0
 )
@@ -93,8 +89,7 @@ const (
 )
 
 var (
-	validDBPattern      = regexp.MustCompile("^projects/(?P<project>[^/]+)/instances/(?P<instance>[^/]+)/databases/(?P<database>[^/]+)$")
-	serverTimingPattern = regexp.MustCompile(`([a-zA-Z0-9_-]+);\s*dur=(\d*\.?\d+)`)
+	validDBPattern = regexp.MustCompile("^projects/(?P<project>[^/]+)/instances/(?P<instance>[^/]+)/databases/(?P<database>[^/]+)$")
 )
 
 func validDatabaseName(db string) error {
@@ -388,6 +383,8 @@ type ClientConfig struct {
 
 	// DisableNativeMetrics disables the native Cloud Monitoring export. It does
 	// not affect the caller-owned export configured by ClientMetricsProvider.
+	// Cloud Monitoring export is also disabled when the client is created with
+	// option.WithoutAuthentication(); ClientMetricsProvider is unaffected.
 	//
 	// Default: false
 	DisableNativeMetrics bool
@@ -398,14 +395,15 @@ type ClientConfig struct {
 	Type InstanceType
 
 	// Username is the username for logging into Spanner Omni.
-	// Note: This field is only applicable when Type is OMNI.
+	// Setting this when Type is not OMNI returns an InvalidArgument error.
 	Username string
 
 	// Password is the password for logging into Spanner Omni.
-	// Note: This field is only applicable when Type is OMNI.
+	// Setting this when Type is not OMNI returns an InvalidArgument error.
 	Password []byte
 
 	// UsePlainText specifies whether to use plain text for the connection.
+	// Plain text cannot be combined with Username and Password authentication.
 	UsePlainText bool
 
 	// CaCertificateFile is the path to the CA certificate file.
@@ -497,6 +495,10 @@ type openTelemetryConfig struct {
 	releasedSessionsCount       metric.Int64Counter
 	gfeLatency                  metric.Int64Histogram
 	gfeHeaderMissingCount       metric.Int64Counter
+	// tracer creates the spans of the client. The global tracer is used if
+	// tracer is nil. It must only be set while the client is created, because
+	// background session creation reads it without a lock.
+	tracer otrace.Tracer
 }
 
 func contextWithOutgoingMetadata(ctx context.Context, md metadata.MD, disableRouteToLeader bool) context.Context {
@@ -537,6 +539,23 @@ func isDCPEnabledForConfig(config ClientConfig, gme *grpcgcp.GCPMultiEndpoint) b
 // isSpannerEmulatorEnabled is the shared metrics gate for emulator clients.
 func isSpannerEmulatorEnabled() bool {
 	return os.Getenv("SPANNER_EMULATOR_HOST") != ""
+}
+
+// isWithoutAuthentication reports whether opts explicitly disable
+// authentication via option.WithoutAuthentication.
+func isWithoutAuthentication(opts []option.ClientOption) (bool, error) {
+	nonNilOpts := make([]option.ClientOption, 0, len(opts))
+	for _, opt := range opts {
+		if opt != nil {
+			nonNilOpts = append(nonNilOpts, opt)
+		}
+	}
+	r, err := internaloption.NewUnsafeResolver(nonNilOpts...)
+	if err != nil {
+		// Propagate resolver errors in case future internaloption versions validate options here.
+		return false, err
+	}
+	return r.ResolvedWithoutAuthentication(), nil
 }
 
 func createDCPConnPool(
@@ -582,7 +601,7 @@ func newTransportPoolConfig(config ClientConfig, hasNumChannelsConfig bool, mp m
 		NumChannels:          config.NumChannels,
 		HasNumChannelsConfig: hasNumChannelsConfig,
 		Compression:          config.Compression,
-		EnableDirectAccess:   config.EnableDirectAccess,
+		DirectPathMode:       transport.ResolveDirectPathMode(config.EnableDirectAccess),
 		AugmentError:         augmentErrorWithRequestID,
 		MeterProvider:        mp,
 		UnaryInterceptors:    addNativeMetricsInterceptor(),
@@ -670,9 +689,29 @@ func createFallbackConnPool(
 	return pool, allOpts, nil
 }
 
+// validateOmniConfig validates Spanner Omni transport and credential settings
+// before any certificate files are read or gRPC channels are dialed.
+func validateOmniConfig(config ClientConfig) error {
+	if config.Type != OMNI {
+		if config.UsePlainText || config.CaCertificateFile != "" || config.ClientCertificateFile != "" || config.ClientKeyFile != "" || config.Username != "" || len(config.Password) > 0 {
+			return spannerErrorf(codes.InvalidArgument, "UsePlainText, CaCertificateFile, ClientCertificateFile, ClientKeyFile, Username, and Password can only be set when Type is OMNI")
+		}
+		return nil
+	}
+	hasUsername := config.Username != ""
+	hasPassword := len(config.Password) > 0
+	if config.UsePlainText && (hasUsername || hasPassword) {
+		return spannerErrorf(codes.InvalidArgument, "cannot use plain text with Username and Password authentication")
+	}
+	if hasUsername != hasPassword {
+		return spannerErrorf(codes.InvalidArgument, "both Username and Password must be specified for Omni authentication")
+	}
+	return nil
+}
+
 func newClientWithConfig(ctx context.Context, database string, config ClientConfig, gme *grpcgcp.GCPMultiEndpoint, opts ...option.ClientOption) (c *Client, err error) {
-	if config.Type != OMNI && (config.UsePlainText || config.CaCertificateFile != "" || config.ClientCertificateFile != "" || config.ClientKeyFile != "") {
-		return nil, spannerErrorf(codes.InvalidArgument, "UsePlainText, CaCertificateFile, ClientCertificateFile, and ClientKeyFile can only be set when Type is OMNI")
+	if err := validateOmniConfig(config); err != nil {
+		return nil, err
 	}
 
 	if config.Type == OMNI {
@@ -682,12 +721,7 @@ func newClientWithConfig(ctx context.Context, database string, config ClientConf
 		}
 		opts = append(opts, omniOpts...)
 
-		hasUsername := config.Username != ""
-		hasPassword := len(config.Password) > 0
-		if hasUsername != hasPassword {
-			return nil, spannerErrorf(codes.InvalidArgument, "both Username and Password must be specified for Omni authentication")
-		}
-		if hasUsername && hasPassword {
+		if config.Username != "" && len(config.Password) > 0 {
 			tsOpts := append([]option.ClientOption(nil), opts...)
 			opts = append(opts, option.WithTokenSource(omni.NewTokenSource(ctx, config.Username, config.Password, tsOpts)))
 		} else {
@@ -700,7 +734,7 @@ func newClientWithConfig(ctx context.Context, database string, config ClientConf
 		return nil, err
 	}
 
-	ctx, _ = startSpan(ctx, "NewClient")
+	ctx, _ = startSpan(ctx, nil, "NewClient")
 	defer func() { endSpan(ctx, err) }()
 
 	// Explicitly disable some gRPC experiments as they are not stable yet.
@@ -729,9 +763,17 @@ func newClientWithConfig(ctx context.Context, database string, config ClientConf
 	if disableNativeMetrics, _ := strconv.ParseBool(os.Getenv("SPANNER_DISABLE_BUILTIN_METRICS")); disableNativeMetrics {
 		config.DisableNativeMetrics = true
 	}
-	if config.DisableNativeMetrics || config.Type == OMNI || config.IsExperimentalHost || emulatorEnabled {
+	if config.DisableNativeMetrics || config.Type == OMNI || config.IsExperimentalHost || emulatorEnabled || (gme != nil && monitoringHostEnv() == "") {
 		// Do not emit native metrics when the Cloud Monitoring sink is unavailable or disabled.
 		metricsProvider = noop.NewMeterProvider()
+	} else {
+		withoutAuth, err := isWithoutAuthentication(opts)
+		if err != nil {
+			return nil, err
+		}
+		if withoutAuth {
+			metricsProvider = noop.NewMeterProvider()
+		}
 	}
 	clientMetricsProvider := config.ClientMetricsProvider
 	if emulatorEnabled {
@@ -914,7 +956,7 @@ gRPC metrics enabled: %v
 Multiplexed session enabled: true
 -----------------------------`,
 			projectID, config.NumChannels, !config.DisableRouteToLeader, isDirectPathEnabled,
-			config.EnableEndToEndTracing, !config.DisableNativeMetrics, isGRPCBuiltInMetricsEnabled)
+			config.EnableEndToEndTracing, metricsTracerFactory.meterProvider != nil, len(metricsTracerFactory.clientOpts) > 0)
 	}
 	if strings.EqualFold(os.Getenv("SPANNER_DISABLE_AUTO_TAGGING"), "true") {
 		config.EnableAutoTagging = false
@@ -983,9 +1025,23 @@ func NewMultiEndpointClient(ctx context.Context, database string, gmeCfg *grpcgc
 //
 // The GCPMultiEndpoint returned can be used to update the endpoints in runtime.
 //
+// Default Cloud Monitoring built-in metrics export is disabled for multi-endpoint
+// clients unless SPANNER_MONITORING_HOST is set. Caller-configured
+// ClientConfig.ClientMetricsProvider export remains enabled.
+//
+// Type OMNI is not supported and returns InvalidArgument.
+//
 // A valid database name has the
 // form projects/PROJECT_ID/instances/INSTANCE_ID/databases/DATABASE_ID.
 func NewMultiEndpointClientWithConfig(ctx context.Context, database string, config ClientConfig, gmeCfg *grpcgcp.GCPMultiEndpointOptions, opts ...option.ClientOption) (c *Client, gme *grpcgcp.GCPMultiEndpoint, err error) {
+	if config.Type == OMNI {
+		return nil, nil, spannerErrorf(codes.InvalidArgument, "NewMultiEndpointClientWithConfig is not supported for Type OMNI")
+	}
+	// Validate Omni settings before creating/dialing multi-endpoint channels so
+	// invalid configs fail closed without leaking a GCPMultiEndpoint.
+	if err := validateOmniConfig(config); err != nil {
+		return nil, nil, err
+	}
 	gme, err = createGCPMultiEndpoint(gmeCfg, config, opts...)
 	if err != nil {
 		return nil, nil, err
@@ -1034,7 +1090,7 @@ func metricsInterceptor() grpc.UnaryClientInterceptor {
 			// attributes are still recorded for traced calls.
 			var md metadata.MD
 			err := invoker(ctx, method, req, reply, cc, append(opts, grpc.Header(&md))...)
-			setGFEAndAFESpanAttributes(span, parseServerTimingHeader(md))
+			setGFEAndAFESpanAttributes(span, transport.ParseServerTimingHeaders(md))
 			return err
 		}
 
@@ -1054,10 +1110,10 @@ func metricsInterceptor() grpc.UnaryClientInterceptor {
 		statusCode, _ := status.FromError(err)
 		mt.currOp.currAttempt.setStatus(statusCode.Code().String())
 		mt.currOp.currAttempt.setDirectPathUsed(peer.NewContext(ctx, peerInfo))
-		latencies := parseServerTimingHeader(md)
+		st := transport.ParseServerTimingHeaders(md)
 		span := otrace.SpanFromContext(ctx)
-		setGFEAndAFESpanAttributes(span, latencies)
-		mt.currOp.currAttempt.setServerTimingMetrics(latencies)
+		setGFEAndAFESpanAttributes(span, st)
+		mt.currOp.currAttempt.setServerTiming(st)
 		recordAttemptCompletion(mt)
 		return err
 	}
@@ -1352,7 +1408,7 @@ func checkNestedTxn(ctx context.Context) error {
 // See https://godoc.org/cloud.google.com/go/spanner#ReadWriteTransaction for
 // more details.
 func (c *Client) ReadWriteTransaction(ctx context.Context, f func(context.Context, *ReadWriteTransaction) error) (commitTimestamp time.Time, err error) {
-	ctx, _ = startSpan(ctx, "ReadWriteTransaction", c.otConfig.commonTraceStartOptions...)
+	ctx, _ = c.otConfig.startSpan(ctx, "ReadWriteTransaction")
 	defer func() { endSpan(ctx, err) }()
 	resp, err := c.rwTransaction(ctx, f, TransactionOptions{})
 	return resp.CommitTs, err
@@ -1366,7 +1422,7 @@ func (c *Client) ReadWriteTransaction(ctx context.Context, f func(context.Contex
 // See https://godoc.org/cloud.google.com/go/spanner#ReadWriteTransaction for
 // more details.
 func (c *Client) ReadWriteTransactionWithOptions(ctx context.Context, f func(context.Context, *ReadWriteTransaction) error, options TransactionOptions) (resp CommitResponse, err error) {
-	ctx, _ = startSpan(ctx, "ReadWriteTransactionWithOptions", c.otConfig.commonTraceStartOptions...)
+	ctx, _ = c.otConfig.startSpan(ctx, "ReadWriteTransactionWithOptions")
 	defer func() { endSpan(ctx, err) }()
 	resp, err = c.rwTransaction(ctx, f, options)
 	return resp, err
@@ -1553,7 +1609,7 @@ func (c *Client) Apply(ctx context.Context, ms []*Mutation, opts ...ApplyOption)
 		opt(ao)
 	}
 
-	ctx, _ = startSpan(ctx, "Apply", c.otConfig.commonTraceStartOptions...)
+	ctx, _ = c.otConfig.startSpan(ctx, "Apply")
 	defer func() { endSpan(ctx, err) }()
 
 	if !ao.atLeastOnce {
@@ -1855,7 +1911,7 @@ func (c *Client) BatchWrite(ctx context.Context, mgs []*MutationGroup) *BatchWri
 
 // BatchWriteWithOptions is same as BatchWrite. It accepts additional options to customize the request.
 func (c *Client) BatchWriteWithOptions(ctx context.Context, mgs []*MutationGroup, opts BatchWriteOptions) *BatchWriteResponseIterator {
-	ctx, _ = startSpan(ctx, "BatchWrite", c.otConfig.commonTraceStartOptions...)
+	ctx, _ = c.otConfig.startSpan(ctx, "BatchWrite")
 
 	var err error
 	defer func() {
@@ -1897,7 +1953,7 @@ func (c *Client) BatchWriteWithOptions(ctx context.Context, mgs []*MutationGroup
 	// The iterator uses its own context, so that the deferred EndSpan above
 	// ends the BatchWrite span and not the span of the iterator.
 	iterCtx, cancelCause := context.WithCancelCause(ctx)
-	iterCtx, _ = startSpan(iterCtx, "BatchWriteResponseIterator", c.otConfig.commonTraceStartOptions...)
+	iterCtx, _ = c.otConfig.startSpan(iterCtx, "BatchWriteResponseIterator")
 	iter := newBatchWriteResponseIterator(iterCtx, mgsPb, rpc, DefaultRetryBackoff)
 	iter.meterTracerFactory = c.metricsTracerFactory
 	iter.release = release
@@ -1913,33 +1969,6 @@ func logf(logger *log.Logger, format string, v ...interface{}) {
 	} else {
 		logger.Printf(format, v...)
 	}
-}
-
-// parseServerTimingHeader extracts server timing metrics from gRPC metadata into a map
-func parseServerTimingHeader(md metadata.MD) map[string]time.Duration {
-	metrics := make(map[string]time.Duration)
-	if md == nil {
-		return metrics
-	}
-
-	serverTiming := md.Get(serverTimingHeaderKey)
-	if len(serverTiming) == 0 {
-		return metrics
-	}
-
-	for _, timing := range serverTiming {
-		matches := serverTimingPattern.FindAllStringSubmatch(timing, -1)
-		for _, match := range matches {
-			if len(match) == 3 { // full match + 2 capture groups
-				metricName := match[1]
-				duration, err := strconv.ParseFloat(match[2], 64)
-				if err == nil {
-					metrics[metricName] = time.Duration(duration*1000) * time.Microsecond
-				}
-			}
-		}
-	}
-	return metrics
 }
 
 // enableLogClientOptions returns true if the environment variable for enabling has been set to true, or if the

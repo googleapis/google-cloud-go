@@ -4827,11 +4827,11 @@ type SummarizeIntelligenceFindingsRequest struct {
 	// Optional. Determines the granularity of the findings
 	// when the `parent` is an organization or folder.
 	//
-	//   - `PARENT` (or not set): A single summary is
-	//     returned for each insight type, aggregated across the entire `parent`
-	//     scope.
-	//   - `PROJECT`: A separate summary is returned for each
-	//     insight type for every project within the `parent` scope.
+	// - `PARENT` (or not set): A single summary is
+	//   returned for each insight type, aggregated across the entire `parent`
+	//   scope.
+	// - `PROJECT`: A separate summary is returned for each
+	//   insight type for every project within the `parent` scope.
 	//
 	// The only supported values are `PARENT` and `PROJECT`.
 	// If no value is specified, the API behaviour defaults to the `PARENT`.

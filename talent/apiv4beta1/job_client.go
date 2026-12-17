@@ -497,7 +497,11 @@ func NewJobClient(ctx context.Context, opts ...option.ClientOption) (*JobClient,
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -578,11 +582,11 @@ func NewJobRESTClient(ctx context.Context, opts ...option.ClientOption) (*JobCli
 		return nil, err
 	}
 
-	callOpts := defaultJobRESTCallOptions()
+	client := JobClient{CallOptions: defaultJobRESTCallOptions()}
 	c := &jobRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -599,17 +603,17 @@ func NewJobRESTClient(ctx context.Context, opts ...option.ClientOption) (*JobCli
 			}),
 		)
 
-		callOpts.CreateJob = append(callOpts.CreateJob, gax.WithClientMetrics(metrics))
-		callOpts.BatchCreateJobs = append(callOpts.BatchCreateJobs, gax.WithClientMetrics(metrics))
-		callOpts.GetJob = append(callOpts.GetJob, gax.WithClientMetrics(metrics))
-		callOpts.UpdateJob = append(callOpts.UpdateJob, gax.WithClientMetrics(metrics))
-		callOpts.BatchUpdateJobs = append(callOpts.BatchUpdateJobs, gax.WithClientMetrics(metrics))
-		callOpts.DeleteJob = append(callOpts.DeleteJob, gax.WithClientMetrics(metrics))
-		callOpts.BatchDeleteJobs = append(callOpts.BatchDeleteJobs, gax.WithClientMetrics(metrics))
-		callOpts.ListJobs = append(callOpts.ListJobs, gax.WithClientMetrics(metrics))
-		callOpts.SearchJobs = append(callOpts.SearchJobs, gax.WithClientMetrics(metrics))
-		callOpts.SearchJobsForAlert = append(callOpts.SearchJobsForAlert, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateJob = append(client.CallOptions.CreateJob, gax.WithClientMetrics(metrics))
+		client.CallOptions.BatchCreateJobs = append(client.CallOptions.BatchCreateJobs, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetJob = append(client.CallOptions.GetJob, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateJob = append(client.CallOptions.UpdateJob, gax.WithClientMetrics(metrics))
+		client.CallOptions.BatchUpdateJobs = append(client.CallOptions.BatchUpdateJobs, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteJob = append(client.CallOptions.DeleteJob, gax.WithClientMetrics(metrics))
+		client.CallOptions.BatchDeleteJobs = append(client.CallOptions.BatchDeleteJobs, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListJobs = append(client.CallOptions.ListJobs, gax.WithClientMetrics(metrics))
+		client.CallOptions.SearchJobs = append(client.CallOptions.SearchJobs, gax.WithClientMetrics(metrics))
+		client.CallOptions.SearchJobsForAlert = append(client.CallOptions.SearchJobsForAlert, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -622,17 +626,17 @@ func NewJobRESTClient(ctx context.Context, opts ...option.ClientOption) (*JobCli
 			}),
 		)
 
-		callOpts.CreateJob = append(callOpts.CreateJob, gax.WithClientTracing(tracing))
-		callOpts.BatchCreateJobs = append(callOpts.BatchCreateJobs, gax.WithClientTracing(tracing))
-		callOpts.GetJob = append(callOpts.GetJob, gax.WithClientTracing(tracing))
-		callOpts.UpdateJob = append(callOpts.UpdateJob, gax.WithClientTracing(tracing))
-		callOpts.BatchUpdateJobs = append(callOpts.BatchUpdateJobs, gax.WithClientTracing(tracing))
-		callOpts.DeleteJob = append(callOpts.DeleteJob, gax.WithClientTracing(tracing))
-		callOpts.BatchDeleteJobs = append(callOpts.BatchDeleteJobs, gax.WithClientTracing(tracing))
-		callOpts.ListJobs = append(callOpts.ListJobs, gax.WithClientTracing(tracing))
-		callOpts.SearchJobs = append(callOpts.SearchJobs, gax.WithClientTracing(tracing))
-		callOpts.SearchJobsForAlert = append(callOpts.SearchJobsForAlert, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateJob = append(client.CallOptions.CreateJob, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchCreateJobs = append(client.CallOptions.BatchCreateJobs, gax.WithClientTracing(tracing))
+		client.CallOptions.GetJob = append(client.CallOptions.GetJob, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateJob = append(client.CallOptions.UpdateJob, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchUpdateJobs = append(client.CallOptions.BatchUpdateJobs, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteJob = append(client.CallOptions.DeleteJob, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchDeleteJobs = append(client.CallOptions.BatchDeleteJobs, gax.WithClientTracing(tracing))
+		client.CallOptions.ListJobs = append(client.CallOptions.ListJobs, gax.WithClientTracing(tracing))
+		client.CallOptions.SearchJobs = append(client.CallOptions.SearchJobs, gax.WithClientTracing(tracing))
+		client.CallOptions.SearchJobsForAlert = append(client.CallOptions.SearchJobsForAlert, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -646,22 +650,23 @@ func NewJobRESTClient(ctx context.Context, opts ...option.ClientOption) (*JobCli
 			}),
 		)
 
-		callOpts.CreateJob = append(callOpts.CreateJob, gax.WithClientLogging(logging))
-		callOpts.BatchCreateJobs = append(callOpts.BatchCreateJobs, gax.WithClientLogging(logging))
-		callOpts.GetJob = append(callOpts.GetJob, gax.WithClientLogging(logging))
-		callOpts.UpdateJob = append(callOpts.UpdateJob, gax.WithClientLogging(logging))
-		callOpts.BatchUpdateJobs = append(callOpts.BatchUpdateJobs, gax.WithClientLogging(logging))
-		callOpts.DeleteJob = append(callOpts.DeleteJob, gax.WithClientLogging(logging))
-		callOpts.BatchDeleteJobs = append(callOpts.BatchDeleteJobs, gax.WithClientLogging(logging))
-		callOpts.ListJobs = append(callOpts.ListJobs, gax.WithClientLogging(logging))
-		callOpts.SearchJobs = append(callOpts.SearchJobs, gax.WithClientLogging(logging))
-		callOpts.SearchJobsForAlert = append(callOpts.SearchJobsForAlert, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.CreateJob = append(client.CallOptions.CreateJob, gax.WithClientLogging(logging))
+		client.CallOptions.BatchCreateJobs = append(client.CallOptions.BatchCreateJobs, gax.WithClientLogging(logging))
+		client.CallOptions.GetJob = append(client.CallOptions.GetJob, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateJob = append(client.CallOptions.UpdateJob, gax.WithClientLogging(logging))
+		client.CallOptions.BatchUpdateJobs = append(client.CallOptions.BatchUpdateJobs, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteJob = append(client.CallOptions.DeleteJob, gax.WithClientLogging(logging))
+		client.CallOptions.BatchDeleteJobs = append(client.CallOptions.BatchDeleteJobs, gax.WithClientLogging(logging))
+		client.CallOptions.ListJobs = append(client.CallOptions.ListJobs, gax.WithClientLogging(logging))
+		client.CallOptions.SearchJobs = append(client.CallOptions.SearchJobs, gax.WithClientLogging(logging))
+		client.CallOptions.SearchJobsForAlert = append(client.CallOptions.SearchJobsForAlert, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -669,7 +674,8 @@ func NewJobRESTClient(ctx context.Context, opts ...option.ClientOption) (*JobCli
 	}
 	c.LROClient = &opClient
 
-	return &JobClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultJobRESTClientOptions() []option.ClientOption {
@@ -1102,6 +1108,7 @@ func (c *jobRESTClient) BatchCreateJobs(ctx context.Context, req *talentpb.Batch
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.talent.v4beta1.JobService/BatchCreateJobs")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v4beta1/{parent=projects/*/tenants/*}/jobs:batchCreate")
 	}
+	opts = append((*c.CallOptions).BatchCreateJobs[0:len((*c.CallOptions).BatchCreateJobs):len((*c.CallOptions).BatchCreateJobs)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1302,6 +1309,7 @@ func (c *jobRESTClient) BatchUpdateJobs(ctx context.Context, req *talentpb.Batch
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.talent.v4beta1.JobService/BatchUpdateJobs")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v4beta1/{parent=projects/*/tenants/*}/jobs:batchUpdate")
 	}
+	opts = append((*c.CallOptions).BatchUpdateJobs[0:len((*c.CallOptions).BatchUpdateJobs):len((*c.CallOptions).BatchUpdateJobs)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1371,6 +1379,7 @@ func (c *jobRESTClient) DeleteJob(ctx context.Context, req *talentpb.DeleteJobRe
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.talent.v4beta1.JobService/DeleteJob")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v4beta1/{name=projects/*/tenants/*/jobs/*}")
 	}
+	opts = append((*c.CallOptions).DeleteJob[0:len((*c.CallOptions).DeleteJob):len((*c.CallOptions).DeleteJob)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1421,6 +1430,7 @@ func (c *jobRESTClient) BatchDeleteJobs(ctx context.Context, req *talentpb.Batch
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.talent.v4beta1.JobService/BatchDeleteJobs")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v4beta1/{parent=projects/*/tenants/*}/jobs:batchDelete")
 	}
+	opts = append((*c.CallOptions).BatchDeleteJobs[0:len((*c.CallOptions).BatchDeleteJobs):len((*c.CallOptions).BatchDeleteJobs)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1439,6 +1449,11 @@ func (c *jobRESTClient) BatchDeleteJobs(ctx context.Context, req *talentpb.Batch
 
 // ListJobs lists jobs by filter.
 func (c *jobRESTClient) ListJobs(ctx context.Context, req *talentpb.ListJobsRequest, opts ...gax.CallOption) *JobIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.talent.v4beta1.JobService/ListJobs")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v4beta1/{parent=projects/*/tenants/*}/jobs")
+	}
+	opts = append((*c.CallOptions).ListJobs[0:len((*c.CallOptions).ListJobs):len((*c.CallOptions).ListJobs)], opts...)
 	it := &JobIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1467,7 +1482,7 @@ func (c *jobRESTClient) ListJobs(ctx context.Context, req *talentpb.ListJobsRequ
 		params.Add("$alt", "json;enum-encoding=int")
 		params.Add("filter", fmt.Sprintf("%v", req.GetFilter()))
 		if req.GetJobView() != 0 {
-			params.Add("jobView", fmt.Sprintf("%v", req.GetJobView()))
+			params.Add("jobView", fmt.Sprintf("%v", int32(req.GetJobView())))
 		}
 		if req.GetPageSize() != 0 {
 			params.Add("pageSize", fmt.Sprintf("%v", req.GetPageSize()))
@@ -1479,7 +1494,10 @@ func (c *jobRESTClient) ListJobs(ctx context.Context, req *talentpb.ListJobsRequ
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1489,6 +1507,7 @@ func (c *jobRESTClient) ListJobs(ctx context.Context, req *talentpb.ListJobsRequ
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListJobs")
@@ -1608,6 +1627,11 @@ func (c *jobRESTClient) SearchJobs(ctx context.Context, req *talentpb.SearchJobs
 // the database, and only returns jobs the caller has permission to search
 // against.
 func (c *jobRESTClient) SearchJobsForAlert(ctx context.Context, req *talentpb.SearchJobsRequest, opts ...gax.CallOption) *SearchJobsResponse_MatchingJobIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.talent.v4beta1.JobService/SearchJobsForAlert")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v4beta1/{parent=projects/*/tenants/*}/jobs:searchForAlert")
+	}
+	opts = append((*c.CallOptions).SearchJobsForAlert[0:len((*c.CallOptions).SearchJobsForAlert):len((*c.CallOptions).SearchJobsForAlert)], opts...)
 	it := &SearchJobsResponse_MatchingJobIterator{}
 	req = proto.CloneOf(req)
 	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
@@ -1644,7 +1668,10 @@ func (c *jobRESTClient) SearchJobsForAlert(ctx context.Context, req *talentpb.Se
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1654,6 +1681,7 @@ func (c *jobRESTClient) SearchJobsForAlert(ctx context.Context, req *talentpb.Se
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, jsonReq, "SearchJobsForAlert")

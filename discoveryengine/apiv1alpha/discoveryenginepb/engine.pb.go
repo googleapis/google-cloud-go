@@ -620,8 +620,7 @@ type Engine_MediaRecommendationEngineConfig struct {
 	// Currently supported
 	// values: `ctr`, `cvr`.
 	//
-	//	If not specified, we choose default based on engine type.
-	//
+	//  If not specified, we choose default based on engine type.
 	// Default depends on type of recommendation:
 	//
 	// `recommended-for-you` => `ctr`

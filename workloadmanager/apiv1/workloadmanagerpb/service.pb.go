@@ -2857,9 +2857,7 @@ func (x *Rule) GetAssetType() string {
 type ListRulesRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. The [project] on which to execute the request. The format is:
-	//
-	//	projects/{project_id}/locations/{location}
-	//
+	//     projects/{project_id}/locations/{location}
 	// Currently, the pre-defined rules are global available to all projects and
 	// all regions.
 	Parent string `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"`

@@ -911,11 +911,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -932,29 +932,29 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.ListEffectiveSecurityHealthAnalyticsCustomModules = append(callOpts.ListEffectiveSecurityHealthAnalyticsCustomModules, gax.WithClientMetrics(metrics))
-		callOpts.GetEffectiveSecurityHealthAnalyticsCustomModule = append(callOpts.GetEffectiveSecurityHealthAnalyticsCustomModule, gax.WithClientMetrics(metrics))
-		callOpts.ListSecurityHealthAnalyticsCustomModules = append(callOpts.ListSecurityHealthAnalyticsCustomModules, gax.WithClientMetrics(metrics))
-		callOpts.ListDescendantSecurityHealthAnalyticsCustomModules = append(callOpts.ListDescendantSecurityHealthAnalyticsCustomModules, gax.WithClientMetrics(metrics))
-		callOpts.GetSecurityHealthAnalyticsCustomModule = append(callOpts.GetSecurityHealthAnalyticsCustomModule, gax.WithClientMetrics(metrics))
-		callOpts.CreateSecurityHealthAnalyticsCustomModule = append(callOpts.CreateSecurityHealthAnalyticsCustomModule, gax.WithClientMetrics(metrics))
-		callOpts.UpdateSecurityHealthAnalyticsCustomModule = append(callOpts.UpdateSecurityHealthAnalyticsCustomModule, gax.WithClientMetrics(metrics))
-		callOpts.DeleteSecurityHealthAnalyticsCustomModule = append(callOpts.DeleteSecurityHealthAnalyticsCustomModule, gax.WithClientMetrics(metrics))
-		callOpts.SimulateSecurityHealthAnalyticsCustomModule = append(callOpts.SimulateSecurityHealthAnalyticsCustomModule, gax.WithClientMetrics(metrics))
-		callOpts.ListEffectiveEventThreatDetectionCustomModules = append(callOpts.ListEffectiveEventThreatDetectionCustomModules, gax.WithClientMetrics(metrics))
-		callOpts.GetEffectiveEventThreatDetectionCustomModule = append(callOpts.GetEffectiveEventThreatDetectionCustomModule, gax.WithClientMetrics(metrics))
-		callOpts.ListEventThreatDetectionCustomModules = append(callOpts.ListEventThreatDetectionCustomModules, gax.WithClientMetrics(metrics))
-		callOpts.ListDescendantEventThreatDetectionCustomModules = append(callOpts.ListDescendantEventThreatDetectionCustomModules, gax.WithClientMetrics(metrics))
-		callOpts.GetEventThreatDetectionCustomModule = append(callOpts.GetEventThreatDetectionCustomModule, gax.WithClientMetrics(metrics))
-		callOpts.CreateEventThreatDetectionCustomModule = append(callOpts.CreateEventThreatDetectionCustomModule, gax.WithClientMetrics(metrics))
-		callOpts.UpdateEventThreatDetectionCustomModule = append(callOpts.UpdateEventThreatDetectionCustomModule, gax.WithClientMetrics(metrics))
-		callOpts.DeleteEventThreatDetectionCustomModule = append(callOpts.DeleteEventThreatDetectionCustomModule, gax.WithClientMetrics(metrics))
-		callOpts.ValidateEventThreatDetectionCustomModule = append(callOpts.ValidateEventThreatDetectionCustomModule, gax.WithClientMetrics(metrics))
-		callOpts.GetSecurityCenterService = append(callOpts.GetSecurityCenterService, gax.WithClientMetrics(metrics))
-		callOpts.ListSecurityCenterServices = append(callOpts.ListSecurityCenterServices, gax.WithClientMetrics(metrics))
-		callOpts.UpdateSecurityCenterService = append(callOpts.UpdateSecurityCenterService, gax.WithClientMetrics(metrics))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientMetrics(metrics))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListEffectiveSecurityHealthAnalyticsCustomModules = append(client.CallOptions.ListEffectiveSecurityHealthAnalyticsCustomModules, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetEffectiveSecurityHealthAnalyticsCustomModule = append(client.CallOptions.GetEffectiveSecurityHealthAnalyticsCustomModule, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListSecurityHealthAnalyticsCustomModules = append(client.CallOptions.ListSecurityHealthAnalyticsCustomModules, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListDescendantSecurityHealthAnalyticsCustomModules = append(client.CallOptions.ListDescendantSecurityHealthAnalyticsCustomModules, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetSecurityHealthAnalyticsCustomModule = append(client.CallOptions.GetSecurityHealthAnalyticsCustomModule, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateSecurityHealthAnalyticsCustomModule = append(client.CallOptions.CreateSecurityHealthAnalyticsCustomModule, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateSecurityHealthAnalyticsCustomModule = append(client.CallOptions.UpdateSecurityHealthAnalyticsCustomModule, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteSecurityHealthAnalyticsCustomModule = append(client.CallOptions.DeleteSecurityHealthAnalyticsCustomModule, gax.WithClientMetrics(metrics))
+		client.CallOptions.SimulateSecurityHealthAnalyticsCustomModule = append(client.CallOptions.SimulateSecurityHealthAnalyticsCustomModule, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListEffectiveEventThreatDetectionCustomModules = append(client.CallOptions.ListEffectiveEventThreatDetectionCustomModules, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetEffectiveEventThreatDetectionCustomModule = append(client.CallOptions.GetEffectiveEventThreatDetectionCustomModule, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListEventThreatDetectionCustomModules = append(client.CallOptions.ListEventThreatDetectionCustomModules, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListDescendantEventThreatDetectionCustomModules = append(client.CallOptions.ListDescendantEventThreatDetectionCustomModules, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetEventThreatDetectionCustomModule = append(client.CallOptions.GetEventThreatDetectionCustomModule, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateEventThreatDetectionCustomModule = append(client.CallOptions.CreateEventThreatDetectionCustomModule, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateEventThreatDetectionCustomModule = append(client.CallOptions.UpdateEventThreatDetectionCustomModule, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteEventThreatDetectionCustomModule = append(client.CallOptions.DeleteEventThreatDetectionCustomModule, gax.WithClientMetrics(metrics))
+		client.CallOptions.ValidateEventThreatDetectionCustomModule = append(client.CallOptions.ValidateEventThreatDetectionCustomModule, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetSecurityCenterService = append(client.CallOptions.GetSecurityCenterService, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListSecurityCenterServices = append(client.CallOptions.ListSecurityCenterServices, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateSecurityCenterService = append(client.CallOptions.UpdateSecurityCenterService, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -967,29 +967,29 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.ListEffectiveSecurityHealthAnalyticsCustomModules = append(callOpts.ListEffectiveSecurityHealthAnalyticsCustomModules, gax.WithClientTracing(tracing))
-		callOpts.GetEffectiveSecurityHealthAnalyticsCustomModule = append(callOpts.GetEffectiveSecurityHealthAnalyticsCustomModule, gax.WithClientTracing(tracing))
-		callOpts.ListSecurityHealthAnalyticsCustomModules = append(callOpts.ListSecurityHealthAnalyticsCustomModules, gax.WithClientTracing(tracing))
-		callOpts.ListDescendantSecurityHealthAnalyticsCustomModules = append(callOpts.ListDescendantSecurityHealthAnalyticsCustomModules, gax.WithClientTracing(tracing))
-		callOpts.GetSecurityHealthAnalyticsCustomModule = append(callOpts.GetSecurityHealthAnalyticsCustomModule, gax.WithClientTracing(tracing))
-		callOpts.CreateSecurityHealthAnalyticsCustomModule = append(callOpts.CreateSecurityHealthAnalyticsCustomModule, gax.WithClientTracing(tracing))
-		callOpts.UpdateSecurityHealthAnalyticsCustomModule = append(callOpts.UpdateSecurityHealthAnalyticsCustomModule, gax.WithClientTracing(tracing))
-		callOpts.DeleteSecurityHealthAnalyticsCustomModule = append(callOpts.DeleteSecurityHealthAnalyticsCustomModule, gax.WithClientTracing(tracing))
-		callOpts.SimulateSecurityHealthAnalyticsCustomModule = append(callOpts.SimulateSecurityHealthAnalyticsCustomModule, gax.WithClientTracing(tracing))
-		callOpts.ListEffectiveEventThreatDetectionCustomModules = append(callOpts.ListEffectiveEventThreatDetectionCustomModules, gax.WithClientTracing(tracing))
-		callOpts.GetEffectiveEventThreatDetectionCustomModule = append(callOpts.GetEffectiveEventThreatDetectionCustomModule, gax.WithClientTracing(tracing))
-		callOpts.ListEventThreatDetectionCustomModules = append(callOpts.ListEventThreatDetectionCustomModules, gax.WithClientTracing(tracing))
-		callOpts.ListDescendantEventThreatDetectionCustomModules = append(callOpts.ListDescendantEventThreatDetectionCustomModules, gax.WithClientTracing(tracing))
-		callOpts.GetEventThreatDetectionCustomModule = append(callOpts.GetEventThreatDetectionCustomModule, gax.WithClientTracing(tracing))
-		callOpts.CreateEventThreatDetectionCustomModule = append(callOpts.CreateEventThreatDetectionCustomModule, gax.WithClientTracing(tracing))
-		callOpts.UpdateEventThreatDetectionCustomModule = append(callOpts.UpdateEventThreatDetectionCustomModule, gax.WithClientTracing(tracing))
-		callOpts.DeleteEventThreatDetectionCustomModule = append(callOpts.DeleteEventThreatDetectionCustomModule, gax.WithClientTracing(tracing))
-		callOpts.ValidateEventThreatDetectionCustomModule = append(callOpts.ValidateEventThreatDetectionCustomModule, gax.WithClientTracing(tracing))
-		callOpts.GetSecurityCenterService = append(callOpts.GetSecurityCenterService, gax.WithClientTracing(tracing))
-		callOpts.ListSecurityCenterServices = append(callOpts.ListSecurityCenterServices, gax.WithClientTracing(tracing))
-		callOpts.UpdateSecurityCenterService = append(callOpts.UpdateSecurityCenterService, gax.WithClientTracing(tracing))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientTracing(tracing))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.ListEffectiveSecurityHealthAnalyticsCustomModules = append(client.CallOptions.ListEffectiveSecurityHealthAnalyticsCustomModules, gax.WithClientTracing(tracing))
+		client.CallOptions.GetEffectiveSecurityHealthAnalyticsCustomModule = append(client.CallOptions.GetEffectiveSecurityHealthAnalyticsCustomModule, gax.WithClientTracing(tracing))
+		client.CallOptions.ListSecurityHealthAnalyticsCustomModules = append(client.CallOptions.ListSecurityHealthAnalyticsCustomModules, gax.WithClientTracing(tracing))
+		client.CallOptions.ListDescendantSecurityHealthAnalyticsCustomModules = append(client.CallOptions.ListDescendantSecurityHealthAnalyticsCustomModules, gax.WithClientTracing(tracing))
+		client.CallOptions.GetSecurityHealthAnalyticsCustomModule = append(client.CallOptions.GetSecurityHealthAnalyticsCustomModule, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateSecurityHealthAnalyticsCustomModule = append(client.CallOptions.CreateSecurityHealthAnalyticsCustomModule, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateSecurityHealthAnalyticsCustomModule = append(client.CallOptions.UpdateSecurityHealthAnalyticsCustomModule, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteSecurityHealthAnalyticsCustomModule = append(client.CallOptions.DeleteSecurityHealthAnalyticsCustomModule, gax.WithClientTracing(tracing))
+		client.CallOptions.SimulateSecurityHealthAnalyticsCustomModule = append(client.CallOptions.SimulateSecurityHealthAnalyticsCustomModule, gax.WithClientTracing(tracing))
+		client.CallOptions.ListEffectiveEventThreatDetectionCustomModules = append(client.CallOptions.ListEffectiveEventThreatDetectionCustomModules, gax.WithClientTracing(tracing))
+		client.CallOptions.GetEffectiveEventThreatDetectionCustomModule = append(client.CallOptions.GetEffectiveEventThreatDetectionCustomModule, gax.WithClientTracing(tracing))
+		client.CallOptions.ListEventThreatDetectionCustomModules = append(client.CallOptions.ListEventThreatDetectionCustomModules, gax.WithClientTracing(tracing))
+		client.CallOptions.ListDescendantEventThreatDetectionCustomModules = append(client.CallOptions.ListDescendantEventThreatDetectionCustomModules, gax.WithClientTracing(tracing))
+		client.CallOptions.GetEventThreatDetectionCustomModule = append(client.CallOptions.GetEventThreatDetectionCustomModule, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateEventThreatDetectionCustomModule = append(client.CallOptions.CreateEventThreatDetectionCustomModule, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateEventThreatDetectionCustomModule = append(client.CallOptions.UpdateEventThreatDetectionCustomModule, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteEventThreatDetectionCustomModule = append(client.CallOptions.DeleteEventThreatDetectionCustomModule, gax.WithClientTracing(tracing))
+		client.CallOptions.ValidateEventThreatDetectionCustomModule = append(client.CallOptions.ValidateEventThreatDetectionCustomModule, gax.WithClientTracing(tracing))
+		client.CallOptions.GetSecurityCenterService = append(client.CallOptions.GetSecurityCenterService, gax.WithClientTracing(tracing))
+		client.CallOptions.ListSecurityCenterServices = append(client.CallOptions.ListSecurityCenterServices, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateSecurityCenterService = append(client.CallOptions.UpdateSecurityCenterService, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -1003,32 +1003,33 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.ListEffectiveSecurityHealthAnalyticsCustomModules = append(callOpts.ListEffectiveSecurityHealthAnalyticsCustomModules, gax.WithClientLogging(logging))
-		callOpts.GetEffectiveSecurityHealthAnalyticsCustomModule = append(callOpts.GetEffectiveSecurityHealthAnalyticsCustomModule, gax.WithClientLogging(logging))
-		callOpts.ListSecurityHealthAnalyticsCustomModules = append(callOpts.ListSecurityHealthAnalyticsCustomModules, gax.WithClientLogging(logging))
-		callOpts.ListDescendantSecurityHealthAnalyticsCustomModules = append(callOpts.ListDescendantSecurityHealthAnalyticsCustomModules, gax.WithClientLogging(logging))
-		callOpts.GetSecurityHealthAnalyticsCustomModule = append(callOpts.GetSecurityHealthAnalyticsCustomModule, gax.WithClientLogging(logging))
-		callOpts.CreateSecurityHealthAnalyticsCustomModule = append(callOpts.CreateSecurityHealthAnalyticsCustomModule, gax.WithClientLogging(logging))
-		callOpts.UpdateSecurityHealthAnalyticsCustomModule = append(callOpts.UpdateSecurityHealthAnalyticsCustomModule, gax.WithClientLogging(logging))
-		callOpts.DeleteSecurityHealthAnalyticsCustomModule = append(callOpts.DeleteSecurityHealthAnalyticsCustomModule, gax.WithClientLogging(logging))
-		callOpts.SimulateSecurityHealthAnalyticsCustomModule = append(callOpts.SimulateSecurityHealthAnalyticsCustomModule, gax.WithClientLogging(logging))
-		callOpts.ListEffectiveEventThreatDetectionCustomModules = append(callOpts.ListEffectiveEventThreatDetectionCustomModules, gax.WithClientLogging(logging))
-		callOpts.GetEffectiveEventThreatDetectionCustomModule = append(callOpts.GetEffectiveEventThreatDetectionCustomModule, gax.WithClientLogging(logging))
-		callOpts.ListEventThreatDetectionCustomModules = append(callOpts.ListEventThreatDetectionCustomModules, gax.WithClientLogging(logging))
-		callOpts.ListDescendantEventThreatDetectionCustomModules = append(callOpts.ListDescendantEventThreatDetectionCustomModules, gax.WithClientLogging(logging))
-		callOpts.GetEventThreatDetectionCustomModule = append(callOpts.GetEventThreatDetectionCustomModule, gax.WithClientLogging(logging))
-		callOpts.CreateEventThreatDetectionCustomModule = append(callOpts.CreateEventThreatDetectionCustomModule, gax.WithClientLogging(logging))
-		callOpts.UpdateEventThreatDetectionCustomModule = append(callOpts.UpdateEventThreatDetectionCustomModule, gax.WithClientLogging(logging))
-		callOpts.DeleteEventThreatDetectionCustomModule = append(callOpts.DeleteEventThreatDetectionCustomModule, gax.WithClientLogging(logging))
-		callOpts.ValidateEventThreatDetectionCustomModule = append(callOpts.ValidateEventThreatDetectionCustomModule, gax.WithClientLogging(logging))
-		callOpts.GetSecurityCenterService = append(callOpts.GetSecurityCenterService, gax.WithClientLogging(logging))
-		callOpts.ListSecurityCenterServices = append(callOpts.ListSecurityCenterServices, gax.WithClientLogging(logging))
-		callOpts.UpdateSecurityCenterService = append(callOpts.UpdateSecurityCenterService, gax.WithClientLogging(logging))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientLogging(logging))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.ListEffectiveSecurityHealthAnalyticsCustomModules = append(client.CallOptions.ListEffectiveSecurityHealthAnalyticsCustomModules, gax.WithClientLogging(logging))
+		client.CallOptions.GetEffectiveSecurityHealthAnalyticsCustomModule = append(client.CallOptions.GetEffectiveSecurityHealthAnalyticsCustomModule, gax.WithClientLogging(logging))
+		client.CallOptions.ListSecurityHealthAnalyticsCustomModules = append(client.CallOptions.ListSecurityHealthAnalyticsCustomModules, gax.WithClientLogging(logging))
+		client.CallOptions.ListDescendantSecurityHealthAnalyticsCustomModules = append(client.CallOptions.ListDescendantSecurityHealthAnalyticsCustomModules, gax.WithClientLogging(logging))
+		client.CallOptions.GetSecurityHealthAnalyticsCustomModule = append(client.CallOptions.GetSecurityHealthAnalyticsCustomModule, gax.WithClientLogging(logging))
+		client.CallOptions.CreateSecurityHealthAnalyticsCustomModule = append(client.CallOptions.CreateSecurityHealthAnalyticsCustomModule, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateSecurityHealthAnalyticsCustomModule = append(client.CallOptions.UpdateSecurityHealthAnalyticsCustomModule, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteSecurityHealthAnalyticsCustomModule = append(client.CallOptions.DeleteSecurityHealthAnalyticsCustomModule, gax.WithClientLogging(logging))
+		client.CallOptions.SimulateSecurityHealthAnalyticsCustomModule = append(client.CallOptions.SimulateSecurityHealthAnalyticsCustomModule, gax.WithClientLogging(logging))
+		client.CallOptions.ListEffectiveEventThreatDetectionCustomModules = append(client.CallOptions.ListEffectiveEventThreatDetectionCustomModules, gax.WithClientLogging(logging))
+		client.CallOptions.GetEffectiveEventThreatDetectionCustomModule = append(client.CallOptions.GetEffectiveEventThreatDetectionCustomModule, gax.WithClientLogging(logging))
+		client.CallOptions.ListEventThreatDetectionCustomModules = append(client.CallOptions.ListEventThreatDetectionCustomModules, gax.WithClientLogging(logging))
+		client.CallOptions.ListDescendantEventThreatDetectionCustomModules = append(client.CallOptions.ListDescendantEventThreatDetectionCustomModules, gax.WithClientLogging(logging))
+		client.CallOptions.GetEventThreatDetectionCustomModule = append(client.CallOptions.GetEventThreatDetectionCustomModule, gax.WithClientLogging(logging))
+		client.CallOptions.CreateEventThreatDetectionCustomModule = append(client.CallOptions.CreateEventThreatDetectionCustomModule, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateEventThreatDetectionCustomModule = append(client.CallOptions.UpdateEventThreatDetectionCustomModule, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteEventThreatDetectionCustomModule = append(client.CallOptions.DeleteEventThreatDetectionCustomModule, gax.WithClientLogging(logging))
+		client.CallOptions.ValidateEventThreatDetectionCustomModule = append(client.CallOptions.ValidateEventThreatDetectionCustomModule, gax.WithClientLogging(logging))
+		client.CallOptions.GetSecurityCenterService = append(client.CallOptions.GetSecurityCenterService, gax.WithClientLogging(logging))
+		client.CallOptions.ListSecurityCenterServices = append(client.CallOptions.ListSecurityCenterServices, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateSecurityCenterService = append(client.CallOptions.UpdateSecurityCenterService, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
 	}
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRESTClientOptions() []option.ClientOption {
@@ -1773,6 +1774,11 @@ func (c *gRPCClient) ListLocations(ctx context.Context, req *locationpb.ListLoca
 // the scope of the parent, and inherited modules, inherited from ancestor
 // organizations, folders, and projects (no descendants).
 func (c *restClient) ListEffectiveSecurityHealthAnalyticsCustomModules(ctx context.Context, req *securitycentermanagementpb.ListEffectiveSecurityHealthAnalyticsCustomModulesRequest, opts ...gax.CallOption) *EffectiveSecurityHealthAnalyticsCustomModuleIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycentermanagement.v1.SecurityCenterManagement/ListEffectiveSecurityHealthAnalyticsCustomModules")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/effectiveSecurityHealthAnalyticsCustomModules")
+	}
+	opts = append((*c.CallOptions).ListEffectiveSecurityHealthAnalyticsCustomModules[0:len((*c.CallOptions).ListEffectiveSecurityHealthAnalyticsCustomModules):len((*c.CallOptions).ListEffectiveSecurityHealthAnalyticsCustomModules)], opts...)
 	it := &EffectiveSecurityHealthAnalyticsCustomModuleIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1809,7 +1815,10 @@ func (c *restClient) ListEffectiveSecurityHealthAnalyticsCustomModules(ctx conte
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1819,6 +1828,7 @@ func (c *restClient) ListEffectiveSecurityHealthAnalyticsCustomModules(ctx conte
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListEffectiveSecurityHealthAnalyticsCustomModules")
@@ -1920,6 +1930,11 @@ func (c *restClient) GetEffectiveSecurityHealthAnalyticsCustomModule(ctx context
 // the scope of the parent, and inherited modules, inherited from ancestor
 // organizations, folders, and projects (no descendants).
 func (c *restClient) ListSecurityHealthAnalyticsCustomModules(ctx context.Context, req *securitycentermanagementpb.ListSecurityHealthAnalyticsCustomModulesRequest, opts ...gax.CallOption) *SecurityHealthAnalyticsCustomModuleIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycentermanagement.v1.SecurityCenterManagement/ListSecurityHealthAnalyticsCustomModules")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/securityHealthAnalyticsCustomModules")
+	}
+	opts = append((*c.CallOptions).ListSecurityHealthAnalyticsCustomModules[0:len((*c.CallOptions).ListSecurityHealthAnalyticsCustomModules):len((*c.CallOptions).ListSecurityHealthAnalyticsCustomModules)], opts...)
 	it := &SecurityHealthAnalyticsCustomModuleIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1956,7 +1971,10 @@ func (c *restClient) ListSecurityHealthAnalyticsCustomModules(ctx context.Contex
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1966,6 +1984,7 @@ func (c *restClient) ListSecurityHealthAnalyticsCustomModules(ctx context.Contex
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListSecurityHealthAnalyticsCustomModules")
@@ -2006,6 +2025,11 @@ func (c *restClient) ListSecurityHealthAnalyticsCustomModules(ctx context.Contex
 // resources under the given organization, folder, or project and all of its
 // descendants.
 func (c *restClient) ListDescendantSecurityHealthAnalyticsCustomModules(ctx context.Context, req *securitycentermanagementpb.ListDescendantSecurityHealthAnalyticsCustomModulesRequest, opts ...gax.CallOption) *SecurityHealthAnalyticsCustomModuleIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycentermanagement.v1.SecurityCenterManagement/ListDescendantSecurityHealthAnalyticsCustomModules")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/securityHealthAnalyticsCustomModules:listDescendant")
+	}
+	opts = append((*c.CallOptions).ListDescendantSecurityHealthAnalyticsCustomModules[0:len((*c.CallOptions).ListDescendantSecurityHealthAnalyticsCustomModules):len((*c.CallOptions).ListDescendantSecurityHealthAnalyticsCustomModules)], opts...)
 	it := &SecurityHealthAnalyticsCustomModuleIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2042,7 +2066,10 @@ func (c *restClient) ListDescendantSecurityHealthAnalyticsCustomModules(ctx cont
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2052,6 +2079,7 @@ func (c *restClient) ListDescendantSecurityHealthAnalyticsCustomModules(ctx cont
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListDescendantSecurityHealthAnalyticsCustomModules")
@@ -2337,6 +2365,7 @@ func (c *restClient) DeleteSecurityHealthAnalyticsCustomModule(ctx context.Conte
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycentermanagement.v1.SecurityCenterManagement/DeleteSecurityHealthAnalyticsCustomModule")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/securityHealthAnalyticsCustomModules/*}")
 	}
+	opts = append((*c.CallOptions).DeleteSecurityHealthAnalyticsCustomModule[0:len((*c.CallOptions).DeleteSecurityHealthAnalyticsCustomModule):len((*c.CallOptions).DeleteSecurityHealthAnalyticsCustomModule)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2424,6 +2453,11 @@ func (c *restClient) SimulateSecurityHealthAnalyticsCustomModule(ctx context.Con
 // given parent. This includes resident modules defined at the scope of the
 // parent along with modules inherited from its ancestors.
 func (c *restClient) ListEffectiveEventThreatDetectionCustomModules(ctx context.Context, req *securitycentermanagementpb.ListEffectiveEventThreatDetectionCustomModulesRequest, opts ...gax.CallOption) *EffectiveEventThreatDetectionCustomModuleIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycentermanagement.v1.SecurityCenterManagement/ListEffectiveEventThreatDetectionCustomModules")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/effectiveEventThreatDetectionCustomModules")
+	}
+	opts = append((*c.CallOptions).ListEffectiveEventThreatDetectionCustomModules[0:len((*c.CallOptions).ListEffectiveEventThreatDetectionCustomModules):len((*c.CallOptions).ListEffectiveEventThreatDetectionCustomModules)], opts...)
 	it := &EffectiveEventThreatDetectionCustomModuleIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2460,7 +2494,10 @@ func (c *restClient) ListEffectiveEventThreatDetectionCustomModules(ctx context.
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2470,6 +2507,7 @@ func (c *restClient) ListEffectiveEventThreatDetectionCustomModules(ctx context.
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListEffectiveEventThreatDetectionCustomModules")
@@ -2579,6 +2617,11 @@ func (c *restClient) GetEffectiveEventThreatDetectionCustomModule(ctx context.Co
 // folder, or project. This includes resident modules defined at the scope of
 // the parent along with modules inherited from ancestors.
 func (c *restClient) ListEventThreatDetectionCustomModules(ctx context.Context, req *securitycentermanagementpb.ListEventThreatDetectionCustomModulesRequest, opts ...gax.CallOption) *EventThreatDetectionCustomModuleIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycentermanagement.v1.SecurityCenterManagement/ListEventThreatDetectionCustomModules")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/eventThreatDetectionCustomModules")
+	}
+	opts = append((*c.CallOptions).ListEventThreatDetectionCustomModules[0:len((*c.CallOptions).ListEventThreatDetectionCustomModules):len((*c.CallOptions).ListEventThreatDetectionCustomModules)], opts...)
 	it := &EventThreatDetectionCustomModuleIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2615,7 +2658,10 @@ func (c *restClient) ListEventThreatDetectionCustomModules(ctx context.Context, 
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2625,6 +2671,7 @@ func (c *restClient) ListEventThreatDetectionCustomModules(ctx context.Context, 
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListEventThreatDetectionCustomModules")
@@ -2663,6 +2710,11 @@ func (c *restClient) ListEventThreatDetectionCustomModules(ctx context.Context, 
 // ListDescendantEventThreatDetectionCustomModules lists all resident Event Threat Detection custom modules for the given
 // organization, folder, or project and its descendants.
 func (c *restClient) ListDescendantEventThreatDetectionCustomModules(ctx context.Context, req *securitycentermanagementpb.ListDescendantEventThreatDetectionCustomModulesRequest, opts ...gax.CallOption) *EventThreatDetectionCustomModuleIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycentermanagement.v1.SecurityCenterManagement/ListDescendantEventThreatDetectionCustomModules")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/eventThreatDetectionCustomModules:listDescendant")
+	}
+	opts = append((*c.CallOptions).ListDescendantEventThreatDetectionCustomModules[0:len((*c.CallOptions).ListDescendantEventThreatDetectionCustomModules):len((*c.CallOptions).ListDescendantEventThreatDetectionCustomModules)], opts...)
 	it := &EventThreatDetectionCustomModuleIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2699,7 +2751,10 @@ func (c *restClient) ListDescendantEventThreatDetectionCustomModules(ctx context
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2709,6 +2764,7 @@ func (c *restClient) ListDescendantEventThreatDetectionCustomModules(ctx context
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListDescendantEventThreatDetectionCustomModules")
@@ -2989,6 +3045,7 @@ func (c *restClient) DeleteEventThreatDetectionCustomModule(ctx context.Context,
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycentermanagement.v1.SecurityCenterManagement/DeleteEventThreatDetectionCustomModule")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/eventThreatDetectionCustomModules/*}")
 	}
+	opts = append((*c.CallOptions).DeleteEventThreatDetectionCustomModule[0:len((*c.CallOptions).DeleteEventThreatDetectionCustomModule):len((*c.CallOptions).DeleteEventThreatDetectionCustomModule)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -3135,6 +3192,11 @@ func (c *restClient) GetSecurityCenterService(ctx context.Context, req *security
 // ListSecurityCenterServices returns a list of all Security Command Center services for the given
 // parent.
 func (c *restClient) ListSecurityCenterServices(ctx context.Context, req *securitycentermanagementpb.ListSecurityCenterServicesRequest, opts ...gax.CallOption) *SecurityCenterServiceIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.securitycentermanagement.v1.SecurityCenterManagement/ListSecurityCenterServices")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/securityCenterServices")
+	}
+	opts = append((*c.CallOptions).ListSecurityCenterServices[0:len((*c.CallOptions).ListSecurityCenterServices):len((*c.CallOptions).ListSecurityCenterServices)], opts...)
 	it := &SecurityCenterServiceIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3174,7 +3236,10 @@ func (c *restClient) ListSecurityCenterServices(ctx context.Context, req *securi
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3184,6 +3249,7 @@ func (c *restClient) ListSecurityCenterServices(ctx context.Context, req *securi
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListSecurityCenterServices")
@@ -3356,6 +3422,11 @@ func (c *restClient) GetLocation(ctx context.Context, req *locationpb.GetLocatio
 
 // ListLocations lists information about the supported locations for this service.
 func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.location.Locations/ListLocations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*}/locations")
+	}
+	opts = append((*c.CallOptions).ListLocations[0:len((*c.CallOptions).ListLocations):len((*c.CallOptions).ListLocations)], opts...)
 	it := &LocationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3395,7 +3466,10 @@ func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLoca
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3405,6 +3479,7 @@ func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLoca
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListLocations")

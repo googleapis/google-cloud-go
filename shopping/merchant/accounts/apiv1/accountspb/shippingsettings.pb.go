@@ -288,9 +288,8 @@ type ShippingSettings struct {
 	Warehouses []*Warehouse `protobuf:"bytes,3,rep,name=warehouses,proto3" json:"warehouses,omitempty"`
 	// Required. This field helps avoid async issues. It ensures that the shipping
 	// setting
-	//
-	//	data doesn't change between the `get` call and the `insert` call. The user
-	//	should follow these steps:
+	//  data doesn't change between the `get` call and the `insert` call. The user
+	//  should follow these steps:
 	//
 	// 1. Set the etag field as an empty string for the initial shipping setting
 	// creation.

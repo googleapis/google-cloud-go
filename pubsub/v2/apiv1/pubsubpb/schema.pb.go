@@ -783,7 +783,7 @@ type RollbackSchemaRequest struct {
 	// Required. The revision ID to roll back to.
 	// It must be a revision of the same schema.
 	//
-	//	Example: c7cfa2a8
+	//   Example: c7cfa2a8
 	RevisionId    string `protobuf:"bytes,2,opt,name=revision_id,json=revisionId,proto3" json:"revision_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

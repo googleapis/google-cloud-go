@@ -570,12 +570,12 @@ type ListDocumentsRequest struct {
 	// - `TagName=\"auto-labeling-running\"|\"sampled\"`
 	//
 	// Note:
-	//   - Only `AND`, `=` and `!=` are supported.
+	// - Only `AND`, `=` and `!=` are supported.
 	//     e.g. `DisplayName=file_name AND EntityType!=abc` IS supported.
-	//   - Wildcard `*` is supported only in `DisplayName` filter
-	//   - No duplicate filter keys are allowed,
+	// - Wildcard `*` is supported only in `DisplayName` filter
+	// - No duplicate filter keys are allowed,
 	//     e.g. `EntityType=a AND EntityType=b` is NOT supported.
-	//   - String match is case sensitive (for filter `DisplayName` & `EntityType`).
+	// - String match is case sensitive (for filter `DisplayName` & `EntityType`).
 	Filter string `protobuf:"bytes,4,opt,name=filter,proto3" json:"filter,omitempty"`
 	// Optional. Controls if the request requires a total size of matched
 	// documents. See

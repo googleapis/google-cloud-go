@@ -43,6 +43,11 @@ const (
 	ChatService_UpdateMessage_FullMethodName                  = "/google.chat.v1.ChatService/UpdateMessage"
 	ChatService_DeleteMessage_FullMethodName                  = "/google.chat.v1.ChatService/DeleteMessage"
 	ChatService_SearchMessages_FullMethodName                 = "/google.chat.v1.ChatService/SearchMessages"
+	ChatService_CreateStreamMessage_FullMethodName            = "/google.chat.v1.ChatService/CreateStreamMessage"
+	ChatService_AppendStreamMessageContent_FullMethodName     = "/google.chat.v1.ChatService/AppendStreamMessageContent"
+	ChatService_UpdateStreamMessage_FullMethodName            = "/google.chat.v1.ChatService/UpdateStreamMessage"
+	ChatService_CommitStreamMessage_FullMethodName            = "/google.chat.v1.ChatService/CommitStreamMessage"
+	ChatService_DeleteStreamMessage_FullMethodName            = "/google.chat.v1.ChatService/DeleteStreamMessage"
 	ChatService_GetAttachment_FullMethodName                  = "/google.chat.v1.ChatService/GetAttachment"
 	ChatService_UploadAttachment_FullMethodName               = "/google.chat.v1.ChatService/UploadAttachment"
 	ChatService_ListSpaces_FullMethodName                     = "/google.chat.v1.ChatService/ListSpaces"
@@ -70,7 +75,11 @@ const (
 	ChatService_DeleteCustomEmoji_FullMethodName              = "/google.chat.v1.ChatService/DeleteCustomEmoji"
 	ChatService_GetSpaceReadState_FullMethodName              = "/google.chat.v1.ChatService/GetSpaceReadState"
 	ChatService_UpdateSpaceReadState_FullMethodName           = "/google.chat.v1.ChatService/UpdateSpaceReadState"
+	ChatService_UpdateThreadReadState_FullMethodName          = "/google.chat.v1.ChatService/UpdateThreadReadState"
 	ChatService_GetThreadReadState_FullMethodName             = "/google.chat.v1.ChatService/GetThreadReadState"
+	ChatService_GetThread_FullMethodName                      = "/google.chat.v1.ChatService/GetThread"
+	ChatService_UpdateThread_FullMethodName                   = "/google.chat.v1.ChatService/UpdateThread"
+	ChatService_ListThreads_FullMethodName                    = "/google.chat.v1.ChatService/ListThreads"
 	ChatService_GetAvailability_FullMethodName                = "/google.chat.v1.ChatService/GetAvailability"
 	ChatService_MarkAsActive_FullMethodName                   = "/google.chat.v1.ChatService/MarkAsActive"
 	ChatService_MarkAsAway_FullMethodName                     = "/google.chat.v1.ChatService/MarkAsAway"
@@ -103,14 +112,13 @@ type ChatServiceClient interface {
 	// - [App
 	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
 	// with the authorization scope:
-	//   - `https://www.googleapis.com/auth/chat.bot`
-	//
+	//     - `https://www.googleapis.com/auth/chat.bot`
 	// - [User
 	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
 	// with one of the following authorization scopes:
-	//   - `https://www.googleapis.com/auth/chat.messages.create`
-	//   - `https://www.googleapis.com/auth/chat.messages`
-	//   - `https://www.googleapis.com/auth/chat.import` (import mode spaces
+	//     - `https://www.googleapis.com/auth/chat.messages.create`
+	//     - `https://www.googleapis.com/auth/chat.messages`
+	//     - `https://www.googleapis.com/auth/chat.import` (import mode spaces
 	//     only)
 	//
 	// Chat attributes the message sender differently depending on the type of
@@ -157,16 +165,16 @@ type ChatServiceClient interface {
 	// with [administrator
 	// approval](https://support.google.com/a?p=chat-app-auth)
 	// with the authorization scope:
-	//   - `https://www.googleapis.com/auth/chat.app.messages.readonly`. When
+	//     - `https://www.googleapis.com/auth/chat.app.messages.readonly`. When
 	//     using this authentication scope, this method only returns public
 	//     messages in a space. It doesn't include private messages.
 	//
 	// - [User
 	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
 	// with one of the following authorization scopes:
-	//   - `https://www.googleapis.com/auth/chat.messages.readonly`
-	//   - `https://www.googleapis.com/auth/chat.messages`
-	//   - `https://www.googleapis.com/auth/chat.import` (import mode spaces
+	//     - `https://www.googleapis.com/auth/chat.messages.readonly`
+	//     - `https://www.googleapis.com/auth/chat.messages`
+	//     - `https://www.googleapis.com/auth/chat.import` (import mode spaces
 	//     only)
 	ListMessages(ctx context.Context, in *ListMessagesRequest, opts ...grpc.CallOption) (*ListMessagesResponse, error)
 	// Lists memberships in a space. For an example, see [List users and Google
@@ -187,22 +195,22 @@ type ChatServiceClient interface {
 	// - [App
 	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
 	// with one of the following authorization scopes:
-	//   - `https://www.googleapis.com/auth/chat.bot`
-	//   - `https://www.googleapis.com/auth/chat.app.memberships` (requires
+	//     - `https://www.googleapis.com/auth/chat.bot`
+	//     - `https://www.googleapis.com/auth/chat.app.memberships` (requires
 	//     [administrator approval](https://support.google.com/a?p=chat-app-auth))
 	//
 	// - [User
 	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
 	// with one of the following authorization scopes:
-	//   - `https://www.googleapis.com/auth/chat.memberships.readonly`
-	//   - `https://www.googleapis.com/auth/chat.memberships`
-	//   - `https://www.googleapis.com/auth/chat.import` (import mode spaces
+	//     - `https://www.googleapis.com/auth/chat.memberships.readonly`
+	//     - `https://www.googleapis.com/auth/chat.memberships`
+	//     - `https://www.googleapis.com/auth/chat.import` (import mode spaces
 	//     only)
-	//   - User authentication grants administrator privileges when an
+	//     - User authentication grants administrator privileges when an
 	//     administrator account authenticates, `use_admin_access` is `true`, and
 	//     one of the following authorization scopes is used:
-	//   - `https://www.googleapis.com/auth/chat.admin.memberships.readonly`
-	//   - `https://www.googleapis.com/auth/chat.admin.memberships`
+	//         - `https://www.googleapis.com/auth/chat.admin.memberships.readonly`
+	//         - `https://www.googleapis.com/auth/chat.admin.memberships`
 	ListMemberships(ctx context.Context, in *ListMembershipsRequest, opts ...grpc.CallOption) (*ListMembershipsResponse, error)
 	// Returns details about a membership. For an example, see
 	// [Get details about a user's or Google Chat app's
@@ -214,20 +222,20 @@ type ChatServiceClient interface {
 	// - [App
 	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
 	// with one of the following authorization scopes:
-	//   - `https://www.googleapis.com/auth/chat.bot`
-	//   - `https://www.googleapis.com/auth/chat.app.memberships` (requires
+	//     - `https://www.googleapis.com/auth/chat.bot`
+	//     - `https://www.googleapis.com/auth/chat.app.memberships` (requires
 	//     [administrator approval](https://support.google.com/a?p=chat-app-auth))
 	//
 	// - [User
 	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
 	// with one of the following authorization scopes:
-	//   - `https://www.googleapis.com/auth/chat.memberships.readonly`
-	//   - `https://www.googleapis.com/auth/chat.memberships`
-	//   - User authentication grants administrator privileges when an
+	//     - `https://www.googleapis.com/auth/chat.memberships.readonly`
+	//     - `https://www.googleapis.com/auth/chat.memberships`
+	//     - User authentication grants administrator privileges when an
 	//     administrator account authenticates, `use_admin_access` is `true`, and
 	//     one of the following authorization scopes is used:
-	//   - `https://www.googleapis.com/auth/chat.admin.memberships.readonly`
-	//   - `https://www.googleapis.com/auth/chat.admin.memberships`
+	//         - `https://www.googleapis.com/auth/chat.admin.memberships.readonly`
+	//         - `https://www.googleapis.com/auth/chat.admin.memberships`
 	GetMembership(ctx context.Context, in *GetMembershipRequest, opts ...grpc.CallOption) (*Membership, error)
 	// Returns details about a message.
 	// For an example, see [Get details about a
@@ -239,12 +247,12 @@ type ChatServiceClient interface {
 	// - [App
 	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
 	// with one of the following authorization scopes:
-	//   - `https://www.googleapis.com/auth/chat.bot`: When using this
+	//     - `https://www.googleapis.com/auth/chat.bot`: When using this
 	//     authorization scope, this method returns details about a message the
 	//     Chat app has access to, like direct messages and [slash
 	//     commands](https://developers.google.com/workspace/chat/slash-commands)
 	//     that invoke the Chat app.
-	//   - `https://www.googleapis.com/auth/chat.app.messages.readonly`
+	//     - `https://www.googleapis.com/auth/chat.app.messages.readonly`
 	//     with [administrator
 	//     approval](https://support.google.com/a?p=chat-app-auth).
 	//     When using this authentication scope,
@@ -253,8 +261,8 @@ type ChatServiceClient interface {
 	// - [User
 	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
 	// with one of the following authorization scopes:
-	//   - `https://www.googleapis.com/auth/chat.messages.readonly`
-	//   - `https://www.googleapis.com/auth/chat.messages`
+	//     - `https://www.googleapis.com/auth/chat.messages.readonly`
+	//     - `https://www.googleapis.com/auth/chat.messages`
 	//
 	// Note: Might return a message from a blocked member or space.
 	GetMessage(ctx context.Context, in *GetMessageRequest, opts ...grpc.CallOption) (*Message, error)
@@ -271,13 +279,13 @@ type ChatServiceClient interface {
 	// - [App
 	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
 	// with the authorization scope:
-	//   - `https://www.googleapis.com/auth/chat.bot`
+	//     - `https://www.googleapis.com/auth/chat.bot`
 	//
 	// - [User
 	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
 	// with one of the following authorization scopes:
-	//   - `https://www.googleapis.com/auth/chat.messages`
-	//   - `https://www.googleapis.com/auth/chat.import` (import mode spaces
+	//     - `https://www.googleapis.com/auth/chat.messages`
+	//     - `https://www.googleapis.com/auth/chat.import` (import mode spaces
 	//     only)
 	//
 	// When using app authentication, requests can only update messages
@@ -293,13 +301,13 @@ type ChatServiceClient interface {
 	// - [App
 	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
 	// with the authorization scope:
-	//   - `https://www.googleapis.com/auth/chat.bot`
+	//     - `https://www.googleapis.com/auth/chat.bot`
 	//
 	// - [User
 	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
 	// with one of the following authorization scopes:
-	//   - `https://www.googleapis.com/auth/chat.messages`
-	//   - `https://www.googleapis.com/auth/chat.import` (import mode spaces
+	//     - `https://www.googleapis.com/auth/chat.messages`
+	//     - `https://www.googleapis.com/auth/chat.import` (import mode spaces
 	//     only)
 	//
 	// When using app authentication, requests can only delete messages
@@ -333,6 +341,48 @@ type ChatServiceClient interface {
 	//   - `https://www.googleapis.com/auth/chat.messages.readonly`
 	//   - `https://www.googleapis.com/auth/chat.messages`
 	SearchMessages(ctx context.Context, in *SearchMessagesRequest, opts ...grpc.CallOption) (*SearchMessagesResponse, error)
+	// Initiates a new stream message in a Google Chat space.
+	//
+	// Requires [app
+	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
+	// with the authorization scope:
+	//
+	//   - `https://www.googleapis.com/auth/chat.bot`
+	CreateStreamMessage(ctx context.Context, in *CreateStreamMessageRequest, opts ...grpc.CallOption) (*StreamMessage, error)
+	// Appends content chunks to an existing stream message in a Google Chat
+	// space.
+	//
+	// Requires [app
+	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
+	// with the authorization scope:
+	//
+	//   - `https://www.googleapis.com/auth/chat.bot`
+	AppendStreamMessageContent(ctx context.Context, in *AppendStreamMessageContentRequest, opts ...grpc.CallOption) (*StreamMessage, error)
+	// Updates fields in an active stream message in a Google Chat space.
+	//
+	// Requires [app
+	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
+	// with the authorization scope:
+	//
+	//   - `https://www.googleapis.com/auth/chat.bot`
+	UpdateStreamMessage(ctx context.Context, in *UpdateStreamMessageRequest, opts ...grpc.CallOption) (*StreamMessage, error)
+	// Commits an active stream message into a finalized message in a Google Chat
+	// space.
+	//
+	// Requires [app
+	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
+	// with the authorization scope:
+	//
+	//   - `https://www.googleapis.com/auth/chat.bot`
+	CommitStreamMessage(ctx context.Context, in *CommitStreamMessageRequest, opts ...grpc.CallOption) (*CommitStreamMessageResponse, error)
+	// Deletes an active stream message in a Google Chat space.
+	//
+	// Requires [app
+	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
+	// with the authorization scope:
+	//
+	//   - `https://www.googleapis.com/auth/chat.bot`
+	DeleteStreamMessage(ctx context.Context, in *DeleteStreamMessageRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	// Gets the metadata of a message attachment. The attachment data is fetched
 	// using the [media
 	// API](https://developers.google.com/workspace/chat/api/reference/rest/v1/media/download).
@@ -351,14 +401,26 @@ type ChatServiceClient interface {
 	// [Upload media as a file
 	// attachment](https://developers.google.com/workspace/chat/upload-media-attachments).
 	//
-	// Requires user
-	// [authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
-	// with one of the following [authorization
-	// scopes](https://developers.google.com/workspace/chat/authenticate-authorize#chat-api-scopes):
+	// Supports the following types of
+	// [authentication](https://developers.google.com/workspace/chat/authenticate-authorize):
 	//
-	//   - `https://www.googleapis.com/auth/chat.messages.create`
-	//   - `https://www.googleapis.com/auth/chat.messages`
-	//   - `https://www.googleapis.com/auth/chat.import` (import mode spaces only)
+	// - [App
+	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
+	// with the authorization scope:
+	//     - `https://www.googleapis.com/auth/chat.bot`
+	// - [User
+	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
+	// with one of the following authorization scopes:
+	//     - `https://www.googleapis.com/auth/chat.messages.create`
+	//     - `https://www.googleapis.com/auth/chat.messages`
+	//     - `https://www.googleapis.com/auth/chat.import` (import mode spaces
+	//     only)
+	//
+	// App authentication is only supported for private apps, which are Chat apps
+	// that aren't published publicly to the Google Workspace Marketplace and are
+	// only available to a single Google Workspace organization. Private apps can
+	// only upload attachments to spaces and direct messages that belong to that
+	// organization and don't allow external users.
 	//
 	// You can upload attachments up to 200 MB. Certain file types aren't
 	// supported. For details, see [File types blocked by Google
@@ -375,13 +437,13 @@ type ChatServiceClient interface {
 	// - [App
 	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
 	// with the authorization scope:
-	//   - `https://www.googleapis.com/auth/chat.bot`
+	//     - `https://www.googleapis.com/auth/chat.bot`
 	//
 	// - [User
 	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
 	// with one of the following authorization scopes:
-	//   - `https://www.googleapis.com/auth/chat.spaces.readonly`
-	//   - `https://www.googleapis.com/auth/chat.spaces`
+	//     - `https://www.googleapis.com/auth/chat.spaces.readonly`
+	//     - `https://www.googleapis.com/auth/chat.spaces`
 	//
 	// To list all named spaces by Google Workspace organization, use the
 	// [`spaces.search()`](https://developers.google.com/workspace/chat/api/reference/rest/v1/spaces/search)
@@ -401,16 +463,16 @@ type ChatServiceClient interface {
 	// - [User
 	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
 	// with one of the following authorization scopes:
-	//   - `https://www.googleapis.com/auth/chat.spaces.readonly`
-	//   - `https://www.googleapis.com/auth/chat.spaces`
+	//     - `https://www.googleapis.com/auth/chat.spaces.readonly`
+	//     - `https://www.googleapis.com/auth/chat.spaces`
 	//
 	// - [User
 	// authentication with administrator
 	// privileges](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user#admin-privileges)
 	// and one of the following [authorization
 	// scopes](https://developers.google.com/workspace/chat/authenticate-authorize#chat-api-scopes):
-	//   - `https://www.googleapis.com/auth/chat.admin.spaces.readonly`
-	//   - `https://www.googleapis.com/auth/chat.admin.spaces`
+	//     - `https://www.googleapis.com/auth/chat.admin.spaces.readonly`
+	//     - `https://www.googleapis.com/auth/chat.admin.spaces`
 	SearchSpaces(ctx context.Context, in *SearchSpacesRequest, opts ...grpc.CallOption) (*SearchSpacesResponse, error)
 	// Returns details about a space. For an example, see
 	// [Get details about a
@@ -422,20 +484,20 @@ type ChatServiceClient interface {
 	// - [App
 	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
 	// with one of the following authorization scopes:
-	//   - `https://www.googleapis.com/auth/chat.bot`
-	//   - `https://www.googleapis.com/auth/chat.app.spaces` with [administrator
+	//     - `https://www.googleapis.com/auth/chat.bot`
+	//     - `https://www.googleapis.com/auth/chat.app.spaces` with [administrator
 	//     approval](https://support.google.com/a?p=chat-app-auth)
 	//
 	// - [User
 	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
 	// with one of the following authorization scopes:
-	//   - `https://www.googleapis.com/auth/chat.spaces.readonly`
-	//   - `https://www.googleapis.com/auth/chat.spaces`
-	//   - User authentication grants administrator privileges when an
+	//     - `https://www.googleapis.com/auth/chat.spaces.readonly`
+	//     - `https://www.googleapis.com/auth/chat.spaces`
+	//     - User authentication grants administrator privileges when an
 	//     administrator account authenticates, `use_admin_access` is `true`, and
 	//     one of the following authorization scopes is used:
-	//   - `https://www.googleapis.com/auth/chat.admin.spaces.readonly`
-	//   - `https://www.googleapis.com/auth/chat.admin.spaces`
+	//         - `https://www.googleapis.com/auth/chat.admin.spaces.readonly`
+	//         - `https://www.googleapis.com/auth/chat.admin.spaces`
 	//
 	// App authentication has the following limitations:
 	//
@@ -456,15 +518,15 @@ type ChatServiceClient interface {
 	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
 	// with [administrator approval](https://support.google.com/a?p=chat-app-auth)
 	// and one of the following authorization scopes:
-	//   - `https://www.googleapis.com/auth/chat.app.spaces.create`
-	//   - `https://www.googleapis.com/auth/chat.app.spaces`
+	//     - `https://www.googleapis.com/auth/chat.app.spaces.create`
+	//     - `https://www.googleapis.com/auth/chat.app.spaces`
 	//
 	// - [User
 	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
 	// with one of the following authorization scopes:
-	//   - `https://www.googleapis.com/auth/chat.spaces.create`
-	//   - `https://www.googleapis.com/auth/chat.spaces`
-	//   - `https://www.googleapis.com/auth/chat.import` (import mode spaces
+	//     - `https://www.googleapis.com/auth/chat.spaces.create`
+	//     - `https://www.googleapis.com/auth/chat.spaces`
+	//     - `https://www.googleapis.com/auth/chat.import` (import mode spaces
 	//     only)
 	//
 	// When authenticating as an app, the `space.customer` field must be set in
@@ -481,14 +543,12 @@ type ChatServiceClient interface {
 	//
 	// * **Import mode:** No members are created.
 	// * **All other modes:**  The calling user is added as a member. This is:
+	//     * The app itself when using app authentication.
+	//     * The human user when using user authentication.
 	//
-	//   - The app itself when using app authentication.
-	//
-	//   - The human user when using user authentication.
-	//
-	//     If you receive the error message `ALREADY_EXISTS` when creating
-	//     a space, try a different `displayName`. An existing space within
-	//     the Google Workspace organization might already use this display name.
+	//  If you receive the error message `ALREADY_EXISTS` when creating
+	//  a space, try a different `displayName`. An existing space within
+	//  the Google Workspace organization might already use this display name.
 	CreateSpace(ctx context.Context, in *CreateSpaceRequest, opts ...grpc.CallOption) (*Space, error)
 	// Creates a space and adds specified users to it. The calling user is
 	// automatically added to the space, and shouldn't be specified as a
@@ -563,18 +623,18 @@ type ChatServiceClient interface {
 	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
 	// with [administrator approval](https://support.google.com/a?p=chat-app-auth)
 	// and one of the following authorization scopes:
-	//   - `https://www.googleapis.com/auth/chat.app.spaces`
+	//     - `https://www.googleapis.com/auth/chat.app.spaces`
 	//
 	// - [User
 	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
 	// with one of the following authorization scopes:
-	//   - `https://www.googleapis.com/auth/chat.spaces`
-	//   - `https://www.googleapis.com/auth/chat.import` (import mode spaces
+	//     - `https://www.googleapis.com/auth/chat.spaces`
+	//     - `https://www.googleapis.com/auth/chat.import` (import mode spaces
 	//     only)
-	//   - User authentication grants administrator privileges when an
+	//     - User authentication grants administrator privileges when an
 	//     administrator account authenticates, `use_admin_access` is `true`, and
 	//     the following authorization scopes is used:
-	//   - `https://www.googleapis.com/auth/chat.admin.spaces`
+	//         - `https://www.googleapis.com/auth/chat.admin.spaces`
 	//
 	// App authentication has the following limitations:
 	//
@@ -597,19 +657,19 @@ type ChatServiceClient interface {
 	// with [administrator
 	// approval](https://support.google.com/a?p=chat-app-auth) and the
 	// authorization scope:
-	//   - `https://www.googleapis.com/auth/chat.app.delete` (only in
+	//     - `https://www.googleapis.com/auth/chat.app.delete` (only in
 	//     spaces the app created)
 	//
 	// - [User
 	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
 	// with one of the following authorization scopes:
-	//   - `https://www.googleapis.com/auth/chat.delete`
-	//   - `https://www.googleapis.com/auth/chat.import` (import mode spaces
+	//     - `https://www.googleapis.com/auth/chat.delete`
+	//     - `https://www.googleapis.com/auth/chat.import` (import mode spaces
 	//     only)
-	//   - User authentication grants administrator privileges when an
+	//     - User authentication grants administrator privileges when an
 	//     administrator account authenticates, `use_admin_access` is `true`, and
 	//     the following authorization scope is used:
-	//   - `https://www.googleapis.com/auth/chat.admin.delete`
+	//         - `https://www.googleapis.com/auth/chat.admin.delete`
 	DeleteSpace(ctx context.Context, in *DeleteSpaceRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	// Completes the
 	// [import process](https://developers.google.com/workspace/chat/import-data)
@@ -647,13 +707,13 @@ type ChatServiceClient interface {
 	// - [App
 	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
 	// with the authorization scope:
-	//   - `https://www.googleapis.com/auth/chat.bot`
+	//     - `https://www.googleapis.com/auth/chat.bot`
 	//
 	// - [User
 	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
 	// with one of the following authorization scopes:
-	//   - `https://www.googleapis.com/auth/chat.spaces.readonly`
-	//   - `https://www.googleapis.com/auth/chat.spaces`
+	//     - `https://www.googleapis.com/auth/chat.spaces.readonly`
+	//     - `https://www.googleapis.com/auth/chat.spaces`
 	FindDirectMessage(ctx context.Context, in *FindDirectMessageRequest, opts ...grpc.CallOption) (*Space, error)
 	// Returns all spaces with `spaceType == GROUP_CHAT`, whose
 	// human memberships contain exactly the calling user, and the users specified
@@ -690,20 +750,20 @@ type ChatServiceClient interface {
 	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
 	// with [administrator approval](https://support.google.com/a?p=chat-app-auth)
 	// and the authorization scope:
-	//   - `https://www.googleapis.com/auth/chat.app.memberships`
+	//     - `https://www.googleapis.com/auth/chat.app.memberships`
 	//
 	// - [User
 	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
 	// with one of the following authorization scopes:
-	//   - `https://www.googleapis.com/auth/chat.memberships`
-	//   - `https://www.googleapis.com/auth/chat.memberships.app` (to add the
+	//     - `https://www.googleapis.com/auth/chat.memberships`
+	//     - `https://www.googleapis.com/auth/chat.memberships.app` (to add the
 	//     calling app to the space)
-	//   - `https://www.googleapis.com/auth/chat.import` (import mode spaces
+	//     - `https://www.googleapis.com/auth/chat.import` (import mode spaces
 	//     only)
-	//   - User authentication grants administrator privileges when an
+	//     - User authentication grants administrator privileges when an
 	//     administrator account authenticates, `use_admin_access` is `true`, and
 	//     the following authorization scope is used:
-	//   - `https://www.googleapis.com/auth/chat.admin.memberships`
+	//         - `https://www.googleapis.com/auth/chat.admin.memberships`
 	//
 	// App authentication is not supported for the following use cases:
 	//
@@ -732,19 +792,19 @@ type ChatServiceClient interface {
 	// with [administrator
 	// approval](https://support.google.com/a?p=chat-app-auth) and the
 	// authorization scope:
-	//   - `https://www.googleapis.com/auth/chat.app.memberships` (only in
+	//     - `https://www.googleapis.com/auth/chat.app.memberships` (only in
 	//     spaces the app created)
 	//
 	// - [User
 	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
 	// with one of the following authorization scopes:
-	//   - `https://www.googleapis.com/auth/chat.memberships`
-	//   - `https://www.googleapis.com/auth/chat.import` (import mode spaces
+	//     - `https://www.googleapis.com/auth/chat.memberships`
+	//     - `https://www.googleapis.com/auth/chat.import` (import mode spaces
 	//     only)
-	//   - User authentication grants administrator privileges when an
+	//     - User authentication grants administrator privileges when an
 	//     administrator account authenticates, `use_admin_access` is `true`, and
 	//     the following authorization scope is used:
-	//   - `https://www.googleapis.com/auth/chat.admin.memberships`
+	//         - `https://www.googleapis.com/auth/chat.admin.memberships`
 	UpdateMembership(ctx context.Context, in *UpdateMembershipRequest, opts ...grpc.CallOption) (*Membership, error)
 	// Deletes a membership. For an example, see
 	// [Remove a user or a Google Chat app from a
@@ -757,20 +817,20 @@ type ChatServiceClient interface {
 	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
 	// with [administrator approval](https://support.google.com/a?p=chat-app-auth)
 	// and the authorization scope:
-	//   - `https://www.googleapis.com/auth/chat.app.memberships`
+	//     - `https://www.googleapis.com/auth/chat.app.memberships`
 	//
 	// - [User
 	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
 	// with one of the following authorization scopes:
-	//   - `https://www.googleapis.com/auth/chat.memberships`
-	//   - `https://www.googleapis.com/auth/chat.memberships.app` (to remove
+	//     - `https://www.googleapis.com/auth/chat.memberships`
+	//     - `https://www.googleapis.com/auth/chat.memberships.app` (to remove
 	//     the calling app from the space)
-	//   - `https://www.googleapis.com/auth/chat.import` (import mode spaces
+	//     - `https://www.googleapis.com/auth/chat.import` (import mode spaces
 	//     only)
-	//   - User authentication grants administrator privileges when an
+	//     - User authentication grants administrator privileges when an
 	//     administrator account authenticates, `use_admin_access` is `true`, and
 	//     the following authorization scope is used:
-	//   - `https://www.googleapis.com/auth/chat.admin.memberships`
+	//         - `https://www.googleapis.com/auth/chat.admin.memberships`
 	//
 	// App authentication is not supported for the following use cases:
 	//
@@ -951,6 +1011,17 @@ type ChatServiceClient interface {
 	//
 	//   - `https://www.googleapis.com/auth/chat.users.readstate`
 	UpdateSpaceReadState(ctx context.Context, in *UpdateSpaceReadStateRequest, opts ...grpc.CallOption) (*SpaceReadState, error)
+	// Updates a user's read state within a thread, used to identify read and
+	// unread messages. For an example, see [Update a user's thread read
+	// state](https://developers.google.com/workspace/chat/update-thread-read-state).
+	//
+	// Requires [user
+	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
+	// with the [authorization
+	// scope](https://developers.google.com/workspace/chat/authenticate-authorize#chat-api-scopes):
+	//
+	//   - `https://www.googleapis.com/auth/chat.users.readstate`
+	UpdateThreadReadState(ctx context.Context, in *UpdateThreadReadStateRequest, opts ...grpc.CallOption) (*ThreadReadState, error)
 	// Returns details about a user's read state within a thread, used to identify
 	// read and unread messages. For an example, see [Get details about a user's
 	// thread read
@@ -964,6 +1035,45 @@ type ChatServiceClient interface {
 	//   - `https://www.googleapis.com/auth/chat.users.readstate.readonly`
 	//   - `https://www.googleapis.com/auth/chat.users.readstate`
 	GetThreadReadState(ctx context.Context, in *GetThreadReadStateRequest, opts ...grpc.CallOption) (*ThreadReadState, error)
+	// Gets details about a thread in a 1:1 App DM space.
+	//
+	// Supports the following types of
+	// [authentication](https://developers.google.com/workspace/chat/authenticate-authorize):
+	//
+	// - [App
+	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
+	// with the authorization scope:
+	//     - `https://www.googleapis.com/auth/chat.bot`
+	//
+	// Only supported in 1:1 App DM spaces. Calls in other space types or using
+	// user authentication will return an error.
+	GetThread(ctx context.Context, in *GetThreadRequest, opts ...grpc.CallOption) (*Thread, error)
+	// Updates a thread in a 1:1 App DM space.
+	//
+	// Supports the following types of
+	// [authentication](https://developers.google.com/workspace/chat/authenticate-authorize):
+	//
+	// - [App
+	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
+	// with the authorization scope:
+	//     - `https://www.googleapis.com/auth/chat.bot`
+	//
+	// Only supported in 1:1 App DM spaces. Calls in other space types or using
+	// user authentication will return an error.
+	UpdateThread(ctx context.Context, in *UpdateThreadRequest, opts ...grpc.CallOption) (*Thread, error)
+	// Lists threads in a 1:1 App DM space.
+	//
+	// Supports the following types of
+	// [authentication](https://developers.google.com/workspace/chat/authenticate-authorize):
+	//
+	// - [App
+	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
+	// with the authorization scope:
+	//     - `https://www.googleapis.com/auth/chat.bot`
+	//
+	// Only supported in 1:1 App DM spaces. Calls in other space types or using
+	// user authentication will return an error.
+	ListThreads(ctx context.Context, in *ListThreadsRequest, opts ...grpc.CallOption) (*ListThreadsResponse, error)
 	// Returns availability information for a human user in Google Chat. For
 	// example, this can be used to check if a user is online or away, or to
 	// retrieve their custom status message.
@@ -1057,23 +1167,23 @@ type ChatServiceClient interface {
 	// with [administrator
 	// approval](https://support.google.com/a?p=chat-app-auth)
 	// with one of the following authorization scopes:
-	//   - `https://www.googleapis.com/auth/chat.app.spaces`
-	//   - `https://www.googleapis.com/auth/chat.app.spaces.readonly`
-	//   - `https://www.googleapis.com/auth/chat.app.messages.readonly`
-	//   - `https://www.googleapis.com/auth/chat.app.memberships`
-	//   - `https://www.googleapis.com/auth/chat.app.memberships.readonly`
+	//     - `https://www.googleapis.com/auth/chat.app.spaces`
+	//     - `https://www.googleapis.com/auth/chat.app.spaces.readonly`
+	//     - `https://www.googleapis.com/auth/chat.app.messages.readonly`
+	//     - `https://www.googleapis.com/auth/chat.app.memberships`
+	//     - `https://www.googleapis.com/auth/chat.app.memberships.readonly`
 	//
 	// - [User
 	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
 	// with one of the following authorization scopes:
-	//   - `https://www.googleapis.com/auth/chat.spaces.readonly`
-	//   - `https://www.googleapis.com/auth/chat.spaces`
-	//   - `https://www.googleapis.com/auth/chat.messages.readonly`
-	//   - `https://www.googleapis.com/auth/chat.messages`
-	//   - `https://www.googleapis.com/auth/chat.messages.reactions.readonly`
-	//   - `https://www.googleapis.com/auth/chat.messages.reactions`
-	//   - `https://www.googleapis.com/auth/chat.memberships.readonly`
-	//   - `https://www.googleapis.com/auth/chat.memberships`
+	//     - `https://www.googleapis.com/auth/chat.spaces.readonly`
+	//     - `https://www.googleapis.com/auth/chat.spaces`
+	//     - `https://www.googleapis.com/auth/chat.messages.readonly`
+	//     - `https://www.googleapis.com/auth/chat.messages`
+	//     - `https://www.googleapis.com/auth/chat.messages.reactions.readonly`
+	//     - `https://www.googleapis.com/auth/chat.messages.reactions`
+	//     - `https://www.googleapis.com/auth/chat.memberships.readonly`
+	//     - `https://www.googleapis.com/auth/chat.memberships`
 	//
 	// To get an event, the authenticated caller must be a member of the space.
 	//
@@ -1101,23 +1211,23 @@ type ChatServiceClient interface {
 	// with [administrator
 	// approval](https://support.google.com/a?p=chat-app-auth)
 	// with one of the following authorization scopes:
-	//   - `https://www.googleapis.com/auth/chat.app.spaces`
-	//   - `https://www.googleapis.com/auth/chat.app.spaces.readonly`
-	//   - `https://www.googleapis.com/auth/chat.app.messages.readonly`
-	//   - `https://www.googleapis.com/auth/chat.app.memberships`
-	//   - `https://www.googleapis.com/auth/chat.app.memberships.readonly`
+	//     - `https://www.googleapis.com/auth/chat.app.spaces`
+	//     - `https://www.googleapis.com/auth/chat.app.spaces.readonly`
+	//     - `https://www.googleapis.com/auth/chat.app.messages.readonly`
+	//     - `https://www.googleapis.com/auth/chat.app.memberships`
+	//     - `https://www.googleapis.com/auth/chat.app.memberships.readonly`
 	//
 	// - [User
 	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
 	// with one of the following authorization scopes:
-	//   - `https://www.googleapis.com/auth/chat.spaces.readonly`
-	//   - `https://www.googleapis.com/auth/chat.spaces`
-	//   - `https://www.googleapis.com/auth/chat.messages.readonly`
-	//   - `https://www.googleapis.com/auth/chat.messages`
-	//   - `https://www.googleapis.com/auth/chat.messages.reactions.readonly`
-	//   - `https://www.googleapis.com/auth/chat.messages.reactions`
-	//   - `https://www.googleapis.com/auth/chat.memberships.readonly`
-	//   - `https://www.googleapis.com/auth/chat.memberships`
+	//     - `https://www.googleapis.com/auth/chat.spaces.readonly`
+	//     - `https://www.googleapis.com/auth/chat.spaces`
+	//     - `https://www.googleapis.com/auth/chat.messages.readonly`
+	//     - `https://www.googleapis.com/auth/chat.messages`
+	//     - `https://www.googleapis.com/auth/chat.messages.reactions.readonly`
+	//     - `https://www.googleapis.com/auth/chat.messages.reactions`
+	//     - `https://www.googleapis.com/auth/chat.memberships.readonly`
+	//     - `https://www.googleapis.com/auth/chat.memberships`
 	//
 	// To list events, the authenticated caller must be a member of the space.
 	//
@@ -1323,6 +1433,51 @@ func (c *chatServiceClient) DeleteMessage(ctx context.Context, in *DeleteMessage
 func (c *chatServiceClient) SearchMessages(ctx context.Context, in *SearchMessagesRequest, opts ...grpc.CallOption) (*SearchMessagesResponse, error) {
 	out := new(SearchMessagesResponse)
 	err := c.cc.Invoke(ctx, ChatService_SearchMessages_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *chatServiceClient) CreateStreamMessage(ctx context.Context, in *CreateStreamMessageRequest, opts ...grpc.CallOption) (*StreamMessage, error) {
+	out := new(StreamMessage)
+	err := c.cc.Invoke(ctx, ChatService_CreateStreamMessage_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *chatServiceClient) AppendStreamMessageContent(ctx context.Context, in *AppendStreamMessageContentRequest, opts ...grpc.CallOption) (*StreamMessage, error) {
+	out := new(StreamMessage)
+	err := c.cc.Invoke(ctx, ChatService_AppendStreamMessageContent_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *chatServiceClient) UpdateStreamMessage(ctx context.Context, in *UpdateStreamMessageRequest, opts ...grpc.CallOption) (*StreamMessage, error) {
+	out := new(StreamMessage)
+	err := c.cc.Invoke(ctx, ChatService_UpdateStreamMessage_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *chatServiceClient) CommitStreamMessage(ctx context.Context, in *CommitStreamMessageRequest, opts ...grpc.CallOption) (*CommitStreamMessageResponse, error) {
+	out := new(CommitStreamMessageResponse)
+	err := c.cc.Invoke(ctx, ChatService_CommitStreamMessage_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *chatServiceClient) DeleteStreamMessage(ctx context.Context, in *DeleteStreamMessageRequest, opts ...grpc.CallOption) (*emptypb.Empty, error) {
+	out := new(emptypb.Empty)
+	err := c.cc.Invoke(ctx, ChatService_DeleteStreamMessage_FullMethodName, in, out, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -1572,9 +1727,45 @@ func (c *chatServiceClient) UpdateSpaceReadState(ctx context.Context, in *Update
 	return out, nil
 }
 
+func (c *chatServiceClient) UpdateThreadReadState(ctx context.Context, in *UpdateThreadReadStateRequest, opts ...grpc.CallOption) (*ThreadReadState, error) {
+	out := new(ThreadReadState)
+	err := c.cc.Invoke(ctx, ChatService_UpdateThreadReadState_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *chatServiceClient) GetThreadReadState(ctx context.Context, in *GetThreadReadStateRequest, opts ...grpc.CallOption) (*ThreadReadState, error) {
 	out := new(ThreadReadState)
 	err := c.cc.Invoke(ctx, ChatService_GetThreadReadState_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *chatServiceClient) GetThread(ctx context.Context, in *GetThreadRequest, opts ...grpc.CallOption) (*Thread, error) {
+	out := new(Thread)
+	err := c.cc.Invoke(ctx, ChatService_GetThread_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *chatServiceClient) UpdateThread(ctx context.Context, in *UpdateThreadRequest, opts ...grpc.CallOption) (*Thread, error) {
+	out := new(Thread)
+	err := c.cc.Invoke(ctx, ChatService_UpdateThread_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *chatServiceClient) ListThreads(ctx context.Context, in *ListThreadsRequest, opts ...grpc.CallOption) (*ListThreadsResponse, error) {
+	out := new(ListThreadsResponse)
+	err := c.cc.Invoke(ctx, ChatService_ListThreads_FullMethodName, in, out, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -1747,14 +1938,13 @@ type ChatServiceServer interface {
 	// - [App
 	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
 	// with the authorization scope:
-	//   - `https://www.googleapis.com/auth/chat.bot`
-	//
+	//     - `https://www.googleapis.com/auth/chat.bot`
 	// - [User
 	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
 	// with one of the following authorization scopes:
-	//   - `https://www.googleapis.com/auth/chat.messages.create`
-	//   - `https://www.googleapis.com/auth/chat.messages`
-	//   - `https://www.googleapis.com/auth/chat.import` (import mode spaces
+	//     - `https://www.googleapis.com/auth/chat.messages.create`
+	//     - `https://www.googleapis.com/auth/chat.messages`
+	//     - `https://www.googleapis.com/auth/chat.import` (import mode spaces
 	//     only)
 	//
 	// Chat attributes the message sender differently depending on the type of
@@ -1801,16 +1991,16 @@ type ChatServiceServer interface {
 	// with [administrator
 	// approval](https://support.google.com/a?p=chat-app-auth)
 	// with the authorization scope:
-	//   - `https://www.googleapis.com/auth/chat.app.messages.readonly`. When
+	//     - `https://www.googleapis.com/auth/chat.app.messages.readonly`. When
 	//     using this authentication scope, this method only returns public
 	//     messages in a space. It doesn't include private messages.
 	//
 	// - [User
 	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
 	// with one of the following authorization scopes:
-	//   - `https://www.googleapis.com/auth/chat.messages.readonly`
-	//   - `https://www.googleapis.com/auth/chat.messages`
-	//   - `https://www.googleapis.com/auth/chat.import` (import mode spaces
+	//     - `https://www.googleapis.com/auth/chat.messages.readonly`
+	//     - `https://www.googleapis.com/auth/chat.messages`
+	//     - `https://www.googleapis.com/auth/chat.import` (import mode spaces
 	//     only)
 	ListMessages(context.Context, *ListMessagesRequest) (*ListMessagesResponse, error)
 	// Lists memberships in a space. For an example, see [List users and Google
@@ -1831,22 +2021,22 @@ type ChatServiceServer interface {
 	// - [App
 	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
 	// with one of the following authorization scopes:
-	//   - `https://www.googleapis.com/auth/chat.bot`
-	//   - `https://www.googleapis.com/auth/chat.app.memberships` (requires
+	//     - `https://www.googleapis.com/auth/chat.bot`
+	//     - `https://www.googleapis.com/auth/chat.app.memberships` (requires
 	//     [administrator approval](https://support.google.com/a?p=chat-app-auth))
 	//
 	// - [User
 	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
 	// with one of the following authorization scopes:
-	//   - `https://www.googleapis.com/auth/chat.memberships.readonly`
-	//   - `https://www.googleapis.com/auth/chat.memberships`
-	//   - `https://www.googleapis.com/auth/chat.import` (import mode spaces
+	//     - `https://www.googleapis.com/auth/chat.memberships.readonly`
+	//     - `https://www.googleapis.com/auth/chat.memberships`
+	//     - `https://www.googleapis.com/auth/chat.import` (import mode spaces
 	//     only)
-	//   - User authentication grants administrator privileges when an
+	//     - User authentication grants administrator privileges when an
 	//     administrator account authenticates, `use_admin_access` is `true`, and
 	//     one of the following authorization scopes is used:
-	//   - `https://www.googleapis.com/auth/chat.admin.memberships.readonly`
-	//   - `https://www.googleapis.com/auth/chat.admin.memberships`
+	//         - `https://www.googleapis.com/auth/chat.admin.memberships.readonly`
+	//         - `https://www.googleapis.com/auth/chat.admin.memberships`
 	ListMemberships(context.Context, *ListMembershipsRequest) (*ListMembershipsResponse, error)
 	// Returns details about a membership. For an example, see
 	// [Get details about a user's or Google Chat app's
@@ -1858,20 +2048,20 @@ type ChatServiceServer interface {
 	// - [App
 	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
 	// with one of the following authorization scopes:
-	//   - `https://www.googleapis.com/auth/chat.bot`
-	//   - `https://www.googleapis.com/auth/chat.app.memberships` (requires
+	//     - `https://www.googleapis.com/auth/chat.bot`
+	//     - `https://www.googleapis.com/auth/chat.app.memberships` (requires
 	//     [administrator approval](https://support.google.com/a?p=chat-app-auth))
 	//
 	// - [User
 	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
 	// with one of the following authorization scopes:
-	//   - `https://www.googleapis.com/auth/chat.memberships.readonly`
-	//   - `https://www.googleapis.com/auth/chat.memberships`
-	//   - User authentication grants administrator privileges when an
+	//     - `https://www.googleapis.com/auth/chat.memberships.readonly`
+	//     - `https://www.googleapis.com/auth/chat.memberships`
+	//     - User authentication grants administrator privileges when an
 	//     administrator account authenticates, `use_admin_access` is `true`, and
 	//     one of the following authorization scopes is used:
-	//   - `https://www.googleapis.com/auth/chat.admin.memberships.readonly`
-	//   - `https://www.googleapis.com/auth/chat.admin.memberships`
+	//         - `https://www.googleapis.com/auth/chat.admin.memberships.readonly`
+	//         - `https://www.googleapis.com/auth/chat.admin.memberships`
 	GetMembership(context.Context, *GetMembershipRequest) (*Membership, error)
 	// Returns details about a message.
 	// For an example, see [Get details about a
@@ -1883,12 +2073,12 @@ type ChatServiceServer interface {
 	// - [App
 	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
 	// with one of the following authorization scopes:
-	//   - `https://www.googleapis.com/auth/chat.bot`: When using this
+	//     - `https://www.googleapis.com/auth/chat.bot`: When using this
 	//     authorization scope, this method returns details about a message the
 	//     Chat app has access to, like direct messages and [slash
 	//     commands](https://developers.google.com/workspace/chat/slash-commands)
 	//     that invoke the Chat app.
-	//   - `https://www.googleapis.com/auth/chat.app.messages.readonly`
+	//     - `https://www.googleapis.com/auth/chat.app.messages.readonly`
 	//     with [administrator
 	//     approval](https://support.google.com/a?p=chat-app-auth).
 	//     When using this authentication scope,
@@ -1897,8 +2087,8 @@ type ChatServiceServer interface {
 	// - [User
 	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
 	// with one of the following authorization scopes:
-	//   - `https://www.googleapis.com/auth/chat.messages.readonly`
-	//   - `https://www.googleapis.com/auth/chat.messages`
+	//     - `https://www.googleapis.com/auth/chat.messages.readonly`
+	//     - `https://www.googleapis.com/auth/chat.messages`
 	//
 	// Note: Might return a message from a blocked member or space.
 	GetMessage(context.Context, *GetMessageRequest) (*Message, error)
@@ -1915,13 +2105,13 @@ type ChatServiceServer interface {
 	// - [App
 	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
 	// with the authorization scope:
-	//   - `https://www.googleapis.com/auth/chat.bot`
+	//     - `https://www.googleapis.com/auth/chat.bot`
 	//
 	// - [User
 	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
 	// with one of the following authorization scopes:
-	//   - `https://www.googleapis.com/auth/chat.messages`
-	//   - `https://www.googleapis.com/auth/chat.import` (import mode spaces
+	//     - `https://www.googleapis.com/auth/chat.messages`
+	//     - `https://www.googleapis.com/auth/chat.import` (import mode spaces
 	//     only)
 	//
 	// When using app authentication, requests can only update messages
@@ -1937,13 +2127,13 @@ type ChatServiceServer interface {
 	// - [App
 	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
 	// with the authorization scope:
-	//   - `https://www.googleapis.com/auth/chat.bot`
+	//     - `https://www.googleapis.com/auth/chat.bot`
 	//
 	// - [User
 	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
 	// with one of the following authorization scopes:
-	//   - `https://www.googleapis.com/auth/chat.messages`
-	//   - `https://www.googleapis.com/auth/chat.import` (import mode spaces
+	//     - `https://www.googleapis.com/auth/chat.messages`
+	//     - `https://www.googleapis.com/auth/chat.import` (import mode spaces
 	//     only)
 	//
 	// When using app authentication, requests can only delete messages
@@ -1977,6 +2167,48 @@ type ChatServiceServer interface {
 	//   - `https://www.googleapis.com/auth/chat.messages.readonly`
 	//   - `https://www.googleapis.com/auth/chat.messages`
 	SearchMessages(context.Context, *SearchMessagesRequest) (*SearchMessagesResponse, error)
+	// Initiates a new stream message in a Google Chat space.
+	//
+	// Requires [app
+	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
+	// with the authorization scope:
+	//
+	//   - `https://www.googleapis.com/auth/chat.bot`
+	CreateStreamMessage(context.Context, *CreateStreamMessageRequest) (*StreamMessage, error)
+	// Appends content chunks to an existing stream message in a Google Chat
+	// space.
+	//
+	// Requires [app
+	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
+	// with the authorization scope:
+	//
+	//   - `https://www.googleapis.com/auth/chat.bot`
+	AppendStreamMessageContent(context.Context, *AppendStreamMessageContentRequest) (*StreamMessage, error)
+	// Updates fields in an active stream message in a Google Chat space.
+	//
+	// Requires [app
+	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
+	// with the authorization scope:
+	//
+	//   - `https://www.googleapis.com/auth/chat.bot`
+	UpdateStreamMessage(context.Context, *UpdateStreamMessageRequest) (*StreamMessage, error)
+	// Commits an active stream message into a finalized message in a Google Chat
+	// space.
+	//
+	// Requires [app
+	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
+	// with the authorization scope:
+	//
+	//   - `https://www.googleapis.com/auth/chat.bot`
+	CommitStreamMessage(context.Context, *CommitStreamMessageRequest) (*CommitStreamMessageResponse, error)
+	// Deletes an active stream message in a Google Chat space.
+	//
+	// Requires [app
+	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
+	// with the authorization scope:
+	//
+	//   - `https://www.googleapis.com/auth/chat.bot`
+	DeleteStreamMessage(context.Context, *DeleteStreamMessageRequest) (*emptypb.Empty, error)
 	// Gets the metadata of a message attachment. The attachment data is fetched
 	// using the [media
 	// API](https://developers.google.com/workspace/chat/api/reference/rest/v1/media/download).
@@ -1995,14 +2227,26 @@ type ChatServiceServer interface {
 	// [Upload media as a file
 	// attachment](https://developers.google.com/workspace/chat/upload-media-attachments).
 	//
-	// Requires user
-	// [authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
-	// with one of the following [authorization
-	// scopes](https://developers.google.com/workspace/chat/authenticate-authorize#chat-api-scopes):
+	// Supports the following types of
+	// [authentication](https://developers.google.com/workspace/chat/authenticate-authorize):
 	//
-	//   - `https://www.googleapis.com/auth/chat.messages.create`
-	//   - `https://www.googleapis.com/auth/chat.messages`
-	//   - `https://www.googleapis.com/auth/chat.import` (import mode spaces only)
+	// - [App
+	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
+	// with the authorization scope:
+	//     - `https://www.googleapis.com/auth/chat.bot`
+	// - [User
+	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
+	// with one of the following authorization scopes:
+	//     - `https://www.googleapis.com/auth/chat.messages.create`
+	//     - `https://www.googleapis.com/auth/chat.messages`
+	//     - `https://www.googleapis.com/auth/chat.import` (import mode spaces
+	//     only)
+	//
+	// App authentication is only supported for private apps, which are Chat apps
+	// that aren't published publicly to the Google Workspace Marketplace and are
+	// only available to a single Google Workspace organization. Private apps can
+	// only upload attachments to spaces and direct messages that belong to that
+	// organization and don't allow external users.
 	//
 	// You can upload attachments up to 200 MB. Certain file types aren't
 	// supported. For details, see [File types blocked by Google
@@ -2019,13 +2263,13 @@ type ChatServiceServer interface {
 	// - [App
 	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
 	// with the authorization scope:
-	//   - `https://www.googleapis.com/auth/chat.bot`
+	//     - `https://www.googleapis.com/auth/chat.bot`
 	//
 	// - [User
 	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
 	// with one of the following authorization scopes:
-	//   - `https://www.googleapis.com/auth/chat.spaces.readonly`
-	//   - `https://www.googleapis.com/auth/chat.spaces`
+	//     - `https://www.googleapis.com/auth/chat.spaces.readonly`
+	//     - `https://www.googleapis.com/auth/chat.spaces`
 	//
 	// To list all named spaces by Google Workspace organization, use the
 	// [`spaces.search()`](https://developers.google.com/workspace/chat/api/reference/rest/v1/spaces/search)
@@ -2045,16 +2289,16 @@ type ChatServiceServer interface {
 	// - [User
 	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
 	// with one of the following authorization scopes:
-	//   - `https://www.googleapis.com/auth/chat.spaces.readonly`
-	//   - `https://www.googleapis.com/auth/chat.spaces`
+	//     - `https://www.googleapis.com/auth/chat.spaces.readonly`
+	//     - `https://www.googleapis.com/auth/chat.spaces`
 	//
 	// - [User
 	// authentication with administrator
 	// privileges](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user#admin-privileges)
 	// and one of the following [authorization
 	// scopes](https://developers.google.com/workspace/chat/authenticate-authorize#chat-api-scopes):
-	//   - `https://www.googleapis.com/auth/chat.admin.spaces.readonly`
-	//   - `https://www.googleapis.com/auth/chat.admin.spaces`
+	//     - `https://www.googleapis.com/auth/chat.admin.spaces.readonly`
+	//     - `https://www.googleapis.com/auth/chat.admin.spaces`
 	SearchSpaces(context.Context, *SearchSpacesRequest) (*SearchSpacesResponse, error)
 	// Returns details about a space. For an example, see
 	// [Get details about a
@@ -2066,20 +2310,20 @@ type ChatServiceServer interface {
 	// - [App
 	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
 	// with one of the following authorization scopes:
-	//   - `https://www.googleapis.com/auth/chat.bot`
-	//   - `https://www.googleapis.com/auth/chat.app.spaces` with [administrator
+	//     - `https://www.googleapis.com/auth/chat.bot`
+	//     - `https://www.googleapis.com/auth/chat.app.spaces` with [administrator
 	//     approval](https://support.google.com/a?p=chat-app-auth)
 	//
 	// - [User
 	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
 	// with one of the following authorization scopes:
-	//   - `https://www.googleapis.com/auth/chat.spaces.readonly`
-	//   - `https://www.googleapis.com/auth/chat.spaces`
-	//   - User authentication grants administrator privileges when an
+	//     - `https://www.googleapis.com/auth/chat.spaces.readonly`
+	//     - `https://www.googleapis.com/auth/chat.spaces`
+	//     - User authentication grants administrator privileges when an
 	//     administrator account authenticates, `use_admin_access` is `true`, and
 	//     one of the following authorization scopes is used:
-	//   - `https://www.googleapis.com/auth/chat.admin.spaces.readonly`
-	//   - `https://www.googleapis.com/auth/chat.admin.spaces`
+	//         - `https://www.googleapis.com/auth/chat.admin.spaces.readonly`
+	//         - `https://www.googleapis.com/auth/chat.admin.spaces`
 	//
 	// App authentication has the following limitations:
 	//
@@ -2100,15 +2344,15 @@ type ChatServiceServer interface {
 	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
 	// with [administrator approval](https://support.google.com/a?p=chat-app-auth)
 	// and one of the following authorization scopes:
-	//   - `https://www.googleapis.com/auth/chat.app.spaces.create`
-	//   - `https://www.googleapis.com/auth/chat.app.spaces`
+	//     - `https://www.googleapis.com/auth/chat.app.spaces.create`
+	//     - `https://www.googleapis.com/auth/chat.app.spaces`
 	//
 	// - [User
 	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
 	// with one of the following authorization scopes:
-	//   - `https://www.googleapis.com/auth/chat.spaces.create`
-	//   - `https://www.googleapis.com/auth/chat.spaces`
-	//   - `https://www.googleapis.com/auth/chat.import` (import mode spaces
+	//     - `https://www.googleapis.com/auth/chat.spaces.create`
+	//     - `https://www.googleapis.com/auth/chat.spaces`
+	//     - `https://www.googleapis.com/auth/chat.import` (import mode spaces
 	//     only)
 	//
 	// When authenticating as an app, the `space.customer` field must be set in
@@ -2125,14 +2369,12 @@ type ChatServiceServer interface {
 	//
 	// * **Import mode:** No members are created.
 	// * **All other modes:**  The calling user is added as a member. This is:
+	//     * The app itself when using app authentication.
+	//     * The human user when using user authentication.
 	//
-	//   - The app itself when using app authentication.
-	//
-	//   - The human user when using user authentication.
-	//
-	//     If you receive the error message `ALREADY_EXISTS` when creating
-	//     a space, try a different `displayName`. An existing space within
-	//     the Google Workspace organization might already use this display name.
+	//  If you receive the error message `ALREADY_EXISTS` when creating
+	//  a space, try a different `displayName`. An existing space within
+	//  the Google Workspace organization might already use this display name.
 	CreateSpace(context.Context, *CreateSpaceRequest) (*Space, error)
 	// Creates a space and adds specified users to it. The calling user is
 	// automatically added to the space, and shouldn't be specified as a
@@ -2207,18 +2449,18 @@ type ChatServiceServer interface {
 	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
 	// with [administrator approval](https://support.google.com/a?p=chat-app-auth)
 	// and one of the following authorization scopes:
-	//   - `https://www.googleapis.com/auth/chat.app.spaces`
+	//     - `https://www.googleapis.com/auth/chat.app.spaces`
 	//
 	// - [User
 	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
 	// with one of the following authorization scopes:
-	//   - `https://www.googleapis.com/auth/chat.spaces`
-	//   - `https://www.googleapis.com/auth/chat.import` (import mode spaces
+	//     - `https://www.googleapis.com/auth/chat.spaces`
+	//     - `https://www.googleapis.com/auth/chat.import` (import mode spaces
 	//     only)
-	//   - User authentication grants administrator privileges when an
+	//     - User authentication grants administrator privileges when an
 	//     administrator account authenticates, `use_admin_access` is `true`, and
 	//     the following authorization scopes is used:
-	//   - `https://www.googleapis.com/auth/chat.admin.spaces`
+	//         - `https://www.googleapis.com/auth/chat.admin.spaces`
 	//
 	// App authentication has the following limitations:
 	//
@@ -2241,19 +2483,19 @@ type ChatServiceServer interface {
 	// with [administrator
 	// approval](https://support.google.com/a?p=chat-app-auth) and the
 	// authorization scope:
-	//   - `https://www.googleapis.com/auth/chat.app.delete` (only in
+	//     - `https://www.googleapis.com/auth/chat.app.delete` (only in
 	//     spaces the app created)
 	//
 	// - [User
 	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
 	// with one of the following authorization scopes:
-	//   - `https://www.googleapis.com/auth/chat.delete`
-	//   - `https://www.googleapis.com/auth/chat.import` (import mode spaces
+	//     - `https://www.googleapis.com/auth/chat.delete`
+	//     - `https://www.googleapis.com/auth/chat.import` (import mode spaces
 	//     only)
-	//   - User authentication grants administrator privileges when an
+	//     - User authentication grants administrator privileges when an
 	//     administrator account authenticates, `use_admin_access` is `true`, and
 	//     the following authorization scope is used:
-	//   - `https://www.googleapis.com/auth/chat.admin.delete`
+	//         - `https://www.googleapis.com/auth/chat.admin.delete`
 	DeleteSpace(context.Context, *DeleteSpaceRequest) (*emptypb.Empty, error)
 	// Completes the
 	// [import process](https://developers.google.com/workspace/chat/import-data)
@@ -2291,13 +2533,13 @@ type ChatServiceServer interface {
 	// - [App
 	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
 	// with the authorization scope:
-	//   - `https://www.googleapis.com/auth/chat.bot`
+	//     - `https://www.googleapis.com/auth/chat.bot`
 	//
 	// - [User
 	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
 	// with one of the following authorization scopes:
-	//   - `https://www.googleapis.com/auth/chat.spaces.readonly`
-	//   - `https://www.googleapis.com/auth/chat.spaces`
+	//     - `https://www.googleapis.com/auth/chat.spaces.readonly`
+	//     - `https://www.googleapis.com/auth/chat.spaces`
 	FindDirectMessage(context.Context, *FindDirectMessageRequest) (*Space, error)
 	// Returns all spaces with `spaceType == GROUP_CHAT`, whose
 	// human memberships contain exactly the calling user, and the users specified
@@ -2334,20 +2576,20 @@ type ChatServiceServer interface {
 	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
 	// with [administrator approval](https://support.google.com/a?p=chat-app-auth)
 	// and the authorization scope:
-	//   - `https://www.googleapis.com/auth/chat.app.memberships`
+	//     - `https://www.googleapis.com/auth/chat.app.memberships`
 	//
 	// - [User
 	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
 	// with one of the following authorization scopes:
-	//   - `https://www.googleapis.com/auth/chat.memberships`
-	//   - `https://www.googleapis.com/auth/chat.memberships.app` (to add the
+	//     - `https://www.googleapis.com/auth/chat.memberships`
+	//     - `https://www.googleapis.com/auth/chat.memberships.app` (to add the
 	//     calling app to the space)
-	//   - `https://www.googleapis.com/auth/chat.import` (import mode spaces
+	//     - `https://www.googleapis.com/auth/chat.import` (import mode spaces
 	//     only)
-	//   - User authentication grants administrator privileges when an
+	//     - User authentication grants administrator privileges when an
 	//     administrator account authenticates, `use_admin_access` is `true`, and
 	//     the following authorization scope is used:
-	//   - `https://www.googleapis.com/auth/chat.admin.memberships`
+	//         - `https://www.googleapis.com/auth/chat.admin.memberships`
 	//
 	// App authentication is not supported for the following use cases:
 	//
@@ -2376,19 +2618,19 @@ type ChatServiceServer interface {
 	// with [administrator
 	// approval](https://support.google.com/a?p=chat-app-auth) and the
 	// authorization scope:
-	//   - `https://www.googleapis.com/auth/chat.app.memberships` (only in
+	//     - `https://www.googleapis.com/auth/chat.app.memberships` (only in
 	//     spaces the app created)
 	//
 	// - [User
 	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
 	// with one of the following authorization scopes:
-	//   - `https://www.googleapis.com/auth/chat.memberships`
-	//   - `https://www.googleapis.com/auth/chat.import` (import mode spaces
+	//     - `https://www.googleapis.com/auth/chat.memberships`
+	//     - `https://www.googleapis.com/auth/chat.import` (import mode spaces
 	//     only)
-	//   - User authentication grants administrator privileges when an
+	//     - User authentication grants administrator privileges when an
 	//     administrator account authenticates, `use_admin_access` is `true`, and
 	//     the following authorization scope is used:
-	//   - `https://www.googleapis.com/auth/chat.admin.memberships`
+	//         - `https://www.googleapis.com/auth/chat.admin.memberships`
 	UpdateMembership(context.Context, *UpdateMembershipRequest) (*Membership, error)
 	// Deletes a membership. For an example, see
 	// [Remove a user or a Google Chat app from a
@@ -2401,20 +2643,20 @@ type ChatServiceServer interface {
 	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
 	// with [administrator approval](https://support.google.com/a?p=chat-app-auth)
 	// and the authorization scope:
-	//   - `https://www.googleapis.com/auth/chat.app.memberships`
+	//     - `https://www.googleapis.com/auth/chat.app.memberships`
 	//
 	// - [User
 	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
 	// with one of the following authorization scopes:
-	//   - `https://www.googleapis.com/auth/chat.memberships`
-	//   - `https://www.googleapis.com/auth/chat.memberships.app` (to remove
+	//     - `https://www.googleapis.com/auth/chat.memberships`
+	//     - `https://www.googleapis.com/auth/chat.memberships.app` (to remove
 	//     the calling app from the space)
-	//   - `https://www.googleapis.com/auth/chat.import` (import mode spaces
+	//     - `https://www.googleapis.com/auth/chat.import` (import mode spaces
 	//     only)
-	//   - User authentication grants administrator privileges when an
+	//     - User authentication grants administrator privileges when an
 	//     administrator account authenticates, `use_admin_access` is `true`, and
 	//     the following authorization scope is used:
-	//   - `https://www.googleapis.com/auth/chat.admin.memberships`
+	//         - `https://www.googleapis.com/auth/chat.admin.memberships`
 	//
 	// App authentication is not supported for the following use cases:
 	//
@@ -2595,6 +2837,17 @@ type ChatServiceServer interface {
 	//
 	//   - `https://www.googleapis.com/auth/chat.users.readstate`
 	UpdateSpaceReadState(context.Context, *UpdateSpaceReadStateRequest) (*SpaceReadState, error)
+	// Updates a user's read state within a thread, used to identify read and
+	// unread messages. For an example, see [Update a user's thread read
+	// state](https://developers.google.com/workspace/chat/update-thread-read-state).
+	//
+	// Requires [user
+	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
+	// with the [authorization
+	// scope](https://developers.google.com/workspace/chat/authenticate-authorize#chat-api-scopes):
+	//
+	//   - `https://www.googleapis.com/auth/chat.users.readstate`
+	UpdateThreadReadState(context.Context, *UpdateThreadReadStateRequest) (*ThreadReadState, error)
 	// Returns details about a user's read state within a thread, used to identify
 	// read and unread messages. For an example, see [Get details about a user's
 	// thread read
@@ -2608,6 +2861,45 @@ type ChatServiceServer interface {
 	//   - `https://www.googleapis.com/auth/chat.users.readstate.readonly`
 	//   - `https://www.googleapis.com/auth/chat.users.readstate`
 	GetThreadReadState(context.Context, *GetThreadReadStateRequest) (*ThreadReadState, error)
+	// Gets details about a thread in a 1:1 App DM space.
+	//
+	// Supports the following types of
+	// [authentication](https://developers.google.com/workspace/chat/authenticate-authorize):
+	//
+	// - [App
+	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
+	// with the authorization scope:
+	//     - `https://www.googleapis.com/auth/chat.bot`
+	//
+	// Only supported in 1:1 App DM spaces. Calls in other space types or using
+	// user authentication will return an error.
+	GetThread(context.Context, *GetThreadRequest) (*Thread, error)
+	// Updates a thread in a 1:1 App DM space.
+	//
+	// Supports the following types of
+	// [authentication](https://developers.google.com/workspace/chat/authenticate-authorize):
+	//
+	// - [App
+	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
+	// with the authorization scope:
+	//     - `https://www.googleapis.com/auth/chat.bot`
+	//
+	// Only supported in 1:1 App DM spaces. Calls in other space types or using
+	// user authentication will return an error.
+	UpdateThread(context.Context, *UpdateThreadRequest) (*Thread, error)
+	// Lists threads in a 1:1 App DM space.
+	//
+	// Supports the following types of
+	// [authentication](https://developers.google.com/workspace/chat/authenticate-authorize):
+	//
+	// - [App
+	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
+	// with the authorization scope:
+	//     - `https://www.googleapis.com/auth/chat.bot`
+	//
+	// Only supported in 1:1 App DM spaces. Calls in other space types or using
+	// user authentication will return an error.
+	ListThreads(context.Context, *ListThreadsRequest) (*ListThreadsResponse, error)
 	// Returns availability information for a human user in Google Chat. For
 	// example, this can be used to check if a user is online or away, or to
 	// retrieve their custom status message.
@@ -2701,23 +2993,23 @@ type ChatServiceServer interface {
 	// with [administrator
 	// approval](https://support.google.com/a?p=chat-app-auth)
 	// with one of the following authorization scopes:
-	//   - `https://www.googleapis.com/auth/chat.app.spaces`
-	//   - `https://www.googleapis.com/auth/chat.app.spaces.readonly`
-	//   - `https://www.googleapis.com/auth/chat.app.messages.readonly`
-	//   - `https://www.googleapis.com/auth/chat.app.memberships`
-	//   - `https://www.googleapis.com/auth/chat.app.memberships.readonly`
+	//     - `https://www.googleapis.com/auth/chat.app.spaces`
+	//     - `https://www.googleapis.com/auth/chat.app.spaces.readonly`
+	//     - `https://www.googleapis.com/auth/chat.app.messages.readonly`
+	//     - `https://www.googleapis.com/auth/chat.app.memberships`
+	//     - `https://www.googleapis.com/auth/chat.app.memberships.readonly`
 	//
 	// - [User
 	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
 	// with one of the following authorization scopes:
-	//   - `https://www.googleapis.com/auth/chat.spaces.readonly`
-	//   - `https://www.googleapis.com/auth/chat.spaces`
-	//   - `https://www.googleapis.com/auth/chat.messages.readonly`
-	//   - `https://www.googleapis.com/auth/chat.messages`
-	//   - `https://www.googleapis.com/auth/chat.messages.reactions.readonly`
-	//   - `https://www.googleapis.com/auth/chat.messages.reactions`
-	//   - `https://www.googleapis.com/auth/chat.memberships.readonly`
-	//   - `https://www.googleapis.com/auth/chat.memberships`
+	//     - `https://www.googleapis.com/auth/chat.spaces.readonly`
+	//     - `https://www.googleapis.com/auth/chat.spaces`
+	//     - `https://www.googleapis.com/auth/chat.messages.readonly`
+	//     - `https://www.googleapis.com/auth/chat.messages`
+	//     - `https://www.googleapis.com/auth/chat.messages.reactions.readonly`
+	//     - `https://www.googleapis.com/auth/chat.messages.reactions`
+	//     - `https://www.googleapis.com/auth/chat.memberships.readonly`
+	//     - `https://www.googleapis.com/auth/chat.memberships`
 	//
 	// To get an event, the authenticated caller must be a member of the space.
 	//
@@ -2745,23 +3037,23 @@ type ChatServiceServer interface {
 	// with [administrator
 	// approval](https://support.google.com/a?p=chat-app-auth)
 	// with one of the following authorization scopes:
-	//   - `https://www.googleapis.com/auth/chat.app.spaces`
-	//   - `https://www.googleapis.com/auth/chat.app.spaces.readonly`
-	//   - `https://www.googleapis.com/auth/chat.app.messages.readonly`
-	//   - `https://www.googleapis.com/auth/chat.app.memberships`
-	//   - `https://www.googleapis.com/auth/chat.app.memberships.readonly`
+	//     - `https://www.googleapis.com/auth/chat.app.spaces`
+	//     - `https://www.googleapis.com/auth/chat.app.spaces.readonly`
+	//     - `https://www.googleapis.com/auth/chat.app.messages.readonly`
+	//     - `https://www.googleapis.com/auth/chat.app.memberships`
+	//     - `https://www.googleapis.com/auth/chat.app.memberships.readonly`
 	//
 	// - [User
 	// authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
 	// with one of the following authorization scopes:
-	//   - `https://www.googleapis.com/auth/chat.spaces.readonly`
-	//   - `https://www.googleapis.com/auth/chat.spaces`
-	//   - `https://www.googleapis.com/auth/chat.messages.readonly`
-	//   - `https://www.googleapis.com/auth/chat.messages`
-	//   - `https://www.googleapis.com/auth/chat.messages.reactions.readonly`
-	//   - `https://www.googleapis.com/auth/chat.messages.reactions`
-	//   - `https://www.googleapis.com/auth/chat.memberships.readonly`
-	//   - `https://www.googleapis.com/auth/chat.memberships`
+	//     - `https://www.googleapis.com/auth/chat.spaces.readonly`
+	//     - `https://www.googleapis.com/auth/chat.spaces`
+	//     - `https://www.googleapis.com/auth/chat.messages.readonly`
+	//     - `https://www.googleapis.com/auth/chat.messages`
+	//     - `https://www.googleapis.com/auth/chat.messages.reactions.readonly`
+	//     - `https://www.googleapis.com/auth/chat.messages.reactions`
+	//     - `https://www.googleapis.com/auth/chat.memberships.readonly`
+	//     - `https://www.googleapis.com/auth/chat.memberships`
 	//
 	// To list events, the authenticated caller must be a member of the space.
 	//
@@ -2921,6 +3213,21 @@ func (UnimplementedChatServiceServer) DeleteMessage(context.Context, *DeleteMess
 func (UnimplementedChatServiceServer) SearchMessages(context.Context, *SearchMessagesRequest) (*SearchMessagesResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method SearchMessages not implemented")
 }
+func (UnimplementedChatServiceServer) CreateStreamMessage(context.Context, *CreateStreamMessageRequest) (*StreamMessage, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method CreateStreamMessage not implemented")
+}
+func (UnimplementedChatServiceServer) AppendStreamMessageContent(context.Context, *AppendStreamMessageContentRequest) (*StreamMessage, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method AppendStreamMessageContent not implemented")
+}
+func (UnimplementedChatServiceServer) UpdateStreamMessage(context.Context, *UpdateStreamMessageRequest) (*StreamMessage, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method UpdateStreamMessage not implemented")
+}
+func (UnimplementedChatServiceServer) CommitStreamMessage(context.Context, *CommitStreamMessageRequest) (*CommitStreamMessageResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method CommitStreamMessage not implemented")
+}
+func (UnimplementedChatServiceServer) DeleteStreamMessage(context.Context, *DeleteStreamMessageRequest) (*emptypb.Empty, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method DeleteStreamMessage not implemented")
+}
 func (UnimplementedChatServiceServer) GetAttachment(context.Context, *GetAttachmentRequest) (*Attachment, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetAttachment not implemented")
 }
@@ -3002,8 +3309,20 @@ func (UnimplementedChatServiceServer) GetSpaceReadState(context.Context, *GetSpa
 func (UnimplementedChatServiceServer) UpdateSpaceReadState(context.Context, *UpdateSpaceReadStateRequest) (*SpaceReadState, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method UpdateSpaceReadState not implemented")
 }
+func (UnimplementedChatServiceServer) UpdateThreadReadState(context.Context, *UpdateThreadReadStateRequest) (*ThreadReadState, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method UpdateThreadReadState not implemented")
+}
 func (UnimplementedChatServiceServer) GetThreadReadState(context.Context, *GetThreadReadStateRequest) (*ThreadReadState, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetThreadReadState not implemented")
+}
+func (UnimplementedChatServiceServer) GetThread(context.Context, *GetThreadRequest) (*Thread, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetThread not implemented")
+}
+func (UnimplementedChatServiceServer) UpdateThread(context.Context, *UpdateThreadRequest) (*Thread, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method UpdateThread not implemented")
+}
+func (UnimplementedChatServiceServer) ListThreads(context.Context, *ListThreadsRequest) (*ListThreadsResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ListThreads not implemented")
 }
 func (UnimplementedChatServiceServer) GetAvailability(context.Context, *GetAvailabilityRequest) (*Availability, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetAvailability not implemented")
@@ -3208,6 +3527,96 @@ func _ChatService_SearchMessages_Handler(srv interface{}, ctx context.Context, d
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(ChatServiceServer).SearchMessages(ctx, req.(*SearchMessagesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ChatService_CreateStreamMessage_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateStreamMessageRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ChatServiceServer).CreateStreamMessage(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ChatService_CreateStreamMessage_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ChatServiceServer).CreateStreamMessage(ctx, req.(*CreateStreamMessageRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ChatService_AppendStreamMessageContent_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AppendStreamMessageContentRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ChatServiceServer).AppendStreamMessageContent(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ChatService_AppendStreamMessageContent_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ChatServiceServer).AppendStreamMessageContent(ctx, req.(*AppendStreamMessageContentRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ChatService_UpdateStreamMessage_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateStreamMessageRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ChatServiceServer).UpdateStreamMessage(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ChatService_UpdateStreamMessage_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ChatServiceServer).UpdateStreamMessage(ctx, req.(*UpdateStreamMessageRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ChatService_CommitStreamMessage_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CommitStreamMessageRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ChatServiceServer).CommitStreamMessage(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ChatService_CommitStreamMessage_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ChatServiceServer).CommitStreamMessage(ctx, req.(*CommitStreamMessageRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ChatService_DeleteStreamMessage_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeleteStreamMessageRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ChatServiceServer).DeleteStreamMessage(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ChatService_DeleteStreamMessage_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ChatServiceServer).DeleteStreamMessage(ctx, req.(*DeleteStreamMessageRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -3698,6 +4107,24 @@ func _ChatService_UpdateSpaceReadState_Handler(srv interface{}, ctx context.Cont
 	return interceptor(ctx, in, info, handler)
 }
 
+func _ChatService_UpdateThreadReadState_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateThreadReadStateRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ChatServiceServer).UpdateThreadReadState(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ChatService_UpdateThreadReadState_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ChatServiceServer).UpdateThreadReadState(ctx, req.(*UpdateThreadReadStateRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _ChatService_GetThreadReadState_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(GetThreadReadStateRequest)
 	if err := dec(in); err != nil {
@@ -3712,6 +4139,60 @@ func _ChatService_GetThreadReadState_Handler(srv interface{}, ctx context.Contex
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(ChatServiceServer).GetThreadReadState(ctx, req.(*GetThreadReadStateRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ChatService_GetThread_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetThreadRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ChatServiceServer).GetThread(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ChatService_GetThread_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ChatServiceServer).GetThread(ctx, req.(*GetThreadRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ChatService_UpdateThread_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateThreadRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ChatServiceServer).UpdateThread(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ChatService_UpdateThread_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ChatServiceServer).UpdateThread(ctx, req.(*UpdateThreadRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ChatService_ListThreads_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListThreadsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ChatServiceServer).ListThreads(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ChatService_ListThreads_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ChatServiceServer).ListThreads(ctx, req.(*ListThreadsRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -4062,6 +4543,26 @@ var ChatService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _ChatService_SearchMessages_Handler,
 		},
 		{
+			MethodName: "CreateStreamMessage",
+			Handler:    _ChatService_CreateStreamMessage_Handler,
+		},
+		{
+			MethodName: "AppendStreamMessageContent",
+			Handler:    _ChatService_AppendStreamMessageContent_Handler,
+		},
+		{
+			MethodName: "UpdateStreamMessage",
+			Handler:    _ChatService_UpdateStreamMessage_Handler,
+		},
+		{
+			MethodName: "CommitStreamMessage",
+			Handler:    _ChatService_CommitStreamMessage_Handler,
+		},
+		{
+			MethodName: "DeleteStreamMessage",
+			Handler:    _ChatService_DeleteStreamMessage_Handler,
+		},
+		{
 			MethodName: "GetAttachment",
 			Handler:    _ChatService_GetAttachment_Handler,
 		},
@@ -4170,8 +4671,24 @@ var ChatService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _ChatService_UpdateSpaceReadState_Handler,
 		},
 		{
+			MethodName: "UpdateThreadReadState",
+			Handler:    _ChatService_UpdateThreadReadState_Handler,
+		},
+		{
 			MethodName: "GetThreadReadState",
 			Handler:    _ChatService_GetThreadReadState_Handler,
+		},
+		{
+			MethodName: "GetThread",
+			Handler:    _ChatService_GetThread_Handler,
+		},
+		{
+			MethodName: "UpdateThread",
+			Handler:    _ChatService_UpdateThread_Handler,
+		},
+		{
+			MethodName: "ListThreads",
+			Handler:    _ChatService_ListThreads_Handler,
 		},
 		{
 			MethodName: "GetAvailability",

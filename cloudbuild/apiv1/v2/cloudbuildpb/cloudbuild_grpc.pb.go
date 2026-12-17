@@ -18,8 +18,6 @@
 // - protoc             v6.33.2
 // source: google/devtools/cloudbuild/v1/cloudbuild.proto
 
-// LINT: LEGACY_NAMES
-
 package cloudbuildpb
 
 import (
@@ -38,25 +36,41 @@ import (
 const _ = grpc.SupportPackageIsVersion7
 
 const (
-	CloudBuild_CreateBuild_FullMethodName              = "/google.devtools.cloudbuild.v1.CloudBuild/CreateBuild"
-	CloudBuild_GetBuild_FullMethodName                 = "/google.devtools.cloudbuild.v1.CloudBuild/GetBuild"
-	CloudBuild_ListBuilds_FullMethodName               = "/google.devtools.cloudbuild.v1.CloudBuild/ListBuilds"
-	CloudBuild_CancelBuild_FullMethodName              = "/google.devtools.cloudbuild.v1.CloudBuild/CancelBuild"
-	CloudBuild_RetryBuild_FullMethodName               = "/google.devtools.cloudbuild.v1.CloudBuild/RetryBuild"
-	CloudBuild_ApproveBuild_FullMethodName             = "/google.devtools.cloudbuild.v1.CloudBuild/ApproveBuild"
-	CloudBuild_CreateBuildTrigger_FullMethodName       = "/google.devtools.cloudbuild.v1.CloudBuild/CreateBuildTrigger"
-	CloudBuild_GetBuildTrigger_FullMethodName          = "/google.devtools.cloudbuild.v1.CloudBuild/GetBuildTrigger"
-	CloudBuild_ListBuildTriggers_FullMethodName        = "/google.devtools.cloudbuild.v1.CloudBuild/ListBuildTriggers"
-	CloudBuild_DeleteBuildTrigger_FullMethodName       = "/google.devtools.cloudbuild.v1.CloudBuild/DeleteBuildTrigger"
-	CloudBuild_UpdateBuildTrigger_FullMethodName       = "/google.devtools.cloudbuild.v1.CloudBuild/UpdateBuildTrigger"
-	CloudBuild_RunBuildTrigger_FullMethodName          = "/google.devtools.cloudbuild.v1.CloudBuild/RunBuildTrigger"
-	CloudBuild_ReceiveTriggerWebhook_FullMethodName    = "/google.devtools.cloudbuild.v1.CloudBuild/ReceiveTriggerWebhook"
-	CloudBuild_CreateWorkerPool_FullMethodName         = "/google.devtools.cloudbuild.v1.CloudBuild/CreateWorkerPool"
-	CloudBuild_GetWorkerPool_FullMethodName            = "/google.devtools.cloudbuild.v1.CloudBuild/GetWorkerPool"
-	CloudBuild_DeleteWorkerPool_FullMethodName         = "/google.devtools.cloudbuild.v1.CloudBuild/DeleteWorkerPool"
-	CloudBuild_UpdateWorkerPool_FullMethodName         = "/google.devtools.cloudbuild.v1.CloudBuild/UpdateWorkerPool"
-	CloudBuild_ListWorkerPools_FullMethodName          = "/google.devtools.cloudbuild.v1.CloudBuild/ListWorkerPools"
-	CloudBuild_GetDefaultServiceAccount_FullMethodName = "/google.devtools.cloudbuild.v1.CloudBuild/GetDefaultServiceAccount"
+	CloudBuild_CreateBuild_FullMethodName                                     = "/google.devtools.cloudbuild.v1.CloudBuild/CreateBuild"
+	CloudBuild_GetBuild_FullMethodName                                        = "/google.devtools.cloudbuild.v1.CloudBuild/GetBuild"
+	CloudBuild_ListBuilds_FullMethodName                                      = "/google.devtools.cloudbuild.v1.CloudBuild/ListBuilds"
+	CloudBuild_CancelBuild_FullMethodName                                     = "/google.devtools.cloudbuild.v1.CloudBuild/CancelBuild"
+	CloudBuild_RetryBuild_FullMethodName                                      = "/google.devtools.cloudbuild.v1.CloudBuild/RetryBuild"
+	CloudBuild_ApproveBuild_FullMethodName                                    = "/google.devtools.cloudbuild.v1.CloudBuild/ApproveBuild"
+	CloudBuild_CreateBuildTrigger_FullMethodName                              = "/google.devtools.cloudbuild.v1.CloudBuild/CreateBuildTrigger"
+	CloudBuild_GetBuildTrigger_FullMethodName                                 = "/google.devtools.cloudbuild.v1.CloudBuild/GetBuildTrigger"
+	CloudBuild_ListBuildTriggers_FullMethodName                               = "/google.devtools.cloudbuild.v1.CloudBuild/ListBuildTriggers"
+	CloudBuild_DeleteBuildTrigger_FullMethodName                              = "/google.devtools.cloudbuild.v1.CloudBuild/DeleteBuildTrigger"
+	CloudBuild_UpdateBuildTrigger_FullMethodName                              = "/google.devtools.cloudbuild.v1.CloudBuild/UpdateBuildTrigger"
+	CloudBuild_RunBuildTrigger_FullMethodName                                 = "/google.devtools.cloudbuild.v1.CloudBuild/RunBuildTrigger"
+	CloudBuild_ReceiveGitHubDotComWebhook_FullMethodName                      = "/google.devtools.cloudbuild.v1.CloudBuild/ReceiveGitHubDotComWebhook"
+	CloudBuild_ReceiveRegionalWebhook_FullMethodName                          = "/google.devtools.cloudbuild.v1.CloudBuild/ReceiveRegionalWebhook"
+	CloudBuild_ReceiveWebhook_FullMethodName                                  = "/google.devtools.cloudbuild.v1.CloudBuild/ReceiveWebhook"
+	CloudBuild_ReceiveTriggerWebhook_FullMethodName                           = "/google.devtools.cloudbuild.v1.CloudBuild/ReceiveTriggerWebhook"
+	CloudBuild_CreateBitbucketServerConfig_FullMethodName                     = "/google.devtools.cloudbuild.v1.CloudBuild/CreateBitbucketServerConfig"
+	CloudBuild_UpdateBitbucketServerConfig_FullMethodName                     = "/google.devtools.cloudbuild.v1.CloudBuild/UpdateBitbucketServerConfig"
+	CloudBuild_GetBitbucketServerConfig_FullMethodName                        = "/google.devtools.cloudbuild.v1.CloudBuild/GetBitbucketServerConfig"
+	CloudBuild_ListBitbucketServerConfigs_FullMethodName                      = "/google.devtools.cloudbuild.v1.CloudBuild/ListBitbucketServerConfigs"
+	CloudBuild_DeleteBitbucketServerConfig_FullMethodName                     = "/google.devtools.cloudbuild.v1.CloudBuild/DeleteBitbucketServerConfig"
+	CloudBuild_ListBitbucketServerRepositories_FullMethodName                 = "/google.devtools.cloudbuild.v1.CloudBuild/ListBitbucketServerRepositories"
+	CloudBuild_RemoveBitbucketServerConnectedRepository_FullMethodName        = "/google.devtools.cloudbuild.v1.CloudBuild/RemoveBitbucketServerConnectedRepository"
+	CloudBuild_BatchCreateBitbucketServerConnectedRepositories_FullMethodName = "/google.devtools.cloudbuild.v1.CloudBuild/BatchCreateBitbucketServerConnectedRepositories"
+	CloudBuild_CreateGitHubEnterpriseConfig_FullMethodName                    = "/google.devtools.cloudbuild.v1.CloudBuild/CreateGitHubEnterpriseConfig"
+	CloudBuild_UpdateGitHubEnterpriseConfig_FullMethodName                    = "/google.devtools.cloudbuild.v1.CloudBuild/UpdateGitHubEnterpriseConfig"
+	CloudBuild_GetGitHubEnterpriseConfig_FullMethodName                       = "/google.devtools.cloudbuild.v1.CloudBuild/GetGitHubEnterpriseConfig"
+	CloudBuild_ListGitHubEnterpriseConfigs_FullMethodName                     = "/google.devtools.cloudbuild.v1.CloudBuild/ListGitHubEnterpriseConfigs"
+	CloudBuild_DeleteGitHubEnterpriseConfig_FullMethodName                    = "/google.devtools.cloudbuild.v1.CloudBuild/DeleteGitHubEnterpriseConfig"
+	CloudBuild_CreateWorkerPool_FullMethodName                                = "/google.devtools.cloudbuild.v1.CloudBuild/CreateWorkerPool"
+	CloudBuild_GetWorkerPool_FullMethodName                                   = "/google.devtools.cloudbuild.v1.CloudBuild/GetWorkerPool"
+	CloudBuild_DeleteWorkerPool_FullMethodName                                = "/google.devtools.cloudbuild.v1.CloudBuild/DeleteWorkerPool"
+	CloudBuild_UpdateWorkerPool_FullMethodName                                = "/google.devtools.cloudbuild.v1.CloudBuild/UpdateWorkerPool"
+	CloudBuild_ListWorkerPools_FullMethodName                                 = "/google.devtools.cloudbuild.v1.CloudBuild/ListWorkerPools"
+	CloudBuild_GetDefaultServiceAccount_FullMethodName                        = "/google.devtools.cloudbuild.v1.CloudBuild/GetDefaultServiceAccount"
 )
 
 // CloudBuildClient is the client API for CloudBuild service.
@@ -68,20 +82,46 @@ type CloudBuildClient interface {
 	// This method returns a long-running `Operation`, which includes the build
 	// ID. Pass the build ID to `GetBuild` to determine the build status (such as
 	// `SUCCESS` or `FAILURE`).
+	//
+	// Note: This method only creates builds in the "global" region when using the
+	// legacy resource path projects/{project_id}/builds. For all regions,
+	// use the regional resource path:
+	// `projects/{project_id}/locations/{location}/builds`.
 	CreateBuild(ctx context.Context, in *CreateBuildRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
 	// Returns information about a previously requested build.
 	//
 	// The `Build` that is returned includes its status (such as `SUCCESS`,
 	// `FAILURE`, or `WORKING`), and timing information.
+	//
+	// Note: This method only gets builds in the "global" region when using
+	// the legacy resource path projects/{project_id}/builds/{id}. For all
+	// regions,
+	// use the regional resource path:
+	// `projects/{project_id}/locations/{location}/builds/{id}`.
 	GetBuild(ctx context.Context, in *GetBuildRequest, opts ...grpc.CallOption) (*Build, error)
 	// Lists previously requested builds.
 	//
 	// Previously requested builds may still be in-progress, or may have finished
 	// successfully or unsuccessfully.
+	//
+	// Note: This method only lists builds in the "global" region when using the
+	// legacy resource path projects/{project_id}/builds. For all regions,
+	// use the regional resource path:
+	// `projects/{project_id}/locations/{location}/builds`.
 	ListBuilds(ctx context.Context, in *ListBuildsRequest, opts ...grpc.CallOption) (*ListBuildsResponse, error)
 	// Cancels a build in progress.
+	//
+	// Note: This method only cancels builds in the "global" region when using the
+	// legacy resource path projects/{project_id}/builds/{id}:cancel. For all
+	// regions, use the regional resource path:
+	// `projects/{project_id}/locations/{location}/builds/{id}:cancel`.
 	CancelBuild(ctx context.Context, in *CancelBuildRequest, opts ...grpc.CallOption) (*Build, error)
 	// Creates a new build based on the specified build.
+	//
+	// Note: This method only creates builds in the "global" region when using the
+	// legacy resource path projects/{project_id}/builds/{id}:retry. For all
+	// regions, use the regional resource path:
+	// `projects/{project_id}/locations/{location}/builds/{id}:retry`.
 	//
 	// This method creates a new build using the original build request, which may
 	// or may not result in an identical build.
@@ -115,16 +155,47 @@ type CloudBuildClient interface {
 	// the LRO returned from a CreateBuild call.
 	//
 	// If rejected, the returned LRO will be immediately done.
+	//
+	// Note: This method only approves or rejects builds in the "global" region
+	// when using the legacy resource path
+	// projects/{project_id}/builds/{id}:approve. For all regions, use the
+	// regional resource path:
+	// `projects/{project_id}/locations/{location}/builds/{id}:approve`.
 	ApproveBuild(ctx context.Context, in *ApproveBuildRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
 	// Creates a new `BuildTrigger`.
+	//
+	// Note: This method only creates triggers in the "global" region when using
+	// the legacy resource path projects/{project_id}/triggers. For all regions,
+	// use the regional resource path:
+	// `projects/{project_id}/locations/{location}/triggers`.
 	CreateBuildTrigger(ctx context.Context, in *CreateBuildTriggerRequest, opts ...grpc.CallOption) (*BuildTrigger, error)
 	// Returns information about a `BuildTrigger`.
+	//
+	// Note: This method only gets triggers in the "global" region when using the
+	// legacy resource path projects/{project_id}/triggers/{trigger_id}. For all
+	// regions, use the regional resource path:
+	// `projects/{project_id}/locations/{location}/triggers/{trigger_id}`.
 	GetBuildTrigger(ctx context.Context, in *GetBuildTriggerRequest, opts ...grpc.CallOption) (*BuildTrigger, error)
 	// Lists existing `BuildTrigger`s.
+	//
+	// Note: This method only lists triggers in the "global" region when using the
+	// legacy resource path projects/{project_id}/triggers. For all regions,
+	// use the regional resource path:
+	// `projects/{project_id}/locations/{location}/triggers`.
 	ListBuildTriggers(ctx context.Context, in *ListBuildTriggersRequest, opts ...grpc.CallOption) (*ListBuildTriggersResponse, error)
 	// Deletes a `BuildTrigger` by its project ID and trigger ID.
+	//
+	// Note: This method only deletes triggers in the "global" region when using
+	// the legacy resource path projects/{project_id}/triggers/{trigger_id}. For
+	// all regions, use the regional resource path:
+	// `projects/{project_id}/locations/{location}/triggers/{trigger_id}`.
 	DeleteBuildTrigger(ctx context.Context, in *DeleteBuildTriggerRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	// Updates a `BuildTrigger` by its project ID and trigger ID.
+	//
+	// Note: This method only updates triggers in the "global" region when using
+	// the legacy resource path projects/{project_id}/triggers/{trigger_id}. For
+	// all regions, use the regional resource path:
+	// `projects/{project_id}/locations/{location}/triggers/{trigger_id}`.
 	UpdateBuildTrigger(ctx context.Context, in *UpdateBuildTriggerRequest, opts ...grpc.CallOption) (*BuildTrigger, error)
 	// Runs a `BuildTrigger` at a particular source revision.
 	//
@@ -134,9 +205,58 @@ type CloudBuildClient interface {
 	// POST request that does not include the location endpoint in the path can
 	// only be used when running global triggers.
 	RunBuildTrigger(ctx context.Context, in *RunBuildTriggerRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
+	// ReceiveGitHubDotComWebhook is called when the API receives a github.com
+	// webhook.
+	ReceiveGitHubDotComWebhook(ctx context.Context, in *WebhookRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
+	// ReceiveRegionalWebhook is called when the API receives a regional GitHub
+	// webhook.
+	ReceiveRegionalWebhook(ctx context.Context, in *RegionalWebhookRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
+	// ReceiveWebhook is called when the API receives a GitHub webhook.
+	ReceiveWebhook(ctx context.Context, in *WebhookRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	// ReceiveTriggerWebhook [Experimental] is called when the API receives a
 	// webhook request targeted at a specific trigger.
 	ReceiveTriggerWebhook(ctx context.Context, in *ReceiveTriggerWebhookRequest, opts ...grpc.CallOption) (*ReceiveTriggerWebhookResponse, error)
+	// Creates a new `BitbucketServerConfig`.
+	//
+	// This API is experimental.
+	CreateBitbucketServerConfig(ctx context.Context, in *CreateBitbucketServerConfigRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
+	// Updates an existing `BitbucketServerConfig`.
+	//
+	// This API is experimental.
+	UpdateBitbucketServerConfig(ctx context.Context, in *UpdateBitbucketServerConfigRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
+	// Retrieve a `BitbucketServerConfig`.
+	//
+	// This API is experimental.
+	GetBitbucketServerConfig(ctx context.Context, in *GetBitbucketServerConfigRequest, opts ...grpc.CallOption) (*BitbucketServerConfig, error)
+	// List all `BitbucketServerConfigs` for a given project.
+	//
+	// This API is experimental.
+	ListBitbucketServerConfigs(ctx context.Context, in *ListBitbucketServerConfigsRequest, opts ...grpc.CallOption) (*ListBitbucketServerConfigsResponse, error)
+	// Delete a `BitbucketServerConfig`.
+	//
+	// This API is experimental.
+	DeleteBitbucketServerConfig(ctx context.Context, in *DeleteBitbucketServerConfigRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
+	// List all repositories for a given `BitbucketServerConfig`.
+	//
+	// This API is experimental.
+	ListBitbucketServerRepositories(ctx context.Context, in *ListBitbucketServerRepositoriesRequest, opts ...grpc.CallOption) (*ListBitbucketServerRepositoriesResponse, error)
+	// Remove a Bitbucket Server repository from a given
+	// BitbucketServerConfig's connected repositories.
+	//
+	// This API is experimental.
+	RemoveBitbucketServerConnectedRepository(ctx context.Context, in *RemoveBitbucketServerConnectedRepositoryRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
+	// Batch connecting Bitbucket Server repositories to Cloud Build.
+	BatchCreateBitbucketServerConnectedRepositories(ctx context.Context, in *BatchCreateBitbucketServerConnectedRepositoriesRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
+	// Create an association between a GCP project and a GitHub Enterprise server.
+	CreateGitHubEnterpriseConfig(ctx context.Context, in *CreateGitHubEnterpriseConfigRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
+	// Update an association between a GCP project and a GitHub Enterprise server.
+	UpdateGitHubEnterpriseConfig(ctx context.Context, in *UpdateGitHubEnterpriseConfigRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
+	// Retrieve a GitHubEnterpriseConfig.
+	GetGitHubEnterpriseConfig(ctx context.Context, in *GetGitHubEnterpriseConfigRequest, opts ...grpc.CallOption) (*GitHubEnterpriseConfig, error)
+	// List all GitHubEnterpriseConfigs for a given project.
+	ListGitHubEnterpriseConfigs(ctx context.Context, in *ListGithubEnterpriseConfigsRequest, opts ...grpc.CallOption) (*ListGithubEnterpriseConfigsResponse, error)
+	// Delete an association between a GCP project and a GitHub Enterprise server.
+	DeleteGitHubEnterpriseConfig(ctx context.Context, in *DeleteGitHubEnterpriseConfigRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
 	// Creates a `WorkerPool`.
 	CreateWorkerPool(ctx context.Context, in *CreateWorkerPoolRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error)
 	// Returns details of a `WorkerPool`.
@@ -267,9 +387,153 @@ func (c *cloudBuildClient) RunBuildTrigger(ctx context.Context, in *RunBuildTrig
 	return out, nil
 }
 
+func (c *cloudBuildClient) ReceiveGitHubDotComWebhook(ctx context.Context, in *WebhookRequest, opts ...grpc.CallOption) (*emptypb.Empty, error) {
+	out := new(emptypb.Empty)
+	err := c.cc.Invoke(ctx, CloudBuild_ReceiveGitHubDotComWebhook_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *cloudBuildClient) ReceiveRegionalWebhook(ctx context.Context, in *RegionalWebhookRequest, opts ...grpc.CallOption) (*emptypb.Empty, error) {
+	out := new(emptypb.Empty)
+	err := c.cc.Invoke(ctx, CloudBuild_ReceiveRegionalWebhook_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *cloudBuildClient) ReceiveWebhook(ctx context.Context, in *WebhookRequest, opts ...grpc.CallOption) (*emptypb.Empty, error) {
+	out := new(emptypb.Empty)
+	err := c.cc.Invoke(ctx, CloudBuild_ReceiveWebhook_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *cloudBuildClient) ReceiveTriggerWebhook(ctx context.Context, in *ReceiveTriggerWebhookRequest, opts ...grpc.CallOption) (*ReceiveTriggerWebhookResponse, error) {
 	out := new(ReceiveTriggerWebhookResponse)
 	err := c.cc.Invoke(ctx, CloudBuild_ReceiveTriggerWebhook_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *cloudBuildClient) CreateBitbucketServerConfig(ctx context.Context, in *CreateBitbucketServerConfigRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error) {
+	out := new(longrunningpb.Operation)
+	err := c.cc.Invoke(ctx, CloudBuild_CreateBitbucketServerConfig_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *cloudBuildClient) UpdateBitbucketServerConfig(ctx context.Context, in *UpdateBitbucketServerConfigRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error) {
+	out := new(longrunningpb.Operation)
+	err := c.cc.Invoke(ctx, CloudBuild_UpdateBitbucketServerConfig_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *cloudBuildClient) GetBitbucketServerConfig(ctx context.Context, in *GetBitbucketServerConfigRequest, opts ...grpc.CallOption) (*BitbucketServerConfig, error) {
+	out := new(BitbucketServerConfig)
+	err := c.cc.Invoke(ctx, CloudBuild_GetBitbucketServerConfig_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *cloudBuildClient) ListBitbucketServerConfigs(ctx context.Context, in *ListBitbucketServerConfigsRequest, opts ...grpc.CallOption) (*ListBitbucketServerConfigsResponse, error) {
+	out := new(ListBitbucketServerConfigsResponse)
+	err := c.cc.Invoke(ctx, CloudBuild_ListBitbucketServerConfigs_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *cloudBuildClient) DeleteBitbucketServerConfig(ctx context.Context, in *DeleteBitbucketServerConfigRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error) {
+	out := new(longrunningpb.Operation)
+	err := c.cc.Invoke(ctx, CloudBuild_DeleteBitbucketServerConfig_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *cloudBuildClient) ListBitbucketServerRepositories(ctx context.Context, in *ListBitbucketServerRepositoriesRequest, opts ...grpc.CallOption) (*ListBitbucketServerRepositoriesResponse, error) {
+	out := new(ListBitbucketServerRepositoriesResponse)
+	err := c.cc.Invoke(ctx, CloudBuild_ListBitbucketServerRepositories_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *cloudBuildClient) RemoveBitbucketServerConnectedRepository(ctx context.Context, in *RemoveBitbucketServerConnectedRepositoryRequest, opts ...grpc.CallOption) (*emptypb.Empty, error) {
+	out := new(emptypb.Empty)
+	err := c.cc.Invoke(ctx, CloudBuild_RemoveBitbucketServerConnectedRepository_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *cloudBuildClient) BatchCreateBitbucketServerConnectedRepositories(ctx context.Context, in *BatchCreateBitbucketServerConnectedRepositoriesRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error) {
+	out := new(longrunningpb.Operation)
+	err := c.cc.Invoke(ctx, CloudBuild_BatchCreateBitbucketServerConnectedRepositories_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *cloudBuildClient) CreateGitHubEnterpriseConfig(ctx context.Context, in *CreateGitHubEnterpriseConfigRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error) {
+	out := new(longrunningpb.Operation)
+	err := c.cc.Invoke(ctx, CloudBuild_CreateGitHubEnterpriseConfig_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *cloudBuildClient) UpdateGitHubEnterpriseConfig(ctx context.Context, in *UpdateGitHubEnterpriseConfigRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error) {
+	out := new(longrunningpb.Operation)
+	err := c.cc.Invoke(ctx, CloudBuild_UpdateGitHubEnterpriseConfig_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *cloudBuildClient) GetGitHubEnterpriseConfig(ctx context.Context, in *GetGitHubEnterpriseConfigRequest, opts ...grpc.CallOption) (*GitHubEnterpriseConfig, error) {
+	out := new(GitHubEnterpriseConfig)
+	err := c.cc.Invoke(ctx, CloudBuild_GetGitHubEnterpriseConfig_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *cloudBuildClient) ListGitHubEnterpriseConfigs(ctx context.Context, in *ListGithubEnterpriseConfigsRequest, opts ...grpc.CallOption) (*ListGithubEnterpriseConfigsResponse, error) {
+	out := new(ListGithubEnterpriseConfigsResponse)
+	err := c.cc.Invoke(ctx, CloudBuild_ListGitHubEnterpriseConfigs_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *cloudBuildClient) DeleteGitHubEnterpriseConfig(ctx context.Context, in *DeleteGitHubEnterpriseConfigRequest, opts ...grpc.CallOption) (*longrunningpb.Operation, error) {
+	out := new(longrunningpb.Operation)
+	err := c.cc.Invoke(ctx, CloudBuild_DeleteGitHubEnterpriseConfig_FullMethodName, in, out, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -339,20 +603,46 @@ type CloudBuildServer interface {
 	// This method returns a long-running `Operation`, which includes the build
 	// ID. Pass the build ID to `GetBuild` to determine the build status (such as
 	// `SUCCESS` or `FAILURE`).
+	//
+	// Note: This method only creates builds in the "global" region when using the
+	// legacy resource path projects/{project_id}/builds. For all regions,
+	// use the regional resource path:
+	// `projects/{project_id}/locations/{location}/builds`.
 	CreateBuild(context.Context, *CreateBuildRequest) (*longrunningpb.Operation, error)
 	// Returns information about a previously requested build.
 	//
 	// The `Build` that is returned includes its status (such as `SUCCESS`,
 	// `FAILURE`, or `WORKING`), and timing information.
+	//
+	// Note: This method only gets builds in the "global" region when using
+	// the legacy resource path projects/{project_id}/builds/{id}. For all
+	// regions,
+	// use the regional resource path:
+	// `projects/{project_id}/locations/{location}/builds/{id}`.
 	GetBuild(context.Context, *GetBuildRequest) (*Build, error)
 	// Lists previously requested builds.
 	//
 	// Previously requested builds may still be in-progress, or may have finished
 	// successfully or unsuccessfully.
+	//
+	// Note: This method only lists builds in the "global" region when using the
+	// legacy resource path projects/{project_id}/builds. For all regions,
+	// use the regional resource path:
+	// `projects/{project_id}/locations/{location}/builds`.
 	ListBuilds(context.Context, *ListBuildsRequest) (*ListBuildsResponse, error)
 	// Cancels a build in progress.
+	//
+	// Note: This method only cancels builds in the "global" region when using the
+	// legacy resource path projects/{project_id}/builds/{id}:cancel. For all
+	// regions, use the regional resource path:
+	// `projects/{project_id}/locations/{location}/builds/{id}:cancel`.
 	CancelBuild(context.Context, *CancelBuildRequest) (*Build, error)
 	// Creates a new build based on the specified build.
+	//
+	// Note: This method only creates builds in the "global" region when using the
+	// legacy resource path projects/{project_id}/builds/{id}:retry. For all
+	// regions, use the regional resource path:
+	// `projects/{project_id}/locations/{location}/builds/{id}:retry`.
 	//
 	// This method creates a new build using the original build request, which may
 	// or may not result in an identical build.
@@ -386,16 +676,47 @@ type CloudBuildServer interface {
 	// the LRO returned from a CreateBuild call.
 	//
 	// If rejected, the returned LRO will be immediately done.
+	//
+	// Note: This method only approves or rejects builds in the "global" region
+	// when using the legacy resource path
+	// projects/{project_id}/builds/{id}:approve. For all regions, use the
+	// regional resource path:
+	// `projects/{project_id}/locations/{location}/builds/{id}:approve`.
 	ApproveBuild(context.Context, *ApproveBuildRequest) (*longrunningpb.Operation, error)
 	// Creates a new `BuildTrigger`.
+	//
+	// Note: This method only creates triggers in the "global" region when using
+	// the legacy resource path projects/{project_id}/triggers. For all regions,
+	// use the regional resource path:
+	// `projects/{project_id}/locations/{location}/triggers`.
 	CreateBuildTrigger(context.Context, *CreateBuildTriggerRequest) (*BuildTrigger, error)
 	// Returns information about a `BuildTrigger`.
+	//
+	// Note: This method only gets triggers in the "global" region when using the
+	// legacy resource path projects/{project_id}/triggers/{trigger_id}. For all
+	// regions, use the regional resource path:
+	// `projects/{project_id}/locations/{location}/triggers/{trigger_id}`.
 	GetBuildTrigger(context.Context, *GetBuildTriggerRequest) (*BuildTrigger, error)
 	// Lists existing `BuildTrigger`s.
+	//
+	// Note: This method only lists triggers in the "global" region when using the
+	// legacy resource path projects/{project_id}/triggers. For all regions,
+	// use the regional resource path:
+	// `projects/{project_id}/locations/{location}/triggers`.
 	ListBuildTriggers(context.Context, *ListBuildTriggersRequest) (*ListBuildTriggersResponse, error)
 	// Deletes a `BuildTrigger` by its project ID and trigger ID.
+	//
+	// Note: This method only deletes triggers in the "global" region when using
+	// the legacy resource path projects/{project_id}/triggers/{trigger_id}. For
+	// all regions, use the regional resource path:
+	// `projects/{project_id}/locations/{location}/triggers/{trigger_id}`.
 	DeleteBuildTrigger(context.Context, *DeleteBuildTriggerRequest) (*emptypb.Empty, error)
 	// Updates a `BuildTrigger` by its project ID and trigger ID.
+	//
+	// Note: This method only updates triggers in the "global" region when using
+	// the legacy resource path projects/{project_id}/triggers/{trigger_id}. For
+	// all regions, use the regional resource path:
+	// `projects/{project_id}/locations/{location}/triggers/{trigger_id}`.
 	UpdateBuildTrigger(context.Context, *UpdateBuildTriggerRequest) (*BuildTrigger, error)
 	// Runs a `BuildTrigger` at a particular source revision.
 	//
@@ -405,9 +726,58 @@ type CloudBuildServer interface {
 	// POST request that does not include the location endpoint in the path can
 	// only be used when running global triggers.
 	RunBuildTrigger(context.Context, *RunBuildTriggerRequest) (*longrunningpb.Operation, error)
+	// ReceiveGitHubDotComWebhook is called when the API receives a github.com
+	// webhook.
+	ReceiveGitHubDotComWebhook(context.Context, *WebhookRequest) (*emptypb.Empty, error)
+	// ReceiveRegionalWebhook is called when the API receives a regional GitHub
+	// webhook.
+	ReceiveRegionalWebhook(context.Context, *RegionalWebhookRequest) (*emptypb.Empty, error)
+	// ReceiveWebhook is called when the API receives a GitHub webhook.
+	ReceiveWebhook(context.Context, *WebhookRequest) (*emptypb.Empty, error)
 	// ReceiveTriggerWebhook [Experimental] is called when the API receives a
 	// webhook request targeted at a specific trigger.
 	ReceiveTriggerWebhook(context.Context, *ReceiveTriggerWebhookRequest) (*ReceiveTriggerWebhookResponse, error)
+	// Creates a new `BitbucketServerConfig`.
+	//
+	// This API is experimental.
+	CreateBitbucketServerConfig(context.Context, *CreateBitbucketServerConfigRequest) (*longrunningpb.Operation, error)
+	// Updates an existing `BitbucketServerConfig`.
+	//
+	// This API is experimental.
+	UpdateBitbucketServerConfig(context.Context, *UpdateBitbucketServerConfigRequest) (*longrunningpb.Operation, error)
+	// Retrieve a `BitbucketServerConfig`.
+	//
+	// This API is experimental.
+	GetBitbucketServerConfig(context.Context, *GetBitbucketServerConfigRequest) (*BitbucketServerConfig, error)
+	// List all `BitbucketServerConfigs` for a given project.
+	//
+	// This API is experimental.
+	ListBitbucketServerConfigs(context.Context, *ListBitbucketServerConfigsRequest) (*ListBitbucketServerConfigsResponse, error)
+	// Delete a `BitbucketServerConfig`.
+	//
+	// This API is experimental.
+	DeleteBitbucketServerConfig(context.Context, *DeleteBitbucketServerConfigRequest) (*longrunningpb.Operation, error)
+	// List all repositories for a given `BitbucketServerConfig`.
+	//
+	// This API is experimental.
+	ListBitbucketServerRepositories(context.Context, *ListBitbucketServerRepositoriesRequest) (*ListBitbucketServerRepositoriesResponse, error)
+	// Remove a Bitbucket Server repository from a given
+	// BitbucketServerConfig's connected repositories.
+	//
+	// This API is experimental.
+	RemoveBitbucketServerConnectedRepository(context.Context, *RemoveBitbucketServerConnectedRepositoryRequest) (*emptypb.Empty, error)
+	// Batch connecting Bitbucket Server repositories to Cloud Build.
+	BatchCreateBitbucketServerConnectedRepositories(context.Context, *BatchCreateBitbucketServerConnectedRepositoriesRequest) (*longrunningpb.Operation, error)
+	// Create an association between a GCP project and a GitHub Enterprise server.
+	CreateGitHubEnterpriseConfig(context.Context, *CreateGitHubEnterpriseConfigRequest) (*longrunningpb.Operation, error)
+	// Update an association between a GCP project and a GitHub Enterprise server.
+	UpdateGitHubEnterpriseConfig(context.Context, *UpdateGitHubEnterpriseConfigRequest) (*longrunningpb.Operation, error)
+	// Retrieve a GitHubEnterpriseConfig.
+	GetGitHubEnterpriseConfig(context.Context, *GetGitHubEnterpriseConfigRequest) (*GitHubEnterpriseConfig, error)
+	// List all GitHubEnterpriseConfigs for a given project.
+	ListGitHubEnterpriseConfigs(context.Context, *ListGithubEnterpriseConfigsRequest) (*ListGithubEnterpriseConfigsResponse, error)
+	// Delete an association between a GCP project and a GitHub Enterprise server.
+	DeleteGitHubEnterpriseConfig(context.Context, *DeleteGitHubEnterpriseConfigRequest) (*longrunningpb.Operation, error)
 	// Creates a `WorkerPool`.
 	CreateWorkerPool(context.Context, *CreateWorkerPoolRequest) (*longrunningpb.Operation, error)
 	// Returns details of a `WorkerPool`.
@@ -462,8 +832,56 @@ func (UnimplementedCloudBuildServer) UpdateBuildTrigger(context.Context, *Update
 func (UnimplementedCloudBuildServer) RunBuildTrigger(context.Context, *RunBuildTriggerRequest) (*longrunningpb.Operation, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method RunBuildTrigger not implemented")
 }
+func (UnimplementedCloudBuildServer) ReceiveGitHubDotComWebhook(context.Context, *WebhookRequest) (*emptypb.Empty, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ReceiveGitHubDotComWebhook not implemented")
+}
+func (UnimplementedCloudBuildServer) ReceiveRegionalWebhook(context.Context, *RegionalWebhookRequest) (*emptypb.Empty, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ReceiveRegionalWebhook not implemented")
+}
+func (UnimplementedCloudBuildServer) ReceiveWebhook(context.Context, *WebhookRequest) (*emptypb.Empty, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ReceiveWebhook not implemented")
+}
 func (UnimplementedCloudBuildServer) ReceiveTriggerWebhook(context.Context, *ReceiveTriggerWebhookRequest) (*ReceiveTriggerWebhookResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method ReceiveTriggerWebhook not implemented")
+}
+func (UnimplementedCloudBuildServer) CreateBitbucketServerConfig(context.Context, *CreateBitbucketServerConfigRequest) (*longrunningpb.Operation, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method CreateBitbucketServerConfig not implemented")
+}
+func (UnimplementedCloudBuildServer) UpdateBitbucketServerConfig(context.Context, *UpdateBitbucketServerConfigRequest) (*longrunningpb.Operation, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method UpdateBitbucketServerConfig not implemented")
+}
+func (UnimplementedCloudBuildServer) GetBitbucketServerConfig(context.Context, *GetBitbucketServerConfigRequest) (*BitbucketServerConfig, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetBitbucketServerConfig not implemented")
+}
+func (UnimplementedCloudBuildServer) ListBitbucketServerConfigs(context.Context, *ListBitbucketServerConfigsRequest) (*ListBitbucketServerConfigsResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ListBitbucketServerConfigs not implemented")
+}
+func (UnimplementedCloudBuildServer) DeleteBitbucketServerConfig(context.Context, *DeleteBitbucketServerConfigRequest) (*longrunningpb.Operation, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method DeleteBitbucketServerConfig not implemented")
+}
+func (UnimplementedCloudBuildServer) ListBitbucketServerRepositories(context.Context, *ListBitbucketServerRepositoriesRequest) (*ListBitbucketServerRepositoriesResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ListBitbucketServerRepositories not implemented")
+}
+func (UnimplementedCloudBuildServer) RemoveBitbucketServerConnectedRepository(context.Context, *RemoveBitbucketServerConnectedRepositoryRequest) (*emptypb.Empty, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method RemoveBitbucketServerConnectedRepository not implemented")
+}
+func (UnimplementedCloudBuildServer) BatchCreateBitbucketServerConnectedRepositories(context.Context, *BatchCreateBitbucketServerConnectedRepositoriesRequest) (*longrunningpb.Operation, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method BatchCreateBitbucketServerConnectedRepositories not implemented")
+}
+func (UnimplementedCloudBuildServer) CreateGitHubEnterpriseConfig(context.Context, *CreateGitHubEnterpriseConfigRequest) (*longrunningpb.Operation, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method CreateGitHubEnterpriseConfig not implemented")
+}
+func (UnimplementedCloudBuildServer) UpdateGitHubEnterpriseConfig(context.Context, *UpdateGitHubEnterpriseConfigRequest) (*longrunningpb.Operation, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method UpdateGitHubEnterpriseConfig not implemented")
+}
+func (UnimplementedCloudBuildServer) GetGitHubEnterpriseConfig(context.Context, *GetGitHubEnterpriseConfigRequest) (*GitHubEnterpriseConfig, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetGitHubEnterpriseConfig not implemented")
+}
+func (UnimplementedCloudBuildServer) ListGitHubEnterpriseConfigs(context.Context, *ListGithubEnterpriseConfigsRequest) (*ListGithubEnterpriseConfigsResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ListGitHubEnterpriseConfigs not implemented")
+}
+func (UnimplementedCloudBuildServer) DeleteGitHubEnterpriseConfig(context.Context, *DeleteGitHubEnterpriseConfigRequest) (*longrunningpb.Operation, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method DeleteGitHubEnterpriseConfig not implemented")
 }
 func (UnimplementedCloudBuildServer) CreateWorkerPool(context.Context, *CreateWorkerPoolRequest) (*longrunningpb.Operation, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method CreateWorkerPool not implemented")
@@ -711,6 +1129,60 @@ func _CloudBuild_RunBuildTrigger_Handler(srv interface{}, ctx context.Context, d
 	return interceptor(ctx, in, info, handler)
 }
 
+func _CloudBuild_ReceiveGitHubDotComWebhook_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(WebhookRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CloudBuildServer).ReceiveGitHubDotComWebhook(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CloudBuild_ReceiveGitHubDotComWebhook_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CloudBuildServer).ReceiveGitHubDotComWebhook(ctx, req.(*WebhookRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CloudBuild_ReceiveRegionalWebhook_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RegionalWebhookRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CloudBuildServer).ReceiveRegionalWebhook(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CloudBuild_ReceiveRegionalWebhook_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CloudBuildServer).ReceiveRegionalWebhook(ctx, req.(*RegionalWebhookRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CloudBuild_ReceiveWebhook_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(WebhookRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CloudBuildServer).ReceiveWebhook(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CloudBuild_ReceiveWebhook_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CloudBuildServer).ReceiveWebhook(ctx, req.(*WebhookRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _CloudBuild_ReceiveTriggerWebhook_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(ReceiveTriggerWebhookRequest)
 	if err := dec(in); err != nil {
@@ -725,6 +1197,240 @@ func _CloudBuild_ReceiveTriggerWebhook_Handler(srv interface{}, ctx context.Cont
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(CloudBuildServer).ReceiveTriggerWebhook(ctx, req.(*ReceiveTriggerWebhookRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CloudBuild_CreateBitbucketServerConfig_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateBitbucketServerConfigRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CloudBuildServer).CreateBitbucketServerConfig(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CloudBuild_CreateBitbucketServerConfig_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CloudBuildServer).CreateBitbucketServerConfig(ctx, req.(*CreateBitbucketServerConfigRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CloudBuild_UpdateBitbucketServerConfig_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateBitbucketServerConfigRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CloudBuildServer).UpdateBitbucketServerConfig(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CloudBuild_UpdateBitbucketServerConfig_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CloudBuildServer).UpdateBitbucketServerConfig(ctx, req.(*UpdateBitbucketServerConfigRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CloudBuild_GetBitbucketServerConfig_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetBitbucketServerConfigRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CloudBuildServer).GetBitbucketServerConfig(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CloudBuild_GetBitbucketServerConfig_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CloudBuildServer).GetBitbucketServerConfig(ctx, req.(*GetBitbucketServerConfigRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CloudBuild_ListBitbucketServerConfigs_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListBitbucketServerConfigsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CloudBuildServer).ListBitbucketServerConfigs(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CloudBuild_ListBitbucketServerConfigs_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CloudBuildServer).ListBitbucketServerConfigs(ctx, req.(*ListBitbucketServerConfigsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CloudBuild_DeleteBitbucketServerConfig_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeleteBitbucketServerConfigRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CloudBuildServer).DeleteBitbucketServerConfig(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CloudBuild_DeleteBitbucketServerConfig_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CloudBuildServer).DeleteBitbucketServerConfig(ctx, req.(*DeleteBitbucketServerConfigRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CloudBuild_ListBitbucketServerRepositories_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListBitbucketServerRepositoriesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CloudBuildServer).ListBitbucketServerRepositories(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CloudBuild_ListBitbucketServerRepositories_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CloudBuildServer).ListBitbucketServerRepositories(ctx, req.(*ListBitbucketServerRepositoriesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CloudBuild_RemoveBitbucketServerConnectedRepository_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RemoveBitbucketServerConnectedRepositoryRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CloudBuildServer).RemoveBitbucketServerConnectedRepository(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CloudBuild_RemoveBitbucketServerConnectedRepository_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CloudBuildServer).RemoveBitbucketServerConnectedRepository(ctx, req.(*RemoveBitbucketServerConnectedRepositoryRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CloudBuild_BatchCreateBitbucketServerConnectedRepositories_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(BatchCreateBitbucketServerConnectedRepositoriesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CloudBuildServer).BatchCreateBitbucketServerConnectedRepositories(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CloudBuild_BatchCreateBitbucketServerConnectedRepositories_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CloudBuildServer).BatchCreateBitbucketServerConnectedRepositories(ctx, req.(*BatchCreateBitbucketServerConnectedRepositoriesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CloudBuild_CreateGitHubEnterpriseConfig_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateGitHubEnterpriseConfigRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CloudBuildServer).CreateGitHubEnterpriseConfig(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CloudBuild_CreateGitHubEnterpriseConfig_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CloudBuildServer).CreateGitHubEnterpriseConfig(ctx, req.(*CreateGitHubEnterpriseConfigRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CloudBuild_UpdateGitHubEnterpriseConfig_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateGitHubEnterpriseConfigRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CloudBuildServer).UpdateGitHubEnterpriseConfig(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CloudBuild_UpdateGitHubEnterpriseConfig_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CloudBuildServer).UpdateGitHubEnterpriseConfig(ctx, req.(*UpdateGitHubEnterpriseConfigRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CloudBuild_GetGitHubEnterpriseConfig_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetGitHubEnterpriseConfigRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CloudBuildServer).GetGitHubEnterpriseConfig(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CloudBuild_GetGitHubEnterpriseConfig_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CloudBuildServer).GetGitHubEnterpriseConfig(ctx, req.(*GetGitHubEnterpriseConfigRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CloudBuild_ListGitHubEnterpriseConfigs_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListGithubEnterpriseConfigsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CloudBuildServer).ListGitHubEnterpriseConfigs(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CloudBuild_ListGitHubEnterpriseConfigs_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CloudBuildServer).ListGitHubEnterpriseConfigs(ctx, req.(*ListGithubEnterpriseConfigsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CloudBuild_DeleteGitHubEnterpriseConfig_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeleteGitHubEnterpriseConfigRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CloudBuildServer).DeleteGitHubEnterpriseConfig(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CloudBuild_DeleteGitHubEnterpriseConfig_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CloudBuildServer).DeleteGitHubEnterpriseConfig(ctx, req.(*DeleteGitHubEnterpriseConfigRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -893,8 +1599,72 @@ var CloudBuild_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _CloudBuild_RunBuildTrigger_Handler,
 		},
 		{
+			MethodName: "ReceiveGitHubDotComWebhook",
+			Handler:    _CloudBuild_ReceiveGitHubDotComWebhook_Handler,
+		},
+		{
+			MethodName: "ReceiveRegionalWebhook",
+			Handler:    _CloudBuild_ReceiveRegionalWebhook_Handler,
+		},
+		{
+			MethodName: "ReceiveWebhook",
+			Handler:    _CloudBuild_ReceiveWebhook_Handler,
+		},
+		{
 			MethodName: "ReceiveTriggerWebhook",
 			Handler:    _CloudBuild_ReceiveTriggerWebhook_Handler,
+		},
+		{
+			MethodName: "CreateBitbucketServerConfig",
+			Handler:    _CloudBuild_CreateBitbucketServerConfig_Handler,
+		},
+		{
+			MethodName: "UpdateBitbucketServerConfig",
+			Handler:    _CloudBuild_UpdateBitbucketServerConfig_Handler,
+		},
+		{
+			MethodName: "GetBitbucketServerConfig",
+			Handler:    _CloudBuild_GetBitbucketServerConfig_Handler,
+		},
+		{
+			MethodName: "ListBitbucketServerConfigs",
+			Handler:    _CloudBuild_ListBitbucketServerConfigs_Handler,
+		},
+		{
+			MethodName: "DeleteBitbucketServerConfig",
+			Handler:    _CloudBuild_DeleteBitbucketServerConfig_Handler,
+		},
+		{
+			MethodName: "ListBitbucketServerRepositories",
+			Handler:    _CloudBuild_ListBitbucketServerRepositories_Handler,
+		},
+		{
+			MethodName: "RemoveBitbucketServerConnectedRepository",
+			Handler:    _CloudBuild_RemoveBitbucketServerConnectedRepository_Handler,
+		},
+		{
+			MethodName: "BatchCreateBitbucketServerConnectedRepositories",
+			Handler:    _CloudBuild_BatchCreateBitbucketServerConnectedRepositories_Handler,
+		},
+		{
+			MethodName: "CreateGitHubEnterpriseConfig",
+			Handler:    _CloudBuild_CreateGitHubEnterpriseConfig_Handler,
+		},
+		{
+			MethodName: "UpdateGitHubEnterpriseConfig",
+			Handler:    _CloudBuild_UpdateGitHubEnterpriseConfig_Handler,
+		},
+		{
+			MethodName: "GetGitHubEnterpriseConfig",
+			Handler:    _CloudBuild_GetGitHubEnterpriseConfig_Handler,
+		},
+		{
+			MethodName: "ListGitHubEnterpriseConfigs",
+			Handler:    _CloudBuild_ListGitHubEnterpriseConfigs_Handler,
+		},
+		{
+			MethodName: "DeleteGitHubEnterpriseConfig",
+			Handler:    _CloudBuild_DeleteGitHubEnterpriseConfig_Handler,
 		},
 		{
 			MethodName: "CreateWorkerPool",

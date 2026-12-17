@@ -474,7 +474,11 @@ func NewFunctionClient(ctx context.Context, opts ...option.ClientOption) (*Funct
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -560,11 +564,11 @@ func NewFunctionRESTClient(ctx context.Context, opts ...option.ClientOption) (*F
 		return nil, err
 	}
 
-	callOpts := defaultFunctionRESTCallOptions()
+	client := FunctionClient{CallOptions: defaultFunctionRESTCallOptions()}
 	c := &functionRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -581,20 +585,20 @@ func NewFunctionRESTClient(ctx context.Context, opts ...option.ClientOption) (*F
 			}),
 		)
 
-		callOpts.GetFunction = append(callOpts.GetFunction, gax.WithClientMetrics(metrics))
-		callOpts.ListFunctions = append(callOpts.ListFunctions, gax.WithClientMetrics(metrics))
-		callOpts.CreateFunction = append(callOpts.CreateFunction, gax.WithClientMetrics(metrics))
-		callOpts.UpdateFunction = append(callOpts.UpdateFunction, gax.WithClientMetrics(metrics))
-		callOpts.DeleteFunction = append(callOpts.DeleteFunction, gax.WithClientMetrics(metrics))
-		callOpts.GenerateUploadUrl = append(callOpts.GenerateUploadUrl, gax.WithClientMetrics(metrics))
-		callOpts.GenerateDownloadUrl = append(callOpts.GenerateDownloadUrl, gax.WithClientMetrics(metrics))
-		callOpts.ListRuntimes = append(callOpts.ListRuntimes, gax.WithClientMetrics(metrics))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientMetrics(metrics))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetFunction = append(client.CallOptions.GetFunction, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListFunctions = append(client.CallOptions.ListFunctions, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateFunction = append(client.CallOptions.CreateFunction, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateFunction = append(client.CallOptions.UpdateFunction, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteFunction = append(client.CallOptions.DeleteFunction, gax.WithClientMetrics(metrics))
+		client.CallOptions.GenerateUploadUrl = append(client.CallOptions.GenerateUploadUrl, gax.WithClientMetrics(metrics))
+		client.CallOptions.GenerateDownloadUrl = append(client.CallOptions.GenerateDownloadUrl, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListRuntimes = append(client.CallOptions.ListRuntimes, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -607,20 +611,20 @@ func NewFunctionRESTClient(ctx context.Context, opts ...option.ClientOption) (*F
 			}),
 		)
 
-		callOpts.GetFunction = append(callOpts.GetFunction, gax.WithClientTracing(tracing))
-		callOpts.ListFunctions = append(callOpts.ListFunctions, gax.WithClientTracing(tracing))
-		callOpts.CreateFunction = append(callOpts.CreateFunction, gax.WithClientTracing(tracing))
-		callOpts.UpdateFunction = append(callOpts.UpdateFunction, gax.WithClientTracing(tracing))
-		callOpts.DeleteFunction = append(callOpts.DeleteFunction, gax.WithClientTracing(tracing))
-		callOpts.GenerateUploadUrl = append(callOpts.GenerateUploadUrl, gax.WithClientTracing(tracing))
-		callOpts.GenerateDownloadUrl = append(callOpts.GenerateDownloadUrl, gax.WithClientTracing(tracing))
-		callOpts.ListRuntimes = append(callOpts.ListRuntimes, gax.WithClientTracing(tracing))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientTracing(tracing))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.GetFunction = append(client.CallOptions.GetFunction, gax.WithClientTracing(tracing))
+		client.CallOptions.ListFunctions = append(client.CallOptions.ListFunctions, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateFunction = append(client.CallOptions.CreateFunction, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateFunction = append(client.CallOptions.UpdateFunction, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteFunction = append(client.CallOptions.DeleteFunction, gax.WithClientTracing(tracing))
+		client.CallOptions.GenerateUploadUrl = append(client.CallOptions.GenerateUploadUrl, gax.WithClientTracing(tracing))
+		client.CallOptions.GenerateDownloadUrl = append(client.CallOptions.GenerateDownloadUrl, gax.WithClientTracing(tracing))
+		client.CallOptions.ListRuntimes = append(client.CallOptions.ListRuntimes, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -634,25 +638,26 @@ func NewFunctionRESTClient(ctx context.Context, opts ...option.ClientOption) (*F
 			}),
 		)
 
-		callOpts.GetFunction = append(callOpts.GetFunction, gax.WithClientLogging(logging))
-		callOpts.ListFunctions = append(callOpts.ListFunctions, gax.WithClientLogging(logging))
-		callOpts.CreateFunction = append(callOpts.CreateFunction, gax.WithClientLogging(logging))
-		callOpts.UpdateFunction = append(callOpts.UpdateFunction, gax.WithClientLogging(logging))
-		callOpts.DeleteFunction = append(callOpts.DeleteFunction, gax.WithClientLogging(logging))
-		callOpts.GenerateUploadUrl = append(callOpts.GenerateUploadUrl, gax.WithClientLogging(logging))
-		callOpts.GenerateDownloadUrl = append(callOpts.GenerateDownloadUrl, gax.WithClientLogging(logging))
-		callOpts.ListRuntimes = append(callOpts.ListRuntimes, gax.WithClientLogging(logging))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientLogging(logging))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
+		client.CallOptions.GetFunction = append(client.CallOptions.GetFunction, gax.WithClientLogging(logging))
+		client.CallOptions.ListFunctions = append(client.CallOptions.ListFunctions, gax.WithClientLogging(logging))
+		client.CallOptions.CreateFunction = append(client.CallOptions.CreateFunction, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateFunction = append(client.CallOptions.UpdateFunction, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteFunction = append(client.CallOptions.DeleteFunction, gax.WithClientLogging(logging))
+		client.CallOptions.GenerateUploadUrl = append(client.CallOptions.GenerateUploadUrl, gax.WithClientLogging(logging))
+		client.CallOptions.GenerateDownloadUrl = append(client.CallOptions.GenerateDownloadUrl, gax.WithClientLogging(logging))
+		client.CallOptions.ListRuntimes = append(client.CallOptions.ListRuntimes, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -660,7 +665,8 @@ func NewFunctionRESTClient(ctx context.Context, opts ...option.ClientOption) (*F
 	}
 	c.LROClient = &opClient
 
-	return &FunctionClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultFunctionRESTClientOptions() []option.ClientOption {
@@ -1160,6 +1166,11 @@ func (c *functionRESTClient) GetFunction(ctx context.Context, req *functionspb.G
 
 // ListFunctions returns a list of functions that belong to the requested project.
 func (c *functionRESTClient) ListFunctions(ctx context.Context, req *functionspb.ListFunctionsRequest, opts ...gax.CallOption) *FunctionIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.functions.v2beta.FunctionService/ListFunctions")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2beta/{parent=projects/*/locations/*}/functions")
+	}
+	opts = append((*c.CallOptions).ListFunctions[0:len((*c.CallOptions).ListFunctions):len((*c.CallOptions).ListFunctions)], opts...)
 	it := &FunctionIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1202,7 +1213,10 @@ func (c *functionRESTClient) ListFunctions(ctx context.Context, req *functionspb
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1212,6 +1226,7 @@ func (c *functionRESTClient) ListFunctions(ctx context.Context, req *functionspb
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListFunctions")
@@ -1287,6 +1302,7 @@ func (c *functionRESTClient) CreateFunction(ctx context.Context, req *functionsp
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.functions.v2beta.FunctionService/CreateFunction")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2beta/{parent=projects/*/locations/*}/functions")
 	}
+	opts = append((*c.CallOptions).CreateFunction[0:len((*c.CallOptions).CreateFunction):len((*c.CallOptions).CreateFunction)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1367,6 +1383,7 @@ func (c *functionRESTClient) UpdateFunction(ctx context.Context, req *functionsp
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.functions.v2beta.FunctionService/UpdateFunction")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2beta/{function.name=projects/*/locations/*/functions/*}")
 	}
+	opts = append((*c.CallOptions).UpdateFunction[0:len((*c.CallOptions).UpdateFunction):len((*c.CallOptions).UpdateFunction)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1435,6 +1452,7 @@ func (c *functionRESTClient) DeleteFunction(ctx context.Context, req *functionsp
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.functions.v2beta.FunctionService/DeleteFunction")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2beta/{name=projects/*/locations/*/functions/*}")
 	}
+	opts = append((*c.CallOptions).DeleteFunction[0:len((*c.CallOptions).DeleteFunction):len((*c.CallOptions).DeleteFunction)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1694,6 +1712,11 @@ func (c *functionRESTClient) ListRuntimes(ctx context.Context, req *functionspb.
 
 // ListLocations lists information about the supported locations for this service.
 func (c *functionRESTClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.location.Locations/ListLocations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2beta/{name=projects/*}/locations")
+	}
+	opts = append((*c.CallOptions).ListLocations[0:len((*c.CallOptions).ListLocations):len((*c.CallOptions).ListLocations)], opts...)
 	it := &LocationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1733,7 +1756,10 @@ func (c *functionRESTClient) ListLocations(ctx context.Context, req *locationpb.
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1743,6 +1769,7 @@ func (c *functionRESTClient) ListLocations(ctx context.Context, req *locationpb.
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListLocations")
@@ -2042,6 +2069,11 @@ func (c *functionRESTClient) GetOperation(ctx context.Context, req *longrunningp
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *functionRESTClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2beta/{name=projects/*/locations/*}/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2084,7 +2116,10 @@ func (c *functionRESTClient) ListOperations(ctx context.Context, req *longrunnin
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2094,6 +2129,7 @@ func (c *functionRESTClient) ListOperations(ctx context.Context, req *longrunnin
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

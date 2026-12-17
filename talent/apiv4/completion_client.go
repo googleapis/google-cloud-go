@@ -324,11 +324,11 @@ func NewCompletionRESTClient(ctx context.Context, opts ...option.ClientOption) (
 		return nil, err
 	}
 
-	callOpts := defaultCompletionRESTCallOptions()
+	client := CompletionClient{CallOptions: defaultCompletionRESTCallOptions()}
 	c := &completionRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -345,8 +345,8 @@ func NewCompletionRESTClient(ctx context.Context, opts ...option.ClientOption) (
 			}),
 		)
 
-		callOpts.CompleteQuery = append(callOpts.CompleteQuery, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.CompleteQuery = append(client.CallOptions.CompleteQuery, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -359,8 +359,8 @@ func NewCompletionRESTClient(ctx context.Context, opts ...option.ClientOption) (
 			}),
 		)
 
-		callOpts.CompleteQuery = append(callOpts.CompleteQuery, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.CompleteQuery = append(client.CallOptions.CompleteQuery, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -374,11 +374,12 @@ func NewCompletionRESTClient(ctx context.Context, opts ...option.ClientOption) (
 			}),
 		)
 
-		callOpts.CompleteQuery = append(callOpts.CompleteQuery, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.CompleteQuery = append(client.CallOptions.CompleteQuery, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
 	}
 
-	return &CompletionClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultCompletionRESTClientOptions() []option.ClientOption {
@@ -487,10 +488,10 @@ func (c *completionRESTClient) CompleteQuery(ctx context.Context, req *talentpb.
 	params.Add("pageSize", fmt.Sprintf("%v", req.GetPageSize()))
 	params.Add("query", fmt.Sprintf("%v", req.GetQuery()))
 	if req.GetScope() != 0 {
-		params.Add("scope", fmt.Sprintf("%v", req.GetScope()))
+		params.Add("scope", fmt.Sprintf("%v", int32(req.GetScope())))
 	}
 	if req.GetType() != 0 {
-		params.Add("type", fmt.Sprintf("%v", req.GetType()))
+		params.Add("type", fmt.Sprintf("%v", int32(req.GetType())))
 	}
 
 	baseUrl.RawQuery = params.Encode()

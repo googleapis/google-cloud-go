@@ -50,95 +50,97 @@ var newClientHook clientHook
 
 // CallOptions contains the retry settings for each method of Client.
 type CallOptions struct {
-	GetSpace                                    []gax.CallOption
-	ListSpaces                                  []gax.CallOption
-	CreateSpace                                 []gax.CallOption
-	UpdateSpace                                 []gax.CallOption
-	DeleteSpace                                 []gax.CallOption
-	GetApplicationTemplate                      []gax.CallOption
-	ListApplicationTemplates                    []gax.CallOption
-	CreateApplicationTemplate                   []gax.CallOption
-	UpdateApplicationTemplate                   []gax.CallOption
-	ImportApplicationTemplate                   []gax.CallOption
-	DeleteApplicationTemplate                   []gax.CallOption
-	CommitApplicationTemplate                   []gax.CallOption
-	SnapshotApplicationTemplate                 []gax.CallOption
-	GenerateApplicationTemplateIaC              []gax.CallOption
-	ExportApplicationTemplateIaC                []gax.CallOption
-	GenerateApplicationTemplateRevisionIaC      []gax.CallOption
-	ExportApplicationTemplateRevisionIaC        []gax.CallOption
-	GetComponent                                []gax.CallOption
-	ListComponents                              []gax.CallOption
-	CreateComponent                             []gax.CallOption
-	UpdateComponent                             []gax.CallOption
-	DeleteComponent                             []gax.CallOption
-	GetConnection                               []gax.CallOption
-	ListConnections                             []gax.CallOption
-	CreateConnection                            []gax.CallOption
-	UpdateConnection                            []gax.CallOption
-	DeleteConnection                            []gax.CallOption
-	GetApplicationTemplateRevision              []gax.CallOption
-	ListApplicationTemplateRevisions            []gax.CallOption
-	DeleteApplicationTemplateRevision           []gax.CallOption
-	GetCatalog                                  []gax.CallOption
-	ListCatalogs                                []gax.CallOption
-	CreateCatalog                               []gax.CallOption
-	UpdateCatalog                               []gax.CallOption
-	DeleteCatalog                               []gax.CallOption
-	CreateCatalogTemplate                       []gax.CallOption
-	GetCatalogTemplate                          []gax.CallOption
-	ListCatalogTemplates                        []gax.CallOption
-	UpdateCatalogTemplate                       []gax.CallOption
-	DeleteCatalogTemplate                       []gax.CallOption
-	CreateShare                                 []gax.CallOption
-	ListShares                                  []gax.CallOption
-	GetShare                                    []gax.CallOption
-	DeleteShare                                 []gax.CallOption
-	SyncShare                                   []gax.CallOption
-	GetSharedTemplate                           []gax.CallOption
-	ListSharedTemplates                         []gax.CallOption
-	GetSharedTemplateRevision                   []gax.CallOption
-	ListSharedTemplateRevisions                 []gax.CallOption
-	CreateCatalogTemplateRevision               []gax.CallOption
-	GetCatalogTemplateRevision                  []gax.CallOption
-	ListCatalogTemplateRevisions                []gax.CallOption
-	DeleteCatalogTemplateRevision               []gax.CallOption
-	CreateApplication                           []gax.CallOption
-	GetApplication                              []gax.CallOption
-	ListApplications                            []gax.CallOption
-	UpdateApplication                           []gax.CallOption
-	DeleteApplication                           []gax.CallOption
-	DeployApplication                           []gax.CallOption
-	PreviewApplication                          []gax.CallOption
-	FetchApplicationAssessmentReport            []gax.CallOption
-	GenerateApplicationAssessmentReport         []gax.CallOption
-	GenerateApplicationTemplateAssessmentReport []gax.CallOption
-	GenerateAssessmentReport                    []gax.CallOption
-	GenerateTerraformPlanAssessmentReport       []gax.CallOption
-	GetPolicy                                   []gax.CallOption
-	ListPolicies                                []gax.CallOption
-	CreatePolicy                                []gax.CallOption
-	UpdatePolicy                                []gax.CallOption
-	DeletePolicy                                []gax.CallOption
-	FetchFrameworks                             []gax.CallOption
-	GenerateApplicationIaC                      []gax.CallOption
-	ExportApplicationIaC                        []gax.CallOption
-	ImportApplicationTemplateIaC                []gax.CallOption
-	IngestApplicationTemplateIaC                []gax.CallOption
-	ImportApplicationIaC                        []gax.CallOption
-	RegisterAppHubApplicationResources          []gax.CallOption
-	ListApplicationTemplateSystemRevisions      []gax.CallOption
-	GetApplicationTemplateSystemRevision        []gax.CallOption
-	RecommendIAMRoles                           []gax.CallOption
-	GetLocation                                 []gax.CallOption
-	ListLocations                               []gax.CallOption
-	GetIamPolicy                                []gax.CallOption
-	SetIamPolicy                                []gax.CallOption
-	TestIamPermissions                          []gax.CallOption
-	CancelOperation                             []gax.CallOption
-	DeleteOperation                             []gax.CallOption
-	GetOperation                                []gax.CallOption
-	ListOperations                              []gax.CallOption
+	GetSpace                                     []gax.CallOption
+	ListSpaces                                   []gax.CallOption
+	CreateSpace                                  []gax.CallOption
+	UpdateSpace                                  []gax.CallOption
+	DeleteSpace                                  []gax.CallOption
+	GetApplicationTemplate                       []gax.CallOption
+	ListApplicationTemplates                     []gax.CallOption
+	CreateApplicationTemplate                    []gax.CallOption
+	UpdateApplicationTemplate                    []gax.CallOption
+	ImportApplicationTemplate                    []gax.CallOption
+	DeleteApplicationTemplate                    []gax.CallOption
+	CommitApplicationTemplate                    []gax.CallOption
+	SnapshotApplicationTemplate                  []gax.CallOption
+	GenerateApplicationTemplateIaC               []gax.CallOption
+	ExportApplicationTemplateIaC                 []gax.CallOption
+	GenerateApplicationTemplateRevisionIaC       []gax.CallOption
+	ExportApplicationTemplateRevisionIaC         []gax.CallOption
+	GetComponent                                 []gax.CallOption
+	ListComponents                               []gax.CallOption
+	CreateComponent                              []gax.CallOption
+	UpdateComponent                              []gax.CallOption
+	DeleteComponent                              []gax.CallOption
+	GetConnection                                []gax.CallOption
+	ListConnections                              []gax.CallOption
+	CreateConnection                             []gax.CallOption
+	UpdateConnection                             []gax.CallOption
+	DeleteConnection                             []gax.CallOption
+	GetApplicationTemplateRevision               []gax.CallOption
+	ListApplicationTemplateRevisions             []gax.CallOption
+	DeleteApplicationTemplateRevision            []gax.CallOption
+	GetCatalog                                   []gax.CallOption
+	ListCatalogs                                 []gax.CallOption
+	CreateCatalog                                []gax.CallOption
+	UpdateCatalog                                []gax.CallOption
+	DeleteCatalog                                []gax.CallOption
+	CreateCatalogTemplate                        []gax.CallOption
+	GetCatalogTemplate                           []gax.CallOption
+	ListCatalogTemplates                         []gax.CallOption
+	UpdateCatalogTemplate                        []gax.CallOption
+	DeleteCatalogTemplate                        []gax.CallOption
+	CreateShare                                  []gax.CallOption
+	ListShares                                   []gax.CallOption
+	GetShare                                     []gax.CallOption
+	DeleteShare                                  []gax.CallOption
+	SyncShare                                    []gax.CallOption
+	GetSharedTemplate                            []gax.CallOption
+	ListSharedTemplates                          []gax.CallOption
+	GetSharedTemplateRevision                    []gax.CallOption
+	ListSharedTemplateRevisions                  []gax.CallOption
+	FetchSharedTemplateRevisionAssessmentReport  []gax.CallOption
+	CreateCatalogTemplateRevision                []gax.CallOption
+	GetCatalogTemplateRevision                   []gax.CallOption
+	ListCatalogTemplateRevisions                 []gax.CallOption
+	FetchCatalogTemplateRevisionAssessmentReport []gax.CallOption
+	DeleteCatalogTemplateRevision                []gax.CallOption
+	CreateApplication                            []gax.CallOption
+	GetApplication                               []gax.CallOption
+	ListApplications                             []gax.CallOption
+	UpdateApplication                            []gax.CallOption
+	DeleteApplication                            []gax.CallOption
+	DeployApplication                            []gax.CallOption
+	PreviewApplication                           []gax.CallOption
+	FetchApplicationAssessmentReport             []gax.CallOption
+	GenerateApplicationAssessmentReport          []gax.CallOption
+	GenerateApplicationTemplateAssessmentReport  []gax.CallOption
+	GenerateAssessmentReport                     []gax.CallOption
+	GenerateTerraformPlanAssessmentReport        []gax.CallOption
+	GetPolicy                                    []gax.CallOption
+	ListPolicies                                 []gax.CallOption
+	CreatePolicy                                 []gax.CallOption
+	UpdatePolicy                                 []gax.CallOption
+	DeletePolicy                                 []gax.CallOption
+	FetchFrameworks                              []gax.CallOption
+	GenerateApplicationIaC                       []gax.CallOption
+	ExportApplicationIaC                         []gax.CallOption
+	ImportApplicationTemplateIaC                 []gax.CallOption
+	IngestApplicationTemplateIaC                 []gax.CallOption
+	ImportApplicationIaC                         []gax.CallOption
+	RegisterAppHubApplicationResources           []gax.CallOption
+	ListApplicationTemplateSystemRevisions       []gax.CallOption
+	GetApplicationTemplateSystemRevision         []gax.CallOption
+	RecommendIAMRoles                            []gax.CallOption
+	GetLocation                                  []gax.CallOption
+	ListLocations                                []gax.CallOption
+	GetIamPolicy                                 []gax.CallOption
+	SetIamPolicy                                 []gax.CallOption
+	TestIamPermissions                           []gax.CallOption
+	CancelOperation                              []gax.CallOption
+	DeleteOperation                              []gax.CallOption
+	GetOperation                                 []gax.CallOption
+	ListOperations                               []gax.CallOption
 }
 
 func defaultGRPCClientOptions() []option.ClientOption {
@@ -485,6 +487,18 @@ func defaultCallOptions() *CallOptions {
 				})
 			}),
 		},
+		FetchSharedTemplateRevisionAssessmentReport: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+			gax.WithRetry(func() gax.Retryer {
+				return gax.OnCodes([]codes.Code{
+					codes.Unavailable,
+				}, gax.Backoff{
+					Initial:    1000 * time.Millisecond,
+					Max:        10000 * time.Millisecond,
+					Multiplier: 1.30,
+				})
+			}),
+		},
 		CreateCatalogTemplateRevision: []gax.CallOption{
 			gax.WithTimeout(60000 * time.Millisecond),
 		},
@@ -501,6 +515,18 @@ func defaultCallOptions() *CallOptions {
 			}),
 		},
 		ListCatalogTemplateRevisions: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+			gax.WithRetry(func() gax.Retryer {
+				return gax.OnCodes([]codes.Code{
+					codes.Unavailable,
+				}, gax.Backoff{
+					Initial:    1000 * time.Millisecond,
+					Max:        10000 * time.Millisecond,
+					Multiplier: 1.30,
+				})
+			}),
+		},
+		FetchCatalogTemplateRevisionAssessmentReport: []gax.CallOption{
 			gax.WithTimeout(60000 * time.Millisecond),
 			gax.WithRetry(func() gax.Retryer {
 				return gax.OnCodes([]codes.Code{
@@ -985,6 +1011,17 @@ func defaultRESTCallOptions() *CallOptions {
 					http.StatusServiceUnavailable)
 			}),
 		},
+		FetchSharedTemplateRevisionAssessmentReport: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+			gax.WithRetry(func() gax.Retryer {
+				return gax.OnHTTPCodes(gax.Backoff{
+					Initial:    1000 * time.Millisecond,
+					Max:        10000 * time.Millisecond,
+					Multiplier: 1.30,
+				},
+					http.StatusServiceUnavailable)
+			}),
+		},
 		CreateCatalogTemplateRevision: []gax.CallOption{
 			gax.WithTimeout(60000 * time.Millisecond),
 		},
@@ -1000,6 +1037,17 @@ func defaultRESTCallOptions() *CallOptions {
 			}),
 		},
 		ListCatalogTemplateRevisions: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+			gax.WithRetry(func() gax.Retryer {
+				return gax.OnHTTPCodes(gax.Backoff{
+					Initial:    1000 * time.Millisecond,
+					Max:        10000 * time.Millisecond,
+					Multiplier: 1.30,
+				},
+					http.StatusServiceUnavailable)
+			}),
+		},
+		FetchCatalogTemplateRevisionAssessmentReport: []gax.CallOption{
 			gax.WithTimeout(60000 * time.Millisecond),
 			gax.WithRetry(func() gax.Retryer {
 				return gax.OnHTTPCodes(gax.Backoff{
@@ -1228,10 +1276,12 @@ type internalClient interface {
 	ListSharedTemplates(context.Context, *designcenterpb.ListSharedTemplatesRequest, ...gax.CallOption) *SharedTemplateIterator
 	GetSharedTemplateRevision(context.Context, *designcenterpb.GetSharedTemplateRevisionRequest, ...gax.CallOption) (*designcenterpb.SharedTemplateRevision, error)
 	ListSharedTemplateRevisions(context.Context, *designcenterpb.ListSharedTemplateRevisionsRequest, ...gax.CallOption) *SharedTemplateRevisionIterator
+	FetchSharedTemplateRevisionAssessmentReport(context.Context, *designcenterpb.FetchSharedTemplateRevisionAssessmentReportRequest, ...gax.CallOption) (*designcenterpb.FetchSharedTemplateRevisionAssessmentReportResponse, error)
 	CreateCatalogTemplateRevision(context.Context, *designcenterpb.CreateCatalogTemplateRevisionRequest, ...gax.CallOption) (*CreateCatalogTemplateRevisionOperation, error)
 	CreateCatalogTemplateRevisionOperation(name string) *CreateCatalogTemplateRevisionOperation
 	GetCatalogTemplateRevision(context.Context, *designcenterpb.GetCatalogTemplateRevisionRequest, ...gax.CallOption) (*designcenterpb.CatalogTemplateRevision, error)
 	ListCatalogTemplateRevisions(context.Context, *designcenterpb.ListCatalogTemplateRevisionsRequest, ...gax.CallOption) *CatalogTemplateRevisionIterator
+	FetchCatalogTemplateRevisionAssessmentReport(context.Context, *designcenterpb.FetchCatalogTemplateRevisionAssessmentReportRequest, ...gax.CallOption) (*designcenterpb.FetchCatalogTemplateRevisionAssessmentReportResponse, error)
 	DeleteCatalogTemplateRevision(context.Context, *designcenterpb.DeleteCatalogTemplateRevisionRequest, ...gax.CallOption) (*DeleteCatalogTemplateRevisionOperation, error)
 	DeleteCatalogTemplateRevisionOperation(name string) *DeleteCatalogTemplateRevisionOperation
 	CreateApplication(context.Context, *designcenterpb.CreateApplicationRequest, ...gax.CallOption) (*designcenterpb.Application, error)
@@ -1627,6 +1677,11 @@ func (c *Client) ListSharedTemplateRevisions(ctx context.Context, req *designcen
 	return c.internalClient.ListSharedTemplateRevisions(ctx, req, opts...)
 }
 
+// FetchSharedTemplateRevisionAssessmentReport fetches the assessment report of a shared template revision if present.
+func (c *Client) FetchSharedTemplateRevisionAssessmentReport(ctx context.Context, req *designcenterpb.FetchSharedTemplateRevisionAssessmentReportRequest, opts ...gax.CallOption) (*designcenterpb.FetchSharedTemplateRevisionAssessmentReportResponse, error) {
+	return c.internalClient.FetchSharedTemplateRevisionAssessmentReport(ctx, req, opts...)
+}
+
 // CreateCatalogTemplateRevision creates a template revision.
 func (c *Client) CreateCatalogTemplateRevision(ctx context.Context, req *designcenterpb.CreateCatalogTemplateRevisionRequest, opts ...gax.CallOption) (*CreateCatalogTemplateRevisionOperation, error) {
 	return c.internalClient.CreateCatalogTemplateRevision(ctx, req, opts...)
@@ -1646,6 +1701,11 @@ func (c *Client) GetCatalogTemplateRevision(ctx context.Context, req *designcent
 // ListCatalogTemplateRevisions lists template revisions.
 func (c *Client) ListCatalogTemplateRevisions(ctx context.Context, req *designcenterpb.ListCatalogTemplateRevisionsRequest, opts ...gax.CallOption) *CatalogTemplateRevisionIterator {
 	return c.internalClient.ListCatalogTemplateRevisions(ctx, req, opts...)
+}
+
+// FetchCatalogTemplateRevisionAssessmentReport fetches the assessment report of a catalog template revision if present.
+func (c *Client) FetchCatalogTemplateRevisionAssessmentReport(ctx context.Context, req *designcenterpb.FetchCatalogTemplateRevisionAssessmentReportRequest, opts ...gax.CallOption) (*designcenterpb.FetchCatalogTemplateRevisionAssessmentReportResponse, error) {
+	return c.internalClient.FetchCatalogTemplateRevisionAssessmentReport(ctx, req, opts...)
 }
 
 // DeleteCatalogTemplateRevision deletes a template revision.
@@ -2079,9 +2139,11 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 		client.CallOptions.ListSharedTemplates = append(client.CallOptions.ListSharedTemplates, gax.WithClientMetrics(metrics))
 		client.CallOptions.GetSharedTemplateRevision = append(client.CallOptions.GetSharedTemplateRevision, gax.WithClientMetrics(metrics))
 		client.CallOptions.ListSharedTemplateRevisions = append(client.CallOptions.ListSharedTemplateRevisions, gax.WithClientMetrics(metrics))
+		client.CallOptions.FetchSharedTemplateRevisionAssessmentReport = append(client.CallOptions.FetchSharedTemplateRevisionAssessmentReport, gax.WithClientMetrics(metrics))
 		client.CallOptions.CreateCatalogTemplateRevision = append(client.CallOptions.CreateCatalogTemplateRevision, gax.WithClientMetrics(metrics))
 		client.CallOptions.GetCatalogTemplateRevision = append(client.CallOptions.GetCatalogTemplateRevision, gax.WithClientMetrics(metrics))
 		client.CallOptions.ListCatalogTemplateRevisions = append(client.CallOptions.ListCatalogTemplateRevisions, gax.WithClientMetrics(metrics))
+		client.CallOptions.FetchCatalogTemplateRevisionAssessmentReport = append(client.CallOptions.FetchCatalogTemplateRevisionAssessmentReport, gax.WithClientMetrics(metrics))
 		client.CallOptions.DeleteCatalogTemplateRevision = append(client.CallOptions.DeleteCatalogTemplateRevision, gax.WithClientMetrics(metrics))
 		client.CallOptions.CreateApplication = append(client.CallOptions.CreateApplication, gax.WithClientMetrics(metrics))
 		client.CallOptions.GetApplication = append(client.CallOptions.GetApplication, gax.WithClientMetrics(metrics))
@@ -2180,9 +2242,11 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 		client.CallOptions.ListSharedTemplates = append(client.CallOptions.ListSharedTemplates, gax.WithClientTracing(tracing))
 		client.CallOptions.GetSharedTemplateRevision = append(client.CallOptions.GetSharedTemplateRevision, gax.WithClientTracing(tracing))
 		client.CallOptions.ListSharedTemplateRevisions = append(client.CallOptions.ListSharedTemplateRevisions, gax.WithClientTracing(tracing))
+		client.CallOptions.FetchSharedTemplateRevisionAssessmentReport = append(client.CallOptions.FetchSharedTemplateRevisionAssessmentReport, gax.WithClientTracing(tracing))
 		client.CallOptions.CreateCatalogTemplateRevision = append(client.CallOptions.CreateCatalogTemplateRevision, gax.WithClientTracing(tracing))
 		client.CallOptions.GetCatalogTemplateRevision = append(client.CallOptions.GetCatalogTemplateRevision, gax.WithClientTracing(tracing))
 		client.CallOptions.ListCatalogTemplateRevisions = append(client.CallOptions.ListCatalogTemplateRevisions, gax.WithClientTracing(tracing))
+		client.CallOptions.FetchCatalogTemplateRevisionAssessmentReport = append(client.CallOptions.FetchCatalogTemplateRevisionAssessmentReport, gax.WithClientTracing(tracing))
 		client.CallOptions.DeleteCatalogTemplateRevision = append(client.CallOptions.DeleteCatalogTemplateRevision, gax.WithClientTracing(tracing))
 		client.CallOptions.CreateApplication = append(client.CallOptions.CreateApplication, gax.WithClientTracing(tracing))
 		client.CallOptions.GetApplication = append(client.CallOptions.GetApplication, gax.WithClientTracing(tracing))
@@ -2282,9 +2346,11 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 		client.CallOptions.ListSharedTemplates = append(client.CallOptions.ListSharedTemplates, gax.WithClientLogging(logging))
 		client.CallOptions.GetSharedTemplateRevision = append(client.CallOptions.GetSharedTemplateRevision, gax.WithClientLogging(logging))
 		client.CallOptions.ListSharedTemplateRevisions = append(client.CallOptions.ListSharedTemplateRevisions, gax.WithClientLogging(logging))
+		client.CallOptions.FetchSharedTemplateRevisionAssessmentReport = append(client.CallOptions.FetchSharedTemplateRevisionAssessmentReport, gax.WithClientLogging(logging))
 		client.CallOptions.CreateCatalogTemplateRevision = append(client.CallOptions.CreateCatalogTemplateRevision, gax.WithClientLogging(logging))
 		client.CallOptions.GetCatalogTemplateRevision = append(client.CallOptions.GetCatalogTemplateRevision, gax.WithClientLogging(logging))
 		client.CallOptions.ListCatalogTemplateRevisions = append(client.CallOptions.ListCatalogTemplateRevisions, gax.WithClientLogging(logging))
+		client.CallOptions.FetchCatalogTemplateRevisionAssessmentReport = append(client.CallOptions.FetchCatalogTemplateRevisionAssessmentReport, gax.WithClientLogging(logging))
 		client.CallOptions.DeleteCatalogTemplateRevision = append(client.CallOptions.DeleteCatalogTemplateRevision, gax.WithClientLogging(logging))
 		client.CallOptions.CreateApplication = append(client.CallOptions.CreateApplication, gax.WithClientLogging(logging))
 		client.CallOptions.GetApplication = append(client.CallOptions.GetApplication, gax.WithClientLogging(logging))
@@ -2326,7 +2392,11 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -2407,11 +2477,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -2428,95 +2498,97 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.GetSpace = append(callOpts.GetSpace, gax.WithClientMetrics(metrics))
-		callOpts.ListSpaces = append(callOpts.ListSpaces, gax.WithClientMetrics(metrics))
-		callOpts.CreateSpace = append(callOpts.CreateSpace, gax.WithClientMetrics(metrics))
-		callOpts.UpdateSpace = append(callOpts.UpdateSpace, gax.WithClientMetrics(metrics))
-		callOpts.DeleteSpace = append(callOpts.DeleteSpace, gax.WithClientMetrics(metrics))
-		callOpts.GetApplicationTemplate = append(callOpts.GetApplicationTemplate, gax.WithClientMetrics(metrics))
-		callOpts.ListApplicationTemplates = append(callOpts.ListApplicationTemplates, gax.WithClientMetrics(metrics))
-		callOpts.CreateApplicationTemplate = append(callOpts.CreateApplicationTemplate, gax.WithClientMetrics(metrics))
-		callOpts.UpdateApplicationTemplate = append(callOpts.UpdateApplicationTemplate, gax.WithClientMetrics(metrics))
-		callOpts.ImportApplicationTemplate = append(callOpts.ImportApplicationTemplate, gax.WithClientMetrics(metrics))
-		callOpts.DeleteApplicationTemplate = append(callOpts.DeleteApplicationTemplate, gax.WithClientMetrics(metrics))
-		callOpts.CommitApplicationTemplate = append(callOpts.CommitApplicationTemplate, gax.WithClientMetrics(metrics))
-		callOpts.SnapshotApplicationTemplate = append(callOpts.SnapshotApplicationTemplate, gax.WithClientMetrics(metrics))
-		callOpts.GenerateApplicationTemplateIaC = append(callOpts.GenerateApplicationTemplateIaC, gax.WithClientMetrics(metrics))
-		callOpts.ExportApplicationTemplateIaC = append(callOpts.ExportApplicationTemplateIaC, gax.WithClientMetrics(metrics))
-		callOpts.GenerateApplicationTemplateRevisionIaC = append(callOpts.GenerateApplicationTemplateRevisionIaC, gax.WithClientMetrics(metrics))
-		callOpts.ExportApplicationTemplateRevisionIaC = append(callOpts.ExportApplicationTemplateRevisionIaC, gax.WithClientMetrics(metrics))
-		callOpts.GetComponent = append(callOpts.GetComponent, gax.WithClientMetrics(metrics))
-		callOpts.ListComponents = append(callOpts.ListComponents, gax.WithClientMetrics(metrics))
-		callOpts.CreateComponent = append(callOpts.CreateComponent, gax.WithClientMetrics(metrics))
-		callOpts.UpdateComponent = append(callOpts.UpdateComponent, gax.WithClientMetrics(metrics))
-		callOpts.DeleteComponent = append(callOpts.DeleteComponent, gax.WithClientMetrics(metrics))
-		callOpts.GetConnection = append(callOpts.GetConnection, gax.WithClientMetrics(metrics))
-		callOpts.ListConnections = append(callOpts.ListConnections, gax.WithClientMetrics(metrics))
-		callOpts.CreateConnection = append(callOpts.CreateConnection, gax.WithClientMetrics(metrics))
-		callOpts.UpdateConnection = append(callOpts.UpdateConnection, gax.WithClientMetrics(metrics))
-		callOpts.DeleteConnection = append(callOpts.DeleteConnection, gax.WithClientMetrics(metrics))
-		callOpts.GetApplicationTemplateRevision = append(callOpts.GetApplicationTemplateRevision, gax.WithClientMetrics(metrics))
-		callOpts.ListApplicationTemplateRevisions = append(callOpts.ListApplicationTemplateRevisions, gax.WithClientMetrics(metrics))
-		callOpts.DeleteApplicationTemplateRevision = append(callOpts.DeleteApplicationTemplateRevision, gax.WithClientMetrics(metrics))
-		callOpts.GetCatalog = append(callOpts.GetCatalog, gax.WithClientMetrics(metrics))
-		callOpts.ListCatalogs = append(callOpts.ListCatalogs, gax.WithClientMetrics(metrics))
-		callOpts.CreateCatalog = append(callOpts.CreateCatalog, gax.WithClientMetrics(metrics))
-		callOpts.UpdateCatalog = append(callOpts.UpdateCatalog, gax.WithClientMetrics(metrics))
-		callOpts.DeleteCatalog = append(callOpts.DeleteCatalog, gax.WithClientMetrics(metrics))
-		callOpts.CreateCatalogTemplate = append(callOpts.CreateCatalogTemplate, gax.WithClientMetrics(metrics))
-		callOpts.GetCatalogTemplate = append(callOpts.GetCatalogTemplate, gax.WithClientMetrics(metrics))
-		callOpts.ListCatalogTemplates = append(callOpts.ListCatalogTemplates, gax.WithClientMetrics(metrics))
-		callOpts.UpdateCatalogTemplate = append(callOpts.UpdateCatalogTemplate, gax.WithClientMetrics(metrics))
-		callOpts.DeleteCatalogTemplate = append(callOpts.DeleteCatalogTemplate, gax.WithClientMetrics(metrics))
-		callOpts.CreateShare = append(callOpts.CreateShare, gax.WithClientMetrics(metrics))
-		callOpts.ListShares = append(callOpts.ListShares, gax.WithClientMetrics(metrics))
-		callOpts.GetShare = append(callOpts.GetShare, gax.WithClientMetrics(metrics))
-		callOpts.DeleteShare = append(callOpts.DeleteShare, gax.WithClientMetrics(metrics))
-		callOpts.SyncShare = append(callOpts.SyncShare, gax.WithClientMetrics(metrics))
-		callOpts.GetSharedTemplate = append(callOpts.GetSharedTemplate, gax.WithClientMetrics(metrics))
-		callOpts.ListSharedTemplates = append(callOpts.ListSharedTemplates, gax.WithClientMetrics(metrics))
-		callOpts.GetSharedTemplateRevision = append(callOpts.GetSharedTemplateRevision, gax.WithClientMetrics(metrics))
-		callOpts.ListSharedTemplateRevisions = append(callOpts.ListSharedTemplateRevisions, gax.WithClientMetrics(metrics))
-		callOpts.CreateCatalogTemplateRevision = append(callOpts.CreateCatalogTemplateRevision, gax.WithClientMetrics(metrics))
-		callOpts.GetCatalogTemplateRevision = append(callOpts.GetCatalogTemplateRevision, gax.WithClientMetrics(metrics))
-		callOpts.ListCatalogTemplateRevisions = append(callOpts.ListCatalogTemplateRevisions, gax.WithClientMetrics(metrics))
-		callOpts.DeleteCatalogTemplateRevision = append(callOpts.DeleteCatalogTemplateRevision, gax.WithClientMetrics(metrics))
-		callOpts.CreateApplication = append(callOpts.CreateApplication, gax.WithClientMetrics(metrics))
-		callOpts.GetApplication = append(callOpts.GetApplication, gax.WithClientMetrics(metrics))
-		callOpts.ListApplications = append(callOpts.ListApplications, gax.WithClientMetrics(metrics))
-		callOpts.UpdateApplication = append(callOpts.UpdateApplication, gax.WithClientMetrics(metrics))
-		callOpts.DeleteApplication = append(callOpts.DeleteApplication, gax.WithClientMetrics(metrics))
-		callOpts.DeployApplication = append(callOpts.DeployApplication, gax.WithClientMetrics(metrics))
-		callOpts.PreviewApplication = append(callOpts.PreviewApplication, gax.WithClientMetrics(metrics))
-		callOpts.FetchApplicationAssessmentReport = append(callOpts.FetchApplicationAssessmentReport, gax.WithClientMetrics(metrics))
-		callOpts.GenerateApplicationAssessmentReport = append(callOpts.GenerateApplicationAssessmentReport, gax.WithClientMetrics(metrics))
-		callOpts.GenerateApplicationTemplateAssessmentReport = append(callOpts.GenerateApplicationTemplateAssessmentReport, gax.WithClientMetrics(metrics))
-		callOpts.GenerateAssessmentReport = append(callOpts.GenerateAssessmentReport, gax.WithClientMetrics(metrics))
-		callOpts.GenerateTerraformPlanAssessmentReport = append(callOpts.GenerateTerraformPlanAssessmentReport, gax.WithClientMetrics(metrics))
-		callOpts.GetPolicy = append(callOpts.GetPolicy, gax.WithClientMetrics(metrics))
-		callOpts.ListPolicies = append(callOpts.ListPolicies, gax.WithClientMetrics(metrics))
-		callOpts.CreatePolicy = append(callOpts.CreatePolicy, gax.WithClientMetrics(metrics))
-		callOpts.UpdatePolicy = append(callOpts.UpdatePolicy, gax.WithClientMetrics(metrics))
-		callOpts.DeletePolicy = append(callOpts.DeletePolicy, gax.WithClientMetrics(metrics))
-		callOpts.FetchFrameworks = append(callOpts.FetchFrameworks, gax.WithClientMetrics(metrics))
-		callOpts.GenerateApplicationIaC = append(callOpts.GenerateApplicationIaC, gax.WithClientMetrics(metrics))
-		callOpts.ExportApplicationIaC = append(callOpts.ExportApplicationIaC, gax.WithClientMetrics(metrics))
-		callOpts.ImportApplicationTemplateIaC = append(callOpts.ImportApplicationTemplateIaC, gax.WithClientMetrics(metrics))
-		callOpts.IngestApplicationTemplateIaC = append(callOpts.IngestApplicationTemplateIaC, gax.WithClientMetrics(metrics))
-		callOpts.ImportApplicationIaC = append(callOpts.ImportApplicationIaC, gax.WithClientMetrics(metrics))
-		callOpts.RegisterAppHubApplicationResources = append(callOpts.RegisterAppHubApplicationResources, gax.WithClientMetrics(metrics))
-		callOpts.ListApplicationTemplateSystemRevisions = append(callOpts.ListApplicationTemplateSystemRevisions, gax.WithClientMetrics(metrics))
-		callOpts.GetApplicationTemplateSystemRevision = append(callOpts.GetApplicationTemplateSystemRevision, gax.WithClientMetrics(metrics))
-		callOpts.RecommendIAMRoles = append(callOpts.RecommendIAMRoles, gax.WithClientMetrics(metrics))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientMetrics(metrics))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientMetrics(metrics))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientMetrics(metrics))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientMetrics(metrics))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetSpace = append(client.CallOptions.GetSpace, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListSpaces = append(client.CallOptions.ListSpaces, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateSpace = append(client.CallOptions.CreateSpace, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateSpace = append(client.CallOptions.UpdateSpace, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteSpace = append(client.CallOptions.DeleteSpace, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetApplicationTemplate = append(client.CallOptions.GetApplicationTemplate, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListApplicationTemplates = append(client.CallOptions.ListApplicationTemplates, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateApplicationTemplate = append(client.CallOptions.CreateApplicationTemplate, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateApplicationTemplate = append(client.CallOptions.UpdateApplicationTemplate, gax.WithClientMetrics(metrics))
+		client.CallOptions.ImportApplicationTemplate = append(client.CallOptions.ImportApplicationTemplate, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteApplicationTemplate = append(client.CallOptions.DeleteApplicationTemplate, gax.WithClientMetrics(metrics))
+		client.CallOptions.CommitApplicationTemplate = append(client.CallOptions.CommitApplicationTemplate, gax.WithClientMetrics(metrics))
+		client.CallOptions.SnapshotApplicationTemplate = append(client.CallOptions.SnapshotApplicationTemplate, gax.WithClientMetrics(metrics))
+		client.CallOptions.GenerateApplicationTemplateIaC = append(client.CallOptions.GenerateApplicationTemplateIaC, gax.WithClientMetrics(metrics))
+		client.CallOptions.ExportApplicationTemplateIaC = append(client.CallOptions.ExportApplicationTemplateIaC, gax.WithClientMetrics(metrics))
+		client.CallOptions.GenerateApplicationTemplateRevisionIaC = append(client.CallOptions.GenerateApplicationTemplateRevisionIaC, gax.WithClientMetrics(metrics))
+		client.CallOptions.ExportApplicationTemplateRevisionIaC = append(client.CallOptions.ExportApplicationTemplateRevisionIaC, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetComponent = append(client.CallOptions.GetComponent, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListComponents = append(client.CallOptions.ListComponents, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateComponent = append(client.CallOptions.CreateComponent, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateComponent = append(client.CallOptions.UpdateComponent, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteComponent = append(client.CallOptions.DeleteComponent, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetConnection = append(client.CallOptions.GetConnection, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListConnections = append(client.CallOptions.ListConnections, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateConnection = append(client.CallOptions.CreateConnection, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateConnection = append(client.CallOptions.UpdateConnection, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteConnection = append(client.CallOptions.DeleteConnection, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetApplicationTemplateRevision = append(client.CallOptions.GetApplicationTemplateRevision, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListApplicationTemplateRevisions = append(client.CallOptions.ListApplicationTemplateRevisions, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteApplicationTemplateRevision = append(client.CallOptions.DeleteApplicationTemplateRevision, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetCatalog = append(client.CallOptions.GetCatalog, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListCatalogs = append(client.CallOptions.ListCatalogs, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateCatalog = append(client.CallOptions.CreateCatalog, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateCatalog = append(client.CallOptions.UpdateCatalog, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteCatalog = append(client.CallOptions.DeleteCatalog, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateCatalogTemplate = append(client.CallOptions.CreateCatalogTemplate, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetCatalogTemplate = append(client.CallOptions.GetCatalogTemplate, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListCatalogTemplates = append(client.CallOptions.ListCatalogTemplates, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateCatalogTemplate = append(client.CallOptions.UpdateCatalogTemplate, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteCatalogTemplate = append(client.CallOptions.DeleteCatalogTemplate, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateShare = append(client.CallOptions.CreateShare, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListShares = append(client.CallOptions.ListShares, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetShare = append(client.CallOptions.GetShare, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteShare = append(client.CallOptions.DeleteShare, gax.WithClientMetrics(metrics))
+		client.CallOptions.SyncShare = append(client.CallOptions.SyncShare, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetSharedTemplate = append(client.CallOptions.GetSharedTemplate, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListSharedTemplates = append(client.CallOptions.ListSharedTemplates, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetSharedTemplateRevision = append(client.CallOptions.GetSharedTemplateRevision, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListSharedTemplateRevisions = append(client.CallOptions.ListSharedTemplateRevisions, gax.WithClientMetrics(metrics))
+		client.CallOptions.FetchSharedTemplateRevisionAssessmentReport = append(client.CallOptions.FetchSharedTemplateRevisionAssessmentReport, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateCatalogTemplateRevision = append(client.CallOptions.CreateCatalogTemplateRevision, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetCatalogTemplateRevision = append(client.CallOptions.GetCatalogTemplateRevision, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListCatalogTemplateRevisions = append(client.CallOptions.ListCatalogTemplateRevisions, gax.WithClientMetrics(metrics))
+		client.CallOptions.FetchCatalogTemplateRevisionAssessmentReport = append(client.CallOptions.FetchCatalogTemplateRevisionAssessmentReport, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteCatalogTemplateRevision = append(client.CallOptions.DeleteCatalogTemplateRevision, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateApplication = append(client.CallOptions.CreateApplication, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetApplication = append(client.CallOptions.GetApplication, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListApplications = append(client.CallOptions.ListApplications, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateApplication = append(client.CallOptions.UpdateApplication, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteApplication = append(client.CallOptions.DeleteApplication, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeployApplication = append(client.CallOptions.DeployApplication, gax.WithClientMetrics(metrics))
+		client.CallOptions.PreviewApplication = append(client.CallOptions.PreviewApplication, gax.WithClientMetrics(metrics))
+		client.CallOptions.FetchApplicationAssessmentReport = append(client.CallOptions.FetchApplicationAssessmentReport, gax.WithClientMetrics(metrics))
+		client.CallOptions.GenerateApplicationAssessmentReport = append(client.CallOptions.GenerateApplicationAssessmentReport, gax.WithClientMetrics(metrics))
+		client.CallOptions.GenerateApplicationTemplateAssessmentReport = append(client.CallOptions.GenerateApplicationTemplateAssessmentReport, gax.WithClientMetrics(metrics))
+		client.CallOptions.GenerateAssessmentReport = append(client.CallOptions.GenerateAssessmentReport, gax.WithClientMetrics(metrics))
+		client.CallOptions.GenerateTerraformPlanAssessmentReport = append(client.CallOptions.GenerateTerraformPlanAssessmentReport, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetPolicy = append(client.CallOptions.GetPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListPolicies = append(client.CallOptions.ListPolicies, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreatePolicy = append(client.CallOptions.CreatePolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdatePolicy = append(client.CallOptions.UpdatePolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeletePolicy = append(client.CallOptions.DeletePolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.FetchFrameworks = append(client.CallOptions.FetchFrameworks, gax.WithClientMetrics(metrics))
+		client.CallOptions.GenerateApplicationIaC = append(client.CallOptions.GenerateApplicationIaC, gax.WithClientMetrics(metrics))
+		client.CallOptions.ExportApplicationIaC = append(client.CallOptions.ExportApplicationIaC, gax.WithClientMetrics(metrics))
+		client.CallOptions.ImportApplicationTemplateIaC = append(client.CallOptions.ImportApplicationTemplateIaC, gax.WithClientMetrics(metrics))
+		client.CallOptions.IngestApplicationTemplateIaC = append(client.CallOptions.IngestApplicationTemplateIaC, gax.WithClientMetrics(metrics))
+		client.CallOptions.ImportApplicationIaC = append(client.CallOptions.ImportApplicationIaC, gax.WithClientMetrics(metrics))
+		client.CallOptions.RegisterAppHubApplicationResources = append(client.CallOptions.RegisterAppHubApplicationResources, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListApplicationTemplateSystemRevisions = append(client.CallOptions.ListApplicationTemplateSystemRevisions, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetApplicationTemplateSystemRevision = append(client.CallOptions.GetApplicationTemplateSystemRevision, gax.WithClientMetrics(metrics))
+		client.CallOptions.RecommendIAMRoles = append(client.CallOptions.RecommendIAMRoles, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -2529,95 +2601,97 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.GetSpace = append(callOpts.GetSpace, gax.WithClientTracing(tracing))
-		callOpts.ListSpaces = append(callOpts.ListSpaces, gax.WithClientTracing(tracing))
-		callOpts.CreateSpace = append(callOpts.CreateSpace, gax.WithClientTracing(tracing))
-		callOpts.UpdateSpace = append(callOpts.UpdateSpace, gax.WithClientTracing(tracing))
-		callOpts.DeleteSpace = append(callOpts.DeleteSpace, gax.WithClientTracing(tracing))
-		callOpts.GetApplicationTemplate = append(callOpts.GetApplicationTemplate, gax.WithClientTracing(tracing))
-		callOpts.ListApplicationTemplates = append(callOpts.ListApplicationTemplates, gax.WithClientTracing(tracing))
-		callOpts.CreateApplicationTemplate = append(callOpts.CreateApplicationTemplate, gax.WithClientTracing(tracing))
-		callOpts.UpdateApplicationTemplate = append(callOpts.UpdateApplicationTemplate, gax.WithClientTracing(tracing))
-		callOpts.ImportApplicationTemplate = append(callOpts.ImportApplicationTemplate, gax.WithClientTracing(tracing))
-		callOpts.DeleteApplicationTemplate = append(callOpts.DeleteApplicationTemplate, gax.WithClientTracing(tracing))
-		callOpts.CommitApplicationTemplate = append(callOpts.CommitApplicationTemplate, gax.WithClientTracing(tracing))
-		callOpts.SnapshotApplicationTemplate = append(callOpts.SnapshotApplicationTemplate, gax.WithClientTracing(tracing))
-		callOpts.GenerateApplicationTemplateIaC = append(callOpts.GenerateApplicationTemplateIaC, gax.WithClientTracing(tracing))
-		callOpts.ExportApplicationTemplateIaC = append(callOpts.ExportApplicationTemplateIaC, gax.WithClientTracing(tracing))
-		callOpts.GenerateApplicationTemplateRevisionIaC = append(callOpts.GenerateApplicationTemplateRevisionIaC, gax.WithClientTracing(tracing))
-		callOpts.ExportApplicationTemplateRevisionIaC = append(callOpts.ExportApplicationTemplateRevisionIaC, gax.WithClientTracing(tracing))
-		callOpts.GetComponent = append(callOpts.GetComponent, gax.WithClientTracing(tracing))
-		callOpts.ListComponents = append(callOpts.ListComponents, gax.WithClientTracing(tracing))
-		callOpts.CreateComponent = append(callOpts.CreateComponent, gax.WithClientTracing(tracing))
-		callOpts.UpdateComponent = append(callOpts.UpdateComponent, gax.WithClientTracing(tracing))
-		callOpts.DeleteComponent = append(callOpts.DeleteComponent, gax.WithClientTracing(tracing))
-		callOpts.GetConnection = append(callOpts.GetConnection, gax.WithClientTracing(tracing))
-		callOpts.ListConnections = append(callOpts.ListConnections, gax.WithClientTracing(tracing))
-		callOpts.CreateConnection = append(callOpts.CreateConnection, gax.WithClientTracing(tracing))
-		callOpts.UpdateConnection = append(callOpts.UpdateConnection, gax.WithClientTracing(tracing))
-		callOpts.DeleteConnection = append(callOpts.DeleteConnection, gax.WithClientTracing(tracing))
-		callOpts.GetApplicationTemplateRevision = append(callOpts.GetApplicationTemplateRevision, gax.WithClientTracing(tracing))
-		callOpts.ListApplicationTemplateRevisions = append(callOpts.ListApplicationTemplateRevisions, gax.WithClientTracing(tracing))
-		callOpts.DeleteApplicationTemplateRevision = append(callOpts.DeleteApplicationTemplateRevision, gax.WithClientTracing(tracing))
-		callOpts.GetCatalog = append(callOpts.GetCatalog, gax.WithClientTracing(tracing))
-		callOpts.ListCatalogs = append(callOpts.ListCatalogs, gax.WithClientTracing(tracing))
-		callOpts.CreateCatalog = append(callOpts.CreateCatalog, gax.WithClientTracing(tracing))
-		callOpts.UpdateCatalog = append(callOpts.UpdateCatalog, gax.WithClientTracing(tracing))
-		callOpts.DeleteCatalog = append(callOpts.DeleteCatalog, gax.WithClientTracing(tracing))
-		callOpts.CreateCatalogTemplate = append(callOpts.CreateCatalogTemplate, gax.WithClientTracing(tracing))
-		callOpts.GetCatalogTemplate = append(callOpts.GetCatalogTemplate, gax.WithClientTracing(tracing))
-		callOpts.ListCatalogTemplates = append(callOpts.ListCatalogTemplates, gax.WithClientTracing(tracing))
-		callOpts.UpdateCatalogTemplate = append(callOpts.UpdateCatalogTemplate, gax.WithClientTracing(tracing))
-		callOpts.DeleteCatalogTemplate = append(callOpts.DeleteCatalogTemplate, gax.WithClientTracing(tracing))
-		callOpts.CreateShare = append(callOpts.CreateShare, gax.WithClientTracing(tracing))
-		callOpts.ListShares = append(callOpts.ListShares, gax.WithClientTracing(tracing))
-		callOpts.GetShare = append(callOpts.GetShare, gax.WithClientTracing(tracing))
-		callOpts.DeleteShare = append(callOpts.DeleteShare, gax.WithClientTracing(tracing))
-		callOpts.SyncShare = append(callOpts.SyncShare, gax.WithClientTracing(tracing))
-		callOpts.GetSharedTemplate = append(callOpts.GetSharedTemplate, gax.WithClientTracing(tracing))
-		callOpts.ListSharedTemplates = append(callOpts.ListSharedTemplates, gax.WithClientTracing(tracing))
-		callOpts.GetSharedTemplateRevision = append(callOpts.GetSharedTemplateRevision, gax.WithClientTracing(tracing))
-		callOpts.ListSharedTemplateRevisions = append(callOpts.ListSharedTemplateRevisions, gax.WithClientTracing(tracing))
-		callOpts.CreateCatalogTemplateRevision = append(callOpts.CreateCatalogTemplateRevision, gax.WithClientTracing(tracing))
-		callOpts.GetCatalogTemplateRevision = append(callOpts.GetCatalogTemplateRevision, gax.WithClientTracing(tracing))
-		callOpts.ListCatalogTemplateRevisions = append(callOpts.ListCatalogTemplateRevisions, gax.WithClientTracing(tracing))
-		callOpts.DeleteCatalogTemplateRevision = append(callOpts.DeleteCatalogTemplateRevision, gax.WithClientTracing(tracing))
-		callOpts.CreateApplication = append(callOpts.CreateApplication, gax.WithClientTracing(tracing))
-		callOpts.GetApplication = append(callOpts.GetApplication, gax.WithClientTracing(tracing))
-		callOpts.ListApplications = append(callOpts.ListApplications, gax.WithClientTracing(tracing))
-		callOpts.UpdateApplication = append(callOpts.UpdateApplication, gax.WithClientTracing(tracing))
-		callOpts.DeleteApplication = append(callOpts.DeleteApplication, gax.WithClientTracing(tracing))
-		callOpts.DeployApplication = append(callOpts.DeployApplication, gax.WithClientTracing(tracing))
-		callOpts.PreviewApplication = append(callOpts.PreviewApplication, gax.WithClientTracing(tracing))
-		callOpts.FetchApplicationAssessmentReport = append(callOpts.FetchApplicationAssessmentReport, gax.WithClientTracing(tracing))
-		callOpts.GenerateApplicationAssessmentReport = append(callOpts.GenerateApplicationAssessmentReport, gax.WithClientTracing(tracing))
-		callOpts.GenerateApplicationTemplateAssessmentReport = append(callOpts.GenerateApplicationTemplateAssessmentReport, gax.WithClientTracing(tracing))
-		callOpts.GenerateAssessmentReport = append(callOpts.GenerateAssessmentReport, gax.WithClientTracing(tracing))
-		callOpts.GenerateTerraformPlanAssessmentReport = append(callOpts.GenerateTerraformPlanAssessmentReport, gax.WithClientTracing(tracing))
-		callOpts.GetPolicy = append(callOpts.GetPolicy, gax.WithClientTracing(tracing))
-		callOpts.ListPolicies = append(callOpts.ListPolicies, gax.WithClientTracing(tracing))
-		callOpts.CreatePolicy = append(callOpts.CreatePolicy, gax.WithClientTracing(tracing))
-		callOpts.UpdatePolicy = append(callOpts.UpdatePolicy, gax.WithClientTracing(tracing))
-		callOpts.DeletePolicy = append(callOpts.DeletePolicy, gax.WithClientTracing(tracing))
-		callOpts.FetchFrameworks = append(callOpts.FetchFrameworks, gax.WithClientTracing(tracing))
-		callOpts.GenerateApplicationIaC = append(callOpts.GenerateApplicationIaC, gax.WithClientTracing(tracing))
-		callOpts.ExportApplicationIaC = append(callOpts.ExportApplicationIaC, gax.WithClientTracing(tracing))
-		callOpts.ImportApplicationTemplateIaC = append(callOpts.ImportApplicationTemplateIaC, gax.WithClientTracing(tracing))
-		callOpts.IngestApplicationTemplateIaC = append(callOpts.IngestApplicationTemplateIaC, gax.WithClientTracing(tracing))
-		callOpts.ImportApplicationIaC = append(callOpts.ImportApplicationIaC, gax.WithClientTracing(tracing))
-		callOpts.RegisterAppHubApplicationResources = append(callOpts.RegisterAppHubApplicationResources, gax.WithClientTracing(tracing))
-		callOpts.ListApplicationTemplateSystemRevisions = append(callOpts.ListApplicationTemplateSystemRevisions, gax.WithClientTracing(tracing))
-		callOpts.GetApplicationTemplateSystemRevision = append(callOpts.GetApplicationTemplateSystemRevision, gax.WithClientTracing(tracing))
-		callOpts.RecommendIAMRoles = append(callOpts.RecommendIAMRoles, gax.WithClientTracing(tracing))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientTracing(tracing))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientTracing(tracing))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientTracing(tracing))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientTracing(tracing))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.GetSpace = append(client.CallOptions.GetSpace, gax.WithClientTracing(tracing))
+		client.CallOptions.ListSpaces = append(client.CallOptions.ListSpaces, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateSpace = append(client.CallOptions.CreateSpace, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateSpace = append(client.CallOptions.UpdateSpace, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteSpace = append(client.CallOptions.DeleteSpace, gax.WithClientTracing(tracing))
+		client.CallOptions.GetApplicationTemplate = append(client.CallOptions.GetApplicationTemplate, gax.WithClientTracing(tracing))
+		client.CallOptions.ListApplicationTemplates = append(client.CallOptions.ListApplicationTemplates, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateApplicationTemplate = append(client.CallOptions.CreateApplicationTemplate, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateApplicationTemplate = append(client.CallOptions.UpdateApplicationTemplate, gax.WithClientTracing(tracing))
+		client.CallOptions.ImportApplicationTemplate = append(client.CallOptions.ImportApplicationTemplate, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteApplicationTemplate = append(client.CallOptions.DeleteApplicationTemplate, gax.WithClientTracing(tracing))
+		client.CallOptions.CommitApplicationTemplate = append(client.CallOptions.CommitApplicationTemplate, gax.WithClientTracing(tracing))
+		client.CallOptions.SnapshotApplicationTemplate = append(client.CallOptions.SnapshotApplicationTemplate, gax.WithClientTracing(tracing))
+		client.CallOptions.GenerateApplicationTemplateIaC = append(client.CallOptions.GenerateApplicationTemplateIaC, gax.WithClientTracing(tracing))
+		client.CallOptions.ExportApplicationTemplateIaC = append(client.CallOptions.ExportApplicationTemplateIaC, gax.WithClientTracing(tracing))
+		client.CallOptions.GenerateApplicationTemplateRevisionIaC = append(client.CallOptions.GenerateApplicationTemplateRevisionIaC, gax.WithClientTracing(tracing))
+		client.CallOptions.ExportApplicationTemplateRevisionIaC = append(client.CallOptions.ExportApplicationTemplateRevisionIaC, gax.WithClientTracing(tracing))
+		client.CallOptions.GetComponent = append(client.CallOptions.GetComponent, gax.WithClientTracing(tracing))
+		client.CallOptions.ListComponents = append(client.CallOptions.ListComponents, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateComponent = append(client.CallOptions.CreateComponent, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateComponent = append(client.CallOptions.UpdateComponent, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteComponent = append(client.CallOptions.DeleteComponent, gax.WithClientTracing(tracing))
+		client.CallOptions.GetConnection = append(client.CallOptions.GetConnection, gax.WithClientTracing(tracing))
+		client.CallOptions.ListConnections = append(client.CallOptions.ListConnections, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateConnection = append(client.CallOptions.CreateConnection, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateConnection = append(client.CallOptions.UpdateConnection, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteConnection = append(client.CallOptions.DeleteConnection, gax.WithClientTracing(tracing))
+		client.CallOptions.GetApplicationTemplateRevision = append(client.CallOptions.GetApplicationTemplateRevision, gax.WithClientTracing(tracing))
+		client.CallOptions.ListApplicationTemplateRevisions = append(client.CallOptions.ListApplicationTemplateRevisions, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteApplicationTemplateRevision = append(client.CallOptions.DeleteApplicationTemplateRevision, gax.WithClientTracing(tracing))
+		client.CallOptions.GetCatalog = append(client.CallOptions.GetCatalog, gax.WithClientTracing(tracing))
+		client.CallOptions.ListCatalogs = append(client.CallOptions.ListCatalogs, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateCatalog = append(client.CallOptions.CreateCatalog, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateCatalog = append(client.CallOptions.UpdateCatalog, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteCatalog = append(client.CallOptions.DeleteCatalog, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateCatalogTemplate = append(client.CallOptions.CreateCatalogTemplate, gax.WithClientTracing(tracing))
+		client.CallOptions.GetCatalogTemplate = append(client.CallOptions.GetCatalogTemplate, gax.WithClientTracing(tracing))
+		client.CallOptions.ListCatalogTemplates = append(client.CallOptions.ListCatalogTemplates, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateCatalogTemplate = append(client.CallOptions.UpdateCatalogTemplate, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteCatalogTemplate = append(client.CallOptions.DeleteCatalogTemplate, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateShare = append(client.CallOptions.CreateShare, gax.WithClientTracing(tracing))
+		client.CallOptions.ListShares = append(client.CallOptions.ListShares, gax.WithClientTracing(tracing))
+		client.CallOptions.GetShare = append(client.CallOptions.GetShare, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteShare = append(client.CallOptions.DeleteShare, gax.WithClientTracing(tracing))
+		client.CallOptions.SyncShare = append(client.CallOptions.SyncShare, gax.WithClientTracing(tracing))
+		client.CallOptions.GetSharedTemplate = append(client.CallOptions.GetSharedTemplate, gax.WithClientTracing(tracing))
+		client.CallOptions.ListSharedTemplates = append(client.CallOptions.ListSharedTemplates, gax.WithClientTracing(tracing))
+		client.CallOptions.GetSharedTemplateRevision = append(client.CallOptions.GetSharedTemplateRevision, gax.WithClientTracing(tracing))
+		client.CallOptions.ListSharedTemplateRevisions = append(client.CallOptions.ListSharedTemplateRevisions, gax.WithClientTracing(tracing))
+		client.CallOptions.FetchSharedTemplateRevisionAssessmentReport = append(client.CallOptions.FetchSharedTemplateRevisionAssessmentReport, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateCatalogTemplateRevision = append(client.CallOptions.CreateCatalogTemplateRevision, gax.WithClientTracing(tracing))
+		client.CallOptions.GetCatalogTemplateRevision = append(client.CallOptions.GetCatalogTemplateRevision, gax.WithClientTracing(tracing))
+		client.CallOptions.ListCatalogTemplateRevisions = append(client.CallOptions.ListCatalogTemplateRevisions, gax.WithClientTracing(tracing))
+		client.CallOptions.FetchCatalogTemplateRevisionAssessmentReport = append(client.CallOptions.FetchCatalogTemplateRevisionAssessmentReport, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteCatalogTemplateRevision = append(client.CallOptions.DeleteCatalogTemplateRevision, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateApplication = append(client.CallOptions.CreateApplication, gax.WithClientTracing(tracing))
+		client.CallOptions.GetApplication = append(client.CallOptions.GetApplication, gax.WithClientTracing(tracing))
+		client.CallOptions.ListApplications = append(client.CallOptions.ListApplications, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateApplication = append(client.CallOptions.UpdateApplication, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteApplication = append(client.CallOptions.DeleteApplication, gax.WithClientTracing(tracing))
+		client.CallOptions.DeployApplication = append(client.CallOptions.DeployApplication, gax.WithClientTracing(tracing))
+		client.CallOptions.PreviewApplication = append(client.CallOptions.PreviewApplication, gax.WithClientTracing(tracing))
+		client.CallOptions.FetchApplicationAssessmentReport = append(client.CallOptions.FetchApplicationAssessmentReport, gax.WithClientTracing(tracing))
+		client.CallOptions.GenerateApplicationAssessmentReport = append(client.CallOptions.GenerateApplicationAssessmentReport, gax.WithClientTracing(tracing))
+		client.CallOptions.GenerateApplicationTemplateAssessmentReport = append(client.CallOptions.GenerateApplicationTemplateAssessmentReport, gax.WithClientTracing(tracing))
+		client.CallOptions.GenerateAssessmentReport = append(client.CallOptions.GenerateAssessmentReport, gax.WithClientTracing(tracing))
+		client.CallOptions.GenerateTerraformPlanAssessmentReport = append(client.CallOptions.GenerateTerraformPlanAssessmentReport, gax.WithClientTracing(tracing))
+		client.CallOptions.GetPolicy = append(client.CallOptions.GetPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.ListPolicies = append(client.CallOptions.ListPolicies, gax.WithClientTracing(tracing))
+		client.CallOptions.CreatePolicy = append(client.CallOptions.CreatePolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdatePolicy = append(client.CallOptions.UpdatePolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.DeletePolicy = append(client.CallOptions.DeletePolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.FetchFrameworks = append(client.CallOptions.FetchFrameworks, gax.WithClientTracing(tracing))
+		client.CallOptions.GenerateApplicationIaC = append(client.CallOptions.GenerateApplicationIaC, gax.WithClientTracing(tracing))
+		client.CallOptions.ExportApplicationIaC = append(client.CallOptions.ExportApplicationIaC, gax.WithClientTracing(tracing))
+		client.CallOptions.ImportApplicationTemplateIaC = append(client.CallOptions.ImportApplicationTemplateIaC, gax.WithClientTracing(tracing))
+		client.CallOptions.IngestApplicationTemplateIaC = append(client.CallOptions.IngestApplicationTemplateIaC, gax.WithClientTracing(tracing))
+		client.CallOptions.ImportApplicationIaC = append(client.CallOptions.ImportApplicationIaC, gax.WithClientTracing(tracing))
+		client.CallOptions.RegisterAppHubApplicationResources = append(client.CallOptions.RegisterAppHubApplicationResources, gax.WithClientTracing(tracing))
+		client.CallOptions.ListApplicationTemplateSystemRevisions = append(client.CallOptions.ListApplicationTemplateSystemRevisions, gax.WithClientTracing(tracing))
+		client.CallOptions.GetApplicationTemplateSystemRevision = append(client.CallOptions.GetApplicationTemplateSystemRevision, gax.WithClientTracing(tracing))
+		client.CallOptions.RecommendIAMRoles = append(client.CallOptions.RecommendIAMRoles, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -2631,100 +2705,103 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.GetSpace = append(callOpts.GetSpace, gax.WithClientLogging(logging))
-		callOpts.ListSpaces = append(callOpts.ListSpaces, gax.WithClientLogging(logging))
-		callOpts.CreateSpace = append(callOpts.CreateSpace, gax.WithClientLogging(logging))
-		callOpts.UpdateSpace = append(callOpts.UpdateSpace, gax.WithClientLogging(logging))
-		callOpts.DeleteSpace = append(callOpts.DeleteSpace, gax.WithClientLogging(logging))
-		callOpts.GetApplicationTemplate = append(callOpts.GetApplicationTemplate, gax.WithClientLogging(logging))
-		callOpts.ListApplicationTemplates = append(callOpts.ListApplicationTemplates, gax.WithClientLogging(logging))
-		callOpts.CreateApplicationTemplate = append(callOpts.CreateApplicationTemplate, gax.WithClientLogging(logging))
-		callOpts.UpdateApplicationTemplate = append(callOpts.UpdateApplicationTemplate, gax.WithClientLogging(logging))
-		callOpts.ImportApplicationTemplate = append(callOpts.ImportApplicationTemplate, gax.WithClientLogging(logging))
-		callOpts.DeleteApplicationTemplate = append(callOpts.DeleteApplicationTemplate, gax.WithClientLogging(logging))
-		callOpts.CommitApplicationTemplate = append(callOpts.CommitApplicationTemplate, gax.WithClientLogging(logging))
-		callOpts.SnapshotApplicationTemplate = append(callOpts.SnapshotApplicationTemplate, gax.WithClientLogging(logging))
-		callOpts.GenerateApplicationTemplateIaC = append(callOpts.GenerateApplicationTemplateIaC, gax.WithClientLogging(logging))
-		callOpts.ExportApplicationTemplateIaC = append(callOpts.ExportApplicationTemplateIaC, gax.WithClientLogging(logging))
-		callOpts.GenerateApplicationTemplateRevisionIaC = append(callOpts.GenerateApplicationTemplateRevisionIaC, gax.WithClientLogging(logging))
-		callOpts.ExportApplicationTemplateRevisionIaC = append(callOpts.ExportApplicationTemplateRevisionIaC, gax.WithClientLogging(logging))
-		callOpts.GetComponent = append(callOpts.GetComponent, gax.WithClientLogging(logging))
-		callOpts.ListComponents = append(callOpts.ListComponents, gax.WithClientLogging(logging))
-		callOpts.CreateComponent = append(callOpts.CreateComponent, gax.WithClientLogging(logging))
-		callOpts.UpdateComponent = append(callOpts.UpdateComponent, gax.WithClientLogging(logging))
-		callOpts.DeleteComponent = append(callOpts.DeleteComponent, gax.WithClientLogging(logging))
-		callOpts.GetConnection = append(callOpts.GetConnection, gax.WithClientLogging(logging))
-		callOpts.ListConnections = append(callOpts.ListConnections, gax.WithClientLogging(logging))
-		callOpts.CreateConnection = append(callOpts.CreateConnection, gax.WithClientLogging(logging))
-		callOpts.UpdateConnection = append(callOpts.UpdateConnection, gax.WithClientLogging(logging))
-		callOpts.DeleteConnection = append(callOpts.DeleteConnection, gax.WithClientLogging(logging))
-		callOpts.GetApplicationTemplateRevision = append(callOpts.GetApplicationTemplateRevision, gax.WithClientLogging(logging))
-		callOpts.ListApplicationTemplateRevisions = append(callOpts.ListApplicationTemplateRevisions, gax.WithClientLogging(logging))
-		callOpts.DeleteApplicationTemplateRevision = append(callOpts.DeleteApplicationTemplateRevision, gax.WithClientLogging(logging))
-		callOpts.GetCatalog = append(callOpts.GetCatalog, gax.WithClientLogging(logging))
-		callOpts.ListCatalogs = append(callOpts.ListCatalogs, gax.WithClientLogging(logging))
-		callOpts.CreateCatalog = append(callOpts.CreateCatalog, gax.WithClientLogging(logging))
-		callOpts.UpdateCatalog = append(callOpts.UpdateCatalog, gax.WithClientLogging(logging))
-		callOpts.DeleteCatalog = append(callOpts.DeleteCatalog, gax.WithClientLogging(logging))
-		callOpts.CreateCatalogTemplate = append(callOpts.CreateCatalogTemplate, gax.WithClientLogging(logging))
-		callOpts.GetCatalogTemplate = append(callOpts.GetCatalogTemplate, gax.WithClientLogging(logging))
-		callOpts.ListCatalogTemplates = append(callOpts.ListCatalogTemplates, gax.WithClientLogging(logging))
-		callOpts.UpdateCatalogTemplate = append(callOpts.UpdateCatalogTemplate, gax.WithClientLogging(logging))
-		callOpts.DeleteCatalogTemplate = append(callOpts.DeleteCatalogTemplate, gax.WithClientLogging(logging))
-		callOpts.CreateShare = append(callOpts.CreateShare, gax.WithClientLogging(logging))
-		callOpts.ListShares = append(callOpts.ListShares, gax.WithClientLogging(logging))
-		callOpts.GetShare = append(callOpts.GetShare, gax.WithClientLogging(logging))
-		callOpts.DeleteShare = append(callOpts.DeleteShare, gax.WithClientLogging(logging))
-		callOpts.SyncShare = append(callOpts.SyncShare, gax.WithClientLogging(logging))
-		callOpts.GetSharedTemplate = append(callOpts.GetSharedTemplate, gax.WithClientLogging(logging))
-		callOpts.ListSharedTemplates = append(callOpts.ListSharedTemplates, gax.WithClientLogging(logging))
-		callOpts.GetSharedTemplateRevision = append(callOpts.GetSharedTemplateRevision, gax.WithClientLogging(logging))
-		callOpts.ListSharedTemplateRevisions = append(callOpts.ListSharedTemplateRevisions, gax.WithClientLogging(logging))
-		callOpts.CreateCatalogTemplateRevision = append(callOpts.CreateCatalogTemplateRevision, gax.WithClientLogging(logging))
-		callOpts.GetCatalogTemplateRevision = append(callOpts.GetCatalogTemplateRevision, gax.WithClientLogging(logging))
-		callOpts.ListCatalogTemplateRevisions = append(callOpts.ListCatalogTemplateRevisions, gax.WithClientLogging(logging))
-		callOpts.DeleteCatalogTemplateRevision = append(callOpts.DeleteCatalogTemplateRevision, gax.WithClientLogging(logging))
-		callOpts.CreateApplication = append(callOpts.CreateApplication, gax.WithClientLogging(logging))
-		callOpts.GetApplication = append(callOpts.GetApplication, gax.WithClientLogging(logging))
-		callOpts.ListApplications = append(callOpts.ListApplications, gax.WithClientLogging(logging))
-		callOpts.UpdateApplication = append(callOpts.UpdateApplication, gax.WithClientLogging(logging))
-		callOpts.DeleteApplication = append(callOpts.DeleteApplication, gax.WithClientLogging(logging))
-		callOpts.DeployApplication = append(callOpts.DeployApplication, gax.WithClientLogging(logging))
-		callOpts.PreviewApplication = append(callOpts.PreviewApplication, gax.WithClientLogging(logging))
-		callOpts.FetchApplicationAssessmentReport = append(callOpts.FetchApplicationAssessmentReport, gax.WithClientLogging(logging))
-		callOpts.GenerateApplicationAssessmentReport = append(callOpts.GenerateApplicationAssessmentReport, gax.WithClientLogging(logging))
-		callOpts.GenerateApplicationTemplateAssessmentReport = append(callOpts.GenerateApplicationTemplateAssessmentReport, gax.WithClientLogging(logging))
-		callOpts.GenerateAssessmentReport = append(callOpts.GenerateAssessmentReport, gax.WithClientLogging(logging))
-		callOpts.GenerateTerraformPlanAssessmentReport = append(callOpts.GenerateTerraformPlanAssessmentReport, gax.WithClientLogging(logging))
-		callOpts.GetPolicy = append(callOpts.GetPolicy, gax.WithClientLogging(logging))
-		callOpts.ListPolicies = append(callOpts.ListPolicies, gax.WithClientLogging(logging))
-		callOpts.CreatePolicy = append(callOpts.CreatePolicy, gax.WithClientLogging(logging))
-		callOpts.UpdatePolicy = append(callOpts.UpdatePolicy, gax.WithClientLogging(logging))
-		callOpts.DeletePolicy = append(callOpts.DeletePolicy, gax.WithClientLogging(logging))
-		callOpts.FetchFrameworks = append(callOpts.FetchFrameworks, gax.WithClientLogging(logging))
-		callOpts.GenerateApplicationIaC = append(callOpts.GenerateApplicationIaC, gax.WithClientLogging(logging))
-		callOpts.ExportApplicationIaC = append(callOpts.ExportApplicationIaC, gax.WithClientLogging(logging))
-		callOpts.ImportApplicationTemplateIaC = append(callOpts.ImportApplicationTemplateIaC, gax.WithClientLogging(logging))
-		callOpts.IngestApplicationTemplateIaC = append(callOpts.IngestApplicationTemplateIaC, gax.WithClientLogging(logging))
-		callOpts.ImportApplicationIaC = append(callOpts.ImportApplicationIaC, gax.WithClientLogging(logging))
-		callOpts.RegisterAppHubApplicationResources = append(callOpts.RegisterAppHubApplicationResources, gax.WithClientLogging(logging))
-		callOpts.ListApplicationTemplateSystemRevisions = append(callOpts.ListApplicationTemplateSystemRevisions, gax.WithClientLogging(logging))
-		callOpts.GetApplicationTemplateSystemRevision = append(callOpts.GetApplicationTemplateSystemRevision, gax.WithClientLogging(logging))
-		callOpts.RecommendIAMRoles = append(callOpts.RecommendIAMRoles, gax.WithClientLogging(logging))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientLogging(logging))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientLogging(logging))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientLogging(logging))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientLogging(logging))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
+		client.CallOptions.GetSpace = append(client.CallOptions.GetSpace, gax.WithClientLogging(logging))
+		client.CallOptions.ListSpaces = append(client.CallOptions.ListSpaces, gax.WithClientLogging(logging))
+		client.CallOptions.CreateSpace = append(client.CallOptions.CreateSpace, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateSpace = append(client.CallOptions.UpdateSpace, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteSpace = append(client.CallOptions.DeleteSpace, gax.WithClientLogging(logging))
+		client.CallOptions.GetApplicationTemplate = append(client.CallOptions.GetApplicationTemplate, gax.WithClientLogging(logging))
+		client.CallOptions.ListApplicationTemplates = append(client.CallOptions.ListApplicationTemplates, gax.WithClientLogging(logging))
+		client.CallOptions.CreateApplicationTemplate = append(client.CallOptions.CreateApplicationTemplate, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateApplicationTemplate = append(client.CallOptions.UpdateApplicationTemplate, gax.WithClientLogging(logging))
+		client.CallOptions.ImportApplicationTemplate = append(client.CallOptions.ImportApplicationTemplate, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteApplicationTemplate = append(client.CallOptions.DeleteApplicationTemplate, gax.WithClientLogging(logging))
+		client.CallOptions.CommitApplicationTemplate = append(client.CallOptions.CommitApplicationTemplate, gax.WithClientLogging(logging))
+		client.CallOptions.SnapshotApplicationTemplate = append(client.CallOptions.SnapshotApplicationTemplate, gax.WithClientLogging(logging))
+		client.CallOptions.GenerateApplicationTemplateIaC = append(client.CallOptions.GenerateApplicationTemplateIaC, gax.WithClientLogging(logging))
+		client.CallOptions.ExportApplicationTemplateIaC = append(client.CallOptions.ExportApplicationTemplateIaC, gax.WithClientLogging(logging))
+		client.CallOptions.GenerateApplicationTemplateRevisionIaC = append(client.CallOptions.GenerateApplicationTemplateRevisionIaC, gax.WithClientLogging(logging))
+		client.CallOptions.ExportApplicationTemplateRevisionIaC = append(client.CallOptions.ExportApplicationTemplateRevisionIaC, gax.WithClientLogging(logging))
+		client.CallOptions.GetComponent = append(client.CallOptions.GetComponent, gax.WithClientLogging(logging))
+		client.CallOptions.ListComponents = append(client.CallOptions.ListComponents, gax.WithClientLogging(logging))
+		client.CallOptions.CreateComponent = append(client.CallOptions.CreateComponent, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateComponent = append(client.CallOptions.UpdateComponent, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteComponent = append(client.CallOptions.DeleteComponent, gax.WithClientLogging(logging))
+		client.CallOptions.GetConnection = append(client.CallOptions.GetConnection, gax.WithClientLogging(logging))
+		client.CallOptions.ListConnections = append(client.CallOptions.ListConnections, gax.WithClientLogging(logging))
+		client.CallOptions.CreateConnection = append(client.CallOptions.CreateConnection, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateConnection = append(client.CallOptions.UpdateConnection, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteConnection = append(client.CallOptions.DeleteConnection, gax.WithClientLogging(logging))
+		client.CallOptions.GetApplicationTemplateRevision = append(client.CallOptions.GetApplicationTemplateRevision, gax.WithClientLogging(logging))
+		client.CallOptions.ListApplicationTemplateRevisions = append(client.CallOptions.ListApplicationTemplateRevisions, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteApplicationTemplateRevision = append(client.CallOptions.DeleteApplicationTemplateRevision, gax.WithClientLogging(logging))
+		client.CallOptions.GetCatalog = append(client.CallOptions.GetCatalog, gax.WithClientLogging(logging))
+		client.CallOptions.ListCatalogs = append(client.CallOptions.ListCatalogs, gax.WithClientLogging(logging))
+		client.CallOptions.CreateCatalog = append(client.CallOptions.CreateCatalog, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateCatalog = append(client.CallOptions.UpdateCatalog, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteCatalog = append(client.CallOptions.DeleteCatalog, gax.WithClientLogging(logging))
+		client.CallOptions.CreateCatalogTemplate = append(client.CallOptions.CreateCatalogTemplate, gax.WithClientLogging(logging))
+		client.CallOptions.GetCatalogTemplate = append(client.CallOptions.GetCatalogTemplate, gax.WithClientLogging(logging))
+		client.CallOptions.ListCatalogTemplates = append(client.CallOptions.ListCatalogTemplates, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateCatalogTemplate = append(client.CallOptions.UpdateCatalogTemplate, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteCatalogTemplate = append(client.CallOptions.DeleteCatalogTemplate, gax.WithClientLogging(logging))
+		client.CallOptions.CreateShare = append(client.CallOptions.CreateShare, gax.WithClientLogging(logging))
+		client.CallOptions.ListShares = append(client.CallOptions.ListShares, gax.WithClientLogging(logging))
+		client.CallOptions.GetShare = append(client.CallOptions.GetShare, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteShare = append(client.CallOptions.DeleteShare, gax.WithClientLogging(logging))
+		client.CallOptions.SyncShare = append(client.CallOptions.SyncShare, gax.WithClientLogging(logging))
+		client.CallOptions.GetSharedTemplate = append(client.CallOptions.GetSharedTemplate, gax.WithClientLogging(logging))
+		client.CallOptions.ListSharedTemplates = append(client.CallOptions.ListSharedTemplates, gax.WithClientLogging(logging))
+		client.CallOptions.GetSharedTemplateRevision = append(client.CallOptions.GetSharedTemplateRevision, gax.WithClientLogging(logging))
+		client.CallOptions.ListSharedTemplateRevisions = append(client.CallOptions.ListSharedTemplateRevisions, gax.WithClientLogging(logging))
+		client.CallOptions.FetchSharedTemplateRevisionAssessmentReport = append(client.CallOptions.FetchSharedTemplateRevisionAssessmentReport, gax.WithClientLogging(logging))
+		client.CallOptions.CreateCatalogTemplateRevision = append(client.CallOptions.CreateCatalogTemplateRevision, gax.WithClientLogging(logging))
+		client.CallOptions.GetCatalogTemplateRevision = append(client.CallOptions.GetCatalogTemplateRevision, gax.WithClientLogging(logging))
+		client.CallOptions.ListCatalogTemplateRevisions = append(client.CallOptions.ListCatalogTemplateRevisions, gax.WithClientLogging(logging))
+		client.CallOptions.FetchCatalogTemplateRevisionAssessmentReport = append(client.CallOptions.FetchCatalogTemplateRevisionAssessmentReport, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteCatalogTemplateRevision = append(client.CallOptions.DeleteCatalogTemplateRevision, gax.WithClientLogging(logging))
+		client.CallOptions.CreateApplication = append(client.CallOptions.CreateApplication, gax.WithClientLogging(logging))
+		client.CallOptions.GetApplication = append(client.CallOptions.GetApplication, gax.WithClientLogging(logging))
+		client.CallOptions.ListApplications = append(client.CallOptions.ListApplications, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateApplication = append(client.CallOptions.UpdateApplication, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteApplication = append(client.CallOptions.DeleteApplication, gax.WithClientLogging(logging))
+		client.CallOptions.DeployApplication = append(client.CallOptions.DeployApplication, gax.WithClientLogging(logging))
+		client.CallOptions.PreviewApplication = append(client.CallOptions.PreviewApplication, gax.WithClientLogging(logging))
+		client.CallOptions.FetchApplicationAssessmentReport = append(client.CallOptions.FetchApplicationAssessmentReport, gax.WithClientLogging(logging))
+		client.CallOptions.GenerateApplicationAssessmentReport = append(client.CallOptions.GenerateApplicationAssessmentReport, gax.WithClientLogging(logging))
+		client.CallOptions.GenerateApplicationTemplateAssessmentReport = append(client.CallOptions.GenerateApplicationTemplateAssessmentReport, gax.WithClientLogging(logging))
+		client.CallOptions.GenerateAssessmentReport = append(client.CallOptions.GenerateAssessmentReport, gax.WithClientLogging(logging))
+		client.CallOptions.GenerateTerraformPlanAssessmentReport = append(client.CallOptions.GenerateTerraformPlanAssessmentReport, gax.WithClientLogging(logging))
+		client.CallOptions.GetPolicy = append(client.CallOptions.GetPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.ListPolicies = append(client.CallOptions.ListPolicies, gax.WithClientLogging(logging))
+		client.CallOptions.CreatePolicy = append(client.CallOptions.CreatePolicy, gax.WithClientLogging(logging))
+		client.CallOptions.UpdatePolicy = append(client.CallOptions.UpdatePolicy, gax.WithClientLogging(logging))
+		client.CallOptions.DeletePolicy = append(client.CallOptions.DeletePolicy, gax.WithClientLogging(logging))
+		client.CallOptions.FetchFrameworks = append(client.CallOptions.FetchFrameworks, gax.WithClientLogging(logging))
+		client.CallOptions.GenerateApplicationIaC = append(client.CallOptions.GenerateApplicationIaC, gax.WithClientLogging(logging))
+		client.CallOptions.ExportApplicationIaC = append(client.CallOptions.ExportApplicationIaC, gax.WithClientLogging(logging))
+		client.CallOptions.ImportApplicationTemplateIaC = append(client.CallOptions.ImportApplicationTemplateIaC, gax.WithClientLogging(logging))
+		client.CallOptions.IngestApplicationTemplateIaC = append(client.CallOptions.IngestApplicationTemplateIaC, gax.WithClientLogging(logging))
+		client.CallOptions.ImportApplicationIaC = append(client.CallOptions.ImportApplicationIaC, gax.WithClientLogging(logging))
+		client.CallOptions.RegisterAppHubApplicationResources = append(client.CallOptions.RegisterAppHubApplicationResources, gax.WithClientLogging(logging))
+		client.CallOptions.ListApplicationTemplateSystemRevisions = append(client.CallOptions.ListApplicationTemplateSystemRevisions, gax.WithClientLogging(logging))
+		client.CallOptions.GetApplicationTemplateSystemRevision = append(client.CallOptions.GetApplicationTemplateSystemRevision, gax.WithClientLogging(logging))
+		client.CallOptions.RecommendIAMRoles = append(client.CallOptions.RecommendIAMRoles, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -2732,7 +2809,8 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 	}
 	c.LROClient = &opClient
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRESTClientOptions() []option.ClientOption {
@@ -4109,6 +4187,27 @@ func (c *gRPCClient) ListSharedTemplateRevisions(ctx context.Context, req *desig
 	return it
 }
 
+func (c *gRPCClient) FetchSharedTemplateRevisionAssessmentReport(ctx context.Context, req *designcenterpb.FetchSharedTemplateRevisionAssessmentReportRequest, opts ...gax.CallOption) (*designcenterpb.FetchSharedTemplateRevisionAssessmentReportResponse, error) {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.designcenter.v1.DesignCenter/FetchSharedTemplateRevisionAssessmentReport")
+	}
+	opts = append((*c.CallOptions).FetchSharedTemplateRevisionAssessmentReport[0:len((*c.CallOptions).FetchSharedTemplateRevisionAssessmentReport):len((*c.CallOptions).FetchSharedTemplateRevisionAssessmentReport)], opts...)
+	var resp *designcenterpb.FetchSharedTemplateRevisionAssessmentReportResponse
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.client.FetchSharedTemplateRevisionAssessmentReport, req, settings.GRPC, c.logger, "FetchSharedTemplateRevisionAssessmentReport")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return resp, nil
+}
+
 func (c *gRPCClient) CreateCatalogTemplateRevision(ctx context.Context, req *designcenterpb.CreateCatalogTemplateRevisionRequest, opts ...gax.CallOption) (*CreateCatalogTemplateRevisionOperation, error) {
 	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
 
@@ -4204,6 +4303,27 @@ func (c *gRPCClient) ListCatalogTemplateRevisions(ctx context.Context, req *desi
 	it.pageInfo.Token = req.GetPageToken()
 
 	return it
+}
+
+func (c *gRPCClient) FetchCatalogTemplateRevisionAssessmentReport(ctx context.Context, req *designcenterpb.FetchCatalogTemplateRevisionAssessmentReportRequest, opts ...gax.CallOption) (*designcenterpb.FetchCatalogTemplateRevisionAssessmentReportResponse, error) {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.designcenter.v1.DesignCenter/FetchCatalogTemplateRevisionAssessmentReport")
+	}
+	opts = append((*c.CallOptions).FetchCatalogTemplateRevisionAssessmentReport[0:len((*c.CallOptions).FetchCatalogTemplateRevisionAssessmentReport):len((*c.CallOptions).FetchCatalogTemplateRevisionAssessmentReport)], opts...)
+	var resp *designcenterpb.FetchCatalogTemplateRevisionAssessmentReportResponse
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.client.FetchCatalogTemplateRevisionAssessmentReport, req, settings.GRPC, c.logger, "FetchCatalogTemplateRevisionAssessmentReport")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return resp, nil
 }
 
 func (c *gRPCClient) DeleteCatalogTemplateRevision(ctx context.Context, req *designcenterpb.DeleteCatalogTemplateRevisionRequest, opts ...gax.CallOption) (*DeleteCatalogTemplateRevisionOperation, error) {
@@ -5272,6 +5392,11 @@ func (c *restClient) GetSpace(ctx context.Context, req *designcenterpb.GetSpaceR
 
 // ListSpaces lists spaces in a given project and location.
 func (c *restClient) ListSpaces(ctx context.Context, req *designcenterpb.ListSpacesRequest, opts ...gax.CallOption) *SpaceIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.designcenter.v1.DesignCenter/ListSpaces")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/spaces")
+	}
+	opts = append((*c.CallOptions).ListSpaces[0:len((*c.CallOptions).ListSpaces):len((*c.CallOptions).ListSpaces)], opts...)
 	it := &SpaceIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -5314,7 +5439,10 @@ func (c *restClient) ListSpaces(ctx context.Context, req *designcenterpb.ListSpa
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -5324,6 +5452,7 @@ func (c *restClient) ListSpaces(ctx context.Context, req *designcenterpb.ListSpa
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListSpaces")
@@ -5530,6 +5659,7 @@ func (c *restClient) DeleteSpace(ctx context.Context, req *designcenterpb.Delete
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.designcenter.v1.DesignCenter/DeleteSpace")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/spaces/*}")
 	}
+	opts = append((*c.CallOptions).DeleteSpace[0:len((*c.CallOptions).DeleteSpace):len((*c.CallOptions).DeleteSpace)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -5607,6 +5737,11 @@ func (c *restClient) GetApplicationTemplate(ctx context.Context, req *designcent
 
 // ListApplicationTemplates lists application templates in a given space.
 func (c *restClient) ListApplicationTemplates(ctx context.Context, req *designcenterpb.ListApplicationTemplatesRequest, opts ...gax.CallOption) *ApplicationTemplateIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.designcenter.v1.DesignCenter/ListApplicationTemplates")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/spaces/*}/applicationTemplates")
+	}
+	opts = append((*c.CallOptions).ListApplicationTemplates[0:len((*c.CallOptions).ListApplicationTemplates):len((*c.CallOptions).ListApplicationTemplates)], opts...)
 	it := &ApplicationTemplateIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -5649,7 +5784,10 @@ func (c *restClient) ListApplicationTemplates(ctx context.Context, req *designce
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -5659,6 +5797,7 @@ func (c *restClient) ListApplicationTemplates(ctx context.Context, req *designce
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListApplicationTemplates")
@@ -5930,6 +6069,7 @@ func (c *restClient) DeleteApplicationTemplate(ctx context.Context, req *designc
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.designcenter.v1.DesignCenter/DeleteApplicationTemplate")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/spaces/*/applicationTemplates/*}")
 	}
+	opts = append((*c.CallOptions).DeleteApplicationTemplate[0:len((*c.CallOptions).DeleteApplicationTemplate):len((*c.CallOptions).DeleteApplicationTemplate)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -6045,6 +6185,7 @@ func (c *restClient) SnapshotApplicationTemplate(ctx context.Context, req *desig
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.designcenter.v1.DesignCenter/SnapshotApplicationTemplate")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/spaces/*/applicationTemplates/*}:snapshot")
 	}
+	opts = append((*c.CallOptions).SnapshotApplicationTemplate[0:len((*c.CallOptions).SnapshotApplicationTemplate):len((*c.CallOptions).SnapshotApplicationTemplate)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -6187,6 +6328,7 @@ func (c *restClient) ExportApplicationTemplateIaC(ctx context.Context, req *desi
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.designcenter.v1.DesignCenter/ExportApplicationTemplateIaC")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/spaces/*/applicationTemplates/*}:export")
 	}
+	opts = append((*c.CallOptions).ExportApplicationTemplateIaC[0:len((*c.CallOptions).ExportApplicationTemplateIaC):len((*c.CallOptions).ExportApplicationTemplateIaC)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -6329,6 +6471,7 @@ func (c *restClient) ExportApplicationTemplateRevisionIaC(ctx context.Context, r
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.designcenter.v1.DesignCenter/ExportApplicationTemplateRevisionIaC")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/spaces/*/applicationTemplates/*/revisions/*}:export")
 	}
+	opts = append((*c.CallOptions).ExportApplicationTemplateRevisionIaC[0:len((*c.CallOptions).ExportApplicationTemplateRevisionIaC):len((*c.CallOptions).ExportApplicationTemplateRevisionIaC)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -6428,6 +6571,11 @@ func (c *restClient) GetComponent(ctx context.Context, req *designcenterpb.GetCo
 
 // ListComponents lists components in an application template.
 func (c *restClient) ListComponents(ctx context.Context, req *designcenterpb.ListComponentsRequest, opts ...gax.CallOption) *ComponentIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.designcenter.v1.DesignCenter/ListComponents")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/spaces/*/applicationTemplates/*}/components")
+	}
+	opts = append((*c.CallOptions).ListComponents[0:len((*c.CallOptions).ListComponents):len((*c.CallOptions).ListComponents)], opts...)
 	it := &ComponentIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -6470,7 +6618,10 @@ func (c *restClient) ListComponents(ctx context.Context, req *designcenterpb.Lis
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -6480,6 +6631,7 @@ func (c *restClient) ListComponents(ctx context.Context, req *designcenterpb.Lis
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListComponents")
@@ -6686,6 +6838,7 @@ func (c *restClient) DeleteComponent(ctx context.Context, req *designcenterpb.De
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.designcenter.v1.DesignCenter/DeleteComponent")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/spaces/*/applicationTemplates/*/components/*}")
 	}
+	opts = append((*c.CallOptions).DeleteComponent[0:len((*c.CallOptions).DeleteComponent):len((*c.CallOptions).DeleteComponent)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -6763,6 +6916,11 @@ func (c *restClient) GetConnection(ctx context.Context, req *designcenterpb.GetC
 
 // ListConnections lists connections in an application template.
 func (c *restClient) ListConnections(ctx context.Context, req *designcenterpb.ListConnectionsRequest, opts ...gax.CallOption) *ConnectionIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.designcenter.v1.DesignCenter/ListConnections")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/spaces/*/applicationTemplates/*/components/*}/connections")
+	}
+	opts = append((*c.CallOptions).ListConnections[0:len((*c.CallOptions).ListConnections):len((*c.CallOptions).ListConnections)], opts...)
 	it := &ConnectionIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -6805,7 +6963,10 @@ func (c *restClient) ListConnections(ctx context.Context, req *designcenterpb.Li
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -6815,6 +6976,7 @@ func (c *restClient) ListConnections(ctx context.Context, req *designcenterpb.Li
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListConnections")
@@ -7018,6 +7180,7 @@ func (c *restClient) DeleteConnection(ctx context.Context, req *designcenterpb.D
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.designcenter.v1.DesignCenter/DeleteConnection")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/spaces/*/applicationTemplates/*/components/*/connections/*}")
 	}
+	opts = append((*c.CallOptions).DeleteConnection[0:len((*c.CallOptions).DeleteConnection):len((*c.CallOptions).DeleteConnection)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -7095,6 +7258,11 @@ func (c *restClient) GetApplicationTemplateRevision(ctx context.Context, req *de
 
 // ListApplicationTemplateRevisions lists application template revisions in a given application template.
 func (c *restClient) ListApplicationTemplateRevisions(ctx context.Context, req *designcenterpb.ListApplicationTemplateRevisionsRequest, opts ...gax.CallOption) *ApplicationTemplateRevisionIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.designcenter.v1.DesignCenter/ListApplicationTemplateRevisions")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/spaces/*/applicationTemplates/*}/revisions")
+	}
+	opts = append((*c.CallOptions).ListApplicationTemplateRevisions[0:len((*c.CallOptions).ListApplicationTemplateRevisions):len((*c.CallOptions).ListApplicationTemplateRevisions)], opts...)
 	it := &ApplicationTemplateRevisionIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -7137,7 +7305,10 @@ func (c *restClient) ListApplicationTemplateRevisions(ctx context.Context, req *
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -7147,6 +7318,7 @@ func (c *restClient) ListApplicationTemplateRevisions(ctx context.Context, req *
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListApplicationTemplateRevisions")
@@ -7210,6 +7382,7 @@ func (c *restClient) DeleteApplicationTemplateRevision(ctx context.Context, req 
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.designcenter.v1.DesignCenter/DeleteApplicationTemplateRevision")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/spaces/*/applicationTemplates/*/revisions/*}")
 	}
+	opts = append((*c.CallOptions).DeleteApplicationTemplateRevision[0:len((*c.CallOptions).DeleteApplicationTemplateRevision):len((*c.CallOptions).DeleteApplicationTemplateRevision)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -7287,6 +7460,11 @@ func (c *restClient) GetCatalog(ctx context.Context, req *designcenterpb.GetCata
 
 // ListCatalogs lists catalogs in a given space.
 func (c *restClient) ListCatalogs(ctx context.Context, req *designcenterpb.ListCatalogsRequest, opts ...gax.CallOption) *CatalogIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.designcenter.v1.DesignCenter/ListCatalogs")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/spaces/*}/catalogs")
+	}
+	opts = append((*c.CallOptions).ListCatalogs[0:len((*c.CallOptions).ListCatalogs):len((*c.CallOptions).ListCatalogs)], opts...)
 	it := &CatalogIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -7329,7 +7507,10 @@ func (c *restClient) ListCatalogs(ctx context.Context, req *designcenterpb.ListC
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -7339,6 +7520,7 @@ func (c *restClient) ListCatalogs(ctx context.Context, req *designcenterpb.ListC
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListCatalogs")
@@ -7545,6 +7727,7 @@ func (c *restClient) DeleteCatalog(ctx context.Context, req *designcenterpb.Dele
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.designcenter.v1.DesignCenter/DeleteCatalog")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/spaces/*/catalogs/*}")
 	}
+	opts = append((*c.CallOptions).DeleteCatalog[0:len((*c.CallOptions).DeleteCatalog):len((*c.CallOptions).DeleteCatalog)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -7711,6 +7894,11 @@ func (c *restClient) GetCatalogTemplate(ctx context.Context, req *designcenterpb
 
 // ListCatalogTemplates lists catalog templates.
 func (c *restClient) ListCatalogTemplates(ctx context.Context, req *designcenterpb.ListCatalogTemplatesRequest, opts ...gax.CallOption) *CatalogTemplateIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.designcenter.v1.DesignCenter/ListCatalogTemplates")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/spaces/*/catalogs/*}/templates")
+	}
+	opts = append((*c.CallOptions).ListCatalogTemplates[0:len((*c.CallOptions).ListCatalogTemplates):len((*c.CallOptions).ListCatalogTemplates)], opts...)
 	it := &CatalogTemplateIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -7753,7 +7941,10 @@ func (c *restClient) ListCatalogTemplates(ctx context.Context, req *designcenter
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -7763,6 +7954,7 @@ func (c *restClient) ListCatalogTemplates(ctx context.Context, req *designcenter
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListCatalogTemplates")
@@ -7902,6 +8094,7 @@ func (c *restClient) DeleteCatalogTemplate(ctx context.Context, req *designcente
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.designcenter.v1.DesignCenter/DeleteCatalogTemplate")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/spaces/*/catalogs/*/templates/*}")
 	}
+	opts = append((*c.CallOptions).DeleteCatalogTemplate[0:len((*c.CallOptions).DeleteCatalogTemplate):len((*c.CallOptions).DeleteCatalogTemplate)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -7976,6 +8169,7 @@ func (c *restClient) CreateShare(ctx context.Context, req *designcenterpb.Create
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.designcenter.v1.DesignCenter/CreateShare")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/spaces/*/catalogs/*}/shares")
 	}
+	opts = append((*c.CallOptions).CreateShare[0:len((*c.CallOptions).CreateShare):len((*c.CallOptions).CreateShare)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -8016,6 +8210,11 @@ func (c *restClient) CreateShare(ctx context.Context, req *designcenterpb.Create
 
 // ListShares lists catalog share objects for the space.
 func (c *restClient) ListShares(ctx context.Context, req *designcenterpb.ListSharesRequest, opts ...gax.CallOption) *ShareIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.designcenter.v1.DesignCenter/ListShares")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/spaces/*/catalogs/*}/shares")
+	}
+	opts = append((*c.CallOptions).ListShares[0:len((*c.CallOptions).ListShares):len((*c.CallOptions).ListShares)], opts...)
 	it := &ShareIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -8055,7 +8254,10 @@ func (c *restClient) ListShares(ctx context.Context, req *designcenterpb.ListSha
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -8065,6 +8267,7 @@ func (c *restClient) ListShares(ctx context.Context, req *designcenterpb.ListSha
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListShares")
@@ -8187,6 +8390,7 @@ func (c *restClient) DeleteShare(ctx context.Context, req *designcenterpb.Delete
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.designcenter.v1.DesignCenter/DeleteShare")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/spaces/*/catalogs/*/shares/*}")
 	}
+	opts = append((*c.CallOptions).DeleteShare[0:len((*c.CallOptions).DeleteShare):len((*c.CallOptions).DeleteShare)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -8260,6 +8464,7 @@ func (c *restClient) SyncShare(ctx context.Context, req *designcenterpb.SyncShar
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.designcenter.v1.DesignCenter/SyncShare")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/spaces/*/catalogs/*/shares/*}:sync")
 	}
+	opts = append((*c.CallOptions).SyncShare[0:len((*c.CallOptions).SyncShare):len((*c.CallOptions).SyncShare)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -8359,6 +8564,11 @@ func (c *restClient) GetSharedTemplate(ctx context.Context, req *designcenterpb.
 
 // ListSharedTemplates lists shared templates in a given space.
 func (c *restClient) ListSharedTemplates(ctx context.Context, req *designcenterpb.ListSharedTemplatesRequest, opts ...gax.CallOption) *SharedTemplateIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.designcenter.v1.DesignCenter/ListSharedTemplates")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/spaces/*}/sharedTemplates")
+	}
+	opts = append((*c.CallOptions).ListSharedTemplates[0:len((*c.CallOptions).ListSharedTemplates):len((*c.CallOptions).ListSharedTemplates)], opts...)
 	it := &SharedTemplateIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -8401,7 +8611,10 @@ func (c *restClient) ListSharedTemplates(ctx context.Context, req *designcenterp
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -8411,6 +8624,7 @@ func (c *restClient) ListSharedTemplates(ctx context.Context, req *designcenterp
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListSharedTemplates")
@@ -8507,6 +8721,11 @@ func (c *restClient) GetSharedTemplateRevision(ctx context.Context, req *designc
 
 // ListSharedTemplateRevisions lists shared template revisions in a given space.
 func (c *restClient) ListSharedTemplateRevisions(ctx context.Context, req *designcenterpb.ListSharedTemplateRevisionsRequest, opts ...gax.CallOption) *SharedTemplateRevisionIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.designcenter.v1.DesignCenter/ListSharedTemplateRevisions")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/spaces/*/sharedTemplates/*}/revisions")
+	}
+	opts = append((*c.CallOptions).ListSharedTemplateRevisions[0:len((*c.CallOptions).ListSharedTemplateRevisions):len((*c.CallOptions).ListSharedTemplateRevisions)], opts...)
 	it := &SharedTemplateRevisionIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -8549,7 +8768,10 @@ func (c *restClient) ListSharedTemplateRevisions(ctx context.Context, req *desig
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -8559,6 +8781,7 @@ func (c *restClient) ListSharedTemplateRevisions(ctx context.Context, req *desig
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListSharedTemplateRevisions")
@@ -8592,6 +8815,65 @@ func (c *restClient) ListSharedTemplateRevisions(ctx context.Context, req *desig
 	it.pageInfo.Token = req.GetPageToken()
 
 	return it
+}
+
+// FetchSharedTemplateRevisionAssessmentReport fetches the assessment report of a shared template revision if present.
+func (c *restClient) FetchSharedTemplateRevisionAssessmentReport(ctx context.Context, req *designcenterpb.FetchSharedTemplateRevisionAssessmentReportRequest, opts ...gax.CallOption) (*designcenterpb.FetchSharedTemplateRevisionAssessmentReportResponse, error) {
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1/%v:fetchAssessmentReport", req.GetName())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.designcenter.v1.DesignCenter/FetchSharedTemplateRevisionAssessmentReport")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/spaces/*/sharedTemplates/*/revisions/*}:fetchAssessmentReport")
+	}
+	opts = append((*c.CallOptions).FetchSharedTemplateRevisionAssessmentReport[0:len((*c.CallOptions).FetchSharedTemplateRevisionAssessmentReport):len((*c.CallOptions).FetchSharedTemplateRevisionAssessmentReport)], opts...)
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &designcenterpb.FetchSharedTemplateRevisionAssessmentReportResponse{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("GET", baseUrl.String(), nil)
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "FetchSharedTemplateRevisionAssessmentReport")
+		if err != nil {
+			return err
+		}
+
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+	return resp, nil
 }
 
 // CreateCatalogTemplateRevision creates a template revision.
@@ -8630,6 +8912,7 @@ func (c *restClient) CreateCatalogTemplateRevision(ctx context.Context, req *des
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.designcenter.v1.DesignCenter/CreateCatalogTemplateRevision")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/spaces/*/catalogs/*/templates/*}/revisions")
 	}
+	opts = append((*c.CallOptions).CreateCatalogTemplateRevision[0:len((*c.CallOptions).CreateCatalogTemplateRevision):len((*c.CallOptions).CreateCatalogTemplateRevision)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -8729,6 +9012,11 @@ func (c *restClient) GetCatalogTemplateRevision(ctx context.Context, req *design
 
 // ListCatalogTemplateRevisions lists template revisions.
 func (c *restClient) ListCatalogTemplateRevisions(ctx context.Context, req *designcenterpb.ListCatalogTemplateRevisionsRequest, opts ...gax.CallOption) *CatalogTemplateRevisionIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.designcenter.v1.DesignCenter/ListCatalogTemplateRevisions")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/spaces/*/catalogs/*/templates/*}/revisions")
+	}
+	opts = append((*c.CallOptions).ListCatalogTemplateRevisions[0:len((*c.CallOptions).ListCatalogTemplateRevisions):len((*c.CallOptions).ListCatalogTemplateRevisions)], opts...)
 	it := &CatalogTemplateRevisionIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -8771,7 +9059,10 @@ func (c *restClient) ListCatalogTemplateRevisions(ctx context.Context, req *desi
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -8781,6 +9072,7 @@ func (c *restClient) ListCatalogTemplateRevisions(ctx context.Context, req *desi
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListCatalogTemplateRevisions")
@@ -8816,6 +9108,65 @@ func (c *restClient) ListCatalogTemplateRevisions(ctx context.Context, req *desi
 	return it
 }
 
+// FetchCatalogTemplateRevisionAssessmentReport fetches the assessment report of a catalog template revision if present.
+func (c *restClient) FetchCatalogTemplateRevisionAssessmentReport(ctx context.Context, req *designcenterpb.FetchCatalogTemplateRevisionAssessmentReportRequest, opts ...gax.CallOption) (*designcenterpb.FetchCatalogTemplateRevisionAssessmentReportResponse, error) {
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1/%v:fetchAssessmentReport", req.GetName())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.designcenter.v1.DesignCenter/FetchCatalogTemplateRevisionAssessmentReport")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/spaces/*/catalogs/*/templates/*/revisions/*}:fetchAssessmentReport")
+	}
+	opts = append((*c.CallOptions).FetchCatalogTemplateRevisionAssessmentReport[0:len((*c.CallOptions).FetchCatalogTemplateRevisionAssessmentReport):len((*c.CallOptions).FetchCatalogTemplateRevisionAssessmentReport)], opts...)
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &designcenterpb.FetchCatalogTemplateRevisionAssessmentReportResponse{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("GET", baseUrl.String(), nil)
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "FetchCatalogTemplateRevisionAssessmentReport")
+		if err != nil {
+			return err
+		}
+
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+	return resp, nil
+}
+
 // DeleteCatalogTemplateRevision deletes a template revision.
 func (c *restClient) DeleteCatalogTemplateRevision(ctx context.Context, req *designcenterpb.DeleteCatalogTemplateRevisionRequest, opts ...gax.CallOption) (*DeleteCatalogTemplateRevisionOperation, error) {
 	baseUrl, err := url.Parse(c.endpoint)
@@ -8844,6 +9195,7 @@ func (c *restClient) DeleteCatalogTemplateRevision(ctx context.Context, req *des
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.designcenter.v1.DesignCenter/DeleteCatalogTemplateRevision")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/spaces/*/catalogs/*/templates/*/revisions/*}")
 	}
+	opts = append((*c.CallOptions).DeleteCatalogTemplateRevision[0:len((*c.CallOptions).DeleteCatalogTemplateRevision):len((*c.CallOptions).DeleteCatalogTemplateRevision)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -9010,6 +9362,11 @@ func (c *restClient) GetApplication(ctx context.Context, req *designcenterpb.Get
 
 // ListApplications lists applications in a given space.
 func (c *restClient) ListApplications(ctx context.Context, req *designcenterpb.ListApplicationsRequest, opts ...gax.CallOption) *ApplicationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.designcenter.v1.DesignCenter/ListApplications")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/spaces/*}/applications")
+	}
+	opts = append((*c.CallOptions).ListApplications[0:len((*c.CallOptions).ListApplications):len((*c.CallOptions).ListApplications)], opts...)
 	it := &ApplicationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -9052,7 +9409,10 @@ func (c *restClient) ListApplications(ctx context.Context, req *designcenterpb.L
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -9062,6 +9422,7 @@ func (c *restClient) ListApplications(ctx context.Context, req *designcenterpb.L
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListApplications")
@@ -9201,6 +9562,7 @@ func (c *restClient) DeleteApplication(ctx context.Context, req *designcenterpb.
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.designcenter.v1.DesignCenter/DeleteApplication")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/spaces/*/applications/*}")
 	}
+	opts = append((*c.CallOptions).DeleteApplication[0:len((*c.CallOptions).DeleteApplication):len((*c.CallOptions).DeleteApplication)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -9273,6 +9635,7 @@ func (c *restClient) DeployApplication(ctx context.Context, req *designcenterpb.
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.designcenter.v1.DesignCenter/DeployApplication")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/spaces/*/applications/*}:deploy")
 	}
+	opts = append((*c.CallOptions).DeployApplication[0:len((*c.CallOptions).DeployApplication):len((*c.CallOptions).DeployApplication)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -9345,6 +9708,7 @@ func (c *restClient) PreviewApplication(ctx context.Context, req *designcenterpb
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.designcenter.v1.DesignCenter/PreviewApplication")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/spaces/*/applications/*}:preview")
 	}
+	opts = append((*c.CallOptions).PreviewApplication[0:len((*c.CallOptions).PreviewApplication):len((*c.CallOptions).PreviewApplication)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -9476,6 +9840,7 @@ func (c *restClient) GenerateApplicationAssessmentReport(ctx context.Context, re
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.designcenter.v1.DesignCenter/GenerateApplicationAssessmentReport")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/spaces/*/applications/*}:generateAssessmentReport")
 	}
+	opts = append((*c.CallOptions).GenerateApplicationAssessmentReport[0:len((*c.CallOptions).GenerateApplicationAssessmentReport):len((*c.CallOptions).GenerateApplicationAssessmentReport)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -9548,6 +9913,7 @@ func (c *restClient) GenerateApplicationTemplateAssessmentReport(ctx context.Con
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.designcenter.v1.DesignCenter/GenerateApplicationTemplateAssessmentReport")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/spaces/*/applicationTemplates/*}:generateAssessmentReport")
 	}
+	opts = append((*c.CallOptions).GenerateApplicationTemplateAssessmentReport[0:len((*c.CallOptions).GenerateApplicationTemplateAssessmentReport):len((*c.CallOptions).GenerateApplicationTemplateAssessmentReport)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -9624,6 +9990,7 @@ func (c *restClient) GenerateAssessmentReport(ctx context.Context, req *designce
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.designcenter.v1.DesignCenter/GenerateAssessmentReport")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{space_name=projects/*/locations/*/spaces/*}:generateAssessmentReport")
 	}
+	opts = append((*c.CallOptions).GenerateAssessmentReport[0:len((*c.CallOptions).GenerateAssessmentReport):len((*c.CallOptions).GenerateAssessmentReport)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -9696,6 +10063,7 @@ func (c *restClient) GenerateTerraformPlanAssessmentReport(ctx context.Context, 
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.designcenter.v1.DesignCenter/GenerateTerraformPlanAssessmentReport")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/spaces/*}:generateTerraformPlanAssessmentReport")
 	}
+	opts = append((*c.CallOptions).GenerateTerraformPlanAssessmentReport[0:len((*c.CallOptions).GenerateTerraformPlanAssessmentReport):len((*c.CallOptions).GenerateTerraformPlanAssessmentReport)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -9796,6 +10164,11 @@ func (c *restClient) GetPolicy(ctx context.Context, req *designcenterpb.GetPolic
 
 // ListPolicies lists policies for an application template.
 func (c *restClient) ListPolicies(ctx context.Context, req *designcenterpb.ListPoliciesRequest, opts ...gax.CallOption) *PolicyIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.designcenter.v1.DesignCenter/ListPolicies")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/spaces/*/applicationTemplates/*}/policies")
+	}
+	opts = append((*c.CallOptions).ListPolicies[0:len((*c.CallOptions).ListPolicies):len((*c.CallOptions).ListPolicies)], opts...)
 	it := &PolicyIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -9838,7 +10211,10 @@ func (c *restClient) ListPolicies(ctx context.Context, req *designcenterpb.ListP
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -9848,6 +10224,7 @@ func (c *restClient) ListPolicies(ctx context.Context, req *designcenterpb.ListP
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListPolicies")
@@ -10051,6 +10428,7 @@ func (c *restClient) DeletePolicy(ctx context.Context, req *designcenterpb.Delet
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.designcenter.v1.DesignCenter/DeletePolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/spaces/*/applicationTemplates/*/policies/*}")
 	}
+	opts = append((*c.CallOptions).DeletePolicy[0:len((*c.CallOptions).DeletePolicy):len((*c.CallOptions).DeletePolicy)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -10069,6 +10447,11 @@ func (c *restClient) DeletePolicy(ctx context.Context, req *designcenterpb.Delet
 
 // FetchFrameworks fetches all frameworks for assessment report.
 func (c *restClient) FetchFrameworks(ctx context.Context, req *designcenterpb.FetchFrameworksRequest, opts ...gax.CallOption) *FrameworkIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.designcenter.v1.DesignCenter/FetchFrameworks")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}:fetchFrameworks")
+	}
+	opts = append((*c.CallOptions).FetchFrameworks[0:len((*c.CallOptions).FetchFrameworks):len((*c.CallOptions).FetchFrameworks)], opts...)
 	it := &FrameworkIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -10113,7 +10496,10 @@ func (c *restClient) FetchFrameworks(ctx context.Context, req *designcenterpb.Fe
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -10123,6 +10509,7 @@ func (c *restClient) FetchFrameworks(ctx context.Context, req *designcenterpb.Fe
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "FetchFrameworks")
@@ -10257,6 +10644,7 @@ func (c *restClient) ExportApplicationIaC(ctx context.Context, req *designcenter
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.designcenter.v1.DesignCenter/ExportApplicationIaC")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/spaces/*/applications/*}:export")
 	}
+	opts = append((*c.CallOptions).ExportApplicationIaC[0:len((*c.CallOptions).ExportApplicationIaC):len((*c.CallOptions).ExportApplicationIaC)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -10394,6 +10782,7 @@ func (c *restClient) IngestApplicationTemplateIaC(ctx context.Context, req *desi
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.designcenter.v1.DesignCenter/IngestApplicationTemplateIaC")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/spaces/*/applicationTemplates/*}:ingestIaC")
 	}
+	opts = append((*c.CallOptions).IngestApplicationTemplateIaC[0:len((*c.CallOptions).IngestApplicationTemplateIaC):len((*c.CallOptions).IngestApplicationTemplateIaC)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -10532,6 +10921,7 @@ func (c *restClient) RegisterAppHubApplicationResources(ctx context.Context, req
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.designcenter.v1.DesignCenter/RegisterAppHubApplicationResources")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/spaces:registerAppHubApplicationResources")
 	}
+	opts = append((*c.CallOptions).RegisterAppHubApplicationResources[0:len((*c.CallOptions).RegisterAppHubApplicationResources):len((*c.CallOptions).RegisterAppHubApplicationResources)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -10573,6 +10963,11 @@ func (c *restClient) RegisterAppHubApplicationResources(ctx context.Context, req
 // ListApplicationTemplateSystemRevisions lists application template system revisions in a given application
 // template.
 func (c *restClient) ListApplicationTemplateSystemRevisions(ctx context.Context, req *designcenterpb.ListApplicationTemplateSystemRevisionsRequest, opts ...gax.CallOption) *ApplicationTemplateSystemRevisionIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.designcenter.v1.DesignCenter/ListApplicationTemplateSystemRevisions")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/spaces/*/applicationTemplates/*}/systemRevisions")
+	}
+	opts = append((*c.CallOptions).ListApplicationTemplateSystemRevisions[0:len((*c.CallOptions).ListApplicationTemplateSystemRevisions):len((*c.CallOptions).ListApplicationTemplateSystemRevisions)], opts...)
 	it := &ApplicationTemplateSystemRevisionIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -10612,7 +11007,10 @@ func (c *restClient) ListApplicationTemplateSystemRevisions(ctx context.Context,
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -10622,6 +11020,7 @@ func (c *restClient) ListApplicationTemplateSystemRevisions(ctx context.Context,
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListApplicationTemplateSystemRevisions")
@@ -10760,6 +11159,7 @@ func (c *restClient) RecommendIAMRoles(ctx context.Context, req *designcenterpb.
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.designcenter.v1.DesignCenter/RecommendIAMRoles")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/spaces/*/applications/*}:recommendIAMRoles")
 	}
+	opts = append((*c.CallOptions).RecommendIAMRoles[0:len((*c.CallOptions).RecommendIAMRoles):len((*c.CallOptions).RecommendIAMRoles)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -10874,6 +11274,11 @@ func (c *restClient) GetLocation(ctx context.Context, req *locationpb.GetLocatio
 // incorporated into the request path based on the specific service
 // implementation and version.
 func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.location.Locations/ListLocations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*}/locations")
+	}
+	opts = append((*c.CallOptions).ListLocations[0:len((*c.CallOptions).ListLocations):len((*c.CallOptions).ListLocations)], opts...)
 	it := &LocationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -10913,7 +11318,10 @@ func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLoca
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -10923,6 +11331,7 @@ func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLoca
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListLocations")
@@ -11195,6 +11604,7 @@ func (c *restClient) CancelOperation(ctx context.Context, req *longrunningpb.Can
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/CancelOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/operations/*}:cancel")
 	}
+	opts = append((*c.CallOptions).CancelOperation[0:len((*c.CallOptions).CancelOperation):len((*c.CallOptions).CancelOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -11239,6 +11649,7 @@ func (c *restClient) DeleteOperation(ctx context.Context, req *longrunningpb.Del
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/DeleteOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/operations/*}")
 	}
+	opts = append((*c.CallOptions).DeleteOperation[0:len((*c.CallOptions).DeleteOperation):len((*c.CallOptions).DeleteOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -11316,6 +11727,11 @@ func (c *restClient) GetOperation(ctx context.Context, req *longrunningpb.GetOpe
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*}/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -11358,7 +11774,10 @@ func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.List
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -11368,6 +11787,7 @@ func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.List
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

@@ -169,8 +169,7 @@ type Item struct {
 	// Optional. Additional key/value pair information to send to the conversion
 	// containers (conversion action or Floodlight activity), when tracking
 	// per-item
-	//
-	//	conversions.
+	//  conversions.
 	CustomVariables []*ItemCustomVariable `protobuf:"bytes,10,rep,name=custom_variables,json=customVariables,proto3" json:"custom_variables,omitempty"`
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache

@@ -1,4 +1,4 @@
-// Copyright 2025 Google LLC
+// Copyright 2026 Google LLC
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -46,8 +46,9 @@ type HostProjectRegistrationServiceClient interface {
 	// Create a host project registration.
 	// A Google cloud project can be registered as a host project if it is not
 	// attached as a runtime project to another host project.
-	// A project can be registered as a host project only once. Subsequent
-	// register calls for the same project will fail.
+	// A project can have only one host project registration at a time.
+	// Subsequent register calls for the same project will fail until the
+	// existing registration is deleted.
 	CreateHostProjectRegistration(ctx context.Context, in *CreateHostProjectRegistrationRequest, opts ...grpc.CallOption) (*HostProjectRegistration, error)
 	// Get a host project registration.
 	GetHostProjectRegistration(ctx context.Context, in *GetHostProjectRegistrationRequest, opts ...grpc.CallOption) (*HostProjectRegistration, error)
@@ -97,8 +98,9 @@ type HostProjectRegistrationServiceServer interface {
 	// Create a host project registration.
 	// A Google cloud project can be registered as a host project if it is not
 	// attached as a runtime project to another host project.
-	// A project can be registered as a host project only once. Subsequent
-	// register calls for the same project will fail.
+	// A project can have only one host project registration at a time.
+	// Subsequent register calls for the same project will fail until the
+	// existing registration is deleted.
 	CreateHostProjectRegistration(context.Context, *CreateHostProjectRegistrationRequest) (*HostProjectRegistration, error)
 	// Get a host project registration.
 	GetHostProjectRegistration(context.Context, *GetHostProjectRegistrationRequest) (*HostProjectRegistration, error)

@@ -154,6 +154,8 @@ const (
 	Scope_REGIONAL Scope_Type = 1
 	// Global type.
 	Scope_GLOBAL Scope_Type = 2
+	// Multi-regional type.
+	Scope_MULTI_REGIONAL Scope_Type = 3
 )
 
 // Enum value maps for Scope_Type.
@@ -162,11 +164,13 @@ var (
 		0: "TYPE_UNSPECIFIED",
 		1: "REGIONAL",
 		2: "GLOBAL",
+		3: "MULTI_REGIONAL",
 	}
 	Scope_Type_value = map[string]int32{
 		"TYPE_UNSPECIFIED": 0,
 		"REGIONAL":         1,
 		"GLOBAL":           2,
+		"MULTI_REGIONAL":   3,
 	}
 )
 
@@ -516,14 +520,15 @@ const file_google_cloud_apphub_v1_application_proto_rawDesc = "" +
 	"\x04type\x18\x01 \x01(\x0e2,.google.cloud.apphub.v1.ApplicationType.TypeR\x04type\"0\n" +
 	"\x04Type\x12\x14\n" +
 	"\x10TYPE_UNSPECIFIED\x10\x00\x12\x12\n" +
-	"\x0eAI_APPLICATION\x10\x01\"}\n" +
+	"\x0eAI_APPLICATION\x10\x01\"\x91\x01\n" +
 	"\x05Scope\x12<\n" +
-	"\x04type\x18\x01 \x01(\x0e2\".google.cloud.apphub.v1.Scope.TypeB\x04\xe2A\x01\x02R\x04type\"6\n" +
+	"\x04type\x18\x01 \x01(\x0e2\".google.cloud.apphub.v1.Scope.TypeB\x04\xe2A\x01\x02R\x04type\"J\n" +
 	"\x04Type\x12\x14\n" +
 	"\x10TYPE_UNSPECIFIED\x10\x00\x12\f\n" +
 	"\bREGIONAL\x10\x01\x12\n" +
 	"\n" +
-	"\x06GLOBAL\x10\x02\"\xfe\x01\n" +
+	"\x06GLOBAL\x10\x02\x12\x12\n" +
+	"\x0eMULTI_REGIONAL\x10\x03\"\xfe\x01\n" +
 	"\x15ApplicationProperties\x12v\n" +
 	"\x11extended_metadata\x18\x01 \x03(\v2C.google.cloud.apphub.v1.ApplicationProperties.ExtendedMetadataEntryB\x04\xe2A\x01\x03R\x10extendedMetadata\x1am\n" +
 	"\x15ExtendedMetadataEntry\x12\x10\n" +

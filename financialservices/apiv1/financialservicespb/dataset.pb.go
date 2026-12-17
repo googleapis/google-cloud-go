@@ -120,11 +120,11 @@ type Dataset struct {
 	// `bq://{project}.{dataset}.{table}`.
 	// Current table types are:
 	//
-	//   - `party`
-	//   - `account_party_link`
-	//   - `transaction`
-	//   - `risk_case_event`
-	//   - `party_supplementary_data`
+	//   * `party`
+	//   * `account_party_link`
+	//   * `transaction`
+	//   * `risk_case_event`
+	//   * `party_supplementary_data`
 	TableSpecs map[string]string `protobuf:"bytes,5,rep,name=table_specs,json=tableSpecs,proto3" json:"table_specs,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// Output only. State of the dataset (creating, active, deleting, etc.)
 	State Dataset_State `protobuf:"varint,7,opt,name=state,proto3,enum=google.cloud.financialservices.v1.Dataset_State" json:"state,omitempty"`

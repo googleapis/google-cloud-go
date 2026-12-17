@@ -16,6 +16,7 @@ package internal
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log"
 	"math"
@@ -378,7 +379,11 @@ func (p *BigtableChannelPool) waitForDrainAndClose(entry *connEntry) {
 	defer p.finishDraining(entry)
 
 	// Create a context with a drain timeout
-	ctx, cancel := context.WithTimeout(p.poolCtx, maxDrainingTimeout)
+	timeout := p.drainTimeout
+	if timeout <= 0 {
+		timeout = maxDrainingTimeout
+	}
+	ctx, cancel := context.WithTimeout(p.poolCtx, timeout)
 	defer cancel()
 
 	ticker := time.NewTicker(250 * time.Millisecond) // 250ms tick
@@ -395,7 +400,11 @@ func (p *BigtableChannelPool) waitForDrainAndClose(entry *connEntry) {
 				return
 			}
 		case <-ctx.Done():
-			btopt.Debugf(p.logger, "bigtable_connpool: Draining connection timed out after %v with load %d. Force closing.", maxDrainingTimeout, entry.calculateConnLoad())
+			if errors.Is(ctx.Err(), context.DeadlineExceeded) {
+				btopt.Debugf(p.logger, "bigtable_connpool: Draining connection timed out after %v with load %d. Force closing.", timeout, entry.calculateConnLoad())
+			} else {
+				btopt.Debugf(p.logger, "bigtable_connpool: Draining connection canceled (%v) with load %d. Closing.", ctx.Err(), entry.calculateConnLoad())
+			}
 			entry.conn.Close()
 			return
 		}
@@ -437,6 +446,8 @@ type BigtableChannelPool struct {
 	// p.conns while waitForDrainAndClose waits for streams to finish.
 	drainingMu    sync.Mutex
 	drainingConns map[*connEntry]struct{}
+	// drainTimeout overrides maxDrainingTimeout for this pool when > 0.
+	drainTimeout time.Duration
 
 	poolCtx    context.Context    // Context for the pool's background tasks
 	poolCancel context.CancelFunc // Function to cancel the poolCtx
@@ -588,9 +599,11 @@ func NewBigtableChannelPool(ctx context.Context, connPoolSize int, strategy btop
 
 	pool.startMonitors()
 
-	// record the client startup time
-	// TODO: currently Prime() is non-blocking, we will make Prime() blocking and infer the transport type here.
-	transportType := "unknown"
+	// Record the client startup time with the resolved transport type.
+	transportType := "cloudpath"
+	if isDirectAccess {
+		transportType = "directpath"
+	}
 	pool.recordClientStartUp(clientCreationTimestamp, transportType)
 
 	return pool, nil
@@ -723,18 +736,23 @@ func (p *BigtableChannelPool) Close() error {
 	for _, m := range p.monitors {
 		m.Stop()
 	}
-	conns := p.getConns()
-	var errs multiError
 
-	// immediately store zero-length slice
+	p.dialMu.Lock()
+	conns := p.getConns()
+	// immediately store zero-length slice under dialMu so concurrent
+	// replaceConnection / addConnections cannot repopulate p.conns after Close.
 	p.conns.Store((&[]*connEntry{}))
 	p.drainingMu.Lock()
 	p.drainingConns = nil
 	p.drainingMu.Unlock()
+	p.dialMu.Unlock()
 
+	var errs multiError
 	for _, entry := range conns {
-		if err := entry.conn.Close(); err != nil {
-			errs = append(errs, err)
+		if entry != nil && entry.conn != nil {
+			if err := entry.conn.Close(); err != nil {
+				errs = append(errs, err)
+			}
 		}
 	}
 	if len(errs) == 0 {
@@ -1057,6 +1075,14 @@ func (p *BigtableChannelPool) addConnections(increaseDelta, maxConns int) bool {
 		btopt.Debugf(p.logger, "bigtable_connpool: No new connections were successfully created and primed.\n")
 		return false
 	}
+	if p.poolCtx.Err() != nil {
+		for _, entry := range newEntries {
+			if entry != nil && entry.conn != nil {
+				entry.conn.Close()
+			}
+		}
+		return false
+	}
 
 	// LONG SECTION<END>
 
@@ -1066,7 +1092,7 @@ func (p *BigtableChannelPool) addConnections(increaseDelta, maxConns int) bool {
 	copy(combinedConns[numCurrent:], newEntries)
 	p.conns.Store(&combinedConns)
 
-	btopt.Debugf(p.logger, "bigtable_connpool: Added %d connections, new size: %d\n", numCurrent+len(newEntries), len(combinedConns))
+	btopt.Debugf(p.logger, "bigtable_connpool: Added %d connections, new size: %d\n", len(newEntries), len(combinedConns))
 	return true
 }
 

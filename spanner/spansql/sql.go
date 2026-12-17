@@ -358,14 +358,14 @@ func (cso ChangeStreamOptions) SQL() string {
 	hasOpt := false
 	if cso.RetentionPeriod != nil {
 		hasOpt = true
-		str += fmt.Sprintf("retention_period='%s'", *cso.RetentionPeriod)
+		str += "retention_period=" + quoteString(*cso.RetentionPeriod)
 	}
 	if cso.ValueCaptureType != nil {
 		if hasOpt {
 			str += ", "
 		}
 		hasOpt = true
-		str += fmt.Sprintf("value_capture_type='%s'", *cso.ValueCaptureType)
+		str += "value_capture_type=" + quoteString(*cso.ValueCaptureType)
 	}
 	str += ")"
 	return str
@@ -517,7 +517,7 @@ func (do DatabaseOptions) SQL() string {
 		if *do.OptimizerStatisticsPackage == "" {
 			str += "optimizer_statistics_package=null"
 		} else {
-			str += fmt.Sprintf("optimizer_statistics_package='%s'", *do.OptimizerStatisticsPackage)
+			str += "optimizer_statistics_package=" + quoteString(*do.OptimizerStatisticsPackage)
 		}
 	}
 	if do.VersionRetentionPeriod != nil {
@@ -528,7 +528,7 @@ func (do DatabaseOptions) SQL() string {
 		if *do.VersionRetentionPeriod == "" {
 			str += "version_retention_period=null"
 		} else {
-			str += fmt.Sprintf("version_retention_period='%s'", *do.VersionRetentionPeriod)
+			str += "version_retention_period=" + quoteString(*do.VersionRetentionPeriod)
 		}
 	}
 	if do.EnableKeyVisualizer != nil {
@@ -550,7 +550,7 @@ func (do DatabaseOptions) SQL() string {
 		if *do.DefaultLeader == "" {
 			str += "default_leader=null"
 		} else {
-			str += fmt.Sprintf("default_leader='%s'", *do.DefaultLeader)
+			str += "default_leader=" + quoteString(*do.DefaultLeader)
 		}
 	}
 	str += ")"
@@ -611,7 +611,7 @@ func (so SequenceOptions) SQL() string {
 	hasOpt := false
 	if so.SequenceKind != nil {
 		hasOpt = true
-		str += fmt.Sprintf("sequence_kind='%s'", *so.SequenceKind)
+		str += "sequence_kind=" + quoteString(*so.SequenceKind)
 	}
 	if so.SkipRangeMin != nil {
 		if hasOpt {
@@ -1181,7 +1181,7 @@ func (aze AtTimeZoneExpr) SQL() string { return buildSQL(aze) }
 func (aze AtTimeZoneExpr) addSQL(sb *strings.Builder) {
 	aze.Expr.addSQL(sb)
 	sb.WriteString(" AT TIME ZONE ")
-	sb.WriteString(aze.Zone)
+	writeQuoted(sb, '\'', aze.Zone)
 }
 
 func (ie IntervalExpr) SQL() string { return buildSQL(ie) }
@@ -1265,19 +1265,73 @@ func (sl StructLiteral) addSQL(sb *strings.Builder) {
 func (id ID) SQL() string { return buildSQL(id) }
 func (id ID) addSQL(sb *strings.Builder) {
 	// https://cloud.google.com/spanner/docs/lexical#identifiers
-
-	// TODO: If there are non-letters/numbers/underscores then this also needs quoting.
-
-	// Naming Convention: Must be enclosed in backticks (`) if it's a reserved keyword or contains a hyphen.
-	if IsKeyword(string(id)) || strings.Contains(string(id), "-") {
-		// TODO: Escaping may be needed here.
-		sb.WriteString("`")
-		sb.WriteString(string(id))
-		sb.WriteString("`")
+	s := string(id)
+	// An empty name has no valid quoted form, so it prints as nothing.
+	if s == "" || isPlainIdentifier(s) && !IsKeyword(s) {
+		sb.WriteString(s)
 		return
 	}
 
-	sb.WriteString(string(id))
+	// The whole name is quoted, so a dot stays part of the name; only PathExp
+	// separates its parts.
+	writeQuoted(sb, '`', s)
+}
+
+// writeQuoted writes s between two quote bytes, escaping it so that the parser
+// reads back exactly s. Bytes are copied one at a time, so every input byte
+// survives even when s is not valid UTF-8.
+//
+// Some SQL parsers read every hex digit that follows \x, not just two. In a
+// string literal, a hex digit that follows a \x escape is therefore escaped
+// too.
+func writeQuoted(sb *strings.Builder, quote byte, s string) {
+	sb.WriteByte(quote)
+	afterHex := false
+	for i := 0; i < len(s); i++ {
+		c := s[i]
+		escapeHex := c < 0x20 || c == 0x7f || afterHex && quote == '\'' && isHexDigit(c)
+		afterHex = false
+		switch c {
+		case quote, '\\':
+			sb.WriteByte('\\')
+			sb.WriteByte(c)
+		case '\n':
+			sb.WriteString(`\n`)
+		case '\r':
+			sb.WriteString(`\r`)
+		case '\t':
+			sb.WriteString(`\t`)
+		default:
+			if escapeHex {
+				fmt.Fprintf(sb, `\x%02x`, c)
+				afterHex = true
+			} else {
+				sb.WriteByte(c)
+			}
+		}
+	}
+	sb.WriteByte(quote)
+}
+
+// quoteString returns s as an escaped string literal in single quotes.
+func quoteString(s string) string {
+	var sb strings.Builder
+	writeQuoted(&sb, '\'', s)
+	return sb.String()
+}
+
+// isPlainIdentifier reports whether s has the form of an unquoted identifier.
+// It does not check for keywords, which need backticks even in this form.
+func isPlainIdentifier(s string) bool {
+	if s == "" || !isInitialIdentifierChar(s[0]) {
+		return false
+	}
+	for i := 1; i < len(s); i++ {
+		if !isIdentifierChar(s[i]) {
+			return false
+		}
+	}
+	return true
 }
 
 func (p Param) SQL() string { return buildSQL(p) }
@@ -1383,5 +1437,6 @@ func (tl TimestampLiteral) addSQL(sb *strings.Builder) {
 
 func (jl JSONLiteral) SQL() string { return buildSQL(jl) }
 func (jl JSONLiteral) addSQL(sb *strings.Builder) {
-	fmt.Fprintf(sb, "JSON '%s'", jl)
+	sb.WriteString("JSON ")
+	writeQuoted(sb, '\'', string(jl))
 }

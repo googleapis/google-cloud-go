@@ -1663,7 +1663,7 @@ type Type_Timestamp_Encoding_UnixMicrosInt64 struct {
 	//
 	// Compatible with:
 	//
-	//   - Java `Instant.truncatedTo()` with `ChronoUnit.MICROS`
+	//  - Java `Instant.truncatedTo()` with `ChronoUnit.MICROS`
 	UnixMicrosInt64 *Type_Int64_Encoding `protobuf:"bytes,1,opt,name=unix_micros_int64,json=unixMicrosInt64,proto3,oneof"`
 }
 

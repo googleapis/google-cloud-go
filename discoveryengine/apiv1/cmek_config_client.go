@@ -392,7 +392,11 @@ func NewCmekConfigClient(ctx context.Context, opts ...option.ClientOption) (*Cme
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -473,11 +477,11 @@ func NewCmekConfigRESTClient(ctx context.Context, opts ...option.ClientOption) (
 		return nil, err
 	}
 
-	callOpts := defaultCmekConfigRESTCallOptions()
+	client := CmekConfigClient{CallOptions: defaultCmekConfigRESTCallOptions()}
 	c := &cmekConfigRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -494,13 +498,13 @@ func NewCmekConfigRESTClient(ctx context.Context, opts ...option.ClientOption) (
 			}),
 		)
 
-		callOpts.UpdateCmekConfig = append(callOpts.UpdateCmekConfig, gax.WithClientMetrics(metrics))
-		callOpts.GetCmekConfig = append(callOpts.GetCmekConfig, gax.WithClientMetrics(metrics))
-		callOpts.ListCmekConfigs = append(callOpts.ListCmekConfigs, gax.WithClientMetrics(metrics))
-		callOpts.DeleteCmekConfig = append(callOpts.DeleteCmekConfig, gax.WithClientMetrics(metrics))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateCmekConfig = append(client.CallOptions.UpdateCmekConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetCmekConfig = append(client.CallOptions.GetCmekConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListCmekConfigs = append(client.CallOptions.ListCmekConfigs, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteCmekConfig = append(client.CallOptions.DeleteCmekConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -513,13 +517,13 @@ func NewCmekConfigRESTClient(ctx context.Context, opts ...option.ClientOption) (
 			}),
 		)
 
-		callOpts.UpdateCmekConfig = append(callOpts.UpdateCmekConfig, gax.WithClientTracing(tracing))
-		callOpts.GetCmekConfig = append(callOpts.GetCmekConfig, gax.WithClientTracing(tracing))
-		callOpts.ListCmekConfigs = append(callOpts.ListCmekConfigs, gax.WithClientTracing(tracing))
-		callOpts.DeleteCmekConfig = append(callOpts.DeleteCmekConfig, gax.WithClientTracing(tracing))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateCmekConfig = append(client.CallOptions.UpdateCmekConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.GetCmekConfig = append(client.CallOptions.GetCmekConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.ListCmekConfigs = append(client.CallOptions.ListCmekConfigs, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteCmekConfig = append(client.CallOptions.DeleteCmekConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -533,18 +537,19 @@ func NewCmekConfigRESTClient(ctx context.Context, opts ...option.ClientOption) (
 			}),
 		)
 
-		callOpts.UpdateCmekConfig = append(callOpts.UpdateCmekConfig, gax.WithClientLogging(logging))
-		callOpts.GetCmekConfig = append(callOpts.GetCmekConfig, gax.WithClientLogging(logging))
-		callOpts.ListCmekConfigs = append(callOpts.ListCmekConfigs, gax.WithClientLogging(logging))
-		callOpts.DeleteCmekConfig = append(callOpts.DeleteCmekConfig, gax.WithClientLogging(logging))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateCmekConfig = append(client.CallOptions.UpdateCmekConfig, gax.WithClientLogging(logging))
+		client.CallOptions.GetCmekConfig = append(client.CallOptions.GetCmekConfig, gax.WithClientLogging(logging))
+		client.CallOptions.ListCmekConfigs = append(client.CallOptions.ListCmekConfigs, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteCmekConfig = append(client.CallOptions.DeleteCmekConfig, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -552,7 +557,8 @@ func NewCmekConfigRESTClient(ctx context.Context, opts ...option.ClientOption) (
 	}
 	c.LROClient = &opClient
 
-	return &CmekConfigClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultCmekConfigRESTClientOptions() []option.ClientOption {
@@ -816,6 +822,7 @@ func (c *cmekConfigRESTClient) UpdateCmekConfig(ctx context.Context, req *discov
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.discoveryengine.v1.CmekConfigService/UpdateCmekConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{config.name=projects/*/locations/*/cmekConfig}")
 	}
+	opts = append((*c.CallOptions).UpdateCmekConfig[0:len((*c.CallOptions).UpdateCmekConfig):len((*c.CallOptions).UpdateCmekConfig)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1001,6 +1008,7 @@ func (c *cmekConfigRESTClient) DeleteCmekConfig(ctx context.Context, req *discov
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.discoveryengine.v1.CmekConfigService/DeleteCmekConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/cmekConfigs/*}")
 	}
+	opts = append((*c.CallOptions).DeleteCmekConfig[0:len((*c.CallOptions).DeleteCmekConfig):len((*c.CallOptions).DeleteCmekConfig)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1073,6 +1081,7 @@ func (c *cmekConfigRESTClient) CancelOperation(ctx context.Context, req *longrun
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/CancelOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/operations/*}:cancel")
 	}
+	opts = append((*c.CallOptions).CancelOperation[0:len((*c.CallOptions).CancelOperation):len((*c.CallOptions).CancelOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1150,6 +1159,11 @@ func (c *cmekConfigRESTClient) GetOperation(ctx context.Context, req *longrunnin
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *cmekConfigRESTClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*}/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1192,7 +1206,10 @@ func (c *cmekConfigRESTClient) ListOperations(ctx context.Context, req *longrunn
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1202,6 +1219,7 @@ func (c *cmekConfigRESTClient) ListOperations(ctx context.Context, req *longrunn
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

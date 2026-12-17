@@ -317,8 +317,8 @@ type InputDataConfig struct {
 	// The destination of the training data to be written to.
 	//
 	// Supported destination file formats:
-	//   - For non-tabular data: "jsonl".
-	//   - For tabular data: "csv" and "bigquery".
+	//   * For non-tabular data: "jsonl".
+	//   * For tabular data: "csv" and "bigquery".
 	//
 	// The following Vertex AI environment variables are passed to containers
 	// or python modules of the training task when this field is set:
@@ -1030,33 +1030,34 @@ var File_google_cloud_aiplatform_v1_training_pipeline_proto protoreflect.FileDes
 
 const file_google_cloud_aiplatform_v1_training_pipeline_proto_rawDesc = "" +
 	"\n" +
-	"2google/cloud/aiplatform/v1/training_pipeline.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a0google/cloud/aiplatform/v1/encryption_spec.proto\x1a#google/cloud/aiplatform/v1/io.proto\x1a&google/cloud/aiplatform/v1/model.proto\x1a/google/cloud/aiplatform/v1/pipeline_state.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x17google/rpc/status.proto\"\xf7\t\n" +
-	"\x10TrainingPipeline\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\x03R\x04name\x12&\n" +
-	"\fdisplay_name\x18\x02 \x01(\tB\x03\xe0A\x02R\vdisplayName\x12W\n" +
-	"\x11input_data_config\x18\x03 \x01(\v2+.google.cloud.aiplatform.v1.InputDataConfigR\x0finputDataConfig\x12=\n" +
-	"\x18training_task_definition\x18\x04 \x01(\tB\x03\xe0A\x02R\x16trainingTaskDefinition\x12M\n" +
-	"\x14training_task_inputs\x18\x05 \x01(\v2\x16.google.protobuf.ValueB\x03\xe0A\x02R\x12trainingTaskInputs\x12Q\n" +
-	"\x16training_task_metadata\x18\x06 \x01(\v2\x16.google.protobuf.ValueB\x03\xe0A\x03R\x14trainingTaskMetadata\x12I\n" +
-	"\x0fmodel_to_upload\x18\a \x01(\v2!.google.cloud.aiplatform.v1.ModelR\rmodelToUpload\x12\x1e\n" +
-	"\bmodel_id\x18\x16 \x01(\tB\x03\xe0A\x01R\amodelId\x12&\n" +
-	"\fparent_model\x18\x15 \x01(\tB\x03\xe0A\x01R\vparentModel\x12D\n" +
-	"\x05state\x18\t \x01(\x0e2).google.cloud.aiplatform.v1.PipelineStateB\x03\xe0A\x03R\x05state\x12-\n" +
-	"\x05error\x18\n" +
-	" \x01(\v2\x12.google.rpc.StatusB\x03\xe0A\x03R\x05error\x12@\n" +
-	"\vcreate_time\x18\v \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"createTime\x12>\n" +
+	"2google/cloud/aiplatform/v1/training_pipeline.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a0google/cloud/aiplatform/v1/encryption_spec.proto\x1a#google/cloud/aiplatform/v1/io.proto\x1a&google/cloud/aiplatform/v1/model.proto\x1a/google/cloud/aiplatform/v1/pipeline_state.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x17google/rpc/status.proto\"\x84\n" +
 	"\n" +
-	"start_time\x18\f \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\tstartTime\x12:\n" +
-	"\bend_time\x18\r \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\aendTime\x12@\n" +
-	"\vupdate_time\x18\x0e \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
+	"\x10TrainingPipeline\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\x04name\x12'\n" +
+	"\fdisplay_name\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\vdisplayName\x12W\n" +
+	"\x11input_data_config\x18\x03 \x01(\v2+.google.cloud.aiplatform.v1.InputDataConfigR\x0finputDataConfig\x12>\n" +
+	"\x18training_task_definition\x18\x04 \x01(\tB\x04\xe2A\x01\x02R\x16trainingTaskDefinition\x12N\n" +
+	"\x14training_task_inputs\x18\x05 \x01(\v2\x16.google.protobuf.ValueB\x04\xe2A\x01\x02R\x12trainingTaskInputs\x12R\n" +
+	"\x16training_task_metadata\x18\x06 \x01(\v2\x16.google.protobuf.ValueB\x04\xe2A\x01\x03R\x14trainingTaskMetadata\x12I\n" +
+	"\x0fmodel_to_upload\x18\a \x01(\v2!.google.cloud.aiplatform.v1.ModelR\rmodelToUpload\x12\x1f\n" +
+	"\bmodel_id\x18\x16 \x01(\tB\x04\xe2A\x01\x01R\amodelId\x12'\n" +
+	"\fparent_model\x18\x15 \x01(\tB\x04\xe2A\x01\x01R\vparentModel\x12E\n" +
+	"\x05state\x18\t \x01(\x0e2).google.cloud.aiplatform.v1.PipelineStateB\x04\xe2A\x01\x03R\x05state\x12.\n" +
+	"\x05error\x18\n" +
+	" \x01(\v2\x12.google.rpc.StatusB\x04\xe2A\x01\x03R\x05error\x12A\n" +
+	"\vcreate_time\x18\v \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x12?\n" +
+	"\n" +
+	"start_time\x18\f \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\tstartTime\x12;\n" +
+	"\bend_time\x18\r \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\aendTime\x12A\n" +
+	"\vupdate_time\x18\x0e \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
 	"updateTime\x12P\n" +
 	"\x06labels\x18\x0f \x03(\v28.google.cloud.aiplatform.v1.TrainingPipeline.LabelsEntryR\x06labels\x12S\n" +
 	"\x0fencryption_spec\x18\x12 \x01(\v2*.google.cloud.aiplatform.v1.EncryptionSpecR\x0eencryptionSpec\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:~\xeaA{\n" +
-	"*aiplatform.googleapis.com/TrainingPipeline\x12Mprojects/{project}/locations/{location}/trainingPipelines/{training_pipeline}\"\xfb\x06\n" +
+	"*aiplatform.googleapis.com/TrainingPipeline\x12Mprojects/{project}/locations/{location}/trainingPipelines/{training_pipeline}\"\xfc\x06\n" +
 	"\x0fInputDataConfig\x12R\n" +
 	"\x0efraction_split\x18\x02 \x01(\v2).google.cloud.aiplatform.v1.FractionSplitH\x00R\rfractionSplit\x12L\n" +
 	"\ffilter_split\x18\x03 \x01(\v2'.google.cloud.aiplatform.v1.FilterSplitH\x00R\vfilterSplit\x12X\n" +
@@ -1065,9 +1066,9 @@ const file_google_cloud_aiplatform_v1_training_pipeline_proto_rawDesc = "" +
 	"\x10stratified_split\x18\f \x01(\v2+.google.cloud.aiplatform.v1.StratifiedSplitH\x00R\x0fstratifiedSplit\x12U\n" +
 	"\x0fgcs_destination\x18\b \x01(\v2*.google.cloud.aiplatform.v1.GcsDestinationH\x01R\x0egcsDestination\x12d\n" +
 	"\x14bigquery_destination\x18\n" +
-	" \x01(\v2/.google.cloud.aiplatform.v1.BigQueryDestinationH\x01R\x13bigqueryDestination\x12\"\n" +
+	" \x01(\v2/.google.cloud.aiplatform.v1.BigQueryDestinationH\x01R\x13bigqueryDestination\x12#\n" +
 	"\n" +
-	"dataset_id\x18\x01 \x01(\tB\x03\xe0A\x02R\tdatasetId\x12-\n" +
+	"dataset_id\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\tdatasetId\x12-\n" +
 	"\x12annotations_filter\x18\x06 \x01(\tR\x11annotationsFilter\x122\n" +
 	"\x15annotation_schema_uri\x18\t \x01(\tR\x13annotationSchemaUri\x12$\n" +
 	"\x0esaved_query_id\x18\a \x01(\tR\fsavedQueryId\x129\n" +
@@ -1077,24 +1078,24 @@ const file_google_cloud_aiplatform_v1_training_pipeline_proto_rawDesc = "" +
 	"\rFractionSplit\x12+\n" +
 	"\x11training_fraction\x18\x01 \x01(\x01R\x10trainingFraction\x12/\n" +
 	"\x13validation_fraction\x18\x02 \x01(\x01R\x12validationFraction\x12#\n" +
-	"\rtest_fraction\x18\x03 \x01(\x01R\ftestFraction\"\x93\x01\n" +
-	"\vFilterSplit\x12,\n" +
-	"\x0ftraining_filter\x18\x01 \x01(\tB\x03\xe0A\x02R\x0etrainingFilter\x120\n" +
-	"\x11validation_filter\x18\x02 \x01(\tB\x03\xe0A\x02R\x10validationFilter\x12$\n" +
-	"\vtest_filter\x18\x03 \x01(\tB\x03\xe0A\x02R\n" +
-	"testFilter\"(\n" +
-	"\x0fPredefinedSplit\x12\x15\n" +
-	"\x03key\x18\x01 \x01(\tB\x03\xe0A\x02R\x03key\"\xaa\x01\n" +
+	"\rtest_fraction\x18\x03 \x01(\x01R\ftestFraction\"\x96\x01\n" +
+	"\vFilterSplit\x12-\n" +
+	"\x0ftraining_filter\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x0etrainingFilter\x121\n" +
+	"\x11validation_filter\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\x10validationFilter\x12%\n" +
+	"\vtest_filter\x18\x03 \x01(\tB\x04\xe2A\x01\x02R\n" +
+	"testFilter\")\n" +
+	"\x0fPredefinedSplit\x12\x16\n" +
+	"\x03key\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x03key\"\xab\x01\n" +
 	"\x0eTimestampSplit\x12+\n" +
 	"\x11training_fraction\x18\x01 \x01(\x01R\x10trainingFraction\x12/\n" +
 	"\x13validation_fraction\x18\x02 \x01(\x01R\x12validationFraction\x12#\n" +
-	"\rtest_fraction\x18\x03 \x01(\x01R\ftestFraction\x12\x15\n" +
-	"\x03key\x18\x04 \x01(\tB\x03\xe0A\x02R\x03key\"\xab\x01\n" +
+	"\rtest_fraction\x18\x03 \x01(\x01R\ftestFraction\x12\x16\n" +
+	"\x03key\x18\x04 \x01(\tB\x04\xe2A\x01\x02R\x03key\"\xac\x01\n" +
 	"\x0fStratifiedSplit\x12+\n" +
 	"\x11training_fraction\x18\x01 \x01(\x01R\x10trainingFraction\x12/\n" +
 	"\x13validation_fraction\x18\x02 \x01(\x01R\x12validationFraction\x12#\n" +
-	"\rtest_fraction\x18\x03 \x01(\x01R\ftestFraction\x12\x15\n" +
-	"\x03key\x18\x04 \x01(\tB\x03\xe0A\x02R\x03keyB\xd3\x01\n" +
+	"\rtest_fraction\x18\x03 \x01(\x01R\ftestFraction\x12\x16\n" +
+	"\x03key\x18\x04 \x01(\tB\x04\xe2A\x01\x02R\x03keyB\xd3\x01\n" +
 	"\x1ecom.google.cloud.aiplatform.v1B\x15TrainingPipelineProtoP\x01Z>cloud.google.com/go/aiplatform/apiv1/aiplatformpb;aiplatformpb\xaa\x02\x1aGoogle.Cloud.AIPlatform.V1\xca\x02\x1aGoogle\\Cloud\\AIPlatform\\V1\xea\x02\x1dGoogle::Cloud::AIPlatform::V1b\x06proto3"
 
 var (

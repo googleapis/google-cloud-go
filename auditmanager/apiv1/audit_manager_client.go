@@ -363,7 +363,8 @@ func (c *Client) Connection() *grpc.ClientConn {
 	return c.internalClient.Connection()
 }
 
-// CreateAuditSchedule creates a new audit schedule in a given project and location.
+// CreateAuditSchedule creates a new audit schedule in a given location for an organization,
+// folder, or project.
 func (c *Client) CreateAuditSchedule(ctx context.Context, req *auditmanagerpb.CreateAuditScheduleRequest, opts ...gax.CallOption) (*auditmanagerpb.AuditSchedule, error) {
 	return c.internalClient.CreateAuditSchedule(ctx, req, opts...)
 }
@@ -378,7 +379,8 @@ func (c *Client) GetAuditSchedule(ctx context.Context, req *auditmanagerpb.GetAu
 	return c.internalClient.GetAuditSchedule(ctx, req, opts...)
 }
 
-// ListAuditSchedules lists audit schedules in a given project and location.
+// ListAuditSchedules lists audit schedules in a given location for an organization, folder, or
+// project.
 func (c *Client) ListAuditSchedules(ctx context.Context, req *auditmanagerpb.ListAuditSchedulesRequest, opts ...gax.CallOption) *AuditScheduleIterator {
 	return c.internalClient.ListAuditSchedules(ctx, req, opts...)
 }
@@ -653,7 +655,11 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -734,11 +740,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -755,24 +761,24 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.CreateAuditSchedule = append(callOpts.CreateAuditSchedule, gax.WithClientMetrics(metrics))
-		callOpts.UpdateAuditSchedule = append(callOpts.UpdateAuditSchedule, gax.WithClientMetrics(metrics))
-		callOpts.GetAuditSchedule = append(callOpts.GetAuditSchedule, gax.WithClientMetrics(metrics))
-		callOpts.ListAuditSchedules = append(callOpts.ListAuditSchedules, gax.WithClientMetrics(metrics))
-		callOpts.EnrollResource = append(callOpts.EnrollResource, gax.WithClientMetrics(metrics))
-		callOpts.GenerateAuditScopeReport = append(callOpts.GenerateAuditScopeReport, gax.WithClientMetrics(metrics))
-		callOpts.GenerateAuditReport = append(callOpts.GenerateAuditReport, gax.WithClientMetrics(metrics))
-		callOpts.ListAuditReports = append(callOpts.ListAuditReports, gax.WithClientMetrics(metrics))
-		callOpts.GetAuditReport = append(callOpts.GetAuditReport, gax.WithClientMetrics(metrics))
-		callOpts.GetResourceEnrollmentStatus = append(callOpts.GetResourceEnrollmentStatus, gax.WithClientMetrics(metrics))
-		callOpts.ListResourceEnrollmentStatuses = append(callOpts.ListResourceEnrollmentStatuses, gax.WithClientMetrics(metrics))
-		callOpts.ListControls = append(callOpts.ListControls, gax.WithClientMetrics(metrics))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientMetrics(metrics))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientMetrics(metrics))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientMetrics(metrics))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateAuditSchedule = append(client.CallOptions.CreateAuditSchedule, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateAuditSchedule = append(client.CallOptions.UpdateAuditSchedule, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetAuditSchedule = append(client.CallOptions.GetAuditSchedule, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListAuditSchedules = append(client.CallOptions.ListAuditSchedules, gax.WithClientMetrics(metrics))
+		client.CallOptions.EnrollResource = append(client.CallOptions.EnrollResource, gax.WithClientMetrics(metrics))
+		client.CallOptions.GenerateAuditScopeReport = append(client.CallOptions.GenerateAuditScopeReport, gax.WithClientMetrics(metrics))
+		client.CallOptions.GenerateAuditReport = append(client.CallOptions.GenerateAuditReport, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListAuditReports = append(client.CallOptions.ListAuditReports, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetAuditReport = append(client.CallOptions.GetAuditReport, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetResourceEnrollmentStatus = append(client.CallOptions.GetResourceEnrollmentStatus, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListResourceEnrollmentStatuses = append(client.CallOptions.ListResourceEnrollmentStatuses, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListControls = append(client.CallOptions.ListControls, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -785,24 +791,24 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.CreateAuditSchedule = append(callOpts.CreateAuditSchedule, gax.WithClientTracing(tracing))
-		callOpts.UpdateAuditSchedule = append(callOpts.UpdateAuditSchedule, gax.WithClientTracing(tracing))
-		callOpts.GetAuditSchedule = append(callOpts.GetAuditSchedule, gax.WithClientTracing(tracing))
-		callOpts.ListAuditSchedules = append(callOpts.ListAuditSchedules, gax.WithClientTracing(tracing))
-		callOpts.EnrollResource = append(callOpts.EnrollResource, gax.WithClientTracing(tracing))
-		callOpts.GenerateAuditScopeReport = append(callOpts.GenerateAuditScopeReport, gax.WithClientTracing(tracing))
-		callOpts.GenerateAuditReport = append(callOpts.GenerateAuditReport, gax.WithClientTracing(tracing))
-		callOpts.ListAuditReports = append(callOpts.ListAuditReports, gax.WithClientTracing(tracing))
-		callOpts.GetAuditReport = append(callOpts.GetAuditReport, gax.WithClientTracing(tracing))
-		callOpts.GetResourceEnrollmentStatus = append(callOpts.GetResourceEnrollmentStatus, gax.WithClientTracing(tracing))
-		callOpts.ListResourceEnrollmentStatuses = append(callOpts.ListResourceEnrollmentStatuses, gax.WithClientTracing(tracing))
-		callOpts.ListControls = append(callOpts.ListControls, gax.WithClientTracing(tracing))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientTracing(tracing))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientTracing(tracing))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientTracing(tracing))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateAuditSchedule = append(client.CallOptions.CreateAuditSchedule, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateAuditSchedule = append(client.CallOptions.UpdateAuditSchedule, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAuditSchedule = append(client.CallOptions.GetAuditSchedule, gax.WithClientTracing(tracing))
+		client.CallOptions.ListAuditSchedules = append(client.CallOptions.ListAuditSchedules, gax.WithClientTracing(tracing))
+		client.CallOptions.EnrollResource = append(client.CallOptions.EnrollResource, gax.WithClientTracing(tracing))
+		client.CallOptions.GenerateAuditScopeReport = append(client.CallOptions.GenerateAuditScopeReport, gax.WithClientTracing(tracing))
+		client.CallOptions.GenerateAuditReport = append(client.CallOptions.GenerateAuditReport, gax.WithClientTracing(tracing))
+		client.CallOptions.ListAuditReports = append(client.CallOptions.ListAuditReports, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAuditReport = append(client.CallOptions.GetAuditReport, gax.WithClientTracing(tracing))
+		client.CallOptions.GetResourceEnrollmentStatus = append(client.CallOptions.GetResourceEnrollmentStatus, gax.WithClientTracing(tracing))
+		client.CallOptions.ListResourceEnrollmentStatuses = append(client.CallOptions.ListResourceEnrollmentStatuses, gax.WithClientTracing(tracing))
+		client.CallOptions.ListControls = append(client.CallOptions.ListControls, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -816,29 +822,30 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.CreateAuditSchedule = append(callOpts.CreateAuditSchedule, gax.WithClientLogging(logging))
-		callOpts.UpdateAuditSchedule = append(callOpts.UpdateAuditSchedule, gax.WithClientLogging(logging))
-		callOpts.GetAuditSchedule = append(callOpts.GetAuditSchedule, gax.WithClientLogging(logging))
-		callOpts.ListAuditSchedules = append(callOpts.ListAuditSchedules, gax.WithClientLogging(logging))
-		callOpts.EnrollResource = append(callOpts.EnrollResource, gax.WithClientLogging(logging))
-		callOpts.GenerateAuditScopeReport = append(callOpts.GenerateAuditScopeReport, gax.WithClientLogging(logging))
-		callOpts.GenerateAuditReport = append(callOpts.GenerateAuditReport, gax.WithClientLogging(logging))
-		callOpts.ListAuditReports = append(callOpts.ListAuditReports, gax.WithClientLogging(logging))
-		callOpts.GetAuditReport = append(callOpts.GetAuditReport, gax.WithClientLogging(logging))
-		callOpts.GetResourceEnrollmentStatus = append(callOpts.GetResourceEnrollmentStatus, gax.WithClientLogging(logging))
-		callOpts.ListResourceEnrollmentStatuses = append(callOpts.ListResourceEnrollmentStatuses, gax.WithClientLogging(logging))
-		callOpts.ListControls = append(callOpts.ListControls, gax.WithClientLogging(logging))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientLogging(logging))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientLogging(logging))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientLogging(logging))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
+		client.CallOptions.CreateAuditSchedule = append(client.CallOptions.CreateAuditSchedule, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateAuditSchedule = append(client.CallOptions.UpdateAuditSchedule, gax.WithClientLogging(logging))
+		client.CallOptions.GetAuditSchedule = append(client.CallOptions.GetAuditSchedule, gax.WithClientLogging(logging))
+		client.CallOptions.ListAuditSchedules = append(client.CallOptions.ListAuditSchedules, gax.WithClientLogging(logging))
+		client.CallOptions.EnrollResource = append(client.CallOptions.EnrollResource, gax.WithClientLogging(logging))
+		client.CallOptions.GenerateAuditScopeReport = append(client.CallOptions.GenerateAuditScopeReport, gax.WithClientLogging(logging))
+		client.CallOptions.GenerateAuditReport = append(client.CallOptions.GenerateAuditReport, gax.WithClientLogging(logging))
+		client.CallOptions.ListAuditReports = append(client.CallOptions.ListAuditReports, gax.WithClientLogging(logging))
+		client.CallOptions.GetAuditReport = append(client.CallOptions.GetAuditReport, gax.WithClientLogging(logging))
+		client.CallOptions.GetResourceEnrollmentStatus = append(client.CallOptions.GetResourceEnrollmentStatus, gax.WithClientLogging(logging))
+		client.CallOptions.ListResourceEnrollmentStatuses = append(client.CallOptions.ListResourceEnrollmentStatuses, gax.WithClientLogging(logging))
+		client.CallOptions.ListControls = append(client.CallOptions.ListControls, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -846,7 +853,8 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 	}
 	c.LROClient = &opClient
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRESTClientOptions() []option.ClientOption {
@@ -1430,7 +1438,8 @@ func (c *gRPCClient) ListOperations(ctx context.Context, req *longrunningpb.List
 	return it
 }
 
-// CreateAuditSchedule creates a new audit schedule in a given project and location.
+// CreateAuditSchedule creates a new audit schedule in a given location for an organization,
+// folder, or project.
 func (c *restClient) CreateAuditSchedule(ctx context.Context, req *auditmanagerpb.CreateAuditScheduleRequest, opts ...gax.CallOption) (*auditmanagerpb.AuditSchedule, error) {
 	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
 	body := req.GetAuditSchedule()
@@ -1635,8 +1644,14 @@ func (c *restClient) GetAuditSchedule(ctx context.Context, req *auditmanagerpb.G
 	return resp, nil
 }
 
-// ListAuditSchedules lists audit schedules in a given project and location.
+// ListAuditSchedules lists audit schedules in a given location for an organization, folder, or
+// project.
 func (c *restClient) ListAuditSchedules(ctx context.Context, req *auditmanagerpb.ListAuditSchedulesRequest, opts ...gax.CallOption) *AuditScheduleIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.auditmanager.v1.AuditManager/ListAuditSchedules")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/auditSchedules")
+	}
+	opts = append((*c.CallOptions).ListAuditSchedules[0:len((*c.CallOptions).ListAuditSchedules):len((*c.CallOptions).ListAuditSchedules)], opts...)
 	it := &AuditScheduleIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1673,7 +1688,10 @@ func (c *restClient) ListAuditSchedules(ctx context.Context, req *auditmanagerpb
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1683,6 +1701,7 @@ func (c *restClient) ListAuditSchedules(ctx context.Context, req *auditmanagerpb
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListAuditSchedules")
@@ -1896,6 +1915,7 @@ func (c *restClient) GenerateAuditReport(ctx context.Context, req *auditmanagerp
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.auditmanager.v1.AuditManager/GenerateAuditReport")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{scope=folders/*/locations/*}/auditReports:generate")
 	}
+	opts = append((*c.CallOptions).GenerateAuditReport[0:len((*c.CallOptions).GenerateAuditReport):len((*c.CallOptions).GenerateAuditReport)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1937,6 +1957,11 @@ func (c *restClient) GenerateAuditReport(ctx context.Context, req *auditmanagerp
 // ListAuditReports lists the audit reports for the organization, folder, or project that you
 // specify as the parent scope.
 func (c *restClient) ListAuditReports(ctx context.Context, req *auditmanagerpb.ListAuditReportsRequest, opts ...gax.CallOption) *AuditReportIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.auditmanager.v1.AuditManager/ListAuditReports")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=organizations/*/locations/*}/auditReports")
+	}
+	opts = append((*c.CallOptions).ListAuditReports[0:len((*c.CallOptions).ListAuditReports):len((*c.CallOptions).ListAuditReports)], opts...)
 	it := &AuditReportIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1973,7 +1998,10 @@ func (c *restClient) ListAuditReports(ctx context.Context, req *auditmanagerpb.L
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1983,6 +2011,7 @@ func (c *restClient) ListAuditReports(ctx context.Context, req *auditmanagerpb.L
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListAuditReports")
@@ -2139,6 +2168,11 @@ func (c *restClient) GetResourceEnrollmentStatus(ctx context.Context, req *audit
 // ListResourceEnrollmentStatuses lists all the folders and projects in an organization or folder, along with
 // their enrollments.
 func (c *restClient) ListResourceEnrollmentStatuses(ctx context.Context, req *auditmanagerpb.ListResourceEnrollmentStatusesRequest, opts ...gax.CallOption) *ResourceEnrollmentStatusIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.auditmanager.v1.AuditManager/ListResourceEnrollmentStatuses")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=organizations/*/locations/*}/resourceEnrollmentStatuses")
+	}
+	opts = append((*c.CallOptions).ListResourceEnrollmentStatuses[0:len((*c.CallOptions).ListResourceEnrollmentStatuses):len((*c.CallOptions).ListResourceEnrollmentStatuses)], opts...)
 	it := &ResourceEnrollmentStatusIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2175,7 +2209,10 @@ func (c *restClient) ListResourceEnrollmentStatuses(ctx context.Context, req *au
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2185,6 +2222,7 @@ func (c *restClient) ListResourceEnrollmentStatuses(ctx context.Context, req *au
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListResourceEnrollmentStatuses")
@@ -2223,6 +2261,11 @@ func (c *restClient) ListResourceEnrollmentStatuses(ctx context.Context, req *au
 // ListControls lists the controls that you must implement to become compliant to a
 // regulatory standard.
 func (c *restClient) ListControls(ctx context.Context, req *auditmanagerpb.ListControlsRequest, opts ...gax.CallOption) *ControlIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.auditmanager.v1.AuditManager/ListControls")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=organizations/*/locations/*/standards/*}/controls")
+	}
+	opts = append((*c.CallOptions).ListControls[0:len((*c.CallOptions).ListControls):len((*c.CallOptions).ListControls)], opts...)
 	it := &ControlIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2259,7 +2302,10 @@ func (c *restClient) ListControls(ctx context.Context, req *auditmanagerpb.ListC
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2269,6 +2315,7 @@ func (c *restClient) ListControls(ctx context.Context, req *auditmanagerpb.ListC
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListControls")
@@ -2380,6 +2427,11 @@ func (c *restClient) GetLocation(ctx context.Context, req *locationpb.GetLocatio
 // incorporated into the request path based on the specific service
 // implementation and version.
 func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.location.Locations/ListLocations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*}/locations")
+	}
+	opts = append((*c.CallOptions).ListLocations[0:len((*c.CallOptions).ListLocations):len((*c.CallOptions).ListLocations)], opts...)
 	it := &LocationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2419,7 +2471,10 @@ func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLoca
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2429,6 +2484,7 @@ func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLoca
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListLocations")
@@ -2498,6 +2554,7 @@ func (c *restClient) CancelOperation(ctx context.Context, req *longrunningpb.Can
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/CancelOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/operations/*}:cancel")
 	}
+	opts = append((*c.CallOptions).CancelOperation[0:len((*c.CallOptions).CancelOperation):len((*c.CallOptions).CancelOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2542,6 +2599,7 @@ func (c *restClient) DeleteOperation(ctx context.Context, req *longrunningpb.Del
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/DeleteOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/operations/*}")
 	}
+	opts = append((*c.CallOptions).DeleteOperation[0:len((*c.CallOptions).DeleteOperation):len((*c.CallOptions).DeleteOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2619,6 +2677,11 @@ func (c *restClient) GetOperation(ctx context.Context, req *longrunningpb.GetOpe
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*}/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2661,7 +2724,10 @@ func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.List
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2671,6 +2737,7 @@ func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.List
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

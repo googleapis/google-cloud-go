@@ -162,7 +162,7 @@ type internalNetworksClient interface {
 //
 // The Networks API.
 //
-// This client uses Networks version 2026-09-01.
+// This client uses Networks version 2026-11-01.
 type NetworksClient struct {
 	// The internal transport-dependent client.
 	internalClient internalNetworksClient
@@ -306,11 +306,11 @@ func NewNetworksRESTClient(ctx context.Context, opts ...option.ClientOption) (*N
 		return nil, err
 	}
 
-	callOpts := defaultNetworksRESTCallOptions()
+	client := NetworksClient{CallOptions: defaultNetworksRESTCallOptions()}
 	c := &networksRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -327,19 +327,19 @@ func NewNetworksRESTClient(ctx context.Context, opts ...option.ClientOption) (*N
 			}),
 		)
 
-		callOpts.AddPeering = append(callOpts.AddPeering, gax.WithClientMetrics(metrics))
-		callOpts.CancelRequestRemovePeering = append(callOpts.CancelRequestRemovePeering, gax.WithClientMetrics(metrics))
-		callOpts.Delete = append(callOpts.Delete, gax.WithClientMetrics(metrics))
-		callOpts.Get = append(callOpts.Get, gax.WithClientMetrics(metrics))
-		callOpts.GetEffectiveFirewalls = append(callOpts.GetEffectiveFirewalls, gax.WithClientMetrics(metrics))
-		callOpts.Insert = append(callOpts.Insert, gax.WithClientMetrics(metrics))
-		callOpts.List = append(callOpts.List, gax.WithClientMetrics(metrics))
-		callOpts.ListPeeringRoutes = append(callOpts.ListPeeringRoutes, gax.WithClientMetrics(metrics))
-		callOpts.Patch = append(callOpts.Patch, gax.WithClientMetrics(metrics))
-		callOpts.RemovePeering = append(callOpts.RemovePeering, gax.WithClientMetrics(metrics))
-		callOpts.RequestRemovePeering = append(callOpts.RequestRemovePeering, gax.WithClientMetrics(metrics))
-		callOpts.SwitchToCustomMode = append(callOpts.SwitchToCustomMode, gax.WithClientMetrics(metrics))
-		callOpts.UpdatePeering = append(callOpts.UpdatePeering, gax.WithClientMetrics(metrics))
+		client.CallOptions.AddPeering = append(client.CallOptions.AddPeering, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelRequestRemovePeering = append(client.CallOptions.CancelRequestRemovePeering, gax.WithClientMetrics(metrics))
+		client.CallOptions.Delete = append(client.CallOptions.Delete, gax.WithClientMetrics(metrics))
+		client.CallOptions.Get = append(client.CallOptions.Get, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetEffectiveFirewalls = append(client.CallOptions.GetEffectiveFirewalls, gax.WithClientMetrics(metrics))
+		client.CallOptions.Insert = append(client.CallOptions.Insert, gax.WithClientMetrics(metrics))
+		client.CallOptions.List = append(client.CallOptions.List, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListPeeringRoutes = append(client.CallOptions.ListPeeringRoutes, gax.WithClientMetrics(metrics))
+		client.CallOptions.Patch = append(client.CallOptions.Patch, gax.WithClientMetrics(metrics))
+		client.CallOptions.RemovePeering = append(client.CallOptions.RemovePeering, gax.WithClientMetrics(metrics))
+		client.CallOptions.RequestRemovePeering = append(client.CallOptions.RequestRemovePeering, gax.WithClientMetrics(metrics))
+		client.CallOptions.SwitchToCustomMode = append(client.CallOptions.SwitchToCustomMode, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdatePeering = append(client.CallOptions.UpdatePeering, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -352,19 +352,19 @@ func NewNetworksRESTClient(ctx context.Context, opts ...option.ClientOption) (*N
 			}),
 		)
 
-		callOpts.AddPeering = append(callOpts.AddPeering, gax.WithClientTracing(tracing))
-		callOpts.CancelRequestRemovePeering = append(callOpts.CancelRequestRemovePeering, gax.WithClientTracing(tracing))
-		callOpts.Delete = append(callOpts.Delete, gax.WithClientTracing(tracing))
-		callOpts.Get = append(callOpts.Get, gax.WithClientTracing(tracing))
-		callOpts.GetEffectiveFirewalls = append(callOpts.GetEffectiveFirewalls, gax.WithClientTracing(tracing))
-		callOpts.Insert = append(callOpts.Insert, gax.WithClientTracing(tracing))
-		callOpts.List = append(callOpts.List, gax.WithClientTracing(tracing))
-		callOpts.ListPeeringRoutes = append(callOpts.ListPeeringRoutes, gax.WithClientTracing(tracing))
-		callOpts.Patch = append(callOpts.Patch, gax.WithClientTracing(tracing))
-		callOpts.RemovePeering = append(callOpts.RemovePeering, gax.WithClientTracing(tracing))
-		callOpts.RequestRemovePeering = append(callOpts.RequestRemovePeering, gax.WithClientTracing(tracing))
-		callOpts.SwitchToCustomMode = append(callOpts.SwitchToCustomMode, gax.WithClientTracing(tracing))
-		callOpts.UpdatePeering = append(callOpts.UpdatePeering, gax.WithClientTracing(tracing))
+		client.CallOptions.AddPeering = append(client.CallOptions.AddPeering, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelRequestRemovePeering = append(client.CallOptions.CancelRequestRemovePeering, gax.WithClientTracing(tracing))
+		client.CallOptions.Delete = append(client.CallOptions.Delete, gax.WithClientTracing(tracing))
+		client.CallOptions.Get = append(client.CallOptions.Get, gax.WithClientTracing(tracing))
+		client.CallOptions.GetEffectiveFirewalls = append(client.CallOptions.GetEffectiveFirewalls, gax.WithClientTracing(tracing))
+		client.CallOptions.Insert = append(client.CallOptions.Insert, gax.WithClientTracing(tracing))
+		client.CallOptions.List = append(client.CallOptions.List, gax.WithClientTracing(tracing))
+		client.CallOptions.ListPeeringRoutes = append(client.CallOptions.ListPeeringRoutes, gax.WithClientTracing(tracing))
+		client.CallOptions.Patch = append(client.CallOptions.Patch, gax.WithClientTracing(tracing))
+		client.CallOptions.RemovePeering = append(client.CallOptions.RemovePeering, gax.WithClientTracing(tracing))
+		client.CallOptions.RequestRemovePeering = append(client.CallOptions.RequestRemovePeering, gax.WithClientTracing(tracing))
+		client.CallOptions.SwitchToCustomMode = append(client.CallOptions.SwitchToCustomMode, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdatePeering = append(client.CallOptions.UpdatePeering, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -378,24 +378,25 @@ func NewNetworksRESTClient(ctx context.Context, opts ...option.ClientOption) (*N
 			}),
 		)
 
-		callOpts.AddPeering = append(callOpts.AddPeering, gax.WithClientLogging(logging))
-		callOpts.CancelRequestRemovePeering = append(callOpts.CancelRequestRemovePeering, gax.WithClientLogging(logging))
-		callOpts.Delete = append(callOpts.Delete, gax.WithClientLogging(logging))
-		callOpts.Get = append(callOpts.Get, gax.WithClientLogging(logging))
-		callOpts.GetEffectiveFirewalls = append(callOpts.GetEffectiveFirewalls, gax.WithClientLogging(logging))
-		callOpts.Insert = append(callOpts.Insert, gax.WithClientLogging(logging))
-		callOpts.List = append(callOpts.List, gax.WithClientLogging(logging))
-		callOpts.ListPeeringRoutes = append(callOpts.ListPeeringRoutes, gax.WithClientLogging(logging))
-		callOpts.Patch = append(callOpts.Patch, gax.WithClientLogging(logging))
-		callOpts.RemovePeering = append(callOpts.RemovePeering, gax.WithClientLogging(logging))
-		callOpts.RequestRemovePeering = append(callOpts.RequestRemovePeering, gax.WithClientLogging(logging))
-		callOpts.SwitchToCustomMode = append(callOpts.SwitchToCustomMode, gax.WithClientLogging(logging))
-		callOpts.UpdatePeering = append(callOpts.UpdatePeering, gax.WithClientLogging(logging))
+		client.CallOptions.AddPeering = append(client.CallOptions.AddPeering, gax.WithClientLogging(logging))
+		client.CallOptions.CancelRequestRemovePeering = append(client.CallOptions.CancelRequestRemovePeering, gax.WithClientLogging(logging))
+		client.CallOptions.Delete = append(client.CallOptions.Delete, gax.WithClientLogging(logging))
+		client.CallOptions.Get = append(client.CallOptions.Get, gax.WithClientLogging(logging))
+		client.CallOptions.GetEffectiveFirewalls = append(client.CallOptions.GetEffectiveFirewalls, gax.WithClientLogging(logging))
+		client.CallOptions.Insert = append(client.CallOptions.Insert, gax.WithClientLogging(logging))
+		client.CallOptions.List = append(client.CallOptions.List, gax.WithClientLogging(logging))
+		client.CallOptions.ListPeeringRoutes = append(client.CallOptions.ListPeeringRoutes, gax.WithClientLogging(logging))
+		client.CallOptions.Patch = append(client.CallOptions.Patch, gax.WithClientLogging(logging))
+		client.CallOptions.RemovePeering = append(client.CallOptions.RemovePeering, gax.WithClientLogging(logging))
+		client.CallOptions.RequestRemovePeering = append(client.CallOptions.RequestRemovePeering, gax.WithClientLogging(logging))
+		client.CallOptions.SwitchToCustomMode = append(client.CallOptions.SwitchToCustomMode, gax.WithClientLogging(logging))
+		client.CallOptions.UpdatePeering = append(client.CallOptions.UpdatePeering, gax.WithClientLogging(logging))
 	}
 
 	o := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opC, err := NewGlobalOperationsRESTClient(ctx, o...)
 	if err != nil {
@@ -403,7 +404,8 @@ func NewNetworksRESTClient(ctx context.Context, opts ...option.ClientOption) (*N
 	}
 	c.operationClient = opC
 
-	return &NetworksClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultNetworksRESTClientOptions() []option.ClientOption {
@@ -426,7 +428,7 @@ func (c *networksRESTClient) setGoogleClientInfo(keyval ...string) {
 	kv = append(kv, "gapic", getVersionClient(), "gax", gax.Version, "rest", "UNKNOWN", "pb", protoVersion)
 	c.xGoogHeaders = []string{
 		"x-goog-api-client", gax.XGoogHeader(kv...),
-		"x-goog-api-version", "2026-09-01",
+		"x-goog-api-version", "2026-11-01",
 	}
 }
 
@@ -859,6 +861,11 @@ func (c *networksRESTClient) Insert(ctx context.Context, req *computepb.InsertNe
 
 // List retrieves the list of networks available to the specified project.
 func (c *networksRESTClient) List(ctx context.Context, req *computepb.ListNetworksRequest, opts ...gax.CallOption) *NetworkIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.compute.v1.Networks/List")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/compute/v1/projects/{project}/global/networks")
+	}
+	opts = append((*c.CallOptions).List[0:len((*c.CallOptions).List):len((*c.CallOptions).List)], opts...)
 	it := &NetworkIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -900,7 +907,10 @@ func (c *networksRESTClient) List(ctx context.Context, req *computepb.ListNetwor
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "project", url.QueryEscape(req.GetProject()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -910,6 +920,7 @@ func (c *networksRESTClient) List(ctx context.Context, req *computepb.ListNetwor
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "List")
@@ -947,6 +958,11 @@ func (c *networksRESTClient) List(ctx context.Context, req *computepb.ListNetwor
 
 // ListPeeringRoutes lists the peering routes exchanged over peering connection.
 func (c *networksRESTClient) ListPeeringRoutes(ctx context.Context, req *computepb.ListPeeringRoutesNetworksRequest, opts ...gax.CallOption) *ExchangedPeeringRouteIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.compute.v1.Networks/ListPeeringRoutes")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/compute/v1/projects/{project}/global/networks/{network}/listPeeringRoutes")
+	}
+	opts = append((*c.CallOptions).ListPeeringRoutes[0:len((*c.CallOptions).ListPeeringRoutes):len((*c.CallOptions).ListPeeringRoutes)], opts...)
 	it := &ExchangedPeeringRouteIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -998,7 +1014,10 @@ func (c *networksRESTClient) ListPeeringRoutes(ctx context.Context, req *compute
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v&%s=%v", "project", url.QueryEscape(req.GetProject()), "network", url.QueryEscape(req.GetNetwork()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1008,6 +1027,7 @@ func (c *networksRESTClient) ListPeeringRoutes(ctx context.Context, req *compute
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListPeeringRoutes")

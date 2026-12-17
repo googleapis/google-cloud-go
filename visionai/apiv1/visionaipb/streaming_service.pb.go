@@ -1384,9 +1384,8 @@ type ControlledMode_StartingLogicalOffset struct {
 	// "end": This will read only future messages.
 	//
 	// "stored": This will resume reads one past the last committed offset.
-	//
-	//	It is the only option that resumes progress; all others
-	//	jump unilaterally.
+	//           It is the only option that resumes progress; all others
+	//           jump unilaterally.
 	StartingLogicalOffset string `protobuf:"bytes,1,opt,name=starting_logical_offset,json=startingLogicalOffset,proto3,oneof"`
 }
 

@@ -577,7 +577,11 @@ func NewProjectClient(ctx context.Context, opts ...option.ClientOption) (*Projec
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -658,11 +662,11 @@ func NewProjectRESTClient(ctx context.Context, opts ...option.ClientOption) (*Pr
 		return nil, err
 	}
 
-	callOpts := defaultProjectRESTCallOptions()
+	client := ProjectClient{CallOptions: defaultProjectRESTCallOptions()}
 	c := &projectRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -679,16 +683,16 @@ func NewProjectRESTClient(ctx context.Context, opts ...option.ClientOption) (*Pr
 			}),
 		)
 
-		callOpts.GetProject = append(callOpts.GetProject, gax.WithClientMetrics(metrics))
-		callOpts.AcceptTerms = append(callOpts.AcceptTerms, gax.WithClientMetrics(metrics))
-		callOpts.EnrollSolution = append(callOpts.EnrollSolution, gax.WithClientMetrics(metrics))
-		callOpts.ListEnrolledSolutions = append(callOpts.ListEnrolledSolutions, gax.WithClientMetrics(metrics))
-		callOpts.GetLoggingConfig = append(callOpts.GetLoggingConfig, gax.WithClientMetrics(metrics))
-		callOpts.UpdateLoggingConfig = append(callOpts.UpdateLoggingConfig, gax.WithClientMetrics(metrics))
-		callOpts.GetAlertConfig = append(callOpts.GetAlertConfig, gax.WithClientMetrics(metrics))
-		callOpts.UpdateAlertConfig = append(callOpts.UpdateAlertConfig, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetProject = append(client.CallOptions.GetProject, gax.WithClientMetrics(metrics))
+		client.CallOptions.AcceptTerms = append(client.CallOptions.AcceptTerms, gax.WithClientMetrics(metrics))
+		client.CallOptions.EnrollSolution = append(client.CallOptions.EnrollSolution, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListEnrolledSolutions = append(client.CallOptions.ListEnrolledSolutions, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLoggingConfig = append(client.CallOptions.GetLoggingConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateLoggingConfig = append(client.CallOptions.UpdateLoggingConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetAlertConfig = append(client.CallOptions.GetAlertConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateAlertConfig = append(client.CallOptions.UpdateAlertConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -701,16 +705,16 @@ func NewProjectRESTClient(ctx context.Context, opts ...option.ClientOption) (*Pr
 			}),
 		)
 
-		callOpts.GetProject = append(callOpts.GetProject, gax.WithClientTracing(tracing))
-		callOpts.AcceptTerms = append(callOpts.AcceptTerms, gax.WithClientTracing(tracing))
-		callOpts.EnrollSolution = append(callOpts.EnrollSolution, gax.WithClientTracing(tracing))
-		callOpts.ListEnrolledSolutions = append(callOpts.ListEnrolledSolutions, gax.WithClientTracing(tracing))
-		callOpts.GetLoggingConfig = append(callOpts.GetLoggingConfig, gax.WithClientTracing(tracing))
-		callOpts.UpdateLoggingConfig = append(callOpts.UpdateLoggingConfig, gax.WithClientTracing(tracing))
-		callOpts.GetAlertConfig = append(callOpts.GetAlertConfig, gax.WithClientTracing(tracing))
-		callOpts.UpdateAlertConfig = append(callOpts.UpdateAlertConfig, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.GetProject = append(client.CallOptions.GetProject, gax.WithClientTracing(tracing))
+		client.CallOptions.AcceptTerms = append(client.CallOptions.AcceptTerms, gax.WithClientTracing(tracing))
+		client.CallOptions.EnrollSolution = append(client.CallOptions.EnrollSolution, gax.WithClientTracing(tracing))
+		client.CallOptions.ListEnrolledSolutions = append(client.CallOptions.ListEnrolledSolutions, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLoggingConfig = append(client.CallOptions.GetLoggingConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateLoggingConfig = append(client.CallOptions.UpdateLoggingConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAlertConfig = append(client.CallOptions.GetAlertConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateAlertConfig = append(client.CallOptions.UpdateAlertConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -724,21 +728,22 @@ func NewProjectRESTClient(ctx context.Context, opts ...option.ClientOption) (*Pr
 			}),
 		)
 
-		callOpts.GetProject = append(callOpts.GetProject, gax.WithClientLogging(logging))
-		callOpts.AcceptTerms = append(callOpts.AcceptTerms, gax.WithClientLogging(logging))
-		callOpts.EnrollSolution = append(callOpts.EnrollSolution, gax.WithClientLogging(logging))
-		callOpts.ListEnrolledSolutions = append(callOpts.ListEnrolledSolutions, gax.WithClientLogging(logging))
-		callOpts.GetLoggingConfig = append(callOpts.GetLoggingConfig, gax.WithClientLogging(logging))
-		callOpts.UpdateLoggingConfig = append(callOpts.UpdateLoggingConfig, gax.WithClientLogging(logging))
-		callOpts.GetAlertConfig = append(callOpts.GetAlertConfig, gax.WithClientLogging(logging))
-		callOpts.UpdateAlertConfig = append(callOpts.UpdateAlertConfig, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
+		client.CallOptions.GetProject = append(client.CallOptions.GetProject, gax.WithClientLogging(logging))
+		client.CallOptions.AcceptTerms = append(client.CallOptions.AcceptTerms, gax.WithClientLogging(logging))
+		client.CallOptions.EnrollSolution = append(client.CallOptions.EnrollSolution, gax.WithClientLogging(logging))
+		client.CallOptions.ListEnrolledSolutions = append(client.CallOptions.ListEnrolledSolutions, gax.WithClientLogging(logging))
+		client.CallOptions.GetLoggingConfig = append(client.CallOptions.GetLoggingConfig, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateLoggingConfig = append(client.CallOptions.UpdateLoggingConfig, gax.WithClientLogging(logging))
+		client.CallOptions.GetAlertConfig = append(client.CallOptions.GetAlertConfig, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateAlertConfig = append(client.CallOptions.UpdateAlertConfig, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -746,7 +751,8 @@ func NewProjectRESTClient(ctx context.Context, opts ...option.ClientOption) (*Pr
 	}
 	c.LROClient = &opClient
 
-	return &ProjectClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultProjectRESTClientOptions() []option.ClientOption {
@@ -1201,6 +1207,7 @@ func (c *projectRESTClient) EnrollSolution(ctx context.Context, req *retailpb.En
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.retail.v2alpha.ProjectService/EnrollSolution")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2alpha/{project=projects/*}:enrollSolution")
 	}
+	opts = append((*c.CallOptions).EnrollSolution[0:len((*c.CallOptions).EnrollSolution):len((*c.CallOptions).EnrollSolution)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1626,6 +1633,11 @@ func (c *projectRESTClient) GetOperation(ctx context.Context, req *longrunningpb
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *projectRESTClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2alpha/{name=projects/*/locations/*/catalogs/*}/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1668,7 +1680,10 @@ func (c *projectRESTClient) ListOperations(ctx context.Context, req *longrunning
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1678,6 +1693,7 @@ func (c *projectRESTClient) ListOperations(ctx context.Context, req *longrunning
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

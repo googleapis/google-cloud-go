@@ -667,11 +667,11 @@ func NewSchemaRESTClient(ctx context.Context, opts ...option.ClientOption) (*Sch
 		return nil, err
 	}
 
-	callOpts := defaultSchemaRESTCallOptions()
+	client := SchemaClient{CallOptions: defaultSchemaRESTCallOptions()}
 	c := &schemaRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -688,19 +688,19 @@ func NewSchemaRESTClient(ctx context.Context, opts ...option.ClientOption) (*Sch
 			}),
 		)
 
-		callOpts.CreateSchema = append(callOpts.CreateSchema, gax.WithClientMetrics(metrics))
-		callOpts.GetSchema = append(callOpts.GetSchema, gax.WithClientMetrics(metrics))
-		callOpts.ListSchemas = append(callOpts.ListSchemas, gax.WithClientMetrics(metrics))
-		callOpts.ListSchemaRevisions = append(callOpts.ListSchemaRevisions, gax.WithClientMetrics(metrics))
-		callOpts.CommitSchema = append(callOpts.CommitSchema, gax.WithClientMetrics(metrics))
-		callOpts.RollbackSchema = append(callOpts.RollbackSchema, gax.WithClientMetrics(metrics))
-		callOpts.DeleteSchemaRevision = append(callOpts.DeleteSchemaRevision, gax.WithClientMetrics(metrics))
-		callOpts.DeleteSchema = append(callOpts.DeleteSchema, gax.WithClientMetrics(metrics))
-		callOpts.ValidateSchema = append(callOpts.ValidateSchema, gax.WithClientMetrics(metrics))
-		callOpts.ValidateMessage = append(callOpts.ValidateMessage, gax.WithClientMetrics(metrics))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateSchema = append(client.CallOptions.CreateSchema, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetSchema = append(client.CallOptions.GetSchema, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListSchemas = append(client.CallOptions.ListSchemas, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListSchemaRevisions = append(client.CallOptions.ListSchemaRevisions, gax.WithClientMetrics(metrics))
+		client.CallOptions.CommitSchema = append(client.CallOptions.CommitSchema, gax.WithClientMetrics(metrics))
+		client.CallOptions.RollbackSchema = append(client.CallOptions.RollbackSchema, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteSchemaRevision = append(client.CallOptions.DeleteSchemaRevision, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteSchema = append(client.CallOptions.DeleteSchema, gax.WithClientMetrics(metrics))
+		client.CallOptions.ValidateSchema = append(client.CallOptions.ValidateSchema, gax.WithClientMetrics(metrics))
+		client.CallOptions.ValidateMessage = append(client.CallOptions.ValidateMessage, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -713,19 +713,19 @@ func NewSchemaRESTClient(ctx context.Context, opts ...option.ClientOption) (*Sch
 			}),
 		)
 
-		callOpts.CreateSchema = append(callOpts.CreateSchema, gax.WithClientTracing(tracing))
-		callOpts.GetSchema = append(callOpts.GetSchema, gax.WithClientTracing(tracing))
-		callOpts.ListSchemas = append(callOpts.ListSchemas, gax.WithClientTracing(tracing))
-		callOpts.ListSchemaRevisions = append(callOpts.ListSchemaRevisions, gax.WithClientTracing(tracing))
-		callOpts.CommitSchema = append(callOpts.CommitSchema, gax.WithClientTracing(tracing))
-		callOpts.RollbackSchema = append(callOpts.RollbackSchema, gax.WithClientTracing(tracing))
-		callOpts.DeleteSchemaRevision = append(callOpts.DeleteSchemaRevision, gax.WithClientTracing(tracing))
-		callOpts.DeleteSchema = append(callOpts.DeleteSchema, gax.WithClientTracing(tracing))
-		callOpts.ValidateSchema = append(callOpts.ValidateSchema, gax.WithClientTracing(tracing))
-		callOpts.ValidateMessage = append(callOpts.ValidateMessage, gax.WithClientTracing(tracing))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateSchema = append(client.CallOptions.CreateSchema, gax.WithClientTracing(tracing))
+		client.CallOptions.GetSchema = append(client.CallOptions.GetSchema, gax.WithClientTracing(tracing))
+		client.CallOptions.ListSchemas = append(client.CallOptions.ListSchemas, gax.WithClientTracing(tracing))
+		client.CallOptions.ListSchemaRevisions = append(client.CallOptions.ListSchemaRevisions, gax.WithClientTracing(tracing))
+		client.CallOptions.CommitSchema = append(client.CallOptions.CommitSchema, gax.WithClientTracing(tracing))
+		client.CallOptions.RollbackSchema = append(client.CallOptions.RollbackSchema, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteSchemaRevision = append(client.CallOptions.DeleteSchemaRevision, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteSchema = append(client.CallOptions.DeleteSchema, gax.WithClientTracing(tracing))
+		client.CallOptions.ValidateSchema = append(client.CallOptions.ValidateSchema, gax.WithClientTracing(tracing))
+		client.CallOptions.ValidateMessage = append(client.CallOptions.ValidateMessage, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -739,22 +739,23 @@ func NewSchemaRESTClient(ctx context.Context, opts ...option.ClientOption) (*Sch
 			}),
 		)
 
-		callOpts.CreateSchema = append(callOpts.CreateSchema, gax.WithClientLogging(logging))
-		callOpts.GetSchema = append(callOpts.GetSchema, gax.WithClientLogging(logging))
-		callOpts.ListSchemas = append(callOpts.ListSchemas, gax.WithClientLogging(logging))
-		callOpts.ListSchemaRevisions = append(callOpts.ListSchemaRevisions, gax.WithClientLogging(logging))
-		callOpts.CommitSchema = append(callOpts.CommitSchema, gax.WithClientLogging(logging))
-		callOpts.RollbackSchema = append(callOpts.RollbackSchema, gax.WithClientLogging(logging))
-		callOpts.DeleteSchemaRevision = append(callOpts.DeleteSchemaRevision, gax.WithClientLogging(logging))
-		callOpts.DeleteSchema = append(callOpts.DeleteSchema, gax.WithClientLogging(logging))
-		callOpts.ValidateSchema = append(callOpts.ValidateSchema, gax.WithClientLogging(logging))
-		callOpts.ValidateMessage = append(callOpts.ValidateMessage, gax.WithClientLogging(logging))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientLogging(logging))
+		client.CallOptions.CreateSchema = append(client.CallOptions.CreateSchema, gax.WithClientLogging(logging))
+		client.CallOptions.GetSchema = append(client.CallOptions.GetSchema, gax.WithClientLogging(logging))
+		client.CallOptions.ListSchemas = append(client.CallOptions.ListSchemas, gax.WithClientLogging(logging))
+		client.CallOptions.ListSchemaRevisions = append(client.CallOptions.ListSchemaRevisions, gax.WithClientLogging(logging))
+		client.CallOptions.CommitSchema = append(client.CallOptions.CommitSchema, gax.WithClientLogging(logging))
+		client.CallOptions.RollbackSchema = append(client.CallOptions.RollbackSchema, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteSchemaRevision = append(client.CallOptions.DeleteSchemaRevision, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteSchema = append(client.CallOptions.DeleteSchema, gax.WithClientLogging(logging))
+		client.CallOptions.ValidateSchema = append(client.CallOptions.ValidateSchema, gax.WithClientLogging(logging))
+		client.CallOptions.ValidateMessage = append(client.CallOptions.ValidateMessage, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
 	}
 
-	return &SchemaClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultSchemaRESTClientOptions() []option.ClientOption {
@@ -1204,7 +1205,7 @@ func (c *schemaRESTClient) GetSchema(ctx context.Context, req *pubsubpb.GetSchem
 	params := url.Values{}
 	params.Add("$alt", "json;enum-encoding=int")
 	if req.GetView() != 0 {
-		params.Add("view", fmt.Sprintf("%v", req.GetView()))
+		params.Add("view", fmt.Sprintf("%v", int32(req.GetView())))
 	}
 
 	baseUrl.RawQuery = params.Encode()
@@ -1252,6 +1253,11 @@ func (c *schemaRESTClient) GetSchema(ctx context.Context, req *pubsubpb.GetSchem
 
 // ListSchemas lists schemas in a project.
 func (c *schemaRESTClient) ListSchemas(ctx context.Context, req *pubsubpb.ListSchemasRequest, opts ...gax.CallOption) *SchemaIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.pubsub.v1.SchemaService/ListSchemas")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*}/schemas")
+	}
+	opts = append((*c.CallOptions).ListSchemas[0:len((*c.CallOptions).ListSchemas):len((*c.CallOptions).ListSchemas)], opts...)
 	it := &SchemaIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1285,13 +1291,16 @@ func (c *schemaRESTClient) ListSchemas(ctx context.Context, req *pubsubpb.ListSc
 			params.Add("pageToken", fmt.Sprintf("%v", req.GetPageToken()))
 		}
 		if req.GetView() != 0 {
-			params.Add("view", fmt.Sprintf("%v", req.GetView()))
+			params.Add("view", fmt.Sprintf("%v", int32(req.GetView())))
 		}
 
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1301,6 +1310,7 @@ func (c *schemaRESTClient) ListSchemas(ctx context.Context, req *pubsubpb.ListSc
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListSchemas")
@@ -1338,6 +1348,11 @@ func (c *schemaRESTClient) ListSchemas(ctx context.Context, req *pubsubpb.ListSc
 
 // ListSchemaRevisions lists all schema revisions for the named schema.
 func (c *schemaRESTClient) ListSchemaRevisions(ctx context.Context, req *pubsubpb.ListSchemaRevisionsRequest, opts ...gax.CallOption) *SchemaIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.pubsub.v1.SchemaService/ListSchemaRevisions")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/schemas/*}:listRevisions")
+	}
+	opts = append((*c.CallOptions).ListSchemaRevisions[0:len((*c.CallOptions).ListSchemaRevisions):len((*c.CallOptions).ListSchemaRevisions)], opts...)
 	it := &SchemaIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1371,13 +1386,16 @@ func (c *schemaRESTClient) ListSchemaRevisions(ctx context.Context, req *pubsubp
 			params.Add("pageToken", fmt.Sprintf("%v", req.GetPageToken()))
 		}
 		if req.GetView() != 0 {
-			params.Add("view", fmt.Sprintf("%v", req.GetView()))
+			params.Add("view", fmt.Sprintf("%v", int32(req.GetView())))
 		}
 
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1387,6 +1405,7 @@ func (c *schemaRESTClient) ListSchemaRevisions(ctx context.Context, req *pubsubp
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListSchemaRevisions")
@@ -1642,6 +1661,7 @@ func (c *schemaRESTClient) DeleteSchema(ctx context.Context, req *pubsubpb.Delet
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.pubsub.v1.SchemaService/DeleteSchema")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/schemas/*}")
 	}
+	opts = append((*c.CallOptions).DeleteSchema[0:len((*c.CallOptions).DeleteSchema):len((*c.CallOptions).DeleteSchema)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path

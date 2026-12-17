@@ -430,11 +430,11 @@ func NewQuestionRESTClient(ctx context.Context, opts ...option.ClientOption) (*Q
 		return nil, err
 	}
 
-	callOpts := defaultQuestionRESTCallOptions()
+	client := QuestionClient{CallOptions: defaultQuestionRESTCallOptions()}
 	c := &questionRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -451,11 +451,11 @@ func NewQuestionRESTClient(ctx context.Context, opts ...option.ClientOption) (*Q
 			}),
 		)
 
-		callOpts.GetQuestion = append(callOpts.GetQuestion, gax.WithClientMetrics(metrics))
-		callOpts.CreateQuestion = append(callOpts.CreateQuestion, gax.WithClientMetrics(metrics))
-		callOpts.ExecuteQuestion = append(callOpts.ExecuteQuestion, gax.WithClientMetrics(metrics))
-		callOpts.GetUserFeedback = append(callOpts.GetUserFeedback, gax.WithClientMetrics(metrics))
-		callOpts.UpdateUserFeedback = append(callOpts.UpdateUserFeedback, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetQuestion = append(client.CallOptions.GetQuestion, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateQuestion = append(client.CallOptions.CreateQuestion, gax.WithClientMetrics(metrics))
+		client.CallOptions.ExecuteQuestion = append(client.CallOptions.ExecuteQuestion, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetUserFeedback = append(client.CallOptions.GetUserFeedback, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateUserFeedback = append(client.CallOptions.UpdateUserFeedback, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -468,11 +468,11 @@ func NewQuestionRESTClient(ctx context.Context, opts ...option.ClientOption) (*Q
 			}),
 		)
 
-		callOpts.GetQuestion = append(callOpts.GetQuestion, gax.WithClientTracing(tracing))
-		callOpts.CreateQuestion = append(callOpts.CreateQuestion, gax.WithClientTracing(tracing))
-		callOpts.ExecuteQuestion = append(callOpts.ExecuteQuestion, gax.WithClientTracing(tracing))
-		callOpts.GetUserFeedback = append(callOpts.GetUserFeedback, gax.WithClientTracing(tracing))
-		callOpts.UpdateUserFeedback = append(callOpts.UpdateUserFeedback, gax.WithClientTracing(tracing))
+		client.CallOptions.GetQuestion = append(client.CallOptions.GetQuestion, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateQuestion = append(client.CallOptions.CreateQuestion, gax.WithClientTracing(tracing))
+		client.CallOptions.ExecuteQuestion = append(client.CallOptions.ExecuteQuestion, gax.WithClientTracing(tracing))
+		client.CallOptions.GetUserFeedback = append(client.CallOptions.GetUserFeedback, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateUserFeedback = append(client.CallOptions.UpdateUserFeedback, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -486,14 +486,15 @@ func NewQuestionRESTClient(ctx context.Context, opts ...option.ClientOption) (*Q
 			}),
 		)
 
-		callOpts.GetQuestion = append(callOpts.GetQuestion, gax.WithClientLogging(logging))
-		callOpts.CreateQuestion = append(callOpts.CreateQuestion, gax.WithClientLogging(logging))
-		callOpts.ExecuteQuestion = append(callOpts.ExecuteQuestion, gax.WithClientLogging(logging))
-		callOpts.GetUserFeedback = append(callOpts.GetUserFeedback, gax.WithClientLogging(logging))
-		callOpts.UpdateUserFeedback = append(callOpts.UpdateUserFeedback, gax.WithClientLogging(logging))
+		client.CallOptions.GetQuestion = append(client.CallOptions.GetQuestion, gax.WithClientLogging(logging))
+		client.CallOptions.CreateQuestion = append(client.CallOptions.CreateQuestion, gax.WithClientLogging(logging))
+		client.CallOptions.ExecuteQuestion = append(client.CallOptions.ExecuteQuestion, gax.WithClientLogging(logging))
+		client.CallOptions.GetUserFeedback = append(client.CallOptions.GetUserFeedback, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateUserFeedback = append(client.CallOptions.UpdateUserFeedback, gax.WithClientLogging(logging))
 	}
 
-	return &QuestionClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultQuestionRESTClientOptions() []option.ClientOption {

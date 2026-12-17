@@ -263,13 +263,12 @@ const (
 	// exists, this mode will restore/reconnect the volume without overwriting
 	// the PVC. It is similar to MERGE_SKIP_ON_CONFLICT except that it will
 	// apply the volume data policy for the conflicting PVCs:
-	//   - RESTORE_VOLUME_DATA_FROM_BACKUP: restore data only and respect the
-	//     reclaim policy of the original PV;
-	//   - REUSE_VOLUME_HANDLE_FROM_BACKUP: reconnect and respect the reclaim
-	//     policy of the original PV;
-	//   - NO_VOLUME_DATA_RESTORATION: new provision and respect the reclaim
-	//     policy of the original PV.
-	//
+	// - RESTORE_VOLUME_DATA_FROM_BACKUP: restore data only and respect the
+	//   reclaim policy of the original PV;
+	// - REUSE_VOLUME_HANDLE_FROM_BACKUP: reconnect and respect the reclaim
+	//   policy of the original PV;
+	// - NO_VOLUME_DATA_RESTORATION: new provision and respect the reclaim
+	//   policy of the original PV.
 	// Note that this mode could cause data loss as the original PV can be
 	// retained or deleted depending on its reclaim policy.
 	RestoreConfig_MERGE_REPLACE_VOLUME_ON_CONFLICT RestoreConfig_NamespacedResourceRestoreMode = 4

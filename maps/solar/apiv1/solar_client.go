@@ -376,11 +376,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -397,9 +397,9 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.FindClosestBuildingInsights = append(callOpts.FindClosestBuildingInsights, gax.WithClientMetrics(metrics))
-		callOpts.GetDataLayers = append(callOpts.GetDataLayers, gax.WithClientMetrics(metrics))
-		callOpts.GetGeoTiff = append(callOpts.GetGeoTiff, gax.WithClientMetrics(metrics))
+		client.CallOptions.FindClosestBuildingInsights = append(client.CallOptions.FindClosestBuildingInsights, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetDataLayers = append(client.CallOptions.GetDataLayers, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetGeoTiff = append(client.CallOptions.GetGeoTiff, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -412,9 +412,9 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.FindClosestBuildingInsights = append(callOpts.FindClosestBuildingInsights, gax.WithClientTracing(tracing))
-		callOpts.GetDataLayers = append(callOpts.GetDataLayers, gax.WithClientTracing(tracing))
-		callOpts.GetGeoTiff = append(callOpts.GetGeoTiff, gax.WithClientTracing(tracing))
+		client.CallOptions.FindClosestBuildingInsights = append(client.CallOptions.FindClosestBuildingInsights, gax.WithClientTracing(tracing))
+		client.CallOptions.GetDataLayers = append(client.CallOptions.GetDataLayers, gax.WithClientTracing(tracing))
+		client.CallOptions.GetGeoTiff = append(client.CallOptions.GetGeoTiff, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -428,12 +428,13 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.FindClosestBuildingInsights = append(callOpts.FindClosestBuildingInsights, gax.WithClientLogging(logging))
-		callOpts.GetDataLayers = append(callOpts.GetDataLayers, gax.WithClientLogging(logging))
-		callOpts.GetGeoTiff = append(callOpts.GetGeoTiff, gax.WithClientLogging(logging))
+		client.CallOptions.FindClosestBuildingInsights = append(client.CallOptions.FindClosestBuildingInsights, gax.WithClientLogging(logging))
+		client.CallOptions.GetDataLayers = append(client.CallOptions.GetDataLayers, gax.WithClientLogging(logging))
+		client.CallOptions.GetGeoTiff = append(client.CallOptions.GetGeoTiff, gax.WithClientLogging(logging))
 	}
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRESTClientOptions() []option.ClientOption {
@@ -541,7 +542,7 @@ func (c *restClient) FindClosestBuildingInsights(ctx context.Context, req *solar
 	params.Add("$alt", "json;enum-encoding=int")
 	if items := req.GetAdditionalInsights(); len(items) > 0 {
 		for _, item := range items {
-			params.Add("additionalInsights", fmt.Sprintf("%v", item))
+			params.Add("additionalInsights", fmt.Sprintf("%v", int32(item)))
 		}
 	}
 	if req.GetExactQualityRequired() {
@@ -549,7 +550,7 @@ func (c *restClient) FindClosestBuildingInsights(ctx context.Context, req *solar
 	}
 	if items := req.GetExperiments(); len(items) > 0 {
 		for _, item := range items {
-			params.Add("experiments", fmt.Sprintf("%v", item))
+			params.Add("experiments", fmt.Sprintf("%v", int32(item)))
 		}
 	}
 	if req.GetLocation().GetLatitude() != 0 {
@@ -559,7 +560,7 @@ func (c *restClient) FindClosestBuildingInsights(ctx context.Context, req *solar
 		params.Add("location.longitude", fmt.Sprintf("%v", req.GetLocation().GetLongitude()))
 	}
 	if req.GetRequiredQuality() != 0 {
-		params.Add("requiredQuality", fmt.Sprintf("%v", req.GetRequiredQuality()))
+		params.Add("requiredQuality", fmt.Sprintf("%v", int32(req.GetRequiredQuality())))
 	}
 
 	baseUrl.RawQuery = params.Encode()
@@ -619,7 +620,7 @@ func (c *restClient) GetDataLayers(ctx context.Context, req *solarpb.GetDataLaye
 	}
 	if items := req.GetExperiments(); len(items) > 0 {
 		for _, item := range items {
-			params.Add("experiments", fmt.Sprintf("%v", item))
+			params.Add("experiments", fmt.Sprintf("%v", int32(item)))
 		}
 	}
 	if req.GetLocation().GetLatitude() != 0 {
@@ -633,10 +634,10 @@ func (c *restClient) GetDataLayers(ctx context.Context, req *solarpb.GetDataLaye
 	}
 	params.Add("radiusMeters", fmt.Sprintf("%v", req.GetRadiusMeters()))
 	if req.GetRequiredQuality() != 0 {
-		params.Add("requiredQuality", fmt.Sprintf("%v", req.GetRequiredQuality()))
+		params.Add("requiredQuality", fmt.Sprintf("%v", int32(req.GetRequiredQuality())))
 	}
 	if req.GetView() != 0 {
-		params.Add("view", fmt.Sprintf("%v", req.GetView()))
+		params.Add("view", fmt.Sprintf("%v", int32(req.GetView())))
 	}
 
 	baseUrl.RawQuery = params.Encode()

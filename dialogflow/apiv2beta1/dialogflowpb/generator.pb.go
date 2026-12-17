@@ -1588,10 +1588,10 @@ type isGenerator_FoundationModel interface {
 
 type Generator_PublishedModel struct {
 	// Optional. The published Large Language Model name.
-	//   - To use the latest model version, specify the model name without version
-	//     number. Example: `text-bison`
-	//   - To use a stable model version, specify the version number as well.
-	//     Example: `text-bison@002`.
+	// * To use the latest model version, specify the model name without version
+	//   number. Example: `text-bison`
+	// * To use a stable model version, specify the version number as well.
+	//   Example: `text-bison@002`.
 	PublishedModel string `protobuf:"bytes,15,opt,name=published_model,json=publishedModel,proto3,oneof"`
 }
 

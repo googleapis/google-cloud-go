@@ -49,31 +49,55 @@ var newClientHook clientHook
 
 // CallOptions contains the retry settings for each method of Client.
 type CallOptions struct {
-	ListAgents             []gax.CallOption
-	SearchAgents           []gax.CallOption
-	GetAgent               []gax.CallOption
-	ListEndpoints          []gax.CallOption
-	GetEndpoint            []gax.CallOption
-	ListMcpServers         []gax.CallOption
-	SearchMcpServers       []gax.CallOption
-	GetMcpServer           []gax.CallOption
-	ListServices           []gax.CallOption
-	GetService             []gax.CallOption
-	CreateService          []gax.CallOption
-	UpdateService          []gax.CallOption
-	DeleteService          []gax.CallOption
-	ListBindings           []gax.CallOption
-	GetBinding             []gax.CallOption
-	CreateBinding          []gax.CallOption
-	UpdateBinding          []gax.CallOption
-	DeleteBinding          []gax.CallOption
-	FetchAvailableBindings []gax.CallOption
-	GetLocation            []gax.CallOption
-	ListLocations          []gax.CallOption
-	CancelOperation        []gax.CallOption
-	DeleteOperation        []gax.CallOption
-	GetOperation           []gax.CallOption
-	ListOperations         []gax.CallOption
+	ListAgents                  []gax.CallOption
+	SearchAgents                []gax.CallOption
+	GetAgent                    []gax.CallOption
+	ListEndpoints               []gax.CallOption
+	GetEndpoint                 []gax.CallOption
+	ListMcpServers              []gax.CallOption
+	SearchMcpServers            []gax.CallOption
+	GetMcpServer                []gax.CallOption
+	ListServices                []gax.CallOption
+	GetService                  []gax.CallOption
+	CreateService               []gax.CallOption
+	UpdateService               []gax.CallOption
+	DeleteService               []gax.CallOption
+	ListBindings                []gax.CallOption
+	GetBinding                  []gax.CallOption
+	CreateBinding               []gax.CallOption
+	UpdateBinding               []gax.CallOption
+	DeleteBinding               []gax.CallOption
+	FetchAvailableBindings      []gax.CallOption
+	CreateSkill                 []gax.CallOption
+	GetSkill                    []gax.CallOption
+	UpdateSkill                 []gax.CallOption
+	DeleteSkill                 []gax.CallOption
+	ListSkills                  []gax.CallOption
+	SearchSkills                []gax.CallOption
+	CreateSkillRevision         []gax.CallOption
+	GetSkillRevision            []gax.CallOption
+	DeleteSkillRevision         []gax.CallOption
+	ListSkillRevisions          []gax.CallOption
+	GetPublisher                []gax.CallOption
+	ListPublishers              []gax.CallOption
+	GetAiApplication            []gax.CallOption
+	ListAiApplications          []gax.CallOption
+	GetAiApplicationAgent       []gax.CallOption
+	ListAiApplicationAgents     []gax.CallOption
+	GetAiApplicationMcpServer   []gax.CallOption
+	ListAiApplicationMcpServers []gax.CallOption
+	GetFinding                  []gax.CallOption
+	ListFindings                []gax.CallOption
+	GetAiApplicationEndpoint    []gax.CallOption
+	ListAiApplicationEndpoints  []gax.CallOption
+	GetSkillEncryptionSpec      []gax.CallOption
+	UpdateSkillEncryptionSpec   []gax.CallOption
+	GetLocation                 []gax.CallOption
+	ListLocations               []gax.CallOption
+	CancelOperation             []gax.CallOption
+	DeleteOperation             []gax.CallOption
+	GetOperation                []gax.CallOption
+	ListOperations              []gax.CallOption
 }
 
 func defaultGRPCClientOptions() []option.ClientOption {
@@ -267,6 +291,240 @@ func defaultCallOptions() *CallOptions {
 				})
 			}),
 		},
+		CreateSkill: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+		},
+		GetSkill: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+			gax.WithRetry(func() gax.Retryer {
+				return gax.OnCodes([]codes.Code{
+					codes.Unavailable,
+				}, gax.Backoff{
+					Initial:    1000 * time.Millisecond,
+					Max:        10000 * time.Millisecond,
+					Multiplier: 1.30,
+				})
+			}),
+		},
+		UpdateSkill: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+		},
+		DeleteSkill: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+		},
+		ListSkills: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+			gax.WithRetry(func() gax.Retryer {
+				return gax.OnCodes([]codes.Code{
+					codes.Unavailable,
+				}, gax.Backoff{
+					Initial:    1000 * time.Millisecond,
+					Max:        10000 * time.Millisecond,
+					Multiplier: 1.30,
+				})
+			}),
+		},
+		SearchSkills: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+			gax.WithRetry(func() gax.Retryer {
+				return gax.OnCodes([]codes.Code{
+					codes.Unavailable,
+				}, gax.Backoff{
+					Initial:    1000 * time.Millisecond,
+					Max:        10000 * time.Millisecond,
+					Multiplier: 1.30,
+				})
+			}),
+		},
+		CreateSkillRevision: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+		},
+		GetSkillRevision: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+			gax.WithRetry(func() gax.Retryer {
+				return gax.OnCodes([]codes.Code{
+					codes.Unavailable,
+				}, gax.Backoff{
+					Initial:    1000 * time.Millisecond,
+					Max:        10000 * time.Millisecond,
+					Multiplier: 1.30,
+				})
+			}),
+		},
+		DeleteSkillRevision: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+		},
+		ListSkillRevisions: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+			gax.WithRetry(func() gax.Retryer {
+				return gax.OnCodes([]codes.Code{
+					codes.Unavailable,
+				}, gax.Backoff{
+					Initial:    1000 * time.Millisecond,
+					Max:        10000 * time.Millisecond,
+					Multiplier: 1.30,
+				})
+			}),
+		},
+		GetPublisher: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+			gax.WithRetry(func() gax.Retryer {
+				return gax.OnCodes([]codes.Code{
+					codes.Unavailable,
+				}, gax.Backoff{
+					Initial:    1000 * time.Millisecond,
+					Max:        10000 * time.Millisecond,
+					Multiplier: 1.30,
+				})
+			}),
+		},
+		ListPublishers: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+			gax.WithRetry(func() gax.Retryer {
+				return gax.OnCodes([]codes.Code{
+					codes.Unavailable,
+				}, gax.Backoff{
+					Initial:    1000 * time.Millisecond,
+					Max:        10000 * time.Millisecond,
+					Multiplier: 1.30,
+				})
+			}),
+		},
+		GetAiApplication: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+			gax.WithRetry(func() gax.Retryer {
+				return gax.OnCodes([]codes.Code{
+					codes.Unavailable,
+				}, gax.Backoff{
+					Initial:    1000 * time.Millisecond,
+					Max:        10000 * time.Millisecond,
+					Multiplier: 1.30,
+				})
+			}),
+		},
+		ListAiApplications: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+			gax.WithRetry(func() gax.Retryer {
+				return gax.OnCodes([]codes.Code{
+					codes.Unavailable,
+				}, gax.Backoff{
+					Initial:    1000 * time.Millisecond,
+					Max:        10000 * time.Millisecond,
+					Multiplier: 1.30,
+				})
+			}),
+		},
+		GetAiApplicationAgent: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+			gax.WithRetry(func() gax.Retryer {
+				return gax.OnCodes([]codes.Code{
+					codes.Unavailable,
+				}, gax.Backoff{
+					Initial:    1000 * time.Millisecond,
+					Max:        10000 * time.Millisecond,
+					Multiplier: 1.30,
+				})
+			}),
+		},
+		ListAiApplicationAgents: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+			gax.WithRetry(func() gax.Retryer {
+				return gax.OnCodes([]codes.Code{
+					codes.Unavailable,
+				}, gax.Backoff{
+					Initial:    1000 * time.Millisecond,
+					Max:        10000 * time.Millisecond,
+					Multiplier: 1.30,
+				})
+			}),
+		},
+		GetAiApplicationMcpServer: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+			gax.WithRetry(func() gax.Retryer {
+				return gax.OnCodes([]codes.Code{
+					codes.Unavailable,
+				}, gax.Backoff{
+					Initial:    1000 * time.Millisecond,
+					Max:        10000 * time.Millisecond,
+					Multiplier: 1.30,
+				})
+			}),
+		},
+		ListAiApplicationMcpServers: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+			gax.WithRetry(func() gax.Retryer {
+				return gax.OnCodes([]codes.Code{
+					codes.Unavailable,
+				}, gax.Backoff{
+					Initial:    1000 * time.Millisecond,
+					Max:        10000 * time.Millisecond,
+					Multiplier: 1.30,
+				})
+			}),
+		},
+		GetFinding: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+			gax.WithRetry(func() gax.Retryer {
+				return gax.OnCodes([]codes.Code{
+					codes.Unavailable,
+				}, gax.Backoff{
+					Initial:    1000 * time.Millisecond,
+					Max:        10000 * time.Millisecond,
+					Multiplier: 1.30,
+				})
+			}),
+		},
+		ListFindings: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+			gax.WithRetry(func() gax.Retryer {
+				return gax.OnCodes([]codes.Code{
+					codes.Unavailable,
+				}, gax.Backoff{
+					Initial:    1000 * time.Millisecond,
+					Max:        10000 * time.Millisecond,
+					Multiplier: 1.30,
+				})
+			}),
+		},
+		GetAiApplicationEndpoint: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+			gax.WithRetry(func() gax.Retryer {
+				return gax.OnCodes([]codes.Code{
+					codes.Unavailable,
+				}, gax.Backoff{
+					Initial:    1000 * time.Millisecond,
+					Max:        10000 * time.Millisecond,
+					Multiplier: 1.30,
+				})
+			}),
+		},
+		ListAiApplicationEndpoints: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+			gax.WithRetry(func() gax.Retryer {
+				return gax.OnCodes([]codes.Code{
+					codes.Unavailable,
+				}, gax.Backoff{
+					Initial:    1000 * time.Millisecond,
+					Max:        10000 * time.Millisecond,
+					Multiplier: 1.30,
+				})
+			}),
+		},
+		GetSkillEncryptionSpec: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+			gax.WithRetry(func() gax.Retryer {
+				return gax.OnCodes([]codes.Code{
+					codes.Unavailable,
+				}, gax.Backoff{
+					Initial:    1000 * time.Millisecond,
+					Max:        10000 * time.Millisecond,
+					Multiplier: 1.30,
+				})
+			}),
+		},
+		UpdateSkillEncryptionSpec: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+		},
 		GetLocation:     []gax.CallOption{},
 		ListLocations:   []gax.CallOption{},
 		CancelOperation: []gax.CallOption{},
@@ -439,6 +697,222 @@ func defaultRESTCallOptions() *CallOptions {
 					http.StatusServiceUnavailable)
 			}),
 		},
+		CreateSkill: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+		},
+		GetSkill: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+			gax.WithRetry(func() gax.Retryer {
+				return gax.OnHTTPCodes(gax.Backoff{
+					Initial:    1000 * time.Millisecond,
+					Max:        10000 * time.Millisecond,
+					Multiplier: 1.30,
+				},
+					http.StatusServiceUnavailable)
+			}),
+		},
+		UpdateSkill: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+		},
+		DeleteSkill: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+		},
+		ListSkills: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+			gax.WithRetry(func() gax.Retryer {
+				return gax.OnHTTPCodes(gax.Backoff{
+					Initial:    1000 * time.Millisecond,
+					Max:        10000 * time.Millisecond,
+					Multiplier: 1.30,
+				},
+					http.StatusServiceUnavailable)
+			}),
+		},
+		SearchSkills: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+			gax.WithRetry(func() gax.Retryer {
+				return gax.OnHTTPCodes(gax.Backoff{
+					Initial:    1000 * time.Millisecond,
+					Max:        10000 * time.Millisecond,
+					Multiplier: 1.30,
+				},
+					http.StatusServiceUnavailable)
+			}),
+		},
+		CreateSkillRevision: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+		},
+		GetSkillRevision: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+			gax.WithRetry(func() gax.Retryer {
+				return gax.OnHTTPCodes(gax.Backoff{
+					Initial:    1000 * time.Millisecond,
+					Max:        10000 * time.Millisecond,
+					Multiplier: 1.30,
+				},
+					http.StatusServiceUnavailable)
+			}),
+		},
+		DeleteSkillRevision: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+		},
+		ListSkillRevisions: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+			gax.WithRetry(func() gax.Retryer {
+				return gax.OnHTTPCodes(gax.Backoff{
+					Initial:    1000 * time.Millisecond,
+					Max:        10000 * time.Millisecond,
+					Multiplier: 1.30,
+				},
+					http.StatusServiceUnavailable)
+			}),
+		},
+		GetPublisher: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+			gax.WithRetry(func() gax.Retryer {
+				return gax.OnHTTPCodes(gax.Backoff{
+					Initial:    1000 * time.Millisecond,
+					Max:        10000 * time.Millisecond,
+					Multiplier: 1.30,
+				},
+					http.StatusServiceUnavailable)
+			}),
+		},
+		ListPublishers: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+			gax.WithRetry(func() gax.Retryer {
+				return gax.OnHTTPCodes(gax.Backoff{
+					Initial:    1000 * time.Millisecond,
+					Max:        10000 * time.Millisecond,
+					Multiplier: 1.30,
+				},
+					http.StatusServiceUnavailable)
+			}),
+		},
+		GetAiApplication: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+			gax.WithRetry(func() gax.Retryer {
+				return gax.OnHTTPCodes(gax.Backoff{
+					Initial:    1000 * time.Millisecond,
+					Max:        10000 * time.Millisecond,
+					Multiplier: 1.30,
+				},
+					http.StatusServiceUnavailable)
+			}),
+		},
+		ListAiApplications: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+			gax.WithRetry(func() gax.Retryer {
+				return gax.OnHTTPCodes(gax.Backoff{
+					Initial:    1000 * time.Millisecond,
+					Max:        10000 * time.Millisecond,
+					Multiplier: 1.30,
+				},
+					http.StatusServiceUnavailable)
+			}),
+		},
+		GetAiApplicationAgent: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+			gax.WithRetry(func() gax.Retryer {
+				return gax.OnHTTPCodes(gax.Backoff{
+					Initial:    1000 * time.Millisecond,
+					Max:        10000 * time.Millisecond,
+					Multiplier: 1.30,
+				},
+					http.StatusServiceUnavailable)
+			}),
+		},
+		ListAiApplicationAgents: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+			gax.WithRetry(func() gax.Retryer {
+				return gax.OnHTTPCodes(gax.Backoff{
+					Initial:    1000 * time.Millisecond,
+					Max:        10000 * time.Millisecond,
+					Multiplier: 1.30,
+				},
+					http.StatusServiceUnavailable)
+			}),
+		},
+		GetAiApplicationMcpServer: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+			gax.WithRetry(func() gax.Retryer {
+				return gax.OnHTTPCodes(gax.Backoff{
+					Initial:    1000 * time.Millisecond,
+					Max:        10000 * time.Millisecond,
+					Multiplier: 1.30,
+				},
+					http.StatusServiceUnavailable)
+			}),
+		},
+		ListAiApplicationMcpServers: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+			gax.WithRetry(func() gax.Retryer {
+				return gax.OnHTTPCodes(gax.Backoff{
+					Initial:    1000 * time.Millisecond,
+					Max:        10000 * time.Millisecond,
+					Multiplier: 1.30,
+				},
+					http.StatusServiceUnavailable)
+			}),
+		},
+		GetFinding: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+			gax.WithRetry(func() gax.Retryer {
+				return gax.OnHTTPCodes(gax.Backoff{
+					Initial:    1000 * time.Millisecond,
+					Max:        10000 * time.Millisecond,
+					Multiplier: 1.30,
+				},
+					http.StatusServiceUnavailable)
+			}),
+		},
+		ListFindings: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+			gax.WithRetry(func() gax.Retryer {
+				return gax.OnHTTPCodes(gax.Backoff{
+					Initial:    1000 * time.Millisecond,
+					Max:        10000 * time.Millisecond,
+					Multiplier: 1.30,
+				},
+					http.StatusServiceUnavailable)
+			}),
+		},
+		GetAiApplicationEndpoint: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+			gax.WithRetry(func() gax.Retryer {
+				return gax.OnHTTPCodes(gax.Backoff{
+					Initial:    1000 * time.Millisecond,
+					Max:        10000 * time.Millisecond,
+					Multiplier: 1.30,
+				},
+					http.StatusServiceUnavailable)
+			}),
+		},
+		ListAiApplicationEndpoints: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+			gax.WithRetry(func() gax.Retryer {
+				return gax.OnHTTPCodes(gax.Backoff{
+					Initial:    1000 * time.Millisecond,
+					Max:        10000 * time.Millisecond,
+					Multiplier: 1.30,
+				},
+					http.StatusServiceUnavailable)
+			}),
+		},
+		GetSkillEncryptionSpec: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+			gax.WithRetry(func() gax.Retryer {
+				return gax.OnHTTPCodes(gax.Backoff{
+					Initial:    1000 * time.Millisecond,
+					Max:        10000 * time.Millisecond,
+					Multiplier: 1.30,
+				},
+					http.StatusServiceUnavailable)
+			}),
+		},
+		UpdateSkillEncryptionSpec: []gax.CallOption{
+			gax.WithTimeout(60000 * time.Millisecond),
+		},
 		GetLocation:     []gax.CallOption{},
 		ListLocations:   []gax.CallOption{},
 		CancelOperation: []gax.CallOption{},
@@ -478,6 +952,36 @@ type internalClient interface {
 	DeleteBinding(context.Context, *agentregistrypb.DeleteBindingRequest, ...gax.CallOption) (*DeleteBindingOperation, error)
 	DeleteBindingOperation(name string) *DeleteBindingOperation
 	FetchAvailableBindings(context.Context, *agentregistrypb.FetchAvailableBindingsRequest, ...gax.CallOption) *BindingIterator
+	CreateSkill(context.Context, *agentregistrypb.CreateSkillRequest, ...gax.CallOption) (*CreateSkillOperation, error)
+	CreateSkillOperation(name string) *CreateSkillOperation
+	GetSkill(context.Context, *agentregistrypb.GetSkillRequest, ...gax.CallOption) (*agentregistrypb.Skill, error)
+	UpdateSkill(context.Context, *agentregistrypb.UpdateSkillRequest, ...gax.CallOption) (*UpdateSkillOperation, error)
+	UpdateSkillOperation(name string) *UpdateSkillOperation
+	DeleteSkill(context.Context, *agentregistrypb.DeleteSkillRequest, ...gax.CallOption) (*DeleteSkillOperation, error)
+	DeleteSkillOperation(name string) *DeleteSkillOperation
+	ListSkills(context.Context, *agentregistrypb.ListSkillsRequest, ...gax.CallOption) *SkillIterator
+	SearchSkills(context.Context, *agentregistrypb.SearchSkillsRequest, ...gax.CallOption) *SkillIterator
+	CreateSkillRevision(context.Context, *agentregistrypb.CreateSkillRevisionRequest, ...gax.CallOption) (*CreateSkillRevisionOperation, error)
+	CreateSkillRevisionOperation(name string) *CreateSkillRevisionOperation
+	GetSkillRevision(context.Context, *agentregistrypb.GetSkillRevisionRequest, ...gax.CallOption) (*agentregistrypb.SkillRevision, error)
+	DeleteSkillRevision(context.Context, *agentregistrypb.DeleteSkillRevisionRequest, ...gax.CallOption) (*DeleteSkillRevisionOperation, error)
+	DeleteSkillRevisionOperation(name string) *DeleteSkillRevisionOperation
+	ListSkillRevisions(context.Context, *agentregistrypb.ListSkillRevisionsRequest, ...gax.CallOption) *SkillRevisionIterator
+	GetPublisher(context.Context, *agentregistrypb.GetPublisherRequest, ...gax.CallOption) (*agentregistrypb.Publisher, error)
+	ListPublishers(context.Context, *agentregistrypb.ListPublishersRequest, ...gax.CallOption) *PublisherIterator
+	GetAiApplication(context.Context, *agentregistrypb.GetAiApplicationRequest, ...gax.CallOption) (*agentregistrypb.AiApplication, error)
+	ListAiApplications(context.Context, *agentregistrypb.ListAiApplicationsRequest, ...gax.CallOption) *AiApplicationIterator
+	GetAiApplicationAgent(context.Context, *agentregistrypb.GetAiApplicationAgentRequest, ...gax.CallOption) (*agentregistrypb.Agent, error)
+	ListAiApplicationAgents(context.Context, *agentregistrypb.ListAiApplicationAgentsRequest, ...gax.CallOption) *AgentIterator
+	GetAiApplicationMcpServer(context.Context, *agentregistrypb.GetAiApplicationMcpServerRequest, ...gax.CallOption) (*agentregistrypb.McpServer, error)
+	ListAiApplicationMcpServers(context.Context, *agentregistrypb.ListAiApplicationMcpServersRequest, ...gax.CallOption) *McpServerIterator
+	GetFinding(context.Context, *agentregistrypb.GetFindingRequest, ...gax.CallOption) (*agentregistrypb.Finding, error)
+	ListFindings(context.Context, *agentregistrypb.ListFindingsRequest, ...gax.CallOption) *FindingIterator
+	GetAiApplicationEndpoint(context.Context, *agentregistrypb.GetAiApplicationEndpointRequest, ...gax.CallOption) (*agentregistrypb.Endpoint, error)
+	ListAiApplicationEndpoints(context.Context, *agentregistrypb.ListAiApplicationEndpointsRequest, ...gax.CallOption) *EndpointIterator
+	GetSkillEncryptionSpec(context.Context, *agentregistrypb.GetSkillEncryptionSpecRequest, ...gax.CallOption) (*agentregistrypb.SkillEncryptionSpec, error)
+	UpdateSkillEncryptionSpec(context.Context, *agentregistrypb.UpdateSkillEncryptionSpecRequest, ...gax.CallOption) (*UpdateSkillEncryptionSpecOperation, error)
+	UpdateSkillEncryptionSpecOperation(name string) *UpdateSkillEncryptionSpecOperation
 	GetLocation(context.Context, *locationpb.GetLocationRequest, ...gax.CallOption) (*locationpb.Location, error)
 	ListLocations(context.Context, *locationpb.ListLocationsRequest, ...gax.CallOption) *LocationIterator
 	CancelOperation(context.Context, *longrunningpb.CancelOperationRequest, ...gax.CallOption) error
@@ -489,7 +993,7 @@ type internalClient interface {
 // Client is a client for interacting with Agent Registry API.
 // Methods, except Close, may be called concurrently. However, fields must not be modified concurrently with method calls.
 //
-// Service for managing Agents, Endpoints, McpServers, Services, and Bindings.
+// Service for managing Agent Registry resources.
 type Client struct {
 	// The internal transport-dependent client.
 	internalClient internalClient
@@ -657,6 +1161,176 @@ func (c *Client) FetchAvailableBindings(ctx context.Context, req *agentregistryp
 	return c.internalClient.FetchAvailableBindings(ctx, req, opts...)
 }
 
+// CreateSkill =========================================================================
+//
+// Skills Collection APIsCreates a Skill resource container, optionally publishing the initial
+// SkillRevision inline in a single, atomic CRUD roundtrip.
+func (c *Client) CreateSkill(ctx context.Context, req *agentregistrypb.CreateSkillRequest, opts ...gax.CallOption) (*CreateSkillOperation, error) {
+	return c.internalClient.CreateSkill(ctx, req, opts...)
+}
+
+// CreateSkillOperation returns a new CreateSkillOperation from a given name.
+// The name must be that of a previously created CreateSkillOperation, possibly from a different process.
+func (c *Client) CreateSkillOperation(name string) *CreateSkillOperation {
+	return c.internalClient.CreateSkillOperation(name)
+}
+
+// GetSkill fetches the active configuration and metadata of a Skill.
+func (c *Client) GetSkill(ctx context.Context, req *agentregistrypb.GetSkillRequest, opts ...gax.CallOption) (*agentregistrypb.Skill, error) {
+	return c.internalClient.GetSkill(ctx, req, opts...)
+}
+
+// UpdateSkill updates Skill metadata or overrides active pointers/state using REST
+// standard PATCH.
+func (c *Client) UpdateSkill(ctx context.Context, req *agentregistrypb.UpdateSkillRequest, opts ...gax.CallOption) (*UpdateSkillOperation, error) {
+	return c.internalClient.UpdateSkill(ctx, req, opts...)
+}
+
+// UpdateSkillOperation returns a new UpdateSkillOperation from a given name.
+// The name must be that of a previously created UpdateSkillOperation, possibly from a different process.
+func (c *Client) UpdateSkillOperation(name string) *UpdateSkillOperation {
+	return c.internalClient.UpdateSkillOperation(name)
+}
+
+// DeleteSkill deletes a Skill container along with all its revisions.
+func (c *Client) DeleteSkill(ctx context.Context, req *agentregistrypb.DeleteSkillRequest, opts ...gax.CallOption) (*DeleteSkillOperation, error) {
+	return c.internalClient.DeleteSkill(ctx, req, opts...)
+}
+
+// DeleteSkillOperation returns a new DeleteSkillOperation from a given name.
+// The name must be that of a previously created DeleteSkillOperation, possibly from a different process.
+func (c *Client) DeleteSkillOperation(name string) *DeleteSkillOperation {
+	return c.internalClient.DeleteSkillOperation(name)
+}
+
+// ListSkills lists logical Skills available in a project.
+func (c *Client) ListSkills(ctx context.Context, req *agentregistrypb.ListSkillsRequest, opts ...gax.CallOption) *SkillIterator {
+	return c.internalClient.ListSkills(ctx, req, opts...)
+}
+
+// SearchSkills custom deep-search method to filter by frontmatter or query SKILL.md (at http://SKILL.md) text
+// blobs.
+func (c *Client) SearchSkills(ctx context.Context, req *agentregistrypb.SearchSkillsRequest, opts ...gax.CallOption) *SkillIterator {
+	return c.internalClient.SearchSkills(ctx, req, opts...)
+}
+
+// CreateSkillRevision creates a new immutable revision and triggers validation pipelines.
+func (c *Client) CreateSkillRevision(ctx context.Context, req *agentregistrypb.CreateSkillRevisionRequest, opts ...gax.CallOption) (*CreateSkillRevisionOperation, error) {
+	return c.internalClient.CreateSkillRevision(ctx, req, opts...)
+}
+
+// CreateSkillRevisionOperation returns a new CreateSkillRevisionOperation from a given name.
+// The name must be that of a previously created CreateSkillRevisionOperation, possibly from a different process.
+func (c *Client) CreateSkillRevisionOperation(name string) *CreateSkillRevisionOperation {
+	return c.internalClient.CreateSkillRevisionOperation(name)
+}
+
+// GetSkillRevision gets details of a single immutable Revision.
+func (c *Client) GetSkillRevision(ctx context.Context, req *agentregistrypb.GetSkillRevisionRequest, opts ...gax.CallOption) (*agentregistrypb.SkillRevision, error) {
+	return c.internalClient.GetSkillRevision(ctx, req, opts...)
+}
+
+// DeleteSkillRevision deletes a specific revision (restricted to admins to purge accidentally
+// committed secrets).
+func (c *Client) DeleteSkillRevision(ctx context.Context, req *agentregistrypb.DeleteSkillRevisionRequest, opts ...gax.CallOption) (*DeleteSkillRevisionOperation, error) {
+	return c.internalClient.DeleteSkillRevision(ctx, req, opts...)
+}
+
+// DeleteSkillRevisionOperation returns a new DeleteSkillRevisionOperation from a given name.
+// The name must be that of a previously created DeleteSkillRevisionOperation, possibly from a different process.
+func (c *Client) DeleteSkillRevisionOperation(name string) *DeleteSkillRevisionOperation {
+	return c.internalClient.DeleteSkillRevisionOperation(name)
+}
+
+// ListSkillRevisions lists all revisions belonging to a parent Skill.
+func (c *Client) ListSkillRevisions(ctx context.Context, req *agentregistrypb.ListSkillRevisionsRequest, opts ...gax.CallOption) *SkillRevisionIterator {
+	return c.internalClient.ListSkillRevisions(ctx, req, opts...)
+}
+
+// GetPublisher fetches details of a specific Publisher.
+func (c *Client) GetPublisher(ctx context.Context, req *agentregistrypb.GetPublisherRequest, opts ...gax.CallOption) (*agentregistrypb.Publisher, error) {
+	return c.internalClient.GetPublisher(ctx, req, opts...)
+}
+
+// ListPublishers lists all Publishers in a location.
+func (c *Client) ListPublishers(ctx context.Context, req *agentregistrypb.ListPublishersRequest, opts ...gax.CallOption) *PublisherIterator {
+	return c.internalClient.ListPublishers(ctx, req, opts...)
+}
+
+// GetAiApplication gets details of a single AI Application.
+func (c *Client) GetAiApplication(ctx context.Context, req *agentregistrypb.GetAiApplicationRequest, opts ...gax.CallOption) (*agentregistrypb.AiApplication, error) {
+	return c.internalClient.GetAiApplication(ctx, req, opts...)
+}
+
+// ListAiApplications lists AI Applications in a given project and location.
+func (c *Client) ListAiApplications(ctx context.Context, req *agentregistrypb.ListAiApplicationsRequest, opts ...gax.CallOption) *AiApplicationIterator {
+	return c.internalClient.ListAiApplications(ctx, req, opts...)
+}
+
+// GetAiApplicationAgent gets details of a single Agent under an AI Application.
+func (c *Client) GetAiApplicationAgent(ctx context.Context, req *agentregistrypb.GetAiApplicationAgentRequest, opts ...gax.CallOption) (*agentregistrypb.Agent, error) {
+	return c.internalClient.GetAiApplicationAgent(ctx, req, opts...)
+}
+
+// ListAiApplicationAgents lists Agents under an AI Application.
+func (c *Client) ListAiApplicationAgents(ctx context.Context, req *agentregistrypb.ListAiApplicationAgentsRequest, opts ...gax.CallOption) *AgentIterator {
+	return c.internalClient.ListAiApplicationAgents(ctx, req, opts...)
+}
+
+// GetAiApplicationMcpServer gets details of a single McpServer under an AI Application.
+func (c *Client) GetAiApplicationMcpServer(ctx context.Context, req *agentregistrypb.GetAiApplicationMcpServerRequest, opts ...gax.CallOption) (*agentregistrypb.McpServer, error) {
+	return c.internalClient.GetAiApplicationMcpServer(ctx, req, opts...)
+}
+
+// ListAiApplicationMcpServers lists McpServers under an AI Application.
+func (c *Client) ListAiApplicationMcpServers(ctx context.Context, req *agentregistrypb.ListAiApplicationMcpServersRequest, opts ...gax.CallOption) *McpServerIterator {
+	return c.internalClient.ListAiApplicationMcpServers(ctx, req, opts...)
+}
+
+// GetFinding gets details of a single Finding.
+func (c *Client) GetFinding(ctx context.Context, req *agentregistrypb.GetFindingRequest, opts ...gax.CallOption) (*agentregistrypb.Finding, error) {
+	return c.internalClient.GetFinding(ctx, req, opts...)
+}
+
+// ListFindings lists Findings in a given project and location.
+func (c *Client) ListFindings(ctx context.Context, req *agentregistrypb.ListFindingsRequest, opts ...gax.CallOption) *FindingIterator {
+	return c.internalClient.ListFindings(ctx, req, opts...)
+}
+
+// GetAiApplicationEndpoint gets details of a single Endpoint under an AI Application.
+func (c *Client) GetAiApplicationEndpoint(ctx context.Context, req *agentregistrypb.GetAiApplicationEndpointRequest, opts ...gax.CallOption) (*agentregistrypb.Endpoint, error) {
+	return c.internalClient.GetAiApplicationEndpoint(ctx, req, opts...)
+}
+
+// ListAiApplicationEndpoints lists Endpoints under an AI Application.
+func (c *Client) ListAiApplicationEndpoints(ctx context.Context, req *agentregistrypb.ListAiApplicationEndpointsRequest, opts ...gax.CallOption) *EndpointIterator {
+	return c.internalClient.ListAiApplicationEndpoints(ctx, req, opts...)
+}
+
+// GetSkillEncryptionSpec =========================================================================
+//
+// Skill Encryption Spec Service MethodsGets the customer-managed encryption key (CMEK) configuration for Skills in
+// a specific project and location.
+func (c *Client) GetSkillEncryptionSpec(ctx context.Context, req *agentregistrypb.GetSkillEncryptionSpecRequest, opts ...gax.CallOption) (*agentregistrypb.SkillEncryptionSpec, error) {
+	return c.internalClient.GetSkillEncryptionSpec(ctx, req, opts...)
+}
+
+// UpdateSkillEncryptionSpec updates the customer-managed encryption key (CMEK) configuration for Skills
+// in a specific project and location.
+//
+// This method is only allowed when no Skills exist in the target project and
+// location. If any Skill already exists in the location, the request fails
+// with FAILED_PRECONDITION.
+func (c *Client) UpdateSkillEncryptionSpec(ctx context.Context, req *agentregistrypb.UpdateSkillEncryptionSpecRequest, opts ...gax.CallOption) (*UpdateSkillEncryptionSpecOperation, error) {
+	return c.internalClient.UpdateSkillEncryptionSpec(ctx, req, opts...)
+}
+
+// UpdateSkillEncryptionSpecOperation returns a new UpdateSkillEncryptionSpecOperation from a given name.
+// The name must be that of a previously created UpdateSkillEncryptionSpecOperation, possibly from a different process.
+func (c *Client) UpdateSkillEncryptionSpecOperation(name string) *UpdateSkillEncryptionSpecOperation {
+	return c.internalClient.UpdateSkillEncryptionSpecOperation(name)
+}
+
 // GetLocation gets information about a location.
 func (c *Client) GetLocation(ctx context.Context, req *locationpb.GetLocationRequest, opts ...gax.CallOption) (*locationpb.Location, error) {
 	return c.internalClient.GetLocation(ctx, req, opts...)
@@ -733,7 +1407,7 @@ type gRPCClient struct {
 // NewClient creates a new agent registry client based on gRPC.
 // The returned client must be Closed when it is done being used to clean up its underlying connections.
 //
-// Service for managing Agents, Endpoints, McpServers, Services, and Bindings.
+// Service for managing Agent Registry resources.
 func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error) {
 	clientOpts := defaultGRPCClientOptions()
 	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
@@ -800,6 +1474,30 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 		client.CallOptions.UpdateBinding = append(client.CallOptions.UpdateBinding, gax.WithClientMetrics(metrics))
 		client.CallOptions.DeleteBinding = append(client.CallOptions.DeleteBinding, gax.WithClientMetrics(metrics))
 		client.CallOptions.FetchAvailableBindings = append(client.CallOptions.FetchAvailableBindings, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateSkill = append(client.CallOptions.CreateSkill, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetSkill = append(client.CallOptions.GetSkill, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateSkill = append(client.CallOptions.UpdateSkill, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteSkill = append(client.CallOptions.DeleteSkill, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListSkills = append(client.CallOptions.ListSkills, gax.WithClientMetrics(metrics))
+		client.CallOptions.SearchSkills = append(client.CallOptions.SearchSkills, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateSkillRevision = append(client.CallOptions.CreateSkillRevision, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetSkillRevision = append(client.CallOptions.GetSkillRevision, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteSkillRevision = append(client.CallOptions.DeleteSkillRevision, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListSkillRevisions = append(client.CallOptions.ListSkillRevisions, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetPublisher = append(client.CallOptions.GetPublisher, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListPublishers = append(client.CallOptions.ListPublishers, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetAiApplication = append(client.CallOptions.GetAiApplication, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListAiApplications = append(client.CallOptions.ListAiApplications, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetAiApplicationAgent = append(client.CallOptions.GetAiApplicationAgent, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListAiApplicationAgents = append(client.CallOptions.ListAiApplicationAgents, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetAiApplicationMcpServer = append(client.CallOptions.GetAiApplicationMcpServer, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListAiApplicationMcpServers = append(client.CallOptions.ListAiApplicationMcpServers, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetFinding = append(client.CallOptions.GetFinding, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListFindings = append(client.CallOptions.ListFindings, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetAiApplicationEndpoint = append(client.CallOptions.GetAiApplicationEndpoint, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListAiApplicationEndpoints = append(client.CallOptions.ListAiApplicationEndpoints, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetSkillEncryptionSpec = append(client.CallOptions.GetSkillEncryptionSpec, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateSkillEncryptionSpec = append(client.CallOptions.UpdateSkillEncryptionSpec, gax.WithClientMetrics(metrics))
 		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientMetrics(metrics))
 		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
 		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientMetrics(metrics))
@@ -837,6 +1535,30 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 		client.CallOptions.UpdateBinding = append(client.CallOptions.UpdateBinding, gax.WithClientTracing(tracing))
 		client.CallOptions.DeleteBinding = append(client.CallOptions.DeleteBinding, gax.WithClientTracing(tracing))
 		client.CallOptions.FetchAvailableBindings = append(client.CallOptions.FetchAvailableBindings, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateSkill = append(client.CallOptions.CreateSkill, gax.WithClientTracing(tracing))
+		client.CallOptions.GetSkill = append(client.CallOptions.GetSkill, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateSkill = append(client.CallOptions.UpdateSkill, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteSkill = append(client.CallOptions.DeleteSkill, gax.WithClientTracing(tracing))
+		client.CallOptions.ListSkills = append(client.CallOptions.ListSkills, gax.WithClientTracing(tracing))
+		client.CallOptions.SearchSkills = append(client.CallOptions.SearchSkills, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateSkillRevision = append(client.CallOptions.CreateSkillRevision, gax.WithClientTracing(tracing))
+		client.CallOptions.GetSkillRevision = append(client.CallOptions.GetSkillRevision, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteSkillRevision = append(client.CallOptions.DeleteSkillRevision, gax.WithClientTracing(tracing))
+		client.CallOptions.ListSkillRevisions = append(client.CallOptions.ListSkillRevisions, gax.WithClientTracing(tracing))
+		client.CallOptions.GetPublisher = append(client.CallOptions.GetPublisher, gax.WithClientTracing(tracing))
+		client.CallOptions.ListPublishers = append(client.CallOptions.ListPublishers, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAiApplication = append(client.CallOptions.GetAiApplication, gax.WithClientTracing(tracing))
+		client.CallOptions.ListAiApplications = append(client.CallOptions.ListAiApplications, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAiApplicationAgent = append(client.CallOptions.GetAiApplicationAgent, gax.WithClientTracing(tracing))
+		client.CallOptions.ListAiApplicationAgents = append(client.CallOptions.ListAiApplicationAgents, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAiApplicationMcpServer = append(client.CallOptions.GetAiApplicationMcpServer, gax.WithClientTracing(tracing))
+		client.CallOptions.ListAiApplicationMcpServers = append(client.CallOptions.ListAiApplicationMcpServers, gax.WithClientTracing(tracing))
+		client.CallOptions.GetFinding = append(client.CallOptions.GetFinding, gax.WithClientTracing(tracing))
+		client.CallOptions.ListFindings = append(client.CallOptions.ListFindings, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAiApplicationEndpoint = append(client.CallOptions.GetAiApplicationEndpoint, gax.WithClientTracing(tracing))
+		client.CallOptions.ListAiApplicationEndpoints = append(client.CallOptions.ListAiApplicationEndpoints, gax.WithClientTracing(tracing))
+		client.CallOptions.GetSkillEncryptionSpec = append(client.CallOptions.GetSkillEncryptionSpec, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateSkillEncryptionSpec = append(client.CallOptions.UpdateSkillEncryptionSpec, gax.WithClientTracing(tracing))
 		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
 		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
 		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
@@ -875,6 +1597,30 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 		client.CallOptions.UpdateBinding = append(client.CallOptions.UpdateBinding, gax.WithClientLogging(logging))
 		client.CallOptions.DeleteBinding = append(client.CallOptions.DeleteBinding, gax.WithClientLogging(logging))
 		client.CallOptions.FetchAvailableBindings = append(client.CallOptions.FetchAvailableBindings, gax.WithClientLogging(logging))
+		client.CallOptions.CreateSkill = append(client.CallOptions.CreateSkill, gax.WithClientLogging(logging))
+		client.CallOptions.GetSkill = append(client.CallOptions.GetSkill, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateSkill = append(client.CallOptions.UpdateSkill, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteSkill = append(client.CallOptions.DeleteSkill, gax.WithClientLogging(logging))
+		client.CallOptions.ListSkills = append(client.CallOptions.ListSkills, gax.WithClientLogging(logging))
+		client.CallOptions.SearchSkills = append(client.CallOptions.SearchSkills, gax.WithClientLogging(logging))
+		client.CallOptions.CreateSkillRevision = append(client.CallOptions.CreateSkillRevision, gax.WithClientLogging(logging))
+		client.CallOptions.GetSkillRevision = append(client.CallOptions.GetSkillRevision, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteSkillRevision = append(client.CallOptions.DeleteSkillRevision, gax.WithClientLogging(logging))
+		client.CallOptions.ListSkillRevisions = append(client.CallOptions.ListSkillRevisions, gax.WithClientLogging(logging))
+		client.CallOptions.GetPublisher = append(client.CallOptions.GetPublisher, gax.WithClientLogging(logging))
+		client.CallOptions.ListPublishers = append(client.CallOptions.ListPublishers, gax.WithClientLogging(logging))
+		client.CallOptions.GetAiApplication = append(client.CallOptions.GetAiApplication, gax.WithClientLogging(logging))
+		client.CallOptions.ListAiApplications = append(client.CallOptions.ListAiApplications, gax.WithClientLogging(logging))
+		client.CallOptions.GetAiApplicationAgent = append(client.CallOptions.GetAiApplicationAgent, gax.WithClientLogging(logging))
+		client.CallOptions.ListAiApplicationAgents = append(client.CallOptions.ListAiApplicationAgents, gax.WithClientLogging(logging))
+		client.CallOptions.GetAiApplicationMcpServer = append(client.CallOptions.GetAiApplicationMcpServer, gax.WithClientLogging(logging))
+		client.CallOptions.ListAiApplicationMcpServers = append(client.CallOptions.ListAiApplicationMcpServers, gax.WithClientLogging(logging))
+		client.CallOptions.GetFinding = append(client.CallOptions.GetFinding, gax.WithClientLogging(logging))
+		client.CallOptions.ListFindings = append(client.CallOptions.ListFindings, gax.WithClientLogging(logging))
+		client.CallOptions.GetAiApplicationEndpoint = append(client.CallOptions.GetAiApplicationEndpoint, gax.WithClientLogging(logging))
+		client.CallOptions.ListAiApplicationEndpoints = append(client.CallOptions.ListAiApplicationEndpoints, gax.WithClientLogging(logging))
+		client.CallOptions.GetSkillEncryptionSpec = append(client.CallOptions.GetSkillEncryptionSpec, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateSkillEncryptionSpec = append(client.CallOptions.UpdateSkillEncryptionSpec, gax.WithClientLogging(logging))
 		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
 		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
 		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
@@ -885,7 +1631,11 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 
 	client.internalClient = c
 
-	client.LROClient, err = lroauto.NewOperationsClient(ctx, gtransport.WithConnPool(connPool))
+	lroOpts := []option.ClientOption{
+		gtransport.WithConnPool(connPool),
+		option.WithLogger(c.logger),
+	}
+	client.LROClient, err = lroauto.NewOperationsClient(ctx, lroOpts...)
 	if err != nil {
 		// This error "should not happen", since we are just reusing old connection pool
 		// and never actually need to dial.
@@ -948,7 +1698,7 @@ type restClient struct {
 
 // NewRESTClient creates a new agent registry rest client.
 //
-// Service for managing Agents, Endpoints, McpServers, Services, and Bindings.
+// Service for managing Agent Registry resources.
 func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, error) {
 	clientOpts := append(defaultRESTClientOptions(), opts...)
 	if gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
@@ -966,11 +1716,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -987,31 +1737,55 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.ListAgents = append(callOpts.ListAgents, gax.WithClientMetrics(metrics))
-		callOpts.SearchAgents = append(callOpts.SearchAgents, gax.WithClientMetrics(metrics))
-		callOpts.GetAgent = append(callOpts.GetAgent, gax.WithClientMetrics(metrics))
-		callOpts.ListEndpoints = append(callOpts.ListEndpoints, gax.WithClientMetrics(metrics))
-		callOpts.GetEndpoint = append(callOpts.GetEndpoint, gax.WithClientMetrics(metrics))
-		callOpts.ListMcpServers = append(callOpts.ListMcpServers, gax.WithClientMetrics(metrics))
-		callOpts.SearchMcpServers = append(callOpts.SearchMcpServers, gax.WithClientMetrics(metrics))
-		callOpts.GetMcpServer = append(callOpts.GetMcpServer, gax.WithClientMetrics(metrics))
-		callOpts.ListServices = append(callOpts.ListServices, gax.WithClientMetrics(metrics))
-		callOpts.GetService = append(callOpts.GetService, gax.WithClientMetrics(metrics))
-		callOpts.CreateService = append(callOpts.CreateService, gax.WithClientMetrics(metrics))
-		callOpts.UpdateService = append(callOpts.UpdateService, gax.WithClientMetrics(metrics))
-		callOpts.DeleteService = append(callOpts.DeleteService, gax.WithClientMetrics(metrics))
-		callOpts.ListBindings = append(callOpts.ListBindings, gax.WithClientMetrics(metrics))
-		callOpts.GetBinding = append(callOpts.GetBinding, gax.WithClientMetrics(metrics))
-		callOpts.CreateBinding = append(callOpts.CreateBinding, gax.WithClientMetrics(metrics))
-		callOpts.UpdateBinding = append(callOpts.UpdateBinding, gax.WithClientMetrics(metrics))
-		callOpts.DeleteBinding = append(callOpts.DeleteBinding, gax.WithClientMetrics(metrics))
-		callOpts.FetchAvailableBindings = append(callOpts.FetchAvailableBindings, gax.WithClientMetrics(metrics))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientMetrics(metrics))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientMetrics(metrics))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientMetrics(metrics))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListAgents = append(client.CallOptions.ListAgents, gax.WithClientMetrics(metrics))
+		client.CallOptions.SearchAgents = append(client.CallOptions.SearchAgents, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetAgent = append(client.CallOptions.GetAgent, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListEndpoints = append(client.CallOptions.ListEndpoints, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetEndpoint = append(client.CallOptions.GetEndpoint, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListMcpServers = append(client.CallOptions.ListMcpServers, gax.WithClientMetrics(metrics))
+		client.CallOptions.SearchMcpServers = append(client.CallOptions.SearchMcpServers, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetMcpServer = append(client.CallOptions.GetMcpServer, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListServices = append(client.CallOptions.ListServices, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetService = append(client.CallOptions.GetService, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateService = append(client.CallOptions.CreateService, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateService = append(client.CallOptions.UpdateService, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteService = append(client.CallOptions.DeleteService, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListBindings = append(client.CallOptions.ListBindings, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetBinding = append(client.CallOptions.GetBinding, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateBinding = append(client.CallOptions.CreateBinding, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateBinding = append(client.CallOptions.UpdateBinding, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteBinding = append(client.CallOptions.DeleteBinding, gax.WithClientMetrics(metrics))
+		client.CallOptions.FetchAvailableBindings = append(client.CallOptions.FetchAvailableBindings, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateSkill = append(client.CallOptions.CreateSkill, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetSkill = append(client.CallOptions.GetSkill, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateSkill = append(client.CallOptions.UpdateSkill, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteSkill = append(client.CallOptions.DeleteSkill, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListSkills = append(client.CallOptions.ListSkills, gax.WithClientMetrics(metrics))
+		client.CallOptions.SearchSkills = append(client.CallOptions.SearchSkills, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateSkillRevision = append(client.CallOptions.CreateSkillRevision, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetSkillRevision = append(client.CallOptions.GetSkillRevision, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteSkillRevision = append(client.CallOptions.DeleteSkillRevision, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListSkillRevisions = append(client.CallOptions.ListSkillRevisions, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetPublisher = append(client.CallOptions.GetPublisher, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListPublishers = append(client.CallOptions.ListPublishers, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetAiApplication = append(client.CallOptions.GetAiApplication, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListAiApplications = append(client.CallOptions.ListAiApplications, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetAiApplicationAgent = append(client.CallOptions.GetAiApplicationAgent, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListAiApplicationAgents = append(client.CallOptions.ListAiApplicationAgents, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetAiApplicationMcpServer = append(client.CallOptions.GetAiApplicationMcpServer, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListAiApplicationMcpServers = append(client.CallOptions.ListAiApplicationMcpServers, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetFinding = append(client.CallOptions.GetFinding, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListFindings = append(client.CallOptions.ListFindings, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetAiApplicationEndpoint = append(client.CallOptions.GetAiApplicationEndpoint, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListAiApplicationEndpoints = append(client.CallOptions.ListAiApplicationEndpoints, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetSkillEncryptionSpec = append(client.CallOptions.GetSkillEncryptionSpec, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateSkillEncryptionSpec = append(client.CallOptions.UpdateSkillEncryptionSpec, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -1024,31 +1798,55 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.ListAgents = append(callOpts.ListAgents, gax.WithClientTracing(tracing))
-		callOpts.SearchAgents = append(callOpts.SearchAgents, gax.WithClientTracing(tracing))
-		callOpts.GetAgent = append(callOpts.GetAgent, gax.WithClientTracing(tracing))
-		callOpts.ListEndpoints = append(callOpts.ListEndpoints, gax.WithClientTracing(tracing))
-		callOpts.GetEndpoint = append(callOpts.GetEndpoint, gax.WithClientTracing(tracing))
-		callOpts.ListMcpServers = append(callOpts.ListMcpServers, gax.WithClientTracing(tracing))
-		callOpts.SearchMcpServers = append(callOpts.SearchMcpServers, gax.WithClientTracing(tracing))
-		callOpts.GetMcpServer = append(callOpts.GetMcpServer, gax.WithClientTracing(tracing))
-		callOpts.ListServices = append(callOpts.ListServices, gax.WithClientTracing(tracing))
-		callOpts.GetService = append(callOpts.GetService, gax.WithClientTracing(tracing))
-		callOpts.CreateService = append(callOpts.CreateService, gax.WithClientTracing(tracing))
-		callOpts.UpdateService = append(callOpts.UpdateService, gax.WithClientTracing(tracing))
-		callOpts.DeleteService = append(callOpts.DeleteService, gax.WithClientTracing(tracing))
-		callOpts.ListBindings = append(callOpts.ListBindings, gax.WithClientTracing(tracing))
-		callOpts.GetBinding = append(callOpts.GetBinding, gax.WithClientTracing(tracing))
-		callOpts.CreateBinding = append(callOpts.CreateBinding, gax.WithClientTracing(tracing))
-		callOpts.UpdateBinding = append(callOpts.UpdateBinding, gax.WithClientTracing(tracing))
-		callOpts.DeleteBinding = append(callOpts.DeleteBinding, gax.WithClientTracing(tracing))
-		callOpts.FetchAvailableBindings = append(callOpts.FetchAvailableBindings, gax.WithClientTracing(tracing))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientTracing(tracing))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientTracing(tracing))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientTracing(tracing))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.ListAgents = append(client.CallOptions.ListAgents, gax.WithClientTracing(tracing))
+		client.CallOptions.SearchAgents = append(client.CallOptions.SearchAgents, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAgent = append(client.CallOptions.GetAgent, gax.WithClientTracing(tracing))
+		client.CallOptions.ListEndpoints = append(client.CallOptions.ListEndpoints, gax.WithClientTracing(tracing))
+		client.CallOptions.GetEndpoint = append(client.CallOptions.GetEndpoint, gax.WithClientTracing(tracing))
+		client.CallOptions.ListMcpServers = append(client.CallOptions.ListMcpServers, gax.WithClientTracing(tracing))
+		client.CallOptions.SearchMcpServers = append(client.CallOptions.SearchMcpServers, gax.WithClientTracing(tracing))
+		client.CallOptions.GetMcpServer = append(client.CallOptions.GetMcpServer, gax.WithClientTracing(tracing))
+		client.CallOptions.ListServices = append(client.CallOptions.ListServices, gax.WithClientTracing(tracing))
+		client.CallOptions.GetService = append(client.CallOptions.GetService, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateService = append(client.CallOptions.CreateService, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateService = append(client.CallOptions.UpdateService, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteService = append(client.CallOptions.DeleteService, gax.WithClientTracing(tracing))
+		client.CallOptions.ListBindings = append(client.CallOptions.ListBindings, gax.WithClientTracing(tracing))
+		client.CallOptions.GetBinding = append(client.CallOptions.GetBinding, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateBinding = append(client.CallOptions.CreateBinding, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateBinding = append(client.CallOptions.UpdateBinding, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteBinding = append(client.CallOptions.DeleteBinding, gax.WithClientTracing(tracing))
+		client.CallOptions.FetchAvailableBindings = append(client.CallOptions.FetchAvailableBindings, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateSkill = append(client.CallOptions.CreateSkill, gax.WithClientTracing(tracing))
+		client.CallOptions.GetSkill = append(client.CallOptions.GetSkill, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateSkill = append(client.CallOptions.UpdateSkill, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteSkill = append(client.CallOptions.DeleteSkill, gax.WithClientTracing(tracing))
+		client.CallOptions.ListSkills = append(client.CallOptions.ListSkills, gax.WithClientTracing(tracing))
+		client.CallOptions.SearchSkills = append(client.CallOptions.SearchSkills, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateSkillRevision = append(client.CallOptions.CreateSkillRevision, gax.WithClientTracing(tracing))
+		client.CallOptions.GetSkillRevision = append(client.CallOptions.GetSkillRevision, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteSkillRevision = append(client.CallOptions.DeleteSkillRevision, gax.WithClientTracing(tracing))
+		client.CallOptions.ListSkillRevisions = append(client.CallOptions.ListSkillRevisions, gax.WithClientTracing(tracing))
+		client.CallOptions.GetPublisher = append(client.CallOptions.GetPublisher, gax.WithClientTracing(tracing))
+		client.CallOptions.ListPublishers = append(client.CallOptions.ListPublishers, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAiApplication = append(client.CallOptions.GetAiApplication, gax.WithClientTracing(tracing))
+		client.CallOptions.ListAiApplications = append(client.CallOptions.ListAiApplications, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAiApplicationAgent = append(client.CallOptions.GetAiApplicationAgent, gax.WithClientTracing(tracing))
+		client.CallOptions.ListAiApplicationAgents = append(client.CallOptions.ListAiApplicationAgents, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAiApplicationMcpServer = append(client.CallOptions.GetAiApplicationMcpServer, gax.WithClientTracing(tracing))
+		client.CallOptions.ListAiApplicationMcpServers = append(client.CallOptions.ListAiApplicationMcpServers, gax.WithClientTracing(tracing))
+		client.CallOptions.GetFinding = append(client.CallOptions.GetFinding, gax.WithClientTracing(tracing))
+		client.CallOptions.ListFindings = append(client.CallOptions.ListFindings, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAiApplicationEndpoint = append(client.CallOptions.GetAiApplicationEndpoint, gax.WithClientTracing(tracing))
+		client.CallOptions.ListAiApplicationEndpoints = append(client.CallOptions.ListAiApplicationEndpoints, gax.WithClientTracing(tracing))
+		client.CallOptions.GetSkillEncryptionSpec = append(client.CallOptions.GetSkillEncryptionSpec, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateSkillEncryptionSpec = append(client.CallOptions.UpdateSkillEncryptionSpec, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -1062,36 +1860,61 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.ListAgents = append(callOpts.ListAgents, gax.WithClientLogging(logging))
-		callOpts.SearchAgents = append(callOpts.SearchAgents, gax.WithClientLogging(logging))
-		callOpts.GetAgent = append(callOpts.GetAgent, gax.WithClientLogging(logging))
-		callOpts.ListEndpoints = append(callOpts.ListEndpoints, gax.WithClientLogging(logging))
-		callOpts.GetEndpoint = append(callOpts.GetEndpoint, gax.WithClientLogging(logging))
-		callOpts.ListMcpServers = append(callOpts.ListMcpServers, gax.WithClientLogging(logging))
-		callOpts.SearchMcpServers = append(callOpts.SearchMcpServers, gax.WithClientLogging(logging))
-		callOpts.GetMcpServer = append(callOpts.GetMcpServer, gax.WithClientLogging(logging))
-		callOpts.ListServices = append(callOpts.ListServices, gax.WithClientLogging(logging))
-		callOpts.GetService = append(callOpts.GetService, gax.WithClientLogging(logging))
-		callOpts.CreateService = append(callOpts.CreateService, gax.WithClientLogging(logging))
-		callOpts.UpdateService = append(callOpts.UpdateService, gax.WithClientLogging(logging))
-		callOpts.DeleteService = append(callOpts.DeleteService, gax.WithClientLogging(logging))
-		callOpts.ListBindings = append(callOpts.ListBindings, gax.WithClientLogging(logging))
-		callOpts.GetBinding = append(callOpts.GetBinding, gax.WithClientLogging(logging))
-		callOpts.CreateBinding = append(callOpts.CreateBinding, gax.WithClientLogging(logging))
-		callOpts.UpdateBinding = append(callOpts.UpdateBinding, gax.WithClientLogging(logging))
-		callOpts.DeleteBinding = append(callOpts.DeleteBinding, gax.WithClientLogging(logging))
-		callOpts.FetchAvailableBindings = append(callOpts.FetchAvailableBindings, gax.WithClientLogging(logging))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientLogging(logging))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientLogging(logging))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientLogging(logging))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
+		client.CallOptions.ListAgents = append(client.CallOptions.ListAgents, gax.WithClientLogging(logging))
+		client.CallOptions.SearchAgents = append(client.CallOptions.SearchAgents, gax.WithClientLogging(logging))
+		client.CallOptions.GetAgent = append(client.CallOptions.GetAgent, gax.WithClientLogging(logging))
+		client.CallOptions.ListEndpoints = append(client.CallOptions.ListEndpoints, gax.WithClientLogging(logging))
+		client.CallOptions.GetEndpoint = append(client.CallOptions.GetEndpoint, gax.WithClientLogging(logging))
+		client.CallOptions.ListMcpServers = append(client.CallOptions.ListMcpServers, gax.WithClientLogging(logging))
+		client.CallOptions.SearchMcpServers = append(client.CallOptions.SearchMcpServers, gax.WithClientLogging(logging))
+		client.CallOptions.GetMcpServer = append(client.CallOptions.GetMcpServer, gax.WithClientLogging(logging))
+		client.CallOptions.ListServices = append(client.CallOptions.ListServices, gax.WithClientLogging(logging))
+		client.CallOptions.GetService = append(client.CallOptions.GetService, gax.WithClientLogging(logging))
+		client.CallOptions.CreateService = append(client.CallOptions.CreateService, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateService = append(client.CallOptions.UpdateService, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteService = append(client.CallOptions.DeleteService, gax.WithClientLogging(logging))
+		client.CallOptions.ListBindings = append(client.CallOptions.ListBindings, gax.WithClientLogging(logging))
+		client.CallOptions.GetBinding = append(client.CallOptions.GetBinding, gax.WithClientLogging(logging))
+		client.CallOptions.CreateBinding = append(client.CallOptions.CreateBinding, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateBinding = append(client.CallOptions.UpdateBinding, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteBinding = append(client.CallOptions.DeleteBinding, gax.WithClientLogging(logging))
+		client.CallOptions.FetchAvailableBindings = append(client.CallOptions.FetchAvailableBindings, gax.WithClientLogging(logging))
+		client.CallOptions.CreateSkill = append(client.CallOptions.CreateSkill, gax.WithClientLogging(logging))
+		client.CallOptions.GetSkill = append(client.CallOptions.GetSkill, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateSkill = append(client.CallOptions.UpdateSkill, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteSkill = append(client.CallOptions.DeleteSkill, gax.WithClientLogging(logging))
+		client.CallOptions.ListSkills = append(client.CallOptions.ListSkills, gax.WithClientLogging(logging))
+		client.CallOptions.SearchSkills = append(client.CallOptions.SearchSkills, gax.WithClientLogging(logging))
+		client.CallOptions.CreateSkillRevision = append(client.CallOptions.CreateSkillRevision, gax.WithClientLogging(logging))
+		client.CallOptions.GetSkillRevision = append(client.CallOptions.GetSkillRevision, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteSkillRevision = append(client.CallOptions.DeleteSkillRevision, gax.WithClientLogging(logging))
+		client.CallOptions.ListSkillRevisions = append(client.CallOptions.ListSkillRevisions, gax.WithClientLogging(logging))
+		client.CallOptions.GetPublisher = append(client.CallOptions.GetPublisher, gax.WithClientLogging(logging))
+		client.CallOptions.ListPublishers = append(client.CallOptions.ListPublishers, gax.WithClientLogging(logging))
+		client.CallOptions.GetAiApplication = append(client.CallOptions.GetAiApplication, gax.WithClientLogging(logging))
+		client.CallOptions.ListAiApplications = append(client.CallOptions.ListAiApplications, gax.WithClientLogging(logging))
+		client.CallOptions.GetAiApplicationAgent = append(client.CallOptions.GetAiApplicationAgent, gax.WithClientLogging(logging))
+		client.CallOptions.ListAiApplicationAgents = append(client.CallOptions.ListAiApplicationAgents, gax.WithClientLogging(logging))
+		client.CallOptions.GetAiApplicationMcpServer = append(client.CallOptions.GetAiApplicationMcpServer, gax.WithClientLogging(logging))
+		client.CallOptions.ListAiApplicationMcpServers = append(client.CallOptions.ListAiApplicationMcpServers, gax.WithClientLogging(logging))
+		client.CallOptions.GetFinding = append(client.CallOptions.GetFinding, gax.WithClientLogging(logging))
+		client.CallOptions.ListFindings = append(client.CallOptions.ListFindings, gax.WithClientLogging(logging))
+		client.CallOptions.GetAiApplicationEndpoint = append(client.CallOptions.GetAiApplicationEndpoint, gax.WithClientLogging(logging))
+		client.CallOptions.ListAiApplicationEndpoints = append(client.CallOptions.ListAiApplicationEndpoints, gax.WithClientLogging(logging))
+		client.CallOptions.GetSkillEncryptionSpec = append(client.CallOptions.GetSkillEncryptionSpec, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateSkillEncryptionSpec = append(client.CallOptions.UpdateSkillEncryptionSpec, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
 		option.WithHTTPClient(httpClient),
 		option.WithEndpoint(endpoint),
+		option.WithLogger(c.logger),
 	}
 	opClient, err := lroauto.NewOperationsRESTClient(ctx, lroOpts...)
 	if err != nil {
@@ -1099,7 +1922,8 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 	}
 	c.LROClient = &opClient
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRESTClientOptions() []option.ClientOption {
@@ -1798,6 +2622,798 @@ func (c *gRPCClient) FetchAvailableBindings(ctx context.Context, req *agentregis
 	return it
 }
 
+func (c *gRPCClient) CreateSkill(ctx context.Context, req *agentregistrypb.CreateSkillRequest, opts ...gax.CallOption) (*CreateSkillOperation, error) {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentregistry.v1.AgentRegistry/CreateSkill")
+	}
+	opts = append((*c.CallOptions).CreateSkill[0:len((*c.CallOptions).CreateSkill):len((*c.CallOptions).CreateSkill)], opts...)
+	var resp *longrunningpb.Operation
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.client.CreateSkill, req, settings.GRPC, c.logger, "CreateSkill")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*agentregistry.CreateSkillOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
+	return &CreateSkillOperation{
+		lro: lro,
+	}, nil
+}
+
+func (c *gRPCClient) GetSkill(ctx context.Context, req *agentregistrypb.GetSkillRequest, opts ...gax.CallOption) (*agentregistrypb.Skill, error) {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentregistry.v1.AgentRegistry/GetSkill")
+	}
+	opts = append((*c.CallOptions).GetSkill[0:len((*c.CallOptions).GetSkill):len((*c.CallOptions).GetSkill)], opts...)
+	var resp *agentregistrypb.Skill
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.client.GetSkill, req, settings.GRPC, c.logger, "GetSkill")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return resp, nil
+}
+
+func (c *gRPCClient) UpdateSkill(ctx context.Context, req *agentregistrypb.UpdateSkillRequest, opts ...gax.CallOption) (*UpdateSkillOperation, error) {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "skill.name", url.QueryEscape(req.GetSkill().GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentregistry.v1.AgentRegistry/UpdateSkill")
+	}
+	opts = append((*c.CallOptions).UpdateSkill[0:len((*c.CallOptions).UpdateSkill):len((*c.CallOptions).UpdateSkill)], opts...)
+	var resp *longrunningpb.Operation
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.client.UpdateSkill, req, settings.GRPC, c.logger, "UpdateSkill")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*agentregistry.UpdateSkillOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
+	return &UpdateSkillOperation{
+		lro: lro,
+	}, nil
+}
+
+func (c *gRPCClient) DeleteSkill(ctx context.Context, req *agentregistrypb.DeleteSkillRequest, opts ...gax.CallOption) (*DeleteSkillOperation, error) {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentregistry.v1.AgentRegistry/DeleteSkill")
+	}
+	opts = append((*c.CallOptions).DeleteSkill[0:len((*c.CallOptions).DeleteSkill):len((*c.CallOptions).DeleteSkill)], opts...)
+	var resp *longrunningpb.Operation
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.client.DeleteSkill, req, settings.GRPC, c.logger, "DeleteSkill")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*agentregistry.DeleteSkillOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
+	return &DeleteSkillOperation{
+		lro: lro,
+	}, nil
+}
+
+func (c *gRPCClient) ListSkills(ctx context.Context, req *agentregistrypb.ListSkillsRequest, opts ...gax.CallOption) *SkillIterator {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentregistry.v1.AgentRegistry/ListSkills")
+	}
+	opts = append((*c.CallOptions).ListSkills[0:len((*c.CallOptions).ListSkills):len((*c.CallOptions).ListSkills)], opts...)
+	it := &SkillIterator{}
+	req = proto.CloneOf(req)
+	it.InternalFetch = func(pageSize int, pageToken string) ([]*agentregistrypb.Skill, string, error) {
+		resp := &agentregistrypb.ListSkillsResponse{}
+		if pageToken != "" {
+			req.PageToken = pageToken
+		}
+		if pageSize > math.MaxInt32 {
+			req.PageSize = math.MaxInt32
+		} else if pageSize != 0 {
+			req.PageSize = int32(pageSize)
+		}
+		err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+			var err error
+			resp, err = executeRPC(ctx, c.client.ListSkills, req, settings.GRPC, c.logger, "ListSkills")
+			return err
+		}, opts...)
+		if err != nil {
+			return nil, "", err
+		}
+
+		it.Response = resp
+		return resp.GetSkills(), resp.GetNextPageToken(), nil
+	}
+	fetch := func(pageSize int, pageToken string) (string, error) {
+		items, nextPageToken, err := it.InternalFetch(pageSize, pageToken)
+		if err != nil {
+			return "", err
+		}
+		it.items = append(it.items, items...)
+		return nextPageToken, nil
+	}
+
+	it.pageInfo, it.nextFunc = iterator.NewPageInfo(fetch, it.bufLen, it.takeBuf)
+	it.pageInfo.MaxSize = int(req.GetPageSize())
+	it.pageInfo.Token = req.GetPageToken()
+
+	return it
+}
+
+func (c *gRPCClient) SearchSkills(ctx context.Context, req *agentregistrypb.SearchSkillsRequest, opts ...gax.CallOption) *SkillIterator {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentregistry.v1.AgentRegistry/SearchSkills")
+	}
+	opts = append((*c.CallOptions).SearchSkills[0:len((*c.CallOptions).SearchSkills):len((*c.CallOptions).SearchSkills)], opts...)
+	it := &SkillIterator{}
+	req = proto.CloneOf(req)
+	it.InternalFetch = func(pageSize int, pageToken string) ([]*agentregistrypb.Skill, string, error) {
+		resp := &agentregistrypb.SearchSkillsResponse{}
+		if pageToken != "" {
+			req.PageToken = pageToken
+		}
+		if pageSize > math.MaxInt32 {
+			req.PageSize = math.MaxInt32
+		} else if pageSize != 0 {
+			req.PageSize = int32(pageSize)
+		}
+		err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+			var err error
+			resp, err = executeRPC(ctx, c.client.SearchSkills, req, settings.GRPC, c.logger, "SearchSkills")
+			return err
+		}, opts...)
+		if err != nil {
+			return nil, "", err
+		}
+
+		it.Response = resp
+		return resp.GetSkills(), resp.GetNextPageToken(), nil
+	}
+	fetch := func(pageSize int, pageToken string) (string, error) {
+		items, nextPageToken, err := it.InternalFetch(pageSize, pageToken)
+		if err != nil {
+			return "", err
+		}
+		it.items = append(it.items, items...)
+		return nextPageToken, nil
+	}
+
+	it.pageInfo, it.nextFunc = iterator.NewPageInfo(fetch, it.bufLen, it.takeBuf)
+	it.pageInfo.MaxSize = int(req.GetPageSize())
+	it.pageInfo.Token = req.GetPageToken()
+
+	return it
+}
+
+func (c *gRPCClient) CreateSkillRevision(ctx context.Context, req *agentregistrypb.CreateSkillRevisionRequest, opts ...gax.CallOption) (*CreateSkillRevisionOperation, error) {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentregistry.v1.AgentRegistry/CreateSkillRevision")
+	}
+	opts = append((*c.CallOptions).CreateSkillRevision[0:len((*c.CallOptions).CreateSkillRevision):len((*c.CallOptions).CreateSkillRevision)], opts...)
+	var resp *longrunningpb.Operation
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.client.CreateSkillRevision, req, settings.GRPC, c.logger, "CreateSkillRevision")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*agentregistry.CreateSkillRevisionOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
+	return &CreateSkillRevisionOperation{
+		lro: lro,
+	}, nil
+}
+
+func (c *gRPCClient) GetSkillRevision(ctx context.Context, req *agentregistrypb.GetSkillRevisionRequest, opts ...gax.CallOption) (*agentregistrypb.SkillRevision, error) {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentregistry.v1.AgentRegistry/GetSkillRevision")
+	}
+	opts = append((*c.CallOptions).GetSkillRevision[0:len((*c.CallOptions).GetSkillRevision):len((*c.CallOptions).GetSkillRevision)], opts...)
+	var resp *agentregistrypb.SkillRevision
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.client.GetSkillRevision, req, settings.GRPC, c.logger, "GetSkillRevision")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return resp, nil
+}
+
+func (c *gRPCClient) DeleteSkillRevision(ctx context.Context, req *agentregistrypb.DeleteSkillRevisionRequest, opts ...gax.CallOption) (*DeleteSkillRevisionOperation, error) {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentregistry.v1.AgentRegistry/DeleteSkillRevision")
+	}
+	opts = append((*c.CallOptions).DeleteSkillRevision[0:len((*c.CallOptions).DeleteSkillRevision):len((*c.CallOptions).DeleteSkillRevision)], opts...)
+	var resp *longrunningpb.Operation
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.client.DeleteSkillRevision, req, settings.GRPC, c.logger, "DeleteSkillRevision")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*agentregistry.DeleteSkillRevisionOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
+	return &DeleteSkillRevisionOperation{
+		lro: lro,
+	}, nil
+}
+
+func (c *gRPCClient) ListSkillRevisions(ctx context.Context, req *agentregistrypb.ListSkillRevisionsRequest, opts ...gax.CallOption) *SkillRevisionIterator {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentregistry.v1.AgentRegistry/ListSkillRevisions")
+	}
+	opts = append((*c.CallOptions).ListSkillRevisions[0:len((*c.CallOptions).ListSkillRevisions):len((*c.CallOptions).ListSkillRevisions)], opts...)
+	it := &SkillRevisionIterator{}
+	req = proto.CloneOf(req)
+	it.InternalFetch = func(pageSize int, pageToken string) ([]*agentregistrypb.SkillRevision, string, error) {
+		resp := &agentregistrypb.ListSkillRevisionsResponse{}
+		if pageToken != "" {
+			req.PageToken = pageToken
+		}
+		if pageSize > math.MaxInt32 {
+			req.PageSize = math.MaxInt32
+		} else if pageSize != 0 {
+			req.PageSize = int32(pageSize)
+		}
+		err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+			var err error
+			resp, err = executeRPC(ctx, c.client.ListSkillRevisions, req, settings.GRPC, c.logger, "ListSkillRevisions")
+			return err
+		}, opts...)
+		if err != nil {
+			return nil, "", err
+		}
+
+		it.Response = resp
+		return resp.GetSkillRevisions(), resp.GetNextPageToken(), nil
+	}
+	fetch := func(pageSize int, pageToken string) (string, error) {
+		items, nextPageToken, err := it.InternalFetch(pageSize, pageToken)
+		if err != nil {
+			return "", err
+		}
+		it.items = append(it.items, items...)
+		return nextPageToken, nil
+	}
+
+	it.pageInfo, it.nextFunc = iterator.NewPageInfo(fetch, it.bufLen, it.takeBuf)
+	it.pageInfo.MaxSize = int(req.GetPageSize())
+	it.pageInfo.Token = req.GetPageToken()
+
+	return it
+}
+
+func (c *gRPCClient) GetPublisher(ctx context.Context, req *agentregistrypb.GetPublisherRequest, opts ...gax.CallOption) (*agentregistrypb.Publisher, error) {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentregistry.v1.AgentRegistry/GetPublisher")
+	}
+	opts = append((*c.CallOptions).GetPublisher[0:len((*c.CallOptions).GetPublisher):len((*c.CallOptions).GetPublisher)], opts...)
+	var resp *agentregistrypb.Publisher
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.client.GetPublisher, req, settings.GRPC, c.logger, "GetPublisher")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return resp, nil
+}
+
+func (c *gRPCClient) ListPublishers(ctx context.Context, req *agentregistrypb.ListPublishersRequest, opts ...gax.CallOption) *PublisherIterator {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentregistry.v1.AgentRegistry/ListPublishers")
+	}
+	opts = append((*c.CallOptions).ListPublishers[0:len((*c.CallOptions).ListPublishers):len((*c.CallOptions).ListPublishers)], opts...)
+	it := &PublisherIterator{}
+	req = proto.CloneOf(req)
+	it.InternalFetch = func(pageSize int, pageToken string) ([]*agentregistrypb.Publisher, string, error) {
+		resp := &agentregistrypb.ListPublishersResponse{}
+		if pageToken != "" {
+			req.PageToken = pageToken
+		}
+		if pageSize > math.MaxInt32 {
+			req.PageSize = math.MaxInt32
+		} else if pageSize != 0 {
+			req.PageSize = int32(pageSize)
+		}
+		err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+			var err error
+			resp, err = executeRPC(ctx, c.client.ListPublishers, req, settings.GRPC, c.logger, "ListPublishers")
+			return err
+		}, opts...)
+		if err != nil {
+			return nil, "", err
+		}
+
+		it.Response = resp
+		return resp.GetPublishers(), resp.GetNextPageToken(), nil
+	}
+	fetch := func(pageSize int, pageToken string) (string, error) {
+		items, nextPageToken, err := it.InternalFetch(pageSize, pageToken)
+		if err != nil {
+			return "", err
+		}
+		it.items = append(it.items, items...)
+		return nextPageToken, nil
+	}
+
+	it.pageInfo, it.nextFunc = iterator.NewPageInfo(fetch, it.bufLen, it.takeBuf)
+	it.pageInfo.MaxSize = int(req.GetPageSize())
+	it.pageInfo.Token = req.GetPageToken()
+
+	return it
+}
+
+func (c *gRPCClient) GetAiApplication(ctx context.Context, req *agentregistrypb.GetAiApplicationRequest, opts ...gax.CallOption) (*agentregistrypb.AiApplication, error) {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentregistry.v1.AgentRegistry/GetAiApplication")
+	}
+	opts = append((*c.CallOptions).GetAiApplication[0:len((*c.CallOptions).GetAiApplication):len((*c.CallOptions).GetAiApplication)], opts...)
+	var resp *agentregistrypb.AiApplication
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.client.GetAiApplication, req, settings.GRPC, c.logger, "GetAiApplication")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return resp, nil
+}
+
+func (c *gRPCClient) ListAiApplications(ctx context.Context, req *agentregistrypb.ListAiApplicationsRequest, opts ...gax.CallOption) *AiApplicationIterator {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentregistry.v1.AgentRegistry/ListAiApplications")
+	}
+	opts = append((*c.CallOptions).ListAiApplications[0:len((*c.CallOptions).ListAiApplications):len((*c.CallOptions).ListAiApplications)], opts...)
+	it := &AiApplicationIterator{}
+	req = proto.CloneOf(req)
+	it.InternalFetch = func(pageSize int, pageToken string) ([]*agentregistrypb.AiApplication, string, error) {
+		resp := &agentregistrypb.ListAiApplicationsResponse{}
+		if pageToken != "" {
+			req.PageToken = pageToken
+		}
+		if pageSize > math.MaxInt32 {
+			req.PageSize = math.MaxInt32
+		} else if pageSize != 0 {
+			req.PageSize = int32(pageSize)
+		}
+		err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+			var err error
+			resp, err = executeRPC(ctx, c.client.ListAiApplications, req, settings.GRPC, c.logger, "ListAiApplications")
+			return err
+		}, opts...)
+		if err != nil {
+			return nil, "", err
+		}
+
+		it.Response = resp
+		return resp.GetAiApplications(), resp.GetNextPageToken(), nil
+	}
+	fetch := func(pageSize int, pageToken string) (string, error) {
+		items, nextPageToken, err := it.InternalFetch(pageSize, pageToken)
+		if err != nil {
+			return "", err
+		}
+		it.items = append(it.items, items...)
+		return nextPageToken, nil
+	}
+
+	it.pageInfo, it.nextFunc = iterator.NewPageInfo(fetch, it.bufLen, it.takeBuf)
+	it.pageInfo.MaxSize = int(req.GetPageSize())
+	it.pageInfo.Token = req.GetPageToken()
+
+	return it
+}
+
+func (c *gRPCClient) GetAiApplicationAgent(ctx context.Context, req *agentregistrypb.GetAiApplicationAgentRequest, opts ...gax.CallOption) (*agentregistrypb.Agent, error) {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentregistry.v1.AgentRegistry/GetAiApplicationAgent")
+	}
+	opts = append((*c.CallOptions).GetAiApplicationAgent[0:len((*c.CallOptions).GetAiApplicationAgent):len((*c.CallOptions).GetAiApplicationAgent)], opts...)
+	var resp *agentregistrypb.Agent
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.client.GetAiApplicationAgent, req, settings.GRPC, c.logger, "GetAiApplicationAgent")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return resp, nil
+}
+
+func (c *gRPCClient) ListAiApplicationAgents(ctx context.Context, req *agentregistrypb.ListAiApplicationAgentsRequest, opts ...gax.CallOption) *AgentIterator {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentregistry.v1.AgentRegistry/ListAiApplicationAgents")
+	}
+	opts = append((*c.CallOptions).ListAiApplicationAgents[0:len((*c.CallOptions).ListAiApplicationAgents):len((*c.CallOptions).ListAiApplicationAgents)], opts...)
+	it := &AgentIterator{}
+	req = proto.CloneOf(req)
+	it.InternalFetch = func(pageSize int, pageToken string) ([]*agentregistrypb.Agent, string, error) {
+		resp := &agentregistrypb.ListAiApplicationAgentsResponse{}
+		if pageToken != "" {
+			req.PageToken = pageToken
+		}
+		if pageSize > math.MaxInt32 {
+			req.PageSize = math.MaxInt32
+		} else if pageSize != 0 {
+			req.PageSize = int32(pageSize)
+		}
+		err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+			var err error
+			resp, err = executeRPC(ctx, c.client.ListAiApplicationAgents, req, settings.GRPC, c.logger, "ListAiApplicationAgents")
+			return err
+		}, opts...)
+		if err != nil {
+			return nil, "", err
+		}
+
+		it.Response = resp
+		return resp.GetAgents(), resp.GetNextPageToken(), nil
+	}
+	fetch := func(pageSize int, pageToken string) (string, error) {
+		items, nextPageToken, err := it.InternalFetch(pageSize, pageToken)
+		if err != nil {
+			return "", err
+		}
+		it.items = append(it.items, items...)
+		return nextPageToken, nil
+	}
+
+	it.pageInfo, it.nextFunc = iterator.NewPageInfo(fetch, it.bufLen, it.takeBuf)
+	it.pageInfo.MaxSize = int(req.GetPageSize())
+	it.pageInfo.Token = req.GetPageToken()
+
+	return it
+}
+
+func (c *gRPCClient) GetAiApplicationMcpServer(ctx context.Context, req *agentregistrypb.GetAiApplicationMcpServerRequest, opts ...gax.CallOption) (*agentregistrypb.McpServer, error) {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentregistry.v1.AgentRegistry/GetAiApplicationMcpServer")
+	}
+	opts = append((*c.CallOptions).GetAiApplicationMcpServer[0:len((*c.CallOptions).GetAiApplicationMcpServer):len((*c.CallOptions).GetAiApplicationMcpServer)], opts...)
+	var resp *agentregistrypb.McpServer
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.client.GetAiApplicationMcpServer, req, settings.GRPC, c.logger, "GetAiApplicationMcpServer")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return resp, nil
+}
+
+func (c *gRPCClient) ListAiApplicationMcpServers(ctx context.Context, req *agentregistrypb.ListAiApplicationMcpServersRequest, opts ...gax.CallOption) *McpServerIterator {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentregistry.v1.AgentRegistry/ListAiApplicationMcpServers")
+	}
+	opts = append((*c.CallOptions).ListAiApplicationMcpServers[0:len((*c.CallOptions).ListAiApplicationMcpServers):len((*c.CallOptions).ListAiApplicationMcpServers)], opts...)
+	it := &McpServerIterator{}
+	req = proto.CloneOf(req)
+	it.InternalFetch = func(pageSize int, pageToken string) ([]*agentregistrypb.McpServer, string, error) {
+		resp := &agentregistrypb.ListAiApplicationMcpServersResponse{}
+		if pageToken != "" {
+			req.PageToken = pageToken
+		}
+		if pageSize > math.MaxInt32 {
+			req.PageSize = math.MaxInt32
+		} else if pageSize != 0 {
+			req.PageSize = int32(pageSize)
+		}
+		err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+			var err error
+			resp, err = executeRPC(ctx, c.client.ListAiApplicationMcpServers, req, settings.GRPC, c.logger, "ListAiApplicationMcpServers")
+			return err
+		}, opts...)
+		if err != nil {
+			return nil, "", err
+		}
+
+		it.Response = resp
+		return resp.GetMcpServers(), resp.GetNextPageToken(), nil
+	}
+	fetch := func(pageSize int, pageToken string) (string, error) {
+		items, nextPageToken, err := it.InternalFetch(pageSize, pageToken)
+		if err != nil {
+			return "", err
+		}
+		it.items = append(it.items, items...)
+		return nextPageToken, nil
+	}
+
+	it.pageInfo, it.nextFunc = iterator.NewPageInfo(fetch, it.bufLen, it.takeBuf)
+	it.pageInfo.MaxSize = int(req.GetPageSize())
+	it.pageInfo.Token = req.GetPageToken()
+
+	return it
+}
+
+func (c *gRPCClient) GetFinding(ctx context.Context, req *agentregistrypb.GetFindingRequest, opts ...gax.CallOption) (*agentregistrypb.Finding, error) {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentregistry.v1.AgentRegistry/GetFinding")
+	}
+	opts = append((*c.CallOptions).GetFinding[0:len((*c.CallOptions).GetFinding):len((*c.CallOptions).GetFinding)], opts...)
+	var resp *agentregistrypb.Finding
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.client.GetFinding, req, settings.GRPC, c.logger, "GetFinding")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return resp, nil
+}
+
+func (c *gRPCClient) ListFindings(ctx context.Context, req *agentregistrypb.ListFindingsRequest, opts ...gax.CallOption) *FindingIterator {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentregistry.v1.AgentRegistry/ListFindings")
+	}
+	opts = append((*c.CallOptions).ListFindings[0:len((*c.CallOptions).ListFindings):len((*c.CallOptions).ListFindings)], opts...)
+	it := &FindingIterator{}
+	req = proto.CloneOf(req)
+	it.InternalFetch = func(pageSize int, pageToken string) ([]*agentregistrypb.Finding, string, error) {
+		resp := &agentregistrypb.ListFindingsResponse{}
+		if pageToken != "" {
+			req.PageToken = pageToken
+		}
+		if pageSize > math.MaxInt32 {
+			req.PageSize = math.MaxInt32
+		} else if pageSize != 0 {
+			req.PageSize = int32(pageSize)
+		}
+		err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+			var err error
+			resp, err = executeRPC(ctx, c.client.ListFindings, req, settings.GRPC, c.logger, "ListFindings")
+			return err
+		}, opts...)
+		if err != nil {
+			return nil, "", err
+		}
+
+		it.Response = resp
+		return resp.GetFindings(), resp.GetNextPageToken(), nil
+	}
+	fetch := func(pageSize int, pageToken string) (string, error) {
+		items, nextPageToken, err := it.InternalFetch(pageSize, pageToken)
+		if err != nil {
+			return "", err
+		}
+		it.items = append(it.items, items...)
+		return nextPageToken, nil
+	}
+
+	it.pageInfo, it.nextFunc = iterator.NewPageInfo(fetch, it.bufLen, it.takeBuf)
+	it.pageInfo.MaxSize = int(req.GetPageSize())
+	it.pageInfo.Token = req.GetPageToken()
+
+	return it
+}
+
+func (c *gRPCClient) GetAiApplicationEndpoint(ctx context.Context, req *agentregistrypb.GetAiApplicationEndpointRequest, opts ...gax.CallOption) (*agentregistrypb.Endpoint, error) {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentregistry.v1.AgentRegistry/GetAiApplicationEndpoint")
+	}
+	opts = append((*c.CallOptions).GetAiApplicationEndpoint[0:len((*c.CallOptions).GetAiApplicationEndpoint):len((*c.CallOptions).GetAiApplicationEndpoint)], opts...)
+	var resp *agentregistrypb.Endpoint
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.client.GetAiApplicationEndpoint, req, settings.GRPC, c.logger, "GetAiApplicationEndpoint")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return resp, nil
+}
+
+func (c *gRPCClient) ListAiApplicationEndpoints(ctx context.Context, req *agentregistrypb.ListAiApplicationEndpointsRequest, opts ...gax.CallOption) *EndpointIterator {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentregistry.v1.AgentRegistry/ListAiApplicationEndpoints")
+	}
+	opts = append((*c.CallOptions).ListAiApplicationEndpoints[0:len((*c.CallOptions).ListAiApplicationEndpoints):len((*c.CallOptions).ListAiApplicationEndpoints)], opts...)
+	it := &EndpointIterator{}
+	req = proto.CloneOf(req)
+	it.InternalFetch = func(pageSize int, pageToken string) ([]*agentregistrypb.Endpoint, string, error) {
+		resp := &agentregistrypb.ListAiApplicationEndpointsResponse{}
+		if pageToken != "" {
+			req.PageToken = pageToken
+		}
+		if pageSize > math.MaxInt32 {
+			req.PageSize = math.MaxInt32
+		} else if pageSize != 0 {
+			req.PageSize = int32(pageSize)
+		}
+		err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+			var err error
+			resp, err = executeRPC(ctx, c.client.ListAiApplicationEndpoints, req, settings.GRPC, c.logger, "ListAiApplicationEndpoints")
+			return err
+		}, opts...)
+		if err != nil {
+			return nil, "", err
+		}
+
+		it.Response = resp
+		return resp.GetEndpoints(), resp.GetNextPageToken(), nil
+	}
+	fetch := func(pageSize int, pageToken string) (string, error) {
+		items, nextPageToken, err := it.InternalFetch(pageSize, pageToken)
+		if err != nil {
+			return "", err
+		}
+		it.items = append(it.items, items...)
+		return nextPageToken, nil
+	}
+
+	it.pageInfo, it.nextFunc = iterator.NewPageInfo(fetch, it.bufLen, it.takeBuf)
+	it.pageInfo.MaxSize = int(req.GetPageSize())
+	it.pageInfo.Token = req.GetPageToken()
+
+	return it
+}
+
+func (c *gRPCClient) GetSkillEncryptionSpec(ctx context.Context, req *agentregistrypb.GetSkillEncryptionSpecRequest, opts ...gax.CallOption) (*agentregistrypb.SkillEncryptionSpec, error) {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentregistry.v1.AgentRegistry/GetSkillEncryptionSpec")
+	}
+	opts = append((*c.CallOptions).GetSkillEncryptionSpec[0:len((*c.CallOptions).GetSkillEncryptionSpec):len((*c.CallOptions).GetSkillEncryptionSpec)], opts...)
+	var resp *agentregistrypb.SkillEncryptionSpec
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.client.GetSkillEncryptionSpec, req, settings.GRPC, c.logger, "GetSkillEncryptionSpec")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return resp, nil
+}
+
+func (c *gRPCClient) UpdateSkillEncryptionSpec(ctx context.Context, req *agentregistrypb.UpdateSkillEncryptionSpecRequest, opts ...gax.CallOption) (*UpdateSkillEncryptionSpecOperation, error) {
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "skill_encryption_spec.name", url.QueryEscape(req.GetSkillEncryptionSpec().GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	ctx = gax.InsertMetadataIntoOutgoingContext(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentregistry.v1.AgentRegistry/UpdateSkillEncryptionSpec")
+	}
+	opts = append((*c.CallOptions).UpdateSkillEncryptionSpec[0:len((*c.CallOptions).UpdateSkillEncryptionSpec):len((*c.CallOptions).UpdateSkillEncryptionSpec)], opts...)
+	var resp *longrunningpb.Operation
+	err := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		var err error
+		resp, err = executeRPC(ctx, c.client.UpdateSkillEncryptionSpec, req, settings.GRPC, c.logger, "UpdateSkillEncryptionSpec")
+		return err
+	}, opts...)
+	if err != nil {
+		return nil, err
+	}
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*agentregistry.UpdateSkillEncryptionSpecOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
+	return &UpdateSkillEncryptionSpecOperation{
+		lro: lro,
+	}, nil
+}
+
 func (c *gRPCClient) GetLocation(ctx context.Context, req *locationpb.GetLocationRequest, opts ...gax.CallOption) (*locationpb.Location, error) {
 	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
 
@@ -1974,6 +3590,11 @@ func (c *gRPCClient) ListOperations(ctx context.Context, req *longrunningpb.List
 
 // ListAgents lists Agents in a given project and location.
 func (c *restClient) ListAgents(ctx context.Context, req *agentregistrypb.ListAgentsRequest, opts ...gax.CallOption) *AgentIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentregistry.v1.AgentRegistry/ListAgents")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/agents")
+	}
+	opts = append((*c.CallOptions).ListAgents[0:len((*c.CallOptions).ListAgents):len((*c.CallOptions).ListAgents)], opts...)
 	it := &AgentIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2016,7 +3637,10 @@ func (c *restClient) ListAgents(ctx context.Context, req *agentregistrypb.ListAg
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2026,6 +3650,7 @@ func (c *restClient) ListAgents(ctx context.Context, req *agentregistrypb.ListAg
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListAgents")
@@ -2063,6 +3688,11 @@ func (c *restClient) ListAgents(ctx context.Context, req *agentregistrypb.ListAg
 
 // SearchAgents searches Agents in a given project and location.
 func (c *restClient) SearchAgents(ctx context.Context, req *agentregistrypb.SearchAgentsRequest, opts ...gax.CallOption) *AgentIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentregistry.v1.AgentRegistry/SearchAgents")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/agents:search")
+	}
+	opts = append((*c.CallOptions).SearchAgents[0:len((*c.CallOptions).SearchAgents):len((*c.CallOptions).SearchAgents)], opts...)
 	it := &AgentIterator{}
 	req = proto.CloneOf(req)
 	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
@@ -2099,7 +3729,10 @@ func (c *restClient) SearchAgents(ctx context.Context, req *agentregistrypb.Sear
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2109,6 +3742,7 @@ func (c *restClient) SearchAgents(ctx context.Context, req *agentregistrypb.Sear
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, jsonReq, "SearchAgents")
@@ -2205,6 +3839,11 @@ func (c *restClient) GetAgent(ctx context.Context, req *agentregistrypb.GetAgent
 
 // ListEndpoints lists Endpoints in a given project and location.
 func (c *restClient) ListEndpoints(ctx context.Context, req *agentregistrypb.ListEndpointsRequest, opts ...gax.CallOption) *EndpointIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentregistry.v1.AgentRegistry/ListEndpoints")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/endpoints")
+	}
+	opts = append((*c.CallOptions).ListEndpoints[0:len((*c.CallOptions).ListEndpoints):len((*c.CallOptions).ListEndpoints)], opts...)
 	it := &EndpointIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2244,7 +3883,10 @@ func (c *restClient) ListEndpoints(ctx context.Context, req *agentregistrypb.Lis
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2254,6 +3896,7 @@ func (c *restClient) ListEndpoints(ctx context.Context, req *agentregistrypb.Lis
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListEndpoints")
@@ -2350,6 +3993,11 @@ func (c *restClient) GetEndpoint(ctx context.Context, req *agentregistrypb.GetEn
 
 // ListMcpServers lists McpServers in a given project and location.
 func (c *restClient) ListMcpServers(ctx context.Context, req *agentregistrypb.ListMcpServersRequest, opts ...gax.CallOption) *McpServerIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentregistry.v1.AgentRegistry/ListMcpServers")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/mcpServers")
+	}
+	opts = append((*c.CallOptions).ListMcpServers[0:len((*c.CallOptions).ListMcpServers):len((*c.CallOptions).ListMcpServers)], opts...)
 	it := &McpServerIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2392,7 +4040,10 @@ func (c *restClient) ListMcpServers(ctx context.Context, req *agentregistrypb.Li
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2402,6 +4053,7 @@ func (c *restClient) ListMcpServers(ctx context.Context, req *agentregistrypb.Li
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListMcpServers")
@@ -2439,6 +4091,11 @@ func (c *restClient) ListMcpServers(ctx context.Context, req *agentregistrypb.Li
 
 // SearchMcpServers searches McpServers in a given project and location.
 func (c *restClient) SearchMcpServers(ctx context.Context, req *agentregistrypb.SearchMcpServersRequest, opts ...gax.CallOption) *McpServerIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentregistry.v1.AgentRegistry/SearchMcpServers")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/mcpServers:search")
+	}
+	opts = append((*c.CallOptions).SearchMcpServers[0:len((*c.CallOptions).SearchMcpServers):len((*c.CallOptions).SearchMcpServers)], opts...)
 	it := &McpServerIterator{}
 	req = proto.CloneOf(req)
 	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
@@ -2475,7 +4132,10 @@ func (c *restClient) SearchMcpServers(ctx context.Context, req *agentregistrypb.
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2485,6 +4145,7 @@ func (c *restClient) SearchMcpServers(ctx context.Context, req *agentregistrypb.
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, jsonReq, "SearchMcpServers")
@@ -2581,6 +4242,11 @@ func (c *restClient) GetMcpServer(ctx context.Context, req *agentregistrypb.GetM
 
 // ListServices lists Services in a given project and location.
 func (c *restClient) ListServices(ctx context.Context, req *agentregistrypb.ListServicesRequest, opts ...gax.CallOption) *ServiceIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentregistry.v1.AgentRegistry/ListServices")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/services")
+	}
+	opts = append((*c.CallOptions).ListServices[0:len((*c.CallOptions).ListServices):len((*c.CallOptions).ListServices)], opts...)
 	it := &ServiceIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2620,7 +4286,10 @@ func (c *restClient) ListServices(ctx context.Context, req *agentregistrypb.List
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2630,6 +4299,7 @@ func (c *restClient) ListServices(ctx context.Context, req *agentregistrypb.List
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListServices")
@@ -2763,6 +4433,7 @@ func (c *restClient) CreateService(ctx context.Context, req *agentregistrypb.Cre
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentregistry.v1.AgentRegistry/CreateService")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/services")
 	}
+	opts = append((*c.CallOptions).CreateService[0:len((*c.CallOptions).CreateService):len((*c.CallOptions).CreateService)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2846,6 +4517,7 @@ func (c *restClient) UpdateService(ctx context.Context, req *agentregistrypb.Upd
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentregistry.v1.AgentRegistry/UpdateService")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{service.name=projects/*/locations/*/services/*}")
 	}
+	opts = append((*c.CallOptions).UpdateService[0:len((*c.CallOptions).UpdateService):len((*c.CallOptions).UpdateService)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2915,6 +4587,7 @@ func (c *restClient) DeleteService(ctx context.Context, req *agentregistrypb.Del
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentregistry.v1.AgentRegistry/DeleteService")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/services/*}")
 	}
+	opts = append((*c.CallOptions).DeleteService[0:len((*c.CallOptions).DeleteService):len((*c.CallOptions).DeleteService)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2955,6 +4628,11 @@ func (c *restClient) DeleteService(ctx context.Context, req *agentregistrypb.Del
 
 // ListBindings lists Bindings in a given project and location.
 func (c *restClient) ListBindings(ctx context.Context, req *agentregistrypb.ListBindingsRequest, opts ...gax.CallOption) *BindingIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentregistry.v1.AgentRegistry/ListBindings")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/bindings")
+	}
+	opts = append((*c.CallOptions).ListBindings[0:len((*c.CallOptions).ListBindings):len((*c.CallOptions).ListBindings)], opts...)
 	it := &BindingIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2997,7 +4675,10 @@ func (c *restClient) ListBindings(ctx context.Context, req *agentregistrypb.List
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3007,6 +4688,7 @@ func (c *restClient) ListBindings(ctx context.Context, req *agentregistrypb.List
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListBindings")
@@ -3140,6 +4822,7 @@ func (c *restClient) CreateBinding(ctx context.Context, req *agentregistrypb.Cre
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentregistry.v1.AgentRegistry/CreateBinding")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/bindings")
 	}
+	opts = append((*c.CallOptions).CreateBinding[0:len((*c.CallOptions).CreateBinding):len((*c.CallOptions).CreateBinding)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3223,6 +4906,7 @@ func (c *restClient) UpdateBinding(ctx context.Context, req *agentregistrypb.Upd
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentregistry.v1.AgentRegistry/UpdateBinding")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{binding.name=projects/*/locations/*/bindings/*}")
 	}
+	opts = append((*c.CallOptions).UpdateBinding[0:len((*c.CallOptions).UpdateBinding):len((*c.CallOptions).UpdateBinding)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3292,6 +4976,7 @@ func (c *restClient) DeleteBinding(ctx context.Context, req *agentregistrypb.Del
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentregistry.v1.AgentRegistry/DeleteBinding")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/bindings/*}")
 	}
+	opts = append((*c.CallOptions).DeleteBinding[0:len((*c.CallOptions).DeleteBinding):len((*c.CallOptions).DeleteBinding)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3332,6 +5017,11 @@ func (c *restClient) DeleteBinding(ctx context.Context, req *agentregistrypb.Del
 
 // FetchAvailableBindings fetches available Bindings.
 func (c *restClient) FetchAvailableBindings(ctx context.Context, req *agentregistrypb.FetchAvailableBindingsRequest, opts ...gax.CallOption) *BindingIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentregistry.v1.AgentRegistry/FetchAvailableBindings")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/bindings:fetchAvailable")
+	}
+	opts = append((*c.CallOptions).FetchAvailableBindings[0:len((*c.CallOptions).FetchAvailableBindings):len((*c.CallOptions).FetchAvailableBindings)], opts...)
 	it := &BindingIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3374,7 +5064,10 @@ func (c *restClient) FetchAvailableBindings(ctx context.Context, req *agentregis
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3384,6 +5077,7 @@ func (c *restClient) FetchAvailableBindings(ctx context.Context, req *agentregis
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "FetchAvailableBindings")
@@ -3417,6 +5111,1863 @@ func (c *restClient) FetchAvailableBindings(ctx context.Context, req *agentregis
 	it.pageInfo.Token = req.GetPageToken()
 
 	return it
+}
+
+// CreateSkill =========================================================================
+//
+// Skills Collection APIsCreates a Skill resource container, optionally publishing the initial
+// SkillRevision inline in a single, atomic CRUD roundtrip.
+func (c *restClient) CreateSkill(ctx context.Context, req *agentregistrypb.CreateSkillRequest, opts ...gax.CallOption) (*CreateSkillOperation, error) {
+	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
+	body := req.GetSkill()
+	jsonReq, err := m.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1/%v/skills", req.GetParent())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+	if req.GetRequestId() != "" {
+		params.Add("requestId", fmt.Sprintf("%v", req.GetRequestId()))
+	}
+	params.Add("skillId", fmt.Sprintf("%v", req.GetSkillId()))
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentregistry.v1.AgentRegistry/CreateSkill")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/skills")
+	}
+	opts = append((*c.CallOptions).CreateSkill[0:len((*c.CallOptions).CreateSkill):len((*c.CallOptions).CreateSkill)], opts...)
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &longrunningpb.Operation{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("POST", baseUrl.String(), bytes.NewReader(jsonReq))
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, jsonReq, "CreateSkill")
+		if err != nil {
+			return err
+		}
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+
+	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*agentregistry.CreateSkillOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
+	return &CreateSkillOperation{
+		lro:      lro,
+		pollPath: override,
+	}, nil
+}
+
+// GetSkill fetches the active configuration and metadata of a Skill.
+func (c *restClient) GetSkill(ctx context.Context, req *agentregistrypb.GetSkillRequest, opts ...gax.CallOption) (*agentregistrypb.Skill, error) {
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentregistry.v1.AgentRegistry/GetSkill")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/skills/*}")
+	}
+	opts = append((*c.CallOptions).GetSkill[0:len((*c.CallOptions).GetSkill):len((*c.CallOptions).GetSkill)], opts...)
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &agentregistrypb.Skill{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("GET", baseUrl.String(), nil)
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "GetSkill")
+		if err != nil {
+			return err
+		}
+
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+	return resp, nil
+}
+
+// UpdateSkill updates Skill metadata or overrides active pointers/state using REST
+// standard PATCH.
+func (c *restClient) UpdateSkill(ctx context.Context, req *agentregistrypb.UpdateSkillRequest, opts ...gax.CallOption) (*UpdateSkillOperation, error) {
+	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
+	body := req.GetSkill()
+	jsonReq, err := m.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetSkill().GetName(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetSkill().GetName())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+	if req.GetRequestId() != "" {
+		params.Add("requestId", fmt.Sprintf("%v", req.GetRequestId()))
+	}
+	if req.GetUpdateMask() != nil {
+		field, err := protojson.Marshal(req.GetUpdateMask())
+		if err != nil {
+			return nil, err
+		}
+		params.Add("updateMask", string(field[1:len(field)-1]))
+	}
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "skill.name", url.QueryEscape(req.GetSkill().GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentregistry.v1.AgentRegistry/UpdateSkill")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{skill.name=projects/*/locations/*/skills/*}")
+	}
+	opts = append((*c.CallOptions).UpdateSkill[0:len((*c.CallOptions).UpdateSkill):len((*c.CallOptions).UpdateSkill)], opts...)
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &longrunningpb.Operation{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("PATCH", baseUrl.String(), bytes.NewReader(jsonReq))
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, jsonReq, "UpdateSkill")
+		if err != nil {
+			return err
+		}
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+
+	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*agentregistry.UpdateSkillOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
+	return &UpdateSkillOperation{
+		lro:      lro,
+		pollPath: override,
+	}, nil
+}
+
+// DeleteSkill deletes a Skill container along with all its revisions.
+func (c *restClient) DeleteSkill(ctx context.Context, req *agentregistrypb.DeleteSkillRequest, opts ...gax.CallOption) (*DeleteSkillOperation, error) {
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+	if req.GetForce() {
+		params.Add("force", fmt.Sprintf("%v", req.GetForce()))
+	}
+	if req.GetRequestId() != "" {
+		params.Add("requestId", fmt.Sprintf("%v", req.GetRequestId()))
+	}
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentregistry.v1.AgentRegistry/DeleteSkill")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/skills/*}")
+	}
+	opts = append((*c.CallOptions).DeleteSkill[0:len((*c.CallOptions).DeleteSkill):len((*c.CallOptions).DeleteSkill)], opts...)
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &longrunningpb.Operation{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("DELETE", baseUrl.String(), nil)
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "DeleteSkill")
+		if err != nil {
+			return err
+		}
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+
+	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*agentregistry.DeleteSkillOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
+	return &DeleteSkillOperation{
+		lro:      lro,
+		pollPath: override,
+	}, nil
+}
+
+// ListSkills lists logical Skills available in a project.
+func (c *restClient) ListSkills(ctx context.Context, req *agentregistrypb.ListSkillsRequest, opts ...gax.CallOption) *SkillIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentregistry.v1.AgentRegistry/ListSkills")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/skills")
+	}
+	opts = append((*c.CallOptions).ListSkills[0:len((*c.CallOptions).ListSkills):len((*c.CallOptions).ListSkills)], opts...)
+	it := &SkillIterator{}
+	req = proto.CloneOf(req)
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	it.InternalFetch = func(pageSize int, pageToken string) ([]*agentregistrypb.Skill, string, error) {
+		resp := &agentregistrypb.ListSkillsResponse{}
+		if pageToken != "" {
+			req.PageToken = pageToken
+		}
+		if pageSize > math.MaxInt32 {
+			req.PageSize = math.MaxInt32
+		} else if pageSize != 0 {
+			req.PageSize = int32(pageSize)
+		}
+		baseUrl, err := url.Parse(c.endpoint)
+		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
+		baseUrl.Path += fmt.Sprintf("/v1/%v/skills", req.GetParent())
+
+		params := url.Values{}
+		params.Add("$alt", "json;enum-encoding=int")
+		if req.GetFilter() != "" {
+			params.Add("filter", fmt.Sprintf("%v", req.GetFilter()))
+		}
+		if req.GetOrderBy() != "" {
+			params.Add("orderBy", fmt.Sprintf("%v", req.GetOrderBy()))
+		}
+		if req.GetPageSize() != 0 {
+			params.Add("pageSize", fmt.Sprintf("%v", req.GetPageSize()))
+		}
+		if req.GetPageToken() != "" {
+			params.Add("pageToken", fmt.Sprintf("%v", req.GetPageToken()))
+		}
+
+		baseUrl.RawQuery = params.Encode()
+
+		// Build HTTP headers from client and context metadata.
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
+		headers := gax.BuildHeaders(ctx, hds...)
+		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+			if settings.Path != "" {
+				baseUrl.Path = settings.Path
+			}
+			httpReq, err := http.NewRequest("GET", baseUrl.String(), nil)
+			if err != nil {
+				return err
+			}
+			httpReq = httpReq.WithContext(ctx)
+			httpReq.Header = headers
+
+			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListSkills")
+			if err != nil {
+				return err
+			}
+			if err := unm.Unmarshal(buf, resp); err != nil {
+				return err
+			}
+
+			return nil
+		}, opts...)
+		if e != nil {
+			return nil, "", e
+		}
+		it.Response = resp
+		return resp.GetSkills(), resp.GetNextPageToken(), nil
+	}
+
+	fetch := func(pageSize int, pageToken string) (string, error) {
+		items, nextPageToken, err := it.InternalFetch(pageSize, pageToken)
+		if err != nil {
+			return "", err
+		}
+		it.items = append(it.items, items...)
+		return nextPageToken, nil
+	}
+
+	it.pageInfo, it.nextFunc = iterator.NewPageInfo(fetch, it.bufLen, it.takeBuf)
+	it.pageInfo.MaxSize = int(req.GetPageSize())
+	it.pageInfo.Token = req.GetPageToken()
+
+	return it
+}
+
+// SearchSkills custom deep-search method to filter by frontmatter or query SKILL.md (at http://SKILL.md) text
+// blobs.
+func (c *restClient) SearchSkills(ctx context.Context, req *agentregistrypb.SearchSkillsRequest, opts ...gax.CallOption) *SkillIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentregistry.v1.AgentRegistry/SearchSkills")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/skills:search")
+	}
+	opts = append((*c.CallOptions).SearchSkills[0:len((*c.CallOptions).SearchSkills):len((*c.CallOptions).SearchSkills)], opts...)
+	it := &SkillIterator{}
+	req = proto.CloneOf(req)
+	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	it.InternalFetch = func(pageSize int, pageToken string) ([]*agentregistrypb.Skill, string, error) {
+		resp := &agentregistrypb.SearchSkillsResponse{}
+		if pageToken != "" {
+			req.PageToken = pageToken
+		}
+		if pageSize > math.MaxInt32 {
+			req.PageSize = math.MaxInt32
+		} else if pageSize != 0 {
+			req.PageSize = int32(pageSize)
+		}
+		jsonReq, err := m.Marshal(req)
+		if err != nil {
+			return nil, "", err
+		}
+
+		baseUrl, err := url.Parse(c.endpoint)
+		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
+		baseUrl.Path += fmt.Sprintf("/v1/%v/skills:search", req.GetParent())
+
+		params := url.Values{}
+		params.Add("$alt", "json;enum-encoding=int")
+
+		baseUrl.RawQuery = params.Encode()
+
+		// Build HTTP headers from client and context metadata.
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
+		headers := gax.BuildHeaders(ctx, hds...)
+		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+			if settings.Path != "" {
+				baseUrl.Path = settings.Path
+			}
+			httpReq, err := http.NewRequest("POST", baseUrl.String(), bytes.NewReader(jsonReq))
+			if err != nil {
+				return err
+			}
+			httpReq = httpReq.WithContext(ctx)
+			httpReq.Header = headers
+
+			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, jsonReq, "SearchSkills")
+			if err != nil {
+				return err
+			}
+			if err := unm.Unmarshal(buf, resp); err != nil {
+				return err
+			}
+
+			return nil
+		}, opts...)
+		if e != nil {
+			return nil, "", e
+		}
+		it.Response = resp
+		return resp.GetSkills(), resp.GetNextPageToken(), nil
+	}
+
+	fetch := func(pageSize int, pageToken string) (string, error) {
+		items, nextPageToken, err := it.InternalFetch(pageSize, pageToken)
+		if err != nil {
+			return "", err
+		}
+		it.items = append(it.items, items...)
+		return nextPageToken, nil
+	}
+
+	it.pageInfo, it.nextFunc = iterator.NewPageInfo(fetch, it.bufLen, it.takeBuf)
+	it.pageInfo.MaxSize = int(req.GetPageSize())
+	it.pageInfo.Token = req.GetPageToken()
+
+	return it
+}
+
+// CreateSkillRevision creates a new immutable revision and triggers validation pipelines.
+func (c *restClient) CreateSkillRevision(ctx context.Context, req *agentregistrypb.CreateSkillRevisionRequest, opts ...gax.CallOption) (*CreateSkillRevisionOperation, error) {
+	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
+	body := req.GetSkillRevision()
+	jsonReq, err := m.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetParent(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1/%v/revisions", req.GetParent())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+	if req.GetRequestId() != "" {
+		params.Add("requestId", fmt.Sprintf("%v", req.GetRequestId()))
+	}
+	if req.GetSkillRevisionId() != "" {
+		params.Add("skillRevisionId", fmt.Sprintf("%v", req.GetSkillRevisionId()))
+	}
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentregistry.v1.AgentRegistry/CreateSkillRevision")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/skills/*}/revisions")
+	}
+	opts = append((*c.CallOptions).CreateSkillRevision[0:len((*c.CallOptions).CreateSkillRevision):len((*c.CallOptions).CreateSkillRevision)], opts...)
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &longrunningpb.Operation{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("POST", baseUrl.String(), bytes.NewReader(jsonReq))
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, jsonReq, "CreateSkillRevision")
+		if err != nil {
+			return err
+		}
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+
+	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*agentregistry.CreateSkillRevisionOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
+	return &CreateSkillRevisionOperation{
+		lro:      lro,
+		pollPath: override,
+	}, nil
+}
+
+// GetSkillRevision gets details of a single immutable Revision.
+func (c *restClient) GetSkillRevision(ctx context.Context, req *agentregistrypb.GetSkillRevisionRequest, opts ...gax.CallOption) (*agentregistrypb.SkillRevision, error) {
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentregistry.v1.AgentRegistry/GetSkillRevision")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/skills/*/revisions/*}")
+	}
+	opts = append((*c.CallOptions).GetSkillRevision[0:len((*c.CallOptions).GetSkillRevision):len((*c.CallOptions).GetSkillRevision)], opts...)
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &agentregistrypb.SkillRevision{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("GET", baseUrl.String(), nil)
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "GetSkillRevision")
+		if err != nil {
+			return err
+		}
+
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+	return resp, nil
+}
+
+// DeleteSkillRevision deletes a specific revision (restricted to admins to purge accidentally
+// committed secrets).
+func (c *restClient) DeleteSkillRevision(ctx context.Context, req *agentregistrypb.DeleteSkillRevisionRequest, opts ...gax.CallOption) (*DeleteSkillRevisionOperation, error) {
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+	if req.GetRequestId() != "" {
+		params.Add("requestId", fmt.Sprintf("%v", req.GetRequestId()))
+	}
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentregistry.v1.AgentRegistry/DeleteSkillRevision")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/skills/*/revisions/*}")
+	}
+	opts = append((*c.CallOptions).DeleteSkillRevision[0:len((*c.CallOptions).DeleteSkillRevision):len((*c.CallOptions).DeleteSkillRevision)], opts...)
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &longrunningpb.Operation{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("DELETE", baseUrl.String(), nil)
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "DeleteSkillRevision")
+		if err != nil {
+			return err
+		}
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+
+	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*agentregistry.DeleteSkillRevisionOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
+	return &DeleteSkillRevisionOperation{
+		lro:      lro,
+		pollPath: override,
+	}, nil
+}
+
+// ListSkillRevisions lists all revisions belonging to a parent Skill.
+func (c *restClient) ListSkillRevisions(ctx context.Context, req *agentregistrypb.ListSkillRevisionsRequest, opts ...gax.CallOption) *SkillRevisionIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentregistry.v1.AgentRegistry/ListSkillRevisions")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/skills/*}/revisions")
+	}
+	opts = append((*c.CallOptions).ListSkillRevisions[0:len((*c.CallOptions).ListSkillRevisions):len((*c.CallOptions).ListSkillRevisions)], opts...)
+	it := &SkillRevisionIterator{}
+	req = proto.CloneOf(req)
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	it.InternalFetch = func(pageSize int, pageToken string) ([]*agentregistrypb.SkillRevision, string, error) {
+		resp := &agentregistrypb.ListSkillRevisionsResponse{}
+		if pageToken != "" {
+			req.PageToken = pageToken
+		}
+		if pageSize > math.MaxInt32 {
+			req.PageSize = math.MaxInt32
+		} else if pageSize != 0 {
+			req.PageSize = int32(pageSize)
+		}
+		baseUrl, err := url.Parse(c.endpoint)
+		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
+		baseUrl.Path += fmt.Sprintf("/v1/%v/revisions", req.GetParent())
+
+		params := url.Values{}
+		params.Add("$alt", "json;enum-encoding=int")
+		if req.GetPageSize() != 0 {
+			params.Add("pageSize", fmt.Sprintf("%v", req.GetPageSize()))
+		}
+		if req.GetPageToken() != "" {
+			params.Add("pageToken", fmt.Sprintf("%v", req.GetPageToken()))
+		}
+
+		baseUrl.RawQuery = params.Encode()
+
+		// Build HTTP headers from client and context metadata.
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
+		headers := gax.BuildHeaders(ctx, hds...)
+		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+			if settings.Path != "" {
+				baseUrl.Path = settings.Path
+			}
+			httpReq, err := http.NewRequest("GET", baseUrl.String(), nil)
+			if err != nil {
+				return err
+			}
+			httpReq = httpReq.WithContext(ctx)
+			httpReq.Header = headers
+
+			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListSkillRevisions")
+			if err != nil {
+				return err
+			}
+			if err := unm.Unmarshal(buf, resp); err != nil {
+				return err
+			}
+
+			return nil
+		}, opts...)
+		if e != nil {
+			return nil, "", e
+		}
+		it.Response = resp
+		return resp.GetSkillRevisions(), resp.GetNextPageToken(), nil
+	}
+
+	fetch := func(pageSize int, pageToken string) (string, error) {
+		items, nextPageToken, err := it.InternalFetch(pageSize, pageToken)
+		if err != nil {
+			return "", err
+		}
+		it.items = append(it.items, items...)
+		return nextPageToken, nil
+	}
+
+	it.pageInfo, it.nextFunc = iterator.NewPageInfo(fetch, it.bufLen, it.takeBuf)
+	it.pageInfo.MaxSize = int(req.GetPageSize())
+	it.pageInfo.Token = req.GetPageToken()
+
+	return it
+}
+
+// GetPublisher fetches details of a specific Publisher.
+func (c *restClient) GetPublisher(ctx context.Context, req *agentregistrypb.GetPublisherRequest, opts ...gax.CallOption) (*agentregistrypb.Publisher, error) {
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentregistry.v1.AgentRegistry/GetPublisher")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/publishers/*}")
+	}
+	opts = append((*c.CallOptions).GetPublisher[0:len((*c.CallOptions).GetPublisher):len((*c.CallOptions).GetPublisher)], opts...)
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &agentregistrypb.Publisher{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("GET", baseUrl.String(), nil)
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "GetPublisher")
+		if err != nil {
+			return err
+		}
+
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+	return resp, nil
+}
+
+// ListPublishers lists all Publishers in a location.
+func (c *restClient) ListPublishers(ctx context.Context, req *agentregistrypb.ListPublishersRequest, opts ...gax.CallOption) *PublisherIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentregistry.v1.AgentRegistry/ListPublishers")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/publishers")
+	}
+	opts = append((*c.CallOptions).ListPublishers[0:len((*c.CallOptions).ListPublishers):len((*c.CallOptions).ListPublishers)], opts...)
+	it := &PublisherIterator{}
+	req = proto.CloneOf(req)
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	it.InternalFetch = func(pageSize int, pageToken string) ([]*agentregistrypb.Publisher, string, error) {
+		resp := &agentregistrypb.ListPublishersResponse{}
+		if pageToken != "" {
+			req.PageToken = pageToken
+		}
+		if pageSize > math.MaxInt32 {
+			req.PageSize = math.MaxInt32
+		} else if pageSize != 0 {
+			req.PageSize = int32(pageSize)
+		}
+		baseUrl, err := url.Parse(c.endpoint)
+		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
+		baseUrl.Path += fmt.Sprintf("/v1/%v/publishers", req.GetParent())
+
+		params := url.Values{}
+		params.Add("$alt", "json;enum-encoding=int")
+		if req.GetPageSize() != 0 {
+			params.Add("pageSize", fmt.Sprintf("%v", req.GetPageSize()))
+		}
+		if req.GetPageToken() != "" {
+			params.Add("pageToken", fmt.Sprintf("%v", req.GetPageToken()))
+		}
+
+		baseUrl.RawQuery = params.Encode()
+
+		// Build HTTP headers from client and context metadata.
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
+		headers := gax.BuildHeaders(ctx, hds...)
+		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+			if settings.Path != "" {
+				baseUrl.Path = settings.Path
+			}
+			httpReq, err := http.NewRequest("GET", baseUrl.String(), nil)
+			if err != nil {
+				return err
+			}
+			httpReq = httpReq.WithContext(ctx)
+			httpReq.Header = headers
+
+			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListPublishers")
+			if err != nil {
+				return err
+			}
+			if err := unm.Unmarshal(buf, resp); err != nil {
+				return err
+			}
+
+			return nil
+		}, opts...)
+		if e != nil {
+			return nil, "", e
+		}
+		it.Response = resp
+		return resp.GetPublishers(), resp.GetNextPageToken(), nil
+	}
+
+	fetch := func(pageSize int, pageToken string) (string, error) {
+		items, nextPageToken, err := it.InternalFetch(pageSize, pageToken)
+		if err != nil {
+			return "", err
+		}
+		it.items = append(it.items, items...)
+		return nextPageToken, nil
+	}
+
+	it.pageInfo, it.nextFunc = iterator.NewPageInfo(fetch, it.bufLen, it.takeBuf)
+	it.pageInfo.MaxSize = int(req.GetPageSize())
+	it.pageInfo.Token = req.GetPageToken()
+
+	return it
+}
+
+// GetAiApplication gets details of a single AI Application.
+func (c *restClient) GetAiApplication(ctx context.Context, req *agentregistrypb.GetAiApplicationRequest, opts ...gax.CallOption) (*agentregistrypb.AiApplication, error) {
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentregistry.v1.AgentRegistry/GetAiApplication")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/aiApplications/*}")
+	}
+	opts = append((*c.CallOptions).GetAiApplication[0:len((*c.CallOptions).GetAiApplication):len((*c.CallOptions).GetAiApplication)], opts...)
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &agentregistrypb.AiApplication{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("GET", baseUrl.String(), nil)
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "GetAiApplication")
+		if err != nil {
+			return err
+		}
+
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+	return resp, nil
+}
+
+// ListAiApplications lists AI Applications in a given project and location.
+func (c *restClient) ListAiApplications(ctx context.Context, req *agentregistrypb.ListAiApplicationsRequest, opts ...gax.CallOption) *AiApplicationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentregistry.v1.AgentRegistry/ListAiApplications")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/aiApplications")
+	}
+	opts = append((*c.CallOptions).ListAiApplications[0:len((*c.CallOptions).ListAiApplications):len((*c.CallOptions).ListAiApplications)], opts...)
+	it := &AiApplicationIterator{}
+	req = proto.CloneOf(req)
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	it.InternalFetch = func(pageSize int, pageToken string) ([]*agentregistrypb.AiApplication, string, error) {
+		resp := &agentregistrypb.ListAiApplicationsResponse{}
+		if pageToken != "" {
+			req.PageToken = pageToken
+		}
+		if pageSize > math.MaxInt32 {
+			req.PageSize = math.MaxInt32
+		} else if pageSize != 0 {
+			req.PageSize = int32(pageSize)
+		}
+		baseUrl, err := url.Parse(c.endpoint)
+		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
+		baseUrl.Path += fmt.Sprintf("/v1/%v/aiApplications", req.GetParent())
+
+		params := url.Values{}
+		params.Add("$alt", "json;enum-encoding=int")
+		if req.GetFilter() != "" {
+			params.Add("filter", fmt.Sprintf("%v", req.GetFilter()))
+		}
+		if req.GetOrderBy() != "" {
+			params.Add("orderBy", fmt.Sprintf("%v", req.GetOrderBy()))
+		}
+		if req.GetPageSize() != 0 {
+			params.Add("pageSize", fmt.Sprintf("%v", req.GetPageSize()))
+		}
+		if req.GetPageToken() != "" {
+			params.Add("pageToken", fmt.Sprintf("%v", req.GetPageToken()))
+		}
+
+		baseUrl.RawQuery = params.Encode()
+
+		// Build HTTP headers from client and context metadata.
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
+		headers := gax.BuildHeaders(ctx, hds...)
+		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+			if settings.Path != "" {
+				baseUrl.Path = settings.Path
+			}
+			httpReq, err := http.NewRequest("GET", baseUrl.String(), nil)
+			if err != nil {
+				return err
+			}
+			httpReq = httpReq.WithContext(ctx)
+			httpReq.Header = headers
+
+			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListAiApplications")
+			if err != nil {
+				return err
+			}
+			if err := unm.Unmarshal(buf, resp); err != nil {
+				return err
+			}
+
+			return nil
+		}, opts...)
+		if e != nil {
+			return nil, "", e
+		}
+		it.Response = resp
+		return resp.GetAiApplications(), resp.GetNextPageToken(), nil
+	}
+
+	fetch := func(pageSize int, pageToken string) (string, error) {
+		items, nextPageToken, err := it.InternalFetch(pageSize, pageToken)
+		if err != nil {
+			return "", err
+		}
+		it.items = append(it.items, items...)
+		return nextPageToken, nil
+	}
+
+	it.pageInfo, it.nextFunc = iterator.NewPageInfo(fetch, it.bufLen, it.takeBuf)
+	it.pageInfo.MaxSize = int(req.GetPageSize())
+	it.pageInfo.Token = req.GetPageToken()
+
+	return it
+}
+
+// GetAiApplicationAgent gets details of a single Agent under an AI Application.
+func (c *restClient) GetAiApplicationAgent(ctx context.Context, req *agentregistrypb.GetAiApplicationAgentRequest, opts ...gax.CallOption) (*agentregistrypb.Agent, error) {
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentregistry.v1.AgentRegistry/GetAiApplicationAgent")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/aiApplications/*/agents/*}")
+	}
+	opts = append((*c.CallOptions).GetAiApplicationAgent[0:len((*c.CallOptions).GetAiApplicationAgent):len((*c.CallOptions).GetAiApplicationAgent)], opts...)
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &agentregistrypb.Agent{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("GET", baseUrl.String(), nil)
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "GetAiApplicationAgent")
+		if err != nil {
+			return err
+		}
+
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+	return resp, nil
+}
+
+// ListAiApplicationAgents lists Agents under an AI Application.
+func (c *restClient) ListAiApplicationAgents(ctx context.Context, req *agentregistrypb.ListAiApplicationAgentsRequest, opts ...gax.CallOption) *AgentIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentregistry.v1.AgentRegistry/ListAiApplicationAgents")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/aiApplications/*}/agents")
+	}
+	opts = append((*c.CallOptions).ListAiApplicationAgents[0:len((*c.CallOptions).ListAiApplicationAgents):len((*c.CallOptions).ListAiApplicationAgents)], opts...)
+	it := &AgentIterator{}
+	req = proto.CloneOf(req)
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	it.InternalFetch = func(pageSize int, pageToken string) ([]*agentregistrypb.Agent, string, error) {
+		resp := &agentregistrypb.ListAiApplicationAgentsResponse{}
+		if pageToken != "" {
+			req.PageToken = pageToken
+		}
+		if pageSize > math.MaxInt32 {
+			req.PageSize = math.MaxInt32
+		} else if pageSize != 0 {
+			req.PageSize = int32(pageSize)
+		}
+		baseUrl, err := url.Parse(c.endpoint)
+		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
+		baseUrl.Path += fmt.Sprintf("/v1/%v/agents", req.GetParent())
+
+		params := url.Values{}
+		params.Add("$alt", "json;enum-encoding=int")
+		if req.GetPageSize() != 0 {
+			params.Add("pageSize", fmt.Sprintf("%v", req.GetPageSize()))
+		}
+		if req.GetPageToken() != "" {
+			params.Add("pageToken", fmt.Sprintf("%v", req.GetPageToken()))
+		}
+
+		baseUrl.RawQuery = params.Encode()
+
+		// Build HTTP headers from client and context metadata.
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
+		headers := gax.BuildHeaders(ctx, hds...)
+		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+			if settings.Path != "" {
+				baseUrl.Path = settings.Path
+			}
+			httpReq, err := http.NewRequest("GET", baseUrl.String(), nil)
+			if err != nil {
+				return err
+			}
+			httpReq = httpReq.WithContext(ctx)
+			httpReq.Header = headers
+
+			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListAiApplicationAgents")
+			if err != nil {
+				return err
+			}
+			if err := unm.Unmarshal(buf, resp); err != nil {
+				return err
+			}
+
+			return nil
+		}, opts...)
+		if e != nil {
+			return nil, "", e
+		}
+		it.Response = resp
+		return resp.GetAgents(), resp.GetNextPageToken(), nil
+	}
+
+	fetch := func(pageSize int, pageToken string) (string, error) {
+		items, nextPageToken, err := it.InternalFetch(pageSize, pageToken)
+		if err != nil {
+			return "", err
+		}
+		it.items = append(it.items, items...)
+		return nextPageToken, nil
+	}
+
+	it.pageInfo, it.nextFunc = iterator.NewPageInfo(fetch, it.bufLen, it.takeBuf)
+	it.pageInfo.MaxSize = int(req.GetPageSize())
+	it.pageInfo.Token = req.GetPageToken()
+
+	return it
+}
+
+// GetAiApplicationMcpServer gets details of a single McpServer under an AI Application.
+func (c *restClient) GetAiApplicationMcpServer(ctx context.Context, req *agentregistrypb.GetAiApplicationMcpServerRequest, opts ...gax.CallOption) (*agentregistrypb.McpServer, error) {
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentregistry.v1.AgentRegistry/GetAiApplicationMcpServer")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/aiApplications/*/mcpServers/*}")
+	}
+	opts = append((*c.CallOptions).GetAiApplicationMcpServer[0:len((*c.CallOptions).GetAiApplicationMcpServer):len((*c.CallOptions).GetAiApplicationMcpServer)], opts...)
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &agentregistrypb.McpServer{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("GET", baseUrl.String(), nil)
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "GetAiApplicationMcpServer")
+		if err != nil {
+			return err
+		}
+
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+	return resp, nil
+}
+
+// ListAiApplicationMcpServers lists McpServers under an AI Application.
+func (c *restClient) ListAiApplicationMcpServers(ctx context.Context, req *agentregistrypb.ListAiApplicationMcpServersRequest, opts ...gax.CallOption) *McpServerIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentregistry.v1.AgentRegistry/ListAiApplicationMcpServers")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/aiApplications/*}/mcpServers")
+	}
+	opts = append((*c.CallOptions).ListAiApplicationMcpServers[0:len((*c.CallOptions).ListAiApplicationMcpServers):len((*c.CallOptions).ListAiApplicationMcpServers)], opts...)
+	it := &McpServerIterator{}
+	req = proto.CloneOf(req)
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	it.InternalFetch = func(pageSize int, pageToken string) ([]*agentregistrypb.McpServer, string, error) {
+		resp := &agentregistrypb.ListAiApplicationMcpServersResponse{}
+		if pageToken != "" {
+			req.PageToken = pageToken
+		}
+		if pageSize > math.MaxInt32 {
+			req.PageSize = math.MaxInt32
+		} else if pageSize != 0 {
+			req.PageSize = int32(pageSize)
+		}
+		baseUrl, err := url.Parse(c.endpoint)
+		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
+		baseUrl.Path += fmt.Sprintf("/v1/%v/mcpServers", req.GetParent())
+
+		params := url.Values{}
+		params.Add("$alt", "json;enum-encoding=int")
+		if req.GetPageSize() != 0 {
+			params.Add("pageSize", fmt.Sprintf("%v", req.GetPageSize()))
+		}
+		if req.GetPageToken() != "" {
+			params.Add("pageToken", fmt.Sprintf("%v", req.GetPageToken()))
+		}
+
+		baseUrl.RawQuery = params.Encode()
+
+		// Build HTTP headers from client and context metadata.
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
+		headers := gax.BuildHeaders(ctx, hds...)
+		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+			if settings.Path != "" {
+				baseUrl.Path = settings.Path
+			}
+			httpReq, err := http.NewRequest("GET", baseUrl.String(), nil)
+			if err != nil {
+				return err
+			}
+			httpReq = httpReq.WithContext(ctx)
+			httpReq.Header = headers
+
+			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListAiApplicationMcpServers")
+			if err != nil {
+				return err
+			}
+			if err := unm.Unmarshal(buf, resp); err != nil {
+				return err
+			}
+
+			return nil
+		}, opts...)
+		if e != nil {
+			return nil, "", e
+		}
+		it.Response = resp
+		return resp.GetMcpServers(), resp.GetNextPageToken(), nil
+	}
+
+	fetch := func(pageSize int, pageToken string) (string, error) {
+		items, nextPageToken, err := it.InternalFetch(pageSize, pageToken)
+		if err != nil {
+			return "", err
+		}
+		it.items = append(it.items, items...)
+		return nextPageToken, nil
+	}
+
+	it.pageInfo, it.nextFunc = iterator.NewPageInfo(fetch, it.bufLen, it.takeBuf)
+	it.pageInfo.MaxSize = int(req.GetPageSize())
+	it.pageInfo.Token = req.GetPageToken()
+
+	return it
+}
+
+// GetFinding gets details of a single Finding.
+func (c *restClient) GetFinding(ctx context.Context, req *agentregistrypb.GetFindingRequest, opts ...gax.CallOption) (*agentregistrypb.Finding, error) {
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentregistry.v1.AgentRegistry/GetFinding")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/findings/*}")
+	}
+	opts = append((*c.CallOptions).GetFinding[0:len((*c.CallOptions).GetFinding):len((*c.CallOptions).GetFinding)], opts...)
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &agentregistrypb.Finding{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("GET", baseUrl.String(), nil)
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "GetFinding")
+		if err != nil {
+			return err
+		}
+
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+	return resp, nil
+}
+
+// ListFindings lists Findings in a given project and location.
+func (c *restClient) ListFindings(ctx context.Context, req *agentregistrypb.ListFindingsRequest, opts ...gax.CallOption) *FindingIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentregistry.v1.AgentRegistry/ListFindings")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/findings")
+	}
+	opts = append((*c.CallOptions).ListFindings[0:len((*c.CallOptions).ListFindings):len((*c.CallOptions).ListFindings)], opts...)
+	it := &FindingIterator{}
+	req = proto.CloneOf(req)
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	it.InternalFetch = func(pageSize int, pageToken string) ([]*agentregistrypb.Finding, string, error) {
+		resp := &agentregistrypb.ListFindingsResponse{}
+		if pageToken != "" {
+			req.PageToken = pageToken
+		}
+		if pageSize > math.MaxInt32 {
+			req.PageSize = math.MaxInt32
+		} else if pageSize != 0 {
+			req.PageSize = int32(pageSize)
+		}
+		baseUrl, err := url.Parse(c.endpoint)
+		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
+		baseUrl.Path += fmt.Sprintf("/v1/%v/findings", req.GetParent())
+
+		params := url.Values{}
+		params.Add("$alt", "json;enum-encoding=int")
+		if req.GetFilter() != "" {
+			params.Add("filter", fmt.Sprintf("%v", req.GetFilter()))
+		}
+		if req.GetOrderBy() != "" {
+			params.Add("orderBy", fmt.Sprintf("%v", req.GetOrderBy()))
+		}
+		if req.GetPageSize() != 0 {
+			params.Add("pageSize", fmt.Sprintf("%v", req.GetPageSize()))
+		}
+		if req.GetPageToken() != "" {
+			params.Add("pageToken", fmt.Sprintf("%v", req.GetPageToken()))
+		}
+
+		baseUrl.RawQuery = params.Encode()
+
+		// Build HTTP headers from client and context metadata.
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
+		headers := gax.BuildHeaders(ctx, hds...)
+		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+			if settings.Path != "" {
+				baseUrl.Path = settings.Path
+			}
+			httpReq, err := http.NewRequest("GET", baseUrl.String(), nil)
+			if err != nil {
+				return err
+			}
+			httpReq = httpReq.WithContext(ctx)
+			httpReq.Header = headers
+
+			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListFindings")
+			if err != nil {
+				return err
+			}
+			if err := unm.Unmarshal(buf, resp); err != nil {
+				return err
+			}
+
+			return nil
+		}, opts...)
+		if e != nil {
+			return nil, "", e
+		}
+		it.Response = resp
+		return resp.GetFindings(), resp.GetNextPageToken(), nil
+	}
+
+	fetch := func(pageSize int, pageToken string) (string, error) {
+		items, nextPageToken, err := it.InternalFetch(pageSize, pageToken)
+		if err != nil {
+			return "", err
+		}
+		it.items = append(it.items, items...)
+		return nextPageToken, nil
+	}
+
+	it.pageInfo, it.nextFunc = iterator.NewPageInfo(fetch, it.bufLen, it.takeBuf)
+	it.pageInfo.MaxSize = int(req.GetPageSize())
+	it.pageInfo.Token = req.GetPageToken()
+
+	return it
+}
+
+// GetAiApplicationEndpoint gets details of a single Endpoint under an AI Application.
+func (c *restClient) GetAiApplicationEndpoint(ctx context.Context, req *agentregistrypb.GetAiApplicationEndpointRequest, opts ...gax.CallOption) (*agentregistrypb.Endpoint, error) {
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentregistry.v1.AgentRegistry/GetAiApplicationEndpoint")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/aiApplications/*/endpoints/*}")
+	}
+	opts = append((*c.CallOptions).GetAiApplicationEndpoint[0:len((*c.CallOptions).GetAiApplicationEndpoint):len((*c.CallOptions).GetAiApplicationEndpoint)], opts...)
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &agentregistrypb.Endpoint{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("GET", baseUrl.String(), nil)
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "GetAiApplicationEndpoint")
+		if err != nil {
+			return err
+		}
+
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+	return resp, nil
+}
+
+// ListAiApplicationEndpoints lists Endpoints under an AI Application.
+func (c *restClient) ListAiApplicationEndpoints(ctx context.Context, req *agentregistrypb.ListAiApplicationEndpointsRequest, opts ...gax.CallOption) *EndpointIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentregistry.v1.AgentRegistry/ListAiApplicationEndpoints")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/aiApplications/*}/endpoints")
+	}
+	opts = append((*c.CallOptions).ListAiApplicationEndpoints[0:len((*c.CallOptions).ListAiApplicationEndpoints):len((*c.CallOptions).ListAiApplicationEndpoints)], opts...)
+	it := &EndpointIterator{}
+	req = proto.CloneOf(req)
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	it.InternalFetch = func(pageSize int, pageToken string) ([]*agentregistrypb.Endpoint, string, error) {
+		resp := &agentregistrypb.ListAiApplicationEndpointsResponse{}
+		if pageToken != "" {
+			req.PageToken = pageToken
+		}
+		if pageSize > math.MaxInt32 {
+			req.PageSize = math.MaxInt32
+		} else if pageSize != 0 {
+			req.PageSize = int32(pageSize)
+		}
+		baseUrl, err := url.Parse(c.endpoint)
+		if err != nil {
+			return nil, "", err
+		}
+		if err = gax.ValidatePathExpressions(
+			req.GetParent(),
+		); err != nil {
+			return nil, "", err
+		}
+		baseUrl.Path += fmt.Sprintf("/v1/%v/endpoints", req.GetParent())
+
+		params := url.Values{}
+		params.Add("$alt", "json;enum-encoding=int")
+		if req.GetPageSize() != 0 {
+			params.Add("pageSize", fmt.Sprintf("%v", req.GetPageSize()))
+		}
+		if req.GetPageToken() != "" {
+			params.Add("pageToken", fmt.Sprintf("%v", req.GetPageToken()))
+		}
+
+		baseUrl.RawQuery = params.Encode()
+
+		// Build HTTP headers from client and context metadata.
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
+		headers := gax.BuildHeaders(ctx, hds...)
+		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+			if settings.Path != "" {
+				baseUrl.Path = settings.Path
+			}
+			httpReq, err := http.NewRequest("GET", baseUrl.String(), nil)
+			if err != nil {
+				return err
+			}
+			httpReq = httpReq.WithContext(ctx)
+			httpReq.Header = headers
+
+			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListAiApplicationEndpoints")
+			if err != nil {
+				return err
+			}
+			if err := unm.Unmarshal(buf, resp); err != nil {
+				return err
+			}
+
+			return nil
+		}, opts...)
+		if e != nil {
+			return nil, "", e
+		}
+		it.Response = resp
+		return resp.GetEndpoints(), resp.GetNextPageToken(), nil
+	}
+
+	fetch := func(pageSize int, pageToken string) (string, error) {
+		items, nextPageToken, err := it.InternalFetch(pageSize, pageToken)
+		if err != nil {
+			return "", err
+		}
+		it.items = append(it.items, items...)
+		return nextPageToken, nil
+	}
+
+	it.pageInfo, it.nextFunc = iterator.NewPageInfo(fetch, it.bufLen, it.takeBuf)
+	it.pageInfo.MaxSize = int(req.GetPageSize())
+	it.pageInfo.Token = req.GetPageToken()
+
+	return it
+}
+
+// GetSkillEncryptionSpec =========================================================================
+//
+// Skill Encryption Spec Service MethodsGets the customer-managed encryption key (CMEK) configuration for Skills in
+// a specific project and location.
+func (c *restClient) GetSkillEncryptionSpec(ctx context.Context, req *agentregistrypb.GetSkillEncryptionSpecRequest, opts ...gax.CallOption) (*agentregistrypb.SkillEncryptionSpec, error) {
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetName(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetName())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentregistry.v1.AgentRegistry/GetSkillEncryptionSpec")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/skillEncryptionSpec}")
+	}
+	opts = append((*c.CallOptions).GetSkillEncryptionSpec[0:len((*c.CallOptions).GetSkillEncryptionSpec):len((*c.CallOptions).GetSkillEncryptionSpec)], opts...)
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &agentregistrypb.SkillEncryptionSpec{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("GET", baseUrl.String(), nil)
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "GetSkillEncryptionSpec")
+		if err != nil {
+			return err
+		}
+
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+	return resp, nil
+}
+
+// UpdateSkillEncryptionSpec updates the customer-managed encryption key (CMEK) configuration for Skills
+// in a specific project and location.
+//
+// This method is only allowed when no Skills exist in the target project and
+// location. If any Skill already exists in the location, the request fails
+// with FAILED_PRECONDITION.
+func (c *restClient) UpdateSkillEncryptionSpec(ctx context.Context, req *agentregistrypb.UpdateSkillEncryptionSpecRequest, opts ...gax.CallOption) (*UpdateSkillEncryptionSpecOperation, error) {
+	m := protojson.MarshalOptions{AllowPartial: true, UseEnumNumbers: true}
+	body := req.GetSkillEncryptionSpec()
+	jsonReq, err := m.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+
+	baseUrl, err := url.Parse(c.endpoint)
+	if err != nil {
+		return nil, err
+	}
+	if err = gax.ValidatePathExpressions(
+		req.GetSkillEncryptionSpec().GetName(),
+	); err != nil {
+		return nil, err
+	}
+	baseUrl.Path += fmt.Sprintf("/v1/%v", req.GetSkillEncryptionSpec().GetName())
+
+	params := url.Values{}
+	params.Add("$alt", "json;enum-encoding=int")
+	if req.GetUpdateMask() != nil {
+		field, err := protojson.Marshal(req.GetUpdateMask())
+		if err != nil {
+			return nil, err
+		}
+		params.Add("updateMask", string(field[1:len(field)-1]))
+	}
+
+	baseUrl.RawQuery = params.Encode()
+
+	// Build HTTP headers from client and context metadata.
+	hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "skill_encryption_spec.name", url.QueryEscape(req.GetSkillEncryptionSpec().GetName()))}
+
+	hds = append(c.xGoogHeaders, hds...)
+	hds = append(hds, "Content-Type", "application/json")
+	headers := gax.BuildHeaders(ctx, hds...)
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.agentregistry.v1.AgentRegistry/UpdateSkillEncryptionSpec")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{skill_encryption_spec.name=projects/*/locations/*/skillEncryptionSpec}")
+	}
+	opts = append((*c.CallOptions).UpdateSkillEncryptionSpec[0:len((*c.CallOptions).UpdateSkillEncryptionSpec):len((*c.CallOptions).UpdateSkillEncryptionSpec)], opts...)
+	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
+	resp := &longrunningpb.Operation{}
+	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
+		if settings.Path != "" {
+			baseUrl.Path = settings.Path
+		}
+		httpReq, err := http.NewRequest("PATCH", baseUrl.String(), bytes.NewReader(jsonReq))
+		if err != nil {
+			return err
+		}
+		httpReq = httpReq.WithContext(ctx)
+		httpReq.Header = headers
+
+		buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, jsonReq, "UpdateSkillEncryptionSpec")
+		if err != nil {
+			return err
+		}
+		if err := unm.Unmarshal(buf, resp); err != nil {
+			return err
+		}
+
+		return nil
+	}, opts...)
+	if e != nil {
+		return nil, e
+	}
+
+	override := fmt.Sprintf("/v1/%s", resp.GetName())
+	lro := longrunning.InternalNewOperationWithMetadata(*c.LROClient, resp, "*agentregistry.UpdateSkillEncryptionSpecOperation")
+	if gax.IsFeatureEnabled("TRACING") {
+		lro.SetParentSpanContext(trace.SpanContextFromContext(ctx))
+	}
+	return &UpdateSkillEncryptionSpecOperation{
+		lro:      lro,
+		pollPath: override,
+	}, nil
 }
 
 // GetLocation gets information about a location.
@@ -3495,6 +7046,11 @@ func (c *restClient) GetLocation(ctx context.Context, req *locationpb.GetLocatio
 // incorporated into the request path based on the specific service
 // implementation and version.
 func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.location.Locations/ListLocations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*}/locations")
+	}
+	opts = append((*c.CallOptions).ListLocations[0:len((*c.CallOptions).ListLocations):len((*c.CallOptions).ListLocations)], opts...)
 	it := &LocationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3534,7 +7090,10 @@ func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLoca
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3544,6 +7103,7 @@ func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLoca
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListLocations")
@@ -3613,6 +7173,7 @@ func (c *restClient) CancelOperation(ctx context.Context, req *longrunningpb.Can
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/CancelOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/operations/*}:cancel")
 	}
+	opts = append((*c.CallOptions).CancelOperation[0:len((*c.CallOptions).CancelOperation):len((*c.CallOptions).CancelOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -3657,6 +7218,7 @@ func (c *restClient) DeleteOperation(ctx context.Context, req *longrunningpb.Del
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/DeleteOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/operations/*}")
 	}
+	opts = append((*c.CallOptions).DeleteOperation[0:len((*c.CallOptions).DeleteOperation):len((*c.CallOptions).DeleteOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -3734,6 +7296,11 @@ func (c *restClient) GetOperation(ctx context.Context, req *longrunningpb.GetOpe
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*}/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3776,7 +7343,10 @@ func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.List
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3786,6 +7356,7 @@ func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.List
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")
@@ -3857,6 +7428,42 @@ func (c *restClient) CreateServiceOperation(name string) *CreateServiceOperation
 	}
 }
 
+// CreateSkillOperation returns a new CreateSkillOperation from a given name.
+// The name must be that of a previously created CreateSkillOperation, possibly from a different process.
+func (c *gRPCClient) CreateSkillOperation(name string) *CreateSkillOperation {
+	return &CreateSkillOperation{
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*agentregistry.CreateSkillOperation"),
+	}
+}
+
+// CreateSkillOperation returns a new CreateSkillOperation from a given name.
+// The name must be that of a previously created CreateSkillOperation, possibly from a different process.
+func (c *restClient) CreateSkillOperation(name string) *CreateSkillOperation {
+	override := fmt.Sprintf("/v1/%s", name)
+	return &CreateSkillOperation{
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*agentregistry.CreateSkillOperation"),
+		pollPath: override,
+	}
+}
+
+// CreateSkillRevisionOperation returns a new CreateSkillRevisionOperation from a given name.
+// The name must be that of a previously created CreateSkillRevisionOperation, possibly from a different process.
+func (c *gRPCClient) CreateSkillRevisionOperation(name string) *CreateSkillRevisionOperation {
+	return &CreateSkillRevisionOperation{
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*agentregistry.CreateSkillRevisionOperation"),
+	}
+}
+
+// CreateSkillRevisionOperation returns a new CreateSkillRevisionOperation from a given name.
+// The name must be that of a previously created CreateSkillRevisionOperation, possibly from a different process.
+func (c *restClient) CreateSkillRevisionOperation(name string) *CreateSkillRevisionOperation {
+	override := fmt.Sprintf("/v1/%s", name)
+	return &CreateSkillRevisionOperation{
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*agentregistry.CreateSkillRevisionOperation"),
+		pollPath: override,
+	}
+}
+
 // DeleteBindingOperation returns a new DeleteBindingOperation from a given name.
 // The name must be that of a previously created DeleteBindingOperation, possibly from a different process.
 func (c *gRPCClient) DeleteBindingOperation(name string) *DeleteBindingOperation {
@@ -3893,6 +7500,42 @@ func (c *restClient) DeleteServiceOperation(name string) *DeleteServiceOperation
 	}
 }
 
+// DeleteSkillOperation returns a new DeleteSkillOperation from a given name.
+// The name must be that of a previously created DeleteSkillOperation, possibly from a different process.
+func (c *gRPCClient) DeleteSkillOperation(name string) *DeleteSkillOperation {
+	return &DeleteSkillOperation{
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*agentregistry.DeleteSkillOperation"),
+	}
+}
+
+// DeleteSkillOperation returns a new DeleteSkillOperation from a given name.
+// The name must be that of a previously created DeleteSkillOperation, possibly from a different process.
+func (c *restClient) DeleteSkillOperation(name string) *DeleteSkillOperation {
+	override := fmt.Sprintf("/v1/%s", name)
+	return &DeleteSkillOperation{
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*agentregistry.DeleteSkillOperation"),
+		pollPath: override,
+	}
+}
+
+// DeleteSkillRevisionOperation returns a new DeleteSkillRevisionOperation from a given name.
+// The name must be that of a previously created DeleteSkillRevisionOperation, possibly from a different process.
+func (c *gRPCClient) DeleteSkillRevisionOperation(name string) *DeleteSkillRevisionOperation {
+	return &DeleteSkillRevisionOperation{
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*agentregistry.DeleteSkillRevisionOperation"),
+	}
+}
+
+// DeleteSkillRevisionOperation returns a new DeleteSkillRevisionOperation from a given name.
+// The name must be that of a previously created DeleteSkillRevisionOperation, possibly from a different process.
+func (c *restClient) DeleteSkillRevisionOperation(name string) *DeleteSkillRevisionOperation {
+	override := fmt.Sprintf("/v1/%s", name)
+	return &DeleteSkillRevisionOperation{
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*agentregistry.DeleteSkillRevisionOperation"),
+		pollPath: override,
+	}
+}
+
 // UpdateBindingOperation returns a new UpdateBindingOperation from a given name.
 // The name must be that of a previously created UpdateBindingOperation, possibly from a different process.
 func (c *gRPCClient) UpdateBindingOperation(name string) *UpdateBindingOperation {
@@ -3925,6 +7568,42 @@ func (c *restClient) UpdateServiceOperation(name string) *UpdateServiceOperation
 	override := fmt.Sprintf("/v1/%s", name)
 	return &UpdateServiceOperation{
 		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*agentregistry.UpdateServiceOperation"),
+		pollPath: override,
+	}
+}
+
+// UpdateSkillOperation returns a new UpdateSkillOperation from a given name.
+// The name must be that of a previously created UpdateSkillOperation, possibly from a different process.
+func (c *gRPCClient) UpdateSkillOperation(name string) *UpdateSkillOperation {
+	return &UpdateSkillOperation{
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*agentregistry.UpdateSkillOperation"),
+	}
+}
+
+// UpdateSkillOperation returns a new UpdateSkillOperation from a given name.
+// The name must be that of a previously created UpdateSkillOperation, possibly from a different process.
+func (c *restClient) UpdateSkillOperation(name string) *UpdateSkillOperation {
+	override := fmt.Sprintf("/v1/%s", name)
+	return &UpdateSkillOperation{
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*agentregistry.UpdateSkillOperation"),
+		pollPath: override,
+	}
+}
+
+// UpdateSkillEncryptionSpecOperation returns a new UpdateSkillEncryptionSpecOperation from a given name.
+// The name must be that of a previously created UpdateSkillEncryptionSpecOperation, possibly from a different process.
+func (c *gRPCClient) UpdateSkillEncryptionSpecOperation(name string) *UpdateSkillEncryptionSpecOperation {
+	return &UpdateSkillEncryptionSpecOperation{
+		lro: longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*agentregistry.UpdateSkillEncryptionSpecOperation"),
+	}
+}
+
+// UpdateSkillEncryptionSpecOperation returns a new UpdateSkillEncryptionSpecOperation from a given name.
+// The name must be that of a previously created UpdateSkillEncryptionSpecOperation, possibly from a different process.
+func (c *restClient) UpdateSkillEncryptionSpecOperation(name string) *UpdateSkillEncryptionSpecOperation {
+	override := fmt.Sprintf("/v1/%s", name)
+	return &UpdateSkillEncryptionSpecOperation{
+		lro:      longrunning.InternalNewOperationWithMetadata(*c.LROClient, &longrunningpb.Operation{Name: name}, "*agentregistry.UpdateSkillEncryptionSpecOperation"),
 		pollPath: override,
 	}
 }

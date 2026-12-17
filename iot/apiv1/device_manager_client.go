@@ -797,11 +797,11 @@ func NewDeviceManagerRESTClient(ctx context.Context, opts ...option.ClientOption
 		return nil, err
 	}
 
-	callOpts := defaultDeviceManagerRESTCallOptions()
+	client := DeviceManagerClient{CallOptions: defaultDeviceManagerRESTCallOptions()}
 	c := &deviceManagerRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -818,25 +818,25 @@ func NewDeviceManagerRESTClient(ctx context.Context, opts ...option.ClientOption
 			}),
 		)
 
-		callOpts.CreateDeviceRegistry = append(callOpts.CreateDeviceRegistry, gax.WithClientMetrics(metrics))
-		callOpts.GetDeviceRegistry = append(callOpts.GetDeviceRegistry, gax.WithClientMetrics(metrics))
-		callOpts.UpdateDeviceRegistry = append(callOpts.UpdateDeviceRegistry, gax.WithClientMetrics(metrics))
-		callOpts.DeleteDeviceRegistry = append(callOpts.DeleteDeviceRegistry, gax.WithClientMetrics(metrics))
-		callOpts.ListDeviceRegistries = append(callOpts.ListDeviceRegistries, gax.WithClientMetrics(metrics))
-		callOpts.CreateDevice = append(callOpts.CreateDevice, gax.WithClientMetrics(metrics))
-		callOpts.GetDevice = append(callOpts.GetDevice, gax.WithClientMetrics(metrics))
-		callOpts.UpdateDevice = append(callOpts.UpdateDevice, gax.WithClientMetrics(metrics))
-		callOpts.DeleteDevice = append(callOpts.DeleteDevice, gax.WithClientMetrics(metrics))
-		callOpts.ListDevices = append(callOpts.ListDevices, gax.WithClientMetrics(metrics))
-		callOpts.ModifyCloudToDeviceConfig = append(callOpts.ModifyCloudToDeviceConfig, gax.WithClientMetrics(metrics))
-		callOpts.ListDeviceConfigVersions = append(callOpts.ListDeviceConfigVersions, gax.WithClientMetrics(metrics))
-		callOpts.ListDeviceStates = append(callOpts.ListDeviceStates, gax.WithClientMetrics(metrics))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientMetrics(metrics))
-		callOpts.SendCommandToDevice = append(callOpts.SendCommandToDevice, gax.WithClientMetrics(metrics))
-		callOpts.BindDeviceToGateway = append(callOpts.BindDeviceToGateway, gax.WithClientMetrics(metrics))
-		callOpts.UnbindDeviceFromGateway = append(callOpts.UnbindDeviceFromGateway, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateDeviceRegistry = append(client.CallOptions.CreateDeviceRegistry, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetDeviceRegistry = append(client.CallOptions.GetDeviceRegistry, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateDeviceRegistry = append(client.CallOptions.UpdateDeviceRegistry, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteDeviceRegistry = append(client.CallOptions.DeleteDeviceRegistry, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListDeviceRegistries = append(client.CallOptions.ListDeviceRegistries, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateDevice = append(client.CallOptions.CreateDevice, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetDevice = append(client.CallOptions.GetDevice, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateDevice = append(client.CallOptions.UpdateDevice, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteDevice = append(client.CallOptions.DeleteDevice, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListDevices = append(client.CallOptions.ListDevices, gax.WithClientMetrics(metrics))
+		client.CallOptions.ModifyCloudToDeviceConfig = append(client.CallOptions.ModifyCloudToDeviceConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListDeviceConfigVersions = append(client.CallOptions.ListDeviceConfigVersions, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListDeviceStates = append(client.CallOptions.ListDeviceStates, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientMetrics(metrics))
+		client.CallOptions.SendCommandToDevice = append(client.CallOptions.SendCommandToDevice, gax.WithClientMetrics(metrics))
+		client.CallOptions.BindDeviceToGateway = append(client.CallOptions.BindDeviceToGateway, gax.WithClientMetrics(metrics))
+		client.CallOptions.UnbindDeviceFromGateway = append(client.CallOptions.UnbindDeviceFromGateway, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -849,25 +849,25 @@ func NewDeviceManagerRESTClient(ctx context.Context, opts ...option.ClientOption
 			}),
 		)
 
-		callOpts.CreateDeviceRegistry = append(callOpts.CreateDeviceRegistry, gax.WithClientTracing(tracing))
-		callOpts.GetDeviceRegistry = append(callOpts.GetDeviceRegistry, gax.WithClientTracing(tracing))
-		callOpts.UpdateDeviceRegistry = append(callOpts.UpdateDeviceRegistry, gax.WithClientTracing(tracing))
-		callOpts.DeleteDeviceRegistry = append(callOpts.DeleteDeviceRegistry, gax.WithClientTracing(tracing))
-		callOpts.ListDeviceRegistries = append(callOpts.ListDeviceRegistries, gax.WithClientTracing(tracing))
-		callOpts.CreateDevice = append(callOpts.CreateDevice, gax.WithClientTracing(tracing))
-		callOpts.GetDevice = append(callOpts.GetDevice, gax.WithClientTracing(tracing))
-		callOpts.UpdateDevice = append(callOpts.UpdateDevice, gax.WithClientTracing(tracing))
-		callOpts.DeleteDevice = append(callOpts.DeleteDevice, gax.WithClientTracing(tracing))
-		callOpts.ListDevices = append(callOpts.ListDevices, gax.WithClientTracing(tracing))
-		callOpts.ModifyCloudToDeviceConfig = append(callOpts.ModifyCloudToDeviceConfig, gax.WithClientTracing(tracing))
-		callOpts.ListDeviceConfigVersions = append(callOpts.ListDeviceConfigVersions, gax.WithClientTracing(tracing))
-		callOpts.ListDeviceStates = append(callOpts.ListDeviceStates, gax.WithClientTracing(tracing))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientTracing(tracing))
-		callOpts.SendCommandToDevice = append(callOpts.SendCommandToDevice, gax.WithClientTracing(tracing))
-		callOpts.BindDeviceToGateway = append(callOpts.BindDeviceToGateway, gax.WithClientTracing(tracing))
-		callOpts.UnbindDeviceFromGateway = append(callOpts.UnbindDeviceFromGateway, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateDeviceRegistry = append(client.CallOptions.CreateDeviceRegistry, gax.WithClientTracing(tracing))
+		client.CallOptions.GetDeviceRegistry = append(client.CallOptions.GetDeviceRegistry, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateDeviceRegistry = append(client.CallOptions.UpdateDeviceRegistry, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteDeviceRegistry = append(client.CallOptions.DeleteDeviceRegistry, gax.WithClientTracing(tracing))
+		client.CallOptions.ListDeviceRegistries = append(client.CallOptions.ListDeviceRegistries, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateDevice = append(client.CallOptions.CreateDevice, gax.WithClientTracing(tracing))
+		client.CallOptions.GetDevice = append(client.CallOptions.GetDevice, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateDevice = append(client.CallOptions.UpdateDevice, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteDevice = append(client.CallOptions.DeleteDevice, gax.WithClientTracing(tracing))
+		client.CallOptions.ListDevices = append(client.CallOptions.ListDevices, gax.WithClientTracing(tracing))
+		client.CallOptions.ModifyCloudToDeviceConfig = append(client.CallOptions.ModifyCloudToDeviceConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.ListDeviceConfigVersions = append(client.CallOptions.ListDeviceConfigVersions, gax.WithClientTracing(tracing))
+		client.CallOptions.ListDeviceStates = append(client.CallOptions.ListDeviceStates, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
+		client.CallOptions.SendCommandToDevice = append(client.CallOptions.SendCommandToDevice, gax.WithClientTracing(tracing))
+		client.CallOptions.BindDeviceToGateway = append(client.CallOptions.BindDeviceToGateway, gax.WithClientTracing(tracing))
+		client.CallOptions.UnbindDeviceFromGateway = append(client.CallOptions.UnbindDeviceFromGateway, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -881,28 +881,29 @@ func NewDeviceManagerRESTClient(ctx context.Context, opts ...option.ClientOption
 			}),
 		)
 
-		callOpts.CreateDeviceRegistry = append(callOpts.CreateDeviceRegistry, gax.WithClientLogging(logging))
-		callOpts.GetDeviceRegistry = append(callOpts.GetDeviceRegistry, gax.WithClientLogging(logging))
-		callOpts.UpdateDeviceRegistry = append(callOpts.UpdateDeviceRegistry, gax.WithClientLogging(logging))
-		callOpts.DeleteDeviceRegistry = append(callOpts.DeleteDeviceRegistry, gax.WithClientLogging(logging))
-		callOpts.ListDeviceRegistries = append(callOpts.ListDeviceRegistries, gax.WithClientLogging(logging))
-		callOpts.CreateDevice = append(callOpts.CreateDevice, gax.WithClientLogging(logging))
-		callOpts.GetDevice = append(callOpts.GetDevice, gax.WithClientLogging(logging))
-		callOpts.UpdateDevice = append(callOpts.UpdateDevice, gax.WithClientLogging(logging))
-		callOpts.DeleteDevice = append(callOpts.DeleteDevice, gax.WithClientLogging(logging))
-		callOpts.ListDevices = append(callOpts.ListDevices, gax.WithClientLogging(logging))
-		callOpts.ModifyCloudToDeviceConfig = append(callOpts.ModifyCloudToDeviceConfig, gax.WithClientLogging(logging))
-		callOpts.ListDeviceConfigVersions = append(callOpts.ListDeviceConfigVersions, gax.WithClientLogging(logging))
-		callOpts.ListDeviceStates = append(callOpts.ListDeviceStates, gax.WithClientLogging(logging))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientLogging(logging))
-		callOpts.SendCommandToDevice = append(callOpts.SendCommandToDevice, gax.WithClientLogging(logging))
-		callOpts.BindDeviceToGateway = append(callOpts.BindDeviceToGateway, gax.WithClientLogging(logging))
-		callOpts.UnbindDeviceFromGateway = append(callOpts.UnbindDeviceFromGateway, gax.WithClientLogging(logging))
+		client.CallOptions.CreateDeviceRegistry = append(client.CallOptions.CreateDeviceRegistry, gax.WithClientLogging(logging))
+		client.CallOptions.GetDeviceRegistry = append(client.CallOptions.GetDeviceRegistry, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateDeviceRegistry = append(client.CallOptions.UpdateDeviceRegistry, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteDeviceRegistry = append(client.CallOptions.DeleteDeviceRegistry, gax.WithClientLogging(logging))
+		client.CallOptions.ListDeviceRegistries = append(client.CallOptions.ListDeviceRegistries, gax.WithClientLogging(logging))
+		client.CallOptions.CreateDevice = append(client.CallOptions.CreateDevice, gax.WithClientLogging(logging))
+		client.CallOptions.GetDevice = append(client.CallOptions.GetDevice, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateDevice = append(client.CallOptions.UpdateDevice, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteDevice = append(client.CallOptions.DeleteDevice, gax.WithClientLogging(logging))
+		client.CallOptions.ListDevices = append(client.CallOptions.ListDevices, gax.WithClientLogging(logging))
+		client.CallOptions.ModifyCloudToDeviceConfig = append(client.CallOptions.ModifyCloudToDeviceConfig, gax.WithClientLogging(logging))
+		client.CallOptions.ListDeviceConfigVersions = append(client.CallOptions.ListDeviceConfigVersions, gax.WithClientLogging(logging))
+		client.CallOptions.ListDeviceStates = append(client.CallOptions.ListDeviceStates, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
+		client.CallOptions.SendCommandToDevice = append(client.CallOptions.SendCommandToDevice, gax.WithClientLogging(logging))
+		client.CallOptions.BindDeviceToGateway = append(client.CallOptions.BindDeviceToGateway, gax.WithClientLogging(logging))
+		client.CallOptions.UnbindDeviceFromGateway = append(client.CallOptions.UnbindDeviceFromGateway, gax.WithClientLogging(logging))
 	}
 
-	return &DeviceManagerClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultDeviceManagerRESTClientOptions() []option.ClientOption {
@@ -1615,6 +1616,7 @@ func (c *deviceManagerRESTClient) DeleteDeviceRegistry(ctx context.Context, req 
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.iot.v1.DeviceManager/DeleteDeviceRegistry")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/registries/*}")
 	}
+	opts = append((*c.CallOptions).DeleteDeviceRegistry[0:len((*c.CallOptions).DeleteDeviceRegistry):len((*c.CallOptions).DeleteDeviceRegistry)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1633,6 +1635,11 @@ func (c *deviceManagerRESTClient) DeleteDeviceRegistry(ctx context.Context, req 
 
 // ListDeviceRegistries lists device registries.
 func (c *deviceManagerRESTClient) ListDeviceRegistries(ctx context.Context, req *iotpb.ListDeviceRegistriesRequest, opts ...gax.CallOption) *DeviceRegistryIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.iot.v1.DeviceManager/ListDeviceRegistries")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/registries")
+	}
+	opts = append((*c.CallOptions).ListDeviceRegistries[0:len((*c.CallOptions).ListDeviceRegistries):len((*c.CallOptions).ListDeviceRegistries)], opts...)
 	it := &DeviceRegistryIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1669,7 +1676,10 @@ func (c *deviceManagerRESTClient) ListDeviceRegistries(ctx context.Context, req 
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1679,6 +1689,7 @@ func (c *deviceManagerRESTClient) ListDeviceRegistries(ctx context.Context, req 
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListDeviceRegistries")
@@ -1947,6 +1958,7 @@ func (c *deviceManagerRESTClient) DeleteDevice(ctx context.Context, req *iotpb.D
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.iot.v1.DeviceManager/DeleteDevice")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/registries/*/devices/*}")
 	}
+	opts = append((*c.CallOptions).DeleteDevice[0:len((*c.CallOptions).DeleteDevice):len((*c.CallOptions).DeleteDevice)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1965,6 +1977,11 @@ func (c *deviceManagerRESTClient) DeleteDevice(ctx context.Context, req *iotpb.D
 
 // ListDevices list devices in a device registry.
 func (c *deviceManagerRESTClient) ListDevices(ctx context.Context, req *iotpb.ListDevicesRequest, opts ...gax.CallOption) *DeviceIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.iot.v1.DeviceManager/ListDevices")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/registries/*}/devices")
+	}
+	opts = append((*c.CallOptions).ListDevices[0:len((*c.CallOptions).ListDevices):len((*c.CallOptions).ListDevices)], opts...)
 	it := &DeviceIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2015,7 +2032,7 @@ func (c *deviceManagerRESTClient) ListDevices(ctx context.Context, req *iotpb.Li
 			params.Add("gatewayListOptions.associationsGatewayId", fmt.Sprintf("%v", req.GetGatewayListOptions().GetAssociationsGatewayId()))
 		}
 		if req.GetGatewayListOptions().GetGatewayType() != 0 {
-			params.Add("gatewayListOptions.gatewayType", fmt.Sprintf("%v", req.GetGatewayListOptions().GetGatewayType()))
+			params.Add("gatewayListOptions.gatewayType", fmt.Sprintf("%v", int32(req.GetGatewayListOptions().GetGatewayType())))
 		}
 		if req.GetPageSize() != 0 {
 			params.Add("pageSize", fmt.Sprintf("%v", req.GetPageSize()))
@@ -2027,7 +2044,10 @@ func (c *deviceManagerRESTClient) ListDevices(ctx context.Context, req *iotpb.Li
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2037,6 +2057,7 @@ func (c *deviceManagerRESTClient) ListDevices(ctx context.Context, req *iotpb.Li
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListDevices")
