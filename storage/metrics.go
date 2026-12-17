@@ -377,7 +377,7 @@ func (m *dualMeter) Float64Counter(name string, opts ...metric.Float64CounterOpt
 	}
 	b, err := m.secondary.Float64Counter(name, opts...)
 	if err != nil {
-		return nil, err
+		return a, nil
 	}
 	return dualFloat64Counter{a: a, b: b}, nil
 }
@@ -389,7 +389,7 @@ func (m *dualMeter) Int64Counter(name string, opts ...metric.Int64CounterOption)
 	}
 	b, err := m.secondary.Int64Counter(name, opts...)
 	if err != nil {
-		return nil, err
+		return a, nil
 	}
 	return dualInt64Counter{a: a, b: b}, nil
 }
@@ -401,7 +401,7 @@ func (m *dualMeter) Int64UpDownCounter(name string, opts ...metric.Int64UpDownCo
 	}
 	b, err := m.secondary.Int64UpDownCounter(name, opts...)
 	if err != nil {
-		return nil, err
+		return a, nil
 	}
 	return dualInt64UpDownCounter{a: a, b: b}, nil
 }
@@ -413,7 +413,7 @@ func (m *dualMeter) Float64Histogram(name string, opts ...metric.Float64Histogra
 	}
 	b, err := m.secondary.Float64Histogram(name, opts...)
 	if err != nil {
-		return nil, err
+		return a, nil
 	}
 	return dualFloat64Histogram{a: a, b: b}, nil
 }
@@ -425,9 +425,65 @@ func (m *dualMeter) Int64Histogram(name string, opts ...metric.Int64HistogramOpt
 	}
 	b, err := m.secondary.Int64Histogram(name, opts...)
 	if err != nil {
-		return nil, err
+		return a, nil
 	}
 	return dualInt64Histogram{a: a, b: b}, nil
+}
+
+func (m *dualMeter) Int64Gauge(name string, opts ...metric.Int64GaugeOption) (metric.Int64Gauge, error) {
+	a, err := m.primary.Int64Gauge(name, opts...)
+	if err != nil {
+		return nil, err
+	}
+	b, err := m.secondary.Int64Gauge(name, opts...)
+	if err != nil {
+		return a, nil
+	}
+	return dualInt64Gauge{a: a, b: b}, nil
+}
+
+func (m *dualMeter) Int64ObservableGauge(name string, opts ...metric.Int64ObservableGaugeOption) (metric.Int64ObservableGauge, error) {
+	a, err := m.primary.Int64ObservableGauge(name, opts...)
+	if err != nil {
+		return nil, err
+	}
+	b, err := m.secondary.Int64ObservableGauge(name, opts...)
+	if err != nil {
+		return a, nil
+	}
+	return dualInt64ObservableGauge{a: a, b: b}, nil
+}
+
+func (m *dualMeter) RegisterCallback(f metric.Callback, instruments ...metric.Observable) (metric.Registration, error) {
+	if len(instruments) == 0 {
+		return m.primary.RegisterCallback(f)
+	}
+	primaryInsts := make([]metric.Observable, 0, len(instruments))
+	secondaryInsts := make([]metric.Observable, 0, len(instruments))
+	for _, inst := range instruments {
+		if d, ok := inst.(dualInt64ObservableGauge); ok {
+			primaryInsts = append(primaryInsts, d.a)
+			secondaryInsts = append(secondaryInsts, d.b)
+		} else {
+			primaryInsts = append(primaryInsts, inst)
+		}
+	}
+	regA, err := m.primary.RegisterCallback(func(ctx context.Context, o metric.Observer) error {
+		return f(ctx, dualObserver{delegate: o, usePrimary: true})
+	}, primaryInsts...)
+	if err != nil {
+		return nil, err
+	}
+	if len(secondaryInsts) == 0 {
+		return regA, nil
+	}
+	regB, err := m.secondary.RegisterCallback(func(ctx context.Context, o metric.Observer) error {
+		return f(ctx, dualObserver{delegate: o, usePrimary: false})
+	}, secondaryInsts...)
+	if err != nil {
+		return regA, nil
+	}
+	return dualRegistration{a: regA, b: regB}, nil
 }
 
 type dualFloat64Counter struct {
@@ -498,6 +554,52 @@ func (h dualInt64Histogram) Record(ctx context.Context, val int64, opts ...metri
 
 func (h dualInt64Histogram) Enabled(ctx context.Context) bool {
 	return h.a.Enabled(ctx) || h.b.Enabled(ctx)
+}
+
+type dualInt64Gauge struct {
+	noop.Int64Gauge
+	a, b metric.Int64Gauge
+}
+
+func (g dualInt64Gauge) Record(ctx context.Context, val int64, opts ...metric.RecordOption) {
+	g.a.Record(ctx, val, opts...)
+	g.b.Record(ctx, val, opts...)
+}
+
+func (g dualInt64Gauge) Enabled(ctx context.Context) bool {
+	return g.a.Enabled(ctx) || g.b.Enabled(ctx)
+}
+
+type dualInt64ObservableGauge struct {
+	noop.Int64ObservableGauge
+	a, b metric.Int64ObservableGauge
+}
+
+type dualObserver struct {
+	noop.Observer
+	delegate   metric.Observer
+	usePrimary bool
+}
+
+func (o dualObserver) ObserveInt64(obsrv metric.Int64Observable, value int64, opts ...metric.ObserveOption) {
+	if d, ok := obsrv.(dualInt64ObservableGauge); ok {
+		if o.usePrimary {
+			o.delegate.ObserveInt64(d.a, value, opts...)
+		} else {
+			o.delegate.ObserveInt64(d.b, value, opts...)
+		}
+		return
+	}
+	o.delegate.ObserveInt64(obsrv, value, opts...)
+}
+
+type dualRegistration struct {
+	noop.Registration
+	a, b metric.Registration
+}
+
+func (r dualRegistration) Unregister() error {
+	return errors.Join(r.a.Unregister(), r.b.Unregister())
 }
 
 // initMetrics initializes clientMetrics with a meter provider and registered exporter.
