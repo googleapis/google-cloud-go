@@ -82,6 +82,14 @@ func TestGetAtPath(t *testing.T) {
 		M    map[string]interface{}
 		Next *S
 	}
+	type EmbedS struct {
+		*S
+		Name string
+	}
+	type DeepEmbedS struct {
+		*EmbedS
+		Tag string
+	}
 
 	const fail = "ERROR" // value for expected error
 
@@ -184,6 +192,36 @@ func TestGetAtPath(t *testing.T) {
 			},
 			fp:   []string{"a", "M", "b", "Next", "X"},
 			want: 17,
+		},
+		{
+			val:  EmbedS{Name: "Alice"},
+			fp:   []string{"Name"},
+			want: "Alice",
+		},
+		{
+			val:  EmbedS{Name: "Alice"},
+			fp:   []string{"X"},
+			want: fail,
+		},
+		{
+			val:  EmbedS{S: &S{X: 42}, Name: "Alice"},
+			fp:   []string{"X"},
+			want: 42,
+		},
+		{
+			val:  DeepEmbedS{Tag: "t"},
+			fp:   []string{"X"},
+			want: fail,
+		},
+		{
+			val:  DeepEmbedS{EmbedS: &EmbedS{Name: "Alice"}, Tag: "t"},
+			fp:   []string{"X"},
+			want: fail,
+		},
+		{
+			val:  DeepEmbedS{EmbedS: &EmbedS{Name: "Alice"}, Tag: "t"},
+			fp:   []string{"Name"},
+			want: "Alice",
 		},
 	} {
 		got, err := getAtPath(reflect.ValueOf(test.val), test.fp)
