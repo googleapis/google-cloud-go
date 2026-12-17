@@ -42,10 +42,32 @@ func tracer() trace.Tracer {
 // startSpan creates a span and a context.Context containing the newly-created span.
 // If the context.Context provided in `ctx` contains a span then the newly-created
 // span will be a child of that span, otherwise it will be a root span.
-func startSpan(ctx context.Context, name string, opts ...trace.SpanStartOption) (context.Context, trace.Span) {
+// The span is created with t, or with the global tracer if t is nil.
+func startSpan(ctx context.Context, t trace.Tracer, name string, opts ...trace.SpanStartOption) (context.Context, trace.Span) {
+	if t == nil {
+		t = tracer()
+	}
 	name = prependPackageName(name)
-	ctx, span := tracer().Start(ctx, name, opts...)
+	ctx, span := t.Start(ctx, name, opts...)
 	return ctx, span
+}
+
+// spanTracer returns the tracer for the spans of a client, or nil if the
+// global tracer should be used.
+func (ot *openTelemetryConfig) spanTracer() trace.Tracer {
+	if ot == nil {
+		return nil
+	}
+	return ot.tracer
+}
+
+// startSpan starts a span with the tracer and the common span start options of
+// a client. The global tracer is used if ot is nil.
+func (ot *openTelemetryConfig) startSpan(ctx context.Context, name string) (context.Context, trace.Span) {
+	if ot == nil {
+		return startSpan(ctx, nil, name)
+	}
+	return startSpan(ctx, ot.tracer, name, ot.commonTraceStartOptions...)
 }
 
 // endSpan retrieves the current span from ctx and completes the span.
