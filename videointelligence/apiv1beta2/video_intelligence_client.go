@@ -352,11 +352,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -373,7 +373,7 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.AnnotateVideo = append(callOpts.AnnotateVideo, gax.WithClientMetrics(metrics))
+		client.CallOptions.AnnotateVideo = append(client.CallOptions.AnnotateVideo, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -386,7 +386,7 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.AnnotateVideo = append(callOpts.AnnotateVideo, gax.WithClientTracing(tracing))
+		client.CallOptions.AnnotateVideo = append(client.CallOptions.AnnotateVideo, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -400,7 +400,7 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.AnnotateVideo = append(callOpts.AnnotateVideo, gax.WithClientLogging(logging))
+		client.CallOptions.AnnotateVideo = append(client.CallOptions.AnnotateVideo, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
@@ -414,7 +414,8 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 	}
 	c.LROClient = &opClient
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRESTClientOptions() []option.ClientOption {
@@ -507,6 +508,7 @@ func (c *restClient) AnnotateVideo(ctx context.Context, req *videointelligencepb
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.videointelligence.v1beta2.VideoIntelligenceService/AnnotateVideo")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta2/videos:annotate")
 	}
+	opts = append((*c.CallOptions).AnnotateVideo[0:len((*c.CallOptions).AnnotateVideo):len((*c.CallOptions).AnnotateVideo)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {

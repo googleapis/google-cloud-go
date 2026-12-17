@@ -348,11 +348,11 @@ func NewTextRESTClient(ctx context.Context, opts ...option.ClientOption) (*TextC
 		return nil, err
 	}
 
-	callOpts := defaultTextRESTCallOptions()
+	client := TextClient{CallOptions: defaultTextRESTCallOptions()}
 	c := &textRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -369,8 +369,8 @@ func NewTextRESTClient(ctx context.Context, opts ...option.ClientOption) (*TextC
 			}),
 		)
 
-		callOpts.GenerateText = append(callOpts.GenerateText, gax.WithClientMetrics(metrics))
-		callOpts.EmbedText = append(callOpts.EmbedText, gax.WithClientMetrics(metrics))
+		client.CallOptions.GenerateText = append(client.CallOptions.GenerateText, gax.WithClientMetrics(metrics))
+		client.CallOptions.EmbedText = append(client.CallOptions.EmbedText, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -383,8 +383,8 @@ func NewTextRESTClient(ctx context.Context, opts ...option.ClientOption) (*TextC
 			}),
 		)
 
-		callOpts.GenerateText = append(callOpts.GenerateText, gax.WithClientTracing(tracing))
-		callOpts.EmbedText = append(callOpts.EmbedText, gax.WithClientTracing(tracing))
+		client.CallOptions.GenerateText = append(client.CallOptions.GenerateText, gax.WithClientTracing(tracing))
+		client.CallOptions.EmbedText = append(client.CallOptions.EmbedText, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -398,11 +398,12 @@ func NewTextRESTClient(ctx context.Context, opts ...option.ClientOption) (*TextC
 			}),
 		)
 
-		callOpts.GenerateText = append(callOpts.GenerateText, gax.WithClientLogging(logging))
-		callOpts.EmbedText = append(callOpts.EmbedText, gax.WithClientLogging(logging))
+		client.CallOptions.GenerateText = append(client.CallOptions.GenerateText, gax.WithClientLogging(logging))
+		client.CallOptions.EmbedText = append(client.CallOptions.EmbedText, gax.WithClientLogging(logging))
 	}
 
-	return &TextClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultTextRESTClientOptions() []option.ClientOption {

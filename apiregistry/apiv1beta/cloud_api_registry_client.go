@@ -437,11 +437,11 @@ func NewCloudApiRegistryRESTClient(ctx context.Context, opts ...option.ClientOpt
 		return nil, err
 	}
 
-	callOpts := defaultCloudApiRegistryRESTCallOptions()
+	client := CloudApiRegistryClient{CallOptions: defaultCloudApiRegistryRESTCallOptions()}
 	c := &cloudApiRegistryRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -458,12 +458,12 @@ func NewCloudApiRegistryRESTClient(ctx context.Context, opts ...option.ClientOpt
 			}),
 		)
 
-		callOpts.GetMcpServer = append(callOpts.GetMcpServer, gax.WithClientMetrics(metrics))
-		callOpts.ListMcpServers = append(callOpts.ListMcpServers, gax.WithClientMetrics(metrics))
-		callOpts.GetMcpTool = append(callOpts.GetMcpTool, gax.WithClientMetrics(metrics))
-		callOpts.ListMcpTools = append(callOpts.ListMcpTools, gax.WithClientMetrics(metrics))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientMetrics(metrics))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetMcpServer = append(client.CallOptions.GetMcpServer, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListMcpServers = append(client.CallOptions.ListMcpServers, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetMcpTool = append(client.CallOptions.GetMcpTool, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListMcpTools = append(client.CallOptions.ListMcpTools, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -476,12 +476,12 @@ func NewCloudApiRegistryRESTClient(ctx context.Context, opts ...option.ClientOpt
 			}),
 		)
 
-		callOpts.GetMcpServer = append(callOpts.GetMcpServer, gax.WithClientTracing(tracing))
-		callOpts.ListMcpServers = append(callOpts.ListMcpServers, gax.WithClientTracing(tracing))
-		callOpts.GetMcpTool = append(callOpts.GetMcpTool, gax.WithClientTracing(tracing))
-		callOpts.ListMcpTools = append(callOpts.ListMcpTools, gax.WithClientTracing(tracing))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientTracing(tracing))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.GetMcpServer = append(client.CallOptions.GetMcpServer, gax.WithClientTracing(tracing))
+		client.CallOptions.ListMcpServers = append(client.CallOptions.ListMcpServers, gax.WithClientTracing(tracing))
+		client.CallOptions.GetMcpTool = append(client.CallOptions.GetMcpTool, gax.WithClientTracing(tracing))
+		client.CallOptions.ListMcpTools = append(client.CallOptions.ListMcpTools, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -495,15 +495,16 @@ func NewCloudApiRegistryRESTClient(ctx context.Context, opts ...option.ClientOpt
 			}),
 		)
 
-		callOpts.GetMcpServer = append(callOpts.GetMcpServer, gax.WithClientLogging(logging))
-		callOpts.ListMcpServers = append(callOpts.ListMcpServers, gax.WithClientLogging(logging))
-		callOpts.GetMcpTool = append(callOpts.GetMcpTool, gax.WithClientLogging(logging))
-		callOpts.ListMcpTools = append(callOpts.ListMcpTools, gax.WithClientLogging(logging))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientLogging(logging))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.GetMcpServer = append(client.CallOptions.GetMcpServer, gax.WithClientLogging(logging))
+		client.CallOptions.ListMcpServers = append(client.CallOptions.ListMcpServers, gax.WithClientLogging(logging))
+		client.CallOptions.GetMcpTool = append(client.CallOptions.GetMcpTool, gax.WithClientLogging(logging))
+		client.CallOptions.ListMcpTools = append(client.CallOptions.ListMcpTools, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
 	}
 
-	return &CloudApiRegistryClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultCloudApiRegistryRESTClientOptions() []option.ClientOption {
@@ -814,6 +815,11 @@ func (c *cloudApiRegistryRESTClient) GetMcpServer(ctx context.Context, req *apir
 
 // ListMcpServers lists McpServers in a given Project.
 func (c *cloudApiRegistryRESTClient) ListMcpServers(ctx context.Context, req *apiregistrypb.ListMcpServersRequest, opts ...gax.CallOption) *McpServerIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.apiregistry.v1beta.CloudApiRegistry/ListMcpServers")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*}/mcpServers")
+	}
+	opts = append((*c.CallOptions).ListMcpServers[0:len((*c.CallOptions).ListMcpServers):len((*c.CallOptions).ListMcpServers)], opts...)
 	it := &McpServerIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -856,7 +862,10 @@ func (c *cloudApiRegistryRESTClient) ListMcpServers(ctx context.Context, req *ap
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -866,6 +875,7 @@ func (c *cloudApiRegistryRESTClient) ListMcpServers(ctx context.Context, req *ap
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListMcpServers")
@@ -962,6 +972,11 @@ func (c *cloudApiRegistryRESTClient) GetMcpTool(ctx context.Context, req *apireg
 
 // ListMcpTools lists McpTools in a given McpServer.
 func (c *cloudApiRegistryRESTClient) ListMcpTools(ctx context.Context, req *apiregistrypb.ListMcpToolsRequest, opts ...gax.CallOption) *McpToolIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.apiregistry.v1beta.CloudApiRegistry/ListMcpTools")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{parent=projects/*/locations/*/mcpServers/*}/mcpTools")
+	}
+	opts = append((*c.CallOptions).ListMcpTools[0:len((*c.CallOptions).ListMcpTools):len((*c.CallOptions).ListMcpTools)], opts...)
 	it := &McpToolIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1004,7 +1019,10 @@ func (c *cloudApiRegistryRESTClient) ListMcpTools(ctx context.Context, req *apir
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1014,6 +1032,7 @@ func (c *cloudApiRegistryRESTClient) ListMcpTools(ctx context.Context, req *apir
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListMcpTools")
@@ -1110,6 +1129,11 @@ func (c *cloudApiRegistryRESTClient) GetLocation(ctx context.Context, req *locat
 
 // ListLocations lists information about the supported locations for this service.
 func (c *cloudApiRegistryRESTClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.location.Locations/ListLocations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta/{name=projects/*}/locations")
+	}
+	opts = append((*c.CallOptions).ListLocations[0:len((*c.CallOptions).ListLocations):len((*c.CallOptions).ListLocations)], opts...)
 	it := &LocationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1149,7 +1173,10 @@ func (c *cloudApiRegistryRESTClient) ListLocations(ctx context.Context, req *loc
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1159,6 +1186,7 @@ func (c *cloudApiRegistryRESTClient) ListLocations(ctx context.Context, req *loc
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListLocations")

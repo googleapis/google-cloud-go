@@ -233,11 +233,11 @@ func NewHaControllersRESTClient(ctx context.Context, opts ...option.ClientOption
 		return nil, err
 	}
 
-	callOpts := defaultHaControllersRESTCallOptions()
+	client := HaControllersClient{CallOptions: defaultHaControllersRESTCallOptions()}
 	c := &haControllersRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -254,13 +254,13 @@ func NewHaControllersRESTClient(ctx context.Context, opts ...option.ClientOption
 			}),
 		)
 
-		callOpts.AggregatedList = append(callOpts.AggregatedList, gax.WithClientMetrics(metrics))
-		callOpts.Delete = append(callOpts.Delete, gax.WithClientMetrics(metrics))
-		callOpts.Failover = append(callOpts.Failover, gax.WithClientMetrics(metrics))
-		callOpts.Get = append(callOpts.Get, gax.WithClientMetrics(metrics))
-		callOpts.Insert = append(callOpts.Insert, gax.WithClientMetrics(metrics))
-		callOpts.List = append(callOpts.List, gax.WithClientMetrics(metrics))
-		callOpts.Patch = append(callOpts.Patch, gax.WithClientMetrics(metrics))
+		client.CallOptions.AggregatedList = append(client.CallOptions.AggregatedList, gax.WithClientMetrics(metrics))
+		client.CallOptions.Delete = append(client.CallOptions.Delete, gax.WithClientMetrics(metrics))
+		client.CallOptions.Failover = append(client.CallOptions.Failover, gax.WithClientMetrics(metrics))
+		client.CallOptions.Get = append(client.CallOptions.Get, gax.WithClientMetrics(metrics))
+		client.CallOptions.Insert = append(client.CallOptions.Insert, gax.WithClientMetrics(metrics))
+		client.CallOptions.List = append(client.CallOptions.List, gax.WithClientMetrics(metrics))
+		client.CallOptions.Patch = append(client.CallOptions.Patch, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -273,13 +273,13 @@ func NewHaControllersRESTClient(ctx context.Context, opts ...option.ClientOption
 			}),
 		)
 
-		callOpts.AggregatedList = append(callOpts.AggregatedList, gax.WithClientTracing(tracing))
-		callOpts.Delete = append(callOpts.Delete, gax.WithClientTracing(tracing))
-		callOpts.Failover = append(callOpts.Failover, gax.WithClientTracing(tracing))
-		callOpts.Get = append(callOpts.Get, gax.WithClientTracing(tracing))
-		callOpts.Insert = append(callOpts.Insert, gax.WithClientTracing(tracing))
-		callOpts.List = append(callOpts.List, gax.WithClientTracing(tracing))
-		callOpts.Patch = append(callOpts.Patch, gax.WithClientTracing(tracing))
+		client.CallOptions.AggregatedList = append(client.CallOptions.AggregatedList, gax.WithClientTracing(tracing))
+		client.CallOptions.Delete = append(client.CallOptions.Delete, gax.WithClientTracing(tracing))
+		client.CallOptions.Failover = append(client.CallOptions.Failover, gax.WithClientTracing(tracing))
+		client.CallOptions.Get = append(client.CallOptions.Get, gax.WithClientTracing(tracing))
+		client.CallOptions.Insert = append(client.CallOptions.Insert, gax.WithClientTracing(tracing))
+		client.CallOptions.List = append(client.CallOptions.List, gax.WithClientTracing(tracing))
+		client.CallOptions.Patch = append(client.CallOptions.Patch, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -293,13 +293,13 @@ func NewHaControllersRESTClient(ctx context.Context, opts ...option.ClientOption
 			}),
 		)
 
-		callOpts.AggregatedList = append(callOpts.AggregatedList, gax.WithClientLogging(logging))
-		callOpts.Delete = append(callOpts.Delete, gax.WithClientLogging(logging))
-		callOpts.Failover = append(callOpts.Failover, gax.WithClientLogging(logging))
-		callOpts.Get = append(callOpts.Get, gax.WithClientLogging(logging))
-		callOpts.Insert = append(callOpts.Insert, gax.WithClientLogging(logging))
-		callOpts.List = append(callOpts.List, gax.WithClientLogging(logging))
-		callOpts.Patch = append(callOpts.Patch, gax.WithClientLogging(logging))
+		client.CallOptions.AggregatedList = append(client.CallOptions.AggregatedList, gax.WithClientLogging(logging))
+		client.CallOptions.Delete = append(client.CallOptions.Delete, gax.WithClientLogging(logging))
+		client.CallOptions.Failover = append(client.CallOptions.Failover, gax.WithClientLogging(logging))
+		client.CallOptions.Get = append(client.CallOptions.Get, gax.WithClientLogging(logging))
+		client.CallOptions.Insert = append(client.CallOptions.Insert, gax.WithClientLogging(logging))
+		client.CallOptions.List = append(client.CallOptions.List, gax.WithClientLogging(logging))
+		client.CallOptions.Patch = append(client.CallOptions.Patch, gax.WithClientLogging(logging))
 	}
 
 	o := []option.ClientOption{
@@ -313,7 +313,8 @@ func NewHaControllersRESTClient(ctx context.Context, opts ...option.ClientOption
 	}
 	c.operationClient = opC
 
-	return &HaControllersClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultHaControllersRESTClientOptions() []option.ClientOption {
@@ -361,6 +362,11 @@ func (c *haControllersRESTClient) Connection() *grpc.ClientConn {
 // AggregatedList retrieves an aggregated list of all of the HaControllers in the specified
 // project across all regions.
 func (c *haControllersRESTClient) AggregatedList(ctx context.Context, req *computepb.AggregatedListHaControllersRequest, opts ...gax.CallOption) *HaControllersScopedListPairIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.compute.v1.HaControllers/AggregatedList")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/compute/v1/projects/{project}/aggregated/haControllers")
+	}
+	opts = append((*c.CallOptions).AggregatedList[0:len((*c.CallOptions).AggregatedList):len((*c.CallOptions).AggregatedList)], opts...)
 	it := &HaControllersScopedListPairIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -408,7 +414,10 @@ func (c *haControllersRESTClient) AggregatedList(ctx context.Context, req *compu
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "project", url.QueryEscape(req.GetProject()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -418,6 +427,7 @@ func (c *haControllersRESTClient) AggregatedList(ctx context.Context, req *compu
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "AggregatedList")
@@ -748,6 +758,11 @@ func (c *haControllersRESTClient) Insert(ctx context.Context, req *computepb.Ins
 
 // List lists all HaControllers in the specified project in the specified region.
 func (c *haControllersRESTClient) List(ctx context.Context, req *computepb.ListHaControllersRequest, opts ...gax.CallOption) *HaControllerIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.compute.v1.HaControllers/List")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/compute/v1/projects/{project}/regions/{region}/haControllers")
+	}
+	opts = append((*c.CallOptions).List[0:len((*c.CallOptions).List):len((*c.CallOptions).List)], opts...)
 	it := &HaControllerIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -790,7 +805,10 @@ func (c *haControllersRESTClient) List(ctx context.Context, req *computepb.ListH
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v&%s=%v", "project", url.QueryEscape(req.GetProject()), "region", url.QueryEscape(req.GetRegion()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -800,6 +818,7 @@ func (c *haControllersRESTClient) List(ctx context.Context, req *computepb.ListH
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "List")

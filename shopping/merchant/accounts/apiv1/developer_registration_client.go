@@ -411,11 +411,11 @@ func NewDeveloperRegistrationRESTClient(ctx context.Context, opts ...option.Clie
 		return nil, err
 	}
 
-	callOpts := defaultDeveloperRegistrationRESTCallOptions()
+	client := DeveloperRegistrationClient{CallOptions: defaultDeveloperRegistrationRESTCallOptions()}
 	c := &developerRegistrationRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -432,10 +432,10 @@ func NewDeveloperRegistrationRESTClient(ctx context.Context, opts ...option.Clie
 			}),
 		)
 
-		callOpts.RegisterGcp = append(callOpts.RegisterGcp, gax.WithClientMetrics(metrics))
-		callOpts.GetDeveloperRegistration = append(callOpts.GetDeveloperRegistration, gax.WithClientMetrics(metrics))
-		callOpts.UnregisterGcp = append(callOpts.UnregisterGcp, gax.WithClientMetrics(metrics))
-		callOpts.GetAccountForGcpRegistration = append(callOpts.GetAccountForGcpRegistration, gax.WithClientMetrics(metrics))
+		client.CallOptions.RegisterGcp = append(client.CallOptions.RegisterGcp, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetDeveloperRegistration = append(client.CallOptions.GetDeveloperRegistration, gax.WithClientMetrics(metrics))
+		client.CallOptions.UnregisterGcp = append(client.CallOptions.UnregisterGcp, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetAccountForGcpRegistration = append(client.CallOptions.GetAccountForGcpRegistration, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -448,10 +448,10 @@ func NewDeveloperRegistrationRESTClient(ctx context.Context, opts ...option.Clie
 			}),
 		)
 
-		callOpts.RegisterGcp = append(callOpts.RegisterGcp, gax.WithClientTracing(tracing))
-		callOpts.GetDeveloperRegistration = append(callOpts.GetDeveloperRegistration, gax.WithClientTracing(tracing))
-		callOpts.UnregisterGcp = append(callOpts.UnregisterGcp, gax.WithClientTracing(tracing))
-		callOpts.GetAccountForGcpRegistration = append(callOpts.GetAccountForGcpRegistration, gax.WithClientTracing(tracing))
+		client.CallOptions.RegisterGcp = append(client.CallOptions.RegisterGcp, gax.WithClientTracing(tracing))
+		client.CallOptions.GetDeveloperRegistration = append(client.CallOptions.GetDeveloperRegistration, gax.WithClientTracing(tracing))
+		client.CallOptions.UnregisterGcp = append(client.CallOptions.UnregisterGcp, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAccountForGcpRegistration = append(client.CallOptions.GetAccountForGcpRegistration, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -465,13 +465,14 @@ func NewDeveloperRegistrationRESTClient(ctx context.Context, opts ...option.Clie
 			}),
 		)
 
-		callOpts.RegisterGcp = append(callOpts.RegisterGcp, gax.WithClientLogging(logging))
-		callOpts.GetDeveloperRegistration = append(callOpts.GetDeveloperRegistration, gax.WithClientLogging(logging))
-		callOpts.UnregisterGcp = append(callOpts.UnregisterGcp, gax.WithClientLogging(logging))
-		callOpts.GetAccountForGcpRegistration = append(callOpts.GetAccountForGcpRegistration, gax.WithClientLogging(logging))
+		client.CallOptions.RegisterGcp = append(client.CallOptions.RegisterGcp, gax.WithClientLogging(logging))
+		client.CallOptions.GetDeveloperRegistration = append(client.CallOptions.GetDeveloperRegistration, gax.WithClientLogging(logging))
+		client.CallOptions.UnregisterGcp = append(client.CallOptions.UnregisterGcp, gax.WithClientLogging(logging))
+		client.CallOptions.GetAccountForGcpRegistration = append(client.CallOptions.GetAccountForGcpRegistration, gax.WithClientLogging(logging))
 	}
 
-	return &DeveloperRegistrationClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultDeveloperRegistrationRESTClientOptions() []option.ClientOption {
@@ -751,6 +752,7 @@ func (c *developerRegistrationRESTClient) UnregisterGcp(ctx context.Context, req
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.shopping.merchant.accounts.v1.DeveloperRegistrationService/UnregisterGcp")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/accounts/v1/{name=accounts/*/developerRegistration}:unregisterGcp")
 	}
+	opts = append((*c.CallOptions).UnregisterGcp[0:len((*c.CallOptions).UnregisterGcp):len((*c.CallOptions).UnregisterGcp)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path

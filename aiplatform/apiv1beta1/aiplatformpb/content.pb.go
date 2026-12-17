@@ -3671,7 +3671,9 @@ type GroundingChunk_RetrievedContext_RagChunk struct {
 
 func (*GroundingChunk_RetrievedContext_RagChunk) isGroundingChunk_RetrievedContext_ContextDetails() {}
 
-// Chunk from Google Maps.
+// A `Maps` chunk is a piece of evidence that comes from Google Maps,
+// containing information about places or routes. This is used to provide
+// the user with rich, location-based information.
 type GroundingChunk_Maps struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// URI reference of the chunk.
@@ -3687,8 +3689,10 @@ type GroundingChunk_Maps struct {
 	// This includes review snippets and photos that were used to generate the
 	// answer, as well as uris to flag content.
 	PlaceAnswerSources *GroundingChunk_Maps_PlaceAnswerSources `protobuf:"bytes,5,opt,name=place_answer_sources,json=placeAnswerSources,proto3" json:"place_answer_sources,omitempty"`
-	unknownFields      protoimpl.UnknownFields
-	sizeCache          protoimpl.SizeCache
+	// Output only. Route information.
+	Route         *GroundingChunk_Maps_Route `protobuf:"bytes,6,opt,name=route,proto3" json:"route,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *GroundingChunk_Maps) Reset() {
@@ -3756,6 +3760,13 @@ func (x *GroundingChunk_Maps) GetPlaceAnswerSources() *GroundingChunk_Maps_Place
 	return nil
 }
 
+func (x *GroundingChunk_Maps) GetRoute() *GroundingChunk_Maps_Route {
+	if x != nil {
+		return x.Route
+	}
+	return nil
+}
+
 type GroundingChunk_Maps_PlaceAnswerSources struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Snippets of reviews that are used to generate the answer.
@@ -3801,6 +3812,71 @@ func (x *GroundingChunk_Maps_PlaceAnswerSources) GetReviewSnippets() []*Groundin
 	return nil
 }
 
+// Route information from Google Maps.
+type GroundingChunk_Maps_Route struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The total distance of the route, in meters.
+	DistanceMeters int32 `protobuf:"varint,1,opt,name=distance_meters,json=distanceMeters,proto3" json:"distance_meters,omitempty"`
+	// The total duration of the route.
+	Duration *durationpb.Duration `protobuf:"bytes,2,opt,name=duration,proto3" json:"duration,omitempty"`
+	// An encoded polyline of the route. See
+	// https://developers.google.com/maps/documentation/utilities/polylinealgorithm
+	EncodedPolyline string `protobuf:"bytes,3,opt,name=encoded_polyline,json=encodedPolyline,proto3" json:"encoded_polyline,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *GroundingChunk_Maps_Route) Reset() {
+	*x = GroundingChunk_Maps_Route{}
+	mi := &file_google_cloud_aiplatform_v1beta1_content_proto_msgTypes[40]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GroundingChunk_Maps_Route) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GroundingChunk_Maps_Route) ProtoMessage() {}
+
+func (x *GroundingChunk_Maps_Route) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_aiplatform_v1beta1_content_proto_msgTypes[40]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GroundingChunk_Maps_Route.ProtoReflect.Descriptor instead.
+func (*GroundingChunk_Maps_Route) Descriptor() ([]byte, []int) {
+	return file_google_cloud_aiplatform_v1beta1_content_proto_rawDescGZIP(), []int{22, 2, 1}
+}
+
+func (x *GroundingChunk_Maps_Route) GetDistanceMeters() int32 {
+	if x != nil {
+		return x.DistanceMeters
+	}
+	return 0
+}
+
+func (x *GroundingChunk_Maps_Route) GetDuration() *durationpb.Duration {
+	if x != nil {
+		return x.Duration
+	}
+	return nil
+}
+
+func (x *GroundingChunk_Maps_Route) GetEncodedPolyline() string {
+	if x != nil {
+		return x.EncodedPolyline
+	}
+	return ""
+}
+
 // Encapsulates a review snippet.
 type GroundingChunk_Maps_PlaceAnswerSources_ReviewSnippet struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -3816,7 +3892,7 @@ type GroundingChunk_Maps_PlaceAnswerSources_ReviewSnippet struct {
 
 func (x *GroundingChunk_Maps_PlaceAnswerSources_ReviewSnippet) Reset() {
 	*x = GroundingChunk_Maps_PlaceAnswerSources_ReviewSnippet{}
-	mi := &file_google_cloud_aiplatform_v1beta1_content_proto_msgTypes[40]
+	mi := &file_google_cloud_aiplatform_v1beta1_content_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3828,7 +3904,7 @@ func (x *GroundingChunk_Maps_PlaceAnswerSources_ReviewSnippet) String() string {
 func (*GroundingChunk_Maps_PlaceAnswerSources_ReviewSnippet) ProtoMessage() {}
 
 func (x *GroundingChunk_Maps_PlaceAnswerSources_ReviewSnippet) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_content_proto_msgTypes[40]
+	mi := &file_google_cloud_aiplatform_v1beta1_content_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3882,7 +3958,7 @@ type GroundingMetadata_SourceFlaggingUri struct {
 
 func (x *GroundingMetadata_SourceFlaggingUri) Reset() {
 	*x = GroundingMetadata_SourceFlaggingUri{}
-	mi := &file_google_cloud_aiplatform_v1beta1_content_proto_msgTypes[41]
+	mi := &file_google_cloud_aiplatform_v1beta1_content_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3894,7 +3970,7 @@ func (x *GroundingMetadata_SourceFlaggingUri) String() string {
 func (*GroundingMetadata_SourceFlaggingUri) ProtoMessage() {}
 
 func (x *GroundingMetadata_SourceFlaggingUri) ProtoReflect() protoreflect.Message {
-	mi := &file_google_cloud_aiplatform_v1beta1_content_proto_msgTypes[41]
+	mi := &file_google_cloud_aiplatform_v1beta1_content_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3928,83 +4004,83 @@ var File_google_cloud_aiplatform_v1beta1_content_proto protoreflect.FileDescript
 
 const file_google_cloud_aiplatform_v1beta1_content_proto_rawDesc = "" +
 	"\n" +
-	"-google/cloud/aiplatform/v1beta1/content.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a-google/cloud/aiplatform/v1beta1/openapi.proto\x1a*google/cloud/aiplatform/v1beta1/tool.proto\x1a5google/cloud/aiplatform/v1beta1/vertex_rag_data.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x16google/type/date.proto\"d\n" +
-	"\aContent\x12\x17\n" +
-	"\x04role\x18\x01 \x01(\tB\x03\xe0A\x01R\x04role\x12@\n" +
-	"\x05parts\x18\x02 \x03(\v2%.google.cloud.aiplatform.v1beta1.PartB\x03\xe0A\x02R\x05parts\"\x96\x06\n" +
-	"\x04Part\x12\x19\n" +
-	"\x04text\x18\x01 \x01(\tB\x03\xe0A\x01H\x00R\x04text\x12M\n" +
-	"\vinline_data\x18\x02 \x01(\v2%.google.cloud.aiplatform.v1beta1.BlobB\x03\xe0A\x01H\x00R\n" +
-	"inlineData\x12M\n" +
-	"\tfile_data\x18\x03 \x01(\v2).google.cloud.aiplatform.v1beta1.FileDataB\x03\xe0A\x01H\x00R\bfileData\x12Y\n" +
-	"\rfunction_call\x18\x05 \x01(\v2-.google.cloud.aiplatform.v1beta1.FunctionCallB\x03\xe0A\x01H\x00R\ffunctionCall\x12e\n" +
-	"\x11function_response\x18\x06 \x01(\v21.google.cloud.aiplatform.v1beta1.FunctionResponseB\x03\xe0A\x01H\x00R\x10functionResponse\x12_\n" +
-	"\x0fexecutable_code\x18\b \x01(\v2/.google.cloud.aiplatform.v1beta1.ExecutableCodeB\x03\xe0A\x01H\x00R\x0eexecutableCode\x12o\n" +
-	"\x15code_execution_result\x18\t \x01(\v24.google.cloud.aiplatform.v1beta1.CodeExecutionResultB\x03\xe0A\x01H\x00R\x13codeExecutionResult\x12\\\n" +
-	"\x0evideo_metadata\x18\x04 \x01(\v2..google.cloud.aiplatform.v1beta1.VideoMetadataB\x03\xe0A\x01H\x01R\rvideoMetadata\x12\x1d\n" +
+	"-google/cloud/aiplatform/v1beta1/content.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a-google/cloud/aiplatform/v1beta1/openapi.proto\x1a*google/cloud/aiplatform/v1beta1/tool.proto\x1a5google/cloud/aiplatform/v1beta1/vertex_rag_data.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x16google/type/date.proto\"f\n" +
+	"\aContent\x12\x18\n" +
+	"\x04role\x18\x01 \x01(\tB\x04\xe2A\x01\x01R\x04role\x12A\n" +
+	"\x05parts\x18\x02 \x03(\v2%.google.cloud.aiplatform.v1beta1.PartB\x04\xe2A\x01\x02R\x05parts\"\xa0\x06\n" +
+	"\x04Part\x12\x1a\n" +
+	"\x04text\x18\x01 \x01(\tB\x04\xe2A\x01\x01H\x00R\x04text\x12N\n" +
+	"\vinline_data\x18\x02 \x01(\v2%.google.cloud.aiplatform.v1beta1.BlobB\x04\xe2A\x01\x01H\x00R\n" +
+	"inlineData\x12N\n" +
+	"\tfile_data\x18\x03 \x01(\v2).google.cloud.aiplatform.v1beta1.FileDataB\x04\xe2A\x01\x01H\x00R\bfileData\x12Z\n" +
+	"\rfunction_call\x18\x05 \x01(\v2-.google.cloud.aiplatform.v1beta1.FunctionCallB\x04\xe2A\x01\x01H\x00R\ffunctionCall\x12f\n" +
+	"\x11function_response\x18\x06 \x01(\v21.google.cloud.aiplatform.v1beta1.FunctionResponseB\x04\xe2A\x01\x01H\x00R\x10functionResponse\x12`\n" +
+	"\x0fexecutable_code\x18\b \x01(\v2/.google.cloud.aiplatform.v1beta1.ExecutableCodeB\x04\xe2A\x01\x01H\x00R\x0eexecutableCode\x12p\n" +
+	"\x15code_execution_result\x18\t \x01(\v24.google.cloud.aiplatform.v1beta1.CodeExecutionResultB\x04\xe2A\x01\x01H\x00R\x13codeExecutionResult\x12]\n" +
+	"\x0evideo_metadata\x18\x04 \x01(\v2..google.cloud.aiplatform.v1beta1.VideoMetadataB\x04\xe2A\x01\x01H\x01R\rvideoMetadata\x12\x1e\n" +
 	"\athought\x18\n" +
-	" \x01(\bB\x03\xe0A\x01R\athought\x120\n" +
-	"\x11thought_signature\x18\v \x01(\fB\x03\xe0A\x01R\x10thoughtSignatureB\x06\n" +
+	" \x01(\bB\x04\xe2A\x01\x01R\athought\x121\n" +
+	"\x11thought_signature\x18\v \x01(\fB\x04\xe2A\x01\x01R\x10thoughtSignatureB\x06\n" +
 	"\x04dataB\n" +
 	"\n" +
-	"\bmetadata\"A\n" +
-	"\x04Blob\x12 \n" +
-	"\tmime_type\x18\x01 \x01(\tB\x03\xe0A\x02R\bmimeType\x12\x17\n" +
-	"\x04data\x18\x02 \x01(\fB\x03\xe0A\x02R\x04data\"L\n" +
-	"\bFileData\x12 \n" +
-	"\tmime_type\x18\x01 \x01(\tB\x03\xe0A\x02R\bmimeType\x12\x1e\n" +
-	"\bfile_uri\x18\x02 \x01(\tB\x03\xe0A\x02R\afileUri\"\x91\x01\n" +
-	"\rVideoMetadata\x12A\n" +
-	"\fstart_offset\x18\x01 \x01(\v2\x19.google.protobuf.DurationB\x03\xe0A\x01R\vstartOffset\x12=\n" +
+	"\bmetadata\"C\n" +
+	"\x04Blob\x12!\n" +
+	"\tmime_type\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\bmimeType\x12\x18\n" +
+	"\x04data\x18\x02 \x01(\fB\x04\xe2A\x01\x02R\x04data\"N\n" +
+	"\bFileData\x12!\n" +
+	"\tmime_type\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\bmimeType\x12\x1f\n" +
+	"\bfile_uri\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\afileUri\"\x93\x01\n" +
+	"\rVideoMetadata\x12B\n" +
+	"\fstart_offset\x18\x01 \x01(\v2\x19.google.protobuf.DurationB\x04\xe2A\x01\x01R\vstartOffset\x12>\n" +
 	"\n" +
-	"end_offset\x18\x02 \x01(\v2\x19.google.protobuf.DurationB\x03\xe0A\x01R\tendOffset\"H\n" +
+	"end_offset\x18\x02 \x01(\v2\x19.google.protobuf.DurationB\x04\xe2A\x01\x01R\tendOffset\"H\n" +
 	"\x13PrebuiltVoiceConfig\x12\"\n" +
 	"\n" +
 	"voice_name\x18\x01 \x01(\tH\x00R\tvoiceName\x88\x01\x01B\r\n" +
-	"\v_voice_name\"l\n" +
-	"\x15ReplicatedVoiceConfig\x12 \n" +
-	"\tmime_type\x18\x01 \x01(\tB\x03\xe0A\x01R\bmimeType\x121\n" +
-	"\x12voice_sample_audio\x18\x02 \x01(\fB\x03\xe0A\x01R\x10voiceSampleAudio\"\x80\x02\n" +
+	"\v_voice_name\"n\n" +
+	"\x15ReplicatedVoiceConfig\x12!\n" +
+	"\tmime_type\x18\x01 \x01(\tB\x04\xe2A\x01\x01R\bmimeType\x122\n" +
+	"\x12voice_sample_audio\x18\x02 \x01(\fB\x04\xe2A\x01\x01R\x10voiceSampleAudio\"\x81\x02\n" +
 	"\vVoiceConfig\x12j\n" +
-	"\x15prebuilt_voice_config\x18\x01 \x01(\v24.google.cloud.aiplatform.v1beta1.PrebuiltVoiceConfigH\x00R\x13prebuiltVoiceConfig\x12u\n" +
-	"\x17replicated_voice_config\x18\x03 \x01(\v26.google.cloud.aiplatform.v1beta1.ReplicatedVoiceConfigB\x03\xe0A\x01H\x00R\x15replicatedVoiceConfigB\x0e\n" +
-	"\fvoice_config\"\x89\x01\n" +
-	"\x12SpeakerVoiceConfig\x12\x1d\n" +
-	"\aspeaker\x18\x01 \x01(\tB\x03\xe0A\x02R\aspeaker\x12T\n" +
-	"\fvoice_config\x18\x02 \x01(\v2,.google.cloud.aiplatform.v1beta1.VoiceConfigB\x03\xe0A\x02R\vvoiceConfig\"\x87\x01\n" +
-	"\x17MultiSpeakerVoiceConfig\x12l\n" +
-	"\x15speaker_voice_configs\x18\x02 \x03(\v23.google.cloud.aiplatform.v1beta1.SpeakerVoiceConfigB\x03\xe0A\x02R\x13speakerVoiceConfigs\"\x80\x02\n" +
+	"\x15prebuilt_voice_config\x18\x01 \x01(\v24.google.cloud.aiplatform.v1beta1.PrebuiltVoiceConfigH\x00R\x13prebuiltVoiceConfig\x12v\n" +
+	"\x17replicated_voice_config\x18\x03 \x01(\v26.google.cloud.aiplatform.v1beta1.ReplicatedVoiceConfigB\x04\xe2A\x01\x01H\x00R\x15replicatedVoiceConfigB\x0e\n" +
+	"\fvoice_config\"\x8b\x01\n" +
+	"\x12SpeakerVoiceConfig\x12\x1e\n" +
+	"\aspeaker\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\aspeaker\x12U\n" +
+	"\fvoice_config\x18\x02 \x01(\v2,.google.cloud.aiplatform.v1beta1.VoiceConfigB\x04\xe2A\x01\x02R\vvoiceConfig\"\x88\x01\n" +
+	"\x17MultiSpeakerVoiceConfig\x12m\n" +
+	"\x15speaker_voice_configs\x18\x02 \x03(\v23.google.cloud.aiplatform.v1beta1.SpeakerVoiceConfigB\x04\xe2A\x01\x02R\x13speakerVoiceConfigs\"\x81\x02\n" +
 	"\fSpeechConfig\x12O\n" +
-	"\fvoice_config\x18\x01 \x01(\v2,.google.cloud.aiplatform.v1beta1.VoiceConfigR\vvoiceConfig\x12(\n" +
-	"\rlanguage_code\x18\x02 \x01(\tB\x03\xe0A\x01R\flanguageCode\x12u\n" +
-	"\x1amulti_speaker_voice_config\x18\x03 \x01(\v28.google.cloud.aiplatform.v1beta1.MultiSpeakerVoiceConfigR\x17multiSpeakerVoiceConfig\"K\n" +
-	"\vImageConfig\x12+\n" +
-	"\faspect_ratio\x18\x02 \x01(\tB\x03\xe0A\x01H\x00R\vaspectRatio\x88\x01\x01B\x0f\n" +
-	"\r_aspect_ratio\"\xe4\x18\n" +
-	"\x10GenerationConfig\x12*\n" +
-	"\vtemperature\x18\x01 \x01(\x02B\x03\xe0A\x01H\x00R\vtemperature\x88\x01\x01\x12\x1d\n" +
-	"\x05top_p\x18\x02 \x01(\x02B\x03\xe0A\x01H\x01R\x04topP\x88\x01\x01\x12\x1d\n" +
-	"\x05top_k\x18\x03 \x01(\x02B\x03\xe0A\x01H\x02R\x04topK\x88\x01\x01\x121\n" +
-	"\x0fcandidate_count\x18\x04 \x01(\x05B\x03\xe0A\x01H\x03R\x0ecandidateCount\x88\x01\x01\x124\n" +
-	"\x11max_output_tokens\x18\x05 \x01(\x05B\x03\xe0A\x01H\x04R\x0fmaxOutputTokens\x88\x01\x01\x12*\n" +
-	"\x0estop_sequences\x18\x06 \x03(\tB\x03\xe0A\x01R\rstopSequences\x125\n" +
-	"\x11response_logprobs\x18\x12 \x01(\bB\x03\xe0A\x01H\x05R\x10responseLogprobs\x88\x01\x01\x12$\n" +
-	"\blogprobs\x18\a \x01(\x05B\x03\xe0A\x01H\x06R\blogprobs\x88\x01\x01\x123\n" +
-	"\x10presence_penalty\x18\b \x01(\x02B\x03\xe0A\x01H\aR\x0fpresencePenalty\x88\x01\x01\x125\n" +
-	"\x11frequency_penalty\x18\t \x01(\x02B\x03\xe0A\x01H\bR\x10frequencyPenalty\x88\x01\x01\x12\x1c\n" +
-	"\x04seed\x18\f \x01(\x05B\x03\xe0A\x01H\tR\x04seed\x88\x01\x01\x121\n" +
-	"\x12response_mime_type\x18\r \x01(\tB\x03\xe0A\x01R\x10responseMimeType\x12Z\n" +
-	"\x0fresponse_schema\x18\x10 \x01(\v2'.google.cloud.aiplatform.v1beta1.SchemaB\x03\xe0A\x01H\n" +
-	"R\x0eresponseSchema\x88\x01\x01\x12R\n" +
-	"\x14response_json_schema\x18\x1c \x01(\v2\x16.google.protobuf.ValueB\x03\xe0A\x01H\vR\x12responseJsonSchema\x88\x01\x01\x12p\n" +
-	"\x0erouting_config\x18\x11 \x01(\v2?.google.cloud.aiplatform.v1beta1.GenerationConfig.RoutingConfigB\x03\xe0A\x01H\fR\rroutingConfig\x88\x01\x01\x121\n" +
-	"\x0faudio_timestamp\x18\x14 \x01(\bB\x03\xe0A\x01H\rR\x0eaudioTimestamp\x88\x01\x01\x12p\n" +
-	"\x13response_modalities\x18\x15 \x03(\x0e2:.google.cloud.aiplatform.v1beta1.GenerationConfig.ModalityB\x03\xe0A\x01R\x12responseModalities\x12v\n" +
-	"\x10media_resolution\x18\x16 \x01(\x0e2A.google.cloud.aiplatform.v1beta1.GenerationConfig.MediaResolutionB\x03\xe0A\x01H\x0eR\x0fmediaResolution\x88\x01\x01\x12\\\n" +
-	"\rspeech_config\x18\x17 \x01(\v2-.google.cloud.aiplatform.v1beta1.SpeechConfigB\x03\xe0A\x01H\x0fR\fspeechConfig\x88\x01\x01\x12n\n" +
-	"\x0fthinking_config\x18\x19 \x01(\v2@.google.cloud.aiplatform.v1beta1.GenerationConfig.ThinkingConfigB\x03\xe0A\x01R\x0ethinkingConfig\x12e\n" +
-	"\fmodel_config\x18\x1b \x01(\v2=.google.cloud.aiplatform.v1beta1.GenerationConfig.ModelConfigB\x03\xe0A\x01R\vmodelConfig\x12Y\n" +
-	"\fimage_config\x18\x1e \x01(\v2,.google.cloud.aiplatform.v1beta1.ImageConfigB\x03\xe0A\x01H\x10R\vimageConfig\x88\x01\x01\x1a\x8a\x05\n" +
+	"\fvoice_config\x18\x01 \x01(\v2,.google.cloud.aiplatform.v1beta1.VoiceConfigR\vvoiceConfig\x12)\n" +
+	"\rlanguage_code\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\flanguageCode\x12u\n" +
+	"\x1amulti_speaker_voice_config\x18\x03 \x01(\v28.google.cloud.aiplatform.v1beta1.MultiSpeakerVoiceConfigR\x17multiSpeakerVoiceConfig\"L\n" +
+	"\vImageConfig\x12,\n" +
+	"\faspect_ratio\x18\x02 \x01(\tB\x04\xe2A\x01\x01H\x00R\vaspectRatio\x88\x01\x01B\x0f\n" +
+	"\r_aspect_ratio\"\xfd\x18\n" +
+	"\x10GenerationConfig\x12+\n" +
+	"\vtemperature\x18\x01 \x01(\x02B\x04\xe2A\x01\x01H\x00R\vtemperature\x88\x01\x01\x12\x1e\n" +
+	"\x05top_p\x18\x02 \x01(\x02B\x04\xe2A\x01\x01H\x01R\x04topP\x88\x01\x01\x12\x1e\n" +
+	"\x05top_k\x18\x03 \x01(\x02B\x04\xe2A\x01\x01H\x02R\x04topK\x88\x01\x01\x122\n" +
+	"\x0fcandidate_count\x18\x04 \x01(\x05B\x04\xe2A\x01\x01H\x03R\x0ecandidateCount\x88\x01\x01\x125\n" +
+	"\x11max_output_tokens\x18\x05 \x01(\x05B\x04\xe2A\x01\x01H\x04R\x0fmaxOutputTokens\x88\x01\x01\x12+\n" +
+	"\x0estop_sequences\x18\x06 \x03(\tB\x04\xe2A\x01\x01R\rstopSequences\x126\n" +
+	"\x11response_logprobs\x18\x12 \x01(\bB\x04\xe2A\x01\x01H\x05R\x10responseLogprobs\x88\x01\x01\x12%\n" +
+	"\blogprobs\x18\a \x01(\x05B\x04\xe2A\x01\x01H\x06R\blogprobs\x88\x01\x01\x124\n" +
+	"\x10presence_penalty\x18\b \x01(\x02B\x04\xe2A\x01\x01H\aR\x0fpresencePenalty\x88\x01\x01\x126\n" +
+	"\x11frequency_penalty\x18\t \x01(\x02B\x04\xe2A\x01\x01H\bR\x10frequencyPenalty\x88\x01\x01\x12\x1d\n" +
+	"\x04seed\x18\f \x01(\x05B\x04\xe2A\x01\x01H\tR\x04seed\x88\x01\x01\x122\n" +
+	"\x12response_mime_type\x18\r \x01(\tB\x04\xe2A\x01\x01R\x10responseMimeType\x12[\n" +
+	"\x0fresponse_schema\x18\x10 \x01(\v2'.google.cloud.aiplatform.v1beta1.SchemaB\x04\xe2A\x01\x01H\n" +
+	"R\x0eresponseSchema\x88\x01\x01\x12S\n" +
+	"\x14response_json_schema\x18\x1c \x01(\v2\x16.google.protobuf.ValueB\x04\xe2A\x01\x01H\vR\x12responseJsonSchema\x88\x01\x01\x12q\n" +
+	"\x0erouting_config\x18\x11 \x01(\v2?.google.cloud.aiplatform.v1beta1.GenerationConfig.RoutingConfigB\x04\xe2A\x01\x01H\fR\rroutingConfig\x88\x01\x01\x122\n" +
+	"\x0faudio_timestamp\x18\x14 \x01(\bB\x04\xe2A\x01\x01H\rR\x0eaudioTimestamp\x88\x01\x01\x12q\n" +
+	"\x13response_modalities\x18\x15 \x03(\x0e2:.google.cloud.aiplatform.v1beta1.GenerationConfig.ModalityB\x04\xe2A\x01\x01R\x12responseModalities\x12w\n" +
+	"\x10media_resolution\x18\x16 \x01(\x0e2A.google.cloud.aiplatform.v1beta1.GenerationConfig.MediaResolutionB\x04\xe2A\x01\x01H\x0eR\x0fmediaResolution\x88\x01\x01\x12]\n" +
+	"\rspeech_config\x18\x17 \x01(\v2-.google.cloud.aiplatform.v1beta1.SpeechConfigB\x04\xe2A\x01\x01H\x0fR\fspeechConfig\x88\x01\x01\x12o\n" +
+	"\x0fthinking_config\x18\x19 \x01(\v2@.google.cloud.aiplatform.v1beta1.GenerationConfig.ThinkingConfigB\x04\xe2A\x01\x01R\x0ethinkingConfig\x12f\n" +
+	"\fmodel_config\x18\x1b \x01(\v2=.google.cloud.aiplatform.v1beta1.GenerationConfig.ModelConfigB\x04\xe2A\x01\x01R\vmodelConfig\x12Z\n" +
+	"\fimage_config\x18\x1e \x01(\v2,.google.cloud.aiplatform.v1beta1.ImageConfigB\x04\xe2A\x01\x01H\x10R\vimageConfig\x88\x01\x01\x1a\x8a\x05\n" +
 	"\rRoutingConfig\x12n\n" +
 	"\tauto_mode\x18\x01 \x01(\v2O.google.cloud.aiplatform.v1beta1.GenerationConfig.RoutingConfig.AutoRoutingModeH\x00R\bautoMode\x12t\n" +
 	"\vmanual_mode\x18\x02 \x01(\v2Q.google.cloud.aiplatform.v1beta1.GenerationConfig.RoutingConfig.ManualRoutingModeH\x00R\n" +
@@ -4021,14 +4097,14 @@ const file_google_cloud_aiplatform_v1beta1_content_proto_rawDesc = "" +
 	"\n" +
 	"model_name\x18\x01 \x01(\tH\x00R\tmodelName\x88\x01\x01B\r\n" +
 	"\v_model_nameB\x10\n" +
-	"\x0erouting_config\x1a\xa1\x01\n" +
-	"\x0eThinkingConfig\x123\n" +
-	"\x10include_thoughts\x18\x01 \x01(\bB\x03\xe0A\x01H\x00R\x0fincludeThoughts\x88\x01\x01\x121\n" +
-	"\x0fthinking_budget\x18\x03 \x01(\x05B\x03\xe0A\x01H\x01R\x0ethinkingBudget\x88\x01\x01B\x13\n" +
+	"\x0erouting_config\x1a\xa3\x01\n" +
+	"\x0eThinkingConfig\x124\n" +
+	"\x10include_thoughts\x18\x01 \x01(\bB\x04\xe2A\x01\x01H\x00R\x0fincludeThoughts\x88\x01\x01\x122\n" +
+	"\x0fthinking_budget\x18\x03 \x01(\x05B\x04\xe2A\x01\x01H\x01R\x0ethinkingBudget\x88\x01\x01B\x13\n" +
 	"\x11_include_thoughtsB\x12\n" +
-	"\x10_thinking_budget\x1a\xb7\x02\n" +
-	"\vModelConfig\x12\x9f\x01\n" +
-	"\x1cfeature_selection_preference\x18\x01 \x01(\x0e2X.google.cloud.aiplatform.v1beta1.GenerationConfig.ModelConfig.FeatureSelectionPreferenceB\x03\xe0A\x02R\x1afeatureSelectionPreference\"\x85\x01\n" +
+	"\x10_thinking_budget\x1a\xb8\x02\n" +
+	"\vModelConfig\x12\xa0\x01\n" +
+	"\x1cfeature_selection_preference\x18\x01 \x01(\x0e2X.google.cloud.aiplatform.v1beta1.GenerationConfig.ModelConfig.FeatureSelectionPreferenceB\x04\xe2A\x01\x02R\x1afeatureSelectionPreference\"\x85\x01\n" +
 	"\x1aFeatureSelectionPreference\x12,\n" +
 	"(FEATURE_SELECTION_PREFERENCE_UNSPECIFIED\x10\x00\x12\x16\n" +
 	"\x12PRIORITIZE_QUALITY\x10\x01\x12\f\n" +
@@ -4060,11 +4136,11 @@ const file_google_cloud_aiplatform_v1beta1_content_proto_rawDesc = "" +
 	"\x10_audio_timestampB\x13\n" +
 	"\x11_media_resolutionB\x10\n" +
 	"\x0e_speech_configB\x0f\n" +
-	"\r_image_config\"\x97\x04\n" +
-	"\rSafetySetting\x12N\n" +
-	"\bcategory\x18\x01 \x01(\x0e2-.google.cloud.aiplatform.v1beta1.HarmCategoryB\x03\xe0A\x02R\bcategory\x12d\n" +
-	"\tthreshold\x18\x02 \x01(\x0e2A.google.cloud.aiplatform.v1beta1.SafetySetting.HarmBlockThresholdB\x03\xe0A\x02R\tthreshold\x12[\n" +
-	"\x06method\x18\x04 \x01(\x0e2>.google.cloud.aiplatform.v1beta1.SafetySetting.HarmBlockMethodB\x03\xe0A\x01R\x06method\"\x9d\x01\n" +
+	"\r_image_config\"\x9a\x04\n" +
+	"\rSafetySetting\x12O\n" +
+	"\bcategory\x18\x01 \x01(\x0e2-.google.cloud.aiplatform.v1beta1.HarmCategoryB\x04\xe2A\x01\x02R\bcategory\x12e\n" +
+	"\tthreshold\x18\x02 \x01(\x0e2A.google.cloud.aiplatform.v1beta1.SafetySetting.HarmBlockThresholdB\x04\xe2A\x01\x02R\tthreshold\x12\\\n" +
+	"\x06method\x18\x04 \x01(\x0e2>.google.cloud.aiplatform.v1beta1.SafetySetting.HarmBlockMethodB\x04\xe2A\x01\x01R\x06method\"\x9d\x01\n" +
 	"\x12HarmBlockThreshold\x12$\n" +
 	" HARM_BLOCK_THRESHOLD_UNSPECIFIED\x10\x00\x12\x17\n" +
 	"\x13BLOCK_LOW_AND_ABOVE\x10\x01\x12\x1a\n" +
@@ -4076,14 +4152,14 @@ const file_google_cloud_aiplatform_v1beta1_content_proto_rawDesc = "" +
 	"\x0fHarmBlockMethod\x12!\n" +
 	"\x1dHARM_BLOCK_METHOD_UNSPECIFIED\x10\x00\x12\f\n" +
 	"\bSEVERITY\x10\x01\x12\x0f\n" +
-	"\vPROBABILITY\x10\x02\"\x99\x05\n" +
-	"\fSafetyRating\x12N\n" +
-	"\bcategory\x18\x01 \x01(\x0e2-.google.cloud.aiplatform.v1beta1.HarmCategoryB\x03\xe0A\x03R\bcategory\x12d\n" +
-	"\vprobability\x18\x02 \x01(\x0e2=.google.cloud.aiplatform.v1beta1.SafetyRating.HarmProbabilityB\x03\xe0A\x03R\vprobability\x120\n" +
-	"\x11probability_score\x18\x05 \x01(\x02B\x03\xe0A\x03R\x10probabilityScore\x12[\n" +
-	"\bseverity\x18\x06 \x01(\x0e2:.google.cloud.aiplatform.v1beta1.SafetyRating.HarmSeverityB\x03\xe0A\x03R\bseverity\x12*\n" +
-	"\x0eseverity_score\x18\a \x01(\x02B\x03\xe0A\x03R\rseverityScore\x12\x1d\n" +
-	"\ablocked\x18\x03 \x01(\bB\x03\xe0A\x03R\ablocked\"b\n" +
+	"\vPROBABILITY\x10\x02\"\x9f\x05\n" +
+	"\fSafetyRating\x12O\n" +
+	"\bcategory\x18\x01 \x01(\x0e2-.google.cloud.aiplatform.v1beta1.HarmCategoryB\x04\xe2A\x01\x03R\bcategory\x12e\n" +
+	"\vprobability\x18\x02 \x01(\x0e2=.google.cloud.aiplatform.v1beta1.SafetyRating.HarmProbabilityB\x04\xe2A\x01\x03R\vprobability\x121\n" +
+	"\x11probability_score\x18\x05 \x01(\x02B\x04\xe2A\x01\x03R\x10probabilityScore\x12\\\n" +
+	"\bseverity\x18\x06 \x01(\x0e2:.google.cloud.aiplatform.v1beta1.SafetyRating.HarmSeverityB\x04\xe2A\x01\x03R\bseverity\x12+\n" +
+	"\x0eseverity_score\x18\a \x01(\x02B\x04\xe2A\x01\x03R\rseverityScore\x12\x1e\n" +
+	"\ablocked\x18\x03 \x01(\bB\x04\xe2A\x01\x03R\ablocked\"b\n" +
 	"\x0fHarmProbability\x12 \n" +
 	"\x1cHARM_PROBABILITY_UNSPECIFIED\x10\x00\x12\x0e\n" +
 	"\n" +
@@ -4097,29 +4173,29 @@ const file_google_cloud_aiplatform_v1beta1_content_proto_rawDesc = "" +
 	"\x18HARM_SEVERITY_NEGLIGIBLE\x10\x01\x12\x15\n" +
 	"\x11HARM_SEVERITY_LOW\x10\x02\x12\x18\n" +
 	"\x14HARM_SEVERITY_MEDIUM\x10\x03\x12\x16\n" +
-	"\x12HARM_SEVERITY_HIGH\x10\x04\"`\n" +
-	"\x10CitationMetadata\x12L\n" +
-	"\tcitations\x18\x01 \x03(\v2).google.cloud.aiplatform.v1beta1.CitationB\x03\xe0A\x03R\tcitations\"\xe6\x01\n" +
-	"\bCitation\x12$\n" +
-	"\vstart_index\x18\x01 \x01(\x05B\x03\xe0A\x03R\n" +
-	"startIndex\x12 \n" +
-	"\tend_index\x18\x02 \x01(\x05B\x03\xe0A\x03R\bendIndex\x12\x15\n" +
-	"\x03uri\x18\x03 \x01(\tB\x03\xe0A\x03R\x03uri\x12\x19\n" +
-	"\x05title\x18\x04 \x01(\tB\x03\xe0A\x03R\x05title\x12\x1d\n" +
-	"\alicense\x18\x05 \x01(\tB\x03\xe0A\x03R\alicense\x12A\n" +
-	"\x10publication_date\x18\x06 \x01(\v2\x11.google.type.DateB\x03\xe0A\x03R\x0fpublicationDate\"\x81\b\n" +
-	"\tCandidate\x12\x19\n" +
-	"\x05index\x18\x01 \x01(\x05B\x03\xe0A\x03R\x05index\x12G\n" +
-	"\acontent\x18\x02 \x01(\v2(.google.cloud.aiplatform.v1beta1.ContentB\x03\xe0A\x03R\acontent\x12&\n" +
-	"\favg_logprobs\x18\t \x01(\x01B\x03\xe0A\x03R\vavgLogprobs\x12]\n" +
+	"\x12HARM_SEVERITY_HIGH\x10\x04\"a\n" +
+	"\x10CitationMetadata\x12M\n" +
+	"\tcitations\x18\x01 \x03(\v2).google.cloud.aiplatform.v1beta1.CitationB\x04\xe2A\x01\x03R\tcitations\"\xec\x01\n" +
+	"\bCitation\x12%\n" +
+	"\vstart_index\x18\x01 \x01(\x05B\x04\xe2A\x01\x03R\n" +
+	"startIndex\x12!\n" +
+	"\tend_index\x18\x02 \x01(\x05B\x04\xe2A\x01\x03R\bendIndex\x12\x16\n" +
+	"\x03uri\x18\x03 \x01(\tB\x04\xe2A\x01\x03R\x03uri\x12\x1a\n" +
+	"\x05title\x18\x04 \x01(\tB\x04\xe2A\x01\x03R\x05title\x12\x1e\n" +
+	"\alicense\x18\x05 \x01(\tB\x04\xe2A\x01\x03R\alicense\x12B\n" +
+	"\x10publication_date\x18\x06 \x01(\v2\x11.google.type.DateB\x04\xe2A\x01\x03R\x0fpublicationDate\"\x8b\b\n" +
+	"\tCandidate\x12\x1a\n" +
+	"\x05index\x18\x01 \x01(\x05B\x04\xe2A\x01\x03R\x05index\x12H\n" +
+	"\acontent\x18\x02 \x01(\v2(.google.cloud.aiplatform.v1beta1.ContentB\x04\xe2A\x01\x03R\acontent\x12'\n" +
+	"\favg_logprobs\x18\t \x01(\x01B\x04\xe2A\x01\x03R\vavgLogprobs\x12^\n" +
 	"\x0flogprobs_result\x18\n" +
-	" \x01(\v2/.google.cloud.aiplatform.v1beta1.LogprobsResultB\x03\xe0A\x03R\x0elogprobsResult\x12a\n" +
-	"\rfinish_reason\x18\x03 \x01(\x0e27.google.cloud.aiplatform.v1beta1.Candidate.FinishReasonB\x03\xe0A\x03R\ffinishReason\x12Y\n" +
-	"\x0esafety_ratings\x18\x04 \x03(\v2-.google.cloud.aiplatform.v1beta1.SafetyRatingB\x03\xe0A\x03R\rsafetyRatings\x12/\n" +
-	"\x0efinish_message\x18\x05 \x01(\tB\x03\xe0A\x03H\x00R\rfinishMessage\x88\x01\x01\x12c\n" +
-	"\x11citation_metadata\x18\x06 \x01(\v21.google.cloud.aiplatform.v1beta1.CitationMetadataB\x03\xe0A\x03R\x10citationMetadata\x12f\n" +
-	"\x12grounding_metadata\x18\a \x01(\v22.google.cloud.aiplatform.v1beta1.GroundingMetadataB\x03\xe0A\x03R\x11groundingMetadata\x12j\n" +
-	"\x14url_context_metadata\x18\v \x01(\v23.google.cloud.aiplatform.v1beta1.UrlContextMetadataB\x03\xe0A\x03R\x12urlContextMetadata\"\xcd\x01\n" +
+	" \x01(\v2/.google.cloud.aiplatform.v1beta1.LogprobsResultB\x04\xe2A\x01\x03R\x0elogprobsResult\x12b\n" +
+	"\rfinish_reason\x18\x03 \x01(\x0e27.google.cloud.aiplatform.v1beta1.Candidate.FinishReasonB\x04\xe2A\x01\x03R\ffinishReason\x12Z\n" +
+	"\x0esafety_ratings\x18\x04 \x03(\v2-.google.cloud.aiplatform.v1beta1.SafetyRatingB\x04\xe2A\x01\x03R\rsafetyRatings\x120\n" +
+	"\x0efinish_message\x18\x05 \x01(\tB\x04\xe2A\x01\x03H\x00R\rfinishMessage\x88\x01\x01\x12d\n" +
+	"\x11citation_metadata\x18\x06 \x01(\v21.google.cloud.aiplatform.v1beta1.CitationMetadataB\x04\xe2A\x01\x03R\x10citationMetadata\x12g\n" +
+	"\x12grounding_metadata\x18\a \x01(\v22.google.cloud.aiplatform.v1beta1.GroundingMetadataB\x04\xe2A\x01\x03R\x11groundingMetadata\x12k\n" +
+	"\x14url_context_metadata\x18\v \x01(\v23.google.cloud.aiplatform.v1beta1.UrlContextMetadataB\x04\xe2A\x01\x03R\x12urlContextMetadata\"\xcd\x01\n" +
 	"\fFinishReason\x12\x1d\n" +
 	"\x19FINISH_REASON_UNSPECIFIED\x10\x00\x12\b\n" +
 	"\x04STOP\x10\x01\x12\x0e\n" +
@@ -4136,9 +4212,9 @@ const file_google_cloud_aiplatform_v1beta1_content_proto_rawDesc = "" +
 	"\x17MALFORMED_FUNCTION_CALL\x10\t\x12\x0f\n" +
 	"\vMODEL_ARMOR\x10\n" +
 	"B\x11\n" +
-	"\x0f_finish_message\"j\n" +
-	"\x12UrlContextMetadata\x12T\n" +
-	"\furl_metadata\x18\x01 \x03(\v2,.google.cloud.aiplatform.v1beta1.UrlMetadataB\x03\xe0A\x03R\vurlMetadata\"\xa3\x02\n" +
+	"\x0f_finish_message\"k\n" +
+	"\x12UrlContextMetadata\x12U\n" +
+	"\furl_metadata\x18\x01 \x03(\v2,.google.cloud.aiplatform.v1beta1.UrlMetadataB\x04\xe2A\x01\x03R\vurlMetadata\"\xa3\x02\n" +
 	"\vUrlMetadata\x12#\n" +
 	"\rretrieved_url\x18\x01 \x01(\tR\fretrievedUrl\x12q\n" +
 	"\x14url_retrieval_status\x18\x02 \x01(\x0e2?.google.cloud.aiplatform.v1beta1.UrlMetadata.UrlRetrievalStatusR\x12urlRetrievalStatus\"|\n" +
@@ -4159,14 +4235,14 @@ const file_google_cloud_aiplatform_v1beta1_content_proto_rawDesc = "" +
 	"\rTopCandidates\x12Y\n" +
 	"\n" +
 	"candidates\x18\x01 \x03(\v29.google.cloud.aiplatform.v1beta1.LogprobsResult.CandidateR\n" +
-	"candidates\"\x8e\x01\n" +
-	"\aSegment\x12\"\n" +
+	"candidates\"\x92\x01\n" +
+	"\aSegment\x12#\n" +
 	"\n" +
-	"part_index\x18\x01 \x01(\x05B\x03\xe0A\x03R\tpartIndex\x12$\n" +
-	"\vstart_index\x18\x02 \x01(\x05B\x03\xe0A\x03R\n" +
-	"startIndex\x12 \n" +
-	"\tend_index\x18\x03 \x01(\x05B\x03\xe0A\x03R\bendIndex\x12\x17\n" +
-	"\x04text\x18\x04 \x01(\tB\x03\xe0A\x03R\x04text\"\xa2\t\n" +
+	"part_index\x18\x01 \x01(\x05B\x04\xe2A\x01\x03R\tpartIndex\x12%\n" +
+	"\vstart_index\x18\x02 \x01(\x05B\x04\xe2A\x01\x03R\n" +
+	"startIndex\x12!\n" +
+	"\tend_index\x18\x03 \x01(\x05B\x04\xe2A\x01\x03R\bendIndex\x12\x18\n" +
+	"\x04text\x18\x04 \x01(\tB\x04\xe2A\x01\x03R\x04text\"\x90\v\n" +
 	"\x0eGroundingChunk\x12G\n" +
 	"\x03web\x18\x01 \x01(\v23.google.cloud.aiplatform.v1beta1.GroundingChunk.WebH\x00R\x03web\x12o\n" +
 	"\x11retrieved_context\x18\x02 \x01(\v2@.google.cloud.aiplatform.v1beta1.GroundingChunk.RetrievedContextH\x00R\x10retrievedContext\x12J\n" +
@@ -4175,30 +4251,35 @@ const file_google_cloud_aiplatform_v1beta1_content_proto_rawDesc = "" +
 	"\x03uri\x18\x01 \x01(\tH\x00R\x03uri\x88\x01\x01\x12\x19\n" +
 	"\x05title\x18\x02 \x01(\tH\x01R\x05title\x88\x01\x01B\x06\n" +
 	"\x04_uriB\b\n" +
-	"\x06_title\x1a\x96\x02\n" +
+	"\x06_title\x1a\x97\x02\n" +
 	"\x10RetrievedContext\x12H\n" +
 	"\trag_chunk\x18\x04 \x01(\v2).google.cloud.aiplatform.v1beta1.RagChunkH\x00R\bragChunk\x12\x15\n" +
 	"\x03uri\x18\x01 \x01(\tH\x01R\x03uri\x88\x01\x01\x12\x19\n" +
 	"\x05title\x18\x02 \x01(\tH\x02R\x05title\x88\x01\x01\x12\x17\n" +
-	"\x04text\x18\x03 \x01(\tH\x03R\x04text\x88\x01\x01\x12-\n" +
-	"\rdocument_name\x18\x06 \x01(\tB\x03\xe0A\x03H\x04R\fdocumentName\x88\x01\x01B\x11\n" +
+	"\x04text\x18\x03 \x01(\tH\x03R\x04text\x88\x01\x01\x12.\n" +
+	"\rdocument_name\x18\x06 \x01(\tB\x04\xe2A\x01\x03H\x04R\fdocumentName\x88\x01\x01B\x11\n" +
 	"\x0fcontext_detailsB\x06\n" +
 	"\x04_uriB\b\n" +
 	"\x06_titleB\a\n" +
 	"\x05_textB\x10\n" +
-	"\x0e_document_name\x1a\x97\x04\n" +
+	"\x0e_document_name\x1a\x84\x06\n" +
 	"\x04Maps\x12\x15\n" +
 	"\x03uri\x18\x01 \x01(\tH\x00R\x03uri\x88\x01\x01\x12\x19\n" +
 	"\x05title\x18\x02 \x01(\tH\x01R\x05title\x88\x01\x01\x12\x17\n" +
 	"\x04text\x18\x03 \x01(\tH\x02R\x04text\x88\x01\x01\x12\x1e\n" +
 	"\bplace_id\x18\x04 \x01(\tH\x03R\aplaceId\x88\x01\x01\x12y\n" +
-	"\x14place_answer_sources\x18\x05 \x01(\v2G.google.cloud.aiplatform.v1beta1.GroundingChunk.Maps.PlaceAnswerSourcesR\x12placeAnswerSources\x1a\x80\x02\n" +
+	"\x14place_answer_sources\x18\x05 \x01(\v2G.google.cloud.aiplatform.v1beta1.GroundingChunk.Maps.PlaceAnswerSourcesR\x12placeAnswerSources\x12V\n" +
+	"\x05route\x18\x06 \x01(\v2:.google.cloud.aiplatform.v1beta1.GroundingChunk.Maps.RouteB\x04\xe2A\x01\x03R\x05route\x1a\x80\x02\n" +
 	"\x12PlaceAnswerSources\x12~\n" +
 	"\x0freview_snippets\x18\x01 \x03(\v2U.google.cloud.aiplatform.v1beta1.GroundingChunk.Maps.PlaceAnswerSources.ReviewSnippetR\x0ereviewSnippets\x1aj\n" +
 	"\rReviewSnippet\x12\x1b\n" +
 	"\treview_id\x18\x01 \x01(\tR\breviewId\x12&\n" +
 	"\x0fgoogle_maps_uri\x18\x02 \x01(\tR\rgoogleMapsUri\x12\x14\n" +
-	"\x05title\x18\x03 \x01(\tR\x05titleB\x06\n" +
+	"\x05title\x18\x03 \x01(\tR\x05title\x1a\x92\x01\n" +
+	"\x05Route\x12'\n" +
+	"\x0fdistance_meters\x18\x01 \x01(\x05R\x0edistanceMeters\x125\n" +
+	"\bduration\x18\x02 \x01(\v2\x19.google.protobuf.DurationR\bduration\x12)\n" +
+	"\x10encoded_polyline\x18\x03 \x01(\tR\x0fencodedPolylineB\x06\n" +
 	"\x04_uriB\b\n" +
 	"\x06_titleB\a\n" +
 	"\x05_textB\v\n" +
@@ -4210,31 +4291,31 @@ const file_google_cloud_aiplatform_v1beta1_content_proto_rawDesc = "" +
 	"\x17grounding_chunk_indices\x18\x02 \x03(\x05R\x15groundingChunkIndices\x12+\n" +
 	"\x11confidence_scores\x18\x03 \x03(\x02R\x10confidenceScoresB\n" +
 	"\n" +
-	"\b_segment\"\x92\a\n" +
-	"\x11GroundingMetadata\x121\n" +
-	"\x12web_search_queries\x18\x01 \x03(\tB\x03\xe0A\x01R\x10webSearchQueries\x12i\n" +
-	"\x12search_entry_point\x18\x04 \x01(\v21.google.cloud.aiplatform.v1beta1.SearchEntryPointB\x03\xe0A\x01H\x00R\x10searchEntryPoint\x88\x01\x01\x120\n" +
-	"\x11retrieval_queries\x18\x03 \x03(\tB\x03\xe0A\x01R\x10retrievalQueries\x12Z\n" +
-	"\x10grounding_chunks\x18\x05 \x03(\v2/.google.cloud.aiplatform.v1beta1.GroundingChunkR\x0fgroundingChunks\x12e\n" +
-	"\x12grounding_supports\x18\x06 \x03(\v21.google.cloud.aiplatform.v1beta1.GroundingSupportB\x03\xe0A\x01R\x11groundingSupports\x12n\n" +
-	"\x12retrieval_metadata\x18\a \x01(\v22.google.cloud.aiplatform.v1beta1.RetrievalMetadataB\x06\xe0A\x01\xe0A\x03H\x01R\x11retrievalMetadata\x88\x01\x01\x12S\n" +
-	" google_maps_widget_context_token\x18\b \x01(\tB\x06\xe0A\x01\xe0A\x03H\x02R\x1cgoogleMapsWidgetContextToken\x88\x01\x01\x12v\n" +
+	"\b_segment\"\x94\a\n" +
+	"\x11GroundingMetadata\x122\n" +
+	"\x12web_search_queries\x18\x01 \x03(\tB\x04\xe2A\x01\x01R\x10webSearchQueries\x12j\n" +
+	"\x12search_entry_point\x18\x04 \x01(\v21.google.cloud.aiplatform.v1beta1.SearchEntryPointB\x04\xe2A\x01\x01H\x00R\x10searchEntryPoint\x88\x01\x01\x121\n" +
+	"\x11retrieval_queries\x18\x03 \x03(\tB\x04\xe2A\x01\x01R\x10retrievalQueries\x12Z\n" +
+	"\x10grounding_chunks\x18\x05 \x03(\v2/.google.cloud.aiplatform.v1beta1.GroundingChunkR\x0fgroundingChunks\x12f\n" +
+	"\x12grounding_supports\x18\x06 \x03(\v21.google.cloud.aiplatform.v1beta1.GroundingSupportB\x04\xe2A\x01\x01R\x11groundingSupports\x12m\n" +
+	"\x12retrieval_metadata\x18\a \x01(\v22.google.cloud.aiplatform.v1beta1.RetrievalMetadataB\x05\xe2A\x02\x01\x03H\x01R\x11retrievalMetadata\x88\x01\x01\x12R\n" +
+	" google_maps_widget_context_token\x18\b \x01(\tB\x05\xe2A\x02\x01\x03H\x02R\x1cgoogleMapsWidgetContextToken\x88\x01\x01\x12v\n" +
 	"\x14source_flagging_uris\x18\t \x03(\v2D.google.cloud.aiplatform.v1beta1.GroundingMetadata.SourceFlaggingUriR\x12sourceFlaggingUris\x1aZ\n" +
 	"\x11SourceFlaggingUri\x12\x1b\n" +
 	"\tsource_id\x18\x01 \x01(\tR\bsourceId\x12(\n" +
 	"\x10flag_content_uri\x18\x02 \x01(\tR\x0eflagContentUriB\x15\n" +
 	"\x13_search_entry_pointB\x15\n" +
 	"\x13_retrieval_metadataB#\n" +
-	"!_google_maps_widget_context_token\"b\n" +
-	"\x10SearchEntryPoint\x12.\n" +
-	"\x10rendered_content\x18\x01 \x01(\tB\x03\xe0A\x01R\x0frenderedContent\x12\x1e\n" +
-	"\bsdk_blob\x18\x02 \x01(\fB\x03\xe0A\x01R\asdkBlob\"j\n" +
-	"\x11RetrievalMetadata\x12U\n" +
-	"%google_search_dynamic_retrieval_score\x18\x02 \x01(\x02B\x03\xe0A\x01R!googleSearchDynamicRetrievalScore\"\xd2\x01\n" +
-	"\x10ModelArmorConfig\x12\\\n" +
-	"\x14prompt_template_name\x18\x01 \x01(\tB*\xe0A\x01\xfaA$\n" +
-	"\"modelarmor.googleapis.com/TemplateR\x12promptTemplateName\x12`\n" +
-	"\x16response_template_name\x18\x02 \x01(\tB*\xe0A\x01\xfaA$\n" +
+	"!_google_maps_widget_context_token\"d\n" +
+	"\x10SearchEntryPoint\x12/\n" +
+	"\x10rendered_content\x18\x01 \x01(\tB\x04\xe2A\x01\x01R\x0frenderedContent\x12\x1f\n" +
+	"\bsdk_blob\x18\x02 \x01(\fB\x04\xe2A\x01\x01R\asdkBlob\"k\n" +
+	"\x11RetrievalMetadata\x12V\n" +
+	"%google_search_dynamic_retrieval_score\x18\x02 \x01(\x02B\x04\xe2A\x01\x01R!googleSearchDynamicRetrievalScore\"\xd4\x01\n" +
+	"\x10ModelArmorConfig\x12]\n" +
+	"\x14prompt_template_name\x18\x01 \x01(\tB+\xe2A\x01\x01\xfaA$\n" +
+	"\"modelarmor.googleapis.com/TemplateR\x12promptTemplateName\x12a\n" +
+	"\x16response_template_name\x18\x02 \x01(\tB+\xe2A\x01\x01\xfaA$\n" +
 	"\"modelarmor.googleapis.com/TemplateR\x14responseTemplateName\"|\n" +
 	"\x12ModalityTokenCount\x12E\n" +
 	"\bmodality\x18\x01 \x01(\x0e2).google.cloud.aiplatform.v1beta1.ModalityR\bmodality\x12\x1f\n" +
@@ -4271,7 +4352,7 @@ func file_google_cloud_aiplatform_v1beta1_content_proto_rawDescGZIP() []byte {
 }
 
 var file_google_cloud_aiplatform_v1beta1_content_proto_enumTypes = make([]protoimpl.EnumInfo, 12)
-var file_google_cloud_aiplatform_v1beta1_content_proto_msgTypes = make([]protoimpl.MessageInfo, 42)
+var file_google_cloud_aiplatform_v1beta1_content_proto_msgTypes = make([]protoimpl.MessageInfo, 43)
 var file_google_cloud_aiplatform_v1beta1_content_proto_goTypes = []any{
 	(HarmCategory)(0),                     // 0: google.cloud.aiplatform.v1beta1.HarmCategory
 	(Modality)(0),                         // 1: google.cloud.aiplatform.v1beta1.Modality
@@ -4325,37 +4406,38 @@ var file_google_cloud_aiplatform_v1beta1_content_proto_goTypes = []any{
 	(*GroundingChunk_RetrievedContext)(nil),                                    // 49: google.cloud.aiplatform.v1beta1.GroundingChunk.RetrievedContext
 	(*GroundingChunk_Maps)(nil),                                                // 50: google.cloud.aiplatform.v1beta1.GroundingChunk.Maps
 	(*GroundingChunk_Maps_PlaceAnswerSources)(nil),                             // 51: google.cloud.aiplatform.v1beta1.GroundingChunk.Maps.PlaceAnswerSources
-	(*GroundingChunk_Maps_PlaceAnswerSources_ReviewSnippet)(nil),               // 52: google.cloud.aiplatform.v1beta1.GroundingChunk.Maps.PlaceAnswerSources.ReviewSnippet
-	(*GroundingMetadata_SourceFlaggingUri)(nil),                                // 53: google.cloud.aiplatform.v1beta1.GroundingMetadata.SourceFlaggingUri
-	(*FunctionCall)(nil),                                                       // 54: google.cloud.aiplatform.v1beta1.FunctionCall
-	(*FunctionResponse)(nil),                                                   // 55: google.cloud.aiplatform.v1beta1.FunctionResponse
-	(*ExecutableCode)(nil),                                                     // 56: google.cloud.aiplatform.v1beta1.ExecutableCode
-	(*CodeExecutionResult)(nil),                                                // 57: google.cloud.aiplatform.v1beta1.CodeExecutionResult
-	(*durationpb.Duration)(nil),                                                // 58: google.protobuf.Duration
-	(*Schema)(nil),                                                             // 59: google.cloud.aiplatform.v1beta1.Schema
-	(*structpb.Value)(nil),                                                     // 60: google.protobuf.Value
-	(*date.Date)(nil),                                                          // 61: google.type.Date
-	(*RagChunk)(nil),                                                           // 62: google.cloud.aiplatform.v1beta1.RagChunk
+	(*GroundingChunk_Maps_Route)(nil),                                          // 52: google.cloud.aiplatform.v1beta1.GroundingChunk.Maps.Route
+	(*GroundingChunk_Maps_PlaceAnswerSources_ReviewSnippet)(nil),               // 53: google.cloud.aiplatform.v1beta1.GroundingChunk.Maps.PlaceAnswerSources.ReviewSnippet
+	(*GroundingMetadata_SourceFlaggingUri)(nil),                                // 54: google.cloud.aiplatform.v1beta1.GroundingMetadata.SourceFlaggingUri
+	(*FunctionCall)(nil),                                                       // 55: google.cloud.aiplatform.v1beta1.FunctionCall
+	(*FunctionResponse)(nil),                                                   // 56: google.cloud.aiplatform.v1beta1.FunctionResponse
+	(*ExecutableCode)(nil),                                                     // 57: google.cloud.aiplatform.v1beta1.ExecutableCode
+	(*CodeExecutionResult)(nil),                                                // 58: google.cloud.aiplatform.v1beta1.CodeExecutionResult
+	(*durationpb.Duration)(nil),                                                // 59: google.protobuf.Duration
+	(*Schema)(nil),                                                             // 60: google.cloud.aiplatform.v1beta1.Schema
+	(*structpb.Value)(nil),                                                     // 61: google.protobuf.Value
+	(*date.Date)(nil),                                                          // 62: google.type.Date
+	(*RagChunk)(nil),                                                           // 63: google.cloud.aiplatform.v1beta1.RagChunk
 }
 var file_google_cloud_aiplatform_v1beta1_content_proto_depIdxs = []int32{
 	13, // 0: google.cloud.aiplatform.v1beta1.Content.parts:type_name -> google.cloud.aiplatform.v1beta1.Part
 	14, // 1: google.cloud.aiplatform.v1beta1.Part.inline_data:type_name -> google.cloud.aiplatform.v1beta1.Blob
 	15, // 2: google.cloud.aiplatform.v1beta1.Part.file_data:type_name -> google.cloud.aiplatform.v1beta1.FileData
-	54, // 3: google.cloud.aiplatform.v1beta1.Part.function_call:type_name -> google.cloud.aiplatform.v1beta1.FunctionCall
-	55, // 4: google.cloud.aiplatform.v1beta1.Part.function_response:type_name -> google.cloud.aiplatform.v1beta1.FunctionResponse
-	56, // 5: google.cloud.aiplatform.v1beta1.Part.executable_code:type_name -> google.cloud.aiplatform.v1beta1.ExecutableCode
-	57, // 6: google.cloud.aiplatform.v1beta1.Part.code_execution_result:type_name -> google.cloud.aiplatform.v1beta1.CodeExecutionResult
+	55, // 3: google.cloud.aiplatform.v1beta1.Part.function_call:type_name -> google.cloud.aiplatform.v1beta1.FunctionCall
+	56, // 4: google.cloud.aiplatform.v1beta1.Part.function_response:type_name -> google.cloud.aiplatform.v1beta1.FunctionResponse
+	57, // 5: google.cloud.aiplatform.v1beta1.Part.executable_code:type_name -> google.cloud.aiplatform.v1beta1.ExecutableCode
+	58, // 6: google.cloud.aiplatform.v1beta1.Part.code_execution_result:type_name -> google.cloud.aiplatform.v1beta1.CodeExecutionResult
 	16, // 7: google.cloud.aiplatform.v1beta1.Part.video_metadata:type_name -> google.cloud.aiplatform.v1beta1.VideoMetadata
-	58, // 8: google.cloud.aiplatform.v1beta1.VideoMetadata.start_offset:type_name -> google.protobuf.Duration
-	58, // 9: google.cloud.aiplatform.v1beta1.VideoMetadata.end_offset:type_name -> google.protobuf.Duration
+	59, // 8: google.cloud.aiplatform.v1beta1.VideoMetadata.start_offset:type_name -> google.protobuf.Duration
+	59, // 9: google.cloud.aiplatform.v1beta1.VideoMetadata.end_offset:type_name -> google.protobuf.Duration
 	17, // 10: google.cloud.aiplatform.v1beta1.VoiceConfig.prebuilt_voice_config:type_name -> google.cloud.aiplatform.v1beta1.PrebuiltVoiceConfig
 	18, // 11: google.cloud.aiplatform.v1beta1.VoiceConfig.replicated_voice_config:type_name -> google.cloud.aiplatform.v1beta1.ReplicatedVoiceConfig
 	19, // 12: google.cloud.aiplatform.v1beta1.SpeakerVoiceConfig.voice_config:type_name -> google.cloud.aiplatform.v1beta1.VoiceConfig
 	20, // 13: google.cloud.aiplatform.v1beta1.MultiSpeakerVoiceConfig.speaker_voice_configs:type_name -> google.cloud.aiplatform.v1beta1.SpeakerVoiceConfig
 	19, // 14: google.cloud.aiplatform.v1beta1.SpeechConfig.voice_config:type_name -> google.cloud.aiplatform.v1beta1.VoiceConfig
 	21, // 15: google.cloud.aiplatform.v1beta1.SpeechConfig.multi_speaker_voice_config:type_name -> google.cloud.aiplatform.v1beta1.MultiSpeakerVoiceConfig
-	59, // 16: google.cloud.aiplatform.v1beta1.GenerationConfig.response_schema:type_name -> google.cloud.aiplatform.v1beta1.Schema
-	60, // 17: google.cloud.aiplatform.v1beta1.GenerationConfig.response_json_schema:type_name -> google.protobuf.Value
+	60, // 16: google.cloud.aiplatform.v1beta1.GenerationConfig.response_schema:type_name -> google.cloud.aiplatform.v1beta1.Schema
+	61, // 17: google.cloud.aiplatform.v1beta1.GenerationConfig.response_json_schema:type_name -> google.protobuf.Value
 	41, // 18: google.cloud.aiplatform.v1beta1.GenerationConfig.routing_config:type_name -> google.cloud.aiplatform.v1beta1.GenerationConfig.RoutingConfig
 	2,  // 19: google.cloud.aiplatform.v1beta1.GenerationConfig.response_modalities:type_name -> google.cloud.aiplatform.v1beta1.GenerationConfig.Modality
 	3,  // 20: google.cloud.aiplatform.v1beta1.GenerationConfig.media_resolution:type_name -> google.cloud.aiplatform.v1beta1.GenerationConfig.MediaResolution
@@ -4370,7 +4452,7 @@ var file_google_cloud_aiplatform_v1beta1_content_proto_depIdxs = []int32{
 	8,  // 29: google.cloud.aiplatform.v1beta1.SafetyRating.probability:type_name -> google.cloud.aiplatform.v1beta1.SafetyRating.HarmProbability
 	9,  // 30: google.cloud.aiplatform.v1beta1.SafetyRating.severity:type_name -> google.cloud.aiplatform.v1beta1.SafetyRating.HarmSeverity
 	28, // 31: google.cloud.aiplatform.v1beta1.CitationMetadata.citations:type_name -> google.cloud.aiplatform.v1beta1.Citation
-	61, // 32: google.cloud.aiplatform.v1beta1.Citation.publication_date:type_name -> google.type.Date
+	62, // 32: google.cloud.aiplatform.v1beta1.Citation.publication_date:type_name -> google.type.Date
 	12, // 33: google.cloud.aiplatform.v1beta1.Candidate.content:type_name -> google.cloud.aiplatform.v1beta1.Content
 	32, // 34: google.cloud.aiplatform.v1beta1.Candidate.logprobs_result:type_name -> google.cloud.aiplatform.v1beta1.LogprobsResult
 	10, // 35: google.cloud.aiplatform.v1beta1.Candidate.finish_reason:type_name -> google.cloud.aiplatform.v1beta1.Candidate.FinishReason
@@ -4390,21 +4472,23 @@ var file_google_cloud_aiplatform_v1beta1_content_proto_depIdxs = []int32{
 	34, // 49: google.cloud.aiplatform.v1beta1.GroundingMetadata.grounding_chunks:type_name -> google.cloud.aiplatform.v1beta1.GroundingChunk
 	35, // 50: google.cloud.aiplatform.v1beta1.GroundingMetadata.grounding_supports:type_name -> google.cloud.aiplatform.v1beta1.GroundingSupport
 	38, // 51: google.cloud.aiplatform.v1beta1.GroundingMetadata.retrieval_metadata:type_name -> google.cloud.aiplatform.v1beta1.RetrievalMetadata
-	53, // 52: google.cloud.aiplatform.v1beta1.GroundingMetadata.source_flagging_uris:type_name -> google.cloud.aiplatform.v1beta1.GroundingMetadata.SourceFlaggingUri
+	54, // 52: google.cloud.aiplatform.v1beta1.GroundingMetadata.source_flagging_uris:type_name -> google.cloud.aiplatform.v1beta1.GroundingMetadata.SourceFlaggingUri
 	1,  // 53: google.cloud.aiplatform.v1beta1.ModalityTokenCount.modality:type_name -> google.cloud.aiplatform.v1beta1.Modality
 	44, // 54: google.cloud.aiplatform.v1beta1.GenerationConfig.RoutingConfig.auto_mode:type_name -> google.cloud.aiplatform.v1beta1.GenerationConfig.RoutingConfig.AutoRoutingMode
 	45, // 55: google.cloud.aiplatform.v1beta1.GenerationConfig.RoutingConfig.manual_mode:type_name -> google.cloud.aiplatform.v1beta1.GenerationConfig.RoutingConfig.ManualRoutingMode
 	5,  // 56: google.cloud.aiplatform.v1beta1.GenerationConfig.ModelConfig.feature_selection_preference:type_name -> google.cloud.aiplatform.v1beta1.GenerationConfig.ModelConfig.FeatureSelectionPreference
 	4,  // 57: google.cloud.aiplatform.v1beta1.GenerationConfig.RoutingConfig.AutoRoutingMode.model_routing_preference:type_name -> google.cloud.aiplatform.v1beta1.GenerationConfig.RoutingConfig.AutoRoutingMode.ModelRoutingPreference
 	46, // 58: google.cloud.aiplatform.v1beta1.LogprobsResult.TopCandidates.candidates:type_name -> google.cloud.aiplatform.v1beta1.LogprobsResult.Candidate
-	62, // 59: google.cloud.aiplatform.v1beta1.GroundingChunk.RetrievedContext.rag_chunk:type_name -> google.cloud.aiplatform.v1beta1.RagChunk
+	63, // 59: google.cloud.aiplatform.v1beta1.GroundingChunk.RetrievedContext.rag_chunk:type_name -> google.cloud.aiplatform.v1beta1.RagChunk
 	51, // 60: google.cloud.aiplatform.v1beta1.GroundingChunk.Maps.place_answer_sources:type_name -> google.cloud.aiplatform.v1beta1.GroundingChunk.Maps.PlaceAnswerSources
-	52, // 61: google.cloud.aiplatform.v1beta1.GroundingChunk.Maps.PlaceAnswerSources.review_snippets:type_name -> google.cloud.aiplatform.v1beta1.GroundingChunk.Maps.PlaceAnswerSources.ReviewSnippet
-	62, // [62:62] is the sub-list for method output_type
-	62, // [62:62] is the sub-list for method input_type
-	62, // [62:62] is the sub-list for extension type_name
-	62, // [62:62] is the sub-list for extension extendee
-	0,  // [0:62] is the sub-list for field type_name
+	52, // 61: google.cloud.aiplatform.v1beta1.GroundingChunk.Maps.route:type_name -> google.cloud.aiplatform.v1beta1.GroundingChunk.Maps.Route
+	53, // 62: google.cloud.aiplatform.v1beta1.GroundingChunk.Maps.PlaceAnswerSources.review_snippets:type_name -> google.cloud.aiplatform.v1beta1.GroundingChunk.Maps.PlaceAnswerSources.ReviewSnippet
+	59, // 63: google.cloud.aiplatform.v1beta1.GroundingChunk.Maps.Route.duration:type_name -> google.protobuf.Duration
+	64, // [64:64] is the sub-list for method output_type
+	64, // [64:64] is the sub-list for method input_type
+	64, // [64:64] is the sub-list for extension type_name
+	64, // [64:64] is the sub-list for extension extendee
+	0,  // [0:64] is the sub-list for field type_name
 }
 
 func init() { file_google_cloud_aiplatform_v1beta1_content_proto_init() }
@@ -4459,7 +4543,7 @@ func file_google_cloud_aiplatform_v1beta1_content_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_google_cloud_aiplatform_v1beta1_content_proto_rawDesc), len(file_google_cloud_aiplatform_v1beta1_content_proto_rawDesc)),
 			NumEnums:      12,
-			NumMessages:   42,
+			NumMessages:   43,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

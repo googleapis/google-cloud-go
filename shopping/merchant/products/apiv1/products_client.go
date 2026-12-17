@@ -348,11 +348,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -369,8 +369,8 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.GetProduct = append(callOpts.GetProduct, gax.WithClientMetrics(metrics))
-		callOpts.ListProducts = append(callOpts.ListProducts, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetProduct = append(client.CallOptions.GetProduct, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListProducts = append(client.CallOptions.ListProducts, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -383,8 +383,8 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.GetProduct = append(callOpts.GetProduct, gax.WithClientTracing(tracing))
-		callOpts.ListProducts = append(callOpts.ListProducts, gax.WithClientTracing(tracing))
+		client.CallOptions.GetProduct = append(client.CallOptions.GetProduct, gax.WithClientTracing(tracing))
+		client.CallOptions.ListProducts = append(client.CallOptions.ListProducts, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -398,11 +398,12 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.GetProduct = append(callOpts.GetProduct, gax.WithClientLogging(logging))
-		callOpts.ListProducts = append(callOpts.ListProducts, gax.WithClientLogging(logging))
+		client.CallOptions.GetProduct = append(client.CallOptions.GetProduct, gax.WithClientLogging(logging))
+		client.CallOptions.ListProducts = append(client.CallOptions.ListProducts, gax.WithClientLogging(logging))
 	}
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRESTClientOptions() []option.ClientOption {
@@ -581,6 +582,11 @@ func (c *restClient) GetProduct(ctx context.Context, req *productspb.GetProductR
 // After inserting, updating, or deleting a product input, it may take several
 // minutes before the updated processed product can be retrieved.
 func (c *restClient) ListProducts(ctx context.Context, req *productspb.ListProductsRequest, opts ...gax.CallOption) *ProductIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.shopping.merchant.products.v1.ProductsService/ListProducts")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/products/v1/{parent=accounts/*}/products")
+	}
+	opts = append((*c.CallOptions).ListProducts[0:len((*c.CallOptions).ListProducts):len((*c.CallOptions).ListProducts)], opts...)
 	it := &ProductIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -617,7 +623,10 @@ func (c *restClient) ListProducts(ctx context.Context, req *productspb.ListProdu
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -627,6 +636,7 @@ func (c *restClient) ListProducts(ctx context.Context, req *productspb.ListProdu
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListProducts")

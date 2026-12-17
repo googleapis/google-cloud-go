@@ -679,11 +679,11 @@ func NewFeedsRESTClient(ctx context.Context, opts ...option.ClientOption) (*Feed
 		return nil, err
 	}
 
-	callOpts := defaultFeedsRESTCallOptions()
+	client := FeedsClient{CallOptions: defaultFeedsRESTCallOptions()}
 	c := &feedsRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -700,24 +700,24 @@ func NewFeedsRESTClient(ctx context.Context, opts ...option.ClientOption) (*Feed
 			}),
 		)
 
-		callOpts.FetchServiceAccountForCustomer = append(callOpts.FetchServiceAccountForCustomer, gax.WithClientMetrics(metrics))
-		callOpts.CreateFeed = append(callOpts.CreateFeed, gax.WithClientMetrics(metrics))
-		callOpts.GetFeed = append(callOpts.GetFeed, gax.WithClientMetrics(metrics))
-		callOpts.DeleteFeed = append(callOpts.DeleteFeed, gax.WithClientMetrics(metrics))
-		callOpts.EnableFeed = append(callOpts.EnableFeed, gax.WithClientMetrics(metrics))
-		callOpts.DisableFeed = append(callOpts.DisableFeed, gax.WithClientMetrics(metrics))
-		callOpts.ListFeeds = append(callOpts.ListFeeds, gax.WithClientMetrics(metrics))
-		callOpts.ListFeedPacks = append(callOpts.ListFeedPacks, gax.WithClientMetrics(metrics))
-		callOpts.GetFeedPack = append(callOpts.GetFeedPack, gax.WithClientMetrics(metrics))
-		callOpts.UpdateFeed = append(callOpts.UpdateFeed, gax.WithClientMetrics(metrics))
-		callOpts.ListFeedSourceTypeSchemas = append(callOpts.ListFeedSourceTypeSchemas, gax.WithClientMetrics(metrics))
-		callOpts.ListLogTypeSchemas = append(callOpts.ListLogTypeSchemas, gax.WithClientMetrics(metrics))
-		callOpts.ImportPushLogs = append(callOpts.ImportPushLogs, gax.WithClientMetrics(metrics))
-		callOpts.GenerateSecret = append(callOpts.GenerateSecret, gax.WithClientMetrics(metrics))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientMetrics(metrics))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.FetchServiceAccountForCustomer = append(client.CallOptions.FetchServiceAccountForCustomer, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateFeed = append(client.CallOptions.CreateFeed, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetFeed = append(client.CallOptions.GetFeed, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteFeed = append(client.CallOptions.DeleteFeed, gax.WithClientMetrics(metrics))
+		client.CallOptions.EnableFeed = append(client.CallOptions.EnableFeed, gax.WithClientMetrics(metrics))
+		client.CallOptions.DisableFeed = append(client.CallOptions.DisableFeed, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListFeeds = append(client.CallOptions.ListFeeds, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListFeedPacks = append(client.CallOptions.ListFeedPacks, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetFeedPack = append(client.CallOptions.GetFeedPack, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateFeed = append(client.CallOptions.UpdateFeed, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListFeedSourceTypeSchemas = append(client.CallOptions.ListFeedSourceTypeSchemas, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListLogTypeSchemas = append(client.CallOptions.ListLogTypeSchemas, gax.WithClientMetrics(metrics))
+		client.CallOptions.ImportPushLogs = append(client.CallOptions.ImportPushLogs, gax.WithClientMetrics(metrics))
+		client.CallOptions.GenerateSecret = append(client.CallOptions.GenerateSecret, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -730,24 +730,24 @@ func NewFeedsRESTClient(ctx context.Context, opts ...option.ClientOption) (*Feed
 			}),
 		)
 
-		callOpts.FetchServiceAccountForCustomer = append(callOpts.FetchServiceAccountForCustomer, gax.WithClientTracing(tracing))
-		callOpts.CreateFeed = append(callOpts.CreateFeed, gax.WithClientTracing(tracing))
-		callOpts.GetFeed = append(callOpts.GetFeed, gax.WithClientTracing(tracing))
-		callOpts.DeleteFeed = append(callOpts.DeleteFeed, gax.WithClientTracing(tracing))
-		callOpts.EnableFeed = append(callOpts.EnableFeed, gax.WithClientTracing(tracing))
-		callOpts.DisableFeed = append(callOpts.DisableFeed, gax.WithClientTracing(tracing))
-		callOpts.ListFeeds = append(callOpts.ListFeeds, gax.WithClientTracing(tracing))
-		callOpts.ListFeedPacks = append(callOpts.ListFeedPacks, gax.WithClientTracing(tracing))
-		callOpts.GetFeedPack = append(callOpts.GetFeedPack, gax.WithClientTracing(tracing))
-		callOpts.UpdateFeed = append(callOpts.UpdateFeed, gax.WithClientTracing(tracing))
-		callOpts.ListFeedSourceTypeSchemas = append(callOpts.ListFeedSourceTypeSchemas, gax.WithClientTracing(tracing))
-		callOpts.ListLogTypeSchemas = append(callOpts.ListLogTypeSchemas, gax.WithClientTracing(tracing))
-		callOpts.ImportPushLogs = append(callOpts.ImportPushLogs, gax.WithClientTracing(tracing))
-		callOpts.GenerateSecret = append(callOpts.GenerateSecret, gax.WithClientTracing(tracing))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientTracing(tracing))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.FetchServiceAccountForCustomer = append(client.CallOptions.FetchServiceAccountForCustomer, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateFeed = append(client.CallOptions.CreateFeed, gax.WithClientTracing(tracing))
+		client.CallOptions.GetFeed = append(client.CallOptions.GetFeed, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteFeed = append(client.CallOptions.DeleteFeed, gax.WithClientTracing(tracing))
+		client.CallOptions.EnableFeed = append(client.CallOptions.EnableFeed, gax.WithClientTracing(tracing))
+		client.CallOptions.DisableFeed = append(client.CallOptions.DisableFeed, gax.WithClientTracing(tracing))
+		client.CallOptions.ListFeeds = append(client.CallOptions.ListFeeds, gax.WithClientTracing(tracing))
+		client.CallOptions.ListFeedPacks = append(client.CallOptions.ListFeedPacks, gax.WithClientTracing(tracing))
+		client.CallOptions.GetFeedPack = append(client.CallOptions.GetFeedPack, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateFeed = append(client.CallOptions.UpdateFeed, gax.WithClientTracing(tracing))
+		client.CallOptions.ListFeedSourceTypeSchemas = append(client.CallOptions.ListFeedSourceTypeSchemas, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLogTypeSchemas = append(client.CallOptions.ListLogTypeSchemas, gax.WithClientTracing(tracing))
+		client.CallOptions.ImportPushLogs = append(client.CallOptions.ImportPushLogs, gax.WithClientTracing(tracing))
+		client.CallOptions.GenerateSecret = append(client.CallOptions.GenerateSecret, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -761,27 +761,28 @@ func NewFeedsRESTClient(ctx context.Context, opts ...option.ClientOption) (*Feed
 			}),
 		)
 
-		callOpts.FetchServiceAccountForCustomer = append(callOpts.FetchServiceAccountForCustomer, gax.WithClientLogging(logging))
-		callOpts.CreateFeed = append(callOpts.CreateFeed, gax.WithClientLogging(logging))
-		callOpts.GetFeed = append(callOpts.GetFeed, gax.WithClientLogging(logging))
-		callOpts.DeleteFeed = append(callOpts.DeleteFeed, gax.WithClientLogging(logging))
-		callOpts.EnableFeed = append(callOpts.EnableFeed, gax.WithClientLogging(logging))
-		callOpts.DisableFeed = append(callOpts.DisableFeed, gax.WithClientLogging(logging))
-		callOpts.ListFeeds = append(callOpts.ListFeeds, gax.WithClientLogging(logging))
-		callOpts.ListFeedPacks = append(callOpts.ListFeedPacks, gax.WithClientLogging(logging))
-		callOpts.GetFeedPack = append(callOpts.GetFeedPack, gax.WithClientLogging(logging))
-		callOpts.UpdateFeed = append(callOpts.UpdateFeed, gax.WithClientLogging(logging))
-		callOpts.ListFeedSourceTypeSchemas = append(callOpts.ListFeedSourceTypeSchemas, gax.WithClientLogging(logging))
-		callOpts.ListLogTypeSchemas = append(callOpts.ListLogTypeSchemas, gax.WithClientLogging(logging))
-		callOpts.ImportPushLogs = append(callOpts.ImportPushLogs, gax.WithClientLogging(logging))
-		callOpts.GenerateSecret = append(callOpts.GenerateSecret, gax.WithClientLogging(logging))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientLogging(logging))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
+		client.CallOptions.FetchServiceAccountForCustomer = append(client.CallOptions.FetchServiceAccountForCustomer, gax.WithClientLogging(logging))
+		client.CallOptions.CreateFeed = append(client.CallOptions.CreateFeed, gax.WithClientLogging(logging))
+		client.CallOptions.GetFeed = append(client.CallOptions.GetFeed, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteFeed = append(client.CallOptions.DeleteFeed, gax.WithClientLogging(logging))
+		client.CallOptions.EnableFeed = append(client.CallOptions.EnableFeed, gax.WithClientLogging(logging))
+		client.CallOptions.DisableFeed = append(client.CallOptions.DisableFeed, gax.WithClientLogging(logging))
+		client.CallOptions.ListFeeds = append(client.CallOptions.ListFeeds, gax.WithClientLogging(logging))
+		client.CallOptions.ListFeedPacks = append(client.CallOptions.ListFeedPacks, gax.WithClientLogging(logging))
+		client.CallOptions.GetFeedPack = append(client.CallOptions.GetFeedPack, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateFeed = append(client.CallOptions.UpdateFeed, gax.WithClientLogging(logging))
+		client.CallOptions.ListFeedSourceTypeSchemas = append(client.CallOptions.ListFeedSourceTypeSchemas, gax.WithClientLogging(logging))
+		client.CallOptions.ListLogTypeSchemas = append(client.CallOptions.ListLogTypeSchemas, gax.WithClientLogging(logging))
+		client.CallOptions.ImportPushLogs = append(client.CallOptions.ImportPushLogs, gax.WithClientLogging(logging))
+		client.CallOptions.GenerateSecret = append(client.CallOptions.GenerateSecret, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
-	return &FeedsClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultFeedsRESTClientOptions() []option.ClientOption {
@@ -1543,6 +1544,7 @@ func (c *feedsRESTClient) DeleteFeed(ctx context.Context, req *chroniclepb.Delet
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.chronicle.v1.FeedsService/DeleteFeed")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/instances/*/feeds/*}")
 	}
+	opts = append((*c.CallOptions).DeleteFeed[0:len((*c.CallOptions).DeleteFeed):len((*c.CallOptions).DeleteFeed)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1691,6 +1693,11 @@ func (c *feedsRESTClient) DisableFeed(ctx context.Context, req *chroniclepb.Disa
 
 // ListFeeds lists all feeds for the customer.
 func (c *feedsRESTClient) ListFeeds(ctx context.Context, req *chroniclepb.ListFeedsRequest, opts ...gax.CallOption) *FeedIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.chronicle.v1.FeedsService/ListFeeds")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/instances/*}/feeds")
+	}
+	opts = append((*c.CallOptions).ListFeeds[0:len((*c.CallOptions).ListFeeds):len((*c.CallOptions).ListFeeds)], opts...)
 	it := &FeedIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1727,7 +1734,10 @@ func (c *feedsRESTClient) ListFeeds(ctx context.Context, req *chroniclepb.ListFe
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1737,6 +1747,7 @@ func (c *feedsRESTClient) ListFeeds(ctx context.Context, req *chroniclepb.ListFe
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListFeeds")
@@ -1774,6 +1785,11 @@ func (c *feedsRESTClient) ListFeeds(ctx context.Context, req *chroniclepb.ListFe
 
 // ListFeedPacks lists Packs for which feeds can be configured.
 func (c *feedsRESTClient) ListFeedPacks(ctx context.Context, req *chroniclepb.ListFeedPacksRequest, opts ...gax.CallOption) *FeedPackIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.chronicle.v1.FeedsService/ListFeedPacks")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/instances/*}/feedPacks")
+	}
+	opts = append((*c.CallOptions).ListFeedPacks[0:len((*c.CallOptions).ListFeedPacks):len((*c.CallOptions).ListFeedPacks)], opts...)
 	it := &FeedPackIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1810,7 +1826,10 @@ func (c *feedsRESTClient) ListFeedPacks(ctx context.Context, req *chroniclepb.Li
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1820,6 +1839,7 @@ func (c *feedsRESTClient) ListFeedPacks(ctx context.Context, req *chroniclepb.Li
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListFeedPacks")
@@ -1989,6 +2009,11 @@ func (c *feedsRESTClient) UpdateFeed(ctx context.Context, req *chroniclepb.Updat
 
 // ListFeedSourceTypeSchemas list all FeedSourceTypeSchemas.
 func (c *feedsRESTClient) ListFeedSourceTypeSchemas(ctx context.Context, req *chroniclepb.ListFeedSourceTypeSchemasRequest, opts ...gax.CallOption) *FeedSourceTypeSchemaIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.chronicle.v1.FeedsService/ListFeedSourceTypeSchemas")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/instances/*}/feedSourceTypeSchemas")
+	}
+	opts = append((*c.CallOptions).ListFeedSourceTypeSchemas[0:len((*c.CallOptions).ListFeedSourceTypeSchemas):len((*c.CallOptions).ListFeedSourceTypeSchemas)], opts...)
 	it := &FeedSourceTypeSchemaIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2025,7 +2050,10 @@ func (c *feedsRESTClient) ListFeedSourceTypeSchemas(ctx context.Context, req *ch
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2035,6 +2063,7 @@ func (c *feedsRESTClient) ListFeedSourceTypeSchemas(ctx context.Context, req *ch
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListFeedSourceTypeSchemas")
@@ -2073,6 +2102,11 @@ func (c *feedsRESTClient) ListFeedSourceTypeSchemas(ctx context.Context, req *ch
 // ListLogTypeSchemas list all LogTypeSchemas compatible with a given
 // FeedSourceType.
 func (c *feedsRESTClient) ListLogTypeSchemas(ctx context.Context, req *chroniclepb.ListLogTypeSchemasRequest, opts ...gax.CallOption) *LogTypeSchemaIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.chronicle.v1.FeedsService/ListLogTypeSchemas")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/instances/*/feedSourceTypeSchemas/*}/logTypeSchemas")
+	}
+	opts = append((*c.CallOptions).ListLogTypeSchemas[0:len((*c.CallOptions).ListLogTypeSchemas):len((*c.CallOptions).ListLogTypeSchemas)], opts...)
 	it := &LogTypeSchemaIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2109,7 +2143,10 @@ func (c *feedsRESTClient) ListLogTypeSchemas(ctx context.Context, req *chronicle
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2119,6 +2156,7 @@ func (c *feedsRESTClient) ListLogTypeSchemas(ctx context.Context, req *chronicle
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListLogTypeSchemas")
@@ -2324,6 +2362,7 @@ func (c *feedsRESTClient) CancelOperation(ctx context.Context, req *longrunningp
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/CancelOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/instances/*/operations/*}:cancel")
 	}
+	opts = append((*c.CallOptions).CancelOperation[0:len((*c.CallOptions).CancelOperation):len((*c.CallOptions).CancelOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2368,6 +2407,7 @@ func (c *feedsRESTClient) DeleteOperation(ctx context.Context, req *longrunningp
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/DeleteOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/instances/*/operations/*}")
 	}
+	opts = append((*c.CallOptions).DeleteOperation[0:len((*c.CallOptions).DeleteOperation):len((*c.CallOptions).DeleteOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2445,6 +2485,11 @@ func (c *feedsRESTClient) GetOperation(ctx context.Context, req *longrunningpb.G
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *feedsRESTClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/instances/*}/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2487,7 +2532,10 @@ func (c *feedsRESTClient) ListOperations(ctx context.Context, req *longrunningpb
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2497,6 +2545,7 @@ func (c *feedsRESTClient) ListOperations(ctx context.Context, req *longrunningpb
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

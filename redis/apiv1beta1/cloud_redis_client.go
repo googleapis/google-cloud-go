@@ -634,11 +634,11 @@ func NewCloudRedisRESTClient(ctx context.Context, opts ...option.ClientOption) (
 		return nil, err
 	}
 
-	callOpts := defaultCloudRedisRESTCallOptions()
+	client := CloudRedisClient{CallOptions: defaultCloudRedisRESTCallOptions()}
 	c := &cloudRedisRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -655,17 +655,17 @@ func NewCloudRedisRESTClient(ctx context.Context, opts ...option.ClientOption) (
 			}),
 		)
 
-		callOpts.ListInstances = append(callOpts.ListInstances, gax.WithClientMetrics(metrics))
-		callOpts.GetInstance = append(callOpts.GetInstance, gax.WithClientMetrics(metrics))
-		callOpts.GetInstanceAuthString = append(callOpts.GetInstanceAuthString, gax.WithClientMetrics(metrics))
-		callOpts.CreateInstance = append(callOpts.CreateInstance, gax.WithClientMetrics(metrics))
-		callOpts.UpdateInstance = append(callOpts.UpdateInstance, gax.WithClientMetrics(metrics))
-		callOpts.UpgradeInstance = append(callOpts.UpgradeInstance, gax.WithClientMetrics(metrics))
-		callOpts.ImportInstance = append(callOpts.ImportInstance, gax.WithClientMetrics(metrics))
-		callOpts.ExportInstance = append(callOpts.ExportInstance, gax.WithClientMetrics(metrics))
-		callOpts.FailoverInstance = append(callOpts.FailoverInstance, gax.WithClientMetrics(metrics))
-		callOpts.DeleteInstance = append(callOpts.DeleteInstance, gax.WithClientMetrics(metrics))
-		callOpts.RescheduleMaintenance = append(callOpts.RescheduleMaintenance, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListInstances = append(client.CallOptions.ListInstances, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetInstance = append(client.CallOptions.GetInstance, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetInstanceAuthString = append(client.CallOptions.GetInstanceAuthString, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateInstance = append(client.CallOptions.CreateInstance, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateInstance = append(client.CallOptions.UpdateInstance, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpgradeInstance = append(client.CallOptions.UpgradeInstance, gax.WithClientMetrics(metrics))
+		client.CallOptions.ImportInstance = append(client.CallOptions.ImportInstance, gax.WithClientMetrics(metrics))
+		client.CallOptions.ExportInstance = append(client.CallOptions.ExportInstance, gax.WithClientMetrics(metrics))
+		client.CallOptions.FailoverInstance = append(client.CallOptions.FailoverInstance, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteInstance = append(client.CallOptions.DeleteInstance, gax.WithClientMetrics(metrics))
+		client.CallOptions.RescheduleMaintenance = append(client.CallOptions.RescheduleMaintenance, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -678,17 +678,17 @@ func NewCloudRedisRESTClient(ctx context.Context, opts ...option.ClientOption) (
 			}),
 		)
 
-		callOpts.ListInstances = append(callOpts.ListInstances, gax.WithClientTracing(tracing))
-		callOpts.GetInstance = append(callOpts.GetInstance, gax.WithClientTracing(tracing))
-		callOpts.GetInstanceAuthString = append(callOpts.GetInstanceAuthString, gax.WithClientTracing(tracing))
-		callOpts.CreateInstance = append(callOpts.CreateInstance, gax.WithClientTracing(tracing))
-		callOpts.UpdateInstance = append(callOpts.UpdateInstance, gax.WithClientTracing(tracing))
-		callOpts.UpgradeInstance = append(callOpts.UpgradeInstance, gax.WithClientTracing(tracing))
-		callOpts.ImportInstance = append(callOpts.ImportInstance, gax.WithClientTracing(tracing))
-		callOpts.ExportInstance = append(callOpts.ExportInstance, gax.WithClientTracing(tracing))
-		callOpts.FailoverInstance = append(callOpts.FailoverInstance, gax.WithClientTracing(tracing))
-		callOpts.DeleteInstance = append(callOpts.DeleteInstance, gax.WithClientTracing(tracing))
-		callOpts.RescheduleMaintenance = append(callOpts.RescheduleMaintenance, gax.WithClientTracing(tracing))
+		client.CallOptions.ListInstances = append(client.CallOptions.ListInstances, gax.WithClientTracing(tracing))
+		client.CallOptions.GetInstance = append(client.CallOptions.GetInstance, gax.WithClientTracing(tracing))
+		client.CallOptions.GetInstanceAuthString = append(client.CallOptions.GetInstanceAuthString, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateInstance = append(client.CallOptions.CreateInstance, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateInstance = append(client.CallOptions.UpdateInstance, gax.WithClientTracing(tracing))
+		client.CallOptions.UpgradeInstance = append(client.CallOptions.UpgradeInstance, gax.WithClientTracing(tracing))
+		client.CallOptions.ImportInstance = append(client.CallOptions.ImportInstance, gax.WithClientTracing(tracing))
+		client.CallOptions.ExportInstance = append(client.CallOptions.ExportInstance, gax.WithClientTracing(tracing))
+		client.CallOptions.FailoverInstance = append(client.CallOptions.FailoverInstance, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteInstance = append(client.CallOptions.DeleteInstance, gax.WithClientTracing(tracing))
+		client.CallOptions.RescheduleMaintenance = append(client.CallOptions.RescheduleMaintenance, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -702,17 +702,17 @@ func NewCloudRedisRESTClient(ctx context.Context, opts ...option.ClientOption) (
 			}),
 		)
 
-		callOpts.ListInstances = append(callOpts.ListInstances, gax.WithClientLogging(logging))
-		callOpts.GetInstance = append(callOpts.GetInstance, gax.WithClientLogging(logging))
-		callOpts.GetInstanceAuthString = append(callOpts.GetInstanceAuthString, gax.WithClientLogging(logging))
-		callOpts.CreateInstance = append(callOpts.CreateInstance, gax.WithClientLogging(logging))
-		callOpts.UpdateInstance = append(callOpts.UpdateInstance, gax.WithClientLogging(logging))
-		callOpts.UpgradeInstance = append(callOpts.UpgradeInstance, gax.WithClientLogging(logging))
-		callOpts.ImportInstance = append(callOpts.ImportInstance, gax.WithClientLogging(logging))
-		callOpts.ExportInstance = append(callOpts.ExportInstance, gax.WithClientLogging(logging))
-		callOpts.FailoverInstance = append(callOpts.FailoverInstance, gax.WithClientLogging(logging))
-		callOpts.DeleteInstance = append(callOpts.DeleteInstance, gax.WithClientLogging(logging))
-		callOpts.RescheduleMaintenance = append(callOpts.RescheduleMaintenance, gax.WithClientLogging(logging))
+		client.CallOptions.ListInstances = append(client.CallOptions.ListInstances, gax.WithClientLogging(logging))
+		client.CallOptions.GetInstance = append(client.CallOptions.GetInstance, gax.WithClientLogging(logging))
+		client.CallOptions.GetInstanceAuthString = append(client.CallOptions.GetInstanceAuthString, gax.WithClientLogging(logging))
+		client.CallOptions.CreateInstance = append(client.CallOptions.CreateInstance, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateInstance = append(client.CallOptions.UpdateInstance, gax.WithClientLogging(logging))
+		client.CallOptions.UpgradeInstance = append(client.CallOptions.UpgradeInstance, gax.WithClientLogging(logging))
+		client.CallOptions.ImportInstance = append(client.CallOptions.ImportInstance, gax.WithClientLogging(logging))
+		client.CallOptions.ExportInstance = append(client.CallOptions.ExportInstance, gax.WithClientLogging(logging))
+		client.CallOptions.FailoverInstance = append(client.CallOptions.FailoverInstance, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteInstance = append(client.CallOptions.DeleteInstance, gax.WithClientLogging(logging))
+		client.CallOptions.RescheduleMaintenance = append(client.CallOptions.RescheduleMaintenance, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
@@ -726,7 +726,8 @@ func NewCloudRedisRESTClient(ctx context.Context, opts ...option.ClientOption) (
 	}
 	c.LROClient = &opClient
 
-	return &CloudRedisClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultCloudRedisRESTClientOptions() []option.ClientOption {
@@ -1083,6 +1084,11 @@ func (c *cloudRedisGRPCClient) RescheduleMaintenance(ctx context.Context, req *r
 // If location_id is specified as - (wildcard), then all regions
 // available to the project are queried, and the results are aggregated.
 func (c *cloudRedisRESTClient) ListInstances(ctx context.Context, req *redispb.ListInstancesRequest, opts ...gax.CallOption) *InstanceIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.redis.v1beta1.CloudRedis/ListInstances")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*}/instances")
+	}
+	opts = append((*c.CallOptions).ListInstances[0:len((*c.CallOptions).ListInstances):len((*c.CallOptions).ListInstances)], opts...)
 	it := &InstanceIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1119,7 +1125,10 @@ func (c *cloudRedisRESTClient) ListInstances(ctx context.Context, req *redispb.L
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1129,6 +1138,7 @@ func (c *cloudRedisRESTClient) ListInstances(ctx context.Context, req *redispb.L
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListInstances")
@@ -1331,6 +1341,7 @@ func (c *cloudRedisRESTClient) CreateInstance(ctx context.Context, req *redispb.
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.redis.v1beta1.CloudRedis/CreateInstance")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*/locations/*}/instances")
 	}
+	opts = append((*c.CallOptions).CreateInstance[0:len((*c.CallOptions).CreateInstance):len((*c.CallOptions).CreateInstance)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1415,6 +1426,7 @@ func (c *cloudRedisRESTClient) UpdateInstance(ctx context.Context, req *redispb.
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.redis.v1beta1.CloudRedis/UpdateInstance")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{instance.name=projects/*/locations/*/instances/*}")
 	}
+	opts = append((*c.CallOptions).UpdateInstance[0:len((*c.CallOptions).UpdateInstance):len((*c.CallOptions).UpdateInstance)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1488,6 +1500,7 @@ func (c *cloudRedisRESTClient) UpgradeInstance(ctx context.Context, req *redispb
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.redis.v1beta1.CloudRedis/UpgradeInstance")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/instances/*}:upgrade")
 	}
+	opts = append((*c.CallOptions).UpgradeInstance[0:len((*c.CallOptions).UpgradeInstance):len((*c.CallOptions).UpgradeInstance)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1567,6 +1580,7 @@ func (c *cloudRedisRESTClient) ImportInstance(ctx context.Context, req *redispb.
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.redis.v1beta1.CloudRedis/ImportInstance")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/instances/*}:import")
 	}
+	opts = append((*c.CallOptions).ImportInstance[0:len((*c.CallOptions).ImportInstance):len((*c.CallOptions).ImportInstance)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1644,6 +1658,7 @@ func (c *cloudRedisRESTClient) ExportInstance(ctx context.Context, req *redispb.
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.redis.v1beta1.CloudRedis/ExportInstance")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/instances/*}:export")
 	}
+	opts = append((*c.CallOptions).ExportInstance[0:len((*c.CallOptions).ExportInstance):len((*c.CallOptions).ExportInstance)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1717,6 +1732,7 @@ func (c *cloudRedisRESTClient) FailoverInstance(ctx context.Context, req *redisp
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.redis.v1beta1.CloudRedis/FailoverInstance")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/instances/*}:failover")
 	}
+	opts = append((*c.CallOptions).FailoverInstance[0:len((*c.CallOptions).FailoverInstance):len((*c.CallOptions).FailoverInstance)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1784,6 +1800,7 @@ func (c *cloudRedisRESTClient) DeleteInstance(ctx context.Context, req *redispb.
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.redis.v1beta1.CloudRedis/DeleteInstance")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/instances/*}")
 	}
+	opts = append((*c.CallOptions).DeleteInstance[0:len((*c.CallOptions).DeleteInstance):len((*c.CallOptions).DeleteInstance)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -1857,6 +1874,7 @@ func (c *cloudRedisRESTClient) RescheduleMaintenance(ctx context.Context, req *r
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.redis.v1beta1.CloudRedis/RescheduleMaintenance")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/locations/*/instances/*}:rescheduleMaintenance")
 	}
+	opts = append((*c.CallOptions).RescheduleMaintenance[0:len((*c.CallOptions).RescheduleMaintenance):len((*c.CallOptions).RescheduleMaintenance)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {

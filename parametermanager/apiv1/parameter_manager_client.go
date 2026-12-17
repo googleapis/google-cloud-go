@@ -711,11 +711,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -732,30 +732,30 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.ListParameters = append(callOpts.ListParameters, gax.WithClientMetrics(metrics))
-		callOpts.GetParameter = append(callOpts.GetParameter, gax.WithClientMetrics(metrics))
-		callOpts.CreateParameter = append(callOpts.CreateParameter, gax.WithClientMetrics(metrics))
-		callOpts.UpdateParameter = append(callOpts.UpdateParameter, gax.WithClientMetrics(metrics))
-		callOpts.DeleteParameter = append(callOpts.DeleteParameter, gax.WithClientMetrics(metrics))
-		callOpts.ListParameterVersions = append(callOpts.ListParameterVersions, gax.WithClientMetrics(metrics))
-		callOpts.GetParameterVersion = append(callOpts.GetParameterVersion, gax.WithClientMetrics(metrics))
-		callOpts.RenderParameterVersion = append(callOpts.RenderParameterVersion, gax.WithClientMetrics(metrics))
-		callOpts.CreateParameterVersion = append(callOpts.CreateParameterVersion, gax.WithClientMetrics(metrics))
-		callOpts.UpdateParameterVersion = append(callOpts.UpdateParameterVersion, gax.WithClientMetrics(metrics))
-		callOpts.DeleteParameterVersion = append(callOpts.DeleteParameterVersion, gax.WithClientMetrics(metrics))
-		callOpts.ListTemplates = append(callOpts.ListTemplates, gax.WithClientMetrics(metrics))
-		callOpts.GetTemplate = append(callOpts.GetTemplate, gax.WithClientMetrics(metrics))
-		callOpts.CreateTemplate = append(callOpts.CreateTemplate, gax.WithClientMetrics(metrics))
-		callOpts.UpdateTemplate = append(callOpts.UpdateTemplate, gax.WithClientMetrics(metrics))
-		callOpts.DeleteTemplate = append(callOpts.DeleteTemplate, gax.WithClientMetrics(metrics))
-		callOpts.ListTemplateVersions = append(callOpts.ListTemplateVersions, gax.WithClientMetrics(metrics))
-		callOpts.GetTemplateVersion = append(callOpts.GetTemplateVersion, gax.WithClientMetrics(metrics))
-		callOpts.CreateTemplateVersion = append(callOpts.CreateTemplateVersion, gax.WithClientMetrics(metrics))
-		callOpts.UpdateTemplateVersion = append(callOpts.UpdateTemplateVersion, gax.WithClientMetrics(metrics))
-		callOpts.DeleteTemplateVersion = append(callOpts.DeleteTemplateVersion, gax.WithClientMetrics(metrics))
-		callOpts.RenderTemplateVersion = append(callOpts.RenderTemplateVersion, gax.WithClientMetrics(metrics))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientMetrics(metrics))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListParameters = append(client.CallOptions.ListParameters, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetParameter = append(client.CallOptions.GetParameter, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateParameter = append(client.CallOptions.CreateParameter, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateParameter = append(client.CallOptions.UpdateParameter, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteParameter = append(client.CallOptions.DeleteParameter, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListParameterVersions = append(client.CallOptions.ListParameterVersions, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetParameterVersion = append(client.CallOptions.GetParameterVersion, gax.WithClientMetrics(metrics))
+		client.CallOptions.RenderParameterVersion = append(client.CallOptions.RenderParameterVersion, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateParameterVersion = append(client.CallOptions.CreateParameterVersion, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateParameterVersion = append(client.CallOptions.UpdateParameterVersion, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteParameterVersion = append(client.CallOptions.DeleteParameterVersion, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListTemplates = append(client.CallOptions.ListTemplates, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetTemplate = append(client.CallOptions.GetTemplate, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateTemplate = append(client.CallOptions.CreateTemplate, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateTemplate = append(client.CallOptions.UpdateTemplate, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteTemplate = append(client.CallOptions.DeleteTemplate, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListTemplateVersions = append(client.CallOptions.ListTemplateVersions, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetTemplateVersion = append(client.CallOptions.GetTemplateVersion, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateTemplateVersion = append(client.CallOptions.CreateTemplateVersion, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateTemplateVersion = append(client.CallOptions.UpdateTemplateVersion, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteTemplateVersion = append(client.CallOptions.DeleteTemplateVersion, gax.WithClientMetrics(metrics))
+		client.CallOptions.RenderTemplateVersion = append(client.CallOptions.RenderTemplateVersion, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -768,30 +768,30 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.ListParameters = append(callOpts.ListParameters, gax.WithClientTracing(tracing))
-		callOpts.GetParameter = append(callOpts.GetParameter, gax.WithClientTracing(tracing))
-		callOpts.CreateParameter = append(callOpts.CreateParameter, gax.WithClientTracing(tracing))
-		callOpts.UpdateParameter = append(callOpts.UpdateParameter, gax.WithClientTracing(tracing))
-		callOpts.DeleteParameter = append(callOpts.DeleteParameter, gax.WithClientTracing(tracing))
-		callOpts.ListParameterVersions = append(callOpts.ListParameterVersions, gax.WithClientTracing(tracing))
-		callOpts.GetParameterVersion = append(callOpts.GetParameterVersion, gax.WithClientTracing(tracing))
-		callOpts.RenderParameterVersion = append(callOpts.RenderParameterVersion, gax.WithClientTracing(tracing))
-		callOpts.CreateParameterVersion = append(callOpts.CreateParameterVersion, gax.WithClientTracing(tracing))
-		callOpts.UpdateParameterVersion = append(callOpts.UpdateParameterVersion, gax.WithClientTracing(tracing))
-		callOpts.DeleteParameterVersion = append(callOpts.DeleteParameterVersion, gax.WithClientTracing(tracing))
-		callOpts.ListTemplates = append(callOpts.ListTemplates, gax.WithClientTracing(tracing))
-		callOpts.GetTemplate = append(callOpts.GetTemplate, gax.WithClientTracing(tracing))
-		callOpts.CreateTemplate = append(callOpts.CreateTemplate, gax.WithClientTracing(tracing))
-		callOpts.UpdateTemplate = append(callOpts.UpdateTemplate, gax.WithClientTracing(tracing))
-		callOpts.DeleteTemplate = append(callOpts.DeleteTemplate, gax.WithClientTracing(tracing))
-		callOpts.ListTemplateVersions = append(callOpts.ListTemplateVersions, gax.WithClientTracing(tracing))
-		callOpts.GetTemplateVersion = append(callOpts.GetTemplateVersion, gax.WithClientTracing(tracing))
-		callOpts.CreateTemplateVersion = append(callOpts.CreateTemplateVersion, gax.WithClientTracing(tracing))
-		callOpts.UpdateTemplateVersion = append(callOpts.UpdateTemplateVersion, gax.WithClientTracing(tracing))
-		callOpts.DeleteTemplateVersion = append(callOpts.DeleteTemplateVersion, gax.WithClientTracing(tracing))
-		callOpts.RenderTemplateVersion = append(callOpts.RenderTemplateVersion, gax.WithClientTracing(tracing))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientTracing(tracing))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.ListParameters = append(client.CallOptions.ListParameters, gax.WithClientTracing(tracing))
+		client.CallOptions.GetParameter = append(client.CallOptions.GetParameter, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateParameter = append(client.CallOptions.CreateParameter, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateParameter = append(client.CallOptions.UpdateParameter, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteParameter = append(client.CallOptions.DeleteParameter, gax.WithClientTracing(tracing))
+		client.CallOptions.ListParameterVersions = append(client.CallOptions.ListParameterVersions, gax.WithClientTracing(tracing))
+		client.CallOptions.GetParameterVersion = append(client.CallOptions.GetParameterVersion, gax.WithClientTracing(tracing))
+		client.CallOptions.RenderParameterVersion = append(client.CallOptions.RenderParameterVersion, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateParameterVersion = append(client.CallOptions.CreateParameterVersion, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateParameterVersion = append(client.CallOptions.UpdateParameterVersion, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteParameterVersion = append(client.CallOptions.DeleteParameterVersion, gax.WithClientTracing(tracing))
+		client.CallOptions.ListTemplates = append(client.CallOptions.ListTemplates, gax.WithClientTracing(tracing))
+		client.CallOptions.GetTemplate = append(client.CallOptions.GetTemplate, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateTemplate = append(client.CallOptions.CreateTemplate, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateTemplate = append(client.CallOptions.UpdateTemplate, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteTemplate = append(client.CallOptions.DeleteTemplate, gax.WithClientTracing(tracing))
+		client.CallOptions.ListTemplateVersions = append(client.CallOptions.ListTemplateVersions, gax.WithClientTracing(tracing))
+		client.CallOptions.GetTemplateVersion = append(client.CallOptions.GetTemplateVersion, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateTemplateVersion = append(client.CallOptions.CreateTemplateVersion, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateTemplateVersion = append(client.CallOptions.UpdateTemplateVersion, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteTemplateVersion = append(client.CallOptions.DeleteTemplateVersion, gax.WithClientTracing(tracing))
+		client.CallOptions.RenderTemplateVersion = append(client.CallOptions.RenderTemplateVersion, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -805,33 +805,34 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.ListParameters = append(callOpts.ListParameters, gax.WithClientLogging(logging))
-		callOpts.GetParameter = append(callOpts.GetParameter, gax.WithClientLogging(logging))
-		callOpts.CreateParameter = append(callOpts.CreateParameter, gax.WithClientLogging(logging))
-		callOpts.UpdateParameter = append(callOpts.UpdateParameter, gax.WithClientLogging(logging))
-		callOpts.DeleteParameter = append(callOpts.DeleteParameter, gax.WithClientLogging(logging))
-		callOpts.ListParameterVersions = append(callOpts.ListParameterVersions, gax.WithClientLogging(logging))
-		callOpts.GetParameterVersion = append(callOpts.GetParameterVersion, gax.WithClientLogging(logging))
-		callOpts.RenderParameterVersion = append(callOpts.RenderParameterVersion, gax.WithClientLogging(logging))
-		callOpts.CreateParameterVersion = append(callOpts.CreateParameterVersion, gax.WithClientLogging(logging))
-		callOpts.UpdateParameterVersion = append(callOpts.UpdateParameterVersion, gax.WithClientLogging(logging))
-		callOpts.DeleteParameterVersion = append(callOpts.DeleteParameterVersion, gax.WithClientLogging(logging))
-		callOpts.ListTemplates = append(callOpts.ListTemplates, gax.WithClientLogging(logging))
-		callOpts.GetTemplate = append(callOpts.GetTemplate, gax.WithClientLogging(logging))
-		callOpts.CreateTemplate = append(callOpts.CreateTemplate, gax.WithClientLogging(logging))
-		callOpts.UpdateTemplate = append(callOpts.UpdateTemplate, gax.WithClientLogging(logging))
-		callOpts.DeleteTemplate = append(callOpts.DeleteTemplate, gax.WithClientLogging(logging))
-		callOpts.ListTemplateVersions = append(callOpts.ListTemplateVersions, gax.WithClientLogging(logging))
-		callOpts.GetTemplateVersion = append(callOpts.GetTemplateVersion, gax.WithClientLogging(logging))
-		callOpts.CreateTemplateVersion = append(callOpts.CreateTemplateVersion, gax.WithClientLogging(logging))
-		callOpts.UpdateTemplateVersion = append(callOpts.UpdateTemplateVersion, gax.WithClientLogging(logging))
-		callOpts.DeleteTemplateVersion = append(callOpts.DeleteTemplateVersion, gax.WithClientLogging(logging))
-		callOpts.RenderTemplateVersion = append(callOpts.RenderTemplateVersion, gax.WithClientLogging(logging))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientLogging(logging))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.ListParameters = append(client.CallOptions.ListParameters, gax.WithClientLogging(logging))
+		client.CallOptions.GetParameter = append(client.CallOptions.GetParameter, gax.WithClientLogging(logging))
+		client.CallOptions.CreateParameter = append(client.CallOptions.CreateParameter, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateParameter = append(client.CallOptions.UpdateParameter, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteParameter = append(client.CallOptions.DeleteParameter, gax.WithClientLogging(logging))
+		client.CallOptions.ListParameterVersions = append(client.CallOptions.ListParameterVersions, gax.WithClientLogging(logging))
+		client.CallOptions.GetParameterVersion = append(client.CallOptions.GetParameterVersion, gax.WithClientLogging(logging))
+		client.CallOptions.RenderParameterVersion = append(client.CallOptions.RenderParameterVersion, gax.WithClientLogging(logging))
+		client.CallOptions.CreateParameterVersion = append(client.CallOptions.CreateParameterVersion, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateParameterVersion = append(client.CallOptions.UpdateParameterVersion, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteParameterVersion = append(client.CallOptions.DeleteParameterVersion, gax.WithClientLogging(logging))
+		client.CallOptions.ListTemplates = append(client.CallOptions.ListTemplates, gax.WithClientLogging(logging))
+		client.CallOptions.GetTemplate = append(client.CallOptions.GetTemplate, gax.WithClientLogging(logging))
+		client.CallOptions.CreateTemplate = append(client.CallOptions.CreateTemplate, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateTemplate = append(client.CallOptions.UpdateTemplate, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteTemplate = append(client.CallOptions.DeleteTemplate, gax.WithClientLogging(logging))
+		client.CallOptions.ListTemplateVersions = append(client.CallOptions.ListTemplateVersions, gax.WithClientLogging(logging))
+		client.CallOptions.GetTemplateVersion = append(client.CallOptions.GetTemplateVersion, gax.WithClientLogging(logging))
+		client.CallOptions.CreateTemplateVersion = append(client.CallOptions.CreateTemplateVersion, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateTemplateVersion = append(client.CallOptions.UpdateTemplateVersion, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteTemplateVersion = append(client.CallOptions.DeleteTemplateVersion, gax.WithClientLogging(logging))
+		client.CallOptions.RenderTemplateVersion = append(client.CallOptions.RenderTemplateVersion, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
 	}
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRESTClientOptions() []option.ClientOption {
@@ -1501,6 +1502,11 @@ func (c *gRPCClient) ListLocations(ctx context.Context, req *locationpb.ListLoca
 
 // ListParameters lists Parameters in a given project and location.
 func (c *restClient) ListParameters(ctx context.Context, req *parametermanagerpb.ListParametersRequest, opts ...gax.CallOption) *ParameterIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.parametermanager.v1.ParameterManager/ListParameters")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/parameters")
+	}
+	opts = append((*c.CallOptions).ListParameters[0:len((*c.CallOptions).ListParameters):len((*c.CallOptions).ListParameters)], opts...)
 	it := &ParameterIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1543,7 +1549,10 @@ func (c *restClient) ListParameters(ctx context.Context, req *parametermanagerpb
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1553,6 +1562,7 @@ func (c *restClient) ListParameters(ctx context.Context, req *parametermanagerpb
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListParameters")
@@ -1824,6 +1834,7 @@ func (c *restClient) DeleteParameter(ctx context.Context, req *parametermanagerp
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.parametermanager.v1.ParameterManager/DeleteParameter")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/parameters/*}")
 	}
+	opts = append((*c.CallOptions).DeleteParameter[0:len((*c.CallOptions).DeleteParameter):len((*c.CallOptions).DeleteParameter)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1842,6 +1853,11 @@ func (c *restClient) DeleteParameter(ctx context.Context, req *parametermanagerp
 
 // ListParameterVersions lists ParameterVersions in a given project, location, and parameter.
 func (c *restClient) ListParameterVersions(ctx context.Context, req *parametermanagerpb.ListParameterVersionsRequest, opts ...gax.CallOption) *ParameterVersionIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.parametermanager.v1.ParameterManager/ListParameterVersions")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/parameters/*}/versions")
+	}
+	opts = append((*c.CallOptions).ListParameterVersions[0:len((*c.CallOptions).ListParameterVersions):len((*c.CallOptions).ListParameterVersions)], opts...)
 	it := &ParameterVersionIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1884,7 +1900,10 @@ func (c *restClient) ListParameterVersions(ctx context.Context, req *parameterma
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1894,6 +1913,7 @@ func (c *restClient) ListParameterVersions(ctx context.Context, req *parameterma
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListParameterVersions")
@@ -2227,6 +2247,7 @@ func (c *restClient) DeleteParameterVersion(ctx context.Context, req *parameterm
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.parametermanager.v1.ParameterManager/DeleteParameterVersion")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/parameters/*/versions/*}")
 	}
+	opts = append((*c.CallOptions).DeleteParameterVersion[0:len((*c.CallOptions).DeleteParameterVersion):len((*c.CallOptions).DeleteParameterVersion)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2245,6 +2266,11 @@ func (c *restClient) DeleteParameterVersion(ctx context.Context, req *parameterm
 
 // ListTemplates lists Templates in a given project and location.
 func (c *restClient) ListTemplates(ctx context.Context, req *parametermanagerpb.ListTemplatesRequest, opts ...gax.CallOption) *TemplateIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.parametermanager.v1.ParameterManager/ListTemplates")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/templates")
+	}
+	opts = append((*c.CallOptions).ListTemplates[0:len((*c.CallOptions).ListTemplates):len((*c.CallOptions).ListTemplates)], opts...)
 	it := &TemplateIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2287,7 +2313,10 @@ func (c *restClient) ListTemplates(ctx context.Context, req *parametermanagerpb.
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2297,6 +2326,7 @@ func (c *restClient) ListTemplates(ctx context.Context, req *parametermanagerpb.
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListTemplates")
@@ -2568,6 +2598,7 @@ func (c *restClient) DeleteTemplate(ctx context.Context, req *parametermanagerpb
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.parametermanager.v1.ParameterManager/DeleteTemplate")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/templates/*}")
 	}
+	opts = append((*c.CallOptions).DeleteTemplate[0:len((*c.CallOptions).DeleteTemplate):len((*c.CallOptions).DeleteTemplate)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2586,6 +2617,11 @@ func (c *restClient) DeleteTemplate(ctx context.Context, req *parametermanagerpb
 
 // ListTemplateVersions lists TemplateVersions in a given project, location, and template.
 func (c *restClient) ListTemplateVersions(ctx context.Context, req *parametermanagerpb.ListTemplateVersionsRequest, opts ...gax.CallOption) *TemplateVersionIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.parametermanager.v1.ParameterManager/ListTemplateVersions")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/templates/*}/versions")
+	}
+	opts = append((*c.CallOptions).ListTemplateVersions[0:len((*c.CallOptions).ListTemplateVersions):len((*c.CallOptions).ListTemplateVersions)], opts...)
 	it := &TemplateVersionIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2628,7 +2664,10 @@ func (c *restClient) ListTemplateVersions(ctx context.Context, req *parameterman
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2638,6 +2677,7 @@ func (c *restClient) ListTemplateVersions(ctx context.Context, req *parameterman
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListTemplateVersions")
@@ -2912,6 +2952,7 @@ func (c *restClient) DeleteTemplateVersion(ctx context.Context, req *parameterma
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.parametermanager.v1.ParameterManager/DeleteTemplateVersion")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/templates/*/versions/*}")
 	}
+	opts = append((*c.CallOptions).DeleteTemplateVersion[0:len((*c.CallOptions).DeleteTemplateVersion):len((*c.CallOptions).DeleteTemplateVersion)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -3064,6 +3105,11 @@ func (c *restClient) GetLocation(ctx context.Context, req *locationpb.GetLocatio
 // incorporated into the request path based on the specific service
 // implementation and version.
 func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.location.Locations/ListLocations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*}/locations")
+	}
+	opts = append((*c.CallOptions).ListLocations[0:len((*c.CallOptions).ListLocations):len((*c.CallOptions).ListLocations)], opts...)
 	it := &LocationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3103,7 +3149,10 @@ func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLoca
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3113,6 +3162,7 @@ func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLoca
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListLocations")

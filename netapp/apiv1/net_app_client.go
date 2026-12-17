@@ -2176,11 +2176,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -2197,88 +2197,88 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.ListStoragePools = append(callOpts.ListStoragePools, gax.WithClientMetrics(metrics))
-		callOpts.CreateStoragePool = append(callOpts.CreateStoragePool, gax.WithClientMetrics(metrics))
-		callOpts.GetStoragePool = append(callOpts.GetStoragePool, gax.WithClientMetrics(metrics))
-		callOpts.UpdateStoragePool = append(callOpts.UpdateStoragePool, gax.WithClientMetrics(metrics))
-		callOpts.DeleteStoragePool = append(callOpts.DeleteStoragePool, gax.WithClientMetrics(metrics))
-		callOpts.ValidateDirectoryService = append(callOpts.ValidateDirectoryService, gax.WithClientMetrics(metrics))
-		callOpts.SwitchActiveReplicaZone = append(callOpts.SwitchActiveReplicaZone, gax.WithClientMetrics(metrics))
-		callOpts.ListVolumes = append(callOpts.ListVolumes, gax.WithClientMetrics(metrics))
-		callOpts.GetVolume = append(callOpts.GetVolume, gax.WithClientMetrics(metrics))
-		callOpts.CreateVolume = append(callOpts.CreateVolume, gax.WithClientMetrics(metrics))
-		callOpts.UpdateVolume = append(callOpts.UpdateVolume, gax.WithClientMetrics(metrics))
-		callOpts.DeleteVolume = append(callOpts.DeleteVolume, gax.WithClientMetrics(metrics))
-		callOpts.RevertVolume = append(callOpts.RevertVolume, gax.WithClientMetrics(metrics))
-		callOpts.StartSplit = append(callOpts.StartSplit, gax.WithClientMetrics(metrics))
-		callOpts.GetSplitStatus = append(callOpts.GetSplitStatus, gax.WithClientMetrics(metrics))
-		callOpts.EstablishVolumePeering = append(callOpts.EstablishVolumePeering, gax.WithClientMetrics(metrics))
-		callOpts.ListSnapshots = append(callOpts.ListSnapshots, gax.WithClientMetrics(metrics))
-		callOpts.GetSnapshot = append(callOpts.GetSnapshot, gax.WithClientMetrics(metrics))
-		callOpts.CreateSnapshot = append(callOpts.CreateSnapshot, gax.WithClientMetrics(metrics))
-		callOpts.DeleteSnapshot = append(callOpts.DeleteSnapshot, gax.WithClientMetrics(metrics))
-		callOpts.UpdateSnapshot = append(callOpts.UpdateSnapshot, gax.WithClientMetrics(metrics))
-		callOpts.ListActiveDirectories = append(callOpts.ListActiveDirectories, gax.WithClientMetrics(metrics))
-		callOpts.GetActiveDirectory = append(callOpts.GetActiveDirectory, gax.WithClientMetrics(metrics))
-		callOpts.CreateActiveDirectory = append(callOpts.CreateActiveDirectory, gax.WithClientMetrics(metrics))
-		callOpts.UpdateActiveDirectory = append(callOpts.UpdateActiveDirectory, gax.WithClientMetrics(metrics))
-		callOpts.DeleteActiveDirectory = append(callOpts.DeleteActiveDirectory, gax.WithClientMetrics(metrics))
-		callOpts.ListKmsConfigs = append(callOpts.ListKmsConfigs, gax.WithClientMetrics(metrics))
-		callOpts.CreateKmsConfig = append(callOpts.CreateKmsConfig, gax.WithClientMetrics(metrics))
-		callOpts.GetKmsConfig = append(callOpts.GetKmsConfig, gax.WithClientMetrics(metrics))
-		callOpts.UpdateKmsConfig = append(callOpts.UpdateKmsConfig, gax.WithClientMetrics(metrics))
-		callOpts.EncryptVolumes = append(callOpts.EncryptVolumes, gax.WithClientMetrics(metrics))
-		callOpts.VerifyKmsConfig = append(callOpts.VerifyKmsConfig, gax.WithClientMetrics(metrics))
-		callOpts.DeleteKmsConfig = append(callOpts.DeleteKmsConfig, gax.WithClientMetrics(metrics))
-		callOpts.ListReplications = append(callOpts.ListReplications, gax.WithClientMetrics(metrics))
-		callOpts.GetReplication = append(callOpts.GetReplication, gax.WithClientMetrics(metrics))
-		callOpts.CreateReplication = append(callOpts.CreateReplication, gax.WithClientMetrics(metrics))
-		callOpts.DeleteReplication = append(callOpts.DeleteReplication, gax.WithClientMetrics(metrics))
-		callOpts.UpdateReplication = append(callOpts.UpdateReplication, gax.WithClientMetrics(metrics))
-		callOpts.StopReplication = append(callOpts.StopReplication, gax.WithClientMetrics(metrics))
-		callOpts.ResumeReplication = append(callOpts.ResumeReplication, gax.WithClientMetrics(metrics))
-		callOpts.ReverseReplicationDirection = append(callOpts.ReverseReplicationDirection, gax.WithClientMetrics(metrics))
-		callOpts.EstablishPeering = append(callOpts.EstablishPeering, gax.WithClientMetrics(metrics))
-		callOpts.SyncReplication = append(callOpts.SyncReplication, gax.WithClientMetrics(metrics))
-		callOpts.CreateBackupVault = append(callOpts.CreateBackupVault, gax.WithClientMetrics(metrics))
-		callOpts.GetBackupVault = append(callOpts.GetBackupVault, gax.WithClientMetrics(metrics))
-		callOpts.ListBackupVaults = append(callOpts.ListBackupVaults, gax.WithClientMetrics(metrics))
-		callOpts.UpdateBackupVault = append(callOpts.UpdateBackupVault, gax.WithClientMetrics(metrics))
-		callOpts.DeleteBackupVault = append(callOpts.DeleteBackupVault, gax.WithClientMetrics(metrics))
-		callOpts.CreateBackup = append(callOpts.CreateBackup, gax.WithClientMetrics(metrics))
-		callOpts.GetBackup = append(callOpts.GetBackup, gax.WithClientMetrics(metrics))
-		callOpts.ListBackups = append(callOpts.ListBackups, gax.WithClientMetrics(metrics))
-		callOpts.DeleteBackup = append(callOpts.DeleteBackup, gax.WithClientMetrics(metrics))
-		callOpts.UpdateBackup = append(callOpts.UpdateBackup, gax.WithClientMetrics(metrics))
-		callOpts.CreateBackupPolicy = append(callOpts.CreateBackupPolicy, gax.WithClientMetrics(metrics))
-		callOpts.GetBackupPolicy = append(callOpts.GetBackupPolicy, gax.WithClientMetrics(metrics))
-		callOpts.ListBackupPolicies = append(callOpts.ListBackupPolicies, gax.WithClientMetrics(metrics))
-		callOpts.UpdateBackupPolicy = append(callOpts.UpdateBackupPolicy, gax.WithClientMetrics(metrics))
-		callOpts.DeleteBackupPolicy = append(callOpts.DeleteBackupPolicy, gax.WithClientMetrics(metrics))
-		callOpts.ListQuotaRules = append(callOpts.ListQuotaRules, gax.WithClientMetrics(metrics))
-		callOpts.GetQuotaRule = append(callOpts.GetQuotaRule, gax.WithClientMetrics(metrics))
-		callOpts.CreateQuotaRule = append(callOpts.CreateQuotaRule, gax.WithClientMetrics(metrics))
-		callOpts.UpdateQuotaRule = append(callOpts.UpdateQuotaRule, gax.WithClientMetrics(metrics))
-		callOpts.DeleteQuotaRule = append(callOpts.DeleteQuotaRule, gax.WithClientMetrics(metrics))
-		callOpts.RestoreBackupFiles = append(callOpts.RestoreBackupFiles, gax.WithClientMetrics(metrics))
-		callOpts.ListHostGroups = append(callOpts.ListHostGroups, gax.WithClientMetrics(metrics))
-		callOpts.GetHostGroup = append(callOpts.GetHostGroup, gax.WithClientMetrics(metrics))
-		callOpts.CreateHostGroup = append(callOpts.CreateHostGroup, gax.WithClientMetrics(metrics))
-		callOpts.UpdateHostGroup = append(callOpts.UpdateHostGroup, gax.WithClientMetrics(metrics))
-		callOpts.DeleteHostGroup = append(callOpts.DeleteHostGroup, gax.WithClientMetrics(metrics))
-		callOpts.ExecuteOntapPost = append(callOpts.ExecuteOntapPost, gax.WithClientMetrics(metrics))
-		callOpts.ExecuteOntapGet = append(callOpts.ExecuteOntapGet, gax.WithClientMetrics(metrics))
-		callOpts.ExecuteOntapDelete = append(callOpts.ExecuteOntapDelete, gax.WithClientMetrics(metrics))
-		callOpts.ExecuteOntapPatch = append(callOpts.ExecuteOntapPatch, gax.WithClientMetrics(metrics))
-		callOpts.RestoreVolume = append(callOpts.RestoreVolume, gax.WithClientMetrics(metrics))
-		callOpts.ListBackupConfigs = append(callOpts.ListBackupConfigs, gax.WithClientMetrics(metrics))
-		callOpts.UpdateBackupConfig = append(callOpts.UpdateBackupConfig, gax.WithClientMetrics(metrics))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientMetrics(metrics))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientMetrics(metrics))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientMetrics(metrics))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListStoragePools = append(client.CallOptions.ListStoragePools, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateStoragePool = append(client.CallOptions.CreateStoragePool, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetStoragePool = append(client.CallOptions.GetStoragePool, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateStoragePool = append(client.CallOptions.UpdateStoragePool, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteStoragePool = append(client.CallOptions.DeleteStoragePool, gax.WithClientMetrics(metrics))
+		client.CallOptions.ValidateDirectoryService = append(client.CallOptions.ValidateDirectoryService, gax.WithClientMetrics(metrics))
+		client.CallOptions.SwitchActiveReplicaZone = append(client.CallOptions.SwitchActiveReplicaZone, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListVolumes = append(client.CallOptions.ListVolumes, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetVolume = append(client.CallOptions.GetVolume, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateVolume = append(client.CallOptions.CreateVolume, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateVolume = append(client.CallOptions.UpdateVolume, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteVolume = append(client.CallOptions.DeleteVolume, gax.WithClientMetrics(metrics))
+		client.CallOptions.RevertVolume = append(client.CallOptions.RevertVolume, gax.WithClientMetrics(metrics))
+		client.CallOptions.StartSplit = append(client.CallOptions.StartSplit, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetSplitStatus = append(client.CallOptions.GetSplitStatus, gax.WithClientMetrics(metrics))
+		client.CallOptions.EstablishVolumePeering = append(client.CallOptions.EstablishVolumePeering, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListSnapshots = append(client.CallOptions.ListSnapshots, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetSnapshot = append(client.CallOptions.GetSnapshot, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateSnapshot = append(client.CallOptions.CreateSnapshot, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteSnapshot = append(client.CallOptions.DeleteSnapshot, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateSnapshot = append(client.CallOptions.UpdateSnapshot, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListActiveDirectories = append(client.CallOptions.ListActiveDirectories, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetActiveDirectory = append(client.CallOptions.GetActiveDirectory, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateActiveDirectory = append(client.CallOptions.CreateActiveDirectory, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateActiveDirectory = append(client.CallOptions.UpdateActiveDirectory, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteActiveDirectory = append(client.CallOptions.DeleteActiveDirectory, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListKmsConfigs = append(client.CallOptions.ListKmsConfigs, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateKmsConfig = append(client.CallOptions.CreateKmsConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetKmsConfig = append(client.CallOptions.GetKmsConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateKmsConfig = append(client.CallOptions.UpdateKmsConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.EncryptVolumes = append(client.CallOptions.EncryptVolumes, gax.WithClientMetrics(metrics))
+		client.CallOptions.VerifyKmsConfig = append(client.CallOptions.VerifyKmsConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteKmsConfig = append(client.CallOptions.DeleteKmsConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListReplications = append(client.CallOptions.ListReplications, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetReplication = append(client.CallOptions.GetReplication, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateReplication = append(client.CallOptions.CreateReplication, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteReplication = append(client.CallOptions.DeleteReplication, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateReplication = append(client.CallOptions.UpdateReplication, gax.WithClientMetrics(metrics))
+		client.CallOptions.StopReplication = append(client.CallOptions.StopReplication, gax.WithClientMetrics(metrics))
+		client.CallOptions.ResumeReplication = append(client.CallOptions.ResumeReplication, gax.WithClientMetrics(metrics))
+		client.CallOptions.ReverseReplicationDirection = append(client.CallOptions.ReverseReplicationDirection, gax.WithClientMetrics(metrics))
+		client.CallOptions.EstablishPeering = append(client.CallOptions.EstablishPeering, gax.WithClientMetrics(metrics))
+		client.CallOptions.SyncReplication = append(client.CallOptions.SyncReplication, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateBackupVault = append(client.CallOptions.CreateBackupVault, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetBackupVault = append(client.CallOptions.GetBackupVault, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListBackupVaults = append(client.CallOptions.ListBackupVaults, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateBackupVault = append(client.CallOptions.UpdateBackupVault, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteBackupVault = append(client.CallOptions.DeleteBackupVault, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateBackup = append(client.CallOptions.CreateBackup, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetBackup = append(client.CallOptions.GetBackup, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListBackups = append(client.CallOptions.ListBackups, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteBackup = append(client.CallOptions.DeleteBackup, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateBackup = append(client.CallOptions.UpdateBackup, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateBackupPolicy = append(client.CallOptions.CreateBackupPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetBackupPolicy = append(client.CallOptions.GetBackupPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListBackupPolicies = append(client.CallOptions.ListBackupPolicies, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateBackupPolicy = append(client.CallOptions.UpdateBackupPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteBackupPolicy = append(client.CallOptions.DeleteBackupPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListQuotaRules = append(client.CallOptions.ListQuotaRules, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetQuotaRule = append(client.CallOptions.GetQuotaRule, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateQuotaRule = append(client.CallOptions.CreateQuotaRule, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateQuotaRule = append(client.CallOptions.UpdateQuotaRule, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteQuotaRule = append(client.CallOptions.DeleteQuotaRule, gax.WithClientMetrics(metrics))
+		client.CallOptions.RestoreBackupFiles = append(client.CallOptions.RestoreBackupFiles, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListHostGroups = append(client.CallOptions.ListHostGroups, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetHostGroup = append(client.CallOptions.GetHostGroup, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateHostGroup = append(client.CallOptions.CreateHostGroup, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateHostGroup = append(client.CallOptions.UpdateHostGroup, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteHostGroup = append(client.CallOptions.DeleteHostGroup, gax.WithClientMetrics(metrics))
+		client.CallOptions.ExecuteOntapPost = append(client.CallOptions.ExecuteOntapPost, gax.WithClientMetrics(metrics))
+		client.CallOptions.ExecuteOntapGet = append(client.CallOptions.ExecuteOntapGet, gax.WithClientMetrics(metrics))
+		client.CallOptions.ExecuteOntapDelete = append(client.CallOptions.ExecuteOntapDelete, gax.WithClientMetrics(metrics))
+		client.CallOptions.ExecuteOntapPatch = append(client.CallOptions.ExecuteOntapPatch, gax.WithClientMetrics(metrics))
+		client.CallOptions.RestoreVolume = append(client.CallOptions.RestoreVolume, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListBackupConfigs = append(client.CallOptions.ListBackupConfigs, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateBackupConfig = append(client.CallOptions.UpdateBackupConfig, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -2291,88 +2291,88 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.ListStoragePools = append(callOpts.ListStoragePools, gax.WithClientTracing(tracing))
-		callOpts.CreateStoragePool = append(callOpts.CreateStoragePool, gax.WithClientTracing(tracing))
-		callOpts.GetStoragePool = append(callOpts.GetStoragePool, gax.WithClientTracing(tracing))
-		callOpts.UpdateStoragePool = append(callOpts.UpdateStoragePool, gax.WithClientTracing(tracing))
-		callOpts.DeleteStoragePool = append(callOpts.DeleteStoragePool, gax.WithClientTracing(tracing))
-		callOpts.ValidateDirectoryService = append(callOpts.ValidateDirectoryService, gax.WithClientTracing(tracing))
-		callOpts.SwitchActiveReplicaZone = append(callOpts.SwitchActiveReplicaZone, gax.WithClientTracing(tracing))
-		callOpts.ListVolumes = append(callOpts.ListVolumes, gax.WithClientTracing(tracing))
-		callOpts.GetVolume = append(callOpts.GetVolume, gax.WithClientTracing(tracing))
-		callOpts.CreateVolume = append(callOpts.CreateVolume, gax.WithClientTracing(tracing))
-		callOpts.UpdateVolume = append(callOpts.UpdateVolume, gax.WithClientTracing(tracing))
-		callOpts.DeleteVolume = append(callOpts.DeleteVolume, gax.WithClientTracing(tracing))
-		callOpts.RevertVolume = append(callOpts.RevertVolume, gax.WithClientTracing(tracing))
-		callOpts.StartSplit = append(callOpts.StartSplit, gax.WithClientTracing(tracing))
-		callOpts.GetSplitStatus = append(callOpts.GetSplitStatus, gax.WithClientTracing(tracing))
-		callOpts.EstablishVolumePeering = append(callOpts.EstablishVolumePeering, gax.WithClientTracing(tracing))
-		callOpts.ListSnapshots = append(callOpts.ListSnapshots, gax.WithClientTracing(tracing))
-		callOpts.GetSnapshot = append(callOpts.GetSnapshot, gax.WithClientTracing(tracing))
-		callOpts.CreateSnapshot = append(callOpts.CreateSnapshot, gax.WithClientTracing(tracing))
-		callOpts.DeleteSnapshot = append(callOpts.DeleteSnapshot, gax.WithClientTracing(tracing))
-		callOpts.UpdateSnapshot = append(callOpts.UpdateSnapshot, gax.WithClientTracing(tracing))
-		callOpts.ListActiveDirectories = append(callOpts.ListActiveDirectories, gax.WithClientTracing(tracing))
-		callOpts.GetActiveDirectory = append(callOpts.GetActiveDirectory, gax.WithClientTracing(tracing))
-		callOpts.CreateActiveDirectory = append(callOpts.CreateActiveDirectory, gax.WithClientTracing(tracing))
-		callOpts.UpdateActiveDirectory = append(callOpts.UpdateActiveDirectory, gax.WithClientTracing(tracing))
-		callOpts.DeleteActiveDirectory = append(callOpts.DeleteActiveDirectory, gax.WithClientTracing(tracing))
-		callOpts.ListKmsConfigs = append(callOpts.ListKmsConfigs, gax.WithClientTracing(tracing))
-		callOpts.CreateKmsConfig = append(callOpts.CreateKmsConfig, gax.WithClientTracing(tracing))
-		callOpts.GetKmsConfig = append(callOpts.GetKmsConfig, gax.WithClientTracing(tracing))
-		callOpts.UpdateKmsConfig = append(callOpts.UpdateKmsConfig, gax.WithClientTracing(tracing))
-		callOpts.EncryptVolumes = append(callOpts.EncryptVolumes, gax.WithClientTracing(tracing))
-		callOpts.VerifyKmsConfig = append(callOpts.VerifyKmsConfig, gax.WithClientTracing(tracing))
-		callOpts.DeleteKmsConfig = append(callOpts.DeleteKmsConfig, gax.WithClientTracing(tracing))
-		callOpts.ListReplications = append(callOpts.ListReplications, gax.WithClientTracing(tracing))
-		callOpts.GetReplication = append(callOpts.GetReplication, gax.WithClientTracing(tracing))
-		callOpts.CreateReplication = append(callOpts.CreateReplication, gax.WithClientTracing(tracing))
-		callOpts.DeleteReplication = append(callOpts.DeleteReplication, gax.WithClientTracing(tracing))
-		callOpts.UpdateReplication = append(callOpts.UpdateReplication, gax.WithClientTracing(tracing))
-		callOpts.StopReplication = append(callOpts.StopReplication, gax.WithClientTracing(tracing))
-		callOpts.ResumeReplication = append(callOpts.ResumeReplication, gax.WithClientTracing(tracing))
-		callOpts.ReverseReplicationDirection = append(callOpts.ReverseReplicationDirection, gax.WithClientTracing(tracing))
-		callOpts.EstablishPeering = append(callOpts.EstablishPeering, gax.WithClientTracing(tracing))
-		callOpts.SyncReplication = append(callOpts.SyncReplication, gax.WithClientTracing(tracing))
-		callOpts.CreateBackupVault = append(callOpts.CreateBackupVault, gax.WithClientTracing(tracing))
-		callOpts.GetBackupVault = append(callOpts.GetBackupVault, gax.WithClientTracing(tracing))
-		callOpts.ListBackupVaults = append(callOpts.ListBackupVaults, gax.WithClientTracing(tracing))
-		callOpts.UpdateBackupVault = append(callOpts.UpdateBackupVault, gax.WithClientTracing(tracing))
-		callOpts.DeleteBackupVault = append(callOpts.DeleteBackupVault, gax.WithClientTracing(tracing))
-		callOpts.CreateBackup = append(callOpts.CreateBackup, gax.WithClientTracing(tracing))
-		callOpts.GetBackup = append(callOpts.GetBackup, gax.WithClientTracing(tracing))
-		callOpts.ListBackups = append(callOpts.ListBackups, gax.WithClientTracing(tracing))
-		callOpts.DeleteBackup = append(callOpts.DeleteBackup, gax.WithClientTracing(tracing))
-		callOpts.UpdateBackup = append(callOpts.UpdateBackup, gax.WithClientTracing(tracing))
-		callOpts.CreateBackupPolicy = append(callOpts.CreateBackupPolicy, gax.WithClientTracing(tracing))
-		callOpts.GetBackupPolicy = append(callOpts.GetBackupPolicy, gax.WithClientTracing(tracing))
-		callOpts.ListBackupPolicies = append(callOpts.ListBackupPolicies, gax.WithClientTracing(tracing))
-		callOpts.UpdateBackupPolicy = append(callOpts.UpdateBackupPolicy, gax.WithClientTracing(tracing))
-		callOpts.DeleteBackupPolicy = append(callOpts.DeleteBackupPolicy, gax.WithClientTracing(tracing))
-		callOpts.ListQuotaRules = append(callOpts.ListQuotaRules, gax.WithClientTracing(tracing))
-		callOpts.GetQuotaRule = append(callOpts.GetQuotaRule, gax.WithClientTracing(tracing))
-		callOpts.CreateQuotaRule = append(callOpts.CreateQuotaRule, gax.WithClientTracing(tracing))
-		callOpts.UpdateQuotaRule = append(callOpts.UpdateQuotaRule, gax.WithClientTracing(tracing))
-		callOpts.DeleteQuotaRule = append(callOpts.DeleteQuotaRule, gax.WithClientTracing(tracing))
-		callOpts.RestoreBackupFiles = append(callOpts.RestoreBackupFiles, gax.WithClientTracing(tracing))
-		callOpts.ListHostGroups = append(callOpts.ListHostGroups, gax.WithClientTracing(tracing))
-		callOpts.GetHostGroup = append(callOpts.GetHostGroup, gax.WithClientTracing(tracing))
-		callOpts.CreateHostGroup = append(callOpts.CreateHostGroup, gax.WithClientTracing(tracing))
-		callOpts.UpdateHostGroup = append(callOpts.UpdateHostGroup, gax.WithClientTracing(tracing))
-		callOpts.DeleteHostGroup = append(callOpts.DeleteHostGroup, gax.WithClientTracing(tracing))
-		callOpts.ExecuteOntapPost = append(callOpts.ExecuteOntapPost, gax.WithClientTracing(tracing))
-		callOpts.ExecuteOntapGet = append(callOpts.ExecuteOntapGet, gax.WithClientTracing(tracing))
-		callOpts.ExecuteOntapDelete = append(callOpts.ExecuteOntapDelete, gax.WithClientTracing(tracing))
-		callOpts.ExecuteOntapPatch = append(callOpts.ExecuteOntapPatch, gax.WithClientTracing(tracing))
-		callOpts.RestoreVolume = append(callOpts.RestoreVolume, gax.WithClientTracing(tracing))
-		callOpts.ListBackupConfigs = append(callOpts.ListBackupConfigs, gax.WithClientTracing(tracing))
-		callOpts.UpdateBackupConfig = append(callOpts.UpdateBackupConfig, gax.WithClientTracing(tracing))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientTracing(tracing))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientTracing(tracing))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientTracing(tracing))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.ListStoragePools = append(client.CallOptions.ListStoragePools, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateStoragePool = append(client.CallOptions.CreateStoragePool, gax.WithClientTracing(tracing))
+		client.CallOptions.GetStoragePool = append(client.CallOptions.GetStoragePool, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateStoragePool = append(client.CallOptions.UpdateStoragePool, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteStoragePool = append(client.CallOptions.DeleteStoragePool, gax.WithClientTracing(tracing))
+		client.CallOptions.ValidateDirectoryService = append(client.CallOptions.ValidateDirectoryService, gax.WithClientTracing(tracing))
+		client.CallOptions.SwitchActiveReplicaZone = append(client.CallOptions.SwitchActiveReplicaZone, gax.WithClientTracing(tracing))
+		client.CallOptions.ListVolumes = append(client.CallOptions.ListVolumes, gax.WithClientTracing(tracing))
+		client.CallOptions.GetVolume = append(client.CallOptions.GetVolume, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateVolume = append(client.CallOptions.CreateVolume, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateVolume = append(client.CallOptions.UpdateVolume, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteVolume = append(client.CallOptions.DeleteVolume, gax.WithClientTracing(tracing))
+		client.CallOptions.RevertVolume = append(client.CallOptions.RevertVolume, gax.WithClientTracing(tracing))
+		client.CallOptions.StartSplit = append(client.CallOptions.StartSplit, gax.WithClientTracing(tracing))
+		client.CallOptions.GetSplitStatus = append(client.CallOptions.GetSplitStatus, gax.WithClientTracing(tracing))
+		client.CallOptions.EstablishVolumePeering = append(client.CallOptions.EstablishVolumePeering, gax.WithClientTracing(tracing))
+		client.CallOptions.ListSnapshots = append(client.CallOptions.ListSnapshots, gax.WithClientTracing(tracing))
+		client.CallOptions.GetSnapshot = append(client.CallOptions.GetSnapshot, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateSnapshot = append(client.CallOptions.CreateSnapshot, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteSnapshot = append(client.CallOptions.DeleteSnapshot, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateSnapshot = append(client.CallOptions.UpdateSnapshot, gax.WithClientTracing(tracing))
+		client.CallOptions.ListActiveDirectories = append(client.CallOptions.ListActiveDirectories, gax.WithClientTracing(tracing))
+		client.CallOptions.GetActiveDirectory = append(client.CallOptions.GetActiveDirectory, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateActiveDirectory = append(client.CallOptions.CreateActiveDirectory, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateActiveDirectory = append(client.CallOptions.UpdateActiveDirectory, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteActiveDirectory = append(client.CallOptions.DeleteActiveDirectory, gax.WithClientTracing(tracing))
+		client.CallOptions.ListKmsConfigs = append(client.CallOptions.ListKmsConfigs, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateKmsConfig = append(client.CallOptions.CreateKmsConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.GetKmsConfig = append(client.CallOptions.GetKmsConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateKmsConfig = append(client.CallOptions.UpdateKmsConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.EncryptVolumes = append(client.CallOptions.EncryptVolumes, gax.WithClientTracing(tracing))
+		client.CallOptions.VerifyKmsConfig = append(client.CallOptions.VerifyKmsConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteKmsConfig = append(client.CallOptions.DeleteKmsConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.ListReplications = append(client.CallOptions.ListReplications, gax.WithClientTracing(tracing))
+		client.CallOptions.GetReplication = append(client.CallOptions.GetReplication, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateReplication = append(client.CallOptions.CreateReplication, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteReplication = append(client.CallOptions.DeleteReplication, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateReplication = append(client.CallOptions.UpdateReplication, gax.WithClientTracing(tracing))
+		client.CallOptions.StopReplication = append(client.CallOptions.StopReplication, gax.WithClientTracing(tracing))
+		client.CallOptions.ResumeReplication = append(client.CallOptions.ResumeReplication, gax.WithClientTracing(tracing))
+		client.CallOptions.ReverseReplicationDirection = append(client.CallOptions.ReverseReplicationDirection, gax.WithClientTracing(tracing))
+		client.CallOptions.EstablishPeering = append(client.CallOptions.EstablishPeering, gax.WithClientTracing(tracing))
+		client.CallOptions.SyncReplication = append(client.CallOptions.SyncReplication, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateBackupVault = append(client.CallOptions.CreateBackupVault, gax.WithClientTracing(tracing))
+		client.CallOptions.GetBackupVault = append(client.CallOptions.GetBackupVault, gax.WithClientTracing(tracing))
+		client.CallOptions.ListBackupVaults = append(client.CallOptions.ListBackupVaults, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateBackupVault = append(client.CallOptions.UpdateBackupVault, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteBackupVault = append(client.CallOptions.DeleteBackupVault, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateBackup = append(client.CallOptions.CreateBackup, gax.WithClientTracing(tracing))
+		client.CallOptions.GetBackup = append(client.CallOptions.GetBackup, gax.WithClientTracing(tracing))
+		client.CallOptions.ListBackups = append(client.CallOptions.ListBackups, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteBackup = append(client.CallOptions.DeleteBackup, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateBackup = append(client.CallOptions.UpdateBackup, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateBackupPolicy = append(client.CallOptions.CreateBackupPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.GetBackupPolicy = append(client.CallOptions.GetBackupPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.ListBackupPolicies = append(client.CallOptions.ListBackupPolicies, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateBackupPolicy = append(client.CallOptions.UpdateBackupPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteBackupPolicy = append(client.CallOptions.DeleteBackupPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.ListQuotaRules = append(client.CallOptions.ListQuotaRules, gax.WithClientTracing(tracing))
+		client.CallOptions.GetQuotaRule = append(client.CallOptions.GetQuotaRule, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateQuotaRule = append(client.CallOptions.CreateQuotaRule, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateQuotaRule = append(client.CallOptions.UpdateQuotaRule, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteQuotaRule = append(client.CallOptions.DeleteQuotaRule, gax.WithClientTracing(tracing))
+		client.CallOptions.RestoreBackupFiles = append(client.CallOptions.RestoreBackupFiles, gax.WithClientTracing(tracing))
+		client.CallOptions.ListHostGroups = append(client.CallOptions.ListHostGroups, gax.WithClientTracing(tracing))
+		client.CallOptions.GetHostGroup = append(client.CallOptions.GetHostGroup, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateHostGroup = append(client.CallOptions.CreateHostGroup, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateHostGroup = append(client.CallOptions.UpdateHostGroup, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteHostGroup = append(client.CallOptions.DeleteHostGroup, gax.WithClientTracing(tracing))
+		client.CallOptions.ExecuteOntapPost = append(client.CallOptions.ExecuteOntapPost, gax.WithClientTracing(tracing))
+		client.CallOptions.ExecuteOntapGet = append(client.CallOptions.ExecuteOntapGet, gax.WithClientTracing(tracing))
+		client.CallOptions.ExecuteOntapDelete = append(client.CallOptions.ExecuteOntapDelete, gax.WithClientTracing(tracing))
+		client.CallOptions.ExecuteOntapPatch = append(client.CallOptions.ExecuteOntapPatch, gax.WithClientTracing(tracing))
+		client.CallOptions.RestoreVolume = append(client.CallOptions.RestoreVolume, gax.WithClientTracing(tracing))
+		client.CallOptions.ListBackupConfigs = append(client.CallOptions.ListBackupConfigs, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateBackupConfig = append(client.CallOptions.UpdateBackupConfig, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -2386,88 +2386,88 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.ListStoragePools = append(callOpts.ListStoragePools, gax.WithClientLogging(logging))
-		callOpts.CreateStoragePool = append(callOpts.CreateStoragePool, gax.WithClientLogging(logging))
-		callOpts.GetStoragePool = append(callOpts.GetStoragePool, gax.WithClientLogging(logging))
-		callOpts.UpdateStoragePool = append(callOpts.UpdateStoragePool, gax.WithClientLogging(logging))
-		callOpts.DeleteStoragePool = append(callOpts.DeleteStoragePool, gax.WithClientLogging(logging))
-		callOpts.ValidateDirectoryService = append(callOpts.ValidateDirectoryService, gax.WithClientLogging(logging))
-		callOpts.SwitchActiveReplicaZone = append(callOpts.SwitchActiveReplicaZone, gax.WithClientLogging(logging))
-		callOpts.ListVolumes = append(callOpts.ListVolumes, gax.WithClientLogging(logging))
-		callOpts.GetVolume = append(callOpts.GetVolume, gax.WithClientLogging(logging))
-		callOpts.CreateVolume = append(callOpts.CreateVolume, gax.WithClientLogging(logging))
-		callOpts.UpdateVolume = append(callOpts.UpdateVolume, gax.WithClientLogging(logging))
-		callOpts.DeleteVolume = append(callOpts.DeleteVolume, gax.WithClientLogging(logging))
-		callOpts.RevertVolume = append(callOpts.RevertVolume, gax.WithClientLogging(logging))
-		callOpts.StartSplit = append(callOpts.StartSplit, gax.WithClientLogging(logging))
-		callOpts.GetSplitStatus = append(callOpts.GetSplitStatus, gax.WithClientLogging(logging))
-		callOpts.EstablishVolumePeering = append(callOpts.EstablishVolumePeering, gax.WithClientLogging(logging))
-		callOpts.ListSnapshots = append(callOpts.ListSnapshots, gax.WithClientLogging(logging))
-		callOpts.GetSnapshot = append(callOpts.GetSnapshot, gax.WithClientLogging(logging))
-		callOpts.CreateSnapshot = append(callOpts.CreateSnapshot, gax.WithClientLogging(logging))
-		callOpts.DeleteSnapshot = append(callOpts.DeleteSnapshot, gax.WithClientLogging(logging))
-		callOpts.UpdateSnapshot = append(callOpts.UpdateSnapshot, gax.WithClientLogging(logging))
-		callOpts.ListActiveDirectories = append(callOpts.ListActiveDirectories, gax.WithClientLogging(logging))
-		callOpts.GetActiveDirectory = append(callOpts.GetActiveDirectory, gax.WithClientLogging(logging))
-		callOpts.CreateActiveDirectory = append(callOpts.CreateActiveDirectory, gax.WithClientLogging(logging))
-		callOpts.UpdateActiveDirectory = append(callOpts.UpdateActiveDirectory, gax.WithClientLogging(logging))
-		callOpts.DeleteActiveDirectory = append(callOpts.DeleteActiveDirectory, gax.WithClientLogging(logging))
-		callOpts.ListKmsConfigs = append(callOpts.ListKmsConfigs, gax.WithClientLogging(logging))
-		callOpts.CreateKmsConfig = append(callOpts.CreateKmsConfig, gax.WithClientLogging(logging))
-		callOpts.GetKmsConfig = append(callOpts.GetKmsConfig, gax.WithClientLogging(logging))
-		callOpts.UpdateKmsConfig = append(callOpts.UpdateKmsConfig, gax.WithClientLogging(logging))
-		callOpts.EncryptVolumes = append(callOpts.EncryptVolumes, gax.WithClientLogging(logging))
-		callOpts.VerifyKmsConfig = append(callOpts.VerifyKmsConfig, gax.WithClientLogging(logging))
-		callOpts.DeleteKmsConfig = append(callOpts.DeleteKmsConfig, gax.WithClientLogging(logging))
-		callOpts.ListReplications = append(callOpts.ListReplications, gax.WithClientLogging(logging))
-		callOpts.GetReplication = append(callOpts.GetReplication, gax.WithClientLogging(logging))
-		callOpts.CreateReplication = append(callOpts.CreateReplication, gax.WithClientLogging(logging))
-		callOpts.DeleteReplication = append(callOpts.DeleteReplication, gax.WithClientLogging(logging))
-		callOpts.UpdateReplication = append(callOpts.UpdateReplication, gax.WithClientLogging(logging))
-		callOpts.StopReplication = append(callOpts.StopReplication, gax.WithClientLogging(logging))
-		callOpts.ResumeReplication = append(callOpts.ResumeReplication, gax.WithClientLogging(logging))
-		callOpts.ReverseReplicationDirection = append(callOpts.ReverseReplicationDirection, gax.WithClientLogging(logging))
-		callOpts.EstablishPeering = append(callOpts.EstablishPeering, gax.WithClientLogging(logging))
-		callOpts.SyncReplication = append(callOpts.SyncReplication, gax.WithClientLogging(logging))
-		callOpts.CreateBackupVault = append(callOpts.CreateBackupVault, gax.WithClientLogging(logging))
-		callOpts.GetBackupVault = append(callOpts.GetBackupVault, gax.WithClientLogging(logging))
-		callOpts.ListBackupVaults = append(callOpts.ListBackupVaults, gax.WithClientLogging(logging))
-		callOpts.UpdateBackupVault = append(callOpts.UpdateBackupVault, gax.WithClientLogging(logging))
-		callOpts.DeleteBackupVault = append(callOpts.DeleteBackupVault, gax.WithClientLogging(logging))
-		callOpts.CreateBackup = append(callOpts.CreateBackup, gax.WithClientLogging(logging))
-		callOpts.GetBackup = append(callOpts.GetBackup, gax.WithClientLogging(logging))
-		callOpts.ListBackups = append(callOpts.ListBackups, gax.WithClientLogging(logging))
-		callOpts.DeleteBackup = append(callOpts.DeleteBackup, gax.WithClientLogging(logging))
-		callOpts.UpdateBackup = append(callOpts.UpdateBackup, gax.WithClientLogging(logging))
-		callOpts.CreateBackupPolicy = append(callOpts.CreateBackupPolicy, gax.WithClientLogging(logging))
-		callOpts.GetBackupPolicy = append(callOpts.GetBackupPolicy, gax.WithClientLogging(logging))
-		callOpts.ListBackupPolicies = append(callOpts.ListBackupPolicies, gax.WithClientLogging(logging))
-		callOpts.UpdateBackupPolicy = append(callOpts.UpdateBackupPolicy, gax.WithClientLogging(logging))
-		callOpts.DeleteBackupPolicy = append(callOpts.DeleteBackupPolicy, gax.WithClientLogging(logging))
-		callOpts.ListQuotaRules = append(callOpts.ListQuotaRules, gax.WithClientLogging(logging))
-		callOpts.GetQuotaRule = append(callOpts.GetQuotaRule, gax.WithClientLogging(logging))
-		callOpts.CreateQuotaRule = append(callOpts.CreateQuotaRule, gax.WithClientLogging(logging))
-		callOpts.UpdateQuotaRule = append(callOpts.UpdateQuotaRule, gax.WithClientLogging(logging))
-		callOpts.DeleteQuotaRule = append(callOpts.DeleteQuotaRule, gax.WithClientLogging(logging))
-		callOpts.RestoreBackupFiles = append(callOpts.RestoreBackupFiles, gax.WithClientLogging(logging))
-		callOpts.ListHostGroups = append(callOpts.ListHostGroups, gax.WithClientLogging(logging))
-		callOpts.GetHostGroup = append(callOpts.GetHostGroup, gax.WithClientLogging(logging))
-		callOpts.CreateHostGroup = append(callOpts.CreateHostGroup, gax.WithClientLogging(logging))
-		callOpts.UpdateHostGroup = append(callOpts.UpdateHostGroup, gax.WithClientLogging(logging))
-		callOpts.DeleteHostGroup = append(callOpts.DeleteHostGroup, gax.WithClientLogging(logging))
-		callOpts.ExecuteOntapPost = append(callOpts.ExecuteOntapPost, gax.WithClientLogging(logging))
-		callOpts.ExecuteOntapGet = append(callOpts.ExecuteOntapGet, gax.WithClientLogging(logging))
-		callOpts.ExecuteOntapDelete = append(callOpts.ExecuteOntapDelete, gax.WithClientLogging(logging))
-		callOpts.ExecuteOntapPatch = append(callOpts.ExecuteOntapPatch, gax.WithClientLogging(logging))
-		callOpts.RestoreVolume = append(callOpts.RestoreVolume, gax.WithClientLogging(logging))
-		callOpts.ListBackupConfigs = append(callOpts.ListBackupConfigs, gax.WithClientLogging(logging))
-		callOpts.UpdateBackupConfig = append(callOpts.UpdateBackupConfig, gax.WithClientLogging(logging))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientLogging(logging))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientLogging(logging))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientLogging(logging))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
+		client.CallOptions.ListStoragePools = append(client.CallOptions.ListStoragePools, gax.WithClientLogging(logging))
+		client.CallOptions.CreateStoragePool = append(client.CallOptions.CreateStoragePool, gax.WithClientLogging(logging))
+		client.CallOptions.GetStoragePool = append(client.CallOptions.GetStoragePool, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateStoragePool = append(client.CallOptions.UpdateStoragePool, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteStoragePool = append(client.CallOptions.DeleteStoragePool, gax.WithClientLogging(logging))
+		client.CallOptions.ValidateDirectoryService = append(client.CallOptions.ValidateDirectoryService, gax.WithClientLogging(logging))
+		client.CallOptions.SwitchActiveReplicaZone = append(client.CallOptions.SwitchActiveReplicaZone, gax.WithClientLogging(logging))
+		client.CallOptions.ListVolumes = append(client.CallOptions.ListVolumes, gax.WithClientLogging(logging))
+		client.CallOptions.GetVolume = append(client.CallOptions.GetVolume, gax.WithClientLogging(logging))
+		client.CallOptions.CreateVolume = append(client.CallOptions.CreateVolume, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateVolume = append(client.CallOptions.UpdateVolume, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteVolume = append(client.CallOptions.DeleteVolume, gax.WithClientLogging(logging))
+		client.CallOptions.RevertVolume = append(client.CallOptions.RevertVolume, gax.WithClientLogging(logging))
+		client.CallOptions.StartSplit = append(client.CallOptions.StartSplit, gax.WithClientLogging(logging))
+		client.CallOptions.GetSplitStatus = append(client.CallOptions.GetSplitStatus, gax.WithClientLogging(logging))
+		client.CallOptions.EstablishVolumePeering = append(client.CallOptions.EstablishVolumePeering, gax.WithClientLogging(logging))
+		client.CallOptions.ListSnapshots = append(client.CallOptions.ListSnapshots, gax.WithClientLogging(logging))
+		client.CallOptions.GetSnapshot = append(client.CallOptions.GetSnapshot, gax.WithClientLogging(logging))
+		client.CallOptions.CreateSnapshot = append(client.CallOptions.CreateSnapshot, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteSnapshot = append(client.CallOptions.DeleteSnapshot, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateSnapshot = append(client.CallOptions.UpdateSnapshot, gax.WithClientLogging(logging))
+		client.CallOptions.ListActiveDirectories = append(client.CallOptions.ListActiveDirectories, gax.WithClientLogging(logging))
+		client.CallOptions.GetActiveDirectory = append(client.CallOptions.GetActiveDirectory, gax.WithClientLogging(logging))
+		client.CallOptions.CreateActiveDirectory = append(client.CallOptions.CreateActiveDirectory, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateActiveDirectory = append(client.CallOptions.UpdateActiveDirectory, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteActiveDirectory = append(client.CallOptions.DeleteActiveDirectory, gax.WithClientLogging(logging))
+		client.CallOptions.ListKmsConfigs = append(client.CallOptions.ListKmsConfigs, gax.WithClientLogging(logging))
+		client.CallOptions.CreateKmsConfig = append(client.CallOptions.CreateKmsConfig, gax.WithClientLogging(logging))
+		client.CallOptions.GetKmsConfig = append(client.CallOptions.GetKmsConfig, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateKmsConfig = append(client.CallOptions.UpdateKmsConfig, gax.WithClientLogging(logging))
+		client.CallOptions.EncryptVolumes = append(client.CallOptions.EncryptVolumes, gax.WithClientLogging(logging))
+		client.CallOptions.VerifyKmsConfig = append(client.CallOptions.VerifyKmsConfig, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteKmsConfig = append(client.CallOptions.DeleteKmsConfig, gax.WithClientLogging(logging))
+		client.CallOptions.ListReplications = append(client.CallOptions.ListReplications, gax.WithClientLogging(logging))
+		client.CallOptions.GetReplication = append(client.CallOptions.GetReplication, gax.WithClientLogging(logging))
+		client.CallOptions.CreateReplication = append(client.CallOptions.CreateReplication, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteReplication = append(client.CallOptions.DeleteReplication, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateReplication = append(client.CallOptions.UpdateReplication, gax.WithClientLogging(logging))
+		client.CallOptions.StopReplication = append(client.CallOptions.StopReplication, gax.WithClientLogging(logging))
+		client.CallOptions.ResumeReplication = append(client.CallOptions.ResumeReplication, gax.WithClientLogging(logging))
+		client.CallOptions.ReverseReplicationDirection = append(client.CallOptions.ReverseReplicationDirection, gax.WithClientLogging(logging))
+		client.CallOptions.EstablishPeering = append(client.CallOptions.EstablishPeering, gax.WithClientLogging(logging))
+		client.CallOptions.SyncReplication = append(client.CallOptions.SyncReplication, gax.WithClientLogging(logging))
+		client.CallOptions.CreateBackupVault = append(client.CallOptions.CreateBackupVault, gax.WithClientLogging(logging))
+		client.CallOptions.GetBackupVault = append(client.CallOptions.GetBackupVault, gax.WithClientLogging(logging))
+		client.CallOptions.ListBackupVaults = append(client.CallOptions.ListBackupVaults, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateBackupVault = append(client.CallOptions.UpdateBackupVault, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteBackupVault = append(client.CallOptions.DeleteBackupVault, gax.WithClientLogging(logging))
+		client.CallOptions.CreateBackup = append(client.CallOptions.CreateBackup, gax.WithClientLogging(logging))
+		client.CallOptions.GetBackup = append(client.CallOptions.GetBackup, gax.WithClientLogging(logging))
+		client.CallOptions.ListBackups = append(client.CallOptions.ListBackups, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteBackup = append(client.CallOptions.DeleteBackup, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateBackup = append(client.CallOptions.UpdateBackup, gax.WithClientLogging(logging))
+		client.CallOptions.CreateBackupPolicy = append(client.CallOptions.CreateBackupPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.GetBackupPolicy = append(client.CallOptions.GetBackupPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.ListBackupPolicies = append(client.CallOptions.ListBackupPolicies, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateBackupPolicy = append(client.CallOptions.UpdateBackupPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteBackupPolicy = append(client.CallOptions.DeleteBackupPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.ListQuotaRules = append(client.CallOptions.ListQuotaRules, gax.WithClientLogging(logging))
+		client.CallOptions.GetQuotaRule = append(client.CallOptions.GetQuotaRule, gax.WithClientLogging(logging))
+		client.CallOptions.CreateQuotaRule = append(client.CallOptions.CreateQuotaRule, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateQuotaRule = append(client.CallOptions.UpdateQuotaRule, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteQuotaRule = append(client.CallOptions.DeleteQuotaRule, gax.WithClientLogging(logging))
+		client.CallOptions.RestoreBackupFiles = append(client.CallOptions.RestoreBackupFiles, gax.WithClientLogging(logging))
+		client.CallOptions.ListHostGroups = append(client.CallOptions.ListHostGroups, gax.WithClientLogging(logging))
+		client.CallOptions.GetHostGroup = append(client.CallOptions.GetHostGroup, gax.WithClientLogging(logging))
+		client.CallOptions.CreateHostGroup = append(client.CallOptions.CreateHostGroup, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateHostGroup = append(client.CallOptions.UpdateHostGroup, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteHostGroup = append(client.CallOptions.DeleteHostGroup, gax.WithClientLogging(logging))
+		client.CallOptions.ExecuteOntapPost = append(client.CallOptions.ExecuteOntapPost, gax.WithClientLogging(logging))
+		client.CallOptions.ExecuteOntapGet = append(client.CallOptions.ExecuteOntapGet, gax.WithClientLogging(logging))
+		client.CallOptions.ExecuteOntapDelete = append(client.CallOptions.ExecuteOntapDelete, gax.WithClientLogging(logging))
+		client.CallOptions.ExecuteOntapPatch = append(client.CallOptions.ExecuteOntapPatch, gax.WithClientLogging(logging))
+		client.CallOptions.RestoreVolume = append(client.CallOptions.RestoreVolume, gax.WithClientLogging(logging))
+		client.CallOptions.ListBackupConfigs = append(client.CallOptions.ListBackupConfigs, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateBackupConfig = append(client.CallOptions.UpdateBackupConfig, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
@@ -2481,7 +2481,8 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 	}
 	c.LROClient = &opClient
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRESTClientOptions() []option.ClientOption {
@@ -4911,6 +4912,11 @@ func (c *gRPCClient) ListOperations(ctx context.Context, req *longrunningpb.List
 
 // ListStoragePools returns descriptions of all storage pools owned by the caller.
 func (c *restClient) ListStoragePools(ctx context.Context, req *netapppb.ListStoragePoolsRequest, opts ...gax.CallOption) *StoragePoolIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/ListStoragePools")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/storagePools")
+	}
+	opts = append((*c.CallOptions).ListStoragePools[0:len((*c.CallOptions).ListStoragePools):len((*c.CallOptions).ListStoragePools)], opts...)
 	it := &StoragePoolIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -4953,7 +4959,10 @@ func (c *restClient) ListStoragePools(ctx context.Context, req *netapppb.ListSto
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -4963,6 +4972,7 @@ func (c *restClient) ListStoragePools(ctx context.Context, req *netapppb.ListSto
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListStoragePools")
@@ -5034,6 +5044,7 @@ func (c *restClient) CreateStoragePool(ctx context.Context, req *netapppb.Create
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/CreateStoragePool")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/storagePools")
 	}
+	opts = append((*c.CallOptions).CreateStoragePool[0:len((*c.CallOptions).CreateStoragePool):len((*c.CallOptions).CreateStoragePool)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -5173,6 +5184,7 @@ func (c *restClient) UpdateStoragePool(ctx context.Context, req *netapppb.Update
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/UpdateStoragePool")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{storage_pool.name=projects/*/locations/*/storagePools/*}")
 	}
+	opts = append((*c.CallOptions).UpdateStoragePool[0:len((*c.CallOptions).UpdateStoragePool):len((*c.CallOptions).UpdateStoragePool)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -5239,6 +5251,7 @@ func (c *restClient) DeleteStoragePool(ctx context.Context, req *netapppb.Delete
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/DeleteStoragePool")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/storagePools/*}")
 	}
+	opts = append((*c.CallOptions).DeleteStoragePool[0:len((*c.CallOptions).DeleteStoragePool):len((*c.CallOptions).DeleteStoragePool)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -5312,6 +5325,7 @@ func (c *restClient) ValidateDirectoryService(ctx context.Context, req *netapppb
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/ValidateDirectoryService")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/storagePools/*}:validateDirectoryService")
 	}
+	opts = append((*c.CallOptions).ValidateDirectoryService[0:len((*c.CallOptions).ValidateDirectoryService):len((*c.CallOptions).ValidateDirectoryService)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -5385,6 +5399,7 @@ func (c *restClient) SwitchActiveReplicaZone(ctx context.Context, req *netapppb.
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/SwitchActiveReplicaZone")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/storagePools/*}:switch")
 	}
+	opts = append((*c.CallOptions).SwitchActiveReplicaZone[0:len((*c.CallOptions).SwitchActiveReplicaZone):len((*c.CallOptions).SwitchActiveReplicaZone)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -5425,6 +5440,11 @@ func (c *restClient) SwitchActiveReplicaZone(ctx context.Context, req *netapppb.
 
 // ListVolumes lists Volumes in a given project.
 func (c *restClient) ListVolumes(ctx context.Context, req *netapppb.ListVolumesRequest, opts ...gax.CallOption) *VolumeIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/ListVolumes")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/volumes")
+	}
+	opts = append((*c.CallOptions).ListVolumes[0:len((*c.CallOptions).ListVolumes):len((*c.CallOptions).ListVolumes)], opts...)
 	it := &VolumeIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -5467,7 +5487,10 @@ func (c *restClient) ListVolumes(ctx context.Context, req *netapppb.ListVolumesR
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -5477,6 +5500,7 @@ func (c *restClient) ListVolumes(ctx context.Context, req *netapppb.ListVolumesR
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListVolumes")
@@ -5607,6 +5631,7 @@ func (c *restClient) CreateVolume(ctx context.Context, req *netapppb.CreateVolum
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/CreateVolume")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/volumes")
 	}
+	opts = append((*c.CallOptions).CreateVolume[0:len((*c.CallOptions).CreateVolume):len((*c.CallOptions).CreateVolume)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -5687,6 +5712,7 @@ func (c *restClient) UpdateVolume(ctx context.Context, req *netapppb.UpdateVolum
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/UpdateVolume")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{volume.name=projects/*/locations/*/volumes/*}")
 	}
+	opts = append((*c.CallOptions).UpdateVolume[0:len((*c.CallOptions).UpdateVolume):len((*c.CallOptions).UpdateVolume)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -5756,6 +5782,7 @@ func (c *restClient) DeleteVolume(ctx context.Context, req *netapppb.DeleteVolum
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/DeleteVolume")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/volumes/*}")
 	}
+	opts = append((*c.CallOptions).DeleteVolume[0:len((*c.CallOptions).DeleteVolume):len((*c.CallOptions).DeleteVolume)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -5830,6 +5857,7 @@ func (c *restClient) RevertVolume(ctx context.Context, req *netapppb.RevertVolum
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/RevertVolume")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/volumes/*}:revert")
 	}
+	opts = append((*c.CallOptions).RevertVolume[0:len((*c.CallOptions).RevertVolume):len((*c.CallOptions).RevertVolume)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -5905,6 +5933,7 @@ func (c *restClient) StartSplit(ctx context.Context, req *netapppb.StartSplitReq
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/StartSplit")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/volumes/*}:startSplit")
 	}
+	opts = append((*c.CallOptions).StartSplit[0:len((*c.CallOptions).StartSplit):len((*c.CallOptions).StartSplit)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -6039,6 +6068,7 @@ func (c *restClient) EstablishVolumePeering(ctx context.Context, req *netapppb.E
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/EstablishVolumePeering")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/volumes/*}:establishPeering")
 	}
+	opts = append((*c.CallOptions).EstablishVolumePeering[0:len((*c.CallOptions).EstablishVolumePeering):len((*c.CallOptions).EstablishVolumePeering)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -6079,6 +6109,11 @@ func (c *restClient) EstablishVolumePeering(ctx context.Context, req *netapppb.E
 
 // ListSnapshots returns descriptions of all snapshots for a volume.
 func (c *restClient) ListSnapshots(ctx context.Context, req *netapppb.ListSnapshotsRequest, opts ...gax.CallOption) *SnapshotIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/ListSnapshots")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/volumes/*}/snapshots")
+	}
+	opts = append((*c.CallOptions).ListSnapshots[0:len((*c.CallOptions).ListSnapshots):len((*c.CallOptions).ListSnapshots)], opts...)
 	it := &SnapshotIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -6121,7 +6156,10 @@ func (c *restClient) ListSnapshots(ctx context.Context, req *netapppb.ListSnapsh
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -6131,6 +6169,7 @@ func (c *restClient) ListSnapshots(ctx context.Context, req *netapppb.ListSnapsh
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListSnapshots")
@@ -6261,6 +6300,7 @@ func (c *restClient) CreateSnapshot(ctx context.Context, req *netapppb.CreateSna
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/CreateSnapshot")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/volumes/*}/snapshots")
 	}
+	opts = append((*c.CallOptions).CreateSnapshot[0:len((*c.CallOptions).CreateSnapshot):len((*c.CallOptions).CreateSnapshot)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -6327,6 +6367,7 @@ func (c *restClient) DeleteSnapshot(ctx context.Context, req *netapppb.DeleteSna
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/DeleteSnapshot")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/volumes/*/snapshots/*}")
 	}
+	opts = append((*c.CallOptions).DeleteSnapshot[0:len((*c.CallOptions).DeleteSnapshot):len((*c.CallOptions).DeleteSnapshot)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -6407,6 +6448,7 @@ func (c *restClient) UpdateSnapshot(ctx context.Context, req *netapppb.UpdateSna
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/UpdateSnapshot")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{snapshot.name=projects/*/locations/*/volumes/*/snapshots/*}")
 	}
+	opts = append((*c.CallOptions).UpdateSnapshot[0:len((*c.CallOptions).UpdateSnapshot):len((*c.CallOptions).UpdateSnapshot)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -6447,6 +6489,11 @@ func (c *restClient) UpdateSnapshot(ctx context.Context, req *netapppb.UpdateSna
 
 // ListActiveDirectories lists active directories.
 func (c *restClient) ListActiveDirectories(ctx context.Context, req *netapppb.ListActiveDirectoriesRequest, opts ...gax.CallOption) *ActiveDirectoryIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/ListActiveDirectories")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/activeDirectories")
+	}
+	opts = append((*c.CallOptions).ListActiveDirectories[0:len((*c.CallOptions).ListActiveDirectories):len((*c.CallOptions).ListActiveDirectories)], opts...)
 	it := &ActiveDirectoryIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -6489,7 +6536,10 @@ func (c *restClient) ListActiveDirectories(ctx context.Context, req *netapppb.Li
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -6499,6 +6549,7 @@ func (c *restClient) ListActiveDirectories(ctx context.Context, req *netapppb.Li
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListActiveDirectories")
@@ -6630,6 +6681,7 @@ func (c *restClient) CreateActiveDirectory(ctx context.Context, req *netapppb.Cr
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/CreateActiveDirectory")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/activeDirectories")
 	}
+	opts = append((*c.CallOptions).CreateActiveDirectory[0:len((*c.CallOptions).CreateActiveDirectory):len((*c.CallOptions).CreateActiveDirectory)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -6710,6 +6762,7 @@ func (c *restClient) UpdateActiveDirectory(ctx context.Context, req *netapppb.Up
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/UpdateActiveDirectory")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{active_directory.name=projects/*/locations/*/activeDirectories/*}")
 	}
+	opts = append((*c.CallOptions).UpdateActiveDirectory[0:len((*c.CallOptions).UpdateActiveDirectory):len((*c.CallOptions).UpdateActiveDirectory)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -6776,6 +6829,7 @@ func (c *restClient) DeleteActiveDirectory(ctx context.Context, req *netapppb.De
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/DeleteActiveDirectory")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/activeDirectories/*}")
 	}
+	opts = append((*c.CallOptions).DeleteActiveDirectory[0:len((*c.CallOptions).DeleteActiveDirectory):len((*c.CallOptions).DeleteActiveDirectory)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -6816,6 +6870,11 @@ func (c *restClient) DeleteActiveDirectory(ctx context.Context, req *netapppb.De
 
 // ListKmsConfigs returns descriptions of all KMS configs owned by the caller.
 func (c *restClient) ListKmsConfigs(ctx context.Context, req *netapppb.ListKmsConfigsRequest, opts ...gax.CallOption) *KmsConfigIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/ListKmsConfigs")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/kmsConfigs")
+	}
+	opts = append((*c.CallOptions).ListKmsConfigs[0:len((*c.CallOptions).ListKmsConfigs):len((*c.CallOptions).ListKmsConfigs)], opts...)
 	it := &KmsConfigIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -6858,7 +6917,10 @@ func (c *restClient) ListKmsConfigs(ctx context.Context, req *netapppb.ListKmsCo
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -6868,6 +6930,7 @@ func (c *restClient) ListKmsConfigs(ctx context.Context, req *netapppb.ListKmsCo
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListKmsConfigs")
@@ -6939,6 +7002,7 @@ func (c *restClient) CreateKmsConfig(ctx context.Context, req *netapppb.CreateKm
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/CreateKmsConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/kmsConfigs")
 	}
+	opts = append((*c.CallOptions).CreateKmsConfig[0:len((*c.CallOptions).CreateKmsConfig):len((*c.CallOptions).CreateKmsConfig)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -7078,6 +7142,7 @@ func (c *restClient) UpdateKmsConfig(ctx context.Context, req *netapppb.UpdateKm
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/UpdateKmsConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{kms_config.name=projects/*/locations/*/kmsConfigs/*}")
 	}
+	opts = append((*c.CallOptions).UpdateKmsConfig[0:len((*c.CallOptions).UpdateKmsConfig):len((*c.CallOptions).UpdateKmsConfig)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -7151,6 +7216,7 @@ func (c *restClient) EncryptVolumes(ctx context.Context, req *netapppb.EncryptVo
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/EncryptVolumes")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/kmsConfigs/*}:encrypt")
 	}
+	opts = append((*c.CallOptions).EncryptVolumes[0:len((*c.CallOptions).EncryptVolumes):len((*c.CallOptions).EncryptVolumes)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -7282,6 +7348,7 @@ func (c *restClient) DeleteKmsConfig(ctx context.Context, req *netapppb.DeleteKm
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/DeleteKmsConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/kmsConfigs/*}")
 	}
+	opts = append((*c.CallOptions).DeleteKmsConfig[0:len((*c.CallOptions).DeleteKmsConfig):len((*c.CallOptions).DeleteKmsConfig)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -7322,6 +7389,11 @@ func (c *restClient) DeleteKmsConfig(ctx context.Context, req *netapppb.DeleteKm
 
 // ListReplications returns descriptions of all replications for a volume.
 func (c *restClient) ListReplications(ctx context.Context, req *netapppb.ListReplicationsRequest, opts ...gax.CallOption) *ReplicationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/ListReplications")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/volumes/*}/replications")
+	}
+	opts = append((*c.CallOptions).ListReplications[0:len((*c.CallOptions).ListReplications):len((*c.CallOptions).ListReplications)], opts...)
 	it := &ReplicationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -7364,7 +7436,10 @@ func (c *restClient) ListReplications(ctx context.Context, req *netapppb.ListRep
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -7374,6 +7449,7 @@ func (c *restClient) ListReplications(ctx context.Context, req *netapppb.ListRep
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListReplications")
@@ -7504,6 +7580,7 @@ func (c *restClient) CreateReplication(ctx context.Context, req *netapppb.Create
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/CreateReplication")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/volumes/*}/replications")
 	}
+	opts = append((*c.CallOptions).CreateReplication[0:len((*c.CallOptions).CreateReplication):len((*c.CallOptions).CreateReplication)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -7570,6 +7647,7 @@ func (c *restClient) DeleteReplication(ctx context.Context, req *netapppb.Delete
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/DeleteReplication")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/volumes/*/replications/*}")
 	}
+	opts = append((*c.CallOptions).DeleteReplication[0:len((*c.CallOptions).DeleteReplication):len((*c.CallOptions).DeleteReplication)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -7650,6 +7728,7 @@ func (c *restClient) UpdateReplication(ctx context.Context, req *netapppb.Update
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/UpdateReplication")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{replication.name=projects/*/locations/*/volumes/*/replications/*}")
 	}
+	opts = append((*c.CallOptions).UpdateReplication[0:len((*c.CallOptions).UpdateReplication):len((*c.CallOptions).UpdateReplication)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -7722,6 +7801,7 @@ func (c *restClient) StopReplication(ctx context.Context, req *netapppb.StopRepl
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/StopReplication")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/volumes/*/replications/*}:stop")
 	}
+	opts = append((*c.CallOptions).StopReplication[0:len((*c.CallOptions).StopReplication):len((*c.CallOptions).StopReplication)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -7794,6 +7874,7 @@ func (c *restClient) ResumeReplication(ctx context.Context, req *netapppb.Resume
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/ResumeReplication")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/volumes/*/replications/*}:resume")
 	}
+	opts = append((*c.CallOptions).ResumeReplication[0:len((*c.CallOptions).ResumeReplication):len((*c.CallOptions).ResumeReplication)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -7867,6 +7948,7 @@ func (c *restClient) ReverseReplicationDirection(ctx context.Context, req *netap
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/ReverseReplicationDirection")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/volumes/*/replications/*}:reverseDirection")
 	}
+	opts = append((*c.CallOptions).ReverseReplicationDirection[0:len((*c.CallOptions).ReverseReplicationDirection):len((*c.CallOptions).ReverseReplicationDirection)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -7939,6 +8021,7 @@ func (c *restClient) EstablishPeering(ctx context.Context, req *netapppb.Establi
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/EstablishPeering")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/volumes/*/replications/*}:establishPeering")
 	}
+	opts = append((*c.CallOptions).EstablishPeering[0:len((*c.CallOptions).EstablishPeering):len((*c.CallOptions).EstablishPeering)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -8012,6 +8095,7 @@ func (c *restClient) SyncReplication(ctx context.Context, req *netapppb.SyncRepl
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/SyncReplication")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/volumes/*/replications/*}:sync")
 	}
+	opts = append((*c.CallOptions).SyncReplication[0:len((*c.CallOptions).SyncReplication):len((*c.CallOptions).SyncReplication)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -8086,6 +8170,7 @@ func (c *restClient) CreateBackupVault(ctx context.Context, req *netapppb.Create
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/CreateBackupVault")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/backupVaults")
 	}
+	opts = append((*c.CallOptions).CreateBackupVault[0:len((*c.CallOptions).CreateBackupVault):len((*c.CallOptions).CreateBackupVault)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -8185,6 +8270,11 @@ func (c *restClient) GetBackupVault(ctx context.Context, req *netapppb.GetBackup
 
 // ListBackupVaults returns list of all available backup vaults.
 func (c *restClient) ListBackupVaults(ctx context.Context, req *netapppb.ListBackupVaultsRequest, opts ...gax.CallOption) *BackupVaultIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/ListBackupVaults")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/backupVaults")
+	}
+	opts = append((*c.CallOptions).ListBackupVaults[0:len((*c.CallOptions).ListBackupVaults):len((*c.CallOptions).ListBackupVaults)], opts...)
 	it := &BackupVaultIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -8227,7 +8317,10 @@ func (c *restClient) ListBackupVaults(ctx context.Context, req *netapppb.ListBac
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -8237,6 +8330,7 @@ func (c *restClient) ListBackupVaults(ctx context.Context, req *netapppb.ListBac
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListBackupVaults")
@@ -8314,6 +8408,7 @@ func (c *restClient) UpdateBackupVault(ctx context.Context, req *netapppb.Update
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/UpdateBackupVault")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{backup_vault.name=projects/*/locations/*/backupVaults/*}")
 	}
+	opts = append((*c.CallOptions).UpdateBackupVault[0:len((*c.CallOptions).UpdateBackupVault):len((*c.CallOptions).UpdateBackupVault)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -8380,6 +8475,7 @@ func (c *restClient) DeleteBackupVault(ctx context.Context, req *netapppb.Delete
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/DeleteBackupVault")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/backupVaults/*}")
 	}
+	opts = append((*c.CallOptions).DeleteBackupVault[0:len((*c.CallOptions).DeleteBackupVault):len((*c.CallOptions).DeleteBackupVault)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -8457,6 +8553,7 @@ func (c *restClient) CreateBackup(ctx context.Context, req *netapppb.CreateBacku
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/CreateBackup")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/backupVaults/*}/backups")
 	}
+	opts = append((*c.CallOptions).CreateBackup[0:len((*c.CallOptions).CreateBackup):len((*c.CallOptions).CreateBackup)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -8556,6 +8653,11 @@ func (c *restClient) GetBackup(ctx context.Context, req *netapppb.GetBackupReque
 
 // ListBackups returns descriptions of all backups for a backupVault.
 func (c *restClient) ListBackups(ctx context.Context, req *netapppb.ListBackupsRequest, opts ...gax.CallOption) *BackupIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/ListBackups")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/backupVaults/*}/backups")
+	}
+	opts = append((*c.CallOptions).ListBackups[0:len((*c.CallOptions).ListBackups):len((*c.CallOptions).ListBackups)], opts...)
 	it := &BackupIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -8598,7 +8700,10 @@ func (c *restClient) ListBackups(ctx context.Context, req *netapppb.ListBackupsR
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -8608,6 +8713,7 @@ func (c *restClient) ListBackups(ctx context.Context, req *netapppb.ListBackupsR
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListBackups")
@@ -8671,6 +8777,7 @@ func (c *restClient) DeleteBackup(ctx context.Context, req *netapppb.DeleteBacku
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/DeleteBackup")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/backupVaults/*/backups/*}")
 	}
+	opts = append((*c.CallOptions).DeleteBackup[0:len((*c.CallOptions).DeleteBackup):len((*c.CallOptions).DeleteBackup)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -8751,6 +8858,7 @@ func (c *restClient) UpdateBackup(ctx context.Context, req *netapppb.UpdateBacku
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/UpdateBackup")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{backup.name=projects/*/locations/*/backupVaults/*/backups/*}")
 	}
+	opts = append((*c.CallOptions).UpdateBackup[0:len((*c.CallOptions).UpdateBackup):len((*c.CallOptions).UpdateBackup)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -8825,6 +8933,7 @@ func (c *restClient) CreateBackupPolicy(ctx context.Context, req *netapppb.Creat
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/CreateBackupPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/backupPolicies")
 	}
+	opts = append((*c.CallOptions).CreateBackupPolicy[0:len((*c.CallOptions).CreateBackupPolicy):len((*c.CallOptions).CreateBackupPolicy)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -8924,6 +9033,11 @@ func (c *restClient) GetBackupPolicy(ctx context.Context, req *netapppb.GetBacku
 
 // ListBackupPolicies returns list of all available backup policies.
 func (c *restClient) ListBackupPolicies(ctx context.Context, req *netapppb.ListBackupPoliciesRequest, opts ...gax.CallOption) *BackupPolicyIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/ListBackupPolicies")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/backupPolicies")
+	}
+	opts = append((*c.CallOptions).ListBackupPolicies[0:len((*c.CallOptions).ListBackupPolicies):len((*c.CallOptions).ListBackupPolicies)], opts...)
 	it := &BackupPolicyIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -8966,7 +9080,10 @@ func (c *restClient) ListBackupPolicies(ctx context.Context, req *netapppb.ListB
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -8976,6 +9093,7 @@ func (c *restClient) ListBackupPolicies(ctx context.Context, req *netapppb.ListB
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListBackupPolicies")
@@ -9053,6 +9171,7 @@ func (c *restClient) UpdateBackupPolicy(ctx context.Context, req *netapppb.Updat
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/UpdateBackupPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{backup_policy.name=projects/*/locations/*/backupPolicies/*}")
 	}
+	opts = append((*c.CallOptions).UpdateBackupPolicy[0:len((*c.CallOptions).UpdateBackupPolicy):len((*c.CallOptions).UpdateBackupPolicy)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -9119,6 +9238,7 @@ func (c *restClient) DeleteBackupPolicy(ctx context.Context, req *netapppb.Delet
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/DeleteBackupPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/backupPolicies/*}")
 	}
+	opts = append((*c.CallOptions).DeleteBackupPolicy[0:len((*c.CallOptions).DeleteBackupPolicy):len((*c.CallOptions).DeleteBackupPolicy)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -9159,6 +9279,11 @@ func (c *restClient) DeleteBackupPolicy(ctx context.Context, req *netapppb.Delet
 
 // ListQuotaRules returns list of all quota rules in a location.
 func (c *restClient) ListQuotaRules(ctx context.Context, req *netapppb.ListQuotaRulesRequest, opts ...gax.CallOption) *QuotaRuleIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/ListQuotaRules")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/volumes/*}/quotaRules")
+	}
+	opts = append((*c.CallOptions).ListQuotaRules[0:len((*c.CallOptions).ListQuotaRules):len((*c.CallOptions).ListQuotaRules)], opts...)
 	it := &QuotaRuleIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -9201,7 +9326,10 @@ func (c *restClient) ListQuotaRules(ctx context.Context, req *netapppb.ListQuota
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -9211,6 +9339,7 @@ func (c *restClient) ListQuotaRules(ctx context.Context, req *netapppb.ListQuota
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListQuotaRules")
@@ -9341,6 +9470,7 @@ func (c *restClient) CreateQuotaRule(ctx context.Context, req *netapppb.CreateQu
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/CreateQuotaRule")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/volumes/*}/quotaRules")
 	}
+	opts = append((*c.CallOptions).CreateQuotaRule[0:len((*c.CallOptions).CreateQuotaRule):len((*c.CallOptions).CreateQuotaRule)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -9421,6 +9551,7 @@ func (c *restClient) UpdateQuotaRule(ctx context.Context, req *netapppb.UpdateQu
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/UpdateQuotaRule")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{quota_rule.name=projects/*/locations/*/volumes/*/quotaRules/*}")
 	}
+	opts = append((*c.CallOptions).UpdateQuotaRule[0:len((*c.CallOptions).UpdateQuotaRule):len((*c.CallOptions).UpdateQuotaRule)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -9487,6 +9618,7 @@ func (c *restClient) DeleteQuotaRule(ctx context.Context, req *netapppb.DeleteQu
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/DeleteQuotaRule")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/volumes/*/quotaRules/*}")
 	}
+	opts = append((*c.CallOptions).DeleteQuotaRule[0:len((*c.CallOptions).DeleteQuotaRule):len((*c.CallOptions).DeleteQuotaRule)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -9559,6 +9691,7 @@ func (c *restClient) RestoreBackupFiles(ctx context.Context, req *netapppb.Resto
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/RestoreBackupFiles")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/volumes/*}:restore")
 	}
+	opts = append((*c.CallOptions).RestoreBackupFiles[0:len((*c.CallOptions).RestoreBackupFiles):len((*c.CallOptions).RestoreBackupFiles)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -9600,6 +9733,11 @@ func (c *restClient) RestoreBackupFiles(ctx context.Context, req *netapppb.Resto
 // ListHostGroups returns a list of host groups in a location. Use - as location to list
 // host groups across all locations.
 func (c *restClient) ListHostGroups(ctx context.Context, req *netapppb.ListHostGroupsRequest, opts ...gax.CallOption) *HostGroupIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/ListHostGroups")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/hostGroups")
+	}
+	opts = append((*c.CallOptions).ListHostGroups[0:len((*c.CallOptions).ListHostGroups):len((*c.CallOptions).ListHostGroups)], opts...)
 	it := &HostGroupIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -9642,7 +9780,10 @@ func (c *restClient) ListHostGroups(ctx context.Context, req *netapppb.ListHostG
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -9652,6 +9793,7 @@ func (c *restClient) ListHostGroups(ctx context.Context, req *netapppb.ListHostG
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListHostGroups")
@@ -9782,6 +9924,7 @@ func (c *restClient) CreateHostGroup(ctx context.Context, req *netapppb.CreateHo
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/CreateHostGroup")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/hostGroups")
 	}
+	opts = append((*c.CallOptions).CreateHostGroup[0:len((*c.CallOptions).CreateHostGroup):len((*c.CallOptions).CreateHostGroup)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -9862,6 +10005,7 @@ func (c *restClient) UpdateHostGroup(ctx context.Context, req *netapppb.UpdateHo
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/UpdateHostGroup")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{host_group.name=projects/*/locations/*/hostGroups/*}")
 	}
+	opts = append((*c.CallOptions).UpdateHostGroup[0:len((*c.CallOptions).UpdateHostGroup):len((*c.CallOptions).UpdateHostGroup)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -9928,6 +10072,7 @@ func (c *restClient) DeleteHostGroup(ctx context.Context, req *netapppb.DeleteHo
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/DeleteHostGroup")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/hostGroups/*}")
 	}
+	opts = append((*c.CallOptions).DeleteHostGroup[0:len((*c.CallOptions).DeleteHostGroup):len((*c.CallOptions).DeleteHostGroup)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -10252,6 +10397,7 @@ func (c *restClient) RestoreVolume(ctx context.Context, req *netapppb.RestoreVol
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/RestoreVolume")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/storagePools/*}:restoreVolume")
 	}
+	opts = append((*c.CallOptions).RestoreVolume[0:len((*c.CallOptions).RestoreVolume):len((*c.CallOptions).RestoreVolume)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -10292,6 +10438,11 @@ func (c *restClient) RestoreVolume(ctx context.Context, req *netapppb.RestoreVol
 
 // ListBackupConfigs lists backup configurations for all volumes in an ONTAP-mode Storage Pool.
 func (c *restClient) ListBackupConfigs(ctx context.Context, req *netapppb.ListBackupConfigsRequest, opts ...gax.CallOption) *VolumeBackupConfigIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/ListBackupConfigs")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/storagePools/*}/backupConfigs")
+	}
+	opts = append((*c.CallOptions).ListBackupConfigs[0:len((*c.CallOptions).ListBackupConfigs):len((*c.CallOptions).ListBackupConfigs)], opts...)
 	it := &VolumeBackupConfigIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -10334,7 +10485,10 @@ func (c *restClient) ListBackupConfigs(ctx context.Context, req *netapppb.ListBa
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -10344,6 +10498,7 @@ func (c *restClient) ListBackupConfigs(ctx context.Context, req *netapppb.ListBa
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListBackupConfigs")
@@ -10413,6 +10568,7 @@ func (c *restClient) UpdateBackupConfig(ctx context.Context, req *netapppb.Updat
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.netapp.v1.NetApp/UpdateBackupConfig")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/storagePools/*}:updateBackupConfig")
 	}
+	opts = append((*c.CallOptions).UpdateBackupConfig[0:len((*c.CallOptions).UpdateBackupConfig):len((*c.CallOptions).UpdateBackupConfig)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -10527,6 +10683,11 @@ func (c *restClient) GetLocation(ctx context.Context, req *locationpb.GetLocatio
 // incorporated into the request path based on the specific service
 // implementation and version.
 func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.location.Locations/ListLocations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*}/locations")
+	}
+	opts = append((*c.CallOptions).ListLocations[0:len((*c.CallOptions).ListLocations):len((*c.CallOptions).ListLocations)], opts...)
 	it := &LocationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -10566,7 +10727,10 @@ func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLoca
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -10576,6 +10740,7 @@ func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLoca
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListLocations")
@@ -10645,6 +10810,7 @@ func (c *restClient) CancelOperation(ctx context.Context, req *longrunningpb.Can
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/CancelOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/operations/*}:cancel")
 	}
+	opts = append((*c.CallOptions).CancelOperation[0:len((*c.CallOptions).CancelOperation):len((*c.CallOptions).CancelOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -10689,6 +10855,7 @@ func (c *restClient) DeleteOperation(ctx context.Context, req *longrunningpb.Del
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/DeleteOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/operations/*}")
 	}
+	opts = append((*c.CallOptions).DeleteOperation[0:len((*c.CallOptions).DeleteOperation):len((*c.CallOptions).DeleteOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -10766,6 +10933,11 @@ func (c *restClient) GetOperation(ctx context.Context, req *longrunningpb.GetOpe
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*}/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -10808,7 +10980,10 @@ func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.List
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -10818,6 +10993,7 @@ func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.List
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

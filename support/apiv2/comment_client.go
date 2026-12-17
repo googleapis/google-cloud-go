@@ -344,11 +344,11 @@ func NewCommentRESTClient(ctx context.Context, opts ...option.ClientOption) (*Co
 		return nil, err
 	}
 
-	callOpts := defaultCommentRESTCallOptions()
+	client := CommentClient{CallOptions: defaultCommentRESTCallOptions()}
 	c := &commentRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -365,9 +365,9 @@ func NewCommentRESTClient(ctx context.Context, opts ...option.ClientOption) (*Co
 			}),
 		)
 
-		callOpts.ListComments = append(callOpts.ListComments, gax.WithClientMetrics(metrics))
-		callOpts.CreateComment = append(callOpts.CreateComment, gax.WithClientMetrics(metrics))
-		callOpts.GetComment = append(callOpts.GetComment, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListComments = append(client.CallOptions.ListComments, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateComment = append(client.CallOptions.CreateComment, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetComment = append(client.CallOptions.GetComment, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -380,9 +380,9 @@ func NewCommentRESTClient(ctx context.Context, opts ...option.ClientOption) (*Co
 			}),
 		)
 
-		callOpts.ListComments = append(callOpts.ListComments, gax.WithClientTracing(tracing))
-		callOpts.CreateComment = append(callOpts.CreateComment, gax.WithClientTracing(tracing))
-		callOpts.GetComment = append(callOpts.GetComment, gax.WithClientTracing(tracing))
+		client.CallOptions.ListComments = append(client.CallOptions.ListComments, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateComment = append(client.CallOptions.CreateComment, gax.WithClientTracing(tracing))
+		client.CallOptions.GetComment = append(client.CallOptions.GetComment, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -396,12 +396,13 @@ func NewCommentRESTClient(ctx context.Context, opts ...option.ClientOption) (*Co
 			}),
 		)
 
-		callOpts.ListComments = append(callOpts.ListComments, gax.WithClientLogging(logging))
-		callOpts.CreateComment = append(callOpts.CreateComment, gax.WithClientLogging(logging))
-		callOpts.GetComment = append(callOpts.GetComment, gax.WithClientLogging(logging))
+		client.CallOptions.ListComments = append(client.CallOptions.ListComments, gax.WithClientLogging(logging))
+		client.CallOptions.CreateComment = append(client.CallOptions.CreateComment, gax.WithClientLogging(logging))
+		client.CallOptions.GetComment = append(client.CallOptions.GetComment, gax.WithClientLogging(logging))
 	}
 
-	return &CommentClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultCommentRESTClientOptions() []option.ClientOption {
@@ -534,6 +535,11 @@ func (c *commentGRPCClient) GetComment(ctx context.Context, req *supportpb.GetCo
 
 // ListComments list all the comments associated with a case.
 func (c *commentRESTClient) ListComments(ctx context.Context, req *supportpb.ListCommentsRequest, opts ...gax.CallOption) *CommentIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.support.v2.CommentService/ListComments")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v2/{parent=projects/*/cases/*}/comments")
+	}
+	opts = append((*c.CallOptions).ListComments[0:len((*c.CallOptions).ListComments):len((*c.CallOptions).ListComments)], opts...)
 	it := &CommentIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -570,7 +576,10 @@ func (c *commentRESTClient) ListComments(ctx context.Context, req *supportpb.Lis
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -580,6 +589,7 @@ func (c *commentRESTClient) ListComments(ctx context.Context, req *supportpb.Lis
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListComments")

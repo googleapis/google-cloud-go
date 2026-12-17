@@ -22,6 +22,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -720,6 +721,37 @@ nextTest:
 			t.Errorf("test %d: partialResultSetDecoder.done() = %v", i, got)
 		}
 	}
+}
+
+// stream is the internal fault tolerant method for streaming data from Cloud
+// Spanner.
+func stream(
+	ctx context.Context,
+	logger *log.Logger,
+	meterTracerFactory *builtinMetricsTracerFactory,
+	rpc func(ct context.Context, resumeToken []byte, opts ...gax.CallOption) (streamingReceiver, error),
+	setTimestamp func(time.Time),
+	release func(error),
+	reqIDProvider requestIDHeaderProvider,
+) *RowIterator {
+	return streamWithTransactionCallbacks(
+		ctx,
+		logger,
+		meterTracerFactory,
+		nil,
+		rpc,
+		nil,
+		func(err error) error {
+			return err
+		},
+		nil,
+		setTimestamp,
+		release,
+		reqIDProvider,
+		true,
+		false,
+		false,
+	)
 }
 
 type testSliceReceiver struct {
@@ -1451,6 +1483,8 @@ func TestRsdNonblockingStates(t *testing.T) {
 				mc.(*grpcSpannerClient),
 				false,
 				false,
+				nil,
+				nil,
 			)
 			st := []resumableStreamDecoderState{}
 			var lastErr error
@@ -1753,6 +1787,8 @@ func TestRsdBlockingStates(t *testing.T) {
 				mc.(*grpcSpannerClient),
 				false,
 				false,
+				nil,
+				nil,
 			)
 			// Override backoff to make the test run faster.
 			r.backoff = gax.Backoff{
@@ -1935,6 +1971,8 @@ func TestQueueBytes(t *testing.T) {
 		mc.(*grpcSpannerClient),
 		false,
 		false,
+		nil,
+		nil,
 	)
 
 	sizeOfPRS := proto.Size(&sppb.PartialResultSet{
@@ -3181,8 +3219,7 @@ func TestResumableStreamDecoderDisabledMetricsDoNotReadErrorStatus(t *testing.T)
 						}
 						return &errorReceiver{err: streamErr}, nil
 					},
-					&grpcSpannerClient{nthRequest: new(atomic.Uint32)}, true, false)
-				d.meterTracerFactory = factory
+					&grpcSpannerClient{nthRequest: new(atomic.Uint32)}, true, false, factory, nil)
 				if d.next() {
 					t.Fatal("next() succeeded, want error")
 				}

@@ -341,11 +341,11 @@ func NewUserListDirectLicenseRESTClient(ctx context.Context, opts ...option.Clie
 		return nil, err
 	}
 
-	callOpts := defaultUserListDirectLicenseRESTCallOptions()
+	client := UserListDirectLicenseClient{CallOptions: defaultUserListDirectLicenseRESTCallOptions()}
 	c := &userListDirectLicenseRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -362,10 +362,10 @@ func NewUserListDirectLicenseRESTClient(ctx context.Context, opts ...option.Clie
 			}),
 		)
 
-		callOpts.CreateUserListDirectLicense = append(callOpts.CreateUserListDirectLicense, gax.WithClientMetrics(metrics))
-		callOpts.GetUserListDirectLicense = append(callOpts.GetUserListDirectLicense, gax.WithClientMetrics(metrics))
-		callOpts.UpdateUserListDirectLicense = append(callOpts.UpdateUserListDirectLicense, gax.WithClientMetrics(metrics))
-		callOpts.ListUserListDirectLicenses = append(callOpts.ListUserListDirectLicenses, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateUserListDirectLicense = append(client.CallOptions.CreateUserListDirectLicense, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetUserListDirectLicense = append(client.CallOptions.GetUserListDirectLicense, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateUserListDirectLicense = append(client.CallOptions.UpdateUserListDirectLicense, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListUserListDirectLicenses = append(client.CallOptions.ListUserListDirectLicenses, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -378,10 +378,10 @@ func NewUserListDirectLicenseRESTClient(ctx context.Context, opts ...option.Clie
 			}),
 		)
 
-		callOpts.CreateUserListDirectLicense = append(callOpts.CreateUserListDirectLicense, gax.WithClientTracing(tracing))
-		callOpts.GetUserListDirectLicense = append(callOpts.GetUserListDirectLicense, gax.WithClientTracing(tracing))
-		callOpts.UpdateUserListDirectLicense = append(callOpts.UpdateUserListDirectLicense, gax.WithClientTracing(tracing))
-		callOpts.ListUserListDirectLicenses = append(callOpts.ListUserListDirectLicenses, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateUserListDirectLicense = append(client.CallOptions.CreateUserListDirectLicense, gax.WithClientTracing(tracing))
+		client.CallOptions.GetUserListDirectLicense = append(client.CallOptions.GetUserListDirectLicense, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateUserListDirectLicense = append(client.CallOptions.UpdateUserListDirectLicense, gax.WithClientTracing(tracing))
+		client.CallOptions.ListUserListDirectLicenses = append(client.CallOptions.ListUserListDirectLicenses, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -395,13 +395,14 @@ func NewUserListDirectLicenseRESTClient(ctx context.Context, opts ...option.Clie
 			}),
 		)
 
-		callOpts.CreateUserListDirectLicense = append(callOpts.CreateUserListDirectLicense, gax.WithClientLogging(logging))
-		callOpts.GetUserListDirectLicense = append(callOpts.GetUserListDirectLicense, gax.WithClientLogging(logging))
-		callOpts.UpdateUserListDirectLicense = append(callOpts.UpdateUserListDirectLicense, gax.WithClientLogging(logging))
-		callOpts.ListUserListDirectLicenses = append(callOpts.ListUserListDirectLicenses, gax.WithClientLogging(logging))
+		client.CallOptions.CreateUserListDirectLicense = append(client.CallOptions.CreateUserListDirectLicense, gax.WithClientLogging(logging))
+		client.CallOptions.GetUserListDirectLicense = append(client.CallOptions.GetUserListDirectLicense, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateUserListDirectLicense = append(client.CallOptions.UpdateUserListDirectLicense, gax.WithClientLogging(logging))
+		client.CallOptions.ListUserListDirectLicenses = append(client.CallOptions.ListUserListDirectLicenses, gax.WithClientLogging(logging))
 	}
 
-	return &UserListDirectLicenseClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultUserListDirectLicenseRESTClientOptions() []option.ClientOption {
@@ -761,6 +762,11 @@ func (c *userListDirectLicenseRESTClient) UpdateUserListDirectLicense(ctx contex
 //
 // This feature is only available to data partners.
 func (c *userListDirectLicenseRESTClient) ListUserListDirectLicenses(ctx context.Context, req *datamanagerpb.ListUserListDirectLicensesRequest, opts ...gax.CallOption) *UserListDirectLicenseIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.ads.datamanager.v1.UserListDirectLicenseService/ListUserListDirectLicenses")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=accountTypes/*/accounts/*}/userListDirectLicenses")
+	}
+	opts = append((*c.CallOptions).ListUserListDirectLicenses[0:len((*c.CallOptions).ListUserListDirectLicenses):len((*c.CallOptions).ListUserListDirectLicenses)], opts...)
 	it := &UserListDirectLicenseIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -800,7 +806,10 @@ func (c *userListDirectLicenseRESTClient) ListUserListDirectLicenses(ctx context
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -810,6 +819,7 @@ func (c *userListDirectLicenseRESTClient) ListUserListDirectLicenses(ctx context
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListUserListDirectLicenses")

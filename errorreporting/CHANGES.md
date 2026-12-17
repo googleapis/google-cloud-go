@@ -1,5 +1,12 @@
 # Changes
 
+## [0.12.0](https://github.com/googleapis/google-cloud-go/compare/errorreporting/v0.11.1...errorreporting/v0.12.0) (2026-12-16)
+
+
+### Features
+
+* **all:** Bump gapic-generator-go to v0.67.1 ([#21174](https://github.com/googleapis/google-cloud-go/issues/21174)) ([1d5c1dd](https://github.com/googleapis/google-cloud-go/commit/1d5c1ddf7ddb3443c14500a552f1cd6c83256a97))
+
 ## [0.11.1](https://github.com/googleapis/google-cloud-go/compare/errorreporting/v0.11.0...errorreporting/v0.11.1) (2026-10-28)
 
 

@@ -339,11 +339,11 @@ func NewPartnerLinkRESTClient(ctx context.Context, opts ...option.ClientOption) 
 		return nil, err
 	}
 
-	callOpts := defaultPartnerLinkRESTCallOptions()
+	client := PartnerLinkClient{CallOptions: defaultPartnerLinkRESTCallOptions()}
 	c := &partnerLinkRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -360,9 +360,9 @@ func NewPartnerLinkRESTClient(ctx context.Context, opts ...option.ClientOption) 
 			}),
 		)
 
-		callOpts.CreatePartnerLink = append(callOpts.CreatePartnerLink, gax.WithClientMetrics(metrics))
-		callOpts.DeletePartnerLink = append(callOpts.DeletePartnerLink, gax.WithClientMetrics(metrics))
-		callOpts.SearchPartnerLinks = append(callOpts.SearchPartnerLinks, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreatePartnerLink = append(client.CallOptions.CreatePartnerLink, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeletePartnerLink = append(client.CallOptions.DeletePartnerLink, gax.WithClientMetrics(metrics))
+		client.CallOptions.SearchPartnerLinks = append(client.CallOptions.SearchPartnerLinks, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -375,9 +375,9 @@ func NewPartnerLinkRESTClient(ctx context.Context, opts ...option.ClientOption) 
 			}),
 		)
 
-		callOpts.CreatePartnerLink = append(callOpts.CreatePartnerLink, gax.WithClientTracing(tracing))
-		callOpts.DeletePartnerLink = append(callOpts.DeletePartnerLink, gax.WithClientTracing(tracing))
-		callOpts.SearchPartnerLinks = append(callOpts.SearchPartnerLinks, gax.WithClientTracing(tracing))
+		client.CallOptions.CreatePartnerLink = append(client.CallOptions.CreatePartnerLink, gax.WithClientTracing(tracing))
+		client.CallOptions.DeletePartnerLink = append(client.CallOptions.DeletePartnerLink, gax.WithClientTracing(tracing))
+		client.CallOptions.SearchPartnerLinks = append(client.CallOptions.SearchPartnerLinks, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -391,12 +391,13 @@ func NewPartnerLinkRESTClient(ctx context.Context, opts ...option.ClientOption) 
 			}),
 		)
 
-		callOpts.CreatePartnerLink = append(callOpts.CreatePartnerLink, gax.WithClientLogging(logging))
-		callOpts.DeletePartnerLink = append(callOpts.DeletePartnerLink, gax.WithClientLogging(logging))
-		callOpts.SearchPartnerLinks = append(callOpts.SearchPartnerLinks, gax.WithClientLogging(logging))
+		client.CallOptions.CreatePartnerLink = append(client.CallOptions.CreatePartnerLink, gax.WithClientLogging(logging))
+		client.CallOptions.DeletePartnerLink = append(client.CallOptions.DeletePartnerLink, gax.WithClientLogging(logging))
+		client.CallOptions.SearchPartnerLinks = append(client.CallOptions.SearchPartnerLinks, gax.WithClientLogging(logging))
 	}
 
-	return &PartnerLinkClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultPartnerLinkRESTClientOptions() []option.ClientOption {
@@ -637,6 +638,7 @@ func (c *partnerLinkRESTClient) DeletePartnerLink(ctx context.Context, req *data
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.ads.datamanager.v1.PartnerLinkService/DeletePartnerLink")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=accountTypes/*/accounts/*/partnerLinks/*}")
 	}
+	opts = append((*c.CallOptions).DeletePartnerLink[0:len((*c.CallOptions).DeletePartnerLink):len((*c.CallOptions).DeletePartnerLink)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -665,6 +667,11 @@ func (c *partnerLinkRESTClient) DeletePartnerLink(ctx context.Context, req *data
 //	account of the request. Format:
 //	accountTypes/{loginAccountType}/accounts/{loginAccountId}
 func (c *partnerLinkRESTClient) SearchPartnerLinks(ctx context.Context, req *datamanagerpb.SearchPartnerLinksRequest, opts ...gax.CallOption) *PartnerLinkIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.ads.datamanager.v1.PartnerLinkService/SearchPartnerLinks")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=accountTypes/*/accounts/*}/partnerLinks:search")
+	}
+	opts = append((*c.CallOptions).SearchPartnerLinks[0:len((*c.CallOptions).SearchPartnerLinks):len((*c.CallOptions).SearchPartnerLinks)], opts...)
 	it := &PartnerLinkIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -704,7 +711,10 @@ func (c *partnerLinkRESTClient) SearchPartnerLinks(ctx context.Context, req *dat
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -714,6 +724,7 @@ func (c *partnerLinkRESTClient) SearchPartnerLinks(ctx context.Context, req *dat
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "SearchPartnerLinks")

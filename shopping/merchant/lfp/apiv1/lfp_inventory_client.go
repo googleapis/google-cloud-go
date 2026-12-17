@@ -314,11 +314,11 @@ func NewLfpInventoryRESTClient(ctx context.Context, opts ...option.ClientOption)
 		return nil, err
 	}
 
-	callOpts := defaultLfpInventoryRESTCallOptions()
+	client := LfpInventoryClient{CallOptions: defaultLfpInventoryRESTCallOptions()}
 	c := &lfpInventoryRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -335,7 +335,7 @@ func NewLfpInventoryRESTClient(ctx context.Context, opts ...option.ClientOption)
 			}),
 		)
 
-		callOpts.InsertLfpInventory = append(callOpts.InsertLfpInventory, gax.WithClientMetrics(metrics))
+		client.CallOptions.InsertLfpInventory = append(client.CallOptions.InsertLfpInventory, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -348,7 +348,7 @@ func NewLfpInventoryRESTClient(ctx context.Context, opts ...option.ClientOption)
 			}),
 		)
 
-		callOpts.InsertLfpInventory = append(callOpts.InsertLfpInventory, gax.WithClientTracing(tracing))
+		client.CallOptions.InsertLfpInventory = append(client.CallOptions.InsertLfpInventory, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -362,10 +362,11 @@ func NewLfpInventoryRESTClient(ctx context.Context, opts ...option.ClientOption)
 			}),
 		)
 
-		callOpts.InsertLfpInventory = append(callOpts.InsertLfpInventory, gax.WithClientLogging(logging))
+		client.CallOptions.InsertLfpInventory = append(client.CallOptions.InsertLfpInventory, gax.WithClientLogging(logging))
 	}
 
-	return &LfpInventoryClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultLfpInventoryRESTClientOptions() []option.ClientOption {

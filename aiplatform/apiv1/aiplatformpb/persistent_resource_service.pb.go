@@ -613,12 +613,12 @@ var File_google_cloud_aiplatform_v1_persistent_resource_service_proto protorefle
 
 const file_google_cloud_aiplatform_v1_persistent_resource_service_proto_rawDesc = "" +
 	"\n" +
-	"<google/cloud/aiplatform/v1/persistent_resource_service.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a*google/cloud/aiplatform/v1/operation.proto\x1a4google/cloud/aiplatform/v1/persistent_resource.proto\x1a#google/longrunning/operations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\"\x85\x02\n" +
-	"\x1fCreatePersistentResourceRequest\x12A\n" +
-	"\x06parent\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
-	"!locations.googleapis.com/LocationR\x06parent\x12d\n" +
-	"\x13persistent_resource\x18\x02 \x01(\v2..google.cloud.aiplatform.v1.PersistentResourceB\x03\xe0A\x02R\x12persistentResource\x129\n" +
-	"\x16persistent_resource_id\x18\x03 \x01(\tB\x03\xe0A\x02R\x14persistentResourceId\"\xb7\x01\n" +
+	"<google/cloud/aiplatform/v1/persistent_resource_service.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a*google/cloud/aiplatform/v1/operation.proto\x1a4google/cloud/aiplatform/v1/persistent_resource.proto\x1a#google/longrunning/operations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\"\x88\x02\n" +
+	"\x1fCreatePersistentResourceRequest\x12B\n" +
+	"\x06parent\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
+	"!locations.googleapis.com/LocationR\x06parent\x12e\n" +
+	"\x13persistent_resource\x18\x02 \x01(\v2..google.cloud.aiplatform.v1.PersistentResourceB\x04\xe2A\x01\x02R\x12persistentResource\x12:\n" +
+	"\x16persistent_resource_id\x18\x03 \x01(\tB\x04\xe2A\x01\x02R\x14persistentResourceId\"\xb7\x01\n" +
 	")CreatePersistentResourceOperationMetadata\x12_\n" +
 	"\x10generic_metadata\x18\x01 \x01(\v24.google.cloud.aiplatform.v1.GenericOperationMetadataR\x0fgenericMetadata\x12)\n" +
 	"\x10progress_message\x18\x02 \x01(\tR\x0fprogressMessage\"\xb7\x01\n" +
@@ -627,28 +627,28 @@ const file_google_cloud_aiplatform_v1_persistent_resource_service_proto_rawDesc 
 	"\x10progress_message\x18\x02 \x01(\tR\x0fprogressMessage\"\xb7\x01\n" +
 	")RebootPersistentResourceOperationMetadata\x12_\n" +
 	"\x10generic_metadata\x18\x01 \x01(\v24.google.cloud.aiplatform.v1.GenericOperationMetadataR\x0fgenericMetadata\x12)\n" +
-	"\x10progress_message\x18\x02 \x01(\tR\x0fprogressMessage\"h\n" +
-	"\x1cGetPersistentResourceRequest\x12H\n" +
-	"\x04name\x18\x01 \x01(\tB4\xe0A\x02\xfaA.\n" +
-	",aiplatform.googleapis.com/PersistentResourceR\x04name\"\xa9\x01\n" +
-	"\x1eListPersistentResourcesRequest\x12A\n" +
-	"\x06parent\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
-	"!locations.googleapis.com/LocationR\x06parent\x12 \n" +
-	"\tpage_size\x18\x03 \x01(\x05B\x03\xe0A\x01R\bpageSize\x12\"\n" +
+	"\x10progress_message\x18\x02 \x01(\tR\x0fprogressMessage\"i\n" +
+	"\x1cGetPersistentResourceRequest\x12I\n" +
+	"\x04name\x18\x01 \x01(\tB5\xe2A\x01\x02\xfaA.\n" +
+	",aiplatform.googleapis.com/PersistentResourceR\x04name\"\xac\x01\n" +
+	"\x1eListPersistentResourcesRequest\x12B\n" +
+	"\x06parent\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
+	"!locations.googleapis.com/LocationR\x06parent\x12!\n" +
+	"\tpage_size\x18\x03 \x01(\x05B\x04\xe2A\x01\x01R\bpageSize\x12#\n" +
 	"\n" +
-	"page_token\x18\x04 \x01(\tB\x03\xe0A\x01R\tpageToken\"\xac\x01\n" +
+	"page_token\x18\x04 \x01(\tB\x04\xe2A\x01\x01R\tpageToken\"\xac\x01\n" +
 	"\x1fListPersistentResourcesResponse\x12a\n" +
 	"\x14persistent_resources\x18\x01 \x03(\v2..google.cloud.aiplatform.v1.PersistentResourceR\x13persistentResources\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"k\n" +
-	"\x1fDeletePersistentResourceRequest\x12H\n" +
-	"\x04name\x18\x01 \x01(\tB4\xe0A\x02\xfaA.\n" +
-	",aiplatform.googleapis.com/PersistentResourceR\x04name\"\xc9\x01\n" +
-	"\x1fUpdatePersistentResourceRequest\x12d\n" +
-	"\x13persistent_resource\x18\x01 \x01(\v2..google.cloud.aiplatform.v1.PersistentResourceB\x03\xe0A\x02R\x12persistentResource\x12@\n" +
-	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x03\xe0A\x02R\n" +
-	"updateMask\"k\n" +
-	"\x1fRebootPersistentResourceRequest\x12H\n" +
-	"\x04name\x18\x01 \x01(\tB4\xe0A\x02\xfaA.\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"l\n" +
+	"\x1fDeletePersistentResourceRequest\x12I\n" +
+	"\x04name\x18\x01 \x01(\tB5\xe2A\x01\x02\xfaA.\n" +
+	",aiplatform.googleapis.com/PersistentResourceR\x04name\"\xcb\x01\n" +
+	"\x1fUpdatePersistentResourceRequest\x12e\n" +
+	"\x13persistent_resource\x18\x01 \x01(\v2..google.cloud.aiplatform.v1.PersistentResourceB\x04\xe2A\x01\x02R\x12persistentResource\x12A\n" +
+	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskB\x04\xe2A\x01\x02R\n" +
+	"updateMask\"l\n" +
+	"\x1fRebootPersistentResourceRequest\x12I\n" +
+	"\x04name\x18\x01 \x01(\tB5\xe2A\x01\x02\xfaA.\n" +
 	",aiplatform.googleapis.com/PersistentResourceR\x04name2\xa5\r\n" +
 	"\x19PersistentResourceService\x12\xc3\x02\n" +
 	"\x18CreatePersistentResource\x12;.google.cloud.aiplatform.v1.CreatePersistentResourceRequest\x1a\x1d.google.longrunning.Operation\"\xca\x01\xcaA?\n" +

@@ -161,7 +161,7 @@ func TestCancelDoesNotLeak(t *testing.T) {
 	const contents = "hello world"
 	mt := mockTransport{}
 
-	client, err := NewClient(ctx, option.WithHTTPClient(&http.Client{Transport: &mt}))
+	client, err := NewClient(ctx, option.WithHTTPClient(&http.Client{Transport: &mt, CheckRedirect: TestCheckRedirectFn}))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -181,7 +181,7 @@ func TestCloseDoesNotLeak(t *testing.T) {
 	const contents = "hello world"
 	mt := mockTransport{}
 
-	client, err := NewClient(ctx, option.WithHTTPClient(&http.Client{Transport: &mt}))
+	client, err := NewClient(ctx, option.WithHTTPClient(&http.Client{Transport: &mt, CheckRedirect: TestCheckRedirectFn}))
 	if err != nil {
 		t.Fatal(err)
 	}

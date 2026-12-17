@@ -173,11 +173,11 @@ func NewAdviceRESTClient(ctx context.Context, opts ...option.ClientOption) (*Adv
 		return nil, err
 	}
 
-	callOpts := defaultAdviceRESTCallOptions()
+	client := AdviceClient{CallOptions: defaultAdviceRESTCallOptions()}
 	c := &adviceRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -194,10 +194,10 @@ func NewAdviceRESTClient(ctx context.Context, opts ...option.ClientOption) (*Adv
 			}),
 		)
 
-		callOpts.CalendarMode = append(callOpts.CalendarMode, gax.WithClientMetrics(metrics))
-		callOpts.CalendarModeExtension = append(callOpts.CalendarModeExtension, gax.WithClientMetrics(metrics))
-		callOpts.Capacity = append(callOpts.Capacity, gax.WithClientMetrics(metrics))
-		callOpts.CapacityHistory = append(callOpts.CapacityHistory, gax.WithClientMetrics(metrics))
+		client.CallOptions.CalendarMode = append(client.CallOptions.CalendarMode, gax.WithClientMetrics(metrics))
+		client.CallOptions.CalendarModeExtension = append(client.CallOptions.CalendarModeExtension, gax.WithClientMetrics(metrics))
+		client.CallOptions.Capacity = append(client.CallOptions.Capacity, gax.WithClientMetrics(metrics))
+		client.CallOptions.CapacityHistory = append(client.CallOptions.CapacityHistory, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -210,10 +210,10 @@ func NewAdviceRESTClient(ctx context.Context, opts ...option.ClientOption) (*Adv
 			}),
 		)
 
-		callOpts.CalendarMode = append(callOpts.CalendarMode, gax.WithClientTracing(tracing))
-		callOpts.CalendarModeExtension = append(callOpts.CalendarModeExtension, gax.WithClientTracing(tracing))
-		callOpts.Capacity = append(callOpts.Capacity, gax.WithClientTracing(tracing))
-		callOpts.CapacityHistory = append(callOpts.CapacityHistory, gax.WithClientTracing(tracing))
+		client.CallOptions.CalendarMode = append(client.CallOptions.CalendarMode, gax.WithClientTracing(tracing))
+		client.CallOptions.CalendarModeExtension = append(client.CallOptions.CalendarModeExtension, gax.WithClientTracing(tracing))
+		client.CallOptions.Capacity = append(client.CallOptions.Capacity, gax.WithClientTracing(tracing))
+		client.CallOptions.CapacityHistory = append(client.CallOptions.CapacityHistory, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -227,13 +227,14 @@ func NewAdviceRESTClient(ctx context.Context, opts ...option.ClientOption) (*Adv
 			}),
 		)
 
-		callOpts.CalendarMode = append(callOpts.CalendarMode, gax.WithClientLogging(logging))
-		callOpts.CalendarModeExtension = append(callOpts.CalendarModeExtension, gax.WithClientLogging(logging))
-		callOpts.Capacity = append(callOpts.Capacity, gax.WithClientLogging(logging))
-		callOpts.CapacityHistory = append(callOpts.CapacityHistory, gax.WithClientLogging(logging))
+		client.CallOptions.CalendarMode = append(client.CallOptions.CalendarMode, gax.WithClientLogging(logging))
+		client.CallOptions.CalendarModeExtension = append(client.CallOptions.CalendarModeExtension, gax.WithClientLogging(logging))
+		client.CallOptions.Capacity = append(client.CallOptions.Capacity, gax.WithClientLogging(logging))
+		client.CallOptions.CapacityHistory = append(client.CallOptions.CapacityHistory, gax.WithClientLogging(logging))
 	}
 
-	return &AdviceClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultAdviceRESTClientOptions() []option.ClientOption {

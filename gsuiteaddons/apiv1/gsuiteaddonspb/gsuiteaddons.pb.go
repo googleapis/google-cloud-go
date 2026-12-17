@@ -1444,8 +1444,10 @@ type InteractiveFeatureConfig struct {
 	// Optional. The email addresses of users and groups in your Google Workspace
 	// domain who can find and use the app.
 	AllowlistedTestingPrincipals []string `protobuf:"bytes,5,rep,name=allowlisted_testing_principals,json=allowlistedTestingPrincipals,proto3" json:"allowlisted_testing_principals,omitempty"`
-	unknownFields                protoimpl.UnknownFields
-	sizeCache                    protoimpl.SizeCache
+	// Optional. Configuration for agentic features of the Chat app.
+	AgenticConfig *AgenticConfig `protobuf:"bytes,6,opt,name=agentic_config,json=agenticConfig,proto3" json:"agentic_config,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *InteractiveFeatureConfig) Reset() {
@@ -1509,6 +1511,13 @@ func (x *InteractiveFeatureConfig) GetUrlPatterns() []*UrlPattern {
 func (x *InteractiveFeatureConfig) GetAllowlistedTestingPrincipals() []string {
 	if x != nil {
 		return x.AllowlistedTestingPrincipals
+	}
+	return nil
+}
+
+func (x *InteractiveFeatureConfig) GetAgenticConfig() *AgenticConfig {
+	if x != nil {
+		return x.AgenticConfig
 	}
 	return nil
 }
@@ -2209,6 +2218,53 @@ func (x *UrlPattern) GetPathPrefix() string {
 	return ""
 }
 
+// Configuration for agentic features of the Chat app.
+type AgenticConfig struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Optional. Whether the app is declared as an agentic app. Defaults to
+	// `false` if not specified.
+	IsAgentic     bool `protobuf:"varint,1,opt,name=is_agentic,json=isAgentic,proto3" json:"is_agentic,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AgenticConfig) Reset() {
+	*x = AgenticConfig{}
+	mi := &file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_msgTypes[27]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AgenticConfig) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AgenticConfig) ProtoMessage() {}
+
+func (x *AgenticConfig) ProtoReflect() protoreflect.Message {
+	mi := &file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_msgTypes[27]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AgenticConfig.ProtoReflect.Descriptor instead.
+func (*AgenticConfig) Descriptor() ([]byte, []int) {
+	return file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_rawDescGZIP(), []int{27}
+}
+
+func (x *AgenticConfig) GetIsAgentic() bool {
+	if x != nil {
+		return x.IsAgentic
+	}
+	return false
+}
+
 var File_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto protoreflect.FileDescriptor
 
 const file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_rawDesc = "" +
@@ -2314,13 +2370,14 @@ const file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_rawDesc = "" +
 	"\v_avatar_uriB\b\n" +
 	"\x06_stateB\x18\n" +
 	"\x16_error_logging_enabledB\x10\n" +
-	"\x0e_markup_syntax\"\xd4\x03\n" +
+	"\x0e_markup_syntax\"\xae\x04\n" +
 	"\x18InteractiveFeatureConfig\x12E\n" +
 	"\x19supports_multiuser_spaces\x18\x01 \x01(\bB\x04\xe2A\x01\x01H\x00R\x17supportsMultiuserSpaces\x88\x01\x01\x12a\n" +
 	"\x11connection_config\x18\x02 \x01(\v2..google.cloud.gsuiteaddons.v1.ConnectionConfigB\x04\xe2A\x01\x02R\x10connectionConfig\x12Q\n" +
 	"\fapp_commands\x18\x03 \x03(\v2(.google.cloud.gsuiteaddons.v1.AppCommandB\x04\xe2A\x01\x01R\vappCommands\x12Q\n" +
 	"\furl_patterns\x18\x04 \x03(\v2(.google.cloud.gsuiteaddons.v1.UrlPatternB\x04\xe2A\x01\x01R\vurlPatterns\x12J\n" +
-	"\x1eallowlisted_testing_principals\x18\x05 \x03(\tB\x04\xe2A\x01\x01R\x1callowlistedTestingPrincipalsB\x1c\n" +
+	"\x1eallowlisted_testing_principals\x18\x05 \x03(\tB\x04\xe2A\x01\x01R\x1callowlistedTestingPrincipals\x12X\n" +
+	"\x0eagentic_config\x18\x06 \x01(\v2+.google.cloud.gsuiteaddons.v1.AgenticConfigB\x04\xe2A\x01\x01R\ragenticConfigB\x1c\n" +
 	"\x1a_supports_multiuser_spaces\"\xf0\x03\n" +
 	"\x10ConnectionConfig\x12d\n" +
 	"\x14http_endpoint_config\x18\x01 \x01(\v20.google.cloud.gsuiteaddons.v1.HttpEndpointConfigH\x00R\x12httpEndpointConfig\x12w\n" +
@@ -2380,7 +2437,10 @@ const file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_rawDesc = "" +
 	"UrlPattern\x12'\n" +
 	"\fhost_pattern\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\vhostPattern\x12%\n" +
 	"\vpath_prefix\x18\x02 \x01(\tB\x04\xe2A\x01\x01R\n" +
-	"pathPrefix2\xf6\x10\n" +
+	"pathPrefix\"4\n" +
+	"\rAgenticConfig\x12#\n" +
+	"\n" +
+	"is_agentic\x18\x01 \x01(\bB\x04\xe2A\x01\x01R\tisAgentic2\xf6\x10\n" +
 	"\fGSuiteAddOns\x12\xaa\x01\n" +
 	"\x10GetAuthorization\x125.google.cloud.gsuiteaddons.v1.GetAuthorizationRequest\x1a+.google.cloud.gsuiteaddons.v1.Authorization\"2\xdaA\x04name\x82\xd3\xe4\x93\x02%\x12#/v1/{name=projects/*/authorization}\x12\xce\x01\n" +
 	"\x10CreateDeployment\x125.google.cloud.gsuiteaddons.v1.CreateDeploymentRequest\x1a(.google.cloud.gsuiteaddons.v1.Deployment\"Y\xdaA\x1fparent,deployment,deployment_id\x82\xd3\xe4\x93\x021:\n" +
@@ -2412,7 +2472,7 @@ func file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_rawDescGZIP() []byte {
 }
 
 var file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_enumTypes = make([]protoimpl.EnumInfo, 5)
-var file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_msgTypes = make([]protoimpl.MessageInfo, 27)
+var file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_msgTypes = make([]protoimpl.MessageInfo, 28)
 var file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_goTypes = []any{
 	(GetChatAppConfigRequest_ChatAppConfigView)(0),  // 0: google.cloud.gsuiteaddons.v1.GetChatAppConfigRequest.ChatAppConfigView
 	(ChatAppConfig_AppState)(0),                     // 1: google.cloud.gsuiteaddons.v1.ChatAppConfig.AppState
@@ -2446,76 +2506,78 @@ var file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_goTypes = []any{
 	(*DialogflowEndpointConfig)(nil),                // 29: google.cloud.gsuiteaddons.v1.DialogflowEndpointConfig
 	(*AppCommand)(nil),                              // 30: google.cloud.gsuiteaddons.v1.AppCommand
 	(*UrlPattern)(nil),                              // 31: google.cloud.gsuiteaddons.v1.UrlPattern
-	(*wrapperspb.BoolValue)(nil),                    // 32: google.protobuf.BoolValue
-	(*_type.CommonAddOnManifest)(nil),               // 33: google.apps.script.type.CommonAddOnManifest
-	(*gmail.GmailAddOnManifest)(nil),                // 34: google.apps.script.type.gmail.GmailAddOnManifest
-	(*drive.DriveAddOnManifest)(nil),                // 35: google.apps.script.type.drive.DriveAddOnManifest
-	(*calendar.CalendarAddOnManifest)(nil),          // 36: google.apps.script.type.calendar.CalendarAddOnManifest
-	(*docs.DocsAddOnManifest)(nil),                  // 37: google.apps.script.type.docs.DocsAddOnManifest
-	(*sheets.SheetsAddOnManifest)(nil),              // 38: google.apps.script.type.sheets.SheetsAddOnManifest
-	(*slides.SlidesAddOnManifest)(nil),              // 39: google.apps.script.type.slides.SlidesAddOnManifest
-	(*_type.HttpOptions)(nil),                       // 40: google.apps.script.type.HttpOptions
-	(*fieldmaskpb.FieldMask)(nil),                   // 41: google.protobuf.FieldMask
-	(*emptypb.Empty)(nil),                           // 42: google.protobuf.Empty
+	(*AgenticConfig)(nil),                           // 32: google.cloud.gsuiteaddons.v1.AgenticConfig
+	(*wrapperspb.BoolValue)(nil),                    // 33: google.protobuf.BoolValue
+	(*_type.CommonAddOnManifest)(nil),               // 34: google.apps.script.type.CommonAddOnManifest
+	(*gmail.GmailAddOnManifest)(nil),                // 35: google.apps.script.type.gmail.GmailAddOnManifest
+	(*drive.DriveAddOnManifest)(nil),                // 36: google.apps.script.type.drive.DriveAddOnManifest
+	(*calendar.CalendarAddOnManifest)(nil),          // 37: google.apps.script.type.calendar.CalendarAddOnManifest
+	(*docs.DocsAddOnManifest)(nil),                  // 38: google.apps.script.type.docs.DocsAddOnManifest
+	(*sheets.SheetsAddOnManifest)(nil),              // 39: google.apps.script.type.sheets.SheetsAddOnManifest
+	(*slides.SlidesAddOnManifest)(nil),              // 40: google.apps.script.type.slides.SlidesAddOnManifest
+	(*_type.HttpOptions)(nil),                       // 41: google.apps.script.type.HttpOptions
+	(*fieldmaskpb.FieldMask)(nil),                   // 42: google.protobuf.FieldMask
+	(*emptypb.Empty)(nil),                           // 43: google.protobuf.Empty
 }
 var file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_depIdxs = []int32{
 	17, // 0: google.cloud.gsuiteaddons.v1.CreateDeploymentRequest.deployment:type_name -> google.cloud.gsuiteaddons.v1.Deployment
 	17, // 1: google.cloud.gsuiteaddons.v1.ReplaceDeploymentRequest.deployment:type_name -> google.cloud.gsuiteaddons.v1.Deployment
 	17, // 2: google.cloud.gsuiteaddons.v1.ListDeploymentsResponse.deployments:type_name -> google.cloud.gsuiteaddons.v1.Deployment
-	32, // 3: google.cloud.gsuiteaddons.v1.InstallStatus.installed:type_name -> google.protobuf.BoolValue
+	33, // 3: google.cloud.gsuiteaddons.v1.InstallStatus.installed:type_name -> google.protobuf.BoolValue
 	18, // 4: google.cloud.gsuiteaddons.v1.Deployment.add_ons:type_name -> google.cloud.gsuiteaddons.v1.AddOns
-	33, // 5: google.cloud.gsuiteaddons.v1.AddOns.common:type_name -> google.apps.script.type.CommonAddOnManifest
-	34, // 6: google.cloud.gsuiteaddons.v1.AddOns.gmail:type_name -> google.apps.script.type.gmail.GmailAddOnManifest
-	35, // 7: google.cloud.gsuiteaddons.v1.AddOns.drive:type_name -> google.apps.script.type.drive.DriveAddOnManifest
-	36, // 8: google.cloud.gsuiteaddons.v1.AddOns.calendar:type_name -> google.apps.script.type.calendar.CalendarAddOnManifest
-	37, // 9: google.cloud.gsuiteaddons.v1.AddOns.docs:type_name -> google.apps.script.type.docs.DocsAddOnManifest
-	38, // 10: google.cloud.gsuiteaddons.v1.AddOns.sheets:type_name -> google.apps.script.type.sheets.SheetsAddOnManifest
-	39, // 11: google.cloud.gsuiteaddons.v1.AddOns.slides:type_name -> google.apps.script.type.slides.SlidesAddOnManifest
-	40, // 12: google.cloud.gsuiteaddons.v1.AddOns.http_options:type_name -> google.apps.script.type.HttpOptions
+	34, // 5: google.cloud.gsuiteaddons.v1.AddOns.common:type_name -> google.apps.script.type.CommonAddOnManifest
+	35, // 6: google.cloud.gsuiteaddons.v1.AddOns.gmail:type_name -> google.apps.script.type.gmail.GmailAddOnManifest
+	36, // 7: google.cloud.gsuiteaddons.v1.AddOns.drive:type_name -> google.apps.script.type.drive.DriveAddOnManifest
+	37, // 8: google.cloud.gsuiteaddons.v1.AddOns.calendar:type_name -> google.apps.script.type.calendar.CalendarAddOnManifest
+	38, // 9: google.cloud.gsuiteaddons.v1.AddOns.docs:type_name -> google.apps.script.type.docs.DocsAddOnManifest
+	39, // 10: google.cloud.gsuiteaddons.v1.AddOns.sheets:type_name -> google.apps.script.type.sheets.SheetsAddOnManifest
+	40, // 11: google.cloud.gsuiteaddons.v1.AddOns.slides:type_name -> google.apps.script.type.slides.SlidesAddOnManifest
+	41, // 12: google.cloud.gsuiteaddons.v1.AddOns.http_options:type_name -> google.apps.script.type.HttpOptions
 	0,  // 13: google.cloud.gsuiteaddons.v1.GetChatAppConfigRequest.view:type_name -> google.cloud.gsuiteaddons.v1.GetChatAppConfigRequest.ChatAppConfigView
 	21, // 14: google.cloud.gsuiteaddons.v1.UpdateChatAppConfigRequest.chat_app_config:type_name -> google.cloud.gsuiteaddons.v1.ChatAppConfig
-	41, // 15: google.cloud.gsuiteaddons.v1.UpdateChatAppConfigRequest.update_mask:type_name -> google.protobuf.FieldMask
+	42, // 15: google.cloud.gsuiteaddons.v1.UpdateChatAppConfigRequest.update_mask:type_name -> google.protobuf.FieldMask
 	1,  // 16: google.cloud.gsuiteaddons.v1.ChatAppConfig.state:type_name -> google.cloud.gsuiteaddons.v1.ChatAppConfig.AppState
 	22, // 17: google.cloud.gsuiteaddons.v1.ChatAppConfig.interactive_feature_config:type_name -> google.cloud.gsuiteaddons.v1.InteractiveFeatureConfig
 	2,  // 18: google.cloud.gsuiteaddons.v1.ChatAppConfig.markup_syntax:type_name -> google.cloud.gsuiteaddons.v1.ChatAppConfig.MarkupSyntax
 	23, // 19: google.cloud.gsuiteaddons.v1.InteractiveFeatureConfig.connection_config:type_name -> google.cloud.gsuiteaddons.v1.ConnectionConfig
 	30, // 20: google.cloud.gsuiteaddons.v1.InteractiveFeatureConfig.app_commands:type_name -> google.cloud.gsuiteaddons.v1.AppCommand
 	31, // 21: google.cloud.gsuiteaddons.v1.InteractiveFeatureConfig.url_patterns:type_name -> google.cloud.gsuiteaddons.v1.UrlPattern
-	24, // 22: google.cloud.gsuiteaddons.v1.ConnectionConfig.http_endpoint_config:type_name -> google.cloud.gsuiteaddons.v1.HttpEndpointConfig
-	26, // 23: google.cloud.gsuiteaddons.v1.ConnectionConfig.apps_script_endpoint_config:type_name -> google.cloud.gsuiteaddons.v1.AppsScriptEndpointConfig
-	28, // 24: google.cloud.gsuiteaddons.v1.ConnectionConfig.cloud_pub_sub_endpoint_config:type_name -> google.cloud.gsuiteaddons.v1.CloudPubSubEndpointConfig
-	29, // 25: google.cloud.gsuiteaddons.v1.ConnectionConfig.dialogflow_endpoint_config:type_name -> google.cloud.gsuiteaddons.v1.DialogflowEndpointConfig
-	25, // 26: google.cloud.gsuiteaddons.v1.HttpEndpointConfig.per_event_endpoint_config:type_name -> google.cloud.gsuiteaddons.v1.HttpPerEventEndpointConfig
-	27, // 27: google.cloud.gsuiteaddons.v1.AppsScriptEndpointConfig.per_event_endpoint_config:type_name -> google.cloud.gsuiteaddons.v1.AppsScriptPerEventEndpointConfig
-	3,  // 28: google.cloud.gsuiteaddons.v1.DialogflowEndpointConfig.dialogflow_edition:type_name -> google.cloud.gsuiteaddons.v1.DialogflowEndpointConfig.DialogflowEdition
-	4,  // 29: google.cloud.gsuiteaddons.v1.AppCommand.command_type:type_name -> google.cloud.gsuiteaddons.v1.AppCommand.CommandType
-	5,  // 30: google.cloud.gsuiteaddons.v1.GSuiteAddOns.GetAuthorization:input_type -> google.cloud.gsuiteaddons.v1.GetAuthorizationRequest
-	7,  // 31: google.cloud.gsuiteaddons.v1.GSuiteAddOns.CreateDeployment:input_type -> google.cloud.gsuiteaddons.v1.CreateDeploymentRequest
-	8,  // 32: google.cloud.gsuiteaddons.v1.GSuiteAddOns.ReplaceDeployment:input_type -> google.cloud.gsuiteaddons.v1.ReplaceDeploymentRequest
-	9,  // 33: google.cloud.gsuiteaddons.v1.GSuiteAddOns.GetDeployment:input_type -> google.cloud.gsuiteaddons.v1.GetDeploymentRequest
-	10, // 34: google.cloud.gsuiteaddons.v1.GSuiteAddOns.ListDeployments:input_type -> google.cloud.gsuiteaddons.v1.ListDeploymentsRequest
-	12, // 35: google.cloud.gsuiteaddons.v1.GSuiteAddOns.DeleteDeployment:input_type -> google.cloud.gsuiteaddons.v1.DeleteDeploymentRequest
-	13, // 36: google.cloud.gsuiteaddons.v1.GSuiteAddOns.InstallDeployment:input_type -> google.cloud.gsuiteaddons.v1.InstallDeploymentRequest
-	14, // 37: google.cloud.gsuiteaddons.v1.GSuiteAddOns.UninstallDeployment:input_type -> google.cloud.gsuiteaddons.v1.UninstallDeploymentRequest
-	15, // 38: google.cloud.gsuiteaddons.v1.GSuiteAddOns.GetInstallStatus:input_type -> google.cloud.gsuiteaddons.v1.GetInstallStatusRequest
-	19, // 39: google.cloud.gsuiteaddons.v1.GSuiteAddOns.GetChatAppConfig:input_type -> google.cloud.gsuiteaddons.v1.GetChatAppConfigRequest
-	20, // 40: google.cloud.gsuiteaddons.v1.GSuiteAddOns.UpdateChatAppConfig:input_type -> google.cloud.gsuiteaddons.v1.UpdateChatAppConfigRequest
-	6,  // 41: google.cloud.gsuiteaddons.v1.GSuiteAddOns.GetAuthorization:output_type -> google.cloud.gsuiteaddons.v1.Authorization
-	17, // 42: google.cloud.gsuiteaddons.v1.GSuiteAddOns.CreateDeployment:output_type -> google.cloud.gsuiteaddons.v1.Deployment
-	17, // 43: google.cloud.gsuiteaddons.v1.GSuiteAddOns.ReplaceDeployment:output_type -> google.cloud.gsuiteaddons.v1.Deployment
-	17, // 44: google.cloud.gsuiteaddons.v1.GSuiteAddOns.GetDeployment:output_type -> google.cloud.gsuiteaddons.v1.Deployment
-	11, // 45: google.cloud.gsuiteaddons.v1.GSuiteAddOns.ListDeployments:output_type -> google.cloud.gsuiteaddons.v1.ListDeploymentsResponse
-	42, // 46: google.cloud.gsuiteaddons.v1.GSuiteAddOns.DeleteDeployment:output_type -> google.protobuf.Empty
-	42, // 47: google.cloud.gsuiteaddons.v1.GSuiteAddOns.InstallDeployment:output_type -> google.protobuf.Empty
-	42, // 48: google.cloud.gsuiteaddons.v1.GSuiteAddOns.UninstallDeployment:output_type -> google.protobuf.Empty
-	16, // 49: google.cloud.gsuiteaddons.v1.GSuiteAddOns.GetInstallStatus:output_type -> google.cloud.gsuiteaddons.v1.InstallStatus
-	21, // 50: google.cloud.gsuiteaddons.v1.GSuiteAddOns.GetChatAppConfig:output_type -> google.cloud.gsuiteaddons.v1.ChatAppConfig
-	21, // 51: google.cloud.gsuiteaddons.v1.GSuiteAddOns.UpdateChatAppConfig:output_type -> google.cloud.gsuiteaddons.v1.ChatAppConfig
-	41, // [41:52] is the sub-list for method output_type
-	30, // [30:41] is the sub-list for method input_type
-	30, // [30:30] is the sub-list for extension type_name
-	30, // [30:30] is the sub-list for extension extendee
-	0,  // [0:30] is the sub-list for field type_name
+	32, // 22: google.cloud.gsuiteaddons.v1.InteractiveFeatureConfig.agentic_config:type_name -> google.cloud.gsuiteaddons.v1.AgenticConfig
+	24, // 23: google.cloud.gsuiteaddons.v1.ConnectionConfig.http_endpoint_config:type_name -> google.cloud.gsuiteaddons.v1.HttpEndpointConfig
+	26, // 24: google.cloud.gsuiteaddons.v1.ConnectionConfig.apps_script_endpoint_config:type_name -> google.cloud.gsuiteaddons.v1.AppsScriptEndpointConfig
+	28, // 25: google.cloud.gsuiteaddons.v1.ConnectionConfig.cloud_pub_sub_endpoint_config:type_name -> google.cloud.gsuiteaddons.v1.CloudPubSubEndpointConfig
+	29, // 26: google.cloud.gsuiteaddons.v1.ConnectionConfig.dialogflow_endpoint_config:type_name -> google.cloud.gsuiteaddons.v1.DialogflowEndpointConfig
+	25, // 27: google.cloud.gsuiteaddons.v1.HttpEndpointConfig.per_event_endpoint_config:type_name -> google.cloud.gsuiteaddons.v1.HttpPerEventEndpointConfig
+	27, // 28: google.cloud.gsuiteaddons.v1.AppsScriptEndpointConfig.per_event_endpoint_config:type_name -> google.cloud.gsuiteaddons.v1.AppsScriptPerEventEndpointConfig
+	3,  // 29: google.cloud.gsuiteaddons.v1.DialogflowEndpointConfig.dialogflow_edition:type_name -> google.cloud.gsuiteaddons.v1.DialogflowEndpointConfig.DialogflowEdition
+	4,  // 30: google.cloud.gsuiteaddons.v1.AppCommand.command_type:type_name -> google.cloud.gsuiteaddons.v1.AppCommand.CommandType
+	5,  // 31: google.cloud.gsuiteaddons.v1.GSuiteAddOns.GetAuthorization:input_type -> google.cloud.gsuiteaddons.v1.GetAuthorizationRequest
+	7,  // 32: google.cloud.gsuiteaddons.v1.GSuiteAddOns.CreateDeployment:input_type -> google.cloud.gsuiteaddons.v1.CreateDeploymentRequest
+	8,  // 33: google.cloud.gsuiteaddons.v1.GSuiteAddOns.ReplaceDeployment:input_type -> google.cloud.gsuiteaddons.v1.ReplaceDeploymentRequest
+	9,  // 34: google.cloud.gsuiteaddons.v1.GSuiteAddOns.GetDeployment:input_type -> google.cloud.gsuiteaddons.v1.GetDeploymentRequest
+	10, // 35: google.cloud.gsuiteaddons.v1.GSuiteAddOns.ListDeployments:input_type -> google.cloud.gsuiteaddons.v1.ListDeploymentsRequest
+	12, // 36: google.cloud.gsuiteaddons.v1.GSuiteAddOns.DeleteDeployment:input_type -> google.cloud.gsuiteaddons.v1.DeleteDeploymentRequest
+	13, // 37: google.cloud.gsuiteaddons.v1.GSuiteAddOns.InstallDeployment:input_type -> google.cloud.gsuiteaddons.v1.InstallDeploymentRequest
+	14, // 38: google.cloud.gsuiteaddons.v1.GSuiteAddOns.UninstallDeployment:input_type -> google.cloud.gsuiteaddons.v1.UninstallDeploymentRequest
+	15, // 39: google.cloud.gsuiteaddons.v1.GSuiteAddOns.GetInstallStatus:input_type -> google.cloud.gsuiteaddons.v1.GetInstallStatusRequest
+	19, // 40: google.cloud.gsuiteaddons.v1.GSuiteAddOns.GetChatAppConfig:input_type -> google.cloud.gsuiteaddons.v1.GetChatAppConfigRequest
+	20, // 41: google.cloud.gsuiteaddons.v1.GSuiteAddOns.UpdateChatAppConfig:input_type -> google.cloud.gsuiteaddons.v1.UpdateChatAppConfigRequest
+	6,  // 42: google.cloud.gsuiteaddons.v1.GSuiteAddOns.GetAuthorization:output_type -> google.cloud.gsuiteaddons.v1.Authorization
+	17, // 43: google.cloud.gsuiteaddons.v1.GSuiteAddOns.CreateDeployment:output_type -> google.cloud.gsuiteaddons.v1.Deployment
+	17, // 44: google.cloud.gsuiteaddons.v1.GSuiteAddOns.ReplaceDeployment:output_type -> google.cloud.gsuiteaddons.v1.Deployment
+	17, // 45: google.cloud.gsuiteaddons.v1.GSuiteAddOns.GetDeployment:output_type -> google.cloud.gsuiteaddons.v1.Deployment
+	11, // 46: google.cloud.gsuiteaddons.v1.GSuiteAddOns.ListDeployments:output_type -> google.cloud.gsuiteaddons.v1.ListDeploymentsResponse
+	43, // 47: google.cloud.gsuiteaddons.v1.GSuiteAddOns.DeleteDeployment:output_type -> google.protobuf.Empty
+	43, // 48: google.cloud.gsuiteaddons.v1.GSuiteAddOns.InstallDeployment:output_type -> google.protobuf.Empty
+	43, // 49: google.cloud.gsuiteaddons.v1.GSuiteAddOns.UninstallDeployment:output_type -> google.protobuf.Empty
+	16, // 50: google.cloud.gsuiteaddons.v1.GSuiteAddOns.GetInstallStatus:output_type -> google.cloud.gsuiteaddons.v1.InstallStatus
+	21, // 51: google.cloud.gsuiteaddons.v1.GSuiteAddOns.GetChatAppConfig:output_type -> google.cloud.gsuiteaddons.v1.ChatAppConfig
+	21, // 52: google.cloud.gsuiteaddons.v1.GSuiteAddOns.UpdateChatAppConfig:output_type -> google.cloud.gsuiteaddons.v1.ChatAppConfig
+	42, // [42:53] is the sub-list for method output_type
+	31, // [31:42] is the sub-list for method input_type
+	31, // [31:31] is the sub-list for extension type_name
+	31, // [31:31] is the sub-list for extension extendee
+	0,  // [0:31] is the sub-list for field type_name
 }
 
 func init() { file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_init() }
@@ -2543,7 +2605,7 @@ func file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_rawDesc), len(file_google_cloud_gsuiteaddons_v1_gsuiteaddons_proto_rawDesc)),
 			NumEnums:      5,
-			NumMessages:   27,
+			NumMessages:   28,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

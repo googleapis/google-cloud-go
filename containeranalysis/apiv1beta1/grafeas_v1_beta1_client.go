@@ -730,11 +730,11 @@ func NewGrafeasV1Beta1RESTClient(ctx context.Context, opts ...option.ClientOptio
 		return nil, err
 	}
 
-	callOpts := defaultGrafeasV1Beta1RESTCallOptions()
+	client := GrafeasV1Beta1Client{CallOptions: defaultGrafeasV1Beta1RESTCallOptions()}
 	c := &grafeasV1Beta1RESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -751,21 +751,21 @@ func NewGrafeasV1Beta1RESTClient(ctx context.Context, opts ...option.ClientOptio
 			}),
 		)
 
-		callOpts.GetOccurrence = append(callOpts.GetOccurrence, gax.WithClientMetrics(metrics))
-		callOpts.ListOccurrences = append(callOpts.ListOccurrences, gax.WithClientMetrics(metrics))
-		callOpts.DeleteOccurrence = append(callOpts.DeleteOccurrence, gax.WithClientMetrics(metrics))
-		callOpts.CreateOccurrence = append(callOpts.CreateOccurrence, gax.WithClientMetrics(metrics))
-		callOpts.BatchCreateOccurrences = append(callOpts.BatchCreateOccurrences, gax.WithClientMetrics(metrics))
-		callOpts.UpdateOccurrence = append(callOpts.UpdateOccurrence, gax.WithClientMetrics(metrics))
-		callOpts.GetOccurrenceNote = append(callOpts.GetOccurrenceNote, gax.WithClientMetrics(metrics))
-		callOpts.GetNote = append(callOpts.GetNote, gax.WithClientMetrics(metrics))
-		callOpts.ListNotes = append(callOpts.ListNotes, gax.WithClientMetrics(metrics))
-		callOpts.DeleteNote = append(callOpts.DeleteNote, gax.WithClientMetrics(metrics))
-		callOpts.CreateNote = append(callOpts.CreateNote, gax.WithClientMetrics(metrics))
-		callOpts.BatchCreateNotes = append(callOpts.BatchCreateNotes, gax.WithClientMetrics(metrics))
-		callOpts.UpdateNote = append(callOpts.UpdateNote, gax.WithClientMetrics(metrics))
-		callOpts.ListNoteOccurrences = append(callOpts.ListNoteOccurrences, gax.WithClientMetrics(metrics))
-		callOpts.GetVulnerabilityOccurrencesSummary = append(callOpts.GetVulnerabilityOccurrencesSummary, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOccurrence = append(client.CallOptions.GetOccurrence, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOccurrences = append(client.CallOptions.ListOccurrences, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteOccurrence = append(client.CallOptions.DeleteOccurrence, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateOccurrence = append(client.CallOptions.CreateOccurrence, gax.WithClientMetrics(metrics))
+		client.CallOptions.BatchCreateOccurrences = append(client.CallOptions.BatchCreateOccurrences, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateOccurrence = append(client.CallOptions.UpdateOccurrence, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOccurrenceNote = append(client.CallOptions.GetOccurrenceNote, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetNote = append(client.CallOptions.GetNote, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListNotes = append(client.CallOptions.ListNotes, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteNote = append(client.CallOptions.DeleteNote, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateNote = append(client.CallOptions.CreateNote, gax.WithClientMetrics(metrics))
+		client.CallOptions.BatchCreateNotes = append(client.CallOptions.BatchCreateNotes, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateNote = append(client.CallOptions.UpdateNote, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListNoteOccurrences = append(client.CallOptions.ListNoteOccurrences, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetVulnerabilityOccurrencesSummary = append(client.CallOptions.GetVulnerabilityOccurrencesSummary, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -778,21 +778,21 @@ func NewGrafeasV1Beta1RESTClient(ctx context.Context, opts ...option.ClientOptio
 			}),
 		)
 
-		callOpts.GetOccurrence = append(callOpts.GetOccurrence, gax.WithClientTracing(tracing))
-		callOpts.ListOccurrences = append(callOpts.ListOccurrences, gax.WithClientTracing(tracing))
-		callOpts.DeleteOccurrence = append(callOpts.DeleteOccurrence, gax.WithClientTracing(tracing))
-		callOpts.CreateOccurrence = append(callOpts.CreateOccurrence, gax.WithClientTracing(tracing))
-		callOpts.BatchCreateOccurrences = append(callOpts.BatchCreateOccurrences, gax.WithClientTracing(tracing))
-		callOpts.UpdateOccurrence = append(callOpts.UpdateOccurrence, gax.WithClientTracing(tracing))
-		callOpts.GetOccurrenceNote = append(callOpts.GetOccurrenceNote, gax.WithClientTracing(tracing))
-		callOpts.GetNote = append(callOpts.GetNote, gax.WithClientTracing(tracing))
-		callOpts.ListNotes = append(callOpts.ListNotes, gax.WithClientTracing(tracing))
-		callOpts.DeleteNote = append(callOpts.DeleteNote, gax.WithClientTracing(tracing))
-		callOpts.CreateNote = append(callOpts.CreateNote, gax.WithClientTracing(tracing))
-		callOpts.BatchCreateNotes = append(callOpts.BatchCreateNotes, gax.WithClientTracing(tracing))
-		callOpts.UpdateNote = append(callOpts.UpdateNote, gax.WithClientTracing(tracing))
-		callOpts.ListNoteOccurrences = append(callOpts.ListNoteOccurrences, gax.WithClientTracing(tracing))
-		callOpts.GetVulnerabilityOccurrencesSummary = append(callOpts.GetVulnerabilityOccurrencesSummary, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOccurrence = append(client.CallOptions.GetOccurrence, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOccurrences = append(client.CallOptions.ListOccurrences, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOccurrence = append(client.CallOptions.DeleteOccurrence, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateOccurrence = append(client.CallOptions.CreateOccurrence, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchCreateOccurrences = append(client.CallOptions.BatchCreateOccurrences, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateOccurrence = append(client.CallOptions.UpdateOccurrence, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOccurrenceNote = append(client.CallOptions.GetOccurrenceNote, gax.WithClientTracing(tracing))
+		client.CallOptions.GetNote = append(client.CallOptions.GetNote, gax.WithClientTracing(tracing))
+		client.CallOptions.ListNotes = append(client.CallOptions.ListNotes, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteNote = append(client.CallOptions.DeleteNote, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateNote = append(client.CallOptions.CreateNote, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchCreateNotes = append(client.CallOptions.BatchCreateNotes, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateNote = append(client.CallOptions.UpdateNote, gax.WithClientTracing(tracing))
+		client.CallOptions.ListNoteOccurrences = append(client.CallOptions.ListNoteOccurrences, gax.WithClientTracing(tracing))
+		client.CallOptions.GetVulnerabilityOccurrencesSummary = append(client.CallOptions.GetVulnerabilityOccurrencesSummary, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -806,24 +806,25 @@ func NewGrafeasV1Beta1RESTClient(ctx context.Context, opts ...option.ClientOptio
 			}),
 		)
 
-		callOpts.GetOccurrence = append(callOpts.GetOccurrence, gax.WithClientLogging(logging))
-		callOpts.ListOccurrences = append(callOpts.ListOccurrences, gax.WithClientLogging(logging))
-		callOpts.DeleteOccurrence = append(callOpts.DeleteOccurrence, gax.WithClientLogging(logging))
-		callOpts.CreateOccurrence = append(callOpts.CreateOccurrence, gax.WithClientLogging(logging))
-		callOpts.BatchCreateOccurrences = append(callOpts.BatchCreateOccurrences, gax.WithClientLogging(logging))
-		callOpts.UpdateOccurrence = append(callOpts.UpdateOccurrence, gax.WithClientLogging(logging))
-		callOpts.GetOccurrenceNote = append(callOpts.GetOccurrenceNote, gax.WithClientLogging(logging))
-		callOpts.GetNote = append(callOpts.GetNote, gax.WithClientLogging(logging))
-		callOpts.ListNotes = append(callOpts.ListNotes, gax.WithClientLogging(logging))
-		callOpts.DeleteNote = append(callOpts.DeleteNote, gax.WithClientLogging(logging))
-		callOpts.CreateNote = append(callOpts.CreateNote, gax.WithClientLogging(logging))
-		callOpts.BatchCreateNotes = append(callOpts.BatchCreateNotes, gax.WithClientLogging(logging))
-		callOpts.UpdateNote = append(callOpts.UpdateNote, gax.WithClientLogging(logging))
-		callOpts.ListNoteOccurrences = append(callOpts.ListNoteOccurrences, gax.WithClientLogging(logging))
-		callOpts.GetVulnerabilityOccurrencesSummary = append(callOpts.GetVulnerabilityOccurrencesSummary, gax.WithClientLogging(logging))
+		client.CallOptions.GetOccurrence = append(client.CallOptions.GetOccurrence, gax.WithClientLogging(logging))
+		client.CallOptions.ListOccurrences = append(client.CallOptions.ListOccurrences, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOccurrence = append(client.CallOptions.DeleteOccurrence, gax.WithClientLogging(logging))
+		client.CallOptions.CreateOccurrence = append(client.CallOptions.CreateOccurrence, gax.WithClientLogging(logging))
+		client.CallOptions.BatchCreateOccurrences = append(client.CallOptions.BatchCreateOccurrences, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateOccurrence = append(client.CallOptions.UpdateOccurrence, gax.WithClientLogging(logging))
+		client.CallOptions.GetOccurrenceNote = append(client.CallOptions.GetOccurrenceNote, gax.WithClientLogging(logging))
+		client.CallOptions.GetNote = append(client.CallOptions.GetNote, gax.WithClientLogging(logging))
+		client.CallOptions.ListNotes = append(client.CallOptions.ListNotes, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteNote = append(client.CallOptions.DeleteNote, gax.WithClientLogging(logging))
+		client.CallOptions.CreateNote = append(client.CallOptions.CreateNote, gax.WithClientLogging(logging))
+		client.CallOptions.BatchCreateNotes = append(client.CallOptions.BatchCreateNotes, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateNote = append(client.CallOptions.UpdateNote, gax.WithClientLogging(logging))
+		client.CallOptions.ListNoteOccurrences = append(client.CallOptions.ListNoteOccurrences, gax.WithClientLogging(logging))
+		client.CallOptions.GetVulnerabilityOccurrencesSummary = append(client.CallOptions.GetVulnerabilityOccurrencesSummary, gax.WithClientLogging(logging))
 	}
 
-	return &GrafeasV1Beta1Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultGrafeasV1Beta1RESTClientOptions() []option.ClientOption {
@@ -1315,6 +1316,11 @@ func (c *grafeasV1Beta1RESTClient) GetOccurrence(ctx context.Context, req *grafe
 
 // ListOccurrences lists occurrences for the specified project.
 func (c *grafeasV1Beta1RESTClient) ListOccurrences(ctx context.Context, req *grafeaspb.ListOccurrencesRequest, opts ...gax.CallOption) *OccurrenceIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "grafeas.v1beta1.GrafeasV1Beta1/ListOccurrences")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*}/occurrences")
+	}
+	opts = append((*c.CallOptions).ListOccurrences[0:len((*c.CallOptions).ListOccurrences):len((*c.CallOptions).ListOccurrences)], opts...)
 	it := &OccurrenceIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1354,7 +1360,10 @@ func (c *grafeasV1Beta1RESTClient) ListOccurrences(ctx context.Context, req *gra
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1364,6 +1373,7 @@ func (c *grafeasV1Beta1RESTClient) ListOccurrences(ctx context.Context, req *gra
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOccurrences")
@@ -1429,6 +1439,7 @@ func (c *grafeasV1Beta1RESTClient) DeleteOccurrence(ctx context.Context, req *gr
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "grafeas.v1beta1.GrafeasV1Beta1/DeleteOccurrence")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/occurrences/*}")
 	}
+	opts = append((*c.CallOptions).DeleteOccurrence[0:len((*c.CallOptions).DeleteOccurrence):len((*c.CallOptions).DeleteOccurrence)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1770,6 +1781,11 @@ func (c *grafeasV1Beta1RESTClient) GetNote(ctx context.Context, req *grafeaspb.G
 
 // ListNotes lists notes for the specified project.
 func (c *grafeasV1Beta1RESTClient) ListNotes(ctx context.Context, req *grafeaspb.ListNotesRequest, opts ...gax.CallOption) *NoteIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "grafeas.v1beta1.GrafeasV1Beta1/ListNotes")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{parent=projects/*}/notes")
+	}
+	opts = append((*c.CallOptions).ListNotes[0:len((*c.CallOptions).ListNotes):len((*c.CallOptions).ListNotes)], opts...)
 	it := &NoteIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1809,7 +1825,10 @@ func (c *grafeasV1Beta1RESTClient) ListNotes(ctx context.Context, req *grafeaspb
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1819,6 +1838,7 @@ func (c *grafeasV1Beta1RESTClient) ListNotes(ctx context.Context, req *grafeaspb
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListNotes")
@@ -1882,6 +1902,7 @@ func (c *grafeasV1Beta1RESTClient) DeleteNote(ctx context.Context, req *grafeasp
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "grafeas.v1beta1.GrafeasV1Beta1/DeleteNote")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/notes/*}")
 	}
+	opts = append((*c.CallOptions).DeleteNote[0:len((*c.CallOptions).DeleteNote):len((*c.CallOptions).DeleteNote)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2109,6 +2130,11 @@ func (c *grafeasV1Beta1RESTClient) UpdateNote(ctx context.Context, req *grafeasp
 // this method to get all occurrences across consumer projects referencing the
 // specified note.
 func (c *grafeasV1Beta1RESTClient) ListNoteOccurrences(ctx context.Context, req *grafeaspb.ListNoteOccurrencesRequest, opts ...gax.CallOption) *OccurrenceIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "grafeas.v1beta1.GrafeasV1Beta1/ListNoteOccurrences")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta1/{name=projects/*/notes/*}/occurrences")
+	}
+	opts = append((*c.CallOptions).ListNoteOccurrences[0:len((*c.CallOptions).ListNoteOccurrences):len((*c.CallOptions).ListNoteOccurrences)], opts...)
 	it := &OccurrenceIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2148,7 +2174,10 @@ func (c *grafeasV1Beta1RESTClient) ListNoteOccurrences(ctx context.Context, req 
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2158,6 +2187,7 @@ func (c *grafeasV1Beta1RESTClient) ListNoteOccurrences(ctx context.Context, req 
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListNoteOccurrences")

@@ -173,22 +173,18 @@ type ListFeatureOnlineStoresRequest struct {
 	//
 	// * `create_time`: Supports `=`, `!=`, `<`, `>`, `<=`, and `>=` comparisons.
 	// Values must be
-	//
-	//	in RFC 3339 format.
-	//
+	//   in RFC 3339 format.
 	// * `update_time`: Supports `=`, `!=`, `<`, `>`, `<=`, and `>=` comparisons.
 	// Values must be
-	//
-	//	in RFC 3339 format.
-	//
+	//   in RFC 3339 format.
 	// * `labels`: Supports key-value equality and key presence.
 	//
 	// Examples:
 	//
-	//   - `create_time > "2020-01-01" OR update_time > "2020-01-01"`
-	//     FeatureOnlineStores created or updated after 2020-01-01.
-	//   - `labels.env = "prod"`
-	//     FeatureOnlineStores with label "env" set to "prod".
+	// * `create_time > "2020-01-01" OR update_time > "2020-01-01"`
+	//    FeatureOnlineStores created or updated after 2020-01-01.
+	// * `labels.env = "prod"`
+	//    FeatureOnlineStores with label "env" set to "prod".
 	Filter string `protobuf:"bytes,2,opt,name=filter,proto3" json:"filter,omitempty"`
 	// The maximum number of FeatureOnlineStores to return. The service may return
 	// fewer than this value. If unspecified, at most 100 FeatureOnlineStores will
@@ -207,8 +203,8 @@ type ListFeatureOnlineStoresRequest struct {
 	// Use "desc" after a field name for descending.
 	// Supported Fields:
 	//
-	//   - `create_time`
-	//   - `update_time`
+	//   * `create_time`
+	//   * `update_time`
 	OrderBy       string `protobuf:"bytes,5,opt,name=order_by,json=orderBy,proto3" json:"order_by,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -356,11 +352,11 @@ type UpdateFeatureOnlineStoreRequest struct {
 	//
 	// Updatable fields:
 	//
-	//   - `labels`
-	//   - `description`
-	//   - `bigtable`
-	//   - `bigtable.auto_scaling`
-	//   - `bigtable.enable_multi_region_replica`
+	//   * `labels`
+	//   * `description`
+	//   * `bigtable`
+	//   * `bigtable.auto_scaling`
+	//   * `bigtable.enable_multi_region_replica`
 	UpdateMask    *fieldmaskpb.FieldMask `protobuf:"bytes,2,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -623,13 +619,13 @@ type ListFeatureViewsRequest struct {
 	//
 	// Examples:
 	//
-	//   - `create_time > \"2020-01-31T15:30:00.000000Z\" OR
-	//     update_time > \"2020-01-31T15:30:00.000000Z\"` --> FeatureViews
-	//     created or updated after 2020-01-31T15:30:00.000000Z.
-	//   - `labels.active = yes AND labels.env = prod` --> FeatureViews having both
+	// * `create_time > \"2020-01-31T15:30:00.000000Z\" OR
+	//      update_time > \"2020-01-31T15:30:00.000000Z\"` --> FeatureViews
+	//      created or updated after 2020-01-31T15:30:00.000000Z.
+	// * `labels.active = yes AND labels.env = prod` --> FeatureViews having both
 	//     (active: yes) and (env: prod) labels.
-	//   - `labels.env: *` --> Any FeatureView which has a label with 'env' as the
-	//     key.
+	// * `labels.env: *` --> Any FeatureView which has a label with 'env' as the
+	//   key.
 	Filter string `protobuf:"bytes,2,opt,name=filter,proto3" json:"filter,omitempty"`
 	// The maximum number of FeatureViews to return. The service may return fewer
 	// than this value. If unspecified, at most 1000 FeatureViews will be
@@ -649,9 +645,9 @@ type ListFeatureViewsRequest struct {
 	//
 	// Supported fields:
 	//
-	//   - `feature_view_id`
-	//   - `create_time`
-	//   - `update_time`
+	//   * `feature_view_id`
+	//   * `create_time`
+	//   * `update_time`
 	OrderBy       string `protobuf:"bytes,5,opt,name=order_by,json=orderBy,proto3" json:"order_by,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -799,16 +795,16 @@ type UpdateFeatureViewRequest struct {
 	//
 	// Updatable fields:
 	//
-	//   - `labels`
-	//   - `service_agent_type`
-	//   - `big_query_source`
-	//   - `big_query_source.uri`
-	//   - `big_query_source.entity_id_columns`
-	//   - `feature_registry_source`
-	//   - `feature_registry_source.feature_groups`
-	//   - `sync_config`
-	//   - `sync_config.cron`
-	//   - `optimized_config.automatic_resources`
+	//   * `labels`
+	//   * `service_agent_type`
+	//   * `big_query_source`
+	//   * `big_query_source.uri`
+	//   * `big_query_source.entity_id_columns`
+	//   * `feature_registry_source`
+	//   * `feature_registry_source.feature_groups`
+	//   * `sync_config`
+	//   * `sync_config.cron`
+	//   * `optimized_config.automatic_resources`
 	UpdateMask    *fieldmaskpb.FieldMask `protobuf:"bytes,2,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1252,8 +1248,8 @@ type ListFeatureViewSyncsRequest struct {
 	//
 	// Examples:
 	//
-	//   - `create_time > \"2020-01-31T15:30:00.000000Z\"` --> FeatureViewSyncs
-	//     created after 2020-01-31T15:30:00.000000Z.
+	// * `create_time > \"2020-01-31T15:30:00.000000Z\"` --> FeatureViewSyncs
+	//      created after 2020-01-31T15:30:00.000000Z.
 	Filter string `protobuf:"bytes,2,opt,name=filter,proto3" json:"filter,omitempty"`
 	// The maximum number of FeatureViewSyncs to return. The service may return
 	// fewer than this value. If unspecified, at most 1000 FeatureViewSyncs will
@@ -1273,7 +1269,7 @@ type ListFeatureViewSyncsRequest struct {
 	//
 	// Supported fields:
 	//
-	//   - `create_time`
+	//   * `create_time`
 	OrderBy       string `protobuf:"bytes,5,opt,name=order_by,json=orderBy,proto3" json:"order_by,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1407,16 +1403,16 @@ var File_google_cloud_aiplatform_v1_feature_online_store_admin_service_proto pro
 
 const file_google_cloud_aiplatform_v1_feature_online_store_admin_service_proto_rawDesc = "" +
 	"\n" +
-	"Cgoogle/cloud/aiplatform/v1/feature_online_store_admin_service.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a5google/cloud/aiplatform/v1/feature_online_store.proto\x1a-google/cloud/aiplatform/v1/feature_view.proto\x1a2google/cloud/aiplatform/v1/feature_view_sync.proto\x1a*google/cloud/aiplatform/v1/operation.proto\x1a#google/longrunning/operations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\"\x92\x02\n" +
-	"\x1fCreateFeatureOnlineStoreRequest\x12L\n" +
-	"\x06parent\x18\x01 \x01(\tB4\xe0A\x02\xfaA.\x12,aiplatform.googleapis.com/FeatureOnlineStoreR\x06parent\x12e\n" +
-	"\x14feature_online_store\x18\x02 \x01(\v2..google.cloud.aiplatform.v1.FeatureOnlineStoreB\x03\xe0A\x02R\x12featureOnlineStore\x12:\n" +
-	"\x17feature_online_store_id\x18\x03 \x01(\tB\x03\xe0A\x02R\x14featureOnlineStoreId\"h\n" +
-	"\x1cGetFeatureOnlineStoreRequest\x12H\n" +
-	"\x04name\x18\x01 \x01(\tB4\xe0A\x02\xfaA.\n" +
-	",aiplatform.googleapis.com/FeatureOnlineStoreR\x04name\"\xdd\x01\n" +
-	"\x1eListFeatureOnlineStoresRequest\x12L\n" +
-	"\x06parent\x18\x01 \x01(\tB4\xe0A\x02\xfaA.\x12,aiplatform.googleapis.com/FeatureOnlineStoreR\x06parent\x12\x16\n" +
+	"Cgoogle/cloud/aiplatform/v1/feature_online_store_admin_service.proto\x12\x1agoogle.cloud.aiplatform.v1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a5google/cloud/aiplatform/v1/feature_online_store.proto\x1a-google/cloud/aiplatform/v1/feature_view.proto\x1a2google/cloud/aiplatform/v1/feature_view_sync.proto\x1a*google/cloud/aiplatform/v1/operation.proto\x1a#google/longrunning/operations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\"\x95\x02\n" +
+	"\x1fCreateFeatureOnlineStoreRequest\x12M\n" +
+	"\x06parent\x18\x01 \x01(\tB5\xe2A\x01\x02\xfaA.\x12,aiplatform.googleapis.com/FeatureOnlineStoreR\x06parent\x12f\n" +
+	"\x14feature_online_store\x18\x02 \x01(\v2..google.cloud.aiplatform.v1.FeatureOnlineStoreB\x04\xe2A\x01\x02R\x12featureOnlineStore\x12;\n" +
+	"\x17feature_online_store_id\x18\x03 \x01(\tB\x04\xe2A\x01\x02R\x14featureOnlineStoreId\"i\n" +
+	"\x1cGetFeatureOnlineStoreRequest\x12I\n" +
+	"\x04name\x18\x01 \x01(\tB5\xe2A\x01\x02\xfaA.\n" +
+	",aiplatform.googleapis.com/FeatureOnlineStoreR\x04name\"\xde\x01\n" +
+	"\x1eListFeatureOnlineStoresRequest\x12M\n" +
+	"\x06parent\x18\x01 \x01(\tB5\xe2A\x01\x02\xfaA.\x12,aiplatform.googleapis.com/FeatureOnlineStoreR\x06parent\x12\x16\n" +
 	"\x06filter\x18\x02 \x01(\tR\x06filter\x12\x1b\n" +
 	"\tpage_size\x18\x03 \x01(\x05R\bpageSize\x12\x1d\n" +
 	"\n" +
@@ -1424,26 +1420,26 @@ const file_google_cloud_aiplatform_v1_feature_online_store_admin_service_proto_r
 	"\border_by\x18\x05 \x01(\tR\aorderBy\"\xad\x01\n" +
 	"\x1fListFeatureOnlineStoresResponse\x12b\n" +
 	"\x15feature_online_stores\x18\x01 \x03(\v2..google.cloud.aiplatform.v1.FeatureOnlineStoreR\x13featureOnlineStores\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xc5\x01\n" +
-	"\x1fUpdateFeatureOnlineStoreRequest\x12e\n" +
-	"\x14feature_online_store\x18\x01 \x01(\v2..google.cloud.aiplatform.v1.FeatureOnlineStoreB\x03\xe0A\x02R\x12featureOnlineStore\x12;\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xc6\x01\n" +
+	"\x1fUpdateFeatureOnlineStoreRequest\x12f\n" +
+	"\x14feature_online_store\x18\x01 \x01(\v2..google.cloud.aiplatform.v1.FeatureOnlineStoreB\x04\xe2A\x01\x02R\x12featureOnlineStore\x12;\n" +
 	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskR\n" +
-	"updateMask\"\x81\x01\n" +
-	"\x1fDeleteFeatureOnlineStoreRequest\x12H\n" +
-	"\x04name\x18\x01 \x01(\tB4\xe0A\x02\xfaA.\n" +
+	"updateMask\"\x82\x01\n" +
+	"\x1fDeleteFeatureOnlineStoreRequest\x12I\n" +
+	"\x04name\x18\x01 \x01(\tB5\xe2A\x01\x02\xfaA.\n" +
 	",aiplatform.googleapis.com/FeatureOnlineStoreR\x04name\x12\x14\n" +
-	"\x05force\x18\x02 \x01(\bR\x05force\"\x9d\x02\n" +
-	"\x18CreateFeatureViewRequest\x12L\n" +
-	"\x06parent\x18\x01 \x01(\tB4\xe0A\x02\xfaA.\n" +
-	",aiplatform.googleapis.com/FeatureOnlineStoreR\x06parent\x12O\n" +
-	"\ffeature_view\x18\x02 \x01(\v2'.google.cloud.aiplatform.v1.FeatureViewB\x03\xe0A\x02R\vfeatureView\x12+\n" +
-	"\x0ffeature_view_id\x18\x03 \x01(\tB\x03\xe0A\x02R\rfeatureViewId\x125\n" +
-	"\x14run_sync_immediately\x18\x04 \x01(\bB\x03\xe0A\x05R\x12runSyncImmediately\"Z\n" +
-	"\x15GetFeatureViewRequest\x12A\n" +
-	"\x04name\x18\x01 \x01(\tB-\xe0A\x02\xfaA'\n" +
-	"%aiplatform.googleapis.com/FeatureViewR\x04name\"\xcf\x01\n" +
-	"\x17ListFeatureViewsRequest\x12E\n" +
-	"\x06parent\x18\x01 \x01(\tB-\xe0A\x02\xfaA'\x12%aiplatform.googleapis.com/FeatureViewR\x06parent\x12\x16\n" +
+	"\x05force\x18\x02 \x01(\bR\x05force\"\xa1\x02\n" +
+	"\x18CreateFeatureViewRequest\x12M\n" +
+	"\x06parent\x18\x01 \x01(\tB5\xe2A\x01\x02\xfaA.\n" +
+	",aiplatform.googleapis.com/FeatureOnlineStoreR\x06parent\x12P\n" +
+	"\ffeature_view\x18\x02 \x01(\v2'.google.cloud.aiplatform.v1.FeatureViewB\x04\xe2A\x01\x02R\vfeatureView\x12,\n" +
+	"\x0ffeature_view_id\x18\x03 \x01(\tB\x04\xe2A\x01\x02R\rfeatureViewId\x126\n" +
+	"\x14run_sync_immediately\x18\x04 \x01(\bB\x04\xe2A\x01\x05R\x12runSyncImmediately\"[\n" +
+	"\x15GetFeatureViewRequest\x12B\n" +
+	"\x04name\x18\x01 \x01(\tB.\xe2A\x01\x02\xfaA'\n" +
+	"%aiplatform.googleapis.com/FeatureViewR\x04name\"\xd0\x01\n" +
+	"\x17ListFeatureViewsRequest\x12F\n" +
+	"\x06parent\x18\x01 \x01(\tB.\xe2A\x01\x02\xfaA'\x12%aiplatform.googleapis.com/FeatureViewR\x06parent\x12\x16\n" +
 	"\x06filter\x18\x02 \x01(\tR\x06filter\x12\x1b\n" +
 	"\tpage_size\x18\x03 \x01(\x05R\bpageSize\x12\x1d\n" +
 	"\n" +
@@ -1451,13 +1447,13 @@ const file_google_cloud_aiplatform_v1_feature_online_store_admin_service_proto_r
 	"\border_by\x18\x05 \x01(\tR\aorderBy\"\x90\x01\n" +
 	"\x18ListFeatureViewsResponse\x12L\n" +
 	"\rfeature_views\x18\x01 \x03(\v2'.google.cloud.aiplatform.v1.FeatureViewR\ffeatureViews\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xa8\x01\n" +
-	"\x18UpdateFeatureViewRequest\x12O\n" +
-	"\ffeature_view\x18\x01 \x01(\v2'.google.cloud.aiplatform.v1.FeatureViewB\x03\xe0A\x02R\vfeatureView\x12;\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xa9\x01\n" +
+	"\x18UpdateFeatureViewRequest\x12P\n" +
+	"\ffeature_view\x18\x01 \x01(\v2'.google.cloud.aiplatform.v1.FeatureViewB\x04\xe2A\x01\x02R\vfeatureView\x12;\n" +
 	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskR\n" +
-	"updateMask\"]\n" +
-	"\x18DeleteFeatureViewRequest\x12A\n" +
-	"\x04name\x18\x01 \x01(\tB-\xe0A\x02\xfaA'\n" +
+	"updateMask\"^\n" +
+	"\x18DeleteFeatureViewRequest\x12B\n" +
+	"\x04name\x18\x01 \x01(\tB.\xe2A\x01\x02\xfaA'\n" +
 	"%aiplatform.googleapis.com/FeatureViewR\x04name\"\x8c\x01\n" +
 	")CreateFeatureOnlineStoreOperationMetadata\x12_\n" +
 	"\x10generic_metadata\x18\x01 \x01(\v24.google.cloud.aiplatform.v1.GenericOperationMetadataR\x0fgenericMetadata\"\x8c\x01\n" +
@@ -1466,17 +1462,17 @@ const file_google_cloud_aiplatform_v1_feature_online_store_admin_service_proto_r
 	"\"CreateFeatureViewOperationMetadata\x12_\n" +
 	"\x10generic_metadata\x18\x01 \x01(\v24.google.cloud.aiplatform.v1.GenericOperationMetadataR\x0fgenericMetadata\"\x85\x01\n" +
 	"\"UpdateFeatureViewOperationMetadata\x12_\n" +
-	"\x10generic_metadata\x18\x01 \x01(\v24.google.cloud.aiplatform.v1.GenericOperationMetadataR\x0fgenericMetadata\"j\n" +
-	"\x16SyncFeatureViewRequest\x12P\n" +
-	"\ffeature_view\x18\x01 \x01(\tB-\xe0A\x02\xfaA'\n" +
+	"\x10generic_metadata\x18\x01 \x01(\v24.google.cloud.aiplatform.v1.GenericOperationMetadataR\x0fgenericMetadata\"k\n" +
+	"\x16SyncFeatureViewRequest\x12Q\n" +
+	"\ffeature_view\x18\x01 \x01(\tB.\xe2A\x01\x02\xfaA'\n" +
 	"%aiplatform.googleapis.com/FeatureViewR\vfeatureView\"E\n" +
 	"\x17SyncFeatureViewResponse\x12*\n" +
-	"\x11feature_view_sync\x18\x01 \x01(\tR\x0ffeatureViewSync\"b\n" +
-	"\x19GetFeatureViewSyncRequest\x12E\n" +
-	"\x04name\x18\x01 \x01(\tB1\xe0A\x02\xfaA+\n" +
-	")aiplatform.googleapis.com/FeatureViewSyncR\x04name\"\xd3\x01\n" +
-	"\x1bListFeatureViewSyncsRequest\x12E\n" +
-	"\x06parent\x18\x01 \x01(\tB-\xe0A\x02\xfaA'\n" +
+	"\x11feature_view_sync\x18\x01 \x01(\tR\x0ffeatureViewSync\"c\n" +
+	"\x19GetFeatureViewSyncRequest\x12F\n" +
+	"\x04name\x18\x01 \x01(\tB2\xe2A\x01\x02\xfaA+\n" +
+	")aiplatform.googleapis.com/FeatureViewSyncR\x04name\"\xd4\x01\n" +
+	"\x1bListFeatureViewSyncsRequest\x12F\n" +
+	"\x06parent\x18\x01 \x01(\tB.\xe2A\x01\x02\xfaA'\n" +
 	"%aiplatform.googleapis.com/FeatureViewR\x06parent\x12\x16\n" +
 	"\x06filter\x18\x02 \x01(\tR\x06filter\x12\x1b\n" +
 	"\tpage_size\x18\x03 \x01(\x05R\bpageSize\x12\x1d\n" +

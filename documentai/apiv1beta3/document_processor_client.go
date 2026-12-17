@@ -845,11 +845,11 @@ func NewDocumentProcessorRESTClient(ctx context.Context, opts ...option.ClientOp
 		return nil, err
 	}
 
-	callOpts := defaultDocumentProcessorRESTCallOptions()
+	client := DocumentProcessorClient{CallOptions: defaultDocumentProcessorRESTCallOptions()}
 	c := &documentProcessorRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -866,34 +866,34 @@ func NewDocumentProcessorRESTClient(ctx context.Context, opts ...option.ClientOp
 			}),
 		)
 
-		callOpts.ProcessDocument = append(callOpts.ProcessDocument, gax.WithClientMetrics(metrics))
-		callOpts.BatchProcessDocuments = append(callOpts.BatchProcessDocuments, gax.WithClientMetrics(metrics))
-		callOpts.FetchProcessorTypes = append(callOpts.FetchProcessorTypes, gax.WithClientMetrics(metrics))
-		callOpts.ListProcessorTypes = append(callOpts.ListProcessorTypes, gax.WithClientMetrics(metrics))
-		callOpts.GetProcessorType = append(callOpts.GetProcessorType, gax.WithClientMetrics(metrics))
-		callOpts.ListProcessors = append(callOpts.ListProcessors, gax.WithClientMetrics(metrics))
-		callOpts.GetProcessor = append(callOpts.GetProcessor, gax.WithClientMetrics(metrics))
-		callOpts.TrainProcessorVersion = append(callOpts.TrainProcessorVersion, gax.WithClientMetrics(metrics))
-		callOpts.GetProcessorVersion = append(callOpts.GetProcessorVersion, gax.WithClientMetrics(metrics))
-		callOpts.ListProcessorVersions = append(callOpts.ListProcessorVersions, gax.WithClientMetrics(metrics))
-		callOpts.DeleteProcessorVersion = append(callOpts.DeleteProcessorVersion, gax.WithClientMetrics(metrics))
-		callOpts.DeployProcessorVersion = append(callOpts.DeployProcessorVersion, gax.WithClientMetrics(metrics))
-		callOpts.UndeployProcessorVersion = append(callOpts.UndeployProcessorVersion, gax.WithClientMetrics(metrics))
-		callOpts.CreateProcessor = append(callOpts.CreateProcessor, gax.WithClientMetrics(metrics))
-		callOpts.DeleteProcessor = append(callOpts.DeleteProcessor, gax.WithClientMetrics(metrics))
-		callOpts.EnableProcessor = append(callOpts.EnableProcessor, gax.WithClientMetrics(metrics))
-		callOpts.DisableProcessor = append(callOpts.DisableProcessor, gax.WithClientMetrics(metrics))
-		callOpts.SetDefaultProcessorVersion = append(callOpts.SetDefaultProcessorVersion, gax.WithClientMetrics(metrics))
-		callOpts.ReviewDocument = append(callOpts.ReviewDocument, gax.WithClientMetrics(metrics))
-		callOpts.EvaluateProcessorVersion = append(callOpts.EvaluateProcessorVersion, gax.WithClientMetrics(metrics))
-		callOpts.GetEvaluation = append(callOpts.GetEvaluation, gax.WithClientMetrics(metrics))
-		callOpts.ListEvaluations = append(callOpts.ListEvaluations, gax.WithClientMetrics(metrics))
-		callOpts.ImportProcessorVersion = append(callOpts.ImportProcessorVersion, gax.WithClientMetrics(metrics))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientMetrics(metrics))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientMetrics(metrics))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.ProcessDocument = append(client.CallOptions.ProcessDocument, gax.WithClientMetrics(metrics))
+		client.CallOptions.BatchProcessDocuments = append(client.CallOptions.BatchProcessDocuments, gax.WithClientMetrics(metrics))
+		client.CallOptions.FetchProcessorTypes = append(client.CallOptions.FetchProcessorTypes, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListProcessorTypes = append(client.CallOptions.ListProcessorTypes, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetProcessorType = append(client.CallOptions.GetProcessorType, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListProcessors = append(client.CallOptions.ListProcessors, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetProcessor = append(client.CallOptions.GetProcessor, gax.WithClientMetrics(metrics))
+		client.CallOptions.TrainProcessorVersion = append(client.CallOptions.TrainProcessorVersion, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetProcessorVersion = append(client.CallOptions.GetProcessorVersion, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListProcessorVersions = append(client.CallOptions.ListProcessorVersions, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteProcessorVersion = append(client.CallOptions.DeleteProcessorVersion, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeployProcessorVersion = append(client.CallOptions.DeployProcessorVersion, gax.WithClientMetrics(metrics))
+		client.CallOptions.UndeployProcessorVersion = append(client.CallOptions.UndeployProcessorVersion, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateProcessor = append(client.CallOptions.CreateProcessor, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteProcessor = append(client.CallOptions.DeleteProcessor, gax.WithClientMetrics(metrics))
+		client.CallOptions.EnableProcessor = append(client.CallOptions.EnableProcessor, gax.WithClientMetrics(metrics))
+		client.CallOptions.DisableProcessor = append(client.CallOptions.DisableProcessor, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetDefaultProcessorVersion = append(client.CallOptions.SetDefaultProcessorVersion, gax.WithClientMetrics(metrics))
+		client.CallOptions.ReviewDocument = append(client.CallOptions.ReviewDocument, gax.WithClientMetrics(metrics))
+		client.CallOptions.EvaluateProcessorVersion = append(client.CallOptions.EvaluateProcessorVersion, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetEvaluation = append(client.CallOptions.GetEvaluation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListEvaluations = append(client.CallOptions.ListEvaluations, gax.WithClientMetrics(metrics))
+		client.CallOptions.ImportProcessorVersion = append(client.CallOptions.ImportProcessorVersion, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -906,34 +906,34 @@ func NewDocumentProcessorRESTClient(ctx context.Context, opts ...option.ClientOp
 			}),
 		)
 
-		callOpts.ProcessDocument = append(callOpts.ProcessDocument, gax.WithClientTracing(tracing))
-		callOpts.BatchProcessDocuments = append(callOpts.BatchProcessDocuments, gax.WithClientTracing(tracing))
-		callOpts.FetchProcessorTypes = append(callOpts.FetchProcessorTypes, gax.WithClientTracing(tracing))
-		callOpts.ListProcessorTypes = append(callOpts.ListProcessorTypes, gax.WithClientTracing(tracing))
-		callOpts.GetProcessorType = append(callOpts.GetProcessorType, gax.WithClientTracing(tracing))
-		callOpts.ListProcessors = append(callOpts.ListProcessors, gax.WithClientTracing(tracing))
-		callOpts.GetProcessor = append(callOpts.GetProcessor, gax.WithClientTracing(tracing))
-		callOpts.TrainProcessorVersion = append(callOpts.TrainProcessorVersion, gax.WithClientTracing(tracing))
-		callOpts.GetProcessorVersion = append(callOpts.GetProcessorVersion, gax.WithClientTracing(tracing))
-		callOpts.ListProcessorVersions = append(callOpts.ListProcessorVersions, gax.WithClientTracing(tracing))
-		callOpts.DeleteProcessorVersion = append(callOpts.DeleteProcessorVersion, gax.WithClientTracing(tracing))
-		callOpts.DeployProcessorVersion = append(callOpts.DeployProcessorVersion, gax.WithClientTracing(tracing))
-		callOpts.UndeployProcessorVersion = append(callOpts.UndeployProcessorVersion, gax.WithClientTracing(tracing))
-		callOpts.CreateProcessor = append(callOpts.CreateProcessor, gax.WithClientTracing(tracing))
-		callOpts.DeleteProcessor = append(callOpts.DeleteProcessor, gax.WithClientTracing(tracing))
-		callOpts.EnableProcessor = append(callOpts.EnableProcessor, gax.WithClientTracing(tracing))
-		callOpts.DisableProcessor = append(callOpts.DisableProcessor, gax.WithClientTracing(tracing))
-		callOpts.SetDefaultProcessorVersion = append(callOpts.SetDefaultProcessorVersion, gax.WithClientTracing(tracing))
-		callOpts.ReviewDocument = append(callOpts.ReviewDocument, gax.WithClientTracing(tracing))
-		callOpts.EvaluateProcessorVersion = append(callOpts.EvaluateProcessorVersion, gax.WithClientTracing(tracing))
-		callOpts.GetEvaluation = append(callOpts.GetEvaluation, gax.WithClientTracing(tracing))
-		callOpts.ListEvaluations = append(callOpts.ListEvaluations, gax.WithClientTracing(tracing))
-		callOpts.ImportProcessorVersion = append(callOpts.ImportProcessorVersion, gax.WithClientTracing(tracing))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientTracing(tracing))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientTracing(tracing))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.ProcessDocument = append(client.CallOptions.ProcessDocument, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchProcessDocuments = append(client.CallOptions.BatchProcessDocuments, gax.WithClientTracing(tracing))
+		client.CallOptions.FetchProcessorTypes = append(client.CallOptions.FetchProcessorTypes, gax.WithClientTracing(tracing))
+		client.CallOptions.ListProcessorTypes = append(client.CallOptions.ListProcessorTypes, gax.WithClientTracing(tracing))
+		client.CallOptions.GetProcessorType = append(client.CallOptions.GetProcessorType, gax.WithClientTracing(tracing))
+		client.CallOptions.ListProcessors = append(client.CallOptions.ListProcessors, gax.WithClientTracing(tracing))
+		client.CallOptions.GetProcessor = append(client.CallOptions.GetProcessor, gax.WithClientTracing(tracing))
+		client.CallOptions.TrainProcessorVersion = append(client.CallOptions.TrainProcessorVersion, gax.WithClientTracing(tracing))
+		client.CallOptions.GetProcessorVersion = append(client.CallOptions.GetProcessorVersion, gax.WithClientTracing(tracing))
+		client.CallOptions.ListProcessorVersions = append(client.CallOptions.ListProcessorVersions, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteProcessorVersion = append(client.CallOptions.DeleteProcessorVersion, gax.WithClientTracing(tracing))
+		client.CallOptions.DeployProcessorVersion = append(client.CallOptions.DeployProcessorVersion, gax.WithClientTracing(tracing))
+		client.CallOptions.UndeployProcessorVersion = append(client.CallOptions.UndeployProcessorVersion, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateProcessor = append(client.CallOptions.CreateProcessor, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteProcessor = append(client.CallOptions.DeleteProcessor, gax.WithClientTracing(tracing))
+		client.CallOptions.EnableProcessor = append(client.CallOptions.EnableProcessor, gax.WithClientTracing(tracing))
+		client.CallOptions.DisableProcessor = append(client.CallOptions.DisableProcessor, gax.WithClientTracing(tracing))
+		client.CallOptions.SetDefaultProcessorVersion = append(client.CallOptions.SetDefaultProcessorVersion, gax.WithClientTracing(tracing))
+		client.CallOptions.ReviewDocument = append(client.CallOptions.ReviewDocument, gax.WithClientTracing(tracing))
+		client.CallOptions.EvaluateProcessorVersion = append(client.CallOptions.EvaluateProcessorVersion, gax.WithClientTracing(tracing))
+		client.CallOptions.GetEvaluation = append(client.CallOptions.GetEvaluation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListEvaluations = append(client.CallOptions.ListEvaluations, gax.WithClientTracing(tracing))
+		client.CallOptions.ImportProcessorVersion = append(client.CallOptions.ImportProcessorVersion, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -947,34 +947,34 @@ func NewDocumentProcessorRESTClient(ctx context.Context, opts ...option.ClientOp
 			}),
 		)
 
-		callOpts.ProcessDocument = append(callOpts.ProcessDocument, gax.WithClientLogging(logging))
-		callOpts.BatchProcessDocuments = append(callOpts.BatchProcessDocuments, gax.WithClientLogging(logging))
-		callOpts.FetchProcessorTypes = append(callOpts.FetchProcessorTypes, gax.WithClientLogging(logging))
-		callOpts.ListProcessorTypes = append(callOpts.ListProcessorTypes, gax.WithClientLogging(logging))
-		callOpts.GetProcessorType = append(callOpts.GetProcessorType, gax.WithClientLogging(logging))
-		callOpts.ListProcessors = append(callOpts.ListProcessors, gax.WithClientLogging(logging))
-		callOpts.GetProcessor = append(callOpts.GetProcessor, gax.WithClientLogging(logging))
-		callOpts.TrainProcessorVersion = append(callOpts.TrainProcessorVersion, gax.WithClientLogging(logging))
-		callOpts.GetProcessorVersion = append(callOpts.GetProcessorVersion, gax.WithClientLogging(logging))
-		callOpts.ListProcessorVersions = append(callOpts.ListProcessorVersions, gax.WithClientLogging(logging))
-		callOpts.DeleteProcessorVersion = append(callOpts.DeleteProcessorVersion, gax.WithClientLogging(logging))
-		callOpts.DeployProcessorVersion = append(callOpts.DeployProcessorVersion, gax.WithClientLogging(logging))
-		callOpts.UndeployProcessorVersion = append(callOpts.UndeployProcessorVersion, gax.WithClientLogging(logging))
-		callOpts.CreateProcessor = append(callOpts.CreateProcessor, gax.WithClientLogging(logging))
-		callOpts.DeleteProcessor = append(callOpts.DeleteProcessor, gax.WithClientLogging(logging))
-		callOpts.EnableProcessor = append(callOpts.EnableProcessor, gax.WithClientLogging(logging))
-		callOpts.DisableProcessor = append(callOpts.DisableProcessor, gax.WithClientLogging(logging))
-		callOpts.SetDefaultProcessorVersion = append(callOpts.SetDefaultProcessorVersion, gax.WithClientLogging(logging))
-		callOpts.ReviewDocument = append(callOpts.ReviewDocument, gax.WithClientLogging(logging))
-		callOpts.EvaluateProcessorVersion = append(callOpts.EvaluateProcessorVersion, gax.WithClientLogging(logging))
-		callOpts.GetEvaluation = append(callOpts.GetEvaluation, gax.WithClientLogging(logging))
-		callOpts.ListEvaluations = append(callOpts.ListEvaluations, gax.WithClientLogging(logging))
-		callOpts.ImportProcessorVersion = append(callOpts.ImportProcessorVersion, gax.WithClientLogging(logging))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientLogging(logging))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientLogging(logging))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
+		client.CallOptions.ProcessDocument = append(client.CallOptions.ProcessDocument, gax.WithClientLogging(logging))
+		client.CallOptions.BatchProcessDocuments = append(client.CallOptions.BatchProcessDocuments, gax.WithClientLogging(logging))
+		client.CallOptions.FetchProcessorTypes = append(client.CallOptions.FetchProcessorTypes, gax.WithClientLogging(logging))
+		client.CallOptions.ListProcessorTypes = append(client.CallOptions.ListProcessorTypes, gax.WithClientLogging(logging))
+		client.CallOptions.GetProcessorType = append(client.CallOptions.GetProcessorType, gax.WithClientLogging(logging))
+		client.CallOptions.ListProcessors = append(client.CallOptions.ListProcessors, gax.WithClientLogging(logging))
+		client.CallOptions.GetProcessor = append(client.CallOptions.GetProcessor, gax.WithClientLogging(logging))
+		client.CallOptions.TrainProcessorVersion = append(client.CallOptions.TrainProcessorVersion, gax.WithClientLogging(logging))
+		client.CallOptions.GetProcessorVersion = append(client.CallOptions.GetProcessorVersion, gax.WithClientLogging(logging))
+		client.CallOptions.ListProcessorVersions = append(client.CallOptions.ListProcessorVersions, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteProcessorVersion = append(client.CallOptions.DeleteProcessorVersion, gax.WithClientLogging(logging))
+		client.CallOptions.DeployProcessorVersion = append(client.CallOptions.DeployProcessorVersion, gax.WithClientLogging(logging))
+		client.CallOptions.UndeployProcessorVersion = append(client.CallOptions.UndeployProcessorVersion, gax.WithClientLogging(logging))
+		client.CallOptions.CreateProcessor = append(client.CallOptions.CreateProcessor, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteProcessor = append(client.CallOptions.DeleteProcessor, gax.WithClientLogging(logging))
+		client.CallOptions.EnableProcessor = append(client.CallOptions.EnableProcessor, gax.WithClientLogging(logging))
+		client.CallOptions.DisableProcessor = append(client.CallOptions.DisableProcessor, gax.WithClientLogging(logging))
+		client.CallOptions.SetDefaultProcessorVersion = append(client.CallOptions.SetDefaultProcessorVersion, gax.WithClientLogging(logging))
+		client.CallOptions.ReviewDocument = append(client.CallOptions.ReviewDocument, gax.WithClientLogging(logging))
+		client.CallOptions.EvaluateProcessorVersion = append(client.CallOptions.EvaluateProcessorVersion, gax.WithClientLogging(logging))
+		client.CallOptions.GetEvaluation = append(client.CallOptions.GetEvaluation, gax.WithClientLogging(logging))
+		client.CallOptions.ListEvaluations = append(client.CallOptions.ListEvaluations, gax.WithClientLogging(logging))
+		client.CallOptions.ImportProcessorVersion = append(client.CallOptions.ImportProcessorVersion, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
@@ -988,7 +988,8 @@ func NewDocumentProcessorRESTClient(ctx context.Context, opts ...option.ClientOp
 	}
 	c.LROClient = &opClient
 
-	return &DocumentProcessorClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultDocumentProcessorRESTClientOptions() []option.ClientOption {
@@ -1952,6 +1953,7 @@ func (c *documentProcessorRESTClient) BatchProcessDocuments(ctx context.Context,
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.documentai.v1beta3.DocumentProcessorService/BatchProcessDocuments")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta3/{name=projects/*/locations/*/processors/*}:batchProcess")
 	}
+	opts = append((*c.CallOptions).BatchProcessDocuments[0:len((*c.CallOptions).BatchProcessDocuments):len((*c.CallOptions).BatchProcessDocuments)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2053,6 +2055,11 @@ func (c *documentProcessorRESTClient) FetchProcessorTypes(ctx context.Context, r
 
 // ListProcessorTypes lists the processor types that exist.
 func (c *documentProcessorRESTClient) ListProcessorTypes(ctx context.Context, req *documentaipb.ListProcessorTypesRequest, opts ...gax.CallOption) *ProcessorTypeIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.documentai.v1beta3.DocumentProcessorService/ListProcessorTypes")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta3/{parent=projects/*/locations/*}/processorTypes")
+	}
+	opts = append((*c.CallOptions).ListProcessorTypes[0:len((*c.CallOptions).ListProcessorTypes):len((*c.CallOptions).ListProcessorTypes)], opts...)
 	it := &ProcessorTypeIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2089,7 +2096,10 @@ func (c *documentProcessorRESTClient) ListProcessorTypes(ctx context.Context, re
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2099,6 +2109,7 @@ func (c *documentProcessorRESTClient) ListProcessorTypes(ctx context.Context, re
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListProcessorTypes")
@@ -2195,6 +2206,11 @@ func (c *documentProcessorRESTClient) GetProcessorType(ctx context.Context, req 
 
 // ListProcessors lists all processors which belong to this project.
 func (c *documentProcessorRESTClient) ListProcessors(ctx context.Context, req *documentaipb.ListProcessorsRequest, opts ...gax.CallOption) *ProcessorIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.documentai.v1beta3.DocumentProcessorService/ListProcessors")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta3/{parent=projects/*/locations/*}/processors")
+	}
+	opts = append((*c.CallOptions).ListProcessors[0:len((*c.CallOptions).ListProcessors):len((*c.CallOptions).ListProcessors)], opts...)
 	it := &ProcessorIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2231,7 +2247,10 @@ func (c *documentProcessorRESTClient) ListProcessors(ctx context.Context, req *d
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2241,6 +2260,7 @@ func (c *documentProcessorRESTClient) ListProcessors(ctx context.Context, req *d
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListProcessors")
@@ -2371,6 +2391,7 @@ func (c *documentProcessorRESTClient) TrainProcessorVersion(ctx context.Context,
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.documentai.v1beta3.DocumentProcessorService/TrainProcessorVersion")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta3/{parent=projects/*/locations/*/processors/*}/processorVersions:train")
 	}
+	opts = append((*c.CallOptions).TrainProcessorVersion[0:len((*c.CallOptions).TrainProcessorVersion):len((*c.CallOptions).TrainProcessorVersion)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2470,6 +2491,11 @@ func (c *documentProcessorRESTClient) GetProcessorVersion(ctx context.Context, r
 
 // ListProcessorVersions lists all versions of a processor.
 func (c *documentProcessorRESTClient) ListProcessorVersions(ctx context.Context, req *documentaipb.ListProcessorVersionsRequest, opts ...gax.CallOption) *ProcessorVersionIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.documentai.v1beta3.DocumentProcessorService/ListProcessorVersions")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta3/{parent=projects/*/locations/*/processors/*}/processorVersions")
+	}
+	opts = append((*c.CallOptions).ListProcessorVersions[0:len((*c.CallOptions).ListProcessorVersions):len((*c.CallOptions).ListProcessorVersions)], opts...)
 	it := &ProcessorVersionIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2506,7 +2532,10 @@ func (c *documentProcessorRESTClient) ListProcessorVersions(ctx context.Context,
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2516,6 +2545,7 @@ func (c *documentProcessorRESTClient) ListProcessorVersions(ctx context.Context,
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListProcessorVersions")
@@ -2580,6 +2610,7 @@ func (c *documentProcessorRESTClient) DeleteProcessorVersion(ctx context.Context
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.documentai.v1beta3.DocumentProcessorService/DeleteProcessorVersion")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta3/{name=projects/*/locations/*/processors/*/processorVersions/*}")
 	}
+	opts = append((*c.CallOptions).DeleteProcessorVersion[0:len((*c.CallOptions).DeleteProcessorVersion):len((*c.CallOptions).DeleteProcessorVersion)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2652,6 +2683,7 @@ func (c *documentProcessorRESTClient) DeployProcessorVersion(ctx context.Context
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.documentai.v1beta3.DocumentProcessorService/DeployProcessorVersion")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta3/{name=projects/*/locations/*/processors/*/processorVersions/*}:deploy")
 	}
+	opts = append((*c.CallOptions).DeployProcessorVersion[0:len((*c.CallOptions).DeployProcessorVersion):len((*c.CallOptions).DeployProcessorVersion)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2724,6 +2756,7 @@ func (c *documentProcessorRESTClient) UndeployProcessorVersion(ctx context.Conte
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.documentai.v1beta3.DocumentProcessorService/UndeployProcessorVersion")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta3/{name=projects/*/locations/*/processors/*/processorVersions/*}:undeploy")
 	}
+	opts = append((*c.CallOptions).UndeployProcessorVersion[0:len((*c.CallOptions).UndeployProcessorVersion):len((*c.CallOptions).UndeployProcessorVersion)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2863,6 +2896,7 @@ func (c *documentProcessorRESTClient) DeleteProcessor(ctx context.Context, req *
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.documentai.v1beta3.DocumentProcessorService/DeleteProcessor")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta3/{name=projects/*/locations/*/processors/*}")
 	}
+	opts = append((*c.CallOptions).DeleteProcessor[0:len((*c.CallOptions).DeleteProcessor):len((*c.CallOptions).DeleteProcessor)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2935,6 +2969,7 @@ func (c *documentProcessorRESTClient) EnableProcessor(ctx context.Context, req *
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.documentai.v1beta3.DocumentProcessorService/EnableProcessor")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta3/{name=projects/*/locations/*/processors/*}:enable")
 	}
+	opts = append((*c.CallOptions).EnableProcessor[0:len((*c.CallOptions).EnableProcessor):len((*c.CallOptions).EnableProcessor)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3007,6 +3042,7 @@ func (c *documentProcessorRESTClient) DisableProcessor(ctx context.Context, req 
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.documentai.v1beta3.DocumentProcessorService/DisableProcessor")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta3/{name=projects/*/locations/*/processors/*}:disable")
 	}
+	opts = append((*c.CallOptions).DisableProcessor[0:len((*c.CallOptions).DisableProcessor):len((*c.CallOptions).DisableProcessor)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3083,6 +3119,7 @@ func (c *documentProcessorRESTClient) SetDefaultProcessorVersion(ctx context.Con
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.documentai.v1beta3.DocumentProcessorService/SetDefaultProcessorVersion")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta3/{processor=projects/*/locations/*/processors/*}:setDefaultProcessorVersion")
 	}
+	opts = append((*c.CallOptions).SetDefaultProcessorVersion[0:len((*c.CallOptions).SetDefaultProcessorVersion):len((*c.CallOptions).SetDefaultProcessorVersion)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3158,6 +3195,7 @@ func (c *documentProcessorRESTClient) ReviewDocument(ctx context.Context, req *d
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.documentai.v1beta3.DocumentProcessorService/ReviewDocument")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta3/{human_review_config=projects/*/locations/*/processors/*/humanReviewConfig}:reviewDocument")
 	}
+	opts = append((*c.CallOptions).ReviewDocument[0:len((*c.CallOptions).ReviewDocument):len((*c.CallOptions).ReviewDocument)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3231,6 +3269,7 @@ func (c *documentProcessorRESTClient) EvaluateProcessorVersion(ctx context.Conte
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.documentai.v1beta3.DocumentProcessorService/EvaluateProcessorVersion")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta3/{processor_version=projects/*/locations/*/processors/*/processorVersions/*}:evaluateProcessorVersion")
 	}
+	opts = append((*c.CallOptions).EvaluateProcessorVersion[0:len((*c.CallOptions).EvaluateProcessorVersion):len((*c.CallOptions).EvaluateProcessorVersion)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3330,6 +3369,11 @@ func (c *documentProcessorRESTClient) GetEvaluation(ctx context.Context, req *do
 
 // ListEvaluations retrieves a set of evaluations for a given processor version.
 func (c *documentProcessorRESTClient) ListEvaluations(ctx context.Context, req *documentaipb.ListEvaluationsRequest, opts ...gax.CallOption) *EvaluationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.documentai.v1beta3.DocumentProcessorService/ListEvaluations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta3/{parent=projects/*/locations/*/processors/*/processorVersions/*}/evaluations")
+	}
+	opts = append((*c.CallOptions).ListEvaluations[0:len((*c.CallOptions).ListEvaluations):len((*c.CallOptions).ListEvaluations)], opts...)
 	it := &EvaluationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3366,7 +3410,10 @@ func (c *documentProcessorRESTClient) ListEvaluations(ctx context.Context, req *
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3376,6 +3423,7 @@ func (c *documentProcessorRESTClient) ListEvaluations(ctx context.Context, req *
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListEvaluations")
@@ -3445,6 +3493,7 @@ func (c *documentProcessorRESTClient) ImportProcessorVersion(ctx context.Context
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.documentai.v1beta3.DocumentProcessorService/ImportProcessorVersion")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta3/{parent=projects/*/locations/*/processors/*}/processorVersions:importProcessorVersion")
 	}
+	opts = append((*c.CallOptions).ImportProcessorVersion[0:len((*c.CallOptions).ImportProcessorVersion):len((*c.CallOptions).ImportProcessorVersion)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3552,6 +3601,11 @@ func (c *documentProcessorRESTClient) GetLocation(ctx context.Context, req *loca
 //	locations as well as private or other locations specifically visible
 //	to the project.
 func (c *documentProcessorRESTClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.location.Locations/ListLocations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta3/{name=projects/*}/locations")
+	}
+	opts = append((*c.CallOptions).ListLocations[0:len((*c.CallOptions).ListLocations):len((*c.CallOptions).ListLocations)], opts...)
 	it := &LocationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3591,7 +3645,10 @@ func (c *documentProcessorRESTClient) ListLocations(ctx context.Context, req *lo
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3601,6 +3658,7 @@ func (c *documentProcessorRESTClient) ListLocations(ctx context.Context, req *lo
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListLocations")
@@ -3664,6 +3722,7 @@ func (c *documentProcessorRESTClient) CancelOperation(ctx context.Context, req *
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/CancelOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta3/{name=projects/*/locations/*/operations/*}:cancel")
 	}
+	opts = append((*c.CallOptions).CancelOperation[0:len((*c.CallOptions).CancelOperation):len((*c.CallOptions).CancelOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -3741,6 +3800,11 @@ func (c *documentProcessorRESTClient) GetOperation(ctx context.Context, req *lon
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *documentProcessorRESTClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1beta3/{name=projects/*/locations/*/operations}")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3783,7 +3847,10 @@ func (c *documentProcessorRESTClient) ListOperations(ctx context.Context, req *l
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3793,6 +3860,7 @@ func (c *documentProcessorRESTClient) ListOperations(ctx context.Context, req *l
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

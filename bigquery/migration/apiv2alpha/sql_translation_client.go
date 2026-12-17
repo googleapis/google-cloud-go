@@ -283,11 +283,11 @@ func NewSqlTranslationRESTClient(ctx context.Context, opts ...option.ClientOptio
 		return nil, err
 	}
 
-	callOpts := defaultSqlTranslationRESTCallOptions()
+	client := SqlTranslationClient{CallOptions: defaultSqlTranslationRESTCallOptions()}
 	c := &sqlTranslationRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -304,7 +304,7 @@ func NewSqlTranslationRESTClient(ctx context.Context, opts ...option.ClientOptio
 			}),
 		)
 
-		callOpts.TranslateQuery = append(callOpts.TranslateQuery, gax.WithClientMetrics(metrics))
+		client.CallOptions.TranslateQuery = append(client.CallOptions.TranslateQuery, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -317,7 +317,7 @@ func NewSqlTranslationRESTClient(ctx context.Context, opts ...option.ClientOptio
 			}),
 		)
 
-		callOpts.TranslateQuery = append(callOpts.TranslateQuery, gax.WithClientTracing(tracing))
+		client.CallOptions.TranslateQuery = append(client.CallOptions.TranslateQuery, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -331,10 +331,11 @@ func NewSqlTranslationRESTClient(ctx context.Context, opts ...option.ClientOptio
 			}),
 		)
 
-		callOpts.TranslateQuery = append(callOpts.TranslateQuery, gax.WithClientLogging(logging))
+		client.CallOptions.TranslateQuery = append(client.CallOptions.TranslateQuery, gax.WithClientLogging(logging))
 	}
 
-	return &SqlTranslationClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultSqlTranslationRESTClientOptions() []option.ClientOption {

@@ -139,11 +139,11 @@ func NewRegionInstancesRESTClient(ctx context.Context, opts ...option.ClientOpti
 		return nil, err
 	}
 
-	callOpts := defaultRegionInstancesRESTCallOptions()
+	client := RegionInstancesClient{CallOptions: defaultRegionInstancesRESTCallOptions()}
 	c := &regionInstancesRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -160,7 +160,7 @@ func NewRegionInstancesRESTClient(ctx context.Context, opts ...option.ClientOpti
 			}),
 		)
 
-		callOpts.BulkInsert = append(callOpts.BulkInsert, gax.WithClientMetrics(metrics))
+		client.CallOptions.BulkInsert = append(client.CallOptions.BulkInsert, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -173,7 +173,7 @@ func NewRegionInstancesRESTClient(ctx context.Context, opts ...option.ClientOpti
 			}),
 		)
 
-		callOpts.BulkInsert = append(callOpts.BulkInsert, gax.WithClientTracing(tracing))
+		client.CallOptions.BulkInsert = append(client.CallOptions.BulkInsert, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -187,7 +187,7 @@ func NewRegionInstancesRESTClient(ctx context.Context, opts ...option.ClientOpti
 			}),
 		)
 
-		callOpts.BulkInsert = append(callOpts.BulkInsert, gax.WithClientLogging(logging))
+		client.CallOptions.BulkInsert = append(client.CallOptions.BulkInsert, gax.WithClientLogging(logging))
 	}
 
 	o := []option.ClientOption{
@@ -201,7 +201,8 @@ func NewRegionInstancesRESTClient(ctx context.Context, opts ...option.ClientOpti
 	}
 	c.operationClient = opC
 
-	return &RegionInstancesClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRegionInstancesRESTClientOptions() []option.ClientOption {

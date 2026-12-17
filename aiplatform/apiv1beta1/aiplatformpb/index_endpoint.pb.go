@@ -698,58 +698,58 @@ var File_google_cloud_aiplatform_v1beta1_index_endpoint_proto protoreflect.FileD
 
 const file_google_cloud_aiplatform_v1beta1_index_endpoint_proto_rawDesc = "" +
 	"\n" +
-	"4google/cloud/aiplatform/v1beta1/index_endpoint.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a5google/cloud/aiplatform/v1beta1/encryption_spec.proto\x1a7google/cloud/aiplatform/v1beta1/machine_resources.proto\x1a8google/cloud/aiplatform/v1beta1/service_networking.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x98\t\n" +
-	"\rIndexEndpoint\x12\x17\n" +
-	"\x04name\x18\x01 \x01(\tB\x03\xe0A\x03R\x04name\x12&\n" +
-	"\fdisplay_name\x18\x02 \x01(\tB\x03\xe0A\x02R\vdisplayName\x12 \n" +
-	"\vdescription\x18\x03 \x01(\tR\vdescription\x12^\n" +
-	"\x10deployed_indexes\x18\x04 \x03(\v2..google.cloud.aiplatform.v1beta1.DeployedIndexB\x03\xe0A\x03R\x0fdeployedIndexes\x12\x12\n" +
+	"4google/cloud/aiplatform/v1beta1/index_endpoint.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a5google/cloud/aiplatform/v1beta1/encryption_spec.proto\x1a7google/cloud/aiplatform/v1beta1/machine_resources.proto\x1a8google/cloud/aiplatform/v1beta1/service_networking.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xa5\t\n" +
+	"\rIndexEndpoint\x12\x18\n" +
+	"\x04name\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\x04name\x12'\n" +
+	"\fdisplay_name\x18\x02 \x01(\tB\x04\xe2A\x01\x02R\vdisplayName\x12 \n" +
+	"\vdescription\x18\x03 \x01(\tR\vdescription\x12_\n" +
+	"\x10deployed_indexes\x18\x04 \x03(\v2..google.cloud.aiplatform.v1beta1.DeployedIndexB\x04\xe2A\x01\x03R\x0fdeployedIndexes\x12\x12\n" +
 	"\x04etag\x18\x05 \x01(\tR\x04etag\x12R\n" +
-	"\x06labels\x18\x06 \x03(\v2:.google.cloud.aiplatform.v1beta1.IndexEndpoint.LabelsEntryR\x06labels\x12@\n" +
-	"\vcreate_time\x18\a \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"createTime\x12@\n" +
-	"\vupdate_time\x18\b \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"updateTime\x12\x1d\n" +
-	"\anetwork\x18\t \x01(\tB\x03\xe0A\x01R\anetwork\x12J\n" +
+	"\x06labels\x18\x06 \x03(\v2:.google.cloud.aiplatform.v1beta1.IndexEndpoint.LabelsEntryR\x06labels\x12A\n" +
+	"\vcreate_time\x18\a \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x12A\n" +
+	"\vupdate_time\x18\b \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"updateTime\x12\x1e\n" +
+	"\anetwork\x18\t \x01(\tB\x04\xe2A\x01\x01R\anetwork\x12K\n" +
 	"\x1eenable_private_service_connect\x18\n" +
-	" \x01(\bB\x05\xe0A\x01\x18\x01R\x1benablePrivateServiceConnect\x12\x86\x01\n" +
-	"\x1eprivate_service_connect_config\x18\f \x01(\v2<.google.cloud.aiplatform.v1beta1.PrivateServiceConnectConfigB\x03\xe0A\x01R\x1bprivateServiceConnectConfig\x12;\n" +
-	"\x17public_endpoint_enabled\x18\r \x01(\bB\x03\xe0A\x01R\x15publicEndpointEnabled\x12B\n" +
-	"\x1bpublic_endpoint_domain_name\x18\x0e \x01(\tB\x03\xe0A\x03R\x18publicEndpointDomainName\x12]\n" +
-	"\x0fencryption_spec\x18\x0f \x01(\v2/.google.cloud.aiplatform.v1beta1.EncryptionSpecB\x03\xe0A\x05R\x0eencryptionSpec\x12(\n" +
-	"\rsatisfies_pzs\x18\x11 \x01(\bB\x03\xe0A\x03R\fsatisfiesPzs\x12(\n" +
-	"\rsatisfies_pzi\x18\x12 \x01(\bB\x03\xe0A\x03R\fsatisfiesPzi\x1a9\n" +
+	" \x01(\bB\x06\xe2A\x01\x01\x18\x01R\x1benablePrivateServiceConnect\x12\x87\x01\n" +
+	"\x1eprivate_service_connect_config\x18\f \x01(\v2<.google.cloud.aiplatform.v1beta1.PrivateServiceConnectConfigB\x04\xe2A\x01\x01R\x1bprivateServiceConnectConfig\x12<\n" +
+	"\x17public_endpoint_enabled\x18\r \x01(\bB\x04\xe2A\x01\x01R\x15publicEndpointEnabled\x12C\n" +
+	"\x1bpublic_endpoint_domain_name\x18\x0e \x01(\tB\x04\xe2A\x01\x03R\x18publicEndpointDomainName\x12^\n" +
+	"\x0fencryption_spec\x18\x0f \x01(\v2/.google.cloud.aiplatform.v1beta1.EncryptionSpecB\x04\xe2A\x01\x05R\x0eencryptionSpec\x12)\n" +
+	"\rsatisfies_pzs\x18\x11 \x01(\bB\x04\xe2A\x01\x03R\fsatisfiesPzs\x12)\n" +
+	"\rsatisfies_pzi\x18\x12 \x01(\bB\x04\xe2A\x01\x03R\fsatisfiesPzi\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01:u\xeaAr\n" +
-	"'aiplatform.googleapis.com/IndexEndpoint\x12Gprojects/{project}/locations/{location}/indexEndpoints/{index_endpoint}\"\xa6\b\n" +
-	"\rDeployedIndex\x12\x13\n" +
-	"\x02id\x18\x01 \x01(\tB\x03\xe0A\x02R\x02id\x12=\n" +
-	"\x05index\x18\x02 \x01(\tB'\xe0A\x02\xfaA!\n" +
+	"'aiplatform.googleapis.com/IndexEndpoint\x12Gprojects/{project}/locations/{location}/indexEndpoints/{index_endpoint}\"\xb3\b\n" +
+	"\rDeployedIndex\x12\x14\n" +
+	"\x02id\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x02id\x12>\n" +
+	"\x05index\x18\x02 \x01(\tB(\xe2A\x01\x02\xfaA!\n" +
 	"\x1faiplatform.googleapis.com/IndexR\x05index\x12!\n" +
-	"\fdisplay_name\x18\x03 \x01(\tR\vdisplayName\x12@\n" +
-	"\vcreate_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\n" +
-	"createTime\x12h\n" +
-	"\x11private_endpoints\x18\x05 \x01(\v26.google.cloud.aiplatform.v1beta1.IndexPrivateEndpointsB\x03\xe0A\x03R\x10privateEndpoints\x12G\n" +
-	"\x0findex_sync_time\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x03R\rindexSyncTime\x12i\n" +
-	"\x13automatic_resources\x18\a \x01(\v23.google.cloud.aiplatform.v1beta1.AutomaticResourcesB\x03\xe0A\x01R\x12automaticResources\x12i\n" +
-	"\x13dedicated_resources\x18\x10 \x01(\v23.google.cloud.aiplatform.v1beta1.DedicatedResourcesB\x03\xe0A\x01R\x12dedicatedResources\x127\n" +
-	"\x15enable_access_logging\x18\b \x01(\bB\x03\xe0A\x01R\x13enableAccessLogging\x12J\n" +
-	"\x1fenable_datapoint_upsert_logging\x18\x14 \x01(\bB\x03\xe0A\x01R\x1cenableDatapointUpsertLogging\x12z\n" +
-	"\x1adeployed_index_auth_config\x18\t \x01(\v28.google.cloud.aiplatform.v1beta1.DeployedIndexAuthConfigB\x03\xe0A\x01R\x17deployedIndexAuthConfig\x121\n" +
+	"\fdisplay_name\x18\x03 \x01(\tR\vdisplayName\x12A\n" +
+	"\vcreate_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"createTime\x12i\n" +
+	"\x11private_endpoints\x18\x05 \x01(\v26.google.cloud.aiplatform.v1beta1.IndexPrivateEndpointsB\x04\xe2A\x01\x03R\x10privateEndpoints\x12H\n" +
+	"\x0findex_sync_time\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\rindexSyncTime\x12j\n" +
+	"\x13automatic_resources\x18\a \x01(\v23.google.cloud.aiplatform.v1beta1.AutomaticResourcesB\x04\xe2A\x01\x01R\x12automaticResources\x12j\n" +
+	"\x13dedicated_resources\x18\x10 \x01(\v23.google.cloud.aiplatform.v1beta1.DedicatedResourcesB\x04\xe2A\x01\x01R\x12dedicatedResources\x128\n" +
+	"\x15enable_access_logging\x18\b \x01(\bB\x04\xe2A\x01\x01R\x13enableAccessLogging\x12K\n" +
+	"\x1fenable_datapoint_upsert_logging\x18\x14 \x01(\bB\x04\xe2A\x01\x01R\x1cenableDatapointUpsertLogging\x12{\n" +
+	"\x1adeployed_index_auth_config\x18\t \x01(\v28.google.cloud.aiplatform.v1beta1.DeployedIndexAuthConfigB\x04\xe2A\x01\x01R\x17deployedIndexAuthConfig\x122\n" +
 	"\x12reserved_ip_ranges\x18\n" +
-	" \x03(\tB\x03\xe0A\x01R\x10reservedIpRanges\x12.\n" +
-	"\x10deployment_group\x18\v \x01(\tB\x03\xe0A\x01R\x0fdeploymentGroup\x12o\n" +
-	"\x16psc_automation_configs\x18\x13 \x03(\v24.google.cloud.aiplatform.v1beta1.PSCAutomationConfigB\x03\xe0A\x01R\x14pscAutomationConfigs\"\xdc\x01\n" +
+	" \x03(\tB\x04\xe2A\x01\x01R\x10reservedIpRanges\x12/\n" +
+	"\x10deployment_group\x18\v \x01(\tB\x04\xe2A\x01\x01R\x0fdeploymentGroup\x12p\n" +
+	"\x16psc_automation_configs\x18\x13 \x03(\v24.google.cloud.aiplatform.v1beta1.PSCAutomationConfigB\x04\xe2A\x01\x01R\x14pscAutomationConfigs\"\xdc\x01\n" +
 	"\x17DeployedIndexAuthConfig\x12j\n" +
 	"\rauth_provider\x18\x01 \x01(\v2E.google.cloud.aiplatform.v1beta1.DeployedIndexAuthConfig.AuthProviderR\fauthProvider\x1aU\n" +
 	"\fAuthProvider\x12\x1c\n" +
 	"\taudiences\x18\x01 \x03(\tR\taudiences\x12'\n" +
-	"\x0fallowed_issuers\x18\x02 \x03(\tR\x0eallowedIssuers\"\xf3\x01\n" +
-	"\x15IndexPrivateEndpoints\x121\n" +
-	"\x12match_grpc_address\x18\x01 \x01(\tB\x03\xe0A\x03R\x10matchGrpcAddress\x122\n" +
-	"\x12service_attachment\x18\x02 \x01(\tB\x03\xe0A\x03R\x11serviceAttachment\x12s\n" +
-	"\x17psc_automated_endpoints\x18\x03 \x03(\v26.google.cloud.aiplatform.v1beta1.PscAutomatedEndpointsB\x03\xe0A\x03R\x15pscAutomatedEndpointsB\xe9\x01\n" +
+	"\x0fallowed_issuers\x18\x02 \x03(\tR\x0eallowedIssuers\"\xf6\x01\n" +
+	"\x15IndexPrivateEndpoints\x122\n" +
+	"\x12match_grpc_address\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\x10matchGrpcAddress\x123\n" +
+	"\x12service_attachment\x18\x02 \x01(\tB\x04\xe2A\x01\x03R\x11serviceAttachment\x12t\n" +
+	"\x17psc_automated_endpoints\x18\x03 \x03(\v26.google.cloud.aiplatform.v1beta1.PscAutomatedEndpointsB\x04\xe2A\x01\x03R\x15pscAutomatedEndpointsB\xe9\x01\n" +
 	"#com.google.cloud.aiplatform.v1beta1B\x12IndexEndpointProtoP\x01ZCcloud.google.com/go/aiplatform/apiv1beta1/aiplatformpb;aiplatformpb\xaa\x02\x1fGoogle.Cloud.AIPlatform.V1Beta1\xca\x02\x1fGoogle\\Cloud\\AIPlatform\\V1beta1\xea\x02\"Google::Cloud::AIPlatform::V1beta1b\x06proto3"
 
 var (

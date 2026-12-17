@@ -1161,11 +1161,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -1182,48 +1182,48 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.ListConnections = append(callOpts.ListConnections, gax.WithClientMetrics(metrics))
-		callOpts.GetConnection = append(callOpts.GetConnection, gax.WithClientMetrics(metrics))
-		callOpts.CreateConnection = append(callOpts.CreateConnection, gax.WithClientMetrics(metrics))
-		callOpts.UpdateConnection = append(callOpts.UpdateConnection, gax.WithClientMetrics(metrics))
-		callOpts.DeleteConnection = append(callOpts.DeleteConnection, gax.WithClientMetrics(metrics))
-		callOpts.CreateGitRepositoryLink = append(callOpts.CreateGitRepositoryLink, gax.WithClientMetrics(metrics))
-		callOpts.DeleteGitRepositoryLink = append(callOpts.DeleteGitRepositoryLink, gax.WithClientMetrics(metrics))
-		callOpts.ListGitRepositoryLinks = append(callOpts.ListGitRepositoryLinks, gax.WithClientMetrics(metrics))
-		callOpts.GetGitRepositoryLink = append(callOpts.GetGitRepositoryLink, gax.WithClientMetrics(metrics))
-		callOpts.FetchReadWriteToken = append(callOpts.FetchReadWriteToken, gax.WithClientMetrics(metrics))
-		callOpts.FetchReadToken = append(callOpts.FetchReadToken, gax.WithClientMetrics(metrics))
-		callOpts.OpenGitRepositoryLinkPullRequest = append(callOpts.OpenGitRepositoryLinkPullRequest, gax.WithClientMetrics(metrics))
-		callOpts.FetchLinkableGitRepositories = append(callOpts.FetchLinkableGitRepositories, gax.WithClientMetrics(metrics))
-		callOpts.FetchGitHubInstallations = append(callOpts.FetchGitHubInstallations, gax.WithClientMetrics(metrics))
-		callOpts.FetchGitRefs = append(callOpts.FetchGitRefs, gax.WithClientMetrics(metrics))
-		callOpts.DiffGitRepositoryLinkCommit = append(callOpts.DiffGitRepositoryLinkCommit, gax.WithClientMetrics(metrics))
-		callOpts.FetchGitRepositoryLinkCommit = append(callOpts.FetchGitRepositoryLinkCommit, gax.WithClientMetrics(metrics))
-		callOpts.FetchGitRepositoryLinkCommitList = append(callOpts.FetchGitRepositoryLinkCommitList, gax.WithClientMetrics(metrics))
-		callOpts.FetchGitRepositoryLinkFileBlame = append(callOpts.FetchGitRepositoryLinkFileBlame, gax.WithClientMetrics(metrics))
-		callOpts.FetchGitRepositoryLinkPullRequest = append(callOpts.FetchGitRepositoryLinkPullRequest, gax.WithClientMetrics(metrics))
-		callOpts.AddGitRepositoryLinkPullRequestComment = append(callOpts.AddGitRepositoryLinkPullRequestComment, gax.WithClientMetrics(metrics))
-		callOpts.AddGitRepositoryLinkPullRequestReviewComment = append(callOpts.AddGitRepositoryLinkPullRequestReviewComment, gax.WithClientMetrics(metrics))
-		callOpts.ModifyGitRepositoryLinkPullRequest = append(callOpts.ModifyGitRepositoryLinkPullRequest, gax.WithClientMetrics(metrics))
-		callOpts.FetchGitRepositoryLinkPullRequestList = append(callOpts.FetchGitRepositoryLinkPullRequestList, gax.WithClientMetrics(metrics))
-		callOpts.ListAccountConnectors = append(callOpts.ListAccountConnectors, gax.WithClientMetrics(metrics))
-		callOpts.GetAccountConnector = append(callOpts.GetAccountConnector, gax.WithClientMetrics(metrics))
-		callOpts.CreateAccountConnector = append(callOpts.CreateAccountConnector, gax.WithClientMetrics(metrics))
-		callOpts.UpdateAccountConnector = append(callOpts.UpdateAccountConnector, gax.WithClientMetrics(metrics))
-		callOpts.DeleteAccountConnector = append(callOpts.DeleteAccountConnector, gax.WithClientMetrics(metrics))
-		callOpts.FetchAccessToken = append(callOpts.FetchAccessToken, gax.WithClientMetrics(metrics))
-		callOpts.ListUsers = append(callOpts.ListUsers, gax.WithClientMetrics(metrics))
-		callOpts.DeleteUser = append(callOpts.DeleteUser, gax.WithClientMetrics(metrics))
-		callOpts.FetchSelf = append(callOpts.FetchSelf, gax.WithClientMetrics(metrics))
-		callOpts.DeleteSelf = append(callOpts.DeleteSelf, gax.WithClientMetrics(metrics))
-		callOpts.StartOAuth = append(callOpts.StartOAuth, gax.WithClientMetrics(metrics))
-		callOpts.FinishOAuth = append(callOpts.FinishOAuth, gax.WithClientMetrics(metrics))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientMetrics(metrics))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientMetrics(metrics))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientMetrics(metrics))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientMetrics(metrics))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientMetrics(metrics))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListConnections = append(client.CallOptions.ListConnections, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetConnection = append(client.CallOptions.GetConnection, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateConnection = append(client.CallOptions.CreateConnection, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateConnection = append(client.CallOptions.UpdateConnection, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteConnection = append(client.CallOptions.DeleteConnection, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateGitRepositoryLink = append(client.CallOptions.CreateGitRepositoryLink, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteGitRepositoryLink = append(client.CallOptions.DeleteGitRepositoryLink, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListGitRepositoryLinks = append(client.CallOptions.ListGitRepositoryLinks, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetGitRepositoryLink = append(client.CallOptions.GetGitRepositoryLink, gax.WithClientMetrics(metrics))
+		client.CallOptions.FetchReadWriteToken = append(client.CallOptions.FetchReadWriteToken, gax.WithClientMetrics(metrics))
+		client.CallOptions.FetchReadToken = append(client.CallOptions.FetchReadToken, gax.WithClientMetrics(metrics))
+		client.CallOptions.OpenGitRepositoryLinkPullRequest = append(client.CallOptions.OpenGitRepositoryLinkPullRequest, gax.WithClientMetrics(metrics))
+		client.CallOptions.FetchLinkableGitRepositories = append(client.CallOptions.FetchLinkableGitRepositories, gax.WithClientMetrics(metrics))
+		client.CallOptions.FetchGitHubInstallations = append(client.CallOptions.FetchGitHubInstallations, gax.WithClientMetrics(metrics))
+		client.CallOptions.FetchGitRefs = append(client.CallOptions.FetchGitRefs, gax.WithClientMetrics(metrics))
+		client.CallOptions.DiffGitRepositoryLinkCommit = append(client.CallOptions.DiffGitRepositoryLinkCommit, gax.WithClientMetrics(metrics))
+		client.CallOptions.FetchGitRepositoryLinkCommit = append(client.CallOptions.FetchGitRepositoryLinkCommit, gax.WithClientMetrics(metrics))
+		client.CallOptions.FetchGitRepositoryLinkCommitList = append(client.CallOptions.FetchGitRepositoryLinkCommitList, gax.WithClientMetrics(metrics))
+		client.CallOptions.FetchGitRepositoryLinkFileBlame = append(client.CallOptions.FetchGitRepositoryLinkFileBlame, gax.WithClientMetrics(metrics))
+		client.CallOptions.FetchGitRepositoryLinkPullRequest = append(client.CallOptions.FetchGitRepositoryLinkPullRequest, gax.WithClientMetrics(metrics))
+		client.CallOptions.AddGitRepositoryLinkPullRequestComment = append(client.CallOptions.AddGitRepositoryLinkPullRequestComment, gax.WithClientMetrics(metrics))
+		client.CallOptions.AddGitRepositoryLinkPullRequestReviewComment = append(client.CallOptions.AddGitRepositoryLinkPullRequestReviewComment, gax.WithClientMetrics(metrics))
+		client.CallOptions.ModifyGitRepositoryLinkPullRequest = append(client.CallOptions.ModifyGitRepositoryLinkPullRequest, gax.WithClientMetrics(metrics))
+		client.CallOptions.FetchGitRepositoryLinkPullRequestList = append(client.CallOptions.FetchGitRepositoryLinkPullRequestList, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListAccountConnectors = append(client.CallOptions.ListAccountConnectors, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetAccountConnector = append(client.CallOptions.GetAccountConnector, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateAccountConnector = append(client.CallOptions.CreateAccountConnector, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateAccountConnector = append(client.CallOptions.UpdateAccountConnector, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteAccountConnector = append(client.CallOptions.DeleteAccountConnector, gax.WithClientMetrics(metrics))
+		client.CallOptions.FetchAccessToken = append(client.CallOptions.FetchAccessToken, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListUsers = append(client.CallOptions.ListUsers, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteUser = append(client.CallOptions.DeleteUser, gax.WithClientMetrics(metrics))
+		client.CallOptions.FetchSelf = append(client.CallOptions.FetchSelf, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteSelf = append(client.CallOptions.DeleteSelf, gax.WithClientMetrics(metrics))
+		client.CallOptions.StartOAuth = append(client.CallOptions.StartOAuth, gax.WithClientMetrics(metrics))
+		client.CallOptions.FinishOAuth = append(client.CallOptions.FinishOAuth, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientMetrics(metrics))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -1236,48 +1236,48 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.ListConnections = append(callOpts.ListConnections, gax.WithClientTracing(tracing))
-		callOpts.GetConnection = append(callOpts.GetConnection, gax.WithClientTracing(tracing))
-		callOpts.CreateConnection = append(callOpts.CreateConnection, gax.WithClientTracing(tracing))
-		callOpts.UpdateConnection = append(callOpts.UpdateConnection, gax.WithClientTracing(tracing))
-		callOpts.DeleteConnection = append(callOpts.DeleteConnection, gax.WithClientTracing(tracing))
-		callOpts.CreateGitRepositoryLink = append(callOpts.CreateGitRepositoryLink, gax.WithClientTracing(tracing))
-		callOpts.DeleteGitRepositoryLink = append(callOpts.DeleteGitRepositoryLink, gax.WithClientTracing(tracing))
-		callOpts.ListGitRepositoryLinks = append(callOpts.ListGitRepositoryLinks, gax.WithClientTracing(tracing))
-		callOpts.GetGitRepositoryLink = append(callOpts.GetGitRepositoryLink, gax.WithClientTracing(tracing))
-		callOpts.FetchReadWriteToken = append(callOpts.FetchReadWriteToken, gax.WithClientTracing(tracing))
-		callOpts.FetchReadToken = append(callOpts.FetchReadToken, gax.WithClientTracing(tracing))
-		callOpts.OpenGitRepositoryLinkPullRequest = append(callOpts.OpenGitRepositoryLinkPullRequest, gax.WithClientTracing(tracing))
-		callOpts.FetchLinkableGitRepositories = append(callOpts.FetchLinkableGitRepositories, gax.WithClientTracing(tracing))
-		callOpts.FetchGitHubInstallations = append(callOpts.FetchGitHubInstallations, gax.WithClientTracing(tracing))
-		callOpts.FetchGitRefs = append(callOpts.FetchGitRefs, gax.WithClientTracing(tracing))
-		callOpts.DiffGitRepositoryLinkCommit = append(callOpts.DiffGitRepositoryLinkCommit, gax.WithClientTracing(tracing))
-		callOpts.FetchGitRepositoryLinkCommit = append(callOpts.FetchGitRepositoryLinkCommit, gax.WithClientTracing(tracing))
-		callOpts.FetchGitRepositoryLinkCommitList = append(callOpts.FetchGitRepositoryLinkCommitList, gax.WithClientTracing(tracing))
-		callOpts.FetchGitRepositoryLinkFileBlame = append(callOpts.FetchGitRepositoryLinkFileBlame, gax.WithClientTracing(tracing))
-		callOpts.FetchGitRepositoryLinkPullRequest = append(callOpts.FetchGitRepositoryLinkPullRequest, gax.WithClientTracing(tracing))
-		callOpts.AddGitRepositoryLinkPullRequestComment = append(callOpts.AddGitRepositoryLinkPullRequestComment, gax.WithClientTracing(tracing))
-		callOpts.AddGitRepositoryLinkPullRequestReviewComment = append(callOpts.AddGitRepositoryLinkPullRequestReviewComment, gax.WithClientTracing(tracing))
-		callOpts.ModifyGitRepositoryLinkPullRequest = append(callOpts.ModifyGitRepositoryLinkPullRequest, gax.WithClientTracing(tracing))
-		callOpts.FetchGitRepositoryLinkPullRequestList = append(callOpts.FetchGitRepositoryLinkPullRequestList, gax.WithClientTracing(tracing))
-		callOpts.ListAccountConnectors = append(callOpts.ListAccountConnectors, gax.WithClientTracing(tracing))
-		callOpts.GetAccountConnector = append(callOpts.GetAccountConnector, gax.WithClientTracing(tracing))
-		callOpts.CreateAccountConnector = append(callOpts.CreateAccountConnector, gax.WithClientTracing(tracing))
-		callOpts.UpdateAccountConnector = append(callOpts.UpdateAccountConnector, gax.WithClientTracing(tracing))
-		callOpts.DeleteAccountConnector = append(callOpts.DeleteAccountConnector, gax.WithClientTracing(tracing))
-		callOpts.FetchAccessToken = append(callOpts.FetchAccessToken, gax.WithClientTracing(tracing))
-		callOpts.ListUsers = append(callOpts.ListUsers, gax.WithClientTracing(tracing))
-		callOpts.DeleteUser = append(callOpts.DeleteUser, gax.WithClientTracing(tracing))
-		callOpts.FetchSelf = append(callOpts.FetchSelf, gax.WithClientTracing(tracing))
-		callOpts.DeleteSelf = append(callOpts.DeleteSelf, gax.WithClientTracing(tracing))
-		callOpts.StartOAuth = append(callOpts.StartOAuth, gax.WithClientTracing(tracing))
-		callOpts.FinishOAuth = append(callOpts.FinishOAuth, gax.WithClientTracing(tracing))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientTracing(tracing))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientTracing(tracing))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientTracing(tracing))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientTracing(tracing))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientTracing(tracing))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientTracing(tracing))
+		client.CallOptions.ListConnections = append(client.CallOptions.ListConnections, gax.WithClientTracing(tracing))
+		client.CallOptions.GetConnection = append(client.CallOptions.GetConnection, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateConnection = append(client.CallOptions.CreateConnection, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateConnection = append(client.CallOptions.UpdateConnection, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteConnection = append(client.CallOptions.DeleteConnection, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateGitRepositoryLink = append(client.CallOptions.CreateGitRepositoryLink, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteGitRepositoryLink = append(client.CallOptions.DeleteGitRepositoryLink, gax.WithClientTracing(tracing))
+		client.CallOptions.ListGitRepositoryLinks = append(client.CallOptions.ListGitRepositoryLinks, gax.WithClientTracing(tracing))
+		client.CallOptions.GetGitRepositoryLink = append(client.CallOptions.GetGitRepositoryLink, gax.WithClientTracing(tracing))
+		client.CallOptions.FetchReadWriteToken = append(client.CallOptions.FetchReadWriteToken, gax.WithClientTracing(tracing))
+		client.CallOptions.FetchReadToken = append(client.CallOptions.FetchReadToken, gax.WithClientTracing(tracing))
+		client.CallOptions.OpenGitRepositoryLinkPullRequest = append(client.CallOptions.OpenGitRepositoryLinkPullRequest, gax.WithClientTracing(tracing))
+		client.CallOptions.FetchLinkableGitRepositories = append(client.CallOptions.FetchLinkableGitRepositories, gax.WithClientTracing(tracing))
+		client.CallOptions.FetchGitHubInstallations = append(client.CallOptions.FetchGitHubInstallations, gax.WithClientTracing(tracing))
+		client.CallOptions.FetchGitRefs = append(client.CallOptions.FetchGitRefs, gax.WithClientTracing(tracing))
+		client.CallOptions.DiffGitRepositoryLinkCommit = append(client.CallOptions.DiffGitRepositoryLinkCommit, gax.WithClientTracing(tracing))
+		client.CallOptions.FetchGitRepositoryLinkCommit = append(client.CallOptions.FetchGitRepositoryLinkCommit, gax.WithClientTracing(tracing))
+		client.CallOptions.FetchGitRepositoryLinkCommitList = append(client.CallOptions.FetchGitRepositoryLinkCommitList, gax.WithClientTracing(tracing))
+		client.CallOptions.FetchGitRepositoryLinkFileBlame = append(client.CallOptions.FetchGitRepositoryLinkFileBlame, gax.WithClientTracing(tracing))
+		client.CallOptions.FetchGitRepositoryLinkPullRequest = append(client.CallOptions.FetchGitRepositoryLinkPullRequest, gax.WithClientTracing(tracing))
+		client.CallOptions.AddGitRepositoryLinkPullRequestComment = append(client.CallOptions.AddGitRepositoryLinkPullRequestComment, gax.WithClientTracing(tracing))
+		client.CallOptions.AddGitRepositoryLinkPullRequestReviewComment = append(client.CallOptions.AddGitRepositoryLinkPullRequestReviewComment, gax.WithClientTracing(tracing))
+		client.CallOptions.ModifyGitRepositoryLinkPullRequest = append(client.CallOptions.ModifyGitRepositoryLinkPullRequest, gax.WithClientTracing(tracing))
+		client.CallOptions.FetchGitRepositoryLinkPullRequestList = append(client.CallOptions.FetchGitRepositoryLinkPullRequestList, gax.WithClientTracing(tracing))
+		client.CallOptions.ListAccountConnectors = append(client.CallOptions.ListAccountConnectors, gax.WithClientTracing(tracing))
+		client.CallOptions.GetAccountConnector = append(client.CallOptions.GetAccountConnector, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateAccountConnector = append(client.CallOptions.CreateAccountConnector, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateAccountConnector = append(client.CallOptions.UpdateAccountConnector, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteAccountConnector = append(client.CallOptions.DeleteAccountConnector, gax.WithClientTracing(tracing))
+		client.CallOptions.FetchAccessToken = append(client.CallOptions.FetchAccessToken, gax.WithClientTracing(tracing))
+		client.CallOptions.ListUsers = append(client.CallOptions.ListUsers, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteUser = append(client.CallOptions.DeleteUser, gax.WithClientTracing(tracing))
+		client.CallOptions.FetchSelf = append(client.CallOptions.FetchSelf, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteSelf = append(client.CallOptions.DeleteSelf, gax.WithClientTracing(tracing))
+		client.CallOptions.StartOAuth = append(client.CallOptions.StartOAuth, gax.WithClientTracing(tracing))
+		client.CallOptions.FinishOAuth = append(client.CallOptions.FinishOAuth, gax.WithClientTracing(tracing))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientTracing(tracing))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientTracing(tracing))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -1291,48 +1291,48 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.ListConnections = append(callOpts.ListConnections, gax.WithClientLogging(logging))
-		callOpts.GetConnection = append(callOpts.GetConnection, gax.WithClientLogging(logging))
-		callOpts.CreateConnection = append(callOpts.CreateConnection, gax.WithClientLogging(logging))
-		callOpts.UpdateConnection = append(callOpts.UpdateConnection, gax.WithClientLogging(logging))
-		callOpts.DeleteConnection = append(callOpts.DeleteConnection, gax.WithClientLogging(logging))
-		callOpts.CreateGitRepositoryLink = append(callOpts.CreateGitRepositoryLink, gax.WithClientLogging(logging))
-		callOpts.DeleteGitRepositoryLink = append(callOpts.DeleteGitRepositoryLink, gax.WithClientLogging(logging))
-		callOpts.ListGitRepositoryLinks = append(callOpts.ListGitRepositoryLinks, gax.WithClientLogging(logging))
-		callOpts.GetGitRepositoryLink = append(callOpts.GetGitRepositoryLink, gax.WithClientLogging(logging))
-		callOpts.FetchReadWriteToken = append(callOpts.FetchReadWriteToken, gax.WithClientLogging(logging))
-		callOpts.FetchReadToken = append(callOpts.FetchReadToken, gax.WithClientLogging(logging))
-		callOpts.OpenGitRepositoryLinkPullRequest = append(callOpts.OpenGitRepositoryLinkPullRequest, gax.WithClientLogging(logging))
-		callOpts.FetchLinkableGitRepositories = append(callOpts.FetchLinkableGitRepositories, gax.WithClientLogging(logging))
-		callOpts.FetchGitHubInstallations = append(callOpts.FetchGitHubInstallations, gax.WithClientLogging(logging))
-		callOpts.FetchGitRefs = append(callOpts.FetchGitRefs, gax.WithClientLogging(logging))
-		callOpts.DiffGitRepositoryLinkCommit = append(callOpts.DiffGitRepositoryLinkCommit, gax.WithClientLogging(logging))
-		callOpts.FetchGitRepositoryLinkCommit = append(callOpts.FetchGitRepositoryLinkCommit, gax.WithClientLogging(logging))
-		callOpts.FetchGitRepositoryLinkCommitList = append(callOpts.FetchGitRepositoryLinkCommitList, gax.WithClientLogging(logging))
-		callOpts.FetchGitRepositoryLinkFileBlame = append(callOpts.FetchGitRepositoryLinkFileBlame, gax.WithClientLogging(logging))
-		callOpts.FetchGitRepositoryLinkPullRequest = append(callOpts.FetchGitRepositoryLinkPullRequest, gax.WithClientLogging(logging))
-		callOpts.AddGitRepositoryLinkPullRequestComment = append(callOpts.AddGitRepositoryLinkPullRequestComment, gax.WithClientLogging(logging))
-		callOpts.AddGitRepositoryLinkPullRequestReviewComment = append(callOpts.AddGitRepositoryLinkPullRequestReviewComment, gax.WithClientLogging(logging))
-		callOpts.ModifyGitRepositoryLinkPullRequest = append(callOpts.ModifyGitRepositoryLinkPullRequest, gax.WithClientLogging(logging))
-		callOpts.FetchGitRepositoryLinkPullRequestList = append(callOpts.FetchGitRepositoryLinkPullRequestList, gax.WithClientLogging(logging))
-		callOpts.ListAccountConnectors = append(callOpts.ListAccountConnectors, gax.WithClientLogging(logging))
-		callOpts.GetAccountConnector = append(callOpts.GetAccountConnector, gax.WithClientLogging(logging))
-		callOpts.CreateAccountConnector = append(callOpts.CreateAccountConnector, gax.WithClientLogging(logging))
-		callOpts.UpdateAccountConnector = append(callOpts.UpdateAccountConnector, gax.WithClientLogging(logging))
-		callOpts.DeleteAccountConnector = append(callOpts.DeleteAccountConnector, gax.WithClientLogging(logging))
-		callOpts.FetchAccessToken = append(callOpts.FetchAccessToken, gax.WithClientLogging(logging))
-		callOpts.ListUsers = append(callOpts.ListUsers, gax.WithClientLogging(logging))
-		callOpts.DeleteUser = append(callOpts.DeleteUser, gax.WithClientLogging(logging))
-		callOpts.FetchSelf = append(callOpts.FetchSelf, gax.WithClientLogging(logging))
-		callOpts.DeleteSelf = append(callOpts.DeleteSelf, gax.WithClientLogging(logging))
-		callOpts.StartOAuth = append(callOpts.StartOAuth, gax.WithClientLogging(logging))
-		callOpts.FinishOAuth = append(callOpts.FinishOAuth, gax.WithClientLogging(logging))
-		callOpts.GetLocation = append(callOpts.GetLocation, gax.WithClientLogging(logging))
-		callOpts.ListLocations = append(callOpts.ListLocations, gax.WithClientLogging(logging))
-		callOpts.CancelOperation = append(callOpts.CancelOperation, gax.WithClientLogging(logging))
-		callOpts.DeleteOperation = append(callOpts.DeleteOperation, gax.WithClientLogging(logging))
-		callOpts.GetOperation = append(callOpts.GetOperation, gax.WithClientLogging(logging))
-		callOpts.ListOperations = append(callOpts.ListOperations, gax.WithClientLogging(logging))
+		client.CallOptions.ListConnections = append(client.CallOptions.ListConnections, gax.WithClientLogging(logging))
+		client.CallOptions.GetConnection = append(client.CallOptions.GetConnection, gax.WithClientLogging(logging))
+		client.CallOptions.CreateConnection = append(client.CallOptions.CreateConnection, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateConnection = append(client.CallOptions.UpdateConnection, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteConnection = append(client.CallOptions.DeleteConnection, gax.WithClientLogging(logging))
+		client.CallOptions.CreateGitRepositoryLink = append(client.CallOptions.CreateGitRepositoryLink, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteGitRepositoryLink = append(client.CallOptions.DeleteGitRepositoryLink, gax.WithClientLogging(logging))
+		client.CallOptions.ListGitRepositoryLinks = append(client.CallOptions.ListGitRepositoryLinks, gax.WithClientLogging(logging))
+		client.CallOptions.GetGitRepositoryLink = append(client.CallOptions.GetGitRepositoryLink, gax.WithClientLogging(logging))
+		client.CallOptions.FetchReadWriteToken = append(client.CallOptions.FetchReadWriteToken, gax.WithClientLogging(logging))
+		client.CallOptions.FetchReadToken = append(client.CallOptions.FetchReadToken, gax.WithClientLogging(logging))
+		client.CallOptions.OpenGitRepositoryLinkPullRequest = append(client.CallOptions.OpenGitRepositoryLinkPullRequest, gax.WithClientLogging(logging))
+		client.CallOptions.FetchLinkableGitRepositories = append(client.CallOptions.FetchLinkableGitRepositories, gax.WithClientLogging(logging))
+		client.CallOptions.FetchGitHubInstallations = append(client.CallOptions.FetchGitHubInstallations, gax.WithClientLogging(logging))
+		client.CallOptions.FetchGitRefs = append(client.CallOptions.FetchGitRefs, gax.WithClientLogging(logging))
+		client.CallOptions.DiffGitRepositoryLinkCommit = append(client.CallOptions.DiffGitRepositoryLinkCommit, gax.WithClientLogging(logging))
+		client.CallOptions.FetchGitRepositoryLinkCommit = append(client.CallOptions.FetchGitRepositoryLinkCommit, gax.WithClientLogging(logging))
+		client.CallOptions.FetchGitRepositoryLinkCommitList = append(client.CallOptions.FetchGitRepositoryLinkCommitList, gax.WithClientLogging(logging))
+		client.CallOptions.FetchGitRepositoryLinkFileBlame = append(client.CallOptions.FetchGitRepositoryLinkFileBlame, gax.WithClientLogging(logging))
+		client.CallOptions.FetchGitRepositoryLinkPullRequest = append(client.CallOptions.FetchGitRepositoryLinkPullRequest, gax.WithClientLogging(logging))
+		client.CallOptions.AddGitRepositoryLinkPullRequestComment = append(client.CallOptions.AddGitRepositoryLinkPullRequestComment, gax.WithClientLogging(logging))
+		client.CallOptions.AddGitRepositoryLinkPullRequestReviewComment = append(client.CallOptions.AddGitRepositoryLinkPullRequestReviewComment, gax.WithClientLogging(logging))
+		client.CallOptions.ModifyGitRepositoryLinkPullRequest = append(client.CallOptions.ModifyGitRepositoryLinkPullRequest, gax.WithClientLogging(logging))
+		client.CallOptions.FetchGitRepositoryLinkPullRequestList = append(client.CallOptions.FetchGitRepositoryLinkPullRequestList, gax.WithClientLogging(logging))
+		client.CallOptions.ListAccountConnectors = append(client.CallOptions.ListAccountConnectors, gax.WithClientLogging(logging))
+		client.CallOptions.GetAccountConnector = append(client.CallOptions.GetAccountConnector, gax.WithClientLogging(logging))
+		client.CallOptions.CreateAccountConnector = append(client.CallOptions.CreateAccountConnector, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateAccountConnector = append(client.CallOptions.UpdateAccountConnector, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteAccountConnector = append(client.CallOptions.DeleteAccountConnector, gax.WithClientLogging(logging))
+		client.CallOptions.FetchAccessToken = append(client.CallOptions.FetchAccessToken, gax.WithClientLogging(logging))
+		client.CallOptions.ListUsers = append(client.CallOptions.ListUsers, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteUser = append(client.CallOptions.DeleteUser, gax.WithClientLogging(logging))
+		client.CallOptions.FetchSelf = append(client.CallOptions.FetchSelf, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteSelf = append(client.CallOptions.DeleteSelf, gax.WithClientLogging(logging))
+		client.CallOptions.StartOAuth = append(client.CallOptions.StartOAuth, gax.WithClientLogging(logging))
+		client.CallOptions.FinishOAuth = append(client.CallOptions.FinishOAuth, gax.WithClientLogging(logging))
+		client.CallOptions.GetLocation = append(client.CallOptions.GetLocation, gax.WithClientLogging(logging))
+		client.CallOptions.ListLocations = append(client.CallOptions.ListLocations, gax.WithClientLogging(logging))
+		client.CallOptions.CancelOperation = append(client.CallOptions.CancelOperation, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteOperation = append(client.CallOptions.DeleteOperation, gax.WithClientLogging(logging))
+		client.CallOptions.GetOperation = append(client.CallOptions.GetOperation, gax.WithClientLogging(logging))
+		client.CallOptions.ListOperations = append(client.CallOptions.ListOperations, gax.WithClientLogging(logging))
 	}
 
 	lroOpts := []option.ClientOption{
@@ -1346,7 +1346,8 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 	}
 	c.LROClient = &opClient
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRESTClientOptions() []option.ClientOption {
@@ -2602,6 +2603,11 @@ func (c *gRPCClient) ListOperations(ctx context.Context, req *longrunningpb.List
 
 // ListConnections lists Connections in a given project and location.
 func (c *restClient) ListConnections(ctx context.Context, req *developerconnectpb.ListConnectionsRequest, opts ...gax.CallOption) *ConnectionIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.developerconnect.v1.DeveloperConnect/ListConnections")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/connections")
+	}
+	opts = append((*c.CallOptions).ListConnections[0:len((*c.CallOptions).ListConnections):len((*c.CallOptions).ListConnections)], opts...)
 	it := &ConnectionIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -2644,7 +2650,10 @@ func (c *restClient) ListConnections(ctx context.Context, req *developerconnectp
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -2654,6 +2663,7 @@ func (c *restClient) ListConnections(ctx context.Context, req *developerconnectp
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListConnections")
@@ -2790,6 +2800,7 @@ func (c *restClient) CreateConnection(ctx context.Context, req *developerconnect
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.developerconnect.v1.DeveloperConnect/CreateConnection")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/connections")
 	}
+	opts = append((*c.CallOptions).CreateConnection[0:len((*c.CallOptions).CreateConnection):len((*c.CallOptions).CreateConnection)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2879,6 +2890,7 @@ func (c *restClient) UpdateConnection(ctx context.Context, req *developerconnect
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.developerconnect.v1.DeveloperConnect/UpdateConnection")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{connection.name=projects/*/locations/*/connections/*}")
 	}
+	opts = append((*c.CallOptions).UpdateConnection[0:len((*c.CallOptions).UpdateConnection):len((*c.CallOptions).UpdateConnection)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -2954,6 +2966,7 @@ func (c *restClient) DeleteConnection(ctx context.Context, req *developerconnect
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.developerconnect.v1.DeveloperConnect/DeleteConnection")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/connections/*}")
 	}
+	opts = append((*c.CallOptions).DeleteConnection[0:len((*c.CallOptions).DeleteConnection):len((*c.CallOptions).DeleteConnection)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3039,6 +3052,7 @@ func (c *restClient) CreateGitRepositoryLink(ctx context.Context, req *developer
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.developerconnect.v1.DeveloperConnect/CreateGitRepositoryLink")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/connections/*}/gitRepositoryLinks")
 	}
+	opts = append((*c.CallOptions).CreateGitRepositoryLink[0:len((*c.CallOptions).CreateGitRepositoryLink):len((*c.CallOptions).CreateGitRepositoryLink)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3114,6 +3128,7 @@ func (c *restClient) DeleteGitRepositoryLink(ctx context.Context, req *developer
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.developerconnect.v1.DeveloperConnect/DeleteGitRepositoryLink")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/connections/*/gitRepositoryLinks/*}")
 	}
+	opts = append((*c.CallOptions).DeleteGitRepositoryLink[0:len((*c.CallOptions).DeleteGitRepositoryLink):len((*c.CallOptions).DeleteGitRepositoryLink)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -3154,6 +3169,11 @@ func (c *restClient) DeleteGitRepositoryLink(ctx context.Context, req *developer
 
 // ListGitRepositoryLinks lists GitRepositoryLinks in a given project, location, and connection.
 func (c *restClient) ListGitRepositoryLinks(ctx context.Context, req *developerconnectpb.ListGitRepositoryLinksRequest, opts ...gax.CallOption) *GitRepositoryLinkIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.developerconnect.v1.DeveloperConnect/ListGitRepositoryLinks")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/connections/*}/gitRepositoryLinks")
+	}
+	opts = append((*c.CallOptions).ListGitRepositoryLinks[0:len((*c.CallOptions).ListGitRepositoryLinks):len((*c.CallOptions).ListGitRepositoryLinks)], opts...)
 	it := &GitRepositoryLinkIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3196,7 +3216,10 @@ func (c *restClient) ListGitRepositoryLinks(ctx context.Context, req *developerc
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3206,6 +3229,7 @@ func (c *restClient) ListGitRepositoryLinks(ctx context.Context, req *developerc
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListGitRepositoryLinks")
@@ -3499,6 +3523,11 @@ func (c *restClient) OpenGitRepositoryLinkPullRequest(ctx context.Context, req *
 // FetchLinkableGitRepositories fetchLinkableGitRepositories returns a list of git repositories from an SCM
 // that are available to be added to a Connection.
 func (c *restClient) FetchLinkableGitRepositories(ctx context.Context, req *developerconnectpb.FetchLinkableGitRepositoriesRequest, opts ...gax.CallOption) *LinkableGitRepositoryIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.developerconnect.v1.DeveloperConnect/FetchLinkableGitRepositories")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{connection=projects/*/locations/*/connections/*}:fetchLinkableGitRepositories")
+	}
+	opts = append((*c.CallOptions).FetchLinkableGitRepositories[0:len((*c.CallOptions).FetchLinkableGitRepositories):len((*c.CallOptions).FetchLinkableGitRepositories)], opts...)
 	it := &LinkableGitRepositoryIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3535,7 +3564,10 @@ func (c *restClient) FetchLinkableGitRepositories(ctx context.Context, req *deve
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "connection", url.QueryEscape(req.GetConnection()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3545,6 +3577,7 @@ func (c *restClient) FetchLinkableGitRepositories(ctx context.Context, req *deve
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "FetchLinkableGitRepositories")
@@ -3644,6 +3677,11 @@ func (c *restClient) FetchGitHubInstallations(ctx context.Context, req *develope
 
 // FetchGitRefs fetch the list of branches or tags for a given repository.
 func (c *restClient) FetchGitRefs(ctx context.Context, req *developerconnectpb.FetchGitRefsRequest, opts ...gax.CallOption) *StringIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.developerconnect.v1.DeveloperConnect/FetchGitRefs")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{git_repository_link=projects/*/locations/*/connections/*/gitRepositoryLinks/*}:fetchGitRefs")
+	}
+	opts = append((*c.CallOptions).FetchGitRefs[0:len((*c.CallOptions).FetchGitRefs):len((*c.CallOptions).FetchGitRefs)], opts...)
 	it := &StringIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3681,7 +3719,10 @@ func (c *restClient) FetchGitRefs(ctx context.Context, req *developerconnectpb.F
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "git_repository_link", url.QueryEscape(req.GetGitRepositoryLink()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3691,6 +3732,7 @@ func (c *restClient) FetchGitRefs(ctx context.Context, req *developerconnectpb.F
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "FetchGitRefs")
@@ -3862,6 +3904,11 @@ func (c *restClient) FetchGitRepositoryLinkCommit(ctx context.Context, req *deve
 
 // FetchGitRepositoryLinkCommitList fetch a list of Commits from a Git repository link.
 func (c *restClient) FetchGitRepositoryLinkCommitList(ctx context.Context, req *developerconnectpb.FetchGitRepositoryLinkCommitListRequest, opts ...gax.CallOption) *SCMCommitIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.developerconnect.v1.DeveloperConnect/FetchGitRepositoryLinkCommitList")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/connections/*/gitRepositoryLinks/*}:fetchCommitList")
+	}
+	opts = append((*c.CallOptions).FetchGitRepositoryLinkCommitList[0:len((*c.CallOptions).FetchGitRepositoryLinkCommitList):len((*c.CallOptions).FetchGitRepositoryLinkCommitList)], opts...)
 	it := &SCMCommitIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -3904,7 +3951,10 @@ func (c *restClient) FetchGitRepositoryLinkCommitList(ctx context.Context, req *
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -3914,6 +3964,7 @@ func (c *restClient) FetchGitRepositoryLinkCommitList(ctx context.Context, req *
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "FetchGitRepositoryLinkCommitList")
@@ -4274,6 +4325,11 @@ func (c *restClient) ModifyGitRepositoryLinkPullRequest(ctx context.Context, req
 
 // FetchGitRepositoryLinkPullRequestList fetches a list of Pull Requests from the remote repository.
 func (c *restClient) FetchGitRepositoryLinkPullRequestList(ctx context.Context, req *developerconnectpb.FetchGitRepositoryLinkPullRequestListRequest, opts ...gax.CallOption) *PullRequestIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.developerconnect.v1.DeveloperConnect/FetchGitRepositoryLinkPullRequestList")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/connections/*/gitRepositoryLinks/*}:fetchPullRequestList")
+	}
+	opts = append((*c.CallOptions).FetchGitRepositoryLinkPullRequestList[0:len((*c.CallOptions).FetchGitRepositoryLinkPullRequestList):len((*c.CallOptions).FetchGitRepositoryLinkPullRequestList)], opts...)
 	it := &PullRequestIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -4313,7 +4369,10 @@ func (c *restClient) FetchGitRepositoryLinkPullRequestList(ctx context.Context, 
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -4323,6 +4382,7 @@ func (c *restClient) FetchGitRepositoryLinkPullRequestList(ctx context.Context, 
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "FetchGitRepositoryLinkPullRequestList")
@@ -4360,6 +4420,11 @@ func (c *restClient) FetchGitRepositoryLinkPullRequestList(ctx context.Context, 
 
 // ListAccountConnectors lists AccountConnectors in a given project and location.
 func (c *restClient) ListAccountConnectors(ctx context.Context, req *developerconnectpb.ListAccountConnectorsRequest, opts ...gax.CallOption) *AccountConnectorIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.developerconnect.v1.DeveloperConnect/ListAccountConnectors")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/accountConnectors")
+	}
+	opts = append((*c.CallOptions).ListAccountConnectors[0:len((*c.CallOptions).ListAccountConnectors):len((*c.CallOptions).ListAccountConnectors)], opts...)
 	it := &AccountConnectorIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -4402,7 +4467,10 @@ func (c *restClient) ListAccountConnectors(ctx context.Context, req *developerco
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -4412,6 +4480,7 @@ func (c *restClient) ListAccountConnectors(ctx context.Context, req *developerco
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListAccountConnectors")
@@ -4548,6 +4617,7 @@ func (c *restClient) CreateAccountConnector(ctx context.Context, req *developerc
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.developerconnect.v1.DeveloperConnect/CreateAccountConnector")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/accountConnectors")
 	}
+	opts = append((*c.CallOptions).CreateAccountConnector[0:len((*c.CallOptions).CreateAccountConnector):len((*c.CallOptions).CreateAccountConnector)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -4637,6 +4707,7 @@ func (c *restClient) UpdateAccountConnector(ctx context.Context, req *developerc
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.developerconnect.v1.DeveloperConnect/UpdateAccountConnector")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{account_connector.name=projects/*/locations/*/accountConnectors/*}")
 	}
+	opts = append((*c.CallOptions).UpdateAccountConnector[0:len((*c.CallOptions).UpdateAccountConnector):len((*c.CallOptions).UpdateAccountConnector)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -4715,6 +4786,7 @@ func (c *restClient) DeleteAccountConnector(ctx context.Context, req *developerc
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.developerconnect.v1.DeveloperConnect/DeleteAccountConnector")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/accountConnectors/*}")
 	}
+	opts = append((*c.CallOptions).DeleteAccountConnector[0:len((*c.CallOptions).DeleteAccountConnector):len((*c.CallOptions).DeleteAccountConnector)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -4820,6 +4892,11 @@ func (c *restClient) FetchAccessToken(ctx context.Context, req *developerconnect
 
 // ListUsers lists Users in a given project, location, and account_connector.
 func (c *restClient) ListUsers(ctx context.Context, req *developerconnectpb.ListUsersRequest, opts ...gax.CallOption) *UserIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.developerconnect.v1.DeveloperConnect/ListUsers")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*/accountConnectors/*}/users")
+	}
+	opts = append((*c.CallOptions).ListUsers[0:len((*c.CallOptions).ListUsers):len((*c.CallOptions).ListUsers)], opts...)
 	it := &UserIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -4862,7 +4939,10 @@ func (c *restClient) ListUsers(ctx context.Context, req *developerconnectpb.List
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -4872,6 +4952,7 @@ func (c *restClient) ListUsers(ctx context.Context, req *developerconnectpb.List
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListUsers")
@@ -4944,6 +5025,7 @@ func (c *restClient) DeleteUser(ctx context.Context, req *developerconnectpb.Del
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.developerconnect.v1.DeveloperConnect/DeleteUser")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/accountConnectors/*/users/*}")
 	}
+	opts = append((*c.CallOptions).DeleteUser[0:len((*c.CallOptions).DeleteUser):len((*c.CallOptions).DeleteUser)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -5069,6 +5151,7 @@ func (c *restClient) DeleteSelf(ctx context.Context, req *developerconnectpb.Del
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.developerconnect.v1.DeveloperConnect/DeleteSelf")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/accountConnectors/*}/users:deleteSelf")
 	}
+	opts = append((*c.CallOptions).DeleteSelf[0:len((*c.CallOptions).DeleteSelf):len((*c.CallOptions).DeleteSelf)], opts...)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
 	resp := &longrunningpb.Operation{}
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
@@ -5305,6 +5388,11 @@ func (c *restClient) GetLocation(ctx context.Context, req *locationpb.GetLocatio
 //	locations as well as private or other locations specifically visible
 //	to the project.
 func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLocationsRequest, opts ...gax.CallOption) *LocationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.location.Locations/ListLocations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*}/locations")
+	}
+	opts = append((*c.CallOptions).ListLocations[0:len((*c.CallOptions).ListLocations):len((*c.CallOptions).ListLocations)], opts...)
 	it := &LocationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -5344,7 +5432,10 @@ func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLoca
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -5354,6 +5445,7 @@ func (c *restClient) ListLocations(ctx context.Context, req *locationpb.ListLoca
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListLocations")
@@ -5423,6 +5515,7 @@ func (c *restClient) CancelOperation(ctx context.Context, req *longrunningpb.Can
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/CancelOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/operations/*}:cancel")
 	}
+	opts = append((*c.CallOptions).CancelOperation[0:len((*c.CallOptions).CancelOperation):len((*c.CallOptions).CancelOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -5467,6 +5560,7 @@ func (c *restClient) DeleteOperation(ctx context.Context, req *longrunningpb.Del
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/DeleteOperation")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/operations/*}")
 	}
+	opts = append((*c.CallOptions).DeleteOperation[0:len((*c.CallOptions).DeleteOperation):len((*c.CallOptions).DeleteOperation)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -5544,6 +5638,11 @@ func (c *restClient) GetOperation(ctx context.Context, req *longrunningpb.GetOpe
 
 // ListOperations is a utility method from google.longrunning.Operations.
 func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.ListOperationsRequest, opts ...gax.CallOption) *OperationIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.longrunning.Operations/ListOperations")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*}/operations")
+	}
+	opts = append((*c.CallOptions).ListOperations[0:len((*c.CallOptions).ListOperations):len((*c.CallOptions).ListOperations)], opts...)
 	it := &OperationIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -5586,7 +5685,10 @@ func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.List
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "name", url.QueryEscape(req.GetName()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -5596,6 +5698,7 @@ func (c *restClient) ListOperations(ctx context.Context, req *longrunningpb.List
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListOperations")

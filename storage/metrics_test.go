@@ -224,6 +224,42 @@ func TestComputeURLTemplate(t *testing.T) {
 			want: "/upload/storage/v1/b/{bucket}/o",
 		},
 		{
+			desc: "JSON API upload bucket path",
+			path: "/upload/storage/v1/b/my-bucket",
+			host: "storage.googleapis.com",
+			want: "/upload/storage/v1/b/{bucket}",
+		},
+		{
+			desc: "JSON API upload object path",
+			path: "/upload/storage/v1/b/my-bucket/o/my-object",
+			host: "storage.googleapis.com",
+			want: "/upload/storage/v1/b/{bucket}/o/{object}",
+		},
+		{
+			desc: "JSON API bucket subresource",
+			path: "/storage/v1/b/my-bucket/iam",
+			host: "storage.googleapis.com",
+			want: "/storage/v1/b/{bucket}/iam",
+		},
+		{
+			desc: "JSON API non-v1 bucket path",
+			path: "/storage/v2/b/my-bucket",
+			host: "storage.googleapis.com",
+			want: "/storage/v2/b/{bucket}",
+		},
+		{
+			desc: "JSON API non-v1 object list",
+			path: "/storage/v2/b/my-bucket/o",
+			host: "storage.googleapis.com",
+			want: "/storage/v2/b/{bucket}/o",
+		},
+		{
+			desc: "JSON API non-v1 object path",
+			path: "/storage/v2/b/my-bucket/o/my-object",
+			host: "storage.googleapis.com",
+			want: "/storage/v2/b/{bucket}/o/{object}",
+		},
+		{
 			desc: "XML API host-style root",
 			path: "/",
 			host: "my-bucket.storage.googleapis.com",
@@ -1057,8 +1093,8 @@ func TestOperationDuration_HTTPRPCMethodFallback(t *testing.T) {
 
 	// An HTTP operation without an operation span falls back to the v2-qualified
 	// rpc.method and defaultClientMethods for gcp.client.method.
-	_, record := cm.startOperation(ctx, "GetHMACKey", true)
-	record(nil)
+	ctx, state := cm.startOperation(ctx, "GetHMACKey", true)
+	state.recordOp(ctx, nil)
 
 	found := false
 	for _, m := range collectMetrics(t, mr) {
@@ -1193,7 +1229,7 @@ func TestTTFB_ClientObservedReadsAndWrites(t *testing.T) {
 			ctx:           ctx,
 			method:        method,
 			isWrite:       isWriteStreamMethod(method),
-			target:        "storage.googleapis.com",
+			host:          "storage.googleapis.com",
 			startTime:     start,
 			serverStreams: method == "/google.storage.v2.Storage/BidiWriteObject",
 			clientStreams: true,
@@ -1485,9 +1521,9 @@ func TestTTFB_ClientObservedReadsAndWrites(t *testing.T) {
 		if err := w.SendMsg(&storagepb.BidiWriteObjectRequest{WriteOffset: 0, StateLookup: true}); err != nil {
 			t.Fatalf("SendMsg first flush: %v", err)
 		}
-		firstAnchor := w.firstFlushSentAt.Load()
-		if firstAnchor == nil {
-			t.Fatalf("expected firstFlushSentAt to be set on first flush")
+		firstAnchor := w.firstFlushNs.Load()
+		if firstAnchor == 0 {
+			t.Fatalf("expected firstFlushNs to be set on first flush")
 		}
 		// Both flushes are sent before the first response is received.
 		if err := w.SendMsg(&storagepb.BidiWriteObjectRequest{WriteOffset: 1024, FinishWrite: true}); err != nil {
@@ -1496,7 +1532,7 @@ func TestTTFB_ClientObservedReadsAndWrites(t *testing.T) {
 		if err := w.CloseSend(); err != nil {
 			t.Fatalf("CloseSend: %v", err)
 		}
-		if got := w.firstFlushSentAt.Load(); got != firstAnchor {
+		if got := w.firstFlushNs.Load(); got != firstAnchor {
 			t.Errorf("pipelined FinishWrite or CloseSend overwrote the first flush anchor")
 		}
 		if err := w.RecvMsg(&storagepb.BidiWriteObjectResponse{}); err != nil {
@@ -1525,8 +1561,8 @@ func TestTTFB_ClientObservedReadsAndWrites(t *testing.T) {
 		if err := w.SendMsg(&storagepb.BidiWriteObjectRequest{WriteOffset: 0}); err != nil {
 			t.Fatalf("SendMsg non-flush: %v", err)
 		}
-		if w.firstFlushSentAt.Load() != nil {
-			t.Fatalf("expected firstFlushSentAt to remain nil after non-flush frame")
+		if w.firstFlushNs.Load() != 0 {
+			t.Fatalf("expected firstFlushNs to remain 0 after non-flush frame")
 		}
 
 		go func() {
@@ -1583,8 +1619,8 @@ func TestTTFB_ClientObservedReadsAndWrites(t *testing.T) {
 		if err := w.SendMsg(&storagepb.BidiWriteObjectRequest{WriteOffset: 0, StateLookup: true}); !errors.Is(err, sendErr) {
 			t.Fatalf("SendMsg err = %v, want %v", err, sendErr)
 		}
-		if got := w.firstFlushSentAt.Load(); got != nil {
-			t.Errorf("expected firstFlushSentAt to be cleared on send error, got %v", *got)
+		if got := w.firstFlushNs.Load(); got != 0 {
+			t.Errorf("expected firstFlushNs to be cleared on send error, got %v", got)
 		}
 	})
 
@@ -2771,7 +2807,7 @@ func TestRecordServerMetrics(t *testing.T) {
 			name:  "DirectPath with grpc-server-stats-bin",
 			debug: true,
 			run: func(ctx context.Context, cm *clientMetrics) {
-				cm.recordServerMetrics(ctx, nil, trailerWithStats, nil, "GetObject", "storage.googleapis.com", dpPeer)
+				cm.recordServerMetrics(ctx, nil, trailerWithStats, nil, "GetObject", "storage.googleapis.com", networkPathOfPeer(dpPeer))
 			},
 			wantUnreached:   0,
 			wantDuration:    0.042,
@@ -2781,7 +2817,7 @@ func TestRecordServerMetrics(t *testing.T) {
 			name:  "DirectPath success without headers",
 			debug: true,
 			run: func(ctx context.Context, cm *clientMetrics) {
-				cm.recordServerMetrics(ctx, nil, nil, nil, "GetObject", "storage.googleapis.com", dpPeer)
+				cm.recordServerMetrics(ctx, nil, nil, nil, "GetObject", "storage.googleapis.com", networkPathOfPeer(dpPeer))
 			},
 			wantUnreached: 0,
 		},
@@ -2789,7 +2825,7 @@ func TestRecordServerMetrics(t *testing.T) {
 			name:  "DirectPath pre-response connection error",
 			debug: true,
 			run: func(ctx context.Context, cm *clientMetrics) {
-				cm.recordServerMetrics(ctx, nil, nil, errors.New("connection refused"), "GetObject", "storage.googleapis.com", dpPeer)
+				cm.recordServerMetrics(ctx, nil, nil, errors.New("connection refused"), "GetObject", "storage.googleapis.com", networkPathOfPeer(dpPeer))
 			},
 			wantUnreached:   1,
 			wantNetworkPath: networkPathDirect,
@@ -2798,7 +2834,7 @@ func TestRecordServerMetrics(t *testing.T) {
 			name:  "DirectPath ambiguous client timeout",
 			debug: true,
 			run: func(ctx context.Context, cm *clientMetrics) {
-				cm.recordServerMetrics(ctx, nil, nil, status.Error(codes.DeadlineExceeded, "context deadline exceeded"), "GetObject", "storage.googleapis.com", dpPeer)
+				cm.recordServerMetrics(ctx, nil, nil, status.Error(codes.DeadlineExceeded, "context deadline exceeded"), "GetObject", "storage.googleapis.com", networkPathOfPeer(dpPeer))
 			},
 			wantUnreached: 0,
 		},
@@ -2806,7 +2842,7 @@ func TestRecordServerMetrics(t *testing.T) {
 			name:  "DirectPath unavailable without metadata skipped as ambiguous",
 			debug: true,
 			run: func(ctx context.Context, cm *clientMetrics) {
-				cm.recordServerMetrics(ctx, nil, nil, status.Error(codes.Unavailable, "transport is closing"), "GetObject", "storage.googleapis.com", dpPeer)
+				cm.recordServerMetrics(ctx, nil, nil, status.Error(codes.Unavailable, "transport is closing"), "GetObject", "storage.googleapis.com", networkPathOfPeer(dpPeer))
 			},
 			wantUnreached: 0,
 		},
@@ -2814,7 +2850,7 @@ func TestRecordServerMetrics(t *testing.T) {
 			name:  "CloudPath ambiguous client timeout",
 			debug: true,
 			run: func(ctx context.Context, cm *clientMetrics) {
-				cm.recordServerMetrics(ctx, nil, nil, status.Error(codes.DeadlineExceeded, "context deadline exceeded"), "GetObject", "storage.googleapis.com", cpPeer)
+				cm.recordServerMetrics(ctx, nil, nil, status.Error(codes.DeadlineExceeded, "context deadline exceeded"), "GetObject", "storage.googleapis.com", networkPathOfPeer(cpPeer))
 			},
 			wantUnreached: 0,
 		},
@@ -2822,7 +2858,7 @@ func TestRecordServerMetrics(t *testing.T) {
 			name:  "CloudPath service deadline exceeded",
 			debug: true,
 			run: func(ctx context.Context, cm *clientMetrics) {
-				cm.recordServerMetrics(ctx, nil, nil, status.Error(codes.DeadlineExceeded, "Deadline exceeded."), "GetObject", "storage.googleapis.com", cpPeer)
+				cm.recordServerMetrics(ctx, nil, nil, status.Error(codes.DeadlineExceeded, "Deadline exceeded."), "GetObject", "storage.googleapis.com", networkPathOfPeer(cpPeer))
 			},
 			wantUnreached: 0,
 		},
@@ -2830,7 +2866,7 @@ func TestRecordServerMetrics(t *testing.T) {
 			name:  "CloudPath with upload ID and malformed GFE/stats headers",
 			debug: true,
 			run: func(ctx context.Context, cm *clientMetrics) {
-				cm.recordServerMetrics(ctx, metadata.Pairs(uploadIDHeader, "abc", "x-goog-gfe-service-time", "not-a-number"), metadata.Pairs("grpc-server-stats-bin", "short"), nil, "GetObject", "storage.googleapis.com", cpPeer)
+				cm.recordServerMetrics(ctx, metadata.Pairs(uploadIDHeader, "abc", "x-goog-gfe-service-time", "not-a-number"), metadata.Pairs("grpc-server-stats-bin", "short"), nil, "GetObject", "storage.googleapis.com", networkPathOfPeer(cpPeer))
 			},
 			wantUnreached: 0,
 		},
@@ -2838,7 +2874,7 @@ func TestRecordServerMetrics(t *testing.T) {
 			name:  "CloudPath failure without headers",
 			debug: true,
 			run: func(ctx context.Context, cm *clientMetrics) {
-				cm.recordServerMetrics(ctx, nil, nil, errors.New("connection refused"), "GetObject", "storage.googleapis.com", cpPeer)
+				cm.recordServerMetrics(ctx, nil, nil, errors.New("connection refused"), "GetObject", "storage.googleapis.com", networkPathOfPeer(cpPeer))
 			},
 			wantUnreached:   1,
 			wantNetworkPath: networkPathCloud,
@@ -2847,7 +2883,7 @@ func TestRecordServerMetrics(t *testing.T) {
 			name:  "Nil peer failure without headers",
 			debug: true,
 			run: func(ctx context.Context, cm *clientMetrics) {
-				cm.recordServerMetrics(ctx, nil, nil, errors.New("connection refused"), "GetObject", "storage.googleapis.com", nil)
+				cm.recordServerMetrics(ctx, nil, nil, errors.New("connection refused"), "GetObject", "storage.googleapis.com", networkPathOfPeer(nil))
 			},
 			wantUnreached:   1,
 			wantNetworkPath: networkPathUnknown,
@@ -3672,7 +3708,7 @@ func TestWrappedClientStream_SendMsgEOFDoesNotRecordOK(t *testing.T) {
 				metrics:       cm,
 				ctx:           ctx,
 				method:        tc.method,
-				target:        target,
+				host:          stripPort(target),
 				startTime:     time.Now(),
 				clientStreams: tc.clientStreams,
 				serverStreams: true,
@@ -3723,4 +3759,84 @@ func TestWrappedClientStream_SendMsgEOFDoesNotRecordOK(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestMetricAttrCache(t *testing.T) {
+	var nilCache *metricAttrCache
+	if opts := nilCache.get(metricAttrKey{shape: attrShapeActiveReq, system: "grpc", op: "ReadObject", server: "storage.googleapis.com"}); len(opts.add) != 1 || len(opts.record) != 1 {
+		t.Fatalf("nil cache opts = (add=%d, record=%d), want (1, 1)", len(opts.add), len(opts.record))
+	}
+
+	var cache metricAttrCache
+	firstKey := metricAttrKey{
+		shape:  attrShapeActiveReq,
+		system: "grpc",
+		op:     "ReadObject",
+		server: "host-0.googleapis.com",
+	}
+	first := cache.get(firstKey)
+	second := cache.get(firstKey)
+	if &first.add[0] != &second.add[0] || &first.record[0] != &second.record[0] {
+		t.Fatalf("cache hit add=%p/%p record=%p/%p, want identical cached slices", &first.add[0], &second.add[0], &first.record[0], &second.record[0])
+	}
+
+	for i := 1; i < maxMetricAttrCacheEntries; i++ {
+		cache.get(metricAttrKey{
+			shape:  attrShapeActiveReq,
+			system: "grpc",
+			op:     "ReadObject",
+			server: fmt.Sprintf("host-%d.googleapis.com", i),
+		})
+	}
+	if got := cache.size(); got != maxMetricAttrCacheEntries {
+		t.Fatalf("cache size = %d, want %d", got, maxMetricAttrCacheEntries)
+	}
+
+	// Already-cached keys still hit after reaching the cap.
+	if hit := cache.get(firstKey); &hit.add[0] != &first.add[0] {
+		t.Fatalf("cached key after cap add=%p, want %p", &hit.add[0], &first.add[0])
+	}
+
+	// Overflow misses return valid options without growing the map.
+	overflowOpts := cache.get(metricAttrKey{
+		shape:  attrShapeActiveReq,
+		system: "grpc",
+		op:     "ReadObject",
+		server: "overflow.googleapis.com",
+	})
+	if got := cache.size(); got != maxMetricAttrCacheEntries {
+		t.Fatalf("cache size after overflow = %d, want %d", got, maxMetricAttrCacheEntries)
+	}
+	gotSet := metric.NewAddConfig(overflowOpts.add).Attributes()
+	wantSet := attribute.NewSet(
+		attribute.String(storageOperationAttr, "ReadObject"),
+		attribute.String("rpc.system.name", "grpc"),
+		attribute.String("server.address", "overflow.googleapis.com"),
+	)
+	if !gotSet.Equals(&wantSet) {
+		t.Fatalf("overflow attributes = %v, want %v", gotSet.ToSlice(), wantSet.ToSlice())
+	}
+
+	// Concurrent access must be race-free.
+	var concurrentCache metricAttrCache
+	var wg sync.WaitGroup
+	for g := range 16 {
+		wg.Add(1)
+		go func(id int) {
+			defer wg.Done()
+			for i := range 200 {
+				opts := concurrentCache.get(metricAttrKey{
+					shape:       attrShapeOpPath,
+					system:      "grpc",
+					op:          "ReadObject",
+					server:      fmt.Sprintf("host-%d.googleapis.com", (id+i)%32),
+					networkPath: networkPathDirect,
+				})
+				if len(opts.record) != 1 || len(opts.add) != 1 {
+					t.Errorf("concurrent opts = (add=%d, record=%d), want (1, 1)", len(opts.add), len(opts.record))
+				}
+			}
+		}(g)
+	}
+	wg.Wait()
 }

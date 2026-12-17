@@ -392,11 +392,11 @@ func NewSqlSslCertsRESTClient(ctx context.Context, opts ...option.ClientOption) 
 		return nil, err
 	}
 
-	callOpts := defaultSqlSslCertsRESTCallOptions()
+	client := SqlSslCertsClient{CallOptions: defaultSqlSslCertsRESTCallOptions()}
 	c := &sqlSslCertsRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -413,13 +413,13 @@ func NewSqlSslCertsRESTClient(ctx context.Context, opts ...option.ClientOption) 
 			}),
 		)
 
-		callOpts.Delete = append(callOpts.Delete, gax.WithClientMetrics(metrics))
-		callOpts.Get = append(callOpts.Get, gax.WithClientMetrics(metrics))
-		callOpts.Insert = append(callOpts.Insert, gax.WithClientMetrics(metrics))
-		callOpts.List = append(callOpts.List, gax.WithClientMetrics(metrics))
-		callOpts.UpdateCustomerManagedCertificate = append(callOpts.UpdateCustomerManagedCertificate, gax.WithClientMetrics(metrics))
-		callOpts.DeleteCustomerManagedCertificate = append(callOpts.DeleteCustomerManagedCertificate, gax.WithClientMetrics(metrics))
-		callOpts.ListCustomerManagedCertificates = append(callOpts.ListCustomerManagedCertificates, gax.WithClientMetrics(metrics))
+		client.CallOptions.Delete = append(client.CallOptions.Delete, gax.WithClientMetrics(metrics))
+		client.CallOptions.Get = append(client.CallOptions.Get, gax.WithClientMetrics(metrics))
+		client.CallOptions.Insert = append(client.CallOptions.Insert, gax.WithClientMetrics(metrics))
+		client.CallOptions.List = append(client.CallOptions.List, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateCustomerManagedCertificate = append(client.CallOptions.UpdateCustomerManagedCertificate, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteCustomerManagedCertificate = append(client.CallOptions.DeleteCustomerManagedCertificate, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListCustomerManagedCertificates = append(client.CallOptions.ListCustomerManagedCertificates, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -432,13 +432,13 @@ func NewSqlSslCertsRESTClient(ctx context.Context, opts ...option.ClientOption) 
 			}),
 		)
 
-		callOpts.Delete = append(callOpts.Delete, gax.WithClientTracing(tracing))
-		callOpts.Get = append(callOpts.Get, gax.WithClientTracing(tracing))
-		callOpts.Insert = append(callOpts.Insert, gax.WithClientTracing(tracing))
-		callOpts.List = append(callOpts.List, gax.WithClientTracing(tracing))
-		callOpts.UpdateCustomerManagedCertificate = append(callOpts.UpdateCustomerManagedCertificate, gax.WithClientTracing(tracing))
-		callOpts.DeleteCustomerManagedCertificate = append(callOpts.DeleteCustomerManagedCertificate, gax.WithClientTracing(tracing))
-		callOpts.ListCustomerManagedCertificates = append(callOpts.ListCustomerManagedCertificates, gax.WithClientTracing(tracing))
+		client.CallOptions.Delete = append(client.CallOptions.Delete, gax.WithClientTracing(tracing))
+		client.CallOptions.Get = append(client.CallOptions.Get, gax.WithClientTracing(tracing))
+		client.CallOptions.Insert = append(client.CallOptions.Insert, gax.WithClientTracing(tracing))
+		client.CallOptions.List = append(client.CallOptions.List, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateCustomerManagedCertificate = append(client.CallOptions.UpdateCustomerManagedCertificate, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteCustomerManagedCertificate = append(client.CallOptions.DeleteCustomerManagedCertificate, gax.WithClientTracing(tracing))
+		client.CallOptions.ListCustomerManagedCertificates = append(client.CallOptions.ListCustomerManagedCertificates, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -452,16 +452,17 @@ func NewSqlSslCertsRESTClient(ctx context.Context, opts ...option.ClientOption) 
 			}),
 		)
 
-		callOpts.Delete = append(callOpts.Delete, gax.WithClientLogging(logging))
-		callOpts.Get = append(callOpts.Get, gax.WithClientLogging(logging))
-		callOpts.Insert = append(callOpts.Insert, gax.WithClientLogging(logging))
-		callOpts.List = append(callOpts.List, gax.WithClientLogging(logging))
-		callOpts.UpdateCustomerManagedCertificate = append(callOpts.UpdateCustomerManagedCertificate, gax.WithClientLogging(logging))
-		callOpts.DeleteCustomerManagedCertificate = append(callOpts.DeleteCustomerManagedCertificate, gax.WithClientLogging(logging))
-		callOpts.ListCustomerManagedCertificates = append(callOpts.ListCustomerManagedCertificates, gax.WithClientLogging(logging))
+		client.CallOptions.Delete = append(client.CallOptions.Delete, gax.WithClientLogging(logging))
+		client.CallOptions.Get = append(client.CallOptions.Get, gax.WithClientLogging(logging))
+		client.CallOptions.Insert = append(client.CallOptions.Insert, gax.WithClientLogging(logging))
+		client.CallOptions.List = append(client.CallOptions.List, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateCustomerManagedCertificate = append(client.CallOptions.UpdateCustomerManagedCertificate, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteCustomerManagedCertificate = append(client.CallOptions.DeleteCustomerManagedCertificate, gax.WithClientLogging(logging))
+		client.CallOptions.ListCustomerManagedCertificates = append(client.CallOptions.ListCustomerManagedCertificates, gax.WithClientLogging(logging))
 	}
 
-	return &SqlSslCertsClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultSqlSslCertsRESTClientOptions() []option.ClientOption {

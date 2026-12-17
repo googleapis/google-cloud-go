@@ -175,24 +175,20 @@ type ListFeaturestoresRequest struct {
 	//
 	// * `create_time`: Supports `=`, `!=`, `<`, `>`, `<=`, and `>=` comparisons.
 	// Values must be
-	//
-	//	in RFC 3339 format.
-	//
+	//   in RFC 3339 format.
 	// * `update_time`: Supports `=`, `!=`, `<`, `>`, `<=`, and `>=` comparisons.
 	// Values must be
-	//
-	//	in RFC 3339 format.
-	//
+	//   in RFC 3339 format.
 	// * `online_serving_config.fixed_node_count`: Supports `=`, `!=`, `<`, `>`,
 	// `<=`, and `>=` comparisons.
 	// * `labels`: Supports key-value equality and key presence.
 	//
 	// Examples:
 	//
-	//   - `create_time > "2020-01-01" OR update_time > "2020-01-01"`
-	//     Featurestores created or updated after 2020-01-01.
-	//   - `labels.env = "prod"`
-	//     Featurestores with label "env" set to "prod".
+	// * `create_time > "2020-01-01" OR update_time > "2020-01-01"`
+	//    Featurestores created or updated after 2020-01-01.
+	// * `labels.env = "prod"`
+	//    Featurestores with label "env" set to "prod".
 	Filter string `protobuf:"bytes,2,opt,name=filter,proto3" json:"filter,omitempty"`
 	// The maximum number of Featurestores to return. The service may return fewer
 	// than this value. If unspecified, at most 100 Featurestores will be
@@ -211,9 +207,9 @@ type ListFeaturestoresRequest struct {
 	// Use "desc" after a field name for descending.
 	// Supported Fields:
 	//
-	//   - `create_time`
-	//   - `update_time`
-	//   - `online_serving_config.fixed_node_count`
+	//   * `create_time`
+	//   * `update_time`
+	//   * `online_serving_config.fixed_node_count`
 	OrderBy string `protobuf:"bytes,5,opt,name=order_by,json=orderBy,proto3" json:"order_by,omitempty"`
 	// Mask specifying which fields to read.
 	ReadMask      *fieldmaskpb.FieldMask `protobuf:"bytes,6,opt,name=read_mask,json=readMask,proto3" json:"read_mask,omitempty"`
@@ -370,10 +366,10 @@ type UpdateFeaturestoreRequest struct {
 	//
 	// Updatable fields:
 	//
-	//   - `labels`
-	//   - `online_serving_config.fixed_node_count`
-	//   - `online_serving_config.scaling`
-	//   - `online_storage_ttl_days`
+	//   * `labels`
+	//   * `online_serving_config.fixed_node_count`
+	//   * `online_serving_config.scaling`
+	//   * `online_storage_ttl_days`
 	UpdateMask    *fieldmaskpb.FieldMask `protobuf:"bytes,2,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -932,8 +928,7 @@ type BatchReadFeatureValuesRequest_CsvReadInstances struct {
 	//
 	// `csv_read_instances` are read instances stored in a plain-text CSV file.
 	// The header should be:
-	//
-	//	[ENTITY_TYPE_ID1], [ENTITY_TYPE_ID2], ..., timestamp
+	//     [ENTITY_TYPE_ID1], [ENTITY_TYPE_ID2], ..., timestamp
 	//
 	// The columns can be in any order.
 	//
@@ -1231,12 +1226,12 @@ type FeatureValueDestination_TfrecordDestination struct {
 	// Below are the mapping from Feature value type
 	// in Featurestore to Feature value type in TFRecord:
 	//
-	//	Value type in Featurestore                 | Value type in TFRecord
-	//	DOUBLE, DOUBLE_ARRAY                       | FLOAT_LIST
-	//	INT64, INT64_ARRAY                         | INT64_LIST
-	//	STRING, STRING_ARRAY, BYTES                | BYTES_LIST
-	//	true -> byte_string("true"), false -> byte_string("false")
-	//	BOOL, BOOL_ARRAY (true, false)             | BYTES_LIST
+	//     Value type in Featurestore                 | Value type in TFRecord
+	//     DOUBLE, DOUBLE_ARRAY                       | FLOAT_LIST
+	//     INT64, INT64_ARRAY                         | INT64_LIST
+	//     STRING, STRING_ARRAY, BYTES                | BYTES_LIST
+	//     true -> byte_string("true"), false -> byte_string("false")
+	//     BOOL, BOOL_ARRAY (true, false)             | BYTES_LIST
 	TfrecordDestination *TFRecordDestination `protobuf:"bytes,2,opt,name=tfrecord_destination,json=tfrecordDestination,proto3,oneof"`
 }
 
@@ -1469,13 +1464,13 @@ type ListEntityTypesRequest struct {
 	//
 	// Examples:
 	//
-	//   - `create_time > \"2020-01-31T15:30:00.000000Z\" OR
-	//     update_time > \"2020-01-31T15:30:00.000000Z\"` --> EntityTypes created
-	//     or updated after 2020-01-31T15:30:00.000000Z.
-	//   - `labels.active = yes AND labels.env = prod` --> EntityTypes having both
+	// * `create_time > \"2020-01-31T15:30:00.000000Z\" OR
+	//      update_time > \"2020-01-31T15:30:00.000000Z\"` --> EntityTypes created
+	//      or updated after 2020-01-31T15:30:00.000000Z.
+	// * `labels.active = yes AND labels.env = prod` --> EntityTypes having both
 	//     (active: yes) and (env: prod) labels.
-	//   - `labels.env: *` --> Any EntityType which has a label with 'env' as the
-	//     key.
+	// * `labels.env: *` --> Any EntityType which has a label with 'env' as the
+	//   key.
 	Filter string `protobuf:"bytes,2,opt,name=filter,proto3" json:"filter,omitempty"`
 	// The maximum number of EntityTypes to return. The service may return fewer
 	// than this value. If unspecified, at most 1000 EntityTypes will be returned.
@@ -1495,9 +1490,9 @@ type ListEntityTypesRequest struct {
 	//
 	// Supported fields:
 	//
-	//   - `entity_type_id`
-	//   - `create_time`
-	//   - `update_time`
+	//   * `entity_type_id`
+	//   * `create_time`
+	//   * `update_time`
 	OrderBy string `protobuf:"bytes,5,opt,name=order_by,json=orderBy,proto3" json:"order_by,omitempty"`
 	// Mask specifying which fields to read.
 	ReadMask      *fieldmaskpb.FieldMask `protobuf:"bytes,6,opt,name=read_mask,json=readMask,proto3" json:"read_mask,omitempty"`
@@ -1654,16 +1649,16 @@ type UpdateEntityTypeRequest struct {
 	//
 	// Updatable fields:
 	//
-	//   - `description`
-	//   - `labels`
-	//   - `monitoring_config.snapshot_analysis.disabled`
-	//   - `monitoring_config.snapshot_analysis.monitoring_interval_days`
-	//   - `monitoring_config.snapshot_analysis.staleness_days`
-	//   - `monitoring_config.import_features_analysis.state`
-	//   - `monitoring_config.import_features_analysis.anomaly_detection_baseline`
-	//   - `monitoring_config.numerical_threshold_config.value`
-	//   - `monitoring_config.categorical_threshold_config.value`
-	//   - `offline_storage_ttl_days`
+	//   * `description`
+	//   * `labels`
+	//   * `monitoring_config.snapshot_analysis.disabled`
+	//   * `monitoring_config.snapshot_analysis.monitoring_interval_days`
+	//   * `monitoring_config.snapshot_analysis.staleness_days`
+	//   * `monitoring_config.import_features_analysis.state`
+	//   * `monitoring_config.import_features_analysis.anomaly_detection_baseline`
+	//   * `monitoring_config.numerical_threshold_config.value`
+	//   * `monitoring_config.categorical_threshold_config.value`
+	//   * `offline_storage_ttl_days`
 	UpdateMask    *fieldmaskpb.FieldMask `protobuf:"bytes,2,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -2048,14 +2043,14 @@ type ListFeaturesRequest struct {
 	//
 	// Examples:
 	//
-	//   - `value_type = DOUBLE` --> Features whose type is DOUBLE.
-	//   - `create_time > \"2020-01-31T15:30:00.000000Z\" OR
-	//     update_time > \"2020-01-31T15:30:00.000000Z\"` --> EntityTypes created
-	//     or updated after 2020-01-31T15:30:00.000000Z.
-	//   - `labels.active = yes AND labels.env = prod` --> Features having both
+	// * `value_type = DOUBLE` --> Features whose type is DOUBLE.
+	// * `create_time > \"2020-01-31T15:30:00.000000Z\" OR
+	//      update_time > \"2020-01-31T15:30:00.000000Z\"` --> EntityTypes created
+	//      or updated after 2020-01-31T15:30:00.000000Z.
+	// * `labels.active = yes AND labels.env = prod` --> Features having both
 	//     (active: yes) and (env: prod) labels.
-	//   - `labels.env: *` --> Any Feature which has a label with 'env' as the
-	//     key.
+	// * `labels.env: *` --> Any Feature which has a label with 'env' as the
+	//   key.
 	Filter string `protobuf:"bytes,2,opt,name=filter,proto3" json:"filter,omitempty"`
 	// The maximum number of Features to return. The service may return fewer
 	// than this value. If unspecified, at most 1000 Features will be returned.
@@ -2078,10 +2073,10 @@ type ListFeaturesRequest struct {
 	// Use "desc" after a field name for descending.
 	// Supported fields:
 	//
-	//   - `feature_id`
-	//   - `value_type` (Not supported for FeatureRegistry Feature)
-	//   - `create_time`
-	//   - `update_time`
+	//   * `feature_id`
+	//   * `value_type` (Not supported for FeatureRegistry Feature)
+	//   * `create_time`
+	//   * `update_time`
 	OrderBy string `protobuf:"bytes,5,opt,name=order_by,json=orderBy,proto3" json:"order_by,omitempty"`
 	// Mask specifying which fields to read.
 	ReadMask *fieldmaskpb.FieldMask `protobuf:"bytes,6,opt,name=read_mask,json=readMask,proto3" json:"read_mask,omitempty"`
@@ -2254,13 +2249,13 @@ type SearchFeaturesRequest struct {
 	// and the FIELD are converted to a sequence of words (i.e. tokens) for
 	// comparison. This is done by:
 	//
-	//   - Removing leading/trailing whitespace and tokenizing the search value.
-	//     Characters that are not one of alphanumeric `[a-zA-Z0-9]`, underscore
-	//     `_`, or asterisk `*` are treated as delimiters for tokens. `*` is treated
-	//     as a wildcard that matches characters within a token.
-	//   - Ignoring case.
-	//   - Prepending an asterisk to the first and appending an asterisk to the
-	//     last token in QUERY.
+	//   * Removing leading/trailing whitespace and tokenizing the search value.
+	//   Characters that are not one of alphanumeric `[a-zA-Z0-9]`, underscore
+	//   `_`, or asterisk `*` are treated as delimiters for tokens. `*` is treated
+	//   as a wildcard that matches characters within a token.
+	//   * Ignoring case.
+	//   * Prepending an asterisk to the first and appending an asterisk to the
+	//   last token in QUERY.
 	//
 	// A QUERY must be either a singular token or a phrase. A phrase is one or
 	// multiple words enclosed in double quotation marks ("). With phrases, the
@@ -2283,6 +2278,7 @@ type SearchFeaturesRequest struct {
 	// containing the substring `foo` and description containing the substring
 	// `bar`.
 	//
+	//
 	// Besides field queries, the following exact-match filters are
 	// supported. The exact-match filters do not support wildcards. Unlike
 	// field-restricted queries, exact-match filters are case-sensitive.
@@ -2299,11 +2295,11 @@ type SearchFeaturesRequest struct {
 	//
 	// * `description = "foo bar"` --> Any Feature with description exactly equal
 	// to `foo bar`
-	//   - `value_type = DOUBLE` --> Features whose type is DOUBLE.
-	//   - `labels.active = yes AND labels.env = prod` --> Features having both
+	// * `value_type = DOUBLE` --> Features whose type is DOUBLE.
+	// * `labels.active = yes AND labels.env = prod` --> Features having both
 	//     (active: yes) and (env: prod) labels.
-	//   - `labels.env: *` --> Any Feature which has a label with `env` as the
-	//     key.
+	// * `labels.env: *` --> Any Feature which has a label with `env` as the
+	//   key.
 	Query string `protobuf:"bytes,3,opt,name=query,proto3" json:"query,omitempty"`
 	// The maximum number of Features to return. The service may return fewer
 	// than this value. If unspecified, at most 100 Features will be returned.
@@ -2388,11 +2384,11 @@ type SearchFeaturesResponse struct {
 	//
 	// Fields returned:
 	//
-	//   - `name`
-	//   - `description`
-	//   - `labels`
-	//   - `create_time`
-	//   - `update_time`
+	//  * `name`
+	//  * `description`
+	//  * `labels`
+	//  * `create_time`
+	//  * `update_time`
 	Features []*Feature `protobuf:"bytes,1,rep,name=features,proto3" json:"features,omitempty"`
 	// A token, which can be sent as
 	// [SearchFeaturesRequest.page_token][google.cloud.aiplatform.v1beta1.SearchFeaturesRequest.page_token]
@@ -2469,10 +2465,10 @@ type UpdateFeatureRequest struct {
 	//
 	// Updatable fields:
 	//
-	//   - `description`
-	//   - `labels`
-	//   - `disable_monitoring` (Not supported for FeatureRegistryService Feature)
-	//   - `point_of_contact` (Not supported for FeaturestoreService FeatureStore)
+	//   * `description`
+	//   * `labels`
+	//   * `disable_monitoring` (Not supported for FeatureRegistryService Feature)
+	//   * `point_of_contact` (Not supported for FeaturestoreService FeatureStore)
 	UpdateMask    *fieldmaskpb.FieldMask `protobuf:"bytes,2,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -3870,16 +3866,16 @@ var File_google_cloud_aiplatform_v1beta1_featurestore_service_proto protoreflect
 
 const file_google_cloud_aiplatform_v1beta1_featurestore_service_proto_rawDesc = "" +
 	"\n" +
-	":google/cloud/aiplatform/v1beta1/featurestore_service.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a1google/cloud/aiplatform/v1beta1/entity_type.proto\x1a-google/cloud/aiplatform/v1beta1/feature.proto\x1a5google/cloud/aiplatform/v1beta1/feature_monitor.proto\x1a6google/cloud/aiplatform/v1beta1/feature_selector.proto\x1a2google/cloud/aiplatform/v1beta1/featurestore.proto\x1a(google/cloud/aiplatform/v1beta1/io.proto\x1a/google/cloud/aiplatform/v1beta1/operation.proto\x1a#google/longrunning/operations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1agoogle/type/interval.proto\"\xe9\x01\n" +
-	"\x19CreateFeaturestoreRequest\x12F\n" +
-	"\x06parent\x18\x01 \x01(\tB.\xe0A\x02\xfaA(\x12&aiplatform.googleapis.com/FeaturestoreR\x06parent\x12V\n" +
-	"\ffeaturestore\x18\x02 \x01(\v2-.google.cloud.aiplatform.v1beta1.FeaturestoreB\x03\xe0A\x02R\ffeaturestore\x12,\n" +
-	"\x0ffeaturestore_id\x18\x03 \x01(\tB\x03\xe0A\x02R\x0efeaturestoreId\"\\\n" +
-	"\x16GetFeaturestoreRequest\x12B\n" +
-	"\x04name\x18\x01 \x01(\tB.\xe0A\x02\xfaA(\n" +
-	"&aiplatform.googleapis.com/FeaturestoreR\x04name\"\x8a\x02\n" +
-	"\x18ListFeaturestoresRequest\x12F\n" +
-	"\x06parent\x18\x01 \x01(\tB.\xe0A\x02\xfaA(\x12&aiplatform.googleapis.com/FeaturestoreR\x06parent\x12\x16\n" +
+	":google/cloud/aiplatform/v1beta1/featurestore_service.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1cgoogle/api/annotations.proto\x1a\x17google/api/client.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\x1a1google/cloud/aiplatform/v1beta1/entity_type.proto\x1a-google/cloud/aiplatform/v1beta1/feature.proto\x1a5google/cloud/aiplatform/v1beta1/feature_monitor.proto\x1a6google/cloud/aiplatform/v1beta1/feature_selector.proto\x1a2google/cloud/aiplatform/v1beta1/featurestore.proto\x1a(google/cloud/aiplatform/v1beta1/io.proto\x1a/google/cloud/aiplatform/v1beta1/operation.proto\x1a#google/longrunning/operations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1agoogle/type/interval.proto\"\xec\x01\n" +
+	"\x19CreateFeaturestoreRequest\x12G\n" +
+	"\x06parent\x18\x01 \x01(\tB/\xe2A\x01\x02\xfaA(\x12&aiplatform.googleapis.com/FeaturestoreR\x06parent\x12W\n" +
+	"\ffeaturestore\x18\x02 \x01(\v2-.google.cloud.aiplatform.v1beta1.FeaturestoreB\x04\xe2A\x01\x02R\ffeaturestore\x12-\n" +
+	"\x0ffeaturestore_id\x18\x03 \x01(\tB\x04\xe2A\x01\x02R\x0efeaturestoreId\"]\n" +
+	"\x16GetFeaturestoreRequest\x12C\n" +
+	"\x04name\x18\x01 \x01(\tB/\xe2A\x01\x02\xfaA(\n" +
+	"&aiplatform.googleapis.com/FeaturestoreR\x04name\"\x8b\x02\n" +
+	"\x18ListFeaturestoresRequest\x12G\n" +
+	"\x06parent\x18\x01 \x01(\tB/\xe2A\x01\x02\xfaA(\x12&aiplatform.googleapis.com/FeaturestoreR\x06parent\x12\x16\n" +
 	"\x06filter\x18\x02 \x01(\tR\x06filter\x12\x1b\n" +
 	"\tpage_size\x18\x03 \x01(\x05R\bpageSize\x12\x1d\n" +
 	"\n" +
@@ -3888,15 +3884,15 @@ const file_google_cloud_aiplatform_v1beta1_featurestore_service_proto_rawDesc = 
 	"\tread_mask\x18\x06 \x01(\v2\x1a.google.protobuf.FieldMaskR\breadMask\"\x98\x01\n" +
 	"\x19ListFeaturestoresResponse\x12S\n" +
 	"\rfeaturestores\x18\x01 \x03(\v2-.google.cloud.aiplatform.v1beta1.FeaturestoreR\rfeaturestores\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xb0\x01\n" +
-	"\x19UpdateFeaturestoreRequest\x12V\n" +
-	"\ffeaturestore\x18\x01 \x01(\v2-.google.cloud.aiplatform.v1beta1.FeaturestoreB\x03\xe0A\x02R\ffeaturestore\x12;\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xb1\x01\n" +
+	"\x19UpdateFeaturestoreRequest\x12W\n" +
+	"\ffeaturestore\x18\x01 \x01(\v2-.google.cloud.aiplatform.v1beta1.FeaturestoreB\x04\xe2A\x01\x02R\ffeaturestore\x12;\n" +
 	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskR\n" +
-	"updateMask\"u\n" +
-	"\x19DeleteFeaturestoreRequest\x12B\n" +
-	"\x04name\x18\x01 \x01(\tB.\xe0A\x02\xfaA(\n" +
+	"updateMask\"v\n" +
+	"\x19DeleteFeaturestoreRequest\x12C\n" +
+	"\x04name\x18\x01 \x01(\tB/\xe2A\x01\x02\xfaA(\n" +
 	"&aiplatform.googleapis.com/FeaturestoreR\x04name\x12\x14\n" +
-	"\x05force\x18\x02 \x01(\bR\x05force\"\xef\x06\n" +
+	"\x05force\x18\x02 \x01(\bR\x05force\"\xf2\x06\n" +
 	"\x1aImportFeatureValuesRequest\x12N\n" +
 	"\vavro_source\x18\x02 \x01(\v2+.google.cloud.aiplatform.v1beta1.AvroSourceH\x00R\n" +
 	"avroSource\x12Z\n" +
@@ -3904,17 +3900,17 @@ const file_google_cloud_aiplatform_v1beta1_featurestore_service_proto_rawDesc = 
 	"\n" +
 	"csv_source\x18\x04 \x01(\v2*.google.cloud.aiplatform.v1beta1.CsvSourceH\x00R\tcsvSource\x12.\n" +
 	"\x12feature_time_field\x18\x06 \x01(\tH\x01R\x10featureTimeField\x12?\n" +
-	"\ffeature_time\x18\a \x01(\v2\x1a.google.protobuf.TimestampH\x01R\vfeatureTime\x12M\n" +
-	"\ventity_type\x18\x01 \x01(\tB,\xe0A\x02\xfaA&\n" +
+	"\ffeature_time\x18\a \x01(\v2\x1a.google.protobuf.TimestampH\x01R\vfeatureTime\x12N\n" +
+	"\ventity_type\x18\x01 \x01(\tB-\xe2A\x01\x02\xfaA&\n" +
 	"$aiplatform.googleapis.com/EntityTypeR\n" +
 	"entityType\x12&\n" +
-	"\x0fentity_id_field\x18\x05 \x01(\tR\rentityIdField\x12q\n" +
-	"\rfeature_specs\x18\b \x03(\v2G.google.cloud.aiplatform.v1beta1.ImportFeatureValuesRequest.FeatureSpecB\x03\xe0A\x02R\ffeatureSpecs\x124\n" +
+	"\x0fentity_id_field\x18\x05 \x01(\tR\rentityIdField\x12r\n" +
+	"\rfeature_specs\x18\b \x03(\v2G.google.cloud.aiplatform.v1beta1.ImportFeatureValuesRequest.FeatureSpecB\x04\xe2A\x01\x02R\ffeatureSpecs\x124\n" +
 	"\x16disable_online_serving\x18\t \x01(\bR\x14disableOnlineServing\x12!\n" +
 	"\fworker_count\x18\v \x01(\x05R\vworkerCount\x12<\n" +
-	"\x1adisable_ingestion_analysis\x18\f \x01(\bR\x18disableIngestionAnalysis\x1aE\n" +
-	"\vFeatureSpec\x12\x13\n" +
-	"\x02id\x18\x01 \x01(\tB\x03\xe0A\x02R\x02id\x12!\n" +
+	"\x1adisable_ingestion_analysis\x18\f \x01(\bR\x18disableIngestionAnalysis\x1aF\n" +
+	"\vFeatureSpec\x12\x14\n" +
+	"\x02id\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\x02id\x12!\n" +
 	"\fsource_field\x18\x02 \x01(\tR\vsourceFieldB\b\n" +
 	"\x06sourceB\x15\n" +
 	"\x13feature_time_source\"\x92\x02\n" +
@@ -3922,34 +3918,34 @@ const file_google_cloud_aiplatform_v1beta1_featurestore_service_proto_rawDesc = 
 	"\x15imported_entity_count\x18\x01 \x01(\x03R\x13importedEntityCount\x12?\n" +
 	"\x1cimported_feature_value_count\x18\x02 \x01(\x03R\x19importedFeatureValueCount\x12*\n" +
 	"\x11invalid_row_count\x18\x06 \x01(\x03R\x0finvalidRowCount\x12R\n" +
-	"&timestamp_outside_retention_rows_count\x18\x04 \x01(\x03R\"timestampOutsideRetentionRowsCount\"\x9b\b\n" +
+	"&timestamp_outside_retention_rows_count\x18\x04 \x01(\x03R\"timestampOutsideRetentionRowsCount\"\xa2\b\n" +
 	"\x1dBatchReadFeatureValuesRequest\x12Z\n" +
 	"\x12csv_read_instances\x18\x03 \x01(\v2*.google.cloud.aiplatform.v1beta1.CsvSourceH\x00R\x10csvReadInstances\x12i\n" +
-	"\x17bigquery_read_instances\x18\x05 \x01(\v2/.google.cloud.aiplatform.v1beta1.BigQuerySourceH\x00R\x15bigqueryReadInstances\x12R\n" +
-	"\ffeaturestore\x18\x01 \x01(\tB.\xe0A\x02\xfaA(\n" +
-	"&aiplatform.googleapis.com/FeaturestoreR\ffeaturestore\x12_\n" +
-	"\vdestination\x18\x04 \x01(\v28.google.cloud.aiplatform.v1beta1.FeatureValueDestinationB\x03\xe0A\x02R\vdestination\x12\x7f\n" +
-	"\x13pass_through_fields\x18\b \x03(\v2O.google.cloud.aiplatform.v1beta1.BatchReadFeatureValuesRequest.PassThroughFieldR\x11passThroughFields\x12~\n" +
-	"\x11entity_type_specs\x18\a \x03(\v2M.google.cloud.aiplatform.v1beta1.BatchReadFeatureValuesRequest.EntityTypeSpecB\x03\xe0A\x02R\x0fentityTypeSpecs\x12>\n" +
+	"\x17bigquery_read_instances\x18\x05 \x01(\v2/.google.cloud.aiplatform.v1beta1.BigQuerySourceH\x00R\x15bigqueryReadInstances\x12S\n" +
+	"\ffeaturestore\x18\x01 \x01(\tB/\xe2A\x01\x02\xfaA(\n" +
+	"&aiplatform.googleapis.com/FeaturestoreR\ffeaturestore\x12`\n" +
+	"\vdestination\x18\x04 \x01(\v28.google.cloud.aiplatform.v1beta1.FeatureValueDestinationB\x04\xe2A\x01\x02R\vdestination\x12\x7f\n" +
+	"\x13pass_through_fields\x18\b \x03(\v2O.google.cloud.aiplatform.v1beta1.BatchReadFeatureValuesRequest.PassThroughFieldR\x11passThroughFields\x12\x7f\n" +
+	"\x11entity_type_specs\x18\a \x03(\v2M.google.cloud.aiplatform.v1beta1.BatchReadFeatureValuesRequest.EntityTypeSpecB\x04\xe2A\x01\x02R\x0fentityTypeSpecs\x12?\n" +
 	"\n" +
-	"start_time\x18\v \x01(\v2\x1a.google.protobuf.TimestampB\x03\xe0A\x01R\tstartTime\x1a6\n" +
-	"\x10PassThroughField\x12\"\n" +
+	"start_time\x18\v \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x01R\tstartTime\x1a7\n" +
+	"\x10PassThroughField\x12#\n" +
 	"\n" +
-	"field_name\x18\x01 \x01(\tB\x03\xe0A\x02R\tfieldName\x1a\xf5\x01\n" +
-	"\x0eEntityTypeSpec\x12)\n" +
-	"\x0eentity_type_id\x18\x01 \x01(\tB\x03\xe0A\x02R\fentityTypeId\x12`\n" +
-	"\x10feature_selector\x18\x02 \x01(\v20.google.cloud.aiplatform.v1beta1.FeatureSelectorB\x03\xe0A\x02R\x0ffeatureSelector\x12V\n" +
+	"field_name\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\tfieldName\x1a\xf7\x01\n" +
+	"\x0eEntityTypeSpec\x12*\n" +
+	"\x0eentity_type_id\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\fentityTypeId\x12a\n" +
+	"\x10feature_selector\x18\x02 \x01(\v20.google.cloud.aiplatform.v1beta1.FeatureSelectorB\x04\xe2A\x01\x02R\x0ffeatureSelector\x12V\n" +
 	"\bsettings\x18\x03 \x03(\v2:.google.cloud.aiplatform.v1beta1.DestinationFeatureSettingR\bsettingsB\r\n" +
-	"\vread_option\"\xff\x06\n" +
+	"\vread_option\"\x82\a\n" +
 	"\x1aExportFeatureValuesRequest\x12u\n" +
 	"\x0fsnapshot_export\x18\x03 \x01(\v2J.google.cloud.aiplatform.v1beta1.ExportFeatureValuesRequest.SnapshotExportH\x00R\x0esnapshotExport\x12i\n" +
 	"\vfull_export\x18\a \x01(\v2F.google.cloud.aiplatform.v1beta1.ExportFeatureValuesRequest.FullExportH\x00R\n" +
-	"fullExport\x12M\n" +
-	"\ventity_type\x18\x01 \x01(\tB,\xe0A\x02\xfaA&\n" +
+	"fullExport\x12N\n" +
+	"\ventity_type\x18\x01 \x01(\tB-\xe2A\x01\x02\xfaA&\n" +
 	"$aiplatform.googleapis.com/EntityTypeR\n" +
-	"entityType\x12_\n" +
-	"\vdestination\x18\x04 \x01(\v28.google.cloud.aiplatform.v1beta1.FeatureValueDestinationB\x03\xe0A\x02R\vdestination\x12`\n" +
-	"\x10feature_selector\x18\x05 \x01(\v20.google.cloud.aiplatform.v1beta1.FeatureSelectorB\x03\xe0A\x02R\x0ffeatureSelector\x12V\n" +
+	"entityType\x12`\n" +
+	"\vdestination\x18\x04 \x01(\v28.google.cloud.aiplatform.v1beta1.FeatureValueDestinationB\x04\xe2A\x01\x02R\vdestination\x12a\n" +
+	"\x10feature_selector\x18\x05 \x01(\v20.google.cloud.aiplatform.v1beta1.FeatureSelectorB\x04\xe2A\x01\x02R\x0ffeatureSelector\x12V\n" +
 	"\bsettings\x18\x06 \x03(\v2:.google.cloud.aiplatform.v1beta1.DestinationFeatureSettingR\bsettings\x1a\x8c\x01\n" +
 	"\x0eSnapshotExport\x12?\n" +
 	"\rsnapshot_time\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampR\fsnapshotTime\x129\n" +
@@ -3960,10 +3956,10 @@ const file_google_cloud_aiplatform_v1beta1_featurestore_service_proto_rawDesc = 
 	"\n" +
 	"start_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\tstartTime\x125\n" +
 	"\bend_time\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampR\aendTimeB\x06\n" +
-	"\x04mode\"l\n" +
-	"\x19DestinationFeatureSetting\x12\"\n" +
+	"\x04mode\"m\n" +
+	"\x19DestinationFeatureSetting\x12#\n" +
 	"\n" +
-	"feature_id\x18\x01 \x01(\tB\x03\xe0A\x02R\tfeatureId\x12+\n" +
+	"feature_id\x18\x01 \x01(\tB\x04\xe2A\x01\x02R\tfeatureId\x12+\n" +
 	"\x11destination_field\x18\x02 \x01(\tR\x10destinationField\"\xda\x02\n" +
 	"\x17FeatureValueDestination\x12i\n" +
 	"\x14bigquery_destination\x18\x01 \x01(\v24.google.cloud.aiplatform.v1beta1.BigQueryDestinationH\x00R\x13bigqueryDestination\x12i\n" +
@@ -3971,18 +3967,18 @@ const file_google_cloud_aiplatform_v1beta1_featurestore_service_proto_rawDesc = 
 	"\x0fcsv_destination\x18\x03 \x01(\v2/.google.cloud.aiplatform.v1beta1.CsvDestinationH\x00R\x0ecsvDestinationB\r\n" +
 	"\vdestination\"\x1d\n" +
 	"\x1bExportFeatureValuesResponse\" \n" +
-	"\x1eBatchReadFeatureValuesResponse\"\xda\x01\n" +
-	"\x17CreateEntityTypeRequest\x12F\n" +
-	"\x06parent\x18\x01 \x01(\tB.\xe0A\x02\xfaA(\n" +
+	"\x1eBatchReadFeatureValuesResponse\"\xdc\x01\n" +
+	"\x17CreateEntityTypeRequest\x12G\n" +
+	"\x06parent\x18\x01 \x01(\tB/\xe2A\x01\x02\xfaA(\n" +
 	"&aiplatform.googleapis.com/FeaturestoreR\x06parent\x12L\n" +
 	"\ventity_type\x18\x02 \x01(\v2+.google.cloud.aiplatform.v1beta1.EntityTypeR\n" +
-	"entityType\x12)\n" +
-	"\x0eentity_type_id\x18\x03 \x01(\tB\x03\xe0A\x02R\fentityTypeId\"X\n" +
-	"\x14GetEntityTypeRequest\x12@\n" +
-	"\x04name\x18\x01 \x01(\tB,\xe0A\x02\xfaA&\n" +
-	"$aiplatform.googleapis.com/EntityTypeR\x04name\"\x86\x02\n" +
-	"\x16ListEntityTypesRequest\x12D\n" +
-	"\x06parent\x18\x01 \x01(\tB,\xe0A\x02\xfaA&\x12$aiplatform.googleapis.com/EntityTypeR\x06parent\x12\x16\n" +
+	"entityType\x12*\n" +
+	"\x0eentity_type_id\x18\x03 \x01(\tB\x04\xe2A\x01\x02R\fentityTypeId\"Y\n" +
+	"\x14GetEntityTypeRequest\x12A\n" +
+	"\x04name\x18\x01 \x01(\tB-\xe2A\x01\x02\xfaA&\n" +
+	"$aiplatform.googleapis.com/EntityTypeR\x04name\"\x87\x02\n" +
+	"\x16ListEntityTypesRequest\x12E\n" +
+	"\x06parent\x18\x01 \x01(\tB-\xe2A\x01\x02\xfaA&\x12$aiplatform.googleapis.com/EntityTypeR\x06parent\x12\x16\n" +
 	"\x06filter\x18\x02 \x01(\tR\x06filter\x12\x1b\n" +
 	"\tpage_size\x18\x03 \x01(\x05R\bpageSize\x12\x1d\n" +
 	"\n" +
@@ -3991,32 +3987,32 @@ const file_google_cloud_aiplatform_v1beta1_featurestore_service_proto_rawDesc = 
 	"\tread_mask\x18\x06 \x01(\v2\x1a.google.protobuf.FieldMaskR\breadMask\"\x91\x01\n" +
 	"\x17ListEntityTypesResponse\x12N\n" +
 	"\fentity_types\x18\x01 \x03(\v2+.google.cloud.aiplatform.v1beta1.EntityTypeR\ventityTypes\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xa9\x01\n" +
-	"\x17UpdateEntityTypeRequest\x12Q\n" +
-	"\ventity_type\x18\x01 \x01(\v2+.google.cloud.aiplatform.v1beta1.EntityTypeB\x03\xe0A\x02R\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xaa\x01\n" +
+	"\x17UpdateEntityTypeRequest\x12R\n" +
+	"\ventity_type\x18\x01 \x01(\v2+.google.cloud.aiplatform.v1beta1.EntityTypeB\x04\xe2A\x01\x02R\n" +
 	"entityType\x12;\n" +
 	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskR\n" +
-	"updateMask\"q\n" +
-	"\x17DeleteEntityTypeRequest\x12@\n" +
-	"\x04name\x18\x01 \x01(\tB,\xe0A\x02\xfaA&\n" +
+	"updateMask\"r\n" +
+	"\x17DeleteEntityTypeRequest\x12A\n" +
+	"\x04name\x18\x01 \x01(\tB-\xe2A\x01\x02\xfaA&\n" +
 	"$aiplatform.googleapis.com/EntityTypeR\x04name\x12\x14\n" +
-	"\x05force\x18\x02 \x01(\bR\x05force\"\xc6\x01\n" +
-	"\x14CreateFeatureRequest\x12A\n" +
-	"\x06parent\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\x12!aiplatform.googleapis.com/FeatureR\x06parent\x12G\n" +
-	"\afeature\x18\x02 \x01(\v2(.google.cloud.aiplatform.v1beta1.FeatureB\x03\xe0A\x02R\afeature\x12\"\n" +
+	"\x05force\x18\x02 \x01(\bR\x05force\"\xc9\x01\n" +
+	"\x14CreateFeatureRequest\x12B\n" +
+	"\x06parent\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\x12!aiplatform.googleapis.com/FeatureR\x06parent\x12H\n" +
+	"\afeature\x18\x02 \x01(\v2(.google.cloud.aiplatform.v1beta1.FeatureB\x04\xe2A\x01\x02R\afeature\x12#\n" +
 	"\n" +
-	"feature_id\x18\x03 \x01(\tB\x03\xe0A\x02R\tfeatureId\"\xb7\x01\n" +
-	"\x1aBatchCreateFeaturesRequest\x12A\n" +
-	"\x06parent\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\x12!aiplatform.googleapis.com/FeatureR\x06parent\x12V\n" +
-	"\brequests\x18\x02 \x03(\v25.google.cloud.aiplatform.v1beta1.CreateFeatureRequestB\x03\xe0A\x02R\brequests\"c\n" +
+	"feature_id\x18\x03 \x01(\tB\x04\xe2A\x01\x02R\tfeatureId\"\xb9\x01\n" +
+	"\x1aBatchCreateFeaturesRequest\x12B\n" +
+	"\x06parent\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\x12!aiplatform.googleapis.com/FeatureR\x06parent\x12W\n" +
+	"\brequests\x18\x02 \x03(\v25.google.cloud.aiplatform.v1beta1.CreateFeatureRequestB\x04\xe2A\x01\x02R\brequests\"c\n" +
 	"\x1bBatchCreateFeaturesResponse\x12D\n" +
-	"\bfeatures\x18\x01 \x03(\v2(.google.cloud.aiplatform.v1beta1.FeatureR\bfeatures\"\xd9\x01\n" +
-	"\x11GetFeatureRequest\x12=\n" +
-	"\x04name\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
-	"!aiplatform.googleapis.com/FeatureR\x04name\x12\x84\x01\n" +
-	"\x1efeature_stats_and_anomaly_spec\x18\x03 \x01(\v2;.google.cloud.aiplatform.v1beta1.FeatureStatsAndAnomalySpecB\x03\xe0A\x01R\x1afeatureStatsAndAnomalySpec\"\xae\x02\n" +
-	"\x13ListFeaturesRequest\x12A\n" +
-	"\x06parent\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\x12!aiplatform.googleapis.com/FeatureR\x06parent\x12\x16\n" +
+	"\bfeatures\x18\x01 \x03(\v2(.google.cloud.aiplatform.v1beta1.FeatureR\bfeatures\"\xdb\x01\n" +
+	"\x11GetFeatureRequest\x12>\n" +
+	"\x04name\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
+	"!aiplatform.googleapis.com/FeatureR\x04name\x12\x85\x01\n" +
+	"\x1efeature_stats_and_anomaly_spec\x18\x03 \x01(\v2;.google.cloud.aiplatform.v1beta1.FeatureStatsAndAnomalySpecB\x04\xe2A\x01\x01R\x1afeatureStatsAndAnomalySpec\"\xaf\x02\n" +
+	"\x13ListFeaturesRequest\x12B\n" +
+	"\x06parent\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\x12!aiplatform.googleapis.com/FeatureR\x06parent\x12\x16\n" +
 	"\x06filter\x18\x02 \x01(\tR\x06filter\x12\x1b\n" +
 	"\tpage_size\x18\x03 \x01(\x05R\bpageSize\x12\x1d\n" +
 	"\n" +
@@ -4026,9 +4022,9 @@ const file_google_cloud_aiplatform_v1beta1_featurestore_service_proto_rawDesc = 
 	"\x12latest_stats_count\x18\a \x01(\x05R\x10latestStatsCount\"\x84\x01\n" +
 	"\x14ListFeaturesResponse\x12D\n" +
 	"\bfeatures\x18\x01 \x03(\v2(.google.cloud.aiplatform.v1beta1.FeatureR\bfeatures\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xb0\x01\n" +
-	"\x15SearchFeaturesRequest\x12E\n" +
-	"\blocation\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xb1\x01\n" +
+	"\x15SearchFeaturesRequest\x12F\n" +
+	"\blocation\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
 	"!locations.googleapis.com/LocationR\blocation\x12\x14\n" +
 	"\x05query\x18\x03 \x01(\tR\x05query\x12\x1b\n" +
 	"\tpage_size\x18\x04 \x01(\x05R\bpageSize\x12\x1d\n" +
@@ -4036,13 +4032,13 @@ const file_google_cloud_aiplatform_v1beta1_featurestore_service_proto_rawDesc = 
 	"page_token\x18\x05 \x01(\tR\tpageToken\"\x86\x01\n" +
 	"\x16SearchFeaturesResponse\x12D\n" +
 	"\bfeatures\x18\x01 \x03(\v2(.google.cloud.aiplatform.v1beta1.FeatureR\bfeatures\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x9c\x01\n" +
-	"\x14UpdateFeatureRequest\x12G\n" +
-	"\afeature\x18\x01 \x01(\v2(.google.cloud.aiplatform.v1beta1.FeatureB\x03\xe0A\x02R\afeature\x12;\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x9d\x01\n" +
+	"\x14UpdateFeatureRequest\x12H\n" +
+	"\afeature\x18\x01 \x01(\v2(.google.cloud.aiplatform.v1beta1.FeatureB\x04\xe2A\x01\x02R\afeature\x12;\n" +
 	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskR\n" +
-	"updateMask\"U\n" +
-	"\x14DeleteFeatureRequest\x12=\n" +
-	"\x04name\x18\x01 \x01(\tB)\xe0A\x02\xfaA#\n" +
+	"updateMask\"V\n" +
+	"\x14DeleteFeatureRequest\x12>\n" +
+	"\x04name\x18\x01 \x01(\tB*\xe2A\x01\x02\xfaA#\n" +
 	"!aiplatform.googleapis.com/FeatureR\x04name\"\x8b\x01\n" +
 	"#CreateFeaturestoreOperationMetadata\x12d\n" +
 	"\x10generic_metadata\x18\x01 \x01(\v29.google.cloud.aiplatform.v1beta1.GenericOperationMetadataR\x0fgenericMetadata\"\x8b\x01\n" +
@@ -4068,19 +4064,19 @@ const file_google_cloud_aiplatform_v1beta1_featurestore_service_proto_rawDesc = 
 	"\x1eCreateFeatureOperationMetadata\x12d\n" +
 	"\x10generic_metadata\x18\x01 \x01(\v29.google.cloud.aiplatform.v1beta1.GenericOperationMetadataR\x0fgenericMetadata\"\x8c\x01\n" +
 	"$BatchCreateFeaturesOperationMetadata\x12d\n" +
-	"\x10generic_metadata\x18\x01 \x01(\v29.google.cloud.aiplatform.v1beta1.GenericOperationMetadataR\x0fgenericMetadata\"\xf6\x05\n" +
+	"\x10generic_metadata\x18\x01 \x01(\v29.google.cloud.aiplatform.v1beta1.GenericOperationMetadataR\x0fgenericMetadata\"\xfa\x05\n" +
 	"\x1aDeleteFeatureValuesRequest\x12o\n" +
 	"\rselect_entity\x18\x02 \x01(\v2H.google.cloud.aiplatform.v1beta1.DeleteFeatureValuesRequest.SelectEntityH\x00R\fselectEntity\x12\x99\x01\n" +
-	"\x1dselect_time_range_and_feature\x18\x03 \x01(\v2U.google.cloud.aiplatform.v1beta1.DeleteFeatureValuesRequest.SelectTimeRangeAndFeatureH\x00R\x19selectTimeRangeAndFeature\x12M\n" +
-	"\ventity_type\x18\x01 \x01(\tB,\xe0A\x02\xfaA&\n" +
+	"\x1dselect_time_range_and_feature\x18\x03 \x01(\v2U.google.cloud.aiplatform.v1beta1.DeleteFeatureValuesRequest.SelectTimeRangeAndFeatureH\x00R\x19selectTimeRangeAndFeature\x12N\n" +
+	"\ventity_type\x18\x01 \x01(\tB-\xe2A\x01\x02\xfaA&\n" +
 	"$aiplatform.googleapis.com/EntityTypeR\n" +
-	"entityType\x1at\n" +
-	"\fSelectEntity\x12d\n" +
-	"\x12entity_id_selector\x18\x01 \x01(\v21.google.cloud.aiplatform.v1beta1.EntityIdSelectorB\x03\xe0A\x02R\x10entityIdSelector\x1a\xf5\x01\n" +
-	"\x19SelectTimeRangeAndFeature\x129\n" +
+	"entityType\x1au\n" +
+	"\fSelectEntity\x12e\n" +
+	"\x12entity_id_selector\x18\x01 \x01(\v21.google.cloud.aiplatform.v1beta1.EntityIdSelectorB\x04\xe2A\x01\x02R\x10entityIdSelector\x1a\xf7\x01\n" +
+	"\x19SelectTimeRangeAndFeature\x12:\n" +
 	"\n" +
-	"time_range\x18\x01 \x01(\v2\x15.google.type.IntervalB\x03\xe0A\x02R\ttimeRange\x12`\n" +
-	"\x10feature_selector\x18\x02 \x01(\v20.google.cloud.aiplatform.v1beta1.FeatureSelectorB\x03\xe0A\x02R\x0ffeatureSelector\x12;\n" +
+	"time_range\x18\x01 \x01(\v2\x15.google.type.IntervalB\x04\xe2A\x01\x02R\ttimeRange\x12a\n" +
+	"\x10feature_selector\x18\x02 \x01(\v20.google.cloud.aiplatform.v1beta1.FeatureSelectorB\x04\xe2A\x01\x02R\x0ffeatureSelector\x12;\n" +
 	"\x1askip_online_storage_delete\x18\x03 \x01(\bR\x17skipOnlineStorageDeleteB\x0e\n" +
 	"\fDeleteOption\"\xeb\x05\n" +
 	"\x1bDeleteFeatureValuesResponse\x12p\n" +

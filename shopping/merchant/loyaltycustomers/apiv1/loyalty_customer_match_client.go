@@ -362,11 +362,11 @@ func NewLoyaltyCustomerMatchRESTClient(ctx context.Context, opts ...option.Clien
 		return nil, err
 	}
 
-	callOpts := defaultLoyaltyCustomerMatchRESTCallOptions()
+	client := LoyaltyCustomerMatchClient{CallOptions: defaultLoyaltyCustomerMatchRESTCallOptions()}
 	c := &loyaltyCustomerMatchRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -383,7 +383,7 @@ func NewLoyaltyCustomerMatchRESTClient(ctx context.Context, opts ...option.Clien
 			}),
 		)
 
-		callOpts.ManageLoyaltyCustomerMatch = append(callOpts.ManageLoyaltyCustomerMatch, gax.WithClientMetrics(metrics))
+		client.CallOptions.ManageLoyaltyCustomerMatch = append(client.CallOptions.ManageLoyaltyCustomerMatch, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -396,7 +396,7 @@ func NewLoyaltyCustomerMatchRESTClient(ctx context.Context, opts ...option.Clien
 			}),
 		)
 
-		callOpts.ManageLoyaltyCustomerMatch = append(callOpts.ManageLoyaltyCustomerMatch, gax.WithClientTracing(tracing))
+		client.CallOptions.ManageLoyaltyCustomerMatch = append(client.CallOptions.ManageLoyaltyCustomerMatch, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -410,10 +410,11 @@ func NewLoyaltyCustomerMatchRESTClient(ctx context.Context, opts ...option.Clien
 			}),
 		)
 
-		callOpts.ManageLoyaltyCustomerMatch = append(callOpts.ManageLoyaltyCustomerMatch, gax.WithClientLogging(logging))
+		client.CallOptions.ManageLoyaltyCustomerMatch = append(client.CallOptions.ManageLoyaltyCustomerMatch, gax.WithClientLogging(logging))
 	}
 
-	return &LoyaltyCustomerMatchClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultLoyaltyCustomerMatchRESTClientOptions() []option.ClientOption {

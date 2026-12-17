@@ -547,11 +547,11 @@ type ModelMonitoringObjectiveSpec_DataDriftSpec struct {
 	// in the monitoring schema will be used.
 	Features []string `protobuf:"bytes,1,rep,name=features,proto3" json:"features,omitempty"`
 	// Supported metrics type:
-	//   - l_infinity
-	//   - jensen_shannon_divergence
+	//  * l_infinity
+	//  * jensen_shannon_divergence
 	CategoricalMetricType string `protobuf:"bytes,2,opt,name=categorical_metric_type,json=categoricalMetricType,proto3" json:"categorical_metric_type,omitempty"`
 	// Supported metrics type:
-	//   - jensen_shannon_divergence
+	//  * jensen_shannon_divergence
 	NumericMetricType string `protobuf:"bytes,3,opt,name=numeric_metric_type,json=numericMetricType,proto3" json:"numeric_metric_type,omitempty"`
 	// Default alert condition for all the categorical features.
 	DefaultCategoricalAlertCondition *ModelMonitoringAlertCondition `protobuf:"bytes,4,opt,name=default_categorical_alert_condition,json=defaultCategoricalAlertCondition,proto3" json:"default_categorical_alert_condition,omitempty"`

@@ -332,9 +332,7 @@ func defaultRESTCallOptions() *CallOptions {
 					http.StatusTooManyRequests)
 			}),
 		},
-		ExecuteStreamingSql: []gax.CallOption{
-			gax.WithTimeout(3600000 * time.Millisecond),
-		},
+		ExecuteStreamingSql: []gax.CallOption{},
 		ExecuteBatchDml: []gax.CallOption{
 			gax.WithTimeout(30000 * time.Millisecond),
 			gax.WithRetry(func() gax.Retryer {
@@ -359,9 +357,7 @@ func defaultRESTCallOptions() *CallOptions {
 					http.StatusTooManyRequests)
 			}),
 		},
-		StreamingRead: []gax.CallOption{
-			gax.WithTimeout(3600000 * time.Millisecond),
-		},
+		StreamingRead: []gax.CallOption{},
 		BeginTransaction: []gax.CallOption{
 			gax.WithTimeout(30000 * time.Millisecond),
 			gax.WithRetry(func() gax.Retryer {
@@ -422,9 +418,7 @@ func defaultRESTCallOptions() *CallOptions {
 					http.StatusTooManyRequests)
 			}),
 		},
-		BatchWrite: []gax.CallOption{
-			gax.WithTimeout(3600000 * time.Millisecond),
-		},
+		BatchWrite:       []gax.CallOption{},
 		FetchCacheUpdate: []gax.CallOption{},
 	}
 }
@@ -951,11 +945,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -972,23 +966,23 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.CreateSession = append(callOpts.CreateSession, gax.WithClientMetrics(metrics))
-		callOpts.BatchCreateSessions = append(callOpts.BatchCreateSessions, gax.WithClientMetrics(metrics))
-		callOpts.GetSession = append(callOpts.GetSession, gax.WithClientMetrics(metrics))
-		callOpts.ListSessions = append(callOpts.ListSessions, gax.WithClientMetrics(metrics))
-		callOpts.DeleteSession = append(callOpts.DeleteSession, gax.WithClientMetrics(metrics))
-		callOpts.ExecuteSql = append(callOpts.ExecuteSql, gax.WithClientMetrics(metrics))
-		callOpts.ExecuteStreamingSql = append(callOpts.ExecuteStreamingSql, gax.WithClientMetrics(metrics))
-		callOpts.ExecuteBatchDml = append(callOpts.ExecuteBatchDml, gax.WithClientMetrics(metrics))
-		callOpts.Read = append(callOpts.Read, gax.WithClientMetrics(metrics))
-		callOpts.StreamingRead = append(callOpts.StreamingRead, gax.WithClientMetrics(metrics))
-		callOpts.BeginTransaction = append(callOpts.BeginTransaction, gax.WithClientMetrics(metrics))
-		callOpts.Commit = append(callOpts.Commit, gax.WithClientMetrics(metrics))
-		callOpts.Rollback = append(callOpts.Rollback, gax.WithClientMetrics(metrics))
-		callOpts.PartitionQuery = append(callOpts.PartitionQuery, gax.WithClientMetrics(metrics))
-		callOpts.PartitionRead = append(callOpts.PartitionRead, gax.WithClientMetrics(metrics))
-		callOpts.BatchWrite = append(callOpts.BatchWrite, gax.WithClientMetrics(metrics))
-		callOpts.FetchCacheUpdate = append(callOpts.FetchCacheUpdate, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateSession = append(client.CallOptions.CreateSession, gax.WithClientMetrics(metrics))
+		client.CallOptions.BatchCreateSessions = append(client.CallOptions.BatchCreateSessions, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetSession = append(client.CallOptions.GetSession, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListSessions = append(client.CallOptions.ListSessions, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteSession = append(client.CallOptions.DeleteSession, gax.WithClientMetrics(metrics))
+		client.CallOptions.ExecuteSql = append(client.CallOptions.ExecuteSql, gax.WithClientMetrics(metrics))
+		client.CallOptions.ExecuteStreamingSql = append(client.CallOptions.ExecuteStreamingSql, gax.WithClientMetrics(metrics))
+		client.CallOptions.ExecuteBatchDml = append(client.CallOptions.ExecuteBatchDml, gax.WithClientMetrics(metrics))
+		client.CallOptions.Read = append(client.CallOptions.Read, gax.WithClientMetrics(metrics))
+		client.CallOptions.StreamingRead = append(client.CallOptions.StreamingRead, gax.WithClientMetrics(metrics))
+		client.CallOptions.BeginTransaction = append(client.CallOptions.BeginTransaction, gax.WithClientMetrics(metrics))
+		client.CallOptions.Commit = append(client.CallOptions.Commit, gax.WithClientMetrics(metrics))
+		client.CallOptions.Rollback = append(client.CallOptions.Rollback, gax.WithClientMetrics(metrics))
+		client.CallOptions.PartitionQuery = append(client.CallOptions.PartitionQuery, gax.WithClientMetrics(metrics))
+		client.CallOptions.PartitionRead = append(client.CallOptions.PartitionRead, gax.WithClientMetrics(metrics))
+		client.CallOptions.BatchWrite = append(client.CallOptions.BatchWrite, gax.WithClientMetrics(metrics))
+		client.CallOptions.FetchCacheUpdate = append(client.CallOptions.FetchCacheUpdate, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -1001,23 +995,23 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.CreateSession = append(callOpts.CreateSession, gax.WithClientTracing(tracing))
-		callOpts.BatchCreateSessions = append(callOpts.BatchCreateSessions, gax.WithClientTracing(tracing))
-		callOpts.GetSession = append(callOpts.GetSession, gax.WithClientTracing(tracing))
-		callOpts.ListSessions = append(callOpts.ListSessions, gax.WithClientTracing(tracing))
-		callOpts.DeleteSession = append(callOpts.DeleteSession, gax.WithClientTracing(tracing))
-		callOpts.ExecuteSql = append(callOpts.ExecuteSql, gax.WithClientTracing(tracing))
-		callOpts.ExecuteStreamingSql = append(callOpts.ExecuteStreamingSql, gax.WithClientTracing(tracing))
-		callOpts.ExecuteBatchDml = append(callOpts.ExecuteBatchDml, gax.WithClientTracing(tracing))
-		callOpts.Read = append(callOpts.Read, gax.WithClientTracing(tracing))
-		callOpts.StreamingRead = append(callOpts.StreamingRead, gax.WithClientTracing(tracing))
-		callOpts.BeginTransaction = append(callOpts.BeginTransaction, gax.WithClientTracing(tracing))
-		callOpts.Commit = append(callOpts.Commit, gax.WithClientTracing(tracing))
-		callOpts.Rollback = append(callOpts.Rollback, gax.WithClientTracing(tracing))
-		callOpts.PartitionQuery = append(callOpts.PartitionQuery, gax.WithClientTracing(tracing))
-		callOpts.PartitionRead = append(callOpts.PartitionRead, gax.WithClientTracing(tracing))
-		callOpts.BatchWrite = append(callOpts.BatchWrite, gax.WithClientTracing(tracing))
-		callOpts.FetchCacheUpdate = append(callOpts.FetchCacheUpdate, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateSession = append(client.CallOptions.CreateSession, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchCreateSessions = append(client.CallOptions.BatchCreateSessions, gax.WithClientTracing(tracing))
+		client.CallOptions.GetSession = append(client.CallOptions.GetSession, gax.WithClientTracing(tracing))
+		client.CallOptions.ListSessions = append(client.CallOptions.ListSessions, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteSession = append(client.CallOptions.DeleteSession, gax.WithClientTracing(tracing))
+		client.CallOptions.ExecuteSql = append(client.CallOptions.ExecuteSql, gax.WithClientTracing(tracing))
+		client.CallOptions.ExecuteStreamingSql = append(client.CallOptions.ExecuteStreamingSql, gax.WithClientTracing(tracing))
+		client.CallOptions.ExecuteBatchDml = append(client.CallOptions.ExecuteBatchDml, gax.WithClientTracing(tracing))
+		client.CallOptions.Read = append(client.CallOptions.Read, gax.WithClientTracing(tracing))
+		client.CallOptions.StreamingRead = append(client.CallOptions.StreamingRead, gax.WithClientTracing(tracing))
+		client.CallOptions.BeginTransaction = append(client.CallOptions.BeginTransaction, gax.WithClientTracing(tracing))
+		client.CallOptions.Commit = append(client.CallOptions.Commit, gax.WithClientTracing(tracing))
+		client.CallOptions.Rollback = append(client.CallOptions.Rollback, gax.WithClientTracing(tracing))
+		client.CallOptions.PartitionQuery = append(client.CallOptions.PartitionQuery, gax.WithClientTracing(tracing))
+		client.CallOptions.PartitionRead = append(client.CallOptions.PartitionRead, gax.WithClientTracing(tracing))
+		client.CallOptions.BatchWrite = append(client.CallOptions.BatchWrite, gax.WithClientTracing(tracing))
+		client.CallOptions.FetchCacheUpdate = append(client.CallOptions.FetchCacheUpdate, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -1031,26 +1025,27 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.CreateSession = append(callOpts.CreateSession, gax.WithClientLogging(logging))
-		callOpts.BatchCreateSessions = append(callOpts.BatchCreateSessions, gax.WithClientLogging(logging))
-		callOpts.GetSession = append(callOpts.GetSession, gax.WithClientLogging(logging))
-		callOpts.ListSessions = append(callOpts.ListSessions, gax.WithClientLogging(logging))
-		callOpts.DeleteSession = append(callOpts.DeleteSession, gax.WithClientLogging(logging))
-		callOpts.ExecuteSql = append(callOpts.ExecuteSql, gax.WithClientLogging(logging))
-		callOpts.ExecuteStreamingSql = append(callOpts.ExecuteStreamingSql, gax.WithClientLogging(logging))
-		callOpts.ExecuteBatchDml = append(callOpts.ExecuteBatchDml, gax.WithClientLogging(logging))
-		callOpts.Read = append(callOpts.Read, gax.WithClientLogging(logging))
-		callOpts.StreamingRead = append(callOpts.StreamingRead, gax.WithClientLogging(logging))
-		callOpts.BeginTransaction = append(callOpts.BeginTransaction, gax.WithClientLogging(logging))
-		callOpts.Commit = append(callOpts.Commit, gax.WithClientLogging(logging))
-		callOpts.Rollback = append(callOpts.Rollback, gax.WithClientLogging(logging))
-		callOpts.PartitionQuery = append(callOpts.PartitionQuery, gax.WithClientLogging(logging))
-		callOpts.PartitionRead = append(callOpts.PartitionRead, gax.WithClientLogging(logging))
-		callOpts.BatchWrite = append(callOpts.BatchWrite, gax.WithClientLogging(logging))
-		callOpts.FetchCacheUpdate = append(callOpts.FetchCacheUpdate, gax.WithClientLogging(logging))
+		client.CallOptions.CreateSession = append(client.CallOptions.CreateSession, gax.WithClientLogging(logging))
+		client.CallOptions.BatchCreateSessions = append(client.CallOptions.BatchCreateSessions, gax.WithClientLogging(logging))
+		client.CallOptions.GetSession = append(client.CallOptions.GetSession, gax.WithClientLogging(logging))
+		client.CallOptions.ListSessions = append(client.CallOptions.ListSessions, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteSession = append(client.CallOptions.DeleteSession, gax.WithClientLogging(logging))
+		client.CallOptions.ExecuteSql = append(client.CallOptions.ExecuteSql, gax.WithClientLogging(logging))
+		client.CallOptions.ExecuteStreamingSql = append(client.CallOptions.ExecuteStreamingSql, gax.WithClientLogging(logging))
+		client.CallOptions.ExecuteBatchDml = append(client.CallOptions.ExecuteBatchDml, gax.WithClientLogging(logging))
+		client.CallOptions.Read = append(client.CallOptions.Read, gax.WithClientLogging(logging))
+		client.CallOptions.StreamingRead = append(client.CallOptions.StreamingRead, gax.WithClientLogging(logging))
+		client.CallOptions.BeginTransaction = append(client.CallOptions.BeginTransaction, gax.WithClientLogging(logging))
+		client.CallOptions.Commit = append(client.CallOptions.Commit, gax.WithClientLogging(logging))
+		client.CallOptions.Rollback = append(client.CallOptions.Rollback, gax.WithClientLogging(logging))
+		client.CallOptions.PartitionQuery = append(client.CallOptions.PartitionQuery, gax.WithClientLogging(logging))
+		client.CallOptions.PartitionRead = append(client.CallOptions.PartitionRead, gax.WithClientLogging(logging))
+		client.CallOptions.BatchWrite = append(client.CallOptions.BatchWrite, gax.WithClientLogging(logging))
+		client.CallOptions.FetchCacheUpdate = append(client.CallOptions.FetchCacheUpdate, gax.WithClientLogging(logging))
 	}
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRESTClientOptions() []option.ClientOption {
@@ -1689,6 +1684,11 @@ func (c *restClient) GetSession(ctx context.Context, req *spannerpb.GetSessionRe
 
 // ListSessions lists all sessions in a given database.
 func (c *restClient) ListSessions(ctx context.Context, req *spannerpb.ListSessionsRequest, opts ...gax.CallOption) *SessionIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.spanner.v1.Spanner/ListSessions")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{database=projects/*/instances/*/databases/*}/sessions")
+	}
+	opts = append((*c.CallOptions).ListSessions[0:len((*c.CallOptions).ListSessions):len((*c.CallOptions).ListSessions)], opts...)
 	it := &SessionIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1728,7 +1728,10 @@ func (c *restClient) ListSessions(ctx context.Context, req *spannerpb.ListSessio
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "database", url.QueryEscape(req.GetDatabase()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1738,6 +1741,7 @@ func (c *restClient) ListSessions(ctx context.Context, req *spannerpb.ListSessio
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListSessions")
@@ -1803,6 +1807,7 @@ func (c *restClient) DeleteSession(ctx context.Context, req *spannerpb.DeleteSes
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.spanner.v1.Spanner/DeleteSession")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/instances/*/databases/*/sessions/*}")
 	}
+	opts = append((*c.CallOptions).DeleteSession[0:len((*c.CallOptions).DeleteSession):len((*c.CallOptions).DeleteSession)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1940,6 +1945,7 @@ func (c *restClient) ExecuteStreamingSql(ctx context.Context, req *spannerpb.Exe
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.spanner.v1.Spanner/ExecuteStreamingSql")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{session=projects/*/instances/*/databases/*/sessions/*}:executeStreamingSql")
 	}
+	opts = append((*c.CallOptions).ExecuteStreamingSql[0:len((*c.CallOptions).ExecuteStreamingSql):len((*c.CallOptions).ExecuteStreamingSql)], opts...)
 	var streamClient *executeStreamingSqlRESTStreamClient
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
@@ -2209,6 +2215,7 @@ func (c *restClient) StreamingRead(ctx context.Context, req *spannerpb.ReadReque
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.spanner.v1.Spanner/StreamingRead")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{session=projects/*/instances/*/databases/*/sessions/*}:streamingRead")
 	}
+	opts = append((*c.CallOptions).StreamingRead[0:len((*c.CallOptions).StreamingRead):len((*c.CallOptions).StreamingRead)], opts...)
 	var streamClient *streamingReadRESTStreamClient
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
@@ -2475,6 +2482,7 @@ func (c *restClient) Rollback(ctx context.Context, req *spannerpb.RollbackReques
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.spanner.v1.Spanner/Rollback")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{session=projects/*/instances/*/databases/*/sessions/*}:rollback")
 	}
+	opts = append((*c.CallOptions).Rollback[0:len((*c.CallOptions).Rollback):len((*c.CallOptions).Rollback)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -2693,6 +2701,7 @@ func (c *restClient) BatchWrite(ctx context.Context, req *spannerpb.BatchWriteRe
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.spanner.v1.Spanner/BatchWrite")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{session=projects/*/instances/*/databases/*/sessions/*}:batchWrite")
 	}
+	opts = append((*c.CallOptions).BatchWrite[0:len((*c.CallOptions).BatchWrite):len((*c.CallOptions).BatchWrite)], opts...)
 	var streamClient *batchWriteRESTStreamClient
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
@@ -2812,6 +2821,7 @@ func (c *restClient) FetchCacheUpdate(ctx context.Context, req *spannerpb.FetchC
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.spanner.v1.Spanner/FetchCacheUpdate")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{database=projects/*/instances/*/databases/*}:cacheUpdate")
 	}
+	opts = append((*c.CallOptions).FetchCacheUpdate[0:len((*c.CallOptions).FetchCacheUpdate):len((*c.CallOptions).FetchCacheUpdate)], opts...)
 	var streamClient *fetchCacheUpdateRESTStreamClient
 	e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {

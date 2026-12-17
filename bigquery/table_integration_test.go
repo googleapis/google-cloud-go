@@ -488,7 +488,7 @@ func TestIntegration_TableIAM(t *testing.T) {
 		t.Fatalf("IAM().Policy: %v", err)
 	}
 	wantedRole := iam.RoleName("roles/bigquery.dataViewer")
-	wantedMember := "allAuthenticatedUsers"
+	wantedMember := "serviceAccount:iam-testing-sa@dulcet-port-762.iam.gserviceaccount.com"
 	policy.Add(wantedMember, wantedRole)
 	if err := table.IAM().SetPolicy(ctx, policy); err != nil {
 		t.Fatalf("IAM().SetPolicy: %v", err)

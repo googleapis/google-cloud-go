@@ -901,10 +901,11 @@ type ExtractExpr struct {
 func (ExtractExpr) isBoolExpr() {} // possibly bool
 func (ExtractExpr) isExpr()     {}
 
+// AtTimeZoneExpr represents an expression followed by AT TIME ZONE.
 type AtTimeZoneExpr struct {
 	Expr Expr
 	Type Type
-	Zone string
+	Zone string // time zone name without quotes, such as America/Los_Angeles
 }
 
 func (AtTimeZoneExpr) isBoolExpr() {} // possibly bool

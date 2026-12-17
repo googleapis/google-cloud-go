@@ -575,11 +575,11 @@ func NewDataPolicyRESTClient(ctx context.Context, opts ...option.ClientOption) (
 		return nil, err
 	}
 
-	callOpts := defaultDataPolicyRESTCallOptions()
+	client := DataPolicyClient{CallOptions: defaultDataPolicyRESTCallOptions()}
 	c := &dataPolicyRESTClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -596,15 +596,15 @@ func NewDataPolicyRESTClient(ctx context.Context, opts ...option.ClientOption) (
 			}),
 		)
 
-		callOpts.CreateDataPolicy = append(callOpts.CreateDataPolicy, gax.WithClientMetrics(metrics))
-		callOpts.UpdateDataPolicy = append(callOpts.UpdateDataPolicy, gax.WithClientMetrics(metrics))
-		callOpts.RenameDataPolicy = append(callOpts.RenameDataPolicy, gax.WithClientMetrics(metrics))
-		callOpts.DeleteDataPolicy = append(callOpts.DeleteDataPolicy, gax.WithClientMetrics(metrics))
-		callOpts.GetDataPolicy = append(callOpts.GetDataPolicy, gax.WithClientMetrics(metrics))
-		callOpts.ListDataPolicies = append(callOpts.ListDataPolicies, gax.WithClientMetrics(metrics))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientMetrics(metrics))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateDataPolicy = append(client.CallOptions.CreateDataPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.UpdateDataPolicy = append(client.CallOptions.UpdateDataPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.RenameDataPolicy = append(client.CallOptions.RenameDataPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteDataPolicy = append(client.CallOptions.DeleteDataPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetDataPolicy = append(client.CallOptions.GetDataPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListDataPolicies = append(client.CallOptions.ListDataPolicies, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientMetrics(metrics))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -617,15 +617,15 @@ func NewDataPolicyRESTClient(ctx context.Context, opts ...option.ClientOption) (
 			}),
 		)
 
-		callOpts.CreateDataPolicy = append(callOpts.CreateDataPolicy, gax.WithClientTracing(tracing))
-		callOpts.UpdateDataPolicy = append(callOpts.UpdateDataPolicy, gax.WithClientTracing(tracing))
-		callOpts.RenameDataPolicy = append(callOpts.RenameDataPolicy, gax.WithClientTracing(tracing))
-		callOpts.DeleteDataPolicy = append(callOpts.DeleteDataPolicy, gax.WithClientTracing(tracing))
-		callOpts.GetDataPolicy = append(callOpts.GetDataPolicy, gax.WithClientTracing(tracing))
-		callOpts.ListDataPolicies = append(callOpts.ListDataPolicies, gax.WithClientTracing(tracing))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientTracing(tracing))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateDataPolicy = append(client.CallOptions.CreateDataPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.UpdateDataPolicy = append(client.CallOptions.UpdateDataPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.RenameDataPolicy = append(client.CallOptions.RenameDataPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteDataPolicy = append(client.CallOptions.DeleteDataPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.GetDataPolicy = append(client.CallOptions.GetDataPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.ListDataPolicies = append(client.CallOptions.ListDataPolicies, gax.WithClientTracing(tracing))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientTracing(tracing))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -639,18 +639,19 @@ func NewDataPolicyRESTClient(ctx context.Context, opts ...option.ClientOption) (
 			}),
 		)
 
-		callOpts.CreateDataPolicy = append(callOpts.CreateDataPolicy, gax.WithClientLogging(logging))
-		callOpts.UpdateDataPolicy = append(callOpts.UpdateDataPolicy, gax.WithClientLogging(logging))
-		callOpts.RenameDataPolicy = append(callOpts.RenameDataPolicy, gax.WithClientLogging(logging))
-		callOpts.DeleteDataPolicy = append(callOpts.DeleteDataPolicy, gax.WithClientLogging(logging))
-		callOpts.GetDataPolicy = append(callOpts.GetDataPolicy, gax.WithClientLogging(logging))
-		callOpts.ListDataPolicies = append(callOpts.ListDataPolicies, gax.WithClientLogging(logging))
-		callOpts.GetIamPolicy = append(callOpts.GetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.SetIamPolicy = append(callOpts.SetIamPolicy, gax.WithClientLogging(logging))
-		callOpts.TestIamPermissions = append(callOpts.TestIamPermissions, gax.WithClientLogging(logging))
+		client.CallOptions.CreateDataPolicy = append(client.CallOptions.CreateDataPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.UpdateDataPolicy = append(client.CallOptions.UpdateDataPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.RenameDataPolicy = append(client.CallOptions.RenameDataPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteDataPolicy = append(client.CallOptions.DeleteDataPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.GetDataPolicy = append(client.CallOptions.GetDataPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.ListDataPolicies = append(client.CallOptions.ListDataPolicies, gax.WithClientLogging(logging))
+		client.CallOptions.GetIamPolicy = append(client.CallOptions.GetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.SetIamPolicy = append(client.CallOptions.SetIamPolicy, gax.WithClientLogging(logging))
+		client.CallOptions.TestIamPermissions = append(client.CallOptions.TestIamPermissions, gax.WithClientLogging(logging))
 	}
 
-	return &DataPolicyClient{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultDataPolicyRESTClientOptions() []option.ClientOption {
@@ -1137,6 +1138,7 @@ func (c *dataPolicyRESTClient) DeleteDataPolicy(ctx context.Context, req *datapo
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.datapolicies.v1.DataPolicyService/DeleteDataPolicy")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/dataPolicies/*}")
 	}
+	opts = append((*c.CallOptions).DeleteDataPolicy[0:len((*c.CallOptions).DeleteDataPolicy):len((*c.CallOptions).DeleteDataPolicy)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1214,6 +1216,11 @@ func (c *dataPolicyRESTClient) GetDataPolicy(ctx context.Context, req *datapolic
 
 // ListDataPolicies list all of the data policies in the specified parent project.
 func (c *dataPolicyRESTClient) ListDataPolicies(ctx context.Context, req *datapoliciespb.ListDataPoliciesRequest, opts ...gax.CallOption) *DataPolicyIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.bigquery.datapolicies.v1.DataPolicyService/ListDataPolicies")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/dataPolicies")
+	}
+	opts = append((*c.CallOptions).ListDataPolicies[0:len((*c.CallOptions).ListDataPolicies):len((*c.CallOptions).ListDataPolicies)], opts...)
 	it := &DataPolicyIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1253,7 +1260,10 @@ func (c *dataPolicyRESTClient) ListDataPolicies(ctx context.Context, req *datapo
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1263,6 +1273,7 @@ func (c *dataPolicyRESTClient) ListDataPolicies(ctx context.Context, req *datapo
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListDataPolicies")

@@ -158,11 +158,11 @@ var File_google_cloud_aiplatform_v1beta1_api_auth_proto protoreflect.FileDescrip
 
 const file_google_cloud_aiplatform_v1beta1_api_auth_proto_rawDesc = "" +
 	"\n" +
-	".google/cloud/aiplatform/v1beta1/api_auth.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\"\xf0\x01\n" +
+	".google/cloud/aiplatform/v1beta1/api_auth.proto\x12\x1fgoogle.cloud.aiplatform.v1beta1\x1a\x1fgoogle/api/field_behavior.proto\x1a\x19google/api/resource.proto\"\xf1\x01\n" +
 	"\aApiAuth\x12]\n" +
-	"\x0eapi_key_config\x18\x01 \x01(\v25.google.cloud.aiplatform.v1beta1.ApiAuth.ApiKeyConfigH\x00R\fapiKeyConfig\x1aw\n" +
-	"\fApiKeyConfig\x12g\n" +
-	"\x16api_key_secret_version\x18\x01 \x01(\tB2\xe0A\x02\xfaA,\n" +
+	"\x0eapi_key_config\x18\x01 \x01(\v25.google.cloud.aiplatform.v1beta1.ApiAuth.ApiKeyConfigH\x00R\fapiKeyConfig\x1ax\n" +
+	"\fApiKeyConfig\x12h\n" +
+	"\x16api_key_secret_version\x18\x01 \x01(\tB3\xe2A\x01\x02\xfaA,\n" +
 	"*secretmanager.googleapis.com/SecretVersionR\x13apiKeySecretVersionB\r\n" +
 	"\vauth_configB\xe3\x01\n" +
 	"#com.google.cloud.aiplatform.v1beta1B\fApiAuthProtoP\x01ZCcloud.google.com/go/aiplatform/apiv1beta1/aiplatformpb;aiplatformpb\xaa\x02\x1fGoogle.Cloud.AIPlatform.V1Beta1\xca\x02\x1fGoogle\\Cloud\\AIPlatform\\V1beta1\xea\x02\"Google::Cloud::AIPlatform::V1beta1b\x06proto3"

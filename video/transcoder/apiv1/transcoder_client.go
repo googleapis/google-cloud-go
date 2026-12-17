@@ -486,11 +486,11 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		return nil, err
 	}
 
-	callOpts := defaultRESTCallOptions()
+	client := Client{CallOptions: defaultRESTCallOptions()}
 	c := &restClient{
 		endpoint:    endpoint,
 		httpClient:  httpClient,
-		CallOptions: &callOpts,
+		CallOptions: &client.CallOptions,
 		logger:      internaloption.GetLogger(opts),
 	}
 	c.setGoogleClientInfo()
@@ -507,14 +507,14 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.CreateJob = append(callOpts.CreateJob, gax.WithClientMetrics(metrics))
-		callOpts.ListJobs = append(callOpts.ListJobs, gax.WithClientMetrics(metrics))
-		callOpts.GetJob = append(callOpts.GetJob, gax.WithClientMetrics(metrics))
-		callOpts.DeleteJob = append(callOpts.DeleteJob, gax.WithClientMetrics(metrics))
-		callOpts.CreateJobTemplate = append(callOpts.CreateJobTemplate, gax.WithClientMetrics(metrics))
-		callOpts.ListJobTemplates = append(callOpts.ListJobTemplates, gax.WithClientMetrics(metrics))
-		callOpts.GetJobTemplate = append(callOpts.GetJobTemplate, gax.WithClientMetrics(metrics))
-		callOpts.DeleteJobTemplate = append(callOpts.DeleteJobTemplate, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateJob = append(client.CallOptions.CreateJob, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListJobs = append(client.CallOptions.ListJobs, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetJob = append(client.CallOptions.GetJob, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteJob = append(client.CallOptions.DeleteJob, gax.WithClientMetrics(metrics))
+		client.CallOptions.CreateJobTemplate = append(client.CallOptions.CreateJobTemplate, gax.WithClientMetrics(metrics))
+		client.CallOptions.ListJobTemplates = append(client.CallOptions.ListJobTemplates, gax.WithClientMetrics(metrics))
+		client.CallOptions.GetJobTemplate = append(client.CallOptions.GetJobTemplate, gax.WithClientMetrics(metrics))
+		client.CallOptions.DeleteJobTemplate = append(client.CallOptions.DeleteJobTemplate, gax.WithClientMetrics(metrics))
 	}
 	if gax.IsFeatureEnabled("TRACING") {
 		tracing := gax.NewClientTracing(
@@ -527,14 +527,14 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.CreateJob = append(callOpts.CreateJob, gax.WithClientTracing(tracing))
-		callOpts.ListJobs = append(callOpts.ListJobs, gax.WithClientTracing(tracing))
-		callOpts.GetJob = append(callOpts.GetJob, gax.WithClientTracing(tracing))
-		callOpts.DeleteJob = append(callOpts.DeleteJob, gax.WithClientTracing(tracing))
-		callOpts.CreateJobTemplate = append(callOpts.CreateJobTemplate, gax.WithClientTracing(tracing))
-		callOpts.ListJobTemplates = append(callOpts.ListJobTemplates, gax.WithClientTracing(tracing))
-		callOpts.GetJobTemplate = append(callOpts.GetJobTemplate, gax.WithClientTracing(tracing))
-		callOpts.DeleteJobTemplate = append(callOpts.DeleteJobTemplate, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateJob = append(client.CallOptions.CreateJob, gax.WithClientTracing(tracing))
+		client.CallOptions.ListJobs = append(client.CallOptions.ListJobs, gax.WithClientTracing(tracing))
+		client.CallOptions.GetJob = append(client.CallOptions.GetJob, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteJob = append(client.CallOptions.DeleteJob, gax.WithClientTracing(tracing))
+		client.CallOptions.CreateJobTemplate = append(client.CallOptions.CreateJobTemplate, gax.WithClientTracing(tracing))
+		client.CallOptions.ListJobTemplates = append(client.CallOptions.ListJobTemplates, gax.WithClientTracing(tracing))
+		client.CallOptions.GetJobTemplate = append(client.CallOptions.GetJobTemplate, gax.WithClientTracing(tracing))
+		client.CallOptions.DeleteJobTemplate = append(client.CallOptions.DeleteJobTemplate, gax.WithClientTracing(tracing))
 	}
 	if gax.IsFeatureEnabled("LOGGING") {
 		logging := gax.NewClientLogging(
@@ -548,17 +548,18 @@ func NewRESTClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			}),
 		)
 
-		callOpts.CreateJob = append(callOpts.CreateJob, gax.WithClientLogging(logging))
-		callOpts.ListJobs = append(callOpts.ListJobs, gax.WithClientLogging(logging))
-		callOpts.GetJob = append(callOpts.GetJob, gax.WithClientLogging(logging))
-		callOpts.DeleteJob = append(callOpts.DeleteJob, gax.WithClientLogging(logging))
-		callOpts.CreateJobTemplate = append(callOpts.CreateJobTemplate, gax.WithClientLogging(logging))
-		callOpts.ListJobTemplates = append(callOpts.ListJobTemplates, gax.WithClientLogging(logging))
-		callOpts.GetJobTemplate = append(callOpts.GetJobTemplate, gax.WithClientLogging(logging))
-		callOpts.DeleteJobTemplate = append(callOpts.DeleteJobTemplate, gax.WithClientLogging(logging))
+		client.CallOptions.CreateJob = append(client.CallOptions.CreateJob, gax.WithClientLogging(logging))
+		client.CallOptions.ListJobs = append(client.CallOptions.ListJobs, gax.WithClientLogging(logging))
+		client.CallOptions.GetJob = append(client.CallOptions.GetJob, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteJob = append(client.CallOptions.DeleteJob, gax.WithClientLogging(logging))
+		client.CallOptions.CreateJobTemplate = append(client.CallOptions.CreateJobTemplate, gax.WithClientLogging(logging))
+		client.CallOptions.ListJobTemplates = append(client.CallOptions.ListJobTemplates, gax.WithClientLogging(logging))
+		client.CallOptions.GetJobTemplate = append(client.CallOptions.GetJobTemplate, gax.WithClientLogging(logging))
+		client.CallOptions.DeleteJobTemplate = append(client.CallOptions.DeleteJobTemplate, gax.WithClientLogging(logging))
 	}
 
-	return &Client{internalClient: c, CallOptions: callOpts}, nil
+	client.internalClient = c
+	return &client, nil
 }
 
 func defaultRESTClientOptions() []option.ClientOption {
@@ -882,6 +883,11 @@ func (c *restClient) CreateJob(ctx context.Context, req *transcoderpb.CreateJobR
 
 // ListJobs lists jobs in the specified region.
 func (c *restClient) ListJobs(ctx context.Context, req *transcoderpb.ListJobsRequest, opts ...gax.CallOption) *JobIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.video.transcoder.v1.TranscoderService/ListJobs")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/jobs")
+	}
+	opts = append((*c.CallOptions).ListJobs[0:len((*c.CallOptions).ListJobs):len((*c.CallOptions).ListJobs)], opts...)
 	it := &JobIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -924,7 +930,10 @@ func (c *restClient) ListJobs(ctx context.Context, req *transcoderpb.ListJobsReq
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -934,6 +943,7 @@ func (c *restClient) ListJobs(ctx context.Context, req *transcoderpb.ListJobsReq
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListJobs")
@@ -1059,6 +1069,7 @@ func (c *restClient) DeleteJob(ctx context.Context, req *transcoderpb.DeleteJobR
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.video.transcoder.v1.TranscoderService/DeleteJob")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/jobs/*}")
 	}
+	opts = append((*c.CallOptions).DeleteJob[0:len((*c.CallOptions).DeleteJob):len((*c.CallOptions).DeleteJob)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
@@ -1144,6 +1155,11 @@ func (c *restClient) CreateJobTemplate(ctx context.Context, req *transcoderpb.Cr
 
 // ListJobTemplates lists job templates in the specified region.
 func (c *restClient) ListJobTemplates(ctx context.Context, req *transcoderpb.ListJobTemplatesRequest, opts ...gax.CallOption) *JobTemplateIterator {
+	if gax.IsFeatureEnabled("METRICS") || gax.IsFeatureEnabled("TRACING") || gax.IsFeatureEnabled("LOGGING") {
+		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.video.transcoder.v1.TranscoderService/ListJobTemplates")
+		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{parent=projects/*/locations/*}/jobTemplates")
+	}
+	opts = append((*c.CallOptions).ListJobTemplates[0:len((*c.CallOptions).ListJobTemplates):len((*c.CallOptions).ListJobTemplates)], opts...)
 	it := &JobTemplateIterator{}
 	req = proto.CloneOf(req)
 	unm := protojson.UnmarshalOptions{AllowPartial: true, DiscardUnknown: true}
@@ -1186,7 +1202,10 @@ func (c *restClient) ListJobTemplates(ctx context.Context, req *transcoderpb.Lis
 		baseUrl.RawQuery = params.Encode()
 
 		// Build HTTP headers from client and context metadata.
-		hds := append(c.xGoogHeaders, "Content-Type", "application/json")
+		hds := []string{"x-goog-request-params", fmt.Sprintf("%s=%v", "parent", url.QueryEscape(req.GetParent()))}
+
+		hds = append(c.xGoogHeaders, hds...)
+		hds = append(hds, "Content-Type", "application/json")
 		headers := gax.BuildHeaders(ctx, hds...)
 		e := gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 			if settings.Path != "" {
@@ -1196,6 +1215,7 @@ func (c *restClient) ListJobTemplates(ctx context.Context, req *transcoderpb.Lis
 			if err != nil {
 				return err
 			}
+			httpReq = httpReq.WithContext(ctx)
 			httpReq.Header = headers
 
 			buf, err := executeHTTPRequest(ctx, c.httpClient, httpReq, c.logger, nil, "ListJobTemplates")
@@ -1321,6 +1341,7 @@ func (c *restClient) DeleteJobTemplate(ctx context.Context, req *transcoderpb.De
 		ctx = callctx.WithTelemetryContext(ctx, "rpc_method", "google.cloud.video.transcoder.v1.TranscoderService/DeleteJobTemplate")
 		ctx = callctx.WithTelemetryContext(ctx, "url_template", "/v1/{name=projects/*/locations/*/jobTemplates/*}")
 	}
+	opts = append((*c.CallOptions).DeleteJobTemplate[0:len((*c.CallOptions).DeleteJobTemplate):len((*c.CallOptions).DeleteJobTemplate)], opts...)
 	return gax.Invoke(ctx, func(ctx context.Context, settings gax.CallSettings) error {
 		if settings.Path != "" {
 			baseUrl.Path = settings.Path
