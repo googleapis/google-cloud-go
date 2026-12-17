@@ -25,6 +25,7 @@ import (
 	"cloud.google.com/go/civil"
 	"github.com/apache/arrow-go/v18/arrow"
 	"github.com/apache/arrow-go/v18/arrow/array"
+	"github.com/apache/arrow-go/v18/arrow/decimal256"
 	"github.com/apache/arrow-go/v18/arrow/ipc"
 	"github.com/apache/arrow-go/v18/arrow/memory"
 	"google.golang.org/api/iterator"
@@ -241,15 +242,11 @@ func convertArrowValue(col arrow.Array, i int, ft arrow.DataType, fs *FieldSchem
 	case *arrow.Decimal128Type:
 		dft := ft.(*arrow.Decimal128Type)
 		v := col.(*array.Decimal128).Value(i)
-		rat := new(big.Rat)
-		rat.SetString(v.ToString(dft.Scale))
-		return Value(rat), nil
+		return arrowDecimalToRat(v.BigInt(), dft.Scale), nil
 	case *arrow.Decimal256Type:
 		dft := ft.(*arrow.Decimal256Type)
 		v := col.(*array.Decimal256).Value(i)
-		rat := new(big.Rat)
-		rat.SetString(v.ToString(dft.Scale))
-		return Value(rat), nil
+		return arrowDecimalToRat(v.BigInt(), dft.Scale), nil
 	case *arrow.ListType:
 		arr := col.(*array.List)
 		dft := ft.(*arrow.ListType)
@@ -294,4 +291,14 @@ func convertArrowValue(col arrow.Array, i int, ft arrow.DataType, fs *FieldSchem
 	default:
 		return nil, fmt.Errorf("unknown arrow type: %v", ft)
 	}
+}
+
+// An Arrow decimal is a signed integer times 10^(-scale). The Decimal256
+// powers of ten cover both decimal widths.
+func arrowDecimalToRat(unscaled *big.Int, scale int32) *big.Rat {
+	if scale < 0 {
+		factor := decimal256.GetScaleMultiplier(-int(scale)).BigInt()
+		return new(big.Rat).SetInt(unscaled.Mul(unscaled, factor))
+	}
+	return new(big.Rat).SetFrac(unscaled, decimal256.GetScaleMultiplier(int(scale)).BigInt())
 }
