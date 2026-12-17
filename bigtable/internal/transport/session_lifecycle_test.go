@@ -28,6 +28,7 @@ import (
 	spb "cloud.google.com/go/bigtable/apiv2/bigtablepb"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/metadata"
+	"google.golang.org/grpc/peer"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/durationpb"
@@ -555,6 +556,44 @@ func TestPeerInfoExtracter_EmptyAndBadInputs(t *testing.T) {
 	if s.PeerInfo() != nil {
 		t.Error("PeerInfo should remain nil for undecodable input")
 	}
+}
+
+func TestPeerInfoExtracter_UnknownTransportType(t *testing.T) {
+	raw, err := proto.Marshal(&spb.PeerInfo{
+		ApplicationFrontendSubzone: "us-central1-a",
+		TransportType:              spb.PeerInfo_TRANSPORT_TYPE_UNKNOWN,
+	})
+	if err != nil {
+		t.Fatalf("proto.Marshal: %v", err)
+	}
+	encoded := base64.RawURLEncoding.EncodeToString(raw)
+
+	t.Run("NonALTS_MapsToSessionUnknown", func(t *testing.T) {
+		stream := newFakeStream()
+		s := newTestSession(t, stream, SessionHooks{})
+		s.extractPeerInfo([]string{encoded})
+		got := s.PeerInfo()
+		if got == nil {
+			t.Fatal("PeerInfo nil after extraction")
+		}
+		if got.GetTransportType() != spb.PeerInfo_TRANSPORT_TYPE_SESSION_UNKNOWN {
+			t.Errorf("TransportType = %v, want TRANSPORT_TYPE_SESSION_UNKNOWN", got.GetTransportType())
+		}
+	})
+
+	t.Run("ALTS_PromotesToSessionDirectAccess", func(t *testing.T) {
+		stream := newFakeStream()
+		stream.ctx = peer.NewContext(context.Background(), &peer.Peer{AuthInfo: fakeAltsAuthInfo{}})
+		s := newTestSession(t, stream, SessionHooks{})
+		s.extractPeerInfo([]string{encoded})
+		got := s.PeerInfo()
+		if got == nil {
+			t.Fatal("PeerInfo nil after extraction")
+		}
+		if got.GetTransportType() != spb.PeerInfo_TRANSPORT_TYPE_SESSION_DIRECT_ACCESS {
+			t.Errorf("TransportType = %v, want TRANSPORT_TYPE_SESSION_DIRECT_ACCESS", got.GetTransportType())
+		}
+	})
 }
 
 // --- Start integration -------------------------------------------------------

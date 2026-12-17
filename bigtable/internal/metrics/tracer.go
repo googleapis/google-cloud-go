@@ -527,6 +527,13 @@ func (a *AttemptTracer) SetTransportZone(v string) { a.transportZone = v }
 // SetTransportSubZone stamps the transport_subzone label.
 func (a *AttemptTracer) SetTransportSubZone(v string) { a.transportSubZone = v }
 
+// MarkPeerInfoPresent records that a server-supplied PeerInfo sideband proto
+// arrived on this attempt. Session-path callers invoke this when
+// InvokeResult.PeerInfo is non-nil so connectivity_error_count distinguishes
+// server PeerInfo from the client-synthesized "session_unknown" fallback
+// stamped on pre-session failures.
+func (a *AttemptTracer) MarkPeerInfoPresent() { a.peerInfoExtracted = true }
+
 // StartTime returns when the attempt started — session-path callers
 // need it to compute (result.SentAt - startTime) for
 // clientBlockingLatency stamping.
@@ -929,18 +936,19 @@ func (mt *Tracer) RecordAttemptCompletion(err error) {
 	// Determine if connection error should be incremented.
 	// A true connectivity error occurs only when we receive NO
 	// server-side signals from ANY of the three sources:
-	// 1. PeerInfo (transportType non-empty) — session-path signal;
-	//    populated by stampAttempt from Session.peerInfo. Presence
-	//    means the OpenSessionResponse arrived, so we definitively
-	//    reached a server. Session-path serverLatency is 0 by design
-	//    (see CLIENT_SIDE_METRICS_SPEC.md #2) so without this prong
-	//    every session attempt would misclassify as a connectivity
-	//    error.
+	// 1. PeerInfo (peerInfoExtracted) — set when a server-supplied
+	//    PeerInfo proto arrived (via extractPeerInfo on classic
+	//    paths or MarkPeerInfoPresent from stampAttempt when
+	//    InvokeResult.PeerInfo != nil). Presence means we reached a
+	//    server even when TransportType is UNKNOWN/SESSION_UNKNOWN,
+	//    while the client-synthesized pre-session "session_unknown"
+	//    fallback leaves peerInfoExtracted false so pre-session
+	//    failures still count as connectivity errors.
 	// 2. Server latency (from server-timing header) — classic unary
 	//    signal; absent in DirectPath and always 0 on session path.
 	// 3. Location (from x-goog-ext header) — both paths.
 	// Any one of the three = we reached a server; NOT a connectivity error.
-	hasPeerInfo := mt.currOp.currAttempt.transportType != ""
+	hasPeerInfo := mt.currOp.currAttempt.peerInfoExtracted
 	isServerLatencyEffectivelyEmpty := mt.currOp.currAttempt.serverLatencyErr != nil || mt.currOp.currAttempt.serverLatency == 0
 	isLocationEmpty := mt.currOp.currAttempt.clusterID == defaultCluster
 	if !hasPeerInfo && isServerLatencyEffectivelyEmpty && isLocationEmpty {
