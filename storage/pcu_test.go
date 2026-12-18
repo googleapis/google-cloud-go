@@ -74,6 +74,7 @@ func TestNewPartName(t *testing.T) {
 func TestParallelUploadConfig_defaults(t *testing.T) {
 	// Calculate the expected dynamic worker count based on the machine's CPU
 	expectedWorkers := min(baseWorkers+(runtime.NumCPU()/2), maxWorkers)
+	customPool := &fakePool{Name: "custom"}
 
 	tests := []struct {
 		name string
@@ -93,10 +94,12 @@ func TestParallelUploadConfig_defaults(t *testing.T) {
 			in: &ParallelUploadConfig{
 				PartSize:       10 * 1024 * 1024, // 10 MiB
 				MaxConcurrency: 10,
+				BufferPool:     customPool,
 			},
 			want: &ParallelUploadConfig{
 				PartSize:       10 * 1024 * 1024,
 				MaxConcurrency: 10,
+				BufferPool:     customPool,
 			},
 		},
 		{
