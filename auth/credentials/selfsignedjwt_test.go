@@ -220,7 +220,7 @@ func setupFakeKey() (*rsa.PrivateKey, []byte, error) {
 	return pk, bytes.Replace(jwtJSONKey, []byte(`"super secret key"`), enc, 1), nil
 }
 
-func TestHandleServiceAccount_SelfSignedRABWrapper(t *testing.T) {
+func TestDetectDefault_SelfSignedRABWrapper(t *testing.T) {
 	_, jsonKey, err := setupFakeKey()
 	if err != nil {
 		t.Fatal(err)
@@ -277,7 +277,7 @@ func TestHandleServiceAccount_SelfSignedRABWrapper(t *testing.T) {
 			if tt.fileUniverseDomain != "" {
 				key = withUniverseDomain(t, jsonKey, tt.fileUniverseDomain)
 			}
-			tp, err := DetectDefault(&DetectOptions{
+			creds, err := DetectDefault(&DetectOptions{
 				CredentialsJSON:  key,
 				Audience:         "audience",
 				UseSelfSignedJWT: true,
@@ -286,7 +286,7 @@ func TestHandleServiceAccount_SelfSignedRABWrapper(t *testing.T) {
 			if err != nil {
 				t.Fatalf("DetectDefault(): %v", err)
 			}
-			tok, err := tp.Token(context.Background())
+			tok, err := creds.Token(context.Background())
 			if err != nil {
 				t.Fatalf("Token(): %v", err)
 			}
@@ -296,7 +296,7 @@ func TestHandleServiceAccount_SelfSignedRABWrapper(t *testing.T) {
 					t.Fatalf("tok.Metadata[%q] is missing, want RAB wrapper", regionalaccessboundary.ProviderKey)
 				}
 				if _, ok := rawWrapper.(*regionalaccessboundary.DataProvider); !ok {
-					t.Errorf("Metadata[%q] = %T, want *regionalaccessboundary.DataProvider", regionalaccessboundary.ProviderKey, rawWrapper)
+					t.Errorf("tok.Metadata[%q] = %T, want *regionalaccessboundary.DataProvider", regionalaccessboundary.ProviderKey, rawWrapper)
 				}
 			} else if exists {
 				t.Errorf("tok.Metadata[%q] is present, want absent", regionalaccessboundary.ProviderKey)
@@ -321,7 +321,7 @@ func withUniverseDomain(t *testing.T, key []byte, ud string) []byte {
 	return b
 }
 
-func TestHandleServiceAccount_NonGDUDoesNotMutateDetectOptions(t *testing.T) {
+func TestDetectDefault_NonGDUDoesNotMutateDetectOptions(t *testing.T) {
 	privateKey, jsonKey, err := setupFakeKey()
 	if err != nil {
 		t.Fatal(err)
