@@ -22,6 +22,7 @@ import (
 	"os"
 	"regexp"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"time"
 
@@ -38,6 +39,9 @@ import (
 	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/status"
 )
+
+// ErrTransportClosed is returned when an operation is attempted on a nil, uninitialized, or closed Transport.
+var ErrTransportClosed = status.Error(codes.FailedPrecondition, "sharedcore.Transport is closed or uninitialized")
 
 var (
 	sharedCoreClientIDCounter atomic.Uint32
@@ -324,6 +328,9 @@ func (c *dcpResolvingChannelClient) ExecuteStreamingSql(ctx context.Context, req
 // or DynamicChannelPool) and per-channel GAPIC clients for the shared native core.
 type Transport struct {
 	closed         atomic.Bool
+	closeOnce      sync.Once
+	closeCtx       context.Context
+	closeCancel    context.CancelFunc
 	pool           gtransport.ConnPool
 	dcp            *transport.DynamicChannelPool[managedChannelClient]
 	fallbackClient ChannelClient
@@ -562,7 +569,7 @@ func (t *Transport) initFixedPool(
 // via ClientConfig.LogFunc and are ignored, while calls on a nil, closed, or fixed transport
 // and duplicate calls with the already-recorded session ID are silently ignored.
 func (t *Transport) UpdateDCPPrimeSession(sessionStr string) {
-	if t == nil || t.closed.Load() || t.dcp == nil || t.dcp.IsFixed() {
+	if t.isClosed() || t.dcp == nil || t.dcp.IsFixed() {
 		return
 	}
 	if sessionStr != "" && t.dcp.PrimeSessionID() == sessionStr {
@@ -581,12 +588,15 @@ func (t *Transport) UpdateDCPPrimeSession(sessionStr string) {
 //   - On a fixed pool, it uses lock-free round-robin across pre-initialized channel clients.
 //   - On a DirectPath fallback pool, it returns the shared fallback channel client.
 func (t *Transport) PickClient(ctx context.Context) (ChannelClient, error) {
-	if t == nil || t.closed.Load() || t.pool == nil {
-		return nil, status.Error(codes.FailedPrecondition, "sharedcore.Transport is closed or uninitialized")
+	if t.isClosed() || t.pool == nil {
+		return nil, ErrTransportClosed
 	}
 	if t.dcp != nil {
 		entry, err := t.dcp.Pick(ctx)
 		if err != nil {
+			if t.isClosed() {
+				return nil, ErrTransportClosed
+			}
 			return nil, err
 		}
 		if t.dcp.IsFixed() {
@@ -597,7 +607,7 @@ func (t *Transport) PickClient(ctx context.Context) (ChannelClient, error) {
 	if t.fallbackClient != nil {
 		return t.fallbackClient, nil
 	}
-	return nil, status.Error(codes.FailedPrecondition, "sharedcore.Transport is closed or uninitialized")
+	return nil, ErrTransportClosed
 }
 
 // Close shuts down the underlying connection pool and any background DCP workers.
@@ -605,8 +615,24 @@ func (t *Transport) Close() error {
 	if t == nil || !t.closed.CompareAndSwap(false, true) {
 		return nil
 	}
+	t.closedContext()
+	t.closeCancel()
 	if t.pool != nil {
 		return t.pool.Close()
 	}
 	return nil
+}
+
+func (t *Transport) isClosed() bool { return t == nil || t.closed.Load() }
+
+// closedContext returns a context that is canceled when Close is called.
+// Safe on zero-value Transports constructed by unit tests.
+func (t *Transport) closedContext() context.Context {
+	t.closeOnce.Do(func() {
+		t.closeCtx, t.closeCancel = context.WithCancel(context.Background())
+		if t.closed.Load() {
+			t.closeCancel()
+		}
+	})
+	return t.closeCtx
 }
