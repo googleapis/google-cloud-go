@@ -620,21 +620,23 @@ func initMetrics(ctx context.Context, projectID, api string, config *storageConf
 	if config.meterProvider != nil {
 		meter = config.meterProvider.Meter(storageMeterScope)
 		if config.gcmExportOK {
-			res, resolvedProject, err := buildMetricsResource(ctx, projectID, api, true, ropts...)
+			res, resolvedProject, err := buildMetricsResource(ctx, projectID, api, false, ropts...)
 			if err != nil {
-				log.Printf("storage: warning: failed to enable Cloud Monitoring metrics exporter: %v", err)
-			} else if gcmReader, err := newGCMReader(ctx, resolvedProject, time.Minute, config.monitoringOpts); err != nil {
-				log.Printf("storage: warning: failed to enable Cloud Monitoring metrics exporter: %v", err)
-			} else {
-				ownedProvider = sdkmetric.NewMeterProvider(
-					sdkmetric.WithReader(gcmReader),
-					sdkmetric.WithResource(res),
-					sdkmetric.WithExemplarFilter(exemplar.TraceBasedFilter),
-					sdkmetric.WithView(storageMetricViews()...),
-				)
-				meter = &dualMeter{
-					primary:   meter,
-					secondary: ownedProvider.Meter(storageMeterScope),
+				logGCMExporterWarning(err)
+			} else if resolvedProject != "" {
+				if gcmReader, err := newGCMReader(ctx, resolvedProject, time.Minute, config.monitoringOpts); err != nil {
+					logGCMExporterWarning(err)
+				} else {
+					ownedProvider = sdkmetric.NewMeterProvider(
+						sdkmetric.WithReader(gcmReader),
+						sdkmetric.WithResource(res),
+						sdkmetric.WithExemplarFilter(exemplar.TraceBasedFilter),
+						sdkmetric.WithView(storageMetricViews()...),
+					)
+					meter = &dualMeter{
+						primary:   meter,
+						secondary: ownedProvider.Meter(storageMeterScope),
+					}
 				}
 			}
 		}
@@ -651,16 +653,16 @@ func initMetrics(ctx context.Context, projectID, api string, config *storageConf
 
 		var providerOpts []sdkmetric.Option
 		if hasCustomExporter {
-			providerOpts = append(providerOpts, sdkmetric.WithReader(
-				sdkmetric.NewPeriodicReader(*config.metricExporter, sdkmetric.WithInterval(interval)),
-			))
 			if config.gcmExportOK && resolvedProject != "" {
 				if gcmReader, gcmErr := newGCMReader(ctx, resolvedProject, interval, config.monitoringOpts); gcmErr == nil {
 					providerOpts = append(providerOpts, sdkmetric.WithReader(gcmReader))
 				} else {
-					log.Printf("storage: warning: failed to enable Cloud Monitoring metrics exporter: %v", gcmErr)
+					logGCMExporterWarning(gcmErr)
 				}
 			}
+			providerOpts = append(providerOpts, sdkmetric.WithReader(
+				sdkmetric.NewPeriodicReader(*config.metricExporter, sdkmetric.WithInterval(interval)),
+			))
 		} else {
 			gcmReader, err := newGCMReader(ctx, resolvedProject, interval, config.monitoringOpts)
 			if err != nil {

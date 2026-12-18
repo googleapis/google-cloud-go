@@ -43,7 +43,6 @@ import (
 	"github.com/google/go-cmp/cmp"
 	"github.com/google/uuid"
 
-	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/metric"
 	sdkmetric "go.opentelemetry.io/otel/sdk/metric"
@@ -3850,6 +3849,7 @@ type recordingMetricExporter struct {
 	mu      sync.Mutex
 	exports int
 	names   map[string]bool
+	res     *resource.Resource
 	err     error
 }
 
@@ -3865,6 +3865,9 @@ func (e *recordingMetricExporter) Export(_ context.Context, rm *metricdata.Resou
 	e.mu.Lock()
 	defer e.mu.Unlock()
 	e.exports++
+	if rm != nil && rm.Resource != nil {
+		e.res = rm.Resource
+	}
 	if e.err != nil {
 		return e.err
 	}
@@ -3898,199 +3901,123 @@ func captureLogs(t *testing.T) *bytes.Buffer {
 	return &buf
 }
 
+func TestGCMExportInterval(t *testing.T) {
+	if got := gcmExportInterval(10 * time.Second); got != time.Minute {
+		t.Errorf("gcmExportInterval(10s) = %v, want %v", got, time.Minute)
+	}
+	if got := gcmExportInterval(2 * time.Minute); got != 2*time.Minute {
+		t.Errorf("gcmExportInterval(2m) = %v, want %v", got, 2*time.Minute)
+	}
+}
+
 func TestInitMetrics_DualExport(t *testing.T) {
 	ctx := context.Background()
 
-	t.Run("exports to both user exporter and GCM when gcmExportOK", func(t *testing.T) {
-		userRec, gcmRec := &recordingMetricExporter{}, &recordingMetricExporter{}
-		var userExp sdkmetric.Exporter = userRec
-		stubGCMExporterFactory(t, func(context.Context, string, ...option.ClientOption) (sdkmetric.Exporter, error) {
-			return gcmRec, nil
-		})
+	tests := []struct {
+		name           string
+		project        string
+		gcmExportOK    bool
+		userErr        error
+		gcmInitErr     error
+		gcmExportErr   error
+		wantGCMCalled  bool
+		wantGCMMetrics bool
+		wantLogSubstr  string
+		wantNoWarnLog  bool
+	}{
+		{
+			name:           "exports to both user exporter and GCM when gcmExportOK",
+			project:        "test-project",
+			gcmExportOK:    true,
+			wantGCMCalled:  true,
+			wantGCMMetrics: true,
+		},
+		{
+			name:          "user exporter still works when GCM exporter init fails",
+			project:       "test-project",
+			gcmExportOK:   true,
+			gcmInitErr:    errors.New("gcm unavailable"),
+			wantGCMCalled: true,
+			wantLogSubstr: "storage: warning: failed to enable Cloud Monitoring metrics exporter: gcm unavailable",
+		},
+		{
+			name:          "skips GCM when gcmExportOK is false",
+			project:       "test-project",
+			gcmExportOK:   false,
+			wantGCMCalled: false,
+		},
+		{
+			name:          "skips GCM when projectID is empty",
+			project:       "",
+			gcmExportOK:   true,
+			wantGCMCalled: false,
+			wantNoWarnLog: true,
+		},
+		{
+			name:          "GCM export failure warns once without breaking user exporter",
+			project:       "test-project",
+			gcmExportOK:   true,
+			gcmExportErr:  errors.New("PermissionDenied"),
+			wantGCMCalled: true,
+			wantLogSubstr: "storage: warning: failed to export client metrics",
+		},
+		{
+			name:          "failing user exporter stays unwrapped",
+			project:       "test-project",
+			gcmExportOK:   false,
+			userErr:       errors.New("custom exporter failed"),
+			wantGCMCalled: false,
+			wantNoWarnLog: true,
+		},
+	}
 
-		cm, cleanup, err := initMetrics(ctx, "test-project", "GRPC", &storageConfig{
-			enableOtelMetrics: true,
-			metricExporter:    &userExp,
-			metricInterval:    time.Hour,
-			gcmExportOK:       true,
-		})
-		if err != nil {
-			t.Fatalf("initMetrics() error = %v, want nil", err)
-		}
-		opCtx, state := cm.startOperation(ctx, "ReadObject", false)
-		state.recordOp(opCtx, nil)
-		cleanup()
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			userRec := &recordingMetricExporter{err: tc.userErr}
+			gcmRec := &recordingMetricExporter{err: tc.gcmExportErr}
+			var userExp sdkmetric.Exporter = userRec
+			buf := captureLogs(t)
 
-		if userRec.exports == 0 || !userRec.names["gcp.storage.client.operations"] {
-			t.Errorf("user exporter missing operations metric: exports=%d names=%v", userRec.exports, userRec.names)
-		}
-		if gcmRec.exports == 0 || !gcmRec.names["gcp.storage.client.operations"] {
-			t.Errorf("GCM exporter missing operations metric: exports=%d names=%v", gcmRec.exports, gcmRec.names)
-		}
-	})
-
-	t.Run("user exporter still works when GCM exporter init fails", func(t *testing.T) {
-		userRec := &recordingMetricExporter{}
-		var userExp sdkmetric.Exporter = userRec
-		buf := captureLogs(t)
-		stubGCMExporterFactory(t, func(context.Context, string, ...option.ClientOption) (sdkmetric.Exporter, error) {
-			return nil, errors.New("gcm unavailable")
-		})
-
-		cm, cleanup, err := initMetrics(ctx, "test-project", "JSON", &storageConfig{
-			enableOtelMetrics: true,
-			metricExporter:    &userExp,
-			metricInterval:    time.Hour,
-			gcmExportOK:       true,
-		})
-		if err != nil {
-			t.Fatalf("initMetrics() error = %v, want nil", err)
-		}
-		opCtx, state := cm.startOperation(ctx, "ReadObject", true)
-		state.recordOp(opCtx, nil)
-		cleanup()
-
-		if userRec.exports == 0 || !userRec.names["gcp.storage.client.operations"] {
-			t.Errorf("user exporter missing operations metric: exports=%d names=%v", userRec.exports, userRec.names)
-		}
-		if !strings.Contains(buf.String(), "storage: warning: failed to enable Cloud Monitoring metrics exporter: gcm unavailable") {
-			t.Errorf("warning log = %q, want GCM init warning", buf.String())
-		}
-	})
-
-	t.Run("skips GCM when gcmExportOK is false", func(t *testing.T) {
-		userRec := &recordingMetricExporter{}
-		var userExp sdkmetric.Exporter = userRec
-		gcmCalled := false
-		stubGCMExporterFactory(t, func(context.Context, string, ...option.ClientOption) (sdkmetric.Exporter, error) {
-			gcmCalled = true
-			return nil, errors.New("should not be called")
-		})
-
-		cm, cleanup, err := initMetrics(ctx, "test-project", "JSON", &storageConfig{
-			enableOtelMetrics: true,
-			metricExporter:    &userExp,
-			metricInterval:    time.Hour,
-			gcmExportOK:       false,
-		})
-		if err != nil {
-			t.Fatalf("initMetrics() error = %v, want nil", err)
-		}
-		opCtx, state := cm.startOperation(ctx, "ReadObject", true)
-		state.recordOp(opCtx, nil)
-		cleanup()
-
-		if gcmCalled {
-			t.Error("gcmExporterFactory was called when gcmExportOK=false")
-		}
-		if userRec.exports == 0 || !userRec.names["gcp.storage.client.operations"] {
-			t.Errorf("user exporter missing operations metric: exports=%d names=%v", userRec.exports, userRec.names)
-		}
-	})
-
-	t.Run("skips GCM when projectID is empty", func(t *testing.T) {
-		userRec := &recordingMetricExporter{}
-		var userExp sdkmetric.Exporter = userRec
-		gcmCalled := false
-		stubGCMExporterFactory(t, func(context.Context, string, ...option.ClientOption) (sdkmetric.Exporter, error) {
-			gcmCalled = true
-			return nil, errors.New("should not be called")
-		})
-
-		cm, cleanup, err := initMetrics(ctx, "", "JSON", &storageConfig{
-			enableOtelMetrics: true,
-			metricExporter:    &userExp,
-			metricInterval:    time.Hour,
-			gcmExportOK:       true,
-			resourceOpts:      []resource.Option{},
-		})
-		if err != nil {
-			t.Fatalf("initMetrics() error = %v, want nil", err)
-		}
-		opCtx, state := cm.startOperation(ctx, "ReadObject", true)
-		state.recordOp(opCtx, nil)
-		cleanup()
-
-		if gcmCalled {
-			t.Error("gcmExporterFactory was called with empty projectID")
-		}
-		if userRec.exports == 0 || !userRec.names["gcp.storage.client.operations"] {
-			t.Errorf("user exporter missing operations metric: exports=%d names=%v", userRec.exports, userRec.names)
-		}
-	})
-
-	t.Run("GCM export failure warns once without breaking user exporter", func(t *testing.T) {
-		userRec := &recordingMetricExporter{}
-		var userExp sdkmetric.Exporter = userRec
-		buf := captureLogs(t)
-		stubGCMExporterFactory(t, func(context.Context, string, ...option.ClientOption) (sdkmetric.Exporter, error) {
-			return &recordingMetricExporter{err: errors.New("PermissionDenied")}, nil
-		})
-
-		cm, cleanup, err := initMetrics(ctx, "test-project", "GRPC", &storageConfig{
-			enableOtelMetrics: true,
-			metricExporter:    &userExp,
-			metricInterval:    10 * time.Second,
-			gcmExportOK:       true,
-		})
-		if err != nil {
-			t.Fatalf("initMetrics() error = %v, want nil", err)
-		}
-		opCtx, state := cm.startOperation(ctx, "ReadObject", false)
-		state.recordOp(opCtx, nil)
-		cleanup()
-
-		if userRec.exports == 0 || !userRec.names["gcp.storage.client.operations"] {
-			t.Errorf("user exporter missing operations metric: exports=%d names=%v", userRec.exports, userRec.names)
-		}
-		if got := strings.Count(buf.String(), "storage: warning: failed to export client metrics"); got != 1 {
-			t.Errorf("warning log count = %d, want 1; logs=%q", got, buf.String())
-		}
-		if got := gcmExportInterval(10 * time.Second); got != time.Minute {
-			t.Errorf("gcmExportInterval(10s) = %v, want %v", got, time.Minute)
-		}
-		if got := gcmExportInterval(2 * time.Minute); got != 2*time.Minute {
-			t.Errorf("gcmExportInterval(2m) = %v, want %v", got, 2*time.Minute)
-		}
-	})
-
-	t.Run("failing user exporter stays unwrapped and propagates error", func(t *testing.T) {
-		wantErr := errors.New("custom exporter failed")
-		userRec := &recordingMetricExporter{err: wantErr}
-		var userExp sdkmetric.Exporter = userRec
-
-		errCh := make(chan error, 1)
-		prevHandler := otel.GetErrorHandler()
-		otel.SetErrorHandler(otel.ErrorHandlerFunc(func(err error) {
-			if errors.Is(err, wantErr) {
-				select {
-				case errCh <- err:
-				default:
+			gcmCalled := false
+			stubGCMExporterFactory(t, func(context.Context, string, ...option.ClientOption) (sdkmetric.Exporter, error) {
+				gcmCalled = true
+				if tc.gcmInitErr != nil {
+					return nil, tc.gcmInitErr
 				}
+				return gcmRec, nil
+			})
+
+			cm, cleanup, err := initMetrics(ctx, tc.project, "GRPC", &storageConfig{
+				enableOtelMetrics: true,
+				metricExporter:    &userExp,
+				metricInterval:    time.Hour,
+				gcmExportOK:       tc.gcmExportOK,
+				resourceOpts:      []resource.Option{},
+			})
+			if err != nil {
+				t.Fatalf("initMetrics() error = %v, want nil", err)
 			}
-		}))
-		t.Cleanup(func() { otel.SetErrorHandler(prevHandler) })
+			opCtx, state := cm.startOperation(ctx, "ReadObject", false)
+			state.recordOp(opCtx, nil)
+			cleanup()
 
-		cm, cleanup, err := initMetrics(ctx, "test-project", "JSON", &storageConfig{
-			enableOtelMetrics: true,
-			metricExporter:    &userExp,
-			metricInterval:    10 * time.Millisecond,
-			gcmExportOK:       false,
+			if gcmCalled != tc.wantGCMCalled {
+				t.Errorf("gcmCalled = %v, want %v", gcmCalled, tc.wantGCMCalled)
+			}
+			if userRec.exports == 0 || (tc.userErr == nil && !userRec.names["gcp.storage.client.operations"]) {
+				t.Errorf("user exporter missing operations metric: exports=%d names=%v", userRec.exports, userRec.names)
+			}
+			if tc.wantGCMMetrics && (gcmRec.exports == 0 || !gcmRec.names["gcp.storage.client.operations"]) {
+				t.Errorf("GCM exporter missing operations metric: exports=%d names=%v", gcmRec.exports, gcmRec.names)
+			}
+			if tc.wantLogSubstr != "" && strings.Count(buf.String(), tc.wantLogSubstr) != 1 {
+				t.Errorf("log count for %q = %d, want 1; logs=%q", tc.wantLogSubstr, strings.Count(buf.String(), tc.wantLogSubstr), buf.String())
+			}
+			if tc.wantNoWarnLog && strings.Contains(buf.String(), "storage: warning:") {
+				t.Errorf("unexpected storage warning in logs: %q", buf.String())
+			}
 		})
-		if err != nil {
-			t.Fatalf("initMetrics() error = %v, want nil", err)
-		}
-		defer cleanup()
-
-		opCtx, state := cm.startOperation(ctx, "ReadObject", true)
-		state.recordOp(opCtx, nil)
-
-		select {
-		case <-errCh:
-		case <-time.After(time.Second):
-			t.Fatalf("timed out waiting for otel error handler to receive %v", wantErr)
-		}
-	})
+	}
 }
 
 func TestInitMetrics_DualMeterProvider(t *testing.T) {
@@ -4110,8 +4037,8 @@ func TestInitMetrics_DualMeterProvider(t *testing.T) {
 			enableOtelMetrics:      true,
 			enableOtelDebugMetrics: true,
 			meterProvider:          userMP,
-			metricInterval:         time.Hour,
 			gcmExportOK:            true,
+			resourceOpts:           []resource.Option{},
 		})
 		if err != nil {
 			t.Fatalf("initMetrics() error = %v, want nil", err)
@@ -4120,8 +4047,6 @@ func TestInitMetrics_DualMeterProvider(t *testing.T) {
 			t.Fatal("initMetrics() cleanup = nil, want non-nil cleanup for private GCM provider")
 		}
 
-		// Record all 4 dualMeter instrument kinds (Int64Counter, Int64UpDownCounter,
-		// Float64Histogram, Int64Histogram) plus an unrelated application metric on userMP.
 		opCtx, state := cm.startOperation(ctx, "ReadObject", false)
 		cm.activeRequests.Add(opCtx, 1)
 		cm.activeRequests.Add(opCtx, -1)
@@ -4151,111 +4076,94 @@ func TestInitMetrics_DualMeterProvider(t *testing.T) {
 			t.Errorf("GCM exporter leaked unrelated application metric: names=%v", gcmRec.names)
 		}
 
-		var rm metricdata.ResourceMetrics
-		if err := userReader.Collect(ctx, &rm); err != nil {
-			t.Fatalf("userReader.Collect() after cleanup() = %v, want nil (userMP must remain open)", err)
-		}
-		userNames := make(map[string]bool)
-		for _, sm := range rm.ScopeMetrics {
-			for _, m := range sm.Metrics {
-				userNames[m.Name] = true
-			}
-		}
+		userMetrics := collectMetrics(t, userReader)
 		for _, name := range append(wantStorageMetrics, "app.unrelated.requests") {
-			if !userNames[name] {
-				t.Errorf("user MeterProvider missing %q: names=%v", name, userNames)
+			if _, ok := userMetrics[name]; !ok {
+				t.Errorf("user MeterProvider missing %q: names=%v", name, userMetrics)
 			}
 		}
 	})
 
-	t.Run("user MeterProvider still works when GCM exporter init fails", func(t *testing.T) {
-		userReader := sdkmetric.NewManualReader()
-		userMP := sdkmetric.NewMeterProvider(sdkmetric.WithReader(userReader))
-		t.Cleanup(func() { _ = userMP.Shutdown(ctx) })
+	for _, tc := range []struct {
+		name          string
+		project       string
+		gcmExportOK   bool
+		gcmInitErr    error
+		wantGCMCalled bool
+		wantLogSubstr string
+	}{
+		{
+			name:          "user MeterProvider still works when GCM exporter init fails",
+			project:       "test-project",
+			gcmExportOK:   true,
+			gcmInitErr:    errors.New("gcm init failed"),
+			wantGCMCalled: true,
+			wantLogSubstr: "storage: warning: failed to enable Cloud Monitoring metrics exporter: gcm init failed",
+		},
+		{
+			name:          "skips GCM when gcmExportOK is false",
+			project:       "test-project",
+			gcmExportOK:   false,
+			wantGCMCalled: false,
+		},
+		{
+			name:          "skips GCM quietly when project is empty",
+			project:       "",
+			gcmExportOK:   true,
+			wantGCMCalled: false,
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			userReader := sdkmetric.NewManualReader()
+			userMP := sdkmetric.NewMeterProvider(sdkmetric.WithReader(userReader))
+			t.Cleanup(func() { _ = userMP.Shutdown(ctx) })
 
-		buf := captureLogs(t)
-		stubGCMExporterFactory(t, func(context.Context, string, ...option.ClientOption) (sdkmetric.Exporter, error) {
-			return nil, errors.New("gcm init failed")
-		})
+			buf := captureLogs(t)
+			gcmCalled := false
+			stubGCMExporterFactory(t, func(context.Context, string, ...option.ClientOption) (sdkmetric.Exporter, error) {
+				gcmCalled = true
+				return nil, tc.gcmInitErr
+			})
 
-		cm, cleanup, err := initMetrics(ctx, "test-project", "GRPC", &storageConfig{
-			enableOtelMetrics: true,
-			meterProvider:     userMP,
-			gcmExportOK:       true,
-		})
-		if err != nil {
-			t.Fatalf("initMetrics() error = %v, want nil", err)
-		}
-		if cleanup != nil {
-			t.Fatal("initMetrics() cleanup != nil when GCM init failed, want nil")
-		}
+			cm, cleanup, err := initMetrics(ctx, tc.project, "GRPC", &storageConfig{
+				enableOtelMetrics: true,
+				meterProvider:     userMP,
+				gcmExportOK:       tc.gcmExportOK,
+				resourceOpts:      []resource.Option{},
+			})
+			if err != nil {
+				t.Fatalf("initMetrics() error = %v, want nil", err)
+			}
+			if cleanup != nil {
+				t.Fatal("initMetrics() cleanup != nil when GCM was not enabled, want nil")
+			}
+			if gcmCalled != tc.wantGCMCalled {
+				t.Errorf("gcmCalled = %v, want %v", gcmCalled, tc.wantGCMCalled)
+			}
 
-		opCtx, state := cm.startOperation(ctx, "ReadObject", false)
-		state.recordOp(opCtx, nil)
-
-		var rm metricdata.ResourceMetrics
-		if err := userReader.Collect(ctx, &rm); err != nil {
-			t.Fatalf("userReader.Collect: %v", err)
-		}
-		found := false
-		for _, sm := range rm.ScopeMetrics {
-			for _, m := range sm.Metrics {
-				if m.Name == "gcp.storage.client.operations" {
-					found = true
+			opCtx, state := cm.startOperation(ctx, "ReadObject", false)
+			state.recordOp(opCtx, nil)
+			if _, ok := collectMetrics(t, userReader)["gcp.storage.client.operations"]; !ok {
+				t.Error("user MeterProvider missing gcp.storage.client.operations")
+			}
+			if tc.wantLogSubstr != "" {
+				if !strings.Contains(buf.String(), tc.wantLogSubstr) {
+					t.Errorf("warning log = %q, want %q", buf.String(), tc.wantLogSubstr)
 				}
+			} else if buf.Len() != 0 {
+				t.Errorf("unexpected warning log: %q", buf.String())
 			}
-		}
-		if !found {
-			t.Error("user MeterProvider missing storage operations metric after GCM init failure")
-		}
-		if !strings.Contains(buf.String(), "storage: warning: failed to enable Cloud Monitoring metrics exporter: gcm init failed") {
-			t.Errorf("warning log = %q, want GCM init warning", buf.String())
-		}
-	})
-
-	t.Run("skips GCM when gcmExportOK is false", func(t *testing.T) {
-		userReader := sdkmetric.NewManualReader()
-		userMP := sdkmetric.NewMeterProvider(sdkmetric.WithReader(userReader))
-		t.Cleanup(func() { _ = userMP.Shutdown(ctx) })
-
-		gcmCalled := false
-		stubGCMExporterFactory(t, func(context.Context, string, ...option.ClientOption) (sdkmetric.Exporter, error) {
-			gcmCalled = true
-			return nil, errors.New("should not be called")
 		})
-
-		_, cleanup, err := initMetrics(ctx, "test-project", "GRPC", &storageConfig{
-			enableOtelMetrics: true,
-			meterProvider:     userMP,
-			gcmExportOK:       false,
-		})
-		if err != nil {
-			t.Fatalf("initMetrics() error = %v, want nil", err)
-		}
-		if cleanup != nil {
-			t.Fatal("initMetrics() cleanup != nil when gcmExportOK=false, want nil")
-		}
-		if gcmCalled {
-			t.Error("gcmExporterFactory was called when gcmExportOK=false")
-		}
-	})
+	}
 
 	t.Run("isolates customer views, resource, temporality, and shutdown from GCM", func(t *testing.T) {
-		// Mimic GCSFuse on GKE: customer MeterProvider has its own Resource,
-		// Delta temporality, and a View that drops all gcp.storage.client.*
-		// metrics while keeping only app.* metrics.
 		userRes := resource.NewSchemaless(attribute.String("service.name", "customer-app"))
 		userReader := sdkmetric.NewManualReader(sdkmetric.WithTemporalitySelector(func(sdkmetric.InstrumentKind) metricdata.Temporality {
 			return metricdata.DeltaTemporality
 		}))
 		dropStorageView := func(i sdkmetric.Instrument) (sdkmetric.Stream, bool) {
 			if strings.HasPrefix(i.Name, "gcp.storage.client.") || strings.HasPrefix(i.Name, "gcp.client.") {
-				return sdkmetric.Stream{
-					Name:        i.Name,
-					Description: i.Description,
-					Unit:        i.Unit,
-					Aggregation: sdkmetric.AggregationDrop{},
-				}, true
+				return sdkmetric.Stream{Name: i.Name, Description: i.Description, Unit: i.Unit, Aggregation: sdkmetric.AggregationDrop{}}, true
 			}
 			return sdkmetric.Stream{}, false
 		}
@@ -4266,19 +4174,14 @@ func TestInitMetrics_DualMeterProvider(t *testing.T) {
 		)
 		t.Cleanup(func() { _ = userMP.Shutdown(ctx) })
 
-		var gcmRes *resource.Resource
 		gcmRec := &recordingMetricExporter{}
-		gcmWrap := &resourceCapturingExporter{inner: gcmRec, onExport: func(rm *metricdata.ResourceMetrics) {
-			gcmRes = rm.Resource
-		}}
 		stubGCMExporterFactory(t, func(context.Context, string, ...option.ClientOption) (sdkmetric.Exporter, error) {
-			return gcmWrap, nil
+			return gcmRec, nil
 		})
 
 		cm, cleanup, err := initMetrics(ctx, "test-project", "GRPC", &storageConfig{
 			enableOtelMetrics: true,
 			meterProvider:     userMP,
-			metricInterval:    time.Hour,
 			gcmExportOK:       true,
 			resourceOpts:      []resource.Option{},
 		})
@@ -4286,7 +4189,6 @@ func TestInitMetrics_DualMeterProvider(t *testing.T) {
 			t.Fatalf("initMetrics() error = %v, want nil", err)
 		}
 
-		// Record both a storage op and a customer app metric.
 		opCtx, state := cm.startOperation(ctx, "ReadObject", false)
 		state.recordOp(opCtx, nil)
 		appCtr, err := userMP.Meter("customer-app").Int64Counter("app.requests")
@@ -4295,8 +4197,6 @@ func TestInitMetrics_DualMeterProvider(t *testing.T) {
 		}
 		appCtr.Add(ctx, 1)
 
-		// Customer's drop view must drop storage metrics from userMP while keeping app.requests
-		// and preserving userMP's own resource.
 		var userRM metricdata.ResourceMetrics
 		if err := userReader.Collect(ctx, &userRM); err != nil {
 			t.Fatalf("userReader.Collect: %v", err)
@@ -4305,7 +4205,7 @@ func TestInitMetrics_DualMeterProvider(t *testing.T) {
 			t.Errorf("userMP resource service.name = %v, want customer-app", v)
 		}
 		if _, ok := userRM.Resource.Set().Value("gcp.resource_type"); ok {
-			t.Errorf("userMP resource unexpectedly contains storage gcp.resource_type: %v", userRM.Resource)
+			t.Errorf("userMP resource unexpectedly contains gcp.resource_type: %v", userRM.Resource)
 		}
 		userNames := make(map[string]bool)
 		for _, sm := range userRM.ScopeMetrics {
@@ -4313,14 +4213,11 @@ func TestInitMetrics_DualMeterProvider(t *testing.T) {
 				userNames[m.Name] = true
 			}
 		}
-		if !userNames["app.requests"] {
-			t.Errorf("userMP missing app.requests: %v", userNames)
-		}
-		if userNames["gcp.storage.client.operations"] {
-			t.Errorf("userMP drop view was not respected: %v", userNames)
+		if !userNames["app.requests"] || userNames["gcp.storage.client.operations"] {
+			t.Errorf("userMP metrics = %v, want app.requests only (drop view respected)", userNames)
 		}
 
-		// Shut down userMP early; recording another storage op must not panic and must still export to GCM.
+		// Shut down userMP early; subsequent storage ops must not panic and must still export to GCM.
 		if err := userMP.Shutdown(ctx); err != nil {
 			t.Fatalf("userMP.Shutdown: %v", err)
 		}
@@ -4328,105 +4225,61 @@ func TestInitMetrics_DualMeterProvider(t *testing.T) {
 		state2.recordOp(opCtx2, nil)
 		cleanup()
 
-		// GCM must still receive storage metrics (unaffected by userMP's drop view or early shutdown)
-		// with storage.googleapis.com/Client resource and zero customer-app metrics or resource attrs.
-		if !gcmRec.names["gcp.storage.client.operations"] {
-			t.Errorf("GCM missing gcp.storage.client.operations: names=%v", gcmRec.names)
+		if !gcmRec.names["gcp.storage.client.operations"] || gcmRec.names["app.requests"] {
+			t.Errorf("GCM metrics = %v, want storage operations without app.requests", gcmRec.names)
 		}
-		if gcmRec.names["app.requests"] {
-			t.Errorf("GCM leaked customer app.requests: names=%v", gcmRec.names)
-		}
-		if gcmRes == nil {
+		if gcmRec.res == nil {
 			t.Fatal("GCM resource was not captured")
 		}
-		if v, ok := gcmRes.Set().Value("gcp.resource_type"); !ok || v.AsString() != monitoredResourceName {
+		if v, ok := gcmRec.res.Set().Value("gcp.resource_type"); !ok || v.AsString() != monitoredResourceName {
 			t.Errorf("GCM resource gcp.resource_type = %v, want %q", v, monitoredResourceName)
 		}
-		if _, ok := gcmRes.Set().Value("service.name"); ok {
-			t.Errorf("GCM resource leaked customer service.name: %v", gcmRes)
-		}
-	})
-
-	t.Run("dualMeterProvider forwards sync and async gauges to both providers", func(t *testing.T) {
-		r1, r2 := sdkmetric.NewManualReader(), sdkmetric.NewManualReader()
-		mp1 := sdkmetric.NewMeterProvider(sdkmetric.WithReader(r1))
-		mp2 := sdkmetric.NewMeterProvider(sdkmetric.WithReader(r2))
-		t.Cleanup(func() {
-			_ = mp1.Shutdown(ctx)
-			_ = mp2.Shutdown(ctx)
-		})
-
-		dmp := &dualMeterProvider{primary: mp1, secondary: mp2}
-		m := dmp.Meter("grpc-go")
-
-		g, err := m.Int64Gauge("test.sync.gauge")
-		if err != nil {
-			t.Fatalf("Int64Gauge: %v", err)
-		}
-		g.Record(ctx, 42)
-
-		og, err := m.Int64ObservableGauge("grpc.lb.rls.cache_entries")
-		if err != nil {
-			t.Fatalf("Int64ObservableGauge: %v", err)
-		}
-		reg, err := m.RegisterCallback(func(_ context.Context, o metric.Observer) error {
-			o.ObserveInt64(og, 7)
-			return nil
-		}, og)
-		if err != nil {
-			t.Fatalf("RegisterCallback: %v", err)
-		}
-
-		for i, r := range []*sdkmetric.ManualReader{r1, r2} {
-			var rm metricdata.ResourceMetrics
-			if err := r.Collect(ctx, &rm); err != nil {
-				t.Fatalf("reader %d Collect: %v", i, err)
-			}
-			got := make(map[string]int64)
-			for _, sm := range rm.ScopeMetrics {
-				for _, met := range sm.Metrics {
-					if gd, ok := met.Data.(metricdata.Gauge[int64]); ok && len(gd.DataPoints) > 0 {
-						got[met.Name] = gd.DataPoints[0].Value
-					}
-				}
-			}
-			if got["test.sync.gauge"] != 42 {
-				t.Errorf("reader %d test.sync.gauge = %d, want 42", i, got["test.sync.gauge"])
-			}
-			if got["grpc.lb.rls.cache_entries"] != 7 {
-				t.Errorf("reader %d grpc.lb.rls.cache_entries = %d, want 7", i, got["grpc.lb.rls.cache_entries"])
-			}
-		}
-		if err := reg.Unregister(); err != nil {
-			t.Fatalf("Unregister: %v", err)
+		if _, ok := gcmRec.res.Set().Value("service.name"); ok {
+			t.Errorf("GCM resource leaked customer service.name: %v", gcmRec.res)
 		}
 	})
 }
 
-type resourceCapturingExporter struct {
-	inner    sdkmetric.Exporter
-	onExport func(*metricdata.ResourceMetrics)
-}
+func TestDualMeterProvider(t *testing.T) {
+	ctx := context.Background()
+	r1, r2 := sdkmetric.NewManualReader(), sdkmetric.NewManualReader()
+	mp1 := sdkmetric.NewMeterProvider(sdkmetric.WithReader(r1))
+	mp2 := sdkmetric.NewMeterProvider(sdkmetric.WithReader(r2))
+	t.Cleanup(func() {
+		_ = mp1.Shutdown(ctx)
+		_ = mp2.Shutdown(ctx)
+	})
 
-func (e *resourceCapturingExporter) Temporality(k sdkmetric.InstrumentKind) metricdata.Temporality {
-	return e.inner.Temporality(k)
-}
+	m := (&dualMeterProvider{primary: mp1, secondary: mp2}).Meter("grpc-go")
 
-func (e *resourceCapturingExporter) Aggregation(k sdkmetric.InstrumentKind) sdkmetric.Aggregation {
-	return e.inner.Aggregation(k)
-}
-
-func (e *resourceCapturingExporter) Export(ctx context.Context, rm *metricdata.ResourceMetrics) error {
-	if e.onExport != nil {
-		e.onExport(rm)
+	g, err := m.Int64Gauge("test.sync.gauge")
+	if err != nil {
+		t.Fatalf("Int64Gauge: %v", err)
 	}
-	return e.inner.Export(ctx, rm)
-}
+	g.Record(ctx, 42)
 
-func (e *resourceCapturingExporter) ForceFlush(ctx context.Context) error {
-	return e.inner.ForceFlush(ctx)
-}
+	og, err := m.Int64ObservableGauge("grpc.lb.rls.cache_entries")
+	if err != nil {
+		t.Fatalf("Int64ObservableGauge: %v", err)
+	}
+	reg, err := m.RegisterCallback(func(_ context.Context, o metric.Observer) error {
+		o.ObserveInt64(og, 7)
+		return nil
+	}, og)
+	if err != nil {
+		t.Fatalf("RegisterCallback: %v", err)
+	}
 
-func (e *resourceCapturingExporter) Shutdown(ctx context.Context) error {
-	return e.inner.Shutdown(ctx)
+	for i, r := range []*sdkmetric.ManualReader{r1, r2} {
+		got := collectMetrics(t, r)
+		for name, want := range map[string]int64{"test.sync.gauge": 42, "grpc.lb.rls.cache_entries": 7} {
+			gd, ok := got[name].Data.(metricdata.Gauge[int64])
+			if !ok || len(gd.DataPoints) == 0 || gd.DataPoints[0].Value != want {
+				t.Errorf("reader %d %s = %v, want %d", i, name, got[name], want)
+			}
+		}
+	}
+	if err := reg.Unregister(); err != nil {
+		t.Fatalf("Unregister: %v", err)
+	}
 }

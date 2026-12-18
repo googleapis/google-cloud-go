@@ -18,6 +18,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"net"
 	"strings"
 	"sync"
 	"testing"
@@ -28,6 +29,10 @@ import (
 	"go.opentelemetry.io/otel/sdk/metric/metricdata"
 	"go.opentelemetry.io/otel/sdk/resource"
 	"google.golang.org/api/option"
+	gtransport "google.golang.org/api/transport/grpc"
+	"google.golang.org/grpc"
+	"google.golang.org/grpc/credentials/insecure"
+	"google.golang.org/protobuf/types/known/emptypb"
 )
 
 func TestStorageMonitoredResource(t *testing.T) {
@@ -112,7 +117,7 @@ func TestStorageMonitoredResource(t *testing.T) {
 		},
 	} {
 		t.Run(test.desc, func(t *testing.T) {
-			smr, err := newStorageMonitoredResource(ctx, "project-id", "grpc", resource.WithAttributes(test.detectedAttributes...))
+			smr, err := newStorageMonitoredResource(ctx, "project-id", "grpc", true, resource.WithAttributes(test.detectedAttributes...))
 			if err != nil {
 				t.Errorf("newStorageMonitoredResource: %v", err)
 			}
@@ -165,16 +170,23 @@ func TestNewGRPCMetricContext(t *testing.T) {
 		"host_id":           "gce-instance-id",
 		"location":          "us-central1",
 		"project_id":        "project-id",
+		"cloud.region":      "us-central1",
+		"cloud.platform":    "gcp",
+		"host.id":           "gce-instance-id",
 		"instance_id":       "ignore",
 	}
+	gotAttrs := make(map[string]string)
 	for _, attr := range rm.Resource.Attributes() {
-		want := monitoredResourceWant[string(attr.Key)]
-		if want == "ignore" {
+		gotAttrs[string(attr.Key)] = attr.Value.AsString()
+	}
+	for k, want := range monitoredResourceWant {
+		got, ok := gotAttrs[k]
+		if !ok {
+			t.Errorf("resource missing attribute %q", k)
 			continue
 		}
-		got := attr.Value.AsString()
-		if want != got {
-			t.Errorf("got: %v want: %v", got, want)
+		if want != "ignore" && got != want {
+			t.Errorf("resource[%q] = %q, want %q", k, got, want)
 		}
 	}
 }
@@ -214,6 +226,30 @@ func TestNewExporterLogSuppressor(t *testing.T) {
 			}
 		})
 	}
+
+	t.Run("ignores context.Canceled without latching", func(t *testing.T) {
+		buf := captureLogs(t)
+		exp := &failingExporter{err: context.Canceled}
+		s := &exporterLogSuppressor{Exporter: exp}
+
+		canceledCtx, cancel := context.WithCancel(ctx)
+		cancel()
+		if err := s.Export(canceledCtx, nil); err != nil {
+			t.Fatalf("Export(canceled) = %v, want nil", err)
+		}
+		if buf.Len() != 0 {
+			t.Errorf("canceled export logged unexpected warning: %q", buf.String())
+		}
+
+		// A subsequent non-cancellation error must still emit its single warning.
+		exp.err = errors.New("PermissionDenied")
+		if err := s.Export(ctx, nil); err != nil {
+			t.Fatalf("Export(PermissionDenied) = %v, want nil", err)
+		}
+		if got := strings.Count(buf.String(), "storage: warning: failed to export client metrics"); got != 1 {
+			t.Errorf("warning log count = %d, want 1; logs=%q", got, buf.String())
+		}
+	})
 }
 
 type failingExporter struct {
@@ -239,10 +275,12 @@ func TestNewGRPCMetricContextWithCustomProvider(t *testing.T) {
 	ctx := context.Background()
 
 	cfg := metricsConfig{
-		// Empty project and no resourceOpts verify the default GCM exporter
-		// is skipped when a custom MeterProvider is supplied.
-		project:       "",
-		meterProvider: customProvider, // use custom provider
+		// disableExporter and empty resourceOpts keep this unit test offline
+		// while verifying mc.provider and caller-owned MeterProvider lifecycle.
+		project:         "",
+		meterProvider:   customProvider,
+		disableExporter: true,
+		resourceOpts:    []resource.Option{},
 	}
 
 	mc, err := newGRPCMetricContext(ctx, cfg)
@@ -377,15 +415,13 @@ func TestNewGRPCMetricContext_DualExport(t *testing.T) {
 		}
 	})
 
-	t.Run("meterProvider creates private GCM provider and leaves caller provider open on close", func(t *testing.T) {
+	t.Run("meterProvider dual-exports gRPC metrics via clientOpts without leaking app metrics", func(t *testing.T) {
 		userReader := metric.NewManualReader()
 		userMP := metric.NewMeterProvider(metric.WithReader(userReader))
 		t.Cleanup(func() { _ = userMP.Shutdown(ctx) })
 
 		gcmRec := &recordingMetricExporter{}
-		gcmCalled := false
 		stubGRPCGCMExporterFactory(t, func(*storageMonitoredResource, ...option.ClientOption) (metric.Exporter, error) {
-			gcmCalled = true
 			return gcmRec, nil
 		})
 
@@ -397,14 +433,78 @@ func TestNewGRPCMetricContext_DualExport(t *testing.T) {
 		if err != nil {
 			t.Fatalf("newGRPCMetricContext() error = %v, want nil", err)
 		}
-		if !gcmCalled {
-			t.Fatal("grpcGCMExporterFactory was not called when meterProvider was set")
+
+		// Exercise mc.clientOpts against an in-process gRPC server so opentelemetry.DialOption
+		// records real gRPC attempt metrics through dualMeterProvider.
+		lis, err := net.Listen("tcp", "127.0.0.1:0")
+		if err != nil {
+			t.Fatalf("net.Listen: %v", err)
 		}
+		srv := grpc.NewServer()
+		go srv.Serve(lis)
+		t.Cleanup(srv.Stop)
+
+		dialOpts := append([]option.ClientOption{
+			option.WithEndpoint(lis.Addr().String()),
+			option.WithoutAuthentication(),
+			option.WithGRPCDialOption(grpc.WithTransportCredentials(insecure.NewCredentials())),
+		}, mc.clientOpts...)
+		conn, err := gtransport.Dial(ctx, dialOpts...)
+		if err != nil {
+			t.Fatalf("gtransport.Dial: %v", err)
+		}
+		t.Cleanup(func() { _ = conn.Close() })
+		_ = conn.Invoke(ctx, "/test.Service/Ping", &emptypb.Empty{}, &emptypb.Empty{})
+
+		appCtr, err := userMP.Meter("my-app").Int64Counter("app.unrelated.requests")
+		if err != nil {
+			t.Fatalf("Int64Counter: %v", err)
+		}
+		appCtr.Add(ctx, 1)
+
 		mc.close()
 
-		var rm metricdata.ResourceMetrics
-		if err := userReader.Collect(ctx, &rm); err != nil {
-			t.Fatalf("userReader.Collect() after mc.close() = %v, want nil (userMP must remain open)", err)
+		if !gcmRec.names["grpc.client.attempt.started"] {
+			t.Errorf("GCM exporter missing grpc.client.attempt.started: exports=%d names=%v", gcmRec.exports, gcmRec.names)
+		}
+		if gcmRec.names["app.unrelated.requests"] {
+			t.Errorf("GCM exporter leaked unrelated app metric: names=%v", gcmRec.names)
+		}
+
+		userMetrics := collectMetrics(t, userReader)
+		if _, ok := userMetrics["grpc.client.attempt.started"]; !ok {
+			t.Errorf("user MeterProvider missing grpc.client.attempt.started: %v", userMetrics)
+		}
+		if _, ok := userMetrics["app.unrelated.requests"]; !ok {
+			t.Errorf("user MeterProvider missing app.unrelated.requests: %v", userMetrics)
+		}
+	})
+
+	t.Run("meterProvider skips GCM quietly when project is empty", func(t *testing.T) {
+		userMP := metric.NewMeterProvider(metric.WithReader(metric.NewManualReader()))
+		t.Cleanup(func() { _ = userMP.Shutdown(ctx) })
+
+		buf := captureLogs(t)
+		gcmCalled := false
+		stubGRPCGCMExporterFactory(t, func(*storageMonitoredResource, ...option.ClientOption) (metric.Exporter, error) {
+			gcmCalled = true
+			return nil, errors.New("should not be called")
+		})
+
+		mc, err := newGRPCMetricContext(ctx, metricsConfig{
+			project:       "",
+			meterProvider: userMP,
+			resourceOpts:  []resource.Option{},
+		})
+		if err != nil {
+			t.Fatalf("newGRPCMetricContext() error = %v, want nil", err)
+		}
+		mc.close()
+		if gcmCalled {
+			t.Error("grpcGCMExporterFactory was called with empty project")
+		}
+		if buf.Len() != 0 {
+			t.Errorf("empty project logged unexpected warning: %q", buf.String())
 		}
 	})
 }

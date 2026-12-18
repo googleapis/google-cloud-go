@@ -84,16 +84,33 @@ func shutdownMeterProvider(ctx context.Context, mp *metric.MeterProvider) {
 	_ = mp.Shutdown(shutdownCtx)
 }
 
-func newStorageMonitoredResource(ctx context.Context, project, api string, opts ...resource.Option) (*storageMonitoredResource, error) {
-	return newStorageMonitoredResourceWithOpts(ctx, project, api, true, opts...)
+func logGCMExporterWarning(err error) {
+	log.Printf("storage: warning: failed to enable Cloud Monitoring metrics exporter: %v", err)
 }
 
-func newStorageMonitoredResourceWithOpts(ctx context.Context, project, api string, requireProject bool, opts ...resource.Option) (*storageMonitoredResource, error) {
+func newGRPCGCMReader(smr *storageMonitoredResource, interval time.Duration, monitoringOpts []option.ClientOption) (metric.Reader, error) {
+	gcmExporter, err := grpcGCMExporterFactory(smr, monitoringOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return metric.NewPeriodicReader(&exporterLogSuppressor{Exporter: gcmExporter}, metric.WithInterval(gcmExportInterval(interval))), nil
+}
+
+func newStorageMonitoredResource(ctx context.Context, project, api string, requireProject bool, opts ...resource.Option) (*storageMonitoredResource, error) {
 	detectedAttrs, err := resource.New(ctx, opts...)
 	if err != nil && !errors.Is(err, resource.ErrPartialResource) {
 		return nil, err
 	}
-	return buildStorageMonitoredResource(project, api, requireProject, detectedAttrs)
+	smr, err := buildStorageMonitoredResource(project, api, requireProject, detectedAttrs)
+	if err != nil {
+		return nil, err
+	}
+	merged, err := resource.Merge(detectedAttrs, smr.resource)
+	if err != nil {
+		return nil, err
+	}
+	smr.resource = merged
+	return smr, nil
 }
 
 func buildStorageMonitoredResource(project, api string, requireProject bool, detectedAttrs *resource.Resource) (*storageMonitoredResource, error) {
@@ -179,18 +196,20 @@ func newGRPCMetricContext(ctx context.Context, cfg metricsConfig) (*metricsConte
 		provider = cfg.meterProvider
 		statsProvider = cfg.meterProvider
 		if !cfg.disableExporter {
-			smr, err := newStorageMonitoredResourceWithOpts(ctx, cfg.project, "grpc", true, ropts...)
+			smr, err := newStorageMonitoredResource(ctx, cfg.project, "grpc", false, ropts...)
 			if err != nil {
-				log.Printf("storage: warning: failed to enable Cloud Monitoring metrics exporter: %v", err)
-			} else if gcmExporter, err := grpcGCMExporterFactory(smr, cfg.monitoringOpts...); err != nil {
-				log.Printf("storage: warning: failed to enable Cloud Monitoring metrics exporter: %v", err)
-			} else {
-				ownedProvider = metric.NewMeterProvider(
-					metric.WithResource(smr.resource),
-					metric.WithReader(metric.NewPeriodicReader(&exporterLogSuppressor{Exporter: gcmExporter}, metric.WithInterval(time.Minute))),
-					grpcViews,
-				)
-				statsProvider = &dualMeterProvider{primary: cfg.meterProvider, secondary: ownedProvider}
+				logGCMExporterWarning(err)
+			} else if smr.project != "" {
+				if gcmReader, err := newGRPCGCMReader(smr, time.Minute, cfg.monitoringOpts); err != nil {
+					logGCMExporterWarning(err)
+				} else {
+					ownedProvider = metric.NewMeterProvider(
+						metric.WithResource(smr.resource),
+						metric.WithReader(gcmReader),
+						grpcViews,
+					)
+					statsProvider = &dualMeterProvider{primary: cfg.meterProvider, secondary: ownedProvider}
+				}
 			}
 		}
 	} else {
@@ -201,33 +220,31 @@ func newGRPCMetricContext(ctx context.Context, cfg metricsConfig) (*metricsConte
 		}
 
 		var meterOpts []metric.Option
-		if hasCustomExporter {
-			meterOpts = append(meterOpts, metric.WithReader(
-				metric.NewPeriodicReader(*cfg.customExporter, metric.WithInterval(interval))))
-		}
-
-		smr, err := newStorageMonitoredResourceWithOpts(ctx, cfg.project, "grpc", !hasCustomExporter, ropts...)
+		smr, err := newStorageMonitoredResource(ctx, cfg.project, "grpc", !hasCustomExporter, ropts...)
 		if err != nil {
 			if !cfg.disableExporter {
 				if !hasCustomExporter {
 					return nil, err
 				}
-				log.Printf("storage: warning: failed to enable Cloud Monitoring metrics exporter: %v", err)
+				logGCMExporterWarning(err)
 			}
 		} else {
 			meterOpts = append(meterOpts, metric.WithResource(smr.resource))
 			if !cfg.disableExporter && smr.project != "" {
-				gcmExporter, err := grpcGCMExporterFactory(smr, cfg.monitoringOpts...)
+				gcmReader, err := newGRPCGCMReader(smr, interval, cfg.monitoringOpts)
 				if err != nil {
 					if !hasCustomExporter {
 						return nil, err
 					}
-					log.Printf("storage: warning: failed to enable Cloud Monitoring metrics exporter: %v", err)
+					logGCMExporterWarning(err)
 				} else {
-					meterOpts = append(meterOpts, metric.WithReader(
-						metric.NewPeriodicReader(&exporterLogSuppressor{Exporter: gcmExporter}, metric.WithInterval(max(interval, time.Minute)))))
+					meterOpts = append(meterOpts, metric.WithReader(gcmReader))
 				}
 			}
+		}
+		if hasCustomExporter {
+			meterOpts = append(meterOpts, metric.WithReader(
+				metric.NewPeriodicReader(*cfg.customExporter, metric.WithInterval(interval))))
 		}
 		meterOpts = append(meterOpts, grpcViews)
 		if cfg.manualReader != nil {
@@ -284,6 +301,9 @@ type exporterLogSuppressor struct {
 // spam logs on subsequent periodic flushes.
 func (e *exporterLogSuppressor) Export(ctx context.Context, rm *metricdata.ResourceMetrics) error {
 	if err := e.Exporter.Export(ctx, rm); err != nil {
+		if errors.Is(err, context.Canceled) || errors.Is(ctx.Err(), context.Canceled) {
+			return nil
+		}
 		if e.emittedFailure.CompareAndSwap(false, true) {
 			log.Printf("storage: warning: failed to export client metrics (suppressing further export errors): %v", err)
 		}
