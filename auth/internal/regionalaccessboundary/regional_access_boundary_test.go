@@ -230,6 +230,40 @@ func TestFetchRegionalAccessBoundaryData(t *testing.T) {
 	}
 }
 
+func TestFetchRegionalAccessBoundaryData_StopsRetryBeforeContextDeadline(t *testing.T) {
+	origRetryOptions := retryOptions
+	t.Cleanup(func() { retryOptions = origRetryOptions })
+	// Use a retryable 5xx outside {500, 502, 503, 504} so the fetchTimeout cap
+	// does not trigger and only ctx.Deadline() stops the retry loop, with a
+	// multi-hour initial backoff so the chance of drawing pause < 2s is negligible.
+	retryOptions = &retry.Options{
+		Initial:     500 * time.Hour,
+		Max:         500 * time.Hour,
+		Multiplier:  2.0,
+		MaxAttempts: 6,
+	}
+
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusNotImplemented)
+		fmt.Fprint(w, "backend unavailable")
+	}))
+	defer server.Close()
+
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+	defer cancel()
+
+	_, err := fetchRegionalAccessBoundaryData(ctx, server.Client(), server.URL, &auth.Token{Value: "test-token"}, nil)
+	if err == nil {
+		t.Fatal("fetchRegionalAccessBoundaryData() error = nil, want HTTP 501 error")
+	}
+	if errors.Is(err, context.DeadlineExceeded) {
+		t.Fatalf("fetchRegionalAccessBoundaryData() error = %v, want HTTP 501 error instead of context.DeadlineExceeded", err)
+	}
+	if !strings.Contains(err.Error(), "501 Not Implemented") || !strings.Contains(err.Error(), "backend unavailable") {
+		t.Errorf("fetchRegionalAccessBoundaryData() error = %q, want 501 status and body", err.Error())
+	}
+}
+
 func TestIsEnabled(t *testing.T) {
 	const envVar = "GOOGLE_AUTH_TRUST_BOUNDARY_ENABLED"
 
@@ -874,6 +908,8 @@ func TestShouldSkipHost(t *testing.T) {
 		{"iam.mtls.googleapis.com", true},
 		{"iamcredentials.googleapis.com", true},
 		{"iamcredentials.mtls.googleapis.com", true},
+		{"oauth2.googleapis.com", true},
+		{"oauth2.mtls.googleapis.com", true},
 		{"sts.googleapis.com", true},
 		{"sts.mtls.googleapis.com", true},
 		{"IAMCredentials.GoogleAPIs.com", true},
@@ -961,6 +997,9 @@ func TestDataProvider_GetHeaderValue(t *testing.T) {
 			{"DNS Resolver Scheme STS", "dns:///sts.googleapis.com", false},
 			{"DNS Resolver Scheme Regional", "dns:///us-central1.rep.googleapis.com", false},
 			{"DNS Resolver Scheme Global", "dns:///pubsub.googleapis.com", true},
+			{"DNS Resolver Authority Regional", "dns://8.8.8.8/pubsub.us-central1.rep.googleapis.com:443", false},
+			{"XDS Resolver Authority IAM", "xds://authority/iam.googleapis.com:443", false},
+			{"DNS Resolver Authority Ignored For Global Target", "dns://iam.googleapis.com/pubsub.googleapis.com:443", true},
 		}
 
 		for _, tt := range tests {
@@ -1323,8 +1362,10 @@ func TestDataProvider_FetchAsync_UniverseDomainGate(t *testing.T) {
 				universeErrToReturn: tt.universeErr,
 				endpointCallCh:      make(chan struct{}, 1),
 			}
+			var logBuf bytes.Buffer
+			logger := slog.New(slog.NewJSONHandler(&logBuf, &slog.HandlerOptions{Level: slog.LevelDebug}))
 			token := &auth.Token{Value: "base-token"}
-			provider, err := NewProvider(http.DefaultClient, mockConfig, nil, &mockTokenProvider{TokenToReturn: token})
+			provider, err := NewProvider(http.DefaultClient, mockConfig, logger, &mockTokenProvider{TokenToReturn: token})
 			if err != nil {
 				t.Fatalf("NewProvider() failed: %v", err)
 			}
@@ -1346,6 +1387,12 @@ func TestDataProvider_FetchAsync_UniverseDomainGate(t *testing.T) {
 			}
 			if gotCooldown != tt.wantCooldown {
 				t.Errorf("cooldown set = %v, want %v", gotCooldown, tt.wantCooldown)
+			}
+			if tt.wantSkip {
+				logStr := logBuf.String()
+				if !strings.Contains(logStr, `"level":"DEBUG"`) || !strings.Contains(logStr, "RAB lookup is skipped for non-default universe domain") {
+					t.Errorf("expected debug skip log, got:\n%s", logStr)
+				}
 			}
 		})
 	}

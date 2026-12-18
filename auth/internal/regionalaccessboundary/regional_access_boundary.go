@@ -52,6 +52,8 @@ const (
 	cacheSoftExpiry = 1 * time.Hour
 	// baseCooldownDuration is the initial delay after a failed background fetch.
 	baseCooldownDuration = 15 * time.Minute
+	// fetchTimeout is the maximum duration for a background RAB lookup and its retries.
+	fetchTimeout = 1 * time.Minute
 )
 
 var (
@@ -86,6 +88,7 @@ func IsEnabled() bool {
 // ConfigProvider provides specific configuration for Regional Access Boundary lookups.
 type ConfigProvider interface {
 	// GetRegionalAccessBoundaryEndpoint returns the endpoint URL for the Regional Access Boundary lookup.
+	// It returns ErrSkipRegionalAccessBoundary (or an error wrapping it) when lookups should be permanently skipped.
 	GetRegionalAccessBoundaryEndpoint(ctx context.Context) (url string, err error)
 	// GetUniverseDomain returns the universe domain associated with the credential.
 	// It may return an error if the universe domain cannot be determined.
@@ -140,9 +143,13 @@ func fetchRegionalAccessBoundaryData(ctx context.Context, client *http.Client, u
 		}
 		pause, shouldRetry := retryer.Retry(statusCode, err)
 
-		// Enforce a maximum 1 minute retry window for specific server errors.
-		if shouldRetry && (statusCode == 500 || statusCode == 502 || statusCode == 503 || statusCode == 504) {
-			if time.Since(startTime)+pause > 1*time.Minute {
+		// Enforce a maximum 1 minute retry window for specific server errors,
+		// and stop retrying if the next backoff pause would exceed ctx's deadline.
+		if shouldRetry {
+			if (statusCode == 500 || statusCode == 502 || statusCode == 503 || statusCode == 504) &&
+				time.Since(startTime)+pause > fetchTimeout {
+				shouldRetry = false
+			} else if deadline, ok := ctx.Deadline(); ok && time.Until(deadline) <= pause {
 				shouldRetry = false
 			}
 		}
@@ -205,7 +212,7 @@ type DataProvider struct {
 	isFetching       bool
 	cooldownExpiry   time.Time
 	cooldownDuration time.Duration // tracks the current cooldown duration for exponential backoff
-	skipLookup       bool          // permanently skips RAB lookup if the identity is unsupported
+	skipLookup       bool          // permanently skips RAB lookup if the identity or universe domain is unsupported
 }
 
 // NewProvider wraps the provided base [auth.TokenProvider] and returns a new
@@ -223,7 +230,7 @@ func NewProvider(client *http.Client, configProvider ConfigProvider, logger *slo
 		configProvider:   configProvider,
 		logger:           internallog.New(logger),
 		base:             base,
-		cooldownDuration: 15 * time.Minute,
+		cooldownDuration: baseCooldownDuration,
 	}
 	return p, nil
 }
@@ -247,12 +254,14 @@ func (p *DataProvider) Token(ctx context.Context) (*auth.Token, error) {
 	return &newToken, nil
 }
 
-// skipHosts are IAM and STS endpoints that do not require RAB headers.
+// skipHosts are IAM, STS, and OAuth2 endpoints that do not require RAB headers.
 var skipHosts = map[string]bool{
 	"iam.googleapis.com":                 true,
 	"iam.mtls.googleapis.com":            true,
 	"iamcredentials.googleapis.com":      true,
 	"iamcredentials.mtls.googleapis.com": true,
+	"oauth2.googleapis.com":              true,
+	"oauth2.mtls.googleapis.com":         true,
 	"sts.googleapis.com":                 true,
 	"sts.mtls.googleapis.com":            true,
 }
@@ -266,7 +275,7 @@ var regionalDomains = []string{
 	"rep.mtls.sandbox.googleapis.com",
 }
 
-// shouldSkipHost reports whether requests to host should skip the RAB lookup.
+// shouldSkipHost reports whether requests to host should skip RAB lookup and header injection.
 // The comparison is case-insensitive and ignores a trailing dot.
 func shouldSkipHost(host string) bool {
 	host = strings.TrimSuffix(strings.ToLower(host), ".")
@@ -283,7 +292,7 @@ func shouldSkipHost(host string) bool {
 
 // GetHeaderValue immediately returns a valid header if it's cached, or kicks off a background fetch
 // if it is unpopulated or expired.
-func (p *DataProvider) GetHeaderValue(ctx context.Context, reqURL string, accessToken *auth.Token) string {
+func (p *DataProvider) GetHeaderValue(_ context.Context, reqURL string, accessToken *auth.Token) string {
 	p.mu.RLock()
 	skip := p.skipLookup
 	data := p.data
@@ -299,7 +308,7 @@ func (p *DataProvider) GetHeaderValue(ctx context.Context, reqURL string, access
 	}
 	if u, err := url.Parse(reqURL); err == nil {
 		host := u.Host
-		if host == "" && strings.HasPrefix(u.Path, "/") {
+		if u.Scheme != "http" && u.Scheme != "https" && strings.HasPrefix(u.Path, "/") {
 			host = strings.TrimPrefix(u.Path, "/")
 		}
 		if h, _, err := net.SplitHostPort(host); err == nil {
@@ -319,7 +328,13 @@ func (p *DataProvider) GetHeaderValue(ctx context.Context, reqURL string, access
 		// while continuing to serve the current valid cache block.
 		if now.After(dataExpiry.Add(-cacheSoftExpiry)) {
 			p.mu.Lock()
-			if !p.isFetching && now.After(p.cooldownExpiry) {
+			if p.skipLookup {
+				p.mu.Unlock()
+				return ""
+			}
+			now = time.Now()
+			if !p.isFetching && now.After(p.cooldownExpiry) &&
+				(p.data == nil || now.After(p.dataExpiry.Add(-cacheSoftExpiry))) {
 				p.isFetching = true
 				go p.fetchAsync(context.Background(), accessToken)
 			}
@@ -332,8 +347,21 @@ func (p *DataProvider) GetHeaderValue(ctx context.Context, reqURL string, access
 	p.mu.Lock()
 	defer p.mu.Unlock()
 
+	if p.skipLookup {
+		return ""
+	}
+	now = time.Now()
+	if p.data != nil && now.Before(p.dataExpiry) {
+		val, _ := p.data.RegionalAccessBoundaryHeader()
+		if now.After(p.dataExpiry.Add(-cacheSoftExpiry)) && !p.isFetching && now.After(p.cooldownExpiry) {
+			p.isFetching = true
+			go p.fetchAsync(context.Background(), accessToken)
+		}
+		return val
+	}
+
 	// Skip lookup if in cooldown or another process is already fetching.
-	if p.isFetching || time.Now().Before(p.cooldownExpiry) {
+	if p.isFetching || now.Before(p.cooldownExpiry) {
 		return ""
 	}
 
@@ -346,7 +374,7 @@ func (p *DataProvider) GetHeaderValue(ctx context.Context, reqURL string, access
 // fetchAsync performs the background lookup for Regional Access Boundary data.
 // It updates the provider's state based on the result (success or failure).
 func (p *DataProvider) fetchAsync(ctx context.Context, accessToken *auth.Token) {
-	ctx, cancel := context.WithTimeout(ctx, 1*time.Minute)
+	ctx, cancel := context.WithTimeout(ctx, fetchTimeout)
 	defer cancel()
 
 	defer func() {
@@ -361,10 +389,11 @@ func (p *DataProvider) fetchAsync(ctx context.Context, accessToken *auth.Token) 
 	uniDomain, err := p.configProvider.GetUniverseDomain(ctx)
 	if err != nil {
 		p.logger.DebugContext(ctx, "regionalaccessboundary: error getting universe domain", "error", err)
-		p.handleFetchFailure(ctx)
+		p.handleFetchFailure()
 		return
 	}
 	if uniDomain != internal.DefaultUniverseDomain {
+		p.logger.DebugContext(ctx, "regionalaccessboundary: RAB lookup is skipped for non-default universe domain", "universe_domain", uniDomain)
 		p.mu.Lock()
 		p.skipLookup = true
 		p.mu.Unlock()
@@ -382,7 +411,7 @@ func (p *DataProvider) fetchAsync(ctx context.Context, accessToken *auth.Token) 
 	}
 	if err != nil {
 		p.logger.DebugContext(ctx, "regionalaccessboundary: error getting the lookup endpoint", "error", err)
-		p.handleFetchFailure(ctx)
+		p.handleFetchFailure()
 		return
 	}
 
@@ -390,7 +419,7 @@ func (p *DataProvider) fetchAsync(ctx context.Context, accessToken *auth.Token) 
 
 	if fetchErr != nil {
 		p.logger.DebugContext(ctx, "regionalaccessboundary: async fetch failed", "error", fetchErr)
-		p.handleFetchFailure(ctx)
+		p.handleFetchFailure()
 		return
 	}
 
@@ -408,7 +437,7 @@ func (p *DataProvider) handleFetchSuccess(newData *internal.RegionalAccessBounda
 }
 
 // handleFetchFailure triggers the cooldown period using exponential backoff.
-func (p *DataProvider) handleFetchFailure(ctx context.Context) {
+func (p *DataProvider) handleFetchFailure() {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 
@@ -440,7 +469,8 @@ func NewServiceAccountConfigProvider(saEmail, universeDomain string) ConfigProvi
 }
 
 // GetRegionalAccessBoundaryEndpoint returns the formatted URL for fetching allowed locations
-// for the configured service account.
+// for the configured service account. It returns an error wrapping ErrSkipRegionalAccessBoundary
+// if the service account email is empty.
 func (sac *serviceAccountConfig) GetRegionalAccessBoundaryEndpoint(ctx context.Context) (url string, err error) {
 	if sac.ServiceAccountEmail == "" {
 		return "", fmt.Errorf("%w: service account email cannot be empty for config", ErrSkipRegionalAccessBoundary)
@@ -464,7 +494,7 @@ type GCEConfigProvider struct {
 	universeDomainProvider *internal.ComputeUniverseDomainProvider
 	logger                 *slog.Logger
 
-	// Caching for service account email
+	// Caching for service account email and permanent skip state.
 	saMu       sync.Mutex
 	saEmail    string
 	skipLookup bool
@@ -509,7 +539,8 @@ func (g *GCEConfigProvider) recordSkipLookup() (cachedEmail string, alreadySkipp
 }
 
 // GetRegionalAccessBoundaryEndpoint constructs the Regional Access Boundary lookup URL for a GCE environment.
-// It uses cached service account email after the first call.
+// It uses the cached service account email or skip state after the first call, returning
+// ErrSkipRegionalAccessBoundary when the instance has no supported service account identity.
 func (g *GCEConfigProvider) GetRegionalAccessBoundaryEndpoint(ctx context.Context) (string, error) {
 	// Check if we already have a cached service account email.
 	g.saMu.Lock()
