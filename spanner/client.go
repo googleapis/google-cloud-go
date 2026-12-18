@@ -125,6 +125,7 @@ type Client struct {
 	dro                    *sppb.DirectedReadOptions
 	otConfig               *openTelemetryConfig
 	metricsTracerFactory   *builtinMetricsTracerFactory
+	builtInTracing         *builtInTracing
 	clientContext          *sppb.RequestOptions_ClientContext
 	locationRouter         *locationRouter
 	enableAutoTagging      bool
@@ -380,6 +381,44 @@ type ClientConfig struct {
 	//
 	// Default: false
 	EnableEndToEndTracing bool
+
+	// EnableBuiltInTracing makes the client send its trace spans to Cloud
+	// Trace through the Telemetry API (telemetry.googleapis.com), with the
+	// project and credentials of the client, and turns on end to end tracing
+	// for the sampled requests, so that Spanner adds its server spans to the
+	// same traces. The application does not need to set up OpenTelemetry.
+	// Built-in tracing is also enabled when the SPANNER_ENABLE_BUILTIN_TRACING
+	// environment variable is set to true. Cloud Trace charges for the spans.
+	//
+	// Built-in tracing requires the Telemetry API and the Cloud Trace API to
+	// be enabled in the project, the telemetry.traces.write permission (for
+	// example from roles/cloudtrace.agent), the cloud-platform or trace.append
+	// scope, and a quota project when user credentials are used.
+	//
+	// Built-in tracing is not used with the emulator, Spanner Omni, a
+	// multi-endpoint client, a custom endpoint or connection, a client without
+	// credentials, a universe domain other than googleapis.com, or credentials
+	// of another universe domain. If the application has registered a global
+	// OpenTelemetry tracer provider, Spanner uses that tracer provider
+	// instead, and still turns on end to end tracing for the sampled requests
+	// within BuiltInTracingSamplingRate. Set up OpenTelemetry before creating
+	// the client.
+	//
+	// Close sends the spans that have not been sent yet, and waits at most 10
+	// seconds for this. Spans of the last 5 seconds are lost if the
+	// application exits without calling Close.
+	//
+	// Default: false
+	EnableBuiltInTracing bool
+
+	// BuiltInTracingSamplingRate is the share of requests that built-in
+	// tracing samples, between 0.0 and 1.0. A Spanner call inside a sampled
+	// span of the application is also only sampled if its trace is within this
+	// share. If 0, the value of the SPANNER_BUILTIN_TRACING_SAMPLING_RATE
+	// environment variable is used, or 0.01 if that is not set.
+	//
+	// Default: 0.01
+	BuiltInTracingSamplingRate float64
 
 	// DisableNativeMetrics disables the native Cloud Monitoring export. It does
 	// not affect the caller-owned export configured by ClientMetricsProvider.
@@ -734,7 +773,17 @@ func newClientWithConfig(ctx context.Context, database string, config ClientConf
 		return nil, err
 	}
 
-	ctx, _ = startSpan(ctx, nil, "NewClient")
+	bt, err := newBuiltInTracing(ctx, config, gme != nil, database, opts)
+	if err != nil {
+		return nil, err
+	}
+	defer func() {
+		if err != nil {
+			bt.shutdown()
+		}
+	}()
+
+	ctx, _ = startSpan(ctx, bt.spanTracer(), "NewClient")
 	defer func() { endSpan(ctx, err) }()
 
 	// Explicitly disable some gRPC experiments as they are not stable yet.
@@ -801,6 +850,9 @@ func newClientWithConfig(ctx context.Context, database string, config ClientConf
 	}
 	if len(metricsTracerFactory.clientOpts) > 0 {
 		opts = append(opts, metricsTracerFactory.clientOpts...)
+	}
+	if bt != nil {
+		opts = append(opts, bt.clientOpts...)
 	}
 
 	var pool gtransport.ConnPool
@@ -903,6 +955,7 @@ func newClientWithConfig(ctx context.Context, database string, config ClientConf
 		// The error returned here will be due to database name parsing
 		return nil, err
 	}
+	otConfig.tracer = bt.spanTracer()
 	// To prevent data race in unit tests (ex: TestClient_SessionNotFound)
 	sc.mu.Lock()
 	sc.otConfig = otConfig
@@ -951,12 +1004,13 @@ Num of gRPC channels: %v
 LAR enabled: %v
 Directpath enabled: %v
 End To End Tracing enabled: %v
+Built-in tracing enabled: %v
 Built-in metrics enabled: %v
 gRPC metrics enabled: %v
 Multiplexed session enabled: true
 -----------------------------`,
 			projectID, config.NumChannels, !config.DisableRouteToLeader, isDirectPathEnabled,
-			config.EnableEndToEndTracing, metricsTracerFactory.meterProvider != nil, len(metricsTracerFactory.clientOpts) > 0)
+			config.EnableEndToEndTracing, bt.description(), metricsTracerFactory.meterProvider != nil, len(metricsTracerFactory.clientOpts) > 0)
 	}
 	if strings.EqualFold(os.Getenv("SPANNER_DISABLE_AUTO_TAGGING"), "true") {
 		config.EnableAutoTagging = false
@@ -980,6 +1034,7 @@ Multiplexed session enabled: true
 		dro:                    config.DirectedReadOptions,
 		otConfig:               otConfig,
 		metricsTracerFactory:   metricsTracerFactory,
+		builtInTracing:         bt,
 		clientContext:          config.ClientContext,
 		locationRouter:         locationRouter,
 		enableAutoTagging:      config.EnableAutoTagging,
@@ -1196,6 +1251,7 @@ func (c *Client) Close() {
 		c.locationRouter.Close()
 	}
 	c.sc.close()
+	c.builtInTracing.shutdown()
 }
 
 // Single provides a read-only snapshot transaction optimized for the case
