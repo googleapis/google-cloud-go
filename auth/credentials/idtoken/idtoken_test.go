@@ -451,8 +451,10 @@ func TestNewCredentials_NoClient_AuthenticatesIAMRequests(t *testing.T) {
 	wantTok, _ := createRS256JWT(t)
 	var gotAuthHeader string
 	var gotHost string
+	var gotSTSHost string
 	ts := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if strings.HasSuffix(r.URL.Path, "/v1/token") {
+			gotSTSHost = r.Host
 			w.Header().Set("Content-Type", "application/json")
 			w.Write([]byte(`{"access_token":"sts-access-token","token_type":"Bearer","expires_in":3600}`))
 			return
@@ -503,6 +505,20 @@ func TestNewCredentials_NoClient_AuthenticatesIAMRequests(t *testing.T) {
 		t.Fatal(err)
 	}
 
+	extAccountTPCJSON, err := json.Marshal(map[string]any{
+		"type":                              "external_account",
+		"audience":                          "//iam.googleapis.com/projects/123/locations/global/workloadIdentityPools/pool/providers/provider",
+		"subject_token_type":                "urn:ietf:params:oauth:token-type:jwt",
+		"service_account_impersonation_url": "https://iamcredentials.example.com/v1/projects/-/serviceAccounts/target@fake_project.iam.gserviceaccount.com:generateAccessToken",
+		"universe_domain":                   "example.com",
+		"credential_source": map[string]any{
+			"file": tokenFile,
+		},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+
 	tests := []struct {
 		name           string
 		credType       credentials.CredType
@@ -510,6 +526,7 @@ func TestNewCredentials_NoClient_AuthenticatesIAMRequests(t *testing.T) {
 		credsJSON      []byte
 		universeDomain string
 		wantHost       string
+		wantSTSHost    string
 		wantAuthExact  string
 	}{
 		{
@@ -521,7 +538,26 @@ func TestNewCredentials_NoClient_AuthenticatesIAMRequests(t *testing.T) {
 			name:          "external_account",
 			credsJSON:     extAccountJSON,
 			wantHost:      "iamcredentials.googleapis.com",
+			wantSTSHost:   "sts.googleapis.com",
 			wantAuthExact: "Bearer sts-access-token",
+		},
+		{
+			name:           "non_gdu_external_account_default_token_url",
+			credsJSON:      extAccountTPCJSON,
+			universeDomain: "example.com",
+			wantHost:       "iamcredentials.example.com",
+			wantSTSHost:    "sts.example.com",
+			wantAuthExact:  "Bearer sts-access-token",
+		},
+		{
+			name:           "non_gdu_external_account_default_token_url_from_json",
+			credType:       credentials.ExternalAccount,
+			useFromJSON:    true,
+			credsJSON:      extAccountTPCJSON,
+			universeDomain: "example.com",
+			wantHost:       "iamcredentials.example.com",
+			wantSTSHost:    "sts.example.com",
+			wantAuthExact:  "Bearer sts-access-token",
 		},
 		{
 			name:           "non_gdu_service_account",
@@ -543,6 +579,7 @@ func TestNewCredentials_NoClient_AuthenticatesIAMRequests(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			gotAuthHeader = ""
 			gotHost = ""
+			gotSTSHost = ""
 
 			var creds *auth.Credentials
 			var err error
@@ -570,6 +607,9 @@ func TestNewCredentials_NoClient_AuthenticatesIAMRequests(t *testing.T) {
 			}
 			if gotHost != tc.wantHost {
 				t.Errorf("got host %q, want %q", gotHost, tc.wantHost)
+			}
+			if tc.wantSTSHost != "" && gotSTSHost != tc.wantSTSHost {
+				t.Errorf("got STS host %q, want %q", gotSTSHost, tc.wantSTSHost)
 			}
 			if tc.wantAuthExact != "" && gotAuthHeader != tc.wantAuthExact {
 				t.Errorf("got Authorization %q, want %q", gotAuthHeader, tc.wantAuthExact)

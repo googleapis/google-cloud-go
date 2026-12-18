@@ -20,10 +20,12 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
+	"io"
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"path/filepath"
 	"reflect"
 	"strings"
 	"sync"
@@ -41,6 +43,12 @@ type tokResp struct {
 	AccessToken string `json:"access_token"`
 	TokenType   string `json:"token_type"`
 	ExpiresIn   int    `json:"expires_in"`
+}
+
+type roundTripFunc func(*http.Request) (*http.Response, error)
+
+func (f roundTripFunc) RoundTrip(r *http.Request) (*http.Response, error) {
+	return f(r)
 }
 
 func TestDefaultCredentials_GdchServiceAccountKey(t *testing.T) {
@@ -1230,6 +1238,141 @@ func TestDefaultCredentials_UniverseDomain(t *testing.T) {
 				t.Fatalf("got %q, want %q", ud, tt.want)
 			}
 		})
+	}
+}
+
+func TestDefaultCredentials_ExternalAccountKey_TokenURLUniverseDomain(t *testing.T) {
+	ctx := context.Background()
+	tokenFile := filepath.Join(t.TempDir(), "subject-token")
+	if err := os.WriteFile(tokenFile, []byte("subject-token-value"), 0600); err != nil {
+		t.Fatal(err)
+	}
+
+	tests := []struct {
+		name     string
+		fileUD   string
+		optsUD   string
+		tokenURL string
+		wantURL  string
+		wantUD   string
+	}{
+		{
+			name:    "file universe domain",
+			fileUD:  "example.com",
+			wantURL: "https://sts.example.com/v1/token",
+			wantUD:  "example.com",
+		},
+		{
+			name:    "options universe domain",
+			optsUD:  "foo.com",
+			wantURL: "https://sts.foo.com/v1/token",
+			wantUD:  "foo.com",
+		},
+		{
+			name:    "options overrides file universe domain",
+			fileUD:  "example.com",
+			optsUD:  "foo.com",
+			wantURL: "https://sts.foo.com/v1/token",
+			wantUD:  "foo.com",
+		},
+		{
+			name:     "explicit token url overrides universe domain",
+			fileUD:   "example.com",
+			tokenURL: "https://sts.custom.example/v1/token",
+			wantURL:  "https://sts.custom.example/v1/token",
+			wantUD:   "example.com",
+		},
+		{
+			name:    "default universe domain",
+			wantURL: "https://sts.googleapis.com/v1/token",
+			wantUD:  "googleapis.com",
+		},
+	}
+
+	for _, tt := range tests {
+		cfg := map[string]any{
+			"type":               "external_account",
+			"audience":           "//iam.googleapis.com/projects/123/locations/global/workloadIdentityPools/pool/providers/provider",
+			"subject_token_type": "urn:ietf:params:oauth:token-type:jwt",
+			"credential_source": map[string]any{
+				"file": tokenFile,
+			},
+		}
+		if tt.fileUD != "" {
+			cfg["universe_domain"] = tt.fileUD
+		}
+		if tt.tokenURL != "" {
+			cfg["token_url"] = tt.tokenURL
+		}
+		b := marshalTestFile(t, cfg)
+
+		loaders := []struct {
+			name string
+			load func(opts *DetectOptions) (*auth.Credentials, error)
+		}{
+			{
+				name: "DetectDefault",
+				load: func(opts *DetectOptions) (*auth.Credentials, error) {
+					opts.CredentialsJSON = b
+					return DetectDefault(opts)
+				},
+			},
+			{
+				name: "NewCredentialsFromJSON",
+				load: func(opts *DetectOptions) (*auth.Credentials, error) {
+					return NewCredentialsFromJSON(ExternalAccount, b, opts)
+				},
+			},
+		}
+
+		for _, loader := range loaders {
+			t.Run(loader.name+"/"+tt.name, func(t *testing.T) {
+				var gotURL string
+				client := &http.Client{
+					Transport: roundTripFunc(func(r *http.Request) (*http.Response, error) {
+						gotURL = r.URL.String()
+						if r.Method != http.MethodPost {
+							t.Errorf("got method %q, want %q", r.Method, http.MethodPost)
+						}
+						if got := r.FormValue("subject_token"); got != "subject-token-value" {
+							t.Errorf("got subject_token %q, want %q", got, "subject-token-value")
+						}
+						return &http.Response{
+							StatusCode: http.StatusOK,
+							Header:     http.Header{"Content-Type": []string{"application/json"}},
+							Body:       io.NopCloser(strings.NewReader(`{"access_token":"a_fake_token","token_type":"Bearer","expires_in":3600}`)),
+							Request:    r,
+						}, nil
+					}),
+				}
+
+				creds, err := loader.load(&DetectOptions{
+					Scopes:         []string{"https://www.googleapis.com/auth/cloud-platform"},
+					UniverseDomain: tt.optsUD,
+					Client:         client,
+				})
+				if err != nil {
+					t.Fatalf("%s() = %v", loader.name, err)
+				}
+				ud, err := creds.UniverseDomain(ctx)
+				if err != nil {
+					t.Fatalf("creds.UniverseDomain() = %v", err)
+				}
+				if ud != tt.wantUD {
+					t.Errorf("got universe domain %q, want %q", ud, tt.wantUD)
+				}
+				tok, err := creds.Token(ctx)
+				if err != nil {
+					t.Fatalf("creds.Token() = %v", err)
+				}
+				if tok.Value != "a_fake_token" {
+					t.Errorf("got token %q, want %q", tok.Value, "a_fake_token")
+				}
+				if gotURL != tt.wantURL {
+					t.Errorf("got token URL %q, want %q", gotURL, tt.wantURL)
+				}
+			})
+		}
 	}
 }
 
