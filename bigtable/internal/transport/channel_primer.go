@@ -75,19 +75,21 @@ func newPingAndWarmChannelPrimer(instanceName, appProfile string, featureFlagsMD
 	}
 }
 
-// Prime delegates to BigtableConn.Prime, which sends PingAndWarm and
-// records the ALTS / IP-protocol observations on conn as a side effect.
+// Prime delegates to BigtableConn.Prime, which sends PingAndWarm and records
+// ALTS and IP-protocol observations on conn.
 //
-// A NotFound response is treated as a successful prime: the server
-// returns NotFound for a valid but empty instance ("No tables found for
-// instance ..."), and blocking client creation in that case would
-// prevent admin flows (create the first table, migrations). Typo'd
-// instance names also produce NotFound but surface on the first real
-// RPC, so nothing is silently masked here.
+// NotFound (empty instance), FailedPrecondition (table being created), and
+// PermissionDenied (missing bigtable.instances.ping) are treated as primed
+// because they prove the channel reached Bigtable. Transport, auth, and server
+// health errors propagate so retries and Direct Access fallback still work.
 func (p *pingAndWarmChannelPrimer) Prime(ctx context.Context, conn *BigtableConn) error {
 	err := conn.Prime(ctx, p.instanceName, p.appProfile, p.featureFlagsMD)
-	if err != nil && status.Code(err) == codes.NotFound {
-		btopt.Debugf(nil, "bigtable_connpool: PingAndWarm returned NotFound (instance likely empty); treating as primed: %v", err)
+	if err == nil {
+		return nil
+	}
+	switch status.Code(err) {
+	case codes.NotFound, codes.FailedPrecondition, codes.PermissionDenied:
+		btopt.Debugf(nil, "bigtable_connpool: PingAndWarm returned %s; treating as primed: %v", status.Code(err), err)
 		return nil
 	}
 	return err

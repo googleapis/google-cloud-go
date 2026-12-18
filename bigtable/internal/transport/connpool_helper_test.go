@@ -25,6 +25,7 @@ import (
 	btpb "cloud.google.com/go/bigtable/apiv2/bigtablepb"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/connectivity"
+	"google.golang.org/grpc/credentials"
 	"google.golang.org/grpc/credentials/insecure"
 	testpb "google.golang.org/grpc/interop/grpc_testing"
 	"google.golang.org/grpc/metadata"
@@ -237,6 +238,33 @@ func setupTestServer(t testing.TB, service *fakeService) string {
 
 func dialBigtableserver(addr string) (*BigtableConn, error) {
 	conn, err := grpc.Dial(addr, grpc.WithTransportCredentials(insecure.NewCredentials()))
+	if err != nil {
+		return nil, err
+	}
+	return NewBigtableConn(conn), nil
+}
+
+// fakeAltsTransportCreds wraps insecure transport credentials so gRPC populates
+// peer.Peer.AuthInfo with fakeAltsAuthInfo during real in-process RPCs.
+type fakeAltsTransportCreds struct {
+	credentials.TransportCredentials
+}
+
+func (c fakeAltsTransportCreds) ClientHandshake(ctx context.Context, authority string, rawConn net.Conn) (net.Conn, credentials.AuthInfo, error) {
+	conn, _, err := c.TransportCredentials.ClientHandshake(ctx, authority, rawConn)
+	if err != nil {
+		return nil, nil, err
+	}
+	return conn, fakeAltsAuthInfo{}, nil
+}
+
+func (c fakeAltsTransportCreds) Clone() credentials.TransportCredentials {
+	return fakeAltsTransportCreds{TransportCredentials: c.TransportCredentials.Clone()}
+}
+
+func dialAltsTestServer(addr string) (*BigtableConn, error) {
+	creds := fakeAltsTransportCreds{TransportCredentials: insecure.NewCredentials()}
+	conn, err := grpc.NewClient(addr, grpc.WithTransportCredentials(creds))
 	if err != nil {
 		return nil, err
 	}
