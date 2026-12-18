@@ -115,9 +115,9 @@ type SessionSnapshot struct {
 	Peer              PeerInfoSnapshot
 	Handle            SessionHandleSnapshot
 	// RecentEvents is the per-session debug-event ring buffer (close,
-	// heartbeat-missed, heartbeat-alive while in-flight, ctx-done). Capped
-	// at maxSessionEvents and ordered oldest-first. Empty for healthy
-	// long-lived sessions.
+	// goaway, heartbeat-missed, heartbeat-alive while in-flight,
+	// ctx-done). Capped at maxSessionEvents and ordered oldest-first.
+	// Empty for healthy long-lived sessions.
 	RecentEvents []SessionEvent
 }
 
