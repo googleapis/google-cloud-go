@@ -220,8 +220,11 @@ func (cr *chunkReader) validateNewRow(cc *btpb.ReadRowsResponse_CellChunk) error
 	if cc.GetResetRow() {
 		return fmt.Errorf("reset_row not allowed between rows")
 	}
-	if cc.RowKey == nil || cc.FamilyName == nil || cc.Qualifier == nil {
+	if len(cc.RowKey) == 0 || cc.FamilyName == nil || cc.Qualifier == nil {
 		return fmt.Errorf("missing key field for new row %v", cc)
+	}
+	if err := cr.validateRowStatus(cc); err != nil {
+		return err
 	}
 
 	return cr.validateKeyOrder(string(cc.RowKey))
@@ -247,7 +250,7 @@ func (cr *chunkReader) validateRowInProgress(cc *btpb.ReadRowsResponse_CellChunk
 	if err := cr.validateRowStatus(cc); err != nil {
 		return err
 	}
-	if cc.RowKey != nil && !bytes.Equal(cc.RowKey, cr.curKey) {
+	if len(cc.RowKey) > 0 && !bytes.Equal(cc.RowKey, cr.curKey) {
 		return fmt.Errorf("received new row key %q during existing row %q", cc.RowKey, cr.curKey)
 	}
 	if cc.FamilyName != nil && cc.Qualifier == nil {
@@ -270,7 +273,7 @@ func (cr *chunkReader) validateCellInProgress(cc *btpb.ReadRowsResponse_CellChun
 }
 
 func (cr *chunkReader) isAnyKeyPresent(cc *btpb.ReadRowsResponse_CellChunk) bool {
-	return cc.RowKey != nil ||
+	return len(cc.RowKey) > 0 ||
 		cc.FamilyName != nil ||
 		cc.Qualifier != nil ||
 		cc.TimestampMicros != 0
@@ -280,10 +283,13 @@ func (cr *chunkReader) isAnyKeyPresent(cc *btpb.ReadRowsResponse_CellChunk) bool
 func (cr *chunkReader) validateRowStatus(cc *btpb.ReadRowsResponse_CellChunk) error {
 	// Resets can't be specified with any other part of a cell
 	if cc.GetResetRow() && (cr.isAnyKeyPresent(cc) ||
-		cc.Value != nil ||
+		len(cc.Value) > 0 ||
 		cc.ValueSize != 0 ||
-		cc.Labels != nil) {
+		len(cc.Labels) > 0) {
 		return fmt.Errorf("reset must not be specified with other fields %v", cc)
+	}
+	if cc.ValueSize < 0 {
+		return fmt.Errorf("negative value_size %d in cell chunk", cc.ValueSize)
 	}
 	if cc.GetCommitRow() && cc.ValueSize > 0 {
 		return fmt.Errorf("commit row found in between chunks in a cell")
