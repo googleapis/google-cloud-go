@@ -143,14 +143,15 @@ func wrapWithRAB(opts *DetectOptions, allowRAB bool, tp auth.TokenProvider, newC
 	if !allowRAB || !regionalaccessboundary.IsEnabled() {
 		return tp
 	}
+	logger := opts.logger()
 	configProvider, err := newConfig()
 	if err != nil {
-		opts.logger().Debug("Regional Access Boundary lookup failed to initialize. Allowed locations lookup will be bypassed.", "error", err)
+		logger.Debug("regionalaccessboundary: failed to create config provider; lookup will be bypassed", "error", err)
 		return tp
 	}
-	wrappedTP, err := regionalaccessboundary.NewProvider(opts.client(), configProvider, opts.logger(), tp)
+	wrappedTP, err := regionalaccessboundary.NewProvider(opts.client(), configProvider, logger, tp)
 	if err != nil {
-		opts.logger().Debug("Regional Access Boundary lookup failed to initialize. Allowed locations lookup will be bypassed.", "error", err)
+		logger.Debug("regionalaccessboundary: failed to initialize provider; lookup will be bypassed", "error", err)
 		return tp
 	}
 	return wrappedTP
@@ -333,6 +334,7 @@ func handleImpersonatedServiceAccount(f *credsfile.ImpersonatedServiceAccountFil
 		return regionalaccessboundary.NewServiceAccountConfigProvider(targetSAEmail, ud), nil
 	}), nil
 }
+
 func handleGDCHServiceAccount(f *credsfile.GDCHServiceAccountFile, opts *DetectOptions) (auth.TokenProvider, error) {
 	return gdch.NewTokenProvider(f, &gdch.Options{
 		STSAudience: opts.STSAudience,
