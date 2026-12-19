@@ -683,6 +683,10 @@ func TestSignedURL_MissingOptions(t *testing.T) {
 		errMsg string
 	}{
 		{
+			nil,
+			"missing required SignedURLOptions",
+		},
+		{
 			&SignedURLOptions{},
 			"missing required GoogleAccessID",
 		},
