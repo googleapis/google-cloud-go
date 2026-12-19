@@ -167,7 +167,7 @@ func CreateBigtableChannelPool(
 	// featureFlagsMD) tuple in one place avoids the three-arg drift between
 	// the two consumers. Session-flavored pools bypass this helper
 	// entirely — they construct NewBigtableChannelPool directly with
-	// NoOpChannelPrimer + NewSessionClientDirectAccessChecker.
+	// NewGetClientConfigChannelPrimer + NewSessionClientDirectAccessChecker.
 	primer := newPingAndWarmChannelPrimer(fullInstanceName, config.AppProfile, directAccessMD)
 
 	poolOpts := []BigtableChannelPoolOption{
