@@ -2813,6 +2813,44 @@ func TestAuthorizedViewApis(t *testing.T) {
 	}
 }
 
+func TestUnimplementedMethodsReturnUnimplemented(t *testing.T) {
+	s := &server{
+		tables: make(map[string]*table),
+	}
+	ctx := context.Background()
+
+	for _, tc := range []struct {
+		name string
+		call func() error
+	}{
+		{"CreateMaterializedView", func() error {
+			_, err := s.CreateMaterializedView(ctx, &btapb.CreateMaterializedViewRequest{})
+			return err
+		}},
+		{"ListMaterializedViews", func() error {
+			_, err := s.ListMaterializedViews(ctx, &btapb.ListMaterializedViewsRequest{})
+			return err
+		}},
+		{"CreateLogicalView", func() error {
+			_, err := s.CreateLogicalView(ctx, &btapb.CreateLogicalViewRequest{})
+			return err
+		}},
+		{"CreateBackup", func() error {
+			_, err := s.CreateBackup(ctx, &btapb.CreateBackupRequest{})
+			return err
+		}},
+		{"GenerateInitialChangeStreamPartitions", func() error {
+			return s.GenerateInitialChangeStreamPartitions(&btpb.GenerateInitialChangeStreamPartitionsRequest{}, nil)
+		}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := status.Code(tc.call()); got != codes.Unimplemented {
+				t.Errorf("%s: got code %v, want %v", tc.name, got, codes.Unimplemented)
+			}
+		})
+	}
+}
+
 func TestUpdateGCPolicyOnAggregateColumnFamily(t *testing.T) {
 	ctx := context.Background()
 

@@ -118,10 +118,10 @@ type server struct {
 	instances map[string]*btapb.Instance // keyed by fully qualified name
 	gcc       chan int                   // set when gcloop starts, closed when server shuts down
 
-	// Any unimplemented methods will cause a panic.
-	btapb.BigtableTableAdminServer
-	btapb.BigtableInstanceAdminServer
-	btpb.BigtableServer
+	// Any method the emulator does not implement returns codes.Unimplemented.
+	btapb.UnimplementedBigtableTableAdminServer
+	btapb.UnimplementedBigtableInstanceAdminServer
+	btpb.UnimplementedBigtableServer
 }
 
 // noopCloserListener wraps a net.Listener, but its Close method is a no-op.
