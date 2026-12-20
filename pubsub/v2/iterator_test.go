@@ -20,6 +20,7 @@ import (
 	"errors"
 	"fmt"
 	"reflect"
+	"slices"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -30,6 +31,7 @@ import (
 	pb "cloud.google.com/go/pubsub/v2/apiv1/pubsubpb"
 	"cloud.google.com/go/pubsub/v2/pstest"
 	"google.golang.org/api/option"
+	"google.golang.org/genproto/googleapis/rpc/errdetails"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/credentials/insecure"
@@ -601,6 +603,104 @@ func compareCompletedRetryLengths(t *testing.T, completed, retry map[string]*Ack
 	}
 	if l := len(retry); l != wantRetry {
 		t.Errorf("retry slice length got %d, want %d", l, wantRetry)
+	}
+}
+
+func TestIterator_AckRetries(t *testing.T) {
+	// Each Unavailable response permanently rejects one ID. Only the
+	// remaining IDs should be retried for exactly-once delivery.
+	unavailable := func(metadata map[string]string) error {
+		st, err := status.New(codes.Unavailable, "unavailable").WithDetails(&errdetails.ErrorInfo{
+			Reason:   "EXACTLY_ONCE_ACKID_FAILURE",
+			Domain:   "pubsub.googleapis.com",
+			Metadata: metadata,
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return st.Err()
+	}
+	first := unavailable(map[string]string{
+		"invalid1": permanentInvalidAckErrString,
+		"invalid2": "TRANSIENT_FAILURE",
+		"valid":    "TRANSIENT_FAILURE",
+	})
+	second := unavailable(map[string]string{
+		"invalid2": permanentInvalidAckErrString,
+		"valid":    "TRANSIENT_FAILURE",
+	})
+
+	for _, tc := range []struct {
+		name        string
+		exactlyOnce bool
+		modAck      bool
+	}{
+		{name: "Ack"},
+		{name: "ModAck", modAck: true},
+		{name: "ExactlyOnceAck", exactlyOnce: true},
+		{name: "ExactlyOnceModAck", exactlyOnce: true, modAck: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var batches [][]string
+			var retryCtx context.Context
+			intercept := func(ctx context.Context, method string, req, reply any, cc *grpc.ClientConn, invoke grpc.UnaryInvoker, opts ...grpc.CallOption) error {
+				r, ok := req.(interface{ GetAckIds() []string })
+				if !ok {
+					return invoke(ctx, method, req, reply, cc, opts...)
+				}
+				ids := slices.Clone(r.GetAckIds())
+				slices.Sort(ids)
+				batches = append(batches, ids)
+				switch len(batches) {
+				case 1:
+					return first
+				case 2:
+					retryCtx = ctx
+					return second
+				}
+				if tc.exactlyOnce && retryCtx.Err() == nil {
+					t.Error("previous retry context still active")
+				}
+				return nil
+			}
+			client, srv := newFakeWithTracing(t, option.WithGRPCDialOption(grpc.WithUnaryInterceptor(intercept)))
+			defer srv.Close()
+			defer client.Close()
+			it := &messageIterator{
+				ctx:                       context.Background(),
+				subc:                      client.SubscriptionAdminClient,
+				subName:                   fullyQualifiedSubName,
+				enableExactlyOnceDelivery: tc.exactlyOnce,
+			}
+			acks := map[string]*AckResult{
+				"invalid1": ipubsub.NewAckResult(),
+				"invalid2": ipubsub.NewAckResult(),
+				"valid":    ipubsub.NewAckResult(),
+			}
+			if tc.modAck {
+				it.sendModAck(context.Background(), acks, time.Minute, false, true)
+			} else {
+				it.sendAck(acks)
+			}
+			all := []string{"invalid1", "invalid2", "valid"}
+			want := [][]string{all, all, all}
+			if tc.exactlyOnce {
+				ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+				defer cancel()
+				if _, err := acks["valid"].Get(ctx); err != nil {
+					t.Fatalf("ack result: %v", err)
+				}
+				for _, id := range []string{"invalid1", "invalid2"} {
+					if got, _ := acks[id].Get(ctx); got != AcknowledgeStatusInvalidAckID {
+						t.Errorf("%s status = %v, want AcknowledgeStatusInvalidAckID", id, got)
+					}
+				}
+				want = [][]string{all, {"invalid2", "valid"}, {"valid"}}
+			}
+			if !reflect.DeepEqual(batches, want) {
+				t.Errorf("ack ID batches = %v, want %v", batches, want)
+			}
+		})
 	}
 }
 
