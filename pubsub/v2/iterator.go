@@ -74,6 +74,11 @@ var (
 	serverPingTimeoutDuration = 15 * time.Second
 )
 
+type pendingReceipt struct {
+	result *AckResult
+	expiry time.Time
+}
+
 type messageIterator struct {
 	ctx    context.Context
 	cancel func() // the function that will cancel ctx; called in stop
@@ -104,13 +109,9 @@ type messageIterator struct {
 	mu          sync.Mutex
 	ackTimeDist *distribution.D // dist uses seconds
 
-	// keepAliveDeadlines is a map of id to expiration time. This map is used in conjunction with
-	// subscription.ReceiveSettings.MaxExtension to record the maximum amount of time (the
-	// deadline, more specifically) we're willing to extend a message's ack deadline. As each
-	// message arrives, we'll record now+MaxExtension in this table; whenever we have a chance
-	// to update ack deadlines (via modack), we'll consult this table and only include IDs
-	// that are not beyond their deadline.
-	// this is unrelated to the enableKeepalive value below, which handles stream keep alives.
+	// keepAliveDeadlines maps ack IDs to the time we stop extending their leases.
+	// For exactly-once delivery, IDs enter this map only after the receipt modack
+	// succeeds. MaxExtension is still measured from when the message arrived.
 	keepAliveDeadlines map[string]time.Time
 	pendingAcks        map[string]*AckResult
 	pendingNacks       map[string]*AckResult
@@ -119,7 +120,10 @@ type messageIterator struct {
 	pendingModAcks map[string]*AckResult
 	// ack IDs whose receipt need to be acknowledged with a modack.
 	pendingReceipts map[string]*AckResult
-	err             error // error from stream failure
+	// Track exactly-once receipts separately so shutdown can wait for or
+	// nack these messages without extending unconfirmed leases.
+	inFlightReceipts map[string]pendingReceipt
+	err              error // error from stream failure
 
 	eoMu                      sync.RWMutex
 	enableExactlyOnceDelivery bool
@@ -134,8 +138,8 @@ type messageIterator struct {
 	// enableTracing enables span creation for this subscriber iterator.
 	enableTracing bool
 	// This maps trace ackID (string) to root subscribe spans(trace.Span), used for otel tracing.
-	// Active ackIDs in this map should also exist 1:1 with ids in keepAliveDeadlines.
-	// Elements are removed when messages are acked, nacked, or expired in iterator.handleKeepAlives()
+	// Spans start before receipt confirmation and end on receipt failure,
+	// ack, nack, or expiration.
 	activeSpans sync.Map
 
 	nackImmediatelyShutdownInProgress atomic.Bool
@@ -190,6 +194,7 @@ func newMessageIterator(subc *vkit.SubscriptionAdminClient, subName string, po *
 		pendingNacks:        map[string]*AckResult{},
 		pendingModAcks:      map[string]*AckResult{},
 		pendingReceipts:     map[string]*AckResult{},
+		inFlightReceipts:    map[string]pendingReceipt{},
 		lastServerResponse:  time.Now(),
 		lastClientPing:      time.UnixMicro(0),
 		serverTimeout:       serverPingTimeoutDuration,
@@ -215,8 +220,8 @@ func (it *messageIterator) stop() {
 	}
 }
 
-// checkDrained closes the drained channel if the iterator has been stopped and all
-// pending messages have either been n/acked or expired.
+// checkDrained closes the drained channel after stop when no exactly-once
+// receipts are pending and all messages have been n/acked or expired.
 //
 // Called with the lock held.
 func (it *messageIterator) checkDrained() {
@@ -227,7 +232,7 @@ func (it *messageIterator) checkDrained() {
 	}
 	select {
 	case <-it.ctx.Done():
-		if len(it.keepAliveDeadlines) == 0 {
+		if len(it.keepAliveDeadlines) == 0 && len(it.inFlightReceipts) == 0 {
 			close(it.drained)
 		}
 	default:
@@ -329,29 +334,22 @@ func (it *messageIterator) receive() ([]*Message, error) {
 	it.eoMu.RUnlock()
 	it.mu.Lock()
 
-	// pendingMessages maps ackID -> message, and is used
-	// only when exactly once delivery is enabled.
-	// At first, all messages are pending, and they
-	// are removed if the modack call fails. All other
-	// messages are returned to the client for processing.
-	pendingMessages := make(map[string]*ipubsub.Message)
 	for _, m := range msgs {
 		ackID := msgAckID(m)
 		addRecv(m.ID, ackID, now)
-		it.keepAliveDeadlines[ackID] = maxExt
-		// Don't change the mod-ack if the message is going to be nacked. This is
-		// possible if there are retries.
-		if _, ok := it.pendingNacks[ackID]; !ok {
-			// Don't use the message's AckResult here since these are only for receipt modacks.
-			// modack results are transparent to the user so these can automatically succeed unless
-			// exactly once is enabled.
-			// We can't use an empty AckResult here either since SetAckResult will try to
-			// close the channel without checking if it exists.
-			if !exactlyOnceDelivery {
+		// Don't send a receipt modack for a message that's already being nacked.
+		_, nacking := it.pendingNacks[ackID]
+		if exactlyOnceDelivery {
+			if nacking {
+				continue
+			}
+			ar := ipubsub.NewAckResult()
+			ackIDs[ackID] = ar
+			it.inFlightReceipts[ackID] = pendingReceipt{ar, maxExt}
+		} else {
+			it.keepAliveDeadlines[ackID] = maxExt
+			if !nacking {
 				ackIDs[ackID] = newSuccessAckResult()
-			} else {
-				ackIDs[ackID] = ipubsub.NewAckResult()
-				pendingMessages[ackID] = m
 			}
 		}
 
@@ -397,26 +395,31 @@ func (it *messageIterator) receive() ([]*Message, error) {
 		// before attempting to process messages.
 		ctx := context.Background()
 		it.sendModAck(ctx, ackIDs, deadline, false, true)
-		for ackID, ar := range ackIDs {
-			_, err := ar.Get(ctx)
-			if err != nil {
-				delete(pendingMessages, ackID)
-				it.mu.Lock()
-				// Remove the message from lease management if modack fails here.
-				delete(it.keepAliveDeadlines, ackID)
-				it.mu.Unlock()
-			}
-		}
-		// Only return for processing messages that were successfully modack'ed.
-		// Iterate over the original messages slice for ordering.
-		v := make([]*ipubsub.Message, 0, len(pendingMessages))
+		// Keep the original delivery order even if receipts complete out of order.
+		confirmed := make([]*Message, 0, len(ackIDs))
 		for _, m := range msgs {
 			ackID := msgAckID(m)
-			if _, ok := pendingMessages[ackID]; ok {
-				v = append(v, m)
+			ar, ok := ackIDs[ackID]
+			if !ok {
+				continue
+			}
+			_, err := ar.Get(ctx)
+			if err == nil {
+				confirmed = append(confirmed, m)
+			} else if it.enableTracing {
+				if s, ok := it.activeSpans.LoadAndDelete(ackID); ok {
+					span := s.(trace.Span)
+					span.RecordError(err)
+					span.SetStatus(otelcodes.Error, err.Error())
+					span.End()
+				}
 			}
 		}
-		return v, nil
+		it.mu.Lock()
+		it.updateReceipts()
+		it.checkDrained()
+		it.mu.Unlock()
+		return confirmed, nil
 	}
 	return nil, nil
 }
@@ -556,11 +559,30 @@ func (it *messageIterator) sender() {
 	}
 }
 
+// updateReceipts moves confirmed messages into lease management. Receipt
+// RPCs can complete in separate batches, so a keep-alive tick must be able
+// to extend confirmed leases without waiting for the other batches.
+//
+// Called with the lock held.
+func (it *messageIterator) updateReceipts() {
+	for id, receipt := range it.inFlightReceipts {
+		select {
+		case <-receipt.result.Ready():
+			if _, err := receipt.result.Get(context.Background()); err == nil {
+				it.keepAliveDeadlines[id] = receipt.expiry
+			}
+			delete(it.inFlightReceipts, id)
+		default:
+		}
+	}
+}
+
 // handleKeepAlives modifies the pending request to include deadline extensions
 // for live messages. It also purges expired messages.
 //
 // Called with the lock held.
 func (it *messageIterator) handleKeepAlives() {
+	it.updateReceipts()
 	now := time.Now()
 	for id, expiry := range it.keepAliveDeadlines {
 		if expiry.Before(now) {
@@ -1302,9 +1324,13 @@ func (it *messageIterator) nackInventory(ctx context.Context) {
 	it.mu.Lock()
 	defer it.mu.Unlock()
 
+	it.updateReceipts()
 	toNack := make(map[string]*ipubsub.AckResult)
 	for ackID := range it.keepAliveDeadlines {
 		// Use a dummy AckResult here since this isn't being propagated to the user.
+		toNack[ackID] = newSuccessAckResult()
+	}
+	for ackID := range it.inFlightReceipts {
 		toNack[ackID] = newSuccessAckResult()
 	}
 	it.sendModAck(ctx, toNack, 0, false, false)

@@ -521,6 +521,135 @@ func TestIterator_StreamingPullExactlyOnce(t *testing.T) {
 	}
 }
 
+func TestIterator_ReceiptLease(t *testing.T) {
+	for _, tc := range []struct {
+		name            string
+		exactlyOnce     bool
+		receiptErr      error
+		nackImmediately bool
+	}{
+		{name: "at least once"},
+		{name: "exactly once", exactlyOnce: true},
+		{name: "failed receipt", exactlyOnce: true, receiptErr: status.Error(codes.PermissionDenied, "receipt failed")},
+		{name: "nack immediately", exactlyOnce: true, nackImmediately: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var it *messageIterator
+			var ackID string
+			intercept := func(ctx context.Context, method string, req, reply any, cc *grpc.ClientConn, invoke grpc.UnaryInvoker, opts ...grpc.CallOption) error {
+				if r, ok := req.(*pb.ModifyAckDeadlineRequest); ok && r.AckDeadlineSeconds > 0 && tc.exactlyOnce {
+					if tc.receiptErr != nil && ackID == "" {
+						// Exercise the asynchronous retry path while receive waits on AckResult.Get.
+						ackID = r.AckIds[0]
+						return status.Error(codes.Aborted, "retry receipt")
+					}
+					ackID = r.AckIds[0]
+					// Simulate cancellation and a keep-alive tick while the receipt is in flight.
+					if tc.nackImmediately {
+						it.nackInventory(ctx)
+					}
+					it.cancel()
+					it.mu.Lock()
+					it.handleKeepAlives()
+					if _, ok := it.pendingModAcks[ackID]; ok {
+						t.Error("queued a lease extension before receipt confirmation")
+					}
+					it.mu.Unlock()
+					select {
+					case <-it.drained:
+						t.Error("iterator drained before receipt confirmation")
+					default:
+					}
+					if tc.receiptErr != nil {
+						return tc.receiptErr
+					}
+				}
+				return invoke(ctx, method, req, reply, cc, opts...)
+			}
+			client, srv := newFakeWithTracing(t, option.WithGRPCDialOption(grpc.WithUnaryInterceptor(intercept)))
+			defer srv.Close()
+			defer client.Close()
+			mustCreateTopic(t, client, fullyQualifiedTopicName)
+			mustCreateSubConfig(t, client, &pb.Subscription{
+				Name:                      fullyQualifiedSubName,
+				Topic:                     fullyQualifiedTopicName,
+				EnableExactlyOnceDelivery: tc.exactlyOnce,
+			})
+			id := srv.Publish(fullyQualifiedTopicName, []byte("msg"), nil)
+			it = newMessageIterator(client.SubscriptionAdminClient, fullyQualifiedSubName, &pullOptions{maxExtension: time.Minute})
+			it.enableTracing = true
+
+			msgs, err := it.receive()
+			if err != nil {
+				t.Fatal(err)
+			}
+			if tc.receiptErr != nil {
+				if len(msgs) != 0 {
+					t.Errorf("received %d messages after failed receipt", len(msgs))
+				}
+				if _, ok := it.activeSpans.Load(ackID); ok {
+					t.Error("subscribe span still active after failed receipt")
+				}
+				select {
+				case <-it.drained:
+				default:
+					t.Error("iterator did not drain after failed receipt")
+				}
+				it.stop()
+				return
+			}
+			if len(msgs) != 1 {
+				t.Fatalf("received %d messages, want 1", len(msgs))
+			}
+			it.mu.Lock()
+			_, tracked := it.keepAliveDeadlines[msgAckID(msgs[0])]
+			it.mu.Unlock()
+			if !tracked {
+				t.Error("received message missing from lease management")
+			}
+			msgs[0].Nack()
+			it.stop()
+			if tc.exactlyOnce {
+				var nacks int
+				for _, ma := range srv.Message(id).Modacks {
+					if ma.AckDeadline == 0 {
+						nacks++
+					}
+				}
+				if nacks != 1 {
+					t.Errorf("got %d nacks, want 1", nacks)
+				}
+			}
+		})
+	}
+}
+
+func TestIterator_KeepAliveDuringReceipt(t *testing.T) {
+	// One receipt batch can finish while another is still being retried.
+	expiry := time.Now().Add(time.Minute)
+	failed := ipubsub.NewAckResult()
+	ipubsub.SetAckResult(failed, AcknowledgeStatusInvalidAckID, errors.New("invalid ack ID"))
+	it := &messageIterator{
+		ctx: context.Background(),
+		inFlightReceipts: map[string]pendingReceipt{
+			"pending":   {ipubsub.NewAckResult(), expiry},
+			"failed":    {failed, expiry},
+			"confirmed": {newSuccessAckResult(), expiry},
+			"expired":   {newSuccessAckResult(), time.Now().Add(-time.Minute)},
+		},
+		keepAliveDeadlines: make(map[string]time.Time),
+		pendingModAcks:     make(map[string]*AckResult),
+	}
+
+	it.handleKeepAlives()
+	if len(it.pendingModAcks) != 1 || it.pendingModAcks["confirmed"] == nil {
+		t.Errorf("queued lease extensions for %v, want only confirmed", it.pendingModAcks)
+	}
+	if _, ok := it.inFlightReceipts["pending"]; !ok || len(it.inFlightReceipts) != 1 {
+		t.Errorf("in-flight receipts = %v, want only pending", it.inFlightReceipts)
+	}
+}
+
 func TestAddToDistribution(t *testing.T) {
 	c, _ := newFake(t)
 
