@@ -1062,7 +1062,7 @@ func (c *httpStorageClient) newRangeReaderXML(ctx, reopenCtx context.Context, pa
 	// earlier attempts (e.g. gccl-attempt-count/1) do not leak into later ones.
 	baseXGoogHeader := slices.Clone(req.Header.Values(xGoogHeaderKey))
 
-	reopen := readerReopen(req.Header, params, s,
+	reopen := readerReopen(req.Header, params, s, nil,
 		func(ctx context.Context) (*http.Response, error) {
 			req.Header.Del(xGoogHeaderKey)
 			for _, v := range baseXGoogHeader {
@@ -1094,7 +1094,7 @@ func (c *httpStorageClient) newRangeReaderXML(ctx, reopenCtx context.Context, pa
 	if err != nil {
 		return nil, err
 	}
-	return parseReadResponse(res, params, func(seen int64) (*http.Response, error) {
+	return parseReadResponse(reopenCtx, res, params, nil, func(seen int64) (*http.Response, error) {
 		return reopen(reopenCtx, seen)
 	})
 }
@@ -1114,7 +1114,7 @@ func (c *httpStorageClient) newRangeReaderJSON(ctx, reopenCtx context.Context, p
 		return nil, err
 	}
 
-	reopen := readerReopen(call.Header(), params, s, func(ctx context.Context) (*http.Response, error) { return call.Context(ctx).Download() },
+	reopen := readerReopen(call.Header(), params, s, nil, func(ctx context.Context) (*http.Response, error) { return call.Context(ctx).Download() },
 		func() error { return applyConds("NewReader", params.gen, params.conds, call) },
 		func() { call.Generation(params.gen) })
 
@@ -1122,7 +1122,7 @@ func (c *httpStorageClient) newRangeReaderJSON(ctx, reopenCtx context.Context, p
 	if err != nil {
 		return nil, err
 	}
-	return parseReadResponse(res, params, func(seen int64) (*http.Response, error) {
+	return parseReadResponse(reopenCtx, res, params, nil, func(seen int64) (*http.Response, error) {
 		return reopen(reopenCtx, seen)
 	})
 }
@@ -1555,15 +1555,22 @@ func (c *httpStorageClient) DeleteNotification(ctx context.Context, bucket strin
 }
 
 type httpReader struct {
-	body     io.ReadCloser
-	seen     int64
-	reopen   func(seen int64) (*http.Response, error)
-	checkCRC bool   // should we check the CRC?
-	wantCRC  uint32 // the CRC32c value the server sent in the header
-	gotCRC   uint32 // running crc
+	body       io.ReadCloser
+	seen       int64
+	reopen     func(seen int64) (*http.Response, error)
+	checkCRC   bool   // should we check the CRC?
+	wantCRC    uint32 // the CRC32c value the server sent in the header
+	gotCRC     uint32 // running crc
+	err        error
+	retryState *readerRetryState
+	// Stored because io.Reader.Read cannot accept a context, matching Reader.ctx.
+	ctx context.Context
 }
 
 func (r *httpReader) Read(p []byte) (int, error) {
+	if r.err != nil {
+		return 0, r.err
+	}
 	n := 0
 	for len(p[n:]) > 0 {
 		m, err := r.body.Read(p[n:])
@@ -1575,6 +1582,8 @@ func (r *httpReader) Read(p []byte) (int, error) {
 		if err == nil {
 			return n, nil
 		}
+		// Match bare io.EOF so wrapped *net.OpError and *url.Error EOFs still
+		// reopen and callers only observe bare io.EOF as a clean end of stream.
 		if err == io.EOF {
 			// Check CRC here. It would be natural to check it in Close, but
 			// everybody defers Close on the assumption that it doesn't return
@@ -1595,9 +1604,19 @@ func (r *httpReader) Read(p []byte) (int, error) {
 		// connection open and the retry might fail due to quota issues.
 		r.body.Close()
 
+		if r.retryState != nil {
+			if retryErr := r.retryState.prepareMidStreamReopen(r.ctx, r.seen, err); retryErr != nil {
+				r.err = retryErr
+				return n, retryErr
+			}
+		}
+
 		res, err := r.reopen(r.seen)
 		if err != nil {
-			// reopen already retries
+			// reopen already retries.
+			if r.retryState != nil {
+				r.err = err
+			}
 			return n, err
 		}
 		r.body = res.Body
@@ -1621,7 +1640,7 @@ func setRangeReaderHeaders(h http.Header, params *newRangeReaderParams) error {
 
 // readerReopen returns a function that initiates a Read with offset and
 // length, assuming we have already read seen bytes.
-func readerReopen(header http.Header, params *newRangeReaderParams, s *settings,
+func readerReopen(header http.Header, params *newRangeReaderParams, s *settings, retryState *readerRetryState,
 	doDownload func(context.Context) (*http.Response, error), applyConditions func() error, setGeneration func()) func(context.Context, int64) (*http.Response, error) {
 	return func(ctx context.Context, seen int64) (*http.Response, error) {
 		// If the context has already expired, return immediately without making a
@@ -1637,6 +1656,10 @@ func readerReopen(header http.Header, params *newRangeReaderParams, s *settings,
 		} else if params.length > 0 {
 			// The end character isn't affected by how many bytes we've seen.
 			header.Set("Range", fmt.Sprintf("bytes=%d-%d", start, params.offset+params.length-1))
+		} else if params.length < 0 {
+			// Clear any stale negative Range header after pinning a suffix range
+			// to startOffset 0 and failing before reading any bytes.
+			header.Del("Range")
 		}
 		// We wait to assign conditions here because the generation number can change in between reopen() runs.
 		if err := applyConditions(); err != nil {
@@ -1687,7 +1710,15 @@ func readerReopen(header http.Header, params *newRangeReaderParams, s *settings,
 			// thus we have to manually move the body forward by seen bytes when a
 			// full-object (non-206) response is returned.
 			if decompressiveTranscoding(res) && seen > 0 && res.StatusCode != http.StatusPartialContent {
-				_, _ = io.CopyN(io.Discard, res.Body, seen)
+				if _, copyErr := io.CopyN(io.Discard, res.Body, seen); copyErr != nil {
+					res.Body.Close()
+					if copyErr == io.EOF {
+						// Map premature bare EOF so run retries instead of returning
+						// a clean EOF on a truncated body.
+						return io.ErrUnexpectedEOF
+					}
+					return copyErr
+				}
 			}
 
 			// If a generation hasn't been specified, and this is the first response we get, let's record the
@@ -1701,7 +1732,7 @@ func readerReopen(header http.Header, params *newRangeReaderParams, s *settings,
 				params.gen = gen64
 			}
 			return nil
-		}, s.retry, s.idempotent, withOperation("ReadObject"), withBucket(params.bucket), withObject(params.object))
+		}, s.retry, s.idempotent, withOperation("ReadObject"), withBucket(params.bucket), withObject(params.object), withRetryState(retryState))
 		if err != nil {
 			return nil, err
 		}
@@ -1709,7 +1740,10 @@ func readerReopen(header http.Header, params *newRangeReaderParams, s *settings,
 	}
 }
 
-func parseReadResponse(res *http.Response, params *newRangeReaderParams, reopen func(int64) (*http.Response, error)) (r *Reader, err error) {
+// parseReadResponse builds a Reader from an HTTP read response. It keeps
+// reopenCtx on httpReader for the reader's lifetime and pins negative
+// params.offset values in place to the resolved start offset.
+func parseReadResponse(reopenCtx context.Context, res *http.Response, params *newRangeReaderParams, retryState *readerRetryState, reopen func(int64) (*http.Response, error)) (r *Reader, err error) {
 	defer func() {
 		if err != nil {
 			res.Body.Close()
@@ -1745,6 +1779,12 @@ func parseReadResponse(res *http.Response, params *newRangeReaderParams, reopen 
 		}
 	} else {
 		size = res.ContentLength
+	}
+	if params.offset < 0 {
+		// Pin suffix ranges to the resolved startOffset (0 on 200 OK) so
+		// mid-stream reopens advance with a forward offset instead of re-reading
+		// bytes from the end of the object.
+		params.offset = startOffset
 	}
 
 	// Check the CRC iff all of the following hold:
@@ -1814,10 +1854,12 @@ func parseReadResponse(res *http.Response, params *newRangeReaderParams, reopen 
 		remain:         remain,
 		checkCRC:       checkCRC,
 		reader: &httpReader{
-			reopen:   reopen,
-			body:     body,
-			wantCRC:  crc,
-			checkCRC: checkCRC,
+			reopen:     reopen,
+			body:       body,
+			wantCRC:    crc,
+			checkCRC:   checkCRC,
+			retryState: retryState,
+			ctx:        reopenCtx,
 		},
 		bucket: params.bucket,
 		object: params.object,

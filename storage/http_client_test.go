@@ -16,6 +16,7 @@ package storage
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -23,12 +24,14 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"testing/iotest"
 	"time"
 
 	"github.com/google/go-cmp/cmp"
 	"github.com/google/go-cmp/cmp/cmpopts"
 	"github.com/googleapis/gax-go/v2"
 	"github.com/googleapis/gax-go/v2/callctx"
+	"google.golang.org/api/googleapi"
 	"google.golang.org/api/option"
 )
 
@@ -399,5 +402,398 @@ func TestNewRangeReaderXML_EscapesBucketName(t *testing.T) {
 	}
 	if got, want := mock.gotReq.URL.EscapedPath(), "/bucket%2Finjected/obj"; got != want {
 		t.Errorf("request EscapedPath() = %q, want %q", got, want)
+	}
+}
+
+func TestHTTPReaderSuffixRangeReopen(t *testing.T) {
+	t.Parallel()
+	type step struct {
+		status        int
+		contentLength int64
+		contentRange  string
+		body          string
+		err           error
+	}
+	tests := []struct {
+		name       string
+		offset     int64
+		steps      []step
+		wantRanges []string
+		wantData   string
+	}{
+		{
+			name:   "status_200_reopens_from_seen",
+			offset: -100,
+			steps: []step{
+				{status: http.StatusOK, contentLength: 10, body: readData[:4], err: io.ErrUnexpectedEOF},
+				{status: http.StatusPartialContent, contentLength: 6, contentRange: "bytes 4-9/10", body: readData[4:], err: io.EOF},
+			},
+			wantRanges: []string{"bytes=-100", "bytes=4-"},
+			wantData:   readData,
+		},
+		{
+			name:   "status_200_reopens_at_zero_clears_range",
+			offset: -100,
+			steps: []step{
+				{status: http.StatusOK, contentLength: 10, err: io.ErrUnexpectedEOF},
+				{status: http.StatusOK, contentLength: 10, body: readData, err: io.EOF},
+			},
+			wantRanges: []string{"bytes=-100", ""},
+			wantData:   readData,
+		},
+		{
+			name:   "status_206_reopens_from_resolved_offset",
+			offset: -6,
+			steps: []step{
+				{status: http.StatusPartialContent, contentLength: 6, contentRange: "bytes 4-9/10", body: readData[4:6], err: io.ErrUnexpectedEOF},
+				{status: http.StatusPartialContent, contentLength: 4, contentRange: "bytes 6-9/10", body: readData[6:], err: io.EOF},
+			},
+			wantRanges: []string{"bytes=-6", "bytes=6-"},
+			wantData:   readData[4:],
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			ctx := t.Context()
+			var gotRanges []string
+			rt := roundTripFunc(func(req *http.Request) (*http.Response, error) {
+				idx := len(gotRanges)
+				gotRanges = append(gotRanges, req.Header.Get("Range"))
+				if idx >= len(tc.steps) {
+					return nil, fmt.Errorf("unexpected HTTP request #%d (Range=%q)", idx+1, req.Header.Get("Range"))
+				}
+				s := tc.steps[idx]
+				h := make(http.Header)
+				if idx == 0 {
+					h.Set("X-Goog-Generation", "7")
+				}
+				if s.contentRange != "" {
+					h.Set("Content-Range", s.contentRange)
+				}
+				var body io.ReadCloser
+				if s.body == "" {
+					body = io.NopCloser(iotest.ErrReader(s.err))
+				} else {
+					body = &fakeReadCloser{data: []byte(s.body), counts: []int{len(s.body)}, err: s.err}
+				}
+				return &http.Response{
+					StatusCode:    s.status,
+					ContentLength: s.contentLength,
+					Header:        h,
+					Body:          body,
+				}, nil
+			})
+
+			client, err := NewClient(ctx, option.WithHTTPClient(&http.Client{Transport: rt, CheckRedirect: TestCheckRedirectFn}), option.WithoutAuthentication(), WithXMLReads())
+			if err != nil {
+				t.Fatalf("NewClient() = %v, want nil", err)
+			}
+			defer client.Close()
+
+			r, err := client.Bucket("b").Object("o").NewRangeReader(ctx, tc.offset, -1)
+			if err != nil {
+				t.Fatalf("NewRangeReader(%d, -1) = %v, want nil", tc.offset, err)
+			}
+			defer r.Close()
+
+			got, err := io.ReadAll(r)
+			if err != nil {
+				t.Fatalf("io.ReadAll(r) = %v, want nil", err)
+			}
+			if string(got) != tc.wantData {
+				t.Errorf("io.ReadAll(r) = %q, want %q", got, tc.wantData)
+			}
+			if diff := cmp.Diff(tc.wantRanges, gotRanges); diff != "" {
+				t.Errorf("Range headers mismatch (-want +got):\n%s", diff)
+			}
+		})
+	}
+}
+
+func TestHTTPReaderRetryState(t *testing.T) {
+	t.Parallel()
+	fastBackoff := &gax.Backoff{Initial: time.Nanosecond, Max: time.Nanosecond}
+
+	t.Run("retry_never_caches_error", func(t *testing.T) {
+		body := &closeTrackingReadCloser{Reader: iotest.ErrReader(errReadStallTimeout)}
+		reopenCalls := 0
+		r := &httpReader{
+			body: body,
+			reopen: func(int64) (*http.Response, error) {
+				reopenCalls++
+				return nil, nil
+			},
+			retryState: newReaderRetryState("b", "o", &retryConfig{policy: RetryNever}, true),
+			ctx:        t.Context(),
+		}
+
+		buf := make([]byte, 8)
+		for i := range 2 {
+			n, err := r.Read(buf)
+			if n != 0 || !errors.Is(err, errReadStallTimeout) {
+				t.Errorf("Read #%d = (%d, %v), want (0, %v)", i+1, n, err, errReadStallTimeout)
+			}
+		}
+		if body.reads != 1 {
+			t.Errorf("body reads = %d, want 1", body.reads)
+		}
+		if !body.closed {
+			t.Errorf("body closed = false, want true")
+		}
+		if reopenCalls != 0 {
+			t.Errorf("reopen calls = %d, want 0", reopenCalls)
+		}
+	})
+
+	t.Run("partial_read_returns_bytes_and_caches_error", func(t *testing.T) {
+		body := &closeTrackingReadCloser{
+			Reader: &fakeReadCloser{data: []byte(readData[:4]), counts: []int{4}, err: errReadStallTimeout},
+		}
+		reopenCalls := 0
+		r := &httpReader{
+			body: body,
+			reopen: func(int64) (*http.Response, error) {
+				reopenCalls++
+				return nil, nil
+			},
+			retryState: newReaderRetryState("b", "o", &retryConfig{policy: RetryNever}, true),
+			ctx:        t.Context(),
+		}
+
+		buf := make([]byte, 8)
+		n, err := r.Read(buf)
+		if n != 4 || string(buf[:n]) != readData[:4] || !errors.Is(err, errReadStallTimeout) {
+			t.Errorf("first Read() = (%d %q, %v), want (4 %q, %v)", n, buf[:n], err, readData[:4], errReadStallTimeout)
+		}
+		if n2, err2 := r.Read(buf); n2 != 0 || err2 != err {
+			t.Errorf("second Read() = (%d, %v), want (0, %v)", n2, err2, err)
+		}
+		if body.reads != 1 {
+			t.Errorf("body reads = %d, want 1", body.reads)
+		}
+		if reopenCalls != 0 {
+			t.Errorf("reopen calls = %d, want 0", reopenCalls)
+		}
+	})
+
+	t.Run("successful_reopen_forwards_seen_and_reads_remainder", func(t *testing.T) {
+		ctx := t.Context()
+		st := newReaderRetryState("b", "o", &retryConfig{
+			policy:      RetryAlways,
+			maxAttempts: intPointer(2),
+			backoff:     fastBackoff,
+		}, true)
+		// Spend attempt 1->2 at seen=0 so reopen only succeeds if seen=4 resets the budget.
+		if err := st.prepareMidStreamReopen(ctx, 0, errReadStallTimeout); err != nil {
+			t.Fatalf("prepareMidStreamReopen(seen=0) = %v, want nil", err)
+		}
+
+		var gotSeen int64
+		r := &httpReader{
+			body: &fakeReadCloser{data: []byte(readData[:4]), counts: []int{4}, err: errReadStallTimeout},
+			reopen: func(seen int64) (*http.Response, error) {
+				gotSeen = seen
+				return &http.Response{Body: bodyReader(readData[4:])}, nil
+			},
+			retryState: st,
+			ctx:        ctx,
+		}
+
+		got, err := io.ReadAll(r)
+		if err != nil {
+			t.Fatalf("io.ReadAll(r) = %v, want nil", err)
+		}
+		if string(got) != readData {
+			t.Errorf("io.ReadAll(r) = %q, want %q", got, readData)
+		}
+		if gotSeen != 4 {
+			t.Errorf("reopen seen = %d, want 4", gotSeen)
+		}
+		if st.lastProgressSeen != 4 {
+			t.Errorf("st.lastProgressSeen = %d, want 4", st.lastProgressSeen)
+		}
+		if r.err != nil {
+			t.Errorf("r.err = %v, want nil", r.err)
+		}
+	})
+
+	t.Run("max_attempts_spans_reopen_503_and_caches_error", func(t *testing.T) {
+		ctx := t.Context()
+		params := &newRangeReaderParams{bucket: "b", object: "o", length: -1, gen: 1}
+		s := &settings{
+			idempotent: true,
+			retry:      &retryConfig{policy: RetryAlways, maxAttempts: intPointer(3), backoff: fastBackoff},
+		}
+		st := newReaderRetryState("b", "o", s.retry, s.idempotent)
+
+		var gotTokens [][]string
+		reopen := readerReopen(make(http.Header), params, s, st,
+			func(ctx context.Context) (*http.Response, error) {
+				gotTokens = append(gotTokens, xGoogTokens(t, ctx))
+				if len(gotTokens) == 1 {
+					return &http.Response{
+						StatusCode: http.StatusOK,
+						Body:       io.NopCloser(iotest.ErrReader(errReadStallTimeout)),
+					}, nil
+				}
+				return &http.Response{
+					StatusCode: http.StatusServiceUnavailable,
+					Body:       bodyReader("unavailable"),
+				}, nil
+			},
+			func() error { return nil },
+			func() {},
+		)
+
+		res, err := reopen(ctx, 0)
+		if err != nil {
+			t.Fatalf("initial reopen(0) = %v, want nil", err)
+		}
+		r, err := parseReadResponse(ctx, res, params, st, func(seen int64) (*http.Response, error) {
+			return reopen(ctx, seen)
+		})
+		if err != nil {
+			t.Fatalf("parseReadResponse() = %v, want nil", err)
+		}
+		defer r.Close()
+
+		buf := make([]byte, 8)
+		_, firstErr := r.Read(buf)
+		var gErr *googleapi.Error
+		if !errors.As(firstErr, &gErr) || gErr.Code != http.StatusServiceUnavailable {
+			t.Errorf("first Read() err = %v, want HTTP 503", firstErr)
+		}
+		if firstErr == nil || !strings.Contains(firstErr.Error(), "retry failed after 3 attempts") {
+			t.Errorf("first Read() err = %v, want retry failed after 3 attempts", firstErr)
+		}
+
+		if n, secondErr := r.Read(buf); n != 0 || secondErr != firstErr {
+			t.Errorf("second Read() = (%d, %v), want (0, %v)", n, secondErr, firstErr)
+		}
+		assertXGoogTokens(t, gotTokens, st.invocationID, 1, 2, 3)
+	})
+}
+
+type closeTrackingReadCloser struct {
+	io.Reader
+	reads  int
+	closed bool
+}
+
+func (c *closeTrackingReadCloser) Read(p []byte) (int, error) {
+	c.reads++
+	return c.Reader.Read(p)
+}
+
+func (c *closeTrackingReadCloser) Close() error {
+	c.closed = true
+	return nil
+}
+
+func TestHTTPReaderDecompressiveTranscodingCopyError(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name        string
+		bodyErr     error
+		maxAttempts int
+		failCalls   int
+		wantCalls   int
+		wantErr     error
+		wantData    string
+	}{
+		{
+			name:        "retries_until_success",
+			bodyErr:     io.ErrUnexpectedEOF,
+			maxAttempts: 2,
+			failCalls:   1,
+			wantCalls:   2,
+			wantData:    readData[4:],
+		},
+		{
+			name:        "returns_error_when_exhausted",
+			bodyErr:     io.ErrUnexpectedEOF,
+			maxAttempts: 1,
+			failCalls:   1,
+			wantCalls:   1,
+			wantErr:     io.ErrUnexpectedEOF,
+		},
+		{
+			name:        "bare_eof_retries_and_maps_to_unexpected_eof",
+			bodyErr:     io.EOF,
+			maxAttempts: 2,
+			failCalls:   2,
+			wantCalls:   2,
+			wantErr:     io.ErrUnexpectedEOF,
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			ctx := t.Context()
+			params := &newRangeReaderParams{bucket: "b", object: "o", length: -1, gen: 1}
+			s := &settings{
+				idempotent: true,
+				retry: &retryConfig{
+					policy:      RetryAlways,
+					maxAttempts: intPointer(tc.maxAttempts),
+					backoff:     &gax.Backoff{Initial: time.Nanosecond, Max: time.Nanosecond},
+				},
+			}
+			var (
+				calls        int
+				failedBodies []*closeTrackingReadCloser
+			)
+			reopen := readerReopen(make(http.Header), params, s, nil,
+				func(context.Context) (*http.Response, error) {
+					calls++
+					var body io.ReadCloser
+					if calls <= tc.failCalls {
+						tb := &closeTrackingReadCloser{
+							Reader: io.MultiReader(strings.NewReader(readData[:2]), iotest.ErrReader(tc.bodyErr)),
+						}
+						failedBodies = append(failedBodies, tb)
+						body = tb
+					} else {
+						body = bodyReader(readData)
+					}
+					return &http.Response{
+						StatusCode: http.StatusOK,
+						Header:     http.Header{"X-Goog-Stored-Content-Encoding": {"gzip"}},
+						Body:       body,
+					}, nil
+				},
+				func() error { return nil },
+				func() {},
+			)
+
+			res, err := reopen(ctx, 4)
+			if tc.wantErr != nil {
+				if !errors.Is(err, tc.wantErr) {
+					t.Errorf("reopen(4) err = %v, want %v", err, tc.wantErr)
+				}
+			} else {
+				if err != nil {
+					t.Fatalf("reopen(4) err = %v, want nil", err)
+				}
+				defer res.Body.Close()
+				got, readErr := io.ReadAll(res.Body)
+				if readErr != nil {
+					t.Fatalf("io.ReadAll(res.Body) err = %v, want nil", readErr)
+				}
+				if string(got) != tc.wantData {
+					t.Errorf("io.ReadAll(res.Body) = %q, want %q", got, tc.wantData)
+				}
+			}
+			if calls != tc.wantCalls {
+				t.Errorf("download calls = %d, want %d", calls, tc.wantCalls)
+			}
+			for i, tb := range failedBodies {
+				if !tb.closed {
+					t.Errorf("failed response body #%d closed = false, want true", i+1)
+				}
+			}
+		})
 	}
 }
