@@ -18,8 +18,10 @@ import (
 	"fmt"
 	"math"
 	"math/rand"
+	"net/url"
 	"sync"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	"github.com/google/go-cmp/cmp"
@@ -482,4 +484,131 @@ func TestExecuteWithReadStallTimeout(t *testing.T) {
 			t.Errorf("expected dynamic timeout NOT to increase on outer context cancellation, initial %v, new %v", initialVal, newVal)
 		}
 	})
+}
+
+func TestExecuteWithReadStallTimeoutCancel(t *testing.T) {
+	t.Run("nil_delay_manager", func(t *testing.T) {
+		executed := false
+		cancel, err := executeWithReadStallTimeoutCancel(t.Context(), nil, "bucket", func(context.Context) error {
+			executed = true
+			return nil
+		}, nil)
+		if err != nil {
+			t.Errorf("executeWithReadStallTimeoutCancel() err = %v, want nil", err)
+		}
+		if cancel != nil {
+			t.Errorf("executeWithReadStallTimeoutCancel() cancel = %v, want nil", cancel)
+		}
+		if !executed {
+			t.Error("openStream was not executed")
+		}
+	})
+
+	t.Run("success_transfers_cancel", func(t *testing.T) {
+		synctest.Test(t, func(t *testing.T) {
+			dm, err := newBucketDelayManager(0.99, 1.5, 100*time.Millisecond, 10*time.Millisecond, 10*time.Second)
+			if err != nil {
+				t.Fatalf("newBucketDelayManager() err = %v", err)
+			}
+			var reqCtx context.Context
+			cancel, err := executeWithReadStallTimeoutCancel(t.Context(), dm, "bucket", func(ctx context.Context) error {
+				reqCtx = ctx
+				return nil
+			}, nil)
+			if err != nil {
+				t.Fatalf("executeWithReadStallTimeoutCancel() err = %v, want nil", err)
+			}
+			if cancel == nil {
+				t.Fatal("executeWithReadStallTimeoutCancel() cancel = nil, want non-nil")
+			}
+			if got := reqCtx.Err(); got != nil {
+				t.Errorf("reqCtx.Err() before cancel = %v, want nil", got)
+			}
+			cancel(errReadStallTimeout)
+			if got := context.Cause(reqCtx); !errors.Is(got, errReadStallTimeout) {
+				t.Errorf("context.Cause(reqCtx) = %v, want %v", got, errReadStallTimeout)
+			}
+		})
+	})
+
+	t.Run("failure_cancels_and_returns_nil_cancel", func(t *testing.T) {
+		synctest.Test(t, func(t *testing.T) {
+			dm, err := newBucketDelayManager(0.99, 1.5, 100*time.Millisecond, 10*time.Millisecond, 10*time.Second)
+			if err != nil {
+				t.Fatalf("newBucketDelayManager() err = %v", err)
+			}
+			wantErr := errors.New("boom")
+			var reqCtx context.Context
+			cancel, err := executeWithReadStallTimeoutCancel(t.Context(), dm, "bucket", func(ctx context.Context) error {
+				reqCtx = ctx
+				return wantErr
+			}, nil)
+			if !errors.Is(err, wantErr) {
+				t.Errorf("executeWithReadStallTimeoutCancel() err = %v, want %v", err, wantErr)
+			}
+			if cancel != nil {
+				t.Errorf("executeWithReadStallTimeoutCancel() cancel = %v, want nil", cancel)
+			}
+			if got := reqCtx.Err(); !errors.Is(got, context.Canceled) {
+				t.Errorf("reqCtx.Err() = %v, want %v", got, context.Canceled)
+			}
+		})
+	})
+
+	t.Run("timeout_cancels_and_returns_nil_cancel", func(t *testing.T) {
+		synctest.Test(t, func(t *testing.T) {
+			dm, err := newBucketDelayManager(0.99, 1.5, 10*time.Millisecond, 10*time.Millisecond, 10*time.Second)
+			if err != nil {
+				t.Fatalf("newBucketDelayManager() err = %v", err)
+			}
+			var reqCtx context.Context
+			cancel, err := executeWithReadStallTimeoutCancel(t.Context(), dm, "bucket", func(ctx context.Context) error {
+				reqCtx = ctx
+				<-ctx.Done()
+				return ctx.Err()
+			}, nil)
+			if !errors.Is(err, context.DeadlineExceeded) {
+				t.Errorf("executeWithReadStallTimeoutCancel() err = %v, want %v", err, context.DeadlineExceeded)
+			}
+			if cancel != nil {
+				t.Errorf("executeWithReadStallTimeoutCancel() cancel = %v, want nil", cancel)
+			}
+			if got := context.Cause(reqCtx); !errors.Is(got, errReadStallTimeout) {
+				t.Errorf("context.Cause(reqCtx) = %v, want %v", got, errReadStallTimeout)
+			}
+		})
+	})
+}
+
+func TestReadStallTimeoutError(t *testing.T) {
+	stallErr := readStallTimeoutError{}
+	var err error = stallErr
+	if got := err.Error(); got != errReadStallTimeout.Error() {
+		t.Errorf("Error() = %q, want %q", got, errReadStallTimeout.Error())
+	}
+	if !errors.Is(err, errReadStallTimeout) {
+		t.Error("errors.Is(err, errReadStallTimeout) = false, want true")
+	}
+	if !errors.Is(err, context.DeadlineExceeded) {
+		t.Error("errors.Is(err, context.DeadlineExceeded) = false, want true")
+	}
+	if !stallErr.Timeout() {
+		t.Error("Timeout() = false, want true")
+	}
+	if !stallErr.Temporary() {
+		t.Error("Temporary() = false, want true")
+	}
+	urlErr := &url.Error{Op: "Get", URL: "https://storage.googleapis.com/b/o", Err: err}
+	if !urlErr.Timeout() {
+		t.Error("url.Error.Timeout() = false, want true")
+	}
+	if !urlErr.Temporary() {
+		t.Error("url.Error.Temporary() = false, want true")
+	}
+	if !ShouldRetry(err) {
+		t.Error("ShouldRetry(readStallTimeoutError{}) = false, want true")
+	}
+	if !ShouldRetry(urlErr) {
+		t.Error("ShouldRetry(urlErr) = false, want true")
+	}
 }

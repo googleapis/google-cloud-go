@@ -239,9 +239,26 @@ func (b *bucketDelayManager) getValue(bucketName string) time.Duration {
 }
 
 // errReadStallTimeout is the context cancellation cause used when a read
-// attempt is aborted because the initial server response exceeded the dynamic
-// stall timeout.
+// attempt is aborted because the server response exceeded the dynamic stall
+// timeout.
 var errReadStallTimeout = errors.New("storage: read stall timeout")
+
+// readStallTimeoutError reports that a read attempt exceeded its dynamic stall
+// timeout. It matches both errReadStallTimeout and context.DeadlineExceeded,
+// implements Timeout and Temporary so direct type assertions such as
+// url.Error.Timeout and ShouldRetry recognize it, while staying distinct from
+// a caller context deadline via errReadStallTimeout.
+type readStallTimeoutError struct{}
+
+func (readStallTimeoutError) Error() string { return errReadStallTimeout.Error() }
+
+func (readStallTimeoutError) Unwrap() []error {
+	return []error{errReadStallTimeout, context.DeadlineExceeded}
+}
+
+func (readStallTimeoutError) Timeout() bool { return true }
+
+func (readStallTimeoutError) Temporary() bool { return true }
 
 // executeWithReadStallTimeout executes openStream with dynamic delay stall retry tracking.
 func executeWithReadStallTimeout(
@@ -251,8 +268,23 @@ func executeWithReadStallTimeout(
 	openStream func(ctx context.Context) error,
 	onStall func(stallTimeout time.Duration),
 ) error {
+	// Intentionally drop the cancel function so the attempt context stays alive until ctx is canceled.
+	_, err := executeWithReadStallTimeoutCancel(ctx, dm, bucket, openStream, onStall)
+	return err
+}
+
+// executeWithReadStallTimeoutCancel executes openStream with dynamic delay
+// stall retry tracking and, on success with a non-nil dm, transfers ownership
+// of the attempt context's cancel function to the caller.
+func executeWithReadStallTimeoutCancel(
+	ctx context.Context,
+	dm *bucketDelayManager,
+	bucket string,
+	openStream func(ctx context.Context) error,
+	onStall func(stallTimeout time.Duration),
+) (context.CancelCauseFunc, error) {
 	if dm == nil {
-		return openStream(ctx)
+		return nil, openStream(ctx)
 	}
 
 	cancelCtx, cancel := context.WithCancelCause(ctx)
@@ -294,14 +326,15 @@ func executeWithReadStallTimeout(
 			if onStall != nil {
 				onStall(stallTimeout)
 			}
-			return context.DeadlineExceeded
+			return nil, context.DeadlineExceeded
 		}
 	case <-done:
 	}
 	if innerErr == nil {
-		// Keep the stream context alive for the caller; it is released when
-		// the parent context is cancelled.
+		// Transfer the stream context cancel function to the caller.
+		retCancel := cancel
 		cancel = nil
+		return retCancel, nil
 	}
-	return innerErr
+	return nil, innerErr
 }
