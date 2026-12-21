@@ -189,6 +189,7 @@ func handleUserCredential(f *credsfile.UserCredentialsFile, opts *DetectOptions)
 }
 
 func handleExternalAccount(f *credsfile.ExternalAccountFile, opts *DetectOptions) (auth.TokenProvider, error) {
+	ud := resolveUniverseDomain(opts.UniverseDomain, f.UniverseDomain)
 	externalOpts := &externalaccount.Options{
 		Audience:                       f.Audience,
 		SubjectTokenType:               f.SubjectTokenType,
@@ -201,6 +202,7 @@ func handleExternalAccount(f *credsfile.ExternalAccountFile, opts *DetectOptions
 		QuotaProjectID:                 f.QuotaProjectID,
 		Scopes:                         opts.scopes(),
 		WorkforcePoolUserProject:       f.WorkforcePoolUserProject,
+		UniverseDomain:                 ud,
 		EarlyTokenRefresh:              opts.EarlyTokenRefresh,
 		DisableAsyncRefresh:            opts.DisableAsyncRefresh,
 		Client:                         opts.client(),
@@ -222,7 +224,6 @@ func handleExternalAccount(f *credsfile.ExternalAccountFile, opts *DetectOptions
 		return tp, nil
 	}
 
-	ud := resolveUniverseDomain(opts.UniverseDomain, f.UniverseDomain)
 	var configProvider regionalaccessboundary.ConfigProvider
 
 	if f.ServiceAccountImpersonationURL == "" {
