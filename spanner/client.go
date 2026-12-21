@@ -397,12 +397,19 @@ type ClientConfig struct {
 	//
 	// Built-in tracing is not used with the emulator, Spanner Omni, a
 	// multi-endpoint client, a custom endpoint or connection, a client without
-	// credentials, a universe domain other than googleapis.com, or credentials
-	// of another universe domain. If the application has registered a global
-	// OpenTelemetry tracer provider, Spanner uses that tracer provider
-	// instead, and still turns on end to end tracing for the sampled requests
-	// within BuiltInTracingSamplingRate. Set up OpenTelemetry before creating
-	// the client.
+	// credentials, an API key, a universe domain other than googleapis.com, or
+	// credentials of another universe domain.
+	//
+	// If the application registers a global OpenTelemetry tracer provider before
+	// creating the client, Spanner does not create a built-in Cloud Trace
+	// exporter. Client spans go only to that tracer provider using its own
+	// sampling rules, while Spanner still requests matching server-side spans in
+	// Cloud Trace for traced requests, capped at BuiltInTracingSamplingRate (and
+	// never for requests the application chose not to trace).
+	//
+	// gRPC dial options that are passed to the client, for example with
+	// option.WithGRPCDialOption, also apply to the connection that built-in
+	// tracing uses to send spans.
 	//
 	// Close sends the spans that have not been sent yet, and waits at most 10
 	// seconds for this. Spans of the last 5 seconds are lost if the
@@ -411,10 +418,13 @@ type ClientConfig struct {
 	// Default: false
 	EnableBuiltInTracing bool
 
-	// BuiltInTracingSamplingRate is the share of requests that built-in
-	// tracing samples, between 0.0 and 1.0. A Spanner call inside a sampled
-	// span of the application is also only sampled if its trace is within this
-	// share. If 0, the value of the SPANNER_BUILTIN_TRACING_SAMPLING_RATE
+	// BuiltInTracingSamplingRate is the fraction of requests that built-in
+	// tracing samples, between 0.0 and 1.0. Even when a Spanner call runs inside
+	// an already-traced parent span (for example, an incoming traced HTTP
+	// request), built-in tracing caps its sampling at this rate rather than
+	// exceeding it. When a global OpenTelemetry tracer provider is registered,
+	// this rate does not affect client spans and only caps server-side end-to-end
+	// tracing. If 0, the value of the SPANNER_BUILTIN_TRACING_SAMPLING_RATE
 	// environment variable is used, or 0.01 if that is not set.
 	//
 	// Default: 0.01
@@ -778,8 +788,8 @@ func newClientWithConfig(ctx context.Context, database string, config ClientConf
 		return nil, err
 	}
 	defer func() {
-		if err != nil {
-			bt.shutdown()
+		if c == nil {
+			bt.shutdown(ctx, builtInTracingFailedClientTimeout)
 		}
 	}()
 
@@ -885,8 +895,7 @@ func newClientWithConfig(ctx context.Context, database string, config ClientConf
 	// Append end to end tracing header if SPANNER_ENABLE_END_TO_END_TRACING
 	// environment variable has been set or client has passed the opt-in
 	// option in ClientConfig.
-	endToEndTracingEnvironmentVariable := os.Getenv("SPANNER_ENABLE_END_TO_END_TRACING")
-	if config.EnableEndToEndTracing || strings.EqualFold(endToEndTracingEnvironmentVariable, "true") {
+	if isEndToEndTracingEnabled(config) {
 		md.Append(endToEndTracingHeader, "true")
 	}
 
@@ -1251,7 +1260,7 @@ func (c *Client) Close() {
 		c.locationRouter.Close()
 	}
 	c.sc.close()
-	c.builtInTracing.shutdown()
+	c.builtInTracing.shutdown(context.Background(), builtInTracingShutdownTimeout)
 }
 
 // Single provides a read-only snapshot transaction optimized for the case

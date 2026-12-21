@@ -21,6 +21,7 @@ import (
 	"log"
 	"math"
 	"os"
+	"reflect"
 	"strconv"
 	"strings"
 	"sync"
@@ -29,55 +30,55 @@ import (
 
 	"cloud.google.com/go/spanner/internal"
 	"cloud.google.com/go/spanner/internal/transport"
+	"github.com/googleapis/gax-go/v2"
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/attribute"
-	"go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc"
+	"go.opentelemetry.io/otel/exporters/otlp/otlptrace"
 	"go.opentelemetry.io/otel/propagation"
 	"go.opentelemetry.io/otel/sdk/resource"
 	sdktrace "go.opentelemetry.io/otel/sdk/trace"
 	"go.opentelemetry.io/otel/trace"
 	"go.opentelemetry.io/otel/trace/noop"
+	tracepb "go.opentelemetry.io/proto/otlp/trace/v1"
 	"google.golang.org/api/option"
 	"google.golang.org/api/option/internaloption"
 	gtransport "google.golang.org/api/transport/grpc"
+	"google.golang.org/genproto/googleapis/rpc/errdetails"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/metadata"
+	"google.golang.org/grpc/status"
+	"google.golang.org/protobuf/encoding/protowire"
+	"google.golang.org/protobuf/proto"
 )
 
 const (
 	builtInTracingEnvVar              = "SPANNER_ENABLE_BUILTIN_TRACING"
 	builtInTracingSamplingRateEnvVar  = "SPANNER_BUILTIN_TRACING_SAMPLING_RATE"
 	defaultBuiltInTracingSamplingRate = 0.01
+	builtInTracingEndpoint            = "telemetry.googleapis.com:443"
 	builtInTracingExportTimeout       = 10 * time.Second
+	builtInTracingShutdownTimeout     = 10 * time.Second
+	builtInTracingFailedClientTimeout = time.Second
 	builtInTracingBatchTimeout        = 5 * time.Second
 	builtInTracingMaxExportBatchSize  = 512
 	builtInTracingMaxQueueSize        = 2048
+	traceServiceExportMethod          = "/opentelemetry.proto.collector.trace.v1.TraceService/Export"
 )
 
-var (
-	// builtInTracingEndpoint is the Telemetry API endpoint. Overwritten in tests.
-	builtInTracingEndpoint = "telemetry.googleapis.com:443"
+var builtInTracingLoggedMessages sync.Map
 
-	// builtInTracingShutdownTimeout is the maximum time that Close waits for
-	// the last spans to be sent. Overwritten in tests.
-	builtInTracingShutdownTimeout = 10 * time.Second
+// builtInTracingExporterFactory creates the exporter of built-in tracing and a
+// function that closes its connection.
+type builtInTracingExporterFactory func(ctx context.Context, opts ...option.ClientOption) (sdktrace.SpanExporter, func() error, error)
 
-	// builtInTracingAllowedEndpointForTesting is a Spanner endpoint that is
-	// accepted as a default endpoint. Set in tests only.
-	builtInTracingAllowedEndpointForTesting string
-
-	// newBuiltInTracingExporter creates the exporter of built-in tracing and a
-	// function that closes its connection. Overwritten in tests.
-	newBuiltInTracingExporter = createBuiltInTracingExporter
-
-	// initialTracerProvider is the global tracer provider when this package
-	// is loaded. The application has registered its own tracer provider if
-	// the global tracer provider is different from it.
-	initialTracerProvider = otel.GetTracerProvider()
-
-	builtInTracingLoggedMessages sync.Map
-)
+// builtInTracingTestOption is a client option that tests use to replace the
+// exporter of built-in tracing and to accept the endpoint of a mock server.
+type builtInTracingTestOption struct {
+	internaloption.EmbeddableAdapter
+	newExporter     builtInTracingExporterFactory
+	allowedEndpoint string
+}
 
 // builtInTracing is the tracing setup of one client.
 type builtInTracing struct {
@@ -97,42 +98,71 @@ func newBuiltInTracing(ctx context.Context, config ClientConfig, multiEndpoint b
 	if err != nil || !enabled {
 		return nil, err
 	}
-	reason, err := builtInTracingNotUsedReason(config, multiEndpoint, opts)
+	opts, testOpt := builtInTracingClientOptionsWithoutTestOption(opts)
+	res, err := internaloption.NewUnsafeResolver(opts...)
+	if err != nil {
+		return nil, err
+	}
+	reason, err := builtInTracingNotUsedReason(config, multiEndpoint, opts, res, testOpt.allowedEndpoint)
 	if err != nil {
 		return nil, err
 	}
 	if reason == "" {
-		reason = builtInTracingCredentialsNotUsedReason(ctx, opts)
+		reason = builtInTracingCredentialsNotUsedReason(ctx, opts, res)
 	}
 	if reason != "" {
 		logBuiltInTracingOnce(config.Logger, reason, "Built-in tracing is enabled, but it is not used with %s.", reason)
 		return nil, nil
 	}
-	alwaysEndToEnd := isEndToEndTracingEnabled(config)
 	bt := &builtInTracing{
 		rate:       rate,
-		clientOpts: builtInTracingClientOptions(rate, alwaysEndToEnd),
+		clientOpts: builtInTracingClientOptions(rate, isEndToEndTracingEnabled(config)),
 	}
 	if hasApplicationTracing() {
 		logBuiltInTracingOnce(config.Logger, "application tracing",
-			"Built-in tracing is enabled, but a global OpenTelemetry tracer provider is registered. Spanner uses that tracer provider instead of built-in tracing.")
+			"Built-in tracing is enabled, and the application has already registered a global OpenTelemetry tracer provider. Spanner sends its client spans to that tracer provider instead of creating its own Cloud Trace exporter. Spanner still adds trace headers to its requests and requests matching server-side spans in Cloud Trace, up to the built-in tracing sampling rate. This is not an error.")
 		return bt, nil
 	}
-	exporter, closeConn, err := newBuiltInTracingExporter(context.Background(), opts...)
+	newExporter := testOpt.newExporter
+	if newExporter == nil {
+		newExporter = createDefaultBuiltInTracingExporter
+	}
+	exporter, closeConn, err := newExporter(ctx, opts...)
 	if err != nil {
 		logBuiltInTracingOnce(config.Logger, "exporter failure",
 			"Unable to create the exporter for built-in tracing, built-in tracing is not used: %v", err)
 		return nil, nil
 	}
 	projectID, _, _, _ := parseDatabaseName(database)
-	bt.provider = sdktrace.NewTracerProvider(
-		sdktrace.WithBatcher(&builtInTracingExporter{SpanExporter: exporter, logger: config.Logger}, builtInTracingBatchOptions()...),
-		sdktrace.WithSampler(builtInTracingSampler(rate)),
-		sdktrace.WithResource(builtInTracingResource(projectID)),
-	)
+	bt.provider = newBuiltInTracingProvider(exporter, config.Logger, rate, projectID)
 	bt.tracer = bt.provider.Tracer(defaultTracerName, trace.WithInstrumentationVersion(internal.Version))
 	bt.closeConn = closeConn
 	return bt, nil
+}
+
+// builtInTracingClientOptionsWithoutTestOption returns the non-nil options
+// without the test option, and the test option.
+func builtInTracingClientOptionsWithoutTestOption(opts []option.ClientOption) ([]option.ClientOption, builtInTracingTestOption) {
+	var testOpt builtInTracingTestOption
+	filtered := make([]option.ClientOption, 0, len(opts))
+	for _, opt := range opts {
+		switch o := opt.(type) {
+		case nil:
+		case *builtInTracingTestOption:
+			testOpt = *o
+		default:
+			filtered = append(filtered, opt)
+		}
+	}
+	return filtered, testOpt
+}
+
+func newBuiltInTracingProvider(exporter sdktrace.SpanExporter, logger *log.Logger, rate float64, projectID string) *sdktrace.TracerProvider {
+	return sdktrace.NewTracerProvider(
+		sdktrace.WithBatcher(&builtInTracingExporter{SpanExporter: exporter, logger: logger}, builtInTracingBatchOptions()...),
+		sdktrace.WithSampler(builtInTracingSampler(rate)),
+		sdktrace.WithResource(builtInTracingResource(projectID)),
+	)
 }
 
 // builtInTracingSettings returns whether built-in tracing is enabled and its
@@ -171,8 +201,9 @@ func isEndToEndTracingEnabled(config ClientConfig) bool {
 }
 
 // builtInTracingNotUsedReason returns why built-in tracing cannot be used with
-// a client, or an empty string if it can be used.
-func builtInTracingNotUsedReason(config ClientConfig, multiEndpoint bool, opts []option.ClientOption) (string, error) {
+// a client, or an empty string if it can be used. opts must not contain nil
+// options, and res must be resolved from opts.
+func builtInTracingNotUsedReason(config ClientConfig, multiEndpoint bool, opts []option.ClientOption, res *internaloption.UnsafeResolver, allowedEndpoint string) (string, error) {
 	if isSpannerEmulatorEnabled() {
 		return "the emulator", nil
 	}
@@ -182,16 +213,9 @@ func builtInTracingNotUsedReason(config ClientConfig, multiEndpoint bool, opts [
 	if multiEndpoint {
 		return "a multi-endpoint client", nil
 	}
-	filtered := make([]option.ClientOption, 0, len(opts)+1)
-	for _, opt := range opts {
-		if opt != nil {
-			filtered = append(filtered, opt)
-		}
-	}
-	if transport.HasCustomConnection(filtered) {
+	if transport.HasCustomConnection(opts) {
 		return "a custom connection", nil
 	}
-	res, _ := internaloption.NewUnsafeResolver(filtered...)
 	if res.ResolvedWithoutAuthentication() {
 		return "a client without credentials", nil
 	}
@@ -199,12 +223,15 @@ func builtInTracingNotUsedReason(config ClientConfig, multiEndpoint bool, opts [
 	if universeDomain != "googleapis.com" {
 		return "universe domain " + universeDomain, nil
 	}
-	epRes, _ := internaloption.NewUnsafeResolver(append(filtered, option.WithUniverseDomain(universeDomain))...)
+	epRes, err := internaloption.NewUnsafeResolver(append(opts[:len(opts):len(opts)], option.WithUniverseDomain(universeDomain))...)
+	if err != nil {
+		return "", err
+	}
 	endpoint, err := epRes.ResolvedGRPCEndpoint()
 	if err != nil {
 		return "", err
 	}
-	if !isDefaultSpannerEndpoint(endpoint, universeDomain) && (builtInTracingAllowedEndpointForTesting == "" || endpoint != builtInTracingAllowedEndpointForTesting) {
+	if !isDefaultSpannerEndpoint(endpoint, universeDomain) && (allowedEndpoint == "" || endpoint != allowedEndpoint) {
 		return "a custom endpoint", nil
 	}
 	return "", nil
@@ -212,31 +239,14 @@ func builtInTracingNotUsedReason(config ClientConfig, multiEndpoint bool, opts [
 
 // builtInTracingCredentialsNotUsedReason returns why built-in tracing cannot
 // be used with the credentials of a client, or an empty string if it can be
-// used. Like the transport of the client, it does not check the universe
-// domain of Compute Engine credentials, to avoid a metadata server request.
-func builtInTracingCredentialsNotUsedReason(ctx context.Context, opts []option.ClientOption) string {
-	filtered := make([]option.ClientOption, 0, len(opts))
-	for _, opt := range opts {
-		if opt != nil {
-			filtered = append(filtered, opt)
-		}
-	}
-	res, _ := internaloption.NewUnsafeResolver(filtered...)
+// used. opts must not contain nil options, and res must be resolved from opts.
+func builtInTracingCredentialsNotUsedReason(ctx context.Context, opts []option.ClientOption, res *internaloption.UnsafeResolver) string {
 	if res.ResolvedWithAPIKeyIsCustom() {
-		return ""
+		return "an API key"
 	}
-	creds, err := internaloption.AuthCreds(ctx, builtInTracingDialOptions(filtered...))
+	creds, err := internaloption.AuthCreds(ctx, builtInTracingDialOptions(builtInTracingEndpoint, opts...))
 	if err != nil || creds == nil {
 		return "credentials of an unknown universe domain"
-	}
-	if creds.JSON() == nil {
-		token, err := creds.Token(ctx)
-		if err != nil {
-			return "credentials of an unknown universe domain"
-		}
-		if token.MetadataString("auth.google.tokenSource") == "compute-metadata" {
-			return ""
-		}
 	}
 	universeDomain, err := creds.UniverseDomain(ctx)
 	if err != nil {
@@ -249,17 +259,27 @@ func builtInTracingCredentialsNotUsedReason(ctx context.Context, opts []option.C
 }
 
 // hasApplicationTracing reports whether the application has registered its
-// own global tracer provider. A no-op tracer provider is not tracing.
+// own global tracer provider.
 func hasApplicationTracing() bool {
-	tp := otel.GetTracerProvider()
-	if tp == initialTracerProvider {
+	return isApplicationTracerProvider(otel.GetTracerProvider())
+}
+
+// isApplicationTracerProvider reports whether tp is a tracer provider of the
+// application. The default global tracer provider of OpenTelemetry and no-op
+// tracer providers are not.
+func isApplicationTracerProvider(tp trace.TracerProvider) bool {
+	if tp == nil {
 		return false
 	}
 	switch tp.(type) {
 	case noop.TracerProvider, *noop.TracerProvider:
 		return false
 	}
-	return true
+	t := reflect.TypeOf(tp)
+	if t.Kind() == reflect.Pointer {
+		t = t.Elem()
+	}
+	return t.PkgPath() != "go.opentelemetry.io/otel/internal/global"
 }
 
 func logBuiltInTracingOnce(logger *log.Logger, key, format string, v ...any) {
@@ -291,15 +311,24 @@ func builtInTracingSampler(rate float64) sdktrace.Sampler {
 	)
 }
 
-// isTraceIDInSamplingRate uses the same test as sdktrace.TraceIDRatioBased.
-func isTraceIDInSamplingRate(traceID trace.TraceID, rate float64) bool {
+// traceIDRatio uses the same test as sdktrace.TraceIDRatioBased.
+type traceIDRatio struct {
+	all       bool
+	threshold uint64
+}
+
+func newTraceIDRatio(rate float64) traceIDRatio {
 	if rate >= 1 {
-		return true
+		return traceIDRatio{all: true}
 	}
 	if rate <= 0 {
-		return false
+		return traceIDRatio{}
 	}
-	return binary.BigEndian.Uint64(traceID[8:16])>>1 < uint64(rate*(1<<63))
+	return traceIDRatio{threshold: uint64(rate * (1 << 63))}
+}
+
+func (r traceIDRatio) contains(traceID trace.TraceID) bool {
+	return r.all || binary.BigEndian.Uint64(traceID[8:16])>>1 < r.threshold
 }
 
 func builtInTracingResource(projectID string) *resource.Resource {
@@ -312,8 +341,8 @@ func builtInTracingResource(projectID string) *resource.Resource {
 
 // builtInTracingDialOptions returns the options of the connection to the
 // Telemetry API. They use the credentials and other options of the client,
-// but not its endpoint, connection or connection pool.
-func builtInTracingDialOptions(opts ...option.ClientOption) []option.ClientOption {
+// but not its endpoint, audiences, connection or connection pool.
+func builtInTracingDialOptions(endpoint string, opts ...option.ClientOption) []option.ClientOption {
 	dialOpts := []option.ClientOption{
 		internaloption.WithDefaultEndpointTemplate("telemetry.UNIVERSE_DOMAIN:443"),
 		internaloption.WithDefaultUniverseDomain("googleapis.com"),
@@ -323,7 +352,8 @@ func builtInTracingDialOptions(opts ...option.ClientOption) []option.ClientOptio
 	}
 	dialOpts = append(dialOpts, opts...)
 	return append(dialOpts,
-		option.WithEndpoint(builtInTracingEndpoint),
+		option.WithEndpoint(endpoint),
+		option.WithAudiences(),
 		option.WithGRPCConn(nil),
 		gtransport.WithConnPool(nil),
 		option.WithTelemetryDisabled(),
@@ -331,28 +361,203 @@ func builtInTracingDialOptions(opts ...option.ClientOption) []option.ClientOptio
 	)
 }
 
-func createBuiltInTracingExporter(ctx context.Context, opts ...option.ClientOption) (sdktrace.SpanExporter, func() error, error) {
-	conn, err := gtransport.Dial(ctx, builtInTracingDialOptions(opts...)...)
-	if err != nil {
-		return nil, nil, err
-	}
-	exporter, err := otlptracegrpc.New(ctx,
-		otlptracegrpc.WithGRPCConn(conn),
-		otlptracegrpc.WithHeaders(map[string]string{}),
-		otlptracegrpc.WithTimeout(builtInTracingExportTimeout),
-		otlptracegrpc.WithRetry(otlptracegrpc.RetryConfig{
-			Enabled:         true,
-			InitialInterval: time.Second,
-			MaxInterval:     5 * time.Second,
-			MaxElapsedTime:  builtInTracingExportTimeout,
-		}),
-	)
-	if err != nil {
-		conn.Close()
-		return nil, nil, err
-	}
-	return exporter, conn.Close, nil
+func defaultBuiltInTracingBackoff() gax.Backoff {
+	return gax.Backoff{Initial: time.Second, Max: 5 * time.Second, Multiplier: 1.5}
 }
+
+func createDefaultBuiltInTracingExporter(ctx context.Context, opts ...option.ClientOption) (sdktrace.SpanExporter, func() error, error) {
+	return createBuiltInTracingExporter(ctx, builtInTracingEndpoint, defaultBuiltInTracingBackoff(), opts...)
+}
+
+// createBuiltInTracingExporter creates an exporter that sends spans to
+// endpoint, and a function that closes its connection.
+func createBuiltInTracingExporter(ctx context.Context, endpoint string, backoff gax.Backoff, opts ...option.ClientOption) (sdktrace.SpanExporter, func() error, error) {
+	conn, err := gtransport.Dial(ctx, builtInTracingDialOptions(endpoint, opts...)...)
+	if err != nil {
+		return nil, nil, err
+	}
+	client := &builtInTracingClient{conn: conn, timeout: builtInTracingExportTimeout, backoff: backoff}
+	return otlptrace.NewUnstarted(client), conn.Close, nil
+}
+
+// builtInTracingClient sends spans to the Telemetry API. It is an
+// otlptrace.Client that does not need the generated OTLP gRPC client, which
+// would add more dependencies.
+type builtInTracingClient struct {
+	conn    grpc.ClientConnInterface
+	timeout time.Duration
+	backoff gax.Backoff
+}
+
+func (c *builtInTracingClient) Start(context.Context) error { return nil }
+
+func (c *builtInTracingClient) Stop(context.Context) error { return nil }
+
+// UploadTraces sends spans, and retries failed attempts until the export
+// timeout.
+func (c *builtInTracingClient) UploadTraces(ctx context.Context, spans []*tracepb.ResourceSpans) error {
+	req, err := marshalExportTraceServiceRequest(spans)
+	if err != nil {
+		return err
+	}
+	ctx, cancel := context.WithTimeout(ctx, c.timeout)
+	defer cancel()
+	backoff := c.backoff
+	for {
+		var resp []byte
+		err := c.conn.Invoke(ctx, traceServiceExportMethod, req, &resp, grpc.ForceCodec(rawProtoCodec{}))
+		if err == nil {
+			return partialSuccessError(resp)
+		}
+		retry, delay := retryableExportError(err)
+		if !retry {
+			return err
+		}
+		if pause := backoff.Pause(); pause > delay {
+			delay = pause
+		}
+		if sleepErr := gax.Sleep(ctx, delay); sleepErr != nil {
+			return err
+		}
+	}
+}
+
+// marshalExportTraceServiceRequest encodes an ExportTraceServiceRequest, which
+// has one field: repeated ResourceSpans resource_spans = 1.
+func marshalExportTraceServiceRequest(spans []*tracepb.ResourceSpans) ([]byte, error) {
+	var req []byte
+	for _, rs := range spans {
+		b, err := proto.Marshal(rs)
+		if err != nil {
+			return nil, err
+		}
+		req = protowire.AppendTag(req, 1, protowire.BytesType)
+		req = protowire.AppendBytes(req, b)
+	}
+	return req, nil
+}
+
+// partialSuccessError returns an error if an ExportTraceServiceResponse
+// reports rejected spans. The response has one field:
+// ExportTracePartialSuccess partial_success = 1, with the fields
+// int64 rejected_spans = 1 and string error_message = 2.
+func partialSuccessError(resp []byte) error {
+	partialSuccess, ok := protoBytesField(resp, 1)
+	if !ok {
+		return nil
+	}
+	var rejected int64
+	var message string
+	for len(partialSuccess) > 0 {
+		num, typ, n := protowire.ConsumeTag(partialSuccess)
+		if n < 0 {
+			return nil
+		}
+		partialSuccess = partialSuccess[n:]
+		switch {
+		case num == 1 && typ == protowire.VarintType:
+			v, m := protowire.ConsumeVarint(partialSuccess)
+			if m < 0 {
+				return nil
+			}
+			rejected = int64(v)
+			n = m
+		case num == 2 && typ == protowire.BytesType:
+			v, m := protowire.ConsumeBytes(partialSuccess)
+			if m < 0 {
+				return nil
+			}
+			message = string(v)
+			n = m
+		default:
+			n = protowire.ConsumeFieldValue(num, typ, partialSuccess)
+			if n < 0 {
+				return nil
+			}
+		}
+		partialSuccess = partialSuccess[n:]
+	}
+	if rejected == 0 && message == "" {
+		return nil
+	}
+	return fmt.Errorf("the Telemetry API rejected %d spans: %s", rejected, message)
+}
+
+// protoBytesField returns the last value of a length-delimited field.
+func protoBytesField(b []byte, field protowire.Number) ([]byte, bool) {
+	var value []byte
+	var found bool
+	for len(b) > 0 {
+		num, typ, n := protowire.ConsumeTag(b)
+		if n < 0 {
+			return nil, false
+		}
+		b = b[n:]
+		if num == field && typ == protowire.BytesType {
+			v, m := protowire.ConsumeBytes(b)
+			if m < 0 {
+				return nil, false
+			}
+			value, found = v, true
+			n = m
+		} else {
+			n = protowire.ConsumeFieldValue(num, typ, b)
+			if n < 0 {
+				return nil, false
+			}
+		}
+		b = b[n:]
+	}
+	return value, found
+}
+
+// retryableExportError reports whether an export error can be retried, and
+// how long the server asked to wait. These are the same rules as in the OTLP
+// gRPC trace exporter of OpenTelemetry.
+func retryableExportError(err error) (bool, time.Duration) {
+	s := status.Convert(err)
+	switch s.Code() {
+	case codes.Canceled, codes.DeadlineExceeded, codes.Aborted, codes.OutOfRange, codes.Unavailable, codes.DataLoss:
+		_, delay := retryInfoDelay(s)
+		return true, delay
+	case codes.ResourceExhausted:
+		return retryInfoDelay(s)
+	}
+	return false, 0
+}
+
+func retryInfoDelay(s *status.Status) (bool, time.Duration) {
+	for _, detail := range s.Details() {
+		if info, ok := detail.(*errdetails.RetryInfo); ok {
+			return true, info.GetRetryDelay().AsDuration()
+		}
+	}
+	return false, 0
+}
+
+// rawProtoCodec sends and receives messages that are already encoded.
+type rawProtoCodec struct{}
+
+func (rawProtoCodec) Marshal(v any) ([]byte, error) {
+	b, ok := v.([]byte)
+	if !ok {
+		return nil, fmt.Errorf("unexpected message type %T", v)
+	}
+	return b, nil
+}
+
+func (rawProtoCodec) Unmarshal(data []byte, v any) error {
+	b, ok := v.(*[]byte)
+	if !ok {
+		return fmt.Errorf("unexpected message type %T", v)
+	}
+	*b = append((*b)[:0], data...)
+	return nil
+}
+
+// Name is empty so that the content type is application/grpc. The Telemetry
+// API returns 404 for application/grpc+proto.
+func (rawProtoCodec) Name() string { return "" }
 
 // builtInTracingExporter logs the first failure of a series of failed
 // exports, and logs again after an export succeeded.
@@ -385,18 +590,23 @@ func (bt *builtInTracing) inUse() bool {
 }
 
 func (bt *builtInTracing) description() string {
-	if !bt.inUse() {
+	if bt == nil {
 		return "false"
+	}
+	if !bt.inUse() {
+		return fmt.Sprintf("true (using the application's tracer provider, sampling rate %v)", bt.rate)
 	}
 	return fmt.Sprintf("true (sampling rate %v)", bt.rate)
 }
 
-func (bt *builtInTracing) shutdown() {
+// shutdown sends the spans that have not been sent yet, and closes the
+// connection. It waits at most timeout, and not longer than ctx allows.
+func (bt *builtInTracing) shutdown(ctx context.Context, timeout time.Duration) {
 	if !bt.inUse() {
 		return
 	}
 	bt.shutdownOnce.Do(func() {
-		ctx, cancel := context.WithTimeout(context.Background(), builtInTracingShutdownTimeout)
+		ctx, cancel := context.WithTimeout(ctx, timeout)
 		defer cancel()
 		bt.provider.Shutdown(ctx)
 		if bt.closeConn != nil {
@@ -408,7 +618,7 @@ func (bt *builtInTracing) shutdown() {
 // builtInTracingClientOptions returns the options that add the trace headers
 // to the requests of a client.
 func builtInTracingClientOptions(rate float64, alwaysEndToEnd bool) []option.ClientOption {
-	h := &builtInTracingHeaders{rate: rate, alwaysEndToEnd: alwaysEndToEnd}
+	h := &builtInTracingHeaders{ratio: newTraceIDRatio(rate), alwaysEndToEnd: alwaysEndToEnd}
 	return []option.ClientOption{
 		option.WithGRPCDialOption(grpc.WithChainUnaryInterceptor(h.unaryInterceptor)),
 		option.WithGRPCDialOption(grpc.WithChainStreamInterceptor(h.streamInterceptor)),
@@ -416,7 +626,7 @@ func builtInTracingClientOptions(rate float64, alwaysEndToEnd bool) []option.Cli
 }
 
 type builtInTracingHeaders struct {
-	rate           float64
+	ratio          traceIDRatio
 	alwaysEndToEnd bool
 }
 
@@ -428,42 +638,29 @@ func (h *builtInTracingHeaders) streamInterceptor(ctx context.Context, desc *grp
 	return streamer(h.withHeaders(ctx), desc, cc, method, opts...)
 }
 
-// withHeaders adds the traceparent header of the current span, and the end to
-// end tracing header if the span is sampled and its trace ID is within the
-// sampling rate.
+// withHeaders adds the traceparent header of the current span if the span is
+// sampled or end to end tracing is always enabled, and the end to end tracing
+// header if the span is sampled and its trace ID is within the sampling rate.
 func (h *builtInTracingHeaders) withHeaders(ctx context.Context) context.Context {
 	sc := trace.SpanContextFromContext(ctx)
-	if !sc.IsValid() {
+	if !sc.IsValid() || (!sc.IsSampled() && !h.alwaysEndToEnd) {
 		return ctx
 	}
-	md, _ := metadata.FromOutgoingContext(ctx)
-	if md == nil {
-		md = metadata.MD{}
+	headers := propagation.MapCarrier{}
+	propagation.TraceContext{}.Inject(ctx, headers)
+	if !h.alwaysEndToEnd && h.ratio.contains(sc.TraceID()) {
+		headers[endToEndTracingHeader] = "true"
 	}
-	propagation.TraceContext{}.Inject(ctx, metadataCarrier(md))
-	if !h.alwaysEndToEnd && sc.IsSampled() && isTraceIDInSamplingRate(sc.TraceID(), h.rate) {
-		md.Set(endToEndTracingHeader, "true")
+	if len(metadata.ValueFromOutgoingContext(ctx, "traceparent")) == 0 && len(metadata.ValueFromOutgoingContext(ctx, "tracestate")) == 0 {
+		kv := make([]string, 0, 2*len(headers))
+		for k, v := range headers {
+			kv = append(kv, k, v)
+		}
+		return metadata.AppendToOutgoingContext(ctx, kv...)
 	}
-	return metadata.NewOutgoingContext(ctx, md)
-}
-
-type metadataCarrier metadata.MD
-
-func (c metadataCarrier) Get(key string) string {
-	if values := metadata.MD(c).Get(key); len(values) > 0 {
-		return values[0]
+	merged, _ := metadata.FromOutgoingContext(ctx)
+	for k, v := range headers {
+		merged.Set(k, v)
 	}
-	return ""
-}
-
-func (c metadataCarrier) Set(key, value string) {
-	metadata.MD(c).Set(key, value)
-}
-
-func (c metadataCarrier) Keys() []string {
-	keys := make([]string, 0, len(c))
-	for key := range c {
-		keys = append(keys, key)
-	}
-	return keys
+	return metadata.NewOutgoingContext(ctx, merged)
 }
