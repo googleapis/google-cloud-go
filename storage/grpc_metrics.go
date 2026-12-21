@@ -256,6 +256,8 @@ func newGRPCMetricContext(ctx context.Context, cfg metricsConfig) (*metricsConte
 	}
 	mo := opentelemetry.MetricsOptions{
 		MeterProvider: statsProvider,
+		// Keep in sync with dualMeter in metrics.go, which forwards Int64Counter,
+		// Int64UpDownCounter, Float64Histogram, Int64Histogram, and Int64ObservableGauge.
 		Metrics: stats.NewMetrics(
 			"grpc.client.attempt.started",
 			"grpc.client.attempt.duration",
