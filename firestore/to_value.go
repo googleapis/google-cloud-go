@@ -267,7 +267,12 @@ func structToProtoValue(v reflect.Value) (*pb.Value, bool, error) {
 	}
 
 	for _, f := range fields {
-		fv := v.FieldByIndex(f.Index)
+		fv, err := v.FieldByIndexErr(f.Index)
+		if err != nil {
+			// Skip fields belonging to a nil embedded struct pointer,
+			// matching encoding/json behavior.
+			continue
+		}
 		opts := f.ParsedTag.(tagOptions)
 		if opts.serverTimestamp {
 			// TODO(jba): should we return a non-zero time?

@@ -1539,6 +1539,12 @@ func TestTableShim_ReadRow_NonPositiveLimitDefersToClassic(t *testing.T) {
 			wantSession: 1,
 			wantClassic: 0,
 		},
+		{
+			name:        "trailing_positive_limit_wins",
+			opts:        []ReadOption{LimitRows(0), LimitRows(1)},
+			wantSession: 1,
+			wantClassic: 0,
+		},
 	}
 
 	for _, tc := range tests {
@@ -1558,4 +1564,108 @@ func TestTableShim_ReadRow_NonPositiveLimitDefersToClassic(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestTableShim_WithFullReadStatsDefersToClassic(t *testing.T) {
+	noopStats := WithFullReadStats(func(*FullReadStats) {})
+
+	t.Run("ReadRow", func(t *testing.T) {
+		tests := []struct {
+			name string
+			opts []ReadOption
+		}{
+			{
+				name: "stats_only",
+				opts: []ReadOption{noopStats},
+			},
+			{
+				name: "nil_stats_callback",
+				opts: []ReadOption{WithFullReadStats(nil)},
+			},
+			{
+				name: "stats_before_positive_limit",
+				opts: []ReadOption{noopStats, LimitRows(1)},
+			},
+			{
+				name: "stats_after_positive_limit_and_filter",
+				opts: []ReadOption{RowFilter(PassAllFilter()), LimitRows(1), noopStats},
+			},
+		}
+
+		for _, tc := range tests {
+			t.Run(tc.name, func(t *testing.T) {
+				var gotStatsView btpb.ReadRowsRequest_RequestStatsView
+				classic := &mockClassicTable{
+					readRowFn: func(_ context.Context, _ string, opts ...ReadOption) (Row, error) {
+						req := &btpb.ReadRowsRequest{}
+						settings := makeReadSettings(req, 0)
+						for _, opt := range opts {
+							opt.set(&settings)
+						}
+						gotStatsView = req.RequestStatsView
+						return nil, nil
+					},
+				}
+				sess := &mockSessionTable{}
+				shim := NewTableShim(classic, sess, newTestDiverter(1.0))
+
+				if _, err := shim.ReadRow(context.Background(), "r1", tc.opts...); err != nil {
+					t.Fatalf("ReadRow(r1) unexpected error: %v", err)
+				}
+				if sess.readRowCalls != 0 {
+					t.Errorf("sess.readRowCalls = %d, want 0", sess.readRowCalls)
+				}
+				if classic.readRowCalls != 1 {
+					t.Errorf("classic.readRowCalls = %d, want 1", classic.readRowCalls)
+				}
+				if gotStatsView != btpb.ReadRowsRequest_REQUEST_STATS_FULL {
+					t.Errorf("classic RequestStatsView = %v, want REQUEST_STATS_FULL", gotStatsView)
+				}
+			})
+		}
+	})
+
+	t.Run("ReadRows_single_row_shapes", func(t *testing.T) {
+		shapes := []struct {
+			name string
+			rr   RowSet
+		}{
+			{name: "SingleRow", rr: SingleRow("r1")},
+			{name: "NewClosedRange", rr: NewClosedRange("r1", "r1")},
+			{name: "RowRangeList_single_closed", rr: RowRangeList{NewClosedRange("r1", "r1")}},
+		}
+
+		for _, tc := range shapes {
+			t.Run(tc.name, func(t *testing.T) {
+				var gotStatsView btpb.ReadRowsRequest_RequestStatsView
+				classic := &mockClassicTable{
+					readRowsFn: func(_ context.Context, _ RowSet, _ func(Row) bool, opts ...ReadOption) error {
+						req := &btpb.ReadRowsRequest{}
+						settings := makeReadSettings(req, 0)
+						for _, opt := range opts {
+							opt.set(&settings)
+						}
+						gotStatsView = req.RequestStatsView
+						return nil
+					},
+				}
+				sess := &mockSessionTable{}
+				shim := NewTableShim(classic, sess, newTestDiverter(1.0))
+
+				err := shim.ReadRows(context.Background(), tc.rr, func(Row) bool { return true }, noopStats)
+				if err != nil {
+					t.Fatalf("ReadRows(%s) unexpected error: %v", tc.name, err)
+				}
+				if sess.readRowCalls != 0 {
+					t.Errorf("sess.readRowCalls = %d, want 0", sess.readRowCalls)
+				}
+				if classic.readRowsCalls != 1 {
+					t.Errorf("classic.readRowsCalls = %d, want 1", classic.readRowsCalls)
+				}
+				if gotStatsView != btpb.ReadRowsRequest_REQUEST_STATS_FULL {
+					t.Errorf("classic RequestStatsView = %v, want REQUEST_STATS_FULL", gotStatsView)
+				}
+			})
+		}
+	})
 }

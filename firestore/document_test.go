@@ -29,6 +29,11 @@ import (
 
 func TestToProtoDocument(t *testing.T) {
 	type s struct{ I int }
+	type profile struct{ Age int }
+	type user struct {
+		*profile
+		Name string
+	}
 
 	for _, test := range []struct {
 		in      interface{}
@@ -42,6 +47,13 @@ func TestToProtoDocument(t *testing.T) {
 			false},
 		{s{2}, &pb.Document{Fields: map[string]*pb.Value{"I": intval(2)}}, false},
 		{&s{3}, &pb.Document{Fields: map[string]*pb.Value{"I": intval(3)}}, false},
+		{user{Name: "Alice"}, &pb.Document{Fields: map[string]*pb.Value{"Name": strval("Alice")}}, false},
+		{&user{Name: "Alice"}, &pb.Document{Fields: map[string]*pb.Value{"Name": strval("Alice")}}, false},
+		{
+			user{profile: &profile{Age: 30}, Name: "Alice"},
+			&pb.Document{Fields: map[string]*pb.Value{"Age": intval(30), "Name": strval("Alice")}},
+			false,
+		},
 	} {
 		got, _, gotErr := toProtoDocument(test.in)
 		if (gotErr != nil) != test.wantErr {
@@ -337,6 +349,79 @@ func TestExtractTransformPathsErrors(t *testing.T) {
 	_, err := extractTransforms(reflect.ValueOf(S{}), nil)
 	if err == nil {
 		t.Error("got nil, want error")
+	}
+}
+
+func TestExtractTransforms_EmbeddedPointers(t *testing.T) {
+	type Timestamps struct {
+		CreatedAt time.Time `firestore:",serverTimestamp"`
+	}
+	type Middle struct {
+		*Timestamps
+	}
+	type Doc struct {
+		*Middle
+		Name string
+	}
+
+	for _, test := range []struct {
+		desc           string
+		in             interface{}
+		wantDoc        *pb.Document
+		wantTransforms []*pb.DocumentTransform_FieldTransform
+	}{
+		{
+			desc:           "nil outer embedded pointer",
+			in:             Doc{Name: "Alice"},
+			wantDoc:        &pb.Document{Fields: map[string]*pb.Value{"Name": strval("Alice")}},
+			wantTransforms: nil,
+		},
+		{
+			desc:           "nil inner embedded pointer",
+			in:             Doc{Middle: &Middle{}, Name: "Alice"},
+			wantDoc:        &pb.Document{Fields: map[string]*pb.Value{"Name": strval("Alice")}},
+			wantTransforms: nil,
+		},
+		{
+			desc:    "non-nil embedded pointer with zero serverTimestamp",
+			in:      Doc{Middle: &Middle{Timestamps: &Timestamps{}}, Name: "Alice"},
+			wantDoc: &pb.Document{Fields: map[string]*pb.Value{"Name": strval("Alice")}},
+			wantTransforms: []*pb.DocumentTransform_FieldTransform{
+				{
+					FieldPath: "CreatedAt",
+					TransformType: &pb.DocumentTransform_FieldTransform_SetToServerValue{
+						SetToServerValue: pb.DocumentTransform_FieldTransform_REQUEST_TIME,
+					},
+				},
+			},
+		},
+		{
+			desc:           "non-nil embedded pointer with non-zero serverTimestamp",
+			in:             Doc{Middle: &Middle{Timestamps: &Timestamps{CreatedAt: aTime}}, Name: "Alice"},
+			wantDoc:        &pb.Document{Fields: map[string]*pb.Value{"Name": strval("Alice")}},
+			wantTransforms: nil,
+		},
+		{
+			desc: "nil embedded pointer nested in map",
+			in:   map[string]interface{}{"doc": Doc{Name: "Alice"}},
+			wantDoc: &pb.Document{Fields: map[string]*pb.Value{
+				"doc": mapval(map[string]*pb.Value{"Name": strval("Alice")}),
+			}},
+			wantTransforms: nil,
+		},
+	} {
+		t.Run(test.desc, func(t *testing.T) {
+			gotDoc, gotTransforms, err := toProtoDocument(test.in)
+			if err != nil {
+				t.Fatalf("toProtoDocument: %v", err)
+			}
+			if !testEqual(gotDoc, test.wantDoc) {
+				t.Errorf("doc: got %+v, want %+v", gotDoc, test.wantDoc)
+			}
+			if !testEqual(gotTransforms, test.wantTransforms) {
+				t.Errorf("transforms: got %+v, want %+v", gotTransforms, test.wantTransforms)
+			}
+		})
 	}
 }
 
