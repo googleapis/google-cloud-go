@@ -15,6 +15,7 @@
 package transport
 
 import (
+	"context"
 	"crypto/tls"
 	"net/http"
 	"net/http/httptest"
@@ -23,6 +24,10 @@ import (
 
 	"cloud.google.com/go/auth"
 	"cloud.google.com/go/auth/credentials"
+	"go.opentelemetry.io/otel"
+	"go.opentelemetry.io/otel/baggage"
+	"go.opentelemetry.io/otel/propagation"
+	"go.opentelemetry.io/otel/trace"
 )
 
 // TestCloneDetectOptions_FieldTest is meant to fail every time a new field is
@@ -162,4 +167,165 @@ func TestDefaultHTTPClientWithTLS_DisablesRedirects(t *testing.T) {
 	if got, want := resp.Header.Get("Location"), "/redirected"; got != want {
 		t.Errorf("got Location %q, want %q", got, want)
 	}
+}
+
+func TestDefaultPropagator(t *testing.T) {
+	orig := otel.GetTextMapPropagator()
+	if orig == nil || len(orig.Fields()) == 0 {
+		orig = propagation.NewCompositeTextMapPropagator()
+	}
+	t.Cleanup(func() { otel.SetTextMapPropagator(orig) })
+
+	traceID, err := trace.TraceIDFromHex("4bf92f3577b34da6a3ce929d0e0e4736")
+	if err != nil {
+		t.Fatalf("TraceIDFromHex: %v", err)
+	}
+	spanID, err := trace.SpanIDFromHex("00f067aa0ba902b7")
+	if err != nil {
+		t.Fatalf("SpanIDFromHex: %v", err)
+	}
+	ts, err := trace.ParseTraceState("rojo=00f067aa0ba902b7")
+	if err != nil {
+		t.Fatalf("ParseTraceState: %v", err)
+	}
+	sampledCtx := trace.ContextWithSpanContext(context.Background(), trace.NewSpanContext(trace.SpanContextConfig{
+		TraceID:    traceID,
+		SpanID:     spanID,
+		TraceFlags: trace.FlagsSampled,
+		TraceState: ts,
+	}))
+	unsampledCtx := trace.ContextWithSpanContext(context.Background(), trace.NewSpanContext(trace.SpanContextConfig{
+		TraceID: traceID,
+		SpanID:  spanID,
+	}))
+	member, err := baggage.NewMember("k", "v")
+	if err != nil {
+		t.Fatalf("NewMember: %v", err)
+	}
+	bag, err := baggage.New(member)
+	if err != nil {
+		t.Fatalf("baggage.New: %v", err)
+	}
+	bagCtx := baggage.ContextWithBaggage(sampledCtx, bag)
+
+	const existingTraceparent = "00-11111111111111111111111111111111-2222222222222222-01"
+	p := DefaultPropagator()
+
+	tests := []struct {
+		name            string
+		global          propagation.TextMapPropagator
+		ctx             context.Context
+		initialHeaders  http.Header
+		wantTraceparent string
+		wantTracestate  string
+		wantBaggage     string
+		wantFields      []string
+	}{
+		{
+			name:            "nil global falls back to W3C sampled",
+			global:          nil,
+			ctx:             bagCtx,
+			wantTraceparent: "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01",
+			wantTracestate:  "rojo=00f067aa0ba902b7",
+			wantFields:      []string{"traceparent", "tracestate"},
+		},
+		{
+			name:            "empty global falls back to W3C sampled",
+			global:          propagation.NewCompositeTextMapPropagator(),
+			ctx:             bagCtx,
+			wantTraceparent: "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01",
+			wantTracestate:  "rojo=00f067aa0ba902b7",
+			wantFields:      []string{"traceparent", "tracestate"},
+		},
+		{
+			name:            "empty global falls back to W3C unsampled",
+			global:          propagation.NewCompositeTextMapPropagator(),
+			ctx:             unsampledCtx,
+			wantTraceparent: "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-00",
+			wantFields:      []string{"traceparent", "tracestate"},
+		},
+		{
+			name:       "empty global skips invalid span",
+			global:     propagation.NewCompositeTextMapPropagator(),
+			ctx:        context.Background(),
+			wantFields: []string{"traceparent", "tracestate"},
+		},
+		{
+			name:            "fallback preserves existing traceparent and skips tracestate",
+			global:          propagation.NewCompositeTextMapPropagator(),
+			ctx:             sampledCtx,
+			initialHeaders:  http.Header{"Traceparent": {existingTraceparent}},
+			wantTraceparent: existingTraceparent,
+			wantFields:      []string{"traceparent", "tracestate"},
+		},
+		{
+			name:            "explicit TraceContext overwrites preset traceparent",
+			global:          propagation.TraceContext{},
+			ctx:             sampledCtx,
+			initialHeaders:  http.Header{"Traceparent": {existingTraceparent}},
+			wantTraceparent: "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01",
+			wantTracestate:  "rojo=00f067aa0ba902b7",
+			wantFields:      []string{"traceparent", "tracestate"},
+		},
+		{
+			name:        "non-empty global propagator takes precedence",
+			global:      propagation.Baggage{},
+			ctx:         bagCtx,
+			wantBaggage: "k=v",
+			wantFields:  []string{"baggage"},
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			otel.SetTextMapPropagator(tc.global)
+			h := http.Header{}
+			for k, vals := range tc.initialHeaders {
+				h[k] = append([]string(nil), vals...)
+			}
+			p.Inject(tc.ctx, propagation.HeaderCarrier(h))
+			if got := h.Get("traceparent"); got != tc.wantTraceparent {
+				t.Errorf("traceparent = %q, want %q", got, tc.wantTraceparent)
+			}
+			if got := h.Get("tracestate"); got != tc.wantTracestate {
+				t.Errorf("tracestate = %q, want %q", got, tc.wantTracestate)
+			}
+			if got := h.Get("baggage"); got != tc.wantBaggage {
+				t.Errorf("baggage = %q, want %q", got, tc.wantBaggage)
+			}
+			if got := p.Fields(); !reflect.DeepEqual(got, tc.wantFields) {
+				t.Errorf("Fields() = %v, want %v", got, tc.wantFields)
+			}
+		})
+	}
+
+	t.Run("extract delegates dynamically", func(t *testing.T) {
+		otel.SetTextMapPropagator(propagation.NewCompositeTextMapPropagator())
+		carrier := propagation.MapCarrier{"traceparent": existingTraceparent, "baggage": "k=v"}
+		extracted := p.Extract(context.Background(), carrier)
+		if got := trace.SpanContextFromContext(extracted).TraceID().String(); got != "11111111111111111111111111111111" {
+			t.Errorf("fallback Extract TraceID = %q, want 11111111111111111111111111111111", got)
+		}
+		if got := baggage.FromContext(extracted).Len(); got != 0 {
+			t.Errorf("fallback Extract baggage len = %d, want 0", got)
+		}
+
+		otel.SetTextMapPropagator(propagation.Baggage{})
+		extracted = p.Extract(context.Background(), carrier)
+		if trace.SpanContextFromContext(extracted).IsValid() {
+			t.Errorf("expected custom Baggage propagator Extract not to populate span context")
+		}
+		if got := baggage.FromContext(extracted).Member("k").Value(); got != "v" {
+			t.Errorf("custom Extract baggage k = %q, want v", got)
+		}
+
+		otel.SetTextMapPropagator(nil)
+		extracted = p.Extract(context.Background(), carrier)
+		if got := trace.SpanContextFromContext(extracted).TraceID().String(); got != "11111111111111111111111111111111" {
+			t.Errorf("nil Extract TraceID = %q, want 11111111111111111111111111111111", got)
+		}
+		if got := baggage.FromContext(extracted).Len(); got != 0 {
+			t.Errorf("nil Extract baggage len = %d, want 0", got)
+		}
+	})
 }

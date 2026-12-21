@@ -99,9 +99,14 @@ type ClientCertProvider = func(*tls.CertificateRequestInfo) (*tls.Certificate, e
 
 // Options used to configure a [GRPCClientConnPool] from [Dial].
 type Options struct {
-	// DisableTelemetry disables default telemetry (OpenTelemetry). An example
-	// reason to do so would be to bind custom telemetry that overrides the
-	// defaults.
+	// DisableTelemetry disables default telemetry (OpenTelemetry), including
+	// default W3C Trace Context (traceparent and tracestate) propagation when
+	// the global OpenTelemetry propagator is nil or defines no fields (such as
+	// an explicit empty composite propagator, for example from
+	// OTEL_PROPAGATORS=none). Propagation applies even when tracing feature
+	// flags are unset or disabled, and setting DisableTelemetry is required to
+	// turn off fallback propagation without registering a non-empty global
+	// propagator to replace it.
 	DisableTelemetry bool
 	// DisableAuthentication specifies that no authentication should be used. It
 	// is suitable only for testing and for accessing public resources, like
@@ -391,9 +396,10 @@ func dial(ctx context.Context, secure bool, opts *Options) (*grpc.ClientConn, er
 		}
 	}
 
-	// Add tracing, but before the other options, so that clients can override the
-	// gRPC stats handler.
-	// This assumes that gRPC options are processed in order, left to right.
+	// Add tracing before caller options. grpc.WithStatsHandler appends handlers
+	// into a combined handler rather than overriding them, so callers adding a
+	// custom stats handler or per-client propagator via GRPCDialOpts should set
+	// DisableTelemetry to avoid running this default handler alongside it.
 	grpcOpts = addOpenTelemetryStatsHandler(grpcOpts, opts, transportCreds.Endpoint)
 	grpcOpts = append(grpcOpts, opts.GRPCDialOpts...)
 
@@ -485,8 +491,9 @@ func addOpenTelemetryStatsHandler(dialOpts []grpc.DialOption, opts *Options, end
 		host, port := extractHostPort(endpoint)
 		dialOpts = append(dialOpts, grpc.WithChainUnaryInterceptor(openTelemetryUnaryClientInterceptor(host, port)))
 	}
+	otelOpts := []otelgrpc.Option{otelgrpc.WithPropagators(transport.DefaultPropagator())}
 	if !gax.IsFeatureEnabled("TRACING") && !gax.IsFeatureEnabled("LOGGING") {
-		return append(dialOpts, grpc.WithStatsHandler(otelgrpc.NewClientHandler()))
+		return append(dialOpts, grpc.WithStatsHandler(otelgrpc.NewClientHandler(otelOpts...)))
 	}
 	var staticAttrs []attribute.KeyValue
 	var scopedLogger *slog.Logger
@@ -505,7 +512,6 @@ func addOpenTelemetryStatsHandler(dialOpts []grpc.DialOption, opts *Options, end
 			scopedLogger = scopedLogger.With(staticLogAttrs...)
 		}
 	}
-	var otelOpts []otelgrpc.Option
 	if gax.IsFeatureEnabled("TRACING") {
 		otelOpts = append(otelOpts, otelgrpc.WithSpanAttributes(staticAttrs...))
 	}

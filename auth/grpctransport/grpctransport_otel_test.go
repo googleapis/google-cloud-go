@@ -19,10 +19,12 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net"
 	"net/http"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -32,15 +34,19 @@ import (
 	"github.com/googleapis/gax-go/v2/apierror"
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/attribute"
+	"go.opentelemetry.io/otel/baggage"
 	"go.opentelemetry.io/otel/codes"
+	"go.opentelemetry.io/otel/propagation"
 	sdktrace "go.opentelemetry.io/otel/sdk/trace"
 	"go.opentelemetry.io/otel/sdk/trace/tracetest"
 
 	"github.com/googleapis/gax-go/v2/callctx"
 	oteltrace "go.opentelemetry.io/otel/trace"
+	"go.opentelemetry.io/otel/trace/noop"
 	"google.golang.org/genproto/googleapis/rpc/errdetails"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
+	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/stats"
 	"google.golang.org/grpc/status"
 
@@ -1094,4 +1100,227 @@ func getSpansWithTimeout(exporter *tracetest.InMemoryExporter, wantSpans int) tr
 		}
 		time.Sleep(5 * time.Millisecond)
 	}
+}
+
+func TestDial_DefaultTraceparentPropagation(t *testing.T) {
+	origProp := otel.GetTextMapPropagator()
+	if origProp == nil || len(origProp.Fields()) == 0 {
+		origProp = propagation.NewCompositeTextMapPropagator()
+	}
+	origTP := otel.GetTracerProvider()
+	t.Cleanup(func() {
+		otel.SetTextMapPropagator(origProp)
+		otel.SetTracerProvider(origTP)
+		gax.TestOnlyResetIsFeatureEnabled()
+	})
+
+	clearFeatureFlags := func(t *testing.T) {
+		t.Helper()
+		t.Setenv("GOOGLE_SDK_GO_TRACING", "false")
+		t.Setenv("GOOGLE_SDK_GO_LOGGING", "false")
+		t.Setenv("GOOGLE_SDK_GO_EXPERIMENTAL_TRACING", "false")
+		t.Setenv("GOOGLE_SDK_GO_EXPERIMENTAL_LOGGING", "false")
+		gax.TestOnlyResetIsFeatureEnabled()
+	}
+
+	dialEcho := func(t *testing.T, disableTelemetry bool, fn func(context.Context, *echo.EchoRequest) (*echo.EchoReply, error)) echo.EchoerClient {
+		t.Helper()
+		lis, err := net.Listen("tcp", "127.0.0.1:0")
+		if err != nil {
+			t.Fatalf("net.Listen() = %v", err)
+		}
+		srv := grpc.NewServer()
+		echo.RegisterEchoerServer(srv, &fakeEchoService{Fn: fn})
+		go srv.Serve(lis)
+		t.Cleanup(srv.Stop)
+
+		pool, err := Dial(context.Background(), false, &Options{
+			DisableAuthentication: true,
+			DisableTelemetry:      disableTelemetry,
+			Endpoint:              lis.Addr().String(),
+			GRPCDialOpts:          []grpc.DialOption{grpc.WithTransportCredentials(insecure.NewCredentials())},
+		})
+		if err != nil {
+			t.Fatalf("Dial() = %v", err)
+		}
+		t.Cleanup(func() { _ = pool.Close() })
+		return echo.NewEchoerClient(pool.Connection())
+	}
+
+	const customTraceparent = "00-11111111111111111111111111111111-2222222222222222-01"
+	member, err := baggage.NewMember("env", "test")
+	if err != nil {
+		t.Fatalf("NewMember: %v", err)
+	}
+	bag, err := baggage.New(member)
+	if err != nil {
+		t.Fatalf("baggage.New: %v", err)
+	}
+
+	tests := []struct {
+		name              string
+		experimentalTrace bool
+		disableTelemetry  bool
+		noopTP            bool
+		initialProp       propagation.TextMapPropagator
+		lateProp          propagation.TextMapPropagator
+		presetMetadata    string
+		wantAttemptSpan   bool
+		wantMetadata      string
+		wantBaggage       string
+	}{
+		{
+			name:            "default propagator injects gRPC attempt span",
+			initialProp:     propagation.NewCompositeTextMapPropagator(),
+			wantAttemptSpan: true,
+		},
+		{
+			name:              "experimental tracing flag injects gRPC attempt span",
+			experimentalTrace: true,
+			initialProp:       propagation.NewCompositeTextMapPropagator(),
+			wantAttemptSpan:   true,
+		},
+		{
+			name:           "preserves caller traceparent metadata",
+			initialProp:    propagation.NewCompositeTextMapPropagator(),
+			presetMetadata: customTraceparent,
+			wantMetadata:   customTraceparent,
+		},
+		{
+			name:        "respects custom propagator configured before Dial",
+			initialProp: propagation.Baggage{},
+			wantBaggage: "env=test",
+		},
+		{
+			name:        "respects custom propagator configured after Dial",
+			initialProp: propagation.NewCompositeTextMapPropagator(),
+			lateProp:    propagation.Baggage{},
+			wantBaggage: "env=test",
+		},
+		{
+			name:             "respects DisableTelemetry",
+			disableTelemetry: true,
+			initialProp:      propagation.NewCompositeTextMapPropagator(),
+		},
+		{
+			name:        "no metadata without tracer provider or parent span",
+			noopTP:      true,
+			initialProp: propagation.NewCompositeTextMapPropagator(),
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			clearFeatureFlags(t)
+			if tc.experimentalTrace {
+				t.Setenv("GOOGLE_SDK_GO_EXPERIMENTAL_TRACING", "true")
+				gax.TestOnlyResetIsFeatureEnabled()
+			}
+			otel.SetTextMapPropagator(tc.initialProp)
+			exporter := tracetest.NewInMemoryExporter()
+			if tc.noopTP {
+				otel.SetTracerProvider(noop.NewTracerProvider())
+			} else {
+				tp := sdktrace.NewTracerProvider(sdktrace.WithSyncer(exporter))
+				t.Cleanup(func() { _ = tp.Shutdown(context.Background()) })
+				otel.SetTracerProvider(tp)
+			}
+
+			var mu sync.Mutex
+			var gotTraceparents []string
+			var gotBaggage []string
+			client := dialEcho(t, tc.disableTelemetry, func(ctx context.Context, req *echo.EchoRequest) (*echo.EchoReply, error) {
+				md, _ := metadata.FromIncomingContext(ctx)
+				mu.Lock()
+				gotTraceparents = append([]string(nil), md.Get("traceparent")...)
+				gotBaggage = append([]string(nil), md.Get("baggage")...)
+				mu.Unlock()
+				return &echo.EchoReply{Message: req.Message}, nil
+			})
+
+			if tc.lateProp != nil {
+				otel.SetTextMapPropagator(tc.lateProp)
+			}
+
+			ctx, cancel := context.WithTimeout(baggage.ContextWithBaggage(context.Background(), bag), 2*time.Second)
+			defer cancel()
+			if tc.presetMetadata != "" {
+				ctx = metadata.AppendToOutgoingContext(ctx, "traceparent", tc.presetMetadata)
+			}
+			if _, err := client.Echo(ctx, &echo.EchoRequest{Message: "hi"}); err != nil {
+				t.Fatalf("Echo() = %v", err)
+			}
+
+			mu.Lock()
+			tps := gotTraceparents
+			bags := gotBaggage
+			mu.Unlock()
+
+			wantMetadata := tc.wantMetadata
+			if tc.wantAttemptSpan {
+				spans := getSpansWithTimeout(exporter, 1)
+				if len(spans) != 1 {
+					t.Fatalf("got %d spans, want 1", len(spans))
+				}
+				sc := spans[0].SpanContext
+				wantMetadata = fmt.Sprintf("00-%s-%s-01", sc.TraceID(), sc.SpanID())
+			}
+			if wantMetadata != "" {
+				if len(tps) != 1 || tps[0] != wantMetadata {
+					t.Errorf("traceparent metadata = %v, want [%q]", tps, wantMetadata)
+				}
+			} else if len(tps) != 0 {
+				t.Errorf("traceparent metadata = %v, want empty", tps)
+			}
+			if tc.wantBaggage != "" {
+				if len(bags) != 1 || bags[0] != tc.wantBaggage {
+					t.Errorf("baggage metadata = %v, want [%q]", bags, tc.wantBaggage)
+				}
+			} else if len(bags) != 0 {
+				t.Errorf("baggage metadata = %v, want empty", bags)
+			}
+		})
+	}
+
+	t.Run("reused context gets distinct attempt span IDs", func(t *testing.T) {
+		clearFeatureFlags(t)
+		otel.SetTextMapPropagator(propagation.NewCompositeTextMapPropagator())
+		tp := sdktrace.NewTracerProvider(sdktrace.WithSyncer(tracetest.NewInMemoryExporter()))
+		t.Cleanup(func() { _ = tp.Shutdown(context.Background()) })
+		otel.SetTracerProvider(tp)
+
+		var mu sync.Mutex
+		var seen []string
+		client := dialEcho(t, false, func(ctx context.Context, req *echo.EchoRequest) (*echo.EchoReply, error) {
+			md, _ := metadata.FromIncomingContext(ctx)
+			vals := md.Get("traceparent")
+			mu.Lock()
+			if len(vals) == 1 {
+				seen = append(seen, vals[0])
+			} else {
+				seen = append(seen, fmt.Sprintf("unexpected:%v", vals))
+			}
+			mu.Unlock()
+			return &echo.EchoReply{Message: req.Message}, nil
+		})
+
+		ctx, span := tp.Tracer("test").Start(context.Background(), "parent")
+		defer span.End()
+		ctx, cancel := context.WithTimeout(metadata.AppendToOutgoingContext(ctx, "x-caller", "1"), 2*time.Second)
+		defer cancel()
+		for range 2 {
+			if _, err := client.Echo(ctx, &echo.EchoRequest{Message: "hi"}); err != nil {
+				t.Fatalf("Echo() = %v", err)
+			}
+		}
+		mu.Lock()
+		defer mu.Unlock()
+		wantPrefix := fmt.Sprintf("00-%s-", span.SpanContext().TraceID())
+		if len(seen) != 2 || !strings.HasPrefix(seen[0], wantPrefix) || !strings.HasPrefix(seen[1], wantPrefix) || seen[0] == seen[1] {
+			t.Fatalf("seen traceparents = %v, want 2 distinct values sharing prefix %q", seen, wantPrefix)
+		}
+		if md, _ := metadata.FromOutgoingContext(ctx); len(md.Get("traceparent")) != 0 {
+			t.Errorf("caller outgoing metadata mutated: %v", md.Get("traceparent"))
+		}
+	})
 }

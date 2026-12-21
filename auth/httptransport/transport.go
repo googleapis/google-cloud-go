@@ -211,11 +211,7 @@ func addOpenTelemetryTransport(trans http.RoundTripper, opts *Options) http.Roun
 		}
 	}
 
-	if !gax.IsFeatureEnabled("TRACING") && !gax.IsFeatureEnabled("LOGGING") {
-		return otelhttp.NewTransport(trans)
-	}
-
-	var otelOpts []otelhttp.Option
+	otelOpts := []otelhttp.Option{otelhttp.WithPropagators(transport.DefaultPropagator())}
 	if len(traceAttrs) > 0 {
 		otelOpts = append(otelOpts, otelhttp.WithSpanOptions(trace.WithAttributes(traceAttrs...)))
 	}

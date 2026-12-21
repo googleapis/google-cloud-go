@@ -17,6 +17,7 @@
 package transport
 
 import (
+	"context"
 	"crypto/tls"
 	"fmt"
 	"net"
@@ -25,7 +26,9 @@ import (
 
 	"cloud.google.com/go/auth/credentials"
 	"cloud.google.com/go/auth/internal"
+	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/attribute"
+	"go.opentelemetry.io/otel/propagation"
 )
 
 // knownKeys provides keys for reading telemetry attributes from Context.
@@ -140,4 +143,46 @@ func BaseTransport() *http.Transport {
 		TLSHandshakeTimeout:   10 * time.Second,
 		ExpectContinueTimeout: 1 * time.Second,
 	}
+}
+
+// DefaultPropagator returns a [propagation.TextMapPropagator] that checks the
+// global OpenTelemetry propagator on every call and delegates to it when it is
+// non-nil and defines at least one field. Otherwise it falls back to W3C Trace
+// Context ([propagation.TraceContext]), including when the global propagator is
+// an explicit empty composite propagator (such as from OTEL_PROPAGATORS=none).
+// Callers must set DisableTelemetry on the transport options to suppress
+// fallback propagation without registering a non-empty global propagator. In
+// fallback mode, Inject skips writing both traceparent and tracestate when a
+// non-empty traceparent entry is already present on the carrier.
+func DefaultPropagator() propagation.TextMapPropagator {
+	return defaultPropagator{}
+}
+
+type defaultPropagator struct{}
+
+func (defaultPropagator) Inject(ctx context.Context, carrier propagation.TextMapCarrier) {
+	if p := otel.GetTextMapPropagator(); p != nil && len(p.Fields()) > 0 {
+		p.Inject(ctx, carrier)
+		return
+	}
+	if carrier.Get("traceparent") != "" {
+		return
+	}
+	propagation.TraceContext{}.Inject(ctx, carrier)
+}
+
+func (defaultPropagator) Extract(ctx context.Context, carrier propagation.TextMapCarrier) context.Context {
+	if p := otel.GetTextMapPropagator(); p != nil && len(p.Fields()) > 0 {
+		return p.Extract(ctx, carrier)
+	}
+	return propagation.TraceContext{}.Extract(ctx, carrier)
+}
+
+func (defaultPropagator) Fields() []string {
+	if p := otel.GetTextMapPropagator(); p != nil {
+		if fields := p.Fields(); len(fields) > 0 {
+			return fields
+		}
+	}
+	return propagation.TraceContext{}.Fields()
 }

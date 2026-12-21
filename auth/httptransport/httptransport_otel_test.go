@@ -19,12 +19,14 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"strconv"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -34,10 +36,13 @@ import (
 	"github.com/googleapis/gax-go/v2/callctx"
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/attribute"
+	"go.opentelemetry.io/otel/baggage"
 	"go.opentelemetry.io/otel/codes"
+	"go.opentelemetry.io/otel/propagation"
 	sdktrace "go.opentelemetry.io/otel/sdk/trace"
 	"go.opentelemetry.io/otel/sdk/trace/tracetest"
 	oteltrace "go.opentelemetry.io/otel/trace"
+	"go.opentelemetry.io/otel/trace/noop"
 )
 
 const (
@@ -1582,4 +1587,223 @@ func TestOtelAttributeTransport_Metrics(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestNewClient_DefaultTraceparentPropagation(t *testing.T) {
+	origProp := otel.GetTextMapPropagator()
+	if origProp == nil || len(origProp.Fields()) == 0 {
+		origProp = propagation.NewCompositeTextMapPropagator()
+	}
+	origTP := otel.GetTracerProvider()
+	t.Cleanup(func() {
+		otel.SetTextMapPropagator(origProp)
+		otel.SetTracerProvider(origTP)
+		gax.TestOnlyResetIsFeatureEnabled()
+	})
+
+	clearFeatureFlags := func(t *testing.T) {
+		t.Helper()
+		t.Setenv("GOOGLE_SDK_GO_TRACING", "false")
+		t.Setenv("GOOGLE_SDK_GO_LOGGING", "false")
+		t.Setenv("GOOGLE_SDK_GO_EXPERIMENTAL_TRACING", "false")
+		t.Setenv("GOOGLE_SDK_GO_EXPERIMENTAL_LOGGING", "false")
+		gax.TestOnlyResetIsFeatureEnabled()
+	}
+
+	const customTraceparent = "00-11111111111111111111111111111111-2222222222222222-01"
+	member, err := baggage.NewMember("env", "test")
+	if err != nil {
+		t.Fatalf("NewMember: %v", err)
+	}
+	bag, err := baggage.New(member)
+	if err != nil {
+		t.Fatalf("baggage.New: %v", err)
+	}
+
+	tests := []struct {
+		name              string
+		experimentalTrace bool
+		disableTelemetry  bool
+		noopTP            bool
+		initialProp       propagation.TextMapPropagator
+		lateProp          propagation.TextMapPropagator
+		presetHeader      string
+		wantAttemptSpan   bool
+		wantHeader        string
+		wantBaggage       string
+	}{
+		{
+			name:            "default propagator injects HTTP attempt span",
+			initialProp:     propagation.NewCompositeTextMapPropagator(),
+			wantAttemptSpan: true,
+		},
+		{
+			name:              "experimental tracing flag injects HTTP attempt span",
+			experimentalTrace: true,
+			initialProp:       propagation.NewCompositeTextMapPropagator(),
+			wantAttemptSpan:   true,
+		},
+		{
+			name:         "preserves caller traceparent header",
+			initialProp:  propagation.NewCompositeTextMapPropagator(),
+			presetHeader: customTraceparent,
+			wantHeader:   customTraceparent,
+		},
+		{
+			name:        "respects custom propagator configured before NewClient",
+			initialProp: propagation.Baggage{},
+			wantBaggage: "env=test",
+		},
+		{
+			name:        "respects custom propagator configured after NewClient",
+			initialProp: propagation.NewCompositeTextMapPropagator(),
+			lateProp:    propagation.Baggage{},
+			wantBaggage: "env=test",
+		},
+		{
+			name:             "respects DisableTelemetry",
+			disableTelemetry: true,
+			initialProp:      propagation.NewCompositeTextMapPropagator(),
+		},
+		{
+			name:        "no header without tracer provider or parent span",
+			noopTP:      true,
+			initialProp: propagation.NewCompositeTextMapPropagator(),
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			clearFeatureFlags(t)
+			if tc.experimentalTrace {
+				t.Setenv("GOOGLE_SDK_GO_EXPERIMENTAL_TRACING", "true")
+				gax.TestOnlyResetIsFeatureEnabled()
+			}
+			otel.SetTextMapPropagator(tc.initialProp)
+			exporter := tracetest.NewInMemoryExporter()
+			if tc.noopTP {
+				otel.SetTracerProvider(noop.NewTracerProvider())
+			} else {
+				tp := sdktrace.NewTracerProvider(sdktrace.WithSyncer(exporter))
+				t.Cleanup(func() { _ = tp.Shutdown(context.Background()) })
+				otel.SetTracerProvider(tp)
+			}
+
+			var mu sync.Mutex
+			var gotTraceparents []string
+			var gotBaggage string
+			ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				mu.Lock()
+				gotTraceparents = append([]string(nil), r.Header.Values("Traceparent")...)
+				gotBaggage = r.Header.Get("Baggage")
+				mu.Unlock()
+				w.WriteHeader(http.StatusOK)
+			}))
+			t.Cleanup(ts.Close)
+
+			client, err := NewClient(&Options{
+				DisableAuthentication: true,
+				DisableTelemetry:      tc.disableTelemetry,
+				Endpoint:              ts.URL,
+			})
+			if err != nil {
+				t.Fatalf("NewClient() = %v", err)
+			}
+			if tc.lateProp != nil {
+				otel.SetTextMapPropagator(tc.lateProp)
+			}
+
+			ctx := baggage.ContextWithBaggage(context.Background(), bag)
+			req, err := http.NewRequestWithContext(ctx, http.MethodGet, ts.URL, nil)
+			if err != nil {
+				t.Fatalf("NewRequestWithContext() = %v", err)
+			}
+			if tc.presetHeader != "" {
+				req.Header.Set("Traceparent", tc.presetHeader)
+			}
+			resp, err := client.Do(req)
+			if err != nil {
+				t.Fatalf("client.Do() = %v", err)
+			}
+			resp.Body.Close()
+
+			mu.Lock()
+			tps := gotTraceparents
+			gotBag := gotBaggage
+			mu.Unlock()
+
+			wantHeader := tc.wantHeader
+			if tc.wantAttemptSpan {
+				spans := exporter.GetSpans()
+				if len(spans) != 1 {
+					t.Fatalf("got %d spans, want 1", len(spans))
+				}
+				sc := spans[0].SpanContext
+				wantHeader = fmt.Sprintf("00-%s-%s-01", sc.TraceID(), sc.SpanID())
+			}
+			if wantHeader != "" {
+				if len(tps) != 1 || tps[0] != wantHeader {
+					t.Errorf("Traceparent headers = %v, want [%q]", tps, wantHeader)
+				}
+			} else if len(tps) != 0 {
+				t.Errorf("Traceparent headers = %v, want empty", tps)
+			}
+			if gotBag != tc.wantBaggage {
+				t.Errorf("Baggage header = %q, want %q", gotBag, tc.wantBaggage)
+			}
+		})
+	}
+
+	t.Run("reused request gets distinct attempt span IDs", func(t *testing.T) {
+		clearFeatureFlags(t)
+		otel.SetTextMapPropagator(propagation.NewCompositeTextMapPropagator())
+		tp := sdktrace.NewTracerProvider(sdktrace.WithSyncer(tracetest.NewInMemoryExporter()))
+		t.Cleanup(func() { _ = tp.Shutdown(context.Background()) })
+		otel.SetTracerProvider(tp)
+
+		var mu sync.Mutex
+		var seen []string
+		ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			vals := r.Header.Values("Traceparent")
+			mu.Lock()
+			if len(vals) == 1 {
+				seen = append(seen, vals[0])
+			} else {
+				seen = append(seen, fmt.Sprintf("unexpected:%v", vals))
+			}
+			mu.Unlock()
+			w.WriteHeader(http.StatusOK)
+		}))
+		t.Cleanup(ts.Close)
+
+		client, err := NewClient(&Options{
+			DisableAuthentication: true,
+			Endpoint:              ts.URL,
+		})
+		if err != nil {
+			t.Fatalf("NewClient() = %v", err)
+		}
+		ctx, span := tp.Tracer("test").Start(context.Background(), "parent")
+		defer span.End()
+		req, err := http.NewRequestWithContext(ctx, http.MethodGet, ts.URL, nil)
+		if err != nil {
+			t.Fatalf("NewRequestWithContext() = %v", err)
+		}
+		for range 2 {
+			resp, err := client.Do(req)
+			if err != nil {
+				t.Fatalf("client.Do() = %v", err)
+			}
+			resp.Body.Close()
+		}
+		mu.Lock()
+		defer mu.Unlock()
+		wantPrefix := fmt.Sprintf("00-%s-", span.SpanContext().TraceID())
+		if len(seen) != 2 || !strings.HasPrefix(seen[0], wantPrefix) || !strings.HasPrefix(seen[1], wantPrefix) || seen[0] == seen[1] {
+			t.Fatalf("seen traceparents = %v, want 2 distinct values sharing prefix %q", seen, wantPrefix)
+		}
+		if req.Header.Get("Traceparent") != "" {
+			t.Errorf("caller request header mutated: %q", req.Header.Get("Traceparent"))
+		}
+	})
 }
