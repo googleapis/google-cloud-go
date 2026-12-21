@@ -525,7 +525,20 @@ func TestWriterBufferPool(t *testing.T) {
 	}
 	defer httpClient.Close()
 
-	defaultPool := withoutPool.Bucket("b").Object("o").NewWriter(ctx).grpcClient().bufferPool
+	gc := withoutPool.Bucket("b").Object("o").NewWriter(ctx).grpcClient()
+	if gc == nil {
+		t.Fatal("grpcClient() = nil, want non-nil *grpcStorageClient")
+	}
+	defaultPool := gc.bufferPool
+	if defaultPool == nil {
+		t.Fatal("default bufferPool = nil, want non-nil")
+	}
+
+	withPoolGC := withPool.Bucket("b").Object("o").NewWriter(ctx).grpcClient()
+	if withPoolGC == nil {
+		t.Fatal("withPool grpcClient() = nil, want non-nil *grpcStorageClient")
+	}
+	wrappedWithPool := &Client{tc: &metricsStorageClient{storageClient: withPoolGC}}
 
 	for _, tc := range []struct {
 		name       string
@@ -536,6 +549,7 @@ func TestWriterBufferPool(t *testing.T) {
 		{"writer and client pools", withPool, writerPool, writerPool},
 		{"writer pool only", withoutPool, writerPool, writerPool},
 		{"client pool only", withPool, nil, clientPool},
+		{"metrics-wrapped client pool", wrappedWithPool, nil, clientPool},
 		{"default pool", withoutPool, nil, defaultPool},
 		{"http client without writer pool", httpClient, nil, nil},
 		{"http client with writer pool", httpClient, writerPool, nil},
