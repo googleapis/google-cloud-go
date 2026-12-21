@@ -1,15 +1,15 @@
 module cloud.google.com/go/bigtable
 
-go 1.26.0
+go 1.26.11
 
 require (
 	cloud.google.com/go v0.123.0
-	cloud.google.com/go/auth v0.24.7
+	cloud.google.com/go/auth v0.24.8
 	cloud.google.com/go/compute/metadata v0.10.0
-	cloud.google.com/go/iam v1.15.1
-	cloud.google.com/go/longrunning v1.5.0
-	cloud.google.com/go/monitoring v1.32.1
-	github.com/envoyproxy/go-control-plane/envoy v1.40.1-0.20261014170222-9c4befd3c419
+	cloud.google.com/go/iam v1.16.0
+	cloud.google.com/go/longrunning v1.6.0
+	cloud.google.com/go/monitoring v1.33.0
+	github.com/envoyproxy/go-control-plane/envoy v1.40.1-0.20261218192819-6a30ce59cd3e
 	github.com/google/btree v1.1.3
 	github.com/google/go-cmp v0.7.0
 	github.com/google/uuid v1.6.0
@@ -25,8 +25,8 @@ require (
 	golang.org/x/sync v0.25.0
 	google.golang.org/api v0.319.0
 	google.golang.org/genproto v0.0.0-20261123191846-1e707ab9fbc2
-	google.golang.org/genproto/googleapis/api v0.0.0-20261208174415-ec42e8b014cb
-	google.golang.org/genproto/googleapis/rpc v0.0.0-20261208174415-ec42e8b014cb
+	google.golang.org/genproto/googleapis/api v0.0.0-20261214173527-5f09e1c32006
+	google.golang.org/genproto/googleapis/rpc v0.0.0-20261214173527-5f09e1c32006
 	google.golang.org/grpc v1.86.0
 	google.golang.org/protobuf v1.36.12
 	rsc.io/binaryregexp v0.2.0
