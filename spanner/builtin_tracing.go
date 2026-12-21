@@ -17,6 +17,7 @@ package spanner
 import (
 	"context"
 	"encoding/binary"
+	"errors"
 	"fmt"
 	"log"
 	"math"
@@ -376,8 +377,16 @@ func createBuiltInTracingExporter(ctx context.Context, endpoint string, backoff 
 	if err != nil {
 		return nil, nil, err
 	}
-	client := &builtInTracingClient{conn: conn, timeout: builtInTracingExportTimeout, backoff: backoff}
-	return otlptrace.NewUnstarted(client), conn.Close, nil
+	client := newBuiltInTracingClient(conn, builtInTracingExportTimeout, backoff)
+	exporter, err := otlptrace.New(ctx, client)
+	if err != nil {
+		conn.Close()
+		return nil, nil, err
+	}
+	return exporter, func() error {
+		client.stop()
+		return conn.Close()
+	}, nil
 }
 
 // builtInTracingClient sends spans to the Telemetry API. It is an
@@ -387,11 +396,21 @@ type builtInTracingClient struct {
 	conn    grpc.ClientConnInterface
 	timeout time.Duration
 	backoff gax.Backoff
+	stopCtx context.Context
+	stop    context.CancelFunc
+}
+
+func newBuiltInTracingClient(conn grpc.ClientConnInterface, timeout time.Duration, backoff gax.Backoff) *builtInTracingClient {
+	stopCtx, stop := context.WithCancel(context.Background())
+	return &builtInTracingClient{conn: conn, timeout: timeout, backoff: backoff, stopCtx: stopCtx, stop: stop}
 }
 
 func (c *builtInTracingClient) Start(context.Context) error { return nil }
 
-func (c *builtInTracingClient) Stop(context.Context) error { return nil }
+func (c *builtInTracingClient) Stop(context.Context) error {
+	c.stop()
+	return nil
+}
 
 // UploadTraces sends spans, and retries failed attempts until the export
 // timeout.
@@ -402,6 +421,8 @@ func (c *builtInTracingClient) UploadTraces(ctx context.Context, spans []*tracep
 	}
 	ctx, cancel := context.WithTimeout(ctx, c.timeout)
 	defer cancel()
+	stopUpload := context.AfterFunc(c.stopCtx, cancel)
+	defer stopUpload()
 	backoff := c.backoff
 	for {
 		var resp []byte
@@ -410,7 +431,7 @@ func (c *builtInTracingClient) UploadTraces(ctx context.Context, spans []*tracep
 			return partialSuccessError(resp)
 		}
 		retry, delay := retryableExportError(err)
-		if !retry {
+		if !retry || ctx.Err() != nil {
 			return err
 		}
 		if pause := backoff.Pause(); pause > delay {
@@ -438,77 +459,84 @@ func marshalExportTraceServiceRequest(spans []*tracepb.ResourceSpans) ([]byte, e
 }
 
 // partialSuccessError returns an error if an ExportTraceServiceResponse
-// reports rejected spans. The response has one field:
-// ExportTracePartialSuccess partial_success = 1, with the fields
-// int64 rejected_spans = 1 and string error_message = 2.
+// reports rejected spans, and a partialSuccessWarning if it only has a
+// message. The response has one field: ExportTracePartialSuccess
+// partial_success = 1, with the fields int64 rejected_spans = 1 and string
+// error_message = 2. Repeated partial_success fields are merged.
 func partialSuccessError(resp []byte) error {
-	partialSuccess, ok := protoBytesField(resp, 1)
-	if !ok {
-		return nil
-	}
 	var rejected int64
 	var message string
-	for len(partialSuccess) > 0 {
-		num, typ, n := protowire.ConsumeTag(partialSuccess)
+	for len(resp) > 0 {
+		num, typ, n := protowire.ConsumeTag(resp)
 		if n < 0 {
 			return nil
 		}
-		partialSuccess = partialSuccess[n:]
-		switch {
-		case num == 1 && typ == protowire.VarintType:
-			v, m := protowire.ConsumeVarint(partialSuccess)
-			if m < 0 {
+		resp = resp[n:]
+		if num == 1 && typ == protowire.BytesType {
+			v, m := protowire.ConsumeBytes(resp)
+			if m < 0 || !mergePartialSuccess(v, &rejected, &message) {
 				return nil
 			}
-			rejected = int64(v)
 			n = m
-		case num == 2 && typ == protowire.BytesType:
-			v, m := protowire.ConsumeBytes(partialSuccess)
-			if m < 0 {
-				return nil
-			}
-			message = string(v)
-			n = m
-		default:
-			n = protowire.ConsumeFieldValue(num, typ, partialSuccess)
+		} else {
+			n = protowire.ConsumeFieldValue(num, typ, resp)
 			if n < 0 {
 				return nil
 			}
 		}
-		partialSuccess = partialSuccess[n:]
+		resp = resp[n:]
 	}
-	if rejected == 0 && message == "" {
-		return nil
+	if rejected != 0 {
+		return fmt.Errorf("the Telemetry API rejected %d spans: %s", rejected, message)
 	}
-	return fmt.Errorf("the Telemetry API rejected %d spans: %s", rejected, message)
+	if message != "" {
+		return partialSuccessWarning(message)
+	}
+	return nil
 }
 
-// protoBytesField returns the last value of a length-delimited field.
-func protoBytesField(b []byte, field protowire.Number) ([]byte, bool) {
-	var value []byte
-	var found bool
+// mergePartialSuccess merges the fields of an encoded
+// ExportTracePartialSuccess into rejected and message, and reports whether it
+// could be decoded.
+func mergePartialSuccess(b []byte, rejected *int64, message *string) bool {
 	for len(b) > 0 {
 		num, typ, n := protowire.ConsumeTag(b)
 		if n < 0 {
-			return nil, false
+			return false
 		}
 		b = b[n:]
-		if num == field && typ == protowire.BytesType {
+		switch {
+		case num == 1 && typ == protowire.VarintType:
+			v, m := protowire.ConsumeVarint(b)
+			if m < 0 {
+				return false
+			}
+			*rejected = int64(v)
+			n = m
+		case num == 2 && typ == protowire.BytesType:
 			v, m := protowire.ConsumeBytes(b)
 			if m < 0 {
-				return nil, false
+				return false
 			}
-			value, found = v, true
+			*message = string(v)
 			n = m
-		} else {
+		default:
 			n = protowire.ConsumeFieldValue(num, typ, b)
 			if n < 0 {
-				return nil, false
+				return false
 			}
 		}
 		b = b[n:]
 	}
-	return value, found
+	return true
+}
+
+// partialSuccessWarning is a message of the Telemetry API about an export in
+// which no spans were rejected.
+type partialSuccessWarning string
+
+func (w partialSuccessWarning) Error() string {
+	return "the Telemetry API accepted the spans with a warning: " + string(w)
 }
 
 // retryableExportError reports whether an export error can be retried, and
@@ -560,15 +588,25 @@ func (rawProtoCodec) Unmarshal(data []byte, v any) error {
 func (rawProtoCodec) Name() string { return "" }
 
 // builtInTracingExporter logs the first failure of a series of failed
-// exports, and logs again after an export succeeded.
+// exports, and logs again after an export succeeded. It logs the first
+// warning of the Telemetry API once.
 type builtInTracingExporter struct {
 	sdktrace.SpanExporter
 	logger  *log.Logger
 	failing atomic.Bool
+	warned  atomic.Bool
 }
 
 func (e *builtInTracingExporter) ExportSpans(ctx context.Context, spans []sdktrace.ReadOnlySpan) error {
-	if err := e.SpanExporter.ExportSpans(ctx, spans); err != nil {
+	err := e.SpanExporter.ExportSpans(ctx, spans)
+	var warning partialSuccessWarning
+	if errors.As(err, &warning) {
+		if e.warned.CompareAndSwap(false, true) {
+			logf(e.logger, "Built-in tracing exported spans, and the Telemetry API returned a warning: %s", string(warning))
+		}
+		err = nil
+	}
+	if err != nil {
 		if e.failing.CompareAndSwap(false, true) {
 			logf(e.logger, "Built-in tracing failed to export spans: %v. Check that the Telemetry API and the Cloud Trace API are enabled, and that the credentials have the telemetry.traces.write permission and the cloud-platform or trace.append scope.", err)
 		}
@@ -646,21 +684,49 @@ func (h *builtInTracingHeaders) withHeaders(ctx context.Context) context.Context
 	if !sc.IsValid() || (!sc.IsSampled() && !h.alwaysEndToEnd) {
 		return ctx
 	}
-	headers := propagation.MapCarrier{}
-	propagation.TraceContext{}.Inject(ctx, headers)
+	var headers builtInTracingCarrier
+	propagation.TraceContext{}.Inject(ctx, &headers)
 	if !h.alwaysEndToEnd && h.ratio.contains(sc.TraceID()) {
-		headers[endToEndTracingHeader] = "true"
+		headers.Set(endToEndTracingHeader, "true")
 	}
+	kv := headers.kv[:headers.n]
 	if len(metadata.ValueFromOutgoingContext(ctx, "traceparent")) == 0 && len(metadata.ValueFromOutgoingContext(ctx, "tracestate")) == 0 {
-		kv := make([]string, 0, 2*len(headers))
-		for k, v := range headers {
-			kv = append(kv, k, v)
-		}
 		return metadata.AppendToOutgoingContext(ctx, kv...)
 	}
 	merged, _ := metadata.FromOutgoingContext(ctx)
-	for k, v := range headers {
-		merged.Set(k, v)
+	for i := 0; i < len(kv); i += 2 {
+		merged.Set(kv[i], kv[i+1])
 	}
 	return metadata.NewOutgoingContext(ctx, merged)
+}
+
+// builtInTracingCarrier holds the trace headers of a request (traceparent,
+// tracestate and the end to end tracing header) without allocating a map.
+type builtInTracingCarrier struct {
+	kv [6]string
+	n  int
+}
+
+func (c *builtInTracingCarrier) Get(key string) string {
+	for i := 0; i < c.n; i += 2 {
+		if c.kv[i] == key {
+			return c.kv[i+1]
+		}
+	}
+	return ""
+}
+
+func (c *builtInTracingCarrier) Set(key, value string) {
+	if c.n < len(c.kv) {
+		c.kv[c.n], c.kv[c.n+1] = key, value
+		c.n += 2
+	}
+}
+
+func (c *builtInTracingCarrier) Keys() []string {
+	keys := make([]string, 0, c.n/2)
+	for i := 0; i < c.n; i += 2 {
+		keys = append(keys, c.kv[i])
+	}
+	return keys
 }

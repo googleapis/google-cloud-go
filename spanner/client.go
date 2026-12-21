@@ -409,7 +409,9 @@ type ClientConfig struct {
 	//
 	// gRPC dial options that are passed to the client, for example with
 	// option.WithGRPCDialOption, also apply to the connection that built-in
-	// tracing uses to send spans.
+	// tracing uses to send spans. That connection sends already encoded
+	// messages, so a unary interceptor passed this way must not assume that
+	// every request is a proto.Message.
 	//
 	// Close sends the spans that have not been sent yet, and waits at most 10
 	// seconds for this. Spans of the last 5 seconds are lost if the

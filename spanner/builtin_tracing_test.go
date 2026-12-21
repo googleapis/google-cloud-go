@@ -23,12 +23,14 @@ import (
 	"encoding/json"
 	"encoding/pem"
 	"errors"
+	"fmt"
 	"log"
 	"math"
 	"math/rand"
 	"net"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -199,6 +201,7 @@ func (f *exporterFactory) count() int {
 
 func (f *exporterFactory) exporter(t *testing.T, i int) *recordingSpanExporter {
 	t.Helper()
+
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	if i >= len(f.exporters) {
@@ -210,6 +213,7 @@ func (f *exporterFactory) exporter(t *testing.T, i int) *recordingSpanExporter {
 // setGlobalTracerProvider sets the global tracer provider for one test.
 func setGlobalTracerProvider(t *testing.T, tp trace.TracerProvider) {
 	t.Helper()
+
 	previous := otel.GetTracerProvider()
 	otel.SetTracerProvider(tp)
 	t.Cleanup(func() {
@@ -223,6 +227,7 @@ func setGlobalTracerProvider(t *testing.T, tp trace.TracerProvider) {
 // setGlobalPropagator sets the global propagator for one test.
 func setGlobalPropagator(t *testing.T, p propagation.TextMapPropagator) {
 	t.Helper()
+
 	previous := otel.GetTextMapPropagator()
 	otel.SetTextMapPropagator(p)
 	t.Cleanup(func() { otel.SetTextMapPropagator(previous) })
@@ -250,6 +255,7 @@ func newBuiltInTracingTest(t *testing.T, allowEndpoint bool) *builtInTracingTest
 	t.Setenv("SPANNER_EMULATOR_HOST", "")
 	t.Setenv("GOOGLE_CLOUD_UNIVERSE_DOMAIN", "")
 	t.Setenv("GOOGLE_API_USE_CLIENT_CERTIFICATE", "")
+
 	builtInTracingLoggedMessages.Clear()
 	t.Cleanup(builtInTracingLoggedMessages.Clear)
 	setGlobalTracerProvider(t, noop.NewTracerProvider())
@@ -291,6 +297,7 @@ func (bt *builtInTracingTest) useTelemetryAPI(addr string) {
 
 func (bt *builtInTracingTest) newClient(t *testing.T, config ClientConfig, opts ...option.ClientOption) *Client {
 	t.Helper()
+
 	config.Logger = log.New(bt.logs, "", 0)
 	client, err := NewClientWithConfig(context.Background(), builtInTracingTestDatabase, config, bt.clientOptions(opts...)...)
 	if err != nil {
@@ -301,6 +308,7 @@ func (bt *builtInTracingTest) newClient(t *testing.T, config ClientConfig, opts 
 
 func runQuery(t *testing.T, ctx context.Context, client *Client) {
 	t.Helper()
+
 	if err := client.Single().Query(ctx, NewStatement(stestutil.SelectFooFromBar)).Do(func(*Row) error { return nil }); err != nil {
 		t.Fatal(err)
 	}
@@ -308,6 +316,7 @@ func runQuery(t *testing.T, ctx context.Context, client *Client) {
 
 func traceIDOfRequest(t *testing.T, req recordedRequest) trace.TraceID {
 	t.Helper()
+
 	values := req.md.Get("traceparent")
 	if len(values) != 1 {
 		t.Fatalf("%s: got traceparent %v, want one value", req.method, values)
@@ -322,6 +331,7 @@ func traceIDOfRequest(t *testing.T, req recordedRequest) trace.TraceID {
 
 func hasEndToEndHeader(t *testing.T, req recordedRequest) bool {
 	t.Helper()
+
 	values := req.md.Get(endToEndTracingHeader)
 	if len(values) > 1 {
 		t.Fatalf("%s: got %d end to end tracing headers, want at most 1", req.method, len(values))
@@ -376,6 +386,7 @@ func TestBuiltInTracingSettings(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Setenv(builtInTracingEnvVar, tc.envEnabled)
 			t.Setenv(builtInTracingSamplingRateEnvVar, tc.envRate)
+
 			builtInTracingLoggedMessages.Clear()
 			t.Cleanup(builtInTracingLoggedMessages.Clear)
 			logs := &syncBuffer{}
@@ -403,6 +414,7 @@ func TestBuiltInTracingSettings(t *testing.T) {
 
 func TestBuiltInTracingInvalidConfigSamplingRate(t *testing.T) {
 	t.Parallel()
+
 	for _, rate := range []float64{-0.1, 1.5, math.NaN(), math.Inf(1)} {
 		for _, enabled := range []bool{false, true} {
 			_, err := NewClientWithConfig(context.Background(), builtInTracingTestDatabase,
@@ -519,6 +531,7 @@ func TestBuiltInTracingOldSwitchSendsEndToEndHeaderOnEveryRequest(t *testing.T) 
 
 func testResolver(t *testing.T, opts []option.ClientOption) ([]option.ClientOption, *internaloption.UnsafeResolver) {
 	t.Helper()
+
 	opts, _ = builtInTracingClientOptionsWithoutTestOption(opts)
 	res, err := internaloption.NewUnsafeResolver(opts...)
 	if err != nil {
@@ -529,12 +542,14 @@ func testResolver(t *testing.T, opts []option.ClientOption) ([]option.ClientOpti
 
 func testNotUsedReason(t *testing.T, config ClientConfig, multiEndpoint bool, opts []option.ClientOption) (string, error) {
 	t.Helper()
+
 	opts, res := testResolver(t, opts)
 	return builtInTracingNotUsedReason(config, multiEndpoint, opts, res, "")
 }
 
 func testCredentialsNotUsedReason(t *testing.T, opts []option.ClientOption) string {
 	t.Helper()
+
 	opts, res := testResolver(t, opts)
 	return builtInTracingCredentialsNotUsedReason(context.Background(), opts, res)
 }
@@ -542,6 +557,7 @@ func testCredentialsNotUsedReason(t *testing.T, opts []option.ClientOption) stri
 func TestBuiltInTracingNotUsedReason(t *testing.T) {
 	t.Setenv("SPANNER_EMULATOR_HOST", "")
 	t.Setenv("GOOGLE_CLOUD_UNIVERSE_DOMAIN", "")
+
 	conn, err := grpc.NewClient("localhost:1", grpc.WithTransportCredentials(insecure.NewCredentials()))
 	if err != nil {
 		t.Fatal(err)
@@ -570,6 +586,7 @@ func TestBuiltInTracingNotUsedReason(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Setenv("SPANNER_EMULATOR_HOST", tc.emulator)
+
 			got, err := testNotUsedReason(t, tc.config, tc.multiEndpoint, tc.opts)
 			if err != nil {
 				t.Fatal(err)
@@ -621,6 +638,7 @@ const (
 // given trace.
 func withRemoteParent(t *testing.T, traceIDHex string) context.Context {
 	t.Helper()
+
 	traceID, err := trace.TraceIDFromHex(traceIDHex)
 	if err != nil {
 		t.Fatal(err)
@@ -719,6 +737,7 @@ func TestBuiltInTracingNoopTracerProviderIsNotApplicationTracing(t *testing.T) {
 
 func TestBuiltInTracingSamplingRateMatchesTraceIDRatioBased(t *testing.T) {
 	t.Parallel()
+
 	r := rand.New(rand.NewSource(1))
 	for _, rate := range []float64{0, 0.01, 0.25, 0.5, 0.99, 1} {
 		ratio := sdktrace.TraceIDRatioBased(rate)
@@ -735,6 +754,7 @@ func TestBuiltInTracingSamplingRateMatchesTraceIDRatioBased(t *testing.T) {
 
 func TestBuiltInTracingSamplerCapsSampledParents(t *testing.T) {
 	t.Parallel()
+
 	const rate = 0.25
 	sampler := builtInTracingSampler(rate)
 	r := rand.New(rand.NewSource(1))
@@ -814,6 +834,8 @@ func newTestBuiltInTracing(exporter sdktrace.SpanExporter) (*builtInTracing, *at
 }
 
 func TestBuiltInTracingShutdownWaitsAtMostTheTimeout(t *testing.T) {
+	t.Parallel()
+
 	for _, tc := range []struct {
 		name    string
 		timeout time.Duration
@@ -822,6 +844,8 @@ func TestBuiltInTracingShutdownWaitsAtMostTheTimeout(t *testing.T) {
 		{name: "failed client", timeout: builtInTracingFailedClientTimeout},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
 			synctest.Test(t, func(t *testing.T) {
 				release := make(chan struct{})
 				bt, closed := newTestBuiltInTracing(&recordingSpanExporter{export: func(context.Context) error {
@@ -846,6 +870,8 @@ func TestBuiltInTracingShutdownWaitsAtMostTheTimeout(t *testing.T) {
 }
 
 func TestBuiltInTracingShutdownStopsAtTheDeadlineOfTheContext(t *testing.T) {
+	t.Parallel()
+
 	synctest.Test(t, func(t *testing.T) {
 		release := make(chan struct{})
 		bt, closed := newTestBuiltInTracing(&recordingSpanExporter{export: func(context.Context) error {
@@ -894,6 +920,7 @@ func TestBuiltInTracingClientsHaveTheirOwnSetup(t *testing.T) {
 
 func TestBuiltInTracingExporterLogsOncePerFailureRun(t *testing.T) {
 	t.Parallel()
+
 	logs := &syncBuffer{}
 	var fail atomic.Bool
 	exporter := &builtInTracingExporter{
@@ -916,6 +943,33 @@ func TestBuiltInTracingExporterLogsOncePerFailureRun(t *testing.T) {
 	}
 }
 
+func TestBuiltInTracingExporterLogsTheFirstWarning(t *testing.T) {
+	t.Parallel()
+
+	logs := &syncBuffer{}
+	exporter := &builtInTracingExporter{
+		SpanExporter: &recordingSpanExporter{export: func(context.Context) error {
+			return fmt.Errorf("traces export: %w", partialSuccessWarning("too old"))
+		}},
+		logger: log.New(logs, "", 0),
+	}
+	exporter.failing.Store(true)
+	for i := 0; i < 2; i++ {
+		if err := exporter.ExportSpans(context.Background(), nil); err != nil {
+			t.Fatalf("got error %v, want nil", err)
+		}
+	}
+	if got := strings.Count(logs.String(), "Built-in tracing exported spans, and the Telemetry API returned a warning: too old"); got != 1 {
+		t.Fatalf("got %d warning lines, want 1, logs: %q", got, logs.String())
+	}
+	if strings.Contains(logs.String(), "failed to export") {
+		t.Fatalf("got a failure line for a warning, logs: %q", logs.String())
+	}
+	if exporter.failing.Load() {
+		t.Fatal("a warning did not end the series of failed exports")
+	}
+}
+
 // fakeTraceService is a fake Telemetry API that decodes the requests itself,
 // so that the tests do not need the generated OTLP gRPC service.
 type fakeTraceService struct {
@@ -924,6 +978,8 @@ type fakeTraceService struct {
 	md       []metadata.MD
 	errs     []error
 	response []byte
+	// requested, if set, receives a value for each request.
+	requested chan struct{}
 }
 
 func (s *fakeTraceService) handle(_ any, stream grpc.ServerStream) error {
@@ -943,6 +999,12 @@ func (s *fakeTraceService) handle(_ any, stream grpc.ServerStream) error {
 	s.mu.Lock()
 	s.requests = append(s.requests, spans)
 	s.md = append(s.md, md)
+	if s.requested != nil {
+		select {
+		case s.requested <- struct{}{}:
+		default:
+		}
+	}
 	var respErr error
 	if len(s.errs) > 0 {
 		respErr, s.errs = s.errs[0], s.errs[1:]
@@ -986,6 +1048,7 @@ func unmarshalExportTraceServiceRequest(b []byte) ([]*tracepb.ResourceSpans, err
 // startFakeTelemetryAPI starts a fake Telemetry API and returns its address.
 func startFakeTelemetryAPI(t *testing.T) (*fakeTraceService, string) {
 	t.Helper()
+
 	service := &fakeTraceService{}
 	server := grpc.NewServer(grpc.UnknownServiceHandler(service.handle), grpc.ForceServerCodec(rawProtoCodec{}))
 	lis, err := net.Listen("tcp", "localhost:0")
@@ -1016,6 +1079,8 @@ func testCredentialsOptions(universeDomain string) []option.ClientOption {
 }
 
 func TestBuiltInTracingExporterUsesCredentialsOfTheClient(t *testing.T) {
+	t.Parallel()
+
 	service, addr := startFakeTelemetryAPI(t)
 	exporter, closeConn, err := createBuiltInTracingExporter(context.Background(), addr, testBackoff(), testCredentialsOptions("")...)
 	if err != nil {
@@ -1037,6 +1102,8 @@ func TestBuiltInTracingExporterUsesCredentialsOfTheClient(t *testing.T) {
 }
 
 func TestBuiltInTracingExporterRejectsCredentialsOfAnotherUniverse(t *testing.T) {
+	t.Parallel()
+
 	service, addr := startFakeTelemetryAPI(t)
 	exporter, closeConn, err := createBuiltInTracingExporter(context.Background(), addr, testBackoff(), testCredentialsOptions("example-tpc.goog")...)
 	if err != nil {
@@ -1078,6 +1145,7 @@ func TestBuiltInTracingClientWithCredentialsOfAnotherUniverse(t *testing.T) {
 
 func testServiceAccountJSON(t *testing.T, universeDomain string) []byte {
 	t.Helper()
+
 	key, err := rsa.GenerateKey(crand.Reader, 1024)
 	if err != nil {
 		t.Fatal(err)
@@ -1161,6 +1229,7 @@ func (f tokenSourceFunc) Token() (*oauth2.Token, error) {
 
 func assertNoTraceHeaders(t *testing.T, requests []recordedRequest) {
 	t.Helper()
+
 	if len(requests) == 0 {
 		t.Fatal("got no requests to check")
 	}
@@ -1480,6 +1549,7 @@ func testSpanContext(sampled bool, state trace.TraceState) trace.SpanContext {
 
 func TestBuiltInTracingHeaderStepWithoutSpan(t *testing.T) {
 	t.Parallel()
+
 	ctx := metadata.NewOutgoingContext(context.Background(), metadata.Pairs("a", "1"))
 	h := &builtInTracingHeaders{ratio: newTraceIDRatio(1)}
 	if got := h.withHeaders(ctx); got != ctx {
@@ -1489,6 +1559,7 @@ func TestBuiltInTracingHeaderStepWithoutSpan(t *testing.T) {
 
 func TestBuiltInTracingHeaderStepKeepsExistingHeaders(t *testing.T) {
 	t.Parallel()
+
 	original := metadata.Pairs("a", "1", "traceparent", "old")
 	ctx := trace.ContextWithSpanContext(metadata.NewOutgoingContext(context.Background(), original), testSpanContext(true, trace.TraceState{}))
 	ctx = metadata.AppendToOutgoingContext(ctx, "b", "2")
@@ -1507,8 +1578,27 @@ func TestBuiltInTracingHeaderStepKeepsExistingHeaders(t *testing.T) {
 	}
 }
 
+func TestBuiltInTracingCarrier(t *testing.T) {
+	t.Parallel()
+
+	var c builtInTracingCarrier
+	for _, k := range []string{"a", "b", "c", "d"} {
+		c.Set(k, k+"-value")
+	}
+	if got, want := c.Keys(), []string{"a", "b", "c"}; !reflect.DeepEqual(got, want) {
+		t.Fatalf("keys mismatch\n Got: %v\nWant: %v", got, want)
+	}
+	if got := c.Get("b"); got != "b-value" {
+		t.Fatalf("got %q for b, want b-value", got)
+	}
+	if got := c.Get("d"); got != "" {
+		t.Fatalf("got %q for a header that did not fit, want empty", got)
+	}
+}
+
 func TestBuiltInTracingHeaderStepTraceState(t *testing.T) {
 	t.Parallel()
+
 	traceState, _ := trace.ParseTraceState("vendor=value")
 	ctx := trace.ContextWithSpanContext(context.Background(), testSpanContext(true, traceState))
 	md, _ := metadata.FromOutgoingContext((&builtInTracingHeaders{ratio: newTraceIDRatio(1)}).withHeaders(ctx))
@@ -1519,6 +1609,7 @@ func TestBuiltInTracingHeaderStepTraceState(t *testing.T) {
 
 func TestBuiltInTracingHeaderStepEndToEndHeader(t *testing.T) {
 	t.Parallel()
+
 	for _, tc := range []struct {
 		name            string
 		sampled         bool
@@ -1536,6 +1627,7 @@ func TestBuiltInTracingHeaderStepEndToEndHeader(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
+
 			ctx := trace.ContextWithSpanContext(metadata.NewOutgoingContext(context.Background(), metadata.Pairs(tc.existing...)), testSpanContext(tc.sampled, trace.TraceState{}))
 			md, _ := metadata.FromOutgoingContext((&builtInTracingHeaders{ratio: newTraceIDRatio(tc.rate), alwaysEndToEnd: tc.alwaysEndToEnd}).withHeaders(ctx))
 			if got := md.Get(endToEndTracingHeader); strings.Join(got, ",") != strings.Join(tc.want, ",") {
@@ -1554,6 +1646,7 @@ func TestBuiltInTracingHeaderStepEndToEndHeader(t *testing.T) {
 
 func TestBuiltInTracingSamplingRateBoundary(t *testing.T) {
 	t.Parallel()
+
 	const rate = 0.5
 	ratio := sdktrace.TraceIDRatioBased(rate)
 	for _, tc := range []struct {
@@ -1581,6 +1674,7 @@ func TestBuiltInTracingSamplingRateBoundary(t *testing.T) {
 
 func TestBuiltInTracingSamplerExtremes(t *testing.T) {
 	t.Parallel()
+
 	r := rand.New(rand.NewSource(1))
 	for i := 0; i < 100; i++ {
 		var id trace.TraceID
@@ -1613,6 +1707,7 @@ func TestBuiltInTracingResource(t *testing.T) {
 	for _, serviceName := range []string{"", "resource-test-service"} {
 		t.Run("service name "+serviceName, func(t *testing.T) {
 			t.Setenv("OTEL_SERVICE_NAME", serviceName)
+
 			got := attrs(t, builtInTracingResource("my-project"))
 			want := make(map[attribute.Key]string)
 			for k, v := range defaults {
@@ -1731,6 +1826,7 @@ func TestBuiltInTracingBatchOptions(t *testing.T) {
 	t.Setenv("OTEL_BSP_EXPORT_TIMEOUT", "1")
 	t.Setenv("OTEL_BSP_MAX_EXPORT_BATCH_SIZE", "1")
 	t.Setenv("OTEL_BSP_MAX_QUEUE_SIZE", "1")
+
 	var got sdktrace.BatchSpanProcessorOptions
 	for _, opt := range builtInTracingBatchOptions() {
 		opt(&got)
@@ -1748,18 +1844,19 @@ func TestBuiltInTracingBatchOptions(t *testing.T) {
 
 func TestBuiltInTracingProviderUsesTheBatchTimeout(t *testing.T) {
 	t.Setenv("OTEL_BSP_SCHEDULE_DELAY", "1")
+
 	synctest.Test(t, func(t *testing.T) {
 		exporter := &recordingSpanExporter{}
 		bt, _ := newTestBuiltInTracing(exporter)
 		_, span := bt.tracer.Start(context.Background(), "test")
 		span.End()
 
-		time.Sleep(builtInTracingBatchTimeout - time.Millisecond)
+		time.Sleep(builtInTracingBatchTimeout - time.Millisecond) // SLEEP-WAIVER: synctest.Test fake clock
 		synctest.Wait()
 		if got := len(exporter.getSpans()); got != 0 {
 			t.Fatalf("got %d spans before the batch timeout, want 0", got)
 		}
-		time.Sleep(time.Millisecond)
+		time.Sleep(time.Millisecond) // SLEEP-WAIVER: synctest.Test fake clock
 		synctest.Wait()
 		if got := len(exporter.getSpans()); got != 1 {
 			t.Fatalf("got %d spans after the batch timeout, want 1", got)
@@ -1770,6 +1867,7 @@ func TestBuiltInTracingProviderUsesTheBatchTimeout(t *testing.T) {
 
 func exportTestSpan(t *testing.T, ctx context.Context, addr string, opts ...option.ClientOption) error {
 	t.Helper()
+
 	exporter, closeConn, err := createBuiltInTracingExporter(context.Background(), addr, testBackoff(), opts...)
 	if err != nil {
 		t.Fatal(err)
@@ -1779,6 +1877,8 @@ func exportTestSpan(t *testing.T, ctx context.Context, addr string, opts ...opti
 }
 
 func TestBuiltInTracingExporterRetriesUnavailable(t *testing.T) {
+	t.Parallel()
+
 	service, addr := startFakeTelemetryAPI(t)
 	service.errs = []error{status.Error(codes.Unavailable, "test")}
 	if err := exportTestSpan(t, context.Background(), addr, testCredentialsOptions("")...); err != nil {
@@ -1790,6 +1890,8 @@ func TestBuiltInTracingExporterRetriesUnavailable(t *testing.T) {
 }
 
 func TestBuiltInTracingExporterDoesNotRetryPermissionDenied(t *testing.T) {
+	t.Parallel()
+
 	service, addr := startFakeTelemetryAPI(t)
 	service.errs = []error{status.Error(codes.PermissionDenied, "test")}
 	if err := exportTestSpan(t, context.Background(), addr, testCredentialsOptions("")...); status.Code(err) != codes.PermissionDenied {
@@ -1819,6 +1921,8 @@ func TestBuiltInTracingExporterIgnoresOTLPEnvironment(t *testing.T) {
 }
 
 func TestBuiltInTracingExporterUsesClientOptions(t *testing.T) {
+	t.Parallel()
+
 	service, addr := startFakeTelemetryAPI(t)
 	opts := append(testCredentialsOptions(""),
 		option.WithEndpoint("spanner.googleapis.com:443"),
@@ -1836,6 +1940,69 @@ func TestBuiltInTracingExporterUsesClientOptions(t *testing.T) {
 	}
 	if got := md.Get("user-agent"); len(got) != 1 || !strings.Contains(got[0], "my-agent") {
 		t.Fatalf("got user agent %v", got)
+	}
+}
+
+func TestBuiltInTracingExporterClearsTheAudienceOfTheClient(t *testing.T) {
+	t.Parallel()
+
+	_, addr := startFakeTelemetryAPI(t)
+	opts := append(testCredentialsOptions(""),
+		option.WithAudiences("https://spanner.googleapis.com/"),
+		option.WithScopes("https://www.googleapis.com/auth/spanner.data"))
+	_, closeConn, err := createBuiltInTracingExporter(context.Background(), addr, testBackoff(), opts...)
+	if err != nil {
+		t.Fatal(err)
+	}
+	closeConn()
+}
+
+func TestBuiltInTracingExporterShutdownStopsTheClient(t *testing.T) {
+	t.Parallel()
+
+	service, addr := startFakeTelemetryAPI(t)
+	exporter, closeConn, err := createBuiltInTracingExporter(context.Background(), addr, testBackoff(), testCredentialsOptions("")...)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer closeConn()
+	if err := exporter.Shutdown(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	service.errs = []error{status.Error(codes.Unavailable, "test")}
+	if err := exporter.ExportSpans(context.Background(), tracetest.SpanStubs{{Name: "test"}}.Snapshots()); err == nil {
+		t.Fatal("got no error for an export after Shutdown, want the export to stop instead of retrying")
+	}
+}
+
+func TestBuiltInTracingExporterStopsRetryingWhenTheConnectionIsClosed(t *testing.T) {
+	t.Parallel()
+
+	service, addr := startFakeTelemetryAPI(t)
+	errs := make([]error, 1000)
+	for i := range errs {
+		errs[i] = status.Error(codes.Unavailable, "test")
+	}
+	service.errs = errs
+	service.requested = make(chan struct{}, 1)
+	backoff := gax.Backoff{Initial: 100 * time.Millisecond, Max: 100 * time.Millisecond}
+	exporter, closeConn, err := createBuiltInTracingExporter(context.Background(), addr, backoff, testCredentialsOptions("")...)
+	if err != nil {
+		t.Fatal(err)
+	}
+	done := make(chan error, 1)
+	go func() {
+		done <- exporter.ExportSpans(context.Background(), tracetest.SpanStubs{{Name: "test"}}.Snapshots())
+	}()
+	<-service.requested
+	closeConn()
+	select {
+	case err := <-done:
+		if err == nil {
+			t.Fatal("got no error for an export that was stopped")
+		}
+	case <-time.After(builtInTracingExportTimeout / 2):
+		t.Fatal("the export kept retrying after the connection was closed")
 	}
 }
 
@@ -1858,6 +2025,7 @@ func TestBuiltInTracingExporterRequestsAreNotTraced(t *testing.T) {
 
 func TestBuiltInTracingExporterCreationFailsWithMissingCredentials(t *testing.T) {
 	t.Parallel()
+
 	if _, _, err := createDefaultBuiltInTracingExporter(context.Background(), option.WithAuthCredentialsFile(option.ServiceAccount, filepath.Join(t.TempDir(), "missing.json"))); err == nil {
 		t.Fatal("got no error for a missing credentials file")
 	}
@@ -1885,6 +2053,7 @@ func TestBuiltInTracingExporterIsNotTiedToTheContextOfNewClient(t *testing.T) {
 
 func TestBuiltInTracingRecognizesTheDefaultGlobalTracerProvider(t *testing.T) {
 	t.Parallel()
+
 	if isApplicationTracerProvider(defaultGlobalTracerProvider) {
 		t.Fatalf("the default global tracer provider %T is seen as tracing of the application", defaultGlobalTracerProvider)
 	}
@@ -1924,6 +2093,7 @@ func TestBuiltInTracingIsShutDownWhenNewClientPanics(t *testing.T) {
 
 func TestBuiltInTracingUsesTheDefaultExporterWithoutTestOption(t *testing.T) {
 	t.Parallel()
+
 	opts, testOpt := builtInTracingClientOptionsWithoutTestOption([]option.ClientOption{nil, option.WithEndpoint("localhost:1"), &builtInTracingTestOption{allowedEndpoint: "a"}})
 	if len(opts) != 1 || testOpt.allowedEndpoint != "a" {
 		t.Fatalf("got %d options and test option %+v, want 1 option and the test option", len(opts), testOpt)
@@ -1983,8 +2153,9 @@ func retryInfoError(code codes.Code, delay time.Duration) error {
 
 func TestBuiltInTracingClientSendsTheSpans(t *testing.T) {
 	t.Parallel()
+
 	conn := &fakeExportConn{}
-	client := &builtInTracingClient{conn: conn, timeout: builtInTracingExportTimeout, backoff: testBackoff()}
+	client := newBuiltInTracingClient(conn, builtInTracingExportTimeout, testBackoff())
 	if err := client.Start(context.Background()); err != nil {
 		t.Fatal(err)
 	}
@@ -2014,6 +2185,7 @@ func TestBuiltInTracingClientSendsTheSpans(t *testing.T) {
 
 func TestBuiltInTracingClientRetries(t *testing.T) {
 	t.Parallel()
+
 	for _, tc := range []struct {
 		name         string
 		errs         []error
@@ -2034,9 +2206,11 @@ func TestBuiltInTracingClientRetries(t *testing.T) {
 		{name: "invalid argument", errs: []error{status.Error(codes.InvalidArgument, "test")}, wantRequests: 1, wantCode: codes.InvalidArgument},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
 			synctest.Test(t, func(t *testing.T) {
 				conn := &fakeExportConn{errs: tc.errs}
-				client := &builtInTracingClient{conn: conn, timeout: builtInTracingExportTimeout, backoff: testBackoff()}
+				client := newBuiltInTracingClient(conn, builtInTracingExportTimeout, testBackoff())
 				start := time.Now()
 				err := client.UploadTraces(context.Background(), testResourceSpans())
 				if g, w := status.Code(err), tc.wantCode; g != w {
@@ -2057,13 +2231,14 @@ func TestBuiltInTracingClientRetries(t *testing.T) {
 
 func TestBuiltInTracingClientStopsRetryingAtTheTimeout(t *testing.T) {
 	t.Parallel()
+
 	synctest.Test(t, func(t *testing.T) {
 		errs := make([]error, 1000)
 		for i := range errs {
 			errs[i] = status.Error(codes.Unavailable, "test")
 		}
 		conn := &fakeExportConn{errs: errs}
-		client := &builtInTracingClient{conn: conn, timeout: builtInTracingExportTimeout, backoff: defaultBuiltInTracingBackoff()}
+		client := newBuiltInTracingClient(conn, builtInTracingExportTimeout, defaultBuiltInTracingBackoff())
 		start := time.Now()
 		err := client.UploadTraces(context.Background(), testResourceSpans())
 		if status.Code(err) != codes.Unavailable {
@@ -2080,8 +2255,9 @@ func TestBuiltInTracingClientStopsRetryingAtTheTimeout(t *testing.T) {
 
 func TestBuiltInTracingClientMarshalError(t *testing.T) {
 	t.Parallel()
+
 	conn := &fakeExportConn{}
-	client := &builtInTracingClient{conn: conn, timeout: builtInTracingExportTimeout, backoff: testBackoff()}
+	client := newBuiltInTracingClient(conn, builtInTracingExportTimeout, testBackoff())
 	if err := client.UploadTraces(context.Background(), []*tracepb.ResourceSpans{{SchemaUrl: "\xff"}}); err == nil {
 		t.Fatal("got no error for spans that cannot be encoded")
 	}
@@ -2092,6 +2268,7 @@ func TestBuiltInTracingClientMarshalError(t *testing.T) {
 
 func TestBuiltInTracingClientPartialSuccess(t *testing.T) {
 	t.Parallel()
+
 	partialSuccess := func(fields ...[]byte) []byte {
 		var ps []byte
 		for _, f := range fields {
@@ -2113,7 +2290,8 @@ func TestBuiltInTracingClientPartialSuccess(t *testing.T) {
 		{name: "empty response"},
 		{name: "empty partial success", response: partialSuccess()},
 		{name: "rejected spans", response: partialSuccess(rejected, message), want: "the Telemetry API rejected 3 spans: too old"},
-		{name: "only a message", response: partialSuccess(message), want: "the Telemetry API rejected 0 spans: too old"},
+		{name: "only a message", response: partialSuccess(message), want: "the Telemetry API accepted the spans with a warning: too old"},
+		{name: "repeated partial success fields are merged", response: append(partialSuccess(rejected), partialSuccess(message)...), want: "the Telemetry API rejected 3 spans: too old"},
 		{name: "unknown fields are skipped", response: append(unknownResponseField, partialSuccess(unknown, rejected)...), want: "the Telemetry API rejected 3 spans: "},
 		{name: "invalid response tag", response: []byte{0xff}},
 		{name: "invalid response field value", response: []byte{0x08}},
@@ -2124,8 +2302,10 @@ func TestBuiltInTracingClientPartialSuccess(t *testing.T) {
 		{name: "invalid unknown field", response: partialSuccess([]byte{0x48})},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
 			conn := &fakeExportConn{response: tc.response}
-			client := &builtInTracingClient{conn: conn, timeout: builtInTracingExportTimeout, backoff: testBackoff()}
+			client := newBuiltInTracingClient(conn, builtInTracingExportTimeout, testBackoff())
 			err := client.UploadTraces(context.Background(), testResourceSpans())
 			got := ""
 			if err != nil {
@@ -2140,6 +2320,7 @@ func TestBuiltInTracingClientPartialSuccess(t *testing.T) {
 
 func TestBuiltInTracingRawProtoCodec(t *testing.T) {
 	t.Parallel()
+
 	codec := rawProtoCodec{}
 	if codec.Name() != "" {
 		t.Fatalf("got codec name %q, want empty", codec.Name())
