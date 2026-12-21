@@ -1,6 +1,6 @@
 module cloud.google.com/go/bigtable
 
-go 1.26.11
+go 1.26.0
 
 require (
 	cloud.google.com/go v0.123.0
@@ -9,7 +9,7 @@ require (
 	cloud.google.com/go/iam v1.16.0
 	cloud.google.com/go/longrunning v1.6.0
 	cloud.google.com/go/monitoring v1.33.0
-	github.com/envoyproxy/go-control-plane/envoy v1.40.1-0.20261218192819-6a30ce59cd3e
+	github.com/envoyproxy/go-control-plane/envoy v1.40.1-0.20261014170222-9c4befd3c419
 	github.com/google/btree v1.1.3
 	github.com/google/go-cmp v0.7.0
 	github.com/google/uuid v1.6.0
