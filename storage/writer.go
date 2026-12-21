@@ -24,6 +24,8 @@ import (
 	"sync/atomic"
 	"time"
 	"unicode/utf8"
+
+	"cloud.google.com/go/storage/experimental"
 )
 
 // Interface internalWriter wraps low-level implementations which may vary
@@ -276,13 +278,28 @@ func (w *Writer) wrapWriteError(n int, err error) (int, error) {
 	return n, err
 }
 
-func (w *Writer) isGRPCClient() bool {
+func (w *Writer) grpcClient() *grpcStorageClient {
 	tc := w.o.c.tc
 	if mc, ok := tc.(*metricsStorageClient); ok {
 		tc = mc.storageClient
 	}
-	_, ok := tc.(*grpcStorageClient)
-	return ok
+	gc, _ := tc.(*grpcStorageClient)
+	return gc
+}
+
+// bufferPool returns the buffer pool for this Writer's parallel upload. In
+// order of precedence: ParallelUploadConfig.BufferPool, the pool set on the
+// Client with [experimental.WithBufferPool], then the client's default pool.
+// Returns nil for non-gRPC clients.
+func (w *Writer) bufferPool() experimental.BufferPool {
+	gc := w.grpcClient()
+	if gc == nil {
+		return nil
+	}
+	if p := w.ParallelUploadConfig.BufferPool; p != nil {
+		return p
+	}
+	return gc.bufferPool
 }
 
 func (w *Writer) getOrInitPCU() (*pcuState, error) {
@@ -292,7 +309,7 @@ func (w *Writer) getOrInitPCU() (*pcuState, error) {
 		if !w.EnableParallelUpload {
 			return nil, nil
 		}
-		if !w.isGRPCClient() {
+		if w.grpcClient() == nil {
 			// PCU only supported for gRPC.
 			// Nullify the config and proceed with standard upload.
 			log.Printf("storage: ParallelUploadConfig is ignored because Parallel Uploads are only supported for gRPC clients. Proceeding with standard upload.")

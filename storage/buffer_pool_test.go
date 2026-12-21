@@ -448,8 +448,10 @@ func BenchmarkDefaultBufferPoolParallel(b *testing.B) {
 }
 
 // fakePool is a minimal experimental.BufferPool used to check that a custom
-// pool is passed through to the client.
-type fakePool struct{}
+// pool is passed through to the client or writer.
+type fakePool struct {
+	Name string
+}
 
 func (*fakePool) Get(maxSize int) ([]byte, error)          { return make([]byte, maxSize), nil }
 func (*fakePool) TryGet(maxSize int) ([]byte, bool, error) { return make([]byte, maxSize), true, nil }
@@ -481,7 +483,7 @@ func TestGRPCClientBufferPool(t *testing.T) {
 	})
 
 	t.Run("custom", func(t *testing.T) {
-		custom := &fakePool{}
+		custom := &fakePool{Name: "custom"}
 		opts := append(slices.Clone(baseOpts), experimental.WithBufferPool(custom))
 		c, err := newGRPCStorageClient(ctx, withClientOptions(opts...))
 		if err != nil {
@@ -492,4 +494,72 @@ func TestGRPCClientBufferPool(t *testing.T) {
 			t.Error("bufferPool is not the custom pool")
 		}
 	})
+}
+
+func TestWriterBufferPool(t *testing.T) {
+	ctx := context.Background()
+	baseOpts := []option.ClientOption{
+		option.WithoutAuthentication(),
+		option.WithEndpoint("localhost:0"),
+		WithDisabledClientMetrics(),
+	}
+
+	clientPool := &fakePool{Name: "client"}
+	writerPool := &fakePool{Name: "writer"}
+
+	withPool, err := NewGRPCClient(ctx, append(slices.Clone(baseOpts), experimental.WithBufferPool(clientPool))...)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer withPool.Close()
+
+	withoutPool, err := NewGRPCClient(ctx, baseOpts...)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer withoutPool.Close()
+
+	httpClient, err := NewClient(ctx, option.WithoutAuthentication(), option.WithEndpoint("http://localhost:0/storage/v1/"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer httpClient.Close()
+
+	gc := withoutPool.Bucket("b").Object("o").NewWriter(ctx).grpcClient()
+	if gc == nil {
+		t.Fatal("grpcClient() = nil, want non-nil *grpcStorageClient")
+	}
+	defaultPool := gc.bufferPool
+	if defaultPool == nil {
+		t.Fatal("default bufferPool = nil, want non-nil")
+	}
+
+	withPoolGC := withPool.Bucket("b").Object("o").NewWriter(ctx).grpcClient()
+	if withPoolGC == nil {
+		t.Fatal("withPool grpcClient() = nil, want non-nil *grpcStorageClient")
+	}
+	wrappedWithPool := &Client{tc: &metricsStorageClient{storageClient: withPoolGC}}
+
+	for _, tc := range []struct {
+		name       string
+		client     *Client
+		writerPool experimental.BufferPool
+		want       experimental.BufferPool
+	}{
+		{"writer and client pools", withPool, writerPool, writerPool},
+		{"writer pool only", withoutPool, writerPool, writerPool},
+		{"client pool only", withPool, nil, clientPool},
+		{"metrics-wrapped client pool", wrappedWithPool, nil, clientPool},
+		{"default pool", withoutPool, nil, defaultPool},
+		{"http client without writer pool", httpClient, nil, nil},
+		{"http client with writer pool", httpClient, writerPool, nil},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			w := tc.client.Bucket("b").Object("o").NewWriter(ctx)
+			w.ParallelUploadConfig.BufferPool = tc.writerPool
+			if got := w.bufferPool(); got != tc.want {
+				t.Errorf("bufferPool: got %v (%p), want %v (%p)", got, got, tc.want, tc.want)
+			}
+		})
+	}
 }
