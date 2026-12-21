@@ -63,6 +63,7 @@ import (
 )
 
 const (
+	storageMeterScope      = "cloud.google.com/go/storage"
 	storageOperationAttr   = "gcp.storage.operation"
 	networkPathAttr        = "network.path"
 	networkPathDirect      = "directpath"
@@ -114,7 +115,6 @@ func networkPathOfPeer(p *peer.Peer) string {
 
 // clientMetrics contains the OpenTelemetry metric instruments to record client-side metrics.
 type clientMetrics struct {
-	provider                  *sdkmetric.MeterProvider
 	rpcClientCallDuration     metric.Float64Histogram
 	httpClientRequestDuration metric.Float64Histogram
 	duration                  metric.Float64Histogram
@@ -267,6 +267,9 @@ func newMetricsGCMExporter(ctx context.Context, projectID string, monitoringOpts
 	return exporter, nil
 }
 
+// gcmExporterFactory creates the built-in Cloud Monitoring exporter; overridable in tests.
+var gcmExporterFactory = newMetricsGCMExporter
+
 // keepFilteredResourceAttribute reports whether an OpenTelemetry Resource
 // attribute key should be promoted to a base metric label by the GCM exporter.
 // Only the 3 client identity labels declared on storage.googleapis.com/client/*
@@ -310,96 +313,319 @@ func buildMetricsResource(ctx context.Context, projectID, api string, requirePro
 	return merged, smr.project, nil
 }
 
+// storageMetricViews returns the explicit histogram bucket views for storage
+// client metrics.
+func storageMetricViews() []sdkmetric.View {
+	lat := latencyHistogramBoundaries()
+	sz := sizeHistogramBoundaries()
+	return []sdkmetric.View{
+		createHistogramView("rpc.client.call.duration", lat),
+		createHistogramView("http.client.request.duration", lat),
+		createHistogramView("gcp.client.request.duration", lat),
+		createHistogramView("gcp.storage.client.ttfb", lat),
+		createHistogramView("gcp.storage.client.request.body.size", sz),
+		createHistogramView("gcp.storage.client.response.body.size", sz),
+		createHistogramView("gcp.storage.client.network.dns.lookup.duration", lat),
+		createHistogramView("gcp.storage.client.network.tcp.connect.duration", lat),
+		createHistogramView("gcp.storage.client.network.tls.handshake.duration", lat),
+		createHistogramView("gcp.storage.client.server.duration", lat),
+		createHistogramView("gcp.storage.client.auth.credential_refresh.duration", lat),
+		createHistogramView("gcp.storage.client.stall.duration", lat),
+	}
+}
+
+func gcmExportInterval(interval time.Duration) time.Duration {
+	return max(interval, time.Minute)
+}
+
+func newGCMReader(ctx context.Context, projectID string, interval time.Duration, monitoringOpts []option.ClientOption) (sdkmetric.Reader, error) {
+	gcmExporter, err := gcmExporterFactory(ctx, projectID, monitoringOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return sdkmetric.NewPeriodicReader(&exporterLogSuppressor{Exporter: gcmExporter}, sdkmetric.WithInterval(gcmExportInterval(interval))), nil
+}
+
+// dualMeterProvider forwards Meter creation to both a caller-supplied
+// MeterProvider and the SDK's private Cloud Monitoring MeterProvider.
+type dualMeterProvider struct {
+	noop.MeterProvider
+	primary   metric.MeterProvider
+	secondary metric.MeterProvider
+}
+
+func (p *dualMeterProvider) Meter(name string, opts ...metric.MeterOption) metric.Meter {
+	return &dualMeter{
+		Meter:     p.primary.Meter(name, opts...),
+		secondary: p.secondary.Meter(name, opts...),
+	}
+}
+
+// dualMeter forwards storage client metric recordings to both a caller-supplied
+// Meter and the SDK's private Cloud Monitoring Meter, reusing the same cached
+// option slices with zero extra hot-path allocations.
+type dualMeter struct {
+	metric.Meter // caller's Meter; kinds without a forwarder below are created only here.
+	secondary    metric.Meter
+}
+
+func (m *dualMeter) Int64Counter(name string, opts ...metric.Int64CounterOption) (metric.Int64Counter, error) {
+	a, err := m.Meter.Int64Counter(name, opts...)
+	if err != nil {
+		return nil, err
+	}
+	b, err := m.secondary.Int64Counter(name, opts...)
+	if err != nil {
+		return a, nil
+	}
+	return dualInt64Counter{a: a, b: b}, nil
+}
+
+func (m *dualMeter) Int64UpDownCounter(name string, opts ...metric.Int64UpDownCounterOption) (metric.Int64UpDownCounter, error) {
+	a, err := m.Meter.Int64UpDownCounter(name, opts...)
+	if err != nil {
+		return nil, err
+	}
+	b, err := m.secondary.Int64UpDownCounter(name, opts...)
+	if err != nil {
+		return a, nil
+	}
+	return dualInt64UpDownCounter{a: a, b: b}, nil
+}
+
+func (m *dualMeter) Float64Histogram(name string, opts ...metric.Float64HistogramOption) (metric.Float64Histogram, error) {
+	a, err := m.Meter.Float64Histogram(name, opts...)
+	if err != nil {
+		return nil, err
+	}
+	b, err := m.secondary.Float64Histogram(name, opts...)
+	if err != nil {
+		return a, nil
+	}
+	return dualFloat64Histogram{a: a, b: b}, nil
+}
+
+func (m *dualMeter) Int64Histogram(name string, opts ...metric.Int64HistogramOption) (metric.Int64Histogram, error) {
+	a, err := m.Meter.Int64Histogram(name, opts...)
+	if err != nil {
+		return nil, err
+	}
+	b, err := m.secondary.Int64Histogram(name, opts...)
+	if err != nil {
+		return a, nil
+	}
+	return dualInt64Histogram{a: a, b: b}, nil
+}
+
+func (m *dualMeter) Int64ObservableGauge(name string, opts ...metric.Int64ObservableGaugeOption) (metric.Int64ObservableGauge, error) {
+	a, err := m.Meter.Int64ObservableGauge(name, opts...)
+	if err != nil {
+		return nil, err
+	}
+	b, err := m.secondary.Int64ObservableGauge(name, opts...)
+	if err != nil {
+		return a, nil
+	}
+	return dualInt64ObservableGauge{a: a, b: b}, nil
+}
+
+func (m *dualMeter) RegisterCallback(f metric.Callback, instruments ...metric.Observable) (metric.Registration, error) {
+	if len(instruments) == 0 {
+		return m.Meter.RegisterCallback(f)
+	}
+	primaryInsts := make([]metric.Observable, 0, len(instruments))
+	secondaryInsts := make([]metric.Observable, 0, len(instruments))
+	for _, inst := range instruments {
+		if d, ok := inst.(dualInt64ObservableGauge); ok {
+			primaryInsts = append(primaryInsts, d.a)
+			secondaryInsts = append(secondaryInsts, d.b)
+		} else {
+			primaryInsts = append(primaryInsts, inst)
+		}
+	}
+	regA, err := m.Meter.RegisterCallback(func(ctx context.Context, o metric.Observer) error {
+		return f(ctx, dualObserver{delegate: o, usePrimary: true})
+	}, primaryInsts...)
+	if err != nil {
+		return nil, err
+	}
+	if len(secondaryInsts) == 0 {
+		return regA, nil
+	}
+	regB, err := m.secondary.RegisterCallback(func(ctx context.Context, o metric.Observer) error {
+		return f(ctx, dualObserver{delegate: o, usePrimary: false})
+	}, secondaryInsts...)
+	if err != nil {
+		return regA, nil
+	}
+	return dualRegistration{a: regA, b: regB}, nil
+}
+
+type dualInt64Counter struct {
+	noop.Int64Counter
+	a, b metric.Int64Counter
+}
+
+func (c dualInt64Counter) Add(ctx context.Context, incr int64, opts ...metric.AddOption) {
+	c.a.Add(ctx, incr, opts...)
+	c.b.Add(ctx, incr, opts...)
+}
+
+func (c dualInt64Counter) Enabled(ctx context.Context) bool {
+	return c.a.Enabled(ctx) || c.b.Enabled(ctx)
+}
+
+type dualInt64UpDownCounter struct {
+	noop.Int64UpDownCounter
+	a, b metric.Int64UpDownCounter
+}
+
+func (c dualInt64UpDownCounter) Add(ctx context.Context, incr int64, opts ...metric.AddOption) {
+	c.a.Add(ctx, incr, opts...)
+	c.b.Add(ctx, incr, opts...)
+}
+
+func (c dualInt64UpDownCounter) Enabled(ctx context.Context) bool {
+	return c.a.Enabled(ctx) || c.b.Enabled(ctx)
+}
+
+type dualFloat64Histogram struct {
+	noop.Float64Histogram
+	a, b metric.Float64Histogram
+}
+
+func (h dualFloat64Histogram) Record(ctx context.Context, val float64, opts ...metric.RecordOption) {
+	h.a.Record(ctx, val, opts...)
+	h.b.Record(ctx, val, opts...)
+}
+
+func (h dualFloat64Histogram) Enabled(ctx context.Context) bool {
+	return h.a.Enabled(ctx) || h.b.Enabled(ctx)
+}
+
+type dualInt64Histogram struct {
+	noop.Int64Histogram
+	a, b metric.Int64Histogram
+}
+
+func (h dualInt64Histogram) Record(ctx context.Context, val int64, opts ...metric.RecordOption) {
+	h.a.Record(ctx, val, opts...)
+	h.b.Record(ctx, val, opts...)
+}
+
+func (h dualInt64Histogram) Enabled(ctx context.Context) bool {
+	return h.a.Enabled(ctx) || h.b.Enabled(ctx)
+}
+
+type dualInt64ObservableGauge struct {
+	noop.Int64ObservableGauge
+	a, b metric.Int64ObservableGauge
+}
+
+type dualObserver struct {
+	noop.Observer
+	delegate   metric.Observer
+	usePrimary bool
+}
+
+func (o dualObserver) ObserveInt64(obsrv metric.Int64Observable, value int64, opts ...metric.ObserveOption) {
+	if d, ok := obsrv.(dualInt64ObservableGauge); ok {
+		if o.usePrimary {
+			o.delegate.ObserveInt64(d.a, value, opts...)
+		} else {
+			o.delegate.ObserveInt64(d.b, value, opts...)
+		}
+		return
+	}
+	o.delegate.ObserveInt64(obsrv, value, opts...)
+}
+
+type dualRegistration struct {
+	noop.Registration
+	a, b metric.Registration
+}
+
+func (r dualRegistration) Unregister() error {
+	return errors.Join(r.a.Unregister(), r.b.Unregister())
+}
+
 // initMetrics initializes clientMetrics with a meter provider and registered exporter.
-func initMetrics(ctx context.Context, projectID, api string, config *storageConfig) (*clientMetrics, func(), error) {
-	var provider *sdkmetric.MeterProvider
-	var ownProvider bool
+func initMetrics(ctx context.Context, projectID, api string, config *storageConfig) (_ *clientMetrics, _ func(), err error) {
+	var ownedProvider *sdkmetric.MeterProvider
+	defer func() {
+		if err != nil {
+			shutdownMeterProvider(ctx, ownedProvider)
+		}
+	}()
+	var meter metric.Meter
+
+	ropts := config.resourceOpts
+	if ropts == nil {
+		ropts = []resource.Option{resource.WithDetectors(gcp.NewDetector())}
+	}
 
 	if config.meterProvider != nil {
-		provider = config.meterProvider
-	} else {
-		hasCustomExporter := config.metricExporter != nil && *config.metricExporter != nil
-		res, resolvedProject, err := buildMetricsResource(ctx, projectID, api, !hasCustomExporter, resource.WithDetectors(gcp.NewDetector()))
-		if err != nil {
-			return nil, nil, err
-		}
-
-		var exporter sdkmetric.Exporter
-		if hasCustomExporter {
-			exporter = *config.metricExporter
-		} else {
-			exporter, err = newMetricsGCMExporter(ctx, resolvedProject, config.monitoringOpts...)
+		meter = config.meterProvider.Meter(storageMeterScope)
+		if config.gcmExportOK {
+			res, resolvedProject, err := buildMetricsResource(ctx, projectID, api, false, ropts...)
 			if err != nil {
-				return nil, nil, err
+				logGCMExporterWarning(err)
+			} else if resolvedProject != "" {
+				if gcmReader, err := newGCMReader(ctx, resolvedProject, time.Minute, config.monitoringOpts); err != nil {
+					logGCMExporterWarning(err)
+				} else {
+					ownedProvider = sdkmetric.NewMeterProvider(
+						sdkmetric.WithReader(gcmReader),
+						sdkmetric.WithResource(res),
+						sdkmetric.WithExemplarFilter(exemplar.TraceBasedFilter),
+						sdkmetric.WithView(storageMetricViews()...),
+					)
+					meter = &dualMeter{
+						Meter:     meter,
+						secondary: ownedProvider.Meter(storageMeterScope),
+					}
+				}
 			}
 		}
-
+	} else {
+		hasCustomExporter := config.hasCustomMetricExporter()
 		interval := time.Minute
 		if config.metricInterval > 0 {
 			interval = config.metricInterval
 		}
+		res, resolvedProject, err := buildMetricsResource(ctx, projectID, api, !hasCustomExporter, ropts...)
+		if err != nil {
+			return nil, nil, err
+		}
 
-		reader := sdkmetric.NewPeriodicReader(&exporterLogSuppressor{Exporter: exporter}, sdkmetric.WithInterval(interval))
+		var providerOpts []sdkmetric.Option
+		if hasCustomExporter {
+			if config.gcmExportOK && resolvedProject != "" {
+				if gcmReader, gcmErr := newGCMReader(ctx, resolvedProject, interval, config.monitoringOpts); gcmErr == nil {
+					providerOpts = append(providerOpts, sdkmetric.WithReader(gcmReader))
+				} else {
+					logGCMExporterWarning(gcmErr)
+				}
+			}
+			providerOpts = append(providerOpts, sdkmetric.WithReader(
+				sdkmetric.NewPeriodicReader(*config.metricExporter, sdkmetric.WithInterval(interval)),
+			))
+		} else {
+			gcmReader, err := newGCMReader(ctx, resolvedProject, interval, config.monitoringOpts)
+			if err != nil {
+				return nil, nil, err
+			}
+			providerOpts = append(providerOpts, sdkmetric.WithReader(gcmReader))
+		}
 
-		provider = sdkmetric.NewMeterProvider(
-			sdkmetric.WithReader(reader),
+		providerOpts = append(providerOpts,
 			sdkmetric.WithResource(res),
 			sdkmetric.WithExemplarFilter(exemplar.TraceBasedFilter),
-			sdkmetric.WithView(
-				sdkmetric.NewView(
-					sdkmetric.Instrument{Name: "rpc.client.call.duration", Kind: sdkmetric.InstrumentKindHistogram},
-					sdkmetric.Stream{Aggregation: sdkmetric.AggregationExplicitBucketHistogram{Boundaries: latencyHistogramBoundaries()}},
-				),
-				sdkmetric.NewView(
-					sdkmetric.Instrument{Name: "http.client.request.duration", Kind: sdkmetric.InstrumentKindHistogram},
-					sdkmetric.Stream{Aggregation: sdkmetric.AggregationExplicitBucketHistogram{Boundaries: latencyHistogramBoundaries()}},
-				),
-				sdkmetric.NewView(
-					sdkmetric.Instrument{Name: "gcp.client.request.duration", Kind: sdkmetric.InstrumentKindHistogram},
-					sdkmetric.Stream{Aggregation: sdkmetric.AggregationExplicitBucketHistogram{Boundaries: latencyHistogramBoundaries()}},
-				),
-				sdkmetric.NewView(
-					sdkmetric.Instrument{Name: "gcp.storage.client.ttfb", Kind: sdkmetric.InstrumentKindHistogram},
-					sdkmetric.Stream{Aggregation: sdkmetric.AggregationExplicitBucketHistogram{Boundaries: latencyHistogramBoundaries()}},
-				),
-				sdkmetric.NewView(
-					sdkmetric.Instrument{Name: "gcp.storage.client.request.body.size", Kind: sdkmetric.InstrumentKindHistogram},
-					sdkmetric.Stream{Aggregation: sdkmetric.AggregationExplicitBucketHistogram{Boundaries: sizeHistogramBoundaries()}},
-				),
-				sdkmetric.NewView(
-					sdkmetric.Instrument{Name: "gcp.storage.client.response.body.size", Kind: sdkmetric.InstrumentKindHistogram},
-					sdkmetric.Stream{Aggregation: sdkmetric.AggregationExplicitBucketHistogram{Boundaries: sizeHistogramBoundaries()}},
-				),
-				sdkmetric.NewView(
-					sdkmetric.Instrument{Name: "gcp.storage.client.network.dns.lookup.duration", Kind: sdkmetric.InstrumentKindHistogram},
-					sdkmetric.Stream{Aggregation: sdkmetric.AggregationExplicitBucketHistogram{Boundaries: latencyHistogramBoundaries()}},
-				),
-				sdkmetric.NewView(
-					sdkmetric.Instrument{Name: "gcp.storage.client.network.tcp.connect.duration", Kind: sdkmetric.InstrumentKindHistogram},
-					sdkmetric.Stream{Aggregation: sdkmetric.AggregationExplicitBucketHistogram{Boundaries: latencyHistogramBoundaries()}},
-				),
-				sdkmetric.NewView(
-					sdkmetric.Instrument{Name: "gcp.storage.client.network.tls.handshake.duration", Kind: sdkmetric.InstrumentKindHistogram},
-					sdkmetric.Stream{Aggregation: sdkmetric.AggregationExplicitBucketHistogram{Boundaries: latencyHistogramBoundaries()}},
-				),
-				sdkmetric.NewView(
-					sdkmetric.Instrument{Name: "gcp.storage.client.server.duration", Kind: sdkmetric.InstrumentKindHistogram},
-					sdkmetric.Stream{Aggregation: sdkmetric.AggregationExplicitBucketHistogram{Boundaries: latencyHistogramBoundaries()}},
-				),
-				sdkmetric.NewView(
-					sdkmetric.Instrument{Name: "gcp.storage.client.auth.credential_refresh.duration", Kind: sdkmetric.InstrumentKindHistogram},
-					sdkmetric.Stream{Aggregation: sdkmetric.AggregationExplicitBucketHistogram{Boundaries: latencyHistogramBoundaries()}},
-				),
-				sdkmetric.NewView(
-					sdkmetric.Instrument{Name: "gcp.storage.client.stall.duration", Kind: sdkmetric.InstrumentKindHistogram},
-					sdkmetric.Stream{Aggregation: sdkmetric.AggregationExplicitBucketHistogram{Boundaries: latencyHistogramBoundaries()}},
-				),
-			),
+			sdkmetric.WithView(storageMetricViews()...),
 		)
-		ownProvider = true
+		ownedProvider = sdkmetric.NewMeterProvider(providerOpts...)
+		meter = ownedProvider.Meter(storageMeterScope)
 	}
-
-	meter := provider.Meter("cloud.google.com/go/storage")
 	// Standard and debug metrics are enabled independently. When only debug
 	// metrics are enabled, the standard instruments are no-ops so nothing is
 	// recorded or exported for them.
@@ -591,7 +817,6 @@ func initMetrics(ctx context.Context, projectID, api string, config *storageConf
 	}
 
 	cm := &clientMetrics{
-		provider:                  provider,
 		rpcClientCallDuration:     rpcDuration,
 		httpClientRequestDuration: httpDuration,
 		duration:                  duration,
@@ -614,11 +839,9 @@ func initMetrics(ctx context.Context, projectID, api string, config *storageConf
 	}
 
 	var cleanup func()
-	if ownProvider {
+	if ownedProvider != nil {
 		cleanup = func() {
-			shutdownCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
-			defer cancel()
-			provider.Shutdown(shutdownCtx)
+			shutdownMeterProvider(ctx, ownedProvider)
 		}
 	}
 
@@ -2079,7 +2302,7 @@ func initClientMetrics(ctx context.Context, project, api string, config *storage
 	}
 	cm, cleanup, err := initMetrics(ctx, project, api, config)
 	if err != nil {
-		log.Printf("Failed to enable metrics: %v", err)
+		log.Printf("storage: warning: failed to enable client metrics: %v", err)
 		return nil, nil
 	}
 	return cm, cleanup

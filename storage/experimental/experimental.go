@@ -29,24 +29,35 @@ import (
 	"google.golang.org/api/option"
 )
 
-// WithMetricInterval provides a [option.ClientOption] that may be passed to [storage.NewGRPCClient].
+// WithMetricInterval provides an [option.ClientOption] that may be passed to
+// [cloud.google.com/go/storage.NewClient] or [cloud.google.com/go/storage.NewGRPCClient].
 // It sets how often to emit metrics [metric.WithInterval] when using
-// [metric.NewPeriodicReader]
-// When using Cloud Monitoring interval must be at minimum 1 [time.Minute].
+// [metric.NewPeriodicReader]. Non-positive values default to 1 [time.Minute].
+// Cloud Monitoring clamps shorter positive intervals to 1 [time.Minute], while
+// custom exporters use the configured interval as-is.
 // This option is ignored if WithMeterProvider is also set.
 func WithMetricInterval(metricInterval time.Duration) option.ClientOption {
 	return internal.WithMetricInterval.(func(time.Duration) option.ClientOption)(metricInterval)
 }
 
-// WithMetricExporter provides a [option.ClientOption] that may be passed to [storage.NewGRPCClient].
-// Set an alternate client-side metric Exporter to emit metrics through.
-// Must implement [metric.Exporter]. This option is ignored if WithMeterProvider is also set.
+// WithMetricExporter provides an [option.ClientOption] that may be passed to
+// [cloud.google.com/go/storage.NewClient] or [cloud.google.com/go/storage.NewGRPCClient]
+// to emit client-side metrics to an additional [metric.Exporter] alongside Google
+// Cloud Monitoring (when Cloud Monitoring export is eligible).
+// To disable all client-side metrics, use [cloud.google.com/go/storage.WithDisabledClientMetrics].
+// This option is ignored if WithMeterProvider is also set.
 func WithMetricExporter(ex *metric.Exporter) option.ClientOption {
 	return internal.WithMetricExporter.(func(*metric.Exporter) option.ClientOption)(ex)
 }
 
-// WithMeterProvider provides a [option.ClientOption] that may be passed to [storage.NewGRPCClient].
-// Set an alternate client-side meter provider to emit metrics through.
+// WithMeterProvider provides an [option.ClientOption] that may be passed to
+// [cloud.google.com/go/storage.NewClient] or [cloud.google.com/go/storage.NewGRPCClient]
+// to emit storage client metrics to the caller's [metric.MeterProvider] alongside
+// Google Cloud Monitoring (when Cloud Monitoring export is eligible).
+// The built-in Cloud Monitoring provider only exports storage client metrics (never other
+// application metrics registered on the caller's MeterProvider) and is shut down on client close.
+// The caller retains ownership of mp's lifecycle; Client.Close does not shut down mp.
+// To disable all client-side metrics, use [cloud.google.com/go/storage.WithDisabledClientMetrics].
 // This option takes precedence over WithMetricExporter and WithMetricInterval.
 func WithMeterProvider(mp *metric.MeterProvider) option.ClientOption {
 	return internal.WithMeterProvider.(func(*metric.MeterProvider) option.ClientOption)(mp)
