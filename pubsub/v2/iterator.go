@@ -28,6 +28,7 @@ import (
 	vkit "cloud.google.com/go/pubsub/v2/apiv1"
 	pb "cloud.google.com/go/pubsub/v2/apiv1/pubsubpb"
 	"cloud.google.com/go/pubsub/v2/internal/distribution"
+	"github.com/googleapis/gax-go/v2"
 	"github.com/googleapis/gax-go/v2/apierror"
 	"go.opentelemetry.io/otel/attribute"
 	otelcodes "go.opentelemetry.io/otel/codes"
@@ -624,6 +625,15 @@ func (it *messageIterator) batchDispatch(m map[string]*AckResult, body func(toSe
 	wg.Wait()
 }
 
+// Exactly-once delivery handles retries per ack ID. Let the iterator see
+// each RPC error before GAX can retry the entire batch.
+func ackCallOptions(exactlyOnceDelivery bool) []gax.CallOption {
+	if exactlyOnceDelivery {
+		return []gax.CallOption{gax.WithRetry(nil)}
+	}
+	return nil
+}
+
 func (it *messageIterator) sendAck(m map[string]*AckResult) {
 	ctx := context.Background()
 	it.batchDispatch(m, func(toSend []string, exactlyOnceDelivery bool) {
@@ -680,7 +690,7 @@ func (it *messageIterator) sendAck(m map[string]*AckResult) {
 		err := it.subc.Acknowledge(cctx, &pb.AcknowledgeRequest{
 			Subscription: it.subName,
 			AckIds:       toSend,
-		})
+		}, ackCallOptions(exactlyOnceDelivery)...)
 
 		if !exactlyOnceDelivery {
 			if it.enableTracing {
@@ -841,7 +851,7 @@ func (it *messageIterator) sendModAck(ctx context.Context, m map[string]*AckResu
 			Subscription:       it.subName,
 			AckDeadlineSeconds: deadlineSec,
 			AckIds:             toSend,
-		})
+		}, ackCallOptions(exactlyOnceDelivery)...)
 
 		if !exactlyOnceDelivery {
 			if it.enableTracing {
@@ -942,11 +952,11 @@ func (it *messageIterator) retryAcks(m map[string]*AckResult) {
 			ackIDs = append(ackIDs, k)
 		}
 		cctx2, cancel2 := context.WithTimeout(ctx, 60*time.Second)
-		defer cancel2()
 		err := it.subc.Acknowledge(cctx2, &pb.AcknowledgeRequest{
 			Subscription: it.subName,
 			AckIds:       ackIDs,
-		})
+		}, gax.WithRetry(nil))
+		cancel2()
 		st, md := extractMetadata(err)
 		completed, toRetry := processResults(st, m, md)
 
@@ -1032,12 +1042,12 @@ func (it *messageIterator) retryModAcks(m map[string]*AckResult, deadlineSec int
 			ackIDs = append(ackIDs, k)
 		}
 		cctx2, cancel2 := context.WithTimeout(ctx, 60*time.Second)
-		defer cancel2()
 		err := it.subc.ModifyAckDeadline(cctx2, &pb.ModifyAckDeadlineRequest{
 			Subscription:       it.subName,
 			AckIds:             ackIDs,
 			AckDeadlineSeconds: deadlineSec,
-		})
+		}, gax.WithRetry(nil))
+		cancel2()
 		st, md := extractMetadata(err)
 		completed, toRetry := processResults(st, m, md)
 
