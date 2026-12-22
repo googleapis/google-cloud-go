@@ -325,6 +325,8 @@ func executeWithReadStallTimeoutCancel(
 		default:
 			cancel(errReadStallTimeout)
 			<-done
+			// Require innerErr != nil: if openStream returned nil, onStall must still
+			// run to close the response body or free buffers before returning.
 			if innerErr != nil && ctx.Err() != nil && !errors.Is(context.Cause(cancelCtx), errReadStallTimeout) {
 				return nil, innerErr
 			}

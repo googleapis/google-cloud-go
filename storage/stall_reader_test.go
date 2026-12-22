@@ -25,7 +25,6 @@ import (
 	"sync"
 	"sync/atomic"
 	"testing"
-	"testing/iotest"
 	"testing/synctest"
 	"time"
 )
@@ -505,7 +504,7 @@ func TestStallReaderRacesAndClose(t *testing.T) {
 		synctest.Test(t, func(t *testing.T) {
 			started, unblock := make(chan struct{}), make(chan struct{})
 			body := &funcReadCloser{
-				readFn:  func([]byte) (int, error) { close(started); <-unblock; return 0, io.ErrUnexpectedEOF },
+				readFn:  func([]byte) (int, error) { close(started); <-unblock; return 0, io.EOF },
 				closeFn: func() error { close(unblock); return nil },
 			}
 			sr, _, delay := newTestStallReader(t.Context(), body, 100*time.Millisecond, 10*time.Millisecond)
@@ -516,8 +515,11 @@ func TestStallReaderRacesAndClose(t *testing.T) {
 			if err := sr.Close(); err != nil {
 				t.Fatalf("Close() err = %v", err)
 			}
-			if err := <-errCh; !errors.Is(err, io.ErrUnexpectedEOF) {
-				t.Errorf("Read() err = %v, want %v", err, io.ErrUnexpectedEOF)
+			if err := <-errCh; err != io.EOF {
+				t.Errorf("Read() err = %v, want io.EOF", err)
+			}
+			if _, err := sr.Read(make([]byte, 8)); !errors.Is(err, io.ErrClosedPipe) {
+				t.Errorf("next Read() err = %v, want io.ErrClosedPipe", err)
 			}
 			if _, _, stalled := timerState(sr); stalled || delay.getValue() != initial {
 				t.Errorf("stalled=%v delay=%v, want false and %v", stalled, delay.getValue(), initial)
@@ -601,6 +603,8 @@ func TestStallReaderEOFDelayAndWrapping(t *testing.T) {
 		wantCmp int
 	}{
 		{name: "fast_short_block_decays", bytes: 50, sleep: 80 * time.Millisecond, wantCmp: -1},
+		{name: "threshold_short_block_decays", bytes: 12, sleep: 0, wantCmp: -1},
+		{name: "tiny_short_block_unchanged", bytes: 11, sleep: 0, wantCmp: 0},
 		{name: "slow_short_block_unchanged", bytes: 50, sleep: 150 * time.Millisecond, wantCmp: 0},
 		{name: "zero_byte_eof_unchanged", bytes: 0, sleep: 0, wantCmp: 0},
 		{name: "slow_full_block_increases", bytes: 100, sleep: 250 * time.Millisecond, wantCmp: 1},
@@ -643,6 +647,9 @@ func TestStallReaderEOFDelayAndWrapping(t *testing.T) {
 
 		if _, err := sr.Read(make([]byte, 100)); err != wrapped || sr.eof || delay.getValue() != initial {
 			t.Fatalf("Read 1: err=%v eof=%v delay=%v, want %v, false, %v", err, sr.eof, delay.getValue(), wrapped, initial)
+		}
+		if _, fireAt, _ := timerState(sr); !fireAt.IsZero() {
+			t.Errorf("fireAt after non-EOF error = %v, want zero", fireAt)
 		}
 		if _, err := sr.Read(make([]byte, 100)); err != wrapped || calls != 2 {
 			t.Errorf("Read 2 = (%v, calls=%d), want (%v, 2)", err, calls, wrapped)
@@ -858,14 +865,41 @@ func TestStallReaderEdgeCases(t *testing.T) {
 		}
 	})
 
-	t.Run("non_eof_error_stops_timer", func(t *testing.T) {
-		sr, _, _ := newTestStallReader(t.Context(), io.NopCloser(iotest.ErrReader(io.ErrUnexpectedEOF)), time.Minute, time.Minute)
-		defer sr.Close()
-		if _, err := sr.Read(make([]byte, 8)); !errors.Is(err, io.ErrUnexpectedEOF) {
-			t.Fatalf("Read() err = %v, want io.ErrUnexpectedEOF", err)
-		}
-		if _, fireAt, _ := timerState(sr); !fireAt.IsZero() {
-			t.Errorf("sr.timerFireAt = %v, want zero", fireAt)
+	t.Run("read_untimed_non_eof_error", func(t *testing.T) {
+		for _, tc := range []struct {
+			name         string
+			cancelInRead bool
+			wantErr      error
+		}{
+			{name: "live_ctx", wantErr: io.ErrUnexpectedEOF},
+			{name: "canceled_ctx_in_read", cancelInRead: true, wantErr: context.Canceled},
+		} {
+			t.Run(tc.name, func(t *testing.T) {
+				ctx, cancelCaller := context.WithCancel(t.Context())
+				defer cancelCaller()
+				body := &funcReadCloser{readFn: func(p []byte) (int, error) {
+					if len(p) > 0 {
+						return 1, nil
+					}
+					if tc.cancelInRead {
+						cancelCaller()
+					}
+					return 0, io.ErrUnexpectedEOF
+				}}
+				sr, _, _ := newTestStallReader(ctx, body, time.Minute, time.Minute)
+				defer sr.Close()
+
+				// Arm the timer first so readUntimed's stopTimer path is verified too.
+				if _, err := sr.Read(make([]byte, 1)); err != nil {
+					t.Fatalf("Read(1) err = %v", err)
+				}
+				if _, err := sr.Read(nil); !errors.Is(err, tc.wantErr) {
+					t.Fatalf("Read(nil) err = %v, want %v", err, tc.wantErr)
+				}
+				if _, fireAt, _ := timerState(sr); !fireAt.IsZero() {
+					t.Errorf("fireAt after readUntimed error = %v, want zero", fireAt)
+				}
+			})
 		}
 	})
 }

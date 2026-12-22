@@ -202,7 +202,9 @@ func (s *stallReader) recordBlockProgress(n int, d time.Duration) {
 }
 
 func (s *stallReader) maybeDecreaseShortBlock(extra time.Duration) {
-	if s.blockTimeout == 0 || s.bytesInBlock <= 0 {
+	// Skip tiny reads (< blockSize/8) so small objects that arrive with response
+	// headers cannot pin the bucket delay at Min and abort slower full blocks.
+	if s.blockTimeout == 0 || s.bytesInBlock < max(1, s.blockSize/8) {
 		return
 	}
 	if float64(s.timeSpentInBlock)+float64(extra) <= float64(s.p99Target)*float64(s.bytesInBlock)/float64(s.blockSize) {
