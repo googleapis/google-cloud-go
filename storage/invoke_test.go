@@ -1009,7 +1009,7 @@ func TestReaderRetryState(t *testing.T) {
 		synctest.Test(t, func(t *testing.T) {
 			ctx := t.Context()
 			retry := &retryConfig{policy: RetryAlways, maxAttempts: intPointer(3), backoff: fastBackoff}
-			st := newReaderRetryState("b", "o", retry, true)
+			st := newReaderRetryState(retry, true)
 			var gotInfos []retryInfo
 
 			if err := run(ctx, func(ctx context.Context) error {
@@ -1021,7 +1021,7 @@ func TestReaderRetryState(t *testing.T) {
 			}, retry, true, withRetryState(st)); err != nil {
 				t.Fatalf("initial run() = %v, want nil", err)
 			}
-			if err := st.prepareMidStreamReopen(ctx, 0, errReadStallTimeout); err != nil {
+			if err := st.prepareMidStreamReopen(ctx, 0, errReadStallTimeout, "b", "o"); err != nil {
 				t.Fatalf("prepareMidStreamReopen(seen=0) = %v, want nil", err)
 			}
 			err := run(ctx, func(ctx context.Context) error {
@@ -1029,7 +1029,7 @@ func TestReaderRetryState(t *testing.T) {
 				return errReadStallTimeout
 			}, retry, true, withRetryState(st))
 			assertRetryErr(t, err, errReadStallTimeout, "retry failed after 3 attempts")
-			assertRetryErr(t, st.prepareMidStreamReopen(ctx, 0, errReadStallTimeout), errReadStallTimeout, "retry failed after 3 attempts")
+			assertRetryErr(t, st.prepareMidStreamReopen(ctx, 0, errReadStallTimeout, "b", "o"), errReadStallTimeout, "retry failed after 3 attempts")
 			wantInfos := []retryInfo{
 				{invocationID: st.invocationID, attempt: 1},
 				{invocationID: st.invocationID, attempt: 2},
@@ -1045,15 +1045,15 @@ func TestReaderRetryState(t *testing.T) {
 		synctest.Test(t, func(t *testing.T) {
 			ctx := t.Context()
 			retry := &retryConfig{policy: RetryAlways, maxAttempts: intPointer(3), backoff: steepBackoff}
-			st := newReaderRetryState("b", "o", retry, true)
+			st := newReaderRetryState(retry, true)
 			for i := range 2 {
-				if err := st.prepareMidStreamReopen(ctx, 0, errReadStallTimeout); err != nil {
+				if err := st.prepareMidStreamReopen(ctx, 0, errReadStallTimeout, "b", "o"); err != nil {
 					t.Fatalf("prepareMidStreamReopen(step=%d) = %v, want nil", i+1, err)
 				}
 			}
 
 			start := time.Now()
-			if err := st.prepareMidStreamReopen(ctx, 10, errReadStallTimeout); err != nil {
+			if err := st.prepareMidStreamReopen(ctx, 10, errReadStallTimeout, "b", "o"); err != nil {
 				t.Fatalf("prepareMidStreamReopen(seen=10) = %v, want nil", err)
 			}
 			if elapsed := time.Since(start); elapsed != 0 {
@@ -1073,7 +1073,7 @@ func TestReaderRetryState(t *testing.T) {
 			}
 
 			before := time.Now()
-			if err := st.prepareMidStreamReopen(ctx, 10, errReadStallTimeout); err != nil {
+			if err := st.prepareMidStreamReopen(ctx, 10, errReadStallTimeout, "b", "o"); err != nil {
 				t.Fatalf("second prepareMidStreamReopen(seen=10) = %v, want nil", err)
 			}
 			if elapsed := time.Since(before); elapsed != time.Nanosecond {
@@ -1081,8 +1081,8 @@ func TestReaderRetryState(t *testing.T) {
 			}
 
 			// Progress must not bypass WithMaxAttempts(1).
-			stOne := newReaderRetryState("b", "o", &retryConfig{policy: RetryAlways, maxAttempts: intPointer(1), backoff: fastBackoff}, true)
-			assertRetryErr(t, stOne.prepareMidStreamReopen(ctx, 10, errReadStallTimeout), errReadStallTimeout, "retry failed after 1 attempts")
+			stOne := newReaderRetryState(&retryConfig{policy: RetryAlways, maxAttempts: intPointer(1), backoff: fastBackoff}, true)
+			assertRetryErr(t, stOne.prepareMidStreamReopen(ctx, 10, errReadStallTimeout, "b", "o"), errReadStallTimeout, "retry failed after 1 attempts")
 			if stOne.attempts != 1 {
 				t.Errorf("stOne.attempts = %d, want 1", stOne.attempts)
 			}
@@ -1094,7 +1094,7 @@ func TestReaderRetryState(t *testing.T) {
 			ctx := t.Context()
 			retry := &retryConfig{policy: RetryAlways, backoff: steepBackoff}
 
-			st1 := newReaderRetryState("b", "o", retry, true)
+			st1 := newReaderRetryState(retry, true)
 			calls := 0
 			if err := run(ctx, func(context.Context) error {
 				calls++
@@ -1106,16 +1106,16 @@ func TestReaderRetryState(t *testing.T) {
 				t.Fatalf("run() = %v, want nil", err)
 			}
 			before := time.Now()
-			if err := st1.prepareMidStreamReopen(ctx, 0, errReadStallTimeout); err != nil {
+			if err := st1.prepareMidStreamReopen(ctx, 0, errReadStallTimeout, "b", "o"); err != nil {
 				t.Fatalf("prepareMidStreamReopen(st1) = %v, want nil", err)
 			}
 			if elapsed := time.Since(before); elapsed <= time.Nanosecond {
 				t.Errorf("reopen backoff after run retries = %v, want > %v", elapsed, time.Nanosecond)
 			}
 
-			st2 := newReaderRetryState("b", "o", retry, true)
+			st2 := newReaderRetryState(retry, true)
 			for i := range 2 {
-				if err := st2.prepareMidStreamReopen(ctx, 0, errReadStallTimeout); err != nil {
+				if err := st2.prepareMidStreamReopen(ctx, 0, errReadStallTimeout, "b", "o"); err != nil {
 					t.Fatalf("prepareMidStreamReopen(st2, step=%d) = %v, want nil", i+1, err)
 				}
 			}
@@ -1149,7 +1149,7 @@ func TestReaderRetryState(t *testing.T) {
 				name:    "prepare_mid_stream_reopen",
 				wantErr: errReadStallTimeout,
 				call: func(ctx context.Context, _ *retryConfig, st *readerRetryState) error {
-					return st.prepareMidStreamReopen(ctx, 0, errReadStallTimeout)
+					return st.prepareMidStreamReopen(ctx, 0, errReadStallTimeout, "b", "o")
 				},
 			},
 			{
@@ -1165,7 +1165,7 @@ func TestReaderRetryState(t *testing.T) {
 					ctx, cancel := context.WithCancel(t.Context())
 					defer cancel()
 					retry := &retryConfig{policy: RetryAlways, maxRetryDuration: 2 * time.Hour, backoff: hourBackoff}
-					st := newReaderRetryState("b", "o", retry, true)
+					st := newReaderRetryState(retry, true)
 
 					errCh := make(chan error, 1)
 					go func() { errCh <- tc.call(ctx, retry, st) }()
@@ -1193,13 +1193,13 @@ func TestReaderRetryState(t *testing.T) {
 				retry := &retryConfig{policy: RetryAlways, maxRetryDuration: time.Second, backoff: hourBackoff}
 
 				// Reopen path: 1ns remaining rejects 1h pause without sleeping.
-				st := newReaderRetryState("b", "o", retry, true)
-				if err := st.prepareMidStreamReopen(ctx, 1, errReadStallTimeout); err != nil {
+				st := newReaderRetryState(retry, true)
+				if err := st.prepareMidStreamReopen(ctx, 1, errReadStallTimeout, "b", "o"); err != nil {
 					t.Fatalf("prepareMidStreamReopen(seen=1) = %v, want nil", err)
 				}
 				time.Sleep(time.Second - time.Nanosecond)
 				before := time.Now()
-				assertRetryErr(t, st.prepareMidStreamReopen(ctx, 1, errReadStallTimeout), errReadStallTimeout, "retry deadline")
+				assertRetryErr(t, st.prepareMidStreamReopen(ctx, 1, errReadStallTimeout, "b", "o"), errReadStallTimeout, "retry deadline")
 				if elapsed := time.Since(before); elapsed != 0 {
 					t.Errorf("reopen rejected pause elapsed = %v, want 0", elapsed)
 				}
@@ -1208,7 +1208,7 @@ func TestReaderRetryState(t *testing.T) {
 				}
 
 				// run path: 1ns remaining rejects 1h pause without sleeping, latches retryStart.
-				stRun := newReaderRetryState("b", "o", retry, true)
+				stRun := newReaderRetryState(retry, true)
 				start := time.Now()
 				calls := 0
 				err := run(ctx, func(context.Context) error {
@@ -1233,7 +1233,7 @@ func TestReaderRetryState(t *testing.T) {
 			synctest.Test(t, func(t *testing.T) {
 				ctx := t.Context()
 				retry := &retryConfig{policy: RetryAlways, maxRetryDuration: time.Second, backoff: fastBackoff}
-				st := newReaderRetryState("b", "o", retry, true)
+				st := newReaderRetryState(retry, true)
 				if err := run(ctx, func(context.Context) error { return nil }, retry, true, withRetryState(st)); err != nil {
 					t.Fatalf("single-attempt run() = %v, want nil", err)
 				}
@@ -1242,7 +1242,7 @@ func TestReaderRetryState(t *testing.T) {
 				}
 				// Healthy body-read time past 1s must not expire the unset clock.
 				time.Sleep(2 * time.Second)
-				if err := st.prepareMidStreamReopen(ctx, 0, errReadStallTimeout); err != nil {
+				if err := st.prepareMidStreamReopen(ctx, 0, errReadStallTimeout, "b", "o"); err != nil {
 					t.Fatalf("prepareMidStreamReopen(seen=0) = %v, want nil", err)
 				}
 				time.Sleep(time.Second)
@@ -1260,7 +1260,7 @@ func TestReaderRetryState(t *testing.T) {
 			synctest.Test(t, func(t *testing.T) {
 				ctx := t.Context()
 				retry := &retryConfig{policy: RetryAlways, maxRetryDuration: 10 * time.Second, backoff: fastBackoff}
-				st := newReaderRetryState("b", "o", retry, true)
+				st := newReaderRetryState(retry, true)
 				headerCalls := 0
 				if err := run(ctx, func(context.Context) error {
 					headerCalls++
@@ -1273,8 +1273,8 @@ func TestReaderRetryState(t *testing.T) {
 				}
 
 				time.Sleep(10 * time.Second)
-				assertRetryErr(t, st.prepareMidStreamReopen(ctx, 0, errReadStallTimeout), errReadStallTimeout, "retry deadline")
-				if err := st.prepareMidStreamReopen(ctx, 1, errReadStallTimeout); err != nil {
+				assertRetryErr(t, st.prepareMidStreamReopen(ctx, 0, errReadStallTimeout, "b", "o"), errReadStallTimeout, "retry deadline")
+				if err := st.prepareMidStreamReopen(ctx, 1, errReadStallTimeout, "b", "o"); err != nil {
 					t.Fatalf("prepareMidStreamReopen(seen=1) = %v, want nil", err)
 				}
 
@@ -1306,11 +1306,11 @@ func TestReaderRetryState(t *testing.T) {
 						return false
 					},
 				}
-				st := newReaderRetryState("b", "o", retry, true)
+				st := newReaderRetryState(retry, true)
 				st.retryStart = time.Now()
 				time.Sleep(2 * time.Second)
 
-				err := st.prepareMidStreamReopen(ctx, 0, errReadStallTimeout)
+				err := st.prepareMidStreamReopen(ctx, 0, errReadStallTimeout, "b", "o")
 				if !called {
 					t.Error("custom shouldRetry was not called before deadline check")
 				}
@@ -1364,8 +1364,8 @@ func TestReaderRetryState(t *testing.T) {
 					}
 				}
 			}
-			st := newReaderRetryState("b", "o", retry, !tc.nonIdempotent)
-			err := st.prepareMidStreamReopen(ctx, 0, tc.err)
+			st := newReaderRetryState(retry, !tc.nonIdempotent)
+			err := st.prepareMidStreamReopen(ctx, 0, tc.err, "b", "o")
 			if tc.wantErr == nil {
 				if err != nil {
 					t.Errorf("prepareMidStreamReopen(%v) = %v, want nil", tc.err, err)

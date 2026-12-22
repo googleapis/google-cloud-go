@@ -124,14 +124,6 @@ func cloneBackoff(src *gax.Backoff) gax.Backoff {
 	}
 }
 
-func retryDisabled(retry *retryConfig, isIdempotent bool) bool {
-	return (retry.policy == RetryIdempotent && !isIdempotent) || retry.policy == RetryNever
-}
-
-func retryDeadlineErr(limit time.Duration, attempts int, lastErr error) error {
-	return fmt.Errorf("storage: retry deadline of %s reached after %v attempts; last error: %w", limit, attempts, lastErr)
-}
-
 func maxAttemptsErr(maxAttempts int, lastErr error) error {
 	return fmt.Errorf("storage: retry failed after %v attempts; last error: %w", maxAttempts, lastErr)
 }
@@ -143,34 +135,29 @@ func maxAttemptsErr(maxAttempts int, lastErr error) error {
 type readerRetryState struct {
 	invocationID     string
 	attempts         int
-	initialBo, bo    gax.Backoff
+	bo               gax.Backoff
 	retryStart       time.Time
 	lastProgressSeen int64
 	lastErr          error
 	retry            *retryConfig
 	noRetry          bool
-	bucket, object   string
 }
 
-func initReaderRetryState(bucket, object string, retry *retryConfig, isIdempotent bool) readerRetryState {
+func initReaderRetryState(retry *retryConfig, isIdempotent bool) readerRetryState {
 	if retry == nil {
 		retry = defaultRetry
 	}
-	initialBo := cloneBackoff(retry.backoff)
 	return readerRetryState{
 		invocationID: uuid.New().String(),
 		attempts:     1,
-		initialBo:    initialBo,
-		bo:           initialBo,
+		bo:           cloneBackoff(retry.backoff),
 		retry:        retry,
-		noRetry:      retryDisabled(retry, isIdempotent),
-		bucket:       bucket,
-		object:       object,
+		noRetry:      (retry.policy == RetryIdempotent && !isIdempotent) || retry.policy == RetryNever,
 	}
 }
 
-func newReaderRetryState(bucket, object string, retry *retryConfig, isIdempotent bool) *readerRetryState {
-	st := initReaderRetryState(bucket, object, retry, isIdempotent)
+func newReaderRetryState(retry *retryConfig, isIdempotent bool) *readerRetryState {
+	st := initReaderRetryState(retry, isIdempotent)
 	return &st
 }
 
@@ -181,7 +168,7 @@ func (st *readerRetryState) deadlineErr(start time.Time, wait time.Duration, att
 	}
 	elapsed := time.Since(start)
 	if elapsed >= limit || wait >= limit-elapsed {
-		return retryDeadlineErr(limit, attempts, err)
+		return fmt.Errorf("storage: retry deadline of %s reached after %v attempts; last error: %w", limit, attempts, err)
 	}
 	return nil
 }
@@ -190,14 +177,11 @@ func (st *readerRetryState) deadlineErr(start time.Time, wait time.Duration, att
 // backoff pause, persisting retryStart and incrementing attempts only when the
 // next attempt can proceed.
 func (st *readerRetryState) waitRetry(ctx context.Context, start time.Time, err error) error {
-	latchStart := func() {
-		if st.retry.maxRetryDuration > 0 && st.retryStart.IsZero() {
-			st.retryStart = start
-		}
-	}
 	pause := st.bo.Pause()
 	if dErr := st.deadlineErr(start, pause, st.attempts, err); dErr != nil {
-		latchStart()
+		if st.retryStart.IsZero() {
+			st.retryStart = start
+		}
 		return dErr
 	}
 	backoffStart := time.Now()
@@ -208,11 +192,12 @@ func (st *readerRetryState) waitRetry(ctx context.Context, start time.Time, err 
 	if ctxErr != nil {
 		return wrappedCallErr{ctxErr: ctxErr, wrappedErr: err}
 	}
+	if st.retryStart.IsZero() {
+		st.retryStart = start
+	}
 	if dErr := st.deadlineErr(start, 0, st.attempts, err); dErr != nil {
-		latchStart()
 		return dErr
 	}
-	latchStart()
 	st.attempts++
 	return nil
 }
@@ -221,7 +206,7 @@ func (st *readerRetryState) waitRetry(ctx context.Context, start time.Time, err 
 // reopening a failed HTTP reader at seen bytes. Progress resets the budget to 1
 // and skips backoff, and returning nil increments attempts so a post-progress
 // reopen sends gccl-attempt-count/2 (matching withProgressReset and retryTracker).
-func (st *readerRetryState) prepareMidStreamReopen(ctx context.Context, seen int64, err error) error {
+func (st *readerRetryState) prepareMidStreamReopen(ctx context.Context, seen int64, err error, bucket, object string) error {
 	if ctxErr := ctx.Err(); ctxErr != nil {
 		return ctxErr
 	}
@@ -233,7 +218,7 @@ func (st *readerRetryState) prepareMidStreamReopen(ctx context.Context, seen int
 	if madeProgress {
 		st.lastProgressSeen = seen
 		st.attempts = 1
-		st.bo = st.initialBo
+		st.bo = cloneBackoff(st.retry.backoff)
 		st.retryStart = time.Time{}
 	}
 
@@ -249,8 +234,8 @@ func (st *readerRetryState) prepareMidStreamReopen(ctx context.Context, seen int
 			Attempt:      st.attempts,
 			InvocationID: st.invocationID,
 			Operation:    "ReadObject",
-			Bucket:       st.bucket,
-			Object:       st.object,
+			Bucket:       bucket,
+			Object:       object,
 		}
 		if !st.retry.shouldRetry(err, retryCtx) {
 			return err
@@ -267,9 +252,7 @@ func (st *readerRetryState) prepareMidStreamReopen(ctx context.Context, seen int
 
 	st.lastErr = err
 	if madeProgress {
-		if st.retry.maxRetryDuration > 0 {
-			st.retryStart = start
-		}
+		st.retryStart = start
 		st.attempts++
 		return nil
 	}
@@ -287,12 +270,9 @@ func run(ctx context.Context, call func(ctx context.Context) error, retry *retry
 	for _, opt := range opts {
 		opt(options)
 	}
-	if retry == nil {
-		retry = defaultRetry
-	}
 	st := options.retryState
 	if st == nil {
-		local := initReaderRetryState(options.bucket, options.object, retry, isIdempotent)
+		local := initReaderRetryState(retry, isIdempotent)
 		st = &local
 	}
 	if st.noRetry {
@@ -300,11 +280,11 @@ func run(ctx context.Context, call func(ctx context.Context) error, retry *retry
 		return call(withRetryAttempt(ctxWithHeaders, st.attempts))
 	}
 
-	if retry.maxRetryDuration < 0 {
-		return fmt.Errorf("storage: request not sent, choose a larger value for the retry deadline (currently set to %s)", retry.maxRetryDuration)
+	if st.retry.maxRetryDuration < 0 {
+		return fmt.Errorf("storage: request not sent, choose a larger value for the retry deadline (currently set to %s)", st.retry.maxRetryDuration)
 	}
 	var start time.Time
-	if retry.maxRetryDuration > 0 {
+	if st.retry.maxRetryDuration > 0 {
 		if !st.retryStart.IsZero() {
 			start = st.retryStart
 			// Subtract the pre-incremented count because this attempt was not sent.
@@ -331,14 +311,14 @@ func run(ctx context.Context, call func(ctx context.Context) error, retry *retry
 		}
 		if options.shouldReset != nil && options.shouldReset() {
 			st.attempts = 1
-			st.bo = st.initialBo
+			st.bo = cloneBackoff(st.retry.backoff)
 		}
-		if retry.maxAttempts != nil && st.attempts >= *retry.maxAttempts {
-			return maxAttemptsErr(*retry.maxAttempts, lastErr)
+		if st.retry.maxAttempts != nil && st.attempts >= *st.retry.maxAttempts {
+			return maxAttemptsErr(*st.retry.maxAttempts, lastErr)
 		}
 
 		retryCtx.Attempt = st.attempts
-		retryable := retry.runShouldRetry(lastErr, retryCtx)
+		retryable := st.retry.runShouldRetry(lastErr, retryCtx)
 		// Explicitly check context cancellation so that we can distinguish between a
 		// DEADLINE_EXCEEDED error from the server and a user-set context deadline.
 		// Unfortunately gRPC will codes.DeadlineExceeded (which may be retryable if it's

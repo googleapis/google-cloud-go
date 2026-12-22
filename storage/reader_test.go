@@ -307,6 +307,8 @@ type fakeReadCloser struct {
 
 	d      int // current position in data
 	c      int // current position in counts
+	reads  int // number of Read calls
+	closes int // number of Close calls
 	handle *ReadHandle
 }
 
@@ -318,10 +320,12 @@ func (f *fakeReadCloser) ReadHandle() ReadHandle {
 }
 
 func (f *fakeReadCloser) Close() error {
+	f.closes++
 	return nil
 }
 
 func (f *fakeReadCloser) Read(buf []byte) (int, error) {
+	f.reads++
 	i := f.c
 	n := 0
 	if i < len(f.counts) {

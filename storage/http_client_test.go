@@ -512,6 +512,7 @@ func testReaderReopen(s *settings, st *readerRetryState, do func(context.Context
 func TestHTTPReaderRetryState(t *testing.T) {
 	t.Parallel()
 	fastBackoff := &gax.Backoff{Initial: time.Nanosecond, Max: time.Nanosecond}
+	errReopenFailed := errors.New("reopen failed")
 
 	for _, tc := range []struct {
 		name      string
@@ -526,7 +527,7 @@ func TestHTTPReaderRetryState(t *testing.T) {
 		{name: "retry_never_latches_error", retryCfg: &retryConfig{policy: RetryNever}, useState: true, wantErr: errReadStallTimeout},
 		{name: "partial_read_returns_bytes_and_latches_error", data: readData[:4], retryCfg: &retryConfig{policy: RetryNever}, useState: true, wantN: 4, wantErr: errReadStallTimeout},
 		{name: "canceled_context_latches_error_without_reopen", retryCfg: &retryConfig{policy: RetryAlways}, useState: true, cancelCtx: true, wantErr: context.Canceled},
-		{name: "nil_retry_state_latches_reopen_error", data: readData[:4], reopenErr: io.ErrUnexpectedEOF, wantN: 4, wantErr: io.ErrUnexpectedEOF},
+		{name: "nil_retry_state_latches_reopen_error", data: readData[:4], reopenErr: errReopenFailed, wantN: 4, wantErr: errReopenFailed},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			ctx, cancel := context.WithCancel(t.Context())
@@ -534,27 +535,19 @@ func TestHTTPReaderRetryState(t *testing.T) {
 			if tc.cancelCtx {
 				cancel()
 			}
-			body := &closeTrackingReadCloser{
-				Reader: &fakeReadCloser{data: []byte(tc.data), counts: []int{len(tc.data)}, err: errReadStallTimeout},
-			}
+			body := &fakeReadCloser{data: []byte(tc.data), counts: []int{len(tc.data)}, err: errReadStallTimeout}
 			var downloadCalls int
 			var st *readerRetryState
 			if tc.useState {
-				st = newReaderRetryState("b", "o", tc.retryCfg, true)
+				st = newReaderRetryState(tc.retryCfg, true)
 			}
 			reopen, _ := testReaderReopen(&settings{idempotent: true, retry: tc.retryCfg}, st, func(context.Context) (*http.Response, error) {
 				downloadCalls++
 				return nil, tc.reopenErr
 			})
 			r := &httpReader{
-				body: body,
-				reopen: func(seen int64, cause error) (*http.Response, error) {
-					if tc.reopenErr != nil {
-						downloadCalls++
-						return nil, tc.reopenErr
-					}
-					return reopen(ctx, seen, cause)
-				},
+				body:   body,
+				reopen: func(seen int64, cause error) (*http.Response, error) { return reopen(ctx, seen, cause) },
 			}
 
 			buf := make([]byte, 8)
@@ -582,9 +575,7 @@ func TestHTTPReaderRetryState(t *testing.T) {
 	}
 
 	t.Run("full_buffer_read_error_defers_reopen_until_next_read", func(t *testing.T) {
-		body := &closeTrackingReadCloser{
-			Reader: &fakeReadCloser{data: []byte(readData[:4]), counts: []int{4}, err: errReadStallTimeout},
-		}
+		body := &fakeReadCloser{data: []byte(readData[:4]), counts: []int{4}, err: errReadStallTimeout}
 		var reopenCalls int
 		var gotSeen int64
 		var gotCause error
@@ -618,9 +609,9 @@ func TestHTTPReaderRetryState(t *testing.T) {
 	t.Run("successful_reopen_forwards_seen_and_resets_budget", func(t *testing.T) {
 		ctx := t.Context()
 		s := &settings{idempotent: true, retry: &retryConfig{policy: RetryAlways, maxAttempts: intPointer(2), backoff: fastBackoff}}
-		st := newReaderRetryState("b", "o", s.retry, true)
+		st := newReaderRetryState(s.retry, true)
 		// Spend attempt 1->2 at seen=0 so reopen succeeds only if seen=4 resets the budget.
-		if err := st.prepareMidStreamReopen(ctx, 0, errReadStallTimeout); err != nil {
+		if err := st.prepareMidStreamReopen(ctx, 0, errReadStallTimeout, "b", "o"); err != nil {
 			t.Fatalf("prepareMidStreamReopen(seen=0) = %v, want nil", err)
 		}
 		reopen, _ := testReaderReopen(s, st, func(context.Context) (*http.Response, error) {
@@ -643,7 +634,7 @@ func TestHTTPReaderRetryState(t *testing.T) {
 	t.Run("max_attempts_spans_reopen_503_and_latches_error", func(t *testing.T) {
 		ctx := t.Context()
 		s := &settings{idempotent: true, retry: &retryConfig{policy: RetryAlways, maxAttempts: intPointer(3), backoff: fastBackoff}}
-		st := newReaderRetryState("b", "o", s.retry, s.idempotent)
+		st := newReaderRetryState(s.retry, s.idempotent)
 
 		var gotInfos []retryInfo
 		reopen, params := testReaderReopen(s, st, func(ctx context.Context) (*http.Response, error) {
@@ -687,22 +678,6 @@ func TestHTTPReaderRetryState(t *testing.T) {
 	})
 }
 
-type closeTrackingReadCloser struct {
-	io.Reader
-	reads  int
-	closes int
-}
-
-func (c *closeTrackingReadCloser) Read(p []byte) (int, error) {
-	c.reads++
-	return c.Reader.Read(p)
-}
-
-func (c *closeTrackingReadCloser) Close() error {
-	c.closes++
-	return nil
-}
-
 func TestHTTPReaderDecompressiveTranscodingCopyError(t *testing.T) {
 	t.Parallel()
 	errCorrupt := errors.New("corrupt gzip stream")
@@ -736,15 +711,13 @@ func TestHTTPReaderDecompressiveTranscodingCopyError(t *testing.T) {
 			}
 			var calls int
 			var lastInfo retryInfo
-			var failedBodies []*closeTrackingReadCloser
+			var failedBodies []*fakeReadCloser
 			reopen, _ := testReaderReopen(s, nil, func(ctx context.Context) (*http.Response, error) {
 				calls++
 				lastInfo = parseRetryInfo(callctx.HeadersFromContext(ctx)[xGoogHeaderKey])
 				var body io.ReadCloser = bodyReader(readData)
 				if calls <= tc.failCalls {
-					tb := &closeTrackingReadCloser{
-						Reader: io.MultiReader(strings.NewReader(readData[:2]), iotest.ErrReader(tc.bodyErr)),
-					}
+					tb := &fakeReadCloser{data: []byte(readData[:2]), counts: []int{2, 0}, err: tc.bodyErr}
 					failedBodies = append(failedBodies, tb)
 					body = tb
 				}

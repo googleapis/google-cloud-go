@@ -1623,11 +1623,6 @@ func (r *httpReader) Close() error {
 	return err
 }
 
-func isHTTP2BodyError(err error) bool {
-	msg := err.Error()
-	return strings.Contains(msg, "stream error:") || strings.Contains(msg, "http2:")
-}
-
 func setRangeReaderHeaders(h http.Header, params *newRangeReaderParams) error {
 	if params.readCompressed {
 		h.Set("Accept-Encoding", "gzip")
@@ -1651,7 +1646,7 @@ func readerReopen(header http.Header, params *newRangeReaderParams, s *settings,
 			return nil, err
 		}
 		if cause != nil && retryState != nil {
-			if err := retryState.prepareMidStreamReopen(ctx, seen, cause); err != nil {
+			if err := retryState.prepareMidStreamReopen(ctx, seen, cause, params.bucket, params.object); err != nil {
 				return nil, err
 			}
 		}
@@ -1731,7 +1726,7 @@ func readerReopen(header http.Header, params *newRangeReaderParams, s *settings,
 						)
 						return io.ErrUnexpectedEOF
 					}
-					if isHTTP2BodyError(copyErr) {
+					if msg := copyErr.Error(); strings.Contains(msg, "stream error:") || strings.Contains(msg, "http2:") {
 						return fmt.Errorf("%w: %w", io.ErrUnexpectedEOF, copyErr)
 					}
 					return copyErr
