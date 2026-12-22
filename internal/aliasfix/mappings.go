@@ -62,10 +62,6 @@ var GenprotoPkgMigration map[string]Pkg = map[string]Pkg{
 		ImportPath: "cloud.google.com/go/appengine/apiv1/appenginepb",
 		Status:     StatusMigrated,
 	},
-	"google.golang.org/genproto/googleapis/area120/tables/v1alpha1": {
-		ImportPath: "cloud.google.com/go/area120/tables/apiv1alpha1/tablespb",
-		Status:     StatusMigrated,
-	},
 	"google.golang.org/genproto/googleapis/bigtable/admin/v2": {
 		ImportPath: "cloud.google.com/go/bigtable/admin/apiv2/adminpb",
 		Status:     StatusMigrated,

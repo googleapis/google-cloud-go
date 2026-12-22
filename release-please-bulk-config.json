@@ -266,16 +266,6 @@
         }
       ]
     },
-    "area120": {
-      "component": "area120",
-      "extra-files": [
-        {
-          "jsonpath": "$.clientLibrary.version",
-          "path": "examples/tables/apiv1alpha1/snippet_metadata.google.area120.tables.v1alpha1.json",
-          "type": "json"
-        }
-      ]
-    },
     "artifactregistry": {
       "component": "artifactregistry",
       "extra-files": [
