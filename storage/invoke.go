@@ -174,8 +174,8 @@ func (st *readerRetryState) deadlineErr(start time.Time, wait time.Duration, att
 }
 
 // waitRetry checks the retry deadline before and after sleeping for the next
-// backoff pause, persisting retryStart and incrementing attempts only when the
-// next attempt can proceed.
+// backoff pause, persisting retryStart unless ctx ends during sleep, and
+// incrementing attempts only when the next attempt can proceed.
 func (st *readerRetryState) waitRetry(ctx context.Context, start time.Time, err error) error {
 	pause := st.bo.Pause()
 	if dErr := st.deadlineErr(start, pause, st.attempts, err); dErr != nil {

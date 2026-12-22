@@ -1319,6 +1319,20 @@ func TestReaderRetryState(t *testing.T) {
 				}
 			})
 		})
+
+		t.Run("negative_max_retry_duration_does_not_call", func(t *testing.T) {
+			calls := 0
+			err := run(t.Context(), func(context.Context) error {
+				calls++
+				return nil
+			}, &retryConfig{policy: RetryAlways, maxRetryDuration: -time.Second}, true)
+			if calls != 0 {
+				t.Errorf("run() calls = %d, want 0", calls)
+			}
+			if err == nil || !strings.Contains(err.Error(), "request not sent") {
+				t.Errorf("run() err = %v, want substring %q", err, "request not sent")
+			}
+		})
 	})
 
 	canceledCtx, cancel := context.WithCancel(t.Context())
