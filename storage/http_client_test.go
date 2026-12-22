@@ -20,6 +20,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"strconv"
 	"strings"
 	"sync"
@@ -454,6 +455,15 @@ func TestHTTPReaderSuffixRangeReopen(t *testing.T) {
 			wantRanges:     []string{"bytes=-10"},
 			wantOpenErrSub: "storage: invalid Content-Range",
 		},
+		{
+			name:   "status_206_multi_slash_content_range_rejected",
+			offset: -10,
+			steps: []rangeReadStep{
+				{status: http.StatusPartialContent, contentLength: 10, contentRange: "bytes 0-9/bad/10", body: readData, err: io.EOF},
+			},
+			wantRanges:     []string{"bytes=-10"},
+			wantOpenErrSub: "storage: invalid Content-Range",
+		},
 	}
 
 	for _, mode := range []struct {
@@ -663,7 +673,9 @@ func TestHTTPReaderRetryState(t *testing.T) {
 		if !errors.As(firstErr, &gErr) || gErr.Code != http.StatusServiceUnavailable {
 			t.Errorf("first Read() err = %v, want HTTP 503", firstErr)
 		}
-		assertRetryErr(t, firstErr, gErr, "retry failed after 3 attempts")
+		if gErr != nil {
+			assertRetryErr(t, firstErr, gErr, "retry failed after 3 attempts")
+		}
 		if n, secondErr := r.Read(buf); n != 0 || secondErr != firstErr {
 			t.Errorf("second Read() = (%d, %v), want (0, %v)", n, secondErr, firstErr)
 		}
@@ -676,12 +688,79 @@ func TestHTTPReaderRetryState(t *testing.T) {
 			t.Errorf("retry infos mismatch (-want +got):\n%s", diff)
 		}
 	})
+
+	t.Run("read_after_close_does_not_reopen", func(t *testing.T) {
+		t.Run("normal_and_zero_len_read", func(t *testing.T) {
+			body := &fakeReadCloser{data: []byte(readData), counts: []int{len(readData)}}
+			var reopenCalls int
+			r := &httpReader{
+				body: body,
+				reopen: func(int64, error) (*http.Response, error) {
+					reopenCalls++
+					return &http.Response{Body: bodyReader(readData)}, nil
+				},
+			}
+			if err := r.Close(); err != nil {
+				t.Fatalf("first Close() = %v, want nil", err)
+			}
+			if err := r.Close(); err != nil {
+				t.Fatalf("second Close() = %v, want nil", err)
+			}
+			if n, err := r.Read(make([]byte, 4)); n != 0 || !errors.Is(err, errReaderClosed) {
+				t.Errorf("Read(buf) after Close = (%d, %v), want (0, %v)", n, err, errReaderClosed)
+			}
+			if n, err := r.Read(nil); n != 0 || !errors.Is(err, errReaderClosed) {
+				t.Errorf("Read(nil) after Close = (%d, %v), want (0, %v)", n, err, errReaderClosed)
+			}
+			if reopenCalls != 0 || body.closes != 1 {
+				t.Errorf("reopenCalls=%d closes=%d, want 0/1", reopenCalls, body.closes)
+			}
+		})
+
+		t.Run("deferred_reopen_cleared_on_close", func(t *testing.T) {
+			body := &fakeReadCloser{data: []byte(readData[:4]), counts: []int{4}, err: errReadStallTimeout}
+			var reopenCalls int
+			r := &httpReader{
+				body: body,
+				reopen: func(int64, error) (*http.Response, error) {
+					reopenCalls++
+					return &http.Response{Body: bodyReader(readData[4:])}, nil
+				},
+			}
+			buf := make([]byte, 4)
+			if n, err := r.Read(buf); n != 4 || err != nil {
+				t.Fatalf("first Read() = (%d, %v), want (4, nil)", n, err)
+			}
+			if err := r.Close(); err != nil {
+				t.Fatalf("Close() = %v, want nil", err)
+			}
+			if n, err := r.Read(buf); n != 0 || !errors.Is(err, errReaderClosed) {
+				t.Errorf("Read() after deferred-reopen Close = (%d, %v), want (0, %v)", n, err, errReaderClosed)
+			}
+			if reopenCalls != 0 || r.reopenErr != nil {
+				t.Errorf("reopenCalls=%d reopenErr=%v, want 0/nil", reopenCalls, r.reopenErr)
+			}
+		})
+
+		t.Run("latched_error_preserved_after_close", func(t *testing.T) {
+			terminalErr := errors.New("terminal reopen failure")
+			r := &httpReader{err: terminalErr}
+			if err := r.Close(); err != nil {
+				t.Fatalf("Close() = %v, want nil", err)
+			}
+			if n, err := r.Read(make([]byte, 4)); n != 0 || err != terminalErr {
+				t.Errorf("Read() after Close = (%d, %v), want (0, %v)", n, err, terminalErr)
+			}
+		})
+	})
 }
 
 func TestHTTPReaderDecompressiveTranscodingCopyError(t *testing.T) {
 	t.Parallel()
 	errCorrupt := errors.New("corrupt gzip stream")
 	errHTTP2Stream := http2Error("stream error: stream ID 1; INTERNAL_ERROR")
+	errHTTP2GoAway := http2Error("http2: server sent GOAWAY and closed the connection")
+	errWrappedEOF := &url.Error{Op: "Get", URL: "https://storage.googleapis.com/b/o", Err: io.EOF}
 
 	for _, tc := range []struct {
 		name           string
@@ -694,7 +773,9 @@ func TestHTTPReaderDecompressiveTranscodingCopyError(t *testing.T) {
 		wantRetryCause string
 	}{
 		{name: "retries_until_success", bodyErr: io.ErrUnexpectedEOF, maxAttempts: 2, failCalls: 1, wantCalls: 2, wantData: readData[4:]},
-		{name: "http2_stream_error_retries", bodyErr: errHTTP2Stream, maxAttempts: 2, failCalls: 1, wantCalls: 2, wantData: readData[4:]},
+		{name: "http2_stream_error_retries", bodyErr: errHTTP2Stream, maxAttempts: 2, failCalls: 1, wantCalls: 2, wantData: readData[4:], wantRetryCause: "CONNECTION_ERROR"},
+		{name: "http2_goaway_error_retries", bodyErr: errHTTP2GoAway, maxAttempts: 2, failCalls: 1, wantCalls: 2, wantData: readData[4:], wantRetryCause: "CONNECTION_ERROR"},
+		{name: "wrapped_eof_retries_and_records_metric_cause", bodyErr: errWrappedEOF, maxAttempts: 2, failCalls: 1, wantCalls: 2, wantData: readData[4:], wantRetryCause: "CONNECTION_ERROR"},
 		{name: "bare_eof_maps_to_unexpected_eof_and_records_metric_cause", bodyErr: io.EOF, maxAttempts: 2, failCalls: 2, wantCalls: 2, wantErr: io.ErrUnexpectedEOF, wantRetryCause: "CONNECTION_ERROR"},
 		{name: "non_retryable_error_stops_immediately", bodyErr: errCorrupt, maxAttempts: 2, failCalls: 1, wantCalls: 1, wantErr: errCorrupt},
 	} {

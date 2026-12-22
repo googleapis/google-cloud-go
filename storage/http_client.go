@@ -1554,6 +1554,8 @@ func (c *httpStorageClient) DeleteNotification(ctx context.Context, bucket strin
 	}, s.retry, s.idempotent)
 }
 
+var errReaderClosed = errors.New("storage: reader has been closed")
+
 type httpReader struct {
 	body      io.ReadCloser
 	seen      int64
@@ -1563,11 +1565,15 @@ type httpReader struct {
 	gotCRC    uint32 // running crc
 	err       error  // terminal error latched across Read calls
 	reopenErr error  // deferred mid-stream error awaiting reopen on next Read
+	closed    bool
 }
 
 func (r *httpReader) Read(p []byte) (int, error) {
 	if r.err != nil {
 		return 0, r.err
+	}
+	if r.closed {
+		return 0, errReaderClosed
 	}
 	n := 0
 	for len(p[n:]) > 0 {
@@ -1615,6 +1621,8 @@ func (r *httpReader) Read(p []byte) (int, error) {
 }
 
 func (r *httpReader) Close() error {
+	r.closed = true
+	r.reopenErr = nil
 	if r.body == nil {
 		return nil
 	}
@@ -1717,16 +1725,25 @@ func readerReopen(header http.Header, params *newRangeReaderParams, s *settings,
 			if decompressiveTranscoding(res) && seen > 0 && res.StatusCode != http.StatusPartialContent {
 				if _, copyErr := io.CopyN(io.Discard, res.Body, seen); copyErr != nil {
 					res.Body.Close()
-					if copyErr == io.EOF {
-						// wrappedResponseBody records bare io.EOF as OK, so record a
-						// connection failure before remapping to a retryable error.
+					if errors.Is(copyErr, io.EOF) {
+						// wrappedResponseBody records any errors.Is(err, io.EOF) as OK and
+						// skips recordFailure, so record a connection failure before retrying.
 						metricsStateFromContext(ctx).retryState().recordFailure(
 							parseRetryInfo(callctx.HeadersFromContext(ctx)[xGoogHeaderKey]),
 							"CONNECTION_ERROR",
 						)
-						return io.ErrUnexpectedEOF
+						if copyErr == io.EOF {
+							return io.ErrUnexpectedEOF
+						}
 					}
 					if msg := copyErr.Error(); strings.Contains(msg, "stream error:") || strings.Contains(msg, "http2:") {
+						// Record CONNECTION_ERROR (errorTypeFromMessage does not match raw
+						// HTTP/2 strings) and wrap in io.ErrUnexpectedEOF so ShouldRetry
+						// retries unexported HTTP/2 stream/GOAWAY errors.
+						metricsStateFromContext(ctx).retryState().recordFailure(
+							parseRetryInfo(callctx.HeadersFromContext(ctx)[xGoogHeaderKey]),
+							"CONNECTION_ERROR",
+						)
 						return fmt.Errorf("%w: %w", io.ErrUnexpectedEOF, copyErr)
 					}
 					return copyErr
@@ -1768,21 +1785,22 @@ func parseReadResponse(res *http.Response, params *newRangeReaderParams, reopen 
 	)
 	if res.StatusCode == http.StatusPartialContent {
 		cr := strings.TrimSpace(res.Header.Get("Content-Range"))
-		slashIndex := strings.LastIndex(cr, "/")
-		dashIndex := strings.Index(cr, "-")
-		if !strings.HasPrefix(cr, "bytes ") || slashIndex < 0 || dashIndex < len("bytes ") || dashIndex >= slashIndex {
+		rest, ok := strings.CutPrefix(cr, "bytes ")
+		rangePart, sizeStr, hasSlash := strings.Cut(rest, "/")
+		startStr, _, hasDash := strings.Cut(rangePart, "-")
+		if !ok || !hasSlash || !hasDash || startStr == "" {
 			err = fmt.Errorf("storage: invalid Content-Range %q", cr)
 			return nil, err
 		}
 		// Content range is formatted <first byte>-<last byte>/<total size>. We take
 		// the total size.
-		size, err = strconv.ParseInt(cr[slashIndex+1:], 10, 64)
+		size, err = strconv.ParseInt(sizeStr, 10, 64)
 		if err != nil {
 			err = fmt.Errorf("storage: invalid Content-Range %q: %w", cr, err)
 			return nil, err
 		}
 
-		startOffset, err = strconv.ParseInt(cr[len("bytes "):dashIndex], 10, 64)
+		startOffset, err = strconv.ParseInt(startStr, 10, 64)
 		if err != nil {
 			err = fmt.Errorf("storage: invalid Content-Range %q: %w", cr, err)
 			return nil, err
