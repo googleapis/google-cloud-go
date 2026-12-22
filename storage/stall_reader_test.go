@@ -429,7 +429,12 @@ func TestStallReaderRacesAndClose(t *testing.T) {
 	t.Run("eof_wins_over_stall", func(t *testing.T) {
 		synctest.Test(t, func(t *testing.T) {
 			var reqCtx context.Context
-			body := &funcReadCloser{readFn: func([]byte) (int, error) { <-reqCtx.Done(); return 3, io.EOF }}
+			var reads int
+			body := &funcReadCloser{readFn: func([]byte) (int, error) {
+				reads++
+				<-reqCtx.Done()
+				return 3, io.EOF
+			}}
 			sr, rc, delay := newTestStallReader(t.Context(), body, 50*time.Millisecond, 10*time.Millisecond)
 			reqCtx = rc
 			initial := delay.getValue()
@@ -441,7 +446,45 @@ func TestStallReaderRacesAndClose(t *testing.T) {
 			if _, fireAt, stalled := timerState(sr); stalled || !fireAt.IsZero() || delay.getValue() != initial {
 				t.Errorf("stalled=%v fireAt=%v delay=%v, want false, zero, %v", stalled, fireAt, delay.getValue(), initial)
 			}
+			if n, err := sr.Read(make([]byte, 8)); n != 0 || err != io.EOF || reads != 1 {
+				t.Errorf("second Read() = (%d, %v, reads=%d), want (0, io.EOF, 1)", n, err, reads)
+			}
 		})
+	})
+
+	t.Run("closed_wins_over_stalled", func(t *testing.T) {
+		for _, tc := range []struct {
+			name    string
+			readErr error
+		}{
+			{name: "eof", readErr: io.EOF},
+			{name: "non_eof", readErr: context.Canceled},
+		} {
+			t.Run(tc.name, func(t *testing.T) {
+				synctest.Test(t, func(t *testing.T) {
+					var reqCtx context.Context
+					var sr *stallReader
+					body := &funcReadCloser{readFn: func([]byte) (int, error) {
+						<-reqCtx.Done()
+						_ = sr.Close()
+						return 0, tc.readErr
+					}}
+					var delay *dynamicDelay
+					sr, reqCtx, delay = newTestStallReader(t.Context(), body, 50*time.Millisecond, 10*time.Millisecond)
+					initial := delay.getValue()
+
+					if n, err := sr.Read(make([]byte, 8)); n != 0 || err != tc.readErr {
+						t.Fatalf("Read() = (%d, %v), want (0, %v)", n, err, tc.readErr)
+					}
+					if sr.eof || sr.stallReported || delay.getValue() != initial {
+						t.Errorf("eof=%v stallReported=%v delay=%v, want false, false, %v", sr.eof, sr.stallReported, delay.getValue(), initial)
+					}
+					if n, err := sr.Read(make([]byte, 8)); n != 0 || !errors.Is(err, io.ErrClosedPipe) {
+						t.Errorf("Read() after Close = (%d, %v), want (0, io.ErrClosedPipe)", n, err)
+					}
+				})
+			})
+		}
 	})
 
 	t.Run("on_timer_with_canceled_parent_ctx", func(t *testing.T) {
@@ -634,26 +677,28 @@ func TestStallReaderEOFDelayAndWrapping(t *testing.T) {
 	}
 
 	t.Run("wrapped_eof_is_not_clean_eof", func(t *testing.T) {
-		ctx := t.Context()
-		_, cancel := context.WithCancelCause(ctx)
-		delay := newDynamicDelay(0.5, 1.0, 200*time.Millisecond, 10*time.Millisecond, time.Second)
-		initial := delay.getValue()
-		wrapped := &url.Error{Op: "Get", URL: "https://storage.googleapis.com/b/o", Err: io.EOF}
-		calls := 0
-		body := &funcReadCloser{readFn: func([]byte) (int, error) { calls++; return 50, wrapped }}
-		sr := newStallReader(ctx, body, cancel, delay, 0)
-		sr.blockSize = 100
-		defer sr.Close()
+		synctest.Test(t, func(t *testing.T) {
+			ctx := t.Context()
+			_, cancel := context.WithCancelCause(ctx)
+			delay := newDynamicDelay(0.5, 1.0, 200*time.Millisecond, 10*time.Millisecond, time.Second)
+			initial := delay.getValue()
+			wrapped := &url.Error{Op: "Get", URL: "https://storage.googleapis.com/b/o", Err: io.EOF}
+			calls := 0
+			body := &funcReadCloser{readFn: func([]byte) (int, error) { calls++; return 50, wrapped }}
+			sr := newStallReader(ctx, body, cancel, delay, 0)
+			sr.blockSize = 100
+			defer sr.Close()
 
-		if _, err := sr.Read(make([]byte, 100)); err != wrapped || sr.eof || delay.getValue() != initial {
-			t.Fatalf("Read 1: err=%v eof=%v delay=%v, want %v, false, %v", err, sr.eof, delay.getValue(), wrapped, initial)
-		}
-		if _, fireAt, _ := timerState(sr); !fireAt.IsZero() {
-			t.Errorf("fireAt after non-EOF error = %v, want zero", fireAt)
-		}
-		if _, err := sr.Read(make([]byte, 100)); err != wrapped || calls != 2 {
-			t.Errorf("Read 2 = (%v, calls=%d), want (%v, 2)", err, calls, wrapped)
-		}
+			if _, err := sr.Read(make([]byte, 100)); err != wrapped || sr.eof || delay.getValue() != initial {
+				t.Fatalf("Read 1: err=%v eof=%v delay=%v, want %v, false, %v", err, sr.eof, delay.getValue(), wrapped, initial)
+			}
+			if _, fireAt, _ := timerState(sr); !fireAt.IsZero() {
+				t.Errorf("fireAt after non-EOF error = %v, want zero", fireAt)
+			}
+			if _, err := sr.Read(make([]byte, 100)); err != wrapped || calls != 2 {
+				t.Errorf("Read 2 = (%v, calls=%d), want (%v, 2)", err, calls, wrapped)
+			}
+		})
 	})
 }
 

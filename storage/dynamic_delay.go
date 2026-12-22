@@ -306,7 +306,7 @@ func executeWithReadStallTimeoutCancel(
 		if innerErr == nil {
 			reqLatency := time.Since(reqStartTime)
 			dm.update(bucket, reqLatency)
-		} else if ctx.Err() == nil && cancelCtx.Err() != nil {
+		} else if errors.Is(context.Cause(cancelCtx), errReadStallTimeout) {
 			dm.increase(bucket)
 		}
 		done <- struct{}{}

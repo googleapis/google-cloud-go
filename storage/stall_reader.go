@@ -184,7 +184,7 @@ func (s *stallReader) reportStall() error {
 	s.stallReported = true
 	s.cancel(errReadStallTimeout)
 	s.delay.increase()
-	return readStallTimeoutError{}
+	return errReadStallTimeout
 }
 
 func (s *stallReader) resetBlock() {
@@ -237,7 +237,7 @@ func (s *stallReader) Read(p []byte) (int, error) {
 		return 0, io.EOF
 	}
 	if s.stallReported {
-		return 0, readStallTimeoutError{}
+		return 0, errReadStallTimeout
 	}
 	if err := s.ctx.Err(); err != nil {
 		return 0, err
@@ -292,6 +292,9 @@ func (s *stallReader) Read(p []byte) (int, error) {
 }
 
 func (s *stallReader) finishReadSlow(n int, err error, readDuration time.Duration, stalled, closed bool) (int, error) {
+	if closed {
+		return n, err
+	}
 	// Match bare io.EOF only; wrapped io.EOF is a retryable transport error per ShouldRetry.
 	if stalled {
 		if err == io.EOF {
@@ -304,9 +307,6 @@ func (s *stallReader) finishReadSlow(n int, err error, readDuration time.Duratio
 			return n, io.EOF
 		}
 		return n, s.reportStall()
-	}
-	if closed {
-		return n, err
 	}
 	if err == io.EOF {
 		s.recordBlockProgress(n, readDuration)
