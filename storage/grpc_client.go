@@ -378,12 +378,16 @@ func canObserveInterconnectTarget(res *internaloption.UnsafeResolver, endpoint s
 	if disabled, _ := strconv.ParseBool(os.Getenv(directPathDisableEnvVar)); disabled {
 		return false
 	}
-	if !res.ResolvedEnableDirectPath() ||
-		res.ResolvedGRPCConnIsCustom() ||
-		res.ResolvedHTTPClientIsCustom() ||
-		res.ResolvedWithoutAuthentication() ||
-		res.ResolvedWithAPIKeyIsCustom() ||
-		res.ResolvedUniverseDomain() != defaultUniverseDomain {
+	if !res.ResolvedEnableDirectPath() {
+		return false
+	}
+	if res.ResolvedGRPCConnIsCustom() {
+		return false
+	}
+	if res.ResolvedWithoutAuthentication() || res.ResolvedWithAPIKeyIsCustom() {
+		return false
+	}
+	if res.ResolvedUniverseDomain() != defaultUniverseDomain {
 		return false
 	}
 	if endpoint != "" && !isDirectPathCompatible(endpoint) {
@@ -393,9 +397,7 @@ func canObserveInterconnectTarget(res *internaloption.UnsafeResolver, endpoint s
 	if poolSize != 0 && poolSize != 1 {
 		return false
 	}
-	// Lowercase endpoint so uppercase "-DIRECT." hosts match auth's infix check
-	// while preserving env=false precedence.
-	return interconnectRequested(res, strings.ToLower(endpoint))
+	return interconnectRequested(res, endpoint)
 }
 
 func resolveGRPCAuthCredentials(ctx context.Context, s *settings, needProject bool) (*auth.Credentials, *google.Credentials, string) {

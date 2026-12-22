@@ -4669,6 +4669,10 @@ type noopResolver struct{}
 func (noopResolver) ResolveNow(resolver.ResolveNowOptions) {}
 func (noopResolver) Close()                                {}
 
+type noopResolverClientConn struct {
+	resolver.ClientConn
+}
+
 // TestGRPCClient_InterconnectDialServerAddress verifies end-to-end through
 // newGRPCStorageClient, auth/grpctransport.configureDirectPath, and
 // interconnectMetricsResolver that socket metrics (TCP, TLS handshake,
@@ -5275,8 +5279,27 @@ func TestGRPCNetworkMetricsServerAddress_ConcurrentDialsAndReconnect(t *testing.
 	}
 	defer conn.Close()
 
-	// Drive concurrent RPCs across both round-robin subchannels, then swap to a
-	// third listener to force a fresh reconnect dial.
+	// Drive concurrent RPCs across both round-robin subchannels, wait until
+	// both initial TCP dials have recorded, then swap to a third listener to
+	// force a fresh reconnect dial.
+	waitTCPCount := func(want uint64, phase string) {
+		t.Helper()
+		deadline := time.Now().Add(3 * time.Second)
+		for {
+			_ = conn.Invoke(ctx, "/test.Svc/Ping", nil, nil)
+			got := collectMetrics(t, mr)
+			if m, ok := got["gcp.storage.client.network.tcp.connect.duration"]; ok {
+				if count, err := histogramTotalCount(m); err == nil && count >= want {
+					return
+				}
+			}
+			if time.Now().After(deadline) {
+				t.Fatalf("timed out waiting for >= %d TCP dials (%s)", want, phase)
+			}
+			time.Sleep(10 * time.Millisecond)
+		}
+	}
+
 	var wg sync.WaitGroup
 	for range 4 {
 		wg.Add(1)
@@ -5286,22 +5309,10 @@ func TestGRPCNetworkMetricsServerAddress_ConcurrentDialsAndReconnect(t *testing.
 		}()
 	}
 	wg.Wait()
+	waitTCPCount(2, "initial round-robin subchannels")
 
 	base.UpdateState(resolver.State{Addresses: []resolver.Address{{Addr: addr3}}})
-	deadline := time.Now().Add(3 * time.Second)
-	for {
-		_ = conn.Invoke(ctx, "/test.Svc/Ping", nil, nil)
-		got := collectMetrics(t, mr)
-		if m, ok := got["gcp.storage.client.network.tcp.connect.duration"]; ok {
-			if count, err := histogramTotalCount(m); err == nil && count >= 3 {
-				break
-			}
-		}
-		if time.Now().After(deadline) {
-			t.Fatalf("timed out waiting for >= 3 TCP dials across concurrent subchannels and reconnect")
-		}
-		time.Sleep(10 * time.Millisecond)
-	}
+	waitTCPCount(3, "reconnect to third listener")
 
 	got := collectMetrics(t, mr)
 	if err := validateNetworkMetricServerAddresses(got, socketMetrics, []string{direct}); err != nil {
@@ -5398,8 +5409,9 @@ func TestInterconnectMetricsResolver(t *testing.T) {
 			recorder.observer = observer
 
 			target := resolver.Target{URL: *u}
+			wantCC := &noopResolverClientConn{}
 			wantOpts := resolver.BuildOptions{Authority: "storage-direct.googleapis.com"}
-			gotRes, gotErr := observer.Build(target, nil, wantOpts)
+			gotRes, gotErr := observer.Build(target, wantCC, wantOpts)
 
 			if !errors.Is(gotErr, tc.buildErr) {
 				t.Errorf("observer.Build(%q) err = %v, want %v", tc.rawTarget, gotErr, tc.buildErr)
@@ -5412,6 +5424,9 @@ func TestInterconnectMetricsResolver(t *testing.T) {
 			}
 			if recorder.lastTarget.URL.String() != target.URL.String() {
 				t.Errorf("observer.Build(%q) delegate target = %q, want %q", tc.rawTarget, recorder.lastTarget.URL.String(), target.URL.String())
+			}
+			if recorder.lastCC != wantCC {
+				t.Errorf("observer.Build(%q) delegate cc = %v, want %v", tc.rawTarget, recorder.lastCC, wantCC)
 			}
 			if recorder.lastOpts.Authority != wantOpts.Authority {
 				t.Errorf("observer.Build(%q) delegate authority = %q, want %q", tc.rawTarget, recorder.lastOpts.Authority, wantOpts.Authority)
@@ -5478,7 +5493,6 @@ func TestIsOtelDebugMetricsEnabled_DisabledAndInvalidEnv(t *testing.T) {
 
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			unsetEnvForTest(t, envOtelDebugMetrics)
 			t.Setenv(envOtelDebugMetrics, tc.envVal)
 			if got := isOtelDebugMetricsEnabled(&tc.cfg); got != tc.wantState {
 				t.Errorf("isOtelDebugMetricsEnabled(%+v) with %s=%q = %v, want %v", tc.cfg, envOtelDebugMetrics, tc.envVal, got, tc.wantState)
@@ -5783,6 +5797,20 @@ func TestApplyGRPCNetworkMetricsOptions(t *testing.T) {
 			builder:   validBuilder,
 			wantEarly: 2,
 			wantLate:  true,
+		},
+		{
+			name:      "explicit_c2p_uppercase_force_xds_skips_observer",
+			opts:      []option.ClientOption{option.WithEndpoint("google-c2p:///storage.googleapis.com?FORCE-XDS")},
+			metrics:   debugCM,
+			builder:   validBuilder,
+			wantEarly: 2,
+		},
+		{
+			name:      "ic_directpath_disabled_by_option_skips_observer",
+			opts:      []option.ClientOption{experimental.WithDirectPathXdsOverInterconnect(), internaloption.EnableDirectPath(false)},
+			metrics:   debugCM,
+			builder:   validBuilder,
+			wantEarly: 2,
 		},
 		{
 			name:      "ic_custom_host_unix_scheme_skips_observer",
