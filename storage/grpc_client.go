@@ -45,6 +45,7 @@ import (
 	"google.golang.org/grpc/keepalive"
 	"google.golang.org/grpc/mem"
 	"google.golang.org/grpc/metadata"
+	"google.golang.org/grpc/resolver"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/encoding/protowire"
 	"google.golang.org/protobuf/proto"
@@ -79,8 +80,16 @@ const (
 	directConnectivityHeaderKey           = "force_direct_connectivity"
 	directConnectivityDiagnosticHeaderKey = "direct_connectivity_diagnostic"
 	requestParamsHeaderKey                = "x-goog-request-params"
-	directPathEndpointPrefix              = "google-c2p:///"
+	directPathScheme                      = "google-c2p"
+	directPathEndpointPrefix              = directPathScheme + ":///"
 )
+
+// defaultC2PResolverBuilder returns the globally registered google-c2p resolver
+// builder. Tests override it to supply a loopback resolver without triggering
+// caller grpc.WithResolvers precedence.
+var defaultC2PResolverBuilder = func() resolver.Builder {
+	return resolver.Get(directPathScheme)
+}
 
 // defaultGRPCOptions returns a set of the default client options
 // for gRPC client initialization.
@@ -230,15 +239,7 @@ func newGRPCStorageClient(ctx context.Context, opts ...storageOption) (client *g
 					option.WithGRPCDialOption(grpc.WithChainUnaryInterceptor(unaryInt)),
 					option.WithGRPCDialOption(grpc.WithChainStreamInterceptor(streamInt)),
 				)
-				endpoint := "storage.googleapis.com"
-				if res, err := internaloption.NewUnsafeResolver(s.clientOption...); err == nil {
-					if ep, err := res.ResolvedGRPCEndpoint(); err == nil && ep != "" {
-						endpoint = ep
-					}
-				}
-				// Prepend network metrics dial options so any caller-supplied custom
-				// dialer option applied later takes precedence.
-				s.clientOption = append(grpcNetworkMetricsDialOptions(endpoint, clientMetrics, config.grpcKeepalive), s.clientOption...)
+				s.clientOption = applyGRPCNetworkMetricsOptions(s.clientOption, clientMetrics, config.grpcKeepalive, defaultC2PResolverBuilder())
 			}
 		}
 		if tracingEnabled {
@@ -321,6 +322,80 @@ func newGRPCStorageClient(ctx context.Context, opts ...storageOption) (client *g
 		c.dpDiag = directPathDiagnostic(ctx, s.clientOption...)
 	}
 	return c, nil
+}
+
+// applyGRPCNetworkMetricsOptions attaches gRPC network metrics dial options to
+// clientOpts while preserving caller precedence for both custom dialers and
+// custom google-c2p resolvers. For single-channel clients that request
+// DirectPath over Interconnect, it wraps c2pBuilder so dial-level socket
+// metrics observe the logical Interconnect host selected by auth/grpctransport
+// before the first TCP dial.
+func applyGRPCNetworkMetricsOptions(clientOpts []option.ClientOption, metrics *clientMetrics, kp *experimental.GRPCKeepaliveConfig, c2pBuilder resolver.Builder) []option.ClientOption {
+	endpoint := "storage.googleapis.com"
+	var observerBase resolver.Builder
+	if res, err := internaloption.NewUnsafeResolver(clientOpts...); err == nil { // if NO error
+		if ep, epErr := res.ResolvedGRPCEndpoint(); epErr == nil { // if NO error
+			if ep != "" {
+				endpoint = ep
+			}
+			if canObserveInterconnectTarget(res, ep) && c2pBuilder != nil {
+				// Skip builders implementing AuthorityOverrider so embedding
+				// resolver.Builder never hides an authority override on a newer grpc-go.
+				if _, ok := c2pBuilder.(resolver.AuthorityOverrider); !ok {
+					observerBase = c2pBuilder
+				}
+			}
+		}
+	}
+
+	early, late := grpcNetworkMetricsDialOptions(endpoint, metrics, kp, observerBase)
+	if len(early) == 0 {
+		return clientOpts
+	}
+	extra := len(early)
+	if late != nil {
+		extra++
+	}
+	out := make([]option.ClientOption, 0, len(clientOpts)+extra)
+	// Prepend network metrics dial options so any caller-supplied custom
+	// dialer option applied later takes precedence.
+	out = append(out, early...)
+	out = append(out, clientOpts...)
+	if late != nil {
+		// Append after caller options because grpc-go selects the first matching
+		// local resolver builder, preserving caller-supplied google-c2p resolvers.
+		out = append(out, late)
+	}
+	return out
+}
+
+// canObserveInterconnectTarget reports whether client options and local
+// environment variables permit a single-channel DirectPath over Interconnect
+// dial. Multi-channel pools are excluded because auth/grpctransport shares one
+// dial-option slice across pool members while re-evaluating DirectPath per
+// member.
+func canObserveInterconnectTarget(res *internaloption.UnsafeResolver, endpoint string) bool {
+	if disabled, _ := strconv.ParseBool(os.Getenv(directPathDisableEnvVar)); disabled {
+		return false
+	}
+	if !res.ResolvedEnableDirectPath() ||
+		res.ResolvedGRPCConnIsCustom() ||
+		res.ResolvedHTTPClientIsCustom() ||
+		res.ResolvedWithoutAuthentication() ||
+		res.ResolvedWithAPIKeyIsCustom() ||
+		res.ResolvedUniverseDomain() != defaultUniverseDomain {
+		return false
+	}
+	if endpoint != "" && !isDirectPathCompatible(endpoint) {
+		return false
+	}
+	poolSize := res.ResolvedGRPCConnPoolSize()
+	if poolSize != 0 && poolSize != 1 {
+		return false
+	}
+	// Lowercase endpoint so uppercase "-DIRECT." hosts match auth's infix check
+	// while preserving env=false precedence.
+	return interconnectRequested(res, strings.ToLower(endpoint))
 }
 
 func resolveGRPCAuthCredentials(ctx context.Context, s *settings, needProject bool) (*auth.Credentials, *google.Credentials, string) {
