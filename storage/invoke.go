@@ -136,18 +136,6 @@ func maxAttemptsErr(maxAttempts int, lastErr error) error {
 	return fmt.Errorf("storage: retry failed after %v attempts; last error: %w", maxAttempts, lastErr)
 }
 
-func sleepBackoff(ctx context.Context, pause time.Duration, lastErr error) error {
-	backoffStart := time.Now()
-	ctxErr := gax.Sleep(ctx, pause)
-	// The backoff is recorded even if ctx ended during the sleep so that the
-	// trace shows the time spent waiting before giving up.
-	recordRetryBackoff(ctx, backoffStart)
-	if ctxErr != nil {
-		return wrappedCallErr{ctxErr: ctxErr, wrappedErr: lastErr}
-	}
-	return nil
-}
-
 // readerRetryState shares retry identity, attempt count, backoff, and deadline
 // across an HTTP reader's initial open and mid-stream reopens. It is not safe
 // for concurrent use, expects the same retry and isIdempotent arguments to be
@@ -164,12 +152,12 @@ type readerRetryState struct {
 	bucket, object   string
 }
 
-func newReaderRetryState(bucket, object string, retry *retryConfig, isIdempotent bool) *readerRetryState {
+func initReaderRetryState(bucket, object string, retry *retryConfig, isIdempotent bool) readerRetryState {
 	if retry == nil {
 		retry = defaultRetry
 	}
 	initialBo := cloneBackoff(retry.backoff)
-	return &readerRetryState{
+	return readerRetryState{
 		invocationID: uuid.New().String(),
 		attempts:     1,
 		initialBo:    initialBo,
@@ -181,9 +169,16 @@ func newReaderRetryState(bucket, object string, retry *retryConfig, isIdempotent
 	}
 }
 
-// retryDeadlineExceeded returns a deadline error when waiting wait past start
-// would meet or exceed limit. Callers must ensure limit is non-zero.
-func retryDeadlineExceeded(limit, wait time.Duration, start time.Time, attempts int, err error) error {
+func newReaderRetryState(bucket, object string, retry *retryConfig, isIdempotent bool) *readerRetryState {
+	st := initReaderRetryState(bucket, object, retry, isIdempotent)
+	return &st
+}
+
+func (st *readerRetryState) deadlineErr(start time.Time, wait time.Duration, attempts int, err error) error {
+	limit := st.retry.maxRetryDuration
+	if limit <= 0 {
+		return nil
+	}
 	elapsed := time.Since(start)
 	if elapsed >= limit || wait >= limit-elapsed {
 		return retryDeadlineErr(limit, attempts, err)
@@ -191,11 +186,35 @@ func retryDeadlineExceeded(limit, wait time.Duration, start time.Time, attempts 
 	return nil
 }
 
-func (st *readerRetryState) deadlineErr(wait time.Duration, err error) error {
-	if st.retry.maxRetryDuration == 0 {
-		return nil
+// waitRetry checks the retry deadline before and after sleeping for the next
+// backoff pause, persisting retryStart and incrementing attempts only when the
+// next attempt can proceed.
+func (st *readerRetryState) waitRetry(ctx context.Context, start time.Time, err error) error {
+	latchStart := func() {
+		if st.retry.maxRetryDuration > 0 && st.retryStart.IsZero() {
+			st.retryStart = start
+		}
 	}
-	return retryDeadlineExceeded(st.retry.maxRetryDuration, wait, st.retryStart, st.attempts, err)
+	pause := st.bo.Pause()
+	if dErr := st.deadlineErr(start, pause, st.attempts, err); dErr != nil {
+		latchStart()
+		return dErr
+	}
+	backoffStart := time.Now()
+	ctxErr := gax.Sleep(ctx, pause)
+	// The backoff is recorded even if ctx ended during the sleep so that the
+	// trace shows the time spent waiting before giving up.
+	recordRetryBackoff(ctx, backoffStart)
+	if ctxErr != nil {
+		return wrappedCallErr{ctxErr: ctxErr, wrappedErr: err}
+	}
+	if dErr := st.deadlineErr(start, 0, st.attempts, err); dErr != nil {
+		latchStart()
+		return dErr
+	}
+	latchStart()
+	st.attempts++
+	return nil
 }
 
 // prepareMidStreamReopen checks retry limits and sleeps for backoff before
@@ -209,27 +228,22 @@ func (st *readerRetryState) prepareMidStreamReopen(ctx context.Context, seen int
 	if st.noRetry {
 		return err
 	}
-	st.lastErr = err
 
 	madeProgress := seen > st.lastProgressSeen
 	if madeProgress {
 		st.lastProgressSeen = seen
 		st.attempts = 1
 		st.bo = st.initialBo
-	}
-	if st.retry.maxRetryDuration != 0 && (madeProgress || st.retryStart.IsZero()) {
-		st.retryStart = time.Now()
+		st.retryStart = time.Time{}
 	}
 
 	if st.retry.maxAttempts != nil && st.attempts >= *st.retry.maxAttempts {
 		return maxAttemptsErr(*st.retry.maxAttempts, err)
 	}
-	if dErr := st.deadlineErr(0, err); dErr != nil {
-		return dErr
-	}
-	// Raw transport errors (such as HTTP/2 stream resets) always skip custom
-	// shouldRetry so they keep reopening; only errReadStallTimeout and
-	// context.DeadlineExceeded consult it.
+	// Evaluate custom shouldRetry before deadline checks to match run. Raw
+	// transport errors (such as HTTP/2 stream resets) skip custom shouldRetry so
+	// they keep reopening; only errReadStallTimeout and context.DeadlineExceeded
+	// consult it.
 	if st.retry.shouldRetry != nil && (errors.Is(err, errReadStallTimeout) || errors.Is(err, context.DeadlineExceeded)) {
 		retryCtx := &RetryContext{
 			Attempt:      st.attempts,
@@ -243,21 +257,23 @@ func (st *readerRetryState) prepareMidStreamReopen(ctx context.Context, seen int
 		}
 	}
 
-	if !madeProgress {
-		pause := st.bo.Pause()
-		if dErr := st.deadlineErr(pause, err); dErr != nil {
-			return dErr
-		}
-		if sleepErr := sleepBackoff(ctx, pause, err); sleepErr != nil {
-			return sleepErr
-		}
-		if dErr := st.deadlineErr(0, err); dErr != nil {
-			return dErr
-		}
+	start := st.retryStart
+	if st.retry.maxRetryDuration > 0 && start.IsZero() {
+		start = time.Now()
+	}
+	if dErr := st.deadlineErr(start, 0, st.attempts, err); dErr != nil {
+		return dErr
 	}
 
-	st.attempts++
-	return nil
+	st.lastErr = err
+	if madeProgress {
+		if st.retry.maxRetryDuration > 0 {
+			st.retryStart = start
+		}
+		st.attempts++
+		return nil
+	}
+	return st.waitRetry(ctx, start, err)
 }
 
 // run determines whether a retry is necessary based on the config and
@@ -271,107 +287,57 @@ func run(ctx context.Context, call func(ctx context.Context) error, retry *retry
 	for _, opt := range opts {
 		opt(options)
 	}
-
-	st := options.retryState
-	attempts := 1
-	var invocationID string
-	if st != nil {
-		attempts = st.attempts
-		invocationID = st.invocationID
-	} else {
-		invocationID = uuid.New().String()
+	if retry == nil {
+		retry = defaultRetry
 	}
+	st := options.retryState
+	if st == nil {
+		local := initReaderRetryState(options.bucket, options.object, retry, isIdempotent)
+		st = &local
+	}
+	if st.noRetry {
+		ctxWithHeaders := setInvocationHeaders(ctx, st.invocationID, st.attempts)
+		return call(withRetryAttempt(ctxWithHeaders, st.attempts))
+	}
+
+	if retry.maxRetryDuration < 0 {
+		return fmt.Errorf("storage: request not sent, choose a larger value for the retry deadline (currently set to %s)", retry.maxRetryDuration)
+	}
+	var start time.Time
+	if retry.maxRetryDuration > 0 {
+		if !st.retryStart.IsZero() {
+			start = st.retryStart
+			// Subtract the pre-incremented count because this attempt was not sent.
+			if dErr := st.deadlineErr(start, 0, max(1, st.attempts-1), st.lastErr); dErr != nil {
+				return dErr
+			}
+		} else {
+			start = time.Now()
+		}
+	}
+
 	retryCtx := &RetryContext{
-		Attempt:      attempts,
-		InvocationID: invocationID,
+		InvocationID: st.invocationID,
 		Operation:    options.operation,
 		Bucket:       options.bucket,
 		Object:       options.object,
 	}
 
-	if retry == nil {
-		retry = defaultRetry
-	}
-	if retryDisabled(retry, isIdempotent) {
-		ctxWithHeaders := setInvocationHeaders(ctx, invocationID, attempts)
-		return call(withRetryAttempt(ctxWithHeaders, attempts))
-	}
-	var (
-		initialBo gax.Backoff
-		bo        gax.Backoff
-		lastErr   error
-		runStart  time.Time
-	)
-	if st != nil {
-		initialBo = st.initialBo
-		bo = st.bo
-		lastErr = st.lastErr
-		initialAttempts := attempts
-		if retry.maxRetryDuration != 0 && st.retryStart.IsZero() {
-			runStart = time.Now()
-		}
-		defer func() {
-			st.attempts = attempts
-			st.bo = bo
-			// Leave st.retryStart unset after a single-attempt open so healthy
-			// body-read time stays outside the retry deadline clock.
-			if retry.maxRetryDuration != 0 && st.retryStart.IsZero() && attempts > initialAttempts {
-				st.retryStart = runStart
-			}
-			if lastErr != nil {
-				st.lastErr = lastErr
-			}
-		}()
-	} else {
-		initialBo = cloneBackoff(retry.backoff)
-		bo = initialBo
-	}
-
-	var quitAfterTimer *time.Timer
-	if retry.maxRetryDuration != 0 {
-		rem := retry.maxRetryDuration
-		if st != nil && !st.retryStart.IsZero() {
-			rem -= time.Since(st.retryStart)
-			if rem <= 0 {
-				// Subtract the pre-incremented count because this attempt was not sent.
-				return retryDeadlineErr(retry.maxRetryDuration, max(1, attempts-1), lastErr)
-			}
-		}
-		quitAfterTimer = time.NewTimer(rem)
-		defer quitAfterTimer.Stop()
-	}
-
 	for {
-		if retry.maxRetryDuration != 0 {
-			select {
-			case <-quitAfterTimer.C:
-				if lastErr == nil {
-					return fmt.Errorf("storage: request not sent, choose a larger value for the retry deadline (currently set to %s)", retry.maxRetryDuration)
-				}
-				reported := attempts
-				if st != nil {
-					// Subtract the pre-incremented count because this attempt was not sent.
-					reported = max(1, attempts-1)
-				}
-				return retryDeadlineErr(retry.maxRetryDuration, reported, lastErr)
-			default:
-			}
-		}
-
-		ctxWithHeaders := setInvocationHeaders(ctx, invocationID, attempts)
-		lastErr = call(withRetryAttempt(ctxWithHeaders, attempts))
+		ctxWithHeaders := setInvocationHeaders(ctx, st.invocationID, st.attempts)
+		lastErr := call(withRetryAttempt(ctxWithHeaders, st.attempts))
 		if lastErr == nil {
 			return nil
 		}
 		if options.shouldReset != nil && options.shouldReset() {
-			attempts = 1
-			bo = initialBo
+			st.attempts = 1
+			st.bo = st.initialBo
 		}
-		if retry.maxAttempts != nil && attempts >= *retry.maxAttempts {
+		if retry.maxAttempts != nil && st.attempts >= *retry.maxAttempts {
 			return maxAttemptsErr(*retry.maxAttempts, lastErr)
 		}
 
-		retryCtx.Attempt = attempts
+		retryCtx.Attempt = st.attempts
 		retryable := retry.runShouldRetry(lastErr, retryCtx)
 		// Explicitly check context cancellation so that we can distinguish between a
 		// DEADLINE_EXCEEDED error from the server and a user-set context deadline.
@@ -383,24 +349,10 @@ func run(ctx context.Context, call func(ctx context.Context) error, retry *retry
 		if !retryable {
 			return lastErr
 		}
+		st.lastErr = lastErr
 
-		pause := bo.Pause()
-		if st != nil && retry.maxRetryDuration != 0 {
-			start := st.retryStart
-			if start.IsZero() {
-				start = runStart
-			}
-			if dErr := retryDeadlineExceeded(retry.maxRetryDuration, pause, start, attempts, lastErr); dErr != nil {
-				if st.retryStart.IsZero() {
-					st.retryStart = start
-				}
-				return dErr
-			}
-		}
-
-		attempts++
-		if sleepErr := sleepBackoff(ctx, pause, lastErr); sleepErr != nil {
-			return sleepErr
+		if err := st.waitRetry(ctx, start, lastErr); err != nil {
+			return err
 		}
 	}
 }
