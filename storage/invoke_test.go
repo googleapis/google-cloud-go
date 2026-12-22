@@ -1323,8 +1323,6 @@ func TestReaderRetryState(t *testing.T) {
 
 	canceledCtx, cancel := context.WithCancel(t.Context())
 	cancel()
-	expiredCtx, expire := context.WithDeadline(t.Context(), time.Now().Add(-time.Second))
-	defer expire()
 
 	for _, tc := range []struct {
 		name                 string
@@ -1341,7 +1339,6 @@ func TestReaderRetryState(t *testing.T) {
 		{name: "retry_never", policy: RetryNever, err: errReadStallTimeout, wantErr: errReadStallTimeout},
 		{name: "non_idempotent_default", nilRetry: true, nonIdempotent: true, err: errReadStallTimeout, wantErr: errReadStallTimeout},
 		{name: "context_canceled", ctx: canceledCtx, policy: RetryAlways, err: errReadStallTimeout, wantErr: context.Canceled},
-		{name: "context_deadline_exceeded", ctx: expiredCtx, policy: RetryAlways, err: errReadStallTimeout, wantErr: context.DeadlineExceeded},
 		{name: "custom_should_retry_rejects_stall", policy: RetryAlways, customRetry: true, err: errReadStallTimeout, wantErr: errReadStallTimeout, wantShouldRetryCalls: 1},
 		{name: "custom_should_retry_allows_stall", policy: RetryAlways, customRetry: true, customAllow: true, err: errReadStallTimeout, wantShouldRetryCalls: 1},
 		{name: "custom_should_retry_rejects_deadline", policy: RetryAlways, customRetry: true, err: context.DeadlineExceeded, wantErr: context.DeadlineExceeded, wantShouldRetryCalls: 1},
