@@ -2014,31 +2014,33 @@ func TestRefineCancelled(t *testing.T) {
 
 func TestStripPort(t *testing.T) {
 	for _, tc := range []struct {
-		in, want string
+		name, in, want string
 	}{
-		{"storage.googleapis.com:443", "storage.googleapis.com"},
-		{"dns:///storage.googleapis.com:443", "storage.googleapis.com"},
-		{"google-c2p:///storage.googleapis.com", "storage.googleapis.com"},
-		{"dns://authority/storage.googleapis.com:443", "storage.googleapis.com"},
-		{"[::1]:8080", "::1"},
-		{"[::1]", "::1"},
+		{name: "host_and_port", in: "storage.googleapis.com:443", want: "storage.googleapis.com"},
+		{name: "dns_three_slash_with_port", in: "dns:///storage.googleapis.com:443", want: "storage.googleapis.com"},
+		{name: "c2p_default", in: "google-c2p:///storage.googleapis.com", want: "storage.googleapis.com"},
+		{name: "dns_with_authority_and_port", in: "dns://authority/storage.googleapis.com:443", want: "storage.googleapis.com"},
+		{name: "ipv6_bracketed_with_port", in: "[::1]:8080", want: "::1"},
+		{name: "ipv6_bracketed", in: "[::1]", want: "::1"},
 		// DirectPath over Interconnect targets and query/fragment handling.
-		{"google-c2p:///storage-direct.googleapis.com?force-xds", "storage-direct.googleapis.com"},
-		{"google-c2p:///storage-preprod-direct.sandbox.googleapis.com?force-xds", "storage-preprod-direct.sandbox.googleapis.com"},
-		{"google-c2p:///storage-direct.googleapis.com?a=1&force-xds=true", "storage-direct.googleapis.com"},
-		{"google-c2p:///storage-direct.googleapis.com?a=1:2", "storage-direct.googleapis.com"},   // colon in query
-		{"google-c2p:///storage-direct.googleapis.com?foo=a/b", "storage-direct.googleapis.com"}, // slash in query
-		{"storage.googleapis.com:443?ref=https://example.com/path", "storage.googleapis.com"},    // embedded URL in query
-		{"google-c2p:///storage-direct.googleapis.com?force-xds#frag", "storage-direct.googleapis.com"},
-		{"google-c2p:///storage.googleapis.com#frag", "storage.googleapis.com"},
-		{"google-c2p:///storage-direct.googleapis.com:443?force-xds", "storage-direct.googleapis.com"},
-		{"google-c2p:///[::1]?force-xds", "::1"}, // bracketed IPv6 without port
+		{name: "c2p_interconnect_query", in: "google-c2p:///storage-direct.googleapis.com?force-xds", want: "storage-direct.googleapis.com"},
+		{name: "c2p_preprod_interconnect_query", in: "google-c2p:///storage-preprod-direct.sandbox.googleapis.com?force-xds", want: "storage-preprod-direct.sandbox.googleapis.com"},
+		{name: "c2p_multiple_query_params", in: "google-c2p:///storage-direct.googleapis.com?a=1&force-xds=true", want: "storage-direct.googleapis.com"},
+		{name: "c2p_colon_in_query", in: "google-c2p:///storage-direct.googleapis.com?a=1:2", want: "storage-direct.googleapis.com"},
+		// Two slashes omit a leading path separator so "/" in the query would
+		// be matched by strings.Cut if the query were not stripped first.
+		{name: "dns_two_slash_slash_in_query", in: "dns://storage-direct.googleapis.com?foo=a/b", want: "storage-direct.googleapis.com"},
+		{name: "embedded_url_in_query", in: "storage.googleapis.com:443?ref=https://example.com/path", want: "storage.googleapis.com"},
+		{name: "c2p_query_and_fragment", in: "google-c2p:///storage-direct.googleapis.com?force-xds#frag", want: "storage-direct.googleapis.com"},
+		{name: "c2p_fragment", in: "google-c2p:///storage.googleapis.com#frag", want: "storage.googleapis.com"},
+		{name: "c2p_port_and_query", in: "google-c2p:///storage-direct.googleapis.com:443?force-xds", want: "storage-direct.googleapis.com"},
+		{name: "c2p_ipv6_bracketed_with_query", in: "google-c2p:///[::1]?force-xds", want: "::1"},
 		// Boundary and unix-socket targets.
-		{"google-c2p:///?force-xds", ""},
-		{"", ""},
-		{"unix:///var/run/storage.sock", "var/run/storage.sock"},
+		{name: "c2p_empty_host_with_query", in: "google-c2p:///?force-xds", want: ""},
+		{name: "empty", in: "", want: ""},
+		{name: "unix_socket", in: "unix:///var/run/storage.sock", want: "var/run/storage.sock"},
 	} {
-		t.Run(tc.in, func(t *testing.T) {
+		t.Run(tc.name, func(t *testing.T) {
 			if got := stripPort(tc.in); got != tc.want {
 				t.Errorf("stripPort(%q) = %q, want %q", tc.in, got, tc.want)
 			}
