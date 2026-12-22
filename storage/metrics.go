@@ -1256,10 +1256,15 @@ func computeURLTemplate(path, host string) string {
 	return prefix + "{bucket}/" + oRest
 }
 
-// stripTargetScheme removes the scheme and optional authority prefix from a
-// gRPC target (e.g. "dns:///host:port", "google-c2p:///host",
-// "dns://authority/host").
+// stripTargetScheme removes the scheme, optional authority prefix, and any
+// query or fragment suffix from a gRPC target (e.g. "dns:///host:port",
+// "google-c2p:///host?force-xds", "dns://authority/host"), preserving any port.
 func stripTargetScheme(target string) string {
+	// Strip query and fragment first so "://" inside a query or fragment is not
+	// mistaken for the target scheme.
+	if i := strings.IndexAny(target, "?#"); i >= 0 {
+		target = target[:i]
+	}
 	if _, rest, ok := strings.Cut(target, "://"); ok {
 		target = rest
 		if _, afterSlash, ok := strings.Cut(target, "/"); ok {
@@ -1270,9 +1275,12 @@ func stripTargetScheme(target string) string {
 }
 
 // stripPort returns the host name of an HTTP host ("host:port") or a gRPC
-// target ("dns:///host:port", "google-c2p:///host", "dns://authority/host"),
-// without scheme, authority or port, for use as the server.address attribute.
+// target ("dns:///host:port", "google-c2p:///host?force-xds",
+// "dns://authority/host"), without scheme, authority, port, query, or fragment,
+// for use as the server.address attribute.
 func stripPort(host string) string {
+	// Strip any query or fragment before port parsing so colons in query values
+	// or text after bracketed IPv6 literals do not confuse net.SplitHostPort.
 	host = stripTargetScheme(host)
 	if !strings.Contains(host, ":") {
 		return host

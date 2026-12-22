@@ -2015,20 +2015,148 @@ func TestRefineCancelled(t *testing.T) {
 
 func TestStripPort(t *testing.T) {
 	for _, tc := range []struct {
-		in, want string
+		name, in, want string
 	}{
-		{"storage.googleapis.com:443", "storage.googleapis.com"},
-		{"dns:///storage.googleapis.com:443", "storage.googleapis.com"},
-		{"google-c2p:///storage.googleapis.com", "storage.googleapis.com"},
-		{"dns://authority/storage.googleapis.com:443", "storage.googleapis.com"},
-		{"[::1]:8080", "::1"},
-		{"[::1]", "::1"},
+		{name: "host_and_port", in: "storage.googleapis.com:443", want: "storage.googleapis.com"},
+		{name: "dns_three_slash_with_port", in: "dns:///storage.googleapis.com:443", want: "storage.googleapis.com"},
+		{name: "c2p_default", in: "google-c2p:///storage.googleapis.com", want: "storage.googleapis.com"},
+		{name: "dns_with_authority_and_port", in: "dns://authority/storage.googleapis.com:443", want: "storage.googleapis.com"},
+		{name: "ipv6_bracketed_with_port", in: "[::1]:8080", want: "::1"},
+		{name: "ipv6_bracketed", in: "[::1]", want: "::1"},
+		// DirectPath over Interconnect targets and query/fragment handling.
+		{name: "c2p_interconnect_query", in: "google-c2p:///storage-direct.googleapis.com?force-xds", want: "storage-direct.googleapis.com"},
+		{name: "c2p_preprod_interconnect_query", in: "google-c2p:///storage-preprod-direct.sandbox.googleapis.com?force-xds", want: "storage-preprod-direct.sandbox.googleapis.com"},
+		{name: "c2p_multiple_query_params", in: "google-c2p:///storage-direct.googleapis.com?a=1&force-xds=true", want: "storage-direct.googleapis.com"},
+		{name: "c2p_colon_in_query", in: "google-c2p:///storage-direct.googleapis.com?a=1:2", want: "storage-direct.googleapis.com"},
+		// Two slashes omit a leading path separator so "/" in the query would
+		// be matched by strings.Cut if the query were not stripped first.
+		{name: "dns_two_slash_slash_in_query", in: "dns://storage-direct.googleapis.com?foo=a/b", want: "storage-direct.googleapis.com"},
+		{name: "embedded_url_in_query", in: "storage.googleapis.com:443?ref=https://example.com/path", want: "storage.googleapis.com"},
+		{name: "c2p_query_and_fragment", in: "google-c2p:///storage-direct.googleapis.com?force-xds#frag", want: "storage-direct.googleapis.com"},
+		{name: "c2p_fragment", in: "google-c2p:///storage.googleapis.com#frag", want: "storage.googleapis.com"},
+		{name: "c2p_port_and_query", in: "google-c2p:///storage-direct.googleapis.com:443?force-xds", want: "storage-direct.googleapis.com"},
+		{name: "c2p_ipv6_bracketed_with_query", in: "google-c2p:///[::1]?force-xds", want: "::1"},
+		// Boundary and unix-socket targets.
+		{name: "c2p_empty_host_with_query", in: "google-c2p:///?force-xds", want: ""},
+		{name: "empty", in: "", want: ""},
+		{name: "unix_socket", in: "unix:///var/run/storage.sock", want: "var/run/storage.sock"},
 	} {
-		t.Run(tc.in, func(t *testing.T) {
+		t.Run(tc.name, func(t *testing.T) {
 			if got := stripPort(tc.in); got != tc.want {
 				t.Errorf("stripPort(%q) = %q, want %q", tc.in, got, tc.want)
 			}
 		})
+	}
+}
+
+// TestMetricsInterceptors_ServerAddressStripsTargetQuery verifies that unary,
+// streaming, and operation-level gRPC metrics normalize a DirectPath over
+// Interconnect target (which carries "?force-xds") to the bare host name in
+// server.address.
+func TestMetricsInterceptors_ServerAddressStripsTargetQuery(t *testing.T) {
+	const (
+		target   = "google-c2p:///storage-direct.googleapis.com?force-xds"
+		wantHost = "storage-direct.googleapis.com"
+	)
+
+	cm, mr := newTestMetrics(t, true)
+	unary, stream := metricsInterceptors(cm)
+
+	// grpc.NewClient is lazy, so no resolver or network dial runs while the
+	// connection still supplies cc.Target() to the interceptors.
+	cc, err := grpc.NewClient(target, grpc.WithTransportCredentials(insecure.NewCredentials()))
+	if err != nil {
+		t.Fatalf("grpc.NewClient(%q) failed: %v", target, err)
+	}
+	t.Cleanup(func() { _ = cc.Close() })
+
+	unaryCtx, unaryState := cm.startOperation(t.Context(), "GetObject", false)
+	invoker := func(context.Context, string, any, any, *grpc.ClientConn, ...grpc.CallOption) error {
+		return nil
+	}
+	if err := unary(unaryCtx, "/google.storage.v2.Storage/GetObject", nil, nil, cc, invoker); err != nil {
+		t.Fatalf("unary interceptor for %q failed: %v", target, err)
+	}
+	unaryState.recordOp(unaryCtx, nil)
+
+	streamCtx, streamState := cm.startOperation(t.Context(), "ReadObject", false)
+	streamer := func(ctx context.Context, desc *grpc.StreamDesc, cc *grpc.ClientConn, method string, opts ...grpc.CallOption) (grpc.ClientStream, error) {
+		return &mockClientStream{ctx: ctx, recvErr: io.EOF}, nil
+	}
+	clientStream, err := stream(streamCtx, &grpc.StreamDesc{ServerStreams: true}, cc, "/google.storage.v2.Storage/ReadObject", streamer)
+	if err != nil {
+		t.Fatalf("stream interceptor for %q failed: %v", target, err)
+	}
+	if err := clientStream.RecvMsg(nil); !errors.Is(err, io.EOF) {
+		t.Fatalf("stream RecvMsg() = %v, want %v", err, io.EOF)
+	}
+	streamState.recordOp(streamCtx, nil)
+
+	gotMetrics := collectMetrics(t, mr)
+	wantMetrics := []string{
+		"rpc.client.call.duration",
+		"gcp.client.request.duration",
+		"gcp.storage.client.operations",
+		"gcp.storage.client.attempts",
+		"gcp.storage.client.ttfb",
+		"gcp.storage.client.request.active",
+	}
+	for _, name := range wantMetrics {
+		if _, ok := gotMetrics[name]; !ok {
+			t.Errorf("collectMetrics() missing expected metric %q", name)
+		}
+	}
+
+	checkedDatapoints := 0
+	seenAttempts := make(map[string]bool)
+	seenOperations := make(map[string]bool)
+	for name, m := range gotMetrics {
+		var attrSets []attribute.Set
+		switch d := m.Data.(type) {
+		case metricdata.Sum[int64]:
+			for _, dp := range d.DataPoints {
+				attrSets = append(attrSets, dp.Attributes)
+			}
+		case metricdata.Histogram[float64]:
+			for _, dp := range d.DataPoints {
+				attrSets = append(attrSets, dp.Attributes)
+			}
+		default:
+			t.Fatalf("collectMetrics() metric %q has unexpected aggregation type %T", name, m.Data)
+		}
+		if len(attrSets) == 0 {
+			t.Errorf("collectMetrics() metric %q recorded 0 datapoints", name)
+		}
+		for _, attrs := range attrSets {
+			addr, ok := attrs.Value("server.address")
+			if !ok {
+				t.Errorf("metric %q datapoint missing server.address attribute", name)
+				continue
+			}
+			checkedDatapoints++
+			if got := addr.AsString(); got != wantHost {
+				t.Errorf("metric %q server.address for target %q = %q, want %q", name, target, got, wantHost)
+			}
+			if op, ok := attrs.Value("gcp.storage.operation"); ok {
+				switch name {
+				case "gcp.storage.client.attempts":
+					seenAttempts[op.AsString()] = true
+				case "gcp.storage.client.operations":
+					seenOperations[op.AsString()] = true
+				}
+			}
+		}
+	}
+	if checkedDatapoints == 0 {
+		t.Fatalf("collectMetrics() for target %q recorded 0 datapoints with server.address", target)
+	}
+	for _, op := range []string{"GetObject", "ReadObject"} {
+		if !seenAttempts[op] {
+			t.Errorf("gcp.storage.client.attempts missing datapoint for operation %q", op)
+		}
+		if !seenOperations[op] {
+			t.Errorf("gcp.storage.client.operations missing datapoint for operation %q", op)
+		}
 	}
 }
 
@@ -3258,6 +3386,48 @@ func TestGRPCNetworkMetricsDialOptionsRespectsProxy(t *testing.T) {
 		{
 			name:       "unix_target",
 			target:     "unix:///var/run/storage.sock",
+			httpsProxy: "http://proxy.example.com:8080",
+			wantOpts:   2,
+		},
+		// DirectPath targets with query or fragment suffixes.
+		{
+			name:       "no_proxy_matches_c2p_query_domain",
+			target:     "google-c2p:///storage-direct.googleapis.com?force-xds",
+			httpsProxy: "http://proxy.example.com:8080",
+			noProxy:    "googleapis.com",
+			wantOpts:   2,
+		},
+		{
+			name:       "no_proxy_matches_c2p_query_exact_host",
+			target:     "google-c2p:///storage-direct.googleapis.com?force-xds",
+			httpsProxy: "http://proxy.example.com:8080",
+			noProxy:    "storage-direct.googleapis.com",
+			wantOpts:   2,
+		},
+		{
+			name:       "port_scoped_no_proxy_matches_c2p_port_and_query",
+			target:     "google-c2p:///storage-direct.googleapis.com:8443?force-xds",
+			httpsProxy: "http://proxy.example.com:8080",
+			noProxy:    "storage-direct.googleapis.com:8443",
+			wantOpts:   2,
+		},
+		{
+			name:       "port_scoped_no_proxy_mismatches_c2p_port_and_query",
+			target:     "google-c2p:///storage-direct.googleapis.com:8443?force-xds",
+			httpsProxy: "http://proxy.example.com:8080",
+			noProxy:    "storage-direct.googleapis.com:443",
+			wantOpts:   1,
+		},
+		{
+			name:       "no_proxy_matches_c2p_fragment",
+			target:     "google-c2p:///storage-direct.googleapis.com#frag",
+			httpsProxy: "http://proxy.example.com:8080",
+			noProxy:    "googleapis.com",
+			wantOpts:   2,
+		},
+		{
+			name:       "empty_host_with_query",
+			target:     "google-c2p:///?force-xds",
 			httpsProxy: "http://proxy.example.com:8080",
 			wantOpts:   2,
 		},
