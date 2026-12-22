@@ -19,13 +19,13 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"sync"
 	"sync/atomic"
 	"time"
 
 	"cloud.google.com/go/bigquery/internal/query"
 	"cloud.google.com/go/bigquery/storage/apiv1/storagepb"
 	"github.com/googleapis/gax-go/v2"
+	"golang.org/x/sync/errgroup"
 	"golang.org/x/sync/semaphore"
 	"google.golang.org/api/iterator"
 	"google.golang.org/grpc/codes"
@@ -35,6 +35,7 @@ import (
 // storageArrowIterator is a raw interface for getting data from Storage Read API
 type storageArrowIterator struct {
 	done        uint32 // atomic flag
+	doneErr     error  // published by markDone and closing records
 	initialized bool
 	errs        chan error
 
@@ -206,29 +207,27 @@ func (it *storageArrowIterator) init() error {
 		return iterator.Done
 	}
 
-	wg := sync.WaitGroup{}
-	wg.Add(len(streams))
 	sem := semaphore.NewWeighted(int64(it.rs.settings.maxWorkerCount))
 	go func() {
-		wg.Wait()
-		close(it.records)
-		close(it.errs)
-		it.markDone()
-	}()
-
-	go func() {
+		var workers errgroup.Group
+		it.doneErr = iterator.Done
 		for _, readStream := range streams {
-			err := sem.Acquire(it.rs.ctx, 1)
-			if err != nil {
-				wg.Done()
-				continue
+			if err := sem.Acquire(it.rs.ctx, 1); err != nil {
+				it.doneErr = err
+				break
 			}
-			go func(readStreamName string) {
-				it.processStream(readStreamName)
-				sem.Release(1)
-				wg.Done()
-			}(readStream.Name)
+			workers.Go(func() error {
+				defer sem.Release(1)
+				return it.processStream(readStream.Name)
+			})
 		}
+		if err := workers.Wait(); err != nil {
+			it.doneErr = err
+		}
+		// Closing records alone signals completion. A closed errs channel
+		// could otherwise make Next return a nil batch with a nil error.
+		it.markDone()
+		close(it.records)
 	}()
 	it.initialized = true
 	return nil
@@ -242,7 +241,7 @@ func (it *storageArrowIterator) isDone() bool {
 	return atomic.LoadUint32(&it.done) != 0
 }
 
-func (it *storageArrowIterator) processStream(readStream string) {
+func (it *storageArrowIterator) processStream(readStream string) error {
 	bo := gax.Backoff{}
 	var offset int64
 	for {
@@ -253,18 +252,18 @@ func (it *storageArrowIterator) processStream(readStream string) {
 		if err != nil {
 			serr := it.handleProcessStreamError(readStream, bo, err)
 			if serr != nil {
-				return
+				return serr
 			}
 			continue
 		}
 		offset, err = it.consumeRowStream(readStream, rowStream, offset)
 		if errors.Is(err, io.EOF) {
-			return
+			return nil
 		}
 		if err != nil {
 			serr := it.handleProcessStreamError(readStream, bo, err)
 			if serr != nil {
-				return
+				return serr
 			}
 			// try to re-open row stream with updated offset
 		}
@@ -290,7 +289,7 @@ func (it *storageArrowIterator) handleProcessStreamError(readStream string, bo g
 	case it.errs <- fmt.Errorf("failed to read rows on stream %s: %w", readStream, err):
 		return nil
 	case <-it.rs.ctx.Done():
-		return context.Canceled
+		return it.rs.ctx.Err()
 	}
 }
 
@@ -342,16 +341,16 @@ func (it *storageArrowIterator) Next() (*ArrowRecordBatch, error) {
 	if err := it.init(); err != nil {
 		return nil, err
 	}
+	if it.isDone() && len(it.records) == 0 {
+		return nil, it.doneErr
+	}
 	if len(it.records) > 0 {
 		return <-it.records, nil
-	}
-	if it.isDone() {
-		return nil, it.doneErr()
 	}
 	select {
 	case record := <-it.records:
 		if record == nil {
-			return nil, it.doneErr()
+			return nil, it.doneErr
 		}
 		return record, nil
 	case err := <-it.errs:
@@ -359,15 +358,6 @@ func (it *storageArrowIterator) Next() (*ArrowRecordBatch, error) {
 	case <-it.rs.ctx.Done():
 		return nil, it.rs.ctx.Err()
 	}
-}
-
-// doneErr returns the error to report once all workers have exited. Workers also
-// exit when the context is canceled, and that must not look like a complete read.
-func (it *storageArrowIterator) doneErr() error {
-	if err := it.rs.ctx.Err(); err != nil {
-		return err
-	}
-	return iterator.Done
 }
 
 func (it *storageArrowIterator) SerializedArrowSchema() []byte {
