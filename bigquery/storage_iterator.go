@@ -322,10 +322,14 @@ func (it *storageArrowIterator) consumeRowStream(readStream string, rowStream st
 		if r.RowCount > 0 {
 			offset += r.RowCount
 			recordBatch := r.GetArrowRecordBatch()
-			it.records <- &ArrowRecordBatch{
+			select {
+			case it.records <- &ArrowRecordBatch{
 				PartitionID: readStream,
 				Schema:      it.rawSchema,
 				Data:        recordBatch.SerializedRecordBatch,
+			}:
+			case <-it.rs.ctx.Done():
+				return offset, it.rs.ctx.Err()
 			}
 		}
 	}
@@ -342,12 +346,12 @@ func (it *storageArrowIterator) Next() (*ArrowRecordBatch, error) {
 		return <-it.records, nil
 	}
 	if it.isDone() {
-		return nil, iterator.Done
+		return nil, it.doneErr()
 	}
 	select {
 	case record := <-it.records:
 		if record == nil {
-			return nil, iterator.Done
+			return nil, it.doneErr()
 		}
 		return record, nil
 	case err := <-it.errs:
@@ -355,6 +359,15 @@ func (it *storageArrowIterator) Next() (*ArrowRecordBatch, error) {
 	case <-it.rs.ctx.Done():
 		return nil, it.rs.ctx.Err()
 	}
+}
+
+// doneErr returns the error to report once all workers have exited. Workers also
+// exit when the context is canceled, and that must not look like a complete read.
+func (it *storageArrowIterator) doneErr() error {
+	if err := it.rs.ctx.Err(); err != nil {
+		return err
+	}
+	return iterator.Done
 }
 
 func (it *storageArrowIterator) SerializedArrowSchema() []byte {

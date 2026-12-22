@@ -171,3 +171,68 @@ func (trrc *testReadRowsClient) Recv() (*storagepb.ReadRowsResponse, error) {
 	}
 	return nil, io.EOF
 }
+
+func TestStorageIteratorWorkersExitOnCancel(t *testing.T) {
+	settings := defaultReadClientSettings()
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+
+	streams := make([]*storagepb.ReadStream, settings.maxWorkerCount)
+	for i := range streams {
+		streams[i] = &storagepb.ReadStream{Name: fmt.Sprintf("stream-%d", i)}
+	}
+	it, err := newRawStorageRowIterator(&readSession{
+		ctx:       ctx,
+		settings:  settings,
+		bqSession: &storagepb.ReadSession{Streams: streams},
+		readRowsFunc: func(context.Context, *storagepb.ReadRowsRequest, ...gax.CallOption) (storagepb.BigQueryRead_ReadRowsClient, error) {
+			return &endlessReadRowsClient{}, nil
+		},
+	}, Schema{})
+	if err != nil {
+		t.Fatalf("newRawStorageRowIterator: %v", err)
+	}
+	if _, err := it.Next(); err != nil {
+		t.Fatalf("Next: %v", err)
+	}
+
+	// Stop reading once the buffer is full, so that every worker blocks sending a batch.
+	deadline := time.Now().Add(5 * time.Second)
+	for len(it.records) < cap(it.records) {
+		if time.Now().After(deadline) {
+			t.Fatalf("records buffer never filled: %d of %d", len(it.records), cap(it.records))
+		}
+		time.Sleep(time.Millisecond)
+	}
+	cancel()
+
+	deadline = time.Now().Add(5 * time.Second)
+	for !it.isDone() {
+		if time.Now().After(deadline) {
+			t.Fatal("workers did not exit after the context was canceled")
+		}
+		time.Sleep(time.Millisecond)
+	}
+
+	// The read is incomplete, so it must end with the context error and not iterator.Done.
+	for err == nil {
+		_, err = it.Next()
+	}
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("Next after cancel: got %v, want %v", err, context.Canceled)
+	}
+}
+
+// endlessReadRowsClient returns a batch on every Recv and never reaches the end of the stream.
+type endlessReadRowsClient struct {
+	storagepb.BigQueryRead_ReadRowsClient
+}
+
+func (*endlessReadRowsClient) Recv() (*storagepb.ReadRowsResponse, error) {
+	return &storagepb.ReadRowsResponse{
+		RowCount: 1,
+		Rows: &storagepb.ReadRowsResponse_ArrowRecordBatch{
+			ArrowRecordBatch: &storagepb.ArrowRecordBatch{},
+		},
+	}, nil
+}
