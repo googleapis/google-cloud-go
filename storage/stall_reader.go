@@ -69,9 +69,8 @@ type stallReader struct {
 	blockSize int64
 
 	// Reader-goroutine-owned state.
-	hasBlockTimeout  bool
 	p99Target        time.Duration
-	blockTimeout     time.Duration
+	blockTimeout     time.Duration // 0 indicates no block timeout is snapshotted yet.
 	bytesInBlock     int64
 	timeSpentInBlock time.Duration
 	eof              bool
@@ -82,8 +81,6 @@ type stallReader struct {
 	activeDeadline time.Time
 	timer          *time.Timer
 	timerFireAt    time.Time
-	timerGen       uint64
-	timerIsDrain   bool
 	stalled        bool
 	closed         bool
 
@@ -103,6 +100,9 @@ func newStallReader(ctx context.Context, body io.ReadCloser, cancel context.Canc
 }
 
 func (s *stallReader) abortTimeout(p99 time.Duration) time.Duration {
+	if p99 <= 0 {
+		return 0
+	}
 	abort := time.Duration(math.MaxInt64)
 	if p99 <= math.MaxInt64/defaultStallTimeoutMultiplier {
 		abort = p99 * defaultStallTimeoutMultiplier
@@ -113,19 +113,11 @@ func (s *stallReader) abortTimeout(p99 time.Duration) time.Duration {
 	return abort
 }
 
-func (s *stallReader) armLocked(now, fireAt time.Time, isDrain bool) {
-	if s.timer != nil && !s.timerFireAt.IsZero() && !s.timer.Stop() {
-		// Prior callback is queued or waiting on mu; detaching and bumping
-		// timerGen makes it a no-op.
-		s.timer = nil
-	}
+func (s *stallReader) armLocked(now, fireAt time.Time) {
 	wait := max(fireAt.Sub(now), 0)
-	s.timerIsDrain = isDrain
 	s.timerFireAt = fireAt
 	if s.timer == nil {
-		s.timerGen++
-		gen := s.timerGen
-		s.timer = time.AfterFunc(wait, func() { s.onTimer(gen) })
+		s.timer = time.AfterFunc(wait, s.onTimer)
 		return
 	}
 	s.timer.Reset(wait)
@@ -138,41 +130,26 @@ func (s *stallReader) stopTimer() {
 }
 
 func (s *stallReader) stopTimerLocked() {
-	wasArmed := !s.timerFireAt.IsZero()
 	s.timerFireAt = time.Time{}
-	s.timerIsDrain = false
-	if s.timer != nil && wasArmed && !s.timer.Stop() {
-		s.timerGen++
-		s.timer = nil
+	if s.timer != nil {
+		s.timer.Stop()
 	}
-}
-
-func (s *stallReader) closeTimer() {
-	s.mu.Lock()
-	s.closeTimerLocked()
-	s.mu.Unlock()
 }
 
 func (s *stallReader) closeTimerLocked() {
 	s.closed = true
 	s.stopTimerLocked()
-	if s.timer != nil {
-		s.timerGen++
-		s.timer = nil
-	}
+	s.timer = nil
 }
 
-func (s *stallReader) onTimer(gen uint64) {
+// onTimer validates live reader state under mu so stale callbacks from earlier
+// Reset or Stop calls are safe no-ops without generation tracking. s.timer is
+// only cleared alongside s.closed = true under mu, so it is non-nil whenever
+// !s.closed && !s.timerFireAt.IsZero().
+func (s *stallReader) onTimer() {
 	s.mu.Lock()
-	if s.closed || gen != s.timerGen || s.timerFireAt.IsZero() {
+	if s.closed || s.stalled || s.timerFireAt.IsZero() {
 		s.mu.Unlock()
-		return
-	}
-	if s.timerIsDrain {
-		s.timerIsDrain = false
-		s.timerFireAt = time.Time{}
-		s.mu.Unlock()
-		s.cancel(nil)
 		return
 	}
 	dl := s.activeDeadline
@@ -181,8 +158,7 @@ func (s *stallReader) onTimer(gen uint64) {
 		s.mu.Unlock()
 		return
 	}
-	now := time.Now()
-	if now.Before(dl) {
+	if now := time.Now(); now.Before(dl) {
 		s.timerFireAt = dl
 		s.timer.Reset(dl.Sub(now))
 		s.mu.Unlock()
@@ -212,9 +188,7 @@ func (s *stallReader) reportStall() error {
 }
 
 func (s *stallReader) resetBlock() {
-	s.bytesInBlock = 0
-	s.timeSpentInBlock = 0
-	s.hasBlockTimeout = false
+	s.bytesInBlock, s.timeSpentInBlock, s.blockTimeout = 0, 0, 0
 }
 
 func (s *stallReader) recordBlockProgress(n int, d time.Duration) {
@@ -228,12 +202,32 @@ func (s *stallReader) recordBlockProgress(n int, d time.Duration) {
 }
 
 func (s *stallReader) maybeDecreaseShortBlock(extra time.Duration) {
-	if !s.hasBlockTimeout || s.bytesInBlock <= 0 {
+	if s.blockTimeout == 0 || s.bytesInBlock <= 0 {
 		return
 	}
 	if float64(s.timeSpentInBlock)+float64(extra) <= float64(s.p99Target)*float64(s.bytesInBlock)/float64(s.blockSize) {
 		s.delay.decrease()
 	}
+}
+
+func (s *stallReader) readUntimed(p []byte) (int, error) {
+	s.mu.Lock()
+	closed := s.closed
+	s.mu.Unlock()
+	if closed {
+		return 0, io.ErrClosedPipe
+	}
+	n, err := s.body.Read(p)
+	if err == io.EOF {
+		s.eof = true
+		s.stopTimer()
+	} else if err != nil {
+		s.stopTimer()
+		if ctxErr := s.ctx.Err(); ctxErr != nil {
+			return n, ctxErr
+		}
+	}
+	return n, err
 }
 
 func (s *stallReader) Read(p []byte) (int, error) {
@@ -243,27 +237,18 @@ func (s *stallReader) Read(p []byte) (int, error) {
 	if s.stallReported {
 		return 0, readStallTimeoutError{}
 	}
-	if len(p) == 0 {
-		s.mu.Lock()
-		closed := s.closed
-		s.mu.Unlock()
-		if closed {
-			return 0, io.ErrClosedPipe
-		}
-		n, err := s.body.Read(p)
-		if err == io.EOF {
-			s.eof = true
-			s.stopTimer()
-		}
-		return n, err
-	}
 	if err := s.ctx.Err(); err != nil {
 		return 0, err
 	}
-	if !s.hasBlockTimeout {
+	if len(p) == 0 {
+		return s.readUntimed(p)
+	}
+	if s.blockTimeout == 0 {
 		s.p99Target = s.delay.getValue()
 		s.blockTimeout = s.abortTimeout(s.p99Target)
-		s.hasBlockTimeout = true
+	}
+	if s.blockTimeout <= 0 {
+		return s.readUntimed(p)
 	}
 	if remBytes := s.blockSize - s.bytesInBlock; int64(len(p)) > remBytes {
 		p = p[:remBytes]
@@ -285,7 +270,7 @@ func (s *stallReader) Read(p []byte) (int, error) {
 	deadline := start.Add(remTime)
 	s.activeDeadline = deadline
 	if s.timerFireAt.IsZero() || s.timerFireAt.After(deadline) {
-		s.armLocked(start, deadline, false)
+		s.armLocked(start, deadline)
 	}
 	s.mu.Unlock()
 
@@ -340,31 +325,32 @@ func (s *stallReader) finishReadSlow(n int, err error, readDuration time.Duratio
 // draining by min(defaultStreamDrainTimeout, abortTimeout) and
 // maxDrainEOFZeroReads, cancels with a nil cause on timeout (never increasing
 // delay), reads and discards up to 1 unexpected trailing byte, and decays only
-// short clean EOFs. It returns early without calling closeBody if s.eof is
-// already set; otherwise it closes the reader and underlying body, latching
-// s.eof only when a bare io.EOF is observed.
+// short clean EOFs. It returns early without calling closeBody if s.eof or
+// s.closed is already set; otherwise it closes the reader and underlying body,
+// latching s.eof only when a bare io.EOF is observed.
 func (s *stallReader) drainEOF() {
 	if s.eof {
 		return
-	}
-	timeout := defaultStreamDrainTimeout
-	if abort := s.abortTimeout(s.delay.getValue()); abort > 0 && abort < timeout {
-		timeout = abort
 	}
 	s.mu.Lock()
 	if s.closed {
 		s.mu.Unlock()
 		return
 	}
-	if s.stalled || s.ctx.Err() != nil {
-		s.closeTimerLocked()
-		s.mu.Unlock()
+	stalled := s.stalled
+	s.closeTimerLocked()
+	s.mu.Unlock()
+	if stalled || s.ctx.Err() != nil {
 		s.closeBody()
 		return
 	}
-	now := time.Now()
-	s.armLocked(now, now.Add(timeout), true)
-	s.mu.Unlock()
+
+	timeout := defaultStreamDrainTimeout
+	if abort := s.abortTimeout(s.delay.getValue()); abort > 0 && abort < timeout {
+		timeout = abort
+	}
+	start := time.Now()
+	drainTimer := time.AfterFunc(timeout, func() { s.cancel(nil) })
 
 	var buf [1]byte
 	var gotEOF bool
@@ -378,10 +364,9 @@ func (s *stallReader) drainEOF() {
 			break
 		}
 	}
-	drainDuration := time.Since(now)
-	s.closeTimer()
+	drainTimer.Stop()
 	if gotEOF {
-		s.maybeDecreaseShortBlock(drainDuration)
+		s.maybeDecreaseShortBlock(time.Since(start))
 		s.eof = true
 	}
 	s.resetBlock()
@@ -389,7 +374,9 @@ func (s *stallReader) drainEOF() {
 }
 
 func (s *stallReader) Close() error {
-	s.closeTimer()
+	s.mu.Lock()
+	s.closeTimerLocked()
+	s.mu.Unlock()
 	return s.closeBody()
 }
 

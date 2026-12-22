@@ -41,13 +41,16 @@ type dynamicDelay struct {
 // validateDynamicDelayParams ensures,
 // targetPercentile is a valid fraction (between 0 and 1).
 // increaseRate is a positive number.
-// minDelay is less than maxDelay.
+// minDelay is positive and less than maxDelay.
 func validateDynamicDelayParams(targetPercentile, increaseRate float64, minDelay, maxDelay time.Duration) error {
 	if targetPercentile < 0 || targetPercentile > 1 {
 		return fmt.Errorf("invalid targetPercentile (%v): must be within [0, 1]", targetPercentile)
 	}
 	if increaseRate <= 0 {
 		return fmt.Errorf("invalid increaseRate (%v): must be > 0", increaseRate)
+	}
+	if minDelay <= 0 {
+		return fmt.Errorf("invalid minDelay (%v): must be > 0", minDelay)
 	}
 	if minDelay >= maxDelay {
 		return fmt.Errorf("invalid minDelay (%v) and maxDelay (%v) combination: minDelay must be smaller than maxDelay", minDelay, maxDelay)
@@ -238,23 +241,22 @@ func (b *bucketDelayManager) getValue(bucketName string) time.Duration {
 	return b.getDelay(bucketName).getValue()
 }
 
-// errReadStallTimeout is the context cancellation cause used when a read
-// attempt is aborted because the server response exceeded the dynamic stall
-// timeout.
-var errReadStallTimeout = errors.New("storage: read stall timeout")
+// errReadStallTimeout is the sentinel and context cancellation cause used when
+// a read attempt is aborted because the server response exceeded the dynamic
+// stall timeout.
+var errReadStallTimeout error = readStallTimeoutError{}
 
 // readStallTimeoutError reports that a read attempt exceeded its dynamic stall
 // timeout. It matches both errReadStallTimeout and context.DeadlineExceeded,
 // implements Timeout and Temporary so direct type assertions such as
-// url.Error.Timeout and ShouldRetry recognize it, while staying distinct from
-// a caller context deadline via errReadStallTimeout.
+// url.Error.Timeout and ShouldRetry recognize it (including when net/http
+// surfaces context.Cause), while staying distinct from a caller context
+// deadline via errReadStallTimeout.
 type readStallTimeoutError struct{}
 
-func (readStallTimeoutError) Error() string { return errReadStallTimeout.Error() }
+func (readStallTimeoutError) Error() string { return "storage: read stall timeout" }
 
-func (readStallTimeoutError) Unwrap() []error {
-	return []error{errReadStallTimeout, context.DeadlineExceeded}
-}
+func (readStallTimeoutError) Unwrap() error { return context.DeadlineExceeded }
 
 func (readStallTimeoutError) Timeout() bool { return true }
 
@@ -323,6 +325,9 @@ func executeWithReadStallTimeoutCancel(
 		default:
 			cancel(errReadStallTimeout)
 			<-done
+			if innerErr != nil && ctx.Err() != nil && !errors.Is(context.Cause(cancelCtx), errReadStallTimeout) {
+				return nil, innerErr
+			}
 			if onStall != nil {
 				onStall(stallTimeout)
 			}
