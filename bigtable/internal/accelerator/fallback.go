@@ -18,6 +18,7 @@ import (
 	"context"
 	"errors"
 	"sync"
+	"time"
 
 	"cloud.google.com/go/bigtable"
 	v2pb "cloud.google.com/go/bigtable/apiv2/bigtablepb"
@@ -67,8 +68,11 @@ type classicFallback struct {
 	clients  map[clientKey]classicClient
 	loading  map[clientKey]*clientLoadState
 	tables   map[string]bigtable.TableAPI // keyed by full V2 resource name (+ app profile)
+	idle     idleTracker                  // lazily dialed clients only; see idle.go
 	closed   bool
 	closedCh chan struct{}
+
+	sweeperWG sync.WaitGroup
 }
 
 // newClassicFallback constructs a classicFallback scoped to project, instance,
@@ -101,7 +105,42 @@ func newClassicFallback(ctx context.Context, project, instance, appProfile strin
 		}
 		cf.clients[clientKey{project: project, instance: instance, appProfile: appProfile}] = c
 	}
+	ttl, interval := clientIdleTTL, clientSweepInterval
+	cf.sweeperWG.Add(1)
+	go func() {
+		defer cf.sweeperWG.Done()
+		runSweeper(interval, cf.closedCh, func() { cf.evictIdleClients(ttl) })
+	}()
 	return cf, nil
+}
+
+// evictIdleClients closes every lazily dialed classic client unused for longer
+// than ttl and drops its cached table handles. The next RPC for that key dials
+// a new client.
+func (f *classicFallback) evictIdleClients(ttl time.Duration) {
+	f.mu.Lock()
+	if f.closed {
+		f.mu.Unlock()
+		return
+	}
+	var clients []classicClient
+	for _, key := range f.idle.takeIdle(ttl) {
+		if c := f.clients[key]; c != nil {
+			clients = append(clients, c)
+		}
+		delete(f.clients, key)
+		match := tableKeyMatcher(key)
+		for k := range f.tables {
+			if match(k) {
+				delete(f.tables, k)
+			}
+		}
+	}
+	f.mu.Unlock()
+
+	for _, c := range clients {
+		_ = c.Close()
+	}
 }
 
 func (f *classicFallback) getOrCreateClient(ctx context.Context, project, instanceID, appProfile string) (classicClient, error) {
@@ -112,6 +151,7 @@ func (f *classicFallback) getOrCreateClient(ctx context.Context, project, instan
 		return nil, status.Error(codes.Unavailable, "accelerator fallback: closed")
 	}
 	if c, ok := f.clients[key]; ok {
+		f.idle.touch(key)
 		f.mu.RUnlock()
 		return c, nil
 	}
@@ -124,6 +164,7 @@ func (f *classicFallback) getOrCreateClient(ctx context.Context, project, instan
 			return nil, status.Error(codes.Unavailable, "accelerator fallback: closed")
 		}
 		if c, ok := f.clients[key]; ok {
+			f.idle.touch(key)
 			f.mu.Unlock()
 			return c, nil
 		}
@@ -182,6 +223,7 @@ func (f *classicFallback) getOrCreateClient(ctx context.Context, project, instan
 				f.clients = make(map[clientKey]classicClient)
 			}
 			f.clients[key] = c
+			f.idle.track(key)
 			f.mu.Unlock()
 		}()
 		return c, err
@@ -212,6 +254,9 @@ func (f *classicFallback) tableAPI(ctx context.Context, res adapters.Resource) (
 	if appProfile != "" {
 		cacheKey = res.Name + "\x00" + appProfile
 	}
+	// A cached handle skips getOrCreateClient, so mark its client used here.
+	project, instanceID, _, _ := splitResourceName(res.Name)
+	key := clientKey{project: project, instance: instanceID, appProfile: appProfile}
 
 	f.mu.RLock()
 	if f.closed {
@@ -219,6 +264,7 @@ func (f *classicFallback) tableAPI(ctx context.Context, res adapters.Resource) (
 		return nil, status.Error(codes.Unavailable, "accelerator fallback: closed")
 	}
 	if t, ok := f.tables[cacheKey]; ok {
+		f.idle.touch(key)
 		f.mu.RUnlock()
 		return t, nil
 	}
@@ -237,6 +283,7 @@ func (f *classicFallback) tableAPI(ctx context.Context, res adapters.Resource) (
 	}
 	// Double-check: another goroutine may have raced us and stored a handle.
 	if existing, ok := f.tables[cacheKey]; ok {
+		f.idle.touch(key)
 		f.mu.Unlock()
 		return existing, nil
 	}
@@ -373,6 +420,7 @@ func (f *classicFallback) Close() error {
 	f.clients = nil
 	f.tables = nil
 	f.mu.Unlock()
+	f.sweeperWG.Wait()
 
 	var errs []error
 	for _, c := range clients {

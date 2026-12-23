@@ -37,6 +37,7 @@ import (
 	"reflect"
 	"strings"
 	"sync"
+	"time"
 
 	v2pb "cloud.google.com/go/bigtable/apiv2/bigtablepb"
 	"cloud.google.com/go/bigtable/internal"
@@ -200,9 +201,11 @@ type Channel struct {
 	diverters     map[clientKey]*btransport.Diverter
 	loading       map[clientKey]*clientLoadState
 	closedClients map[clientKey]struct{}
+	idle          idleTracker // lazily dialed clients only; see idle.go
 	closed        bool
 	closedCh      chan struct{}
 	closeWG       sync.WaitGroup
+	sweeperWG     sync.WaitGroup
 }
 
 // NewChannel constructs a Channel scoped to project, instance, and appProfile,
@@ -276,6 +279,12 @@ func NewChannel(
 		ch.clients[key] = sc
 		ch.diverters[key] = d
 	}
+	ttl, interval := clientIdleTTL, clientSweepInterval
+	ch.sweeperWG.Add(1)
+	go func() {
+		defer ch.sweeperWG.Done()
+		runSweeper(interval, ch.closedCh, func() { ch.evictIdleClients(ttl) })
+	}()
 	return ch, nil
 }
 
@@ -301,6 +310,7 @@ func (c *Channel) getOrCreateSessionClientAndDiverter(ctx context.Context, proje
 	}
 	if sc, ok := c.clients[key]; ok {
 		d := c.diverters[key]
+		c.idle.touch(key)
 		c.mu.RUnlock()
 		return sc, d, nil
 	}
@@ -318,6 +328,7 @@ func (c *Channel) getOrCreateSessionClientAndDiverter(ctx context.Context, proje
 		}
 		if sc, ok := c.clients[key]; ok {
 			d := c.diverters[key]
+			c.idle.touch(key)
 			c.mu.Unlock()
 			return sc, d, nil
 		}
@@ -394,6 +405,7 @@ func (c *Channel) getOrCreateSessionClientAndDiverter(ctx context.Context, proje
 			}
 			c.clients[key] = sc
 			c.diverters[key] = d
+			c.idle.track(key)
 			c.mu.Unlock()
 		}()
 		return sc, d, err
@@ -484,19 +496,13 @@ func (c *Channel) closeClient(project, instanceID, appProfile string) {
 	sc := c.clients[key]
 	delete(c.clients, key)
 	delete(c.diverters, key)
+	c.idle.forget(key)
 	c.closeWG.Add(1)
 	c.mu.Unlock()
 
 	var detached []*session.TableHandle
 	if c.sessionTables != nil {
-		prefix := "projects/" + project + "/instances/" + instanceID + "/"
-		detached = c.sessionTables.DetachMatching(func(k string) bool {
-			if !strings.HasPrefix(k, prefix) {
-				return false
-			}
-			_, ap, _ := strings.Cut(k, "\x00")
-			return ap == appProfile
-		})
+		detached = c.sessionTables.DetachMatching(tableKeyMatcher(key))
 	}
 	go func() {
 		defer c.closeWG.Done()
@@ -507,6 +513,41 @@ func (c *Channel) closeClient(project, instanceID, appProfile string) {
 			_ = sc.Close()
 		}
 	}()
+}
+
+// evictIdleClients closes every lazily dialed session.Client unused for longer
+// than ttl, along with its cached TableHandles. Unlike closeClient it does not
+// disable the key: the next RPC dials a new client. The handles are detached
+// under c.mu so an RPC that redials cannot pick up a handle bound to the client
+// being closed.
+func (c *Channel) evictIdleClients(ttl time.Duration) {
+	c.mu.Lock()
+	if c.closed {
+		c.mu.Unlock()
+		return
+	}
+	var (
+		clients []session.Client
+		handles []*session.TableHandle
+	)
+	for _, key := range c.idle.takeIdle(ttl) {
+		if sc := c.clients[key]; sc != nil {
+			clients = append(clients, sc)
+		}
+		delete(c.clients, key)
+		delete(c.diverters, key)
+		if c.sessionTables != nil {
+			handles = append(handles, c.sessionTables.DetachMatching(tableKeyMatcher(key))...)
+		}
+	}
+	c.mu.Unlock()
+
+	for _, h := range handles {
+		_ = h.Close()
+	}
+	for _, sc := range clients {
+		_ = sc.Close()
+	}
 }
 
 // closeAsync marks the channel closed and detaches all cached clients
@@ -761,6 +802,7 @@ func (c *Channel) Close() error {
 	c.mu.Lock()
 	if c.closed {
 		c.mu.Unlock()
+		c.sweeperWG.Wait()
 		c.closeWG.Wait()
 		return nil
 	}
@@ -778,6 +820,7 @@ func (c *Channel) Close() error {
 	c.diverters = nil
 	c.mu.Unlock()
 
+	c.sweeperWG.Wait()
 	if c.sessionTables != nil {
 		c.sessionTables.Close()
 	}
