@@ -242,10 +242,11 @@ func isNotFoundError(err error) bool {
 // errorAttributes returns the error.type and, when known, gcp.errors.domain
 // span attributes for err. It returns no attributes for a nil error or io.EOF.
 //
-// error.type reuses computeErrorType, the classifier behind the error.type
-// metric attribute, so spans and metrics report the same value for a failure.
-// gcp.errors.domain is the google.rpc.ErrorInfo domain of the error response.
-func errorAttributes(err error) []attribute.KeyValue {
+// error.type reuses computeErrorType and refineCancelled (using ctx's cancel
+// cause), the classifiers behind the error.type metric attribute, so spans and
+// metrics report the same value for a failure. gcp.errors.domain is the
+// google.rpc.ErrorInfo domain of the error response.
+func errorAttributes(ctx context.Context, err error) []attribute.KeyValue {
 	if err == nil || errors.Is(err, io.EOF) {
 		return nil
 	}
@@ -253,7 +254,7 @@ func errorAttributes(err error) []attribute.KeyValue {
 	// HTTP errors always carry a *googleapi.Error.
 	var httpErr *googleapi.Error
 	isHTTP := errors.As(err, &httpErr)
-	attrs := []attribute.KeyValue{attribute.String("error.type", computeErrorType(err, isHTTP, 0))}
+	attrs := []attribute.KeyValue{attribute.String("error.type", refineCancelled(ctx, computeErrorType(err, isHTTP, 0)))}
 	if domain := errorDomain(err); domain != "" {
 		attrs = append(attrs, attribute.String("gcp.errors.domain", domain))
 	}
@@ -317,7 +318,7 @@ func finishSpan(ctx context.Context, err error) {
 	} else {
 		span := trace.SpanFromContext(ctx)
 		if err != nil {
-			span.SetAttributes(errorAttributes(err)...)
+			span.SetAttributes(errorAttributes(ctx, err)...)
 			span.SetStatus(otelcodes.Error, err.Error())
 			span.RecordError(err)
 		}
@@ -438,7 +439,7 @@ func (attemptStatsHandler) TagRPC(ctx context.Context, info *stats.RPCTagInfo) c
 	if chunkSize, ok := ctx.Value(uploadChunkSizeKey).(int64); ok && chunkSize > 0 &&
 		info != nil && strings.HasSuffix(info.FullMethodName, "/BidiWriteObject") {
 		ctx = context.WithValue(ctx, grpcUploadChunkKey, &grpcUploadChunkTracker{
-			parentCtx: attempt.parentCtx,
+			parentCtx: withSpanFrom(ctx, attempt.parentCtx),
 			chunkSize: chunkSize,
 		})
 	}
