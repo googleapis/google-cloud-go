@@ -135,6 +135,33 @@ func TestCanonicalInterval(t *testing.T) {
 	}
 }
 
+func TestParseIntervalSubSeconds(t *testing.T) {
+	testcases := []struct {
+		fraction  string
+		wantNanos int32
+	}{
+		{"5", 500000000},
+		{"000001", 1000},
+		{"001001", 1001000},
+		{"999999", 999999000},
+		{"123456789", 123456789},
+		// Digits after the ninth are dropped.
+		{"9999999999", 999999999},
+	}
+
+	for _, tc := range testcases {
+		inputStr := "0-0 0 0:0:0." + tc.fraction
+		got, err := ParseInterval(inputStr)
+		if err != nil {
+			t.Errorf("input %s got err: %v", inputStr, err)
+			continue
+		}
+		if diff := testutil.Diff(got, &IntervalValue{SubSecondNanos: tc.wantNanos}); diff != "" {
+			t.Errorf("input %s: got=-, want=+:\n%s", inputStr, diff)
+		}
+	}
+}
+
 func TestIntervalDuration(t *testing.T) {
 	testcases := []struct {
 		description   string
@@ -159,6 +186,18 @@ func TestIntervalDuration(t *testing.T) {
 			inputInterval: &IntervalValue{Months: 1, Days: 2},
 			wantDuration:  time.Duration(32 * 24 * time.Hour),
 			wantInterval:  &IntervalValue{Hours: 32 * 24},
+		},
+		{
+			description:   "fractional seconds",
+			inputInterval: &IntervalValue{Seconds: 1, SubSecondNanos: 500000000},
+			wantDuration:  1500 * time.Millisecond,
+			wantInterval:  &IntervalValue{Seconds: 1, SubSecondNanos: 500000000},
+		},
+		{
+			description:   "negative fractional seconds",
+			inputInterval: &IntervalValue{Hours: -1, SubSecondNanos: -250000},
+			wantDuration:  -time.Hour - 250*time.Microsecond,
+			wantInterval:  &IntervalValue{Hours: -1, SubSecondNanos: -250000},
 		},
 	}
 
