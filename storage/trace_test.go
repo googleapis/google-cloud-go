@@ -438,8 +438,12 @@ func TestErrorAttributes(t *testing.T) {
 	}
 	generatedHTTPErr.Wrap(apiErr)
 
+	deadlineCauseCtx, deadlineCauseCancel := context.WithCancelCause(t.Context())
+	deadlineCauseCancel(context.DeadlineExceeded)
+
 	tests := []struct {
 		name       string
+		ctx        context.Context
 		err        error
 		wantType   string // "" means the attribute must not be set.
 		wantDomain string // "" means the attribute must not be set.
@@ -489,6 +493,12 @@ func TestErrorAttributes(t *testing.T) {
 			name:     "context canceled",
 			err:      context.Canceled,
 			wantType: "CANCELLED",
+		},
+		{
+			name:     "context canceled with deadline exceeded cause",
+			ctx:      deadlineCauseCtx,
+			err:      context.Canceled,
+			wantType: "TIMEOUT",
 		},
 		{
 			name:     "deadline exceeded",
@@ -621,7 +631,7 @@ func TestErrorAttributes(t *testing.T) {
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			got := map[attribute.Key]string{}
-			for _, kv := range errorAttributes(tc.err) {
+			for _, kv := range errorAttributes(tc.ctx, tc.err) {
 				got[kv.Key] = kv.Value.AsString()
 			}
 			want := map[attribute.Key]string{}

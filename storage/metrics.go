@@ -1042,17 +1042,13 @@ func errorTypeFromMessage(errStr string) string {
 	return ""
 }
 
-// refineCancelled labels attempts that the client aborted because of a dynamic
-// read stall timeout or write chunk transfer timeout (gRPC errStallTimeout or
-// HTTP resumable upload context.DeadlineExceeded cancel cause) as TIMEOUT
-// rather than CANCELLED, which would otherwise suggest that the application
-// cancelled the request. Operation-level metrics and spans (startOperation and
-// errorAttributes) do not need refineCancelled because executeWithReadStallTimeout
-// and writeLoop return context.DeadlineExceeded and *stallTimeoutError directly.
+// refineCancelled maps CANCELLED to TIMEOUT when ctx was cancelled with a
+// client stall or chunk-transfer timeout cause (errStallTimeout,
+// errReadStallTimeout, or context.DeadlineExceeded).
 func refineCancelled(ctx context.Context, errorType string) string {
-	if errorType == "CANCELLED" {
+	if errorType == "CANCELLED" && ctx != nil {
 		cause := context.Cause(ctx)
-		if errors.Is(cause, errReadStallTimeout) || errors.Is(cause, errStallTimeout) || errors.Is(cause, context.DeadlineExceeded) {
+		if errors.Is(cause, errStallTimeout) || errors.Is(cause, context.DeadlineExceeded) {
 			return "TIMEOUT"
 		}
 	}
@@ -2253,7 +2249,7 @@ func (s *metricsState) recordOp(ctx context.Context, err error) {
 	}
 	s.recordOnce.Do(func() {
 		duration := time.Since(s.startTime).Seconds()
-		errorType := computeErrorType(err, s.isHTTP, 0)
+		errorType := refineCancelled(ctx, computeErrorType(err, s.isHTTP, 0))
 		system := s.getSystemName()
 		server := stripPort(s.getTarget())
 
@@ -2913,7 +2909,7 @@ func (cm *clientMetrics) recordCredentialRefreshDuration(ctx context.Context, du
 	if err != nil {
 		errorType = "AUTHENTICATION_ERROR"
 		if errors.Is(err, context.Canceled) {
-			errorType = "CANCELLED"
+			errorType = refineCancelled(ctx, "CANCELLED")
 		} else if errors.Is(err, context.DeadlineExceeded) {
 			errorType = "TIMEOUT"
 		}
