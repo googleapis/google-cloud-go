@@ -1732,13 +1732,17 @@ func TestDefaultSignBlobRetry(t *testing.T) {
 
 	b := client.Bucket("fakebucket")
 
-	if _, err := b.SignedURL("fakeobj", &SignedURLOptions{
+	u, err := b.SignedURL("fakeobj", &SignedURLOptions{
 		Method:         "GET",
 		Expires:        time.Now().Add(time.Hour),
 		SignBytes:      b.defaultSignBytesFunc("example@example.com"),
 		GoogleAccessID: "example@example.com",
-	}); err != nil {
+	})
+	if err != nil {
 		t.Fatalf("BucketHandle.SignedURL: %v", err)
+	}
+	if !strings.Contains(u, "X-Goog-Algorithm=GOOG4-RSA-SHA256") {
+		t.Errorf("BucketHandle.SignedURL(%q) = %q, want substring %q", "fakeobj", u, "X-Goog-Algorithm=GOOG4-RSA-SHA256")
 	}
 }
 

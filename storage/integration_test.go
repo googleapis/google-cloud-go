@@ -3858,7 +3858,11 @@ func TestIntegration_SignedURL(t *testing.T) {
 			fail    bool
 		}{
 			{
+				desc: "basic default",
+			},
+			{
 				desc: "basic v2",
+				opts: SignedURLOptions{Scheme: SigningSchemeV2},
 			},
 			{
 				desc: "basic v4",
@@ -3887,12 +3891,15 @@ func TestIntegration_SignedURL(t *testing.T) {
 			},
 			{
 				desc: "Canonical headers sent and match",
-				opts: SignedURLOptions{Headers: []string{
-					" X-Goog-Foo: Bar baz ",
-					"X-Goog-Novalue", // ignored: no value
-					"X-Google-Foo",   // ignored: wrong prefix
-					"x-goog-meta-start-time: 2023-02-10T02:00:00Z", // with colons
-				}},
+				opts: SignedURLOptions{
+					Headers: []string{
+						" X-Goog-Foo: Bar baz ",
+						"X-Goog-Novalue", // ignored: no value
+						"X-Google-Foo",   // ignored: wrong prefix
+						"x-goog-meta-start-time: 2023-02-10T02:00:00Z", // with colons
+					},
+					Scheme: SigningSchemeV2,
+				},
 				headers: map[string][]string{"X-Goog-foo": {"Bar baz  "}, "x-goog-meta-start-time": {"2023-02-10T02:00:00Z"}},
 			},
 			{

@@ -162,6 +162,7 @@ func TestSignedURLV2(t *testing.T) {
 				Method:         "GET",
 				MD5:            "ICy5YqxZB1uWSwcVLSNLcA==",
 				Expires:        expires,
+				Scheme:         SigningSchemeV2,
 				ContentType:    "application/json",
 				Headers:        []string{"x-goog-header1:true", "x-goog-header2:false"},
 			},
@@ -184,6 +185,7 @@ func TestSignedURLV2(t *testing.T) {
 				Method:         "GET",
 				MD5:            "ICy5YqxZB1uWSwcVLSNLcA==",
 				Expires:        expires,
+				Scheme:         SigningSchemeV2,
 				ContentType:    "application/json",
 				Headers:        []string{"x-goog-header1:true", "x-goog-header2:false"},
 			},
@@ -205,6 +207,7 @@ func TestSignedURLV2(t *testing.T) {
 				Method:      "GET",
 				MD5:         "ICy5YqxZB1uWSwcVLSNLcA==",
 				Expires:     expires,
+				Scheme:      SigningSchemeV2,
 				ContentType: "application/json",
 				Headers:     []string{"x-goog-header1:true", "x-goog-header2:false"},
 			},
@@ -221,6 +224,7 @@ func TestSignedURLV2(t *testing.T) {
 				Method:         "GET",
 				MD5:            "ICy5YqxZB1uWSwcVLSNLcA==",
 				Expires:        expires,
+				Scheme:         SigningSchemeV2,
 				ContentType:    "application/json",
 				Headers:        []string{"x-goog-header1:true", "x-goog-header2:false"},
 			},
@@ -247,6 +251,7 @@ func TestSignedURLV4(t *testing.T) {
 	expires, _ := time.Parse(time.RFC3339, "2002-10-02T10:00:00-05:00")
 
 	tests := []struct {
+		name       string
 		desc       string
 		objectName string
 		now        time.Time
@@ -259,6 +264,7 @@ func TestSignedURLV4(t *testing.T) {
 		want string
 	}{
 		{
+			name:       "rsa_key",
 			desc:       "SignURLV4 works",
 			objectName: "object-name",
 			now:        expires.Add(-24 * time.Hour),
@@ -267,7 +273,6 @@ func TestSignedURLV4(t *testing.T) {
 				PrivateKey:     dummyKey("rsa"),
 				Method:         "POST",
 				Expires:        expires,
-				Scheme:         SigningSchemeV4,
 				ContentType:    "application/json",
 				MD5:            "ICy5YqxZB1uWSwcVLSNLcA==",
 				Headers:        []string{"x-goog-header1:true", "x-goog-header2:false"},
@@ -280,6 +285,7 @@ func TestSignedURLV4(t *testing.T) {
 				"&X-Goog-SignedHeaders=content-md5%3Bcontent-type%3Bhost%3Bx-goog-header1%3Bx-goog-header2",
 		},
 		{
+			name:       "pem_key",
 			desc:       "With PEM Private Key",
 			objectName: "object-name",
 			now:        expires.Add(-24 * time.Hour),
@@ -288,7 +294,6 @@ func TestSignedURLV4(t *testing.T) {
 				PrivateKey:     dummyKey("pem"),
 				Method:         "GET",
 				Expires:        expires,
-				Scheme:         SigningSchemeV4,
 			},
 			want: "https://storage.googleapis.com/bucket-name/object-name" +
 				"?X-Goog-Algorithm=GOOG4-RSA-SHA256" +
@@ -298,6 +303,7 @@ func TestSignedURLV4(t *testing.T) {
 				"&X-Goog-SignedHeaders=host",
 		},
 		{
+			name:       "unsafe_object_name",
 			desc:       "Unsafe object name",
 			objectName: "object name界",
 			now:        expires.Add(-24 * time.Hour),
@@ -306,7 +312,6 @@ func TestSignedURLV4(t *testing.T) {
 				PrivateKey:     dummyKey("pem"),
 				Method:         "GET",
 				Expires:        expires,
-				Scheme:         SigningSchemeV4,
 			},
 			want: "https://storage.googleapis.com/bucket-name/object%20name%E7%95%8C" +
 				"?X-Goog-Algorithm=GOOG4-RSA-SHA256" +
@@ -316,6 +321,7 @@ func TestSignedURLV4(t *testing.T) {
 				"&X-Goog-SignedHeaders=host",
 		},
 		{
+			name:       "custom_sign_bytes",
 			desc:       "With custom SignBytes",
 			objectName: "object-name",
 			now:        expires.Add(-24 * time.Hour),
@@ -326,7 +332,6 @@ func TestSignedURLV4(t *testing.T) {
 				},
 				Method:  "GET",
 				Expires: expires,
-				Scheme:  SigningSchemeV4,
 			},
 			want: "https://storage.googleapis.com/bucket-name/object-name" +
 				"?X-Goog-Algorithm=GOOG4-RSA-SHA256" +
@@ -341,19 +346,37 @@ func TestSignedURLV4(t *testing.T) {
 		utcNow = oldUTCNow
 	}()
 
-	for _, test := range tests {
-		t.Logf("Testcase: '%s'", test.desc)
+	schemes := []struct {
+		name   string
+		scheme SigningScheme
+	}{
+		{name: "default", scheme: SigningSchemeDefault},
+		{name: "v4", scheme: SigningSchemeV4},
+	}
 
-		utcNow = func() time.Time {
-			return test.now
-		}
-		got, err := SignedURL("bucket-name", test.objectName, test.opts)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if got != test.want {
-			t.Fatalf("\n\tgot:\t%v\n\twant:\t%v", got, test.want)
-		}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			t.Log(test.desc)
+			utcNow = func() time.Time {
+				return test.now
+			}
+			for _, sc := range schemes {
+				t.Run(sc.name, func(t *testing.T) {
+					opts := test.opts.clone()
+					opts.Scheme = sc.scheme
+					got, err := SignedURL("bucket-name", test.objectName, opts)
+					if err != nil {
+						t.Fatalf("SignedURL(%q, %q, scheme=%v) err = %v, want nil", "bucket-name", test.objectName, sc.scheme, err)
+					}
+					if opts.Scheme != sc.scheme {
+						t.Errorf("SignedURL mutated opts.Scheme = %v, want %v", opts.Scheme, sc.scheme)
+					}
+					if got != test.want {
+						t.Errorf("SignedURL(%q, %q, scheme=%v) =\n\tgot:\t%v\n\twant:\t%v", "bucket-name", test.objectName, sc.scheme, got, test.want)
+					}
+				})
+			}
+		})
 	}
 }
 
@@ -802,6 +825,15 @@ func TestSignedURL_MissingOptions(t *testing.T) {
 				PrivateKey:     pk,
 				Method:         "GET",
 				Expires:        expires,
+			},
+			"expires must be within seven days from now",
+		},
+		{
+			&SignedURLOptions{
+				GoogleAccessID: "access_id",
+				PrivateKey:     pk,
+				Method:         "GET",
+				Expires:        expires,
 				Scheme:         SigningSchemeV4,
 			},
 			"expires must be within seven days from now",
@@ -828,9 +860,159 @@ func TestSignedURL_MissingOptions(t *testing.T) {
 
 	for _, test := range tests {
 		_, err := SignedURL("bucket", "name", test.opts)
-		if !strings.Contains(err.Error(), test.errMsg) {
-			t.Errorf("expected err: %v, found: %v", test.errMsg, err)
+		if err == nil {
+			t.Errorf("SignedURL(%+v) err = nil, want substring %q", test.opts, test.errMsg)
+			continue
 		}
+		if !strings.Contains(err.Error(), test.errMsg) {
+			t.Errorf("SignedURL(%+v) err = %q, want substring %q", test.opts, err.Error(), test.errMsg)
+		}
+	}
+}
+
+func TestSignedURL_SchemeValidation(t *testing.T) {
+	t.Setenv("STORAGE_EMULATOR_HOST", "")
+	t.Setenv("GOOGLE_CLOUD_UNIVERSE_DOMAIN", "")
+	now := time.Date(2002, time.October, 1, 0, 0, 0, 0, time.UTC)
+	pk := dummyKey("rsa")
+
+	oldUTCNow := utcNow
+	defer func() {
+		utcNow = oldUTCNow
+	}()
+	utcNow = func() time.Time {
+		return now
+	}
+
+	tests := []struct {
+		name            string
+		scheme          SigningScheme
+		expiresOffset   time.Duration
+		style           URLStyle
+		wantHost        string
+		wantPath        string
+		wantQuery       map[string]string
+		wantQueryKeys   []string
+		forbidQueryKeys []string
+		wantErr         string
+	}{
+		{
+			name:          "default_scheme_accepts_seven_days",
+			expiresOffset: 7 * 24 * time.Hour,
+			wantHost:      "storage.googleapis.com",
+			wantPath:      "/bucket-name/object-name",
+			wantQuery: map[string]string{
+				"X-Goog-Algorithm": "GOOG4-RSA-SHA256",
+				"X-Goog-Expires":   "604800",
+			},
+			forbidQueryKeys: []string{"GoogleAccessId", "Signature"},
+		},
+		{
+			name:          "default_scheme_rejects_over_seven_days",
+			expiresOffset: 7*24*time.Hour + time.Second,
+			wantErr:       "expires must be within seven days from now",
+		},
+		{
+			name:          "v4_scheme_accepts_seven_days",
+			scheme:        SigningSchemeV4,
+			expiresOffset: 7 * 24 * time.Hour,
+			wantHost:      "storage.googleapis.com",
+			wantPath:      "/bucket-name/object-name",
+			wantQuery: map[string]string{
+				"X-Goog-Algorithm": "GOOG4-RSA-SHA256",
+				"X-Goog-Expires":   "604800",
+			},
+			forbidQueryKeys: []string{"GoogleAccessId", "Signature"},
+		},
+		{
+			name:          "v4_scheme_rejects_over_seven_days",
+			scheme:        SigningSchemeV4,
+			expiresOffset: 7*24*time.Hour + time.Second,
+			wantErr:       "expires must be within seven days from now",
+		},
+		{
+			name:            "v2_scheme_allows_over_seven_days",
+			scheme:          SigningSchemeV2,
+			expiresOffset:   14 * 24 * time.Hour,
+			wantHost:        "storage.googleapis.com",
+			wantPath:        "/bucket-name/object-name",
+			wantQueryKeys:   []string{"GoogleAccessId", "Expires", "Signature"},
+			forbidQueryKeys: []string{"X-Goog-Algorithm", "X-Goog-Signature"},
+		},
+		{
+			name:          "default_scheme_allows_virtual_hosted_style",
+			expiresOffset: time.Hour,
+			style:         VirtualHostedStyle(),
+			wantHost:      "bucket-name.storage.googleapis.com",
+			wantPath:      "/object-name",
+			wantQuery: map[string]string{
+				"X-Goog-Algorithm": "GOOG4-RSA-SHA256",
+			},
+			forbidQueryKeys: []string{"GoogleAccessId"},
+		},
+		{
+			name:          "default_scheme_allows_bucket_bound_hostname",
+			expiresOffset: time.Hour,
+			style:         BucketBoundHostname("cdn.example.com"),
+			wantHost:      "cdn.example.com",
+			wantPath:      "/object-name",
+			wantQuery: map[string]string{
+				"X-Goog-Algorithm": "GOOG4-RSA-SHA256",
+			},
+			forbidQueryKeys: []string{"GoogleAccessId"},
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			opts := &SignedURLOptions{
+				GoogleAccessID: "xxx@clientid",
+				PrivateKey:     pk,
+				Method:         "GET",
+				Expires:        now.Add(tc.expiresOffset),
+				Scheme:         tc.scheme,
+				Style:          tc.style,
+			}
+			got, err := SignedURL("bucket-name", "object-name", opts)
+			if tc.wantErr != "" {
+				if err == nil {
+					t.Fatalf("SignedURL(scheme=%v, expiresOffset=%v) err = nil, want substring %q", tc.scheme, tc.expiresOffset, tc.wantErr)
+				}
+				if !strings.Contains(err.Error(), tc.wantErr) {
+					t.Errorf("SignedURL(scheme=%v, expiresOffset=%v) err = %q, want substring %q", tc.scheme, tc.expiresOffset, err.Error(), tc.wantErr)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("SignedURL(scheme=%v, expiresOffset=%v) err = %v, want nil", tc.scheme, tc.expiresOffset, err)
+			}
+			u, err := url.Parse(got)
+			if err != nil {
+				t.Fatalf("url.Parse(%q) err = %v", got, err)
+			}
+			if u.Host != tc.wantHost {
+				t.Errorf("SignedURL host = %q, want %q (url=%q)", u.Host, tc.wantHost, got)
+			}
+			if u.Path != tc.wantPath {
+				t.Errorf("SignedURL path = %q, want %q (url=%q)", u.Path, tc.wantPath, got)
+			}
+			q := u.Query()
+			for k, wantVal := range tc.wantQuery {
+				if gotVal := q.Get(k); gotVal != wantVal {
+					t.Errorf("SignedURL query[%q] = %q, want %q (url=%q)", k, gotVal, wantVal, got)
+				}
+			}
+			for _, k := range tc.wantQueryKeys {
+				if !q.Has(k) {
+					t.Errorf("SignedURL missing query param %q (url=%q)", k, got)
+				}
+			}
+			for _, k := range tc.forbidQueryKeys {
+				if q.Has(k) {
+					t.Errorf("SignedURL has unexpected query param %q (url=%q)", k, got)
+				}
+			}
+		})
 	}
 }
 
@@ -930,24 +1112,40 @@ func TestObjectNames(t *testing.T) {
 	}
 	tests = append(tests, testT{fmt.Sprintf("foo %s bar", string(runes)), "foo%20%7F%C2%80%C2%81%C2%82%C2%83%C2%84%C2%85%C2%86%C2%87%C2%88%C2%89%C2%8A%C2%8B%C2%8C%C2%8D%C2%8E%C2%8F%C2%90%C2%91%C2%92%C2%93%C2%94%C2%95%C2%96%C2%97%C2%98%C2%99%C2%9A%C2%9B%C2%9C%C2%9D%C2%9E%C2%9F%20bar"})
 
-	opts := &SignedURLOptions{
-		GoogleAccessID: "xxx@clientid",
-		PrivateKey:     dummyKey("rsa"),
-		Method:         "GET",
-		MD5:            "ICy5YqxZB1uWSwcVLSNLcA==",
-		Expires:        time.Date(2002, time.October, 2, 10, 0, 0, 0, time.UTC),
-		ContentType:    "application/json",
-		Headers:        []string{"x-goog-header1", "x-goog-header2"},
+	expires := time.Now().Add(time.Hour)
+	pk := dummyKey("rsa")
+	schemes := []struct {
+		name   string
+		scheme SigningScheme
+	}{
+		{name: "default", scheme: SigningSchemeDefault},
+		{name: "v2", scheme: SigningSchemeV2},
 	}
 
-	for _, test := range tests {
-		g, err := SignedURL("bucket-name", test.name, opts)
-		if err != nil {
-			t.Errorf("SignedURL(%q) err=%v, want nil", test.name, err)
-		}
-		if w := "/bucket-name/" + test.want; !strings.Contains(g, w) {
-			t.Errorf("SignedURL(%q)=%q, want substring %q", test.name, g, w)
-		}
+	for _, sc := range schemes {
+		t.Run(sc.name, func(t *testing.T) {
+			t.Parallel()
+			for _, test := range tests {
+				opts := &SignedURLOptions{
+					GoogleAccessID: "xxx@clientid",
+					PrivateKey:     pk,
+					Method:         "GET",
+					MD5:            "ICy5YqxZB1uWSwcVLSNLcA==",
+					Expires:        expires,
+					ContentType:    "application/json",
+					Headers:        []string{"x-goog-header1", "x-goog-header2"},
+					Scheme:         sc.scheme,
+				}
+				g, err := SignedURL("bucket-name", test.name, opts)
+				if err != nil {
+					t.Errorf("SignedURL(%q, %q, scheme=%v) err = %v, want nil", "bucket-name", test.name, sc.scheme, err)
+					continue
+				}
+				if w := "/bucket-name/" + test.want; !strings.Contains(g, w) {
+					t.Errorf("SignedURL(%q, %q, scheme=%v) = %q, want substring %q", "bucket-name", test.name, sc.scheme, g, w)
+				}
+			}
+		})
 	}
 }
 
