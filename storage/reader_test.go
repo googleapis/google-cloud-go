@@ -20,6 +20,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"hash/crc32"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -243,7 +244,7 @@ func TestRangeReaderRetry(t *testing.T) {
 			b := 0
 			r.reader = &httpReader{
 				body: &test.bodies[0],
-				reopen: func(int64) (*http.Response, error) {
+				reopen: func(int64, error) (*http.Response, error) {
 					b++
 					return &http.Response{Body: &test.bodies[b]}, nil
 				},
@@ -300,6 +301,8 @@ type fakeReadCloser struct {
 
 	d      int // current position in data
 	c      int // current position in counts
+	reads  int // number of Read calls
+	closes int // number of Close calls
 	handle *ReadHandle
 }
 
@@ -311,10 +314,12 @@ func (f *fakeReadCloser) ReadHandle() ReadHandle {
 }
 
 func (f *fakeReadCloser) Close() error {
+	f.closes++
 	return nil
 }
 
 func (f *fakeReadCloser) Read(buf []byte) (int, error) {
+	f.reads++
 	i := f.c
 	n := 0
 	if i < len(f.counts) {
@@ -594,6 +599,194 @@ func multiReaderTest(ctx context.Context, t *testing.T, test func(*testing.T, *C
 			defer client.Close()
 
 			test(t, client)
+		})
+	}
+}
+
+func TestHTTPReaderMidStreamRetryCRC(t *testing.T) {
+	ctx := context.Background()
+	hc, close := newTestServer(handleRangeRead)
+	defer close()
+
+	originalData := []byte("0123456789")
+	wantCRC := crc32.Checksum(originalData, crc32cTable)
+
+	internalErr := http2Error("blah blah INTERNAL_ERROR")
+
+	multiReaderTest(ctx, t, func(t *testing.T, c *Client) {
+		obj := c.Bucket("b").Object("o")
+		r, err := obj.NewRangeReader(ctx, 0, -1)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer r.Close()
+
+		// Mock the HTTP reader to simulate a mid-stream retry.
+		// The first body yields 5 bytes and then returns a retryable error in the same call.
+		// The second body yields the remaining 5 bytes and EOF.
+		firstBody := fakeReadCloser{
+			data:   originalData,
+			counts: []int{5},
+			err:    internalErr,
+		}
+		secondBody := fakeReadCloser{
+			data:   originalData[5:],
+			counts: []int{5},
+			err:    io.EOF,
+		}
+
+		b := 0
+		if err := r.reader.Close(); err != nil {
+			t.Fatalf("initial r.reader.Close() = %v, want nil", err)
+		}
+		r.checkCRC = true
+		r.reader = &httpReader{
+			body:     &firstBody,
+			checkCRC: true,
+			wantCRC:  wantCRC,
+			reopen: func(seen int64, _ error) (*http.Response, error) {
+				if seen != 5 {
+					t.Errorf("expected seen offset 5, got %d", seen)
+				}
+				b++
+				return &http.Response{Body: &secondBody}, nil
+			},
+		}
+
+		// Read all data. Since the buffer size we pass to Read is larger than the data,
+		// the first read will attempt to read the entire data, retrieve 5 bytes and error,
+		// and then trigger reopen.
+		buf := make([]byte, 1024)
+		var gotb []byte
+		for {
+			n, err := r.Read(buf)
+			gotb = append(gotb, buf[:n]...)
+			if err == io.EOF {
+				break
+			}
+			if err != nil {
+				t.Fatalf("expected no read error, got: %v", err)
+			}
+		}
+
+		if got := string(gotb); got != string(originalData) {
+			t.Errorf("got data %q, want %q", got, originalData)
+		}
+		if b != 1 {
+			t.Errorf("reopen calls = %d, want 1", b)
+		}
+	}, option.WithHTTPClient(hc))
+}
+
+type roundTripFunc func(*http.Request) (*http.Response, error)
+
+func (f roundTripFunc) RoundTrip(req *http.Request) (*http.Response, error) {
+	return f(req)
+}
+
+type rangeReadStep struct {
+	status        int
+	contentLength int64
+	contentRange  string
+	body          string
+	err           error
+}
+
+// newRangeStepClient creates a test storage client backed by scripted HTTP
+// responses, recording each request's Range header and URL query.
+func newRangeStepClient(t *testing.T, steps []rangeReadStep, setHeaders func(idx int, h http.Header), opts ...option.ClientOption) (*Client, *[]string, *[]string) {
+	t.Helper()
+	var gotRanges, gotQueries []string
+	rt := roundTripFunc(func(req *http.Request) (*http.Response, error) {
+		idx := len(gotRanges)
+		gotRanges = append(gotRanges, req.Header.Get("Range"))
+		gotQueries = append(gotQueries, req.URL.RawQuery)
+		if idx >= len(steps) {
+			return nil, fmt.Errorf("unexpected HTTP request #%d (Range=%q)", idx+1, req.Header.Get("Range"))
+		}
+		s := steps[idx]
+		h := make(http.Header)
+		if setHeaders != nil {
+			setHeaders(idx, h)
+		}
+		if s.contentRange != "" {
+			h.Set("Content-Range", s.contentRange)
+		}
+		return &http.Response{
+			StatusCode:    s.status,
+			ContentLength: s.contentLength,
+			Header:        h,
+			Body:          &fakeReadCloser{data: []byte(s.body), counts: []int{len(s.body)}, err: s.err},
+		}, nil
+	})
+	clientOpts := append([]option.ClientOption{
+		option.WithHTTPClient(&http.Client{Transport: rt}),
+		option.WithoutAuthentication(),
+	}, opts...)
+	client, err := NewClient(t.Context(), clientOpts...)
+	if err != nil {
+		t.Fatalf("NewClient() err = %v, want nil", err)
+	}
+	t.Cleanup(func() { client.Close() })
+	return client, &gotRanges, &gotQueries
+}
+
+func TestRangeReaderCompressedReopen(t *testing.T) {
+	internalErr := http2Error("INTERNAL_ERROR")
+	tests := []struct {
+		name           string
+		readCompressed bool
+		steps          []rangeReadStep
+		wantData       string
+		wantRanges     []string
+	}{
+		{
+			name:           "read_compressed_206_partial_content_reopen",
+			readCompressed: true,
+			steps: []rangeReadStep{
+				{status: http.StatusPartialContent, contentLength: 6, contentRange: "bytes 2-7/10", body: readData[2:4], err: internalErr},
+				{status: http.StatusPartialContent, contentRange: "bytes 4-7/10", body: readData[4:8], err: io.EOF},
+			},
+			wantData:   readData[2:8],
+			wantRanges: []string{"bytes=2-7", "bytes=4-7"},
+		},
+		{
+			name:           "decompressive_transcoding_200_full_object_reopen_discards_seen_bytes",
+			readCompressed: false,
+			steps: []rangeReadStep{
+				{status: http.StatusOK, contentLength: -1, body: readData[:4], err: internalErr},
+				{status: http.StatusOK, contentLength: -1, body: readData, err: io.EOF},
+			},
+			wantData:   readData,
+			wantRanges: []string{"bytes=2-7", "bytes=6-7"},
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			client, gotRanges, _ := newRangeStepClient(t, tc.steps, func(_ int, h http.Header) {
+				h.Set("X-Goog-Stored-Content-Encoding", "gzip")
+				if tc.readCompressed {
+					h.Set("Content-Encoding", "gzip")
+				}
+			}, WithXMLReads())
+
+			r, err := client.Bucket("b").Object("o").ReadCompressed(tc.readCompressed).NewRangeReader(t.Context(), 2, 6)
+			if err != nil {
+				t.Fatalf("NewRangeReader(2, 6) err = %v, want nil", err)
+			}
+			defer r.Close()
+
+			gotBytes, err := io.ReadAll(r)
+			if err != nil {
+				t.Fatalf("io.ReadAll(r) err = %v, want nil", err)
+			}
+			if got := string(gotBytes); got != tc.wantData {
+				t.Errorf("io.ReadAll(r) = %q, want %q", got, tc.wantData)
+			}
+			if diff := cmp.Diff(tc.wantRanges, *gotRanges); diff != "" {
+				t.Errorf("Range headers mismatch (-want +got):\n%s", diff)
+			}
 		})
 	}
 }
