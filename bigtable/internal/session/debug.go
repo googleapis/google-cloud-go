@@ -81,6 +81,48 @@ type channelDebugProviderImpl struct {
 }
 
 func (p channelDebugProviderImpl) Snapshot() []btransport.ChannelPoolDebug {
+	if fb, ok := p.sc.channelPool.(*btransport.FallbackChannelPool); ok {
+		primary := unwrapBigtableChannelPool(fb.PrimaryPool())
+		fallback := unwrapBigtableChannelPool(fb.FallbackPool())
+		sessionsByCh := sessionsByChannelForPools(p.sc.PoolSnapshots())
+		if fallback == nil {
+			if primary == nil {
+				return nil
+			}
+			return []btransport.ChannelPoolDebug{{
+				Role:              "session",
+				Snapshot:          primary.ChannelPoolSnapshot(),
+				SessionsByChannel: sessionsByCh,
+			}}
+		}
+		var out []btransport.ChannelPoolDebug
+		if fb.UsingFallback() {
+			out = append(out, btransport.ChannelPoolDebug{
+				Role:              "session (fallback, active)",
+				Snapshot:          fallback.ChannelPoolSnapshot(),
+				SessionsByChannel: sessionsByCh,
+			})
+			if primary != nil {
+				out = append(out, btransport.ChannelPoolDebug{
+					Role:     "session (primary, inactive)",
+					Snapshot: primary.ChannelPoolSnapshot(),
+				})
+			}
+		} else {
+			if primary != nil {
+				out = append(out, btransport.ChannelPoolDebug{
+					Role:              "session (primary, active)",
+					Snapshot:          primary.ChannelPoolSnapshot(),
+					SessionsByChannel: sessionsByCh,
+				})
+			}
+			out = append(out, btransport.ChannelPoolDebug{
+				Role:     "session (fallback, inactive)",
+				Snapshot: fallback.ChannelPoolSnapshot(),
+			})
+		}
+		return out
+	}
 	pool := p.sc.ChannelPool()
 	if pool == nil {
 		return nil
