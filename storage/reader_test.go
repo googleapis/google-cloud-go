@@ -250,7 +250,7 @@ func TestRangeReaderRetry(t *testing.T) {
 			b := 0
 			r.reader = &httpReader{
 				body: &test.bodies[0],
-				reopen: func(int64) (*http.Response, error) {
+				reopen: func(int64, error) (*http.Response, error) {
 					b++
 					return &http.Response{Body: &test.bodies[b]}, nil
 				},
@@ -307,6 +307,8 @@ type fakeReadCloser struct {
 
 	d      int // current position in data
 	c      int // current position in counts
+	reads  int // number of Read calls
+	closes int // number of Close calls
 	handle *ReadHandle
 }
 
@@ -318,10 +320,12 @@ func (f *fakeReadCloser) ReadHandle() ReadHandle {
 }
 
 func (f *fakeReadCloser) Close() error {
+	f.closes++
 	return nil
 }
 
 func (f *fakeReadCloser) Read(buf []byte) (int, error) {
+	f.reads++
 	i := f.c
 	n := 0
 	if i < len(f.counts) {
@@ -827,7 +831,7 @@ func TestHTTPReaderMidStreamRetryCRC(t *testing.T) {
 			body:     &firstBody,
 			checkCRC: true,
 			wantCRC:  wantCRC,
-			reopen: func(seen int64) (*http.Response, error) {
+			reopen: func(seen int64, _ error) (*http.Response, error) {
 				if seen != 5 {
 					t.Errorf("expected seen offset 5, got %d", seen)
 				}
@@ -1005,26 +1009,66 @@ func (f roundTripFunc) RoundTrip(req *http.Request) (*http.Response, error) {
 	return f(req)
 }
 
+type rangeReadStep struct {
+	status        int
+	contentLength int64
+	contentRange  string
+	body          string
+	err           error
+}
+
+// newRangeStepClient creates a test storage client backed by scripted HTTP
+// responses, recording each request's Range header and URL query.
+func newRangeStepClient(t *testing.T, steps []rangeReadStep, setHeaders func(idx int, h http.Header), opts ...option.ClientOption) (*Client, *[]string, *[]string) {
+	t.Helper()
+	var gotRanges, gotQueries []string
+	rt := roundTripFunc(func(req *http.Request) (*http.Response, error) {
+		idx := len(gotRanges)
+		gotRanges = append(gotRanges, req.Header.Get("Range"))
+		gotQueries = append(gotQueries, req.URL.RawQuery)
+		if idx >= len(steps) {
+			return nil, fmt.Errorf("unexpected HTTP request #%d (Range=%q)", idx+1, req.Header.Get("Range"))
+		}
+		s := steps[idx]
+		h := make(http.Header)
+		if setHeaders != nil {
+			setHeaders(idx, h)
+		}
+		if s.contentRange != "" {
+			h.Set("Content-Range", s.contentRange)
+		}
+		return &http.Response{
+			StatusCode:    s.status,
+			ContentLength: s.contentLength,
+			Header:        h,
+			Body:          &fakeReadCloser{data: []byte(s.body), counts: []int{len(s.body)}, err: s.err},
+		}, nil
+	})
+	clientOpts := append([]option.ClientOption{
+		option.WithHTTPClient(&http.Client{Transport: rt, CheckRedirect: TestCheckRedirectFn}),
+		option.WithoutAuthentication(),
+	}, opts...)
+	client, err := NewClient(t.Context(), clientOpts...)
+	if err != nil {
+		t.Fatalf("NewClient() err = %v, want nil", err)
+	}
+	t.Cleanup(func() { client.Close() })
+	return client, &gotRanges, &gotQueries
+}
+
 func TestRangeReaderCompressedReopen(t *testing.T) {
 	internalErr := http2Error("INTERNAL_ERROR")
-	type step struct {
-		status        int
-		contentLength int64
-		contentRange  string
-		body          string
-		err           error
-	}
 	tests := []struct {
 		name           string
 		readCompressed bool
-		steps          []step
+		steps          []rangeReadStep
 		wantData       string
 		wantRanges     []string
 	}{
 		{
 			name:           "ReadCompressed 206 partial content reopen",
 			readCompressed: true,
-			steps: []step{
+			steps: []rangeReadStep{
 				{status: http.StatusPartialContent, contentLength: 6, contentRange: "bytes 2-7/10", body: readData[2:4], err: internalErr},
 				{status: http.StatusPartialContent, contentRange: "bytes 4-7/10", body: readData[4:8], err: io.EOF},
 			},
@@ -1034,7 +1078,7 @@ func TestRangeReaderCompressedReopen(t *testing.T) {
 		{
 			name:           "Decompressive transcoding 200 full-object reopen discards seen bytes",
 			readCompressed: false,
-			steps: []step{
+			steps: []rangeReadStep{
 				{status: http.StatusOK, contentLength: -1, body: readData[:4], err: internalErr},
 				{status: http.StatusOK, contentLength: -1, body: readData, err: io.EOF},
 			},
@@ -1045,39 +1089,14 @@ func TestRangeReaderCompressedReopen(t *testing.T) {
 
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			ctx := t.Context()
-			var callIdx int
-			var gotRanges []string
-			rt := roundTripFunc(func(req *http.Request) (*http.Response, error) {
-				gotRanges = append(gotRanges, req.Header.Get("Range"))
-				if callIdx >= len(tc.steps) {
-					return nil, fmt.Errorf("unexpected HTTP request #%d (Range=%q)", callIdx+1, req.Header.Get("Range"))
-				}
-				s := tc.steps[callIdx]
-				callIdx++
-				h := make(http.Header)
+			client, gotRanges, _ := newRangeStepClient(t, tc.steps, func(_ int, h http.Header) {
 				h.Set("X-Goog-Stored-Content-Encoding", "gzip")
 				if tc.readCompressed {
 					h.Set("Content-Encoding", "gzip")
 				}
-				if s.contentRange != "" {
-					h.Set("Content-Range", s.contentRange)
-				}
-				return &http.Response{
-					StatusCode:    s.status,
-					ContentLength: s.contentLength,
-					Header:        h,
-					Body:          &fakeReadCloser{data: []byte(s.body), counts: []int{len(s.body)}, err: s.err},
-				}, nil
-			})
+			}, WithXMLReads())
 
-			client, err := NewClient(ctx, option.WithHTTPClient(&http.Client{Transport: rt, CheckRedirect: TestCheckRedirectFn}), option.WithoutAuthentication(), WithXMLReads())
-			if err != nil {
-				t.Fatalf("NewClient() err = %v, want nil", err)
-			}
-			defer client.Close()
-
-			r, err := client.Bucket("b").Object("o").ReadCompressed(tc.readCompressed).NewRangeReader(ctx, 2, 6)
+			r, err := client.Bucket("b").Object("o").ReadCompressed(tc.readCompressed).NewRangeReader(t.Context(), 2, 6)
 			if err != nil {
 				t.Fatalf("NewRangeReader(2, 6) err = %v, want nil", err)
 			}
@@ -1090,7 +1109,7 @@ func TestRangeReaderCompressedReopen(t *testing.T) {
 			if got := string(gotBytes); got != tc.wantData {
 				t.Errorf("io.ReadAll(r) = %q, want %q", got, tc.wantData)
 			}
-			if diff := cmp.Diff(tc.wantRanges, gotRanges); diff != "" {
+			if diff := cmp.Diff(tc.wantRanges, *gotRanges); diff != "" {
 				t.Errorf("Range headers mismatch (-want +got):\n%s", diff)
 			}
 		})
