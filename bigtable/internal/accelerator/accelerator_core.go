@@ -152,9 +152,11 @@ var newSessionClient = func(
 	return session.NewClient(ctx, project, instance, appProfile, clientName, metricsProvider, featureFlags, exporterOpts, opts...)
 }
 
-// clientKey identifies a distinct (instance, appProfile) session.Client within
-// a project-scoped Channel.
+// clientKey identifies a distinct (project, instance, appProfile)
+// session.Client within a Channel. project is part of the key because instance
+// IDs are only unique within a project.
 type clientKey struct {
+	project    string
 	instance   string
 	appProfile string
 }
@@ -165,13 +167,15 @@ type clientLoadState struct {
 }
 
 // Channel is an in-process grpc.ClientConnInterface backed by
-// internal/session. It is scoped to a GCP project (and optionally a pinned
-// instance/appProfile). When instance is omitted at construction, Channel
-// lazily creates and caches one session.Client per (instance, appProfile)
-// observed in incoming RPC requests.
+// internal/session. It is optionally scoped to a GCP project, and within it to
+// a pinned instance/appProfile. When project or instance is omitted at
+// construction, Channel takes them from each incoming RPC's resource name and
+// lazily creates and caches one session.Client per (project, instance,
+// appProfile) observed.
 //
 // scopePrefix is "projects/<project>/instances/<instance>/" when instance is
-// pinned, or "projects/<project>/instances/" when project-scoped, precomputed
+// pinned, "projects/<project>/instances/" when project-scoped, or "" when no
+// project is pinned, precomputed
 // once at construction. The dispatch path validates that an incoming V2
 // resource name targets this daemon's scope against it, then strips it to the
 // instance ID and leaf ID(s) session.Client expects (see resourcename.go).
@@ -201,11 +205,12 @@ type Channel struct {
 	closeWG       sync.WaitGroup
 }
 
-// NewChannel constructs a Channel scoped to project (and optionally instance
-// and appProfile when non-empty). When instance is provided at construction,
-// the underlying session.Client is dialed eagerly; when instance is empty,
-// session.Client instances are dialed lazily per (instance, appProfile) on
-// incoming RPCs and closed via Close (below).
+// NewChannel constructs a Channel scoped to project, instance, and appProfile,
+// each optional. When instance is provided at construction, the underlying
+// session.Client is dialed eagerly; when instance is empty, session.Client
+// instances are dialed lazily per (project, instance, appProfile) on incoming
+// RPCs and closed via Close (below). An empty project accepts any project and
+// requires an empty instance.
 //
 // clientName is stamped as the client_name attribute on exported client-side
 // metrics. The daemon passes its composed user agent here (see ComposeUserAgent),
@@ -217,6 +222,9 @@ func NewChannel(
 	project, instance, appProfile, clientName string,
 	opts ...option.ClientOption,
 ) (*Channel, error) {
+	if err := validateScope(project, instance); err != nil {
+		return nil, err
+	}
 	if ud := metrics.ResolvedUniverseDomain(opts...); ud != metrics.DefaultUniverseDomain {
 		return nil, fmt.Errorf("accelerator: not supported for non-default universe domain %q", ud)
 	}
@@ -262,7 +270,7 @@ func NewChannel(
 			ch.sessionTables.Close()
 			return nil, err
 		}
-		key := clientKey{instance: instance, appProfile: appProfile}
+		key := clientKey{project: project, instance: instance, appProfile: appProfile}
 		d := btransport.NewDiverter()
 		sc.AddSessionDiversionListener(d.ApplySessionClientConfiguration)
 		ch.clients[key] = sc
@@ -271,16 +279,17 @@ func NewChannel(
 	return ch, nil
 }
 
-// getOrCreateSessionClient returns the session.Client for (instanceID, appProfile),
-// dialing and caching a new one if needed using per-key single-flight
-// coordination so warm clients return immediately without waiting on cold dials.
-func (c *Channel) getOrCreateSessionClient(ctx context.Context, instanceID, appProfile string) (session.Client, error) {
-	sc, _, err := c.getOrCreateSessionClientAndDiverter(ctx, instanceID, appProfile)
+// getOrCreateSessionClient returns the session.Client for (project, instanceID,
+// appProfile), dialing and caching a new one if needed using per-key
+// single-flight coordination so warm clients return immediately without waiting
+// on cold dials.
+func (c *Channel) getOrCreateSessionClient(ctx context.Context, project, instanceID, appProfile string) (session.Client, error) {
+	sc, _, err := c.getOrCreateSessionClientAndDiverter(ctx, project, instanceID, appProfile)
 	return sc, err
 }
 
-func (c *Channel) getOrCreateSessionClientAndDiverter(ctx context.Context, instanceID, appProfile string) (session.Client, *btransport.Diverter, error) {
-	key := clientKey{instance: instanceID, appProfile: appProfile}
+func (c *Channel) getOrCreateSessionClientAndDiverter(ctx context.Context, project, instanceID, appProfile string) (session.Client, *btransport.Diverter, error) {
+	key := clientKey{project: project, instance: instanceID, appProfile: appProfile}
 	c.mu.RLock()
 	if c.closed {
 		c.mu.RUnlock()
@@ -348,7 +357,7 @@ func (c *Channel) getOrCreateSessionClientAndDiverter(ctx context.Context, insta
 			if ctx == nil {
 				ctx = context.Background()
 			}
-			sc, err = newSessionClient(ctx, c.project, instanceID, appProfile, c.clientName, c.opts...)
+			sc, err = newSessionClient(ctx, project, instanceID, appProfile, c.clientName, c.opts...)
 			if err != nil {
 				return
 			}
@@ -391,7 +400,7 @@ func (c *Channel) getOrCreateSessionClientAndDiverter(ctx context.Context, insta
 	}
 }
 
-// useSessionForMethod reports whether the next RPC for (instanceID, reqAppProfile, methodScope)
+// useSessionForMethod reports whether the next RPC for (project, instanceID, reqAppProfile, methodScope)
 // should be routed to the session data path according to its server-driven
 // per-scope SessionLoad ratio. Returns (true, nil) when c is nil or instanceID
 // is empty (letting downstream resource validation surface any malformed name
@@ -399,7 +408,7 @@ func (c *Channel) getOrCreateSessionClientAndDiverter(ctx context.Context, insta
 // directly so FallbackChannel does not fall through to a cold classic dial.
 // Other diverter/dial errors record a debug tag and return (false, nil) so
 // FallbackChannel routes the traffic to classic.
-func (c *Channel) useSessionForMethod(ctx context.Context, instanceID, reqAppProfile, methodScope string) (bool, error) {
+func (c *Channel) useSessionForMethod(ctx context.Context, project, instanceID, reqAppProfile, methodScope string) (bool, error) {
 	if c == nil || instanceID == "" {
 		return true, nil
 	}
@@ -408,11 +417,11 @@ func (c *Channel) useSessionForMethod(ctx context.Context, instanceID, reqAppPro
 		btransport.RecordDebugTag(btransport.TagAcceleratorSessionDiverterError)
 		return false, nil
 	}
-	key := clientKey{instance: instanceID, appProfile: appProfile}
+	key := clientKey{project: project, instance: instanceID, appProfile: appProfile}
 	if c.isClientClosed(key) {
 		return false, nil
 	}
-	_, d, err := c.getOrCreateSessionClientAndDiverter(ctx, instanceID, appProfile)
+	_, d, err := c.getOrCreateSessionClientAndDiverter(ctx, project, instanceID, appProfile)
 	if err != nil {
 		if ctx.Err() != nil || c.isClosed() {
 			return false, err
@@ -452,16 +461,17 @@ func (c *Channel) isClientClosed(key clientKey) bool {
 	return closed
 }
 
-// closeClient permanently disables session routing for (instanceID, appProfile)
-// on this Channel, evicts its cached TableHandles, and closes its cached
-// session.Client without affecting other app profiles on the same instance.
+// closeClient permanently disables session routing for (project, instanceID,
+// appProfile) on this Channel, evicts its cached TableHandles, and closes its
+// cached session.Client without affecting other app profiles on the same
+// instance.
 // Concurrent single-flight dials for the same key close their freshly-dialed
 // client before returning.
-func (c *Channel) closeClient(instanceID, appProfile string) {
+func (c *Channel) closeClient(project, instanceID, appProfile string) {
 	if c == nil || instanceID == "" {
 		return
 	}
-	key := clientKey{instance: instanceID, appProfile: appProfile}
+	key := clientKey{project: project, instance: instanceID, appProfile: appProfile}
 	c.mu.Lock()
 	if c.closed || c.isClientClosedLocked(key) {
 		c.mu.Unlock()
@@ -478,8 +488,8 @@ func (c *Channel) closeClient(instanceID, appProfile string) {
 	c.mu.Unlock()
 
 	var detached []*session.TableHandle
-	if c.sessionTables != nil && c.project != "" {
-		prefix := "projects/" + c.project + "/instances/" + instanceID + "/"
+	if c.sessionTables != nil {
+		prefix := "projects/" + project + "/instances/" + instanceID + "/"
 		detached = c.sessionTables.DetachMatching(func(k string) bool {
 			if !strings.HasPrefix(k, prefix) {
 				return false
@@ -552,15 +562,14 @@ func (c *Channel) resolveAppProfile(reqAppProfile string) (string, error) {
 }
 
 // validateResource validates the resource name, project/instance scope, leaf
-// format, and app profile, returning the resolved (instanceID, appProfile).
-// Called by FallbackChannel before useSessionForMethod so invalid or
-// out-of-scope requests fail fast without dialing a session.Client pool.
-func (c *Channel) validateResource(res adapters.Resource) (string, string, error) {
-	appProfile, err := c.resolveAppProfile(res.AppProfile)
+// format, and app profile, returning the resolved (project, instanceID,
+// appProfile). Called by FallbackChannel before useSessionForMethod so invalid
+// or out-of-scope requests fail fast without dialing a session.Client pool.
+func (c *Channel) validateResource(res adapters.Resource) (project, instanceID, appProfile string, err error) {
+	appProfile, err = c.resolveAppProfile(res.AppProfile)
 	if err != nil {
-		return "", "", err
+		return "", "", "", err
 	}
-	var instanceID string
 	switch res.Kind {
 	case adapters.ResourceTable:
 		instanceID, _, err = c.parseTableName(res.Name)
@@ -569,19 +578,23 @@ func (c *Channel) validateResource(res adapters.Resource) (string, string, error
 	case adapters.ResourceMaterializedView:
 		instanceID, _, err = c.parseMaterializedViewName(res.Name)
 	default:
-		return "", "", status.Errorf(codes.Internal, "accelerator: unknown resource kind %v", res.Kind)
+		return "", "", "", status.Errorf(codes.Internal, "accelerator: unknown resource kind %v", res.Kind)
 	}
 	if err != nil {
-		return "", "", err
+		return "", "", "", err
 	}
-	return instanceID, appProfile, nil
+	// The parse above validated the name, so its project segment is the pinned
+	// project or, when none is pinned, the project this RPC targets.
+	project, _, _, _ = splitResourceName(res.Name)
+	return project, instanceID, appProfile, nil
 }
 
 // openHandle resolves an extracted resource to a per-resource, cached
 // session.TableAPI based on its kind. The adapter already determined the kind
 // from the populated V2 name field; here the full name is validated against
-// this daemon's scope and reduced to the instance ID and leaf ID(s)
-// session.Client expects, which re-prefixes them with its own project/instance.
+// this daemon's scope and reduced to the project, instance ID and leaf ID(s)
+// session.Client expects, which re-prefixes the leaves with its own
+// project/instance.
 // A name targeting a different project (or a different instance when pinned) is
 // rejected rather than silently served from this daemon's scope.
 //
@@ -628,7 +641,9 @@ func (c *Channel) openHandle(ctx context.Context, res adapters.Resource) (sessio
 		return nil, status.Errorf(codes.Internal, "accelerator: unknown resource kind %v", res.Kind)
 	}
 
-	sc, err := c.getOrCreateSessionClient(ctx, instanceID, appProfile)
+	// Validated above: the pinned project, or the one this RPC names.
+	project, _, _, _ := splitResourceName(res.Name)
+	sc, err := c.getOrCreateSessionClient(ctx, project, instanceID, appProfile)
 	if err != nil {
 		return nil, err
 	}
@@ -641,7 +656,7 @@ func (c *Channel) openHandle(ctx context.Context, res adapters.Resource) (sessio
 	if appProfile != "" {
 		cacheKey = res.Name + "\x00" + appProfile
 	}
-	key := clientKey{instance: instanceID, appProfile: appProfile}
+	key := clientKey{project: project, instance: instanceID, appProfile: appProfile}
 	tbl := c.sessionTables.GetOrOpen(cacheKey, func() session.TableAPI {
 		if c.isClientClosed(key) {
 			return nil

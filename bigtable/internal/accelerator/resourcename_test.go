@@ -152,3 +152,64 @@ func TestParseMaterializedViewName(t *testing.T) {
 		})
 	}
 }
+
+// With no pinned project, any well-formed project is in scope.
+func TestParseResourceNames_NoPinnedProject(t *testing.T) {
+	ch := &Channel{scopePrefix: scopePrefixFor("", "")}
+	cases := []struct {
+		name     string
+		in       string
+		wantInst string
+		wantLeaf string
+		wantCode codes.Code
+	}{
+		{"project-1", "projects/p1/instances/i/tables/t", "i", "t", codes.OK},
+		{"project-2", "projects/p2/instances/i/tables/t", "i", "t", codes.OK},
+		{"empty-project", "projects//instances/i/tables/t", "", "", codes.InvalidArgument},
+		{"multi-segment-project", "projects/a/b/instances/i/tables/t", "", "", codes.InvalidArgument},
+		{"empty-instance", "projects/p1/instances//tables/t", "", "", codes.InvalidArgument},
+		{"missing-leaf", "projects/p1/instances/i", "", "", codes.InvalidArgument},
+		{"not-a-table", "projects/p1/instances/i/materializedViews/mv", "", "", codes.InvalidArgument},
+		{"bare-leaf", "t", "", "", codes.InvalidArgument},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			gotInst, got, err := ch.parseTableName(tc.in)
+			if status.Code(err) != tc.wantCode {
+				t.Fatalf("parseTableName(%q) code = %v; want %v (err=%v)", tc.in, status.Code(err), tc.wantCode, err)
+			}
+			if gotInst != tc.wantInst || got != tc.wantLeaf {
+				t.Errorf("parseTableName(%q) = (%q, %q); want (%q, %q)", tc.in, gotInst, got, tc.wantInst, tc.wantLeaf)
+			}
+		})
+	}
+
+	if inst, tbl, view, err := ch.parseAuthorizedViewName("projects/p2/instances/i/tables/t/authorizedViews/v"); err != nil || inst != "i" || tbl != "t" || view != "v" {
+		t.Errorf("parseAuthorizedViewName = (%q, %q, %q, %v); want (i, t, v, nil)", inst, tbl, view, err)
+	}
+	if inst, view, err := ch.parseMaterializedViewName("projects/p2/instances/i/materializedViews/mv"); err != nil || inst != "i" || view != "mv" {
+		t.Errorf("parseMaterializedViewName = (%q, %q, %v); want (i, mv, nil)", inst, view, err)
+	}
+}
+
+func TestSplitResourceName(t *testing.T) {
+	cases := []struct {
+		in                           string
+		wantProject, wantInst, wantR string
+		wantOK                       bool
+	}{
+		{"projects/p/instances/i/tables/t", "p", "i", "tables/t", true},
+		{"projects/p/instances/i/tables/t/authorizedViews/v", "p", "i", "tables/t/authorizedViews/v", true},
+		{"projects/p/instances/i", "", "", "", false},
+		{"projects//instances/i/tables/t", "", "", "", false},
+		{"projects/a/b/instances/i/tables/t", "", "", "", false},
+		{"instances/i/tables/t", "", "", "", false},
+	}
+	for _, tc := range cases {
+		project, inst, rest, ok := splitResourceName(tc.in)
+		if project != tc.wantProject || inst != tc.wantInst || rest != tc.wantR || ok != tc.wantOK {
+			t.Errorf("splitResourceName(%q) = (%q, %q, %q, %v); want (%q, %q, %q, %v)",
+				tc.in, project, inst, rest, ok, tc.wantProject, tc.wantInst, tc.wantR, tc.wantOK)
+		}
+	}
+}

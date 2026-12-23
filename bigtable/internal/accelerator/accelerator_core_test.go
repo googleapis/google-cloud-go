@@ -1023,7 +1023,7 @@ func TestChannel_SingleFlightAndMultiClientClose(t *testing.T) {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			_, err := channel.getOrCreateSessionClient(context.Background(), "inst-1", "prof-1")
+			_, err := channel.getOrCreateSessionClient(context.Background(), "p", "inst-1", "prof-1")
 			if err != nil {
 				t.Errorf("getOrCreateSessionClient: %v", err)
 			}
@@ -1035,7 +1035,7 @@ func TestChannel_SingleFlightAndMultiClientClose(t *testing.T) {
 		t.Fatalf("newSessionClient calls for (inst-1, prof-1) = %d; want 1", got)
 	}
 
-	if _, err := channel.getOrCreateSessionClient(context.Background(), "inst-2", ""); err != nil {
+	if _, err := channel.getOrCreateSessionClient(context.Background(), "p", "inst-2", ""); err != nil {
 		t.Fatalf("getOrCreateSessionClient(inst-2): %v", err)
 	}
 
@@ -1206,14 +1206,14 @@ func TestChannel_SingleFlightWaiterRespectsContextCancelAndClose(t *testing.T) {
 	// Start a blocked cold-dial.
 	go func() {
 		defer close(dialDone)
-		_, _ = ch.getOrCreateSessionClient(context.Background(), "inst-1", "")
+		_, _ = ch.getOrCreateSessionClient(context.Background(), "p", "inst-1", "")
 	}()
 	<-dialStarted
 
 	// Waiter with cancelled context must return immediately with Canceled.
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
-	_, err = ch.getOrCreateSessionClient(ctx, "inst-1", "")
+	_, err = ch.getOrCreateSessionClient(ctx, "p", "inst-1", "")
 	if status.Code(err) != codes.Canceled {
 		t.Fatalf("waiter with cancelled ctx: code = %v, want Canceled (err=%v)", status.Code(err), err)
 	}
@@ -1221,7 +1221,7 @@ func TestChannel_SingleFlightWaiterRespectsContextCancelAndClose(t *testing.T) {
 	// Waiter blocked on ls.ready must unblock immediately when Channel.Close() is called.
 	closeErrCh := make(chan error, 1)
 	go func() {
-		_, err := ch.getOrCreateSessionClient(context.Background(), "inst-1", "")
+		_, err := ch.getOrCreateSessionClient(context.Background(), "p", "inst-1", "")
 		closeErrCh <- err
 	}()
 	// Give the waiter goroutine a moment to enter the select.
@@ -1266,20 +1266,20 @@ func TestClassicFallback_SingleFlightWaiterRespectsContextCancelAndClose(t *test
 
 	go func() {
 		defer close(dialDone)
-		_, _ = cf.getOrCreateClient(context.Background(), "inst-1", "")
+		_, _ = cf.getOrCreateClient(context.Background(), "p", "inst-1", "")
 	}()
 	<-dialStarted
 
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
-	_, err = cf.getOrCreateClient(ctx, "inst-1", "")
+	_, err = cf.getOrCreateClient(ctx, "p", "inst-1", "")
 	if status.Code(err) != codes.Canceled {
 		t.Fatalf("classic waiter with cancelled ctx: code = %v, want Canceled (err=%v)", status.Code(err), err)
 	}
 
 	closeErrCh := make(chan error, 1)
 	go func() {
-		_, err := cf.getOrCreateClient(context.Background(), "inst-1", "")
+		_, err := cf.getOrCreateClient(context.Background(), "p", "inst-1", "")
 		closeErrCh <- err
 	}()
 	time.Sleep(10 * time.Millisecond)
@@ -1291,5 +1291,67 @@ func TestClassicFallback_SingleFlightWaiterRespectsContextCancelAndClose(t *test
 		}
 	case <-time.After(2 * time.Second):
 		t.Fatal("classic waiter remained blocked after classicFallback.Close()")
+	}
+}
+
+// With no pinned project, the same instance ID in two projects gets two
+// session clients, each dialed for the project its RPC named.
+func TestUnpinnedProjectChannel_RoutesSameInstancePerProject(t *testing.T) {
+	orig := newSessionClient
+	clients := make(map[clientKey]*mockSessionClient)
+	newSessionClient = func(
+		_ context.Context,
+		project, instance, appProfile, _ string,
+		_ ...option.ClientOption,
+	) (session.Client, error) {
+		sc := &mockSessionClient{table: &mockSessionTableAPI{}}
+		clients[clientKey{project: project, instance: instance, appProfile: appProfile}] = sc
+		return sc, nil
+	}
+	t.Cleanup(func() { newSessionClient = orig })
+
+	channel, err := NewChannel(context.Background(), "", "", "", "")
+	if err != nil {
+		t.Fatalf("NewChannel: %v", err)
+	}
+	t.Cleanup(func() { _ = channel.Close() })
+
+	for _, name := range []string{
+		"projects/p1/instances/i/tables/t",
+		"projects/p2/instances/i/tables/t",
+		"projects/p1/instances/i/tables/t", // reuses the p1 client and handle
+	} {
+		if err := channel.Invoke(context.Background(),
+			v2pb.Bigtable_MutateRow_FullMethodName,
+			&v2pb.MutateRowRequest{TableName: name, RowKey: []byte("k")},
+			&v2pb.MutateRowResponse{}); err != nil {
+			t.Fatalf("MutateRow(%s): %v", name, err)
+		}
+	}
+
+	if len(clients) != 2 {
+		t.Fatalf("got %d session clients; want 2 (one per project)", len(clients))
+	}
+	for _, project := range []string{"p1", "p2"} {
+		if sc := clients[clientKey{project: project, instance: "i"}]; sc == nil || sc.newTableCalled != 1 || sc.lastTableName != "t" {
+			t.Errorf("client(%s, i): %+v", project, sc)
+		}
+	}
+}
+
+func TestNewChannel_InstanceRequiresProject(t *testing.T) {
+	orig := newSessionClient
+	newSessionClient = func(_ context.Context, _, _, _, _ string, _ ...option.ClientOption) (session.Client, error) {
+		t.Error("newSessionClient called for an invalid scope")
+		return &mockSessionClient{table: &mockSessionTableAPI{}}, nil
+	}
+	t.Cleanup(func() { newSessionClient = orig })
+
+	if ch, err := NewChannel(context.Background(), "", "i", "", ""); err == nil {
+		_ = ch.Close()
+		t.Error("NewChannel(project=\"\", instance=\"i\") succeeded; want error")
+	}
+	if _, err := newClassicFallback(context.Background(), "", "i", ""); err == nil {
+		t.Error("newClassicFallback(project=\"\", instance=\"i\") succeeded; want error")
 	}
 }

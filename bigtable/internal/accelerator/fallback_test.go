@@ -514,3 +514,50 @@ func TestClassicFallback_PinnedAppProfileEnforcement(t *testing.T) {
 		t.Errorf("MutateRow with mismatched app profile: got %v, want InvalidArgument", err)
 	}
 }
+
+// With no pinned project, the same instance ID in two projects gets two classic
+// clients, each dialed for the project its RPC named.
+func TestClassicFallback_NoPinnedProjectDialsPerProject(t *testing.T) {
+	orig := newClassicClient
+	var (
+		mu      sync.Mutex
+		clients = make(map[clientKey]*mockClassicClient)
+	)
+	newClassicClient = func(
+		_ context.Context,
+		project, instance string,
+		cfg bigtable.ClientConfig,
+		_ ...option.ClientOption,
+	) (classicClient, error) {
+		mu.Lock()
+		defer mu.Unlock()
+		mc := &mockClassicClient{table: &mockTableAPI{}}
+		clients[clientKey{project: project, instance: instance, appProfile: cfg.AppProfile}] = mc
+		return mc, nil
+	}
+	t.Cleanup(func() { newClassicClient = orig })
+
+	cf, err := newClassicFallback(context.Background(), "", "", "")
+	if err != nil {
+		t.Fatalf("newClassicFallback: %v", err)
+	}
+	t.Cleanup(func() { _ = cf.Close() })
+
+	for _, project := range []string{"p1", "p2", "p1"} {
+		if err := cf.MutateRow(context.Background(), adapters.Resource{
+			Kind: adapters.ResourceTable,
+			Name: "projects/" + project + "/instances/i/tables/t",
+		}, &v2pb.MutateRowRequest{RowKey: []byte("k")}); err != nil {
+			t.Fatalf("MutateRow(%s): %v", project, err)
+		}
+	}
+
+	if len(clients) != 2 {
+		t.Fatalf("got %d classic clients; want 2 (one per project)", len(clients))
+	}
+	for _, project := range []string{"p1", "p2"} {
+		if clients[clientKey{project: project, instance: "i"}] == nil {
+			t.Errorf("no classic client dialed for (%s, i)", project)
+		}
+	}
+}

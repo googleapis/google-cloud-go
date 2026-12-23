@@ -61,7 +61,7 @@ type classicFallback struct {
 	instance    string
 	appProfile  string
 	opts        []option.ClientOption
-	scopePrefix string // "projects/<project>/instances/<instance>/" or "projects/<project>/instances/"
+	scopePrefix string // "projects/<project>/instances/[<instance>/]", or "" when no project is pinned
 
 	mu       sync.RWMutex
 	clients  map[clientKey]classicClient
@@ -71,11 +71,14 @@ type classicFallback struct {
 	closedCh chan struct{}
 }
 
-// newClassicFallback constructs a classicFallback scoped to project (and
-// optionally instance and appProfile). DisableSession is set so the underlying
-// client(s) never spin up session infrastructure — this is a pure classic-path
-// fallback.
+// newClassicFallback constructs a classicFallback scoped to project, instance,
+// and appProfile, each optional (see NewChannel). DisableSession is set so the
+// underlying client(s) never spin up session infrastructure — this is a pure
+// classic-path fallback.
 func newClassicFallback(ctx context.Context, project, instance, appProfile string, opts ...option.ClientOption) (*classicFallback, error) {
+	if err := validateScope(project, instance); err != nil {
+		return nil, err
+	}
 	cf := &classicFallback{
 		ctx:         ctx,
 		project:     project,
@@ -96,13 +99,13 @@ func newClassicFallback(ctx context.Context, project, instance, appProfile strin
 		if err != nil {
 			return nil, err
 		}
-		cf.clients[clientKey{instance: instance, appProfile: appProfile}] = c
+		cf.clients[clientKey{project: project, instance: instance, appProfile: appProfile}] = c
 	}
 	return cf, nil
 }
 
-func (f *classicFallback) getOrCreateClient(ctx context.Context, instanceID, appProfile string) (classicClient, error) {
-	key := clientKey{instance: instanceID, appProfile: appProfile}
+func (f *classicFallback) getOrCreateClient(ctx context.Context, project, instanceID, appProfile string) (classicClient, error) {
+	key := clientKey{project: project, instance: instanceID, appProfile: appProfile}
 	f.mu.RLock()
 	if f.closed {
 		f.mu.RUnlock()
@@ -159,7 +162,7 @@ func (f *classicFallback) getOrCreateClient(ctx context.Context, instanceID, app
 			if ctx == nil {
 				ctx = context.Background()
 			}
-			c, err = newClassicClient(ctx, f.project, instanceID, bigtable.ClientConfig{
+			c, err = newClassicClient(ctx, project, instanceID, bigtable.ClientConfig{
 				AppProfile:     appProfile,
 				DisableSession: true,
 			}, f.opts...)
@@ -246,13 +249,16 @@ func (f *classicFallback) tableAPI(ctx context.Context, res adapters.Resource) (
 // the resource belongs to f's scope before extracting the leaf IDs, so
 // cross-project/cross-instance routing is rejected with InvalidArgument.
 func (f *classicFallback) buildTableHandle(ctx context.Context, res adapters.Resource, appProfile string) (bigtable.TableAPI, error) {
+	// Each parse below validates res.Name before project is used, so project is
+	// the pinned project or, when none is pinned, the one this RPC names.
+	project, _, _, _ := splitResourceName(res.Name)
 	switch res.Kind {
 	case adapters.ResourceTable:
 		instanceID, tableID, err := f.parseTableIDAndInstance(res.Name)
 		if err != nil {
 			return nil, err
 		}
-		c, err := f.getOrCreateClient(ctx, instanceID, appProfile)
+		c, err := f.getOrCreateClient(ctx, project, instanceID, appProfile)
 		if err != nil {
 			return nil, err
 		}
@@ -262,7 +268,7 @@ func (f *classicFallback) buildTableHandle(ctx context.Context, res adapters.Res
 		if err != nil {
 			return nil, err
 		}
-		c, err := f.getOrCreateClient(ctx, instanceID, appProfile)
+		c, err := f.getOrCreateClient(ctx, project, instanceID, appProfile)
 		if err != nil {
 			return nil, err
 		}
@@ -272,7 +278,7 @@ func (f *classicFallback) buildTableHandle(ctx context.Context, res adapters.Res
 		if err != nil {
 			return nil, err
 		}
-		c, err := f.getOrCreateClient(ctx, instanceID, appProfile)
+		c, err := f.getOrCreateClient(ctx, project, instanceID, appProfile)
 		if err != nil {
 			return nil, err
 		}
