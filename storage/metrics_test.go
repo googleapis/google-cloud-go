@@ -2094,7 +2094,7 @@ func TestHTTPChunkTransferTimeoutCancelCause_RecordsTimeoutMetrics(t *testing.T)
 			if _, ok := got["gcp.storage.client.server.unreached"]; ok {
 				t.Errorf("gcp.storage.client.server.unreached should not be recorded")
 			}
-			// Mid-body attempts/errors are recorded on header receipt until #21214 defers them to body completion.
+			// Mid-body attempts/errors are recorded on header receipt until #21214 defers recording to body completion.
 			if !tc.midBody {
 				for _, name := range []string{"gcp.storage.client.attempts", "gcp.storage.client.errors"} {
 					sum, ok := got[name].Data.(metricdata.Sum[int64])
