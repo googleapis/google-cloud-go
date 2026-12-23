@@ -1988,6 +1988,77 @@ func TestGRPCReadReopenNotFound(t *testing.T) {
 	}
 }
 
+// rangeRetryServer fails the first stream after sending firstBytes bytes.
+type rangeRetryServer struct {
+	generationServer
+	firstBytes int64
+}
+
+func (s *rangeRetryServer) ReadObject(req *storagepb.ReadObjectRequest, stream storagepb.Storage_ReadObjectServer) error {
+	first := s.recordStream(req.GetGeneration()) == 1
+	start, end := req.GetReadOffset(), int64(len(s.data))
+	if limit := req.GetReadLimit(); limit > 0 {
+		end = min(end, start+limit)
+	}
+	chunk := s.data[start:end]
+	if first {
+		chunk = chunk[:s.firstBytes]
+	}
+	if err := stream.Send(&storagepb.ReadObjectResponse{
+		Metadata:        s.metadata(),
+		ContentRange:    &storagepb.ContentRange{Start: start, End: end, CompleteLength: int64(len(s.data))},
+		ChecksummedData: &storagepb.ChecksummedData{Content: chunk},
+	}); err != nil {
+		return err
+	}
+	if first {
+		return status.Error(codes.Unavailable, "transient")
+	}
+	return nil
+}
+
+func TestGRPCReadRangeRetryLimit(t *testing.T) {
+	for _, tc := range []struct {
+		name        string
+		firstBytes  int64
+		wantStreams int
+	}{
+		{"complete", 3, 1},
+		{"partial", 2, 2},
+	} {
+		for _, method := range []string{"Read", "WriteTo"} {
+			t.Run(tc.name+"/"+method, func(t *testing.T) {
+				srv := &rangeRetryServer{firstBytes: tc.firstBytes}
+				srv.data = []byte("0123456789")
+				client := newBufconnGRPCClient(t, srv)
+				client.tc.(*grpcStorageClient).config.grpcBidiReads = false
+				ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+				defer cancel()
+				r, err := client.Bucket("bucket").Object("object").NewRangeReader(ctx, 2, 3)
+				if err != nil {
+					t.Fatal(err)
+				}
+				defer r.Close()
+
+				var got []byte
+				if method == "Read" {
+					got, err = io.ReadAll(r)
+				} else {
+					var buf bytes.Buffer
+					_, err = io.Copy(&buf, r)
+					got = buf.Bytes()
+				}
+				if err != nil || string(got) != "234" {
+					t.Errorf("got %q, %v, want %q, nil", got, err, "234")
+				}
+				if n := len(srv.gotGenerations()); n != tc.wantStreams {
+					t.Errorf("got %d streams, want %d", n, tc.wantStreams)
+				}
+			})
+		}
+	}
+}
+
 const reopenTestGeneration = 7
 
 // generationServer serves object reads and records the generation requested

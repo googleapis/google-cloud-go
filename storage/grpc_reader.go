@@ -253,10 +253,11 @@ func (c *grpcStorageClient) NewRangeReaderReadObject(ctx context.Context, params
 		},
 		objectMetadata: &metadata,
 		reader: &gRPCReadObjectReader{
-			stream: res.stream,
-			reopen: reopen,
-			cancel: cancel,
-			size:   size,
+			stream:    res.stream,
+			reopen:    reopen,
+			cancel:    cancel,
+			size:      size,
+			readLimit: params.length,
 			// Preserve the decoder to read out object data when Read/WriteTo is called.
 			currMsg:         res.decoder,
 			wantChunkCRC:    chunkCRC,
@@ -299,6 +300,7 @@ type readStreamResponseReadObject struct {
 
 type gRPCReadObjectReader struct {
 	seen, size      int64
+	readLimit       int64
 	zeroRange       bool
 	stream          storagepb.Storage_ReadObjectClient
 	reopen          func(seen int64) (*readStreamResponseReadObject, context.CancelFunc, error)
@@ -560,6 +562,11 @@ func (r *gRPCReadObjectReader) recv() error {
 	err := r.stream.RecvMsg(&databufs)
 
 	if err != nil && r.settings != nil && r.settings.retry.runShouldRetry(err, nil) {
+		// A zero ReadLimit means read to the end of the object. Reopening
+		// after the last requested byte would extend a bounded range.
+		if r.readLimit > 0 && r.seen >= r.readLimit {
+			return io.EOF
+		}
 		// This will "close" the existing stream and immediately attempt to
 		// reopen the stream, but will backoff if further attempts are necessary.
 		// Reopening the stream Recvs the first message, so if retrying is
