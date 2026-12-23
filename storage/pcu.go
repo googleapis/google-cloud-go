@@ -22,6 +22,7 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"net/http"
 	"path"
 	"runtime"
 	"sort"
@@ -29,6 +30,8 @@ import (
 	"time"
 
 	"cloud.google.com/go/storage/experimental"
+	gax "github.com/googleapis/gax-go/v2"
+	"google.golang.org/grpc/codes"
 )
 
 const (
@@ -38,9 +41,6 @@ const (
 	maxWorkers           = 16
 	tmpObjectPrefix      = "gcs-go-sdk-pu-tmp/"
 	maxComposeComponents = 32
-	defaultMaxRetries    = 3
-	defaultBaseDelay     = 100 * time.Millisecond
-	defaultMaxDelay      = 5 * time.Second
 )
 
 // ParallelUploadConfig holds configuration for Parallel Uploads.
@@ -101,7 +101,10 @@ func newPCUSettings(maxConcurrency int) *pcuSettings {
 	return c
 }
 
-const partNameDigestBytes = 8
+const (
+	partNameRandBytes   = 16
+	partNameDigestBytes = 8
+)
 
 // objectNameDigest returns a short hex SHA-256 digest of name so temporary
 // part keys remain under the 1024-byte object-name limit and never interpret
@@ -113,7 +116,7 @@ func objectNameDigest(name string) string {
 
 // newPartName creates a unique name for a temporary part to avoid hotspotting.
 func newPartName(prefix, finalName string, partNumber int) string {
-	rnd := generateRandomBytes(4)
+	rnd := generateRandomBytes(partNameRandBytes)
 	return path.Join(prefix, fmt.Sprintf("%x-%s-part-%d", rnd, objectNameDigest(finalName), partNumber))
 }
 
@@ -137,13 +140,16 @@ type pcuState struct {
 	partMap map[int]*ObjectHandle
 	// Handles to intermediate composite objects, keyed by their object name.
 	intermediateMap map[string]*ObjectHandle
-	errOnce         sync.Once
-	firstErr        error
-	errors          []error
-	partNum         int
-	currentBuffer   []byte
-	bytesBuffered   int64
-	buffersAlloc    int
+	// Handles from failed part upload attempts that may have committed before
+	// returning an error; cleaned up best-effort even when the upload succeeds.
+	failedParts   []*ObjectHandle
+	errOnce       sync.Once
+	firstErr      error
+	errors        []error
+	partNum       int
+	currentBuffer []byte
+	bytesBuffered int64
+	buffersAlloc  int
 
 	bufferCh              chan []byte
 	uploadCh              chan uploadTask
@@ -298,29 +304,100 @@ func (s *pcuState) worker() {
 	}
 }
 
+func (s *pcuState) partRetryConfig() *retryConfig {
+	base := s.w.o.retry
+	if base == nil && s.w.o.c != nil {
+		base = s.w.o.c.retry
+	}
+	if base == nil {
+		base = defaultRetry
+	}
+	cfg := base.clone()
+
+	// Mirror Writer retry semantics: ChunkRetryDeadline bounds per-part retries
+	// instead of retryConfig.maxRetryDuration (see WithMaxRetryDuration docs).
+	switch {
+	case s.w.ChunkRetryDeadline == 0:
+		cfg.maxRetryDuration = defaultWriteChunkRetryDeadline
+	case s.w.ChunkRetryDeadline < 0:
+		cfg.maxRetryDuration = 0
+	default:
+		cfg.maxRetryDuration = s.w.ChunkRetryDeadline
+	}
+	if cfg.backoff == nil {
+		cfg.backoff = &gax.Backoff{Initial: defaultWriteRetryInitialBackoff}
+	}
+	return cfg
+}
+
+func (s *pcuState) recordFailedPartAttempt(h *ObjectHandle, err error) {
+	// Skip deleting on FailedPrecondition: an existing object may belong to
+	// another upload or a policy/KMS failure may have rejected the write.
+	if isError(err, http.StatusPreconditionFailed, codes.FailedPrecondition) {
+		return
+	}
+	s.mu.Lock()
+	s.failedParts = append(s.failedParts, h)
+	s.mu.Unlock()
+}
+
 func (s *pcuState) uploadPart(task uploadTask) (*ObjectHandle, *ObjectAttrs, error) {
-	partName := newPartName(tmpObjectPrefix, s.w.o.object, task.partNumber)
-	partHandle := s.w.o.c.Bucket(s.w.o.bucket).Object(partName)
+	var (
+		partHandle *ObjectHandle
+		partAttrs  *ObjectAttrs
+	)
+	failedOp := "upload"
 
-	// Compose sources must not carry a key, so only the write handle is keyed.
-	pw := partHandle.Key(s.w.o.encryptionKey).NewWriter(s.ctx)
-	pw.ObjectAttrs.Name = partName
-	pw.ObjectAttrs.Size = task.size
-	pw.ObjectAttrs.KMSKeyName = s.w.ObjectAttrs.KMSKeyName
-	pw.ObjectAttrs.ACL = s.w.ObjectAttrs.ACL
-	pw.ObjectAttrs.PredefinedACL = s.w.ObjectAttrs.PredefinedACL
-	pw.DisableAutoChecksum = s.w.DisableAutoChecksum
-	pw.ChunkSize = 0 // Force single-shot upload for parts.
+	retryCfg := s.partRetryConfig()
+	err := run(s.ctx, func(_ context.Context) error {
+		partName := newPartName(tmpObjectPrefix, s.w.o.object, task.partNumber)
+		h := s.w.o.c.Bucket(s.w.o.bucket).Object(partName)
 
-	if _, err := pw.Write(task.buffer[:task.size]); err != nil {
-		return nil, nil, fmt.Errorf("failed to write part %d: %w", task.partNumber, err)
+		// Configure preconditions, encryption, and RetryNever on a copy so h
+		// remains clean for compose sources and cleanup deletes.
+		writeHandle := h.If(Conditions{DoesNotExist: true}).Key(s.w.o.encryptionKey)
+		// ChunkSize=0 uses zero-copy oneshot writes that cannot retry inside
+		// gRPCWriter; outer run() owns retries with a fresh part name. Assign a
+		// fresh retryConfig rather than calling Retryer(), which mutates in place.
+		writeHandle.retry = &retryConfig{policy: RetryNever}
+
+		// Pass s.ctx rather than run's callback ctx so setInvocationHeaders is
+		// applied only once by the inner Writer without stacking duplicate headers.
+		pw := writeHandle.NewWriter(s.ctx)
+		pw.ObjectAttrs.Name = partName
+		pw.ObjectAttrs.Size = task.size
+		pw.ObjectAttrs.KMSKeyName = s.w.ObjectAttrs.KMSKeyName
+		pw.ObjectAttrs.ACL = s.w.ObjectAttrs.ACL
+		pw.ObjectAttrs.PredefinedACL = s.w.ObjectAttrs.PredefinedACL
+		pw.DisableAutoChecksum = s.w.DisableAutoChecksum
+		pw.ChunkSize = 0 // Force single-shot upload for parts.
+
+		if _, err := pw.Write(task.buffer[:task.size]); err != nil {
+			opened := pw.opened
+			// Drain writer goroutines and close trace span before reusing task.buffer.
+			_ = pw.Close()
+			failedOp = "write"
+			if opened {
+				s.recordFailedPartAttempt(h, err)
+			}
+			return err
+		}
+
+		if err := pw.Close(); err != nil {
+			failedOp = "close"
+			s.recordFailedPartAttempt(h, err)
+			return err
+		}
+
+		partHandle = h
+		partAttrs = pw.Attrs()
+		return nil
+	}, retryCfg, true, withOperation("WriteObject"), withBucket(s.w.o.bucket), withObject(s.w.o.object))
+	if err != nil {
+		return nil, nil, fmt.Errorf("failed to %s part %d: %w", failedOp, task.partNumber, err)
 	}
 
-	if err := pw.Close(); err != nil {
-		return nil, nil, fmt.Errorf("failed to close part %d: %w", task.partNumber, err)
-	}
-
-	return partHandle, pw.Attrs(), nil
+	return partHandle, partAttrs, nil
 }
 
 func (s *pcuState) resultCollector() {
@@ -476,17 +553,20 @@ func (s *pcuState) close() error {
 		close(s.resultCh)
 		s.collectorWG.Wait()
 
-		// Manual cleanup is attempted unless the final compose succeeded. On success,
-		// the compose operations delete the source parts automatically (via
-		// DeleteSourceObjects = true). The check must not depend on firstErr, since
-		// setError ignores context.Canceled and a cancelled upload would otherwise
-		// leak its temporary parts. doCleanup uses a context detached from
-		// cancellation. We do it in the background to not block returning.
+		// Manual cleanup is attempted unless the final compose succeeded with no
+		// failed part attempts. On success, the compose operations delete the
+		// winning source parts automatically (via DeleteSourceObjects = true),
+		// while failed part attempts are still cleaned up best-effort. The check
+		// must not depend on firstErr, since setError ignores context.Canceled
+		// and a cancelled upload would otherwise leak its temporary parts.
+		// doCleanup uses a context detached from cancellation. We do it in the
+		// background to not block returning.
 		defer func() {
 			s.mu.Lock()
 			finalSucceeded := s.finalComposeSucceeded
+			hasFailedParts := len(s.failedParts) > 0
 			s.mu.Unlock()
-			if !finalSucceeded {
+			if !finalSucceeded || hasFailedParts {
 				go s.doCleanupFn(s)
 			}
 		}()
@@ -628,7 +708,21 @@ func (s *pcuState) composeParts() error {
 }
 
 func (s *pcuState) doCleanup() {
-	if len(s.partMap) == 0 && len(s.intermediateMap) == 0 {
+	s.mu.Lock()
+	finalSucceeded := s.finalComposeSucceeded
+	var targets []*ObjectHandle
+	if !finalSucceeded {
+		for _, h := range s.partMap {
+			targets = append(targets, h)
+		}
+		for _, h := range s.intermediateMap {
+			targets = append(targets, h)
+		}
+	}
+	targets = append(targets, s.failedParts...)
+	s.mu.Unlock()
+
+	if len(targets) == 0 {
 		return
 	}
 
@@ -655,11 +749,7 @@ func (s *pcuState) doCleanup() {
 		}
 	}
 
-	for _, h := range s.partMap {
-		wg.Add(1)
-		go runDelete(h)
-	}
-	for _, h := range s.intermediateMap {
+	for _, h := range targets {
 		wg.Add(1)
 		go runDelete(h)
 	}
