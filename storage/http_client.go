@@ -1154,7 +1154,14 @@ func (c *httpStorageClient) wrapReadResponseBody(ctx context.Context, res *http.
 		return
 	}
 	if c.dynamicReadBodyStallTimeout != nil && length != 0 && res.StatusCode >= 200 && res.StatusCode <= 299 {
-		res.Body = newStallReader(ctx, res.Body, cancel, c.dynamicReadBodyStallTimeout.getDelay(bucket), c.readBodyMaxAbort)
+		sr := newStallReader(ctx, res.Body, cancel, c.dynamicReadBodyStallTimeout.getDelay(bucket), c.readBodyMaxAbort)
+		if c.metrics != nil && c.metrics.stallDuration != nil {
+			target := stripPort(c.xmlHost)
+			sr.onStall = func(d time.Duration) {
+				c.metrics.recordStallDuration(ctx, d, "ReadObject", "http", target)
+			}
+		}
+		res.Body = sr
 		return
 	}
 	res.Body = &cancelOnCloseReadCloser{ReadCloser: res.Body, cancel: cancel}
@@ -1703,6 +1710,11 @@ func (r *httpReader) Close() error {
 	r.reopenErr = nil
 	if r.body == nil {
 		return nil
+	}
+	if r.hasWantBytes && r.seen >= r.wantBytes {
+		if sr, ok := r.body.(*stallReader); ok {
+			sr.completeShortBlock()
+		}
 	}
 	err := r.body.Close()
 	r.body = nil

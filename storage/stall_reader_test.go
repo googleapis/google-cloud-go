@@ -786,8 +786,11 @@ func TestStallReaderDrainEOF(t *testing.T) {
 				if elapsed := time.Since(start); elapsed != tc.wantElapsed {
 					t.Errorf("drainEOF elapsed = %v, want %v", elapsed, tc.wantElapsed)
 				}
-				if got := context.Cause(reqCtx); !errors.Is(got, context.Canceled) || errors.Is(got, errReadStallTimeout) {
-					t.Errorf("context.Cause(reqCtx) = %v, want context.Canceled", got)
+				if got := context.Cause(reqCtx); !errors.Is(got, errStreamDrainTimeout) || errors.Is(got, errReadStallTimeout) {
+					t.Errorf("context.Cause(reqCtx) = %v, want %v (not errReadStallTimeout)", got, errStreamDrainTimeout)
+				}
+				if got := reqCtx.Err(); !errors.Is(got, context.Canceled) {
+					t.Errorf("reqCtx.Err() = %v, want context.Canceled", got)
 				}
 				if delay.getValue() != initial {
 					t.Errorf("delay = %v, want unchanged %v", delay.getValue(), initial)
@@ -946,5 +949,201 @@ func TestStallReaderEdgeCases(t *testing.T) {
 				}
 			})
 		}
+	})
+
+	t.Run("on_stall_callback", func(t *testing.T) {
+		t.Run("stall_fires_once", func(t *testing.T) {
+			synctest.Test(t, func(t *testing.T) {
+				var reqCtx context.Context
+				body := &funcReadCloser{readFn: func([]byte) (int, error) {
+					<-reqCtx.Done()
+					return 0, reqCtx.Err()
+				}}
+				sr, rc, _ := newTestStallReader(t.Context(), body, 50*time.Millisecond, 10*time.Millisecond)
+				reqCtx = rc
+				defer sr.Close()
+
+				var recorded []time.Duration
+				sr.onStall = func(d time.Duration) { recorded = append(recorded, d) }
+
+				if _, err := sr.Read(make([]byte, 8)); !errors.Is(err, errReadStallTimeout) {
+					t.Fatalf("first Read() err = %v, want %v", err, errReadStallTimeout)
+				}
+				// Repeat Read after stallReported must not fire onStall again.
+				if _, err := sr.Read(make([]byte, 8)); !errors.Is(err, errReadStallTimeout) {
+					t.Fatalf("repeat Read() err = %v, want %v", err, errReadStallTimeout)
+				}
+				want := []time.Duration{50 * time.Millisecond * defaultStallTimeoutMultiplier}
+				if !slices.Equal(recorded, want) {
+					t.Errorf("onStall durations = %v, want %v", recorded, want)
+				}
+			})
+		})
+
+		t.Run("caller_cancel_skipped", func(t *testing.T) {
+			synctest.Test(t, func(t *testing.T) {
+				ctx, cancelCaller := context.WithCancel(t.Context())
+				var reqCtx context.Context
+				body := &funcReadCloser{readFn: func([]byte) (int, error) {
+					<-reqCtx.Done()
+					cancelCaller()
+					return 0, reqCtx.Err()
+				}}
+				sr, rc, _ := newTestStallReader(ctx, body, 50*time.Millisecond, 10*time.Millisecond)
+				reqCtx = rc
+				defer sr.Close()
+
+				called := false
+				sr.onStall = func(time.Duration) { called = true }
+				if _, err := sr.Read(make([]byte, 8)); !errors.Is(err, context.Canceled) {
+					t.Fatalf("Read() err = %v, want context.Canceled", err)
+				}
+				if called {
+					t.Error("onStall called on caller cancellation, want false")
+				}
+			})
+		})
+
+		t.Run("drain_timeout_skipped", func(t *testing.T) {
+			synctest.Test(t, func(t *testing.T) {
+				var reqCtx context.Context
+				calls := 0
+				body := &funcReadCloser{readFn: func([]byte) (int, error) {
+					calls++
+					if calls == 1 {
+						return 4, nil
+					}
+					<-reqCtx.Done()
+					return 0, reqCtx.Err()
+				}}
+				sr, rc, _ := newTestStallReader(t.Context(), body, time.Second, 10*time.Millisecond)
+				reqCtx = rc
+				defer sr.Close()
+
+				called := false
+				sr.onStall = func(time.Duration) { called = true }
+				if _, err := sr.Read(make([]byte, 4)); err != nil {
+					t.Fatalf("Read() err = %v, want nil", err)
+				}
+				sr.drainEOF()
+				if called {
+					t.Error("onStall called on drainEOF timeout, want false")
+				}
+			})
+		})
+	})
+
+	t.Run("complete_short_block", func(t *testing.T) {
+		t.Run("fast_decays_once", func(t *testing.T) {
+			synctest.Test(t, func(t *testing.T) {
+				// Fast short read decays once, stops the lazy timer, and does not
+				// double-decay when drainEOF later observes io.EOF.
+				calls := 0
+				body := &funcReadCloser{readFn: func([]byte) (int, error) {
+					calls++
+					if calls == 1 {
+						return 50, nil
+					}
+					return 0, io.EOF
+				}}
+				sr, _, delay := newTestStallReader(t.Context(), body, 200*time.Millisecond, 10*time.Millisecond)
+				sr.blockSize = 100
+				defer sr.Close()
+
+				initial := delay.getValue()
+				if n, err := sr.Read(make([]byte, 50)); err != nil || n != 50 {
+					t.Fatalf("Read() = (%d, %v), want (50, nil)", n, err)
+				}
+				sr.completeShortBlock()
+				afterComplete := delay.getValue()
+				if afterComplete >= initial {
+					t.Fatalf("delay after completeShortBlock = %v, want < %v", afterComplete, initial)
+				}
+				if _, fireAt, _ := timerState(sr); !fireAt.IsZero() {
+					t.Errorf("timerFireAt after completeShortBlock = %v, want zero", fireAt)
+				}
+				sr.drainEOF()
+				if afterDrain := delay.getValue(); afterDrain != afterComplete {
+					t.Errorf("delay after drainEOF = %v, want unchanged %v (no double-decay)", afterDrain, afterComplete)
+				}
+			})
+		})
+
+		t.Run("slow_unchanged", func(t *testing.T) {
+			synctest.Test(t, func(t *testing.T) {
+				// Slow short read (exceeding scaled p99 target) does not decay.
+				body := &funcReadCloser{readFn: func([]byte) (int, error) {
+					time.Sleep(150 * time.Millisecond)
+					return 50, nil
+				}}
+				sr, _, delay := newTestStallReader(t.Context(), body, 200*time.Millisecond, 10*time.Millisecond)
+				sr.blockSize = 100
+				defer sr.Close()
+
+				initial := delay.getValue()
+				if n, err := sr.Read(make([]byte, 50)); err != nil || n != 50 {
+					t.Fatalf("Read() = (%d, %v), want (50, nil)", n, err)
+				}
+				sr.completeShortBlock()
+				if got := delay.getValue(); got != initial {
+					t.Errorf("delay after slow completeShortBlock = %v, want unchanged %v", got, initial)
+				}
+			})
+		})
+
+		// Guard checks: completeShortBlock is a no-op once eof, stallReported,
+		// closed, or stalled is set (including after drainEOF's early exit).
+		for _, tc := range []struct {
+			name          string
+			eof           bool
+			stallReported bool
+			closed        bool
+			stalled       bool
+		}{
+			{name: "already_eof", eof: true},
+			{name: "already_stall_reported", stallReported: true},
+			{name: "already_closed", closed: true},
+			{name: "already_stalled", stalled: true},
+		} {
+			t.Run(tc.name, func(t *testing.T) {
+				sr, _, delay := newTestStallReader(t.Context(), noopReadCloser{}, 200*time.Millisecond, 10*time.Millisecond)
+				sr.blockSize = 100
+				sr.blockTimeout = 600 * time.Millisecond
+				sr.p99Target = 200 * time.Millisecond
+				sr.bytesInBlock = 50
+				sr.eof = tc.eof
+				sr.stallReported = tc.stallReported
+				sr.closed = tc.closed
+				sr.stalled = tc.stalled
+				defer sr.Close()
+
+				initial := delay.getValue()
+				sr.completeShortBlock()
+				if got := delay.getValue(); got != initial {
+					t.Errorf("delay = %v, want unchanged %v", got, initial)
+				}
+			})
+		}
+
+		t.Run("after_canceled_drain_early_exit_unchanged", func(t *testing.T) {
+			synctest.Test(t, func(t *testing.T) {
+				ctx, cancelCaller := context.WithCancel(t.Context())
+				body := &funcReadCloser{readFn: func([]byte) (int, error) { return 50, nil }}
+				sr, _, delay := newTestStallReader(ctx, body, 200*time.Millisecond, 10*time.Millisecond)
+				sr.blockSize = 100
+				defer sr.Close()
+
+				initial := delay.getValue()
+				if n, err := sr.Read(make([]byte, 50)); err != nil || n != 50 {
+					t.Fatalf("Read() = (%d, %v), want (50, nil)", n, err)
+				}
+				cancelCaller()
+				sr.drainEOF()
+				sr.completeShortBlock()
+				if got := delay.getValue(); got != initial {
+					t.Errorf("delay after canceled drainEOF + completeShortBlock = %v, want unchanged %v", got, initial)
+				}
+			})
+		})
 	})
 }

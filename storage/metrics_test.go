@@ -304,6 +304,8 @@ func TestComputeURLTemplate(t *testing.T) {
 
 func newTestMetrics(t *testing.T, debug bool) (*clientMetrics, *sdkmetric.ManualReader) {
 	t.Helper()
+	t.Setenv(envOtelMetrics, "")
+	t.Setenv(envOtelDebugMetrics, "")
 	ctx := context.Background()
 	mr := sdkmetric.NewManualReader()
 	provider := sdkmetric.NewMeterProvider(sdkmetric.WithReader(mr))
@@ -1884,6 +1886,10 @@ func TestComputeErrorType(t *testing.T) {
 		// Timeouts & stall watchdogs.
 		{name: "grpc client context deadline exceeded", err: status.Error(codes.DeadlineExceeded, "context deadline exceeded"), want: "TIMEOUT"},
 		{name: "write stall timeout error", err: &stallTimeoutError{timeout: time.Second, stage: "BidiWriteObject"}, want: "TIMEOUT"},
+		// HTTP 500 verifies errReadStallTimeout matches TIMEOUT (via Unwrap to
+		// context.DeadlineExceeded) before statusCode >= 400 mapping.
+		{name: "read stall timeout sentinel", err: errReadStallTimeout, isHTTP: true, statusCode: http.StatusInternalServerError, want: "TIMEOUT"},
+		{name: "wrapped readStallTimeoutError", err: fmt.Errorf("failed: %w", readStallTimeoutError{}), isHTTP: true, statusCode: http.StatusOK, want: "TIMEOUT"},
 		// wrappedCallErr.Is matches both context.Canceled and errStallTimeout when the
 		// caller cancels ctx during retry backoff after a stall; user cancel wins.
 		{name: "user cancel after write stall attempt", err: wrappedCallErr{ctxErr: context.Canceled, wrappedErr: &stallTimeoutError{timeout: time.Second, stage: "BidiWriteObject"}}, want: "CANCELLED"},
@@ -4354,5 +4360,333 @@ func TestDualMeterProvider(t *testing.T) {
 	}
 	if err := reg.Unregister(); err != nil {
 		t.Fatalf("Unregister: %v", err)
+	}
+}
+
+func TestWrappedResponseBody_MidStreamStallAndDrainMetrics(t *testing.T) {
+	for _, tc := range []struct {
+		name           string
+		statusCode     int
+		invID          string
+		readBody       func(reqCtx context.Context, cancel context.CancelCauseFunc) io.ReadCloser
+		afterRead      func(cancel context.CancelCauseFunc)
+		wantReadErr    error
+		wantErrType    string
+		wantErrorCount int64
+		wantRetry      string
+	}{
+		{
+			name:       "stall_on_close_records_timeout_and_retry_reason",
+			statusCode: http.StatusOK,
+			invID:      "inv-mid-stall",
+			readBody: func(context.Context, context.CancelCauseFunc) io.ReadCloser {
+				return io.NopCloser(strings.NewReader("chunk"))
+			},
+			afterRead:      func(cancel context.CancelCauseFunc) { cancel(errReadStallTimeout) },
+			wantErrType:    "TIMEOUT",
+			wantErrorCount: 1,
+			wantRetry:      "TIMEOUT",
+		},
+		{
+			name:       "transport_err_with_stall_cause_records_timeout",
+			statusCode: http.StatusOK,
+			invID:      "inv-mid-stall-neterr",
+			readBody: func(_ context.Context, cancel context.CancelCauseFunc) io.ReadCloser {
+				return &funcReadCloser{readFn: func([]byte) (int, error) {
+					cancel(errReadStallTimeout)
+					return 0, net.ErrClosed
+				}}
+			},
+			wantReadErr:    net.ErrClosed,
+			wantErrType:    "TIMEOUT",
+			wantErrorCount: 1,
+			wantRetry:      "TIMEOUT",
+		},
+		{
+			name:       "wrapped_eof_with_stall_cause_records_timeout",
+			statusCode: http.StatusOK,
+			invID:      "inv-mid-stall-wrapped-eof",
+			readBody: func(_ context.Context, cancel context.CancelCauseFunc) io.ReadCloser {
+				return &funcReadCloser{readFn: func([]byte) (int, error) {
+					cancel(errReadStallTimeout)
+					return 0, &url.Error{Op: "Get", URL: "https://storage.googleapis.com/b/o", Err: io.EOF}
+				}}
+			},
+			wantReadErr:    io.EOF,
+			wantErrType:    "TIMEOUT",
+			wantErrorCount: 1,
+			wantRetry:      "TIMEOUT",
+		},
+		{
+			name:       "drain_timeout_records_ok_without_retry_failure",
+			statusCode: http.StatusOK,
+			invID:      "inv-drain",
+			readBody: func(reqCtx context.Context, cancel context.CancelCauseFunc) io.ReadCloser {
+				return &funcReadCloser{readFn: func([]byte) (int, error) {
+					cancel(errStreamDrainTimeout)
+					return 0, reqCtx.Err()
+				}}
+			},
+			wantReadErr: context.Canceled,
+			wantErrType: "OK",
+			wantRetry:   "UNKNOWN",
+		},
+		{
+			name:       "caller_cancel_before_close_keeps_ok",
+			statusCode: http.StatusOK,
+			invID:      "inv-caller-cancel",
+			readBody: func(context.Context, context.CancelCauseFunc) io.ReadCloser {
+				return io.NopCloser(strings.NewReader("chunk"))
+			},
+			afterRead:   func(cancel context.CancelCauseFunc) { cancel(nil) },
+			wantErrType: "OK",
+			wantRetry:   "UNKNOWN",
+		},
+		{
+			name:       "http_404_body_eof_records_attempt_and_error",
+			statusCode: http.StatusNotFound,
+			invID:      "inv-404",
+			readBody: func(context.Context, context.CancelCauseFunc) io.ReadCloser {
+				return io.NopCloser(strings.NewReader(""))
+			},
+			wantReadErr:    io.EOF,
+			wantErrType:    "NOT_FOUND",
+			wantErrorCount: 1,
+			wantRetry:      "UNKNOWN",
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			cm, mr := newTestMetrics(t, false)
+			state := &metricsState{method: "ReadObject"}
+			baseCtx := contextWithMetricsState(t.Context(), state)
+			reqCtx, cancel := context.WithCancelCause(baseCtx)
+			defer cancel(nil)
+
+			req, err := http.NewRequestWithContext(reqCtx, http.MethodGet, "https://storage.googleapis.com/my-bucket/my-object", nil)
+			if err != nil {
+				t.Fatalf("NewRequestWithContext: %v", err)
+			}
+			req.Header.Add(xGoogHTTPHeaderKey, fmt.Sprintf("gccl-invocation-id/%s gccl-attempt-count/1", tc.invID))
+			resp := &http.Response{StatusCode: tc.statusCode, Request: req}
+
+			wb := &wrappedResponseBody{
+				ReadCloser: tc.readBody(reqCtx, cancel),
+				startTime:  time.Now(),
+				req:        req,
+				resp:       resp,
+				metrics:    cm,
+			}
+			_, err = wb.Read(make([]byte, 5))
+			if tc.wantReadErr != nil {
+				if !errors.Is(err, tc.wantReadErr) {
+					t.Fatalf("wb.Read() err = %v, want %v", err, tc.wantReadErr)
+				}
+			} else if err != nil {
+				t.Fatalf("wb.Read() err = %v, want nil", err)
+			}
+			if tc.afterRead != nil {
+				tc.afterRead(cancel)
+			}
+			if err := wb.Close(); err != nil {
+				t.Fatalf("wb.Close() = %v, want nil", err)
+			}
+
+			if gotRetry := state.retryState().observe(retryInfo{invocationID: tc.invID, attempt: 2}, "OK"); gotRetry != tc.wantRetry {
+				t.Errorf("retryState reason = %q, want %q", gotRetry, tc.wantRetry)
+			}
+
+			metricsMap := collectMetrics(t, mr)
+			durMetric, ok := metricsMap["http.client.request.duration"]
+			if !ok {
+				t.Fatal("http.client.request.duration metric not recorded")
+			}
+			durHist, ok := durMetric.Data.(metricdata.Histogram[float64])
+			if !ok || len(durHist.DataPoints) != 1 || durHist.DataPoints[0].Count != 1 {
+				t.Fatalf("http.client.request.duration data = %#v, want 1 data point with count 1", durMetric.Data)
+			}
+			if got := getHistAttr(durHist.DataPoints[0], "error.type"); got != tc.wantErrType {
+				t.Errorf("http.client.request.duration error.type = %q, want %q", got, tc.wantErrType)
+			}
+
+			attMetric, ok := metricsMap["gcp.storage.client.attempts"]
+			if !ok {
+				t.Fatal("gcp.storage.client.attempts metric not recorded")
+			}
+			attSum, ok := attMetric.Data.(metricdata.Sum[int64])
+			if !ok || len(attSum.DataPoints) != 1 || attSum.DataPoints[0].Value != 1 {
+				t.Fatalf("gcp.storage.client.attempts data = %#v, want 1 data point with value 1", attMetric.Data)
+			}
+			if got := getAttr(attSum.DataPoints[0], "error.type"); got != tc.wantErrType {
+				t.Errorf("gcp.storage.client.attempts error.type = %q, want %q", got, tc.wantErrType)
+			}
+
+			errMetric, hasErr := metricsMap["gcp.storage.client.errors"]
+			if tc.wantErrorCount == 0 {
+				if hasErr {
+					t.Errorf("gcp.storage.client.errors recorded (%#v), want none", errMetric.Data)
+				}
+			} else {
+				if !hasErr {
+					t.Fatal("gcp.storage.client.errors metric not recorded")
+				}
+				errSum, ok := errMetric.Data.(metricdata.Sum[int64])
+				if !ok || len(errSum.DataPoints) != 1 || errSum.DataPoints[0].Value != tc.wantErrorCount {
+					t.Fatalf("gcp.storage.client.errors data = %#v, want 1 data point with value %d", errMetric.Data, tc.wantErrorCount)
+				}
+				if got := getAttr(errSum.DataPoints[0], "error.type"); got != tc.wantErrType {
+					t.Errorf("gcp.storage.client.errors error.type = %q, want %q", got, tc.wantErrType)
+				}
+			}
+		})
+	}
+}
+
+func TestHTTPReaderMidStreamStall_RecordsStallDurationMetric(t *testing.T) {
+	clearStallEnv(t)
+	t.Setenv(envOtelMetrics, "")
+	t.Setenv(envOtelDebugMetrics, "")
+	mr := sdkmetric.NewManualReader()
+	provider := sdkmetric.NewMeterProvider(sdkmetric.WithReader(mr))
+	t.Cleanup(func() { _ = provider.Shutdown(context.Background()) })
+
+	payload := bytes.Repeat([]byte("stall-metrics-"), 1024)
+	half := len(payload) / 2
+	var attempts atomic.Int32
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if attempts.Add(1) == 1 {
+			w.Header().Set("Content-Length", fmt.Sprintf("%d", len(payload)))
+			w.WriteHeader(http.StatusOK)
+			_, _ = w.Write(payload[:half])
+			w.(http.Flusher).Flush()
+			waitClosed(r.Context().Done())
+			return
+		}
+		w.Header().Set("Content-Range", fmt.Sprintf("bytes %d-%d/%d", half, len(payload)-1, len(payload)))
+		w.Header().Set("Content-Length", fmt.Sprintf("%d", len(payload)-half))
+		w.WriteHeader(http.StatusPartialContent)
+		_, _ = w.Write(payload[half:])
+	}))
+	t.Cleanup(srv.Close)
+
+	client, err := NewClient(t.Context(),
+		option.WithEndpoint(srv.URL+"/storage/v1/"),
+		option.WithoutAuthentication(),
+		WithXMLReads(),
+		experimental.WithReadStallTimeout(&experimental.ReadStallTimeoutConfig{Min: 50 * time.Millisecond}),
+		withOtelMetrics(),
+		withOtelDebugMetrics(),
+		withMeterProvider(provider),
+	)
+	if err != nil {
+		t.Fatalf("NewClient() err = %v, want nil", err)
+	}
+	t.Cleanup(func() { _ = client.Close() })
+	// Raise only the initial-header timeout so cold dial latency under -race
+	// does not trip the header watchdog instead of the 150ms body stall.
+	reqBD, err := newBucketDelayManager(0.99, defaultDynamicReadReqIncreaseRate, 10*time.Second, 10*time.Second, time.Hour)
+	if err != nil {
+		t.Fatalf("newBucketDelayManager() err = %v, want nil", err)
+	}
+	mustHTTPStorageClient(t, client).dynamicReadReqStallTimeout = reqBD
+
+	r, err := client.Bucket("my-bucket").Object("my-object").NewReader(t.Context())
+	if err != nil {
+		t.Fatalf("NewReader() err = %v, want nil", err)
+	}
+	got, err := io.ReadAll(r)
+	if err != nil {
+		_ = r.Close()
+		t.Fatalf("io.ReadAll() err = %v, want nil", err)
+	}
+	if err := r.Close(); err != nil {
+		t.Fatalf("r.Close() err = %v, want nil", err)
+	}
+	if !bytes.Equal(got, payload) {
+		t.Fatalf("payload len = %d, want %d matching bytes", len(got), len(payload))
+	}
+
+	metricsMap := collectMetrics(t, mr)
+	stallMetric, ok := metricsMap["gcp.storage.client.stall.duration"]
+	if !ok {
+		t.Fatal("gcp.storage.client.stall.duration metric not recorded")
+	}
+	stallHist, ok := stallMetric.Data.(metricdata.Histogram[float64])
+	if !ok || len(stallHist.DataPoints) != 1 || stallHist.DataPoints[0].Count != 1 {
+		t.Fatalf("stall.duration data = %#v, want 1 histogram data point with count 1", stallMetric.Data)
+	}
+	dp := stallHist.DataPoints[0]
+	assertExactAttrKeys(t, "gcp.storage.client.stall.duration", dp.Attributes,
+		"gcp.storage.operation", "rpc.method", "rpc.system.name", "network.path", "server.address")
+	wantHost := stripPort(strings.TrimPrefix(srv.URL, "http://"))
+	for k, want := range map[string]string{
+		"gcp.storage.operation": "ReadObject",
+		"rpc.method":            "google.storage.v2.Storage/ReadObject",
+		"rpc.system.name":       "http",
+		"network.path":          networkPathCloud,
+		"server.address":        wantHost,
+	} {
+		if gotAttr := getHistAttr(dp, k); gotAttr != want {
+			t.Errorf("stall.duration attr %s = %q, want %q", k, gotAttr, want)
+		}
+	}
+	wantThreshold := (50 * time.Millisecond * defaultStallTimeoutMultiplier).Seconds()
+	if dp.Sum != wantThreshold {
+		t.Errorf("stall.duration Sum = %v s, want %v s", dp.Sum, wantThreshold)
+	}
+
+	durMetric, ok := metricsMap["http.client.request.duration"]
+	if !ok {
+		t.Fatal("http.client.request.duration metric not recorded")
+	}
+	durHist, ok := durMetric.Data.(metricdata.Histogram[float64])
+	if !ok {
+		t.Fatalf("http.client.request.duration data = %T, want Histogram[float64]", durMetric.Data)
+	}
+	gotDurErrTypes := make(map[string]uint64)
+	for _, d := range durHist.DataPoints {
+		gotDurErrTypes[getHistAttr(d, "error.type")] += d.Count
+	}
+	if diff := cmp.Diff(map[string]uint64{"TIMEOUT": 1, "OK": 1}, gotDurErrTypes); diff != "" {
+		t.Errorf("http.client.request.duration error.type counts mismatch (-want +got):\n%s", diff)
+	}
+
+	sumByErrType := func(name string) map[string]int64 {
+		t.Helper()
+		m, ok := metricsMap[name]
+		if !ok {
+			t.Fatalf("%s metric not recorded", name)
+		}
+		sum, ok := m.Data.(metricdata.Sum[int64])
+		if !ok {
+			t.Fatalf("%s data = %T, want Sum[int64]", name, m.Data)
+		}
+		counts := make(map[string]int64)
+		for _, d := range sum.DataPoints {
+			counts[getAttr(d, "error.type")] += d.Value
+		}
+		return counts
+	}
+	if diff := cmp.Diff(map[string]int64{"TIMEOUT": 1, "OK": 1}, sumByErrType("gcp.storage.client.attempts")); diff != "" {
+		t.Errorf("gcp.storage.client.attempts counts mismatch (-want +got):\n%s", diff)
+	}
+	if diff := cmp.Diff(map[string]int64{"TIMEOUT": 1}, sumByErrType("gcp.storage.client.errors")); diff != "" {
+		t.Errorf("gcp.storage.client.errors counts mismatch (-want +got):\n%s", diff)
+	}
+	if diff := cmp.Diff(map[string]int64{"TIMEOUT": 1}, sumByErrType("gcp.storage.client.retries")); diff != "" {
+		t.Errorf("gcp.storage.client.retries counts mismatch (-want +got):\n%s", diff)
+	}
+
+	activeMetric, ok := metricsMap["gcp.storage.client.request.active"]
+	if !ok {
+		t.Fatal("gcp.storage.client.request.active metric not recorded")
+	}
+	activeSum, ok := activeMetric.Data.(metricdata.Sum[int64])
+	if !ok || len(activeSum.DataPoints) == 0 {
+		t.Fatalf("request.active data = %#v, want non-empty Sum[int64]", activeMetric.Data)
+	}
+	for _, d := range activeSum.DataPoints {
+		if d.Value != 0 {
+			t.Errorf("gcp.storage.client.request.active = %d, want 0", d.Value)
+		}
 	}
 }
