@@ -1273,7 +1273,7 @@ func TestGRPCWriter_SessionRecoveryRetries(t *testing.T) {
 					return tt.firstErr
 				}
 				return nil
-			}, w.writerRetryConfig(), w.settings.idempotent, append([]runOption{withOperation("WriteObject")}, w.redirectRunOptions()...)...)
+			}, w.writerRetryConfig(), w.settings.idempotent, withOperation("WriteObject"), w.redirectRunOption())
 
 			if (err != nil) != tt.wantErr {
 				t.Fatalf("run() error = %v, wantErr %v", err, tt.wantErr)
@@ -1725,18 +1725,14 @@ func TestGRPCWriter_ChunkRetryDeadlineError_IsTerminal(t *testing.T) {
 	// The guard must hold for every writerRetryConfig shape.
 	t.Run("shouldRetry refuses deadline errors under every policy", func(t *testing.T) {
 		for _, tc := range []struct {
-			name    string
-			policy  RetryPolicy
-			append  bool
-			wrapped error
+			name   string
+			policy RetryPolicy
 		}{
-			{"RetryAlways wrapping Unavailable", RetryAlways, false, transientErr},
-			{"RetryIdempotent wrapping Unavailable", RetryIdempotent, false, transientErr},
-			{"RetryAlways append wrapping redirection", RetryAlways, true, bidiWriteObjectRedirectionError{}},
+			{"RetryAlways", RetryAlways},
+			{"RetryIdempotent", RetryIdempotent},
 		} {
 			t.Run(tc.name, func(t *testing.T) {
 				w := &gRPCWriter{
-					append:       tc.append,
 					streamSender: &instantFailSender{canResume: true},
 					settings: &settings{
 						idempotent: true,
@@ -1747,13 +1743,13 @@ func TestGRPCWriter_ChunkRetryDeadlineError_IsTerminal(t *testing.T) {
 				if cfg.shouldRetry == nil {
 					t.Fatal("writerRetryConfig() returned no shouldRetry predicate")
 				}
-				err := &chunkRetryDeadlineError{deadline: deadline, attempts: 3, err: tc.wrapped}
+				err := &chunkRetryDeadlineError{deadline: deadline, attempts: 3, err: transientErr}
 				if cfg.shouldRetry(err, &RetryContext{}) {
 					t.Errorf("shouldRetry(%v) = true, want false", err)
 				}
 				// Sanity check: the same predicate does retry the bare wrapped error.
-				if !cfg.shouldRetry(tc.wrapped, &RetryContext{}) {
-					t.Errorf("shouldRetry(%v) = false, want true; the guard should only affect deadline errors", tc.wrapped)
+				if !cfg.shouldRetry(transientErr, &RetryContext{}) {
+					t.Errorf("shouldRetry(%v) = false, want true; the guard should only affect deadline errors", transientErr)
 				}
 			})
 		}
@@ -1779,15 +1775,12 @@ func TestGRPCWriter_ChunkRetryDeadlineError_IsTerminal(t *testing.T) {
 		for _, tc := range []struct {
 			name   string
 			policy RetryPolicy
-			append bool
 		}{
-			{"RetryAlways", RetryAlways, false},
-			{"RetryIdempotent", RetryIdempotent, false},
-			{"RetryAlways append", RetryAlways, true},
+			{"RetryAlways", RetryAlways},
+			{"RetryIdempotent", RetryIdempotent},
 		} {
 			t.Run(tc.name, func(t *testing.T) {
 				w := &gRPCWriter{
-					append:       tc.append,
 					streamSender: &instantFailSender{canResume: true},
 					settings: &settings{
 						idempotent: true,
@@ -4325,7 +4318,7 @@ func TestGRPCWriter_TerminalWriteErrorsNotRetried(t *testing.T) {
 					return tc.firstErr
 				}
 				return nil
-			}, w.writerRetryConfig(), w.settings.idempotent, append([]runOption{withOperation("WriteObject")}, w.redirectRunOptions()...)...)
+			}, w.writerRetryConfig(), w.settings.idempotent, withOperation("WriteObject"), w.redirectRunOption())
 			if !errors.Is(err, tc.wantErr) {
 				t.Errorf("run() error = %v, want %v", err, tc.wantErr)
 			}

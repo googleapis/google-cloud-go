@@ -287,11 +287,10 @@ func (c *grpcStorageClient) OpenWriter(params *openWriterParams, opts ...storage
 		}
 		w.streamSender = w.pickBufferSender()
 		writerRetry := w.writerRetryConfig()
-		runOpts := append([]runOption{withOperation("WriteObject"), withBucket(w.bucket), withObject(w.attrs.Name), withProgressReset(w.budget.consumeProgress)}, w.redirectRunOptions()...)
 		w.streamResult = checkCanceled(run(w.preRunCtx, func(ctx context.Context) error {
 			w.lastErr = w.writeLoop(ctx)
 			return w.lastErr
-		}, writerRetry, w.settings.idempotent, runOpts...))
+		}, writerRetry, w.settings.idempotent, withOperation("WriteObject"), withBucket(w.bucket), withObject(w.attrs.Name), withProgressReset(w.budget.consumeProgress), w.redirectRunOption()))
 		w.setError(w.streamResult)
 		close(w.donec)
 	}()
@@ -2331,7 +2330,7 @@ func (w *gRPCWriter) writerRetryConfig() *retryConfig {
 		newr.backoff = &gax.Backoff{Initial: defaultWriteRetryInitialBackoff}
 	}
 
-	// Redirects on appendable writes are retried by redirectRunOptions, even
+	// Redirects on appendable writes are retried by redirectRunOption, even
 	// with RetryNever.
 	if oldr.policy == RetryNever {
 		return newr
@@ -2363,14 +2362,14 @@ func (w *gRPCWriter) writerRetryConfig() *retryConfig {
 	return newr
 }
 
-// redirectRunOptions returns the run options that make appendable writes
-// follow redirects. The protocol requires this even with RetryNever, and
-// redirects do not count toward maxAttempts.
-func (w *gRPCWriter) redirectRunOptions() []runOption {
+// redirectRunOption returns a runOption that makes appendable writes follow
+// redirects. The protocol requires this even with RetryNever, and redirects do
+// not count toward maxAttempts. For non-appendable writes it returns a no-op.
+func (w *gRPCWriter) redirectRunOption() runOption {
 	if !w.append {
-		return nil
+		return func(*runOptions) {}
 	}
-	return []runOption{withAlwaysRetry(isAppendRedirect)}
+	return withAlwaysRetry(isAppendRedirect)
 }
 
 // isAppendRedirect reports whether err is a redirect to follow. Terminal write

@@ -62,7 +62,7 @@ func (r *retryConfig) runShouldRetry(err error, retryCtx *RetryContext) bool {
 	return r.shouldRetry(err, retryCtx)
 }
 
-// runOptions holds optional metadata for retry contexts.
+// runOptions holds optional metadata and retry behavior overrides for run.
 type runOptions struct {
 	operation         string
 	bucket            string
@@ -72,7 +72,7 @@ type runOptions struct {
 	retryState        *readerRetryState
 }
 
-// runOption configures optional metadata for retry contexts.
+// runOption configures optional metadata or retry behavior for run.
 type runOption func(*runOptions)
 
 // withOperation specifies the operation name for retry context.

@@ -1002,7 +1002,7 @@ func TestInvokeWithAlwaysRetry(t *testing.T) {
 		nonIdempotent bool
 		// maxAttempts is 1 if unset.
 		maxAttempts int
-		// backoff is an hour if unset.
+		// backoff is 1000 hours if unset.
 		backoff *gax.Backoff
 		// resetAfter is the call after which withProgressReset reports
 		// progress, if set.
@@ -1064,7 +1064,7 @@ func TestInvokeWithAlwaysRetry(t *testing.T) {
 		{
 			desc:      "backs off after consecutive retries",
 			errs:      append(slices.Repeat([]error{errRedirect}, maxAlwaysRetriesBeforeBackoff+1), nil),
-			timeout:   200 * time.Millisecond,
+			timeout:   50 * time.Millisecond,
 			wantErr:   context.DeadlineExceeded,
 			wantCalls: maxAlwaysRetriesBeforeBackoff + 1,
 		},
@@ -1098,12 +1098,12 @@ func TestInvokeWithAlwaysRetry(t *testing.T) {
 		},
 	} {
 		t.Run(tc.desc, func(t *testing.T) {
-			// An hour of backoff makes the test time out if run() backs off
-			// when it should not.
+			// A long backoff makes the test time out if run() backs off when
+			// it should not.
 			retry := &retryConfig{
 				policy:      tc.policy,
 				maxAttempts: intPointer(1),
-				backoff:     &gax.Backoff{Initial: time.Hour, Max: time.Hour},
+				backoff:     &gax.Backoff{Initial: 1000 * time.Hour, Max: 1000 * time.Hour},
 			}
 			if tc.maxAttempts != 0 {
 				retry.maxAttempts = intPointer(tc.maxAttempts)
