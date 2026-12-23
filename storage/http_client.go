@@ -27,7 +27,6 @@ import (
 	"net/url"
 	"os"
 	"reflect"
-	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -942,12 +941,6 @@ func (c *httpStorageClient) newRangeReaderXML(ctx context.Context, params *newRa
 		return nil, err
 	}
 
-	// req is reused across retry attempts and setHeadersFromCtx merges
-	// x-goog-api-client values into the existing header. Snapshot the value
-	// set before any attempt and restore it on each attempt so tokens from
-	// earlier attempts (e.g. gccl-attempt-count/1) do not leak into later ones.
-	baseXGoogHeader := slices.Clone(req.Header.Values(xGoogHeaderKey))
-
 	var retryState *readerRetryState
 	if c.dynamicReadBodyStallTimeout != nil {
 		retryState = newReaderRetryState(s.retry, s.idempotent)
@@ -955,20 +948,20 @@ func (c *httpStorageClient) newRangeReaderXML(ctx context.Context, params *newRa
 
 	reopen := readerReopen(req.Header, params, s, retryState,
 		func(ctx context.Context) (*http.Response, error) {
-			req.Header.Del(xGoogHeaderKey)
-			for _, v := range baseXGoogHeader {
-				req.Header.Add(xGoogHeaderKey, v)
-			}
-			setHeadersFromCtx(ctx, req.Header)
+			// Clone req per attempt so canceled transport goroutines (for example
+			// HTTP/2 ClientConn.roundTrip) cannot race with header or URL mutations
+			// on retries, and retry tokens from earlier attempts never leak.
+			attemptReq := req.Clone(ctx)
+			setHeadersFromCtx(ctx, attemptReq.Header)
 
 			if c.dynamicReadReqStallTimeout == nil {
-				return c.hc.Do(req.WithContext(ctx))
+				return c.hc.Do(attemptReq)
 			}
 
 			var res *http.Response
 			attemptCancel, err := executeWithReadStallTimeoutCancel(ctx, c.dynamicReadReqStallTimeout, params.bucket, func(ctx context.Context) error {
 				var err error
-				res, err = c.hc.Do(req.WithContext(ctx))
+				res, err = c.hc.Do(attemptReq.WithContext(ctx))
 				return err
 			}, func(stallTimeout time.Duration) {
 				log.Printf("[%s] stalled read-req cancelled after %fs", requestID, stallTimeout.Seconds())

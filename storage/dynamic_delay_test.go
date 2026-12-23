@@ -558,6 +558,9 @@ func TestExecuteWithReadStallTimeoutCancel(t *testing.T) {
 					if reqCtx.Err() != nil {
 						t.Errorf("reqCtx.Err() before cancel = %v, want nil", reqCtx.Err())
 					}
+					if got := dm.getValue("bucket"); got >= tc.initialTimeout {
+						t.Errorf("dm.getValue(bucket) after fast openStream = %v, want < %v", got, tc.initialTimeout)
+					}
 					cancel(errReadStallTimeout)
 					if got := context.Cause(reqCtx); !errors.Is(got, errReadStallTimeout) {
 						t.Errorf("context.Cause(reqCtx) = %v, want %v", got, errReadStallTimeout)

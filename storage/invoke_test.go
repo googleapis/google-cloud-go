@@ -730,18 +730,28 @@ type retryInfo struct {
 	attempt      int
 }
 
-func parseRetryInfo(vals []string) retryInfo {
-	var r retryInfo
+func parseRetryInfo(t *testing.T, vals []string) retryInfo {
+	t.Helper()
+	var (
+		r             retryInfo
+		invocationCnt int
+		attemptCnt    int
+	)
 	for _, v := range vals {
 		for tok := range strings.FieldsSeq(v) {
 			if id, ok := strings.CutPrefix(tok, "gccl-invocation-id/"); ok {
+				invocationCnt++
 				r.invocationID = id
 			} else if raw, ok := strings.CutPrefix(tok, "gccl-attempt-count/"); ok {
-				if a, err := strconv.Atoi(raw); err == nil && a > r.attempt {
+				attemptCnt++
+				if a, err := strconv.Atoi(raw); err == nil {
 					r.attempt = a
 				}
 			}
 		}
+	}
+	if invocationCnt > 1 || attemptCnt > 1 {
+		t.Errorf("duplicate retry header tokens in %q: invocation_ids=%d attempt_counts=%d", vals, invocationCnt, attemptCnt)
 	}
 	return r
 }
@@ -763,7 +773,7 @@ func TestReaderRetryState(t *testing.T) {
 	steepBackoff := &gax.Backoff{Initial: time.Nanosecond, Multiplier: 2e6, Max: time.Hour}
 	hourBackoff := &gax.Backoff{Initial: time.Hour, Max: time.Hour}
 	infoFromCtx := func(ctx context.Context) retryInfo {
-		return parseRetryInfo(callctx.HeadersFromContext(ctx)[xGoogHeaderKey])
+		return parseRetryInfo(t, callctx.HeadersFromContext(ctx)[xGoogHeaderKey])
 	}
 
 	t.Run("shared_budget_across_run_and_reopen", func(t *testing.T) {
@@ -934,8 +944,11 @@ func TestReaderRetryState(t *testing.T) {
 					cancel()
 					err := <-errCh
 
-					assertRetryErr(t, err, context.Canceled, "")
+					assertRetryErr(t, err, context.Canceled, "retry failed with")
 					assertRetryErr(t, err, tc.wantErr, "")
+					if unwrapped := errors.Unwrap(err); !errors.Is(unwrapped, tc.wantErr) {
+						t.Errorf("errors.Unwrap(err) = %v, want %v", unwrapped, tc.wantErr)
+					}
 					if st.attempts != 1 {
 						t.Errorf("st.attempts = %d, want 1", st.attempts)
 					}

@@ -76,15 +76,13 @@ func WithReadStallTimeout(rstc *ReadStallTimeoutConfig) option.ClientOption {
 type ReadStallTimeoutConfig struct {
 	// Min is the minimum duration of the timeout. A zero value defaults to 500ms;
 	// negative values and durations >= 1h return an error from
-	// [cloud.google.com/go/storage.NewClient] and
-	// [cloud.google.com/go/storage.NewGRPCClient]. Requests taking shorter than
+	// [cloud.google.com/go/storage.NewClient]. Requests taking shorter than
 	// this value to return response headers will never time out.
 	// In general, you should choose a Min value that is greater than the typical value
 	// for the target percentile.
 	// On HTTP XML reads, mid-stream stall timeouts are also derived from Min. Downloads
 	// making very slow progress relative to Min may be aborted and retried, or fail when
-	// retries are disabled, so callers on slow links should raise Min. gRPC reads only
-	// time out on the initial response.
+	// retries are disabled, so callers on slow links should raise Min.
 	Min time.Duration
 
 	// TargetPercentile is the percentile to target for the dynamic timeout. The default

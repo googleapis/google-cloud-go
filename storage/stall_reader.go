@@ -34,7 +34,7 @@ const (
 	maxDrainEOFZeroReads = 16
 
 	// defaultStreamDrainTimeout is the maximum duration allowed to drain
-	// trailing end-of-stream bytes on Close for connection reuse.
+	// trailing end-of-stream bytes in drainEOF for connection reuse.
 	defaultStreamDrainTimeout = 200 * time.Millisecond
 )
 

@@ -636,6 +636,9 @@ func TestHTTPReaderMidStreamRetryCRC(t *testing.T) {
 		}
 
 		b := 0
+		if err := r.reader.Close(); err != nil {
+			t.Fatalf("initial r.reader.Close() = %v, want nil", err)
+		}
 		r.checkCRC = true
 		r.reader = &httpReader{
 			body:     &firstBody,
@@ -668,6 +671,9 @@ func TestHTTPReaderMidStreamRetryCRC(t *testing.T) {
 
 		if got := string(gotb); got != string(originalData) {
 			t.Errorf("got data %q, want %q", got, originalData)
+		}
+		if b != 1 {
+			t.Errorf("reopen calls = %d, want 1", b)
 		}
 	}, option.WithHTTPClient(hc))
 }
@@ -735,7 +741,7 @@ func TestRangeReaderCompressedReopen(t *testing.T) {
 		wantRanges     []string
 	}{
 		{
-			name:           "ReadCompressed 206 partial content reopen",
+			name:           "read_compressed_206_partial_content_reopen",
 			readCompressed: true,
 			steps: []rangeReadStep{
 				{status: http.StatusPartialContent, contentLength: 6, contentRange: "bytes 2-7/10", body: readData[2:4], err: internalErr},
@@ -745,7 +751,7 @@ func TestRangeReaderCompressedReopen(t *testing.T) {
 			wantRanges: []string{"bytes=2-7", "bytes=4-7"},
 		},
 		{
-			name:           "Decompressive transcoding 200 full-object reopen discards seen bytes",
+			name:           "decompressive_transcoding_200_full_object_reopen_discards_seen_bytes",
 			readCompressed: false,
 			steps: []rangeReadStep{
 				{status: http.StatusOK, contentLength: -1, body: readData[:4], err: internalErr},
