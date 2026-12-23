@@ -4363,64 +4363,85 @@ func TestDualMeterProvider(t *testing.T) {
 	}
 }
 
+func sumByErrType(t *testing.T, metricsMap map[string]metricdata.Metrics, name string) map[string]int64 {
+	t.Helper()
+	counts := make(map[string]int64)
+	m, ok := metricsMap[name]
+	if !ok {
+		return counts
+	}
+	sum, ok := m.Data.(metricdata.Sum[int64])
+	if !ok {
+		t.Fatalf("%s data = %T, want Sum[int64]", name, m.Data)
+	}
+	for _, d := range sum.DataPoints {
+		counts[getAttr(d, "error.type")] += d.Value
+	}
+	return counts
+}
+
 func TestWrappedResponseBody_MidStreamStallAndDrainMetrics(t *testing.T) {
+	const invID = "inv-mid-stall"
 	for _, tc := range []struct {
-		name           string
-		statusCode     int
-		invID          string
-		readBody       func(reqCtx context.Context, cancel context.CancelCauseFunc) io.ReadCloser
-		afterRead      func(cancel context.CancelCauseFunc)
-		wantReadErr    error
-		wantErrType    string
-		wantErrorCount int64
-		wantRetry      string
+		name        string
+		statusCode  int
+		readBody    func(reqCtx context.Context, cancel context.CancelCauseFunc) io.ReadCloser
+		afterRead   func(cancel context.CancelCauseFunc)
+		wantReadErr error
+		wantErrType string
+		wantRetry   string
 	}{
 		{
 			name:       "stall_on_close_records_timeout_and_retry_reason",
 			statusCode: http.StatusOK,
-			invID:      "inv-mid-stall",
 			readBody: func(context.Context, context.CancelCauseFunc) io.ReadCloser {
 				return io.NopCloser(strings.NewReader("chunk"))
 			},
-			afterRead:      func(cancel context.CancelCauseFunc) { cancel(errReadStallTimeout) },
-			wantErrType:    "TIMEOUT",
-			wantErrorCount: 1,
-			wantRetry:      "TIMEOUT",
+			afterRead:   func(cancel context.CancelCauseFunc) { cancel(errReadStallTimeout) },
+			wantErrType: "TIMEOUT",
+			wantRetry:   "TIMEOUT",
 		},
 		{
-			name:       "transport_err_with_stall_cause_records_timeout",
+			name:       "transport_err_without_stall_cause_records_connection_error",
 			statusCode: http.StatusOK,
-			invID:      "inv-mid-stall-neterr",
-			readBody: func(_ context.Context, cancel context.CancelCauseFunc) io.ReadCloser {
+			readBody: func(context.Context, context.CancelCauseFunc) io.ReadCloser {
 				return &funcReadCloser{readFn: func([]byte) (int, error) {
-					cancel(errReadStallTimeout)
 					return 0, net.ErrClosed
 				}}
 			},
-			wantReadErr:    net.ErrClosed,
-			wantErrType:    "TIMEOUT",
-			wantErrorCount: 1,
-			wantRetry:      "TIMEOUT",
+			wantReadErr: net.ErrClosed,
+			wantErrType: "CONNECTION_ERROR",
+			wantRetry:   "CONNECTION_ERROR",
+		},
+		{
+			name:       "bare_eof_with_stall_cause_records_ok",
+			statusCode: http.StatusOK,
+			readBody: func(_ context.Context, cancel context.CancelCauseFunc) io.ReadCloser {
+				return &funcReadCloser{readFn: func([]byte) (int, error) {
+					cancel(errReadStallTimeout)
+					return 0, io.EOF
+				}}
+			},
+			wantReadErr: io.EOF,
+			wantErrType: "OK",
+			wantRetry:   "UNKNOWN",
 		},
 		{
 			name:       "wrapped_eof_with_stall_cause_records_timeout",
 			statusCode: http.StatusOK,
-			invID:      "inv-mid-stall-wrapped-eof",
 			readBody: func(_ context.Context, cancel context.CancelCauseFunc) io.ReadCloser {
 				return &funcReadCloser{readFn: func([]byte) (int, error) {
 					cancel(errReadStallTimeout)
 					return 0, &url.Error{Op: "Get", URL: "https://storage.googleapis.com/b/o", Err: io.EOF}
 				}}
 			},
-			wantReadErr:    io.EOF,
-			wantErrType:    "TIMEOUT",
-			wantErrorCount: 1,
-			wantRetry:      "TIMEOUT",
+			wantReadErr: io.EOF,
+			wantErrType: "TIMEOUT",
+			wantRetry:   "TIMEOUT",
 		},
 		{
 			name:       "drain_timeout_records_ok_without_retry_failure",
 			statusCode: http.StatusOK,
-			invID:      "inv-drain",
 			readBody: func(reqCtx context.Context, cancel context.CancelCauseFunc) io.ReadCloser {
 				return &funcReadCloser{readFn: func([]byte) (int, error) {
 					cancel(errStreamDrainTimeout)
@@ -4434,7 +4455,6 @@ func TestWrappedResponseBody_MidStreamStallAndDrainMetrics(t *testing.T) {
 		{
 			name:       "caller_cancel_before_close_keeps_ok",
 			statusCode: http.StatusOK,
-			invID:      "inv-caller-cancel",
 			readBody: func(context.Context, context.CancelCauseFunc) io.ReadCloser {
 				return io.NopCloser(strings.NewReader("chunk"))
 			},
@@ -4445,14 +4465,12 @@ func TestWrappedResponseBody_MidStreamStallAndDrainMetrics(t *testing.T) {
 		{
 			name:       "http_404_body_eof_records_attempt_and_error",
 			statusCode: http.StatusNotFound,
-			invID:      "inv-404",
 			readBody: func(context.Context, context.CancelCauseFunc) io.ReadCloser {
 				return io.NopCloser(strings.NewReader(""))
 			},
-			wantReadErr:    io.EOF,
-			wantErrType:    "NOT_FOUND",
-			wantErrorCount: 1,
-			wantRetry:      "UNKNOWN",
+			wantReadErr: io.EOF,
+			wantErrType: "NOT_FOUND",
+			wantRetry:   "UNKNOWN",
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -4466,7 +4484,7 @@ func TestWrappedResponseBody_MidStreamStallAndDrainMetrics(t *testing.T) {
 			if err != nil {
 				t.Fatalf("NewRequestWithContext: %v", err)
 			}
-			req.Header.Add(xGoogHTTPHeaderKey, fmt.Sprintf("gccl-invocation-id/%s gccl-attempt-count/1", tc.invID))
+			req.Header.Add(xGoogHTTPHeaderKey, fmt.Sprintf("gccl-invocation-id/%s gccl-attempt-count/1", invID))
 			resp := &http.Response{StatusCode: tc.statusCode, Request: req}
 
 			wb := &wrappedResponseBody{
@@ -4491,7 +4509,7 @@ func TestWrappedResponseBody_MidStreamStallAndDrainMetrics(t *testing.T) {
 				t.Fatalf("wb.Close() = %v, want nil", err)
 			}
 
-			if gotRetry := state.retryState().observe(retryInfo{invocationID: tc.invID, attempt: 2}, "OK"); gotRetry != tc.wantRetry {
+			if gotRetry := state.retryState().observe(retryInfo{invocationID: invID, attempt: 2}, "OK"); gotRetry != tc.wantRetry {
 				t.Errorf("retryState reason = %q, want %q", gotRetry, tc.wantRetry)
 			}
 
@@ -4508,34 +4526,16 @@ func TestWrappedResponseBody_MidStreamStallAndDrainMetrics(t *testing.T) {
 				t.Errorf("http.client.request.duration error.type = %q, want %q", got, tc.wantErrType)
 			}
 
-			attMetric, ok := metricsMap["gcp.storage.client.attempts"]
-			if !ok {
-				t.Fatal("gcp.storage.client.attempts metric not recorded")
-			}
-			attSum, ok := attMetric.Data.(metricdata.Sum[int64])
-			if !ok || len(attSum.DataPoints) != 1 || attSum.DataPoints[0].Value != 1 {
-				t.Fatalf("gcp.storage.client.attempts data = %#v, want 1 data point with value 1", attMetric.Data)
-			}
-			if got := getAttr(attSum.DataPoints[0], "error.type"); got != tc.wantErrType {
-				t.Errorf("gcp.storage.client.attempts error.type = %q, want %q", got, tc.wantErrType)
+			if diff := cmp.Diff(map[string]int64{tc.wantErrType: 1}, sumByErrType(t, metricsMap, "gcp.storage.client.attempts")); diff != "" {
+				t.Errorf("gcp.storage.client.attempts counts mismatch (-want +got):\n%s", diff)
 			}
 
-			errMetric, hasErr := metricsMap["gcp.storage.client.errors"]
-			if tc.wantErrorCount == 0 {
-				if hasErr {
-					t.Errorf("gcp.storage.client.errors recorded (%#v), want none", errMetric.Data)
-				}
-			} else {
-				if !hasErr {
-					t.Fatal("gcp.storage.client.errors metric not recorded")
-				}
-				errSum, ok := errMetric.Data.(metricdata.Sum[int64])
-				if !ok || len(errSum.DataPoints) != 1 || errSum.DataPoints[0].Value != tc.wantErrorCount {
-					t.Fatalf("gcp.storage.client.errors data = %#v, want 1 data point with value %d", errMetric.Data, tc.wantErrorCount)
-				}
-				if got := getAttr(errSum.DataPoints[0], "error.type"); got != tc.wantErrType {
-					t.Errorf("gcp.storage.client.errors error.type = %q, want %q", got, tc.wantErrType)
-				}
+			wantErrors := map[string]int64{}
+			if tc.wantErrType != "OK" {
+				wantErrors[tc.wantErrType] = 1
+			}
+			if diff := cmp.Diff(wantErrors, sumByErrType(t, metricsMap, "gcp.storage.client.errors")); diff != "" {
+				t.Errorf("gcp.storage.client.errors counts mismatch (-want +got):\n%s", diff)
 			}
 		})
 	}
@@ -4650,29 +4650,13 @@ func TestHTTPReaderMidStreamStall_RecordsStallDurationMetric(t *testing.T) {
 		t.Errorf("http.client.request.duration error.type counts mismatch (-want +got):\n%s", diff)
 	}
 
-	sumByErrType := func(name string) map[string]int64 {
-		t.Helper()
-		m, ok := metricsMap[name]
-		if !ok {
-			t.Fatalf("%s metric not recorded", name)
-		}
-		sum, ok := m.Data.(metricdata.Sum[int64])
-		if !ok {
-			t.Fatalf("%s data = %T, want Sum[int64]", name, m.Data)
-		}
-		counts := make(map[string]int64)
-		for _, d := range sum.DataPoints {
-			counts[getAttr(d, "error.type")] += d.Value
-		}
-		return counts
-	}
-	if diff := cmp.Diff(map[string]int64{"TIMEOUT": 1, "OK": 1}, sumByErrType("gcp.storage.client.attempts")); diff != "" {
+	if diff := cmp.Diff(map[string]int64{"TIMEOUT": 1, "OK": 1}, sumByErrType(t, metricsMap, "gcp.storage.client.attempts")); diff != "" {
 		t.Errorf("gcp.storage.client.attempts counts mismatch (-want +got):\n%s", diff)
 	}
-	if diff := cmp.Diff(map[string]int64{"TIMEOUT": 1}, sumByErrType("gcp.storage.client.errors")); diff != "" {
+	if diff := cmp.Diff(map[string]int64{"TIMEOUT": 1}, sumByErrType(t, metricsMap, "gcp.storage.client.errors")); diff != "" {
 		t.Errorf("gcp.storage.client.errors counts mismatch (-want +got):\n%s", diff)
 	}
-	if diff := cmp.Diff(map[string]int64{"TIMEOUT": 1}, sumByErrType("gcp.storage.client.retries")); diff != "" {
+	if diff := cmp.Diff(map[string]int64{"TIMEOUT": 1}, sumByErrType(t, metricsMap, "gcp.storage.client.retries")); diff != "" {
 		t.Errorf("gcp.storage.client.retries counts mismatch (-want +got):\n%s", diff)
 	}
 

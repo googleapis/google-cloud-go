@@ -2028,10 +2028,13 @@ func TestHTTPReaderMidStreamStallEdgeCases(t *testing.T) {
 		got, err := io.ReadAll(r)
 		elapsed := time.Since(start)
 		if err != nil || ctx.Err() != nil || !bytes.Equal(got, payload) {
-			t.Fatalf("ReadAll() = (%q, %v, ctxErr=%v), want (%q, nil, nil)", got, err, ctx.Err(), payload)
+			t.Fatalf("ReadAll() len=%d equal=%v err=%v ctxErr=%v, want len=%d", len(got), bytes.Equal(got, payload), err, ctx.Err(), len(payload))
 		}
 		if n, err := r.Read(make([]byte, 4)); n != 0 || err != io.EOF {
 			t.Errorf("Read() after EOF = (%d, %v), want (0, io.EOF)", n, err)
+		}
+		if err := r.Close(); err != nil {
+			t.Fatalf("r.Close() = %v, want nil", err)
 		}
 		if calls.Load() != 1 || sc.dynamicReadBodyStallTimeout.getValue("b") != before {
 			t.Errorf("calls=%d delay=%v, want 1 and unchanged %v", calls.Load(), sc.dynamicReadBodyStallTimeout.getValue("b"), before)
