@@ -1043,15 +1043,16 @@ func errorTypeFromMessage(errStr string) string {
 }
 
 // refineCancelled labels attempts that the client aborted because of a dynamic
-// read stall timeout or write chunk transfer timeout as TIMEOUT rather than
-// CANCELLED, which would otherwise suggest that the application cancelled the
-// request. Operation-level metrics and spans (startOperation and
+// read stall timeout or write chunk transfer timeout (gRPC errStallTimeout or
+// HTTP resumable upload context.DeadlineExceeded cancel cause) as TIMEOUT
+// rather than CANCELLED, which would otherwise suggest that the application
+// cancelled the request. Operation-level metrics and spans (startOperation and
 // errorAttributes) do not need refineCancelled because executeWithReadStallTimeout
 // and writeLoop return context.DeadlineExceeded and *stallTimeoutError directly.
 func refineCancelled(ctx context.Context, errorType string) string {
 	if errorType == "CANCELLED" {
 		cause := context.Cause(ctx)
-		if errors.Is(cause, errReadStallTimeout) || errors.Is(cause, errStallTimeout) {
+		if errors.Is(cause, errReadStallTimeout) || errors.Is(cause, errStallTimeout) || errors.Is(cause, context.DeadlineExceeded) {
 			return "TIMEOUT"
 		}
 	}
