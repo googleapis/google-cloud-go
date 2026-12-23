@@ -38,6 +38,14 @@ import (
 // With no pinned project nothing is rebound: callers take the project from
 // the name itself (splitResourceName) and dial a client for exactly that
 // project, so each request is served from the project it named.
+//
+// That mode is only safe because the daemon is paired 1:1 with the client that
+// spawned it: the socket is owner-only, every RPC carries the per-spawn token,
+// and both sides use the same credentials. The caller can therefore only reach
+// projects its own identity is already granted in IAM. A daemon shared between
+// clients, or one running with broader credentials than its caller, would let
+// a caller reach every project the daemon's identity can; pin --project (or
+// add an allowlist) before using it that way.
 
 // validateScope rejects a pinned instance without a pinned project. Instance
 // IDs are only unique within a project, so that scope would match the same
