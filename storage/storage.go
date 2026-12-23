@@ -1535,7 +1535,7 @@ func (o *ObjectAttrs) toRawObject(bucket string) *raw.Object {
 	}
 	var ct string
 	if !o.CustomTime.IsZero() {
-		ct = o.CustomTime.Format(time.RFC3339)
+		ct = o.CustomTime.Format(time.RFC3339Nano)
 	}
 	return &raw.Object{
 		Bucket:                  bucket,

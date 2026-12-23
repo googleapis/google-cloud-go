@@ -2336,6 +2336,38 @@ func TestObjectAttrsToRawObject(t *testing.T) {
 	}
 }
 
+func TestObjectAttrsToRawObjectCustomTime(t *testing.T) {
+	t.Parallel()
+	for _, test := range []struct {
+		name string
+		in   time.Time
+		want string
+	}{
+		{
+			name: "whole seconds",
+			in:   time.Date(2019, 3, 31, 19, 33, 36, 0, time.UTC),
+			want: "2019-03-31T19:33:36Z",
+		},
+		{
+			name: "milliseconds",
+			in:   time.Date(2019, 3, 31, 19, 33, 36, 5*int(time.Millisecond), time.UTC),
+			want: "2019-03-31T19:33:36.005Z",
+		},
+		{
+			name: "zero",
+			in:   time.Time{},
+			want: "",
+		},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			got := (&ObjectAttrs{CustomTime: test.in}).toRawObject("the-bucket").CustomTime
+			if got != test.want {
+				t.Errorf("toRawObject().CustomTime = %q, want %q", got, test.want)
+			}
+		})
+	}
+}
+
 func TestProtoObjectToObjectAttrs(t *testing.T) {
 	t.Parallel()
 	now := time.Now()
