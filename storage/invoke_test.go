@@ -1173,8 +1173,11 @@ func TestReaderRetryState(t *testing.T) {
 					cancel()
 					err := <-errCh
 
-					assertRetryErr(t, err, context.Canceled, "")
+					assertRetryErr(t, err, context.Canceled, "retry failed with")
 					assertRetryErr(t, err, tc.wantErr, "")
+					if unwrapped := errors.Unwrap(err); !errors.Is(unwrapped, tc.wantErr) {
+						t.Errorf("errors.Unwrap(err) = %v, want %v", unwrapped, tc.wantErr)
+					}
 					if st.attempts != 1 {
 						t.Errorf("st.attempts = %d, want 1", st.attempts)
 					}

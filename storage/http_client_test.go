@@ -941,6 +941,24 @@ func assertSharedRetryInfos(t *testing.T, got []retryInfo, wantAttempts ...int) 
 	}
 }
 
+func parseUniqueRetryInfo(t *testing.T, vals []string) retryInfo {
+	t.Helper()
+	var invocationCnt, attemptCnt int
+	for _, v := range vals {
+		for tok := range strings.FieldsSeq(v) {
+			if strings.HasPrefix(tok, "gccl-invocation-id/") {
+				invocationCnt++
+			} else if strings.HasPrefix(tok, "gccl-attempt-count/") {
+				attemptCnt++
+			}
+		}
+	}
+	if invocationCnt > 1 || attemptCnt > 1 {
+		t.Errorf("duplicate retry header tokens in %q: invocation_ids=%d attempt_counts=%d", vals, invocationCnt, attemptCnt)
+	}
+	return parseRetryInfo(vals)
+}
+
 func TestNewReadBodyDelayManager(t *testing.T) {
 	clearStallEnv(t)
 
@@ -1021,6 +1039,30 @@ func TestNewReadBodyDelayManager(t *testing.T) {
 	_, sc2 := newStallTestClient(t, noopStallHTTPClient, "", 500*time.Millisecond)
 	if got := sc2.dynamicReadBodyStallTimeout.getValue("b"); got != 3*time.Second {
 		t.Errorf("NewClient(initial=9s) body initial delay = %v, want 3s", got)
+	}
+
+	for _, tc := range []struct {
+		name       string
+		minTimeout time.Duration
+	}{
+		{name: "negative_min", minTimeout: -time.Second},
+		{name: "min_at_upper_bound", minTimeout: time.Hour},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			client, err := NewClient(t.Context(),
+				option.WithHTTPClient(noopStallHTTPClient),
+				option.WithoutAuthentication(),
+				WithXMLReads(),
+				experimental.WithReadStallTimeout(&experimental.ReadStallTimeoutConfig{
+					TargetPercentile: 0.99,
+					Min:              tc.minTimeout,
+				}),
+			)
+			if err == nil {
+				_ = client.Close()
+				t.Fatalf("NewClient(min=%v) err = nil, want error", tc.minTimeout)
+			}
+		})
 	}
 }
 
@@ -1165,7 +1207,7 @@ func TestHTTPReaderMidStreamStallRecovery(t *testing.T) {
 			)
 			handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				mu.Lock()
-				gotInfos = append(gotInfos, parseRetryInfo(r.Header.Values(xGoogHeaderKey)))
+				gotInfos = append(gotInfos, parseUniqueRetryInfo(t, r.Header.Values(xGoogHeaderKey)))
 				remoteAddrs = append(remoteAddrs, r.RemoteAddr)
 				ranges = append(ranges, r.Header.Get("Range"))
 				protos = append(protos, r.ProtoMajor)
@@ -1449,7 +1491,7 @@ func TestHTTPReaderMidStreamStallEdgeCases(t *testing.T) {
 		)
 		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			mu.Lock()
-			gotInfos = append(gotInfos, parseRetryInfo(r.Header.Values(xGoogHeaderKey)))
+			gotInfos = append(gotInfos, parseUniqueRetryInfo(t, r.Header.Values(xGoogHeaderKey)))
 			mu.Unlock()
 			w.Header().Set("Content-Length", "16")
 			w.WriteHeader(http.StatusOK)
@@ -1493,8 +1535,126 @@ func TestHTTPReaderMidStreamStallEdgeCases(t *testing.T) {
 		if !errors.Is(err, wantErr) {
 			t.Fatalf("NewReader() err = %v, want %v", err, wantErr)
 		}
-		if reqCtx == nil || !errors.Is(reqCtx.Err(), context.Canceled) {
-			t.Errorf("attempt ctx err = %v, want context.Canceled", reqCtx)
+		if reqCtx == nil {
+			t.Fatal("reqCtx = nil, want non-nil")
+		}
+		if !errors.Is(reqCtx.Err(), context.Canceled) {
+			t.Errorf("attempt ctx err = %v, want context.Canceled", reqCtx.Err())
+		}
+	})
+
+	t.Run("initial_stall_then_mid_stream_recovery", func(t *testing.T) {
+		for _, tc := range []struct {
+			name  string
+			http2 bool
+		}{
+			{name: "http1", http2: false},
+			{name: "http2", http2: true},
+		} {
+			t.Run(tc.name, func(t *testing.T) {
+				t.Setenv(dynamicReadReqInitialTimeoutEnv, "100ms")
+				payload := bytes.Repeat([]byte("abcdefgh"), 16)
+				half := len(payload) / 2
+				wantCRC := crc32.Checksum(payload, crc32cTable)
+				firstCanceled := make(chan struct{})
+				secondCanceled := make(chan struct{})
+
+				var (
+					mu       sync.Mutex
+					gotInfos []retryInfo
+					protos   []int
+				)
+				handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+					mu.Lock()
+					gotInfos = append(gotInfos, parseUniqueRetryInfo(t, r.Header.Values(xGoogHeaderKey)))
+					protos = append(protos, r.ProtoMajor)
+					attempt := len(gotInfos)
+					mu.Unlock()
+
+					w.Header().Set("X-Goog-Generation", "1")
+					switch attempt {
+					case 1:
+						// Stall before sending response headers to trigger initial-response stall timeout.
+						if waitClosed(r.Context().Done()) {
+							close(firstCanceled)
+						}
+					case 2:
+						// Send headers and half the body, then stall mid-stream.
+						w.Header().Set("Content-Length", strconv.Itoa(len(payload)))
+						w.Header().Set("X-Goog-Hash", "crc32c="+encodeUint32(wantCRC))
+						_, _ = w.Write(payload[:half])
+						w.(http.Flusher).Flush()
+						if waitClosed(r.Context().Done()) {
+							close(secondCanceled)
+						}
+					default:
+						w.Header().Set("Content-Range", fmt.Sprintf("bytes %d-%d/%d", half, len(payload)-1, len(payload)))
+						w.Header().Set("Content-Length", strconv.Itoa(len(payload)-half))
+						w.WriteHeader(http.StatusPartialContent)
+						_, _ = w.Write(payload[half:])
+					}
+				})
+
+				srv := httptest.NewUnstartedServer(handler)
+				if tc.http2 {
+					srv.EnableHTTP2 = true
+					srv.StartTLS()
+				} else {
+					srv.Start()
+				}
+				t.Cleanup(srv.Close)
+
+				ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
+				defer cancel()
+				client, err := NewClient(ctx,
+					option.WithHTTPClient(srv.Client()),
+					option.WithoutAuthentication(),
+					option.WithEndpoint(srv.URL),
+					WithXMLReads(),
+					experimental.WithReadStallTimeout(&experimental.ReadStallTimeoutConfig{
+						TargetPercentile: 0.99,
+						Min:              100 * time.Millisecond,
+					}),
+				)
+				if err != nil {
+					t.Fatalf("NewClient() err = %v, want nil", err)
+				}
+				t.Cleanup(func() { _ = client.Close() })
+
+				r, err := client.Bucket("b").Object("o").Retryer(
+					WithMaxAttempts(2),
+					WithBackoff(gax.Backoff{Initial: time.Millisecond, Max: time.Millisecond}),
+				).NewReader(ctx)
+				if err != nil {
+					t.Fatalf("NewReader() err = %v, want nil", err)
+				}
+				defer r.Close()
+
+				got, err := io.ReadAll(r)
+				if err != nil {
+					t.Fatalf("io.ReadAll() err = %v, want nil", err)
+				}
+				if !bytes.Equal(got, payload) {
+					t.Errorf("read len = %d, want %d with matching bytes", len(got), len(payload))
+				}
+				if !waitClosed(firstCanceled) || !waitClosed(secondCanceled) {
+					t.Fatal("timed out waiting for stalled requests to cancel")
+				}
+				mu.Lock()
+				defer mu.Unlock()
+				// Attempt 2 delivers half the payload before stalling, resetting the retry
+				// counter to 1 so the reopen after progress carries attempt 2.
+				assertSharedRetryInfos(t, gotInfos, 1, 2, 2)
+				wantProto := 1
+				if tc.http2 {
+					wantProto = 2
+				}
+				for i, p := range protos {
+					if p != wantProto {
+						t.Errorf("attempt %d proto = HTTP/%d, want HTTP/%d", i+1, p, wantProto)
+					}
+				}
+			})
 		}
 	})
 
@@ -1678,9 +1838,12 @@ func TestHTTPReaderMidStreamStallEdgeCases(t *testing.T) {
 						t.Errorf("HEAD ReadAll() = (%q, %v), want (\"\", nil)", got, err)
 					}
 				}
-				if gotMethod != tc.wantMethod || reqCtx == nil || !closed || canceledDuringRead || canceledDuringClose || reqCtx.Err() == nil {
+				if reqCtx == nil {
+					t.Fatal("reqCtx = nil, want non-nil")
+				}
+				if gotMethod != tc.wantMethod || !closed || canceledDuringRead || canceledDuringClose || reqCtx.Err() == nil {
 					t.Errorf("state = (method=%q closed=%v cancelRead=%v cancelClose=%v ctxErr=%v)",
-						gotMethod, closed, canceledDuringRead, canceledDuringClose, reqCtx)
+						gotMethod, closed, canceledDuringRead, canceledDuringClose, reqCtx.Err())
 				}
 			})
 		}
@@ -1985,7 +2148,6 @@ func TestHTTPReaderMidStreamStallEdgeCases(t *testing.T) {
 	})
 
 	t.Run("with_json_reads_leaves_body_unwrapped", func(t *testing.T) {
-		clearStallEnv(t)
 		rawBody := &fakeReadCloser{data: []byte("ok"), counts: []int{2}, err: io.EOF}
 		hc := &http.Client{Transport: roundTripFunc(func(*http.Request) (*http.Response, error) {
 			return &http.Response{
