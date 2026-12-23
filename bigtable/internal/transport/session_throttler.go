@@ -140,9 +140,14 @@ func (b *AdaptiveSessionThrottler) Release(success bool) {
 	if !success && b.penaltyDuration > 0 {
 		b.penalties = append(b.penalties, b.nowFn().Add(b.penaltyDuration))
 		// No slot freed yet — schedule the wake for when the penalty
-		// expires. Broadcast without holding b.mu (sync.Cond permits it)
-		// so the callback doesn't fight the Acquire loop for the lock.
-		time.AfterFunc(b.penaltyDuration, b.cond.Broadcast)
+		// expires. Hold b.mu around Broadcast so the timer cannot fire
+		// in the window between Acquire's tryAcquireLocked returning
+		// false and cond.Wait parking (which would lose the wakeup).
+		time.AfterFunc(b.penaltyDuration, func() {
+			b.mu.Lock()
+			b.cond.Broadcast()
+			b.mu.Unlock()
+		})
 		return
 	}
 	// Slot freed immediately (success) or ceiling grew (UpdateConfig
