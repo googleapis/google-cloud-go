@@ -106,14 +106,20 @@ func withProgressReset(fn func() bool) runOption {
 	return func(o *runOptions) { o.shouldReset = fn }
 }
 
-// maxAlwaysRetriesBeforeBackoff is the number of consecutive retries from
-// withAlwaysRetry that run makes before it backs off between them.
-const maxAlwaysRetriesBeforeBackoff = 3
+const (
+	// maxAlwaysRetriesBeforeBackoff is the number of consecutive retries from
+	// withAlwaysRetry that run makes before it backs off between them.
+	maxAlwaysRetriesBeforeBackoff = 3
+	// maxConsecutiveAlwaysRetries caps consecutive retries from withAlwaysRetry
+	// so a redirect loop cannot run forever when no retry deadline is active.
+	maxConsecutiveAlwaysRetries = 10
+)
 
 // withAlwaysRetry specifies errors that run always retries, even when the
 // retry config disables retries, without counting them toward maxAttempts.
 // The attempt number still counts every call. The first
-// maxAlwaysRetriesBeforeBackoff consecutive retries do not wait for backoff.
+// maxAlwaysRetriesBeforeBackoff consecutive retries do not wait for backoff,
+// and run gives up after maxConsecutiveAlwaysRetries consecutive retries.
 // It is for errors the client must always follow, such as redirects.
 func withAlwaysRetry(fn func(error) bool) runOption {
 	return func(o *runOptions) { o.shouldAlwaysRetry = fn }
@@ -334,7 +340,7 @@ func run(ctx context.Context, call func(ctx context.Context) error, retry *retry
 			alwaysRetries = 0
 		}
 		if options.shouldAlwaysRetry != nil && options.shouldAlwaysRetry(lastErr) {
-			if ctx.Err() != nil {
+			if ctx.Err() != nil || alwaysRetries >= maxConsecutiveAlwaysRetries {
 				return lastErr
 			}
 			st.lastErr = lastErr

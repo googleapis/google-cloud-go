@@ -1069,6 +1069,19 @@ func TestInvokeWithAlwaysRetry(t *testing.T) {
 			wantCalls: maxAlwaysRetriesBeforeBackoff + 1,
 		},
 		{
+			desc:      "succeeds after backoff on consecutive retries",
+			backoff:   &gax.Backoff{Initial: time.Millisecond, Max: time.Millisecond},
+			errs:      append(slices.Repeat([]error{errRedirect}, maxAlwaysRetriesBeforeBackoff+1), nil),
+			wantCalls: maxAlwaysRetriesBeforeBackoff + 2,
+		},
+		{
+			desc:      "stops after max consecutive retries",
+			backoff:   &gax.Backoff{Initial: time.Millisecond, Max: time.Millisecond},
+			errs:      append(slices.Repeat([]error{errRedirect}, maxConsecutiveAlwaysRetries+1), nil),
+			wantErr:   errRedirect,
+			wantCalls: maxConsecutiveAlwaysRetries + 1,
+		},
+		{
 			// The redirect that reports progress starts the new streak, so
 			// without the reset the 4th call would back off.
 			desc:       "streak resets on progress",
