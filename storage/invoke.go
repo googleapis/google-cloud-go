@@ -363,12 +363,9 @@ func ShouldRetry(err error) bool {
 	if errors.Is(err, net.ErrClosed) {
 		return true
 	}
-<<<<<<< HEAD
-=======
-	if errors.Is(err, errStallTimeout) || errors.Is(err, errReadStallTimeout) {
+	if errors.Is(err, errReadStallTimeout) {
 		return true
 	}
->>>>>>> ea936ca316 (fix(storage): fix HTTP reader reopen, lifecycle, and retry deadline handling (#21211))
 
 	switch e := err.(type) {
 	case *googleapi.Error:

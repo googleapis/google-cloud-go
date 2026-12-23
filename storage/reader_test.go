@@ -20,6 +20,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"hash/crc32"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -243,7 +244,7 @@ func TestRangeReaderRetry(t *testing.T) {
 			b := 0
 			r.reader = &httpReader{
 				body: &test.bodies[0],
-				reopen: func(int64) (*http.Response, error) {
+				reopen: func(int64, error) (*http.Response, error) {
 					b++
 					return &http.Response{Body: &test.bodies[b]}, nil
 				},
@@ -300,6 +301,8 @@ type fakeReadCloser struct {
 
 	d      int // current position in data
 	c      int // current position in counts
+	reads  int // number of Read calls
+	closes int // number of Close calls
 	handle *ReadHandle
 }
 
@@ -311,10 +314,12 @@ func (f *fakeReadCloser) ReadHandle() ReadHandle {
 }
 
 func (f *fakeReadCloser) Close() error {
+	f.closes++
 	return nil
 }
 
 func (f *fakeReadCloser) Read(buf []byte) (int, error) {
+	f.reads++
 	i := f.c
 	n := 0
 	if i < len(f.counts) {
@@ -636,7 +641,7 @@ func TestHTTPReaderMidStreamRetryCRC(t *testing.T) {
 			body:     &firstBody,
 			checkCRC: true,
 			wantCRC:  wantCRC,
-			reopen: func(seen int64) (*http.Response, error) {
+			reopen: func(seen int64, _ error) (*http.Response, error) {
 				if seen != 5 {
 					t.Errorf("expected seen offset 5, got %d", seen)
 				}
@@ -709,7 +714,7 @@ func newRangeStepClient(t *testing.T, steps []rangeReadStep, setHeaders func(idx
 		}, nil
 	})
 	clientOpts := append([]option.ClientOption{
-		option.WithHTTPClient(&http.Client{Transport: rt, CheckRedirect: TestCheckRedirectFn}),
+		option.WithHTTPClient(&http.Client{Transport: rt}),
 		option.WithoutAuthentication(),
 	}, opts...)
 	client, err := NewClient(t.Context(), clientOpts...)

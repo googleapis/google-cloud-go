@@ -16,19 +16,19 @@ package storage
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
 	"net/url"
-	"strconv"
 	"strings"
-	"sync"
 	"testing"
 	"testing/iotest"
 	"time"
 
 	"github.com/google/go-cmp/cmp"
 	"github.com/google/go-cmp/cmp/cmpopts"
+	gax "github.com/googleapis/gax-go/v2"
 	"github.com/googleapis/gax-go/v2/callctx"
 	"google.golang.org/api/googleapi"
 	"google.golang.org/api/option"
@@ -547,15 +547,14 @@ func TestHTTPReaderDecompressiveTranscodingCopyError(t *testing.T) {
 		wantData       string
 	}{
 		{name: "retries_until_success", bodyErr: io.ErrUnexpectedEOF, maxAttempts: 2, failCalls: 1, wantCalls: 2, wantData: readData[4:]},
-		{name: "http2_stream_error_retries", bodyErr: errHTTP2Stream, maxAttempts: 2, failCalls: 1, wantCalls: 2, wantData: readData[4:], wantRetryCause: "CONNECTION_ERROR"},
-		{name: "http2_goaway_error_retries", bodyErr: errHTTP2GoAway, maxAttempts: 2, failCalls: 1, wantCalls: 2, wantData: readData[4:], wantRetryCause: "CONNECTION_ERROR"},
-		{name: "wrapped_eof_retries_and_records_metric_cause", bodyErr: errWrappedEOF, maxAttempts: 2, failCalls: 1, wantCalls: 2, wantData: readData[4:], wantRetryCause: "CONNECTION_ERROR"},
-		{name: "bare_eof_maps_to_unexpected_eof_and_records_metric_cause", bodyErr: io.EOF, maxAttempts: 2, failCalls: 2, wantCalls: 2, wantErr: io.ErrUnexpectedEOF, wantRetryCause: "CONNECTION_ERROR"},
+		{name: "http2_stream_error_retries", bodyErr: errHTTP2Stream, maxAttempts: 2, failCalls: 1, wantCalls: 2, wantData: readData[4:]},
+		{name: "http2_goaway_error_retries", bodyErr: errHTTP2GoAway, maxAttempts: 2, failCalls: 1, wantCalls: 2, wantData: readData[4:]},
+		{name: "wrapped_eof_retries", bodyErr: errWrappedEOF, maxAttempts: 2, failCalls: 1, wantCalls: 2, wantData: readData[4:]},
+		{name: "bare_eof_maps_to_unexpected_eof", bodyErr: io.EOF, maxAttempts: 2, failCalls: 2, wantCalls: 2, wantErr: io.ErrUnexpectedEOF},
 		{name: "non_retryable_error_stops_immediately", bodyErr: errCorrupt, maxAttempts: 2, failCalls: 1, wantCalls: 1, wantErr: errCorrupt},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			ms := &metricsState{}
-			ctx := contextWithMetricsState(t.Context(), ms)
+			ctx := t.Context()
 			s := &settings{
 				idempotent: true,
 				retry: &retryConfig{
@@ -565,11 +564,9 @@ func TestHTTPReaderDecompressiveTranscodingCopyError(t *testing.T) {
 				},
 			}
 			var calls int
-			var lastInfo retryInfo
 			var failedBodies []*fakeReadCloser
 			reopen, _ := testReaderReopen(s, nil, func(ctx context.Context) (*http.Response, error) {
 				calls++
-				lastInfo = parseRetryInfo(callctx.HeadersFromContext(ctx)[xGoogHeaderKey])
 				var body io.ReadCloser = bodyReader(readData)
 				if calls <= tc.failCalls {
 					tb := &fakeReadCloser{data: []byte(readData[:2]), counts: []int{2, 0}, err: tc.bodyErr}
@@ -604,12 +601,6 @@ func TestHTTPReaderDecompressiveTranscodingCopyError(t *testing.T) {
 			for i, tb := range failedBodies {
 				if tb.closes != 1 {
 					t.Errorf("failed response body #%d closes = %d, want 1", i+1, tb.closes)
-				}
-			}
-			if tc.wantRetryCause != "" {
-				gotCause := ms.retryState().observe(retryInfo{invocationID: lastInfo.invocationID, attempt: lastInfo.attempt + 1}, "OK")
-				if gotCause != tc.wantRetryCause {
-					t.Errorf("retryTracker cause = %q, want %q", gotCause, tc.wantRetryCause)
 				}
 			}
 		})
