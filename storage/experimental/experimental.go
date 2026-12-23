@@ -63,16 +63,26 @@ func WithMeterProvider(mp *metric.MeterProvider) option.ClientOption {
 	return internal.WithMeterProvider.(func(*metric.MeterProvider) option.ClientOption)(mp)
 }
 
-// WithReadStallTimeout provides a [option.ClientOption] that may be passed to [storage.NewClient] or [storage.NewGRPCClient].
+// WithReadStallTimeout provides an [option.ClientOption] that may be passed to
+// [cloud.google.com/go/storage.NewClient] or [cloud.google.com/go/storage.NewGRPCClient].
 // It enables the client to retry stalled requests when starting a download from
 // Cloud Storage. If the timeout elapses with no response from the server, the request
 // is automatically retried.
-// The timeout is initially set to ReadStallTimeoutConfig.Min. The client tracks
+// The timeout is initially set to [ReadStallTimeoutConfig.Min]. The client tracks
 // latency across all read requests from the client for each bucket accessed, and can
-// adjust the timeout higher to the target percentile when latency for request to that
+// adjust the timeout higher to the target percentile when latency for requests to that
 // bucket is high.
-// Currently, this is supported for downloads ([storage.NewReader] and
-// [storage.NewRangeReader] calls) on the XML API and gRPC API (not implemented for JSON API).
+//
+// On HTTP XML reads, this also aborts and retries downloads that stall
+// mid-stream, using a timeout derived from [ReadStallTimeoutConfig.Min]. gRPC
+// reads only time out on the initial response; use [WithGRPCKeepalive] to
+// detect mid-stream stalls on gRPC connections.
+//
+// Currently, this is supported for downloads
+// ([cloud.google.com/go/storage.ObjectHandle.NewReader],
+// [cloud.google.com/go/storage.ObjectHandle.NewRangeReader], and
+// [cloud.google.com/go/storage.ObjectHandle.NewMultiRangeDownloader] calls) on
+// the HTTP XML API and gRPC API (HTTP JSON is unsupported).
 func WithReadStallTimeout(rstc *ReadStallTimeoutConfig) option.ClientOption {
 	return internal.WithReadStallTimeout.(func(config *ReadStallTimeoutConfig) option.ClientOption)(rstc)
 }
@@ -80,10 +90,17 @@ func WithReadStallTimeout(rstc *ReadStallTimeoutConfig) option.ClientOption {
 // ReadStallTimeoutConfig defines the timeout which is adjusted dynamically based on
 // past observed latencies.
 type ReadStallTimeoutConfig struct {
-	// Min is the minimum duration of the timeout. The default value is 500ms. Requests
-	// taking shorter than this value to return response headers will never time out.
+	// Min is the minimum duration of the timeout. A zero value defaults to 500ms;
+	// negative values and durations >= 1h return an error from
+	// [cloud.google.com/go/storage.NewClient] and
+	// [cloud.google.com/go/storage.NewGRPCClient]. Requests taking shorter than
+	// this value to return response headers will never time out.
 	// In general, you should choose a Min value that is greater than the typical value
 	// for the target percentile.
+	// On HTTP XML reads, mid-stream stall timeouts are also derived from Min. Downloads
+	// making very slow progress relative to Min may be aborted and retried, or fail when
+	// retries are disabled, so callers on slow links should raise Min. gRPC reads only
+	// time out on the initial response.
 	Min time.Duration
 
 	// TargetPercentile is the percentile to target for the dynamic timeout. The default
