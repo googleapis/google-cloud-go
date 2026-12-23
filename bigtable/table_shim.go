@@ -65,10 +65,11 @@ func NewTableShim(classic TableAPI, sessionAPI session.TableAPI, diverter *btran
 }
 
 // ReadRow implements TableAPI. Routes through the session path when
-// the diverter allows, no non-positive LimitRows option is present,
-// and the session API is available; otherwise delegates to classic.
+// the diverter allows, no classic-only ReadOption (non-positive LimitRows
+// or WithFullReadStats) is present, and the session API is available;
+// otherwise delegates to classic.
 func (t *TableShim) ReadRow(ctx context.Context, row string, opts ...ReadOption) (Row, error) {
-	if deferToClassicForLimit(opts) || !t.useSessionForMethod(btransport.ScopeMethodReadRow) {
+	if deferToClassicForReadOpts(opts) || !t.useSessionForMethod(btransport.ScopeMethodReadRow) {
 		return t.classic.ReadRow(ctx, row, opts...)
 	}
 	r, err := t.readRowSession(ctx, row, opts...)
@@ -83,8 +84,7 @@ func (t *TableShim) ReadRow(ctx context.Context, row string, opts ...ReadOption)
 // request. It does not fall back on its own: the two callers fall back
 // to different classic methods, so each asks the breaker itself.
 func (t *TableShim) readRowSession(ctx context.Context, row string, opts ...ReadOption) (Row, error) {
-	// Parse opts using the classic settings shape so filter + full-read
-	// stats callback plumbing stays in one place.
+	// Parse opts using the classic settings shape to extract the filter.
 	tmpReq := &btpb.ReadRowsRequest{}
 	settings := makeReadSettings(tmpReq, 0)
 	for _, opt := range opts {
@@ -96,10 +96,6 @@ func (t *TableShim) readRowSession(ctx context.Context, row string, opts ...Read
 	})
 	if err != nil {
 		return nil, err
-	}
-	if resp.GetStats() != nil && settings.fullReadStatsFunc != nil {
-		stats := makeFullReadStats(resp.GetStats())
-		settings.fullReadStatsFunc(&stats)
 	}
 	return protoRowToRow(resp.GetRow()), nil
 }
@@ -197,12 +193,13 @@ func applyOptionsAfter(opts []ApplyOption, res proto.Message) {
 // returns the error afterwards, which is what callers expect. Routing
 // the classic side through ReadRow is what broke the conformance suite.
 //
-// LimitRows(<1) is left to classic so ownership of its no-dial
-// short-circuit (LimitRows(0) returns nil, negative → errNegativeRowLimit)
-// stays in the ReadRows body it was designed for.
+// LimitRows(<1) and WithFullReadStats are left to classic: non-positive
+// limits keep ReadRows' no-dial short-circuit (0 returns nil; negative
+// returns errNegativeRowLimit), and SessionReadRowRequest has no
+// request_stats_view field so the session path cannot return full read stats.
 func (t *TableShim) ReadRows(ctx context.Context, arg RowSet, f func(Row) bool, opts ...ReadOption) error {
 	key, ok := singleRowKey(arg)
-	if !ok || deferToClassicForLimit(opts) || !t.useSessionForMethod(btransport.ScopeMethodReadRow) {
+	if !ok || deferToClassicForReadOpts(opts) || !t.useSessionForMethod(btransport.ScopeMethodReadRow) {
 		return t.classic.ReadRows(ctx, arg, f, opts...)
 	}
 	row, err := t.readRowSession(ctx, key, opts...)
@@ -263,22 +260,27 @@ func singleRowRangeKey(r RowRange) (string, bool) {
 	return "", false
 }
 
-// deferToClassicForLimit reports whether opts contain a LimitRows
-// whose limit is < 1 — the shapes the single-row session dispatch
-// MUST leave to classic. Only the last LimitRows in opts wins
-// (matching classic ReadRows' loop behavior), so scan back-to-front
-// and stop at the first hit.
+// deferToClassicForReadOpts reports whether opts require classic ReadRows:
 //
-// The guard matters: without it a LimitRows(0) that classic would
-// short-circuit into "no dial, return nil" would instead fire a
-// session ReadRow and deliver a row through the callback, and a
-// LimitRows(<0) that classic would reject with errNegativeRowLimit
-// would silently succeed. Leaving both cases to classic preserves
-// their existing user-visible semantics on the diverted path.
-func deferToClassicForLimit(opts []ReadOption) bool {
+//   - A trailing LimitRows(<1), which classic short-circuits without dialing
+//     (0 returns nil; negative returns errNegativeRowLimit). Only the last
+//     LimitRows option wins, matching classic ReadRows.
+//   - WithFullReadStats, because SessionReadRowRequest has no
+//     request_stats_view field and servers do not populate
+//     SessionReadRowResponse.stats.
+func deferToClassicForReadOpts(opts []ReadOption) bool {
+	seenLimit := false
 	for i := len(opts) - 1; i >= 0; i-- {
-		if lr, ok := opts[i].(limitRows); ok {
-			return lr.limit < 1
+		switch opt := opts[i].(type) {
+		case limitRows:
+			if !seenLimit {
+				seenLimit = true
+				if opt.limit < 1 {
+					return true
+				}
+			}
+		case withFullReadStats:
+			return true
 		}
 	}
 	return false

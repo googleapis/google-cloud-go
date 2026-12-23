@@ -27,6 +27,8 @@ import (
 	"sort"
 	"sync"
 	"time"
+
+	"cloud.google.com/go/storage/experimental"
 )
 
 const (
@@ -59,6 +61,14 @@ type ParallelUploadConfig struct {
 	// MaxConcurrency is the number of goroutines to use for uploading parts in parallel.
 	// Defaults to a dynamic value based on the number of CPUs (min(4 + NumCPU/2, 16)).
 	MaxConcurrency int
+
+	// BufferPool provides the memory used to buffer parts. If nil, the pool
+	// set on the Client with [experimental.WithBufferPool] is used, and if
+	// that is not set either, a default pool is used.
+	//
+	// **Note:** This option is experimental and may change. It is not supported
+	// at the moment.
+	BufferPool experimental.BufferPool
 }
 
 // defaults fills in values for the configuration options.

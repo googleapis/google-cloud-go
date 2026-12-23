@@ -21,6 +21,7 @@ import (
 	"fmt"
 	"hash/crc32"
 	"io"
+	"math"
 	"net/http"
 	"net/url"
 	"os"
@@ -33,6 +34,7 @@ import (
 	"cloud.google.com/go/auth"
 	"cloud.google.com/go/iam/apiv1/iampb"
 	"cloud.google.com/go/internal/optional"
+	"cloud.google.com/go/storage/experimental"
 	"github.com/googleapis/gax-go/v2/callctx"
 	"golang.org/x/oauth2/google"
 	"google.golang.org/api/googleapi"
@@ -47,16 +49,18 @@ import (
 // httpStorageClient is the HTTP-JSON API implementation of the transport-agnostic
 // storageClient interface.
 type httpStorageClient struct {
-	creds                      *auth.Credentials
-	hc                         *http.Client
-	xmlHost                    string
-	raw                        *raw.Service
-	scheme                     string
-	settings                   *settings
-	config                     *storageConfig
-	dynamicReadReqStallTimeout *bucketDelayManager
-	metrics                    *clientMetrics
-	metricsCleanup             func()
+	creds                       *auth.Credentials
+	hc                          *http.Client
+	xmlHost                     string
+	raw                         *raw.Service
+	scheme                      string
+	settings                    *settings
+	config                      *storageConfig
+	dynamicReadReqStallTimeout  *bucketDelayManager
+	dynamicReadBodyStallTimeout *bucketDelayManager
+	readBodyMaxAbort            time.Duration
+	metrics                     *clientMetrics
+	metricsCleanup              func()
 
 	// configFeatureAttributes tracks client-level features that are enabled for this
 	// client instance.
@@ -138,8 +142,9 @@ func newHTTPStorageClient(ctx context.Context, opts ...storageOption) (client st
 			monSourceOpts = s.monitoringSourceOption
 		}
 		mOpts, exportOK := monitoringClientOptions(monSourceOpts, creds, googleCreds)
-		if exportOK || config.meterProvider != nil || config.metricExporter != nil {
+		if exportOK || config.meterProvider != nil || config.hasCustomMetricExporter() {
 			config.monitoringOpts = mOpts
+			config.gcmExportOK = exportOK
 			clientMetrics, metricsCleanup = initClientMetrics(ctx, project, "JSON", &config)
 		}
 	}
@@ -207,17 +212,26 @@ func newHTTPStorageClient(ctx context.Context, opts ...storageOption) (client st
 		return nil, fmt.Errorf("supplied endpoint %q is not valid: %w", ep, err)
 	}
 
-	var bd *bucketDelayManager
+	var bd, bodyBD *bucketDelayManager
+	var bodyMaxAbort time.Duration
 	if config.readStallTimeoutConfig != nil {
 		drrstConfig := config.readStallTimeoutConfig
+		increaseRate := getDynamicReadReqIncreaseRateFromEnv()
+		initialTimeout := getDynamicReadReqInitialTimeoutSecFromEnv(drrstConfig.Min)
 		bd, err = newBucketDelayManager(
 			drrstConfig.TargetPercentile,
-			getDynamicReadReqIncreaseRateFromEnv(),
-			getDynamicReadReqInitialTimeoutSecFromEnv(drrstConfig.Min),
+			increaseRate,
+			initialTimeout,
 			drrstConfig.Min,
 			defaultDynamicReqdReqMaxTimeout)
 		if err != nil {
 			return nil, fmt.Errorf("creating dynamic-delay: %w", err)
+		}
+		if !isHTTPMidStreamReadStallDisabled() {
+			bodyBD, bodyMaxAbort, err = newReadBodyDelayManager(drrstConfig, increaseRate, initialTimeout)
+			if err != nil {
+				return nil, fmt.Errorf("creating body dynamic-delay: %w", err)
+			}
 		}
 	}
 
@@ -225,8 +239,30 @@ func newHTTPStorageClient(ctx context.Context, opts ...storageOption) (client st
 	c.raw = rawService
 	c.scheme = u.Scheme
 	c.dynamicReadReqStallTimeout = bd
+	c.dynamicReadBodyStallTimeout = bodyBD
+	c.readBodyMaxAbort = bodyMaxAbort
 
 	return c, nil
+}
+
+// newReadBodyDelayManager returns the per-bucket mid-stream delay manager and
+// abort cap for HTTP XML reads. When cfg.Min meets or exceeds trackerMax, it
+// lifts trackerMax to maxAbort so minDelay < maxDelay holds.
+func newReadBodyDelayManager(cfg *experimental.ReadStallTimeoutConfig, increaseRate float64, initialTimeout time.Duration) (*bucketDelayManager, time.Duration, error) {
+	maxAbort := defaultDynamicReadBodyMaxTimeout
+	if cfg.Min >= maxAbort/defaultStallTimeoutMultiplier {
+		maxAbort = defaultDynamicReqdReqMaxTimeout
+	}
+	trackerMax := maxAbort / defaultStallTimeoutMultiplier
+	if trackerMax <= cfg.Min {
+		trackerMax = maxAbort
+	}
+	trackerInit := initialTimeout / defaultStallTimeoutMultiplier
+	bd, err := newBucketDelayManager(cfg.TargetPercentile, increaseRate, trackerInit, cfg.Min, trackerMax)
+	if err != nil {
+		return nil, 0, err
+	}
+	return bd, maxAbort, nil
 }
 
 func (c *httpStorageClient) Close() error {
@@ -1061,7 +1097,12 @@ func (c *httpStorageClient) newRangeReaderXML(ctx, reopenCtx context.Context, pa
 	// earlier attempts (e.g. gccl-attempt-count/1) do not leak into later ones.
 	baseXGoogHeader := slices.Clone(req.Header.Values(xGoogHeaderKey))
 
-	reopen := readerReopen(req.Header, params, s,
+	var retryState *readerRetryState
+	if c.dynamicReadBodyStallTimeout != nil {
+		retryState = newReaderRetryState(s.retry, s.idempotent)
+	}
+
+	reopen := readerReopen(req.Header, params, s, retryState,
 		func(ctx context.Context) (*http.Response, error) {
 			req.Header.Del(xGoogHeaderKey)
 			for _, v := range baseXGoogHeader {
@@ -1074,7 +1115,7 @@ func (c *httpStorageClient) newRangeReaderXML(ctx, reopenCtx context.Context, pa
 			}
 
 			var res *http.Response
-			err := executeWithReadStallTimeout(ctx, c.dynamicReadReqStallTimeout, params.bucket, func(ctx context.Context) error {
+			attemptCancel, err := executeWithReadStallTimeoutCancel(ctx, c.dynamicReadReqStallTimeout, params.bucket, func(ctx context.Context) error {
 				var err error
 				res, err = c.hc.Do(req.WithContext(ctx))
 				return err
@@ -1084,18 +1125,39 @@ func (c *httpStorageClient) newRangeReaderXML(ctx, reopenCtx context.Context, pa
 					res.Body.Close()
 				}
 			})
-			return res, err
+			if err != nil {
+				return res, err
+			}
+			c.wrapReadResponseBody(reopenCtx, res, attemptCancel, params.bucket, params.length)
+			return res, nil
 		},
 		func() error { return setConditionsHeaders(req.Header, params.conds) },
 		func() { req.URL.RawQuery = fmt.Sprintf("generation=%d", params.gen) })
 
-	res, err := reopen(ctx, 0)
+	res, err := reopen(ctx, 0, nil)
 	if err != nil {
 		return nil, err
 	}
-	return parseReadResponse(res, params, func(seen int64) (*http.Response, error) {
-		return reopen(reopenCtx, seen)
+	return parseReadResponse(res, params, func(seen int64, cause error) (*http.Response, error) {
+		return reopen(reopenCtx, seen, cause)
 	})
+}
+
+// wrapReadResponseBody takes ownership of cancel (which must be non-nil) and
+// wraps 2xx non-HEAD bodies in *stallReader using the caller-owned ctx (not
+// the per-attempt context) when mid-stream stall detection is enabled. Non-2xx,
+// HEAD, and disabled-stall bodies are wrapped in cancelOnCloseReadCloser; nil
+// or http.NoBody responses cancel immediately.
+func (c *httpStorageClient) wrapReadResponseBody(ctx context.Context, res *http.Response, cancel context.CancelCauseFunc, bucket string, length int64) {
+	if res == nil || res.Body == nil || res.Body == http.NoBody {
+		cancel(nil)
+		return
+	}
+	if c.dynamicReadBodyStallTimeout != nil && length != 0 && res.StatusCode >= 200 && res.StatusCode <= 299 {
+		res.Body = newStallReader(ctx, res.Body, cancel, c.dynamicReadBodyStallTimeout.getDelay(bucket), c.readBodyMaxAbort)
+		return
+	}
+	res.Body = &cancelOnCloseReadCloser{ReadCloser: res.Body, cancel: cancel}
 }
 
 // newRangeReaderJSON opens the reader using ctx. Later reopens of the reader,
@@ -1113,16 +1175,16 @@ func (c *httpStorageClient) newRangeReaderJSON(ctx, reopenCtx context.Context, p
 		return nil, err
 	}
 
-	reopen := readerReopen(call.Header(), params, s, func(ctx context.Context) (*http.Response, error) { return call.Context(ctx).Download() },
+	reopen := readerReopen(call.Header(), params, s, nil, func(ctx context.Context) (*http.Response, error) { return call.Context(ctx).Download() },
 		func() error { return applyConds("NewReader", params.gen, params.conds, call) },
 		func() { call.Generation(params.gen) })
 
-	res, err := reopen(ctx, 0)
+	res, err := reopen(ctx, 0, nil)
 	if err != nil {
 		return nil, err
 	}
-	return parseReadResponse(res, params, func(seen int64) (*http.Response, error) {
-		return reopen(reopenCtx, seen)
+	return parseReadResponse(res, params, func(seen int64, cause error) (*http.Response, error) {
+		return reopen(reopenCtx, seen, cause)
 	})
 }
 
@@ -1553,18 +1615,58 @@ func (c *httpStorageClient) DeleteNotification(ctx context.Context, bucket strin
 	}, s.retry, s.idempotent)
 }
 
+var errReaderClosed = errors.New("storage: reader has been closed")
+
 type httpReader struct {
-	body     io.ReadCloser
-	seen     int64
-	reopen   func(seen int64) (*http.Response, error)
-	checkCRC bool   // should we check the CRC?
-	wantCRC  uint32 // the CRC32c value the server sent in the header
-	gotCRC   uint32 // running crc
+	body         io.ReadCloser
+	seen         int64
+	wantBytes    int64
+	hasWantBytes bool
+	reopen       func(seen int64, cause error) (*http.Response, error)
+	checkCRC     bool   // should we check the CRC?
+	wantCRC      uint32 // the CRC32c value the server sent in the header
+	gotCRC       uint32 // running crc
+	err          error  // terminal error latched across Read calls
+	reopenErr    error  // deferred mid-stream error awaiting reopen on next Read
+	closed       bool
+}
+
+func (r *httpReader) finishEOF(n int) (int, error) {
+	// Check CRC here. It would be natural to check it in Close, but
+	// everybody defers Close on the assumption that it doesn't return
+	// anything worth looking at.
+	if r.checkCRC && r.gotCRC != r.wantCRC {
+		return n, fmt.Errorf("%w: bad CRC on read: got %d, want %d", errChecksumMismatch,
+			r.gotCRC, r.wantCRC)
+	}
+	return n, io.EOF
 }
 
 func (r *httpReader) Read(p []byte) (int, error) {
+	if r.err != nil {
+		return 0, r.err
+	}
+	if r.closed {
+		return 0, errReaderClosed
+	}
+	if len(p) > 0 && r.hasWantBytes && r.seen >= r.wantBytes {
+		if sr, ok := r.body.(*stallReader); ok {
+			sr.drainEOF()
+			return r.finishEOF(0)
+		}
+	}
 	n := 0
 	for len(p[n:]) > 0 {
+		if r.body == nil {
+			res, err := r.reopen(r.seen, r.reopenErr)
+			if err != nil {
+				// reopen already retries.
+				r.err = err
+				return n, err
+			}
+			r.reopenErr = nil
+			r.body = res.Body
+		}
 		m, err := r.body.Read(p[n:])
 		n += m
 		r.seen += int64(m)
@@ -1574,38 +1676,37 @@ func (r *httpReader) Read(p []byte) (int, error) {
 		if err == nil {
 			return n, nil
 		}
+		// Match bare io.EOF so wrapped *net.OpError and *url.Error EOFs still
+		// reopen and callers only observe bare io.EOF as a clean end of stream.
 		if err == io.EOF {
-			// Check CRC here. It would be natural to check it in Close, but
-			// everybody defers Close on the assumption that it doesn't return
-			// anything worth looking at.
-			if r.checkCRC {
-				if r.gotCRC != r.wantCRC {
-					return n, fmt.Errorf("%w: bad CRC on read: got %d, want %d", errChecksumMismatch,
-						r.gotCRC, r.wantCRC)
-				}
-			}
-			return n, err
+			return r.finishEOF(n)
 		}
-		// Read failed (likely due to connection issues), but we will try to reopen
-		// the pipe and continue. Send a ranged read request that takes into account
-		// the number of bytes we've already seen.
-
-		// Close the current body before retrying. Otherwise we leave a
-		// connection open and the retry might fail due to quota issues.
+		// All expected bytes already arrived; close and return EOF instead of
+		// reopening past the end of the object/range (which would return 416).
+		if r.hasWantBytes && r.seen >= r.wantBytes {
+			r.body.Close()
+			r.body = emptyBody
+			return r.finishEOF(n)
+		}
+		// Close the failed body before reopening so we do not leak a connection
+		// or double-close it on terminal failure. When p is already full, defer
+		// reopening until the next Read.
 		r.body.Close()
-
-		res, err := r.reopen(r.seen)
-		if err != nil {
-			// reopen already retries
-			return n, err
-		}
-		r.body = res.Body
+		r.body = nil
+		r.reopenErr = err
 	}
 	return n, nil
 }
 
 func (r *httpReader) Close() error {
-	return r.body.Close()
+	r.closed = true
+	r.reopenErr = nil
+	if r.body == nil {
+		return nil
+	}
+	err := r.body.Close()
+	r.body = nil
+	return err
 }
 
 func setRangeReaderHeaders(h http.Header, params *newRangeReaderParams) error {
@@ -1619,20 +1720,34 @@ func setRangeReaderHeaders(h http.Header, params *newRangeReaderParams) error {
 }
 
 // readerReopen returns a function that initiates a Read with offset and
-// length, assuming we have already read seen bytes.
-func readerReopen(header http.Header, params *newRangeReaderParams, s *settings,
-	doDownload func(context.Context) (*http.Response, error), applyConditions func() error, setGeneration func()) func(context.Context, int64) (*http.Response, error) {
-	return func(ctx context.Context, seen int64) (*http.Response, error) {
+// length, assuming we have already read seen bytes. When cause is non-nil and
+// retryState is configured, it runs mid-stream retry checks and backoff before
+// issuing the reopen request.
+func readerReopen(header http.Header, params *newRangeReaderParams, s *settings, retryState *readerRetryState,
+	doDownload func(context.Context) (*http.Response, error), applyConditions func() error, setGeneration func()) func(context.Context, int64, error) (*http.Response, error) {
+	return func(ctx context.Context, seen int64, cause error) (*http.Response, error) {
 		// If the context has already expired, return immediately without making a
 		// call.
 		if err := ctx.Err(); err != nil {
 			return nil, err
 		}
+		if cause != nil && retryState != nil {
+			if err := retryState.prepareMidStreamReopen(ctx, seen, cause, params.bucket, params.object); err != nil {
+				return nil, err
+			}
+		}
 		start := params.offset + seen
-		if params.length < 0 && start < 0 {
-			header.Set("Range", fmt.Sprintf("bytes=%d", start))
-		} else if params.length < 0 && start > 0 {
-			header.Set("Range", fmt.Sprintf("bytes=%d-", start))
+		if params.length < 0 {
+			switch {
+			case start < 0:
+				header.Set("Range", fmt.Sprintf("bytes=%d", start))
+			case start > 0:
+				header.Set("Range", fmt.Sprintf("bytes=%d-", start))
+			default:
+				// Clear any stale negative Range header after pinning a suffix range
+				// to startOffset 0 and failing before reading any bytes.
+				header.Del("Range")
+			}
 		} else if params.length > 0 {
 			// The end character isn't affected by how many bytes we've seen.
 			header.Set("Range", fmt.Sprintf("bytes=%d-%d", start, params.offset+params.length-1))
@@ -1686,7 +1801,31 @@ func readerReopen(header http.Header, params *newRangeReaderParams, s *settings,
 			// thus we have to manually move the body forward by seen bytes when a
 			// full-object (non-206) response is returned.
 			if decompressiveTranscoding(res) && seen > 0 && res.StatusCode != http.StatusPartialContent {
-				_, _ = io.CopyN(io.Discard, res.Body, seen)
+				if _, copyErr := io.CopyN(io.Discard, res.Body, seen); copyErr != nil {
+					res.Body.Close()
+					if errors.Is(copyErr, io.EOF) {
+						// wrappedResponseBody records any errors.Is(err, io.EOF) as OK and
+						// skips recordFailure, so record a connection failure before retrying.
+						metricsStateFromContext(ctx).retryState().recordFailure(
+							parseRetryInfo(callctx.HeadersFromContext(ctx)[xGoogHeaderKey]),
+							"CONNECTION_ERROR",
+						)
+						if copyErr == io.EOF {
+							return io.ErrUnexpectedEOF
+						}
+					}
+					if msg := copyErr.Error(); strings.Contains(msg, "stream error:") || strings.Contains(msg, "http2:") {
+						// Record CONNECTION_ERROR (errorTypeFromMessage does not match raw
+						// HTTP/2 strings) and wrap in io.ErrUnexpectedEOF so ShouldRetry
+						// retries unexported HTTP/2 stream/GOAWAY errors.
+						metricsStateFromContext(ctx).retryState().recordFailure(
+							parseRetryInfo(callctx.HeadersFromContext(ctx)[xGoogHeaderKey]),
+							"CONNECTION_ERROR",
+						)
+						return fmt.Errorf("%w: %w", io.ErrUnexpectedEOF, copyErr)
+					}
+					return copyErr
+				}
 			}
 
 			// If a generation hasn't been specified, and this is the first response we get, let's record the
@@ -1700,7 +1839,7 @@ func readerReopen(header http.Header, params *newRangeReaderParams, s *settings,
 				params.gen = gen64
 			}
 			return nil
-		}, s.retry, s.idempotent, withOperation("ReadObject"), withBucket(params.bucket), withObject(params.object))
+		}, s.retry, s.idempotent, withOperation("ReadObject"), withBucket(params.bucket), withObject(params.object), withRetryState(retryState))
 		if err != nil {
 			return nil, err
 		}
@@ -1708,7 +1847,9 @@ func readerReopen(header http.Header, params *newRangeReaderParams, s *settings,
 	}
 }
 
-func parseReadResponse(res *http.Response, params *newRangeReaderParams, reopen func(int64) (*http.Response, error)) (r *Reader, err error) {
+// parseReadResponse builds a Reader from an HTTP read response and pins
+// negative params.offset values in place to the resolved start offset.
+func parseReadResponse(res *http.Response, params *newRangeReaderParams, reopen func(seen int64, cause error) (*http.Response, error)) (r *Reader, err error) {
 	defer func() {
 		if err != nil {
 			res.Body.Close()
@@ -1719,31 +1860,43 @@ func parseReadResponse(res *http.Response, params *newRangeReaderParams, reopen 
 		checkCRC    bool
 		crc         uint32
 		startOffset int64 // non-zero if range request.
+		rangeLen    = int64(-1)
 	)
 	if res.StatusCode == http.StatusPartialContent {
 		cr := strings.TrimSpace(res.Header.Get("Content-Range"))
-		if !strings.HasPrefix(cr, "bytes ") || !strings.Contains(cr, "/") {
+		rest, ok := strings.CutPrefix(cr, "bytes ")
+		rangePart, sizeStr, hasSlash := strings.Cut(rest, "/")
+		startStr, endStr, hasDash := strings.Cut(rangePart, "-")
+		if !ok || !hasSlash || !hasDash || startStr == "" {
 			err = fmt.Errorf("storage: invalid Content-Range %q", cr)
 			return nil, err
 		}
 		// Content range is formatted <first byte>-<last byte>/<total size>. We take
 		// the total size.
-		size, err = strconv.ParseInt(cr[strings.LastIndex(cr, "/")+1:], 10, 64)
+		size, err = strconv.ParseInt(sizeStr, 10, 64)
 		if err != nil {
 			err = fmt.Errorf("storage: invalid Content-Range %q: %w", cr, err)
 			return nil, err
 		}
 
-		dashIndex := strings.Index(cr, "-")
-		if dashIndex >= 0 {
-			startOffset, err = strconv.ParseInt(cr[len("bytes="):dashIndex], 10, 64)
-			if err != nil {
-				err = fmt.Errorf("storage: invalid Content-Range %q: %w", cr, err)
-				return nil, err
+		startOffset, err = strconv.ParseInt(startStr, 10, 64)
+		if err != nil {
+			err = fmt.Errorf("storage: invalid Content-Range %q: %w", cr, err)
+			return nil, err
+		}
+		if endOffset, endErr := strconv.ParseInt(endStr, 10, 64); endErr == nil && endOffset >= startOffset {
+			if span := endOffset - startOffset; span < math.MaxInt64 {
+				rangeLen = span + 1
 			}
 		}
 	} else {
 		size = res.ContentLength
+	}
+	if params.offset < 0 {
+		// Pin suffix ranges to the resolved startOffset (0 on 200 OK) so
+		// mid-stream reopens advance with a forward offset instead of re-reading
+		// bytes from the end of the object.
+		params.offset = startOffset
 	}
 
 	// Check the CRC iff all of the following hold:
@@ -1806,6 +1959,18 @@ func parseReadResponse(res *http.Response, params *newRangeReaderParams, reopen 
 		CRC32C:          crc,
 		Decompressed:    res.Uncompressed || uncompressedByServer(res),
 	}
+	wantBytes := remain
+	if wantBytes < 0 && rangeLen >= 0 {
+		wantBytes = rangeLen
+	}
+	// Enable known-length EOF draining only when mid-stream stall detection
+	// wrapped the response body in *stallReader. Custom http.RoundTripper mocks
+	// may leave ContentLength at 0 without a "0" Content-Length header, so only
+	// treat 0 as known-empty when the header explicitly confirms "0".
+	var hasWantBytes bool
+	if _, isStall := body.(*stallReader); isStall && !attrs.Decompressed {
+		hasWantBytes = wantBytes > 0 || (wantBytes == 0 && strings.TrimSpace(res.Header.Get("Content-Length")) == "0")
+	}
 	return &Reader{
 		Attrs:          attrs,
 		objectMetadata: &metadata,
@@ -1813,10 +1978,12 @@ func parseReadResponse(res *http.Response, params *newRangeReaderParams, reopen 
 		remain:         remain,
 		checkCRC:       checkCRC,
 		reader: &httpReader{
-			reopen:   reopen,
-			body:     body,
-			wantCRC:  crc,
-			checkCRC: checkCRC,
+			reopen:       reopen,
+			body:         body,
+			wantBytes:    wantBytes,
+			hasWantBytes: hasWantBytes,
+			wantCRC:      crc,
+			checkCRC:     checkCRC,
 		},
 		bucket: params.bucket,
 		object: params.object,

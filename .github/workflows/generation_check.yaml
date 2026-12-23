@@ -14,17 +14,17 @@ jobs:
   regeneration:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           persist-credentials: false
-      - uses: dorny/paths-filter@fbd0ab8f3e69293af611ebaee6363fc25e6d187d # v4.0.1
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         id: changes
         with:
           filters: |
             librarian:
               - 'librarian.yaml'
       # Pin action to match librarian.yaml so its go.mod pins the Go toolchain version.
-      - uses: googleapis/librarian@c5f9ca8f43c6a41b63a1092bc0d1fa61c90f0d8f # v0.55.0
+      - uses: googleapis/librarian@c64d384f6491692955a63dee64ee65bc354eb177 # v0.58.0
         if: steps.changes.outputs.librarian == 'true' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
         with:
           protoc-version: '33.2'
@@ -46,7 +46,7 @@ jobs:
           fi
       - name: Create issue if previous step fails
         if: ${{ failure() && github.ref == 'refs/heads/main' }}
-        uses: googleapis/librarian/.github/actions/create-issue-on-failure@c5f9ca8f43c6a41b63a1092bc0d1fa61c90f0d8f # v0.55.0
+        uses: googleapis/librarian/.github/actions/create-issue-on-failure@c64d384f6491692955a63dee64ee65bc354eb177 # v0.58.0
         with:
           title: "Librarian generate diff check failed on main branch"
           body: |

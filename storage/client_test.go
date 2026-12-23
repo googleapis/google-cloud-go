@@ -3653,53 +3653,65 @@ func TestRetryDeadlineExceededEmulated(t *testing.T) {
 // WithReadStallTimeout.
 func TestRetryReadStallEmulated(t *testing.T) {
 	checkEmulatorEnvironment(t)
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	defer cancel()
+	clearStallEnv(t)
+	for _, tc := range []struct {
+		name        string
+		instruction string
+	}{
+		{name: "initial_0k", instruction: "stall-for-10s-after-0K"},
+		// 16 KiB drains before the 750ms abort despite testbench's 4-byte HTTP chunks while still stalling mid-body.
+		{name: "mid_stream_16k", instruction: "stall-for-10s-after-16K"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+			defer cancel()
 
-	// Initialize new storage.Client with ReadStallTimeout option. This cannot be initialized
-	// at the transportClient level so we must use NewClient for this test.
-	client, err := NewClient(ctx, experimental.WithReadStallTimeout(
-		&experimental.ReadStallTimeoutConfig{
-			TargetPercentile: 0.99,
-			Min:              250 * time.Millisecond,
-		}))
-	if err != nil {
-		t.Fatalf("storage.NewClient: %v", err)
-	}
+			// Initialize new storage.Client with ReadStallTimeout option. This cannot be initialized
+			// at the transportClient level so we must use NewClient for this test.
+			client, err := NewClient(ctx, WithXMLReads(), experimental.WithReadStallTimeout(
+				&experimental.ReadStallTimeoutConfig{
+					TargetPercentile: 0.99,
+					Min:              250 * time.Millisecond,
+				}))
+			if err != nil {
+				t.Fatalf("storage.NewClient: %v", err)
+			}
+			defer client.Close()
 
-	// Setup bucket and upload object.
-	project := "fake-project"
-	bucket := fmt.Sprintf("http-bucket-%d", time.Now().Nanosecond())
-	if err := client.Bucket(bucket).Create(ctx, project, nil); err != nil {
-		t.Fatalf("client.Bucket.Create: %v", err)
-	}
+			// Setup bucket and upload object.
+			project := "fake-project"
+			bucket := fmt.Sprintf("http-bucket-%s-%d", strings.ReplaceAll(tc.name, "_", "-"), time.Now().UnixNano())
+			if err := client.Bucket(bucket).Create(ctx, project, nil); err != nil {
+				t.Fatalf("client.Bucket.Create: %v", err)
+			}
 
-	name, _, _, err := createObjectWithContent(ctx, bucket, randomBytes3MiB)
-	if err != nil {
-		t.Fatalf("createObject: %v", err)
-	}
+			name, _, _, err := createObjectWithContent(ctx, bucket, randomBytes3MiB)
+			if err != nil {
+				t.Fatalf("createObject: %v", err)
+			}
 
-	// Plant stall at start for 10s.
-	// The ReadStallTimeout should cause the stalled request to be stopped and
-	// retried before hitting the 5s context deadline.
-	instructions := map[string][]string{"storage.objects.get": {"stall-for-10s-after-0K"}}
-	testID := createRetryTest(t, client.tc, instructions)
+			// Plant a 10s stall so ReadStallTimeout aborts and retries the
+			// request before hitting the 5s context deadline.
+			instructions := map[string][]string{"storage.objects.get": {tc.instruction}}
+			testID := createRetryTest(t, client.tc, instructions)
 
-	ctx = callctx.SetHeaders(ctx, "x-retry-test-id", testID)
-	r, err := client.Bucket(bucket).Object(name).NewReader(ctx)
-	if err != nil {
-		t.Fatalf("NewReader: %v", err)
-	}
-	defer r.Close()
+			ctx = callctx.SetHeaders(ctx, "x-retry-test-id", testID)
+			r, err := client.Bucket(bucket).Object(name).NewReader(ctx)
+			if err != nil {
+				t.Fatalf("NewReader: %v", err)
+			}
+			defer r.Close()
 
-	buf := &bytes.Buffer{}
-	if _, err := io.Copy(buf, r); err != nil {
-		t.Fatalf("io.Copy: %v", err)
+			buf := &bytes.Buffer{}
+			if _, err := io.Copy(buf, r); err != nil {
+				t.Fatalf("io.Copy: %v", err)
+			}
+			if !bytes.Equal(buf.Bytes(), randomBytes3MiB) {
+				t.Errorf("content does not match, got len %v, want len %v", buf.Len(), len(randomBytes3MiB))
+			}
+			checkRetryTestCompleted(t, testID)
+		})
 	}
-	if !bytes.Equal(buf.Bytes(), randomBytes3MiB) {
-		t.Errorf("content does not match, got len %v, want len %v", buf.Len(), len(randomBytes3MiB))
-	}
-	checkRetryTestCompleted(t, testID)
 }
 
 // Test validates the retry for stalled read-requests over gRPC, for both the

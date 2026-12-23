@@ -21,6 +21,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log"
 	"net"
 	"net/http"
 	"net/http/httptest"
@@ -2014,20 +2015,148 @@ func TestRefineCancelled(t *testing.T) {
 
 func TestStripPort(t *testing.T) {
 	for _, tc := range []struct {
-		in, want string
+		name, in, want string
 	}{
-		{"storage.googleapis.com:443", "storage.googleapis.com"},
-		{"dns:///storage.googleapis.com:443", "storage.googleapis.com"},
-		{"google-c2p:///storage.googleapis.com", "storage.googleapis.com"},
-		{"dns://authority/storage.googleapis.com:443", "storage.googleapis.com"},
-		{"[::1]:8080", "::1"},
-		{"[::1]", "::1"},
+		{name: "host_and_port", in: "storage.googleapis.com:443", want: "storage.googleapis.com"},
+		{name: "dns_three_slash_with_port", in: "dns:///storage.googleapis.com:443", want: "storage.googleapis.com"},
+		{name: "c2p_default", in: "google-c2p:///storage.googleapis.com", want: "storage.googleapis.com"},
+		{name: "dns_with_authority_and_port", in: "dns://authority/storage.googleapis.com:443", want: "storage.googleapis.com"},
+		{name: "ipv6_bracketed_with_port", in: "[::1]:8080", want: "::1"},
+		{name: "ipv6_bracketed", in: "[::1]", want: "::1"},
+		// DirectPath over Interconnect targets and query/fragment handling.
+		{name: "c2p_interconnect_query", in: "google-c2p:///storage-direct.googleapis.com?force-xds", want: "storage-direct.googleapis.com"},
+		{name: "c2p_preprod_interconnect_query", in: "google-c2p:///storage-preprod-direct.sandbox.googleapis.com?force-xds", want: "storage-preprod-direct.sandbox.googleapis.com"},
+		{name: "c2p_multiple_query_params", in: "google-c2p:///storage-direct.googleapis.com?a=1&force-xds=true", want: "storage-direct.googleapis.com"},
+		{name: "c2p_colon_in_query", in: "google-c2p:///storage-direct.googleapis.com?a=1:2", want: "storage-direct.googleapis.com"},
+		// Two slashes omit a leading path separator so "/" in the query would
+		// be matched by strings.Cut if the query were not stripped first.
+		{name: "dns_two_slash_slash_in_query", in: "dns://storage-direct.googleapis.com?foo=a/b", want: "storage-direct.googleapis.com"},
+		{name: "embedded_url_in_query", in: "storage.googleapis.com:443?ref=https://example.com/path", want: "storage.googleapis.com"},
+		{name: "c2p_query_and_fragment", in: "google-c2p:///storage-direct.googleapis.com?force-xds#frag", want: "storage-direct.googleapis.com"},
+		{name: "c2p_fragment", in: "google-c2p:///storage.googleapis.com#frag", want: "storage.googleapis.com"},
+		{name: "c2p_port_and_query", in: "google-c2p:///storage-direct.googleapis.com:443?force-xds", want: "storage-direct.googleapis.com"},
+		{name: "c2p_ipv6_bracketed_with_query", in: "google-c2p:///[::1]?force-xds", want: "::1"},
+		// Boundary and unix-socket targets.
+		{name: "c2p_empty_host_with_query", in: "google-c2p:///?force-xds", want: ""},
+		{name: "empty", in: "", want: ""},
+		{name: "unix_socket", in: "unix:///var/run/storage.sock", want: "var/run/storage.sock"},
 	} {
-		t.Run(tc.in, func(t *testing.T) {
+		t.Run(tc.name, func(t *testing.T) {
 			if got := stripPort(tc.in); got != tc.want {
 				t.Errorf("stripPort(%q) = %q, want %q", tc.in, got, tc.want)
 			}
 		})
+	}
+}
+
+// TestMetricsInterceptors_ServerAddressStripsTargetQuery verifies that unary,
+// streaming, and operation-level gRPC metrics normalize a DirectPath over
+// Interconnect target (which carries "?force-xds") to the bare host name in
+// server.address.
+func TestMetricsInterceptors_ServerAddressStripsTargetQuery(t *testing.T) {
+	const (
+		target   = "google-c2p:///storage-direct.googleapis.com?force-xds"
+		wantHost = "storage-direct.googleapis.com"
+	)
+
+	cm, mr := newTestMetrics(t, true)
+	unary, stream := metricsInterceptors(cm)
+
+	// grpc.NewClient is lazy, so no resolver or network dial runs while the
+	// connection still supplies cc.Target() to the interceptors.
+	cc, err := grpc.NewClient(target, grpc.WithTransportCredentials(insecure.NewCredentials()))
+	if err != nil {
+		t.Fatalf("grpc.NewClient(%q) failed: %v", target, err)
+	}
+	t.Cleanup(func() { _ = cc.Close() })
+
+	unaryCtx, unaryState := cm.startOperation(t.Context(), "GetObject", false)
+	invoker := func(context.Context, string, any, any, *grpc.ClientConn, ...grpc.CallOption) error {
+		return nil
+	}
+	if err := unary(unaryCtx, "/google.storage.v2.Storage/GetObject", nil, nil, cc, invoker); err != nil {
+		t.Fatalf("unary interceptor for %q failed: %v", target, err)
+	}
+	unaryState.recordOp(unaryCtx, nil)
+
+	streamCtx, streamState := cm.startOperation(t.Context(), "ReadObject", false)
+	streamer := func(ctx context.Context, desc *grpc.StreamDesc, cc *grpc.ClientConn, method string, opts ...grpc.CallOption) (grpc.ClientStream, error) {
+		return &mockClientStream{ctx: ctx, recvErr: io.EOF}, nil
+	}
+	clientStream, err := stream(streamCtx, &grpc.StreamDesc{ServerStreams: true}, cc, "/google.storage.v2.Storage/ReadObject", streamer)
+	if err != nil {
+		t.Fatalf("stream interceptor for %q failed: %v", target, err)
+	}
+	if err := clientStream.RecvMsg(nil); !errors.Is(err, io.EOF) {
+		t.Fatalf("stream RecvMsg() = %v, want %v", err, io.EOF)
+	}
+	streamState.recordOp(streamCtx, nil)
+
+	gotMetrics := collectMetrics(t, mr)
+	wantMetrics := []string{
+		"rpc.client.call.duration",
+		"gcp.client.request.duration",
+		"gcp.storage.client.operations",
+		"gcp.storage.client.attempts",
+		"gcp.storage.client.ttfb",
+		"gcp.storage.client.request.active",
+	}
+	for _, name := range wantMetrics {
+		if _, ok := gotMetrics[name]; !ok {
+			t.Errorf("collectMetrics() missing expected metric %q", name)
+		}
+	}
+
+	checkedDatapoints := 0
+	seenAttempts := make(map[string]bool)
+	seenOperations := make(map[string]bool)
+	for name, m := range gotMetrics {
+		var attrSets []attribute.Set
+		switch d := m.Data.(type) {
+		case metricdata.Sum[int64]:
+			for _, dp := range d.DataPoints {
+				attrSets = append(attrSets, dp.Attributes)
+			}
+		case metricdata.Histogram[float64]:
+			for _, dp := range d.DataPoints {
+				attrSets = append(attrSets, dp.Attributes)
+			}
+		default:
+			t.Fatalf("collectMetrics() metric %q has unexpected aggregation type %T", name, m.Data)
+		}
+		if len(attrSets) == 0 {
+			t.Errorf("collectMetrics() metric %q recorded 0 datapoints", name)
+		}
+		for _, attrs := range attrSets {
+			addr, ok := attrs.Value("server.address")
+			if !ok {
+				t.Errorf("metric %q datapoint missing server.address attribute", name)
+				continue
+			}
+			checkedDatapoints++
+			if got := addr.AsString(); got != wantHost {
+				t.Errorf("metric %q server.address for target %q = %q, want %q", name, target, got, wantHost)
+			}
+			if op, ok := attrs.Value("gcp.storage.operation"); ok {
+				switch name {
+				case "gcp.storage.client.attempts":
+					seenAttempts[op.AsString()] = true
+				case "gcp.storage.client.operations":
+					seenOperations[op.AsString()] = true
+				}
+			}
+		}
+	}
+	if checkedDatapoints == 0 {
+		t.Fatalf("collectMetrics() for target %q recorded 0 datapoints with server.address", target)
+	}
+	for _, op := range []string{"GetObject", "ReadObject"} {
+		if !seenAttempts[op] {
+			t.Errorf("gcp.storage.client.attempts missing datapoint for operation %q", op)
+		}
+		if !seenOperations[op] {
+			t.Errorf("gcp.storage.client.operations missing datapoint for operation %q", op)
+		}
 	}
 }
 
@@ -3151,6 +3280,9 @@ func TestNewClient_PreservesDefaultHTTPMonitoringOptions(t *testing.T) {
 	if len(hsc.config.monitoringOpts) == 0 {
 		t.Fatal("expected NewClient to populate monitoringOpts on default HTTP transport, got empty")
 	}
+	if !hsc.config.gcmExportOK {
+		t.Fatal("expected NewClient to set gcmExportOK=true on default HTTP transport")
+	}
 	res, err := internaloption.NewUnsafeResolver(hsc.config.monitoringOpts...)
 	if err != nil {
 		t.Fatalf("NewUnsafeResolver: %v", err)
@@ -3254,6 +3386,48 @@ func TestGRPCNetworkMetricsDialOptionsRespectsProxy(t *testing.T) {
 		{
 			name:       "unix_target",
 			target:     "unix:///var/run/storage.sock",
+			httpsProxy: "http://proxy.example.com:8080",
+			wantOpts:   2,
+		},
+		// DirectPath targets with query or fragment suffixes.
+		{
+			name:       "no_proxy_matches_c2p_query_domain",
+			target:     "google-c2p:///storage-direct.googleapis.com?force-xds",
+			httpsProxy: "http://proxy.example.com:8080",
+			noProxy:    "googleapis.com",
+			wantOpts:   2,
+		},
+		{
+			name:       "no_proxy_matches_c2p_query_exact_host",
+			target:     "google-c2p:///storage-direct.googleapis.com?force-xds",
+			httpsProxy: "http://proxy.example.com:8080",
+			noProxy:    "storage-direct.googleapis.com",
+			wantOpts:   2,
+		},
+		{
+			name:       "port_scoped_no_proxy_matches_c2p_port_and_query",
+			target:     "google-c2p:///storage-direct.googleapis.com:8443?force-xds",
+			httpsProxy: "http://proxy.example.com:8080",
+			noProxy:    "storage-direct.googleapis.com:8443",
+			wantOpts:   2,
+		},
+		{
+			name:       "port_scoped_no_proxy_mismatches_c2p_port_and_query",
+			target:     "google-c2p:///storage-direct.googleapis.com:8443?force-xds",
+			httpsProxy: "http://proxy.example.com:8080",
+			noProxy:    "storage-direct.googleapis.com:443",
+			wantOpts:   1,
+		},
+		{
+			name:       "no_proxy_matches_c2p_fragment",
+			target:     "google-c2p:///storage-direct.googleapis.com#frag",
+			httpsProxy: "http://proxy.example.com:8080",
+			noProxy:    "googleapis.com",
+			wantOpts:   2,
+		},
+		{
+			name:       "empty_host_with_query",
+			target:     "google-c2p:///?force-xds",
 			httpsProxy: "http://proxy.example.com:8080",
 			wantOpts:   2,
 		},
@@ -3839,4 +4013,346 @@ func TestMetricAttrCache(t *testing.T) {
 		}(g)
 	}
 	wg.Wait()
+}
+
+type recordingMetricExporter struct {
+	mu      sync.Mutex
+	exports int
+	names   map[string]bool
+	res     *resource.Resource
+	err     error
+}
+
+func (e *recordingMetricExporter) Temporality(sdkmetric.InstrumentKind) metricdata.Temporality {
+	return metricdata.CumulativeTemporality
+}
+
+func (e *recordingMetricExporter) Aggregation(k sdkmetric.InstrumentKind) sdkmetric.Aggregation {
+	return sdkmetric.DefaultAggregationSelector(k)
+}
+
+func (e *recordingMetricExporter) Export(_ context.Context, rm *metricdata.ResourceMetrics) error {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	e.exports++
+	if rm != nil && rm.Resource != nil {
+		e.res = rm.Resource
+	}
+	if e.err != nil {
+		return e.err
+	}
+	if e.names == nil {
+		e.names = make(map[string]bool)
+	}
+	for _, sm := range rm.ScopeMetrics {
+		for _, m := range sm.Metrics {
+			e.names[m.Name] = true
+		}
+	}
+	return nil
+}
+
+func (e *recordingMetricExporter) ForceFlush(context.Context) error { return nil }
+func (e *recordingMetricExporter) Shutdown(context.Context) error   { return nil }
+
+func stubGCMExporterFactory(t *testing.T, fn func(context.Context, string, ...option.ClientOption) (sdkmetric.Exporter, error)) {
+	t.Helper()
+	orig := gcmExporterFactory
+	gcmExporterFactory = fn
+	t.Cleanup(func() { gcmExporterFactory = orig })
+}
+
+func captureLogs(t *testing.T) *bytes.Buffer {
+	t.Helper()
+	var buf bytes.Buffer
+	prev := log.Writer()
+	log.SetOutput(&buf)
+	t.Cleanup(func() { log.SetOutput(prev) })
+	return &buf
+}
+
+func TestGCMExportInterval(t *testing.T) {
+	if got := gcmExportInterval(10 * time.Second); got != time.Minute {
+		t.Errorf("gcmExportInterval(10s) = %v, want %v", got, time.Minute)
+	}
+	if got := gcmExportInterval(2 * time.Minute); got != 2*time.Minute {
+		t.Errorf("gcmExportInterval(2m) = %v, want %v", got, 2*time.Minute)
+	}
+}
+
+func TestInitMetrics_DualExport(t *testing.T) {
+	ctx := context.Background()
+
+	tests := []struct {
+		name           string
+		project        string
+		gcmExportOK    bool
+		userErr        error
+		gcmInitErr     error
+		gcmExportErr   error
+		wantGCMCalled  bool
+		wantGCMMetrics bool
+		wantLogSubstr  string
+	}{
+		{
+			name:           "exports to both user exporter and GCM when gcmExportOK",
+			project:        "test-project",
+			gcmExportOK:    true,
+			wantGCMCalled:  true,
+			wantGCMMetrics: true,
+		},
+		{
+			name:          "user exporter still works when GCM exporter init fails",
+			project:       "test-project",
+			gcmExportOK:   true,
+			gcmInitErr:    errors.New("gcm unavailable"),
+			wantGCMCalled: true,
+			wantLogSubstr: "storage: warning: failed to enable Cloud Monitoring metrics exporter: gcm unavailable",
+		},
+		{
+			name:          "skips GCM when projectID is empty",
+			project:       "",
+			gcmExportOK:   true,
+			wantGCMCalled: false,
+		},
+		{
+			name:          "GCM export failure warns once without breaking user exporter",
+			project:       "test-project",
+			gcmExportOK:   true,
+			gcmExportErr:  errors.New("PermissionDenied"),
+			wantGCMCalled: true,
+			wantLogSubstr: "storage: warning: failed to export client metrics",
+		},
+		{
+			name:          "failing user exporter stays unwrapped",
+			project:       "test-project",
+			gcmExportOK:   false,
+			userErr:       errors.New("custom exporter failed"),
+			wantGCMCalled: false,
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			userRec := &recordingMetricExporter{err: tc.userErr}
+			gcmRec := &recordingMetricExporter{err: tc.gcmExportErr}
+			var userExp sdkmetric.Exporter = userRec
+			buf := captureLogs(t)
+
+			gcmCalled := false
+			stubGCMExporterFactory(t, func(context.Context, string, ...option.ClientOption) (sdkmetric.Exporter, error) {
+				gcmCalled = true
+				if tc.gcmInitErr != nil {
+					return nil, tc.gcmInitErr
+				}
+				return gcmRec, nil
+			})
+
+			cm, cleanup, err := initMetrics(ctx, tc.project, "GRPC", &storageConfig{
+				enableOtelMetrics: true,
+				metricExporter:    &userExp,
+				metricInterval:    time.Hour,
+				gcmExportOK:       tc.gcmExportOK,
+				resourceOpts:      []resource.Option{},
+			})
+			if err != nil {
+				t.Fatalf("initMetrics() error = %v, want nil", err)
+			}
+			opCtx, state := cm.startOperation(ctx, "ReadObject", false)
+			state.recordOp(opCtx, nil)
+			cleanup()
+
+			if gcmCalled != tc.wantGCMCalled {
+				t.Errorf("gcmCalled = %v, want %v", gcmCalled, tc.wantGCMCalled)
+			}
+			if userRec.exports == 0 || (tc.userErr == nil && !userRec.names["gcp.storage.client.operations"]) {
+				t.Errorf("user exporter missing operations metric: exports=%d names=%v", userRec.exports, userRec.names)
+			}
+			if tc.wantGCMMetrics && (gcmRec.exports == 0 || !gcmRec.names["gcp.storage.client.operations"]) {
+				t.Errorf("GCM exporter missing operations metric: exports=%d names=%v", gcmRec.exports, gcmRec.names)
+			}
+			if tc.wantLogSubstr != "" {
+				if strings.Count(buf.String(), tc.wantLogSubstr) != 1 {
+					t.Errorf("log count for %q = %d, want 1; logs=%q", tc.wantLogSubstr, strings.Count(buf.String(), tc.wantLogSubstr), buf.String())
+				}
+			} else if strings.Contains(buf.String(), "storage: warning:") {
+				t.Errorf("unexpected storage warning in logs: %q", buf.String())
+			}
+		})
+	}
+}
+
+func TestInitMetrics_DualMeterProvider(t *testing.T) {
+	ctx := context.Background()
+	wantStorageMetrics := []string{
+		"gcp.storage.client.operations",
+		"gcp.storage.client.request.active",
+		"gcp.client.request.duration",
+		"gcp.storage.client.response.body.size",
+	}
+
+	for _, tc := range []struct {
+		name          string
+		project       string
+		gcmExportOK   bool
+		gcmInitErr    error
+		wantGCMCalled bool
+		wantGCM       bool
+		wantLogSubstr string
+	}{
+		{
+			name:          "exports storage metrics to both user MeterProvider and GCM without leaking app metrics",
+			project:       "test-project",
+			gcmExportOK:   true,
+			wantGCMCalled: true,
+			wantGCM:       true,
+		},
+		{
+			name:          "user MeterProvider still works when GCM exporter init fails",
+			project:       "test-project",
+			gcmExportOK:   true,
+			gcmInitErr:    errors.New("gcm init failed"),
+			wantGCMCalled: true,
+			wantLogSubstr: "storage: warning: failed to enable Cloud Monitoring metrics exporter: gcm init failed",
+		},
+		{
+			name:          "skips GCM when gcmExportOK is false",
+			project:       "test-project",
+			gcmExportOK:   false,
+			wantGCMCalled: false,
+		},
+		{
+			name:          "skips GCM quietly when project is empty",
+			project:       "",
+			gcmExportOK:   true,
+			wantGCMCalled: false,
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			userRes := resource.NewSchemaless(attribute.String("service.name", "customer-app"))
+			userReader := sdkmetric.NewManualReader()
+			userMP := sdkmetric.NewMeterProvider(
+				sdkmetric.WithResource(userRes),
+				sdkmetric.WithReader(userReader),
+			)
+			t.Cleanup(func() { _ = userMP.Shutdown(ctx) })
+
+			buf := captureLogs(t)
+			gcmRec := &recordingMetricExporter{}
+			gcmCalled := false
+			stubGCMExporterFactory(t, func(context.Context, string, ...option.ClientOption) (sdkmetric.Exporter, error) {
+				gcmCalled = true
+				if tc.gcmInitErr != nil {
+					return nil, tc.gcmInitErr
+				}
+				return gcmRec, nil
+			})
+
+			cm, cleanup, err := initMetrics(ctx, tc.project, "GRPC", &storageConfig{
+				enableOtelMetrics:      true,
+				enableOtelDebugMetrics: true,
+				meterProvider:          userMP,
+				gcmExportOK:            tc.gcmExportOK,
+				resourceOpts:           []resource.Option{},
+			})
+			if err != nil {
+				t.Fatalf("initMetrics() error = %v, want nil", err)
+			}
+			if (cleanup != nil) != tc.wantGCM {
+				t.Fatalf("initMetrics() cleanup != nil is %v, want %v", cleanup != nil, tc.wantGCM)
+			}
+			if gcmCalled != tc.wantGCMCalled {
+				t.Errorf("gcmCalled = %v, want %v", gcmCalled, tc.wantGCMCalled)
+			}
+
+			opCtx, state := cm.startOperation(ctx, "ReadObject", false)
+			cm.activeRequests.Add(opCtx, 1)
+			cm.activeRequests.Add(opCtx, -1)
+			cm.responseBodySize.Record(opCtx, 1024)
+			state.recordOp(opCtx, nil)
+			appCounter, err := userMP.Meter("my-app").Int64Counter("app.unrelated.requests")
+			if err != nil {
+				t.Fatalf("Int64Counter: %v", err)
+			}
+			appCounter.Add(ctx, 1)
+
+			if cleanup != nil {
+				cleanup()
+			}
+
+			// Collecting after cleanup() also confirms userMP stays open.
+			userMetrics := collectMetrics(t, userReader)
+			for _, name := range append(wantStorageMetrics, "app.unrelated.requests") {
+				if _, ok := userMetrics[name]; !ok {
+					t.Errorf("user MeterProvider missing %q: names=%v", name, userMetrics)
+				}
+			}
+
+			if tc.wantGCM {
+				for _, name := range wantStorageMetrics {
+					if !gcmRec.names[name] {
+						t.Errorf("GCM exporter missing %q: exports=%d names=%v", name, gcmRec.exports, gcmRec.names)
+					}
+				}
+				if gcmRec.res == nil {
+					t.Fatal("GCM resource was not captured")
+				}
+				if v, ok := gcmRec.res.Set().Value("gcp.resource_type"); !ok || v.AsString() != monitoredResourceName {
+					t.Errorf("GCM resource gcp.resource_type = %v, want %q", v, monitoredResourceName)
+				}
+				if _, ok := gcmRec.res.Set().Value("service.name"); ok {
+					t.Errorf("GCM resource leaked customer service.name: %v", gcmRec.res)
+				}
+			} else if gcmRec.exports != 0 {
+				t.Errorf("GCM exporter unexpectedly exported %d times: names=%v", gcmRec.exports, gcmRec.names)
+			}
+			if gcmRec.names["app.unrelated.requests"] {
+				t.Errorf("GCM exporter leaked unrelated application metric: names=%v", gcmRec.names)
+			}
+
+			if tc.wantLogSubstr != "" {
+				if !strings.Contains(buf.String(), tc.wantLogSubstr) {
+					t.Errorf("warning log = %q, want %q", buf.String(), tc.wantLogSubstr)
+				}
+			} else if buf.Len() != 0 {
+				t.Errorf("unexpected warning log: %q", buf.String())
+			}
+		})
+	}
+}
+
+func TestDualMeterProvider(t *testing.T) {
+	ctx := context.Background()
+	r1, r2 := sdkmetric.NewManualReader(), sdkmetric.NewManualReader()
+	mp1 := sdkmetric.NewMeterProvider(sdkmetric.WithReader(r1))
+	mp2 := sdkmetric.NewMeterProvider(sdkmetric.WithReader(r2))
+	t.Cleanup(func() {
+		_ = mp1.Shutdown(ctx)
+		_ = mp2.Shutdown(ctx)
+	})
+
+	m := (&dualMeterProvider{primary: mp1, secondary: mp2}).Meter("grpc-go")
+
+	og, err := m.Int64ObservableGauge("grpc.lb.rls.cache_entries")
+	if err != nil {
+		t.Fatalf("Int64ObservableGauge: %v", err)
+	}
+	reg, err := m.RegisterCallback(func(_ context.Context, o metric.Observer) error {
+		o.ObserveInt64(og, 7)
+		return nil
+	}, og)
+	if err != nil {
+		t.Fatalf("RegisterCallback: %v", err)
+	}
+
+	for i, r := range []*sdkmetric.ManualReader{r1, r2} {
+		got := collectMetrics(t, r)
+		gd, ok := got["grpc.lb.rls.cache_entries"].Data.(metricdata.Gauge[int64])
+		if !ok || len(gd.DataPoints) == 0 || gd.DataPoints[0].Value != 7 {
+			t.Errorf("reader %d grpc.lb.rls.cache_entries = %v, want 7", i, got["grpc.lb.rls.cache_entries"])
+		}
+	}
+	if err := reg.Unregister(); err != nil {
+		t.Fatalf("Unregister: %v", err)
+	}
 }
