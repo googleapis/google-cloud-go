@@ -4603,6 +4603,7 @@ func TestGRPCWriter_IdleDormancyUnit(t *testing.T) {
 			{name: "ctx_canceled_with_nil_error", cancelCtx: true, streamErr: nil, wantErr: context.Canceled},
 			{name: "ctx_canceled_with_eof", cancelCtx: true, streamErr: io.EOF, wantErr: context.Canceled},
 			{name: "ctx_canceled_with_idle_error", cancelCtx: true, streamErr: idleErr, wantErr: context.Canceled},
+			{name: "ctx_canceled_with_other_error", cancelCtx: true, streamErr: unavailableErr, wantErr: unavailableErr},
 			{name: "attempt_ctx_canceled", cancelAttempt: true, streamErr: idleErr, wantErr: idleErr},
 			{name: "awaiting_first_ack_blocks_dormancy", awaitingFirstAck: true, streamErr: idleErr, wantErr: idleErr},
 			{name: "flush_outstanding_blocks_dormancy", flushOutstanding: true, streamErr: idleErr, wantErr: idleErr},
@@ -4686,12 +4687,13 @@ func TestGRPCWriter_IdleDormancyUnit(t *testing.T) {
 		w.budget.start()
 		w.budget.attempts = 3
 		w.budget.progressMade = true
+		w.budget.idleEvictionResetUsed = true
 		if err := w.handleIdleStreamEnd(t.Context(), t.Context()); err != nil || !w.dormant.Load() || w.bufUnsentIdx != 0 || !sender.tokenCleared.Load() {
 			t.Fatalf("handleIdleStreamEnd() = (err=%v, dormant=%v, unsent=%d, cleared=%v), want (nil, true, 0, true)", err, w.dormant.Load(), w.bufUnsentIdx, sender.tokenCleared.Load())
 		}
 		clk.Advance(time.Hour)
-		if w.budget.expired() || w.budget.attempts != 0 || w.budget.progressMade {
-			t.Fatalf("budget after reset = (expired=%v, attempts=%d, progress=%v), want (false, 0, false)", w.budget.expired(), w.budget.attempts, w.budget.progressMade)
+		if w.budget.expired() || w.budget.attempts != 0 || w.budget.progressMade || w.budget.idleEvictionResetUsed {
+			t.Fatalf("budget after reset = (expired=%v, attempts=%d, progress=%v, idleReset=%v), want (false, 0, false, false)", w.budget.expired(), w.budget.attempts, w.budget.progressMade, w.budget.idleEvictionResetUsed)
 		}
 		var (
 			mu   sync.Mutex
@@ -4723,7 +4725,7 @@ func TestGRPCWriter_IdleDormancyUnit(t *testing.T) {
 
 	t.Run("waitWhileDormant_write_crossing_writeQuantum_wakes", func(t *testing.T) {
 		w := &gRPCWriter{
-			preRunCtx: t.Context(), chunkSize: 8, writeQuantum: 4,
+			preRunCtx: t.Context(), chunkSize: 16, writeQuantum: 4,
 			writesChan: make(chan gRPCWriterCommand, 2),
 		}
 		small := &gRPCWriterCommandWrite{p: []byte("ab"), done: make(chan struct{})}
@@ -4732,8 +4734,8 @@ func TestGRPCWriter_IdleDormancyUnit(t *testing.T) {
 		w.writesChan <- crossing
 		close(w.writesChan)
 		done, err := w.waitWhileDormant()
-		if done || err != nil || string(w.buf) != "ab" || w.currentCommand != crossing {
-			t.Fatalf("waitWhileDormant() = (done=%v, err=%v, buf=%q, cmd=%v), want (false, nil, \"ab\", crossing)", done, err, w.buf, w.currentCommand)
+		if done || err != nil || string(w.buf) != "ab" || cap(w.buf) != w.chunkSize || w.currentCommand != crossing {
+			t.Fatalf("waitWhileDormant() = (done=%v, err=%v, buf=%q, cap=%d, cmd=%v), want (false, nil, \"ab\", %d, crossing)", done, err, w.buf, cap(w.buf), w.currentCommand, w.chunkSize)
 		}
 		select {
 		case <-small.done:
@@ -4800,18 +4802,26 @@ func TestGRPCWriter_IdleDormancyUnit(t *testing.T) {
 		w.writesChan <- &gRPCWriterCommandClose{err: stopErr}
 		err := w.writeLoop(t.Context())
 		progressed := w.budget.consumeProgress()
-		if !errors.Is(err, stopErr) || len(flushCmd.done) != 1 || <-flushCmd.done != 6 || w.budget.attempts != 0 || !progressed {
+		if !errors.Is(err, stopErr) || w.budget.attempts != 0 || !progressed {
 			t.Errorf("writeLoop() = (err=%v, attempts=%d, progressed=%v), want (%v, 0, true)", err, w.budget.attempts, progressed, stopErr)
+		}
+		if len(flushCmd.done) != 1 {
+			t.Fatalf("len(flushCmd.done) = %d, want 1", len(flushCmd.done))
+		}
+		if got := <-flushCmd.done; got != 6 {
+			t.Errorf("flush offset = %d, want 6", got)
 		}
 	})
 
 	t.Run("active_eviction_restarts_expired_budget_once", func(t *testing.T) {
 		for _, tc := range []struct {
-			name         string
-			failSecond   bool
-			wantDeadline bool
+			name          string
+			redirectFirst bool
+			failSecond    bool
+			wantDeadline  bool
 		}{
 			{name: "recovers_after_stale_idle_budget"},
+			{name: "recovers_after_redirect_then_stale_idle_budget", redirectFirst: true},
 			{name: "repeated_eviction_hits_chunk_retry_deadline", failSecond: true, wantDeadline: true},
 		} {
 			t.Run(tc.name, func(t *testing.T) {
@@ -4823,6 +4833,10 @@ func TestGRPCWriter_IdleDormancyUnit(t *testing.T) {
 					reqs2    []string
 				)
 				sentQuantum := make(chan struct{})
+				firstEvictConnect := int32(1)
+				if tc.redirectFirst {
+					firstEvictConnect = 2
+				}
 				w := &gRPCWriter{
 					preRunCtx: t.Context(),
 					settings: &settings{
@@ -4834,12 +4848,15 @@ func TestGRPCWriter_IdleDormancyUnit(t *testing.T) {
 					budget: testBudget(clk, deadline),
 					streamSender: &appendFuncSender{funcSender: &funcSender{connectFn: func(_ context.Context, cs gRPCBufSenderChans) error {
 						n := connects.Add(1)
-						if n == 2 && tc.failSecond {
+						if tc.redirectFirst && n == 1 {
+							return bidiWriteObjectRedirectionError{}
+						}
+						if n == firstEvictConnect+1 && tc.failSecond {
 							clk.Advance(deadline + time.Second)
 							return idleErr
 						}
 						for r := range cs.requests {
-							if n == 1 {
+							if n == firstEvictConnect {
 								if !r.flush {
 									close(sentQuantum)
 									continue
@@ -4858,6 +4875,11 @@ func TestGRPCWriter_IdleDormancyUnit(t *testing.T) {
 					writesChan: make(chan gRPCWriterCommand, 1), donec: make(chan struct{}),
 					setObj: func(*ObjectAttrs) {}, setSize: func(int64) {}, progress: func(int64) {},
 				}
+				var writeDone chan struct{}
+				if tc.redirectFirst {
+					writeDone = make(chan struct{})
+					w.currentCommand = &gRPCWriterCommandWrite{p: []byte("abcdef"), done: writeDone}
+				}
 
 				runDone := make(chan error, 1)
 				go func() {
@@ -4869,12 +4891,15 @@ func TestGRPCWriter_IdleDormancyUnit(t *testing.T) {
 					runDone <- err
 				}()
 
-				if _, err := w.Write([]byte("abcdef")); err != nil {
+				if tc.redirectFirst {
+					<-writeDone
+				} else if _, err := w.Write([]byte("abcdef")); err != nil {
 					t.Fatalf("Write() failed: %v", err)
 				}
 				<-sentQuantum
 				clk.Advance(time.Hour)
 				off, flushErr := w.Flush()
+				wantConnects := firstEvictConnect + 1
 				if tc.wantDeadline {
 					var deadlineErr *chunkRetryDeadlineError
 					if !errors.As(flushErr, &deadlineErr) || !errors.Is(flushErr, idleErr) {
@@ -4883,8 +4908,8 @@ func TestGRPCWriter_IdleDormancyUnit(t *testing.T) {
 					if err := <-runDone; !errors.As(err, &deadlineErr) {
 						t.Fatalf("run() err = %v, want *chunkRetryDeadlineError", err)
 					}
-					if got := connects.Load(); got != 2 {
-						t.Errorf("connects = %d, want 2", got)
+					if got := connects.Load(); got != wantConnects {
+						t.Errorf("connects = %d, want %d", got, wantConnects)
 					}
 					return
 				}
@@ -4897,11 +4922,14 @@ func TestGRPCWriter_IdleDormancyUnit(t *testing.T) {
 				if err := <-runDone; err != nil {
 					t.Fatalf("run() failed: %v", err)
 				}
+				if w.budget.idleEvictionResetUsed {
+					t.Errorf("budget.idleEvictionResetUsed = true after progress, want false")
+				}
 				mu.Lock()
 				defer mu.Unlock()
 				wantReqs := []string{"0:abcd:false", "4:ef:true", "6::true"}
-				if connects.Load() != 2 || !slices.Equal(reqs2, wantReqs) {
-					t.Errorf("stream 2 = (connects=%d, reqs=%v), want (2, %v)", connects.Load(), reqs2, wantReqs)
+				if connects.Load() != wantConnects || !slices.Equal(reqs2, wantReqs) {
+					t.Errorf("stream %d = (connects=%d, reqs=%v), want (%d, %v)", wantConnects, connects.Load(), reqs2, wantConnects, wantReqs)
 				}
 			})
 		}

@@ -408,6 +408,9 @@ type chunkRetryBudget struct {
 	attempts int
 	// progressMade is set by recordProgress and cleared by consumeProgress.
 	progressMade bool
+	// idleEvictionResetUsed tracks whether the one-shot stopwatch clear on
+	// active idle eviction has been used since the last reset or progress.
+	idleEvictionResetUsed bool
 }
 
 func (b *chunkRetryBudget) clock() time.Time {
@@ -429,11 +432,22 @@ func (b *chunkRetryBudget) start() {
 // stop clears the stopwatch so idle time does not count against the chunk.
 func (b *chunkRetryBudget) stop() { b.expiresAt = time.Time{} }
 
+// stopOnceForIdleEviction clears the stopwatch once between resets or progress
+// so an idle-expired unflushed quantum gets one fresh budget after server
+// eviction without allowing unbounded eviction loops.
+func (b *chunkRetryBudget) stopOnceForIdleEviction() {
+	if !b.idleEvictionResetUsed {
+		b.idleEvictionResetUsed = true
+		b.stop()
+	}
+}
+
 // reset clears the retry budget state when entering dormancy.
 func (b *chunkRetryBudget) reset() {
 	b.stop()
 	b.attempts = 0
 	b.progressMade = false
+	b.idleEvictionResetUsed = false
 }
 
 // expired reports whether a running stopwatch has elapsed.
@@ -447,6 +461,7 @@ func (b *chunkRetryBudget) recordProgress(stillActive bool) {
 	b.stop()
 	b.attempts = 0
 	b.progressMade = true
+	b.idleEvictionResetUsed = false
 	if stillActive {
 		b.start()
 	}
@@ -2563,10 +2578,8 @@ func (w *gRPCWriter) writerRetryConfig() *retryConfig {
 		if w.append && isIdleStreamEvictedError(err) {
 			if sender, ok := w.streamSender.(appendIdleReopenSender); ok && sender.hasWriteHandle() {
 				sender.clearRoutingToken()
-				if retryCtx != nil && retryCtx.Attempt == 1 {
-					// Clear any stopwatch left running by an earlier unflushed quantum while idle.
-					w.budget.stop()
-				}
+				// Clear any stopwatch left running by an earlier unflushed quantum while idle.
+				w.budget.stopOnceForIdleEviction()
 				return true
 			}
 		}
