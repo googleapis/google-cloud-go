@@ -460,14 +460,13 @@ func newClient(
 	configMD := buildConfigMetadata(fullInstance, appProfile, directAccessMD)
 
 	// Session pool bypasses CreateAndStartManagedChannelPool so we can
-	// plug in the session-flavored primer + direct-access checker
-	// directly instead of adding config knobs to the classic helper.
-	// NoOpChannelPrimer skips PingAndWarm on every sub-channel —
-	// session channels warm on-demand via OpenSession bidi streams.
-	// NewSessionClientDirectAccessChecker probes with
-	// GetClientConfiguration (the same RPC ClientConfigurationManager
-	// polls) instead of PingAndWarm, matching the actual on-wire RPC
-	// mix a session pool serves.
+	// plug in the session-flavored primer + direct-access checker +
+	// wait-until-idle drain policy directly instead of adding config knobs
+	// to the classic helper. Both NewGetClientConfigChannelPrimer and
+	// NewSessionClientDirectAccessChecker use GetClientConfiguration (the
+	// same RPC ClientConfigurationManager polls) so newly dialed channels
+	// complete transport/ALTS setup before entering rotation, avoiding cold
+	// subchannel latency on urgent OpenSession bursts.
 	poolSize := defaultSessionChannelPoolSize
 	dial := func() (*btransport.BigtableConn, error) {
 		grpcConn, dialErr := gtransport.Dial(backgroundCtx, opts...)
@@ -518,8 +517,9 @@ func newClient(
 		time.Now(),
 		btransport.WithMetricsReporterConfig(btopt.DefaultMetricsReporterConfig()),
 		btransport.WithMeterProvider(factory.OtelMeterProvider),
-		btransport.WithChannelPrimer(btransport.NoOpChannelPrimer{}),
+		btransport.WithChannelPrimer(btransport.NewGetClientConfigChannelPrimer(fullInstance, appProfile, configMD)),
 		btransport.WithDirectAccessChecker(directAccessChecker),
+		btransport.WithDrainWaitUntilIdle(),
 	)
 	if err != nil {
 		cleanupOnErr()
@@ -1094,9 +1094,9 @@ func (sc *sessionClient) ChannelPool() *btransport.BigtableChannelPool {
 // configManager is nil (test-fake path).
 //
 // The session-aware monitor reads its session-count signal directly
-// from BigtableChannelPool.TotalStreamCount — sessions are bidi streams
-// (one streamingLoad increment on the picked connEntry when they open),
-// so the pool already tracks the number without any cross-package
+// from BigtableChannelPool.ActiveStreamCount and DrainingCount — sessions are
+// bidi streams (one streamingLoad increment on the picked connEntry when they
+// open), so the pool already tracks the number without any cross-package
 // plumbing.
 func (sc *sessionClient) registerScaleMonitor(pool *btransport.BigtableChannelPool) {
 	if pool == nil {
