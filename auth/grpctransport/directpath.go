@@ -440,7 +440,7 @@ func directPathCredentialsBundle(ctx context.Context, interconnect bool, opts *O
 			creds:                altsCreds,
 			endpoint:             endpoint,
 			metadata:             metadata,
-			clientUniverseDomain: opts.UniverseDomain,
+			clientUniverseDomain: opts.clientUniverseDomain(),
 		}
 	}
 	return grpcgoogle.NewDefaultCredentialsWithOptions(defaultCredentialsOptions), nil
@@ -466,12 +466,10 @@ func configureDirectPath(ctx context.Context, grpcOpts []grpc.DialOption, opts *
 	interconnect := isDirectPathXdsOverInterconnectUsed(endpoint, opts)
 	// Overwrite all of the previously specific DialOptions, DirectPath uses its own set of credentials and certificates.
 	perRPCCreds := &grpcCredentialsProvider{
-		creds:    creds,
-		endpoint: endpoint,
-		metadata: metadata,
-	}
-	if opts != nil {
-		perRPCCreds.clientUniverseDomain = opts.UniverseDomain
+		creds:                creds,
+		endpoint:             endpoint,
+		metadata:             metadata,
+		clientUniverseDomain: opts.clientUniverseDomain(),
 	}
 	bundle, err := directPathCredentialsBundle(ctx, interconnect, opts, endpoint, creds, perRPCCreds, metadata, isComputeToken)
 	if err != nil {

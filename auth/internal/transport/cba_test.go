@@ -22,6 +22,7 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
+	"os"
 	"testing"
 
 	"cloud.google.com/go/auth/internal"
@@ -101,11 +102,29 @@ func TestOptions_UniverseDomain(t *testing.T) {
 	testCases := []struct {
 		name                string
 		opts                *Options
+		envUniverseDomain   string
 		wantUniverseDomain  string
 		wantDefaultEndpoint string
 		wantIsGDU           bool
 		wantMergedEndpoint  string
 	}{
+		{
+			name:                "nil options default",
+			opts:                nil,
+			wantUniverseDomain:  "googleapis.com",
+			wantDefaultEndpoint: "",
+			wantIsGDU:           true,
+			wantMergedEndpoint:  "",
+		},
+		{
+			name:                "nil options env var",
+			opts:                nil,
+			envUniverseDomain:   "example.com",
+			wantUniverseDomain:  "example.com",
+			wantDefaultEndpoint: "",
+			wantIsGDU:           false,
+			wantMergedEndpoint:  "",
+		},
 		{
 			name:                "empty",
 			opts:                &Options{},
@@ -136,6 +155,41 @@ func TestOptions_UniverseDomain(t *testing.T) {
 			wantMergedEndpoint:  "",
 		},
 		{
+			name: "non-GDU from env var",
+			opts: &Options{
+				DefaultEndpointTemplate: "https://test.UNIVERSE_DOMAIN/",
+			},
+			envUniverseDomain:   "example.com",
+			wantUniverseDomain:  "example.com",
+			wantDefaultEndpoint: "https://test.example.com/",
+			wantIsGDU:           false,
+			wantMergedEndpoint:  "",
+		},
+		{
+			name: "explicit UniverseDomain overrides env var",
+			opts: &Options{
+				DefaultEndpointTemplate: "https://test.UNIVERSE_DOMAIN/",
+				UniverseDomain:          "override.example.com",
+			},
+			envUniverseDomain:   "env.example.com",
+			wantUniverseDomain:  "override.example.com",
+			wantDefaultEndpoint: "https://test.override.example.com/",
+			wantIsGDU:           false,
+			wantMergedEndpoint:  "",
+		},
+		{
+			name: "explicit GDU overrides non-GDU env var",
+			opts: &Options{
+				DefaultEndpointTemplate: "https://test.UNIVERSE_DOMAIN/",
+				UniverseDomain:          internal.DefaultUniverseDomain,
+			},
+			envUniverseDomain:   "env.example.com",
+			wantUniverseDomain:  internal.DefaultUniverseDomain,
+			wantDefaultEndpoint: "https://test.googleapis.com/",
+			wantIsGDU:           true,
+			wantMergedEndpoint:  "",
+		},
+		{
 			name: "merged endpoint",
 			opts: &Options{
 				DefaultEndpointTemplate: "https://test.UNIVERSE_DOMAIN/bar/baz",
@@ -149,11 +203,15 @@ func TestOptions_UniverseDomain(t *testing.T) {
 	}
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {
+			t.Setenv(internal.UniverseDomainEnvVar, tc.envUniverseDomain)
 			if got := tc.opts.getUniverseDomain(); got != tc.wantUniverseDomain {
 				t.Errorf("got %v, want %v", got, tc.wantUniverseDomain)
 			}
 			if got := tc.opts.isUniverseDomainGDU(); got != tc.wantIsGDU {
 				t.Errorf("got %v, want %v", got, tc.wantIsGDU)
+			}
+			if tc.opts == nil {
+				return
 			}
 			if got := tc.opts.defaultEndpoint(); got != tc.wantDefaultEndpoint {
 				t.Errorf("got %v, want %v", got, tc.wantDefaultEndpoint)
@@ -211,6 +269,7 @@ func TestGetEndpoint(t *testing.T) {
 
 	for _, tc := range testCases {
 		t.Run(tc.want, func(t *testing.T) {
+			t.Setenv(internal.UniverseDomainEnvVar, "")
 			got, err := getEndpoint(&Options{
 				Endpoint:                tc.endpoint,
 				DefaultEndpointTemplate: tc.defaultEndpointTemplate,
@@ -265,6 +324,7 @@ func TestGetEndpointWithClientCertSource(t *testing.T) {
 
 	for _, tc := range testCases {
 		t.Run(tc.want, func(t *testing.T) {
+			t.Setenv(internal.UniverseDomainEnvVar, "")
 			got, err := getEndpoint(&Options{
 				Endpoint:                tc.endpoint,
 				DefaultEndpointTemplate: tc.defaultEndpointTemplate,
@@ -595,6 +655,7 @@ func TestLoadMTLSMDSTransportCreds(t *testing.T) {
 func setupTest(t *testing.T) func() {
 	oldHTTPGet := httpGetMetadataMTLSConfig
 	t.Setenv(googleAPIUseS2AEnv, "true")
+	t.Setenv(internal.UniverseDomainEnvVar, "")
 
 	return func() {
 		httpGetMetadataMTLSConfig = oldHTTPGet
@@ -664,6 +725,7 @@ func TestGetTransportConfig_UniverseDomain(t *testing.T) {
 
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {
+			t.Setenv(internal.UniverseDomainEnvVar, "")
 			if tc.opts.ClientCertProvider != nil {
 				t.Setenv(googleAPIUseCertSource, "true")
 			} else {
@@ -683,9 +745,10 @@ func TestGetTransportConfig_UniverseDomain(t *testing.T) {
 
 func TestGetGRPCTransportCredsAndEndpoint_UniverseDomain(t *testing.T) {
 	testCases := []struct {
-		name         string
-		opts         *Options
-		wantEndpoint string
+		name              string
+		opts              *Options
+		envUniverseDomain string
+		wantEndpoint      string
 	}{
 		{
 			name: "google default universe (GDU), no client cert",
@@ -742,6 +805,25 @@ func TestGetGRPCTransportCredsAndEndpoint_UniverseDomain(t *testing.T) {
 			wantEndpoint: testUniverseDomainEndpoint,
 		},
 		{
+			name: "UniverseDomain from env var, no client cert",
+			opts: &Options{
+				DefaultEndpointTemplate: testEndpointTemplate,
+				DefaultMTLSEndpoint:     testMTLSEndpointTemplate,
+			},
+			envUniverseDomain: testUniverseDomain,
+			wantEndpoint:      testUniverseDomainEndpoint,
+		},
+		{
+			name: "UniverseDomain option overrides env var",
+			opts: &Options{
+				DefaultEndpointTemplate: testEndpointTemplate,
+				DefaultMTLSEndpoint:     testMTLSEndpointTemplate,
+				UniverseDomain:          testUniverseDomain,
+			},
+			envUniverseDomain: "other.example.com",
+			wantEndpoint:      testUniverseDomainEndpoint,
+		},
+		{
 			name: "UniverseDomain, no client cert, endpoint",
 			opts: &Options{
 				DefaultEndpointTemplate: testEndpointTemplate,
@@ -762,6 +844,16 @@ func TestGetGRPCTransportCredsAndEndpoint_UniverseDomain(t *testing.T) {
 			wantEndpoint: testUniverseDomainMTLSEndpoint,
 		},
 		{
+			name: "UniverseDomain from env var, client cert",
+			opts: &Options{
+				DefaultEndpointTemplate: testEndpointTemplate,
+				DefaultMTLSEndpoint:     testMTLSEndpointTemplate,
+				ClientCertProvider:      fakeClientCertSource,
+			},
+			envUniverseDomain: testUniverseDomain,
+			wantEndpoint:      testUniverseDomainMTLSEndpoint,
+		},
+		{
 			name: "UniverseDomain, client cert, endpoint",
 			opts: &Options{
 				DefaultEndpointTemplate: testEndpointTemplate,
@@ -776,6 +868,7 @@ func TestGetGRPCTransportCredsAndEndpoint_UniverseDomain(t *testing.T) {
 
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {
+			t.Setenv(internal.UniverseDomainEnvVar, tc.envUniverseDomain)
 			if tc.opts.ClientCertProvider != nil {
 				t.Setenv(googleAPIUseCertSource, "true")
 			} else {
@@ -795,11 +888,12 @@ func TestGetGRPCTransportCredsAndEndpoint_UniverseDomain(t *testing.T) {
 
 func TestGetClientCertificateProvider(t *testing.T) {
 	testCases := []struct {
-		name             string
-		opts             *Options
-		useCertEnvVar    string
-		wantCertProvider cert.Provider
-		wantErr          error
+		name              string
+		opts              *Options
+		useCertEnvVar     string
+		envUniverseDomain string
+		wantCertProvider  cert.Provider
+		wantErr           error
 	}{
 		{
 			name: "UseCertEnvVar false, Domain is GDU",
@@ -822,6 +916,27 @@ func TestGetClientCertificateProvider(t *testing.T) {
 			wantCertProvider: nil,
 		},
 		{
+			name: "UseCertEnvVar unset, Domain is not GDU via env var",
+			opts: &Options{
+				ClientCertProvider: fakeClientCertSource,
+				Endpoint:           testOverrideEndpoint,
+			},
+			useCertEnvVar:     "unset",
+			envUniverseDomain: testUniverseDomain,
+			wantCertProvider:  nil,
+		},
+		{
+			name: "UseCertEnvVar unset, explicit GDU overrides non-GDU env var",
+			opts: &Options{
+				UniverseDomain:     internal.DefaultUniverseDomain,
+				ClientCertProvider: fakeClientCertSource,
+				Endpoint:           testDefaultUniverseEndpoint,
+			},
+			useCertEnvVar:     "unset",
+			envUniverseDomain: testUniverseDomain,
+			wantCertProvider:  fakeClientCertSource,
+		},
+		{
 			name: "UseCertEnvVar unset, Domain is GDU",
 			opts: &Options{
 				UniverseDomain:     internal.DefaultUniverseDomain,
@@ -841,12 +956,26 @@ func TestGetClientCertificateProvider(t *testing.T) {
 			useCertEnvVar:    "true",
 			wantCertProvider: fakeClientCertSource,
 		},
+		{
+			name: "UseCertEnvVar true, Domain is not GDU via env var",
+			opts: &Options{
+				ClientCertProvider: fakeClientCertSource,
+				Endpoint:           testOverrideEndpoint,
+			},
+			useCertEnvVar:     "true",
+			envUniverseDomain: testUniverseDomain,
+			wantCertProvider:  fakeClientCertSource,
+		},
 	}
 
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {
+			t.Setenv(internal.UniverseDomainEnvVar, tc.envUniverseDomain)
 			if tc.useCertEnvVar != "unset" {
 				t.Setenv(googleAPIUseCertSource, tc.useCertEnvVar)
+			} else {
+				t.Setenv(googleAPIUseCertSource, "")
+				os.Unsetenv(googleAPIUseCertSource)
 			}
 			certProvider, err := GetClientCertificateProvider(tc.opts)
 			if err != nil {
@@ -866,13 +995,14 @@ func TestGetClientCertificateProvider(t *testing.T) {
 
 func TestGetEndpoint_NonGDUMTLSGuard(t *testing.T) {
 	testCases := []struct {
-		name         string
-		opts         *Options
-		mtlsModeEnv  string
-		useCertEnv   string
-		useS2AEnv    string
-		wantEndpoint string
-		wantErr      error
+		name              string
+		opts              *Options
+		envUniverseDomain string
+		mtlsModeEnv       string
+		useCertEnv        string
+		useS2AEnv         string
+		wantEndpoint      string
+		wantErr           error
 	}{
 		{
 			name: "non-GDU forced mTLS with hardcoded GDU DefaultMTLSEndpoint rejected",
@@ -884,6 +1014,17 @@ func TestGetEndpoint_NonGDUMTLSGuard(t *testing.T) {
 			mtlsModeEnv: "always",
 			useCertEnv:  "false",
 			wantErr:     errUniverseNotSupportedMTLS,
+		},
+		{
+			name: "non-GDU env var forced mTLS with hardcoded GDU DefaultMTLSEndpoint rejected",
+			opts: &Options{
+				DefaultEndpointTemplate: "monitoring.UNIVERSE_DOMAIN:443",
+				DefaultMTLSEndpoint:     "monitoring.mtls.googleapis.com:443",
+			},
+			envUniverseDomain: testUniverseDomain,
+			mtlsModeEnv:       "always",
+			useCertEnv:        "false",
+			wantErr:           errUniverseNotSupportedMTLS,
 		},
 		{
 			name: "non-GDU client cert with hardcoded GDU DefaultMTLSEndpoint rejected",
@@ -898,6 +1039,18 @@ func TestGetEndpoint_NonGDUMTLSGuard(t *testing.T) {
 			wantErr:     errUniverseNotSupportedMTLS,
 		},
 		{
+			name: "non-GDU env var client cert with hardcoded GDU DefaultMTLSEndpoint rejected",
+			opts: &Options{
+				DefaultEndpointTemplate: "monitoring.UNIVERSE_DOMAIN:443",
+				DefaultMTLSEndpoint:     "monitoring.mtls.googleapis.com:443",
+				ClientCertProvider:      fakeClientCertSource,
+			},
+			envUniverseDomain: testUniverseDomain,
+			mtlsModeEnv:       "auto",
+			useCertEnv:        "true",
+			wantErr:           errUniverseNotSupportedMTLS,
+		},
+		{
 			name: "non-GDU forced mTLS with templated DefaultMTLSEndpoint allowed",
 			opts: &Options{
 				DefaultEndpointTemplate: testEndpointTemplate,
@@ -907,6 +1060,17 @@ func TestGetEndpoint_NonGDUMTLSGuard(t *testing.T) {
 			mtlsModeEnv:  "always",
 			useCertEnv:   "false",
 			wantEndpoint: testUniverseDomainMTLSEndpoint,
+		},
+		{
+			name: "non-GDU env var forced mTLS with templated DefaultMTLSEndpoint allowed",
+			opts: &Options{
+				DefaultEndpointTemplate: testEndpointTemplate,
+				DefaultMTLSEndpoint:     testMTLSEndpointTemplate,
+			},
+			envUniverseDomain: testUniverseDomain,
+			mtlsModeEnv:       "always",
+			useCertEnv:        "false",
+			wantEndpoint:      testUniverseDomainMTLSEndpoint,
 		},
 		{
 			name: "non-GDU mTLS never with hardcoded GDU DefaultMTLSEndpoint uses default endpoint",
@@ -932,6 +1096,18 @@ func TestGetEndpoint_NonGDUMTLSGuard(t *testing.T) {
 			useS2AEnv:    "true",
 			wantEndpoint: "monitoring.example.com:443",
 		},
+		{
+			name: "non-GDU env var S2A skipped when DefaultMTLSEndpoint is GDU hardcoded",
+			opts: &Options{
+				DefaultEndpointTemplate: "monitoring.UNIVERSE_DOMAIN:443",
+				DefaultMTLSEndpoint:     "monitoring.mtls.googleapis.com:443",
+			},
+			envUniverseDomain: testUniverseDomain,
+			mtlsModeEnv:       "auto",
+			useCertEnv:        "false",
+			useS2AEnv:         "true",
+			wantEndpoint:      "monitoring.example.com:443",
+		},
 	}
 
 	oldHTTPGet := httpGetMetadataMTLSConfig
@@ -943,6 +1119,7 @@ func TestGetEndpoint_NonGDUMTLSGuard(t *testing.T) {
 
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {
+			t.Setenv(internal.UniverseDomainEnvVar, tc.envUniverseDomain)
 			t.Setenv(googleAPIUseMTLS, tc.mtlsModeEnv)
 			t.Setenv(googleAPIUseCertSource, tc.useCertEnv)
 			if tc.useS2AEnv != "" {

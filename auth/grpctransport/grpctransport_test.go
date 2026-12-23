@@ -16,9 +16,11 @@ package grpctransport
 
 import (
 	"context"
+	"crypto/tls"
 	"errors"
 	"log"
 	"net"
+	"os"
 	"strings"
 	"testing"
 
@@ -576,4 +578,71 @@ func TestGrpcCredentialsProvider_GetRequestMetadata_ValidatesUniverseDomainBefor
 			}
 		})
 	}
+}
+
+func TestDial_UniverseDomainEnvVar(t *testing.T) {
+	fakeCertProvider := func(*tls.CertificateRequestInfo) (*tls.Certificate, error) {
+		return nil, nil
+	}
+
+	t.Run("non-GDU env var resolves endpoint template and disables default client cert", func(t *testing.T) {
+		t.Setenv(internal.UniverseDomainEnvVar, "example.com")
+		t.Setenv("GOOGLE_API_USE_CLIENT_CERTIFICATE", "")
+		os.Unsetenv("GOOGLE_API_USE_CLIENT_CERTIFICATE")
+		t.Setenv("GOOGLE_API_USE_MTLS_ENDPOINT", "")
+		t.Setenv("EXPERIMENTAL_GOOGLE_API_USE_S2A", "false")
+
+		origDialContext := grpcDialContext
+		var gotTarget string
+		grpcDialContext = func(_ context.Context, target string, _ ...grpc.DialOption) (*grpc.ClientConn, error) {
+			gotTarget = target
+			return nil, nil
+		}
+		t.Cleanup(func() { grpcDialContext = origDialContext })
+
+		opts := &Options{
+			DisableTelemetry:   true,
+			ClientCertProvider: fakeCertProvider,
+			Credentials: auth.NewCredentials(&auth.CredentialsOptions{
+				TokenProvider:          &staticTP{tok: &auth.Token{Value: "fakeToken"}},
+				UniverseDomainProvider: internal.StaticCredentialsProperty("example.com"),
+			}),
+			InternalOptions: &InternalOptions{
+				DefaultEndpointTemplate: "storage.UNIVERSE_DOMAIN:443",
+			},
+		}
+		if _, err := dial(context.Background(), true, opts); err != nil {
+			t.Fatalf("dial() = %v, want nil", err)
+		}
+		if want := "storage.example.com:443"; gotTarget != want {
+			t.Errorf("dial() target = %q, want %q", gotTarget, want)
+		}
+		if opts.ClientCertProvider != nil {
+			t.Errorf("opts.ClientCertProvider = non-nil, want nil for non-GDU env var")
+		}
+	})
+
+	t.Run("non-GDU env var rejects forced mTLS on hardcoded GDU endpoint", func(t *testing.T) {
+		t.Setenv(internal.UniverseDomainEnvVar, "example.com")
+		t.Setenv("GOOGLE_API_USE_CLIENT_CERTIFICATE", "false")
+		t.Setenv("GOOGLE_API_USE_MTLS_ENDPOINT", "always")
+
+		_, err := dial(context.Background(), true, &Options{
+			DisableTelemetry: true,
+			Credentials: auth.NewCredentials(&auth.CredentialsOptions{
+				TokenProvider:          &staticTP{tok: &auth.Token{Value: "fakeToken"}},
+				UniverseDomainProvider: internal.StaticCredentialsProperty("example.com"),
+			}),
+			InternalOptions: &InternalOptions{
+				DefaultEndpointTemplate: "storage.UNIVERSE_DOMAIN:443",
+				DefaultMTLSEndpoint:     "storage.mtls.googleapis.com:443",
+			},
+		})
+		if err == nil {
+			t.Fatal("dial() = _, nil, want mTLS non-GDU error")
+		}
+		if !strings.Contains(err.Error(), "mTLS is not supported in any universe other than googleapis.com") {
+			t.Errorf("dial() err = %q, want mTLS non-GDU error", err.Error())
+		}
+	})
 }

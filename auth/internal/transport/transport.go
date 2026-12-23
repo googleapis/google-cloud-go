@@ -21,6 +21,7 @@ import (
 	"fmt"
 	"net"
 	"net/http"
+	"os"
 	"time"
 
 	"cloud.google.com/go/auth/credentials"
@@ -97,6 +98,22 @@ func CloneDetectOptions(oldDo *credentials.DetectOptions) *credentials.DetectOpt
 	}
 
 	return newDo
+}
+
+// ResolveUniverseDomain returns the client universe domain with the following
+// precedence:
+//
+// 1. A non-empty explicit override (such as Options.UniverseDomain).
+// 2. A non-empty environment variable GOOGLE_CLOUD_UNIVERSE_DOMAIN.
+// 3. The default value "googleapis.com".
+func ResolveUniverseDomain(override string) string {
+	if override != "" {
+		return override
+	}
+	if envUD := os.Getenv(internal.UniverseDomainEnvVar); envUD != "" {
+		return envUD
+	}
+	return internal.DefaultUniverseDomain
 }
 
 // ValidateUniverseDomain verifies that the universe domain configured for the
