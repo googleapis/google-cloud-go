@@ -236,6 +236,7 @@ func (st *readerRetryState) prepareMidStreamReopen(ctx context.Context, seen int
 	}
 	return st.waitRetry(ctx, start, err)
 }
+
 // run determines whether a retry is necessary based on the config and
 // idempotency information. It then calls the function with or without retries
 // as appropriate, using the configured settings.
