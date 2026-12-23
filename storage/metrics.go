@@ -1044,7 +1044,7 @@ func errorTypeFromMessage(errStr string) string {
 
 // refineCancelled maps CANCELLED to TIMEOUT when ctx was cancelled with a
 // client stall or chunk-transfer timeout cause (errStallTimeout,
-// errReadStallTimeout, or context.DeadlineExceeded).
+// context.DeadlineExceeded, or errReadStallTimeout which unwraps to it).
 func refineCancelled(ctx context.Context, errorType string) string {
 	if errorType == "CANCELLED" && ctx != nil {
 		cause := context.Cause(ctx)
@@ -2910,7 +2910,7 @@ func (cm *clientMetrics) recordCredentialRefreshDuration(ctx context.Context, du
 		errorType = "AUTHENTICATION_ERROR"
 		if errors.Is(err, context.Canceled) {
 			errorType = refineCancelled(ctx, "CANCELLED")
-		} else if errors.Is(err, context.DeadlineExceeded) {
+		} else if errors.Is(err, context.DeadlineExceeded) || errors.Is(err, errStallTimeout) {
 			errorType = "TIMEOUT"
 		}
 	}

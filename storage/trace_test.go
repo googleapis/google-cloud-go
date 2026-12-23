@@ -659,16 +659,24 @@ func TestStorageTraceEndSpanErrorAttributes(t *testing.T) {
 	}
 
 	tests := []struct {
-		name      string
-		otelOn    bool
-		err       error
-		wantAttrs map[attribute.Key]string
+		name        string
+		otelOn      bool
+		cancelCause error
+		err         error
+		wantAttrs   map[attribute.Key]string
 	}{
 		{
 			name:      "error sets error.type and gcp.errors.domain",
 			otelOn:    true,
 			err:       grpcWithErrorInfo.Err(),
 			wantAttrs: map[attribute.Key]string{"error.type": "PERMISSION_DENIED", "gcp.errors.domain": "storage.googleapis.com"},
+		},
+		{
+			name:        "deadline exceeded cancel cause refines CANCELLED to TIMEOUT",
+			otelOn:      true,
+			cancelCause: context.DeadlineExceeded,
+			err:         context.Canceled,
+			wantAttrs:   map[attribute.Key]string{"error.type": "TIMEOUT"},
 		},
 		{
 			name:      "gRPC not found error sets error.type",
@@ -710,6 +718,11 @@ func TestStorageTraceEndSpanErrorAttributes(t *testing.T) {
 			})
 
 			spanCtx, _ := startSpan(ctx, "Object.Attrs")
+			if tc.cancelCause != nil {
+				var cancel context.CancelCauseFunc
+				spanCtx, cancel = context.WithCancelCause(spanCtx)
+				cancel(tc.cancelCause)
+			}
 			endSpan(spanCtx, tc.err)
 
 			spans := te.Spans()
@@ -2701,6 +2714,51 @@ func newTestGRPCUploadChunkTracker(t *testing.T, chunkSize int64) (*grpcUploadCh
 	t.Setenv(storageOtelTracingDevVar, "true")
 	ctx, _ := startSpan(t.Context(), "Object.Writer")
 	return &grpcUploadChunkTracker{parentCtx: ctx, chunkSize: chunkSize}, te
+}
+
+func TestGRPCUploadChunkTracker_StallCancelCause(t *testing.T) {
+	t.Setenv(storageOtelTracingDevVar, "true")
+	te := testutil.NewOpenTelemetryTestExporter()
+	t.Cleanup(func() { te.Unregister(context.Background()) })
+
+	opCtx, opSpan := startSpan(t.Context(), "Object.Writer")
+	opCtx = withUploadChunkSize(opCtx, googleapi.MinUploadChunkSize)
+	opCtx = withRetryAttempt(opCtx, 1)
+
+	attemptCtx, cancel := context.WithCancelCause(opCtx)
+	rpcCtx := attemptStatsHandler{}.TagRPC(attemptCtx, &stats.RPCTagInfo{
+		FullMethodName: "/google.storage.v2.Storage/BidiWriteObject",
+	})
+	attemptStatsHandler{}.HandleRPC(rpcCtx, &stats.OutPayload{
+		Client: true,
+		Payload: &storagepb.BidiWriteObjectRequest{
+			Data: &storagepb.BidiWriteObjectRequest_ChecksummedData{
+				ChecksummedData: &storagepb.ChecksummedData{Content: make([]byte, 16)},
+			},
+		},
+	})
+	cancel(errStallTimeout)
+	attemptStatsHandler{}.HandleRPC(rpcCtx, &stats.End{
+		Client: true,
+		Error:  status.Error(codes.Canceled, "context canceled"),
+	})
+	opSpan.End()
+
+	for _, s := range te.Spans() {
+		if s.Name != appendPackageName(uploadChunkSpanName) {
+			continue
+		}
+		if s.Parent.SpanID() != opSpan.SpanContext().SpanID() {
+			t.Errorf("%s span parent = %v, want %v", uploadChunkSpanName, s.Parent.SpanID(), opSpan.SpanContext().SpanID())
+		}
+		for _, kv := range s.Attributes {
+			if kv.Key == "error.type" && kv.Value.AsString() == "TIMEOUT" {
+				return
+			}
+		}
+		t.Fatalf("%s span attributes = %v, want error.type=TIMEOUT", uploadChunkSpanName, s.Attributes)
+	}
+	t.Fatalf("missing %s span", uploadChunkSpanName)
 }
 
 func TestGRPCUploadChunkTrackerResourceAck(t *testing.T) {
