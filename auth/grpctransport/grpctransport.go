@@ -25,14 +25,12 @@ import (
 	"maps"
 	"net"
 	"net/http"
-	"os"
 	"slices"
 	"strconv"
 	"strings"
 
 	"cloud.google.com/go/auth"
 	"cloud.google.com/go/auth/credentials"
-	"cloud.google.com/go/auth/internal"
 	"cloud.google.com/go/auth/internal/transport"
 	"cloud.google.com/go/auth/internal/transport/headers"
 	"github.com/googleapis/gax-go/v2"
@@ -161,13 +159,10 @@ func (o *Options) logger() *slog.Logger {
 }
 
 func (o *Options) clientUniverseDomain() string {
-	if o != nil && o.UniverseDomain != "" {
-		return o.UniverseDomain
+	if o == nil {
+		return transport.ResolveUniverseDomain("")
 	}
-	if envUD := os.Getenv(internal.UniverseDomainEnvVar); envUD != "" {
-		return envUD
-	}
-	return internal.DefaultUniverseDomain
+	return transport.ResolveUniverseDomain(o.UniverseDomain)
 }
 
 func (o *Options) validate() error {
@@ -380,7 +375,7 @@ func dial(ctx context.Context, secure bool, opts *Options) (*grpc.ClientConn, er
 			grpc.WithPerRPCCredentials(&grpcCredentialsProvider{
 				creds:                creds,
 				metadata:             metadata,
-				clientUniverseDomain: opts.UniverseDomain,
+				clientUniverseDomain: opts.clientUniverseDomain(),
 				endpoint:             transportCreds.Endpoint,
 			}),
 		)
@@ -440,13 +435,7 @@ type grpcCredentialsProvider struct {
 // This is the universe domain configured for the client, which will be compared
 // to the universe domain that is separately configured for the credentials.
 func (c *grpcCredentialsProvider) getClientUniverseDomain() string {
-	if c.clientUniverseDomain != "" {
-		return c.clientUniverseDomain
-	}
-	if envUD := os.Getenv(internal.UniverseDomainEnvVar); envUD != "" {
-		return envUD
-	}
-	return internal.DefaultUniverseDomain
+	return transport.ResolveUniverseDomain(c.clientUniverseDomain)
 }
 
 func (c *grpcCredentialsProvider) GetRequestMetadata(ctx context.Context, uri ...string) (map[string]string, error) {
