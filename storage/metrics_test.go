@@ -2909,13 +2909,13 @@ func TestInitMetrics_StandardTier(t *testing.T) {
 	if cm.serverUnreached == nil {
 		t.Fatalf("expected server.unreached instrument to be initialized under standard metrics")
 	}
-	if cm.serverDuration != nil {
-		t.Errorf("expected server.duration to remain disabled when debug metrics are off")
+	if cm.serverDuration != nil || cm.stallDuration != nil {
+		t.Errorf("expected server.duration and stall.duration to remain disabled when debug metrics are off")
 	}
 
 	cmDebug, _ := newTestMetrics(t, true)
-	if cmDebug.serverUnreached == nil || cmDebug.serverDuration == nil {
-		t.Fatalf("expected both server.unreached and server.duration to be initialized when debug metrics are on")
+	if cmDebug.serverUnreached == nil || cmDebug.serverDuration == nil || cmDebug.stallDuration == nil {
+		t.Fatalf("expected server.unreached, server.duration, and stall.duration to be initialized when debug metrics are on")
 	}
 }
 
@@ -4370,12 +4370,17 @@ func sumByErrType(t *testing.T, metricsMap map[string]metricdata.Metrics, name s
 	if !ok {
 		return counts
 	}
-	sum, ok := m.Data.(metricdata.Sum[int64])
-	if !ok {
-		t.Fatalf("%s data = %T, want Sum[int64]", name, m.Data)
-	}
-	for _, d := range sum.DataPoints {
-		counts[getAttr(d, "error.type")] += d.Value
+	switch data := m.Data.(type) {
+	case metricdata.Sum[int64]:
+		for _, d := range data.DataPoints {
+			counts[getAttr(d, "error.type")] += d.Value
+		}
+	case metricdata.Histogram[float64]:
+		for _, d := range data.DataPoints {
+			counts[getHistAttr(d, "error.type")] += int64(d.Count)
+		}
+	default:
+		t.Fatalf("%s data = %T, want Sum[int64] or Histogram[float64]", name, m.Data)
 	}
 	return counts
 }
@@ -4453,6 +4458,19 @@ func TestWrappedResponseBody_MidStreamStallAndDrainMetrics(t *testing.T) {
 			wantRetry:   "UNKNOWN",
 		},
 		{
+			name:       "caller_cancel_during_read_records_cancelled",
+			statusCode: http.StatusOK,
+			readBody: func(reqCtx context.Context, cancel context.CancelCauseFunc) io.ReadCloser {
+				return &funcReadCloser{readFn: func([]byte) (int, error) {
+					cancel(nil)
+					return 0, reqCtx.Err()
+				}}
+			},
+			wantReadErr: context.Canceled,
+			wantErrType: "CANCELLED",
+			wantRetry:   "CANCELLED",
+		},
+		{
 			name:       "caller_cancel_before_close_keeps_ok",
 			statusCode: http.StatusOK,
 			readBody: func(context.Context, context.CancelCauseFunc) io.ReadCloser {
@@ -4514,16 +4532,8 @@ func TestWrappedResponseBody_MidStreamStallAndDrainMetrics(t *testing.T) {
 			}
 
 			metricsMap := collectMetrics(t, mr)
-			durMetric, ok := metricsMap["http.client.request.duration"]
-			if !ok {
-				t.Fatal("http.client.request.duration metric not recorded")
-			}
-			durHist, ok := durMetric.Data.(metricdata.Histogram[float64])
-			if !ok || len(durHist.DataPoints) != 1 || durHist.DataPoints[0].Count != 1 {
-				t.Fatalf("http.client.request.duration data = %#v, want 1 data point with count 1", durMetric.Data)
-			}
-			if got := getHistAttr(durHist.DataPoints[0], "error.type"); got != tc.wantErrType {
-				t.Errorf("http.client.request.duration error.type = %q, want %q", got, tc.wantErrType)
+			if diff := cmp.Diff(map[string]int64{tc.wantErrType: 1}, sumByErrType(t, metricsMap, "http.client.request.duration")); diff != "" {
+				t.Errorf("http.client.request.duration counts mismatch (-want +got):\n%s", diff)
 			}
 
 			if diff := cmp.Diff(map[string]int64{tc.wantErrType: 1}, sumByErrType(t, metricsMap, "gcp.storage.client.attempts")); diff != "" {
@@ -4568,28 +4578,15 @@ func TestHTTPReaderMidStreamStall_RecordsStallDurationMetric(t *testing.T) {
 	}))
 	t.Cleanup(srv.Close)
 
-	client, err := NewClient(t.Context(),
-		option.WithEndpoint(srv.URL+"/storage/v1/"),
-		option.WithoutAuthentication(),
-		WithXMLReads(),
-		experimental.WithReadStallTimeout(&experimental.ReadStallTimeoutConfig{Min: 50 * time.Millisecond}),
+	client, _ := newStallTestClient(t, nil, srv.URL+"/storage/v1/", 50*time.Millisecond,
 		withOtelMetrics(),
 		withOtelDebugMetrics(),
 		withMeterProvider(provider),
 	)
-	if err != nil {
-		t.Fatalf("NewClient() err = %v, want nil", err)
-	}
-	t.Cleanup(func() { _ = client.Close() })
-	// Raise only the initial-header timeout so cold dial latency under -race
-	// does not trip the header watchdog instead of the 150ms body stall.
-	reqBD, err := newBucketDelayManager(0.99, defaultDynamicReadReqIncreaseRate, 10*time.Second, 10*time.Second, time.Hour)
-	if err != nil {
-		t.Fatalf("newBucketDelayManager() err = %v, want nil", err)
-	}
-	mustHTTPStorageClient(t, client).dynamicReadReqStallTimeout = reqBD
 
-	r, err := client.Bucket("my-bucket").Object("my-object").NewReader(t.Context())
+	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+	defer cancel()
+	r, err := client.Bucket("my-bucket").Object("my-object").Retryer(WithMaxAttempts(2)).NewReader(ctx)
 	if err != nil {
 		t.Fatalf("NewReader() err = %v, want nil", err)
 	}
@@ -4634,20 +4631,8 @@ func TestHTTPReaderMidStreamStall_RecordsStallDurationMetric(t *testing.T) {
 		t.Errorf("stall.duration Sum = %v s, want %v s", dp.Sum, wantThreshold)
 	}
 
-	durMetric, ok := metricsMap["http.client.request.duration"]
-	if !ok {
-		t.Fatal("http.client.request.duration metric not recorded")
-	}
-	durHist, ok := durMetric.Data.(metricdata.Histogram[float64])
-	if !ok {
-		t.Fatalf("http.client.request.duration data = %T, want Histogram[float64]", durMetric.Data)
-	}
-	gotDurErrTypes := make(map[string]uint64)
-	for _, d := range durHist.DataPoints {
-		gotDurErrTypes[getHistAttr(d, "error.type")] += d.Count
-	}
-	if diff := cmp.Diff(map[string]uint64{"TIMEOUT": 1, "OK": 1}, gotDurErrTypes); diff != "" {
-		t.Errorf("http.client.request.duration error.type counts mismatch (-want +got):\n%s", diff)
+	if diff := cmp.Diff(map[string]int64{"TIMEOUT": 1, "OK": 1}, sumByErrType(t, metricsMap, "http.client.request.duration")); diff != "" {
+		t.Errorf("http.client.request.duration counts mismatch (-want +got):\n%s", diff)
 	}
 
 	if diff := cmp.Diff(map[string]int64{"TIMEOUT": 1, "OK": 1}, sumByErrType(t, metricsMap, "gcp.storage.client.attempts")); diff != "" {

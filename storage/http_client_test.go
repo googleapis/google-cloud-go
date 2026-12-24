@@ -881,10 +881,9 @@ func mustHTTPReader(t *testing.T, r *Reader) *httpReader {
 	return hr
 }
 
-func newStallTestClient(t *testing.T, hc *http.Client, endpoint string, minTimeout time.Duration) (*Client, *httpStorageClient) {
+func newStallTestClient(t *testing.T, hc *http.Client, endpoint string, minTimeout time.Duration, extraOpts ...option.ClientOption) (*Client, *httpStorageClient) {
 	t.Helper()
 	opts := []option.ClientOption{
-		option.WithHTTPClient(hc),
 		option.WithoutAuthentication(),
 		WithXMLReads(),
 		experimental.WithReadStallTimeout(&experimental.ReadStallTimeoutConfig{
@@ -892,9 +891,13 @@ func newStallTestClient(t *testing.T, hc *http.Client, endpoint string, minTimeo
 			Min:              minTimeout,
 		}),
 	}
+	if hc != nil {
+		opts = append(opts, option.WithHTTPClient(hc))
+	}
 	if endpoint != "" {
 		opts = append(opts, option.WithEndpoint(endpoint))
 	}
+	opts = append(opts, extraOpts...)
 	client, err := NewClient(t.Context(), opts...)
 	if err != nil {
 		t.Fatalf("NewClient() err = %v, want nil", err)
@@ -1049,24 +1052,19 @@ func TestNewReadBodyDelayManager(t *testing.T) {
 		{name: "min_at_upper_bound", minTimeout: time.Hour},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			client, err := NewClient(t.Context(),
-				option.WithHTTPClient(noopStallHTTPClient),
-				option.WithoutAuthentication(),
-				WithXMLReads(),
-				experimental.WithReadStallTimeout(&experimental.ReadStallTimeoutConfig{
-					TargetPercentile: 0.99,
-					Min:              tc.minTimeout,
-				}),
-			)
-			if err == nil {
-				_ = client.Close()
-				t.Fatalf("NewClient(min=%v) err = nil, want error", tc.minTimeout)
+			cfg := &experimental.ReadStallTimeoutConfig{
+				TargetPercentile: 0.99,
+				Min:              tc.minTimeout,
+			}
+			if _, _, err := newReadBodyDelayManager(cfg, defaultDynamicReadReqIncreaseRate, tc.minTimeout); err == nil {
+				t.Fatalf("newReadBodyDelayManager(min=%v) err = nil, want error", tc.minTimeout)
 			}
 		})
 	}
 }
 
 func TestWrapReadResponseBody(t *testing.T) {
+	t.Parallel()
 	type ctxKey struct{}
 	bd, err := newBucketDelayManager(0.99, defaultDynamicReadReqIncreaseRate, time.Second, time.Second, time.Minute)
 	if err != nil {
@@ -1076,6 +1074,7 @@ func TestWrapReadResponseBody(t *testing.T) {
 	tests := []struct {
 		name      string
 		bodyStall bool
+		metrics   *clientMetrics
 		status    int
 		length    int64
 		nilRes    bool
@@ -1090,11 +1089,12 @@ func TestWrapReadResponseBody(t *testing.T) {
 		{name: "zero_length_head", bodyStall: true, status: http.StatusOK, length: 0, wantKind: "cancel"},
 		{name: "non_2xx_500", bodyStall: true, status: http.StatusInternalServerError, length: -1, wantKind: "cancel"},
 		{name: "ok_200_stall_reader", bodyStall: true, status: http.StatusOK, length: -1, wantKind: "stall"},
+		{name: "standard_metrics_only_leaves_onStall_nil", bodyStall: true, metrics: &clientMetrics{}, status: http.StatusOK, length: -1, wantKind: "stall"},
 	}
 
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			sc := &httpStorageClient{readBodyMaxAbort: time.Minute}
+			sc := &httpStorageClient{readBodyMaxAbort: time.Minute, metrics: tc.metrics}
 			if tc.bodyStall {
 				sc.dynamicReadBodyStallTimeout = bd
 			}
@@ -1136,7 +1136,7 @@ func TestWrapReadResponseBody(t *testing.T) {
 					t.Errorf("stallReader.ctx = %v, want callerCtx %v", sr.ctx, callerCtx)
 				}
 				if sr.onStall != nil {
-					t.Error("sr.onStall != nil when metrics disabled, want nil")
+					t.Error("sr.onStall != nil when stallDuration metric is nil, want nil")
 				}
 			case "cancel":
 				if _, ok := res.Body.(*cancelOnCloseReadCloser); !ok {
@@ -1154,48 +1154,27 @@ func TestWrapReadResponseBody(t *testing.T) {
 			}
 		})
 	}
-
-	t.Run("standard_metrics_only_leaves_onStall_nil", func(t *testing.T) {
-		cm, _ := newTestMetrics(t, false)
-		sc := &httpStorageClient{
-			readBodyMaxAbort:            time.Minute,
-			dynamicReadBodyStallTimeout: bd,
-			metrics:                     cm,
-		}
-		res := &http.Response{
-			StatusCode: http.StatusOK,
-			Body:       io.NopCloser(strings.NewReader("ok")),
-		}
-		_, cancel := context.WithCancelCause(t.Context())
-		defer cancel(nil)
-		sc.wrapReadResponseBody(t.Context(), res, cancel, "b", -1)
-		defer res.Body.Close()
-
-		sr, ok := res.Body.(*stallReader)
-		if !ok {
-			t.Fatalf("res.Body type = %T, want *stallReader", res.Body)
-		}
-		if sr.onStall != nil {
-			t.Error("sr.onStall != nil when debug metrics are off, want nil")
-		}
-	})
 }
 
 func TestHTTPReaderMidStreamStallRecovery(t *testing.T) {
 	clearStallEnv(t)
 
 	for _, tc := range []struct {
-		name  string
-		http2 bool
+		name               string
+		http2              bool
+		initialHeaderStall bool
 	}{
 		{name: "http1", http2: false},
 		{name: "http2", http2: true},
+		{name: "http1_after_initial_stall", http2: false, initialHeaderStall: true},
+		{name: "http2_after_initial_stall", http2: true, initialHeaderStall: true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			const minTimeout = 50 * time.Millisecond
 			payload := bytes.Repeat([]byte("abcdefgh"), 16)
 			half := len(payload) / 2
 			wantCRC := crc32.Checksum(payload, crc32cTable)
+			initialCanceled := make(chan struct{})
 			firstCanceled := make(chan struct{})
 
 			var (
@@ -1215,7 +1194,18 @@ func TestHTTPReaderMidStreamStallRecovery(t *testing.T) {
 				mu.Unlock()
 
 				w.Header().Set("X-Goog-Generation", "1")
-				if attempt == 1 {
+				midStreamAttempt := 1
+				if tc.initialHeaderStall {
+					midStreamAttempt = 2
+					if attempt == 1 {
+						// Stall before sending response headers to trigger initial-response stall timeout.
+						if waitClosed(r.Context().Done()) {
+							close(initialCanceled)
+						}
+						return
+					}
+				}
+				if attempt == midStreamAttempt {
 					w.Header().Set("Content-Length", strconv.Itoa(len(payload)))
 					w.Header().Set("X-Goog-Hash", "crc32c="+encodeUint32(wantCRC))
 					_, _ = w.Write(payload[:half])
@@ -1240,9 +1230,16 @@ func TestHTTPReaderMidStreamStallRecovery(t *testing.T) {
 			}
 			t.Cleanup(srv.Close)
 
-			ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+			ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
 			defer cancel()
-			client, _ := newStallTestClient(t, srv.Client(), srv.URL, minTimeout)
+			client, sc := newStallTestClient(t, srv.Client(), srv.URL, minTimeout)
+			if tc.initialHeaderStall {
+				reqBD, err := newBucketDelayManager(0.99, defaultDynamicReadReqIncreaseRate, time.Second, time.Second, time.Hour)
+				if err != nil {
+					t.Fatalf("newBucketDelayManager() err = %v, want nil", err)
+				}
+				sc.dynamicReadReqStallTimeout = reqBD
+			}
 			start := time.Now()
 			r, err := client.Bucket("b").Object("o").Retryer(
 				WithMaxAttempts(2),
@@ -1258,8 +1255,11 @@ func TestHTTPReaderMidStreamStallRecovery(t *testing.T) {
 			if err != nil {
 				t.Fatalf("io.ReadAll() err = %v, want nil", err)
 			}
+			if tc.initialHeaderStall && !waitClosed(initialCanceled) {
+				t.Fatal("timed out waiting for initial stalled request cancellation")
+			}
 			if !waitClosed(firstCanceled) {
-				t.Fatal("timed out waiting for first request cancellation")
+				t.Fatal("timed out waiting for mid-stream stalled request cancellation")
 			}
 
 			if !bytes.Equal(got, payload) {
@@ -1275,16 +1275,26 @@ func TestHTTPReaderMidStreamStallRecovery(t *testing.T) {
 
 			mu.Lock()
 			defer mu.Unlock()
-			assertSharedRetryInfos(t, gotInfos, 1, 2)
-			if wantRange := fmt.Sprintf("bytes=%d-", half); ranges[1] != wantRange {
-				t.Errorf("second request Range = %q, want %q", ranges[1], wantRange)
+			reopenIdx := 1
+			if tc.initialHeaderStall {
+				reopenIdx = 2
+				// Attempt 2 delivers half the payload before stalling, resetting the retry
+				// counter to 1 so the reopen after progress carries attempt 2.
+				assertSharedRetryInfos(t, gotInfos, 1, 2, 2)
+			} else {
+				assertSharedRetryInfos(t, gotInfos, 1, 2)
+			}
+			if wantRange := fmt.Sprintf("bytes=%d-", half); ranges[reopenIdx] != wantRange {
+				t.Errorf("reopen request Range = %q, want %q", ranges[reopenIdx], wantRange)
 			}
 			if tc.http2 {
-				if !slices.Equal(protos, []int{2, 2}) {
-					t.Errorf("request ProtoMajor = %v, want [2 2]", protos)
+				for i, p := range protos {
+					if p != 2 {
+						t.Errorf("attempt %d proto = HTTP/%d, want HTTP/2", i+1, p)
+					}
 				}
-			} else if remoteAddrs[1] == remoteAddrs[0] {
-				t.Errorf("second request reused RemoteAddr %q after stall, want new connection", remoteAddrs[1])
+			} else if remoteAddrs[reopenIdx] == remoteAddrs[reopenIdx-1] {
+				t.Errorf("reopen request reused RemoteAddr %q after stall, want new connection", remoteAddrs[reopenIdx])
 			}
 		})
 	}
@@ -1540,121 +1550,6 @@ func TestHTTPReaderMidStreamStallEdgeCases(t *testing.T) {
 		}
 		if !errors.Is(reqCtx.Err(), context.Canceled) {
 			t.Errorf("attempt ctx err = %v, want context.Canceled", reqCtx.Err())
-		}
-	})
-
-	t.Run("initial_stall_then_mid_stream_recovery", func(t *testing.T) {
-		for _, tc := range []struct {
-			name  string
-			http2 bool
-		}{
-			{name: "http1", http2: false},
-			{name: "http2", http2: true},
-		} {
-			t.Run(tc.name, func(t *testing.T) {
-				t.Setenv(dynamicReadReqInitialTimeoutEnv, "100ms")
-				payload := bytes.Repeat([]byte("abcdefgh"), 16)
-				half := len(payload) / 2
-				wantCRC := crc32.Checksum(payload, crc32cTable)
-				firstCanceled := make(chan struct{})
-				secondCanceled := make(chan struct{})
-
-				var (
-					mu       sync.Mutex
-					gotInfos []retryInfo
-					protos   []int
-				)
-				handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-					mu.Lock()
-					gotInfos = append(gotInfos, parseUniqueRetryInfo(t, r.Header.Values(xGoogHeaderKey)))
-					protos = append(protos, r.ProtoMajor)
-					attempt := len(gotInfos)
-					mu.Unlock()
-
-					w.Header().Set("X-Goog-Generation", "1")
-					switch attempt {
-					case 1:
-						// Stall before sending response headers to trigger initial-response stall timeout.
-						if waitClosed(r.Context().Done()) {
-							close(firstCanceled)
-						}
-					case 2:
-						// Send headers and half the body, then stall mid-stream.
-						w.Header().Set("Content-Length", strconv.Itoa(len(payload)))
-						w.Header().Set("X-Goog-Hash", "crc32c="+encodeUint32(wantCRC))
-						_, _ = w.Write(payload[:half])
-						w.(http.Flusher).Flush()
-						if waitClosed(r.Context().Done()) {
-							close(secondCanceled)
-						}
-					default:
-						w.Header().Set("Content-Range", fmt.Sprintf("bytes %d-%d/%d", half, len(payload)-1, len(payload)))
-						w.Header().Set("Content-Length", strconv.Itoa(len(payload)-half))
-						w.WriteHeader(http.StatusPartialContent)
-						_, _ = w.Write(payload[half:])
-					}
-				})
-
-				srv := httptest.NewUnstartedServer(handler)
-				if tc.http2 {
-					srv.EnableHTTP2 = true
-					srv.StartTLS()
-				} else {
-					srv.Start()
-				}
-				t.Cleanup(srv.Close)
-
-				ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
-				defer cancel()
-				client, err := NewClient(ctx,
-					option.WithHTTPClient(srv.Client()),
-					option.WithoutAuthentication(),
-					option.WithEndpoint(srv.URL),
-					WithXMLReads(),
-					experimental.WithReadStallTimeout(&experimental.ReadStallTimeoutConfig{
-						TargetPercentile: 0.99,
-						Min:              100 * time.Millisecond,
-					}),
-				)
-				if err != nil {
-					t.Fatalf("NewClient() err = %v, want nil", err)
-				}
-				t.Cleanup(func() { _ = client.Close() })
-
-				r, err := client.Bucket("b").Object("o").Retryer(
-					WithMaxAttempts(2),
-					WithBackoff(gax.Backoff{Initial: time.Millisecond, Max: time.Millisecond}),
-				).NewReader(ctx)
-				if err != nil {
-					t.Fatalf("NewReader() err = %v, want nil", err)
-				}
-				defer r.Close()
-
-				got, err := io.ReadAll(r)
-				if err != nil {
-					t.Fatalf("io.ReadAll() err = %v, want nil", err)
-				}
-				if !bytes.Equal(got, payload) {
-					t.Errorf("read len = %d, want %d with matching bytes", len(got), len(payload))
-				}
-				if !waitClosed(firstCanceled) || !waitClosed(secondCanceled) {
-					t.Fatal("timed out waiting for stalled requests to cancel")
-				}
-				mu.Lock()
-				defer mu.Unlock()
-				// Attempt 2 delivers half the payload before stalling, resetting the retry
-				// counter to 1 so the reopen after progress carries attempt 2.
-				assertSharedRetryInfos(t, gotInfos, 1, 2, 2)
-				wantProto := 1
-				if tc.http2 {
-					wantProto = 2
-				}
-				for i, p := range protos {
-					if p != wantProto {
-						t.Errorf("attempt %d proto = HTTP/%d, want HTTP/%d", i+1, p, wantProto)
-					}
-				}
-			})
 		}
 	})
 
@@ -2252,19 +2147,11 @@ func TestHTTPReaderMidStreamStallEdgeCases(t *testing.T) {
 						cl = int64(len(payload))
 						hdr.Set("Content-Length", strconv.Itoa(len(payload)))
 					}
-					sent := 0
 					return &http.Response{
 						StatusCode:    http.StatusOK,
 						ContentLength: cl,
 						Header:        hdr,
-						Body: &funcReadCloser{readFn: func(p []byte) (int, error) {
-							if sent >= len(payload) {
-								return 0, io.EOF
-							}
-							n := copy(p, payload[sent:])
-							sent += n
-							return n, nil
-						}},
+						Body:          io.NopCloser(bytes.NewReader(payload)),
 					}, nil
 				})}
 				t.Setenv(dynamicReadReqInitialTimeoutEnv, "300s")
