@@ -151,7 +151,7 @@ func interconnectRequested(res *internaloption.UnsafeResolver, endpoint string) 
 		}
 	}
 	return res.ResolvedEnableDirectPathXdsOverInterconnect() ||
-		strings.Contains(endpoint, directPathInterconnectInfix) ||
+		strings.Contains(strings.ToLower(endpoint), directPathInterconnectInfix) ||
 		strings.Contains(endpoint, forceXDSQueryKey)
 }
 

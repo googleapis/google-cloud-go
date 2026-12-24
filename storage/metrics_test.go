@@ -17,11 +17,19 @@ package storage
 import (
 	"bytes"
 	"context"
+	"crypto/ecdsa"
+	"crypto/elliptic"
+	"crypto/rand"
+	"crypto/tls"
+	"crypto/x509"
+	"crypto/x509/pkix"
 	"encoding/binary"
 	"errors"
 	"fmt"
 	"io"
 	"log"
+	"math"
+	"math/big"
 	"net"
 	"net/http"
 	"net/http/httptest"
@@ -57,9 +65,12 @@ import (
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/connectivity"
+	"google.golang.org/grpc/credentials"
 	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/peer"
+	"google.golang.org/grpc/resolver"
+	"google.golang.org/grpc/resolver/manual"
 	"google.golang.org/grpc/stats"
 	"google.golang.org/grpc/status"
 	"google.golang.org/grpc/test/bufconn"
@@ -4355,4 +4366,1772 @@ func TestDualMeterProvider(t *testing.T) {
 	if err := reg.Unregister(); err != nil {
 		t.Fatalf("Unregister: %v", err)
 	}
+}
+
+type testTLSBundle struct {
+	tc credentials.TransportCredentials
+}
+
+func (b *testTLSBundle) TransportCredentials() credentials.TransportCredentials { return b.tc }
+func (b *testTLSBundle) PerRPCCredentials() credentials.PerRPCCredentials       { return nil }
+func (b *testTLSBundle) NewWithMode(string) (credentials.Bundle, error)         { return b, nil }
+
+type staticTokenProvider string
+
+func (p staticTokenProvider) Token(context.Context) (*auth.Token, error) {
+	return &auth.Token{Value: string(p)}, nil
+}
+
+// startTestInsecureGRPCServer starts a loopback plaintext gRPC server for
+// low-level dialer and resolver tests without touching external networks.
+func startTestInsecureGRPCServer(t *testing.T) string {
+	t.Helper()
+	lis, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatalf("net.Listen() failed: %v", err)
+	}
+	srv := grpc.NewServer()
+	go srv.Serve(lis)
+	t.Cleanup(srv.Stop)
+	return lis.Addr().String()
+}
+
+// startTestTLSGRPCServer starts a loopback TLS gRPC server for serverNames so
+// hermetic tests exercise real TCP, TLS handshake, and socket I/O metrics
+// without touching external networks.
+func startTestTLSGRPCServer(t *testing.T, serverNames ...string) (string, *tls.Config) {
+	t.Helper()
+	key, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	if err != nil {
+		t.Fatalf("ecdsa.GenerateKey() failed: %v", err)
+	}
+	tmpl := &x509.Certificate{
+		SerialNumber: big.NewInt(1),
+		Subject:      pkix.Name{CommonName: serverNames[0]},
+		NotBefore:    time.Now().Add(-time.Hour),
+		NotAfter:     time.Now().Add(time.Hour),
+		KeyUsage:     x509.KeyUsageDigitalSignature,
+		ExtKeyUsage:  []x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth},
+		DNSNames:     serverNames,
+		IPAddresses:  []net.IP{net.ParseIP("127.0.0.1")},
+	}
+	der, err := x509.CreateCertificate(rand.Reader, tmpl, tmpl, &key.PublicKey, key)
+	if err != nil {
+		t.Fatalf("x509.CreateCertificate() failed: %v", err)
+	}
+	cert := tls.Certificate{Certificate: [][]byte{der}, PrivateKey: key}
+	parsed, err := x509.ParseCertificate(der)
+	if err != nil {
+		t.Fatalf("x509.ParseCertificate() failed: %v", err)
+	}
+	pool := x509.NewCertPool()
+	pool.AddCert(parsed)
+
+	lis, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatalf("net.Listen() failed: %v", err)
+	}
+	srv := grpc.NewServer(grpc.Creds(credentials.NewServerTLSFromCert(&cert)))
+	go srv.Serve(lis)
+	t.Cleanup(srv.Stop)
+	return lis.Addr().String(), &tls.Config{RootCAs: pool}
+}
+
+func newTestManualMeterProvider(t *testing.T) (*sdkmetric.MeterProvider, *sdkmetric.ManualReader) {
+	t.Helper()
+	mr := sdkmetric.NewManualReader()
+	mp := sdkmetric.NewMeterProvider(sdkmetric.WithReader(mr))
+	t.Cleanup(func() { _ = mp.Shutdown(context.Background()) })
+	return mp, mr
+}
+
+func waitForConnState(t *testing.T, conn *grpc.ClientConn, want connectivity.State) {
+	t.Helper()
+	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+	defer cancel()
+	for st := conn.GetState(); st != want; st = conn.GetState() {
+		if !conn.WaitForStateChange(ctx, st) {
+			t.Fatalf("timed out waiting for connection state %v; last state = %v", want, st)
+		}
+	}
+}
+
+// startTestMetadataServer serves only the GCE universe-domain path (with
+// universeStatus and universeDomain) and returns 404 elsewhere (including
+// project-id), keeping real-client metrics tests offline and preventing Cloud
+// Monitoring dual-export.
+func startTestMetadataServer(t *testing.T, universeStatus int, universeDomain string) string {
+	t.Helper()
+	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/computeMetadata/v1/universe/universe-domain" {
+			w.Header().Set("Metadata-Flavor", "Google")
+			w.WriteHeader(universeStatus)
+			if universeStatus == http.StatusOK {
+				_, _ = w.Write([]byte(universeDomain))
+			}
+			return
+		}
+		w.WriteHeader(http.StatusNotFound)
+	}))
+	t.Cleanup(ts.Close)
+	return ts.Listener.Addr().String()
+}
+
+func clearInterconnectMetricsTestEnv(t *testing.T) {
+	t.Helper()
+	for _, k := range []string{
+		"STORAGE_EMULATOR_HOST_GRPC",
+		directPathDisableEnvVar,
+		universeDomainEnvVar,
+		enableDirectPathXdsOverInterconnectEnvVar,
+		"GOOGLE_API_USE_MTLS_ENDPOINT",
+		"GOOGLE_API_USE_MTLS",
+		"EXPERIMENTAL_GOOGLE_API_USE_S2A",
+		"GOOGLE_API_GO_EXPERIMENTAL_DISABLE_NEW_AUTH_LIB",
+		"HTTPS_PROXY",
+		"https_proxy",
+		"HTTP_PROXY",
+		"http_proxy",
+		"NO_PROXY",
+		"no_proxy",
+		"GOOGLE_CLOUD_PROJECT",
+		"GCLOUD_PROJECT",
+		envOtelMetrics,
+		envOtelDebugMetrics,
+	} {
+		unsetEnvForTest(t, k)
+	}
+	// Prevent ambient workstation client certificates from switching default endpoints to mTLS.
+	t.Setenv("GOOGLE_API_USE_CLIENT_CERTIFICATE", "false")
+}
+
+func formatStringPtr(p *string) string {
+	if p == nil {
+		return "<nil>"
+	}
+	return fmt.Sprintf("%q", *p)
+}
+
+func metricServerAddresses(m metricdata.Metrics) ([]string, error) {
+	var sets []attribute.Set
+	switch d := m.Data.(type) {
+	case metricdata.Histogram[float64]:
+		for _, dp := range d.DataPoints {
+			sets = append(sets, dp.Attributes)
+		}
+	case metricdata.Sum[int64]:
+		for _, dp := range d.DataPoints {
+			sets = append(sets, dp.Attributes)
+		}
+	default:
+		return nil, fmt.Errorf("unexpected aggregation type %T for metric %q", m.Data, m.Name)
+	}
+	seen := make(map[string]bool)
+	for _, set := range sets {
+		v, ok := set.Value("server.address")
+		if !ok {
+			return nil, fmt.Errorf("metric %q datapoint missing server.address attribute", m.Name)
+		}
+		seen[v.AsString()] = true
+	}
+	out := make([]string, 0, len(seen))
+	for addr := range seen {
+		out = append(out, addr)
+	}
+	slices.Sort(out)
+	return out, nil
+}
+
+// validateNetworkMetricServerAddresses verifies that every named metric was
+// recorded with exactly wantAddrs as its server.address values. For
+// gcp.storage.client.network.io, it also verifies that both receive and
+// transmit directions were recorded for each expected address.
+func validateNetworkMetricServerAddresses(got map[string]metricdata.Metrics, metricNames, wantAddrs []string) error {
+	sortedWant := slices.Clone(wantAddrs)
+	slices.Sort(sortedWant)
+	for _, metricName := range metricNames {
+		m, ok := got[metricName]
+		if !ok {
+			return fmt.Errorf("missing metric %q", metricName)
+		}
+		addrs, err := metricServerAddresses(m)
+		if err != nil {
+			return err
+		}
+		if diff := cmp.Diff(sortedWant, addrs); diff != "" {
+			return fmt.Errorf("metric %q server.address mismatch (-want +got):\n%s", metricName, diff)
+		}
+		if metricName == "gcp.storage.client.network.io" {
+			if err := validateNetworkIODirections(m, sortedWant); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+func validateNetworkIODirections(m metricdata.Metrics, sortedWant []string) error {
+	sum, ok := m.Data.(metricdata.Sum[int64])
+	if !ok {
+		return fmt.Errorf("unexpected aggregation type %T for metric %q", m.Data, m.Name)
+	}
+	byDirection := make(map[string]map[string]bool)
+	for _, dp := range sum.DataPoints {
+		dir, ok := dp.Attributes.Value(networkIODirectionAttr)
+		if !ok {
+			return fmt.Errorf("metric %q datapoint missing %q attribute", m.Name, networkIODirectionAttr)
+		}
+		addr, ok := dp.Attributes.Value("server.address")
+		if !ok {
+			return fmt.Errorf("metric %q datapoint missing server.address attribute", m.Name)
+		}
+		if byDirection[dir.AsString()] == nil {
+			byDirection[dir.AsString()] = make(map[string]bool)
+		}
+		byDirection[dir.AsString()][addr.AsString()] = true
+	}
+	for _, dir := range []string{networkIOReceive, networkIOTransmit} {
+		var addrs []string
+		for addr := range byDirection[dir] {
+			addrs = append(addrs, addr)
+		}
+		slices.Sort(addrs)
+		if diff := cmp.Diff(sortedWant, addrs); diff != "" {
+			return fmt.Errorf("metric %q direction %q server.address mismatch (-want +got):\n%s", m.Name, dir, diff)
+		}
+	}
+	return nil
+}
+
+func histogramTotalCount(m metricdata.Metrics) (uint64, error) {
+	hist, ok := m.Data.(metricdata.Histogram[float64])
+	if !ok {
+		return 0, fmt.Errorf("unexpected aggregation type %T for metric %q", m.Data, m.Name)
+	}
+	var total uint64
+	for _, dp := range hist.DataPoints {
+		total += dp.Count
+	}
+	return total, nil
+}
+
+func setDefaultC2PResolverBuilderForTest(t *testing.T, fn func() resolver.Builder) {
+	t.Helper()
+	orig := defaultC2PResolverBuilder
+	defaultC2PResolverBuilder = fn
+	t.Cleanup(func() { defaultC2PResolverBuilder = orig })
+}
+
+type recordingResolverBuilder struct {
+	scheme             string
+	buildErr           error
+	returnResolver     resolver.Resolver
+	mu                 sync.Mutex
+	calls              int
+	lastTarget         resolver.Target
+	lastCC             resolver.ClientConn
+	lastOpts           resolver.BuildOptions
+	observedDuringCall *string
+	observer           *interconnectMetricsResolver
+}
+
+func (b *recordingResolverBuilder) Scheme() string { return b.scheme }
+
+func (b *recordingResolverBuilder) Build(target resolver.Target, cc resolver.ClientConn, opts resolver.BuildOptions) (resolver.Resolver, error) {
+	b.mu.Lock()
+	b.calls++
+	b.lastTarget = target
+	b.lastCC = cc
+	b.lastOpts = opts
+	if b.observer != nil {
+		if p := b.observer.observed.Load(); p != nil {
+			v := *p
+			b.observedDuringCall = &v
+		} else {
+			b.observedDuringCall = nil
+		}
+	}
+	res, err := b.returnResolver, b.buildErr
+	b.mu.Unlock()
+	return res, err
+}
+
+type authorityOverridingBuilder struct {
+	resolver.Builder
+}
+
+func (authorityOverridingBuilder) OverrideAuthority(t resolver.Target) string {
+	return t.Endpoint()
+}
+
+type noopResolver struct{}
+
+func (noopResolver) ResolveNow(resolver.ResolveNowOptions) {}
+func (noopResolver) Close()                                {}
+
+type noopResolverClientConn struct {
+	resolver.ClientConn
+}
+
+// TestGRPCClient_InterconnectDialServerAddress verifies end-to-end through
+// newGRPCStorageClient, auth/grpctransport.configureDirectPath, and
+// interconnectMetricsResolver that socket metrics (TCP, TLS handshake,
+// network.io) record the same logical Interconnect host as RPC attempt metrics.
+func TestGRPCClient_InterconnectDialServerAddress(t *testing.T) {
+	const (
+		directHost        = "storage-direct.googleapis.com"
+		mtlsDirectHost    = "storage-direct.mtls.googleapis.com"
+		preprodDirectHost = "storage-preprod-direct.sandbox.googleapis.com"
+	)
+
+	// Include storage.mtls.googleapis.com because auth/grpctransport keeps the
+	// non-direct authority override for storage-direct.mtls.googleapis.com.
+	addr, tlsCfg := startTestTLSGRPCServer(t, directHost, mtlsDirectHost, "storage.mtls.googleapis.com", preprodDirectHost)
+	metadataAddr := startTestMetadataServer(t, http.StatusOK, defaultUniverseDomain)
+
+	tests := []struct {
+		name     string
+		env      map[string]string
+		opts     []option.ClientOption
+		wantHost string
+	}{
+		{
+			name:     "default_interconnect_option",
+			opts:     []option.ClientOption{experimental.WithOtelDebugMetrics(), experimental.WithDirectPathXdsOverInterconnect()},
+			wantHost: directHost,
+		},
+		{
+			name:     "interconnect_env_true",
+			env:      map[string]string{enableDirectPathXdsOverInterconnectEnvVar: "true"},
+			opts:     []option.ClientOption{experimental.WithOtelDebugMetrics()},
+			wantHost: directHost,
+		},
+		{
+			name:     "debug_metrics_env_true",
+			env:      map[string]string{envOtelDebugMetrics: "true"},
+			opts:     []option.ClientOption{experimental.WithDirectPathXdsOverInterconnect()},
+			wantHost: directHost,
+		},
+		{
+			name:     "mtls_always",
+			env:      map[string]string{"GOOGLE_API_USE_MTLS_ENDPOINT": "always"},
+			opts:     []option.ClientOption{experimental.WithOtelDebugMetrics(), experimental.WithDirectPathXdsOverInterconnect()},
+			wantHost: mtlsDirectHost,
+		},
+		{
+			name:     "explicit_default_endpoint",
+			opts:     []option.ClientOption{experimental.WithOtelDebugMetrics(), experimental.WithDirectPathXdsOverInterconnect(), option.WithEndpoint("storage.googleapis.com:443")},
+			wantHost: directHost,
+		},
+		{
+			name:     "explicit_dns_endpoint",
+			opts:     []option.ClientOption{experimental.WithOtelDebugMetrics(), experimental.WithDirectPathXdsOverInterconnect(), option.WithEndpoint("dns:///storage.googleapis.com:443")},
+			wantHost: directHost,
+		},
+		{
+			name:     "explicit_preprod_endpoint",
+			opts:     []option.ClientOption{experimental.WithOtelDebugMetrics(), experimental.WithDirectPathXdsOverInterconnect(), option.WithEndpoint("storage-preprod.sandbox.googleapis.com:443")},
+			wantHost: preprodDirectHost,
+		},
+		{
+			name:     "explicit_uppercase_endpoint",
+			opts:     []option.ClientOption{experimental.WithOtelDebugMetrics(), experimental.WithDirectPathXdsOverInterconnect(), option.WithEndpoint("STORAGE.GOOGLEAPIS.COM:443")},
+			wantHost: directHost,
+		},
+		{
+			name:     "explicit_uppercase_direct_endpoint",
+			opts:     []option.ClientOption{experimental.WithOtelDebugMetrics(), option.WithEndpoint("STORAGE-DIRECT.GOOGLEAPIS.COM:443")},
+			wantHost: directHost,
+		},
+		{
+			name:     "s2a_skipped_when_directpath_enabled",
+			env:      map[string]string{"EXPERIMENTAL_GOOGLE_API_USE_S2A": "true"},
+			opts:     []option.ClientOption{experimental.WithOtelDebugMetrics(), experimental.WithDirectPathXdsOverInterconnect()},
+			wantHost: directHost,
+		},
+	}
+
+	socketAndAttemptMetrics := []string{
+		"gcp.storage.client.network.tcp.connect.duration",
+		"gcp.storage.client.network.tls.handshake.duration",
+		"gcp.storage.client.network.io",
+		"gcp.storage.client.attempts",
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			clearInterconnectMetricsTestEnv(t)
+			t.Setenv("GCE_METADATA_HOST", metadataAddr)
+			for k, v := range tc.env {
+				t.Setenv(k, v)
+			}
+
+			manualC2P := manual.NewBuilderWithScheme(directPathScheme)
+			manualC2P.InitialState(resolver.State{Addresses: []resolver.Address{{Addr: addr}}})
+			setDefaultC2PResolverBuilderForTest(t, func() resolver.Builder { return manualC2P })
+
+			// Leave ServerName empty so gRPC verifies TLS against the channel's
+			// effective :authority (including auth's authority override on mTLS).
+			bundle := &testTLSBundle{tc: credentials.NewTLS(tlsCfg.Clone())}
+			mp, mr := newTestManualMeterProvider(t)
+
+			opts := []option.ClientOption{
+				option.WithTokenSource(oauth2.StaticTokenSource(&oauth2.Token{AccessToken: "test-token"})),
+				experimental.WithOtelMetrics(),
+				experimental.WithMeterProvider(mp),
+				option.WithGRPCDialOption(grpc.WithCredentialsBundle(bundle)),
+			}
+			opts = append(opts, tc.opts...)
+
+			c, err := newGRPCStorageClient(t.Context(), withClientOptions(opts...))
+			if err != nil {
+				t.Fatalf("newGRPCStorageClient(%s) failed: %v", tc.name, err)
+			}
+			defer c.Close()
+
+			callCtx, cancel := context.WithTimeout(t.Context(), 2*time.Second)
+			defer cancel()
+			_, _ = c.GetBucket(callCtx, "test-bucket", nil)
+
+			if err := validateNetworkMetricServerAddresses(collectMetrics(t, mr), socketAndAttemptMetrics, []string{tc.wantHost}); err != nil {
+				t.Errorf("newGRPCStorageClient(%s): %v", tc.name, err)
+			}
+		})
+	}
+}
+
+// TestGRPCClient_InterconnectFallbackSkipsC2PResolver verifies offline and
+// across both GCE and non-GCE runners that when Interconnect is requested but
+// auth falls back to a non-C2P target, the google-c2p observer is never
+// invoked and socket metrics remain on the configured host.
+func TestGRPCClient_InterconnectFallbackSkipsC2PResolver(t *testing.T) {
+	const (
+		defaultHost = "storage.googleapis.com"
+		customHost  = "my-proxy.example.com"
+	)
+
+	addr, tlsCfg := startTestTLSGRPCServer(t, defaultHost, customHost)
+	metadataAddr := startTestMetadataServer(t, http.StatusOK, defaultUniverseDomain)
+
+	defaultCreds := option.WithTokenSource(oauth2.StaticTokenSource(&oauth2.Token{AccessToken: "test-token"}))
+	nonGDUCreds := option.WithAuthCredentials(auth.NewCredentials(&auth.CredentialsOptions{
+		TokenProvider: staticTokenProvider("test-token"),
+		UniverseDomainProvider: auth.CredentialsPropertyFunc(func(context.Context) (string, error) {
+			return "example.com", nil
+		}),
+	}))
+	errUniverseCreds := option.WithAuthCredentials(auth.NewCredentials(&auth.CredentialsOptions{
+		TokenProvider: staticTokenProvider("test-token"),
+		UniverseDomainProvider: auth.CredentialsPropertyFunc(func(context.Context) (string, error) {
+			return "", errors.New("universe domain lookup failed")
+		}),
+	}))
+
+	tests := []struct {
+		name       string
+		env        map[string]string
+		opts       []option.ClientOption
+		wantTarget string
+		wantHost   string
+	}{
+		{
+			name:       "directpath_disabled",
+			env:        map[string]string{directPathDisableEnvVar: "true"},
+			opts:       []option.ClientOption{defaultCreds},
+			wantTarget: defaultHost + ":443",
+			wantHost:   defaultHost,
+		},
+		{
+			name:       "credential_non_gdu_universe",
+			opts:       []option.ClientOption{nonGDUCreds},
+			wantTarget: defaultHost + ":443",
+			wantHost:   defaultHost,
+		},
+		{
+			name:       "credential_universe_error",
+			opts:       []option.ClientOption{errUniverseCreds},
+			wantTarget: defaultHost + ":443",
+			wantHost:   defaultHost,
+		},
+		{
+			name:       "custom_non_googleapis_endpoint",
+			opts:       []option.ClientOption{defaultCreds, option.WithEndpoint(customHost + ":443")},
+			wantTarget: customHost + ":443",
+			wantHost:   customHost,
+		},
+	}
+
+	socketMetrics := []string{
+		"gcp.storage.client.network.tcp.connect.duration",
+		"gcp.storage.client.network.tls.handshake.duration",
+		"gcp.storage.client.network.io",
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			clearInterconnectMetricsTestEnv(t)
+			t.Setenv("GCE_METADATA_HOST", metadataAddr)
+			for k, v := range tc.env {
+				t.Setenv(k, v)
+			}
+
+			recorder := &recordingResolverBuilder{scheme: directPathScheme, returnResolver: noopResolver{}}
+			setDefaultC2PResolverBuilderForTest(t, func() resolver.Builder { return recorder })
+
+			// Intercept grpc.DialContext's default passthrough scheme so fallback
+			// targets connect to the local TLS server without external traffic.
+			// Fallback uses TransportCredentials (not DirectPath's CredentialsBundle).
+			manualPassthrough := manual.NewBuilderWithScheme("passthrough")
+			manualPassthrough.InitialState(resolver.State{Addresses: []resolver.Address{{Addr: addr}}})
+			mp, mr := newTestManualMeterProvider(t)
+
+			opts := []option.ClientOption{
+				experimental.WithDirectPathXdsOverInterconnect(),
+				experimental.WithOtelDebugMetrics(),
+				experimental.WithMeterProvider(mp),
+				option.WithGRPCDialOption(grpc.WithResolvers(manualPassthrough)),
+				option.WithGRPCDialOption(grpc.WithTransportCredentials(credentials.NewTLS(tlsCfg.Clone()))),
+			}
+			opts = append(opts, tc.opts...)
+
+			c, err := newGRPCStorageClient(t.Context(), withClientOptions(opts...))
+			if err != nil {
+				t.Fatalf("newGRPCStorageClient(%s) failed: %v", tc.name, err)
+			}
+			defer c.Close()
+
+			if got := c.raw.Connection().Target(); got != tc.wantTarget {
+				t.Errorf("newGRPCStorageClient(%s) target = %q, want %q", tc.name, got, tc.wantTarget)
+			}
+			waitForConnState(t, c.raw.Connection(), connectivity.Ready)
+			callCtx, cancel := context.WithTimeout(t.Context(), 2*time.Second)
+			defer cancel()
+			_, _ = c.GetBucket(callCtx, "test-bucket", nil)
+
+			recorder.mu.Lock()
+			calls := recorder.calls
+			recorder.mu.Unlock()
+			if calls != 0 {
+				t.Errorf("newGRPCStorageClient(%s) invoked c2p resolver %d times, want 0", tc.name, calls)
+			}
+			if err := validateNetworkMetricServerAddresses(collectMetrics(t, mr), socketMetrics, []string{tc.wantHost}); err != nil {
+				t.Errorf("newGRPCStorageClient(%s): %v", tc.name, err)
+			}
+		})
+	}
+}
+
+// TestGRPCNetworkMetricsServerAddress verifies low-level dialer and
+// interconnectMetricsResolver server.address attribution across non-blocking,
+// blocking (grpc.WithBlock), mTLS, plain DirectPath, non-C2P fallback, and
+// sentinel query targets.
+func TestGRPCNetworkMetricsServerAddress(t *testing.T) {
+	addr := startTestInsecureGRPCServer(t)
+
+	const (
+		configured = "storage.googleapis.com"
+		direct     = "storage-direct.googleapis.com"
+		mtlsDirect = "storage-direct.mtls.googleapis.com"
+	)
+
+	tests := []struct {
+		name       string
+		configured string
+		target     string
+		block      bool
+		wantHost   string
+	}{
+		{
+			name:       "first_socket_interconnect",
+			configured: configured,
+			target:     "google-c2p:///" + direct + "?force-xds",
+			wantHost:   direct,
+		},
+		{
+			name:       "blocking_dial_interconnect",
+			configured: configured,
+			target:     "google-c2p:///" + direct + "?force-xds",
+			block:      true,
+			wantHost:   direct,
+		},
+		{
+			name:       "mtls_interconnect",
+			configured: configured,
+			target:     "google-c2p:///" + mtlsDirect + "?force-xds",
+			wantHost:   mtlsDirect,
+		},
+		{
+			name:       "plain_directpath_unchanged",
+			configured: configured,
+			target:     "google-c2p:///" + configured,
+			wantHost:   configured,
+		},
+		{
+			name:       "fallback_non_c2p_unchanged",
+			configured: configured,
+			target:     "passthrough:///" + addr,
+			wantHost:   configured,
+		},
+		{
+			name:       "sentinel_query_not_leaked",
+			configured: configured,
+			target:     "google-c2p:///" + direct + "?force-xds&secret=sentinel-value",
+			wantHost:   direct,
+		},
+	}
+
+	socketMetrics := []string{
+		"gcp.storage.client.network.tcp.connect.duration",
+		"gcp.storage.client.network.tls.handshake.duration",
+		"gcp.storage.client.network.io",
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			clearInterconnectMetricsTestEnv(t)
+			cm, mr := newTestMetrics(t, true)
+			base := manual.NewBuilderWithScheme(directPathScheme)
+			base.InitialState(resolver.State{Addresses: []resolver.Address{{Addr: addr}}})
+
+			observer := &interconnectMetricsResolver{Builder: base}
+			dialOpts, hasDialer := grpcNetworkMetricsRawDialOptionsWithTarget(tc.configured, cm, nil, &observer.observed)
+			if !hasDialer {
+				t.Fatalf("grpcNetworkMetricsRawDialOptionsWithTarget(%q) hasDialer = false, want true", tc.configured)
+			}
+			dialOpts = append(dialOpts,
+				grpc.WithTransportCredentials(insecure.NewCredentials()),
+				grpc.WithResolvers(observer),
+			)
+			if tc.block {
+				dialOpts = append(dialOpts, grpc.WithBlock())
+			}
+
+			ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+			defer cancel()
+			conn, err := grpc.DialContext(ctx, tc.target, dialOpts...)
+			if err != nil {
+				t.Fatalf("grpc.DialContext(%q) failed: %v", tc.target, err)
+			}
+			defer conn.Close()
+			_ = conn.Invoke(ctx, "/test.Svc/Ping", nil, nil)
+
+			if err := validateNetworkMetricServerAddresses(collectMetrics(t, mr), socketMetrics, []string{tc.wantHost}); err != nil {
+				t.Errorf("grpc.DialContext(%q): %v", tc.target, err)
+			}
+		})
+	}
+}
+
+// TestGRPCNetworkMetricsServerAddress_DNSUsesConfiguredHost verifies that
+// sampled DNS lookups still resolve and record the configured host while TCP,
+// TLS handshake, and network.io record the observed Interconnect host.
+func TestGRPCNetworkMetricsServerAddress_DNSUsesConfiguredHost(t *testing.T) {
+	clearInterconnectMetricsTestEnv(t)
+	addr := startTestInsecureGRPCServer(t)
+
+	origDefault := isDefaultDNSLookupHost
+	origLookup := dnsLookupHost
+	origNow := dnsNow
+	t.Cleanup(func() {
+		isDefaultDNSLookupHost = origDefault
+		dnsLookupHost = origLookup
+		dnsNow = origNow
+	})
+
+	const (
+		configured = "storage.googleapis.com"
+		direct     = "storage-direct.googleapis.com"
+	)
+
+	lookedUp := make(chan string, 1)
+	isDefaultDNSLookupHost = false
+	dnsLookupHost = func(_ context.Context, host string) ([]string, error) {
+		select {
+		case lookedUp <- host:
+		default:
+		}
+		return []string{"127.0.0.1"}, nil
+	}
+	dnsNow = func() time.Time { return time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC) }
+
+	cm, mr := newTestMetrics(t, true)
+	base := manual.NewBuilderWithScheme(directPathScheme)
+	base.InitialState(resolver.State{Addresses: []resolver.Address{{Addr: addr}}})
+	observer := &interconnectMetricsResolver{Builder: base}
+
+	dialOpts, _ := grpcNetworkMetricsRawDialOptionsWithTarget(configured, cm, nil, &observer.observed)
+	dialOpts = append(dialOpts,
+		grpc.WithTransportCredentials(insecure.NewCredentials()),
+		grpc.WithResolvers(observer),
+	)
+
+	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+	defer cancel()
+	conn, err := grpc.DialContext(ctx, "google-c2p:///"+direct+"?force-xds", dialOpts...)
+	if err != nil {
+		t.Fatalf("grpc.DialContext() failed: %v", err)
+	}
+	defer conn.Close()
+	_ = conn.Invoke(ctx, "/test.Svc/Ping", nil, nil)
+
+	select {
+	case host := <-lookedUp:
+		if host != configured {
+			t.Errorf("dnsLookupHost called with %q, want %q", host, configured)
+		}
+	case <-ctx.Done():
+		t.Fatalf("timed out waiting for dnsLookupHost: %v", ctx.Err())
+	}
+
+	// Wait briefly for the asynchronous DNS metric recording goroutine to finish.
+	var got map[string]metricdata.Metrics
+	deadline := time.Now().Add(2 * time.Second)
+	for {
+		got = collectMetrics(t, mr)
+		if _, ok := got["gcp.storage.client.network.dns.lookup.duration"]; ok {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("timed out waiting for gcp.storage.client.network.dns.lookup.duration")
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+
+	if err := validateNetworkMetricServerAddresses(got, []string{"gcp.storage.client.network.dns.lookup.duration"}, []string{configured}); err != nil {
+		t.Errorf("validateNetworkMetricServerAddresses(dns, %q) failed: %v", configured, err)
+	}
+	socketMetrics := []string{
+		"gcp.storage.client.network.tcp.connect.duration",
+		"gcp.storage.client.network.tls.handshake.duration",
+		"gcp.storage.client.network.io",
+	}
+	if err := validateNetworkMetricServerAddresses(got, socketMetrics, []string{direct}); err != nil {
+		t.Errorf("validateNetworkMetricServerAddresses(socket, %q) failed: %v", direct, err)
+	}
+}
+
+// TestGRPCNetworkMetricsServerAddress_SharedProviderIsolation verifies that an
+// Interconnect client and a regular client sharing one MeterProvider do not
+// leak observed hosts across channels.
+func TestGRPCNetworkMetricsServerAddress_SharedProviderIsolation(t *testing.T) {
+	clearInterconnectMetricsTestEnv(t)
+	addr := startTestInsecureGRPCServer(t)
+	mp, mr := newTestManualMeterProvider(t)
+
+	newSharedClientMetrics := func(t *testing.T) *clientMetrics {
+		t.Helper()
+		cm, _, err := initMetrics(t.Context(), "project-id", "GRPC", &storageConfig{
+			enableOtelMetrics:      true,
+			enableOtelDebugMetrics: true,
+			meterProvider:          mp,
+		})
+		if err != nil {
+			t.Fatalf("initMetrics() failed: %v", err)
+		}
+		return cm
+	}
+
+	const (
+		configured = "storage.googleapis.com"
+		direct     = "storage-direct.googleapis.com"
+	)
+
+	// Client 1: Interconnect with observer.
+	cmIC := newSharedClientMetrics(t)
+	baseIC := manual.NewBuilderWithScheme(directPathScheme)
+	baseIC.InitialState(resolver.State{Addresses: []resolver.Address{{Addr: addr}}})
+	icObserver := &interconnectMetricsResolver{Builder: baseIC}
+	icOpts, _ := grpcNetworkMetricsRawDialOptionsWithTarget(configured, cmIC, nil, &icObserver.observed)
+	icOpts = append(icOpts, grpc.WithTransportCredentials(insecure.NewCredentials()), grpc.WithResolvers(icObserver))
+
+	// Client 2: regular channel without observer.
+	cmPlain := newSharedClientMetrics(t)
+	plainOpts := append(
+		grpcNetworkMetricsRawDialOptions(configured, cmPlain, nil),
+		grpc.WithTransportCredentials(insecure.NewCredentials()),
+	)
+
+	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+	defer cancel()
+	c1, err := grpc.DialContext(ctx, "google-c2p:///"+direct+"?force-xds", icOpts...)
+	if err != nil {
+		t.Fatalf("grpc.DialContext(interconnect) failed: %v", err)
+	}
+	defer c1.Close()
+	c2, err := grpc.DialContext(ctx, "passthrough:///"+addr, plainOpts...)
+	if err != nil {
+		t.Fatalf("grpc.DialContext(plain) failed: %v", err)
+	}
+	defer c2.Close()
+
+	_ = c1.Invoke(ctx, "/test.Svc/Ping", nil, nil)
+	_ = c2.Invoke(ctx, "/test.Svc/Ping", nil, nil)
+
+	socketMetrics := []string{
+		"gcp.storage.client.network.tcp.connect.duration",
+		"gcp.storage.client.network.tls.handshake.duration",
+		"gcp.storage.client.network.io",
+	}
+	if err := validateNetworkMetricServerAddresses(collectMetrics(t, mr), socketMetrics, []string{direct, configured}); err != nil {
+		t.Errorf("validateNetworkMetricServerAddresses(shared provider, [%q, %q]) failed: %v", direct, configured, err)
+	}
+}
+
+// TestGRPCNetworkMetricsServerAddress_IdleExitRebuildsResolver verifies that
+// exiting idle triggers a fresh resolver Build and TCP dial while keeping
+// socket metrics attributed to the observed Interconnect host.
+func TestGRPCNetworkMetricsServerAddress_IdleExitRebuildsResolver(t *testing.T) {
+	clearInterconnectMetricsTestEnv(t)
+	addr := startTestInsecureGRPCServer(t)
+
+	const (
+		configured = "storage.googleapis.com"
+		direct     = "storage-direct.googleapis.com"
+	)
+	socketMetrics := []string{
+		"gcp.storage.client.network.tcp.connect.duration",
+		"gcp.storage.client.network.tls.handshake.duration",
+		"gcp.storage.client.network.io",
+	}
+
+	cm, mr := newTestMetrics(t, true)
+	base := manual.NewBuilderWithScheme(directPathScheme)
+	base.InitialState(resolver.State{Addresses: []resolver.Address{{Addr: addr}}})
+	var buildCalls atomic.Int32
+	base.BuildCallback = func(resolver.Target, resolver.ClientConn, resolver.BuildOptions) {
+		buildCalls.Add(1)
+	}
+	observer := &interconnectMetricsResolver{Builder: base}
+	dialOpts, _ := grpcNetworkMetricsRawDialOptionsWithTarget(configured, cm, nil, &observer.observed)
+	dialOpts = append(dialOpts,
+		grpc.WithTransportCredentials(insecure.NewCredentials()),
+		grpc.WithResolvers(observer),
+		grpc.WithIdleTimeout(50*time.Millisecond),
+	)
+
+	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+	defer cancel()
+	conn, err := grpc.DialContext(ctx, "google-c2p:///"+direct+"?force-xds", dialOpts...)
+	if err != nil {
+		t.Fatalf("grpc.DialContext() failed: %v", err)
+	}
+	defer conn.Close()
+
+	_ = conn.Invoke(ctx, "/test.Svc/Ping", nil, nil)
+	// Wait for the channel to enter idle, then issue another RPC to force a
+	// fresh Build call and a second TCP dial.
+	waitForConnState(t, conn, connectivity.Idle)
+	_ = conn.Invoke(ctx, "/test.Svc/Ping", nil, nil)
+
+	if got := buildCalls.Load(); got < 2 {
+		t.Errorf("idle-exit resolver Build count = %d, want >= 2", got)
+	}
+	got := collectMetrics(t, mr)
+	if err := validateNetworkMetricServerAddresses(got, socketMetrics, []string{direct}); err != nil {
+		t.Errorf("idle-exit validateNetworkMetricServerAddresses(%q) failed: %v", direct, err)
+	}
+	tcpCount, err := histogramTotalCount(got["gcp.storage.client.network.tcp.connect.duration"])
+	if err != nil {
+		t.Fatalf("histogramTotalCount(tcp) failed: %v", err)
+	}
+	if tcpCount < 2 {
+		t.Errorf("idle-exit tcp.connect.duration sample count = %d, want >= 2", tcpCount)
+	}
+}
+
+// TestGRPCNetworkMetricsServerAddress_ConcurrentDialsAndReconnect verifies
+// that concurrent round-robin subchannel dials and a subsequent address-refresh
+// reconnect keep socket metrics on the observed Interconnect host under -race.
+func TestGRPCNetworkMetricsServerAddress_ConcurrentDialsAndReconnect(t *testing.T) {
+	clearInterconnectMetricsTestEnv(t)
+	addr1 := startTestInsecureGRPCServer(t)
+	addr2 := startTestInsecureGRPCServer(t)
+	addr3 := startTestInsecureGRPCServer(t)
+
+	const (
+		configured = "storage.googleapis.com"
+		direct     = "storage-direct.googleapis.com"
+	)
+	socketMetrics := []string{
+		"gcp.storage.client.network.tcp.connect.duration",
+		"gcp.storage.client.network.tls.handshake.duration",
+		"gcp.storage.client.network.io",
+	}
+
+	cm, mr := newTestMetrics(t, true)
+	base := manual.NewBuilderWithScheme(directPathScheme)
+	base.InitialState(resolver.State{
+		Addresses: []resolver.Address{{Addr: addr1}, {Addr: addr2}},
+	})
+	observer := &interconnectMetricsResolver{Builder: base}
+	dialOpts, _ := grpcNetworkMetricsRawDialOptionsWithTarget(configured, cm, nil, &observer.observed)
+	dialOpts = append(dialOpts,
+		grpc.WithTransportCredentials(insecure.NewCredentials()),
+		grpc.WithResolvers(observer),
+		grpc.WithDefaultServiceConfig(`{"loadBalancingConfig":[{"round_robin":{}}]}`),
+	)
+
+	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+	defer cancel()
+	conn, err := grpc.DialContext(ctx, "google-c2p:///"+direct+"?force-xds", dialOpts...)
+	if err != nil {
+		t.Fatalf("grpc.DialContext() failed: %v", err)
+	}
+	defer conn.Close()
+
+	// Drive concurrent RPCs across both round-robin subchannels, wait until
+	// both initial TCP dials have recorded, then swap to a third listener to
+	// force a fresh reconnect dial.
+	waitTCPCount := func(want uint64, phase string) {
+		t.Helper()
+		deadline := time.Now().Add(3 * time.Second)
+		for {
+			_ = conn.Invoke(ctx, "/test.Svc/Ping", nil, nil)
+			got := collectMetrics(t, mr)
+			if m, ok := got["gcp.storage.client.network.tcp.connect.duration"]; ok {
+				if count, err := histogramTotalCount(m); err == nil && count >= want {
+					return
+				}
+			}
+			if time.Now().After(deadline) {
+				t.Fatalf("timed out waiting for >= %d TCP dials (%s)", want, phase)
+			}
+			time.Sleep(10 * time.Millisecond)
+		}
+	}
+
+	var wg sync.WaitGroup
+	for range 4 {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			_ = conn.Invoke(ctx, "/test.Svc/Ping", nil, nil)
+		}()
+	}
+	wg.Wait()
+	waitTCPCount(2, "initial round-robin subchannels")
+
+	base.UpdateState(resolver.State{Addresses: []resolver.Address{{Addr: addr3}}})
+	waitTCPCount(3, "reconnect to third listener")
+
+	got := collectMetrics(t, mr)
+	if err := validateNetworkMetricServerAddresses(got, socketMetrics, []string{direct}); err != nil {
+		t.Errorf("concurrent/reconnect validateNetworkMetricServerAddresses(%q) failed: %v", direct, err)
+	}
+}
+
+// TestInterconnectMetricsResolver verifies interconnectMetricsResolver.Build
+// target filtering, port/query normalization, unchanged delegate forwarding,
+// error propagation, and single-publish stability across rebuilds.
+func TestInterconnectMetricsResolver(t *testing.T) {
+	tests := []struct {
+		name         string
+		rawTarget    string
+		buildErr     error
+		wantObserved string
+	}{
+		{
+			name:         "default_interconnect",
+			rawTarget:    "google-c2p:///storage-direct.googleapis.com?force-xds",
+			wantObserved: "storage-direct.googleapis.com",
+		},
+		{
+			name:         "mtls_interconnect",
+			rawTarget:    "google-c2p:///storage-direct.mtls.googleapis.com?force-xds",
+			wantObserved: "storage-direct.mtls.googleapis.com",
+		},
+		{
+			name:         "preprod_interconnect",
+			rawTarget:    "google-c2p:///storage-preprod-direct.sandbox.googleapis.com?force-xds",
+			wantObserved: "storage-preprod-direct.sandbox.googleapis.com",
+		},
+		{
+			name:         "port_stripped",
+			rawTarget:    "google-c2p:///storage-direct.googleapis.com:443?force-xds",
+			wantObserved: "storage-direct.googleapis.com",
+		},
+		{
+			name:         "force_xds_key_with_false_value",
+			rawTarget:    "google-c2p:///storage-direct.googleapis.com?force-xds=false",
+			wantObserved: "storage-direct.googleapis.com",
+		},
+		{
+			name:         "sentinel_query_param_not_leaked",
+			rawTarget:    "google-c2p:///storage-direct.googleapis.com?force-xds&auth=secret-token",
+			wantObserved: "storage-direct.googleapis.com",
+		},
+		{
+			name:         "delegate_error_propagated",
+			rawTarget:    "google-c2p:///storage-direct.googleapis.com?force-xds",
+			buildErr:     errors.New("delegate build failed"),
+			wantObserved: "storage-direct.googleapis.com",
+		},
+		{
+			name:         "plain_directpath_no_force_xds",
+			rawTarget:    "google-c2p:///storage.googleapis.com",
+			wantObserved: "",
+		},
+		{
+			name:         "force_xds_as_value_only",
+			rawTarget:    "google-c2p:///storage-direct.googleapis.com?ref=force-xds",
+			wantObserved: "",
+		},
+		{
+			name:         "non_empty_authority_rejected",
+			rawTarget:    "google-c2p://authority/storage-direct.googleapis.com?force-xds",
+			wantObserved: "",
+		},
+		{
+			name:         "empty_endpoint_rejected",
+			rawTarget:    "google-c2p:///?force-xds",
+			wantObserved: "",
+		},
+		{
+			name:         "unknown_host_without_force_xds",
+			rawTarget:    "google-c2p:///unknown",
+			wantObserved: "",
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			u, err := url.Parse(tc.rawTarget)
+			if err != nil {
+				t.Fatalf("url.Parse(%q) failed: %v", tc.rawTarget, err)
+			}
+			wantRes := noopResolver{}
+			recorder := &recordingResolverBuilder{
+				scheme:         directPathScheme,
+				returnResolver: wantRes,
+				buildErr:       tc.buildErr,
+			}
+			observer := &interconnectMetricsResolver{Builder: recorder}
+			recorder.observer = observer
+
+			target := resolver.Target{URL: *u}
+			wantCC := &noopResolverClientConn{}
+			wantOpts := resolver.BuildOptions{Authority: "storage-direct.googleapis.com"}
+			gotRes, gotErr := observer.Build(target, wantCC, wantOpts)
+
+			if !errors.Is(gotErr, tc.buildErr) {
+				t.Errorf("observer.Build(%q) err = %v, want %v", tc.rawTarget, gotErr, tc.buildErr)
+			}
+			if gotRes != wantRes {
+				t.Errorf("observer.Build(%q) resolver = %v, want %v", tc.rawTarget, gotRes, wantRes)
+			}
+			if recorder.calls != 1 {
+				t.Errorf("observer.Build(%q) delegate calls = %d, want 1", tc.rawTarget, recorder.calls)
+			}
+			if recorder.lastTarget.URL.String() != target.URL.String() {
+				t.Errorf("observer.Build(%q) delegate target = %q, want %q", tc.rawTarget, recorder.lastTarget.URL.String(), target.URL.String())
+			}
+			if recorder.lastCC != wantCC {
+				t.Errorf("observer.Build(%q) delegate cc = %v, want %v", tc.rawTarget, recorder.lastCC, wantCC)
+			}
+			if recorder.lastOpts.Authority != wantOpts.Authority {
+				t.Errorf("observer.Build(%q) delegate authority = %q, want %q", tc.rawTarget, recorder.lastOpts.Authority, wantOpts.Authority)
+			}
+
+			gotDuring := ""
+			if recorder.observedDuringCall != nil {
+				gotDuring = *recorder.observedDuringCall
+			}
+			if gotDuring != tc.wantObserved {
+				t.Errorf("observer.Build(%q) observed host inside delegate = %q, want %q", tc.rawTarget, gotDuring, tc.wantObserved)
+			}
+
+			// A second Build call (e.g. idle exit) keeps the first published host.
+			if tc.wantObserved != "" {
+				secondURL, err := url.Parse("google-c2p:///other-direct.googleapis.com?force-xds")
+				if err != nil {
+					t.Fatalf("url.Parse(rebuild target) failed: %v", err)
+				}
+				_, _ = observer.Build(resolver.Target{URL: *secondURL}, nil, wantOpts)
+				if p := observer.observed.Load(); p == nil || *p != tc.wantObserved {
+					t.Errorf("observer.Build(%q) after rebuild: observed = %s, want %q", tc.rawTarget, formatStringPtr(p), tc.wantObserved)
+				}
+			}
+		})
+	}
+}
+
+// TestIsOtelDebugMetricsEnabled_DisabledAndInvalidEnv verifies that
+// WithDisabledClientMetrics overrides GOOGLE_CLOUD_GO_STORAGE_ENABLE_DEBUG_METRICS
+// and that empty or non-boolean env values fall back to the config option.
+func TestIsOtelDebugMetricsEnabled_DisabledAndInvalidEnv(t *testing.T) {
+	tests := []struct {
+		name      string
+		envVal    string
+		cfg       storageConfig
+		wantState bool
+	}{
+		{
+			name:      "disabled_client_metrics_overrides_env_true",
+			envVal:    "true",
+			cfg:       storageConfig{disableClientMetrics: true, enableOtelDebugMetrics: true},
+			wantState: false,
+		},
+		{
+			name:      "empty_env_falls_back_to_option_true",
+			envVal:    "",
+			cfg:       storageConfig{enableOtelDebugMetrics: true},
+			wantState: true,
+		},
+		{
+			name:      "invalid_env_falls_back_to_option_true",
+			envVal:    "not-a-bool",
+			cfg:       storageConfig{enableOtelDebugMetrics: true},
+			wantState: true,
+		},
+		{
+			name:      "invalid_env_falls_back_to_option_false",
+			envVal:    "not-a-bool",
+			cfg:       storageConfig{enableOtelDebugMetrics: false},
+			wantState: false,
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Setenv(envOtelDebugMetrics, tc.envVal)
+			if got := isOtelDebugMetricsEnabled(&tc.cfg); got != tc.wantState {
+				t.Errorf("isOtelDebugMetricsEnabled(%+v) with %s=%q = %v, want %v", tc.cfg, envOtelDebugMetrics, tc.envVal, got, tc.wantState)
+			}
+		})
+	}
+}
+
+// TestApplyGRPCNetworkMetricsOptions verifies added option counts and
+// prepend/append placement across Interconnect eligibility, pool-size, proxy,
+// nil-builder, and AuthorityOverrider combinations.
+func TestApplyGRPCNetworkMetricsOptions(t *testing.T) {
+	debugCM, _ := newTestMetrics(t, true)
+	standardCM, _ := newTestMetrics(t, false)
+	validBuilder := &recordingResolverBuilder{scheme: directPathScheme, returnResolver: noopResolver{}}
+	overrideBuilder := authorityOverridingBuilder{Builder: validBuilder}
+	dummyConn, err := grpc.NewClient("passthrough:///127.0.0.1:1", grpc.WithTransportCredentials(insecure.NewCredentials()))
+	if err != nil {
+		t.Fatalf("grpc.NewClient() failed: %v", err)
+	}
+	t.Cleanup(func() { _ = dummyConn.Close() })
+
+	// Expected added options from applyGRPCNetworkMetricsOptions:
+	//   wantEarly=0, wantLate=false: no dial instruments enabled
+	//   wantEarly=1, wantLate=false: proxy configured for target (stats handler only)
+	//   wantEarly=2, wantLate=false: custom dialer + stats handler (no observer)
+	//   wantEarly=2, wantLate=true:  custom dialer + stats handler (prepended) + observer resolver (appended)
+	tests := []struct {
+		name      string
+		env       map[string]string
+		opts      []option.ClientOption
+		metrics   *clientMetrics
+		builder   resolver.Builder
+		wantEarly int
+		wantLate  bool
+	}{
+		{
+			name:      "plain_no_interconnect",
+			metrics:   debugCM,
+			builder:   validBuilder,
+			wantEarly: 2,
+		},
+		{
+			name:      "interconnect_option",
+			opts:      []option.ClientOption{experimental.WithDirectPathXdsOverInterconnect()},
+			metrics:   debugCM,
+			builder:   validBuilder,
+			wantEarly: 2,
+			wantLate:  true,
+		},
+		{
+			name:      "interconnect_env_true",
+			env:       map[string]string{enableDirectPathXdsOverInterconnectEnvVar: "true"},
+			metrics:   debugCM,
+			builder:   validBuilder,
+			wantEarly: 2,
+			wantLate:  true,
+		},
+		{
+			name:      "interconnect_env_1",
+			env:       map[string]string{enableDirectPathXdsOverInterconnectEnvVar: "1"},
+			metrics:   debugCM,
+			builder:   validBuilder,
+			wantEarly: 2,
+			wantLate:  true,
+		},
+		{
+			name:      "interconnect_env_false_overrides_option",
+			env:       map[string]string{enableDirectPathXdsOverInterconnectEnvVar: "false"},
+			opts:      []option.ClientOption{experimental.WithDirectPathXdsOverInterconnect()},
+			metrics:   debugCM,
+			builder:   validBuilder,
+			wantEarly: 2,
+		},
+		{
+			name:      "interconnect_env_0_overrides_option",
+			env:       map[string]string{enableDirectPathXdsOverInterconnectEnvVar: "0"},
+			opts:      []option.ClientOption{experimental.WithDirectPathXdsOverInterconnect()},
+			metrics:   debugCM,
+			builder:   validBuilder,
+			wantEarly: 2,
+		},
+		{
+			name:      "interconnect_env_false_plain",
+			env:       map[string]string{enableDirectPathXdsOverInterconnectEnvVar: "false"},
+			metrics:   debugCM,
+			builder:   validBuilder,
+			wantEarly: 2,
+		},
+		{
+			name:      "interconnect_env_empty_with_option",
+			env:       map[string]string{enableDirectPathXdsOverInterconnectEnvVar: ""},
+			opts:      []option.ClientOption{experimental.WithDirectPathXdsOverInterconnect()},
+			metrics:   debugCM,
+			builder:   validBuilder,
+			wantEarly: 2,
+			wantLate:  true,
+		},
+		{
+			name:      "interconnect_env_invalid_with_option",
+			env:       map[string]string{enableDirectPathXdsOverInterconnectEnvVar: "unknown"},
+			opts:      []option.ClientOption{experimental.WithDirectPathXdsOverInterconnect()},
+			metrics:   debugCM,
+			builder:   validBuilder,
+			wantEarly: 2,
+			wantLate:  true,
+		},
+		{
+			name:      "interconnect_env_invalid_plain",
+			env:       map[string]string{enableDirectPathXdsOverInterconnectEnvVar: "bogus"},
+			metrics:   debugCM,
+			builder:   validBuilder,
+			wantEarly: 2,
+		},
+		{
+			name:      "directpath_disable_env_true_skips_observer",
+			env:       map[string]string{directPathDisableEnvVar: "true"},
+			opts:      []option.ClientOption{experimental.WithDirectPathXdsOverInterconnect()},
+			metrics:   debugCM,
+			builder:   validBuilder,
+			wantEarly: 2,
+		},
+		{
+			name:      "directpath_disable_env_1_skips_observer",
+			env:       map[string]string{directPathDisableEnvVar: "1"},
+			opts:      []option.ClientOption{experimental.WithDirectPathXdsOverInterconnect()},
+			metrics:   debugCM,
+			builder:   validBuilder,
+			wantEarly: 2,
+		},
+		{
+			name:      "directpath_disable_env_false_keeps_observer",
+			env:       map[string]string{directPathDisableEnvVar: "false"},
+			opts:      []option.ClientOption{experimental.WithDirectPathXdsOverInterconnect()},
+			metrics:   debugCM,
+			builder:   validBuilder,
+			wantEarly: 2,
+			wantLate:  true,
+		},
+		{
+			name:      "directpath_disable_env_empty_keeps_observer",
+			env:       map[string]string{directPathDisableEnvVar: ""},
+			opts:      []option.ClientOption{experimental.WithDirectPathXdsOverInterconnect()},
+			metrics:   debugCM,
+			builder:   validBuilder,
+			wantEarly: 2,
+			wantLate:  true,
+		},
+		{
+			name:      "directpath_disable_env_invalid_keeps_observer",
+			env:       map[string]string{directPathDisableEnvVar: "not-a-bool"},
+			opts:      []option.ClientOption{experimental.WithDirectPathXdsOverInterconnect()},
+			metrics:   debugCM,
+			builder:   validBuilder,
+			wantEarly: 2,
+			wantLate:  true,
+		},
+		{
+			name:      "non_ic_mtls_always_skips_observer",
+			env:       map[string]string{"GOOGLE_API_USE_MTLS_ENDPOINT": "always"},
+			metrics:   debugCM,
+			builder:   validBuilder,
+			wantEarly: 2,
+		},
+		{
+			name:      "ic_mtls_always",
+			env:       map[string]string{"GOOGLE_API_USE_MTLS_ENDPOINT": "always"},
+			opts:      []option.ClientOption{experimental.WithDirectPathXdsOverInterconnect()},
+			metrics:   debugCM,
+			builder:   validBuilder,
+			wantEarly: 2,
+			wantLate:  true,
+		},
+		{
+			name:      "ic_mtls_auto",
+			env:       map[string]string{"GOOGLE_API_USE_MTLS_ENDPOINT": "auto"},
+			opts:      []option.ClientOption{experimental.WithDirectPathXdsOverInterconnect()},
+			metrics:   debugCM,
+			builder:   validBuilder,
+			wantEarly: 2,
+			wantLate:  true,
+		},
+		{
+			name:      "ic_mtls_never",
+			env:       map[string]string{"GOOGLE_API_USE_MTLS_ENDPOINT": "never"},
+			opts:      []option.ClientOption{experimental.WithDirectPathXdsOverInterconnect()},
+			metrics:   debugCM,
+			builder:   validBuilder,
+			wantEarly: 2,
+			wantLate:  true,
+		},
+		{
+			name:      "ic_mtls_invalid",
+			env:       map[string]string{"GOOGLE_API_USE_MTLS_ENDPOINT": "invalid"},
+			opts:      []option.ClientOption{experimental.WithDirectPathXdsOverInterconnect()},
+			metrics:   debugCM,
+			builder:   validBuilder,
+			wantEarly: 2,
+			wantLate:  true,
+		},
+		{
+			name:      "ic_legacy_mtls_always",
+			env:       map[string]string{"GOOGLE_API_USE_MTLS": "always"},
+			opts:      []option.ClientOption{experimental.WithDirectPathXdsOverInterconnect()},
+			metrics:   debugCM,
+			builder:   validBuilder,
+			wantEarly: 2,
+			wantLate:  true,
+		},
+		{
+			name:      "ic_s2a_enabled",
+			env:       map[string]string{"EXPERIMENTAL_GOOGLE_API_USE_S2A": "true"},
+			opts:      []option.ClientOption{experimental.WithDirectPathXdsOverInterconnect()},
+			metrics:   debugCM,
+			builder:   validBuilder,
+			wantEarly: 2,
+			wantLate:  true,
+		},
+		{
+			name:      "ic_universe_option_non_gdu_skips_observer",
+			opts:      []option.ClientOption{experimental.WithDirectPathXdsOverInterconnect(), option.WithUniverseDomain("example.com")},
+			metrics:   debugCM,
+			builder:   validBuilder,
+			wantEarly: 2,
+		},
+		{
+			name:      "ic_universe_env_non_gdu_skips_observer",
+			env:       map[string]string{universeDomainEnvVar: "example.com"},
+			opts:      []option.ClientOption{experimental.WithDirectPathXdsOverInterconnect()},
+			metrics:   debugCM,
+			builder:   validBuilder,
+			wantEarly: 2,
+		},
+		{
+			name:      "ic_universe_option_gdu_overrides_non_gdu_env",
+			env:       map[string]string{universeDomainEnvVar: "example.com"},
+			opts:      []option.ClientOption{experimental.WithDirectPathXdsOverInterconnect(), option.WithUniverseDomain(defaultUniverseDomain)},
+			metrics:   debugCM,
+			builder:   validBuilder,
+			wantEarly: 2,
+			wantLate:  true,
+		},
+		{
+			name:      "ic_without_authentication_skips_observer",
+			opts:      []option.ClientOption{experimental.WithDirectPathXdsOverInterconnect(), option.WithoutAuthentication()},
+			metrics:   debugCM,
+			builder:   validBuilder,
+			wantEarly: 2,
+		},
+		{
+			name:      "ic_with_api_key_skips_observer",
+			opts:      []option.ClientOption{experimental.WithDirectPathXdsOverInterconnect(), option.WithAPIKey("test-key")},
+			metrics:   debugCM,
+			builder:   validBuilder,
+			wantEarly: 2,
+		},
+		{
+			name:      "ic_legacy_auth_env_observer_remains_noop_without_force_xds",
+			env:       map[string]string{"GOOGLE_API_GO_EXPERIMENTAL_DISABLE_NEW_AUTH_LIB": "true"},
+			opts:      []option.ClientOption{experimental.WithDirectPathXdsOverInterconnect()},
+			metrics:   debugCM,
+			builder:   validBuilder,
+			wantEarly: 2,
+			wantLate:  true,
+		},
+		{
+			name:      "ic_empty_endpoint",
+			opts:      []option.ClientOption{experimental.WithDirectPathXdsOverInterconnect(), option.WithEndpoint("")},
+			metrics:   debugCM,
+			builder:   validBuilder,
+			wantEarly: 2,
+			wantLate:  true,
+		},
+		{
+			name:      "ic_explicit_default_endpoint",
+			opts:      []option.ClientOption{experimental.WithDirectPathXdsOverInterconnect(), option.WithEndpoint("storage.googleapis.com:443")},
+			metrics:   debugCM,
+			builder:   validBuilder,
+			wantEarly: 2,
+			wantLate:  true,
+		},
+		{
+			name:      "ic_explicit_dns_endpoint",
+			opts:      []option.ClientOption{experimental.WithDirectPathXdsOverInterconnect(), option.WithEndpoint("dns:///storage.googleapis.com:443")},
+			metrics:   debugCM,
+			builder:   validBuilder,
+			wantEarly: 2,
+			wantLate:  true,
+		},
+		{
+			name:      "explicit_uppercase_direct_no_option",
+			opts:      []option.ClientOption{option.WithEndpoint("STORAGE-DIRECT.GOOGLEAPIS.COM:443")},
+			metrics:   debugCM,
+			builder:   validBuilder,
+			wantEarly: 2,
+			wantLate:  true,
+		},
+		{
+			name:      "explicit_c2p_force_xds_no_option",
+			opts:      []option.ClientOption{option.WithEndpoint("google-c2p:///storage-direct.googleapis.com?force-xds")},
+			metrics:   debugCM,
+			builder:   validBuilder,
+			wantEarly: 2,
+			wantLate:  true,
+		},
+		{
+			name:      "explicit_c2p_uppercase_force_xds_skips_observer",
+			opts:      []option.ClientOption{option.WithEndpoint("google-c2p:///storage.googleapis.com?FORCE-XDS")},
+			metrics:   debugCM,
+			builder:   validBuilder,
+			wantEarly: 2,
+		},
+		{
+			name:      "ic_directpath_disabled_by_option_skips_observer",
+			opts:      []option.ClientOption{experimental.WithDirectPathXdsOverInterconnect(), internaloption.EnableDirectPath(false)},
+			metrics:   debugCM,
+			builder:   validBuilder,
+			wantEarly: 2,
+		},
+		{
+			name:      "ic_custom_host_unix_scheme_skips_observer",
+			opts:      []option.ClientOption{experimental.WithDirectPathXdsOverInterconnect(), option.WithEndpoint("unix:///tmp/storage.sock")},
+			metrics:   debugCM,
+			builder:   validBuilder,
+			wantEarly: 2,
+		},
+		{
+			name:      "ic_custom_host_passthrough_scheme_skips_observer",
+			opts:      []option.ClientOption{experimental.WithDirectPathXdsOverInterconnect(), option.WithEndpoint("passthrough:///127.0.0.1:1")},
+			metrics:   debugCM,
+			builder:   validBuilder,
+			wantEarly: 2,
+		},
+		{
+			name:      "ic_custom_host_loopback_no_scheme",
+			opts:      []option.ClientOption{experimental.WithDirectPathXdsOverInterconnect(), option.WithEndpoint("127.0.0.1:1")},
+			metrics:   debugCM,
+			builder:   validBuilder,
+			wantEarly: 2,
+			wantLate:  true,
+		},
+		{
+			name:      "emulator_host_grpc_skips_observer",
+			env:       map[string]string{"STORAGE_EMULATOR_HOST_GRPC": "localhost:9000"},
+			opts:      []option.ClientOption{experimental.WithDirectPathXdsOverInterconnect()},
+			metrics:   debugCM,
+			builder:   validBuilder,
+			wantEarly: 2,
+		},
+		{
+			name:      "ic_pool_size_0",
+			opts:      []option.ClientOption{experimental.WithDirectPathXdsOverInterconnect(), option.WithGRPCConnectionPool(0)},
+			metrics:   debugCM,
+			builder:   validBuilder,
+			wantEarly: 2,
+			wantLate:  true,
+		},
+		{
+			name:      "ic_pool_size_1",
+			opts:      []option.ClientOption{experimental.WithDirectPathXdsOverInterconnect(), option.WithGRPCConnectionPool(1)},
+			metrics:   debugCM,
+			builder:   validBuilder,
+			wantEarly: 2,
+			wantLate:  true,
+		},
+		{
+			name:      "ic_pool_size_2_excluded",
+			opts:      []option.ClientOption{experimental.WithDirectPathXdsOverInterconnect(), option.WithGRPCConnectionPool(2)},
+			metrics:   debugCM,
+			builder:   validBuilder,
+			wantEarly: 2,
+		},
+		{
+			name:      "ic_pool_size_max_int_excluded",
+			opts:      []option.ClientOption{experimental.WithDirectPathXdsOverInterconnect(), option.WithGRPCConnectionPool(math.MaxInt)},
+			metrics:   debugCM,
+			builder:   validBuilder,
+			wantEarly: 2,
+		},
+		{
+			name:      "ic_pool_size_negative_excluded",
+			opts:      []option.ClientOption{experimental.WithDirectPathXdsOverInterconnect(), option.WithGRPCConnectionPool(-1)},
+			metrics:   debugCM,
+			builder:   validBuilder,
+			wantEarly: 2,
+		},
+		{
+			name:      "ic_custom_grpc_conn_skips_observer",
+			opts:      []option.ClientOption{experimental.WithDirectPathXdsOverInterconnect(), option.WithGRPCConn(dummyConn)},
+			metrics:   debugCM,
+			builder:   validBuilder,
+			wantEarly: 2,
+		},
+		{
+			name:      "standard_metrics_only_adds_none",
+			opts:      []option.ClientOption{experimental.WithDirectPathXdsOverInterconnect()},
+			metrics:   standardCM,
+			builder:   validBuilder,
+			wantEarly: 0,
+		},
+		{
+			name:      "nil_metrics_adds_none",
+			opts:      []option.ClientOption{experimental.WithDirectPathXdsOverInterconnect()},
+			metrics:   nil,
+			builder:   validBuilder,
+			wantEarly: 0,
+		},
+		{
+			name: "https_proxy_matches_configured_host_skips_dialer_and_observer",
+			env: map[string]string{
+				"HTTPS_PROXY": "http://proxy.example.com:8080",
+				"NO_PROXY":    "storage-direct.googleapis.com",
+			},
+			opts:      []option.ClientOption{experimental.WithDirectPathXdsOverInterconnect()},
+			metrics:   debugCM,
+			builder:   validBuilder,
+			wantEarly: 1,
+		},
+		{
+			name: "https_proxy_no_proxy_matches_configured_host",
+			env: map[string]string{
+				"HTTPS_PROXY": "http://proxy.example.com:8080",
+				"NO_PROXY":    "storage.googleapis.com",
+			},
+			opts:      []option.ClientOption{experimental.WithDirectPathXdsOverInterconnect()},
+			metrics:   debugCM,
+			builder:   validBuilder,
+			wantEarly: 2,
+			wantLate:  true,
+		},
+		{
+			name: "http_proxy_only_keeps_dialer_and_observer",
+			env: map[string]string{
+				"HTTP_PROXY": "http://proxy.example.com:8080",
+			},
+			opts:      []option.ClientOption{experimental.WithDirectPathXdsOverInterconnect()},
+			metrics:   debugCM,
+			builder:   validBuilder,
+			wantEarly: 2,
+			wantLate:  true,
+		},
+		{
+			name:      "nil_c2p_builder_disable_grpc_modules",
+			opts:      []option.ClientOption{experimental.WithDirectPathXdsOverInterconnect()},
+			metrics:   debugCM,
+			builder:   nil,
+			wantEarly: 2,
+		},
+		{
+			name:      "authority_overrider_builder_skipped",
+			opts:      []option.ClientOption{experimental.WithDirectPathXdsOverInterconnect()},
+			metrics:   debugCM,
+			builder:   overrideBuilder,
+			wantEarly: 2,
+		},
+	}
+
+	sentinel := option.WithUserAgent("storage-test-sentinel")
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			clearInterconnectMetricsTestEnv(t)
+			for k, v := range tc.env {
+				t.Setenv(k, v)
+			}
+			in := append(defaultGRPCOptions(), tc.opts...)
+			in = append(in, sentinel)
+			got := applyGRPCNetworkMetricsOptions(in, tc.metrics, nil, tc.builder)
+
+			wantAdded := tc.wantEarly
+			if tc.wantLate {
+				wantAdded++
+			}
+			if added := len(got) - len(in); added != wantAdded {
+				t.Fatalf("applyGRPCNetworkMetricsOptions(%s) added %d options, want %d", tc.name, added, wantAdded)
+			}
+			// Verify exact placement: early options precede caller options, and
+			// the late observer option (when present) follows the sentinel.
+			sentinelIdx := tc.wantEarly + len(in) - 1
+			if got[sentinelIdx] != sentinel {
+				t.Errorf("applyGRPCNetworkMetricsOptions(%s) sentinel at index %d = %v, want %v", tc.name, sentinelIdx, got[sentinelIdx], sentinel)
+			}
+			if hasLate := sentinelIdx != len(got)-1; hasLate != tc.wantLate {
+				t.Errorf("applyGRPCNetworkMetricsOptions(%s) appended late option = %v, want %v", tc.name, hasLate, tc.wantLate)
+			}
+		})
+	}
+}
+
+// TestGRPCNetworkMetricsOptionOrder verifies that applyGRPCNetworkMetricsOptions
+// preserves caller precedence for custom google-c2p resolvers, custom dialers,
+// and custom authorities.
+func TestGRPCNetworkMetricsOptionOrder(t *testing.T) {
+	const (
+		configured = "storage.googleapis.com"
+		direct     = "storage-direct.googleapis.com"
+	)
+
+	addr, tlsCfg := startTestTLSGRPCServer(t, direct, "custom.authority.example")
+	metadataAddr := startTestMetadataServer(t, http.StatusOK, defaultUniverseDomain)
+
+	t.Run("caller_c2p_resolver_wins", func(t *testing.T) {
+		clearInterconnectMetricsTestEnv(t)
+		t.Setenv("GCE_METADATA_HOST", metadataAddr)
+
+		// The observer wraps defaultRecorder; the caller supplies callerResolver
+		// via option.WithGRPCDialOption(grpc.WithResolvers). Because grpc-go
+		// selects the first matching local resolver, callerResolver must win and
+		// defaultRecorder must not be called.
+		defaultRecorder := &recordingResolverBuilder{scheme: directPathScheme, returnResolver: noopResolver{}}
+		setDefaultC2PResolverBuilderForTest(t, func() resolver.Builder { return defaultRecorder })
+
+		callerResolver := manual.NewBuilderWithScheme(directPathScheme)
+		callerResolver.InitialState(resolver.State{Addresses: []resolver.Address{{Addr: addr}}})
+		var callerBuilt atomic.Bool
+		callerResolver.BuildCallback = func(resolver.Target, resolver.ClientConn, resolver.BuildOptions) {
+			callerBuilt.Store(true)
+		}
+
+		clientTLS := tlsCfg.Clone()
+		clientTLS.ServerName = direct
+		bundle := &testTLSBundle{tc: credentials.NewTLS(clientTLS)}
+		mp, mr := newTestManualMeterProvider(t)
+
+		c, err := newGRPCStorageClient(t.Context(), withClientOptions(
+			option.WithTokenSource(oauth2.StaticTokenSource(&oauth2.Token{AccessToken: "test-token"})),
+			experimental.WithDirectPathXdsOverInterconnect(),
+			experimental.WithOtelDebugMetrics(),
+			experimental.WithMeterProvider(mp),
+			option.WithGRPCDialOption(grpc.WithResolvers(callerResolver)),
+			option.WithGRPCDialOption(grpc.WithCredentialsBundle(bundle)),
+		))
+		if err != nil {
+			t.Fatalf("newGRPCStorageClient() failed: %v", err)
+		}
+		defer c.Close()
+
+		callCtx, cancel := context.WithTimeout(t.Context(), 2*time.Second)
+		defer cancel()
+		_, _ = c.GetBucket(callCtx, "test-bucket", nil)
+
+		if !callerBuilt.Load() {
+			t.Errorf("newGRPCStorageClient(WithResolvers): caller google-c2p resolver built = false, want true")
+		}
+		defaultRecorder.mu.Lock()
+		defaultCalls := defaultRecorder.calls
+		defaultRecorder.mu.Unlock()
+		if defaultCalls != 0 {
+			t.Errorf("newGRPCStorageClient(WithResolvers): observer google-c2p resolver calls = %d, want 0", defaultCalls)
+		}
+		if err := validateNetworkMetricServerAddresses(collectMetrics(t, mr), []string{"gcp.storage.client.network.tcp.connect.duration"}, []string{configured}); err != nil {
+			t.Errorf("newGRPCStorageClient(WithResolvers): %v", err)
+		}
+	})
+
+	t.Run("caller_dialer_wins_with_interconnect", func(t *testing.T) {
+		clearInterconnectMetricsTestEnv(t)
+		t.Setenv("GCE_METADATA_HOST", metadataAddr)
+
+		manualC2P := manual.NewBuilderWithScheme(directPathScheme)
+		manualC2P.InitialState(resolver.State{Addresses: []resolver.Address{{Addr: addr}}})
+		setDefaultC2PResolverBuilderForTest(t, func() resolver.Builder { return manualC2P })
+
+		var callerDialed atomic.Bool
+		callerDialer := func(ctx context.Context, _ string) (net.Conn, error) {
+			callerDialed.Store(true)
+			var d net.Dialer
+			return d.DialContext(ctx, "tcp", addr)
+		}
+
+		clientTLS := tlsCfg.Clone()
+		clientTLS.ServerName = direct
+		bundle := &testTLSBundle{tc: credentials.NewTLS(clientTLS)}
+		mp, mr := newTestManualMeterProvider(t)
+
+		c, err := newGRPCStorageClient(t.Context(), withClientOptions(
+			option.WithTokenSource(oauth2.StaticTokenSource(&oauth2.Token{AccessToken: "test-token"})),
+			experimental.WithDirectPathXdsOverInterconnect(),
+			experimental.WithOtelDebugMetrics(),
+			experimental.WithMeterProvider(mp),
+			option.WithGRPCDialOption(grpc.WithContextDialer(callerDialer)),
+			option.WithGRPCDialOption(grpc.WithCredentialsBundle(bundle)),
+		))
+		if err != nil {
+			t.Fatalf("newGRPCStorageClient() failed: %v", err)
+		}
+		defer c.Close()
+
+		callCtx, cancel := context.WithTimeout(t.Context(), 2*time.Second)
+		defer cancel()
+		_, _ = c.GetBucket(callCtx, "test-bucket", nil)
+
+		if !callerDialed.Load() {
+			t.Errorf("newGRPCStorageClient(WithContextDialer): caller dialer invoked = false, want true")
+		}
+		got := collectMetrics(t, mr)
+		if _, ok := got["gcp.storage.client.network.tcp.connect.duration"]; ok {
+			t.Errorf("newGRPCStorageClient(WithContextDialer): recorded tcp.connect.duration = true, want false")
+		}
+	})
+
+	t.Run("caller_authority_preserved", func(t *testing.T) {
+		clearInterconnectMetricsTestEnv(t)
+		t.Setenv("GCE_METADATA_HOST", metadataAddr)
+
+		const customAuthority = "custom.authority.example"
+		manualC2P := manual.NewBuilderWithScheme(directPathScheme)
+		manualC2P.InitialState(resolver.State{Addresses: []resolver.Address{{Addr: addr}}})
+		var seenAuthority atomic.Pointer[string]
+		manualC2P.BuildCallback = func(_ resolver.Target, _ resolver.ClientConn, opts resolver.BuildOptions) {
+			a := opts.Authority
+			seenAuthority.Store(&a)
+		}
+		setDefaultC2PResolverBuilderForTest(t, func() resolver.Builder { return manualC2P })
+
+		bundle := &testTLSBundle{tc: credentials.NewTLS(tlsCfg.Clone())}
+		mp, mr := newTestManualMeterProvider(t)
+
+		c, err := newGRPCStorageClient(t.Context(), withClientOptions(
+			option.WithTokenSource(oauth2.StaticTokenSource(&oauth2.Token{AccessToken: "test-token"})),
+			experimental.WithDirectPathXdsOverInterconnect(),
+			experimental.WithOtelDebugMetrics(),
+			experimental.WithMeterProvider(mp),
+			option.WithGRPCDialOption(grpc.WithAuthority(customAuthority)),
+			option.WithGRPCDialOption(grpc.WithCredentialsBundle(bundle)),
+		))
+		if err != nil {
+			t.Fatalf("newGRPCStorageClient() failed: %v", err)
+		}
+		defer c.Close()
+
+		callCtx, cancel := context.WithTimeout(t.Context(), 2*time.Second)
+		defer cancel()
+		_, _ = c.GetBucket(callCtx, "test-bucket", nil)
+
+		if p := seenAuthority.Load(); p == nil || *p != customAuthority {
+			t.Errorf("newGRPCStorageClient(WithAuthority(%q)): resolver BuildOptions.Authority = %s, want %q", customAuthority, formatStringPtr(p), customAuthority)
+		}
+		if err := validateNetworkMetricServerAddresses(collectMetrics(t, mr), []string{"gcp.storage.client.network.tcp.connect.duration"}, []string{direct}); err != nil {
+			t.Errorf("newGRPCStorageClient(WithAuthority(%q)): %v", customAuthority, err)
+		}
+	})
 }

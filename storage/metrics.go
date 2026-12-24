@@ -58,6 +58,7 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/peer"
+	"google.golang.org/grpc/resolver"
 	"google.golang.org/grpc/stats"
 	"google.golang.org/grpc/status"
 )
@@ -2734,23 +2735,64 @@ func resolveGRPCTCPUserTimeout(kp *experimental.GRPCKeepaliveConfig, path string
 	return 0
 }
 
-// grpcNetworkMetricsDialOptions returns dial options that instrument DNS, TCP,
-// TLS handshake, and socket-level network.io metrics.
-func grpcNetworkMetricsDialOptions(host string, metrics *clientMetrics, kp *experimental.GRPCKeepaliveConfig) []option.ClientOption {
-	dialOpts := grpcNetworkMetricsRawDialOptions(host, metrics, kp)
+// interconnectMetricsResolver wraps grpc-go's google-c2p resolver builder on
+// a single channel to capture the logical Interconnect host selected by
+// auth/grpctransport before the first TCP dial. It forwards all arguments and
+// results unchanged without modifying target resolution.
+type interconnectMetricsResolver struct {
+	resolver.Builder
+	observed atomic.Pointer[string]
+}
+
+func (r *interconnectMetricsResolver) Build(target resolver.Target, cc resolver.ClientConn, opts resolver.BuildOptions) (resolver.Resolver, error) {
+	// Mirror grpc-go's empty-authority rule and auth's force-xds marker so
+	// plain google-c2p DirectPath targets keep their configured host.
+	if target.URL.Host == "" && target.URL.Query().Has(forceXDSQueryKey) {
+		if host := stripPort(target.Endpoint()); host != "" {
+			// Publish once before delegating so the first TCP dial observes the host.
+			r.observed.CompareAndSwap(nil, &host)
+		}
+	}
+	return r.Builder.Build(target, cc, opts)
+}
+
+// grpcNetworkMetricsDialOptions returns early dial options (to prepend before
+// caller options) and an optional late resolver option (to append after caller
+// options) that instrument DNS, TCP, TLS handshake, and socket-level
+// network.io metrics.
+func grpcNetworkMetricsDialOptions(host string, metrics *clientMetrics, kp *experimental.GRPCKeepaliveConfig, c2pBuilder resolver.Builder) ([]option.ClientOption, option.ClientOption) {
+	var observer *interconnectMetricsResolver
+	var targetHost *atomic.Pointer[string]
+	if c2pBuilder != nil {
+		observer = &interconnectMetricsResolver{Builder: c2pBuilder}
+		targetHost = &observer.observed
+	}
+	dialOpts, hasDialer := grpcNetworkMetricsRawDialOptionsWithTarget(host, metrics, kp, targetHost)
 	if len(dialOpts) == 0 {
-		return nil
+		return nil, nil
 	}
-	opts := make([]option.ClientOption, 0, len(dialOpts))
+	early := make([]option.ClientOption, 0, len(dialOpts))
 	for _, do := range dialOpts {
-		opts = append(opts, option.WithGRPCDialOption(do))
+		early = append(early, option.WithGRPCDialOption(do))
 	}
-	return opts
+	var late option.ClientOption
+	if observer != nil && hasDialer {
+		late = option.WithGRPCDialOption(grpc.WithResolvers(observer))
+	}
+	return early, late
 }
 
 func grpcNetworkMetricsRawDialOptions(host string, metrics *clientMetrics, kp *experimental.GRPCKeepaliveConfig) []grpc.DialOption {
+	dialOpts, _ := grpcNetworkMetricsRawDialOptionsWithTarget(host, metrics, kp, nil)
+	return dialOpts
+}
+
+// grpcNetworkMetricsRawDialOptionsWithTarget builds the raw gRPC network
+// metrics dial options and reports whether a custom dialer was installed
+// (false when metrics are disabled or an HTTP proxy applies to host).
+func grpcNetworkMetricsRawDialOptionsWithTarget(host string, metrics *clientMetrics, kp *experimental.GRPCKeepaliveConfig, targetHost *atomic.Pointer[string]) ([]grpc.DialOption, bool) {
 	if metrics == nil || (metrics.dnsLookupDuration == nil && metrics.tcpConnectDuration == nil && metrics.tlsHandshakeDuration == nil && metrics.networkIO == nil) {
-		return nil
+		return nil, false
 	}
 	cleanHost := stripPort(host)
 	var dialTimes sync.Map
@@ -2789,18 +2831,24 @@ func grpcNetworkMetricsRawDialOptions(host string, metrics *clientMetrics, kp *e
 		conn, err := d.DialContext(ctx, "tcp", addr)
 		if err == nil {
 			path := networkPathOfAddr(conn.RemoteAddr())
+			socketHost := cleanHost
+			if targetHost != nil {
+				if observed := targetHost.Load(); observed != nil {
+					socketHost = *observed
+				}
+			}
 			if metrics.tcpConnectDuration != nil {
 				tcpDuration := time.Since(tcpStart).Seconds()
 				metrics.tcpConnectDuration.Record(ctx, tcpDuration, metric.WithAttributes(
 					attribute.String("rpc.system.name", "grpc"),
-					attribute.String("server.address", cleanHost),
+					attribute.String("server.address", socketHost),
 					attribute.String(networkPathAttr, path),
 				))
 			}
 			var onClose func()
 			if metrics.tlsHandshakeDuration != nil {
 				connKey := dialConnKey(conn.LocalAddr(), conn.RemoteAddr())
-				dialTimes.Store(connKey, dialInfo{doneTime: time.Now(), host: cleanHost, networkPath: path})
+				dialTimes.Store(connKey, dialInfo{doneTime: time.Now(), host: socketHost, networkPath: path})
 				onClose = func() {
 					dialTimes.Delete(connKey)
 				}
@@ -2809,7 +2857,7 @@ func grpcNetworkMetricsRawDialOptions(host string, metrics *clientMetrics, kp *e
 				if timeout := resolveGRPCTCPUserTimeout(kp, path); timeout > 0 {
 					_ = setTCPUserTimeout(conn, timeout)
 				}
-				conn = newCountingConn(conn, metrics.networkIO, cleanHost, path, onClose)
+				conn = newCountingConn(conn, metrics.networkIO, socketHost, path, onClose)
 			}
 		}
 
@@ -2824,13 +2872,13 @@ func grpcNetworkMetricsRawDialOptions(host string, metrics *clientMetrics, kp *e
 	// Installing a custom grpc.WithContextDialer disables gRPC's built-in HTTP
 	// proxy handling, so omit it when a proxy is configured for the target host.
 	if hasProxyForTarget(host) {
-		return []grpc.DialOption{grpc.WithStatsHandler(sh)}
+		return []grpc.DialOption{grpc.WithStatsHandler(sh)}, false
 	}
 
 	return []grpc.DialOption{
 		grpc.WithContextDialer(dialer),
 		grpc.WithStatsHandler(sh),
-	}
+	}, true
 }
 
 func hasProxyForTarget(target string) bool {
