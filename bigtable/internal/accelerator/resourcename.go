@@ -15,6 +15,7 @@
 package accelerator
 
 import (
+	"fmt"
 	"strings"
 
 	"google.golang.org/grpc/codes"
@@ -23,21 +24,48 @@ import (
 
 // Resource-name parsing for the channel's dispatch path.
 //
-// A Channel serves one GCP project (and optionally a pinned instance). The
-// session layer re-derives the full resource name from a (project, instance)
-// scope given only a leaf ID, so it never sees — and cannot check — the
-// project/instance a caller named. If the channel simply stripped a full V2
-// name down to its leaf, a request naming a different project (or a different
-// instance when pinned) would be silently rebound onto this daemon's scope (a
-// cross-tenant confused-deputy). These parsers therefore validate the project
-// (and optional instance) segments against the channel's scope and reject a
-// mismatch, returning the instance ID and leaf ID(s) only for an in-scope name.
+// A Channel serves one pinned GCP project (and optionally a pinned instance),
+// or any project when none is pinned. The session layer re-derives the full
+// resource name from a (project, instance) scope given only a leaf ID, so it
+// never sees — and cannot check — the project/instance a caller named. If the
+// channel simply stripped a full V2 name down to its leaf, a request naming a
+// different project (or a different instance when pinned) would be silently
+// rebound onto this daemon's scope (a cross-tenant confused-deputy). These
+// parsers therefore validate the pinned segments against the channel's scope
+// and reject a mismatch, returning the instance ID and leaf ID(s) only for an
+// in-scope name.
+//
+// With no pinned project nothing is rebound: callers take the project from
+// the name itself (splitResourceName) and dial a client for exactly that
+// project, so each request is served from the project it named.
+//
+// That mode is only safe because the daemon is paired 1:1 with the client that
+// spawned it: the socket is owner-only, every RPC carries the per-spawn token,
+// and both sides use the same credentials. The caller can therefore only reach
+// projects its own identity is already granted in IAM. A daemon shared between
+// clients, or one running with broader credentials than its caller, would let
+// a caller reach every project the daemon's identity can; pin --project (or
+// add an allowlist) before using it that way.
+
+// validateScope rejects a pinned instance without a pinned project. Instance
+// IDs are only unique within a project, so that scope would match the same
+// instance ID in every project.
+func validateScope(project, instance string) error {
+	if project == "" && instance != "" {
+		return fmt.Errorf("accelerator: instance %q requires a project", instance)
+	}
+	return nil
+}
 
 // scopePrefixFor builds the "projects/<project>/instances/<instance>/" prefix
 // when instance is non-empty, or "projects/<project>/instances/" when the
-// daemon is project-scoped. Precomputed once at construction and stored on
+// daemon is project-scoped. It returns "" when project is empty, meaning any
+// project is in scope. Precomputed once at construction and stored on
 // Channel.scopePrefix.
 func scopePrefixFor(project, instance string) string {
+	if project == "" {
+		return ""
+	}
 	if instance == "" {
 		return "projects/" + project + "/instances/"
 	}
@@ -49,7 +77,15 @@ func scopePrefixFor(project, instance string) string {
 // the remainder after "projects/<project>/instances/<instance>/". A name
 // targeting any other project (or another instance when pinned) is rejected
 // with InvalidArgument using errFmt (which must accept name and scope strings).
+// An empty scopePrefix accepts any well-formed project and instance.
 func stripResourceScope(scopePrefix, pinnedInstance, errFmt, name string) (instanceID, rest string, err error) {
+	if scopePrefix == "" {
+		_, instanceID, rest, ok := splitResourceName(name)
+		if !ok {
+			return "", "", malformedResource(name)
+		}
+		return instanceID, rest, nil
+	}
 	if pinnedInstance != "" {
 		rest, ok := strings.CutPrefix(name, scopePrefix)
 		if !ok {
@@ -69,23 +105,24 @@ func stripResourceScope(scopePrefix, pinnedInstance, errFmt, name string) (insta
 	return instanceID, rest, nil
 }
 
-// extractInstanceFromResourceName extracts the <instance> segment from a V2
-// resource name ("projects/<project>/instances/<instance>/..."), or returns ""
-// if name does not contain a non-empty instance segment.
-func extractInstanceFromResourceName(name string) string {
+// splitResourceName splits a V2 resource name
+// ("projects/<project>/instances/<instance>/<rest>") into its project,
+// instance, and remainder. ok is false, and the other results empty, unless
+// both segments are single and non-empty.
+func splitResourceName(name string) (project, instanceID, rest string, ok bool) {
 	afterProjects, ok := strings.CutPrefix(name, "projects/")
 	if !ok {
-		return ""
+		return "", "", "", false
 	}
-	proj, afterProj, ok := strings.Cut(afterProjects, "/instances/")
-	if !ok || proj == "" {
-		return ""
+	project, afterProject, ok := strings.Cut(afterProjects, "/instances/")
+	if !ok || project == "" || strings.Contains(project, "/") {
+		return "", "", "", false
 	}
-	instanceID, _, ok := strings.Cut(afterProj, "/")
-	if !ok {
-		return ""
+	instanceID, rest, ok = strings.Cut(afterProject, "/")
+	if !ok || instanceID == "" {
+		return "", "", "", false
 	}
-	return instanceID
+	return project, instanceID, rest, true
 }
 
 // stripScope verifies name begins with this daemon's precomputed project
