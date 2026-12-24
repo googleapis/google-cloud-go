@@ -107,6 +107,7 @@ func defaultGRPCOptions() []option.ClientOption {
 			option.WithEndpoint(host),
 			option.WithGRPCDialOption(grpc.WithInsecure()),
 			option.WithoutAuthentication(),
+			internaloption.SkipDialSettingsValidation(),
 			WithDisabledClientMetrics(),
 		)
 	} else {
@@ -168,6 +169,11 @@ func enableClientMetrics(ctx context.Context, project string, config storageConf
 func newGRPCStorageClient(ctx context.Context, opts ...storageOption) (client *grpcStorageClient, err error) {
 	s := initSettings(opts...)
 	s.clientOption = append(defaultGRPCOptions(), s.clientOption...)
+	if os.Getenv("STORAGE_EMULATOR_HOST_GRPC") != "" {
+		// Clear caller API keys so grpctransport does not attach grpcKeyProvider
+		// ahead of DisableAuthentication on emulator dials.
+		s.clientOption = append(s.clientOption, option.WithAPIKey(""))
+	}
 	// Disable all gax-level retries in favor of retry logic in the veneer client.
 	s.gax = append(s.gax, gax.WithRetry(nil))
 

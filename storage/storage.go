@@ -125,6 +125,9 @@ type Client struct {
 	universeDomain string
 	// customHTTPClient reports whether the caller supplied option.WithHTTPClient.
 	customHTTPClient bool
+	// hcUnauthenticated reports whether hc was created without authentication for
+	// an emulator host.
+	hcUnauthenticated bool
 	// May be nil.
 	creds *auth.Credentials
 	retry *retryConfig
@@ -168,6 +171,7 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 	}
 	universeDomain := ur.ResolvedUniverseDomain()
 	customHTTPClient := ur.ResolvedHTTPClientIsCustom()
+	hcUnauthenticated := false
 
 	// In general, it is recommended to use raw.NewService instead of htransport.NewClient
 	// since raw.NewService configures the correct default endpoints when initializing the
@@ -198,6 +202,9 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 			}
 		}
 	} else {
+		creds = resolveEmulatorSigningCreds(ctx, ur, opts)
+		hcUnauthenticated = !customHTTPClient
+
 		var hostURL *url.URL
 
 		if strings.Contains(host, "://") {
@@ -260,15 +267,16 @@ func NewClient(ctx context.Context, opts ...option.ClientOption) (*Client, error
 	}
 
 	c := &Client{
-		hc:               hc,
-		raw:              rawService,
-		scheme:           u.Scheme,
-		xmlHost:          u.Host,
-		universeDomain:   universeDomain,
-		customHTTPClient: customHTTPClient,
-		creds:            creds,
-		tc:               tcWrapped,
-		rpcSystem:        rpcSystemHTTP,
+		hc:                hc,
+		raw:               rawService,
+		scheme:            u.Scheme,
+		xmlHost:           u.Host,
+		universeDomain:    universeDomain,
+		customHTTPClient:  customHTTPClient,
+		hcUnauthenticated: hcUnauthenticated,
+		creds:             creds,
+		tc:                tcWrapped,
+		rpcSystem:         rpcSystemHTTP,
 	}
 	if isACOEnabled() {
 		c.bucketMetadataCache = newBucketMetadataCache(defaultBucketMetadataCacheLimit, c.tc)
@@ -293,6 +301,9 @@ func NewGRPCClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 	if err != nil {
 		return nil, fmt.Errorf("storage: %w", err)
 	}
+	if os.Getenv("STORAGE_EMULATOR_HOST_GRPC") != "" && ur.ResolvedHTTPClientIsCustom() {
+		return nil, errors.New("storage: options.WithHTTPClient is incompatible with gRPC")
+	}
 	universeDomain := ur.ResolvedUniverseDomain()
 
 	tc, err := newGRPCStorageClient(ctx, withClientOptions(opts...))
@@ -307,9 +318,13 @@ func NewGRPCClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 			isHTTP:        false,
 		}
 	}
+	creds := tc.creds
+	if creds == nil && os.Getenv("STORAGE_EMULATOR_HOST_GRPC") != "" {
+		creds = resolveEmulatorSigningCreds(ctx, ur, opts)
+	}
 	c := &Client{
 		tc:                    tcWrapped,
-		creds:                 tc.creds,
+		creds:                 creds,
 		universeDomain:        universeDomain,
 		grpcAppendableUploads: tc.config.grpcAppendableUploads,
 		rpcSystem:             rpcSystemGRPC,
@@ -318,6 +333,57 @@ func NewGRPCClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 		c.bucketMetadataCache = newBucketMetadataCache(defaultBucketMetadataCacheLimit, c.tc)
 	}
 	return c, nil
+}
+
+// resolveEmulatorSigningCreds extracts explicitly configured credentials
+// (client options or GOOGLE_APPLICATION_CREDENTIALS) for local signing
+// operations (SignedURL and GenerateSignedPostPolicyV4) when an emulator host
+// is configured. Ambient gcloud ADC files and GCE metadata are skipped so
+// emulator clients remain offline and hermetic, and emulator network requests
+// remain unauthenticated.
+func resolveEmulatorSigningCreds(ctx context.Context, ur *internaloption.UnsafeResolver, opts []option.ClientOption) *auth.Credentials {
+	if ur.ResolvedWithoutAuthentication() || ur.ResolvedWithAPIKeyIsCustom() || ur.ResolvedGRPCConnIsCustom() {
+		return nil
+	}
+	baseOpts := []option.ClientOption{
+		internaloption.WithDefaultScopes(ScopeFullControl, "https://www.googleapis.com/auth/cloud-platform"),
+	}
+	var (
+		c   *auth.Credentials
+		err error
+	)
+	if os.Getenv("GOOGLE_APPLICATION_CREDENTIALS") != "" {
+		c, err = internaloption.AuthCreds(ctx, append(baseOpts, opts...))
+	} else {
+		// Prepend an impossible credentials path so credentials.DetectDefault
+		// short-circuits instead of falling back to gcloud ADC or GCE metadata
+		// when no explicit credential option is supplied. Replace any empty
+		// WithCredentialsFile("") option with the sentinel so it cannot clear
+		// the sentinel and re-enable ambient fallback. Legacy WithCredentialsJSON
+		// triggers the mutually-exclusive file+JSON validation error and is
+		// resolved directly without the sentinel.
+		sentinelOpt := option.WithCredentialsFile("\x00")
+		emptyCredFileOpt := option.WithCredentialsFile("")
+		sentinelOpts := make([]option.ClientOption, 0, len(baseOpts)+len(opts)+1)
+		sentinelOpts = append(sentinelOpts, sentinelOpt)
+		sentinelOpts = append(sentinelOpts, baseOpts...)
+		for _, opt := range opts {
+			if opt == emptyCredFileOpt {
+				sentinelOpts = append(sentinelOpts, sentinelOpt)
+				continue
+			}
+			sentinelOpts = append(sentinelOpts, opt)
+		}
+		c, err = internaloption.AuthCreds(ctx, sentinelOpts)
+		if err != nil && strings.Contains(err.Error(), "both credentials file and JSON were provided") {
+			c, err = internaloption.AuthCreds(ctx, append(baseOpts, opts...))
+		}
+	}
+	if err != nil || c == nil {
+		return nil
+	}
+	clone := *c
+	return &clone
 }
 
 // CheckDirectConnectivitySupported checks if gRPC direct connectivity
