@@ -446,11 +446,53 @@ func ShouldRetry(err error) bool {
 }
 
 // isWrappedGRPCAuthError reports whether a gRPC Unavailable status description
-// embeds a non-retryable Unauthenticated or PermissionDenied gRPC status
-// serialized as text by the xDS resolver / pickfirst balancer path.
+// wraps a permanent Unauthenticated or PermissionDenied error from an xDS
+// stream serialized as text by the xDS resolver and pickfirst balancer.
+//
+// Transient per-RPC credential errors (such as metadata server 5xx/429 or
+// network timeouts) are also converted to codes.Unauthenticated by grpc-go's
+// HTTP/2 transport, so per-RPC credential failures only stop retries when the
+// underlying credential error indicates a non-retryable auth failure.
 func isWrappedGRPCAuthError(msg string) bool {
-	return strings.Contains(msg, "rpc error: code = Unauthenticated desc =") ||
-		strings.Contains(msg, "rpc error: code = PermissionDenied desc =")
+	if !strings.Contains(msg, "xds: error received from xDS stream:") {
+		return false
+	}
+	if strings.Contains(msg, "rpc error: code = PermissionDenied desc =") {
+		return true
+	}
+	_, after, ok := strings.Cut(msg, "rpc error: code = Unauthenticated desc =")
+	if !ok {
+		return false
+	}
+	_, credErr, isPerRPCCredErr := strings.Cut(after, "transport: per-RPC creds failed due to error:")
+	if !isPerRPCCredErr {
+		return true
+	}
+	return isPermanentCredError(credErr)
+}
+
+func isPermanentCredError(msg string) bool {
+	for _, marker := range []string{
+		"compute: Received 400 ",
+		"compute: Received 401 ",
+		"compute: Received 403 ",
+		"cannot fetch token: 400",
+		"cannot fetch token: 401",
+		"cannot fetch token: 403",
+		"status code 400:",
+		"status code 401:",
+		"status code 403:",
+		`"invalid_grant"`,
+		`"unauthorized_client"`,
+		`"access_denied"`,
+		`"invalid_client"`,
+		"does not match the universe domain found in the credentials",
+	} {
+		if strings.Contains(msg, marker) {
+			return true
+		}
+	}
+	return false
 }
 
 func isError(err error, httpErrorCode int, grpcErrorCode codes.Code) bool {
