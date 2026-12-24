@@ -35,6 +35,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 	"unicode/utf8"
 
@@ -126,8 +127,9 @@ type Client struct {
 	// customHTTPClient reports whether the caller supplied option.WithHTTPClient.
 	customHTTPClient bool
 	// May be nil.
-	creds *auth.Credentials
-	retry *retryConfig
+	creds          *auth.Credentials
+	signBytesCache *signBytesClientCache
+	retry          *retryConfig
 
 	// tc is the transport-agnostic client implemented with either gRPC or HTTP.
 	tc storageClient
@@ -310,6 +312,7 @@ func NewGRPCClient(ctx context.Context, opts ...option.ClientOption) (*Client, e
 	c := &Client{
 		tc:                    tcWrapped,
 		creds:                 tc.creds,
+		signBytesCache:        &signBytesClientCache{},
 		universeDomain:        universeDomain,
 		grpcAppendableUploads: tc.config.grpcAppendableUploads,
 		rpcSystem:             rpcSystemGRPC,
@@ -381,6 +384,10 @@ func CheckDirectConnectivitySupported(ctx context.Context, bucket string, opts .
 // Close need not be called at program exit.
 func (c *Client) Close() error {
 	// Set fields to nil so that subsequent uses will panic.
+	if c.signBytesCache != nil {
+		c.signBytesCache.close()
+		c.signBytesCache = nil
+	}
 	c.hc = nil
 	c.raw = nil
 	c.creds = nil
@@ -389,6 +396,82 @@ func (c *Client) Close() error {
 		return c.tc.Close()
 	}
 	return nil
+}
+
+// newSignBytesHTTPClient creates the HTTP client used by iamcredentials on gRPC
+// clients; overridable in tests.
+var newSignBytesHTTPClient = htransport.NewClient
+
+// signBytesHTTPClient returns an HTTP client for iamcredentials SignBlob calls.
+// HTTP clients reuse c.hc directly; gRPC clients lazily create and cache an
+// authenticated HTTP client.
+func (c *Client) signBytesHTTPClient(ctx context.Context, universeDomain string) (*http.Client, error) {
+	if c.hc != nil {
+		return c.hc, nil
+	}
+	cache := c.signBytesCache
+	if cache != nil {
+		cache.mu.Lock()
+		hc := cache.hc
+		ok := !cache.closed && hc != nil
+		cache.mu.Unlock()
+		if ok {
+			return hc, nil
+		}
+	}
+	opts := []option.ClientOption{
+		internaloption.WithDefaultScopes("https://www.googleapis.com/auth/cloud-platform"),
+		internaloption.WithDefaultEndpointTemplate("https://iamcredentials.UNIVERSE_DOMAIN/"),
+		internaloption.WithDefaultMTLSEndpoint("https://iamcredentials.mtls.googleapis.com/"),
+		option.WithUniverseDomain(universeDomain),
+		internaloption.EnableNewAuthLibrary(),
+	}
+	if c.creds != nil {
+		credsCopy := *c.creds
+		opts = append(opts, option.WithAuthCredentials(&credsCopy))
+	}
+	hc, _, err := newSignBytesHTTPClient(ctx, opts...)
+	if err != nil {
+		return nil, err
+	}
+	if cache == nil {
+		return hc, nil
+	}
+	cache.mu.Lock()
+	if cache.closed {
+		cache.mu.Unlock()
+		hc.CloseIdleConnections()
+		return hc, nil
+	}
+	if cache.hc != nil {
+		existing := cache.hc
+		cache.mu.Unlock()
+		hc.CloseIdleConnections()
+		return existing, nil
+	}
+	cache.hc = hc
+	cache.mu.Unlock()
+	return hc, nil
+}
+
+// signBytesClientCache lazily caches an authenticated HTTP client for
+// iamcredentials SignBlob calls on gRPC clients.
+type signBytesClientCache struct {
+	// mu guards hc and closed.
+	mu     sync.Mutex
+	hc     *http.Client
+	closed bool
+}
+
+func (sc *signBytesClientCache) close() {
+	sc.mu.Lock()
+	sc.closed = true
+	hc := sc.hc
+	sc.hc = nil
+	sc.mu.Unlock()
+	if hc != nil {
+		hc.CloseIdleConnections()
+	}
 }
 
 // SigningScheme determines the API version to use when signing URLs.
