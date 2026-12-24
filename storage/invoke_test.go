@@ -496,6 +496,96 @@ func TestShouldRetry(t *testing.T) {
 			inputErr:    errReadStallTimeout,
 			shouldRetry: true,
 		},
+		{
+			desc:        "unavailable_wrapping_xds_unauthenticated_workload_identity_403_with_node_id",
+			inputErr:    status.Error(codes.Unavailable, "name resolver error: listener resource error: [xDS node id: C2P-12345]: xds: error received from xDS stream: rpc error: code = Unauthenticated desc = transport: per-RPC creds failed due to error: compute: Received 403 `Unable to generate access token; IAM returned 403 Forbidden: Permission 'iam.serviceAccounts.getAccessToken' denied`"),
+			shouldRetry: false,
+		},
+		{
+			desc:        "unavailable_wrapping_xds_unauthenticated_compute_401",
+			inputErr:    status.Error(codes.Unavailable, "name resolver error: xds: error received from xDS stream: rpc error: code = Unauthenticated desc = transport: per-RPC creds failed due to error: compute: Received 401 `Unauthorized`"),
+			shouldRetry: false,
+		},
+		{
+			desc:        "unavailable_wrapping_xds_unauthenticated_cannot_fetch_token_400",
+			inputErr:    status.Error(codes.Unavailable, "name resolver error: xds: error received from xDS stream: rpc error: code = Unauthenticated desc = transport: per-RPC creds failed due to error: auth: cannot fetch token: 400\nResponse: bad request"),
+			shouldRetry: false,
+		},
+		{
+			desc:        "unavailable_wrapping_xds_unauthenticated_oauth2_invalid_grant",
+			inputErr:    status.Error(codes.Unavailable, `name resolver error: xds: error received from xDS stream: rpc error: code = Unauthenticated desc = transport: per-RPC creds failed due to error: auth: "invalid_grant" "Token has been expired or revoked."`),
+			shouldRetry: false,
+		},
+		{
+			desc:        "unavailable_wrapping_xds_unauthenticated_oauth2_invalid_scope",
+			inputErr:    status.Error(codes.Unavailable, `name resolver error: xds: error received from xDS stream: rpc error: code = Unauthenticated desc = transport: per-RPC creds failed due to error: oauth2: "invalid_scope" "Empty or missing scope not allowed."`),
+			shouldRetry: false,
+		},
+		{
+			desc:        "unavailable_wrapping_xds_unauthenticated_universe_domain_mismatch",
+			inputErr:    status.Error(codes.Unavailable, `name resolver error: xds: error received from xDS stream: rpc error: code = Unauthenticated desc = transport: per-RPC creds failed due to error: the configured universe domain ("example.com") does not match the universe domain found in the credentials ("googleapis.com")`),
+			shouldRetry: false,
+		},
+		{
+			desc:        "unavailable_wrapping_xds_unauthenticated_sts_403",
+			inputErr:    status.Error(codes.Unavailable, "name resolver error: xds: error received from xDS stream: rpc error: code = Unauthenticated desc = transport: per-RPC creds failed due to error: credentials: status code 403: forbidden"),
+			shouldRetry: false,
+		},
+		{
+			desc:        "unavailable_wrapping_xds_unauthenticated_server_rejected",
+			inputErr:    status.Error(codes.Unavailable, "name resolver error: xds: error received from xDS stream: rpc error: code = Unauthenticated desc = invalid token"),
+			shouldRetry: false,
+		},
+		{
+			desc:        "unavailable_wrapping_xds_permission_denied",
+			inputErr:    status.Error(codes.Unavailable, "name resolver error: xds: error received from xDS stream: rpc error: code = PermissionDenied desc = caller does not have permission"),
+			shouldRetry: false,
+		},
+		{
+			desc:        "wrapped_unavailable_with_xds_unauthenticated_403",
+			inputErr:    fmt.Errorf("wrapped: %w", status.Error(codes.Unavailable, "name resolver error: xds: error received from xDS stream: rpc error: code = Unauthenticated desc = transport: per-RPC creds failed due to error: compute: Received 403 `Forbidden`")),
+			shouldRetry: false,
+		},
+		{
+			desc:        "unavailable_wrapping_xds_transient_metadata_503",
+			inputErr:    status.Error(codes.Unavailable, "name resolver error: xds: error received from xDS stream: rpc error: code = Unauthenticated desc = transport: per-RPC creds failed due to error: compute: Received 503 `Service Unavailable`"),
+			shouldRetry: true,
+		},
+		{
+			desc:        "unavailable_wrapping_xds_transient_metadata_not_defined_404",
+			inputErr:    status.Error(codes.Unavailable, `name resolver error: xds: error received from xDS stream: rpc error: code = Unauthenticated desc = transport: per-RPC creds failed due to error: metadata: GCE metadata "instance/service-accounts/default/token" not defined`),
+			shouldRetry: true,
+		},
+		{
+			desc:        "unavailable_wrapping_xds_transient_cannot_fetch_token_503",
+			inputErr:    status.Error(codes.Unavailable, "name resolver error: xds: error received from xDS stream: rpc error: code = Unauthenticated desc = transport: per-RPC creds failed due to error: auth: cannot fetch token: 503\nResponse: service unavailable"),
+			shouldRetry: true,
+		},
+		{
+			desc:        "unavailable_wrapping_xds_transient_token_timeout",
+			inputErr:    status.Error(codes.Unavailable, "name resolver error: xds: error received from xDS stream: rpc error: code = Unauthenticated desc = transport: per-RPC creds failed due to error: context deadline exceeded"),
+			shouldRetry: true,
+		},
+		{
+			desc:        "unavailable_wrapping_xds_transient_sts_503",
+			inputErr:    status.Error(codes.Unavailable, "name resolver error: xds: error received from xDS stream: rpc error: code = Unauthenticated desc = transport: per-RPC creds failed due to error: credentials: status code 503: backend unavailable"),
+			shouldRetry: true,
+		},
+		{
+			desc:        "unavailable_wrapping_xds_transient_quoting_permission_denied",
+			inputErr:    status.Error(codes.Unavailable, "name resolver error: xds: error received from xDS stream: rpc error: code = Unavailable desc = upstream reported: rpc error: code = PermissionDenied desc = quoted"),
+			shouldRetry: true,
+		},
+		{
+			desc:        "unavailable_wrapping_transient_unavailable",
+			inputErr:    status.Error(codes.Unavailable, "name resolver error: xds: error received from xDS stream: rpc error: code = Unavailable desc = connection reset"),
+			shouldRetry: true,
+		},
+		{
+			desc:        "non_xds_unavailable_mentioning_unauthenticated",
+			inputErr:    status.Error(codes.Unavailable, "transient error reading rpc error: code = Unauthenticated desc = object"),
+			shouldRetry: true,
+		},
 	} {
 		t.Run(test.desc, func(s *testing.T) {
 			got := ShouldRetry(test.inputErr)
@@ -504,6 +594,28 @@ func TestShouldRetry(t *testing.T) {
 				s.Errorf("got %v, want %v", got, test.shouldRetry)
 			}
 		})
+	}
+}
+
+func TestRunStopsOnUnavailableWrappingAuthError(t *testing.T) {
+	t.Parallel()
+
+	xdsAuthErr := status.Error(codes.Unavailable, "name resolver error: xds: error received from xDS stream: rpc error: code = Unauthenticated desc = transport: per-RPC creds failed due to error: compute: Received 403 `Forbidden`")
+	attempts := 0
+	retryCfg := defaultRetry.clone()
+	retryCfg.backoff = &gax.Backoff{Initial: time.Millisecond}
+	retryCfg.maxAttempts = intPointer(3)
+
+	err := run(t.Context(), func(ctx context.Context) error {
+		attempts++
+		return xdsAuthErr
+	}, retryCfg, true)
+
+	if !errors.Is(err, xdsAuthErr) {
+		t.Errorf("got err %v, want %v", err, xdsAuthErr)
+	}
+	if attempts != 1 {
+		t.Errorf("got %d attempts, want 1", attempts)
 	}
 }
 
