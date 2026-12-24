@@ -201,7 +201,7 @@ libraries:
     apis:
       - path: google/cloud/auditmanager/v1
   - name: auth
-    version: 0.24.8
+    version: 0.24.9
     keep:
       - README.md
       - internal/version.go
@@ -247,7 +247,7 @@ libraries:
       - path: google/cloud/biglake/hive/v1beta
     copyright_year: "2026"
   - name: bigquery
-    version: 1.87.0
+    version: 1.87.1
     apis:
       - path: google/cloud/bigquery/migration/v2
         go:
@@ -736,7 +736,7 @@ libraries:
     apis:
       - path: google/cloud/financialservices/v1
   - name: firestore
-    version: 1.30.0
+    version: 1.30.1
     apis:
       - path: google/firestore/v1
         go:

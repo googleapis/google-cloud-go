@@ -3,6 +3,13 @@
 
 
 
+## [1.87.1](https://github.com/googleapis/google-cloud-go/compare/bigquery/v1.87.0...bigquery/v1.87.1) (2026-12-24)
+
+
+### Performance Improvements
+
+* **bigquery:** Decode Arrow decimals without formatting strings ([#21155](https://github.com/googleapis/google-cloud-go/issues/21155)) ([7ebe9c6](https://github.com/googleapis/google-cloud-go/commit/7ebe9c67a12e2c0d03d23b2812e2e67e710ff869)), refs [#12865](https://github.com/googleapis/google-cloud-go/issues/12865)
+
 ## [1.87.0](https://github.com/googleapis/google-cloud-go/compare/bigquery/v1.86.5...bigquery/v1.87.0) (2026-12-16)
 
 

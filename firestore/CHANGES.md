@@ -1,5 +1,12 @@
 # Changes
 
+## [1.30.1](https://github.com/googleapis/google-cloud-go/compare/firestore/v1.30.0...firestore/v1.30.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* **firestore:** Improve handling for nil embedded pointers ([#21132](https://github.com/googleapis/google-cloud-go/issues/21132)) ([20555fe](https://github.com/googleapis/google-cloud-go/commit/20555feb78597d30723e8a1f2b7249caa87f8a56))
+
 ## [1.30.0](https://github.com/googleapis/google-cloud-go/compare/firestore/v1.29.2...firestore/v1.30.0) (2026-12-16)
 
 
