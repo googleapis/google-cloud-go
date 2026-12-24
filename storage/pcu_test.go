@@ -33,6 +33,7 @@ import (
 
 	"cloud.google.com/go/storage/internal/apiv2/storagepb"
 	"github.com/google/go-cmp/cmp"
+	"github.com/google/go-cmp/cmp/cmpopts"
 	gax "github.com/googleapis/gax-go/v2"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/metadata"
@@ -1071,6 +1072,18 @@ func TestPCUState_DoCleanup(t *testing.T) {
 			expectDeleteCalls: 2,
 			expectDeleted:     []string{"failed-0", "failed-1"},
 		},
+		{
+			// On upload failure, winning parts, intermediates, and failed part
+			// attempts must all be cleaned up.
+			name:                  "final_compose_failed_cleans_parts_interims_and_failed_parts",
+			firstErr:              errors.New("upload failed"),
+			finalComposeSucceeded: false,
+			partsToCreate:         2,
+			interimsToCreate:      1,
+			failedPartsToCreate:   2,
+			expectDeleteCalls:     5,
+			expectDeleted:         []string{"failed-0", "failed-1", "interim-0", "part-0", "part-1"},
+		},
 	}
 
 	for _, tc := range testCases {
@@ -1348,6 +1361,27 @@ func (s *pcuFakeGRPCServer) BidiWriteObject(stream storagepb.Storage_BidiWriteOb
 	failEarly := s.failPartBeforeFinish
 	s.mu.Unlock()
 
+	recordPartWriteLocked := func(gen int64, failed bool) {
+		var ifGenMatch *int64
+		if spec != nil {
+			ifGenMatch = spec.IfGenerationMatch
+		}
+		s.partWrites = append(s.partWrites, pcuRecordedPartWrite{
+			name:              spec.GetResource().GetName(),
+			kmsKey:            spec.GetResource().GetKmsKey(),
+			csekKeyBytes:      append([]byte(nil), csek.GetEncryptionKeyBytes()...),
+			acl:               spec.GetResource().GetAcl(),
+			predefinedACL:     spec.GetPredefinedAcl(),
+			assignedGen:       gen,
+			ifGenMatch:        ifGenMatch,
+			payloadSize:       totalSize,
+			payloadCRC:        crc,
+			idempotencyTokens: idempotencyTokens,
+			apiClientHeaders:  apiClientHeaders,
+			failed:            failed,
+		})
+	}
+
 	for {
 		req, err := stream.Recv()
 		if errors.Is(err, io.EOF) {
@@ -1366,20 +1400,8 @@ func (s *pcuFakeGRPCServer) BidiWriteObject(stream storagepb.Storage_BidiWriteOb
 		}
 
 		if injectErr != nil && failEarly {
-			var ifGenMatch *int64
-			if spec != nil {
-				ifGenMatch = spec.IfGenerationMatch
-			}
 			s.mu.Lock()
-			s.partWrites = append(s.partWrites, pcuRecordedPartWrite{
-				name:              spec.GetResource().GetName(),
-				ifGenMatch:        ifGenMatch,
-				payloadSize:       totalSize,
-				payloadCRC:        crc,
-				idempotencyTokens: idempotencyTokens,
-				apiClientHeaders:  apiClientHeaders,
-				failed:            true,
-			})
+			recordPartWriteLocked(0, true)
 			s.mu.Unlock()
 			return injectErr
 		}
@@ -1390,38 +1412,13 @@ func (s *pcuFakeGRPCServer) BidiWriteObject(stream storagepb.Storage_BidiWriteOb
 			}
 			s.mu.Lock()
 			if injectErr != nil {
-				s.partWrites = append(s.partWrites, pcuRecordedPartWrite{
-					name:              spec.GetResource().GetName(),
-					kmsKey:            spec.GetResource().GetKmsKey(),
-					csekKeyBytes:      append([]byte(nil), csek.GetEncryptionKeyBytes()...),
-					acl:               spec.GetResource().GetAcl(),
-					predefinedACL:     spec.GetPredefinedAcl(),
-					ifGenMatch:        spec.IfGenerationMatch,
-					payloadSize:       totalSize,
-					payloadCRC:        crc,
-					idempotencyTokens: idempotencyTokens,
-					apiClientHeaders:  apiClientHeaders,
-					failed:            true,
-				})
+				recordPartWriteLocked(0, true)
 				s.mu.Unlock()
 				return injectErr
 			}
 			s.nextGen++
 			gen := s.nextGen
-			rec := pcuRecordedPartWrite{
-				name:              spec.GetResource().GetName(),
-				kmsKey:            spec.GetResource().GetKmsKey(),
-				csekKeyBytes:      append([]byte(nil), csek.GetEncryptionKeyBytes()...),
-				acl:               spec.GetResource().GetAcl(),
-				predefinedACL:     spec.GetPredefinedAcl(),
-				assignedGen:       gen,
-				ifGenMatch:        spec.IfGenerationMatch,
-				payloadSize:       totalSize,
-				payloadCRC:        crc,
-				idempotencyTokens: idempotencyTokens,
-				apiClientHeaders:  apiClientHeaders,
-			}
-			s.partWrites = append(s.partWrites, rec)
+			recordPartWriteLocked(gen, false)
 			s.mu.Unlock()
 
 			return stream.Send(&storagepb.BidiWriteObjectResponse{
@@ -1769,8 +1766,6 @@ func TestPCU_PartUploadRetry(t *testing.T) {
 				nextGen:              3000,
 				partWriteErrs:        append([]error(nil), tc.partWriteErrs...),
 				failPartBeforeFinish: tc.failPartBeforeFinish,
-				wantDeletes:          1,
-				deletesDone:          make(chan struct{}),
 			}
 			client := newBufconnGRPCClient(t, srv)
 
@@ -1784,14 +1779,21 @@ func TestPCU_PartUploadRetry(t *testing.T) {
 			if _, err := w.Write(tc.payload); err != nil {
 				t.Fatalf("Writer.Write() failed: %v", err)
 			}
+
+			cleanupDone := wrapPCUCleanup(w)
+
 			if err := w.Close(); err != nil {
 				t.Fatalf("Writer.Close() failed: %v", err)
 			}
 
 			select {
-			case <-srv.deletesDone:
+			case <-cleanupDone:
 			case <-time.After(10 * time.Second):
 				t.Fatal("timed out waiting for best-effort cleanup delete of failed part attempt")
+			}
+
+			if defaultRetry.maxRetryDuration != 0 || defaultRetry.backoff != nil {
+				t.Errorf("defaultRetry mutated: maxRetryDuration=%v, backoff=%v", defaultRetry.maxRetryDuration, defaultRetry.backoff)
 			}
 
 			srv.mu.Lock()
@@ -1811,8 +1813,10 @@ func TestPCU_PartUploadRetry(t *testing.T) {
 				}
 				seenNames[pw.name] = true
 
-				if pw.ifGenMatch == nil || *pw.ifGenMatch != 0 {
-					t.Errorf("partWrites[%d].ifGenMatch = %v, want 0 (DoesNotExist)", i, pw.ifGenMatch)
+				if pw.ifGenMatch == nil {
+					t.Errorf("partWrites[%d].ifGenMatch = nil, want 0 (DoesNotExist)", i)
+				} else if *pw.ifGenMatch != 0 {
+					t.Errorf("partWrites[%d].ifGenMatch = %d, want 0 (DoesNotExist)", i, *pw.ifGenMatch)
 				}
 				if len(pw.idempotencyTokens) == 0 {
 					t.Errorf("partWrites[%d] missing %s header", i, idempotencyHeaderKey)
@@ -1830,6 +1834,14 @@ func TestPCU_PartUploadRetry(t *testing.T) {
 				}
 				if len(pw.apiClientHeaders) != 1 {
 					t.Errorf("partWrites[%d] %s count = %d (%v), want 1", i, xGoogHeaderKey, len(pw.apiClientHeaders), pw.apiClientHeaders)
+				} else {
+					hdr := pw.apiClientHeaders[0]
+					if got := strings.Count(hdr, "gccl-invocation-id/"); got != 1 {
+						t.Errorf("partWrites[%d] %s gccl-invocation-id count = %d (%q), want 1", i, xGoogHeaderKey, got, hdr)
+					}
+					if got := strings.Count(hdr, "gccl-attempt-count/"); got != 1 {
+						t.Errorf("partWrites[%d] %s gccl-attempt-count count = %d (%q), want 1", i, xGoogHeaderKey, got, hdr)
+					}
 				}
 
 				if pw.failed {
@@ -1878,24 +1890,34 @@ func TestPCU_PartUploadRetry(t *testing.T) {
 	}
 }
 
+func wrapPCUCleanup(w *Writer) <-chan struct{} {
+	cleanupDone := make(chan struct{})
+	origCleanup := w.pcu.doCleanupFn
+	w.pcu.doCleanupFn = func(s *pcuState) {
+		defer close(cleanupDone)
+		origCleanup(s)
+	}
+	return cleanupDone
+}
+
+var cmpRetryConfigOpts = cmp.Options{
+	cmp.AllowUnexported(retryConfig{}, gax.Backoff{}),
+	cmpopts.IgnoreFields(retryConfig{}, "shouldRetry"),
+}
+
 func TestPCU_PartUploadRetryPolicy(t *testing.T) {
 	fastBackoff := gax.Backoff{Initial: time.Millisecond, Max: 5 * time.Millisecond}
 
 	tests := []struct {
-		name                   string
-		clientRetryOpts        []RetryOption
-		objRetryOpts           []RetryOption
-		chunkRetryDeadline     time.Duration
-		partWriteErrs          []error
-		partWriteAlwaysErr     error
-		wantErrCode            codes.Code
-		wantErrSubstr          string
-		wantAttempts           int
-		wantMinAttempts        int
-		wantDeletes            int
-		wantDeletesAllAttempts bool
-		wantObjPolicy          RetryPolicy
-		wantClientPolicy       RetryPolicy
+		name               string
+		clientRetryOpts    []RetryOption
+		objRetryOpts       []RetryOption
+		chunkRetryDeadline time.Duration
+		partWriteErrs      []error
+		partWriteAlwaysErr error
+		wantErrCode        codes.Code
+		wantAttempts       int
+		wantDeletes        int
 	}{
 		{
 			name:          "retry_never_on_object",
@@ -1904,16 +1926,14 @@ func TestPCU_PartUploadRetryPolicy(t *testing.T) {
 			wantErrCode:   codes.Internal,
 			wantAttempts:  1,
 			wantDeletes:   1,
-			wantObjPolicy: RetryNever,
 		},
 		{
-			name:             "retry_never_on_client",
-			clientRetryOpts:  []RetryOption{WithPolicy(RetryNever)},
-			partWriteErrs:    []error{status.Error(codes.Internal, "transient")},
-			wantErrCode:      codes.Internal,
-			wantAttempts:     1,
-			wantDeletes:      1,
-			wantClientPolicy: RetryNever,
+			name:            "retry_never_on_client",
+			clientRetryOpts: []RetryOption{WithPolicy(RetryNever)},
+			partWriteErrs:   []error{status.Error(codes.Internal, "transient")},
+			wantErrCode:     codes.Internal,
+			wantAttempts:    1,
+			wantDeletes:     1,
 		},
 		{
 			name:               "max_attempts_honored_without_mutating_handle_retry",
@@ -1922,32 +1942,26 @@ func TestPCU_PartUploadRetryPolicy(t *testing.T) {
 			wantErrCode:        codes.Internal,
 			wantAttempts:       2,
 			wantDeletes:        2,
-			wantObjPolicy:      RetryIdempotent,
 		},
 		{
-			name: "custom_error_func_receives_unwrapped_error",
+			name: "custom_error_func_receives_unwrapped_error_and_retry_context",
 			objRetryOpts: []RetryOption{
-				WithErrorFunc(func(err error) bool {
+				WithErrorFuncWithContext(func(err error, rc *RetryContext) bool {
 					_, isDirectStatus := err.(interface{ GRPCStatus() *status.Status })
-					return isDirectStatus && status.Code(err) == codes.Aborted
+					return isDirectStatus &&
+						status.Code(err) == codes.Aborted &&
+						rc != nil &&
+						rc.Operation == "WriteObject" &&
+						rc.Bucket == "my-bucket" &&
+						rc.Object == "policy-dest" &&
+						rc.Attempt == 1 &&
+						rc.InvocationID != ""
 				}),
 				WithBackoff(fastBackoff),
 			},
 			partWriteErrs: []error{status.Error(codes.Aborted, "custom retryable")},
 			wantAttempts:  2,
 			wantDeletes:   1,
-			wantObjPolicy: RetryIdempotent,
-		},
-		{
-			name:                   "chunk_retry_deadline_bounds_retries",
-			objRetryOpts:           []RetryOption{WithBackoff(fastBackoff)},
-			chunkRetryDeadline:     200 * time.Millisecond,
-			partWriteAlwaysErr:     status.Error(codes.Internal, "persistent"),
-			wantErrCode:            codes.Internal,
-			wantErrSubstr:          "retry deadline",
-			wantMinAttempts:        2,
-			wantDeletesAllAttempts: true,
-			wantObjPolicy:          RetryIdempotent,
 		},
 		{
 			name:          "max_retry_duration_ignored_in_favor_of_chunk_retry_deadline",
@@ -1955,16 +1969,14 @@ func TestPCU_PartUploadRetryPolicy(t *testing.T) {
 			partWriteErrs: []error{status.Error(codes.Internal, "transient")},
 			wantAttempts:  2,
 			wantDeletes:   1,
-			wantObjPolicy: RetryIdempotent,
 		},
 		{
 			name:               "negative_chunk_retry_deadline_disables_deadline",
-			objRetryOpts:       []RetryOption{WithBackoff(fastBackoff)},
+			objRetryOpts:       []RetryOption{WithMaxRetryDuration(time.Nanosecond), WithBackoff(fastBackoff)},
 			chunkRetryDeadline: -1,
 			partWriteErrs:      []error{status.Error(codes.Internal, "transient")},
 			wantAttempts:       2,
 			wantDeletes:        1,
-			wantObjPolicy:      RetryIdempotent,
 		},
 		{
 			name:          "failed_precondition_not_retried_and_not_deleted",
@@ -1973,7 +1985,14 @@ func TestPCU_PartUploadRetryPolicy(t *testing.T) {
 			wantErrCode:   codes.FailedPrecondition,
 			wantAttempts:  1,
 			wantDeletes:   0,
-			wantObjPolicy: RetryIdempotent,
+		},
+		{
+			name:          "permission_denied_not_retried_and_not_deleted",
+			objRetryOpts:  []RetryOption{WithBackoff(fastBackoff)},
+			partWriteErrs: []error{status.Error(codes.PermissionDenied, "access denied")},
+			wantErrCode:   codes.PermissionDenied,
+			wantAttempts:  1,
+			wantDeletes:   0,
 		},
 	}
 
@@ -1994,6 +2013,9 @@ func TestPCU_PartUploadRetryPolicy(t *testing.T) {
 				obj = obj.Retryer(tc.objRetryOpts...)
 			}
 
+			wantObjRetry := obj.retry.clone()
+			wantClientRetry := client.retry.clone()
+
 			w := obj.NewWriter(t.Context())
 			w.EnableParallelUpload = true
 			w.ParallelUploadConfig = ParallelUploadConfig{PartSize: minPartSize, MaxConcurrency: 1}
@@ -2006,12 +2028,7 @@ func TestPCU_PartUploadRetryPolicy(t *testing.T) {
 			// Every test case either fails or retries a failed part attempt, so
 			// close() always invokes doCleanupFn; wait on it deterministically
 			// before inspecting deleteReqs or tearing down the client.
-			cleanupDone := make(chan struct{})
-			origCleanup := w.pcu.doCleanupFn
-			w.pcu.doCleanupFn = func(s *pcuState) {
-				defer close(cleanupDone)
-				origCleanup(s)
-			}
+			cleanupDone := wrapPCUCleanup(w)
 
 			err := w.Close()
 
@@ -2021,9 +2038,6 @@ func TestPCU_PartUploadRetryPolicy(t *testing.T) {
 				}
 			} else if gotCode := status.Code(err); gotCode != tc.wantErrCode {
 				t.Fatalf("status.Code(Writer.Close()) = %v (err=%v), want %v", gotCode, err, tc.wantErrCode)
-			}
-			if tc.wantErrSubstr != "" && (err == nil || !strings.Contains(err.Error(), tc.wantErrSubstr)) {
-				t.Errorf("Writer.Close() error = %v, want substring %q", err, tc.wantErrSubstr)
 			}
 
 			select {
@@ -2037,25 +2051,173 @@ func TestPCU_PartUploadRetryPolicy(t *testing.T) {
 			gotDeletes := len(srv.deleteReqs)
 			srv.mu.Unlock()
 
-			if tc.wantAttempts > 0 && gotAttempts != tc.wantAttempts {
+			if gotAttempts != tc.wantAttempts {
 				t.Errorf("part upload attempts = %d, want %d", gotAttempts, tc.wantAttempts)
 			}
-			if tc.wantMinAttempts > 0 && gotAttempts < tc.wantMinAttempts {
-				t.Errorf("part upload attempts = %d, want >= %d", gotAttempts, tc.wantMinAttempts)
+			if gotDeletes != tc.wantDeletes {
+				t.Errorf("cleanup deletes = %d, want %d", gotDeletes, tc.wantDeletes)
 			}
-			wantDeletes := tc.wantDeletes
-			if tc.wantDeletesAllAttempts {
-				wantDeletes = gotAttempts
+			if diff := cmp.Diff(wantObjRetry, obj.retry, cmpRetryConfigOpts); diff != "" {
+				t.Errorf("obj.retry mutated (-want +got):\n%s", diff)
 			}
-			if gotDeletes != wantDeletes {
-				t.Errorf("cleanup deletes = %d, want %d", gotDeletes, wantDeletes)
-			}
-			if len(tc.objRetryOpts) > 0 && obj.retry.policy != tc.wantObjPolicy {
-				t.Errorf("obj.retry.policy = %v, want %v", obj.retry.policy, tc.wantObjPolicy)
-			}
-			if len(tc.clientRetryOpts) > 0 && client.retry.policy != tc.wantClientPolicy {
-				t.Errorf("client.retry.policy = %v, want %v", client.retry.policy, tc.wantClientPolicy)
+			if diff := cmp.Diff(wantClientRetry, client.retry, cmpRetryConfigOpts); diff != "" {
+				t.Errorf("client.retry mutated (-want +got):\n%s", diff)
 			}
 		})
+	}
+}
+
+func TestPCU_PartUploadChunkRetryDeadline(t *testing.T) {
+	srv := &pcuFakeGRPCServer{
+		nextGen:            4100,
+		partWriteAlwaysErr: status.Error(codes.Internal, "persistent"),
+	}
+	client := newBufconnGRPCClient(t, srv)
+	obj := client.Bucket("my-bucket").Object("deadline-dest").Retryer(
+		WithBackoff(gax.Backoff{Initial: time.Millisecond, Max: 5 * time.Millisecond}),
+	)
+	wantObjRetry := obj.retry.clone()
+
+	w := obj.NewWriter(t.Context())
+	w.EnableParallelUpload = true
+	w.ParallelUploadConfig = ParallelUploadConfig{PartSize: minPartSize, MaxConcurrency: 1}
+	w.ChunkRetryDeadline = 200 * time.Millisecond
+
+	if _, err := w.Write(bytes.Repeat([]byte("z"), 1024)); err != nil {
+		t.Fatalf("Writer.Write() failed: %v", err)
+	}
+
+	cleanupDone := wrapPCUCleanup(w)
+
+	err := w.Close()
+	if gotCode := status.Code(err); gotCode != codes.Internal {
+		t.Fatalf("status.Code(Writer.Close()) = %v (err=%v), want %v", gotCode, err, codes.Internal)
+	}
+	if err == nil || !strings.Contains(err.Error(), "retry deadline") {
+		t.Errorf("Writer.Close() error = %v, want substring %q", err, "retry deadline")
+	}
+
+	select {
+	case <-cleanupDone:
+	case <-time.After(10 * time.Second):
+		t.Fatal("timed out waiting for background cleanup")
+	}
+
+	srv.mu.Lock()
+	gotAttempts := len(srv.partWrites)
+	gotDeletes := len(srv.deleteReqs)
+	srv.mu.Unlock()
+
+	if gotAttempts < 2 {
+		t.Errorf("part upload attempts = %d, want >= 2", gotAttempts)
+	}
+	if gotDeletes != gotAttempts {
+		t.Errorf("cleanup deletes = %d, want %d", gotDeletes, gotAttempts)
+	}
+	if diff := cmp.Diff(wantObjRetry, obj.retry, cmpRetryConfigOpts); diff != "" {
+		t.Errorf("obj.retry mutated (-want +got):\n%s", diff)
+	}
+}
+
+func TestPCU_PartUploadRetryContextCanceledDuringBackoff(t *testing.T) {
+	srv := &pcuFakeGRPCServer{
+		nextGen:            4200,
+		partWriteAlwaysErr: status.Error(codes.Internal, "transient"),
+	}
+	client := newBufconnGRPCClient(t, srv)
+
+	ctx, cancel := context.WithCancel(t.Context())
+	defer cancel()
+
+	var cancelOnce sync.Once
+	obj := client.Bucket("my-bucket").Object("cancel-backoff-dest").Retryer(
+		WithBackoff(gax.Backoff{Initial: 24 * time.Hour, Max: 24 * time.Hour}),
+		WithErrorFunc(func(err error) bool {
+			// Cancel once run() is sleeping in retry backoff.
+			cancelOnce.Do(func() { time.AfterFunc(20*time.Millisecond, cancel) })
+			return ShouldRetry(err)
+		}),
+	)
+
+	w := obj.NewWriter(ctx)
+	w.EnableParallelUpload = true
+	w.ParallelUploadConfig = ParallelUploadConfig{PartSize: minPartSize, MaxConcurrency: 1}
+	w.ChunkRetryDeadline = -1
+
+	if _, err := w.Write(bytes.Repeat([]byte("z"), 1024)); err != nil {
+		t.Fatalf("Writer.Write() failed: %v", err)
+	}
+
+	cleanupDone := wrapPCUCleanup(w)
+
+	start := time.Now()
+	err := w.Close()
+	if elapsed := time.Since(start); elapsed > 5*time.Second {
+		t.Errorf("Writer.Close() took %v; want prompt return on cancellation", elapsed)
+	}
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("Writer.Close() = %v, want errors.Is(context.Canceled)", err)
+	}
+
+	select {
+	case <-cleanupDone:
+	case <-time.After(10 * time.Second):
+		t.Fatal("timed out waiting for background cleanup")
+	}
+
+	srv.mu.Lock()
+	defer srv.mu.Unlock()
+	if len(srv.partWrites) != 1 {
+		t.Errorf("partWrites count = %d, want 1", len(srv.partWrites))
+	}
+	if len(srv.deleteReqs) != 1 {
+		t.Fatalf("deleteReqs count = %d, want 1", len(srv.deleteReqs))
+	}
+	if len(srv.partWrites) == 1 && srv.deleteReqs[0].GetObject() != srv.partWrites[0].name {
+		t.Errorf("deleteReqs[0].Object = %q, want %q", srv.deleteReqs[0].GetObject(), srv.partWrites[0].name)
+	}
+}
+
+func TestPCUState_UploadPartPreCanceledSkipsCleanup(t *testing.T) {
+	srv := &pcuFakeGRPCServer{nextGen: 4300}
+	client := newBufconnGRPCClient(t, srv)
+
+	pCtx, cancel := context.WithCancel(t.Context())
+	cancel()
+
+	w := client.Bucket("my-bucket").Object("precanceled-dest").NewWriter(pCtx)
+	s := &pcuState{
+		ctx:             pCtx,
+		cancel:          cancel,
+		w:               w,
+		config:          &ParallelUploadConfig{PartSize: minPartSize, MaxConcurrency: 1},
+		partMap:         make(map[int]*ObjectHandle),
+		intermediateMap: make(map[string]*ObjectHandle),
+		deleteFn: func(ctx context.Context, h *ObjectHandle) error {
+			return h.Delete(ctx)
+		},
+	}
+
+	_, _, err := s.uploadPart(uploadTask{
+		partNumber: 1,
+		buffer:     make([]byte, 1024),
+		size:       1024,
+	})
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("uploadPart() = %v, want errors.Is(context.Canceled)", err)
+	}
+
+	s.doCleanup()
+
+	if len(s.failedParts) != 0 {
+		t.Errorf("failedParts count = %d, want 0", len(s.failedParts))
+	}
+	srv.mu.Lock()
+	defer srv.mu.Unlock()
+	if len(srv.partWrites) != 0 {
+		t.Errorf("partWrites count = %d, want 0", len(srv.partWrites))
+	}
+	if len(srv.deleteReqs) != 0 {
+		t.Errorf("deleteReqs count = %d, want 0", len(srv.deleteReqs))
 	}
 }

@@ -129,6 +129,9 @@ type Writer struct {
 	// For gRPC clients, data is streamed internally in 2 MiB quantums,
 	// and this deadline applies to each individual quantum. Therefore, it applies
 	// to all uploads, and the deadline does not need to scale with the ChunkSize.
+	// When EnableParallelUpload is true, the deadline instead applies to each
+	// part upload (sized by ParallelUploadConfig.PartSize), so larger part sizes
+	// or slower connections may need a longer deadline.
 	//
 	// The default value is 32s. Users may want to pick a longer deadline if they
 	// expect to have a slow or unreliable internet connection.

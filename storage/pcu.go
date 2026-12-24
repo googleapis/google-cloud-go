@@ -22,7 +22,6 @@ import (
 	"errors"
 	"fmt"
 	"log"
-	"net/http"
 	"path"
 	"runtime"
 	"sort"
@@ -32,6 +31,7 @@ import (
 	"cloud.google.com/go/storage/experimental"
 	gax "github.com/googleapis/gax-go/v2"
 	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 )
 
 const (
@@ -306,9 +306,6 @@ func (s *pcuState) worker() {
 
 func (s *pcuState) partRetryConfig() *retryConfig {
 	base := s.w.o.retry
-	if base == nil && s.w.o.c != nil {
-		base = s.w.o.c.retry
-	}
 	if base == nil {
 		base = defaultRetry
 	}
@@ -331,10 +328,20 @@ func (s *pcuState) partRetryConfig() *retryConfig {
 }
 
 func (s *pcuState) recordFailedPartAttempt(h *ObjectHandle, err error) {
-	// Skip deleting on FailedPrecondition: an existing object may belong to
-	// another upload or a policy/KMS failure may have rejected the write.
-	if isError(err, http.StatusPreconditionFailed, codes.FailedPrecondition) {
-		return
+	// Skip deleting on deterministic rejections that never create a part object
+	// (including FailedPrecondition, where an existing object may belong to
+	// another upload).
+	if st, ok := status.FromError(err); ok {
+		switch st.Code() {
+		case codes.FailedPrecondition,
+			codes.PermissionDenied,
+			codes.Unauthenticated,
+			codes.InvalidArgument,
+			codes.NotFound,
+			codes.OutOfRange,
+			codes.Unimplemented:
+			return
+		}
 	}
 	s.mu.Lock()
 	s.failedParts = append(s.failedParts, h)
