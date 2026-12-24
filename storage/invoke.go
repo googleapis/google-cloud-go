@@ -428,13 +428,14 @@ func ShouldRetry(err error) bool {
 			return true
 		}
 	}
-	// UNAVAILABLE, RESOURCE_EXHAUSTED, INTERNAL, and DEADLINE_EXCEEDED codes are all retryable for gRPC.
+	// UNAVAILABLE (except wrapped permanent xDS auth failures),
+	// RESOURCE_EXHAUSTED, INTERNAL, and DEADLINE_EXCEEDED codes are retryable
+	// for gRPC.
 	if st, ok := status.FromError(err); ok {
-		code := st.Code()
-		if code == codes.Unavailable && isWrappedGRPCAuthError(st.Message()) {
-			return false
-		}
-		if code == codes.Unavailable || code == codes.ResourceExhausted || code == codes.Internal || code == codes.DeadlineExceeded {
+		switch st.Code() {
+		case codes.Unavailable:
+			return !isWrappedXDSAuthError(st.Message())
+		case codes.ResourceExhausted, codes.Internal, codes.DeadlineExceeded:
 			return true
 		}
 	}
@@ -445,7 +446,7 @@ func ShouldRetry(err error) bool {
 	return false
 }
 
-// isWrappedGRPCAuthError reports whether a gRPC Unavailable status description
+// isWrappedXDSAuthError reports whether a gRPC Unavailable status description
 // wraps a permanent Unauthenticated or PermissionDenied error from an xDS
 // stream serialized as text by the xDS resolver and pickfirst balancer.
 //
@@ -453,24 +454,29 @@ func ShouldRetry(err error) bool {
 // network timeouts) are also converted to codes.Unauthenticated by grpc-go's
 // HTTP/2 transport, so per-RPC credential failures only stop retries when the
 // underlying credential error indicates a non-retryable auth failure.
-func isWrappedGRPCAuthError(msg string) bool {
-	if !strings.Contains(msg, "xds: error received from xDS stream:") {
-		return false
-	}
-	if strings.Contains(msg, "rpc error: code = PermissionDenied desc =") {
-		return true
-	}
-	_, after, ok := strings.Cut(msg, "rpc error: code = Unauthenticated desc =")
+func isWrappedXDSAuthError(msg string) bool {
+	_, streamErr, ok := strings.Cut(msg, "xds: error received from xDS stream: ")
 	if !ok {
 		return false
 	}
-	_, credErr, isPerRPCCredErr := strings.Cut(after, "transport: per-RPC creds failed due to error:")
+	if strings.HasPrefix(streamErr, "rpc error: code = PermissionDenied desc =") {
+		return true
+	}
+	unauthDesc, ok := strings.CutPrefix(streamErr, "rpc error: code = Unauthenticated desc = ")
+	if !ok {
+		return false
+	}
+	credErr, isPerRPCCredErr := strings.CutPrefix(unauthDesc, "transport: per-RPC creds failed due to error:")
 	if !isPerRPCCredErr {
 		return true
 	}
 	return isPermanentCredError(credErr)
 }
 
+// isPermanentCredError matches non-retryable credential error strings emitted
+// by cloud.google.com/go/compute/metadata, golang.org/x/oauth2, and
+// cloud.google.com/go/auth. Transient 404/429/5xx responses and network
+// timeouts are intentionally excluded so retries continue.
 func isPermanentCredError(msg string) bool {
 	for _, marker := range []string{
 		"compute: Received 400 ",
@@ -486,6 +492,9 @@ func isPermanentCredError(msg string) bool {
 		`"unauthorized_client"`,
 		`"access_denied"`,
 		`"invalid_client"`,
+		`"invalid_scope"`,
+		`"invalid_request"`,
+		`"unsupported_grant_type"`,
 		"does not match the universe domain found in the credentials",
 	} {
 		if strings.Contains(msg, marker) {
