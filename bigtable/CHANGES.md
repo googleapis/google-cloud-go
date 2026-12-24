@@ -1,5 +1,22 @@
 # Changes
 
+## [1.60.1](https://github.com/googleapis/google-cloud-go/compare/bigtable/v1.60.0...bigtable/v1.60.1) (2026-12-24)
+
+
+### Features
+
+* Update API sources and regenerate ([#21163](https://github.com/googleapis/google-cloud-go/issues/21163)) ([f88ab3e](https://github.com/googleapis/google-cloud-go/commit/f88ab3e71cc034f2c8ec2bab62f3827cafc01ad0))
+
+
+### Bug Fixes
+
+* **bigtable:** Defer WithFullReadStats reads to classic in TableShim ([#21195](https://github.com/googleapis/google-cloud-go/issues/21195)) ([9593a06](https://github.com/googleapis/google-cloud-go/commit/9593a06c132abb8a61347e6489f396b1adc68fd5)), refs [#21154](https://github.com/googleapis/google-cloud-go/issues/21154)
+
+
+### Miscellaneous Chores
+
+* **bigtable:** Release 1.60.1 ([4825f76](https://github.com/googleapis/google-cloud-go/commit/4825f762134b4aa92fa8983295b296cd255f21df))
+
 ## [1.60.1](https://github.com/googleapis/google-cloud-go/compare/bigtable/v1.60.0...bigtable/v1.60.1) (2026-12-15)
 
 
