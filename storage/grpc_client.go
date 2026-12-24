@@ -1574,21 +1574,14 @@ func (c *grpcStorageClient) NewRangeReader(ctx context.Context, params *newRange
 
 	finalized := obj.GetFinalizeTime() != nil
 	negativeOffset := params.offset < 0
-	if !finalized && negativeOffset {
-		// Fix the offset and length of a negative-offset read at time of first
-		// response to ensure data integrity.
-		params.offset = obj.Size + params.offset
-		params.length = obj.Size - params.offset
-	}
-
 	startOffset := params.offset
-	if params.offset < 0 {
-		startOffset = size + params.offset
-	}
-	// If caller has specified a negative start offset that's larger than the
-	// reported size, start at the beginning of the object.
-	if startOffset < 0 {
-		startOffset = 0
+	if negativeOffset {
+		// Resolve suffixes once so a retry starts at the next absolute byte.
+		startOffset = max(0, size+params.offset)
+		params.offset = startOffset
+		if !finalized {
+			params.length = size - startOffset
+		}
 	}
 	// Only support checksums when reading an entire object, not a range.
 	var (
@@ -1635,7 +1628,7 @@ func (c *grpcStorageClient) NewRangeReader(ctx context.Context, params *newRange
 			stream: res.stream,
 			reopen: reopen,
 			cancel: cancel,
-			size:   size,
+			size:   remain,
 			// Preserve the decoder to read out object data when Read/WriteTo is called.
 			currMsg:         res.decoder,
 			wantChunkCRC:    chunkCRC,
@@ -1647,6 +1640,7 @@ func (c *grpcStorageClient) NewRangeReader(ctx context.Context, params *newRange
 			disableCRCCheck: params.disableCRCCheck,
 			finalized:       finalized,
 			negativeOffset:  negativeOffset,
+			readLimit:       params.length,
 		},
 		checkCRC: checkCRC,
 		handle:   &handle,
@@ -1810,6 +1804,7 @@ type gRPCReader struct {
 	zeroRange       bool
 	finalized       bool // if we are reading from a finalized object; in this case, remain and size may be inaccurate
 	negativeOffset  bool
+	readLimit       int64
 	stream          storagepb.Storage_BidiReadObjectClient
 	reopen          func(seen int64) (*readStreamResponse, context.CancelFunc, error)
 	leftovers       []byte
@@ -1824,6 +1819,14 @@ type gRPCReader struct {
 	gotChunkCRC     uint32 // running crc32c of chunk
 	disableCRCCheck bool
 	writeErr        error // sticky error from a failed WriteTo call
+}
+
+// For a growing object only a requested limit or a pinned suffix is final.
+func (r *gRPCReader) rangeComplete() bool {
+	if r.finalized || r.negativeOffset {
+		return r.zeroRange || r.seen >= r.size
+	}
+	return r.zeroRange || (r.readLimit > 0 && r.seen >= r.readLimit)
 }
 
 // Update the running CRC with the data in the slice, if CRC checking was enabled.
@@ -1862,7 +1865,7 @@ func (r *gRPCReader) Read(p []byte) (int, error) {
 	}
 	// The entire object has been read by this reader, check the checksum if
 	// necessary and return EOF.
-	if (r.finalized || r.negativeOffset) && r.size == r.seen || r.zeroRange {
+	if r.rangeComplete() {
 		if err := r.runCRCCheck(); err != nil {
 			return 0, err
 		}
@@ -1936,7 +1939,7 @@ func (r *gRPCReader) WriteTo(w io.Writer) (int64, error) {
 	}
 	// The entire object has been read by this reader, check the checksum if
 	// necessary and return nil.
-	if (r.finalized || r.negativeOffset) && r.size == r.seen || r.zeroRange {
+	if r.rangeComplete() {
 		if err := r.runCRCCheck(); err != nil {
 			return 0, err
 		}
@@ -1982,6 +1985,9 @@ func (r *gRPCReader) WriteTo(w io.Writer) (int64, error) {
 			// If data was found, we also need the next message. So we always fall through.
 		}
 
+		if r.rangeComplete() {
+			break
+		}
 		// Attempt to receive the next message on the stream.
 		err := r.recv()
 		if err != nil {
@@ -2013,7 +2019,7 @@ func (r *gRPCReader) WriteTo(w io.Writer) (int64, error) {
 // Close drains a completed stream (bounded by defaultStreamDrainTimeout) so
 // the RPC ends cleanly, then cancels the context and frees buffers.
 func (r *gRPCReader) Close() error {
-	if r.stream != nil && ((r.finalized || r.negativeOffset) && r.size == r.seen || r.zeroRange) {
+	if r.stream != nil && r.rangeComplete() {
 		drainStreamOnCompletion(r.cancel, r.stream)
 	}
 	if r.cancel != nil {
@@ -2043,6 +2049,9 @@ func (r *gRPCReader) recv() error {
 	// If we get a mid-stream error on a recv call, reopen the stream.
 	// ABORTED could indicate a redirect so should also trigger a reopen.
 	if err != nil && ((r.settings != nil && r.settings.retry.runShouldRetry(err, nil)) || status.Code(err) == codes.Aborted) {
+		if r.rangeComplete() {
+			return io.EOF
+		}
 		// This will "close" the existing stream and immediately attempt to
 		// reopen the stream, but will backoff if further attempts are necessary.
 		// Reopening the stream Recvs the first message, so if retrying is
