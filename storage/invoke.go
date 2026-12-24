@@ -62,16 +62,17 @@ func (r *retryConfig) runShouldRetry(err error, retryCtx *RetryContext) bool {
 	return r.shouldRetry(err, retryCtx)
 }
 
-// runOptions holds optional metadata for retry contexts.
+// runOptions holds optional metadata and retry behavior overrides for run.
 type runOptions struct {
-	operation   string
-	bucket      string
-	object      string
-	shouldReset func() bool
-	retryState  *readerRetryState
+	operation         string
+	bucket            string
+	object            string
+	shouldReset       func() bool
+	shouldAlwaysRetry func(error) bool
+	retryState        *readerRetryState
 }
 
-// runOption configures optional metadata for retry contexts.
+// runOption configures optional metadata or retry behavior for run.
 type runOption func(*runOptions)
 
 // withOperation specifies the operation name for retry context.
@@ -105,6 +106,25 @@ func withProgressReset(fn func() bool) runOption {
 	return func(o *runOptions) { o.shouldReset = fn }
 }
 
+const (
+	// maxAlwaysRetriesBeforeBackoff is the number of consecutive retries from
+	// withAlwaysRetry that run makes before it backs off between them.
+	maxAlwaysRetriesBeforeBackoff = 3
+	// maxConsecutiveAlwaysRetries caps consecutive retries from withAlwaysRetry
+	// so a redirect loop cannot run forever when no retry deadline is active.
+	maxConsecutiveAlwaysRetries = 10
+)
+
+// withAlwaysRetry specifies errors that run always retries, even when the
+// retry config disables retries, without counting them toward maxAttempts.
+// The attempt number still counts every call. The first
+// maxAlwaysRetriesBeforeBackoff consecutive retries do not wait for backoff,
+// and run gives up after maxConsecutiveAlwaysRetries consecutive retries.
+// It is for errors the client must always follow, such as redirects.
+func withAlwaysRetry(fn func(error) bool) runOption {
+	return func(o *runOptions) { o.shouldAlwaysRetry = fn }
+}
+
 // withRetryState shares retry tracking state across multiple run calls for a
 // single HTTP reader.
 func withRetryState(st *readerRetryState) runOption {
@@ -131,7 +151,8 @@ func maxAttemptsErr(maxAttempts int, lastErr error) error {
 // readerRetryState shares retry identity, attempt count, backoff, and deadline
 // across an HTTP reader's initial open and mid-stream reopens. It is not safe
 // for concurrent use, expects the same retry and isIdempotent arguments to be
-// passed to run, and must not be combined with withProgressReset.
+// passed to run, and must not be combined with withProgressReset or
+// withAlwaysRetry.
 type readerRetryState struct {
 	invocationID     string
 	attempts         int
@@ -275,7 +296,7 @@ func run(ctx context.Context, call func(ctx context.Context) error, retry *retry
 		local := initReaderRetryState(retry, isIdempotent)
 		st = &local
 	}
-	if st.noRetry {
+	if st.noRetry && options.shouldAlwaysRetry == nil {
 		ctxWithHeaders := setInvocationHeaders(ctx, st.invocationID, st.attempts)
 		return call(withRetryAttempt(ctxWithHeaders, st.attempts))
 	}
@@ -303,6 +324,10 @@ func run(ctx context.Context, call func(ctx context.Context) error, retry *retry
 		Object:       options.object,
 	}
 
+	// countedAttempts is the number of calls that count toward maxAttempts.
+	// Unlike st.attempts, it does not count retries from withAlwaysRetry.
+	countedAttempts := st.attempts
+	alwaysRetries := 0
 	for {
 		ctxWithHeaders := setInvocationHeaders(ctx, st.invocationID, st.attempts)
 		lastErr := call(withRetryAttempt(ctxWithHeaders, st.attempts))
@@ -311,9 +336,32 @@ func run(ctx context.Context, call func(ctx context.Context) error, retry *retry
 		}
 		if options.shouldReset != nil && options.shouldReset() {
 			st.attempts = 1
+			countedAttempts = 1
 			st.bo = cloneBackoff(st.retry.backoff)
+			alwaysRetries = 0
 		}
-		if st.retry.maxAttempts != nil && st.attempts >= *st.retry.maxAttempts {
+		if options.shouldAlwaysRetry != nil && options.shouldAlwaysRetry(lastErr) {
+			if ctx.Err() != nil || alwaysRetries >= maxConsecutiveAlwaysRetries {
+				return lastErr
+			}
+			alwaysRetries++
+			if alwaysRetries > maxAlwaysRetriesBeforeBackoff {
+				if err := st.waitRetry(ctx, start, lastErr); err != nil {
+					return err
+				}
+			} else {
+				if dErr := st.deadlineErr(start, 0, st.attempts, lastErr); dErr != nil {
+					return dErr
+				}
+				st.attempts++
+			}
+			continue
+		}
+		alwaysRetries = 0
+		if st.noRetry {
+			return lastErr
+		}
+		if st.retry.maxAttempts != nil && countedAttempts >= *st.retry.maxAttempts {
 			return maxAttemptsErr(*st.retry.maxAttempts, lastErr)
 		}
 
@@ -334,6 +382,7 @@ func run(ctx context.Context, call func(ctx context.Context) error, retry *retry
 		if err := st.waitRetry(ctx, start, lastErr); err != nil {
 			return err
 		}
+		countedAttempts++
 	}
 }
 

@@ -295,7 +295,7 @@ func (c *grpcStorageClient) OpenWriter(params *openWriterParams, opts ...storage
 			w.streamResult = checkCanceled(run(w.preRunCtx, func(ctx context.Context) error {
 				w.lastErr = w.writeLoop(ctx)
 				return w.lastErr
-			}, writerRetry, w.settings.idempotent, withOperation("WriteObject"), withBucket(w.bucket), withObject(w.attrs.Name), withProgressReset(w.budget.consumeProgress)))
+			}, writerRetry, w.settings.idempotent, withOperation("WriteObject"), withBucket(w.bucket), withObject(w.attrs.Name), withProgressReset(w.budget.consumeProgress), w.redirectRunOption()))
 			if !w.dormant.Load() {
 				break
 			}
@@ -2541,19 +2541,9 @@ func (w *gRPCWriter) writerRetryConfig() *retryConfig {
 		newr.backoff = &gax.Backoff{Initial: defaultWriteRetryInitialBackoff}
 	}
 
+	// Redirects on appendable writes are retried by redirectRunOption, even
+	// with RetryNever.
 	if oldr.policy == RetryNever {
-		if w.append {
-			// The protocol requires us to respect redirection errors even when
-			// RetryNever is configured.
-			newr.policy = RetryAlways
-			newr.shouldRetry = func(err error, retryCtx *RetryContext) bool {
-				w.idleRetryCandidate = false
-				if isTerminalWriteError(err) {
-					return false
-				}
-				return errors.Is(err, bidiWriteObjectRedirectionError{})
-			}
-		}
 		return newr
 	}
 
@@ -2570,9 +2560,6 @@ func (w *gRPCWriter) writerRetryConfig() *retryConfig {
 		// user ErrorFunc.
 		if isTerminalWriteError(err) {
 			return false
-		}
-		if w.append && errors.Is(err, bidiWriteObjectRedirectionError{}) {
-			return true
 		}
 		// Retry if server-side idle eviction raced with an active call.
 		if w.append && isIdleStreamEvictedError(err) {
@@ -2602,6 +2589,22 @@ func (w *gRPCWriter) writerRetryConfig() *retryConfig {
 		return retryable
 	}
 	return newr
+}
+
+// redirectRunOption returns a runOption that makes appendable writes follow
+// redirects. The protocol requires this even with RetryNever, and redirects do
+// not count toward maxAttempts. For non-appendable writes it returns a no-op.
+func (w *gRPCWriter) redirectRunOption() runOption {
+	if !w.append {
+		return func(*runOptions) {}
+	}
+	return withAlwaysRetry(isAppendRedirect)
+}
+
+// isAppendRedirect reports whether err is a redirect to follow. Terminal write
+// errors are not followed even if they wrap a redirect.
+func isAppendRedirect(err error) bool {
+	return !isTerminalWriteError(err) && errors.Is(err, bidiWriteObjectRedirectionError{})
 }
 
 // pickStreamError determines the final error to be reported by prioritizing recvErr.
