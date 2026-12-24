@@ -1,5 +1,14 @@
 # Changes
 
+## [0.24.9](https://github.com/googleapis/google-cloud-go/compare/auth/v0.24.8...auth/v0.24.9) (2026-12-24)
+
+
+### Bug Fixes
+
+* **auth/grpctransport:** Pass metadata to ALTSPerRPCCreds ([#21187](https://github.com/googleapis/google-cloud-go/issues/21187)) ([192394a](https://github.com/googleapis/google-cloud-go/commit/192394a29077b2df2aee6404ec32f66594a5bcbc))
+* **auth:** Improve external account universe handling ([#21199](https://github.com/googleapis/google-cloud-go/issues/21199)) ([5f66223](https://github.com/googleapis/google-cloud-go/commit/5f66223c8568be5ae807bbb28a8c4fe1c4f8a2eb))
+* **auth:** More universe refactoring ([#21219](https://github.com/googleapis/google-cloud-go/issues/21219)) ([782670a](https://github.com/googleapis/google-cloud-go/commit/782670ab5e46671d6e26e2d918e4860037a8d368))
+
 ## [0.24.8](https://github.com/googleapis/google-cloud-go/compare/auth/v0.24.7...auth/v0.24.8) (2026-12-16)
 
 
