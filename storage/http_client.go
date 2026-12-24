@@ -1091,12 +1091,6 @@ func (c *httpStorageClient) newRangeReaderXML(ctx, reopenCtx context.Context, pa
 		return nil, err
 	}
 
-	// req is reused across retry attempts and setHeadersFromCtx merges
-	// x-goog-api-client values into the existing header. Snapshot the value
-	// set before any attempt and restore it on each attempt so tokens from
-	// earlier attempts (e.g. gccl-attempt-count/1) do not leak into later ones.
-	baseXGoogHeader := slices.Clone(req.Header.Values(xGoogHeaderKey))
-
 	var retryState *readerRetryState
 	if c.dynamicReadBodyStallTimeout != nil {
 		retryState = newReaderRetryState(s.retry, s.idempotent)
@@ -1104,23 +1098,23 @@ func (c *httpStorageClient) newRangeReaderXML(ctx, reopenCtx context.Context, pa
 
 	reopen := readerReopen(req.Header, params, s, retryState,
 		func(ctx context.Context) (*http.Response, error) {
-			req.Header.Del(xGoogHeaderKey)
-			for _, v := range baseXGoogHeader {
-				req.Header.Add(xGoogHeaderKey, v)
-			}
-			setHeadersFromCtx(ctx, req.Header)
+			// Clone req per attempt so canceled transport goroutines (for example
+			// HTTP/2 ClientConn.roundTrip) cannot race with header or URL mutations
+			// on retries, and retry tokens from earlier attempts never leak.
+			attemptReq := req.Clone(ctx)
+			setHeadersFromCtx(ctx, attemptReq.Header)
 
 			if c.dynamicReadReqStallTimeout == nil {
-				return c.hc.Do(req.WithContext(ctx))
+				return c.hc.Do(attemptReq)
 			}
 
 			var res *http.Response
 			attemptCancel, err := executeWithReadStallTimeoutCancel(ctx, c.dynamicReadReqStallTimeout, params.bucket, func(ctx context.Context) error {
 				var err error
-				res, err = c.hc.Do(req.WithContext(ctx))
+				res, err = c.hc.Do(attemptReq.WithContext(ctx))
 				return err
 			}, func(stallTimeout time.Duration) {
-				c.metrics.recordStallDuration(ctx, stallTimeout, "ReadObject", "http", stripPort(req.URL.Host))
+				c.metrics.recordStallDuration(ctx, stallTimeout, "ReadObject", "http", stripPort(attemptReq.URL.Host))
 				if res != nil && res.Body != nil {
 					res.Body.Close()
 				}
@@ -1154,7 +1148,14 @@ func (c *httpStorageClient) wrapReadResponseBody(ctx context.Context, res *http.
 		return
 	}
 	if c.dynamicReadBodyStallTimeout != nil && length != 0 && res.StatusCode >= 200 && res.StatusCode <= 299 {
-		res.Body = newStallReader(ctx, res.Body, cancel, c.dynamicReadBodyStallTimeout.getDelay(bucket), c.readBodyMaxAbort)
+		sr := newStallReader(ctx, res.Body, cancel, c.dynamicReadBodyStallTimeout.getDelay(bucket), c.readBodyMaxAbort)
+		if c.metrics != nil && c.metrics.stallDuration != nil {
+			target := stripPort(c.xmlHost)
+			sr.onStall = func(d time.Duration) {
+				c.metrics.recordStallDuration(ctx, d, "ReadObject", "http", target)
+			}
+		}
+		res.Body = sr
 		return
 	}
 	res.Body = &cancelOnCloseReadCloser{ReadCloser: res.Body, cancel: cancel}
@@ -1703,6 +1704,11 @@ func (r *httpReader) Close() error {
 	r.reopenErr = nil
 	if r.body == nil {
 		return nil
+	}
+	if r.hasWantBytes && r.seen >= r.wantBytes {
+		if sr, ok := r.body.(*stallReader); ok {
+			sr.completeShortBlock()
+		}
 	}
 	err := r.body.Close()
 	r.body = nil

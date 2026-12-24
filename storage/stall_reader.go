@@ -16,11 +16,18 @@ package storage
 
 import (
 	"context"
+	"errors"
 	"io"
 	"math"
 	"sync"
 	"time"
 )
+
+// errStreamDrainTimeout is the context cancellation cause used when drainEOF
+// times out waiting for a trailing io.EOF after all expected bytes have already
+// been read. Using a distinct cause lets HTTP metrics record the completed
+// attempt as OK rather than CANCELLED while still discarding the hung socket.
+var errStreamDrainTimeout = errors.New("storage: stream drain timeout")
 
 const (
 	defaultStallBlockSize int64 = 2 << 20 // 2 MiB.
@@ -55,8 +62,8 @@ func (c *cancelOnCloseReadCloser) Close() error {
 // guarded by mu so healthy Read calls avoid Timer.Stop and Timer.Reset churn on
 // the Go timer heap. On stall, it cancels the per-attempt request context with
 // errReadStallTimeout instead of concurrently calling body.Close. Consistent
-// with io.Reader, Read and drainEOF must not be called concurrently. ctx, body,
-// cancel, and delay must be non-nil.
+// with io.Reader, Read, completeShortBlock, and drainEOF must not be called
+// concurrently. ctx, body, cancel, and delay must be non-nil.
 type stallReader struct {
 	// ctx must be the parent caller context, not the per-attempt context
 	// canceled by cancel (otherwise stalls classify as context.Canceled);
@@ -67,6 +74,9 @@ type stallReader struct {
 	delay     *dynamicDelay
 	maxAbort  time.Duration
 	blockSize int64
+	// onStall, if non-nil, is called once on the reader goroutine (outside mu)
+	// with the active block timeout when a mid-stream stall is reported.
+	onStall func(time.Duration)
 
 	// Reader-goroutine-owned state.
 	p99Target        time.Duration
@@ -184,6 +194,9 @@ func (s *stallReader) reportStall() error {
 	s.stallReported = true
 	s.cancel(errReadStallTimeout)
 	s.delay.increase()
+	if s.onStall != nil {
+		s.onStall(s.blockTimeout)
+	}
 	return errReadStallTimeout
 }
 
@@ -230,6 +243,26 @@ func (s *stallReader) readUntimed(p []byte) (int, error) {
 		}
 	}
 	return n, err
+}
+
+// completeShortBlock decays the dynamic delay for a short (< blockSize) read
+// once all expected bytes have arrived (for example on HTTP/2, where the final
+// payload Read returns err == nil and callers may Close without reading EOF).
+// Resetting the block prevents double-decay if drainEOF or a subsequent Read
+// later observes io.EOF.
+func (s *stallReader) completeShortBlock() {
+	if s.eof || s.stallReported {
+		return
+	}
+	s.mu.Lock()
+	if s.closed || s.stalled {
+		s.mu.Unlock()
+		return
+	}
+	s.stopTimerLocked()
+	s.mu.Unlock()
+	s.maybeDecreaseShortBlock(0)
+	s.resetBlock()
 }
 
 func (s *stallReader) Read(p []byte) (int, error) {
@@ -325,11 +358,11 @@ func (s *stallReader) finishReadSlow(n int, err error, readDuration time.Duratio
 
 // drainEOF must be called only after reading all expected bytes. It bounds
 // draining by min(defaultStreamDrainTimeout, abortTimeout) and
-// maxDrainEOFZeroReads, cancels with a nil cause on timeout (never increasing
-// delay), reads and discards up to 1 unexpected trailing byte, and decays only
-// short clean EOFs. It returns early without calling closeBody if s.eof or
-// s.closed is already set; otherwise it closes the reader and underlying body,
-// latching s.eof only when a bare io.EOF is observed.
+// maxDrainEOFZeroReads, cancels with errStreamDrainTimeout on timeout (never
+// increasing delay), reads and discards up to 1 unexpected trailing byte, and
+// decays only short clean EOFs. It returns early without calling closeBody if
+// s.eof or s.closed is already set; otherwise it closes the reader and
+// underlying body, latching s.eof only when a bare io.EOF is observed.
 func (s *stallReader) drainEOF() {
 	if s.eof {
 		return
@@ -352,7 +385,7 @@ func (s *stallReader) drainEOF() {
 		timeout = abort
 	}
 	start := time.Now()
-	drainTimer := time.AfterFunc(timeout, func() { s.cancel(nil) })
+	drainTimer := time.AfterFunc(timeout, func() { s.cancel(errStreamDrainTimeout) })
 
 	var buf [1]byte
 	var gotEOF bool

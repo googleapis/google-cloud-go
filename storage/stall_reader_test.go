@@ -181,6 +181,8 @@ func TestStallReaderMultiplierAndBounds(t *testing.T) {
 			}}
 			sr := newStallReader(ctx, body, cancel, delay, 0)
 			sr.blockSize = 64
+			var stallDurations []time.Duration
+			sr.onStall = func(d time.Duration) { stallDurations = append(stallDurations, d) }
 			defer sr.Close()
 
 			buf := make([]byte, 64)
@@ -212,6 +214,9 @@ func TestStallReaderMultiplierAndBounds(t *testing.T) {
 			}
 			if _, err := sr.Read(buf); !errors.Is(err, errReadStallTimeout) || delay.getValue() != afterStall {
 				t.Errorf("repeat Read() = (%v, delay=%v), want (%v, %v)", err, delay.getValue(), errReadStallTimeout, afterStall)
+			}
+			if want := []time.Duration{3 * adapted}; !slices.Equal(stallDurations, want) {
+				t.Errorf("onStall durations = %v, want %v", stallDurations, want)
 			}
 		})
 	})
@@ -529,6 +534,7 @@ func TestStallReaderRacesAndClose(t *testing.T) {
 					}}
 					sr, rc, delay := newTestStallReader(ctx, body, 50*time.Millisecond, 10*time.Millisecond)
 					reqCtx = rc
+					sr.onStall = func(d time.Duration) { t.Errorf("onStall(%v) called on caller cancellation, want none", d) }
 					initial := delay.getValue()
 					defer sr.Close()
 
@@ -775,6 +781,7 @@ func TestStallReaderDrainEOF(t *testing.T) {
 				sr, rc, delay := newTestStallReader(t.Context(), body, tc.p99, 10*time.Millisecond)
 				reqCtx = rc
 				sr.blockSize = 100
+				sr.onStall = func(d time.Duration) { t.Errorf("onStall(%v) called on drainEOF timeout, want none", d) }
 				initial := delay.getValue()
 				defer sr.Close()
 
@@ -786,8 +793,11 @@ func TestStallReaderDrainEOF(t *testing.T) {
 				if elapsed := time.Since(start); elapsed != tc.wantElapsed {
 					t.Errorf("drainEOF elapsed = %v, want %v", elapsed, tc.wantElapsed)
 				}
-				if got := context.Cause(reqCtx); !errors.Is(got, context.Canceled) || errors.Is(got, errReadStallTimeout) {
-					t.Errorf("context.Cause(reqCtx) = %v, want context.Canceled", got)
+				if got := context.Cause(reqCtx); !errors.Is(got, errStreamDrainTimeout) || errors.Is(got, errReadStallTimeout) {
+					t.Errorf("context.Cause(reqCtx) = %v, want %v (not errReadStallTimeout)", got, errStreamDrainTimeout)
+				}
+				if got := reqCtx.Err(); !errors.Is(got, context.Canceled) {
+					t.Errorf("reqCtx.Err() = %v, want context.Canceled", got)
 				}
 				if delay.getValue() != initial {
 					t.Errorf("delay = %v, want unchanged %v", delay.getValue(), initial)
@@ -946,5 +956,119 @@ func TestStallReaderEdgeCases(t *testing.T) {
 				}
 			})
 		}
+	})
+
+	t.Run("complete_short_block", func(t *testing.T) {
+		t.Run("fast_decays_once", func(t *testing.T) {
+			synctest.Test(t, func(t *testing.T) {
+				// Fast short read decays once, stops the lazy timer, and does not
+				// double-decay when drainEOF later observes io.EOF.
+				calls := 0
+				body := &funcReadCloser{readFn: func([]byte) (int, error) {
+					calls++
+					if calls == 1 {
+						return 50, nil
+					}
+					return 0, io.EOF
+				}}
+				sr, _, delay := newTestStallReader(t.Context(), body, 200*time.Millisecond, 10*time.Millisecond)
+				sr.blockSize = 100
+				defer sr.Close()
+
+				initial := delay.getValue()
+				if n, err := sr.Read(make([]byte, 50)); err != nil || n != 50 {
+					t.Fatalf("Read() = (%d, %v), want (50, nil)", n, err)
+				}
+				sr.completeShortBlock()
+				afterComplete := delay.getValue()
+				if afterComplete >= initial {
+					t.Fatalf("delay after completeShortBlock = %v, want < %v", afterComplete, initial)
+				}
+				if _, fireAt, _ := timerState(sr); !fireAt.IsZero() {
+					t.Errorf("timerFireAt after completeShortBlock = %v, want zero", fireAt)
+				}
+				sr.drainEOF()
+				if afterDrain := delay.getValue(); afterDrain != afterComplete {
+					t.Errorf("delay after drainEOF = %v, want unchanged %v (no double-decay)", afterDrain, afterComplete)
+				}
+			})
+		})
+
+		t.Run("slow_unchanged", func(t *testing.T) {
+			synctest.Test(t, func(t *testing.T) {
+				// Slow short read (exceeding scaled p99 target) does not decay.
+				body := &funcReadCloser{readFn: func([]byte) (int, error) {
+					time.Sleep(150 * time.Millisecond)
+					return 50, nil
+				}}
+				sr, _, delay := newTestStallReader(t.Context(), body, 200*time.Millisecond, 10*time.Millisecond)
+				sr.blockSize = 100
+				defer sr.Close()
+
+				initial := delay.getValue()
+				if n, err := sr.Read(make([]byte, 50)); err != nil || n != 50 {
+					t.Fatalf("Read() = (%d, %v), want (50, nil)", n, err)
+				}
+				sr.completeShortBlock()
+				if got := delay.getValue(); got != initial {
+					t.Errorf("delay after slow completeShortBlock = %v, want unchanged %v", got, initial)
+				}
+			})
+		})
+
+		// Guard checks: completeShortBlock is a no-op once eof, stallReported,
+		// closed, or stalled is set (including after drainEOF's early exit).
+		for _, tc := range []struct {
+			name          string
+			eof           bool
+			stallReported bool
+			closed        bool
+			stalled       bool
+		}{
+			{name: "already_eof", eof: true},
+			{name: "already_stall_reported", stallReported: true},
+			{name: "already_closed", closed: true},
+			{name: "already_stalled", stalled: true},
+		} {
+			t.Run(tc.name, func(t *testing.T) {
+				sr, _, delay := newTestStallReader(t.Context(), noopReadCloser{}, 200*time.Millisecond, 10*time.Millisecond)
+				sr.blockSize = 100
+				sr.blockTimeout = 600 * time.Millisecond
+				sr.p99Target = 200 * time.Millisecond
+				sr.bytesInBlock = 50
+				sr.eof = tc.eof
+				sr.stallReported = tc.stallReported
+				sr.closed = tc.closed
+				sr.stalled = tc.stalled
+				defer sr.Close()
+
+				initial := delay.getValue()
+				sr.completeShortBlock()
+				if got := delay.getValue(); got != initial {
+					t.Errorf("delay = %v, want unchanged %v", got, initial)
+				}
+			})
+		}
+
+		t.Run("after_canceled_drain_early_exit_unchanged", func(t *testing.T) {
+			synctest.Test(t, func(t *testing.T) {
+				ctx, cancelCaller := context.WithCancel(t.Context())
+				body := &funcReadCloser{readFn: func([]byte) (int, error) { return 50, nil }}
+				sr, _, delay := newTestStallReader(ctx, body, 200*time.Millisecond, 10*time.Millisecond)
+				sr.blockSize = 100
+				defer sr.Close()
+
+				initial := delay.getValue()
+				if n, err := sr.Read(make([]byte, 50)); err != nil || n != 50 {
+					t.Fatalf("Read() = (%d, %v), want (50, nil)", n, err)
+				}
+				cancelCaller()
+				sr.drainEOF()
+				sr.completeShortBlock()
+				if got := delay.getValue(); got != initial {
+					t.Errorf("delay after canceled drainEOF + completeShortBlock = %v, want unchanged %v", got, initial)
+				}
+			})
+		})
 	})
 }
